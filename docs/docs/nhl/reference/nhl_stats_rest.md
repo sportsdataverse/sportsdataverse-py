@@ -718,7 +718,7 @@ Retrieve shift-chart data.
 | `detail_code` | Int64 | Numeric code identifying the specific detail type or sub-category within the shift or event record. |
 | `duration` | String | Penalty duration in minutes. |
 | `end_time` | String | Shift end time (MM:SS countdown clock). |
-| `event_description` | String |  |
+| `event_description` | String | Text description of an event tied to the shift record, such as a goal. Null when no event is associated with the shift. |
 | `event_details` | String | Serialized details describing the on-ice event associated with the shift, such as play type and participants. |
 | `event_number` | Int64 |  |
 | `first_name` | String | Player first name. |

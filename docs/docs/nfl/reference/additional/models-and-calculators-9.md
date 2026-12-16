@@ -299,9 +299,9 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `total_home_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the home team in the game so far. |
 | `total_away_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the away team in the game so far. |
 | `receive_2h_ko` | Int64 |  |
-| `posteam_spread` | Float64 |  |
-| `elapsed_share` | Float64 |  |
-| `spread_time` | Float64 |  |
+| `posteam_spread` | Float64 | Pregame point spread from the possession team's perspective. It is the spread line when the possession team is home and the negated spread line when it is away. |
+| `elapsed_share` | Float64 | Share of regulation time elapsed, computed as (3600 - game_seconds_remaining) / 3600, from 0 at kickoff to 1 at the end of regulation. |
+| `spread_time` | Float64 | Pregame point spread decayed over the game as spread × exp(-4 × elapsed_share); this is a time-weighted spread input to the win-probability model. |
 | `Diff_Time_Ratio` | Float64 |  |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
@@ -349,20 +349,20 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `pen_weight` | Float64 |  |
 | `action_play` | String |  |
 | `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff, 0 otherwise. |
-| `go_wp` | Float64 |  |
-| `first_down_prob` | Float64 |  |
-| `wp_succeed` | Float64 |  |
-| `wp_fail` | Float64 |  |
-| `fg_make_prob` | Float64 |  |
+| `go_wp` | Float64 | Expected win probability (0-1) of going for it on fourth down. It is the probability-weighted win probability over the modeled yards-gained outcomes, and is NaN when the fourth-down or WP model is unavailable. |
+| `first_down_prob` | Float64 | Modeled probability (0-1) that going for it converts the fourth down. It is the total probability mass of gains that reach the line to gain. |
+| `wp_succeed` | Float64 | Mean win probability (0-1) over the conversion outcomes of going for it, weighted by each outcome's probability. |
+| `wp_fail` | Float64 | Mean win probability (0-1) over the failed-conversion (turnover on downs) outcomes of going for it, weighted by each outcome's probability. |
+| `fg_make_prob` | Float64 | Modeled probability (0-1) that a field goal attempted from this spot is good. |
 | `make_fg_wp` | Float64 |  |
 | `miss_fg_wp` | Float64 |  |
-| `fg_wp` | Float64 |  |
-| `punt_wp` | Float64 |  |
-| `go_boost` | Float64 |  |
-| `go_wp_diff` | Float64 |  |
-| `punt_wp_diff` | Float64 |  |
-| `fg_wp_diff` | Float64 |  |
-| `fourth_down_recommendation` | String |  |
+| `fg_wp` | Float64 | Expected win probability (0-1) of attempting a field goal, combining the make and miss outcomes; NaN when the option is unavailable. |
+| `punt_wp` | Float64 | Expected win probability (0-1) of punting; NaN when the option is unavailable. |
+| `go_boost` | Float64 | Gain in win probability from going for it, in percentage points: 100 × (go_wp − max(fg_wp, punt_wp)), with a missing punt_wp treated as 0. |
+| `go_wp_diff` | Float64 | go_wp minus the recommended option's win probability. It is 0 when going for it is recommended and negative otherwise, and NaN where go_wp is NaN. |
+| `punt_wp_diff` | Float64 | punt_wp minus the recommended option's win probability. It is 0 when punting is recommended and negative otherwise, and NaN where punt_wp is NaN. |
+| `fg_wp_diff` | Float64 | fg_wp minus the recommended option's win probability. It is 0 when a field goal is recommended and negative otherwise, and NaN where fg_wp is NaN. |
+| `fourth_down_recommendation` | String | Option with the highest expected win probability: one of "go", "field_goal" or "punt". Options with NaN win probability are excluded, and the value is null when none are available. |
 
 **Raises**
 

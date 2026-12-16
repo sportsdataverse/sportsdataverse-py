@@ -1,10 +1,113 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_multiseason–nba_spm"
-sidebar_label: "Models and calculators: nba_multiseason–nba_spm"
+title: "NBA — additional Python functions — Models and calculators: nba_la–nba_reml"
+sidebar_label: "Models and calculators: nba_la–nba_reml"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: nba_multiseason–nba_spm — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_la–nba_reml — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_multiseason–nba_spm
+# NBA — additional Python functions — Models and calculators: nba_la–nba_reml
+
+### nba_la_rapm {#nba_la_rapm}
+
+`nba_la_rapm(possessions: 'pl.DataFrame', shooting: 'pl.DataFrame', player_rates: 'dict[int, tuple[float, float]] | None' = None, *, alphas: 'np.ndarray | None' = None, fg3_k: 'float' = 100.0, ft_k: 'float' = 50.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Luck-adjusted RAPM: ridge on an expected-points response (high-variance shooting regressed).
+
+Replaces realized 3-point and free-throw outcomes with the shooter's shrunk
+expected value (`luck_adjusted_response`); 2-pt makes stay realized.
+**DECISION 2/3/4** govern the response recipe and shrinkage constants.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Possession+lineup frame with team-level `fg2m` and the ten lineup columns; join keys `game_id` + `possession_number` + `offense_team_id` (the last is required by `luck_adjusted_response`'s defense-shooter leak filter). Must also carry a `points` column even though the LA response (`la_points`) supersedes it for fitting -- `~sportsdataverse.nba.nba_rapm.build_rapm_design` (invoked internally via `_prepare`) requires it unconditionally. |
+| `shooting` | `DataFrame` |  | Per-(possession, shooter) frame from `build_possession_shooting`. |
+| `player_rates` | `dict[int, tuple[float, float]] \| None` | `None` | Optional `{player_id: (p3, pft)}` override; `None` → shrink from `shooting`. |
+| `alphas` | `ndarray \| None` | `None` | Optional RidgeCV alpha grid override. `None` (default) auto-selects `oracle_rapm_alphas` evaluated at the possession count -- the operative WP2 oracle schedule (`cv=` `ORACLE_RAPM_CV` always; there is no plain-schedule mode). |
+| `fg3_k` | `float` | `100.0` | 3-point shrinkage pseudo-count, forwarded to `luck_adjusted_response` when `player_rates` is `None`. |
+| `ft_k` | `float` | `50.0` | Free-throw shrinkage pseudo-count, forwarded to `luck_adjusted_response` when `player_rates` is `None`. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+Frame with `LA_RAPM_SCHEMA`. Empty input → zero-row frame.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | Unique player identifier. |
+| `o_la_rapm` | Float64 | Offensive luck-adjusted RAPM: the player's ridge-regression offensive coefficient scaled to points per 100 possessions, fit on an expected-points response where realized 3-point and free-throw outcomes are replaced by the shooter's shrunk expected value. |
+| `d_la_rapm` | Float64 | Defensive luck-adjusted RAPM in points per 100 possessions, the negated ridge defensive coefficient times 100, so positive values mean the player's lineups allowed fewer expected points. |
+| `la_rapm` | Float64 | Total luck-adjusted RAPM in points per 100 possessions, the sum of o_la_rapm and d_la_rapm. |
+| `off_poss` | Int64 | Number of offensive possessions the player was on the floor for in the fitted possession sample. |
+| `def_poss` | Int64 | Number of defensive possessions the player was on the floor for in the fitted possession sample. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_rapm_variants import nba_la_rapm
+df = nba_la_rapm(season_poss, season_shooting)
+print(df.sort("la_rapm", descending=True).head())
+
+# Planted-truth shooter rates (e.g. for testing)
+
+df = nba_la_rapm(season_poss, season_shooting, {7: (0.4, 0.8)})
+```
+
+### nba_matchup_drapm {#nba_matchup_drapm}
+
+`nba_matchup_drapm(season: 'str', *, league_id: 'str' = '00', matchups: 'Optional[pl.DataFrame]' = None, config: 'Optional[PlaytypeConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Matchup-based defensive RAPM (offense-quality-controlled).
+
+Fits `points_allowed_per_100 ~ defender_FE + offense_FE` via
+`~sklearn.linear_model.RidgeCV` (weighted by matchup possessions),
+reusing the shipped RAPM ridge machinery on the
+`build_matchup_drapm_design` two-way-FE design.
+
+**Sign + scale:** the design target `y` is already points-allowed *per 100*
+matchup possessions (`100 * player_pts / partial_poss`), so the defender
+coefficient is already on the per-100 scale -- `matchup_drapm =
+-(beta_defender - mean_beta_defender)` (centered, NO extra ×100, unlike
+`~sportsdataverse.nba.nba_rapm.nba_rapm` whose `y` is per-*possession*
+and needs the ×100). Sign is negated so higher = better defense (fewer points
+allowed), matching the `d_rapm` convention. Typical magnitudes are a few to
+low-double-digit points per 100 vs the league defender average.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `str` |  | Season string, e.g. `"2023-24"`. |
+| `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
+| `matchups` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leagueseasonmatchups`-shaped frame (bypasses the live fetch -- used for tests / oracle fixtures). |
+| `config` | `Optional[PlaytypeConfig]` | `None` | `~sportsdataverse.nba.nba_playtype_constants.PlaytypeConfig`; defaults to a fresh instance (`ridge_alphas` = the shared RAPM grid, `min_matchup_poss` = 25.0 inclusion floor). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per defender: `player_id` (Int64), `matchup_drapm` (Float64, points-allowed-per-100 estimate, higher = better defense), `matchup_poss` (Float64, total matchup possessions guarded). Returns a zero-row frame with this schema when the upstream fetch/injection is empty or no row survives the `min_matchup_poss` floor (sparse-coverage leagues never raise).
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | Unique player identifier. |
+| `matchup_drapm` | Float64 | Matchup-based defensive RAPM: the defender's ridge-regression coefficient on points allowed per 100 matchup possessions, controlling for offensive-player quality. It is centered on the league defender average and sign-flipped so higher means better defense (fewer points allowed). |
+| `matchup_poss` | Float64 | Total matchup possessions the defender guarded, summed over the defender's matchup pairings kept in the fit after the minimum-possession floor; these possessions also weight the regression. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_matchup_drapm
+d = nba_matchup_drapm("2023-24")
+print(d.sort("matchup_drapm", descending=True).head(10))
+
+# Injected offline (oracle / test) path
+
+d = nba_matchup_drapm("2023-24", matchups=matchups_df)
+
+# Pipeline next step
+
+d.filter(pl.col("matchup_poss") >= 200).sort("matchup_drapm", descending=True)
+```
 
 ### nba_multiseason_rapm {#nba_multiseason_rapm}
 
@@ -509,139 +612,4 @@ prior = {r["player_id"]: (r["o_prior"], r["d_prior"]) for r in priors.iter_rows(
 rating = nba_reml_rapm(possessions, prior)  # fixed penalty
 by_reml = nba_reml_rapm(possessions, prior, penalty="reml")
 print(rating.sort("reml_rapm", descending=True).head())
-```
-
-### nba_rookie_projection {#nba_rookie_projection}
-
-`nba_rookie_projection(draft_year: "'int | list[int]'", *, league: 'str' = 'nba', pre_draft_features: 'bool' = False, college_prior: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
-
-Project each pick's rookie and second-season value and rookie minutes from his pick.
-
-Three pick curves (`tools/models/nba_draft/fit_pick_curve.py`, fit on
-draft classes 2003-2015) score the class
-`sportsdataverse.nba.nba_draft_model.nba_draft_model` returns:
-
-- `proj_rookie_value`: box value of the first NBA season the pick
-  played (the corpus labels the first and second seasons played, so a
-  pick stashed or injured in year one is labeled from his first season
-  on the floor; `proj_avail_pct` is still for `draft_year + 1`).
-- `proj_soph_value`: box value of the second season played. Its curve is the 2003-2015 fit
-  times 1.0468 (the 2011-2015 classes' mean), the level design the re-gate picked on training
-  classes only; rank is unchanged.
-- `proj_rookie_min`: minutes in the first season played.
-- `*_p10` / `*_p90`: an 80% interval around `proj_rookie_value` and `proj_soph_value`,
-  from the 10th / 90th percentile of the training residuals in the pick's band (1-14, 15-30,
-  31-60).
-
-**Read the values as ranks.** In the pre-registered re-gate
-(`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) the curves ran low on the 2016-2019
-classes: rookie value 35% low (mean bias -0.350) and second season 27% low (-0.270; the
-curve before the rescale was -0.303, never gated), both outside the +/-15% gate. The likely
-cause is that the box-value label inflates with the era, so later classes likely run lower
-still (the four-season value of `nba_draft_model` ran 42% low on 2020-2022). Interval
-coverage held on 2016-2019 (0.800 for both), but around that low center. The level gate FAILED,
-and the intervals and the rescale ship with that known bias.
-
-Each curve ranks a class exactly as the pick does, so it ties the pick
-baseline by construction. On the 2016-2019 holdout Spearman is 0.477 for
-rookie value and the pick alike. `proj_avail_pct` comes from
-`sportsdataverse.nba.nba_availability.nba_availability` at the debut
-season. It is reported on its own and never multiplied into the value
-columns.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `draft_year` | `int \| list[int]` |  | A draft year or list of years. |
-| `league` | `str` | `'nba'` | `"nba"` only; the WNBA has `sportsdataverse.wnba.wnba_rookie_projection.wnba_rookie_projection`. |
-| `pre_draft_features` | `bool` | `False` | Attach the pre-draft college and EuroLeague columns, as `~sportsdataverse.nba.nba_draft_model.nba_draft_model` does. They are information only; no curve reads them. |
-| `college_prior` | `Optional[DataFrame]` | `None` | Optional frame keyed on `player_id:Utf8`, forwarded to `~sportsdataverse.nba.nba_draft_model.nba_draft_model` as extra columns. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per pick (1-60) of each class. |col_name |type | |:---------------------|:-------| |player_id |String | |draft_year |Int64 | |overall_pick |Int64 | |player_name |String | |proj_rookie_value |Float64 | |proj_rookie_value_p10 |Float64 | |proj_rookie_value_p90 |Float64 | |proj_soph_value |Float64 | |proj_soph_value_p10 |Float64 | |proj_soph_value_p90 |Float64 | |proj_rookie_min |Float64 | |proj_avail_pct |Float64 | |pro_tier |String | With `pre_draft_features=True` it adds the same college and EuroLeague columns as `nba_draft_model`. - `proj_avail_pct` falls back to 0.75 when availability has no row for the pick. - An empty or unpublished class returns the zero-row schema.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | stats.nba.com person id of the pick (string). |
-| `draft_year` | Int64 | Draft year (the June the class was picked). |
-| `overall_pick` | Int64 | Overall pick number, 1-60. |
-| `player_name` | String | Name of the pick as the draft history publishes it. |
-| `proj_rookie_value` | Float64 | Projected box value of the first NBA season the pick plays (not necessarily the season after the draft), from a pick curve fit on draft classes 2003-2015. Read it as a rank: it ran 35% low on 2016-2019 (bias -0.350, failing the 15% level gate), likely from era inflation of the value label. |
-| `proj_rookie_value_p10` | Float64 | Lower end of the 80% interval of proj_rookie_value (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.800) but around a center that runs low. |
-| `proj_rookie_value_p90` | Float64 | Upper end of the 80% interval of proj_rookie_value (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.800) but around a center that runs low. |
-| `proj_soph_value` | Float64 | Projected box value of the second NBA season the pick plays, from a pick curve rescaled by 1.0468 to the 2011-2015 classes (rank unchanged). Read it as a rank: it ran 27% low on 2016-2019 (bias -0.270, failing the 15% level gate; -0.303 before the rescale), likely from era inflation of the value label. |
-| `proj_soph_value_p10` | Float64 | Lower end of the 80% interval of proj_soph_value (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.800) but around a center that runs low. |
-| `proj_soph_value_p90` | Float64 | Upper end of the 80% interval of proj_soph_value (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.800) but around a center that runs low. |
-| `proj_rookie_min` | Float64 | Projected minutes in the first NBA season the pick plays, from a pick curve (floored at 0). |
-| `proj_avail_pct` | Float64 | Projected share of games available in the debut season, from nba_availability; 0.75 when it has no row for the pick. Never folded into the value columns. |
-| `pro_tier` | String | Pick band: lottery (1-14), first_round (15-30) or second_round (31-60). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `league` is not `"nba"`. |
-| `SeasonNotFoundError` | A draft year before 1996 (the draft release starts there). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba import nba_rookie_projection
-board = nba_rookie_projection(2019)
-print(board.sort("proj_rookie_value", descending=True).head())
-
-# Pipeline next step (one line)
-
-board.filter(pl.col("pro_tier") == "lottery")
-```
-
-### nba_spm {#nba_spm}
-
-`nba_spm(box_features: 'pl.DataFrame', coefficients: 'SpmCoefficients', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Apply fitted SPM coefficients to per-100 box features -> OSPM/DSPM/SPM.
-
-Applies a linear scoring rule:
-
-.. code-block:: text
-
-    ospm = X @ o_coef + o_intercept
-    dspm = X @ d_coef + d_intercept
-    spm  = ospm + dspm
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `box_features` | `DataFrame` |  | Per-player per-100 features. Must contain `player_id`, every column in `coefficients.feature_names`, `min`, and `gp`. |
-| `coefficients` | `SpmCoefficients` |  | A `SpmCoefficients` instance from `train_spm`. |
-| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame` instead of a `polars.DataFrame`. |
-
-**Returns**
-
-Per-player frame with columns `player_id` (Int64), `ospm` (Float64), `dspm` (Float64), `spm` (Float64), `min` (Float64), `gp` (Int64).
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `ospm` | Float64 |  |
-| `dspm` | Float64 |  |
-| `spm` | Float64 |  |
-| `min` | Float64 | Minutes played. |
-| `gp` | Int64 | Games played. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_spm
-ratings = nba_spm(box_feats, coef)
-print(ratings.sort("spm", descending=True).head())
-
-# Pipeline next step
-
-ratings.filter(pl.col("min") >= 500).sort("spm", descending=True)
 ```

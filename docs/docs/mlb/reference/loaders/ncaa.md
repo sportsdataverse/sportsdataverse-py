@@ -116,7 +116,7 @@ Release: [ncaa_baseball_rosters](https://github.com/sportsdataverse/sportsdatave
 | `height` | String | Height (feet and inches). |
 | `weight` | Int64 | Weight in pounds. |
 | `hometown` | String |  |
-| `high_school` | String |  |
+| `high_school` | String | High school the player attended, as listed on the roster (e.g., "East Ridge"); sometimes includes the city and state, and null when not reported. |
 | `games_played` | Int64 | Games played. |
 | `games_started` | Int64 | Games started. |
 | `season` | Int64 | Season year. |

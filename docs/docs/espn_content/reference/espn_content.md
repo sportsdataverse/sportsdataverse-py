@@ -34,42 +34,42 @@ Headlines for one league (limit, offset).
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 |  |
-| `now_id` | String |  |
-| `content_key` | String |  |
-| `data_source_identifier` | String |  |
-| `publishedkey` | String |  |
-| `type` | String |  |
-| `feed_display_type` | String |  |
-| `headline` | String |  |
-| `description` | String |  |
-| `title` | String |  |
-| `link_text` | String |  |
-| `categorized` | String |  |
-| `originally_posted` | String |  |
-| `last_modified` | String |  |
-| `published` | String |  |
-| `root` | String |  |
-| `section` | String |  |
-| `images` | String |  |
-| `related` | String |  |
-| `categories` | String |  |
-| `keywords` | String |  |
-| `story` | String |  |
-| `allow_amp` | Boolean |  |
-| `allow_ads` | Boolean |  |
-| `allow_comments` | Boolean |  |
-| `allow_commerce` | Boolean |  |
-| `allow_content_reactions` | Boolean |  |
-| `allow_search` | Boolean |  |
-| `byline` | String |  |
-| `is_live_blog` | Boolean |  |
-| `premium` | Boolean |  |
-| `links_api_self_href` | String |  |
-| `links_app_sportscenter_href` | String |  |
-| `links_mobile_href` | String |  |
-| `links_web_href` | String |  |
-| `video` | String |  |
+| `id` | Int64 | ESPN content id of the news story (e.g., 50115183). |
+| `now_id` | String | ESPN Now feed identifier for the story, formed as a prefix plus the story id (e.g., "1-50115183"). |
+| `content_key` | String | Composite content key combining the story id with version or type segments (e.g., "50115183-1-5-1"). |
+| `data_source_identifier` | String | Hexadecimal data-source identifier (DSI) ESPN assigns to the story (e.g., "c96c3917bcaa5"). |
+| `publishedkey` | String | Published key of the story as a string, typically matching its content id (e.g., "50115183"). |
+| `type` | String | Content type of the news item (e.g., "HeadlineNews"). |
+| `feed_display_type` | String | Display treatment the item uses in the news feed (e.g., "Default"). |
+| `headline` | String | Main headline of the story. |
+| `description` | String | Short summary or teaser text for the story. |
+| `title` | String | Title of the story, often identical to the headline. |
+| `link_text` | String | Alternate promotional text used when linking to the story, which can differ from the headline. |
+| `categorized` | String | UTC timestamp when the story was categorized, as an ISO 8601 string (e.g., "2026-10-06T06:26:42Z"). |
+| `originally_posted` | String | UTC timestamp when the story was first posted, as an ISO 8601 string. |
+| `last_modified` | String | UTC timestamp of the story's most recent modification, as an ISO 8601 string. |
+| `published` | String | UTC publication timestamp of the story, as an ISO 8601 string. |
+| `root` | String | Lowercase root site section of the story (e.g., "nfl"). |
+| `section` | String | Display name of the site section the story belongs to (e.g., "NFL"). |
+| `images` | String | JSON-encoded list of image nodes attached to the story, each with fields such as id, type, name, credit, height, width and URL. |
+| `related` | String | JSON-encoded list of related stories, each with fields such as id, headline, title, byline, images and links. |
+| `categories` | String | JSON-encoded list of category tags on the story, such as topic, league, team or athlete nodes with their ids and descriptions. |
+| `keywords` | String | JSON-encoded list of keyword strings tagged on the story (e.g., "news"). |
+| `story` | String | Full story body as HTML markup, including embedded player and team links. |
+| `allow_amp` | Boolean | Whether the story may be served as an AMP (Accelerated Mobile Pages) page. |
+| `allow_ads` | Boolean | Whether advertising may be shown alongside the story. |
+| `allow_comments` | Boolean | Whether reader comments are enabled on the story. |
+| `allow_commerce` | Boolean | Whether commerce or affiliate modules may appear with the story. |
+| `allow_content_reactions` | Boolean | Whether reader content reactions are enabled on the story. |
+| `allow_search` | Boolean | Whether the story is eligible to appear in search results. |
+| `byline` | String | Author credit for the story, as a name string. |
+| `is_live_blog` | Boolean | Whether the story is a live blog. |
+| `premium` | Boolean | Whether the story is premium (subscriber-only) content. |
+| `links_api_self_href` | String | URL of the story's resource in ESPN's content API. |
+| `links_app_sportscenter_href` | String | Deep link that opens the story in the ESPN SportsCenter app. |
+| `links_mobile_href` | String | URL of the story on ESPN's mobile site. |
+| `links_web_href` | String | URL of the story on ESPN's website. |
+| `video` | String | JSON-encoded list of video clips attached to the story, each with fields such as id, headline, description, links, plays and categories. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -110,31 +110,31 @@ Cross-sport headlines (limit, offset).
 | `now_id` | String | ESPN 'now' feed id. |
 | `content_key` | String | Internal content key. |
 | `data_source_identifier` | String | Source-system identifier. |
-| `publishedkey` | String |  |
+| `publishedkey` | String | Published-content key for the article, carried as a string; usually the same as the article id (e.g., "49778940"). |
 | `type` | String | Article type (Story, Media, HeadlineNews, etc.). |
-| `feed_display_type` | String |  |
+| `feed_display_type` | String | Display treatment the article uses in ESPN feeds (e.g., "Default"). |
 | `headline` | String | Article headline. |
 | `description` | String | Article summary/description. |
-| `title` | String |  |
-| `link_text` | String |  |
-| `categorized` | String |  |
-| `originally_posted` | String |  |
+| `title` | String | Article title as carried on the content record, often identical to the headline. |
+| `link_text` | String | Promotional link text used when the article is linked from other pages, which may differ from the headline. |
+| `categorized` | String | Timestamp (ISO 8601, UTC) recording when the article was categorized. |
+| `originally_posted` | String | Timestamp (ISO 8601) when the article was originally posted. |
 | `last_modified` | String | Last-modified timestamp (ISO 8601). |
 | `published` | String | Publish timestamp (ISO 8601). |
-| `root` | String |  |
-| `section` | String |  |
+| `root` | String | Lowercase root site section the article belongs to (e.g., "soccer"). |
+| `section` | String | Display name of the site section the article is filed under (e.g., "Soccer"). |
 | `images` | String | Article images (list, stringified). |
 | `categories` | String | Article categories (list, stringified). |
-| `keywords` | String |  |
-| `story` | String |  |
-| `allow_amp` | Boolean |  |
-| `allow_ads` | Boolean |  |
-| `allow_comments` | Boolean |  |
-| `allow_commerce` | Boolean |  |
-| `allow_content_reactions` | Boolean |  |
-| `allow_search` | Boolean |  |
+| `keywords` | String | Article keyword tags (list, stringified). |
+| `story` | String | Full article body as HTML markup, including inline placeholders such as photo tags. |
+| `allow_amp` | Boolean | Whether the article may be served as an AMP (Accelerated Mobile Pages) page. |
+| `allow_ads` | Boolean | Whether advertising may be shown alongside the article. |
+| `allow_comments` | Boolean | Whether reader comments are enabled on the article. |
+| `allow_commerce` | Boolean | Whether commerce placements are permitted on the article. |
+| `allow_content_reactions` | Boolean | Whether reader content reactions are enabled on the article. |
+| `allow_search` | Boolean | Whether the article is eligible to appear in search results. |
 | `byline` | String | Author byline string as published by ESPN. |
-| `is_live_blog` | Boolean |  |
+| `is_live_blog` | Boolean | Whether the article is a live blog. |
 | `premium` | Boolean | Whether the article is premium/paywalled. |
 | `links_api_self_href` | String | ESPN API canonical self-link for the article resource. |
 | `links_app_sportscenter_href` | String | SportsCenter app deep link. |
@@ -176,40 +176,40 @@ One story (same envelope, one headline).
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 |  |
-| `now_id` | String |  |
+| `id` | Int64 | ESPN content id of the story (e.g., 49778940). |
+| `now_id` | String | ESPN Now feed identifier for the story, formed as a prefix and the content id (e.g., "1-49778940"). |
 | `content_key` | String |  |
 | `data_source_identifier` | String |  |
-| `publishedkey` | String |  |
-| `type` | String |  |
-| `feed_display_type` | String |  |
-| `headline` | String |  |
-| `description` | String |  |
-| `title` | String |  |
-| `link_text` | String |  |
-| `categorized` | String |  |
-| `originally_posted` | String |  |
-| `last_modified` | String |  |
-| `published` | String |  |
-| `root` | String |  |
-| `section` | String |  |
-| `images` | String |  |
-| `categories` | String |  |
-| `keywords` | String |  |
-| `story` | String |  |
-| `allow_amp` | Boolean |  |
-| `allow_ads` | Boolean |  |
-| `allow_comments` | Boolean |  |
-| `allow_commerce` | Boolean |  |
-| `allow_content_reactions` | Boolean |  |
-| `allow_search` | Boolean |  |
-| `byline` | String |  |
-| `is_live_blog` | Boolean |  |
-| `premium` | Boolean |  |
-| `links_api_self_href` | String |  |
-| `links_app_sportscenter_href` | String |  |
-| `links_mobile_href` | String |  |
-| `links_web_href` | String |  |
+| `publishedkey` | String | Published-content key of the story, carried as a string (e.g., "49778940"). |
+| `type` | String | Content type of the item (e.g., "Story"). |
+| `feed_display_type` | String | Display treatment the item gets in news feeds (e.g., "Default"). |
+| `headline` | String | Main headline of the story. |
+| `description` | String | Short summary or teaser text for the story. |
+| `title` | String | Title of the story, often identical to the headline. |
+| `link_text` | String | Text used when linking to the story, which can differ from the headline. |
+| `categorized` | String | UTC timestamp, in ISO 8601 form, when the story was categorized in the content system. |
+| `originally_posted` | String | UTC timestamp, in ISO 8601 form, of the story's original posting date. |
+| `last_modified` | String | UTC timestamp, in ISO 8601 form, when the story was last modified. |
+| `published` | String | UTC timestamp, in ISO 8601 form, when the story was published. |
+| `root` | String | Root sport path of the story (e.g., "soccer"). |
+| `section` | String | Site section the story belongs to (e.g., "Soccer"). |
+| `images` | String | JSON-encoded list of image nodes for the story, each with id, type, name, credit, height, width and URL. |
+| `categories` | String | JSON-encoded list of category tags (league, team, topic) attached to the story, with ids, descriptions and links. |
+| `keywords` | String | JSON-encoded list of keyword strings tagged on the story. |
+| `story` | String | Full HTML body of the story, including inline placeholder tags such as <photo1>. |
+| `allow_amp` | Boolean | Whether the story may be served as an AMP page. |
+| `allow_ads` | Boolean | Whether ads may be shown alongside the story. |
+| `allow_comments` | Boolean | Whether user comments are enabled on the story. |
+| `allow_commerce` | Boolean | Whether commerce or affiliate content is allowed on the story. |
+| `allow_content_reactions` | Boolean | Whether user content reactions are enabled on the story. |
+| `allow_search` | Boolean | Whether the story is eligible to appear in search. |
+| `byline` | String | Author credit of the story (e.g., "Chris Wright"). |
+| `is_live_blog` | Boolean | Whether the story is a live blog. |
+| `premium` | Boolean | Whether the story is premium (subscriber-only) content. |
+| `links_api_self_href` | String | URL of the story's own resource in ESPN's content API. |
+| `links_app_sportscenter_href` | String | SportsCenter app deep link that opens the story. |
+| `links_mobile_href` | String | URL of the story on ESPN's mobile site. |
+| `links_web_href` | String | URL of the story on ESPN's website. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

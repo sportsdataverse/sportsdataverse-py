@@ -467,8 +467,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `period` | String | Period of the game (1-4 quarters; 5+ for OT). |
-| `left_team` | String |  |
-| `right_team` | String |  |
+| `left_team` | String | Abbreviation of the team shown in the left column of the period's play list, taken from the period group's leftTeamAbbr. |
+| `right_team` | String | Abbreviation of the team shown in the right column of the period's play list, taken from the period group's rightTeamAbbr. |
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
@@ -579,21 +579,21 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `section` | String |  |
-| `eastern` | String |  |
-| `v1` | String |  |
+| `section` | String | Title of the standings section the row's table was listed under in the feed. |
+| `eastern` | String | Rank cell from the first column of the Eastern Conference table: the team's place in the conference, as text (e.g., "1"). The column is named after that table's header, so it is null on rows from the other conference. |
+| `v1` | String | Team name cell from the table's second column (e.g., "Dream"); the feed gives that column no header, so it is named by its position. |
 | `w_l` | String | W l. |
 | `pct` | String | Win percentage. |
 | `gb` | String | Games behind the conference leader. |
 | `pf` | String | Personal fouls. |
-| `pa` | String |  |
+| `pa` | String | Average points the team has allowed per game, as display text (e.g., "86.0"); null on rows from tables without a PA column. |
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `conf` | String | character. |
 | `l10` | String | L10. |
 | `strk` | String | Current streak. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
-| `western` | String |  |
+| `western` | String | Rank cell from the first column of the Western Conference table: the team's place in the conference, as text (e.g., "1"). The column is named after that table's header, so it is null on rows from the other conference. |
 
 **Raises**
 
@@ -692,7 +692,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `position_group` | String |  |
+| `position_group` | String | Label of the Fox roster group the player is listed under. It is the group's title, or the first column header of the group's table when the group has no title. |
 | `player` | String | Player name. |
 | `pos` | String | Position. |
 | `age` | String | Player age (in years). |
@@ -738,7 +738,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | Unique team identifier. |
 | `category` | String | Category label. |
 | `stat` | String | Stat. |
-| `stat_abbreviation` | String |  |
+| `stat_abbreviation` | String | Short abbreviation Fox shows for the leader's stat, taken from the leader entry's statAbbreviation field; null when the feed omits it. |
 | `player` | String | Player name. |
 | `value` | String | Numeric or string value field. |
 

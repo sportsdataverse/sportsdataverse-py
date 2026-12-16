@@ -31,7 +31,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `stat_group` | String | Stat group name ("forwards","defenses","goalies"). |
 | `player` | String | Penalized player name. |
 | `athlete_id` | String | ESPN athlete identifier (echoed from arg). |
-| `stat` | String |  |
+| `stat` | String | Stat name taken from the boxscore table's column header after the first, lowercased with runs of non-word characters replaced by underscores (an empty header becomes "v"). Pairs with `value` to give one stat per row. |
 | `value` | String | Leader stat numeric value. |
 
 **Example**
@@ -137,7 +137,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `content_uri` | String | Fox content URI of the league entity (e.g., 'hockey/nhl/league/1'); entity_id is its trailing number. |
 | `content_type` | String | Fox entity type of the header payload; always 'league' for the league header. |
 | `color` | String | Primary color hex. |
-| `logo_url` | String |  |
+| `logo_url` | String | URL of the league logo image returned in the league header. |
 | `image_alt_text` | String | Image alt text Fox ships with the header, the full league name (e.g., 'National Hockey League'). |
 | `rank` | String | Rank of the streak. |
 | `details` | String | Odds detail string (e.g. "DET -185"). |
@@ -335,9 +335,9 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `eastern_conference` | String | First-column cell of Fox's EASTERN CONFERENCE tables (CONFERENCE and PRESEASON sections), whose header text names this column; all null in the sampled preseason data, where Fox left that cell blank. |
 | `v1` | String | Team nickname (e.g., 'Bruins'), from the standings table's unlabeled second column. |
 | `w_l_otl` | String | Record as a 'W-L-OTL' string (wins-losses-overtime losses); '0-0-0' for every team in the sampled preseason data. |
-| `pts` | String |  |
-| `gp` | String |  |
-| `row` | String |  |
+| `pts` | String | Standings points (PTS column), as a string. |
+| `gp` | String | Games played (GP column), as a string. |
+| `row` | String | Regulation plus overtime wins (ROW column), a standings tiebreaker that excludes shootout wins, as a string. |
 | `sow` | String | Shootout wins (SOW column), as a string; '0' for every team in the sampled preseason data. |
 | `sol` | String | Shootout losses (SOL column), as a string; '0' for every team in the sampled preseason data. |
 | `gf` | String | Goals for (GF column), as a string; '0' for every team in the sampled preseason data. |
@@ -345,8 +345,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `gd` | String | Goal differential (GD column), as a string; '0' for every team in the sampled preseason data. |
 | `home` | String | Whether the player's team was home. |
 | `away` | String | Away team shots in the period. |
-| `l10` | String |  |
-| `strk` | String |  |
+| `l10` | String | The team's record over its last 10 games (L10 column), as a string. |
+| `strk` | String | The team's current win or loss streak (STRK column), as a string. |
 | `entity_id` | String | Fox id of the row's linked team as a string: the trailing number of the row's entityLink contentUri. |
 | `western_conference` | String | First-column cell of Fox's WESTERN CONFERENCE tables (CONFERENCE and PRESEASON sections), whose header text names this column; all null in the sampled preseason data, where Fox left that cell blank. |
 | `east_atlantic` | String | First-column cell of Fox's 'EAST, ATLANTIC' division tables (DIVISION and WILD CARD sections), whose header text names this column; all null in the sampled preseason data, where Fox left that cell blank. |
@@ -444,14 +444,14 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `period` | String | Period number. |
-| `left_team` | String |  |
-| `right_team` | String |  |
+| `left_team` | String | Abbreviation of the team shown in the left column of the play-by-play for this period, repeated on every play in the period. Taken from the feed's period group. |
+| `right_team` | String | Abbreviation of the team shown in the right column of the play-by-play for this period, repeated on every play in the period. Taken from the feed's period group. |
 | `play_id` | String | ESPN play id (echoed from arg). |
 | `clock` | String | Game clock time remaining (MM:SS). |
 | `team` | String | Team name. |
 | `left_score_change` | Boolean |  |
 | `right_score_change` | Boolean |  |
-| `play_text` | String |  |
+| `play_text` | String | Free-text description of the play as written in the play-by-play feed. |
 
 **Example**
 
@@ -549,29 +549,29 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `section` | String |  |
-| `eastern_conference` | String |  |
-| `v1` | String |  |
-| `w_l_otl` | String |  |
-| `pts` | String |  |
-| `gp` | String |  |
-| `row` | String |  |
-| `sow` | String |  |
-| `sol` | String |  |
-| `gf` | String |  |
+| `section` | String | Title of the Fox standings section the row came from, copied from the section's title field. |
+| `eastern_conference` | String | Rank cell from the first column of the Eastern Conference table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `v1` | String | Team name cell from the table's second column; the feed gives that column no header, so it is named by its position. |
+| `w_l_otl` | String | Team record as a text string of wins, regulation losses and overtime losses. |
+| `pts` | String | Standings points earned by the team, as text. |
+| `gp` | String | Games played by the team, as text. |
+| `row` | String | Regulation plus overtime wins (ROW), a standings tiebreaker, as text. |
+| `sow` | String | Shootout wins, as text. |
+| `sol` | String | Shootout losses, as text. |
+| `gf` | String | Goals scored by the team (goals for), as text. |
 | `ga` | String | Goals against (goalies). |
-| `gd` | String |  |
+| `gd` | String | Goal differential (goals for minus goals against), as text. |
 | `home` | String | Whether the player's team was home. |
 | `away` | String | Away team shots in the period. |
-| `l10` | String |  |
-| `strk` | String |  |
+| `l10` | String | Team record over its last 10 games, as a text string. |
+| `strk` | String | Team's current win or loss streak, as text. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
-| `western_conference` | String |  |
-| `east_atlantic` | String |  |
-| `east_metropolitan` | String |  |
-| `west_central` | String |  |
-| `west_pacific` | String |  |
-| `wild_card` | String |  |
+| `western_conference` | String | Rank cell from the first column of the Western Conference table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `east_atlantic` | String | Rank cell from the first column of the East Atlantic table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `east_metropolitan` | String | Rank cell from the first column of the East Metropolitan table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `west_central` | String | Rank cell from the first column of the West Central table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `west_pacific` | String | Rank cell from the first column of the West Pacific table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `wild_card` | String | Rank cell from the first column of the Wild Card table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
 
 **Example**
 
@@ -605,8 +605,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `category` | String | Stat leader category. |
 | `game_id` | String | Unique game identifier. |
 | `game_date` | String | Game date. |
-| `opponent` | String |  |
-| `stat` | String |  |
+| `opponent` | String | Opponent cell of the game row as displayed in the Fox game-log table (the second column, after the date), kept as display text. |
+| `stat` | String | Stat name from the game-log table's column header, lowercased with non-word characters replaced by underscores; a header repeated within one table gets a numeric suffix such as "_2". |
 | `value` | String | Leader stat numeric value. |
 
 **Example**
@@ -694,8 +694,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
 | `category` | String | Stat leader category. |
-| `stat` | String |  |
-| `stat_abbreviation` | String |  |
+| `stat` | String | Display title of the leader stat within its category section, taken from the Fox leader entry's title. |
+| `stat_abbreviation` | String | Short abbreviation of the leader stat as Fox labels it (the leader entry's statAbbreviation), e.g. a column-header code for the stat. |
 | `player` | String | Penalized player name. |
 | `value` | String | Leader stat numeric value. |
 
@@ -728,7 +728,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `content_type` | String | Fox entity type of the nav item; always 'team' in sampled data. |
 | `web_url` | String | Site-relative foxsports.com path of the team page (e.g., '/nhl/detroit-red-wings-team'). |
 | `color` | String | Primary color hex. |
-| `logo_url` | String |  |
+| `logo_url` | String | URL of the team's logo image as listed in the Fox Sports team navigation. |
 
 **Example**
 

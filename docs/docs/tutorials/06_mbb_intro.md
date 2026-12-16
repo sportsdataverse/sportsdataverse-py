@@ -53,7 +53,7 @@ no live API). Click any name for the full reference.
 | [`fox_mbb_team_roster`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_team_roster) | Fox roster for a team | 🦊 Fox |
 | [`espn_mbb_team_schedule`](../mbb/reference/site/team.md#espn_mbb_team_schedule) | One team's full season schedule | 🟥 ESPN ⭐ |
 | [`espn_mbb_conferences`](../mbb/reference/site/other.md#espn_mbb_conferences) | Conference / group catalog | 🟥 ESPN ⭐ |
-| [`load_mbb_schedule`](../mbb/reference/loaders/other.md#load_mbb_schedule) | Whole-season schedule parquet | 📦 loader |
+| [`load_mbb_schedule`](../mbb/reference/loaders/schedule.md#load_mbb_schedule) | Whole-season schedule parquet | 📦 loader |
 | [`load_mbb_player_boxscore`](../mbb/reference/loaders/player.md#load_mbb_player_boxscore) | Season player box scores | 📦 loader |
 | [`load_mbb_team_boxscore`](../mbb/reference/loaders/team.md#load_mbb_team_boxscore) | Season team box scores | 📦 loader |
 | [`load_mbb_pbp`](../mbb/reference/loaders/other.md#load_mbb_pbp) | Season play-by-play parquet | 📦 loader |

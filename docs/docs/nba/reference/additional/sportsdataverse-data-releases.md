@@ -587,28 +587,28 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `l` | Int64 | Losses. |
 | `w_pct` | Float64 | Wins percentage (0-1 decimal). |
 | `min` | Float64 | Minutes played. |
-| `e_off_rating` | Float64 |  |
-| `off_rating` | Float64 |  |
+| `e_off_rating` | Float64 | Estimated offensive rating: the team's points scored per 100 possessions while the player is on the floor, from stats.nba.com's estimated-possession method. |
+| `off_rating` | Float64 | Offensive rating: the team's points scored per 100 possessions while the player is on the floor. |
 | `sp_work_off_rating` | Float64 |  |
-| `e_def_rating` | Float64 |  |
-| `def_rating` | Float64 |  |
+| `e_def_rating` | Float64 | Estimated defensive rating: points allowed per 100 possessions while the player is on the floor, from stats.nba.com's estimated-possession method. |
+| `def_rating` | Float64 | Defensive rating: points allowed per 100 possessions while the player is on the floor. |
 | `sp_work_def_rating` | Float64 |  |
-| `e_net_rating` | Float64 |  |
+| `e_net_rating` | Float64 | Estimated net rating: estimated offensive rating minus estimated defensive rating, in points per 100 possessions. |
 | `net_rating` | Float64 | Net rating (off rating - def rating). |
 | `sp_work_net_rating` | Float64 |  |
 | `ast_pct` | Float64 | Assist percentage. |
-| `ast_to` | Float64 |  |
-| `ast_ratio` | Float64 |  |
-| `oreb_pct` | Float64 |  |
-| `dreb_pct` | Float64 |  |
-| `reb_pct` | Float64 |  |
-| `tm_tov_pct` | Float64 |  |
-| `e_tov_pct` | Float64 |  |
-| `efg_pct` | Float64 |  |
+| `ast_to` | Float64 | Assist-to-turnover ratio: the player's assists divided by turnovers. |
+| `ast_ratio` | Float64 | Assist ratio: assists per 100 possessions the player uses. |
+| `oreb_pct` | Float64 | Offensive rebound percentage: share of available offensive rebounds the player grabbed while on the floor. |
+| `dreb_pct` | Float64 | Defensive rebound percentage: share of available defensive rebounds the player grabbed while on the floor. |
+| `reb_pct` | Float64 | Total rebound percentage: share of all available rebounds the player grabbed while on the floor. |
+| `tm_tov_pct` | Float64 | Turnover ratio: the player's turnovers per 100 plays used, on a 0-100 scale (9.7 means 9.7 per 100, not 0.097). |
+| `e_tov_pct` | Float64 | Estimated turnover percentage, computed with stats.nba.com's estimated-possession method, on a 0-100 scale like tm_tov_pct. |
+| `efg_pct` | Float64 | Effective field-goal percentage, (FGM + 0.5 x 3PM) / FGA, crediting the extra value of three-pointers. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `usg_pct` | Float64 |  |
-| `e_usg_pct` | Float64 |  |
-| `e_pace` | Float64 |  |
+| `usg_pct` | Float64 | Usage percentage: share of team plays the player used (shots, free-throw trips, turnovers) while on the floor. |
+| `e_usg_pct` | Float64 | Estimated usage percentage, computed with stats.nba.com's estimated-possession method. |
+| `e_pace` | Float64 | Estimated pace: possessions per 48 minutes while the player is on the floor, from the estimated-possession method. |
 | `pace` | Float64 | Possessions per 48 minutes. |
 | `pace_per40` | Float64 | Pace per40. |
 | `sp_work_pace` | Float64 |  |
@@ -616,49 +616,49 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `poss` | Int64 | Poss. |
 | `fgm` | Int64 | Field goals made. |
 | `fga` | Int64 | Field goal attempts. |
-| `fgm_pg` | Float64 |  |
-| `fga_pg` | Float64 |  |
+| `fgm_pg` | Float64 | Field goals made per game. |
+| `fga_pg` | Float64 | Field goals attempted per game. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `gp_rank` | Int64 |  |
-| `w_rank` | Int64 |  |
-| `l_rank` | Int64 |  |
-| `w_pct_rank` | Int64 |  |
-| `min_rank` | Int64 |  |
-| `e_off_rating_rank` | Int64 |  |
-| `off_rating_rank` | Int64 |  |
+| `gp_rank` | Int64 | Rank of the player's games played among all players in the season's frame. |
+| `w_rank` | Int64 | Rank of the player's wins (games won while appearing) among all players in the season's frame. |
+| `l_rank` | Int64 | Rank of the player's losses (games lost while appearing) among all players in the season's frame. |
+| `w_pct_rank` | Int64 | Rank of the player's win percentage among all players in the season's frame. |
+| `min_rank` | Int64 | Rank of the player's minutes among all players in the season's frame. |
+| `e_off_rating_rank` | Int64 | Rank of the player's estimated offensive rating among all players in the season's frame. |
+| `off_rating_rank` | Int64 | Rank of the player's offensive rating among all players in the season's frame. |
 | `sp_work_off_rating_rank` | Int64 |  |
-| `e_def_rating_rank` | Int64 |  |
-| `def_rating_rank` | Int64 |  |
+| `e_def_rating_rank` | Int64 | Rank of the player's estimated defensive rating among all players in the season's frame. |
+| `def_rating_rank` | Int64 | Rank of the player's defensive rating among all players in the season's frame. |
 | `sp_work_def_rating_rank` | Int64 |  |
-| `e_net_rating_rank` | Int64 |  |
-| `net_rating_rank` | Int64 |  |
+| `e_net_rating_rank` | Int64 | Rank of the player's estimated net rating among all players in the season's frame. |
+| `net_rating_rank` | Int64 | Rank of the player's net rating among all players in the season's frame. |
 | `sp_work_net_rating_rank` | Int64 |  |
-| `ast_pct_rank` | Int64 |  |
-| `ast_to_rank` | Int64 |  |
-| `ast_ratio_rank` | Int64 |  |
-| `oreb_pct_rank` | Int64 |  |
-| `dreb_pct_rank` | Int64 |  |
-| `reb_pct_rank` | Int64 |  |
-| `tm_tov_pct_rank` | Int64 |  |
-| `e_tov_pct_rank` | Int64 |  |
-| `efg_pct_rank` | Int64 |  |
-| `ts_pct_rank` | Int64 |  |
-| `usg_pct_rank` | Int64 |  |
-| `e_usg_pct_rank` | Int64 |  |
-| `e_pace_rank` | Int64 |  |
-| `pace_rank` | Int64 |  |
+| `ast_pct_rank` | Int64 | Rank of the player's assist percentage among all players in the season's frame. |
+| `ast_to_rank` | Int64 | Rank of the player's assist-to-turnover ratio among all players in the season's frame. |
+| `ast_ratio_rank` | Int64 | Rank of the player's assist ratio among all players in the season's frame. |
+| `oreb_pct_rank` | Int64 | Rank of the player's offensive rebound percentage among all players in the season's frame. |
+| `dreb_pct_rank` | Int64 | Rank of the player's defensive rebound percentage among all players in the season's frame. |
+| `reb_pct_rank` | Int64 | Rank of the player's total rebound percentage among all players in the season's frame. |
+| `tm_tov_pct_rank` | Int64 | Rank of the player's turnover percentage among all players in the season's frame. |
+| `e_tov_pct_rank` | Int64 | Rank of the player's estimated turnover percentage among all players in the season's frame. |
+| `efg_pct_rank` | Int64 | Rank of the player's effective field-goal percentage among all players in the season's frame. |
+| `ts_pct_rank` | Int64 | Rank of the player's true-shooting percentage among all players in the season's frame. |
+| `usg_pct_rank` | Int64 | Rank of the player's usage percentage among all players in the season's frame. |
+| `e_usg_pct_rank` | Int64 | Rank of the player's estimated usage percentage among all players in the season's frame. |
+| `e_pace_rank` | Int64 | Rank of the player's estimated pace among all players in the season's frame. |
+| `pace_rank` | Int64 | Rank of the player's pace among all players in the season's frame. |
 | `sp_work_pace_rank` | Int64 |  |
-| `pie_rank` | Int64 |  |
-| `fgm_rank` | Int64 |  |
-| `fga_rank` | Int64 |  |
-| `fgm_pg_rank` | Int64 |  |
-| `fga_pg_rank` | Int64 |  |
-| `fg_pct_rank` | Int64 |  |
+| `pie_rank` | Int64 | Rank of the player's Player Impact Estimate (PIE) among all players in the season's frame. |
+| `fgm_rank` | Int64 | Rank of the player's field goals made among all players in the season's frame. |
+| `fga_rank` | Int64 | Rank of the player's field goals attempted among all players in the season's frame. |
+| `fgm_pg_rank` | Int64 | Rank of the player's field goals made per game among all players in the season's frame. |
+| `fga_pg_rank` | Int64 | Rank of the player's field goals attempted per game among all players in the season's frame. |
+| `fg_pct_rank` | Int64 | Rank of the player's field-goal percentage among all players in the season's frame. |
 | `team_count` | Int64 |  |
 | `season` | Int64 | Season year. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `per_mode` | String |  |
+| `per_mode` | String | Per-mode aggregation setting the stats were requested with, such as season totals versus per-game averages. |
 
 **Raises**
 

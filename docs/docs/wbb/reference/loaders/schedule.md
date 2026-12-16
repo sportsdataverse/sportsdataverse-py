@@ -21,7 +21,7 @@ Release: [espn_womens_college_basketball_schedules](https://github.com/sportsdat
 | `time_valid` | Boolean | Time valid. |
 | `neutral_site` | Boolean | Neutral site. |
 | `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean |  |
+| `play_by_play_available` | Boolean | ESPN's flag indicating whether play-by-play data is available for the game, passed through from the schedule feed. |
 | `recent` | Boolean | Recent. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
 | `broadcast` | String | Broadcast information string. |
@@ -94,7 +94,7 @@ Release: [espn_womens_college_basketball_schedules](https://github.com/sportsdat
 | `groups_short_name` | String | Groups short name. |
 | `groups_is_conference` | Boolean | Groups is conference. |
 | `game_json` | Boolean |  |
-| `game_json_url` | String |  |
+| `game_json_url` | String | raw.githubusercontent.com URL of the game's JSON payload in the wehoop-wbb raw repository; null for games without one. |
 | `has_game_json` | Boolean | Whether the raw game JSON payload exists in the raw store for this game. |
 | `game_json_raw_url` | String | raw.githubusercontent.com URL of the game's raw JSON payload in wehoop-wbb-raw. |
 | `game_rosters_json_url` | String | raw.githubusercontent.com URL of the game's rosters JSON payload in wehoop-wbb-raw. |

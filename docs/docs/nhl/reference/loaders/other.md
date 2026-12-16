@@ -78,7 +78,7 @@ Release: [nhl_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `venue` | String | Venue where the game was played. |
 | `series_letter` | String | Playoff series identifier letter, populated only for postseason games (88 of 1,400 rows in 2024) and null for the regular season. |
 | `playoff_round` | Int32 | Playoff round identifier. |
-| `series_game_number` | Int32 |  |
+| `series_game_number` | Int32 | Game number within the playoff series (e.g., 7 for a Game 7), populated only for postseason games and null for all other games. |
 | `season` | Int32 | Season year (echoed from arg). |
 | `game_json` | Boolean | Whether processed game JSON is available. |
 | `game_json_url` | String | URL to the processed game JSON. |
@@ -476,7 +476,7 @@ Release: [nhl_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `venue` | String | Venue where the game was played. |
 | `series_letter` | String | NHL API letter code identifying the playoff series the game belongs to (null for regular-season games). |
 | `playoff_round` | Int32 | Playoff round identifier. |
-| `series_game_number` | Int32 |  |
+| `series_game_number` | Int32 | Game number within the playoff series (e.g., 4 for Game 4); null for non-playoff games. |
 | `season` | Int32 | Season year (echoed from arg). |
 | `game_json` | Boolean | Whether processed game JSON is available. |
 | `game_json_url` | String | URL to the processed game JSON. |

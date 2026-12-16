@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_net"
-sidebar_label: "Models and calculators: AssistEvent–build_net"
+title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb"
+sidebar_label: "Models and calculators: AssistEvent–build_mbb"
 sidebar_position: 13
-description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_net — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_net
+# Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb
 
 ### AssistEvent {#AssistEvent}
 
@@ -840,7 +840,7 @@ One row per (season, team_id): `season, team_id, adj_tempo`. Empty input returns
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_tempo` | Float64 |  |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes for the team-season. It is solved iteratively from each game's possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo. |
 
 **Example**
 
@@ -1358,8 +1358,8 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `athlete_name_2` | String |  |
 | `athlete_name_3` | String |  |
 | `media_id` | String | Media identifier (video / image). |
-| `pregame_home_prob` | Float64 |  |
-| `home_win_prob` | Float64 |  |
+| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
+| `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model from the score, clock and possession state, anchored on pregame_home_prob. |
 
 **Example**
 
@@ -1367,42 +1367,4 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 from sportsdataverse.mbb import build_mbb_season_wp
 wp = build_mbb_season_wp(2024)
 wp.select("game_id", "game_play_number", "home_win_prob").head()
-```
-
-### build_net_points {#build_net_points}
-
-`build_net_points(player_rapm_and_poss_pct: 'LineupStatSet', ortg: 'ORtgDiagnostics', drtg: 'DRtgDiagnostics', avg_eff: 'float', scale_type: "Literal['T%', 'P%', '/G']", num_games: 'float' = 1, missing_game_adjustment: 'float' = 1) -> 'NetPoints'`
-
-Decompose ORtg/DRtg + RAPM into a Net-Points-like breakdown.
-
-Faithful port of `RatingUtils.buildNetPoints` (`RatingUtils.ts:1036-1234`).
-Genuinely public upstream (called from `buildLeaderboards.ts`,
-`PlayerImpactBreakdownTable.tsx`, and `ImpactBreakdownUtils.ts`), so
-this port is public too.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `player_rapm_and_poss_pct` | `LineupStatSet` |  | The player's stat dict -- reads `off_team_poss_pct`/`def_team_poss_pct` (nullish-coalesced to `0.0`, see `_nullish`) and, when present, `off_adj_rapm`/`def_adj_rapm` (each a `{"value": float}` "Statistic"-shaped field) for the RAPM "with-or-without-you" (WOWY) deltas. |
-| `ortg` | `ORtgDiagnostics` |  | An `ORtgDiagnostics` dict from `build_o_rtg` (`calc_diags=True`), typically with `adjPtsFactor`/ `adjPossFactor` overridden from their `1` default by a missing-possession correction. |
-| `drtg` | `DRtgDiagnostics` |  | A `DRtgDiagnostics` dict from `build_d_rtg` (`calc_diags=True`). If it carries an `onBallDiags` key (this port's `build_d_rtg` never sets one -- see the module docstring's deferred-work note), the on-ball-adjusted branch is used instead of the base `dRtg`/`adjDRtgPlus`. |
-| `avg_eff` | `float` |  | League/context average efficiency. |
-| `scale_type` | `Literal['T%', 'P%', '/G']` |  | `"T%"` (scale by on-floor team-possession share, `avgEff`-adjusted possession count), `"P%"` (scale to 100 possessions), or `"/G"` (scale to per-game). |
-| `num_games` | `float` | `1` | Divisor for the `"/G"` scale type. Default `1`. |
-| `missing_game_adjustment` | `float` | `1` | Multiplier folded into the `"T%"` scale factor for imputed-missing-games correction. Default `1`. |
-
-**Returns**
-
-A `NetPoints` dict -- 20 keys, plus an optional `defNetPtsIndiv` 21st key present only when `drtg["onBallDiags"]` is set (TS-verbatim key names throughout).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ratings import build_o_rtg, build_d_rtg, build_net_points
-
-_, _, _, _, o_diags = build_o_rtg(player, {}, {}, 100.0, True, False)
-_, _, _, _, d_diags = build_d_rtg(player, 100.0, True, False)
-net_pts = build_net_points(player, o_diags, d_diags, 100.0, "T%")
-print(net_pts["offNetPts"], net_pts["defNetPts"])
 ```

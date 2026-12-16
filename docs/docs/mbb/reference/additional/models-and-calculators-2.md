@@ -1,10 +1,48 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting"
-sidebar_label: "Models and calculators: build_o–mbb_recruiting"
+title: "Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_pregame"
+sidebar_label: "Models and calculators: build_net–mbb_pregame"
 sidebar_position: 14
-description: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_pregame — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting
+# Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_pregame
+
+### build_net_points {#build_net_points}
+
+`build_net_points(player_rapm_and_poss_pct: 'LineupStatSet', ortg: 'ORtgDiagnostics', drtg: 'DRtgDiagnostics', avg_eff: 'float', scale_type: "Literal['T%', 'P%', '/G']", num_games: 'float' = 1, missing_game_adjustment: 'float' = 1) -> 'NetPoints'`
+
+Decompose ORtg/DRtg + RAPM into a Net-Points-like breakdown.
+
+Faithful port of `RatingUtils.buildNetPoints` (`RatingUtils.ts:1036-1234`).
+Genuinely public upstream (called from `buildLeaderboards.ts`,
+`PlayerImpactBreakdownTable.tsx`, and `ImpactBreakdownUtils.ts`), so
+this port is public too.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_rapm_and_poss_pct` | `LineupStatSet` |  | The player's stat dict -- reads `off_team_poss_pct`/`def_team_poss_pct` (nullish-coalesced to `0.0`, see `_nullish`) and, when present, `off_adj_rapm`/`def_adj_rapm` (each a `{"value": float}` "Statistic"-shaped field) for the RAPM "with-or-without-you" (WOWY) deltas. |
+| `ortg` | `ORtgDiagnostics` |  | An `ORtgDiagnostics` dict from `build_o_rtg` (`calc_diags=True`), typically with `adjPtsFactor`/ `adjPossFactor` overridden from their `1` default by a missing-possession correction. |
+| `drtg` | `DRtgDiagnostics` |  | A `DRtgDiagnostics` dict from `build_d_rtg` (`calc_diags=True`). If it carries an `onBallDiags` key (this port's `build_d_rtg` never sets one -- see the module docstring's deferred-work note), the on-ball-adjusted branch is used instead of the base `dRtg`/`adjDRtgPlus`. |
+| `avg_eff` | `float` |  | League/context average efficiency. |
+| `scale_type` | `Literal['T%', 'P%', '/G']` |  | `"T%"` (scale by on-floor team-possession share, `avgEff`-adjusted possession count), `"P%"` (scale to 100 possessions), or `"/G"` (scale to per-game). |
+| `num_games` | `float` | `1` | Divisor for the `"/G"` scale type. Default `1`. |
+| `missing_game_adjustment` | `float` | `1` | Multiplier folded into the `"T%"` scale factor for imputed-missing-games correction. Default `1`. |
+
+**Returns**
+
+A `NetPoints` dict -- 20 keys, plus an optional `defNetPtsIndiv` 21st key present only when `drtg["onBallDiags"]` is set (TS-verbatim key names throughout).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ratings import build_o_rtg, build_d_rtg, build_net_points
+
+_, _, _, _, o_diags = build_o_rtg(player, {}, {}, 100.0, True, False)
+_, _, _, _, d_diags = build_d_rtg(player, 100.0, True, False)
+net_pts = build_net_points(player, o_diags, d_diags, 100.0, "T%")
+print(net_pts["offNetPts"], net_pts["defNetPts"])
+```
 
 ### build_o_rtg {#build_o_rtg}
 
@@ -696,10 +734,10 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 
 | col_name | type | description |
 |---|---|---|
-| `score_diff` | Float64 |  |
+| `score_diff` | Float64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
 | `sec_left` | Float64 |  |
 | `sqrt_sec_left` | Float64 |  |
-| `pregame_logit` | Float64 |  |
+| `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
@@ -1056,9 +1094,9 @@ One row per (player_id, season, team_id): `player_id:Utf8, player, season, team_
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
 | `min` | Float64 | Minutes played. |
-| `box_obpm` | Float64 |  |
-| `box_dbpm` | Float64 |  |
-| `box_bpm` | Float64 |  |
+| `box_obpm` | Float64 | Offensive box Plus/Minus: estimated points per 100 possessions the player adds on offense above league average. It is computed from the player's season per-100 box-score rates scored through bundled coefficients, then shifted by a uniform team constant. That constant makes the team's minutes-weighted player scores sum to its adjusted offensive efficiency above the season mean. |
+| `box_dbpm` | Float64 | Defensive box Plus/Minus: estimated points per 100 possessions the player saves on defense relative to league average, with positive meaning better defense. It is the player's box-score-model score plus a team constant. That constant makes the minutes-weighted team sum equal the team's adjusted defensive efficiency edge over the season mean. |
+| `box_bpm` | Float64 | Total box Plus/Minus: the sum of box_obpm and box_dbpm, in points per 100 possessions above league average (positive = good). Rows are sorted by this value within each season. |
 
 **Example**
 
@@ -1143,9 +1181,9 @@ One row per qualifying player-season: `player_id:Utf8, player, season, team_id:U
 | `player` | String | Player name. |
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `draft_prob` | Float64 |  |
-| `projected_pick` | Float64 |  |
-| `pro_tier` | String |  |
+| `draft_prob` | Float64 | Modeled probability (0 to 1) that the player is selected in the draft immediately following this college season, from a logistic model on the player's season box-score profile. |
+| `projected_pick` | Float64 | Expected overall draft pick conditional on being drafted, floored at 1; lower is better. |
+| `pro_tier` | String | Projected professional tier label, assigned by bucketing projected_pick through the bundled model's tier edges. |
 
 **Example**
 
@@ -1192,15 +1230,15 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 
 | col_name | type | description |
 |---|---|---|
-| `score_diff` | Float64 |  |
-| `sec_left` | Float64 |  |
-| `sqrt_sec_left` | Float64 |  |
-| `pregame_logit` | Float64 |  |
-| `home_has_ball` | Int64 |  |
+| `score_diff` | Float64 | Home score minus away score on the play (home_score - away_score), stored as a float; positive values mean the home team leads. |
+| `sec_left` | Float64 | Game seconds remaining at the start of the play (start_game_seconds_remaining), clipped at 0, so overtime plays count as 0 seconds left. |
+| `sqrt_sec_left` | Float64 | Square root of sec_left, the game seconds remaining clipped at 0. |
+| `pregame_logit` | Float64 | Log-odds of the pregame home win probability passed to the function, clipped to [1e-6, 1 - 1e-6] before the logit; the same constant on every row of the game. |
+| `home_has_ball` | Int64 | Int flag that is 1 when the play's event team is the home team and 0 otherwise; dead-ball and unknown-team plays are 0. The college model reads home_possession in its place. |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
 | `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
-| `home_win_prob` | Float64 |  |
+| `home_win_prob` | Float64 | Model-estimated probability (0 to 1) that the home team wins, scored for each play by the bundled in-game model; this is raw model output and is not set to the final result on a finished game's last play. |
 
 **Raises**
 
@@ -1325,52 +1363,4 @@ out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
 # Women's, with no blend
 
 mbb_pregame_projections(2026, league="womens", prior_games=0)
-```
-
-### mbb_recruiting_projection {#mbb_recruiting_projection}
-
-`mbb_recruiting_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Expected freshman box-BPM per recruit + over/under-performance residual.
-
-Scores each recruit of the season's incoming class through the bundled
-recruiting ridge (composite grade + log national rank; missing values
-imputed with the class median / the bubble rank). When the freshman
-season is already observable, `resume_residual = realized box_bpm -
-exp_box_bpm` (null otherwise, and `player_id` carries the matched
-college athlete id).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | Freshman college season(s) (e.g. `2025` = the class arriving for 2024-25). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per recruit: `recruit_id:Utf8, player_id:Utf8 (nullable), player, season, team_id:Utf8, composite, rank_nat, exp_box_bpm, resume_residual`. Empty input returns the schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `recruit_id` | String |  |
-| `player_id` | String | Unique player identifier. |
-| `player` | String | Player name. |
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `composite` | Float64 |  |
-| `rank_nat` | Int64 |  |
-| `exp_box_bpm` | Float64 |  |
-| `resume_residual` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_recruiting_projection
-proj = mbb_recruiting_projection(2026)
-
-# Pipeline next step (one line)
-
-proj.sort("exp_box_bpm", descending=True).head(15)
 ```

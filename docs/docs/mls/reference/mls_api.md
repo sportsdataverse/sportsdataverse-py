@@ -597,7 +597,7 @@ Single match detail (sportapi / .NET).
 | `home_full_name` | String | Home club: full name |
 | `home_slug` | String | Home club: URL slug. |
 | `home_short_name` | String | Home club: short name |
-| `home_abbreviation` | String |  |
+| `home_abbreviation` | String | Home club: short team abbreviation (e.g., "MTL"). |
 | `home_background_color` | String | Home club: brand background color (hex). |
 | `home_logo_bw_slug` | String | Home club: asset slug for the black-and-white logo. |
 | `home_logo_color_slug` | String | Home club: asset slug for the full-color logo. |
@@ -609,7 +609,7 @@ Single match detail (sportapi / .NET).
 | `away_full_name` | String | Away club: full name |
 | `away_slug` | String | Away club: URL slug. |
 | `away_short_name` | String | Away club: short name |
-| `away_abbreviation` | String |  |
+| `away_abbreviation` | String | Away club: short team abbreviation (e.g., "TOR"). |
 | `away_background_color` | String | Away club: brand background color (hex). |
 | `away_logo_bw_slug` | String | Away club: asset slug for the black-and-white logo. |
 | `away_logo_color_slug` | String | Away club: asset slug for the full-color logo. |

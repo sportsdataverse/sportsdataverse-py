@@ -237,24 +237,24 @@ One row per (player, team) with `PLAYER_PLAY_CONTEXT_SCHEMA`. Empty input return
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `on_poss` | Int64 |  |
-| `off_poss` | Int64 |  |
-| `on_points` | Int64 |  |
-| `off_points` | Int64 |  |
-| `on_pts_per_100` | Float64 |  |
-| `off_pts_per_100` | Float64 |  |
-| `diff_pts_per_100` | Float64 |  |
-| `on_transition_freq` | Float64 |  |
-| `off_transition_freq` | Float64 |  |
-| `diff_transition_freq` | Float64 |  |
-| `on_transition_pts_per_100` | Float64 |  |
-| `off_transition_pts_per_100` | Float64 |  |
-| `diff_transition_pts_per_100` | Float64 |  |
-| `on_halfcourt_pts_per_100` | Float64 |  |
-| `off_halfcourt_pts_per_100` | Float64 |  |
-| `diff_halfcourt_pts_per_100` | Float64 |  |
-| `on_transition_pts_added_per_100` | Float64 |  |
-| `off_transition_pts_added_per_100` | Float64 |  |
+| `on_poss` | Int64 | Offensive possessions the player's team played with the player on the floor, after the default garbage-time, heave and non-counting filters when they are applied. |
+| `off_poss` | Int64 | Offensive possessions the player's team played without the player on the floor, derived as team possessions minus on-court possessions; 0 for a player who never sat. |
+| `on_points` | Int64 | Points the player's team scored on offensive possessions with the player on the floor. |
+| `off_points` | Int64 | Points the player's team scored on offensive possessions without the player on the floor, derived as team points minus on-court points. |
+| `on_pts_per_100` | Float64 | Team points per 100 offensive possessions with the player on the floor; null when there are no such possessions. |
+| `off_pts_per_100` | Float64 | Team points per 100 offensive possessions without the player on the floor; null when the player never sat. |
+| `diff_pts_per_100` | Float64 | On-minus-off difference in team points per 100 offensive possessions (on_pts_per_100 minus off_pts_per_100), a raw split with no luck or opponent adjustment. |
+| `on_transition_freq` | Float64 | Share of the team's offensive possessions with the player on the floor that were transition possessions, as a fraction from 0 to 1. |
+| `off_transition_freq` | Float64 | Share of the team's offensive possessions without the player on the floor that were transition possessions, as a fraction from 0 to 1; null when the player never sat. |
+| `diff_transition_freq` | Float64 | On-minus-off difference in the team's transition frequency (on_transition_freq minus off_transition_freq), as a fraction; positive means the team ran more with the player on the floor. |
+| `on_transition_pts_per_100` | Float64 | Team points per 100 transition possessions with the player on the floor; null when there were no such transition possessions. |
+| `off_transition_pts_per_100` | Float64 | Team points per 100 transition possessions without the player on the floor; null when there were no such transition possessions. |
+| `diff_transition_pts_per_100` | Float64 | On-minus-off difference in team points per 100 transition possessions (on_transition_pts_per_100 minus off_transition_pts_per_100). |
+| `on_halfcourt_pts_per_100` | Float64 | Team points per 100 non-transition (halfcourt) possessions with the player on the floor; null when there were no such possessions. |
+| `off_halfcourt_pts_per_100` | Float64 | Team points per 100 non-transition (halfcourt) possessions without the player on the floor; null when there were no such possessions. |
+| `diff_halfcourt_pts_per_100` | Float64 | On-minus-off difference in team points per 100 non-transition (halfcourt) possessions (on_halfcourt_pts_per_100 minus off_halfcourt_pts_per_100). |
+| `on_transition_pts_added_per_100` | Float64 | Transition points added per 100 possessions with the player on the floor: (transition points per 100 minus the league non-transition points per 100 baseline) times transition frequency. |
+| `off_transition_pts_added_per_100` | Float64 | Transition points added per 100 possessions without the player on the floor: (transition points per 100 minus the shared league non-transition points per 100 baseline) times transition frequency. |
 
 **Raises**
 
@@ -312,16 +312,16 @@ One row per player: `player_id, team_id, games, minutes_pg`, then `pts_per_min, 
 | `player_id` | String | Unique player identifier. |
 | `team_id` | String | Unique team identifier. |
 | `games` | Int64 | Games played. |
-| `minutes_pg` | Float64 |  |
-| `pts_per_min` | Float64 |  |
-| `reb_per_min` | Float64 |  |
-| `ast_per_min` | Float64 |  |
-| `fg3m_per_min` | Float64 |  |
-| `stl_per_min` | Float64 |  |
-| `blk_per_min` | Float64 |  |
-| `tov_per_min` | Float64 |  |
-| `fgm_per_min` | Float64 |  |
-| `ftm_per_min` | Float64 |  |
+| `minutes_pg` | Float64 | Mean minutes per game over the player's games with positive minutes (DNPs excluded), or over only his most recent games when a recent-game window is set. |
+| `pts_per_min` | Float64 | Points per minute played: total points divided by total minutes, or shrunk toward the pooled rate of the player's minutes-and-role tier when league shrinkage is applied. |
+| `reb_per_min` | Float64 | Total rebounds per minute played: summed rebounds divided by summed minutes, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. |
+| `ast_per_min` | Float64 | Assists per minute played: summed assists divided by summed minutes, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. |
+| `fg3m_per_min` | Float64 | Three-point field goals made per minute played, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. |
+| `stl_per_min` | Float64 | Steals per minute played, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. Null when the input logs carry no steals. |
+| `blk_per_min` | Float64 | Blocked shots per minute played, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. Null when the input logs carry no blocks. |
+| `tov_per_min` | Float64 | Turnovers per minute played, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. Null when the input logs carry no turnovers. |
+| `fgm_per_min` | Float64 | Field goals made per minute played, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. Null when the input logs carry no field goals made. |
+| `ftm_per_min` | Float64 | Free throws made per minute played, or shrunk toward the player's minutes-and-role tier rate when league shrinkage is applied. Null when the input logs carry no free throws made. |
 
 **Raises**
 
@@ -1084,17 +1084,17 @@ One row per `offense_team_id`. Empty input returns a zero-row frame.
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
 | `poss` | Int64 | Poss. |
 | `points` | Int64 | Points scored. |
-| `transition_poss` | Int64 |  |
-| `transition_points` | Int64 |  |
-| `halfcourt_poss` | Int64 |  |
-| `pts_per_100` | Float64 |  |
-| `transition_freq` | Float64 |  |
-| `transition_pts_per_100` | Float64 |  |
-| `non_transition_pts_per_100` | Float64 |  |
-| `freq_off_steal` | Float64 |  |
-| `freq_off_live_rebound` | Float64 |  |
-| `transition_pts_added_per_100` | Float64 |  |
-| `halfcourt_pts_per_100` | Float64 |  |
+| `transition_poss` | Int64 | Number of the team's offensive possessions flagged as starting in transition (is_transition_ctg), after the default garbage-time, heave and non-counting filters unless those are turned off. |
+| `transition_points` | Int64 | Points the team scored on its transition-start offensive possessions. |
+| `halfcourt_poss` | Int64 | Number of the team's offensive possessions that did not start in transition. |
+| `pts_per_100` | Float64 | Offensive efficiency: points per 100 possessions across all the team's possessions (100 × points / poss); null when poss is 0. |
+| `transition_freq` | Float64 | Share of the team's possessions that started in transition, as a 0–1 fraction (transition_poss / poss); null when poss is 0. |
+| `transition_pts_per_100` | Float64 | Points per 100 transition-start possessions (Cleaning the Glass's transition "Eff"); null when the team had no transition possessions. |
+| `non_transition_pts_per_100` | Float64 | Points per 100 possessions that did not start in transition (100 × non-transition points / halfcourt_poss); null when there were none. |
+| `freq_off_steal` | Float64 | Share of all the team's possessions that were transition possessions sourced from a steal, as a 0–1 fraction of poss; null when poss is 0. |
+| `freq_off_live_rebound` | Float64 | Share of all the team's possessions that were transition possessions sourced from a live-ball rebound, as a 0–1 fraction of poss; null when poss is 0. |
+| `transition_pts_added_per_100` | Float64 | Cleaning the Glass-style "Pts+/Poss": (transition_pts_per_100 minus the league-average non-transition points per 100) × transition_freq. The baseline is supplied or computed from the input frame, so it is only league-meaningful on a season-wide frame. |
+| `halfcourt_pts_per_100` | Float64 | Points per 100 non-transition (halfcourt) possessions; identical to non_transition_pts_per_100 and null when there were no such possessions. |
 
 **Example**
 
@@ -1207,7 +1207,7 @@ One row per `(shot_zone_basic, shot_zone_area, shot_zone_range)`: `... base_fg_p
 | `shot_zone_area` | String | Shot zone area ('Left Side', 'Right Side', 'Center'). |
 | `shot_zone_range` | String | Shot zone range ('Less Than 8 ft.', '8-16 ft.', '16-24 ft.', etc.). |
 | `base_fg_pct` | Float64 |  |
-| `is_three` | Boolean |  |
+| `is_three` | Boolean | Whether the zone counts as a three-point zone, true when the basic zone name contains "3" (e.g., "Above the Break 3", "Left Corner 3"). |
 
 **Example**
 
