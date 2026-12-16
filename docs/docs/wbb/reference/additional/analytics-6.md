@@ -191,6 +191,100 @@ runs = wbb_tournament_runs(2025)
 runs.filter(runs["run_result"] == "champion")
 ```
 
+### wbb_transfer_impact {#wbb_transfer_impact}
+
+`wbb_transfer_impact(target_season: 'int | list[int]', *, alpha: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's net transfer talent and the projected change in team strength per team-season.
+
+Delegates to `sportsdataverse.mbb.mbb_transfer_impact.mbb_transfer_impact` with
+`league="womens"`; the method and its out-of-sample check are described there.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `target_season` | `int \| list[int]` |  | Season (or list) to score, 2018 or later. 2018 has no earlier season to fit on, so its `pred_em_delta` is null. |
+| `alpha` | `float` | `1.0` | Ridge L2 penalty on the two slopes. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per Division I (season, team_id): `transfers_in`, `transfers_out`, `talent_in`, `talent_out`, `net_transfer_talent`, `prior_adj_em` and `pred_em_delta`. See the mbb core for the definitions.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season scored, named by the year it ends (2026 is 2025-26). |
+| `team_id` | String | ESPN team id of a Division I team, as text; a team with no transfers has a row too. |
+| `transfers_in` | Int64 | Players in their first season for the team whose previous Division I season (wbb_transfer_moves) was elsewhere. |
+| `transfers_out` | Int64 | Players on the team last season who play for another Division I team this season. A player sitting the season out is not counted. |
+| `talent_in` | Float64 | Sum of the arriving players' talent_points (wbb_transfer_moves): prior-season value in points per 100 possessions of team margin. |
+| `talent_out` | Float64 | Sum of the departed players' talent_points (wbb_transfer_moves), for the players transfers_out counts. |
+| `net_transfer_talent` | Float64 | talent_in minus talent_out, in points per 100 possessions of team margin. |
+| `prior_adj_em` | Float64 | Last season's adjusted efficiency margin (wbb_ratings adj_em) minus the mean of the teams with 10 or more games that season; null for a team not rated then. |
+| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If a season is 2017 or earlier. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_transfer_impact
+imp = wbb_transfer_impact(2026)
+imp.sort("net_transfer_talent", descending=True).head(10)
+```
+
+### wbb_transfer_moves {#wbb_transfer_moves}
+
+`wbb_transfer_moves(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's Division I transfer moves, read from who played for whom in the box score.
+
+Delegates to `sportsdataverse.mbb.mbb_transfer_impact.mbb_transfer_moves` with
+`league="womens"`, which states the rule for a sat-out year and a first season.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | Destination season(s), 2018 or later, named by the year they end (`2026` is 2025-26). Sit-outs are complete from 2021, when the whole four-season window is covered. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per move side: `season`, `team_id`, `player_id`, `player`, `direction` (`"in"` or `"out"`), `prior_team_id`, `prior_season`, `prior_min`, `prior_box_bpm` and `talent_points`. See the mbb core for the definitions.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the player first plays for the new team, named by the year it ends (2026 is 2025-26). |
+| `team_id` | String | ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out". |
+| `player_id` | String | The player's ESPN athlete id, as text. |
+| `player` | String | Player name in the previous season's box scores. |
+| `direction` | String | Move side, "in" (arriving at team_id) or "out" (having left team_id). |
+| `prior_team_id` | String | ESPN team id (as text) of the Division I team the player last played for, the one with the most minutes if two. |
+| `prior_season` | Int64 | The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons. |
+| `prior_min` | Float64 | Minutes the player had for prior_team_id in prior_season. |
+| `prior_box_bpm` | Float64 | The player's box plus-minus for prior_team_id in prior_season (wbb_player_value box_bpm), points per 100 possessions. |
+| `talent_points` | Float64 | The player's worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share of the team's minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If a season is 2017 or earlier. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_transfer_moves
+moves = wbb_transfer_moves(2026)
+moves.filter(pl.col("direction") == "in").sort("talent_points", descending=True).head(10)
+```
+
 ### weighted_avg {#weighted_avg}
 
 `weighted_avg(mutable_acc: 'LineupStatSet', obj: 'LineupStatSet') -> 'None'`

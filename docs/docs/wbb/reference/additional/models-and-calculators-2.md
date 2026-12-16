@@ -1410,7 +1410,7 @@ three_point_radius("mens", 2020)
 
 ### transfer_cohort {#transfer_cohort}
 
-`transfer_cohort(rosters: 'pl.DataFrame') -> 'pl.DataFrame'`
+`transfer_cohort(rosters: 'pl.DataFrame', *, max_gap: 'int' = 0) -> 'pl.DataFrame'`
 
 One row per transfer: same `player_id`, different `team_id` in
 
@@ -1421,6 +1421,7 @@ consecutive seasons.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `rosters` | `DataFrame` |  | Frame with `player_id`, `team_id`, `season` (extra columns ignored; one row per player-season-team). |
+| `max_gap` | `int` | `0` | Seasons a player may be missing between the two teams. `0` (default) needs consecutive seasons; `1` also finds a transfer who sat out a year. The earlier team is always his latest season in the window, never one before it. |
 
 **Returns**
 

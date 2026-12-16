@@ -386,6 +386,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_tournament_run_players](additional/analytics-6.md#wbb_tournament_run_players) | Each women's player's run line against the regular season. Delegates to `mbb_tournament_run_players`. |
 | [wbb_tournament_run_teams](additional/analytics-6.md#wbb_tournament_run_teams) | Each women's run's record and box totals. Delegates to `mbb_tournament_run_teams(league="womens")`. |
 | [wbb_tournament_runs](additional/analytics-6.md#wbb_tournament_runs) | Women's tournament games, once per side, keyed to each team's run (NCAA, WNIT, WBIT, conference ...). |
+| [wbb_transfer_impact](additional/analytics-6.md#wbb_transfer_impact) | Women's net transfer talent and the projected change in team strength per team-season. |
+| [wbb_transfer_moves](additional/analytics-6.md#wbb_transfer_moves) | Women's Division I transfer moves, read from who played for whom in the box score. |
 | [weighted_avg](additional/analytics-6.md#weighted_avg) | Merge `obj` into `mutable_acc` with possession weighting. |
 
 ## Dates and seasons

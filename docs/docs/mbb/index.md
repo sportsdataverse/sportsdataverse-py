@@ -16,7 +16,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 5 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 406 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 408 | — |
 
 ## ESPN {#espn}
 
@@ -258,13 +258,15 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_tournament_run_players`](reference/additional/analytics-6#mbb_tournament_run_players)
 - [`mbb_tournament_run_teams`](reference/additional/analytics-6#mbb_tournament_run_teams)
 - [`mbb_tournament_runs`](reference/additional/analytics-6#mbb_tournament_runs)
+- [`mbb_transfer_impact`](reference/additional/analytics-6#mbb_transfer_impact)
+- [`mbb_transfer_moves`](reference/additional/analytics-6#mbb_transfer_moves)
 - [`ncaa_box_events`](reference/additional/analytics-6#ncaa_box_events)
 - [`ncaa_coach_stints`](reference/additional/analytics-6#ncaa_coach_stints)
 - [`ncaa_impact_rows`](reference/additional/analytics-6#ncaa_impact_rows)
 - [`ncaa_lineup_count_rows`](reference/additional/analytics-6#ncaa_lineup_count_rows)
 - [`ncaa_mbb_lineups`](reference/additional/analytics-6#ncaa_mbb_lineups)
 - [`ncaa_mbb_on_off`](reference/additional/analytics-6#ncaa_mbb_on_off)
-- [`ncaa_mbb_player_combos`](reference/additional/analytics-6#ncaa_mbb_player_combos)
+- [`ncaa_mbb_player_combos`](reference/additional/analytics-7#ncaa_mbb_player_combos)
 - [`ncaa_mbb_player_lineups`](reference/additional/analytics-7#ncaa_mbb_player_lineups)
 - [`ncaa_possession_rate_rows`](reference/additional/analytics-7#ncaa_possession_rate_rows)
 - [`ncaa_score_rows`](reference/additional/analytics-7#ncaa_score_rows)

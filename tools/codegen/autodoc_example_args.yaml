@@ -507,6 +507,8 @@ mbb:
   mbb_draft_projection: {seasons: 2025}  # 3658 rows x 7 cols
   mbb_recruiting_projection: {seasons: 2026}  # 416 rows x 9 cols
   mbb_transfer_projection: {seasons: 2026}  # 1005 rows x 8 cols
+  mbb_transfer_impact: {target_season: 2026}  # 365 rows x 9 cols
+  mbb_transfer_moves: {seasons: 2026}  # 3086 rows x 10 cols
   mbb_shot_data: {seasons: 2025}  # 192400 rows x 14 cols
   espn_shots_to_canonical: {espn: {$call: mbb.load_mbb_shots, args: {seasons: [2025]}}, league: mens, season: 2025}  # 192400 rows x 14 cols
   mbb_shot_quality: {shots: {$call: mbb.mbb_shot_data, args: {seasons: 2025}}}  # 192400 rows x 16 cols
@@ -572,6 +574,8 @@ wbb:
   wbb_player_game_expected_box: {seasons: 2026}
   wbb_player_season_box_rates: {seasons: 2026}
   wbb_player_war: {seasons: 2025}
+  wbb_transfer_impact: {target_season: 2026}  # 363 rows x 9 cols
+  wbb_transfer_moves: {seasons: 2026}  # 2234 rows x 10 cols
   wbb_game_flow: {seasons: 2026}
   wbb_epv_plays: {seasons: 2026}
   wbb_epv_player_games: {seasons: 2026}

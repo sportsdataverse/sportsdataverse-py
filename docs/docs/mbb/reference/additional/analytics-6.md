@@ -406,6 +406,127 @@ runs = mbb_tournament_runs(2025)
 runs.filter((runs["tournament_kind"] == "ncaa") & (runs["run_result"] == "champion"))
 ```
 
+### mbb_transfer_impact {#mbb_transfer_impact}
+
+`mbb_transfer_impact(target_season: 'int | list[int]', *, league: 'str' = 'mens', alpha: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Net transfer talent and the projected change in team strength per team-season.
+
+`pred_em_delta` comes from a ridge of the realized change in adjusted margin on last season's
+margin and `net_transfer_talent`, fitted per target season on the five seasons before it (fewer
+near the start of the data). Nothing a target season's games produce enters its own forecast except
+who has played for whom: an in-season call counts only the transfers who have appeared so far.
+
+Out of sample the transfer term helps, modestly. Mean absolute error in points per 100 possessions
+(`tools/models/cbb_transfer_impact/evaluate.py`, 95% intervals resample whole seasons):
+
+================== ========= ============== ===== ==============================
+Targets            No change Mean reversion Model Model minus mean reversion
+================== ========= ============== ===== ==============================
+Men 2012-2026      6.23      6.02           5.86  -0.16 [-0.26, -0.08]
+Men 2022-2026      6.48      6.31           5.98  -0.33 [-0.53, -0.18]
+Women 2021-2026    7.59      7.54           7.29  -0.26 [-0.38, -0.11]
+================== ========= ============== ===== ==============================
+
+The correlation with the realized change is about 0.35, so most of a team's change comes from
+elsewhere (freshmen, development, injuries, graduation). Read it as an association, not as what a
+transfer class caused. The box BPM weights were fitted on 2025-2026, later than most of these
+targets; with every player given his team's average value instead, which needs no weights, the
+gain over mean reversion is smaller (men -0.11 [-0.19, -0.04], women -0.18 [-0.27, -0.08]).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `target_season` | `int \| list[int]` |  | Season (or list) to score, named by the year it ends. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `alpha` | `float` | `1.0` | Ridge L2 penalty on the two slopes. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per Division I (season, team_id) with a box score, moves or not: `transfers_in` and `transfers_out` (Int64), `talent_in`, `talent_out` and `net_transfer_talent` (Float64, points per 100 possessions), `prior_adj_em` (last season's adjusted margin minus the Division I mean; null for a team not rated last season) and `pred_em_delta` (the projected change in that margin; null without `prior_adj_em` or an earlier season to fit on). Departures count when the player is on another team the very next season.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season scored, named by the year it ends (2026 is 2025-26). |
+| `team_id` | String | ESPN team id of a Division I team, as text; a team with no transfers has a row too. |
+| `transfers_in` | Int64 | Players in their first season for the team whose previous Division I season (mbb_transfer_moves) was elsewhere. |
+| `transfers_out` | Int64 | Players on the team last season who play for another Division I team this season. A player sitting the season out is not counted. |
+| `talent_in` | Float64 | Sum of the arriving players' talent_points (mbb_transfer_moves): prior-season value in points per 100 possessions of team margin. |
+| `talent_out` | Float64 | Sum of the departed players' talent_points (mbb_transfer_moves), for the players transfers_out counts. |
+| `net_transfer_talent` | Float64 | talent_in minus talent_out, in points per 100 possessions of team margin. |
+| `prior_adj_em` | Float64 | Last season's adjusted efficiency margin (mbb_ratings adj_em) minus the mean of the teams with 10 or more games that season; null for a team not rated then. |
+| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If a season has no covered season before it (men 2006, women 2017 and earlier). |
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_transfer_impact
+imp = mbb_transfer_impact(2026)
+imp.sort("net_transfer_talent", descending=True).head(10)
+```
+
+### mbb_transfer_moves {#mbb_transfer_moves}
+
+`mbb_transfer_moves(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Division I transfer moves, read from who played for whom in the box score.
+
+A move into season S is a player with minutes for a Division I team in S whose previous Division I
+season was on another team. That season is the latest one with minutes among the four before S, so
+a transfer who missed a year (or three), wherever he spent it, counts once, in the season he plays
+Division I again. A player with no Division I season in that window is not a move: he may be a
+freshman, a junior-college, Division II or overseas signing, or a gap in the data, and the box
+score cannot tell which.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | Destination season(s), named by the year they end (`2026` is 2025-26). Men's sit-outs are complete from 2010 and women's from 2021, when the whole window is covered. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per move side: `season` (Int64, the season he first plays for the new team), `team_id` (Utf8 ESPN team id), `player_id` (Utf8 ESPN athlete id), `player`, `direction` (`"in"` for the new team, `"out"` for the old one), `prior_team_id`, `prior_season` (Int64, his last Division I season), `prior_min`, `prior_box_bpm` and `talent_points` (Float64: that season's box BPM above replacement times his share of the team's minutes, in points per 100 possessions of team margin; negative below replacement). An `"out"` row carries the season he plays elsewhere, which is later than the season his old team lost him when `prior_season` is not `season - 1`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the player first plays for the new team, named by the year it ends (2026 is 2025-26). |
+| `team_id` | String | ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out". |
+| `player_id` | String | The player's ESPN athlete id, as text. |
+| `player` | String | Player name in the previous season's box scores. |
+| `direction` | String | Move side, "in" (arriving at team_id) or "out" (having left team_id). |
+| `prior_team_id` | String | ESPN team id (as text) of the Division I team the player last played for, the one with the most minutes if two. |
+| `prior_season` | Int64 | The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons. |
+| `prior_min` | Float64 | Minutes the player had for prior_team_id in prior_season. |
+| `prior_box_bpm` | Float64 | The player's box plus-minus for prior_team_id in prior_season (mbb_player_value box_bpm), points per 100 possessions. |
+| `talent_points` | Float64 | The player's worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share of the team's minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If a season has no covered season before it (men 2006, women 2017 and earlier). |
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_transfer_moves
+moves = mbb_transfer_moves(2026)
+moves.filter(pl.col("direction") == "in").sort("talent_points", descending=True).head(10)
+```
+
 ### ncaa_box_events {#ncaa_box_events}
 
 `ncaa_box_events(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
@@ -879,137 +1000,4 @@ duo = ncaa_mbb_on_off(["A.PLAYER", "B.PLAYER"], lineups)
 # Pipeline next step (one line)
 
 split.select("status", "netrtg")
-```
-
-### ncaa_mbb_player_combos {#ncaa_mbb_player_combos}
-
-`ncaa_mbb_player_combos(lineups: 'pl.DataFrame', *, n: 'int' = 2, min_mins: 'float' = 0, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, include_transition: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Team stats for every n-player combination on the court together.
-
-Port of bigballR `get_player_combos` + `team_comb`
-(`get_player_combos.R:19-38` + `:42-191`). Combos are enumerated per
-team over the byte-sorted unique player pool (lexicographic
-`gtools::combinations` order), filtered to combos whose lineups total
-strictly more than `min_mins` minutes, then each combo's lineup rows
-are summed and the ratio block re-derived. **Rounding is 2 decimals**
-here (R rounds 3 in `get_lineups` / `on_off_generator`) and `e_poss`
-is the SUM of the per-lineup estimates, not a recompute — both faithful.
-
-R's `include_transition` switch is dead code (an exact-match guard at
-`get_player_combos.R:28-30` always forces it back to `FALSE`); the
-port implements the suffix-match intent but keeps the `False` default,
-which is the only R-reachable behavior.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `lineups` | `DataFrame` |  | Lineups frame from `ncaa_mbb_lineups`. |
-| `n` | `int` | `2` | Combination size, 1-5. |
-| `min_mins` | `float` | `0` | Keep combos with total on-court minutes strictly greater than this (summed over the rounded per-lineup `mins`). |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be on the court in every lineup considered. |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be off the court in every lineup considered. |
-| `include_transition` | `bool` | `False` | Re-derive the `_trans`/`_half` ratio surface (requires a transition lineups frame; forced `False` otherwise). |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-`pl.DataFrame` (or `pd.DataFrame`) with one row per combo: `team, p1..pn` + the stat surface of the input frame. Teams appear in byte-sorted order.
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `p1` | String |  |
-| `p2` | String |  |
-| `mins` | Float64 |  |
-| `o_mins` | Float64 |  |
-| `d_mins` | Float64 |  |
-| `o_poss` | Float64 |  |
-| `d_poss` | Float64 |  |
-| `ortg` | Float64 |  |
-| `drtg` | Float64 |  |
-| `netrtg` | Float64 |  |
-| `pts` | Float64 | Points scored. |
-| `d_pts` | Float64 |  |
-| `fga` | Float64 | Field goal attempts. |
-| `d_fga` | Float64 |  |
-| `fgm` | Float64 | Field goals made. |
-| `d_fgm` | Float64 |  |
-| `tpa` | Float64 |  |
-| `d_tpa` | Float64 |  |
-| `tpm` | Float64 |  |
-| `d_tpm` | Float64 |  |
-| `fta` | Float64 | Free throw attempts. |
-| `d_fta` | Float64 |  |
-| `ftm` | Float64 | Free throws made. |
-| `d_ftm` | Float64 |  |
-| `rima` | Float64 |  |
-| `d_rima` | Float64 |  |
-| `rimm` | Float64 |  |
-| `d_rimm` | Float64 |  |
-| `orb` | Float64 |  |
-| `d_orb` | Float64 |  |
-| `drb` | Float64 |  |
-| `d_drb` | Float64 |  |
-| `blk` | Float64 | Blocks. |
-| `d_blk` | Float64 |  |
-| `to` | Float64 | To. |
-| `d_to` | Float64 |  |
-| `ast` | Float64 | Assists. |
-| `d_ast` | Float64 |  |
-| `e_poss` | Float64 |  |
-| `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `d_fg_pct` | Float64 |  |
-| `tpp` | Float64 |  |
-| `d_tpp` | Float64 |  |
-| `ftp` | Float64 |  |
-| `d_ftp` | Float64 |  |
-| `efg_pct` | Float64 |  |
-| `d_efg_pct` | Float64 |  |
-| `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `d_ts_pct` | Float64 |  |
-| `rim_pct` | Float64 |  |
-| `d_rim_pct` | Float64 |  |
-| `mid_pct` | Float64 |  |
-| `d_mid_pct` | Float64 |  |
-| `tp_rate` | Float64 |  |
-| `d_tp_rate` | Float64 |  |
-| `rim_rate` | Float64 |  |
-| `d_rim_rate` | Float64 |  |
-| `mid_rate` | Float64 |  |
-| `d_mid_rate` | Float64 |  |
-| `ft_rate` | Float64 | Ft rate. |
-| `d_ft_rate` | Float64 |  |
-| `ast_rate` | Float64 |  |
-| `d_ast_rate` | Float64 |  |
-| `to_rate` | Float64 | To rate. |
-| `d_to_rate` | Float64 |  |
-| `blk_rate` | Float64 |  |
-| `o_blk_rate` | Float64 |  |
-| `orb_pct` | Float64 | Offensive rebound percentage. |
-| `drb_pct` | Float64 | Defensive rebound percentage. |
-| `time_per_poss` | Float64 |  |
-| `d_time_per_poss` | Float64 |  |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `n` is not an integer from 1 to 5. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_lineups import ncaa_mbb_player_combos
-duos = ncaa_mbb_player_combos(lineups, n=2, min_mins=5)
-print(duos.shape)
-
-# Anchored on one player
-
-trios = ncaa_mbb_player_combos(lineups, n=3, included="KEATON.WAGLER")
-
-# Pipeline next step (one line)
-
-duos.sort("netrtg", descending=True).head()
 ```

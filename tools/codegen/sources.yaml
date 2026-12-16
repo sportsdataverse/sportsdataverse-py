@@ -1162,6 +1162,8 @@ categories:
       - sportsdataverse.cfb.cfb_returning_production
       - sportsdataverse.cfb.cfb_player_havoc
       - sportsdataverse.cfb.cfb_transfer_impact
+      - sportsdataverse.mbb.mbb_transfer_impact
+      - sportsdataverse.wbb.wbb_transfer_impact
       - sportsdataverse.mbb.mbb_shot_selection
       - sportsdataverse.nfl.nfl_playcall
       - sportsdataverse.nfl.nfl_gamescript

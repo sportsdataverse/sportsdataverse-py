@@ -625,6 +625,8 @@ from sportsdataverse.wbb import wbb_team_strength as wbb_team_strength  # noqa: 
 from sportsdataverse.wbb import wbb_tournament_run_players as wbb_tournament_run_players  # noqa: F401
 from sportsdataverse.wbb import wbb_tournament_run_teams as wbb_tournament_run_teams  # noqa: F401
 from sportsdataverse.wbb import wbb_tournament_runs as wbb_tournament_runs  # noqa: F401
+from sportsdataverse.wbb import wbb_transfer_impact as wbb_transfer_impact  # noqa: F401
+from sportsdataverse.wbb import wbb_transfer_moves as wbb_transfer_moves  # noqa: F401
 from sportsdataverse.wbb import weighted_avg as weighted_avg  # noqa: F401
 from sportsdataverse.wbb import win_prob_from_margin as win_prob_from_margin  # noqa: F401
 
@@ -1231,6 +1233,8 @@ __all__ = [
     "wbb_tournament_run_players",
     "wbb_tournament_run_teams",
     "wbb_tournament_runs",
+    "wbb_transfer_impact",
+    "wbb_transfer_moves",
     "weighted_avg",
     "win_prob_from_margin",
 ]
