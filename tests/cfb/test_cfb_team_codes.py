@@ -40,14 +40,14 @@ _OREGON_ST = ["ORST", "Oregon State", "Oregon State", "Beavers"]
 @pytest.mark.parametrize(
     ("home", "side"),
     [
-        (["OSU", "Ohio State", "Ohio State", "Buckeyes"], "home"),  # Ohio State's own abbreviation
+        (["OSU", "Ohio State", "Ohio State", "Buckeyes"], "home:20"),  # Ohio State's own abbreviation
         (["OKST", "Oklahoma State", "Oklahoma State", "Cowboys"], None),  # both schools' code
     ],
 )
 def test_misread_code_yields_to_the_opponents_own_spelling(home, side):
     """No published game pairs these schools, so the text is made up and the names are the payload's."""
-    text = "PENALTY OSU Holding (#1 A.Bell) 10 yards from OSU30 to OSU20. NO PLAY"
-    assert _read({"kind": "foul", "text": text, "home": home, "away": _OREGON_ST}) == side
+    text = "rush for 4 yards to the OSU20"
+    assert _read({"kind": "spot", "text": text, "home": home, "away": _OREGON_ST}) == side
 
 
 def test_text_feature_spot_reads_a_misread_code():

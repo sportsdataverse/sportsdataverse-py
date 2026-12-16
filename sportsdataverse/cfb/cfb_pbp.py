@@ -2813,6 +2813,12 @@ def _recovery_token_side(tok, row, *, paren=False):
     return "home" if hs > aws else "away"
 
 
+#: An enforced kick-catch interference: the receiving team keeps the ball, so no recovery of the muff stands.
+_CATCH_INTERFERENCE_RE = re.compile(
+    r"(?i)kick catch(?:ing)? interference(?!\W+(?:\w+\W+){0,5}?(?:declined|off-?setting))"
+)
+
+
 def _parse_recovery_sides(row):
     """The ordered recovering sides of a play's "recovered by <TEAM>" clauses.
 
@@ -2825,7 +2831,7 @@ def _parse_recovery_sides(row):
     fumbles-lost parity from 84 / 87 / 86% to 93 / 97 / 87%.
     """
     text = row["_clean_text"]
-    if not text:
+    if not text or _CATCH_INTERFERENCE_RE.search(text):
         return []
     sides = []
     for m in _RECOVERY_TOKEN_RE.finditer(text):

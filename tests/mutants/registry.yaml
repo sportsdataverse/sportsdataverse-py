@@ -16314,3 +16314,23 @@
   expected: kill
   note: >-
     The text-feature spots read the same codes.
+- id: cfb-team-codes-catch-interference
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if not text or _CATCH_INTERFERENCE_RE.search(text):'
+  mutant: 'if not text:'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-recovery-322522393080"
+  expected: kill
+  note: >-
+    The receiving team keeps the ball, so the kicking team's recovery does not stand.
+- id: cfb-team-codes-catch-interference-declined
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?!\W+(?:\w+\W+){0,5}?(?:declined|off-?setting))'
+  mutant: '(?!zzz)'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    A declined interference leaves the recovery alone.
