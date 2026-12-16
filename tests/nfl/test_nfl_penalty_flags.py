@@ -12,7 +12,10 @@ import polars as pl
 
 from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess
 
-_SETUP = NFLPlayProcess._NFLPlayProcess__setup_penalty_data
+
+def _SETUP(proc: NFLPlayProcess, df: pl.DataFrame) -> pl.DataFrame:
+    # the pipeline sets penalty_no_play before this step (test_nfl_no_play_snaps.py covers it)
+    return proc._NFLPlayProcess__setup_penalty_data(df.with_columns(penalty_no_play=pl.lit(False)))
 
 
 def _details(rows: list[tuple[str, str]]) -> list:
@@ -77,4 +80,3 @@ def test_flags_declined_and_offset_off_normally_typed_plays() -> None:
     out = _SETUP(NFLPlayProcess.__new__(NFLPlayProcess), df)
     assert out["penalty_declined"].to_list() == [True, False, False]
     assert out["penalty_offset"].to_list() == [False, True, False]
-    assert out["penalty_no_play"].to_list() == [False, True, True]

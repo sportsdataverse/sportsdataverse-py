@@ -232,8 +232,8 @@ def test_a_loss_on_a_fumble_typed_rush_is_a_stuff_and_a_short_rushing_td_a_stopp
     yds = runs["yds_rushed"]
     assert (runs["stuffed_run"] == (yds <= 0)).all() and (runs["stopped_run"] == (yds <= 2)).all()
     team = _rows(box, "team")
-    assert (team[27]["rushing_stuff"], team[27]["rushing_stopped"]) == (6, 10)  # TB; 5 and 7 by play type
-    assert (team[21]["rushing_stuff"], team[21]["rushing_stopped"]) == (4, 9)  # PHI; 4 and 8 by play type
+    assert (team[27]["rushing_stuff"], team[27]["rushing_stopped"]) == (5, 9)  # TB; R.White's wiped-out run is none
+    assert (team[21]["rushing_stuff"], team[21]["rushing_stopped"]) == (3, 8)  # PHI; nor is J.Hurts's
 
 
 @pytest.fixture(scope="module")

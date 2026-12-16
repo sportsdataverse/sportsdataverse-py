@@ -24,7 +24,7 @@ from sportsdataverse.football.player_slots import (
     _str_id,
 )
 from sportsdataverse.nfl.datasets import team_abbr_mapping
-from sportsdataverse.nfl.model_vars import PAT_FIRST_SEASON_FROM_15, PAT_YARDLINE_POST_2015
+from sportsdataverse.nfl.model_vars import PAT_FIRST_SEASON_FROM_15, PAT_YARDLINE_POST_2015, kickoff_vec
 from sportsdataverse.nfl.nfl_participant_slots import _TACKLE_LEAD, _named_role, _nfl_slot_rules
 from sportsdataverse.nfl.nfl_pbp import _espn_play_type_nfl, split_pat_rows
 from sportsdataverse.nfl.shield_pbp.description import add_description_features, add_pass_rush
@@ -203,6 +203,11 @@ def _penalized_kick() -> pl.Expr:
     return pl.col("text").fill_null("").str.contains(_PENALIZED_KICK) & ~kickoff
 
 
+def _kicker_has_the_ball() -> pl.Expr:
+    """A penalized kickoff that starts with the kicking team: ESPN typed it "Penalty", not a kickoff."""
+    return _penalized_kick() & ~pl.col("orig_play_type").is_in(kickoff_vec).fill_null(False)
+
+
 def _keys_and_teams(df: pl.DataFrame) -> list[pl.Expr]:
     """Keys, teams and field position: nflverse ``game_id`` / ``play_id``, abbreviations, ``yardline_100``.
 
@@ -222,8 +227,9 @@ def _keys_and_teams(df: pl.DataFrame) -> list[pl.Expr]:
     away_ball = pos == pl.col("awayTeamId").cast(pl.Int64)
     # a penalized kickoff keeps ESPN's kicking team; nflverse gives it to the receiver, as on a kickoff row
     pen_kick = _penalized_kick()
-    is_home = pl.when(pen_kick).then(away_ball).otherwise(home_ball)
-    is_away = pl.when(pen_kick).then(home_ball).otherwise(away_ball)
+    flip = _kicker_has_the_ball()
+    is_home = pl.when(flip).then(away_ball).otherwise(home_ball)
+    is_away = pl.when(flip).then(home_ball).otherwise(away_ball)
     posteam = pl.when(is_home).then(home).when(is_away).then(away)
     defteam = pl.when(is_home).then(away).when(is_away).then(home)
     kickoff = (pl.col("kickoff_play") == True).fill_null(False) | pen_kick  # noqa: E712
@@ -278,7 +284,7 @@ def _clock_and_situation() -> list[pl.Expr]:
     no_down = kickoff | try_row | (pl.col("start.down") == 0).fill_null(True)
     mmss = pl.format("{}:{}", mins.cast(pl.Utf8).str.zfill(2), secs.cast(pl.Utf8).str.zfill(2))
     # a penalized kickoff is the receiver's ball (_keys_and_teams): its posteam-relative columns swap sides
-    flip = _penalized_kick()
+    flip = _kicker_has_the_ball()
 
     def side(own: str, other: str) -> pl.Expr:
         return pl.when(flip).then(pl.col(other)).otherwise(pl.col(own))
