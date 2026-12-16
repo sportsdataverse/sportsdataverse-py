@@ -1,7 +1,7 @@
 ---
 title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Season"
 sidebar_label: "Season"
-sidebar_position: 5
+sidebar_position: 6
 description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Season — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -151,21 +151,21 @@ Legacy player season Passing leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Human-readable name of the stat type (e.g., "Games"). |
+| `abbreviation` | String | Short column abbreviation for the stat type (e.g., "G"). |
+| `sort_order` | String | Direction the leader board ranks this stat type, such as "DESCENDING". |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
+| `player_display_name` | String | Full display name of the leader-board entry (e.g., "Drew Mestemaker"). |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
+| `player_team` | String | JSON-encoded team node for the leader-board entry, carrying the team's display name, abbreviation (e.g., "OKST") and logo image. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
 | `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String |  |
+| `stats` | String | JSON-encoded list of the entry's season passing stats, each keyed by a stat id (e.g., "PASSING_YARDS") with its value as a string. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -272,9 +272,9 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `series` | Int64 | Starts at 1, each new first down increments, numbers shared across both teams NA: kickoffs, extra point/two point conversion attempts, non-plays, no posteam |
 | `series_result` | String | Possible values: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB kneel, End of half |
 | `series_success` | Int64 | 1: scored touchdown, gained enough yards for first down. |
-| `live_phase` | String |  |
-| `is_play` | Int64 |  |
-| `provisional` | Int64 |  |
+| `live_phase` | String | Game phase from the payload's `summary.phase` (`PREGAME`, `INGAME`, `HALFTIME`, `FINAL` or `FINAL_OVERTIME`), repeated on every row. Null when the payload carries no summary. |
+| `is_play` | Int64 | Binary indicator: 1 for a real play, 0 for a non-play row. Non-play rows are the feed's `GAME_START`, `END_QUARTER` and `END_GAME` markers and the synthetic current-situation row. |
+| `provisional` | Int64 | Binary indicator (1/0) that the play's text, yardage and stats may still change. This means the feed has not closed the play (`playEndTime` null) and it is in the trailing run of such plays of a non-final game; always 0 once the game is final. |
 | `ep` | Float64 | Using the scoring event probabilities, the estimated expected points with respect to the possession team for the given play. |
 | `td_prob` | Float64 | Predicted probability of the posteam scoring a TD next. 'Next' in this context means the next score in the same game half. |
 | `opp_td_prob` | Float64 | Predicted probability of the defteam scoring a TD next. 'Next' in this context means the next score in the same game half. |

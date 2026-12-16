@@ -42,7 +42,7 @@ One row per observed state bucket (inning capped at 9, half, base state, outs, s
 | col_name | type | description |
 |---|---|---|
 | `inning_capped` | Int64 | Inning number with the ninth and every extra inning collapsed into 9, so extras share the ninth-inning win-expectancy cells. |
-| `half` | String |  |
+| `half` | String | Half of the inning in which the plate appearance occurred, either "top" (away team batting) or "bottom" (home team batting). |
 | `base_state` | String | Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore when empty, so ___ is bases empty and 123 is bases loaded. |
 | `outs_start` | Int64 | Outs already recorded when the plate appearance began, normally 0 through 2, though a handful of published rows carry a stale 3 that the RE24 matrix filters out but this table does not. |
 | `score_diff_bucket` | Int64 | Home score minus away score before the play, clipped to the range -6 through +6 so blowouts collapse into the end buckets. |
@@ -69,7 +69,7 @@ One row per plate appearance plus one terminal row per game. Each value is the c
 |---|---|---|
 | `game_id` | String | Unique ESPN game/event identifier. |
 | `at_bat_index` | Int64 | Zero-based index of the at-bat within the game. |
-| `wpa` | Float64 |  |
+| `wpa` | Float64 | Change in the home team's win expectancy on the play, read from that season's win-expectancy table (e.g., 0.0216). One row per plate appearance plus one terminal row per game, with no nulls. |
 | `season` | Int64 | Season year. |
 
 ```python

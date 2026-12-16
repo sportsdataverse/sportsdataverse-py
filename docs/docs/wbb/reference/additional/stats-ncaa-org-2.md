@@ -1164,12 +1164,12 @@ Per-player box rows (or per-player aggregates with `multi_games`).
 | `game_id` | String | Unique game identifier. |
 | `box_id` | String |  |
 | `player` | String | Player name. |
-| `clean_name` | String |  |
+| `clean_name` | String | Normalized form of the player's name. With multi_games it is a grouping key alongside player and team. |
 | `team` | String | Team-side label or team identifier. |
 | `mp` | Float64 | Minutes played. |
 | `pts` | Float64 | Points scored. |
-| `orb` | Float64 |  |
-| `drb` | Float64 |  |
+| `orb` | Float64 | Offensive rebounds credited to the player; summed across games when multi_games aggregates. |
+| `drb` | Float64 | Defensive rebounds credited to the player; summed across games when multi_games aggregates. |
 | `trb` | Float64 | Career total rebounds. |
 | `ast` | Float64 | Assists. |
 | `to` | Float64 | To. |
@@ -1178,17 +1178,17 @@ Per-player box rows (or per-player aggregates with `multi_games`).
 | `fga` | Float64 | Field goal attempts. |
 | `fgm` | Float64 | Field goals made. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `tpa` | Float64 |  |
-| `tpm` | Float64 |  |
-| `tp_pct` | Float64 |  |
+| `tpa` | Float64 | Three-point field goals attempted by the player; summed across games when multi_games aggregates. |
+| `tpm` | Float64 | Three-point field goals made by the player; summed across games when multi_games aggregates. |
+| `tp_pct` | Float64 | Three-point field-goal percentage. Under multi_games it is recomputed from the summed totals as tpm / tpa, a 0-1 fraction with NaN (zero attempts) set to 0. |
 | `fta` | Float64 | Free throw attempts. |
 | `ftm` | Float64 | Free throws made. |
 | `ft_pct` | Float64 | Free throw percentage (0-1). |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `efg_pct` | Float64 |  |
+| `efg_pct` | Float64 | Effective field-goal percentage, (fgm + 0.5 * tpm) / fga, which credits made threes with extra weight. Under multi_games it is recomputed from summed totals, with NaN set to 0. |
 | `fouls` | Float64 | Personal fouls. |
 | `dq` | Float64 |  |
-| `tech` | Float64 |  |
+| `tech` | Float64 | Technical fouls charged to the player; summed across games when multi_games aggregates. |
 
 **Raises**
 

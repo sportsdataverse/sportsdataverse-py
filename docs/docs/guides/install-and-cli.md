@@ -146,7 +146,9 @@ fast. The first one you run downloads the index (about 25 MB, 160 MB once unpack
 
 `call` and `load` write a frame as a table preview (the first 20 rows and the columns that
 fit) unless you pass `--format`: `csv`, `json`, `ndjson` or `parquet` (which needs
-`--output`). CSV writes list and struct columns as JSON text. `call` builds each function's
+`--output`). CSV writes list and struct columns as JSON text. A function that returns several frames
+in a dict previews each one under its name; `--format json` writes them all, and `csv`, `ndjson` and
+`parquet`, which hold one table, exit 2. `call` builds each function's
 flags from its signature, filling untyped parameters from the docs index (or from their
 default). A parameter that takes a DataFrame, or a required one with no type to go on, can't be
 given from the shell: `call` says so and exits 2, so call that function from Python. `--json`

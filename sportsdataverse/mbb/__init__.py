@@ -17,6 +17,7 @@ from sportsdataverse.mbb.kenpom_runtime import (
     has_kenpom_login,
     kenpom_login,
     parse_kenpom_page,
+    parse_kenpom_win_probability,
 )
 from sportsdataverse.mbb.mbb_game_officials import *
 from sportsdataverse.mbb.mbb_player_core import *

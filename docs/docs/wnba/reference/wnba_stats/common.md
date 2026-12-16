@@ -123,7 +123,7 @@ Common player info.
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
-| `time_frame` | String |  |
+| `time_frame` | String | Season label the headline averages cover: YYYY-YY for the NBA and G League (e.g., "2025-26"), a single year for the WNBA (e.g., "2026"). |
 | `pts` | Float64 | Points scored. |
 | `ast` | Float64 | Assists. |
 | `reb` | Float64 | Total rebounds. |
@@ -243,9 +243,9 @@ Common team roster.
 | `season` | String | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
-| `coach_name` | String |  |
-| `is_assistant` | Int64 |  |
-| `coach_type` | String |  |
+| `coach_name` | String | Full name of a coach or staff member listed for the team, for example a head coach, assistant coach, or trainer. |
+| `is_assistant` | Int64 | Integer staff-role code that accompanies coach_type. It is not a simple yes/no flag; for example, 3 appears alongside a "Trainer" entry. |
+| `coach_type` | String | Text label for the staff member's role on the team's staff (e.g., "Head Coach" or "Trainer"). |
 | `sort_sequence` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

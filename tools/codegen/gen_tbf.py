@@ -838,6 +838,14 @@ def _frame(entry: Entry) -> pl.DataFrame:
     return frame
 
 
+# Every route is behind a Cloudflare bot challenge (2026-12-15): each wrapper warns before it requests.
+DEAD_NOTE = (
+    "miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page "
+    "('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not "
+    "solve bot challenges and TBF publishes no other API."
+)
+
+
 def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
     route, table, _fix, _src, summary, fields = entry
     parser = f"parse_tbf_{table}"
@@ -848,6 +856,7 @@ def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
         "path": route,
         "parser": parser,
         "returns_schema": f"native/tbf/{short}",
+        "deprecated": {"note": DEAD_NOTE},
         **copy.deepcopy(fields),  # no shared objects, so the YAML carries no anchors
     }
 

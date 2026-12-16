@@ -1,901 +1,430 @@
 ---
-title: "NFL — additional Python functions — Models and calculators: nfl_adjusted–nfl_usage"
-sidebar_label: "Models and calculators: nfl_adjusted–nfl_usage"
+title: "NFL — additional Python functions — Models and calculators: get_go"
+sidebar_label: "Models and calculators: get_go"
 sidebar_position: 28
-description: "NFL — additional Python functions — Models and calculators: nfl_adjusted–nfl_usage — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — Models and calculators: get_go — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — Models and calculators: nfl_adjusted–nfl_usage
+# NFL — additional Python functions — Models and calculators: get_go
 
-### nfl_adjusted_epa_ledger {#nfl_adjusted_epa_ledger}
+### get_go_wp {#get_go_wp}
 
-`nfl_adjusted_epa_ledger(plays: 'pl.DataFrame | pd.DataFrame', *, ridge_lambda: 'float | None' = None, influence: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`get_go_wp(pbp_df: "Union[pl.DataFrame, 'pd.DataFrame']") -> 'pd.DataFrame'`
 
-A team's season opponent-adjusted net EPA per play, game by game, for the NFL.
+Expected win probability of going for it on 4th down (nfl4th `get_go_wp`).
 
-Each team's season `net_adj_epa` is a mean over its games of adjusted offensive EPA minus a mean of
-adjusted defensive EPA, and each game's adjusted value is its raw EPA plus a schedule term (the opponent's
-fitted strengths). The frame lays that sum out per team-game: raw net EPA, the schedule term, the game's
-weight and its contribution, which sum to the season value. With `influence` it refits the season once per
-game without that game and reports how far the game moved each of its two teams. The fit, plays and columns
-are `sportsdataverse.cfb.cfb_adjusted_epa_ledger`'s; the module docstring gives the backtest behind
-the choice and the two input shapes.
+The fd_model 76-class yards-gained distribution is expanded per play; each
+outcome's hypothetical post-play game state (turnover-on-downs flip, +6
+touchdown with the PAT/2-pt branch routed through `get_2pt_wp`, 6-second
+runoff, goal-to-go distance shrink) is scored with win probability and the
+end-of-game kneel-out clamps are applied; the option value is the
+prob-weighted WP.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `DataFrame \| DataFrame` |  | One NFL season of play-by-play, polars or pandas, in either shape the module docstring lists, with only the season types to rate (nfl-data's team summaries rate the regular season alone). nflverse frames need `game_id`, `posteam`, `defteam`, `home_team`, `epa`, `qtr`, `score_differential`, `play_type`, `down` and `neutral_site` or `location` (the schedule's `"Neutral"`); `load_nfl_pbp` carries all of them. ESPN-processor frames need `game_id`, the offense and defense ids, `homeTeamId`, `EPA`, `pass`, `rush`, `period`, `pos_score_diff_start` and `neutral_site`. `season`, `week` and `season_type` (ESPN `seasonType`) are carried through when present. |
-| `ridge_lambda` | `float \| None` | `None` | Ridge penalty per play of a 577-play team season (`None`: 0.075, as `sportsdataverse.cfb.cfb_adjusted_epa`); must be > 0. |
-| `influence` | `bool` | `True` | Add `loo_net_adj_epa` and `game_influence` (one refit per game; a few seconds a season). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
+| `pbp_df` | `Union[DataFrame, 'DataFrame']` |  | Play-by-play frame (polars or pandas) of fourth-down situations carrying the prepared state columns (see module docstring). The frame is prepared internally if it lacks the derived columns. |
 
 **Returns**
 
-One row per (game, team) for every team with two or more valid games, sorted by `team_id`, `week`, `game_id`: the columns of `sportsdataverse.cfb.cfb_adjusted_epa_ledger`. `team_id`, `pos_team` and `opponent_id` are the nflverse abbreviation, or the ESPN team id as a string.
+A pandas copy of `pbp_df` plus `go_wp` (prob-weighted WP of going for it), `first_down_prob` (P(conversion)), `wp_succeed` (mean WP over conversion outcomes) and `wp_fail` (mean WP over failure outcomes). All are NaN when the fourth-down / WP models are unavailable (`FD_MODEL_AVAILABLE` / `WP_MODEL_AVAILABLE`).
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String | Game identifier as the input carries it (the nflverse game_id, or the ESPN event id as a string). |
-| `season` | Int64 | Season of the game, carried from the input. |
-| `week` | Int64 | Week of the game, carried from the input. |
-| `season_type` | String | Season type carried from the input (nflverse 'REG' / 'POST', or ESPN's seasonType number). |
-| `team_id` | String | Team the row rates (the nflverse posteam abbreviation, or the ESPN team id as a string). |
-| `pos_team` | String | Team key the fit used for this team; the same value as team_id. |
-| `opponent_id` | String | The team it played in this game, in the same id space as team_id. |
-| `site` | String | Where the team played this game, 'home', 'away' or 'neutral' (the schedule's neutral-site flag). |
-| `off_plays` | Int64 | The team's offensive pass and rush plays in the fit for this game (garbage time by the score margin left out). |
-| `def_plays` | Int64 | The opponent's offensive plays in the fit for this game, i.e. the team's defensive plays. |
-| `raw_off_epa` | Float64 | The team's mean EPA per offensive play in this game, over the plays in the fit. |
-| `raw_def_epa` | Float64 | Mean EPA per play the team's defense allowed in this game, over the plays in the fit. |
-| `raw_net_epa` | Float64 | raw_off_epa minus raw_def_epa, the game's unadjusted net EPA per play. |
-| `off_strength_faced` | Float64 | The opponent's fitted offensive strength in EPA per play (league average plus its offense term), what the team's defensive EPA is netted against. |
-| `def_strength_faced` | Float64 | The opponent's fitted defensive strength in EPA per play (league average plus its defense term), what the team's offensive EPA is netted against. |
-| `schedule_adj` | Float64 | off_strength_faced minus def_strength_faced, what the opponent adds to this game's raw net EPA to give its adjusted net EPA. |
-| `adj_off_epa` | Float64 | raw_off_epa minus def_strength_faced, the game's opponent-adjusted offensive EPA per play. |
-| `adj_def_epa` | Float64 | raw_def_epa minus off_strength_faced, the game's opponent-adjusted defensive EPA per play allowed. |
-| `adj_net_epa` | Float64 | adj_off_epa minus adj_def_epa; equals raw_net_epa plus schedule_adj. |
-| `off_weight` | Float64 | This game's weight in the season mean of adj_off_epa, 1 over the team's games with offensive plays in the fit. |
-| `def_weight` | Float64 | This game's weight in the season mean of adj_def_epa, 1 over the team's games with defensive plays in the fit. |
-| `raw_contribution` | Float64 | off_weight times raw_off_epa minus def_weight times raw_def_epa, the game's raw share of the season value. |
-| `schedule_contribution` | Float64 | def_weight times off_strength_faced minus off_weight times def_strength_faced, the opponent's share of the season value through this game. |
-| `contribution` | Float64 | The game's share of the season net_adj_epa; raw_contribution plus schedule_contribution, and the team's rows sum to net_adj_epa. |
-| `net_adj_epa` | Float64 | The team's season opponent-adjusted net EPA per play, repeated on each of its rows. |
-| `loo_net_adj_epa` | Float64 | The team's season value refit with this game removed from the fit and from its own means; null when it would keep fewer than two valid games. |
-| `game_influence` | Float64 | net_adj_epa minus loo_net_adj_epa, how far this game moved the team's season value. |
+| `play_id` | Float64 | Numeric play id that when used with game_id and drive provides the unique identifier for a single play. |
+| `game_id` | String | Ten digit identifier for NFL game. |
+| `old_game_id` | String | Legacy NFL game ID. |
+| `home_team` | String | The home team. Note that this contains the designated home team for games which no team is playing at home such as Super Bowls or NFL International games. |
+| `away_team` | String | String abbreviation for the away team. |
+| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `week` | Int64 | Season week. |
+| `posteam` | String | String abbreviation for the team with possession. |
+| `posteam_type` | String | String indicating whether the posteam team is home or away. |
+| `defteam` | String | String abbreviation for the team on defense. |
+| `side_of_field` | String | String abbreviation for which team's side of the field the team with possession is currently on. |
+| `yardline_100` | Float64 | Numeric distance in the number of yards from the opponent's endzone for the posteam. |
+| `game_date` | String | Date of the game. |
+| `quarter_seconds_remaining` | Float64 | Numeric seconds remaining in the quarter. |
+| `half_seconds_remaining` | Float64 | Numeric seconds remaining in the half. |
+| `game_seconds_remaining` | Float64 | Numeric seconds remaining in the game. |
+| `game_half` | String | String indicating which half the play is in, either Half1, Half2, or Overtime. |
+| `quarter_end` | Float64 | Binary indicator for whether or not the row of the data is marking the end of a quarter. |
+| `drive` | Float64 | Numeric drive number in the game. |
+| `sp` | Float64 | Binary indicator for whether or not a score occurred on the play. |
+| `qtr` | Float64 | Quarter of the game (5 is overtime). |
+| `down` | Float64 | The down for the given play. |
+| `goal_to_go` | Float64 | Binary indicator for whether or not the posteam is in a goal down situation. |
+| `time` | String | Time at start of play provided in string format as minutes:seconds remaining in the quarter. |
+| `yrdln` | String | String indicating the current field position for a given play. |
+| `ydstogo` | Float64 | Numeric yards in distance from either the first down marker or the endzone in goal down situations. |
+| `ydsnet` | Float64 | Numeric value for total yards gained on the given drive. |
+| `desc` | String | Detailed string description for the given play. |
+| `play_type` | String | String indicating the type of play: pass (includes sacks), run (includes scrambles), punt, field_goal, kickoff, extra_point, qb_kneel, qb_spike, no_play (timeouts and penalties), and missing for rows indicating end of play. |
+| `yards_gained` | Float64 | Numeric yards gained (or lost) by the possessing team, excluding yards gained via fumble recoveries and laterals. |
+| `shotgun` | Float64 | Binary indicator for whether or not the play was in shotgun formation. |
+| `no_huddle` | Float64 | Binary indicator for whether or not the play was in no_huddle formation. |
+| `qb_dropback` | Float64 | Binary indicator for whether or not the QB dropped back on the play (pass attempt, sack, or scrambled). |
+| `qb_kneel` | Float64 | Binary indicator for whether or not the QB took a knee. |
+| `qb_spike` | Float64 | Binary indicator for whether or not the QB spiked the ball. |
+| `qb_scramble` | Float64 | Binary indicator for whether or not the QB scrambled. |
+| `pass_length` | String | String indicator for pass length: short or deep. |
+| `pass_location` | String | String indicator for pass location: left, middle, or right. |
+| `air_yards` | Float64 | Numeric value for distance in yards perpendicular to the line of scrimmage at where the targeted receiver either caught or didn't catch the ball. |
+| `yards_after_catch` | Float64 | Numeric value for distance in yards perpendicular to the yard line where the receiver made the reception to where the play ended. |
+| `run_location` | String | String indicator for location of run: left, middle, or right. |
+| `run_gap` | String | String indicator for line gap of run: end, guard, or tackle |
+| `field_goal_result` | String | String indicator for result of field goal attempt: made, missed, or blocked. |
+| `kick_distance` | Float64 | Numeric distance in yards for kickoffs, field goals, and punts. |
+| `extra_point_result` | String | String indicator for the result of the extra point attempt: good, failed, blocked, safety (touchback in defensive endzone is 1 point apparently), or aborted. |
+| `two_point_conv_result` | String | String indicator for result of two point conversion attempt: success, failure, safety (touchback in defensive endzone is 1 point apparently), or return. |
+| `home_timeouts_remaining` | Float64 | Numeric timeouts remaining in the half for the home team. |
+| `away_timeouts_remaining` | Float64 | Numeric timeouts remaining in the half for the away team. |
+| `timeout` | Float64 | Binary indicator for whether or not a timeout was called by either team. |
+| `timeout_team` | String | String abbreviation for which team called the timeout. |
+| `td_team` | String | String abbreviation for which team scored the touchdown. |
+| `td_player_name` | String | String name of the player who scored a touchdown. |
+| `td_player_id` | String | Unique identifier of the player who scored a touchdown. |
+| `posteam_timeouts_remaining` | Float64 | Number of timeouts remaining for the possession team. |
+| `defteam_timeouts_remaining` | Float64 | Number of timeouts remaining for the team on defense. |
+| `total_home_score` | Float64 | Score for the home team at the start of the play. |
+| `total_away_score` | Float64 | Score for the away team at the start of the play. |
+| `posteam_score` | Float64 | Score the posteam at the start of the play. |
+| `defteam_score` | Float64 | Score the defteam at the start of the play. |
+| `score_differential` | Float64 | Score differential between the posteam and defteam at the start of the play. |
+| `posteam_score_post` | Float64 | Score for the posteam at the end of the play. |
+| `defteam_score_post` | Float64 | Score for the defteam at the end of the play. |
+| `score_differential_post` | Float64 | Score differential between the posteam and defteam at the end of the play. |
+| `no_score_prob` | Float64 | Predicted probability of no score occurring for the rest of the half based on the expected points model. |
+| `opp_fg_prob` | Float64 | Predicted probability of the defteam scoring a FG next. 'Next' in this context means the next score in the same game half. |
+| `opp_safety_prob` | Float64 | Predicted probability of the defteam scoring a safety next. 'Next' in this context means the next score in the same game half. |
+| `opp_td_prob` | Float64 | Predicted probability of the defteam scoring a TD next. 'Next' in this context means the next score in the same game half. |
+| `fg_prob` | Float64 | Predicted probability of the posteam scoring a FG next. 'Next' in this context means the next score in the same game half. |
+| `safety_prob` | Float64 | Predicted probability of the posteam scoring a safety next. 'Next' in this context means the next score in the same game half. |
+| `td_prob` | Float64 | Predicted probability of the posteam scoring a TD next. 'Next' in this context means the next score in the same game half. |
+| `extra_point_prob` | Float64 | Predicted probability of the posteam scoring an extra point. |
+| `two_point_conversion_prob` | Float64 | Predicted probability of the posteam scoring the two point conversion. |
+| `ep` | Float64 | Using the scoring event probabilities, the estimated expected points with respect to the possession team for the given play. |
+| `epa` | Float64 | Expected points added (EPA) by the posteam for the given play. |
+| `total_home_epa` | Float64 | Cumulative total EPA for the home team in the game so far. |
+| `total_away_epa` | Float64 | Cumulative total EPA for the away team in the game so far. |
+| `total_home_rush_epa` | Float64 | Cumulative total rushing EPA for the home team in the game so far. |
+| `total_away_rush_epa` | Float64 | Cumulative total rushing EPA for the away team in the game so far. |
+| `total_home_pass_epa` | Float64 | Cumulative total passing EPA for the home team in the game so far. |
+| `total_away_pass_epa` | Float64 | Cumulative total passing EPA for the away team in the game so far. |
+| `air_epa` | Float64 | EPA from the air yards alone. For completions this represents the actual value provided through the air. For incompletions this represents the hypothetical value that could've been added through the air if the pass was completed. |
+| `yac_epa` | Float64 | EPA from the yards after catch alone. For completions this represents the actual value provided after the catch. For incompletions this represents the difference between the hypothetical air_epa and the play's raw observed EPA (how much the incomplete pass cost the posteam). |
+| `comp_air_epa` | Float64 | EPA from the air yards alone only for completions. |
+| `comp_yac_epa` | Float64 | EPA from the yards after catch alone only for completions. |
+| `total_home_comp_air_epa` | Float64 | Cumulative total completions air EPA for the home team in the game so far. |
+| `total_away_comp_air_epa` | Float64 | Cumulative total completions air EPA for the away team in the game so far. |
+| `total_home_comp_yac_epa` | Float64 | Cumulative total completions yac EPA for the home team in the game so far. |
+| `total_away_comp_yac_epa` | Float64 | Cumulative total completions yac EPA for the away team in the game so far. |
+| `total_home_raw_air_epa` | Float64 | Cumulative total raw air EPA for the home team in the game so far. |
+| `total_away_raw_air_epa` | Float64 | Cumulative total raw air EPA for the away team in the game so far. |
+| `total_home_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the home team in the game so far. |
+| `total_away_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the away team in the game so far. |
+| `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
+| `def_wp` | Float64 | Estimated win probability for the defteam. |
+| `home_wp` | Float64 | Estimated win probability for the home team. |
+| `away_wp` | Float64 | Estimated win probability for the away team. |
+| `wpa` | Float64 | Win probability added (WPA) for the posteam. |
+| `vegas_wpa` | Float64 | Win probability added (WPA) for the posteam: spread_adjusted model. |
+| `vegas_home_wpa` | Float64 | Win probability added (WPA) for the home team: spread_adjusted model. |
+| `home_wp_post` | Float64 | Estimated win probability for the home team at the end of the play. |
+| `away_wp_post` | Float64 | Estimated win probability for the away team at the end of the play. |
+| `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
+| `vegas_home_wp` | Float64 | Estimated win probability for the home team incorporating pre-game Vegas line. |
+| `total_home_rush_wpa` | Float64 | Cumulative total rushing WPA for the home team in the game so far. |
+| `total_away_rush_wpa` | Float64 | Cumulative total rushing WPA for the away team in the game so far. |
+| `total_home_pass_wpa` | Float64 | Cumulative total passing WPA for the home team in the game so far. |
+| `total_away_pass_wpa` | Float64 | Cumulative total passing WPA for the away team in the game so far. |
+| `air_wpa` | Float64 | WPA through the air (same logic as air_epa). |
+| `yac_wpa` | Float64 | WPA from yards after the catch (same logic as yac_epa). |
+| `comp_air_wpa` | Float64 | The air_wpa for completions only. |
+| `comp_yac_wpa` | Float64 | The yac_wpa for completions only. |
+| `total_home_comp_air_wpa` | Float64 | Cumulative total completions air WPA for the home team in the game so far. |
+| `total_away_comp_air_wpa` | Float64 | Cumulative total completions air WPA for the away team in the game so far. |
+| `total_home_comp_yac_wpa` | Float64 | Cumulative total completions yac WPA for the home team in the game so far. |
+| `total_away_comp_yac_wpa` | Float64 | Cumulative total completions yac WPA for the away team in the game so far. |
+| `total_home_raw_air_wpa` | Float64 | Cumulative total raw air WPA for the home team in the game so far. |
+| `total_away_raw_air_wpa` | Float64 | Cumulative total raw air WPA for the away team in the game so far. |
+| `total_home_raw_yac_wpa` | Float64 | Cumulative total raw yac WPA for the home team in the game so far. |
+| `total_away_raw_yac_wpa` | Float64 | Cumulative total raw yac WPA for the away team in the game so far. |
+| `punt_blocked` | Float64 | Binary indicator for if the punt was blocked. |
+| `first_down_rush` | Float64 | Binary indicator for if a running play converted the first down. |
+| `first_down_pass` | Float64 | Binary indicator for if a passing play converted the first down. |
+| `first_down_penalty` | Float64 | Binary indicator for if a penalty converted the first down. |
+| `third_down_converted` | Float64 | Binary indicator for if the first down was converted on third down. |
+| `third_down_failed` | Float64 | Binary indicator for if the posteam failed to convert first down on third down. |
+| `fourth_down_converted` | Float64 | Binary indicator for if the first down was converted on fourth down. |
+| `fourth_down_failed` | Float64 | Binary indicator for if the posteam failed to convert first down on fourth down. |
+| `incomplete_pass` | Float64 | Binary indicator for if the pass was incomplete. |
+| `touchback` | Float64 | Binary indicator for if a touchback occurred on the play. |
+| `interception` | Float64 | Binary indicator for if the pass was intercepted. |
+| `punt_inside_twenty` | Float64 | Binary indicator for if the punt ended inside the twenty yard line. |
+| `punt_in_endzone` | Float64 | Binary indicator for if the punt was in the endzone. |
+| `punt_out_of_bounds` | Float64 | Binary indicator for if the punt went out of bounds. |
+| `punt_downed` | Float64 | Binary indicator for if the punt was downed. |
+| `punt_fair_catch` | Float64 | Binary indicator for if the punt was caught with a fair catch. |
+| `kickoff_inside_twenty` | Float64 | Binary indicator for if the kickoff ended inside the twenty yard line. |
+| `kickoff_in_endzone` | Float64 | Binary indicator for if the kickoff was in the endzone. |
+| `kickoff_out_of_bounds` | Float64 | Binary indicator for if the kickoff went out of bounds. |
+| `kickoff_downed` | Float64 | Binary indicator for if the kickoff was downed. |
+| `kickoff_fair_catch` | Float64 | Binary indicator for if the kickoff was caught with a fair catch. |
+| `fumble_forced` | Float64 | Binary indicator for if the fumble was forced. |
+| `fumble_not_forced` | Float64 | Binary indicator for if the fumble was not forced. |
+| `fumble_out_of_bounds` | Float64 | Binary indicator for if the fumble went out of bounds. |
+| `solo_tackle` | Float64 | Binary indicator if the play had a solo tackle (could be multiple due to fumbles). |
+| `safety` | Float64 | Binary indicator for whether or not a safety occurred. |
+| `penalty` | Float64 | Binary indicator for whether or not a penalty occurred. |
+| `tackled_for_loss` | Float64 | Binary indicator for whether or not a tackle for loss on a run play occurred. |
+| `fumble_lost` | Float64 | Binary indicator for if the fumble was lost. |
+| `own_kickoff_recovery` | Float64 | Binary indicator for if the kicking team recovered the kickoff. |
+| `own_kickoff_recovery_td` | Float64 | Binary indicator for if the kicking team recovered the kickoff and scored a TD. |
+| `qb_hit` | Float64 | Binary indicator if the QB was hit on the play. |
+| `rush_attempt` | Float64 | Binary indicator for if the play was a run. |
+| `pass_attempt` | Float64 | Binary indicator for if the play was a pass attempt (includes sacks). |
+| `sack` | Float64 | Binary indicator for if the play ended in a sack. |
+| `touchdown` | Float64 | Binary indicator for if the play resulted in a TD. |
+| `pass_touchdown` | Float64 | Binary indicator for if the play resulted in a passing TD. |
+| `rush_touchdown` | Float64 | Binary indicator for if the play resulted in a rushing TD. |
+| `return_touchdown` | Float64 | Binary indicator for if the play resulted in a return TD. Returns may occur on any of: interception, fumble, kickoff, punt, or blocked kicks. |
+| `extra_point_attempt` | Float64 | Binary indicator for extra point attempt. |
+| `two_point_attempt` | Float64 | Binary indicator for two point conversion attempt. |
+| `field_goal_attempt` | Float64 | Binary indicator for field goal attempt. |
+| `kickoff_attempt` | Float64 | Binary indicator for kickoff. |
+| `punt_attempt` | Float64 | Binary indicator for punts. |
+| `fumble` | Float64 | Binary indicator for if a fumble occurred. |
+| `complete_pass` | Float64 | Binary indicator for if the pass was completed. |
+| `assist_tackle` | Float64 | Binary indicator for if an assist tackle occurred. |
+| `lateral_reception` | Float64 | Binary indicator for if a lateral occurred on the reception. |
+| `lateral_rush` | Float64 | Binary indicator for if a lateral occurred on a run. |
+| `lateral_return` | Float64 | Binary indicator for if a lateral occurred on a return. Returns may occur on any of: interception, fumble, kickoff, punt, or blocked kicks. |
+| `lateral_recovery` | Float64 | Binary indicator for if a lateral occurred on a fumble recovery. |
+| `passer_player_id` | String | Unique identifier for the player that attempted the pass. |
+| `passer_player_name` | String | String name for the player that attempted the pass. |
+| `passing_yards` | Float64 | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
+| `receiver_player_id` | String | Unique identifier for the receiver that was targeted on the pass. |
+| `receiver_player_name` | String | String name for the targeted receiver. |
+| `receiving_yards` | Float64 | Numeric yards by the receiver_player_name, excluding yards gained in pass plays with laterals. This should equal official receiving statistics but could miss yards gained in pass plays with laterals. Please see the description of `lateral_receiver_player_name` for further information. |
+| `rusher_player_id` | String | Unique identifier for the player that attempted the run. |
+| `rusher_player_name` | String | String name for the player that attempted the run. |
+| `rushing_yards` | Float64 | Numeric yards by the rusher_player_name, excluding yards gained in rush plays with laterals. This should equal official rushing statistics but could miss yards gained in rush plays with laterals. Please see the description of `lateral_rusher_player_name` for further information. |
+| `lateral_receiver_player_id` | String | Unique identifier for the player that received the last(!) lateral on a pass play. |
+| `lateral_receiver_player_name` | String | String name for the player that received the last(!) lateral on a pass play. If there were multiple laterals in the same play, this will only be the last player who received a lateral. Please see <https://github.com/mrcaseb/nfl-data/tree/master/data/lateral_yards> for a list of plays where multiple players recorded lateral receiving yards. |
+| `lateral_receiving_yards` | Float64 | Numeric yards by the `lateral_receiver_player_name` in pass plays with laterals. Please see the description of `lateral_receiver_player_name` for further information. |
+| `lateral_rusher_player_id` | String | Unique identifier for the player that received the last(!) lateral on a run play. |
+| `lateral_rusher_player_name` | String | String name for the player that received the last(!) lateral on a run play. If there were multiple laterals in the same play, this will only be the last player who received a lateral. Please see <https://github.com/mrcaseb/nfl-data/tree/master/data/lateral_yards> for a list of plays where multiple players recorded lateral rushing yards. |
+| `lateral_rushing_yards` | Float64 | Numeric yards by the `lateral_rusher_player_name` in run plays with laterals. Please see the description of `lateral_rusher_player_name` for further information. |
+| `lateral_sack_player_id` | String | Unique identifier for the player that received the lateral on a sack. |
+| `lateral_sack_player_name` | String | String name for the player that received the lateral on a sack. |
+| `interception_player_id` | String | Unique identifier for the player that intercepted the pass. |
+| `interception_player_name` | String | String name for the player that intercepted the pass. |
+| `lateral_interception_player_id` | String | Unique identifier for the player that received the lateral on an interception. |
+| `lateral_interception_player_name` | String | String name for the player that received the lateral on an interception. |
+| `punt_returner_player_id` | String | Unique identifier for the punt returner. |
+| `punt_returner_player_name` | String | String name for the punt returner. |
+| `lateral_punt_returner_player_id` | String | Unique identifier for the player that received the lateral on a punt return. |
+| `lateral_punt_returner_player_name` | String | String name for the player that received the lateral on a punt return. |
+| `kickoff_returner_player_name` | String | String name for the kickoff returner. |
+| `kickoff_returner_player_id` | String | Unique identifier for the kickoff returner. |
+| `lateral_kickoff_returner_player_id` | String | Unique identifier for the player that received the lateral on a kickoff return. |
+| `lateral_kickoff_returner_player_name` | String | String name for the player that received the lateral on a kickoff return. |
+| `punter_player_id` | String | Unique identifier for the punter. |
+| `punter_player_name` | String | String name for the punter. |
+| `kicker_player_name` | String | String name for the kicker on FG or kickoff. |
+| `kicker_player_id` | String | Unique identifier for the kicker on FG or kickoff. |
+| `own_kickoff_recovery_player_id` | String | Unique identifier for the player that recovered their own kickoff. |
+| `own_kickoff_recovery_player_name` | String | String name for the player that recovered their own kickoff. |
+| `blocked_player_id` | String | Unique identifier for the player that blocked the punt or FG. |
+| `blocked_player_name` | String | String name for the player that blocked the punt or FG. |
+| `tackle_for_loss_1_player_id` | String | Unique identifier for one of the potential players with the tackle for loss. |
+| `tackle_for_loss_1_player_name` | String | String name for one of the potential players with the tackle for loss. |
+| `tackle_for_loss_2_player_id` | String | Unique identifier for one of the potential players with the tackle for loss. |
+| `tackle_for_loss_2_player_name` | String | String name for one of the potential players with the tackle for loss. |
+| `qb_hit_1_player_id` | String | Unique identifier for one of the potential players that hit the QB. No sack as the QB was not the ball carrier. For sacks please see `sack_player` or `half_sack_*_player`. |
+| `qb_hit_1_player_name` | String | String name for one of the potential players that hit the QB. No sack as the QB was not the ball carrier. For sacks please see `sack_player` or `half_sack_*_player`. |
+| `qb_hit_2_player_id` | String | Unique identifier for one of the potential players that hit the QB. No sack as the QB was not the ball carrier. For sacks please see `sack_player` or `half_sack_*_player`. |
+| `qb_hit_2_player_name` | String | String name for one of the potential players that hit the QB. No sack as the QB was not the ball carrier. For sacks please see `sack_player` or `half_sack_*_player`. |
+| `forced_fumble_player_1_team` | String | Team of one of the players with a forced fumble. |
+| `forced_fumble_player_1_player_id` | String | Unique identifier of one of the players with a forced fumble. |
+| `forced_fumble_player_1_player_name` | String | String name of one of the players with a forced fumble. |
+| `forced_fumble_player_2_team` | String | Team of one of the players with a forced fumble. |
+| `forced_fumble_player_2_player_id` | String | Unique identifier of one of the players with a forced fumble. |
+| `forced_fumble_player_2_player_name` | String | String name of one of the players with a forced fumble. |
+| `solo_tackle_1_team` | String | Team of one of the players with a solo tackle. |
+| `solo_tackle_2_team` | String | Team of one of the players with a solo tackle. |
+| `solo_tackle_1_player_id` | String | Unique identifier of one of the players with a solo tackle. |
+| `solo_tackle_2_player_id` | String | Unique identifier of one of the players with a solo tackle. |
+| `solo_tackle_1_player_name` | String | String name of one of the players with a solo tackle. |
+| `solo_tackle_2_player_name` | String | String name of one of the players with a solo tackle. |
+| `assist_tackle_1_player_id` | String | Unique identifier of one of the players with a tackle assist. |
+| `assist_tackle_1_player_name` | String | String name of one of the players with a tackle assist. |
+| `assist_tackle_1_team` | String | Team of one of the players with a tackle assist. |
+| `assist_tackle_2_player_id` | String | Unique identifier of one of the players with a tackle assist. |
+| `assist_tackle_2_player_name` | String | String name of one of the players with a tackle assist. |
+| `assist_tackle_2_team` | String | Team of one of the players with a tackle assist. |
+| `assist_tackle_3_player_id` | String | Unique identifier of one of the players with a tackle assist. |
+| `assist_tackle_3_player_name` | String | String name of one of the players with a tackle assist. |
+| `assist_tackle_3_team` | String | Team of one of the players with a tackle assist. |
+| `assist_tackle_4_player_id` | String | Unique identifier of one of the players with a tackle assist. |
+| `assist_tackle_4_player_name` | String | String name of one of the players with a tackle assist. |
+| `assist_tackle_4_team` | String | Team of one of the players with a tackle assist. |
+| `tackle_with_assist` | Float64 | Binary indicator for if there has been a tackle with assist. |
+| `tackle_with_assist_1_player_id` | String | Unique identifier of one of the players with a tackle with assist. |
+| `tackle_with_assist_1_player_name` | String | String name of one of the players with a tackle with assist. |
+| `tackle_with_assist_1_team` | String | Team of one of the players with a tackle with assist. |
+| `tackle_with_assist_2_player_id` | String | Unique identifier of one of the players with a tackle with assist. |
+| `tackle_with_assist_2_player_name` | String | String name of one of the players with a tackle with assist. |
+| `tackle_with_assist_2_team` | String | Team of one of the players with a tackle with assist. |
+| `pass_defense_1_player_id` | String | Unique identifier of one of the players with a pass defense. |
+| `pass_defense_1_player_name` | String | String name of one of the players with a pass defense. |
+| `pass_defense_2_player_id` | String | Unique identifier of one of the players with a pass defense. |
+| `pass_defense_2_player_name` | String | String name of one of the players with a pass defense. |
+| `fumbled_1_team` | String | Team of one of the first player with a fumble. |
+| `fumbled_1_player_id` | String | Unique identifier of the first player who fumbled on the play. |
+| `fumbled_1_player_name` | String | String name of one of the first player who fumbled on the play. |
+| `fumbled_2_player_id` | String | Unique identifier of the second player who fumbled on the play. |
+| `fumbled_2_player_name` | String | String name of one of the second player who fumbled on the play. |
+| `fumbled_2_team` | String | Team of one of the second player with a fumble. |
+| `fumble_recovery_1_team` | String | Team of one of the players with a fumble recovery. |
+| `fumble_recovery_1_yards` | Float64 | Yards gained by one of the players with a fumble recovery. |
+| `fumble_recovery_1_player_id` | String | Unique identifier of one of the players with a fumble recovery. |
+| `fumble_recovery_1_player_name` | String | String name of one of the players with a fumble recovery. |
+| `fumble_recovery_2_team` | String | Team of one of the players with a fumble recovery. |
+| `fumble_recovery_2_yards` | Float64 | Yards gained by one of the players with a fumble recovery. |
+| `fumble_recovery_2_player_id` | String | Unique identifier of one of the players with a fumble recovery. |
+| `fumble_recovery_2_player_name` | String | String name of one of the players with a fumble recovery. |
+| `sack_player_id` | String | Unique identifier of the player who recorded a solo sack. |
+| `sack_player_name` | String | String name of the player who recorded a solo sack. |
+| `half_sack_1_player_id` | String | Unique identifier of the first player who recorded half a sack. |
+| `half_sack_1_player_name` | String | String name of the first player who recorded half a sack. |
+| `half_sack_2_player_id` | String | Unique identifier of the second player who recorded half a sack. |
+| `half_sack_2_player_name` | String | String name of the second player who recorded half a sack. |
+| `return_team` | String | String abbreviation of the return team. Returns may occur on any of: interception, fumble, kickoff, punt, or blocked kicks. |
+| `return_yards` | Float64 | Yards gained by the return team. Returns may occur on any of: interception, fumble, kickoff, punt, or blocked kicks. |
+| `penalty_team` | String | String abbreviation of the team with the penalty. |
+| `penalty_player_id` | String | Unique identifier for the player with the penalty. |
+| `penalty_player_name` | String | String name for the player with the penalty. |
+| `penalty_yards` | Float64 | Yards gained (or lost) by the posteam from the penalty. |
+| `replay_or_challenge` | Float64 | Binary indicator for whether or not a replay or challenge. |
+| `replay_or_challenge_result` | String | String indicating the result of the replay or challenge. |
+| `penalty_type` | String | String indicating the penalty type of the first penalty in the given play. Will be `NA` if `desc` is missing the type. |
+| `defensive_two_point_attempt` | Float64 | Binary indicator whether or not the defense was able to have an attempt on a two point conversion, this results following a turnover. |
+| `defensive_two_point_conv` | Float64 | Binary indicator whether or not the defense successfully scored on the two point conversion. |
+| `defensive_extra_point_attempt` | Float64 | Binary indicator whether or not the defense was able to have an attempt on an extra point attempt, this results following a blocked attempt that the defense recovers the ball. |
+| `defensive_extra_point_conv` | Float64 | Binary indicator whether or not the defense successfully scored on an extra point attempt. |
+| `safety_player_name` | String | String name for the player who scored a safety. |
+| `safety_player_id` | String | Unique identifier for the player who scored a safety. |
+| `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
+| `cp` | Float64 | Numeric value indicating the probability for a complete pass based on comparable game situations. |
+| `cpoe` | Float64 | For a single pass play this is 1 - cp when the pass was completed or 0 - cp when the pass was incomplete. Analyzed for a whole game or season an indicator for the passer how much over or under expectation his completion percentage was. |
+| `series` | Float64 | Starts at 1, each new first down increments, numbers shared across both teams NA: kickoffs, extra point/two point conversion attempts, non-plays, no posteam |
+| `series_success` | Float64 | 1: scored touchdown, gained enough yards for first down. |
+| `series_result` | String | Possible values: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB kneel, End of half |
+| `order_sequence` | Float64 | Column provided by NFL to fix out-of-order plays. Available 2011 and beyond with source "nfl". |
+| `start_time` | String | Kickoff time in eastern time zone. |
+| `time_of_day` | String | Time of day of play in UTC "HH:MM:SS" format. Available 2011 and beyond with source "nfl". |
+| `stadium` | String | Name of the stadium |
+| `weather` | String | String describing the weather including temperature, humidity and wind (direction and speed). Doesn't change during the game! |
+| `nfl_api_id` | String | UUID of the game in the new NFL API. |
+| `play_clock` | String | Time on the playclock when the ball was snapped. |
+| `play_deleted` | Float64 | Binary indicator for deleted plays. |
+| `play_type_nfl` | String | Play type as listed in the NFL source. Slightly different to the regular play_type variable. |
+| `special_teams_play` | Float64 | Binary indicator for whether play is special teams play from NFL source. Available 2011 and beyond with source "nfl". |
+| `st_play_type` | String | Type of special teams play from NFL source. Available 2011 and beyond with source "nfl". |
+| `end_clock_time` | String | Game time at the end of a given play. |
+| `end_yard_line` | String | String indicating the yardline at the end of the given play consisting of team half and yard line number. |
+| `fixed_drive` | Float64 | Manually created drive number in a game. |
+| `fixed_drive_result` | String | Manually created drive result. |
+| `drive_real_start_time` | String | Local day time when the drive started (currently not used by the NFL and therefore mostly 'NA'). |
+| `drive_play_count` | Float64 | Numeric value of how many regular plays happened in a given drive. |
+| `drive_time_of_possession` | String | Time of possession in a given drive. |
+| `drive_first_downs` | Float64 | Number of first downs in a given drive. |
+| `drive_inside20` | Float64 | Binary indicator if the offense was able to get inside the opponents 20 yard line. |
+| `drive_ended_with_score` | Float64 | Binary indicator the drive ended with a score. |
+| `drive_quarter_start` | Float64 | Numeric value indicating in which quarter the given drive has started. |
+| `drive_quarter_end` | Float64 | Numeric value indicating in which quarter the given drive has ended. |
+| `drive_yards_penalized` | Float64 | Numeric value of how many yards the offense gained or lost through penalties in the given drive. |
+| `drive_start_transition` | String | String indicating how the offense got the ball. |
+| `drive_end_transition` | String | String indicating how the offense lost the ball. |
+| `drive_game_clock_start` | String | Game time at the beginning of a given drive. |
+| `drive_game_clock_end` | String | Game time at the end of a given drive. |
+| `drive_start_yard_line` | String | String indicating where a given drive started consisting of team half and yard line number. |
+| `drive_end_yard_line` | String | String indicating where a given drive ended consisting of team half and yard line number. |
+| `drive_play_id_started` | Float64 | Play_id of the first play in the given drive. |
+| `drive_play_id_ended` | Float64 | Play_id of the last play in the given drive. |
+| `away_score` | Int64 | The number of points the away team scored. Is NA for games which haven't yet been played. |
+| `home_score` | Int64 | The number of points the home team scored. Is NA for games which haven't yet been played. |
+| `location` | String | Either Home if the home team is playing in their home stadium, or Neutral if the game is being played at a neutral location. This still shows as Home for games between the Giants and Jets even though they share the same home stadium. |
+| `result` | Int64 | The number of points the home team scored minus the number of points the visiting team scored. Equals h_score - v_score. Is NA for games which haven't yet been played. Convenient for evaluating against the spread bets. |
+| `total` | Int64 | The sum of each team's score in the game. Equals h_score + v_score. Is NA for games which haven't yet been played. Convenient for evaluating over/under total bets. |
+| `spread_line` | Float64 | The closing spread line for the game. A positive number means the home team was favored by that many points, a negative number means the away team was favored by that many points. (Source: Pro-Football-Reference) |
+| `total_line` | Float64 | The closing total line for the game. (Source: Pro-Football-Reference) |
+| `div_game` | Int64 | Binary indicator of whether or not game was played by 2 teams in the same division. |
+| `roof` | String | One of 'dome', 'outdoors', 'closed', 'open' indicating indicating the roof status of the stadium the game was played in. (Source: Pro-Football-Reference) |
+| `surface` | String | What type of ground the game was played on. (Source: Pro-Football-Reference) |
+| `temp` | Float64 | The temperature at the stadium only for 'roof' = 'outdoors' or 'open'.(Source: Pro-Football-Reference) |
+| `wind` | Float64 | The speed of the wind in miles/hour only for 'roof' = 'outdoors' or 'open'. (Source: Pro-Football-Reference) |
+| `home_coach` | String | First and last name of the home team coach. (Source: Pro-Football-Reference) |
+| `away_coach` | String | First and last name of the away team coach. (Source: Pro-Football-Reference) |
+| `stadium_id` | String | ID of the stadium the game was played in. (Source: Pro-Football-Reference) |
+| `game_stadium` | String | Name of the stadium the game was played in. (Source: Pro-Football-Reference) |
+| `aborted_play` | Float64 | Binary indicator if the play description indicates "Aborted". |
+| `success` | Float64 | Binary indicator whether epa > 0 in the given play. |
+| `passer` | String | Name of the dropback player (scrambles included) including plays with penalties. |
+| `passer_jersey_number` | Float64 | Jersey number of the passer. |
+| `rusher` | String | Name of the rusher (no scrambles) including plays with penalties. |
+| `rusher_jersey_number` | Float64 | Jersey number of the rusher. |
+| `receiver` | String | Name of the receiver including plays with penalties. |
+| `receiver_jersey_number` | Float64 | Jersey number of the receiver. |
+| `pass` | Float64 | Binary indicator if the play was a pass play (sacks and scrambles included). |
+| `rush` | Float64 | Binary indicator if the play was a rushing play. |
+| `first_down` | Float64 | Binary indicator if the play ended in a first down. |
+| `special` | Float64 | Binary indicator if "play_type" is one of "extra_point", "field_goal", "kickoff", or "punt". |
+| `play` | Float64 | Binary indicator: 1 if the play was a 'normal' play (including penalties), 0 otherwise. |
+| `passer_id` | String | ID of the player in the 'passer' column. |
+| `rusher_id` | String | ID of the player in the 'rusher' column. |
+| `receiver_id` | String | ID of the player in the 'receiver' column. |
+| `name` | String | Name, as reported by MFL but reordered into FirstName LastName instead of Last, First |
+| `jersey_number` | Float64 | Jersey number. Often useful for joins by name/team/jersey. |
+| `id` | String | ID of the player in the 'name' column. |
+| `fantasy_player_name` | String | Name of the rusher on rush plays or receiver on pass plays (from official stats). |
+| `fantasy_player_id` | String | ID of the rusher on rush plays or receiver on pass plays (from official stats). |
+| `fantasy` | String | Name of the rusher on rush plays or receiver on pass plays. |
+| `fantasy_id` | String | ID of the rusher on rush plays or receiver on pass plays. |
+| `out_of_bounds` | Float64 | 1 if play description contains ran ob, pushed ob, or sacked ob; 0 otherwise. |
+| `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff, 0 otherwise. |
+| `qb_epa` | Float64 | Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA work more like passing yards on plays with fumbles. |
+| `xyac_epa` | Float64 | Expected value of EPA gained after the catch, starting from where the catch was made. Zero yards after the catch would be listed as zero EPA. |
+| `xyac_mean_yardage` | Float64 | Average expected yards after the catch based on where the ball was caught. |
+| `xyac_median_yardage` | Float64 | Median expected yards after the catch based on where the ball was caught. |
+| `xyac_success` | Float64 | Probability play earns positive EPA (relative to where play started) based on where ball was caught. |
+| `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
+| `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
+| `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
+| `go_wp` | Float64 | Win probability of the team with the ball if it goes for it, weighted over every yards-gained outcome; null when the win probability model is unavailable or cannot value one of an overtime play's outcomes. |
+| `first_down_prob` | Float64 | Chance the fourth-down try gains a first down or a touchdown, summed from the model's yards-gained distribution. |
+| `wp_succeed` | Float64 | Win probability of the team with the ball averaged over the outcomes that convert, weighted by each outcome's chance. |
+| `wp_fail` | Float64 | Win probability of the team with the ball averaged over the outcomes that fall short (ball lost on downs), weighted by each outcome's chance. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `KeyError` | If `plays` is missing a required column for its shape. |
-| `ValueError` | If `ridge_lambda` is not positive or every play is garbage time. |
+| `FileNotFoundError` | `SDV_PY_MODELS_STRICT=1` and an nfl4th model cannot be obtained. |
+| `XGBoostError` | A cached nfl4th booster is corrupt. |
+| `ValueError` | A model card beside a booster disagrees with the applier's fitted constants. |
 
 **Example**
 
 ```python
-import polars as pl
-import sportsdataverse.nfl as nfl
-pbp = nfl.load_nfl_pbp(seasons=[2024]).filter(pl.col("season_type") == "REG")
-ledger = nfl.nfl_adjusted_epa_ledger(pbp)
-ledger.filter(pl.col("team_id") == "KC").select("week", "opponent_id", "raw_net_epa", "schedule_adj")
-
-# The games that moved a team's season value the most
-
-ledger.sort(pl.col("game_influence").abs(), descending=True).head()
-```
-
-### nfl_compute_results {#nfl_compute_results}
-
-`nfl_compute_results(teams: 'pl.DataFrame', games: 'pl.DataFrame', week_num: 'Union[str, int]', *, rng: 'Optional[np.random.Generator]' = None, elo: 'Optional[Mapping[str, float]]' = None, **kwargs: 'Any') -> 'Dict[str, pl.DataFrame]'`
-
-Compute NFL game results for one week of a season simulation.
-
-Faithful port of `nflseedR_compute_results` (simulations_utils.R
-L183-290) — the 538-style dynamic ELO model initially coded by Lee
-Sharpe and rewritten by Sebastian Carl: home/away ELO difference plus
-rest (+25 per extra week), home field (+20), and a 1.2x postseason
-multiplier produce a win probability and a point spread `estimate`
-(`elo_diff / 25`); missing results for `week_num` are drawn from
-`Normal(estimate, 13)` and rounded away from zero. ELO ratings are
-updated from all of the week's results and carried to the next week
-via the returned `teams` frame.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `teams` | `DataFrame` |  | Teams frame with `sim` and `team` columns. An `elo` column is added on first call (from `elo` or random `Normal(1500, 150)` initial ratings shared across sims) and must be carried between calls. |
-| `games` | `DataFrame` |  | Games frame with `sim`, `week`, `game_type`, `location`, `home_team`/`away_team`, `home_rest`/ `away_rest`, and `result` columns. |
-| `week_num` | `Union[str, int]` |  | The week to simulate. Only rows with `week == week_num` and a missing `result` are filled. |
-| `rng` | `Optional[Generator]` | `None` | numpy random generator; a fresh one is created when `None`. |
-| `elo` | `Optional[Mapping[str, float]]` | `None` | Optional mapping of team abbreviation to initial ELO rating. |
-
-**Returns**
-
-`{"teams": teams, "games": games}` with updated ELO ratings and filled results.
-
-| col_name | type | description |
-|---|---|---|
-| `teams.sim` | Int64 | Simulated season identifier the team row belongs to, carried through from the input teams frame. |
-| `teams.team` | String | Team abbreviation, carried through from the input teams frame. |
-| `teams.conf` | String | Conference of the team (AFC or NFC), carried through from the input teams frame. |
-| `teams.division` | String | Division of the team (e.g. "AFC East"), carried through from the input teams frame. |
-| `teams.elo` | Float64 | Dynamic ELO rating after applying the shifts from the simulated week's results; carried into the next week's call so ratings evolve over the simulated season. |
-| `games.sim` | Int64 | Simulated season identifier the game row belongs to. |
-| `games.game_type` | String | Game type of the row - REG for regular season or the playoff round (WC, DIV, CON, SB). |
-| `games.week` | String | Week key used by the simulation engine - regular season week numbers as strings and postseason rounds as WC/DIV/CON/SB. |
-| `games.away_team` | String | Team abbreviation of the away team. |
-| `games.home_team` | String | Team abbreviation of the home team. |
-| `games.away_rest` | Int64 | Days of rest for the away team before the game (feeds the ELO rest adjustment of 25 points per extra week). |
-| `games.home_rest` | Int64 | Days of rest for the home team before the game. |
-| `games.location` | String | Game site indicator - "Home" applies the +20 ELO home-field adjustment, "Neutral" (Super Bowl) does not. |
-| `games.result` | Int64 | Home margin (home score minus away score). Rows of the simulated week that were missing are filled from Normal(estimate, 13) rounded away from zero; all other rows pass through unchanged. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_simulations import nfl_compute_results
-out = nfl_compute_results(teams, games, week_num="5")
-teams, games = out["teams"], out["games"]
-```
-
-### nfl_draft_projection {#nfl_draft_projection}
-
-`nfl_draft_projection(seasons: 'List[int]', target_class: 'int', *, lam: 'float' = 100.0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Draft outcome projection for one draft class.
-
-Trains the closed-form ridge (expected `car_av`) and the IRLS logistic
-(`hit_prob` = P(`seasons_started >= 3`)) on **matured** classes
-(`season <= target_class - 5`) and scores the `target_class`
-prospects. Features: standardized combine measurables (+ imputation
-flags), draft `round`/`pick`/`log(pick)`, position one-hots.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `List[int]` |  | Draft classes to load (training classes beyond the maturity boundary are filtered out automatically). |
-| `target_class` | `int` |  | The draft class to score. |
-| `lam` | `float` | `100.0` | Ridge regularization strength. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. |
-
-**Returns**
-
-One row per `target_class` prospect: `gsis_id:Utf8, target_class:Int64, position:Utf8, pred_car_av:Float64, hit_prob:Float64, outcome_rank:Int64` (dense rank, best first). Empty training or prediction slice returns a zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `gsis_id` | String | nflverse gsis player id of the drafted prospect (character join key). |
-| `target_class` | Int64 | The draft class scored (training uses matured classes <= target_class - 5). |
-| `position` | String | Draft position group of the prospect. |
-| `pred_car_av` | Float64 | Predicted career value - closed-form ridge on standardized combine measurables + round/pick/log(pick) + position one-hots; the label is nflverse w_av (PFR weighted career Approximate Value). |
-| `hit_prob` | Float64 | P(multi-year starter) - ridge-regularized IRLS logistic on the same features, hit := seasons_started >= 3. |
-| `outcome_rank` | Int64 | Dense rank of pred_car_av within the class (best prospect = 1). |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_draft_model import nfl_draft_projection
-proj = nfl_draft_projection(list(range(2000, 2020)), 2019)
-proj.sort("outcome_rank").head()
-```
-
-### nfl_fantasy_projection {#nfl_fantasy_projection}
-
-`nfl_fantasy_projection(seasons: 'List[int]', target_season: 'int', *, scoring: 'Union[Dict[str, float], str]' = 'ppr', calibrate: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Fantasy-points projection: deterministic scoring of the Marcel component
-
-stats plus a fitted per-position linear calibration.
-
-Scores `nfl_player_projection`'s projected component *counting* stats
-(rate x projected games) under the scoring format, then applies the fitted
-`fp_calibration` `(a, b)` from `POSITION_CONSTANTS`
-(`calibrated = a + b * raw`). The FantasyPros consensus is used only as a
-concurrent-validity oracle in the tests — never as an input.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `List[int]` |  | History seasons to load. |
-| `target_season` | `int` |  | The season being projected. |
-| `scoring` | `Union[Dict[str, float], str]` | `'ppr'` | `"ppr"` / `"half"` / `"standard"` or a custom points-per-unit dict. |
-| `calibrate` | `bool` | `True` | Apply the fitted per-position calibration. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. |
-
-**Returns**
-
-`player_id:Utf8, target_season:Int64, position_group:Utf8, proj_fantasy_points:Float64, proj_fantasy_points_per_game:Float64, position_rank:Int64`.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | nflverse gsis player id (character join key). |
-| `target_season` | Int64 | The season being projected (features use strictly earlier seasons only). |
-| `position_group` | String | nflverse offensive position group (QB/RB/WR/TE plus fringe groups). |
-| `proj_fantasy_points` | Float64 | Projected season fantasy points - the Marcel component rates x projected games scored under the scoring format, with the fitted per-position linear calibration applied by default. |
-| `proj_fantasy_points_per_game` | Float64 | Projected fantasy points per game (proj_fantasy_points / projected games). |
-| `position_rank` | Int64 | Dense rank of proj_fantasy_points within the position group (best = 1). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `scoring` is a string other than `"ppr"` / `"half"` / `"standard"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_projection import nfl_fantasy_projection
-fp = nfl_fantasy_projection([2021, 2022, 2023], 2024)
-fp.filter(pl.col("position_group") == "WR").head()
-
-# Custom scoring
-
-fp_std = nfl_fantasy_projection([2021, 2022, 2023], 2024, scoring="standard")
-```
-
-### nfl_kicker_rating {#nfl_kicker_rating}
-
-`nfl_kicker_rating(seasons: 'Union[int, List[int]]', *, as_of: 'Optional[Tuple[int, int]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Environment-adjusted kicker FG-over-expected ratings.
-
-Loads pbp FG attempts for `seasons`, computes the environment-adjusted
-expected make probability per kick, and aggregates to per
-`(season, kicker)` FGOE (raw + EB-shrunk with the fitted `K_fg`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, List[int]]` |  | Season or list of seasons. |
-| `as_of` | `Optional[Tuple[int, int]]` | `None` | Optional `(season, week)`; uses only kicks strictly before that point (the as-of leakage boundary for mid-season ratings). |
-| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
-
-**Returns**
-
-Per `(season, kicker_player_id)`: `kicker`, `team`, `fg_att`, `fg_made`, `exp_made`, `fgoe`, `fgoe_per_att`, `fgoe_shrunk`, `rating` (100 +/- 15 z of `fgoe_shrunk`). Empty seasons yield a zero-row frame with this schema.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the rating. |
-| `kicker_player_id` | String | nflverse kicker GSIS id (Utf8 join key). |
-| `kicker` | String | Display name of the kicker (e.g. J.Tucker), from kicker_player_name. |
-| `team` | String | Team of the kicker's most recent attempt in the window. |
-| `fg_att` | Int64 | Field-goal attempts. |
-| `fg_made` | Int64 | Field goals made. |
-| `exp_made` | Float64 | Sum of environment-adjusted make probabilities (expected makes). |
-| `fgoe` | Float64 | Field goals made over expected (fg_made - exp_made). |
-| `fgoe_per_att` | Float64 | FGOE per attempt. |
-| `fgoe_shrunk` | Float64 | Empirical-Bayes shrunk FGOE per attempt, fgoe_per_att * att / (att + K_fg). |
-| `rating` | Float64 | 100 +/- 15 z-score of fgoe_shrunk within the frame. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_kicker_rating import nfl_kicker_rating
-r = nfl_kicker_rating([2023])
-print(r.head())
-
-# Mid-season as-of rating
-
-r = nfl_kicker_rating([2023], as_of=(2023, 10))
-```
-
-### nfl_line_grades {#nfl_line_grades}
-
-`nfl_line_grades(seasons: 'Union[int, List[int]]', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Team-season OL pass-block + DL pass-rush grades (opponent-adjusted, EB-shrunk).
-
-Loads pbp, builds the matchup pressure grid, opponent-adjusts it, grades
-both units on a 0-100 board (`50 + 15*z*n/(n+K_pressure)`), and joins
-PFR's independent team pressure measurement
-(`load_nfl_pfr_advstats(stat_type="def", summary_level="season")`,
-`prss` summed to team / pbp dropbacks faced) as `pfr_pressure_pct`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, List[int]]` |  | Season or list of seasons (PFR advstats coverage is 2018+). |
-| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
-
-**Returns**
-
-Per `(season, team)`: raw + adjusted pressure rates and dropback counts, `ol_pass_block_grade`, `dl_pass_rush_grade`, `pfr_pressure_pct`. Empty seasons yield a zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the grade. |
-| `team` | String | Team abbreviation. |
-| `dropbacks_off` | Int64 | Offensive dropbacks (qb_dropback plays). |
-| `pressures_allowed` | Int64 | Sacks plus QB hits allowed on the team's own dropbacks. |
-| `pressure_rate_allowed` | Float64 | pressures_allowed / dropbacks_off (raw). |
-| `dropbacks_def` | Int64 | Opponent dropbacks faced on defense. |
-| `pressures_generated` | Int64 | Sacks plus QB hits generated against opponent dropbacks. |
-| `pressure_rate_generated` | Float64 | pressures_generated / dropbacks_def (raw). |
-| `adj_pressure_rate_allowed` | Float64 | Opponent-adjusted allowed pressure rate (additive fixed point, league-mean-centered). |
-| `adj_pressure_rate_generated` | Float64 | Opponent-adjusted generated pressure rate (additive fixed point, league-mean-centered). |
-| `ol_pass_block_grade` | Float64 | OL pass-block grade, 50 + 15 * z * n/(n + K_pressure) on the inverted adjusted allowed rate. |
-| `dl_pass_rush_grade` | Float64 | DL pass-rush grade, 50 + 15 * z * n/(n + K_pressure) on the adjusted generated rate. |
-| `pfr_pressure_pct` | Float64 | PFR team pressures (prss summed, traded 2TM/3TM rows excluded) divided by pbp dropbacks faced. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_line_grades import nfl_line_grades
-g = nfl_line_grades([2023])
-print(g.sort("dl_pass_rush_grade", descending=True).head())
-```
-
-### nfl_player_projection {#nfl_player_projection}
-
-`nfl_player_projection(seasons: 'List[int]', target_season: 'int', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Marcel-style next-season player projection with delta-method aging.
-
-Loads weekly player stats + rosters, aggregates to season rates, and for
-every player visible in seasons **strictly before** `target_season`
-(the as-of-date leakage boundary) produces a recency-weighted rate blend
-regressed toward the volume-weighted position mean by
-`k / (k + reliability)`, scaled by the position aging-curve ratio
-`aging_mult(proj_age) / aging_mult(current_age)`. The aging curve is fit
-only on the same pre-target history.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `List[int]` |  | History seasons to load (seasons `>= target_season` are discarded by the leakage split). |
-| `target_season` | `int` |  | The season being projected. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. |
-
-**Returns**
-
-One row per projected player: `player_id:Utf8, target_season:Int64, position_group:Utf8, proj_age:Float64, proj_ppg:Float64, proj_volume:Float64, proj_games:Float64, aging_mult:Float64, reliability:Float64` plus `proj_<stat>_rate` component-rate columns. Empty history returns a zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | nflverse gsis player id (character join key). |
-| `target_season` | Int64 | The season being projected (features use strictly earlier seasons only - the as-of-date leakage boundary). |
-| `position_group` | String | nflverse offensive position group (QB/RB/WR/TE plus fringe groups). |
-| `proj_age` | Float64 | Projected age at the target season (age at last visible season + season gap). |
-| `proj_ppg` | Float64 | Projected PPR fantasy points per game - recency-weighted rate blend regressed toward the volume-weighted position mean by k/(k + reliability), scaled by the damped aging-curve ratio. |
-| `proj_volume` | Float64 | Projected position-specific opportunity volume (QB = pass attempts, RB = carries + targets, WR/TE = targets). |
-| `proj_games` | Float64 | Recency-weighted mean of historical games played. |
-| `aging_mult` | Float64 | Applied aging multiplier - the damped, clamped ratio aging_curve(proj_age) / aging_curve(current_age). |
-| `reliability` | Float64 | Recency-weighted volume sum - the shrinkage evidence weight. |
-| `proj_completions_rate` | Float64 | Projected per-game pass completions (Marcel blend x aging ratio). |
-| `proj_attempts_rate` | Float64 | Projected per-game pass attempts (Marcel blend x aging ratio). |
-| `proj_passing_yards_rate` | Float64 | Projected per-game passing yards (Marcel blend x aging ratio). |
-| `proj_passing_tds_rate` | Float64 | Projected per-game passing touchdowns (Marcel blend x aging ratio). |
-| `proj_interceptions_rate` | Float64 | Projected per-game interceptions thrown (Marcel blend x aging ratio). |
-| `proj_carries_rate` | Float64 | Projected per-game rush attempts (Marcel blend x aging ratio). |
-| `proj_rushing_yards_rate` | Float64 | Projected per-game rushing yards (Marcel blend x aging ratio). |
-| `proj_rushing_tds_rate` | Float64 | Projected per-game rushing touchdowns (Marcel blend x aging ratio). |
-| `proj_receptions_rate` | Float64 | Projected per-game receptions (Marcel blend x aging ratio). |
-| `proj_targets_rate` | Float64 | Projected per-game targets (Marcel blend x aging ratio). |
-| `proj_receiving_yards_rate` | Float64 | Projected per-game receiving yards (Marcel blend x aging ratio). |
-| `proj_receiving_tds_rate` | Float64 | Projected per-game receiving touchdowns (Marcel blend x aging ratio). |
-| `proj_receiving_air_yards_rate` | Float64 | Projected per-game receiving air yards (Marcel blend x aging ratio). |
-| `proj_fumbles_lost_rate` | Float64 | Projected per-game fumbles lost (Marcel blend x aging ratio). |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_projection import nfl_player_projection
-proj = nfl_player_projection([2021, 2022, 2023], 2024)
-proj.sort("proj_ppg", descending=True).head()
-
-# Pandas round-trip
-
-proj_pd = nfl_player_projection([2021, 2022, 2023], 2024, return_as_pandas=True)
-```
-
-### nfl_player_war {#nfl_player_war}
-
-`nfl_player_war(pbp: 'pl.DataFrame', rosters: 'pl.DataFrame | None' = None, *, n_boot: 'int' = 0, seed: 'int' = 2018, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Offensive player wins above replacement per season, by the nflWAR method (WPA-based).
-
-Ports nflWAR (Yurko, Ventura and Horowitz 2019, JQAS 15(3); R package `ryurko/nflWAR`) onto SDV's
-NFL model play-by-play: four varying-intercept models of win probability added (air, yards after
-catch, QB rushing, other rushing) fit by REML per season, each player's intercept taken as his WPA per
-play, and the difference from his position's pooled replacement-level intercept summed over his plays.
-QBs, RBs (and FBs), WRs and TEs are rated; regular season only. The module docstring of
-`sportsdataverse.nfl.nfl_player_war` lists the method and every deliberate difference from the R
-package.
-
-Each season is fit on its own. `n_boot` adds nflWAR's drive-level resampling interval: every team's
-drives are redrawn with replacement, the four models refit, and the replacement assignment held at
-the full-season fit's.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `pl.DataFrame` |  | SDV NFL model play-by-play, as `sportsdataverse.nfl.load_nfl_model_pbp` returns it (the columns in `PBP_COLUMNS`). Any number of seasons; postseason rows are ignored. Air and yards-after-catch WPA start in 2006 in that release; a season without them on at least half its completions is skipped with a warning. |
-| `rosters` | `pl.DataFrame \| None` | `None` | Season rosters with `season`, `gsis_id` and `position`. Each player-season takes the position listed most often. `None` loads `sportsdataverse.nfl.load_nfl_rosters` for the seasons in `pbp`. |
-| `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (under 100 warns); each refits the four models (about 6 s a season). nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not contain `war`; its coverage is unmeasured. A player a resample misses scores 0 there. |
-| `seed` | `int` | `2018` | Seed for the resampling; each season draws from `(seed, season)`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last (pandas when `return_as_pandas`); columns `NFL_PLAYER_WAR_SCHEMA` (the returns table on the reference page). A WAR column is null only when a position has no replacement level: too few players (`n <= depth x 32`, part seasons) or, for QBs, every QB at or above 10% of some team's QB plays. The interval columns are null when fewer than two resamples score the player, and for a null `war`. A resample too thin to fit is dropped with a warning; `n_boot` counts those used.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | NFL season the WAR was fit on (regular season only; each season is fit on its own). |
-| `player_id` | String | GSIS player id (`00-00xxxxx`). |
-| `player_name` | String | The name the play-by-play gives the player most often that season. |
-| `position` | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster. |
-| `team` | String | Team they made the most model plays for that season. |
-| `pass_attempts` | Int64 | Targeted passes in the pass models (QBs; 0 for others). |
-| `sacks` | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). |
-| `rush_attempts` | Int64 | Rushes in the rush models, scrambles included, sacks excluded. |
-| `targets` | Int64 | Targets in the pass models (RB, WR, TE; 0 for QBs). |
-| `replacement_passer` | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. |
-| `replacement_receiver` | Boolean | Receiver past the position's league depth by targets; null for QBs. |
-| `replacement_rusher` | Boolean | Non-QB rusher past the league depth by rushes of their rushing pool (RBs alone; WRs and TEs ranked together); null for QBs. |
-| `air_ipa` | Float64 | Air-yards WPA added per pass (QB) or target (others): the model intercept. |
-| `yac_ipa` | Float64 | Yards-after-catch WPA added per pass or target. |
-| `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |
-| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). |
-| `yac_war` | Float64 | Yards-after-catch wins above replacement. |
-| `rush_war` | Float64 | Rushing wins above replacement. |
-| `war` | Float64 | Total wins above replacement (the three parts summed). |
-| `war_sd` | Float64 | Standard deviation of `war` over the drive resamples; null when `n_boot` is 0. |
-| `war_lower` | Float64 | 2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
-| `war_upper` | Float64 | 97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
-| `n_boot` | Int64 | Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `pbp` or `rosters` lacks a required column, or `n_boot` is negative, or a season leaves no pass or no rush plays once joined to the rosters (ids that do not match), or a season's slice is too small to fit one of the four models (no more plays than fixed-effect columns; a single game can be). |
-
-**Example**
-
-```python
-from sportsdataverse.nfl import load_nfl_model_pbp, nfl_player_war
-war = nfl_player_war(load_nfl_model_pbp([2024]))
-war.filter(war["position"] == "QB").head(10)
-
-# With a drive-resampled interval
-
-war = nfl_player_war(load_nfl_model_pbp([2024]), n_boot=200)
-war.select(["player_name", "position", "war", "war_lower", "war_upper"]).head()
-```
-
-### nfl_ratings {#nfl_ratings}
-
-`nfl_ratings(seasons: 'int | list[int]', *, as_of_date: 'datetime.date | None' = None, config: 'RatingsConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-One row per team: the native NFL ratings spine (off/def/ST EPA + EPA per drive).
-
-Public orchestrator over `efficiency_ratings`,
-`special_teams_ratings` and `fei_ratings`. Loads play-by-play + schedule via
-`load_nfl_pbp` / `load_nfl_schedule`, joins each game's `gameday`
-onto the plays, optionally applies the as-of-date leakage boundary
-(only plays from games with `gameday < as_of_date` are used), then
-fits the three components and reshapes into one wide per-team table with
-dense ranks and a net z-score.
-
-The per-play and drive fits shrink their home term toward the season's prior
-(`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`) with a weight that
-tapers to 0 at the last regular-season game
-(`~sportsdataverse.nfl.nfl_prediction_constants.hfa_prior_weight`): in-season vintages
-move, most early, and final ratings are the free fit. A pooled call uses its earliest
-season's prior, and the weight its latest season leaves; 1999 fits freely.
-
-The loaded pbp is down-selected to the ridge columns *before* any fit so
-no market column (`spread_line` / `vegas_wp`) can leak into the
-ratings (the binding non-market boundary).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons pooled into one combined fit. |
-| `as_of_date` | `date \| None` | `None` | When given, only plays from games strictly before this date are used (mirrors what was knowable heading into that date). `None` (default) uses the full season(s). |
-| `config` | `RatingsConfig \| None` | `None` | Tuning knobs forwarded to every component fit; defaults to `RatingsConfig`. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame. |
-
-**Returns**
-
-A DataFrame with one row per `team_id`: `season` (Int64 -- the single passed season, `null` for a pooled multi-season call), `team_id` (Utf8), `adj_off_epa` / `adj_def_epa` / `adj_st_epa` / `adj_net` (Float64; `adj_net` is offense minus defense -- special teams stays a separate column), `games` (Int64), `off_rank` / `def_rank` / `net_rank` (Int64; `def_rank` ascends -- fewer EPA allowed ranks better), `net_z` (Float64), `fei_off` / `fei_def` / `fei_net` (Float64, opponent-adjusted EPA per drive from `fei_ratings`) and `fei_off_rank` / `fei_def_rank` / `fei_net_rank` (Int64; `fei_def_rank` ascends). Zero-row, correctly-typed when the seasons have no data or `as_of_date` filters out every play.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season the ratings cover (null for a pooled multi-season fit). |
-| `team_id` | String | nflverse team abbreviation (character join key, e.g. "KC"). |
-| `adj_off_epa` | Float64 | Opponent-adjusted offensive EPA per play (higher is better); competitive-play ridge fit. |
-| `adj_def_epa` | Float64 | Opponent-adjusted defensive EPA allowed per play (lower is better); competitive-play ridge fit. |
-| `adj_st_epa` | Float64 | Opponent-adjusted special-teams EPA per play (ridge on special==1 plays; 0.0 for teams with no special-teams plays in the window). |
-| `adj_net` | Float64 | Opponent-adjusted net efficiency (adj_off_epa minus adj_def_epa; special teams not folded in). |
-| `games` | Int64 | Number of games the team played in the fitted window. |
-| `off_rank` | Int64 | Dense rank on adj_off_epa descending (best offense = 1). |
-| `def_rank` | Int64 | Dense rank on adj_def_epa ascending (fewer EPA allowed ranks better). |
-| `net_rank` | Int64 | Dense rank on adj_net descending (best net rating = 1). |
-| `net_z` | Float64 | Z-score of adj_net across the 32 teams. |
-| `fei_off` | Float64 | Opponent-adjusted EPA per drive vs an average defense, neutral field (higher is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. |
-| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive vs an average offense, neutral field (lower is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. |
-| `fei_net` | Float64 | Opponent-adjusted net EPA per drive (fei_off minus fei_def). |
-| `fei_off_rank` | Int64 | Dense rank on fei_off descending (best drive offense = 1). |
-| `fei_def_rank` | Int64 | Dense rank on fei_def ascending (fewer EPA allowed per drive ranks better). |
-| `fei_net_rank` | Int64 | Dense rank on fei_net descending (best drive net rating = 1). |
-
-**Example**
-
-```python
-from sportsdataverse.nfl import nfl_ratings
-ratings = nfl_ratings(2023)
-ratings.sort("net_rank").head()
-
-# As-of-date leakage boundary
-
-import datetime as dt
-week6 = nfl_ratings(2023, as_of_date=dt.date(2023, 10, 12))
-```
-
-### nfl_simulations {#nfl_simulations}
-
-`nfl_simulations(games: 'pl.DataFrame', compute_results: 'Optional[ComputeResultsFn]' = None, *, simulations: 'int' = 10000, playoff_seeds: 'int' = 7, byes_per_conf: 'int' = 1, tiebreaker_depth: 'str' = 'SOS', sim_include: 'str' = 'DRAFT', seed: 'Optional[int]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Dict[str, Union[pl.DataFrame, 'pd.DataFrame']]"`
-
-Simulate an NFL season from a schedule with (partially) missing results.
-
-Faithful port of `nflseedR::nfl_simulations()` +
-`simulate_chunk()` (simulations.R L140-409,
-simulations_simulate_chunks.R L1-284). Missing regular season results
-are filled week by week via `compute_results`; standings, division
-ranks and playoff seeds are then computed with the full NFL tiebreakers,
-the postseason is simulated round by round (with reseeding and
-`byes_per_conf` byes), and the draft order is derived. nflseedR's
-furrr chunking is replaced by one vectorized pass over all simulated
-seasons, so there is no `chunks` argument; reproducibility comes from
-`seed`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `games` | `DataFrame` |  | Schedule frame for ONE season with columns `sim` or `season`, `game_type`, `week`, `away_team`, `home_team`, `away_rest`, `home_rest`, `location`, and `result` (home margin; missing = not yet played). |
-| `compute_results` | `Optional[ComputeResultsFn]` | `None` | Function filling results for one week, called as `compute_results(teams, games, week_num, rng=rng, **kwargs)` and returning `{"teams": ..., "games": ...}`. Defaults to `nfl_compute_results` (dynamic ELO + Normal(estimate, 13) margins). Must only fill results where `week == week_num` and `result` is missing, and must not produce postseason ties. |
-| `simulations` | `int` | `10000` | Number of seasons to simulate. |
-| `playoff_seeds` | `int` | `7` | Number of playoff seeds per conference. |
-| `byes_per_conf` | `int` | `1` | First-round byes per conference (drives the number of wildcard games). |
-| `tiebreaker_depth` | `str` | `'SOS'` | `'SOS'` (default), `'PRE-SOV'`, or `'RANDOM'` (`'POINTS'` is unavailable because simulated games carry margins, not scores). |
-| `sim_include` | `str` | `'DRAFT'` | `'REG'` (standings/seeds only), `'POST'` (+ postseason), or `'DRAFT'` (default; + draft order). |
-| `seed` | `Optional[int]` | `None` | Seed for the numpy RNG driving results and coin tosses. |
-| `return_as_pandas` | `bool` | `False` | If `True`, return pandas DataFrames. |
-
-**Returns**
-
-Dict of frames mirroring the nflseedR simulation list: `standings` (one row per sim x team), `games` (all simulated games), `overall` (per-team probabilities: wins, playoff, div1, seed1, won_conf, won_sb, draft1, draft5), `team_wins` (over/under probabilities vs. half-win lines), and `game_summary` (per-matchup home/away win rates).
-
-| col_name | type | description |
-|---|---|---|
-| `standings.sim` | Int64 | Simulated season identifier (1 through `simulations`). |
-| `standings.conf` | String | Conference of the team (AFC or NFC). |
-| `standings.division` | String | Division of the team (e.g. "AFC East"). |
-| `standings.team` | String | Team abbreviation. |
-| `standings.games` | Int64 | Number of regular season games played in the simulated season. |
-| `standings.wins` | Float64 | Regular season wins in the simulated season with ties counted as half a win. |
-| `standings.true_wins` | Int64 | Regular season wins in the simulated season excluding ties. |
-| `standings.losses` | Int64 | Regular season losses in the simulated season. |
-| `standings.ties` | Int64 | Regular season ties in the simulated season. |
-| `standings.win_pct` | Float64 | Regular season win percentage in the simulated season with ties counted as half a win. |
-| `standings.div_pct` | Float64 | Win percentage against division opponents in the simulated season (0 when no division games). |
-| `standings.conf_pct` | Float64 | Win percentage against conference opponents in the simulated season (0 when no conference games). |
-| `standings.sov` | Float64 | Strength of victory in the simulated season - combined win percentage of all defeated opponents. |
-| `standings.sos` | Float64 | Strength of schedule in the simulated season - combined win percentage of all opponents faced. |
-| `standings.div_rank` | Int64 | Division rank (1-4) in the simulated season after the NFL division tiebreakers. |
-| `standings.div_tie_broken_by` | String | Tiebreaker step that resolved the division rank in this simulated season; null when no tiebreaker was needed. |
-| `standings.conf_rank` | Int64 | Conference rank (playoff seed) in the simulated season after the NFL conference tiebreakers; null beyond `playoff_seeds`. |
-| `standings.conf_tie_broken_by` | String | Tiebreaker step that resolved the conference rank in this simulated season; null when no tiebreaker was needed. |
-| `standings.exit` | String | Round of the team's final game in the simulated season - REG, WC, DIV, CON, SB, or SB_WIN for the Super Bowl winner. |
-| `standings.draft_rank` | Int64 | Draft pick position (1 = first overall) in the simulated season (present when sim_include="DRAFT"). |
-| `standings.draft_tie_broken_by` | String | Tiebreaker step that resolved the draft rank in this simulated season; null when no tiebreaker was needed. |
-| `games.sim` | Int64 | Simulated season identifier the game row belongs to. |
-| `games.game_type` | String | Game type - REG for regular season or the playoff round (WC, DIV, CON, SB). |
-| `games.week` | Int64 | Week number of the game; simulated playoff rounds are numbered from the last regular season week (+1 for WC through +4 for SB). |
-| `games.away_team` | String | Team abbreviation of the away team (simulated playoff matchups are filled by seed). |
-| `games.home_team` | String | Team abbreviation of the home team (simulated playoff matchups are filled by seed). |
-| `games.away_rest` | Int64 | Days of rest for the away team before the game. |
-| `games.home_rest` | Int64 | Days of rest for the home team before the game (14 for the top seed's divisional round game). |
-| `games.location` | String | Game site indicator - "Home" or "Neutral" (Super Bowl). |
-| `games.result` | Int64 | Home margin (home score minus away score); real where the input schedule had one, simulated otherwise. |
-| `overall.conf` | String | Conference of the team (AFC or NFC). |
-| `overall.division` | String | Division of the team (e.g. "AFC East"). |
-| `overall.team` | String | Team abbreviation. |
-| `overall.wins` | Float64 | Mean regular season wins across all simulated seasons (ties counted as half a win). |
-| `overall.playoff` | Float64 | Share of simulated seasons in which the team made the playoffs (conference rank within `playoff_seeds`). |
-| `overall.div1` | Float64 | Share of simulated seasons in which the team won its division. |
-| `overall.seed1` | Float64 | Share of simulated seasons in which the team earned the conference number one seed. |
-| `overall.won_conf` | Float64 | Share of simulated seasons in which the team won the conference championship; null when sim_include="REG". |
-| `overall.won_sb` | Float64 | Share of simulated seasons in which the team won the Super Bowl; null when sim_include="REG". |
-| `overall.draft1` | Float64 | Share of simulated seasons in which the team held the first overall draft pick; null unless sim_include="DRAFT". |
-| `overall.draft5` | Float64 | Share of simulated seasons in which the team held a top-five draft pick; null unless sim_include="DRAFT". |
-| `team_wins.team` | String | Team abbreviation. |
-| `team_wins.wins` | Float64 | Half-win line the over/under probabilities are evaluated against (0, 0.5, ... up to the number of regular season games). |
-| `team_wins.over_prob` | Float64 | Probability across simulated seasons that the team's outright win total exceeds the line. |
-| `team_wins.under_prob` | Float64 | Probability across simulated seasons that the team's outright win total falls below the line (exact pushes are the remainder). |
-| `game_summary.game_type` | String | Game type of the matchup - REG for regular season or the playoff round (WC, DIV, CON, SB). |
-| `game_summary.week` | Int64 | Week number of the matchup. |
-| `game_summary.away_team` | String | Team abbreviation of the away team in the matchup. |
-| `game_summary.home_team` | String | Team abbreviation of the home team in the matchup. |
-| `game_summary.away_wins` | Int64 | Number of simulated seasons in which the away team won the matchup. |
-| `game_summary.home_wins` | Int64 | Number of simulated seasons in which the home team won the matchup. |
-| `game_summary.ties` | Int64 | Number of simulated seasons in which the matchup ended in a tie. |
-| `game_summary.result` | Float64 | Mean home margin of the matchup across the simulated seasons in which it was played. |
-| `game_summary.games_played` | Int64 | Number of simulated seasons in which this exact matchup occurred (playoff pairings only arise in the simulations that produce them). |
-| `game_summary.away_percentage` | Float64 | Share of played simulations won by the away team, with ties counted as half a win. |
-| `game_summary.home_percentage` | Float64 | Share of played simulations won by the home team, with ties counted as half a win. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | On missing columns, more than one season, no games to simulate, or invalid argument values. |
-
-**Example**
-
-```python
-import sportsdataverse.nfl as nfl
-games = nfl.load_schedules([2024])
-sim = nfl.nfl_simulations(games, simulations=1000, seed=42)
-print(sim["overall"].head())
-
-# Custom initial ELO ratings
-
-sim = nfl.nfl_simulations(games, simulations=500, seed=1,
-                          elo={"KC": 1700, "BUF": 1650})
-
-# Pipeline next step (one line)
-
-sim["overall"].sort("won_sb", descending=True).head()
-```
-
-### nfl_special_teams_phase {#nfl_special_teams_phase}
-
-`nfl_special_teams_phase(plays: 'pl.DataFrame | pd.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Season NFL special-teams value per team by phase (punt, kickoff, punt return, kick return) and FG makes over expected.
-
-`sportsdataverse.cfb.cfb_special_teams_phase` on an NFL frame, with the NFL's own fitted `k` per phase and
-FG prior. Each phase is EPA per opportunity from the side of the team being rated (the kicking team for punts and
-kickoffs, the returning team for returns) on kicks outside garbage time by the score-margin rule, shrunk toward
-the phase's league mean by `n / (n + k)`; `st_epa_per_game` sums the four phases' per-game values. Field goals
-are makes over expected per attempt (`made - fg_make_prob`), each kicker shrunk with a beta-binomial prior and
-combined per team by attempts. No opponent adjustment. In-sample and descriptive.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play with a field-goal make probability (`nfl_model_pbp`), polars or pandas, every play type, with only the season types to rate (nfl-data rates the regular season). Needs `game_id`, `posteam`, `defteam`, `epa`, `play_type`, `field_goal_result`, `fg_make_prob`, `kicker_player_id`, `qtr`, `score_differential`, `season`, `yardline_100` and `roof`. A field goal with no `fg_make_prob` (one tried before fourth down) is scored with the bundled field-goal model. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
-
-**Returns**
-
-One row per team, keyed by the nflverse abbreviation in both `team_id` and `pos_team`: `games`, then for each phase `<phase>_n`, `<phase>_epa_raw`, `<phase>_epa_shrunk`, `<phase>_epa_per_game` and `<phase>_rank` (highest first); `st_epa_per_game` and `st_rank`; `fg_att`, `fg_moe_raw`, `fg_moe_shrunk` and `fg_rank`. The columns of `sportsdataverse.cfb.cfb_special_teams_phase`.
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | String | Team the row rates: the nflverse abbreviation (posteam / defteam), the character join key. |
-| `pos_team` | String | Team abbreviation, the same value as team_id. |
-| `games` | Int64 | Games the team appears in within the input plays (the per-game denominator): 17 for a full regular season. |
-| `punt_n` | Int64 | Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none. |
-| `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time. |
-| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 154.1). |
-| `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
-| `punt_rank` | Float64 | Rank of punt_epa_shrunk (highest = 1, ties averaged). |
-| `kickoff_n` | Int64 | Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none. |
-| `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time. |
-| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 159.3). Its shrunk value was less reliable split-half than the raw value on 2014-2023, so it reads as the noisier phase. |
-| `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
-| `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk (highest = 1, ties averaged). |
-| `punt_return_n` | Int64 | Opportunities in the phase: opponent punts received outside garbage time (the n in the shrinkage); null when none. |
-| `punt_return_epa_raw` | Float64 | Raw value: the returning team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time. |
-| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 211.5). |
-| `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
-| `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk (highest = 1, ties averaged). |
-| `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received outside garbage time (the n in the shrinkage); null when none. |
-| `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time. |
-| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 933.1). Its shrunk value was less reliable split-half than the raw value on 2014-2023, so it reads as the noisier phase. |
-| `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
-| `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk (highest = 1, ties averaged). |
-| `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0). Field goals are not included. |
-| `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
-| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a kicker id and a make probability. An attempt tried before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model when it has a spot and a season; if that model cannot load it stays unrated (with a warning). |
-| `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
-| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 116.0 attempts (n / (n + 116.0)), averaged over the team's kickers by attempts. |
-| `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If `plays` is missing a required column. |
-
-**Example**
-
-```python
-import polars as pl
-import sportsdataverse.nfl as nfl
-pbp = nfl.load_nfl_model_pbp(seasons=[2024]).filter(pl.col("season_type") == "REG")
-st = nfl.nfl_special_teams_phase(pbp)
-st.sort("st_rank").select("pos_team", "st_epa_per_game", "punt_epa_shrunk", "fg_moe_shrunk").head()
-```
-
-### nfl_team_week_profile {#nfl_team_week_profile}
-
-`nfl_team_week_profile(plays: 'pl.DataFrame | pd.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Per team-game offense and defense profile: efficiency and neutral-script tendencies, with season to date and ranks.
-
-Builds the offense-vs-defense matchup table (each offense against the opposing defense): per game and side,
-EPA and success overall, on early downs, passing and rushing; explosive pass and run rates (by yards: 20+ passing, 10+
-rushing, not `nfl_adjusted_breakdowns`' EPA rule); CPOE; EPA per drive
-and drive starting field position; and the neutral-script tendencies (pass rate, pass rate over expected,
-shotgun and no-huddle rates, seconds per play) and neutral EPA and success. Each metric also carries its season
-to date entering the game (strictly earlier weeks only, so no play from the game or later reaches it) and that week's
-league rank. See the module docstring for the definitions.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play (`nfl_model_pbp`), polars or pandas, every play type and season type wanted (season to date runs through the postseason weeks). Needs `season`, `week`, `season_type`, `game_id`, `play_id`, `posteam`, `defteam`, `play_type`, `epa`, `success`, `down`, `yards_gained`, `cpoe`, `wp`, `half_seconds_remaining`, `game_seconds_remaining`, `fixed_drive`, `yardline_100`, `xpass`, `qb_dropback`, `shotgun` and `no_huddle`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
-
-**Returns**
-
-One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `team`: the keys `season`, `week`, `season_type`, `game_id`, `team` and `opponent` (nflverse abbreviations), `side` (`"off"` or `"def"`); `plays` and `drives` in the game; `games_std` (games before this one) and `plays_per_game_std`; then `<metric>`, `<metric>_std` and `<metric>_std_rank` for `epa_per_play`, `success_rate`, `early_down_epa`, `early_down_success_rate`, `pass_epa`, `pass_success_rate`, `explosive_pass_rate`, `rush_epa`, `rush_success_rate`, `explosive_rush_rate`, `cpoe`, `neutral_epa_per_play`, `neutral_success_rate`, `neutral_pass_rate`, `neutral_proe`, `neutral_shotgun_rate`, `neutral_no_huddle_rate`, `neutral_seconds_per_play`, `epa_per_drive` and `drive_start_yardline_100`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game (nflverse numbering; the postseason continues the count). |
-| `season_type` | String | nflverse season type, 'REG' or 'POST'. |
-| `game_id` | String | The nflverse game id, e.g. '2024_01_BAL_KC' (season, week, away team, home team). |
-| `team` | String | Team the row describes (nflverse abbreviation). |
-| `opponent` | String | The team it played in this game. |
-| `side` | String | 'off': the team's offense; 'def': what its defense allowed (the opponent's offense in the same game). |
-| `plays` | Int64 | Scrimmage plays on this side in the game (pass and run with an EPA and a down). |
-| `drives` | Int64 | Drives on this side in the game (nflverse fixed_drive) with at least one scrimmage play. |
-| `games_std` | Int64 | Games the team played this season before this one. |
-| `plays_per_game_std` | Float64 | Scrimmage plays per game on this side over the games before this one; null in the first game. |
-| `epa_per_play` | Float64 | This game: EPA per play. |
-| `epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per play; null in the first game. |
-| `epa_per_play_std_rank` | Int64 | Rank of epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `success_rate` | Float64 | This game: success rate (share of plays with success = 1, positive EPA). |
-| `success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate (share of plays with success = 1, positive EPA); null in the first game. |
-| `success_rate_std_rank` | Int64 | Rank of success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `early_down_epa` | Float64 | This game: EPA per first- and second-down play. |
-| `early_down_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per first- and second-down play; null in the first game. |
-| `early_down_epa_std_rank` | Int64 | Rank of early_down_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `early_down_success_rate` | Float64 | This game: success rate on first and second downs. |
-| `early_down_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on first and second downs; null in the first game. |
-| `early_down_success_rate_std_rank` | Int64 | Rank of early_down_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `pass_epa` | Float64 | This game: EPA per dropback (pass plays, sacks and scrambles included). |
-| `pass_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per dropback (pass plays, sacks and scrambles included); null in the first game. |
-| `pass_epa_std_rank` | Int64 | Rank of pass_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `pass_success_rate` | Float64 | This game: success rate on dropbacks. |
-| `pass_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on dropbacks; null in the first game. |
-| `pass_success_rate_std_rank` | Int64 | Rank of pass_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `explosive_pass_rate` | Float64 | This game: share of dropbacks gaining 20 or more yards. |
-| `explosive_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of dropbacks gaining 20 or more yards; null in the first game. |
-| `explosive_pass_rate_std_rank` | Int64 | Rank of explosive_pass_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `rush_epa` | Float64 | This game: EPA per designed run. |
-| `rush_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per designed run; null in the first game. |
-| `rush_epa_std_rank` | Int64 | Rank of rush_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `rush_success_rate` | Float64 | This game: success rate on designed runs. |
-| `rush_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on designed runs; null in the first game. |
-| `rush_success_rate_std_rank` | Int64 | Rank of rush_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `explosive_rush_rate` | Float64 | This game: share of designed runs gaining 10 or more yards. |
-| `explosive_rush_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of designed runs gaining 10 or more yards; null in the first game. |
-| `explosive_rush_rate_std_rank` | Int64 | Rank of explosive_rush_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `cpoe` | Float64 | This game: mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one. |
-| `cpoe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one; null in the first game. |
-| `cpoe_std_rank` | Int64 | Rank of cpoe_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `neutral_epa_per_play` | Float64 | This game: EPA per neutral-script play. |
-| `neutral_epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per neutral-script play; null in the first game. |
-| `neutral_epa_per_play_std_rank` | Int64 | Rank of neutral_epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `neutral_success_rate` | Float64 | This game: success rate on neutral-script plays. |
-| `neutral_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on neutral-script plays; null in the first game. |
-| `neutral_success_rate_std_rank` | Int64 | Rank of neutral_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `neutral_pass_rate` | Float64 | This game: share of neutral-script plays that are dropbacks. |
-| `neutral_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script plays that are dropbacks; null in the first game. |
-| `neutral_pass_rate_std_rank` | Int64 | Rank of neutral_pass_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
-| `neutral_proe` | Float64 | This game: neutral-script pass rate over expected: mean of (dropback - xpass). nflfastR's xpass runs slightly above the dropback rate, so the league mean sits a little below zero (2024: about -0.016). |
-| `neutral_proe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): neutral-script pass rate over expected: mean of (dropback - xpass); null in the first game. |
-| `neutral_proe_std_rank` | Int64 | Rank of neutral_proe_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
-| `neutral_shotgun_rate` | Float64 | This game: share of neutral-script snaps from shotgun. |
-| `neutral_shotgun_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script snaps from shotgun; null in the first game. |
-| `neutral_shotgun_rate_std_rank` | Int64 | Rank of neutral_shotgun_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
-| `neutral_no_huddle_rate` | Float64 | This game: share of neutral-script snaps with no huddle. |
-| `neutral_no_huddle_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script snaps with no huddle; null in the first game. |
-| `neutral_no_huddle_rate_std_rank` | Int64 | Rank of neutral_no_huddle_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
-| `neutral_seconds_per_play` | Float64 | This game: mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace). |
-| `neutral_seconds_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace); null in the first game. |
-| `neutral_seconds_per_play_std_rank` | Int64 | Rank of neutral_seconds_per_play_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
-| `epa_per_drive` | Float64 | This game: EPA per drive (sum of the drive's scrimmage-play EPA). |
-| `epa_per_drive_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per drive (sum of the drive's scrimmage-play EPA); null in the first game. |
-| `epa_per_drive_std_rank` | Int64 | Rank of epa_per_drive_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `drive_start_yardline_100` | Float64 | This game: mean yards to the end zone the offense attacks at the drive's first scrimmage snap (its first pass or run with an EPA and a down), over drives whose first such snap has a spot; on a def row, the opposing offense's distance. |
-| `drive_start_yardline_100_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean yards to the end zone the offense attacks at the drive's first scrimmage snap (its first pass or run with an EPA and a down; on a def row, the opposing offense's distance); null in the first game. |
-| `drive_start_yardline_100_std_rank` | Int64 | Rank of drive_start_yardline_100_std among that week's rows of the same side (1 = best: offense lowest, defense highest; ties share the lower rank). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If `plays` is missing a required column. |
-| `ValueError` | If a team plays twice in one week of the input (a game included twice). |
-
-**Example**
-
-```python
-import polars as pl
-import sportsdataverse.nfl as nfl
-pbp = nfl.load_nfl_model_pbp(seasons=[2024])
-prof = nfl.nfl_team_week_profile(pbp)
-wk = prof.filter(pl.col("week") == 10)
-off = wk.filter(pl.col("side") == "off").select("game_id", "team", "opponent", "epa_per_play_std_rank")
-dfn = wk.filter(pl.col("side") == "def").select(
-    "game_id", opponent="team", def_rank="epa_per_play_std_rank"
-)
-off.join(dfn, on=["game_id", "opponent"])
-```
-
-### nfl_usage_projection {#nfl_usage_projection}
-
-`nfl_usage_projection(seasons: 'List[int]', target_season: 'int', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Project next-season target share, air-yards share, and WOPR.
-
-Projects each player's shares via the shared Marcel blend
-(`sportsdataverse.nfl.nfl_projection._marcel_blend` — the same
-recency/shrinkage engine as the rate projection), assigns each player to
-their most recent team, **renormalizes shares within each projected team to
-sum to 1.0** (the share invariant), and converts shares to volumes with a
-team-level carry-forward of pass attempts (team targets) and air yards.
-As-of-date clean: only seasons strictly before `target_season` are used.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `List[int]` |  | History seasons to load. |
-| `target_season` | `int` |  | The season being projected. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. |
-
-**Returns**
-
-`player_id:Utf8, target_season:Int64, position_group:Utf8, proj_team:Utf8, proj_target_share:Float64, proj_air_yards_share:Float64, proj_wopr:Float64, proj_targets:Float64, proj_air_yards:Float64`. Empty history returns a zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | nflverse gsis player id (character join key). |
-| `target_season` | Int64 | The season being projected (features use strictly earlier seasons only). |
-| `position_group` | String | nflverse offensive position group. |
-| `proj_team` | String | Most recent team (max season, tiebreak most targets) - the renormalization group. |
-| `proj_target_share` | Float64 | Projected share of team targets - Marcel share blend renormalized to sum to 1.0 within proj_team. |
-| `proj_air_yards_share` | Float64 | Projected share of team air yards, renormalized within proj_team. |
-| `proj_wopr` | Float64 | Projected weighted opportunity rating - 1.5 x proj_target_share + 0.7 x proj_air_yards_share. |
-| `proj_targets` | Float64 | Projected targets - proj_target_share x team pass-target carry-forward. |
-| `proj_air_yards` | Float64 | Projected receiving air yards - proj_air_yards_share x team air-yards carry-forward. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_usage_projection import nfl_usage_projection
-usage = nfl_usage_projection([2021, 2022, 2023], 2024)
-usage.sort("proj_wopr", descending=True).head()
+from sportsdataverse.nfl import load_nfl_pbp
+from sportsdataverse.nfl.nfl_fourth_down import get_go_wp
+
+pbp = load_nfl_pbp([2023])
+# regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
+out = get_go_wp(fourth)
+print(out[["go_wp", "first_down_prob"]].head())
 ```

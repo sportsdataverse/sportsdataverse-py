@@ -241,7 +241,8 @@ def _emit(out: list[dict], as_json: bool) -> int:
         # so a Date / Datetime / Decimal / Duration column yields values the
         # default encoder rejects — which would raise AFTER all the comparison
         # work was done. Sports frames are full of dates; stringify instead.
-        json.dump(out, sys.stdout, default=str)
+        # NaN / Infinity are not JSON (the cron's JSON.parse would reject the whole file), so they become null.
+        json.dump(json.loads(json.dumps(out, default=str), parse_constant=lambda _: None), sys.stdout)
         sys.stdout.write("\n")
     else:
         for f in out:

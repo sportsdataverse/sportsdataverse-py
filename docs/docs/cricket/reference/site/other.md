@@ -107,8 +107,8 @@ Summary.
 | `total` | String |  |
 | `runs_total` | String | Total runs scored by the team or batting side in this innings. |
 | `extras` | String | Additional runs awarded to the batting side from wides, no-balls, byes, or leg byes in this innings. |
-| `player_id` | String |  |
-| `player_name` | String |  |
+| `player_id` | String | ESPN identifier of the player. |
+| `player_name` | String | Display name of the player. |
 | `dismissal` | String | Method by which the batter was dismissed in this innings (e.g., caught, bowled, run out). |
 | `runs` | String |  |
 | `balls_faced` | String | Total number of balls faced by the batter during their innings. |
@@ -121,8 +121,8 @@ Summary.
 |---|---|---|
 | `innings_number` | String | Innings number within the match to which this batting or bowling entry belongs. |
 | `team_name` | String | Full display name of the team. |
-| `player_id` | String |  |
-| `player_name` | String |  |
+| `player_id` | String | ESPN identifier of the player. |
+| `player_name` | String | Display name of the player. |
 | `overs` | String | Number of overs bowled by the bowler in this innings. |
 | `maidens` | String | Number of maiden overs bowled by the bowler in this innings, in which no runs were conceded. |
 | `conceded` | String | Total runs conceded by the bowler during their spell in this innings. |
@@ -149,14 +149,14 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `home_away` | String |  |
-| `winner` | Boolean |  |
-| `athlete_id` | String |  |
+| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
+| `winner` | Boolean | Whether the team won the game. |
+| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
-| `jersey` | String |  |
+| `jersey` | String | Athlete's jersey number, stored as text. |
 | `starter` | Boolean |  |
-| `position` | String |  |
+| `position` | String | Abbreviation of the athlete's playing position (e.g., "G" for a soccer goalkeeper, "WK" for a cricket wicketkeeper); "SUB" for soccer substitutes. |
 | `captain` | Boolean | Indicates whether the player was designated as a team captain for this game. |
 
 **game_info**

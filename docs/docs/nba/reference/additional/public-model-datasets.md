@@ -32,9 +32,9 @@ Frame with schema `DARKO_DPM_ORACLE_SCHEMA`. Zero rows (with that schema) when t
 |---|---|---|
 | `player_name` | String | Player name. |
 | `team` | String | Team-side label or team identifier. |
-| `dpm` | Int64 |  |
-| `odpm` | Int64 |  |
-| `ddpm` | Int64 |  |
+| `dpm` | Int64 | Player's overall DARKO DPM rating, read from the leaderboard's DPM column and stored as a whole number with the leading "+" sign stripped (e.g., "+7" becomes 7). |
+| `odpm` | Int64 | Offensive component of the player's DARKO DPM rating, read from the leaderboard's ODPM column and stored as a signed whole number with any leading "+" stripped. |
+| `ddpm` | Int64 | Defensive component of the player's DARKO DPM rating, read from the leaderboard's DDPM column and stored as a signed whole number with any leading "+" stripped. |
 
 **Raises**
 
@@ -77,7 +77,7 @@ Frame with schema `DT_STATS_ORACLE_SCHEMA`. Zero rows (with that schema) when th
 | `season` | Int64 | Season year. |
 | `player_name` | String | Player name. |
 | `team_alias` | String | JSON-encoded alias object for the entity's team, carrying its Yahoo page URL and path. |
-| `ewins` | Float64 |  |
+| `ewins` | Float64 | Estimated wins (ewins) credited to the player for the season, from the Dunks & Threes counting-stats file. |
 
 **Raises**
 
@@ -114,9 +114,9 @@ Frame with schema `EPM_ORACLE_SCHEMA`. Zero rows (with that schema) when the fil
 | `season` | Int64 | Season year. |
 | `player_name` | String | Player name. |
 | `team` | String | Team-side label or team identifier. |
-| `oepm` | Float64 |  |
-| `depm` | Float64 |  |
-| `epm` | Float64 |  |
+| `oepm` | Float64 | Offensive Estimated Plus-Minus (EPM) from the Dunks & Threes EPM file: the player's estimated offensive impact for the season. |
+| `depm` | Float64 | Defensive Estimated Plus-Minus (EPM) from the Dunks & Threes EPM file: the player's estimated defensive impact for the season. |
+| `epm` | Float64 | Overall Estimated Plus-Minus (EPM) from the Dunks & Threes EPM file: the player's total estimated impact for the season. |
 
 **Raises**
 
@@ -150,14 +150,14 @@ Frame with schema `LEBRON_DAILY_ORACLE_SCHEMA`. Zero rows (with that schema) whe
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
-| `through_date` | Date |  |
+| `through_date` | Date | Last date of games included in the snapshot, read from the CSV's ThroughDate column (YYYY-MM-DD), so the row reflects the season only up to that day. |
 | `season` | String | Season year. |
 | `player_name` | String | Player name. |
-| `mins` | Float64 |  |
-| `lebron` | Float64 |  |
-| `o_lebron` | Float64 |  |
-| `d_lebron` | Float64 |  |
-| `war` | Float64 |  |
+| `mins` | Float64 | Minutes played, read from the snapshot's Mins column, as of the through date. |
+| `lebron` | Float64 | Player's overall LEBRON impact rating, read from the snapshot's LEBRON column. |
+| `o_lebron` | Float64 | Offensive component of the player's LEBRON rating, from the snapshot's OLEBRON column. |
+| `d_lebron` | Float64 | Defensive component of the player's LEBRON rating, from the snapshot's DLEBRON column. |
+| `war` | Float64 | LEBRON-based wins above replacement for the player, from the snapshot's LEBRON WAR column, as of the through date. |
 
 **Raises**
 
@@ -200,10 +200,10 @@ Frame with schema `LEBRON_SEASON_ORACLE_SCHEMA`. Zero rows (with that schema) wh
 | `player_name` | String | Player name. |
 | `seasons` | String | NBA seasons played. |
 | `team` | String | Team-side label or team identifier. |
-| `lebron` | Float64 |  |
-| `o_lebron` | Float64 |  |
-| `d_lebron` | Float64 |  |
-| `war` | Float64 |  |
+| `lebron` | Float64 | Player's overall LEBRON rating for the season or multi-year window, taken from the LEBRON column. |
+| `o_lebron` | Float64 | Offensive component of the player's LEBRON rating for the season or multi-year window, taken from the O-LEBRON column. |
+| `d_lebron` | Float64 | Defensive component of the player's LEBRON rating for the season or multi-year window, taken from the D-LEBRON column. |
+| `war` | Float64 | Wins above replacement (WAR) estimate for the player over the season or multi-year window, taken from the WAR column. |
 
 **Raises**
 
@@ -247,11 +247,11 @@ Frame with schema `RAPM_ORACLE_SCHEMA`. Zero rows (with that schema) when the fi
 | `player_name` | String | Player name. |
 | `season` | String | Season year. |
 | `LA_RAPM` | Float64 |  |
-| `RAPM` | Float64 |  |
-| `RA_EFG` | Float64 |  |
-| `RA_FTR` | Float64 |  |
-| `RA_ORBD` | Float64 |  |
-| `RA_TOV` | Float64 |  |
+| `RAPM` | Float64 | Player's combined (offense plus defense) regularized adjusted plus-minus rating from Ryan Davis's published file, for the single season or multi-year window in season. |
+| `RA_EFG` | Float64 | Player's combined (offense plus defense) regularized adjusted rating on the effective field goal percentage four-factor component, from Ryan Davis's published RAPM file. |
+| `RA_FTR` | Float64 | Player's combined (offense plus defense) regularized adjusted rating on the free throw rate four-factor component, from Ryan Davis's published RAPM file. |
+| `RA_ORBD` | Float64 | Player's combined (offense plus defense) regularized adjusted rating on the offensive-rebounding four-factor component, from Ryan Davis's published RAPM file. |
+| `RA_TOV` | Float64 | Player's combined (offense plus defense) regularized adjusted rating on the turnover four-factor component, from Ryan Davis's published RAPM file. |
 
 **Raises**
 

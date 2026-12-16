@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: game_page–nba_matchup"
-sidebar_label: "Models and calculators: game_page–nba_matchup"
+title: "NBA — additional Python functions — Models and calculators: game_page–nba_in"
+sidebar_label: "Models and calculators: game_page–nba_in"
 sidebar_position: 14
-description: "NBA — additional Python functions — Models and calculators: game_page–nba_matchup — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: game_page–nba_in — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: game_page–nba_matchup
+# NBA — additional Python functions — Models and calculators: game_page–nba_in
 
 ### game_page_frames {#game_page_frames}
 
@@ -285,10 +285,10 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 
 | col_name | type | description |
 |---|---|---|
-| `score_diff` | Float64 |  |
+| `score_diff` | Float64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
 | `sec_left` | Float64 |  |
 | `sqrt_sec_left` | Float64 |  |
-| `pregame_logit` | Float64 |  |
+| `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
@@ -394,7 +394,7 @@ tech FT).
 | `possession_start_type` | String |  |
 | `count_as_possession` | Boolean |  |
 | `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
+| `fg2m` | Int64 | Two-point field goals the offense made during the possession. These count at their realized value (2 points each) in la_points. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
 | `fta` | Int64 | Free throw attempts. |
@@ -413,7 +413,7 @@ tech FT).
 | `def_player_4` | Int64 |  |
 | `def_player_5` | Int64 |  |
 | `lineup_source` | String |  |
-| `la_points` | Float64 |  |
+| `la_points` | Float64 | Luck-adjusted expected points for the offense on the possession: 2×fg2m, plus 3× the sum of each offensive shooter's 3-point attempts times their estimated 3P%, plus the sum of each offensive shooter's free-throw attempts times their estimated FT%. Shooting rates are shrunk toward the pooled mean unless supplied, and defense-team shooters such as technical free-throw shooters are excluded. |
 
 **Example**
 
@@ -481,11 +481,11 @@ Frame with columns `player_id` (Int64), `o_adj_rapm` (Float64), `d_adj_rapm` (Fl
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
-| `o_adj_rapm` | Float64 |  |
-| `d_adj_rapm` | Float64 |  |
-| `adj_rapm` | Float64 |  |
-| `off_poss` | Int64 |  |
-| `def_poss` | Int64 |  |
+| `o_adj_rapm` | Float64 | Prior-informed offensive RAPM, in points per 100 possessions relative to an average player, from a ridge fit shrunk toward the player's offensive prior; positive values mean the player raises his team's scoring. |
+| `d_adj_rapm` | Float64 | Prior-informed defensive RAPM, in points per 100 possessions relative to an average player, from a ridge fit shrunk toward the player's defensive prior; positive values mean a good defender who lowers opponent scoring. |
+| `adj_rapm` | Float64 | Combined prior-informed RAPM in points per 100 possessions, exactly o_adj_rapm plus d_adj_rapm. |
+| `off_poss` | Int64 | Number of possessions in the input frame on which the player was among the five players on offense. |
+| `def_poss` | Int64 | Number of possessions in the input frame on which the player was among the five players on defense. |
 
 **Example**
 
@@ -834,11 +834,11 @@ Frame with `DECAY_RAPM_SCHEMA`. Empty input, or an `asof` that drops every posse
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
-| `o_decay_rapm` | Float64 |  |
+| `o_decay_rapm` | Float64 | Offensive component of the player's time-decay RAPM, in points per 100 possessions (the ridge coefficient on points scored × 100). When an as-of date is given, later possessions are dropped and the rest are weighted by 0.5^(days_ago / half_life_days); with no as-of date every possession is weighted equally and the fit matches plain RAPM. |
 | `d_decay_rapm` | Float64 |  |
-| `decay_rapm` | Float64 |  |
-| `off_poss` | Int64 |  |
-| `def_poss` | Int64 |  |
+| `decay_rapm` | Float64 | Total time-decay RAPM, computed as the sum of the offensive and defensive components (o_decay_rapm + d_decay_rapm). |
+| `off_poss` | Int64 | Count of offensive possessions the player appeared in among the possessions used in the fit, after any as-of date cutoff. |
+| `def_poss` | Int64 | Count of defensive possessions the player appeared in among the possessions used in the fit, after any as-of date cutoff. |
 
 **Raises**
 
@@ -878,7 +878,7 @@ after the draft) with an 80% interval `proj_value_4y_p10` / `_p90`. **Read value
 in the pre-registered re-gate (`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) it ran 28%
 low on 2016-2019 (bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424), likely
 from era inflation of the value label. Coverage held (0.783) around that low center. The level
-gate FAILED; the owner shipped it anyway (2026-12-15: "Ship the intervals anyway", "Accept both").
+gate FAILED, and the column ships with that known bias.
 
 **Parameters**
 
@@ -1013,16 +1013,16 @@ Frame with `FOUR_FACTOR_SCHEMA` — `{factor}__off` / `{factor}__def` columns pe
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
-| `efg__off` | Float64 |  |
-| `efg__def` | Float64 |  |
-| `ftr__off` | Float64 |  |
-| `ftr__def` | Float64 |  |
-| `orbd__off` | Float64 |  |
-| `orbd__def` | Float64 |  |
-| `tov__off` | Float64 |  |
-| `tov__def` | Float64 |  |
-| `off_poss` | Int64 |  |
-| `def_poss` | Int64 |  |
+| `efg__off` | Float64 | Offensive shooting RAPM: the player's estimated effect on his team's points from field goals, per 100 possessions, from a ridge regression; higher is better. It is fit on field-goal points, not on effective field-goal percentage itself. |
+| `efg__def` | Float64 | Defensive shooting RAPM: the player's estimated effect on opponents' points from field goals, per 100 possessions, from a ridge regression, signed so that positive means the opponent scores fewer. It is fit on field-goal points, not on effective field-goal percentage itself. |
+| `ftr__off` | Float64 | Offensive free-throw RAPM: the player's estimated effect on his team's made free throws, per 100 possessions, from a ridge regression; higher is better. It is fit on free throws made, not on free-throw rate (FTA/FGA). |
+| `ftr__def` | Float64 | Defensive free-throw RAPM: the player's estimated effect on opponents' made free throws, per 100 possessions, from a ridge regression, signed so that positive means the opponent makes fewer. It is fit on free throws made, not on free-throw rate (FTA/FGA). |
+| `orbd__off` | Float64 | Ridge-regression (RAPM) estimate of the player's offensive impact on the offensive-rebounding factor response, given as the coefficient × 100 (per 100 possessions); higher means a better offensive effect. |
+| `orbd__def` | Float64 | Ridge-regression (RAPM) estimate of the player's defensive impact on opponents' offensive-rebounding factor response, given as the negated coefficient × 100 (per 100 possessions); positive means the player limits opponent offensive rebounds. |
+| `tov__off` | Float64 | Ridge-regression (RAPM) estimate of the player's offensive impact on turnovers, fit on the negated turnover response and given as the coefficient × 100 (per 100 possessions); higher is better, so turnover-prone players score lower. |
+| `tov__def` | Float64 | Ridge-regression (RAPM) estimate of the player's defensive impact on opponent turnovers, per 100 possessions, signed so that higher is better; a higher value means the player forces more takeaways. |
+| `off_poss` | Int64 | Number of possessions in the fitted sample on which the player was on the court on offense, taken as the column sum of the design matrix's offense columns. |
+| `def_poss` | Int64 | Number of possessions in the fitted sample on which the player was on the court on defense, taken as the column sum of the design matrix's defense columns. |
 
 **Example**
 
@@ -1069,14 +1069,14 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 
 | col_name | type | description |
 |---|---|---|
-| `score_diff` | Float64 |  |
-| `sec_left` | Float64 |  |
-| `sqrt_sec_left` | Float64 |  |
-| `pregame_logit` | Float64 |  |
-| `home_has_ball` | Int64 |  |
+| `score_diff` | Float64 | Home score minus away score at the play, in points; positive when the home team leads. |
+| `sec_left` | Float64 | Seconds remaining in regulation at the start of the play, taken from start_game_seconds_remaining and clipped at 0, so overtime plays count as 0 seconds left. |
+| `sqrt_sec_left` | Float64 | Square root of sec_left, the seconds remaining in regulation (overtime counts as 0). |
+| `pregame_logit` | Float64 | Log-odds of the pregame home win probability passed to the function, clipped to [1e-6, 1 - 1e-6] before the logit; the same constant on every row of the game. |
+| `home_has_ball` | Int64 | 1 when the play's event team is the home team, else 0; dead-ball plays and plays with no team are 0. |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
-| `home_win_prob` | Float64 |  |
+| `home_win_prob` | Float64 | Model-estimated probability (0 to 1) that the home team wins, scored per play from the bundled in-game model. This is the raw model output and does not apply the final game result. |
 
 **Raises**
 
@@ -1091,107 +1091,4 @@ from sportsdataverse.nba.nba_game_predict import nba_in_game_win_prob
 from sportsdataverse.nba.nba_loaders import load_nba_pbp
 pbp = load_nba_pbp([2024]).filter(pl.col("game_id") == 401585828)
 wp = nba_in_game_win_prob(pbp, 0.62)
-```
-
-### nba_la_rapm {#nba_la_rapm}
-
-`nba_la_rapm(possessions: 'pl.DataFrame', shooting: 'pl.DataFrame', player_rates: 'dict[int, tuple[float, float]] | None' = None, *, alphas: 'np.ndarray | None' = None, fg3_k: 'float' = 100.0, ft_k: 'float' = 50.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Luck-adjusted RAPM: ridge on an expected-points response (high-variance shooting regressed).
-
-Replaces realized 3-point and free-throw outcomes with the shooter's shrunk
-expected value (`luck_adjusted_response`); 2-pt makes stay realized.
-**DECISION 2/3/4** govern the response recipe and shrinkage constants.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Possession+lineup frame with team-level `fg2m` and the ten lineup columns; join keys `game_id` + `possession_number` + `offense_team_id` (the last is required by `luck_adjusted_response`'s defense-shooter leak filter). Must also carry a `points` column even though the LA response (`la_points`) supersedes it for fitting -- `~sportsdataverse.nba.nba_rapm.build_rapm_design` (invoked internally via `_prepare`) requires it unconditionally. |
-| `shooting` | `DataFrame` |  | Per-(possession, shooter) frame from `build_possession_shooting`. |
-| `player_rates` | `dict[int, tuple[float, float]] \| None` | `None` | Optional `{player_id: (p3, pft)}` override; `None` → shrink from `shooting`. |
-| `alphas` | `ndarray \| None` | `None` | Optional RidgeCV alpha grid override. `None` (default) auto-selects `oracle_rapm_alphas` evaluated at the possession count -- the operative WP2 oracle schedule (`cv=` `ORACLE_RAPM_CV` always; there is no plain-schedule mode). |
-| `fg3_k` | `float` | `100.0` | 3-point shrinkage pseudo-count, forwarded to `luck_adjusted_response` when `player_rates` is `None`. |
-| `ft_k` | `float` | `50.0` | Free-throw shrinkage pseudo-count, forwarded to `luck_adjusted_response` when `player_rates` is `None`. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-Frame with `LA_RAPM_SCHEMA`. Empty input → zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `o_la_rapm` | Float64 |  |
-| `d_la_rapm` | Float64 |  |
-| `la_rapm` | Float64 |  |
-| `off_poss` | Int64 |  |
-| `def_poss` | Int64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_rapm_variants import nba_la_rapm
-df = nba_la_rapm(season_poss, season_shooting)
-print(df.sort("la_rapm", descending=True).head())
-
-# Planted-truth shooter rates (e.g. for testing)
-
-df = nba_la_rapm(season_poss, season_shooting, {7: (0.4, 0.8)})
-```
-
-### nba_matchup_drapm {#nba_matchup_drapm}
-
-`nba_matchup_drapm(season: 'str', *, league_id: 'str' = '00', matchups: 'Optional[pl.DataFrame]' = None, config: 'Optional[PlaytypeConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Matchup-based defensive RAPM (offense-quality-controlled).
-
-Fits `points_allowed_per_100 ~ defender_FE + offense_FE` via
-`~sklearn.linear_model.RidgeCV` (weighted by matchup possessions),
-reusing the shipped RAPM ridge machinery on the
-`build_matchup_drapm_design` two-way-FE design.
-
-**Sign + scale:** the design target `y` is already points-allowed *per 100*
-matchup possessions (`100 * player_pts / partial_poss`), so the defender
-coefficient is already on the per-100 scale -- `matchup_drapm =
--(beta_defender - mean_beta_defender)` (centered, NO extra ×100, unlike
-`~sportsdataverse.nba.nba_rapm.nba_rapm` whose `y` is per-*possession*
-and needs the ×100). Sign is negated so higher = better defense (fewer points
-allowed), matching the `d_rapm` convention. Typical magnitudes are a few to
-low-double-digit points per 100 vs the league defender average.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `str` |  | Season string, e.g. `"2023-24"`. |
-| `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
-| `matchups` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leagueseasonmatchups`-shaped frame (bypasses the live fetch -- used for tests / oracle fixtures). |
-| `config` | `Optional[PlaytypeConfig]` | `None` | `~sportsdataverse.nba.nba_playtype_constants.PlaytypeConfig`; defaults to a fresh instance (`ridge_alphas` = the shared RAPM grid, `min_matchup_poss` = 25.0 inclusion floor). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per defender: `player_id` (Int64), `matchup_drapm` (Float64, points-allowed-per-100 estimate, higher = better defense), `matchup_poss` (Float64, total matchup possessions guarded). Returns a zero-row frame with this schema when the upstream fetch/injection is empty or no row survives the `min_matchup_poss` floor (sparse-coverage leagues never raise).
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `matchup_drapm` | Float64 |  |
-| `matchup_poss` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_matchup_drapm
-d = nba_matchup_drapm("2023-24")
-print(d.sort("matchup_drapm", descending=True).head(10))
-
-# Injected offline (oracle / test) path
-
-d = nba_matchup_drapm("2023-24", matchups=matchups_df)
-
-# Pipeline next step
-
-d.filter(pl.col("matchup_poss") >= 200).sort("matchup_drapm", descending=True)
 ```

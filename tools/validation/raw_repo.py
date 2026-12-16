@@ -21,6 +21,7 @@ from __future__ import annotations
 import gzip
 import json
 import subprocess
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -129,11 +130,14 @@ class RawRepo:
         """Parse a capture (``.json`` or ``.json.gz``).
 
         Raises:
-            OSError, ValueError: When the file is unreadable or not JSON.
+            OSError, EOFError, ValueError: When the file is unreadable, truncated, corrupt or not JSON.
         """
         raw = self.read_bytes(rel)
         if rel.endswith(".gz"):
-            raw = gzip.decompress(raw)
+            try:
+                raw = gzip.decompress(raw)
+            except zlib.error as exc:  # not an OSError: damaged bytes inside an intact gzip wrapper
+                raise ValueError(f"corrupt gzip data: {exc}") from exc
         return json.loads(raw.decode("utf-8"))
 
 

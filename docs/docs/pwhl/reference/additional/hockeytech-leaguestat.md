@@ -340,7 +340,7 @@ One row per event (shot, goal, penalty, faceoff, hit, goalie change ...): `game_
 | `player_name_last` | String | Primary player last name. |
 | `player_position` | String | Primary player position. |
 | `goal` | Boolean | Flag for whether the event was a goal. |
-| `is_goal_twin` | Boolean |  |
+| `is_goal_twin` | Boolean | True on the duplicate shot row the feed emits alongside a goal row; twin shot rows count toward boxscore shots-on-goal totals, and dropping them gives a deduplicated event stream. |
 | `goalie_id` | Int64 | Goalie identifier on the play. |
 | `goalie_first` | String | Goalie first name. |
 | `goalie_last` | String | Goalie last name. |
@@ -468,6 +468,59 @@ the `fastRhockey-pwhl-raw` producer reads it (`box["skaters"]` / `box["goalies"]
 **Returns**
 
 `skaters` -- one row per dressed skater, home team first: `player_id`, `first_name`, `last_name`, `position`, `team_id`, `game_id`, `league`, `toi` ("mm:ss"), `time_on_ice` (Float64 minutes), `goals`, `assists`, `points`, `shots`, `hits`, `blocked_shots`, `penalty_minutes`, `plus_minus`, `faceoff_attempts` / `faceoff_wins` / `faceoff_losses`, `faceoff_pct` (Float64, null on no attempts) and `starting` (1 = starting lineup). `goalies` -- one row per dressed goalie with the same id / name / time columns, `saves`, `goals_against`, `shots_against`, the scoring, penalty and faceoff columns and `starting`; a goalie who did not play has null `toi` / `time_on_ice`. Ids and counts are Int64. Both frames are zero-row with these columns when the reply carries no players. pandas DataFrames when `return_as_pandas` is True.
+
+`skaters`:
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | Unique player identifier. |
+| `first_name` | String | Player first name. |
+| `last_name` | String | Player last name. |
+| `position` | String | Player position. |
+| `team_id` | Int64 | Unique team identifier. |
+| `game_id` | Int64 | Unique game identifier. |
+| `league` | String | League code. |
+| `toi` | String | Time on ice. |
+| `time_on_ice` | Float64 | Time on ice in seconds. |
+| `goals` | Int64 | Goals scored. |
+| `assists` | Int64 | Assists. |
+| `points` | Int64 | Total points (goals + assists). |
+| `shots` | Int64 | Shots on goal. |
+| `hits` | Int64 | Hits. |
+| `blocked_shots` | Int64 | Blocked shots. |
+| `penalty_minutes` | Int64 | Penalty minutes. |
+| `plus_minus` | Int64 | Plus/minus rating. |
+| `faceoff_attempts` | Int64 | Faceoff attempts. |
+| `faceoff_wins` | Int64 | Faceoff wins. |
+| `faceoff_losses` | Int64 | Faceoff losses. |
+| `faceoff_pct` | Float64 | Faceoff win percentage. |
+| `starting` | Int64 | Whether the player started the game. |
+
+`goalies`:
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | Unique player identifier. |
+| `first_name` | String | Player first name. |
+| `last_name` | String | Player last name. |
+| `position` | String | Player position. |
+| `team_id` | Int64 | Unique team identifier. |
+| `game_id` | Int64 | Unique game identifier. |
+| `league` | String | League code. |
+| `toi` | String | Time on ice. |
+| `time_on_ice` | Float64 | Time on ice in seconds. |
+| `saves` | Int64 | Saves made. |
+| `goals_against` | Int64 | Goals against. |
+| `shots_against` | Int64 | Shots faced. |
+| `goals` | Int64 | Goals scored. |
+| `assists` | Int64 | Assists. |
+| `points` | Int64 | Total points (goals + assists). |
+| `penalty_minutes` | Int64 | Penalty minutes. |
+| `faceoff_attempts` | Int64 | Faceoff attempts. |
+| `faceoff_wins` | Int64 | Faceoff wins. |
+| `faceoff_losses` | Int64 | Faceoff losses. |
+| `faceoff_pct` | Float64 | Faceoff win percentage. |
+| `starting` | Int64 | Whether the player started the game. |
 
 **Raises**
 
@@ -914,7 +967,7 @@ One row per game in the window, as the feed ships it (`id` and the `*_id` column
 | `period` | String | Period number. |
 | `period_name_short` | String | Abbreviated name of the current or final game period (e.g., "3rd", "OT"). |
 | `period_name_long` | String | Verbose name of the current or final game period (e.g., "Third Period", "Overtime"). |
-| `game_clock` | String |  |
+| `game_clock` | String | Game clock as reported by the HockeyTech scorebar feed, a text string showing the time in the current or final period. |
 | `game_summary_url` | String | Game-summary link target, not a full URL: the bare game id in some leagues (e.g. PWHL '74') and a site-relative path in others (e.g. '/game-center/?game_id=4896'). |
 | `home_wins` | String | Home team's wins in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
 | `home_regulation_losses` | String | Home team's regulation losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
@@ -1103,7 +1156,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `non_reg_losses` | String | Non-regulation losses. |
 | `games_remaining` | String | Games remaining in the season. |
 | `percentage` | String | Points percentage earned by the PWHL team (points divided by maximum possible points), expressed as a decimal between 0 and 1. |
-| `overall_rank` | String |  |
+| `overall_rank` | String | Team's overall position in the league standings, kept as the text string the HockeyTech standings feed ships rather than converted to a number. |
 | `games_played` | String | Games played. |
 | `team_rank` | Int64 | Team rank in the standings. |
 | `team` | String | Team name. |

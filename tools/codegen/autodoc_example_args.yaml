@@ -163,6 +163,10 @@ nfl:
   build_nfl_player_stats_kicking: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 280 rows x 42 cols
   calculate_nfl_standings: {games: {$call: nfl.load_nfl_schedule, args: {seasons: [2023]}}}  # 32 rows x 13 cols
   player_usage_efficiency: {player_stats: {$call: nfl.load_nfl_player_stats, args: {seasons: [2023]}}, as_of_week: 10}  # 480 rows x 13 cols
+  # fourth-down / two-point decision surfaces, captured on a real nflverse season (lane H, 2026-12-15)
+  get_2pt_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 3 cols (31s)
+  get_go_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 376 cols (~7 min: past the 120s refresh timeout, kept as captured)
+  get_punt_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 373 cols (~7 min, likewise)
 
 nba:
   nba_predict_games: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}, ratings: {$call: nba.nba_team_ratings, args: {seasons: 2025}}}
@@ -186,6 +190,7 @@ nba:
   bref_team_roster: {team: BOS, season: 2024}  # 19 rows x 11 cols
   espn_nba_game_rosters: {game_id: 401585183}  # 25 rows x 92 cols
   fox_nba_boxscore: {game_id: '106422'}  # 326 rows x 7 cols
+  fox_nba_odds: {game_id: "106422"}  # 2 rows x 5 cols
   fox_nba_pbp: {game_id: '106422'}  # 448 rows x 10 cols
   fox_nba_standings: {team_id: '1'}  # 30 rows x 11 cols
   fox_nba_team_gamelog: {team_id: '1'}  # 165 rows x 8 cols
@@ -322,6 +327,8 @@ nba:
   realgm_future_free_agents: {}  # 910 rows x 13 cols
   realgm_gms: {}  # 22 rows x 6 cols (needed SDV_PY_REALGM_DELAY=8)
   realgm_individual_seasons: {}  # 100 rows x 24 cols (needed SDV_PY_REALGM_DELAY=8)
+  realgm_individual_games: {}  # 100 rows x 20 cols
+  realgm_draft_prospects: {}  # 97 rows x 20 cols
   realgm_players_abroad: {}  # 27 rows x 11 cols (needed SDV_PY_REALGM_DELAY=8)
   realgm_early_entry: {}  # 79 rows x 11 cols (needed SDV_PY_REALGM_DELAY=8)
   realgm_player_stats: {season: 2025, stat_type: Averages}  # 100 rows x 26 cols
@@ -348,6 +355,7 @@ wnba:
   wnba_live_pbp: {game_id: "1022600097"}
   wnba_live_boxscore: {game_id: "1022600097"}
   fox_wnba_boxscore: {game_id: "2278"}  # 392 rows x 7 cols
+  fox_wnba_odds: {game_id: "2278"}  # 2 rows x 5 cols
   fox_wnba_pbp: {game_id: "2278"}  # 374 rows x 10 cols
   fox_wnba_standings: {team_id: "3"}  # 30 rows x 16 cols
   fox_wnba_team_gamelog: {team_id: "3"}  # 165 rows x 8 cols
@@ -419,6 +427,7 @@ mbb:
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
   ncaa_mbb_team_ids: {}  # 6006 rows x 4 cols
   fox_mbb_boxscore: {game_id: 262052}  # 314 rows x 7 cols
+  fox_mbb_odds: {game_id: 262052}  # 2 rows x 5 cols
   fox_mbb_pbp: {game_id: 262052}  # 333 rows x 10 cols
   fox_mbb_standings: {team_id: 27}  # 18 rows x 13 cols
   fox_mbb_team_gamelog: {team_id: 27}  # 110 rows x 8 cols
@@ -504,6 +513,7 @@ mbb:
   adjust_tempo: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 3 cols
   adjustment_ledger: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2025}}}}}  # 12570 rows x 27 cols  [private: _normalize_schedule]
   mbb_adjustment_ledger: {seasons: 2025}  # 12570 rows x 27 cols
+  torvik_ratings_daily: {year: 2025}  # 58604 rows x 46 cols
   build_mbb_season_wp: {season: 2024}  # 2004997 rows x 61 cols (full pbp season, 29 s)
   aggregate_player_seasons: {seasons: [2025, 2026]}  # 19785 rows x 22 cols
   player_per100_features: {season_stats: {$call: mbb.aggregate_player_seasons, args: {seasons: [2025, 2026]}}}  # 19785 rows x 20 cols
@@ -608,6 +618,7 @@ wbb:
   shot_events_to_frame: {events: [], season: 2026, league: womens}  # 0 rows x 14 cols (empty input -> CANONICAL_SHOT_SCHEMA)
   transfer_cohort: {rosters: {$call: wbb.wbb_box_bpm, args: {seasons: [2025, 2026]}}}  # 1104 rows x 5 cols
   fox_wbb_boxscore: {game_id: "389046"}  # 300 rows x 7 cols
+  fox_wbb_odds: {game_id: "389046"}  # 2 rows x 5 cols
   fox_wbb_pbp: {game_id: "389046"}  # 297 rows x 10 cols
   fox_wbb_standings: {team_id: "11"}  # 11 rows x 13 cols
   fox_wbb_team_gamelog: {team_id: "11"}  # 110 rows x 8 cols
@@ -681,6 +692,7 @@ nhl:
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
   nhl_edge_skating_value: {season: 2024}  # 0 rows x 8 cols (schema-only: no producer for detail_frames)
   fox_nhl_boxscore: {game_id: "44398"}  # 438 rows x 7 cols
+  fox_nhl_odds: {game_id: "44398"}  # 2 rows x 5 cols
   fox_nhl_pbp: {game_id: "44398"}  # 817 rows x 10 cols
   fox_nhl_team_roster: {team_id: "1"}  # 22 rows x 9 cols
   fox_nhl_standings: {team_id: "1"}  # 128 rows x 24 cols
@@ -730,7 +742,7 @@ pwhl:
   pwhl_player_search: {name: "Poulin"}
   pwhl_game_info: {game_id: 164}
   pwhl_player_info: {player_id: 12}
-  # pwhl_player_box: returns dict of frames (skaters, goalies) -- excluded
+  pwhl_player_box: {game_id: 164}  # dict of frames -> hand_authored (skaters 38 x 22, goalies 4 x 21)
   # pwhl_player_game_log: upstream parse error (non-dict items)
   # pwhl_streaks: returns 0-row frame (off-season)
   # pwhl_transactions: upstream parse error (non-dict items)
@@ -852,3 +864,11 @@ wexp:
   ridge_margin_vintages: {oracle: {$call: wexp.nfl_market_oracle_from_schedule, args: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}}, lam: 25.0}  # 1344 rows x 10 cols
   cfb_continuity_shifts: {oracle: {$call: wexp.build_cfb_market_oracle, args: {seasons: [2024]}}, talent: {$call: cfb.load_cfb_team_talent, args: {seasons: [2024]}}, returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}, beta_talent: 50.0, beta_returning: 100.0}  # 321 rows x 3 cols
   carry_forward_weights: {returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}}  # 1145 rows x 4 cols
+
+# --- venue weather (docs/docs/reference/subpackages/venues.md): Buffalo, 2023-01-15, and London abroad ---
+venues:
+  weather_stations_nearest: {lat: 42.774, lon: -78.787}
+  weather_observed: {station: KBUF, start: 2023-01-15T15:00:00Z, end: 2023-01-15T21:00:00Z}
+  weather_observed_at_venue: {lat: 42.774, lon: -78.787, start: 2023-01-15T15:00:00Z, end: 2023-01-15T21:00:00Z, country_iso: US}
+  weather_reanalysis: {lat: 51.556, lon: -0.2796, start: 2023-10-15T13:00:00Z, end: 2023-10-15T15:00:00Z}
+  weather_forecast_as_issued: {station: KBUF, issued_before: 2023-01-15T18:00:00Z}

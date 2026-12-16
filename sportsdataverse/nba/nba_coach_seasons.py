@@ -59,7 +59,12 @@ from sportsdataverse._common.coach_seasons import (
     coach_seasons,
 )
 from sportsdataverse.errors import NoDataError
-from sportsdataverse.nba.nba_team_season_rates import _check_args, _league_loaders, nba_possession_rate_rows
+from sportsdataverse.nba.nba_team_season_rates import (
+    _check_args,
+    _league_loaders,
+    _played_games,
+    nba_possession_rate_rows,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -109,9 +114,7 @@ def nba_team_games(schedule: pl.DataFrame, *, season_type: str = _REGULAR) -> pl
     """
     if schedule.height == 0:
         return pl.DataFrame(schema=TEAM_GAMES_SCHEMA)
-    done = schedule.filter(
-        (pl.col("season_type") == season_type) & pl.col("home_pts").is_not_null() & pl.col("away_pts").is_not_null()
-    )
+    done = _played_games(schedule, season_type)
     day = pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date("%Y-%m-%d")
     return pl.concat(
         [

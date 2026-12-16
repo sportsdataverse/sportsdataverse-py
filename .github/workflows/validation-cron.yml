@@ -2,13 +2,13 @@
 #
 # Downloads the published model_pbp parquet for each registered dataset from
 # the public GitHub releases and runs the Tier-1 validation CLI over them.
-# Any ERROR-severity finding opens (or re-comments on) a single tracking
-# issue labeled ``validation:drift`` instead of opening a new issue every
+# Any ERROR finding, or a WARN of a gated check (GATED_WARN below), opens (or
+# re-comments on) a single tracking issue labeled ``validation:drift`` instead of opening a new issue every
 # week.
 #
 # Graceful degrade: if a release / asset is absent (network failure, release
-# tag not yet published) the dataset is skipped with a ::notice:: annotation
-# and the rest of the datasets continue.
+# tag not yet published) the dataset reports a gated ``run_skipped`` WARN and
+# the rest of the datasets continue.
 #
 # Release coordinates (resolved 2026-06-29):
 #   cfb_model_pbp : sportsdataverse/sportsdataverse-data @ espn_cfb_model_pbp
@@ -477,8 +477,8 @@ jobs:
       # -----------------------------------------------------------------------
       - name: Validate -raw captures
         # always(): a failed earlier step must not skip this one, or the
-        # aggregator would find no findings_<source>.json and read the -raw
-        # sources as clean.
+        # aggregator would find no findings_<source>.json and report every
+        # -raw source as run_skipped.
         if: always()
         env:
           SDV_VALIDATION_RAW_ROOT: ${{ github.workspace }}/validation-raw
@@ -541,9 +541,12 @@ jobs:
             // The -raw sources come from their config, so a new source needs no edit here.
             try {
               const raw = JSON.parse(fs.readFileSync('tools/validation/raw_sources.json', 'utf8'));
-              datasets.push(...Object.keys(raw.sources));
+              const sources = Object.keys(raw.sources);
+              if (sources.length === 0) throw new Error('no sources');
+              datasets.push(...sources);
             } catch (e) {
               core.warning(`Could not read tools/validation/raw_sources.json (${e.message}); -raw sources not aggregated.`);
+              datasets.push('raw_sources');  // has no findings file, so it reports as run_skipped
             }
             const allFindings = {};
             // ERRORs gate every dataset. A few checks report WARN by design but
@@ -566,7 +569,7 @@ jobs:
             let anyError = false;
             for (const ds of datasets) {
               const path = `findings_${ds}.json`;
-              let findings = [];
+              let findings;
               try {
                 if (!fs.existsSync(path)) {
                   findings = notRun(ds, 'is missing');
@@ -620,7 +623,12 @@ jobs:
               return;
             }
 
-            // Build the body: group ERROR findings by dataset.
+            // Build the body: group gating findings by dataset, ERRORs first. GitHub
+            // rejects a body over 65,536 characters, and then no issue opens at all,
+            // so the datasets share a budget below that and each says what it left out.
+            const MAX_ROWS = 50;
+            const failing = Object.values(allFindings).filter(found => found.some(gating)).length;
+            const budget = Math.floor(60000 / failing);
             const lines = [
               `Validation drift detected on **${today}**.`,
               ``,
@@ -628,20 +636,33 @@ jobs:
               ``,
             ];
             for (const [ds, findings] of Object.entries(allFindings)) {
-              const errors = findings.filter(gating);
+              const errors = findings.filter(gating)
+                .sort((a, b) => (b.severity === 'error') - (a.severity === 'error'));
               if (errors.length === 0) continue;
               lines.push(`## \`${ds}\` — ${errors.length} gating finding(s) (ERROR, or a gated WARN)`);
               lines.push('');
               lines.push('| check | message |');
               lines.push('|---|---|');
+              let rows = 0;
+              let used = 400;  // the section's heading, table header and "not shown" line
               for (const f of errors) {
-                let msg = f.message.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>').replace(/`/g, '\\`');
-                lines.push(`| \`${f.check}\` | ${msg} |`);
+                const chars = [...String(f.message)];
+                const text = chars.length > 500 ? chars.slice(0, 500).join('') + '…' : chars.join('');
+                const msg = text.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>').replace(/`/g, '\\`');
+                const row = `| \`${f.check}\` | ${msg} |`;
+                used += row.length + 1;
+                if (rows === MAX_ROWS || used > budget) break;
+                lines.push(row);
+                rows += 1;
+              }
+              if (rows < errors.length) {
+                lines.push('');
+                lines.push(`${errors.length - rows} more not shown: see \`findings_${ds}.json\` in the [run's artifact](${runUrl}).`);
               }
               lines.push('');
             }
             lines.push('---');
-            lines.push('**Resolve by**: fixing the producer pipeline, updating the schema snapshot, or adjusting thresholds, then closing this issue. The next cron run that finds no ERRORs will close it automatically.');
+            lines.push('**Resolve by**: fixing the producer pipeline, updating the schema snapshot, or adjusting thresholds, then closing this issue. The next cron run with no gating finding will close it automatically.');
             const body = lines.join('\n');
 
             // Open a new issue or comment on the existing one (dedup by label).

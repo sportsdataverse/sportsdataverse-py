@@ -35,23 +35,23 @@ A polars/pandas DataFrame with the `laps_page` columns (`season`, `round`, `race
 
 | col_name | type | description |
 |---|---|---|
-| `round` | Int64 |  |
-| `season` | Int64 |  |
-| `race_circuit_location_country` | String |  |
-| `race_circuit_location_lat` | Float64 |  |
-| `race_circuit_location_locality` | String |  |
-| `race_circuit_location_long` | Float64 |  |
-| `race_circuit_id` | String |  |
-| `race_circuit_name` | String |  |
-| `race_circuit_url` | String |  |
-| `race_date` | String |  |
-| `race_name` | String |  |
-| `race_time` | String |  |
-| `race_url` | String |  |
-| `lap_number` | Int64 |  |
-| `driver_id` | String |  |
-| `position` | Int64 |  |
-| `time` | String |  |
+| `round` | Int64 | Round number of the race within the season (e.g., 1 for the season opener). |
+| `season` | Int64 | Four-digit championship season year of the race (e.g., 2024). |
+| `race_circuit_location_country` | String | Country where the race circuit is located (e.g., "Bahrain"). |
+| `race_circuit_location_lat` | Float64 | Latitude of the race circuit in decimal degrees. |
+| `race_circuit_location_locality` | String | City or locality where the race circuit is located (e.g., "Sakhir"). |
+| `race_circuit_location_long` | Float64 | Longitude of the race circuit in decimal degrees. |
+| `race_circuit_id` | String | Ergast/Jolpica identifier of the race circuit (e.g., "bahrain"). |
+| `race_circuit_name` | String | Full name of the race circuit (e.g., "Bahrain International Circuit"). |
+| `race_circuit_url` | String | Wikipedia URL of the race circuit. |
+| `race_date` | String | Scheduled race date as a YYYY-MM-DD string. |
+| `race_name` | String | Name of the Grand Prix (e.g., "Bahrain Grand Prix"). |
+| `race_time` | String | Scheduled race start time in UTC as an HH:MM:SSZ string. |
+| `race_url` | String | Wikipedia URL of the race. |
+| `lap_number` | Int64 | Lap number of the timing row, counting from 1. |
+| `driver_id` | String | Ergast/Jolpica identifier of the driver (e.g., "max_verstappen"). |
+| `position` | Int64 | Driver's running position at the end of the lap. |
+| `time` | String | Driver's lap time for this lap as an M:SS.sss string (e.g., "1:37.284"). |
 
 **Raises**
 

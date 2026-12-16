@@ -305,6 +305,38 @@ def test_declined_and_offsetting_penalties_are_not_counted(wired):
     assert boxscore_parity.run("toy", frame, _ctx()) == []
 
 
+@pytest.mark.parametrize(
+    ("declined", "enforced", "yards"),
+    [
+        ("Offside", "Personal Foul", 15),
+        ("Intentional Grounding", "Personal Foul", 15),
+        ("Holding", "Intentional Grounding", 0),
+    ],
+)
+def test_a_play_that_declines_one_foul_and_enforces_another_counts_the_enforced_one(wired, declined, enforced, yards):
+    """ESPN's box counts the enforced foul of a mixed play (the text of 2025 release row 401752886689; the grounding
+    variants swap the foul: only an enforced grounding counts 0 yards)."""
+    wired(_pen_oracle(20, 1, yards=yards), {"penalties": {"2024": 100.0}, "penalty_yards": {"2024": 100.0}})
+    text = (
+        "(12:45) No Huddle-Shotgun #12 B.Thomas pass complete short left to #1 D.Moore caught at WIS15, for 24 yards to "
+        f"the WIS05 (#8 M.Posa; #29 M.Jung), 1ST DOWN, PENALTY WIS {declined} declined ORE {enforced} (#72 I.Laloulu) "
+        "15 yards from WIS05 to WIS20"
+    )
+    frame = _plays(
+        [
+            {
+                "penalty_flag": True,
+                "penalty_declined": True,
+                "penalty_yards_signed": 15,
+                "penalty_team_id": 20,
+                "text": text,
+            },
+            _TEAM_20_SNAP,
+        ]
+    )
+    assert boxscore_parity.run("toy", frame, _ctx()) == []
+
+
 def test_penalty_team_id_wins_over_the_sign_rule(wired):
     """Pre-2014 text yardage is always positive, so the sign rule puts every foul
     on the defense; the parser's resolved ``penalty_team_id`` must win."""

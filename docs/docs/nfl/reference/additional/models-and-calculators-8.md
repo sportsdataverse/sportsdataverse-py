@@ -652,7 +652,16 @@ bundled artifact was produced; re-run it on newer seasons to refresh it.
 
 `yardline_own: Int64 (1..99), ep: Float64` -- monotone non-decreasing. Empty input returns a zero-row frame.
 
-No returns table is published for this function: no capture: it raises DuplicateError ('down') on real play-by-play, because it renames start.down to down even when down already exists.
+| col_name | type | description |
+|---|---|---|
+| `yardline_own` | Int64 | Yard line counted from the offense's own goal line, 1 to 99 (99 is one yard from the opponent's goal). |
+| `ep` | Float64 | Using the scoring event probabilities, the estimated expected points with respect to the possession team for the given play. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | The plays lack the `espn_nfl_pbp` drive fields (an nflverse-shaped frame). |
 
 **Example**
 
@@ -682,7 +691,7 @@ the decision columns instead of folding them into `wp_td`. The two option
 
 **Returns**
 
-A pandas frame with `go_index` plus `two_pt_wp`, `xp_wp`, `prob_2pt`, `two_pt_recommendation` (`"go_for_2"` iff `two_pt_wp > xp_wp` else `"kick_xp"`) and `two_pt_wp_diff` (`two_pt_wp - xp_wp`). All NaN / null when the models are unavailable.
+A pandas frame with `go_index` plus `two_pt_wp`, `xp_wp`, `prob_2pt`, `two_pt_recommendation` (`"go_for_2"` iff `two_pt_wp > xp_wp` else `"kick_xp"`) and `two_pt_wp_diff` (`two_pt_wp - xp_wp`). All NaN / null when the models are unavailable. In overtime (`qtr > 4`) the outcome WPs come from nflfastR's overtime model under the game's overtime rule. It needs the scoring team's own possession number (an `ot_possession` column, else `game_id` and `drive`); a row without one is NaN. It reads a playoff game from `season_type`, else from the week in `game_id`; with neither, the regular-season rule applies. A touchdown that ended the game (no try is played) has no recommendation.
 
 | col_name | type | description |
 |---|---|---|
@@ -725,13 +734,17 @@ the better of go-for-2 and kick-the-PAT.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_df` | `Union[DataFrame, 'DataFrame']` |  | Play-by-play frame (polars or pandas) of post-touchdown states, already carrying the prepared state columns (see module docstring). |
+| `pbp_df` | `Union[DataFrame, 'DataFrame']` |  | Play-by-play frame (polars or pandas) of post-touchdown states in nflverse column space (`score_differential` is the scoring team's lead after the six points); a prepared frame is accepted as-is. `go_index` defaults to the row number. |
 
 **Returns**
 
-A pandas frame with `go_index`, `yardline_100` (always 0) and `wp_td`. `wp_td` is NaN when the WP / 2-pt models are unavailable.
+A pandas frame with `go_index`, `yardline_100` (always 0) and `wp_td`. `wp_td` is NaN when the WP / 2-pt models are unavailable. In overtime (`qtr > 4`) the three outcome WPs are the scoring team's from nflfastR's overtime model under the game's overtime rule, not the kicking-off team's ensuing-drive WP (see `get_2pt_probs`).
 
-No returns table is published for this function: no capture: it never prepares its input, so it raises KeyError (era3) on real play-by-play.
+| col_name | type | description |
+|---|---|---|
+| `go_index` | Int64 | Row key carried over from the input, or the 0-based row number when the input has none. |
+| `yardline_100` | Int64 | Numeric distance in the number of yards from the opponent's endzone for the posteam. |
+| `wp_td` | Float64 | Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick; null when the win probability or two-point model is unavailable, or for an overtime try without a usable possession number. |
 
 **Raises**
 

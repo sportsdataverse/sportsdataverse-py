@@ -1,0 +1,173 @@
+{
+ "sectionList": [
+  {
+   "modules": [
+    {
+     "type": "six-pack",
+     "model": {
+      "title": "MATCHUP ODDS",
+      "odds": {
+       "columnHeaders": [
+        "PUCK LINE",
+        "TO WIN",
+        "TOTAL"
+       ],
+       "rows": [
+        {
+         "text": "BOS",
+         "fullText": "Boston Bruins",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/nhl/team-logos/Bruins.vresize.200.200.medium.2.png",
+          "altUrl": "https://b.fssta.com/uploads/application/nhl/team-logos/Bruins-alternate.vresize.200.200.medium.1.png",
+          "type": "image-logo",
+          "altText": "Boston Bruins"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/nhl/team-logos/Bruins.vresize.200.200.medium.2.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/nhl/team-logos/Bruins-alternate.vresize.200.200.medium.1.png",
+         "imageType": "image-logo",
+         "imageAltText": "Boston Bruins",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "+1.5",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "+140",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "O 6.5",
+           "success": false
+          }
+         ],
+         "template": "entity"
+        },
+        {
+         "text": "BUF",
+         "fullText": "Buffalo Sabres",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/nhl/team-logos/Sabres.vresize.200.200.medium.2.png",
+          "altUrl": "https://b.fssta.com/uploads/application/nhl/team-logos/Sabres.vresize.200.200.medium.2.png",
+          "type": "image-logo",
+          "altText": "Buffalo Sabres"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/nhl/team-logos/Sabres.vresize.200.200.medium.2.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/nhl/team-logos/Sabres.vresize.200.200.medium.2.png",
+         "imageType": "image-logo",
+         "imageAltText": "Buffalo Sabres",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "-1.5",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "-166",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "U 6.5",
+           "success": true
+          }
+         ],
+         "template": "entity"
+        }
+       ],
+       "template": "default"
+      },
+      "eventStatus": 3,
+      "isTba": false,
+      "moduleLinkText": "ODDS INFO",
+      "betSection": {
+       "name": "BRUINS vs SABRES",
+       "bets": [
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "PUCK LINE",
+          "mainText": "The Sabres needed to win by 2 goals or more to cover the puck line. They did not cover, so people who took the Bruins won.",
+          "odds": [
+           {
+            "text": "+1.5",
+            "subText": "BOS",
+            "success": true
+           },
+           {
+            "text": "-1.5",
+            "subText": "BUF"
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TEAM TO WIN",
+          "mainText": "The Bruins won at +140 odds so a bet of $100 won $240 total",
+          "odds": [
+           {
+            "text": "+140",
+            "subText": "BOS",
+            "success": true
+           },
+           {
+            "text": "-166",
+            "subText": "BUF"
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TOTAL",
+          "mainText": "The over/under was 6.5 and the teams scored 6 points, so people who bet the under won",
+          "odds": [
+           {
+            "text": "+108",
+            "subText": "OVER 6.5"
+           },
+           {
+            "text": "-132",
+            "subText": "UNDER 6.5",
+            "success": true
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "entityLink": {
+       "webUrl": "/nhl/nhl-playoffs-round-1-game-2-boston-bruins-vs-buffalo-sabres-apr-21-2026-game-boxscore-44398?tab=odds",
+       "contentUri": "hockey/nhl/events/44398",
+       "contentType": "event",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=nhlEventLayout",
+        "tokens": {
+         "id": "44398",
+         "eventUri": "hockey/nhl/events/44398",
+         "homeUri": "hockey/nhl/teams/2",
+         "awayUri": "hockey/nhl/teams/1"
+        }
+       },
+       "analyticsSport": "nhl",
+       "tab": "odds",
+       "type": "entity"
+      },
+      "contentUri": "hockey/nhl/events/44398",
+      "fairPlayMetaData": {
+       "parameters": {
+        "homeTeam": "Buffalo Sabres"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
