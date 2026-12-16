@@ -87,27 +87,30 @@ DESCS: dict[str, str] = {
         "tables, which leaves out touchdowns."
     ),
     "first_downs_created": (
-        "Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns; `first_downs` is "
-        "the box-score count."
+        "Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; "
+        "`first_downs` is the box-score count."
     ),
     "first_downs_created_rate": (
-        "Share of the team's scrimmage plays counted in `first_downs_created` (touchdowns left out)."
+        "Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns "
+        "except in 2004."
     ),
     "passing_first_downs": "Part of `first_downs` gained by yards on pass plays, touchdowns included.",
     "passing_first_downs_created": (
-        "Pass plays followed by a 1st down for the same team. Leaves out touchdowns; see `passing_first_downs`."
+        "Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see "
+        "`passing_first_downs`."
     ),
     "passing_first_downs_created_rate": (
-        "Share of pass plays counted in `passing_first_downs_created` (touchdowns left out)."
+        "Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns except in 2004."
     ),
     "rushing_first_downs": (
         "Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included."
     ),
     "rushing_first_downs_created": (
-        "Rush plays followed by a 1st down for the same team. Leaves out touchdowns; see `rushing_first_downs`."
+        "Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see "
+        "`rushing_first_downs`."
     ),
     "rushing_first_downs_created_rate": (
-        "Share of rush plays counted in `rushing_first_downs_created` (touchdowns left out)."
+        "Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns except in 2004."
     ),
     "penalty_first_downs": "Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.",
     "penalty_first_downs_created": (
@@ -115,7 +118,8 @@ DESCS: dict[str, str] = {
         "`first_downs_created`; see `penalty_first_downs`."
     ),
     "penalty_first_downs_created_rate": (
-        "Share of the team's offensive plays with a flag on which an accepted penalty awarded a first down."
+        "Share of the flagged plays with the team in possession, special teams included, on which an "
+        "accepted penalty awarded a first down."
     ),
     # --- play mix -----------------------------------------------------------
     "passes_rate": "Share of the team's plays from scrimmage that were pass plays.",
@@ -188,7 +192,8 @@ def main() -> None:
         got = {}
         for c in schemas[t]:
             col = c["name"]
-            if col in DESCS:
+            # the usage tables' first_downs is another count (first_down_created), described by hand
+            if col in DESCS and not (col == "first_downs" and "usage" in t):
                 got[col] = DESCS[col]
         out[t] = got
         declared = {c["name"] for c in schemas[t]}

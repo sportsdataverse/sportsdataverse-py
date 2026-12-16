@@ -132,6 +132,12 @@ def test_a_play_carrying_both_flags_would_count_once_by_yards():
     assert _first_down_box(pl.DataFrame([play])).select("first_downs", *PARTS).row(0) == (1, 0, 1, 0)
 
 
+def test_a_play_without_a_team_adds_no_row():
+    frame = _process(400869478)[0]
+    orphan = frame.head(1).with_columns(pos_team=pl.lit(None, frame.schema["pos_team"]))
+    assert _first_down_box(pl.concat([frame, orphan])).get_column("pos_team").sort().to_list() == [150, 259]
+
+
 def test_the_reconcile_rule_reads_the_new_columns():
     frame, box, _, _ = _process(400869478)
 
@@ -143,3 +149,8 @@ def test_the_reconcile_rule_reads_the_new_columns():
     for column in ("first_downs", *PARTS):
         broken = [{**box["team"][0], column: box["team"][0][column] + 1}, *box["team"][1:]]
         assert [s["column"] for s in total(broken).samples] == [column]
+    # a box stored before the columns existed is let off; one that lost a single column is not
+    before = [{k: v for k, v in row.items() if k not in ("first_downs", *PARTS)} for row in box["team"]]
+    assert total(before).n_violations == 0
+    lost_one = [{k: v for k, v in row.items() if k != "penalty_first_downs"} for row in box["team"]]
+    assert {s["column"] for s in total(lost_one).samples} == {"penalty_first_downs"}

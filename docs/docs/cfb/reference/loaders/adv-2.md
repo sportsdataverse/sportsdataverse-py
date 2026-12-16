@@ -1,11 +1,76 @@
 ---
-title: "CFB dataset loaders — Advanced stats: st–team"
-sidebar_label: "Advanced stats: st–team"
+title: "CFB dataset loaders — Advanced stats: position–team"
+sidebar_label: "Advanced stats: position–team"
 sidebar_position: 2
-description: "CFB dataset loaders — Advanced stats: st–team — function reference in sdv-py, the SportsDataverse Python package."
+description: "CFB dataset loaders — Advanced stats: position–team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Advanced stats: st–team
+# CFB dataset loaders — Advanced stats: position–team
+
+## load_cfb_adv_position_group_usage
+
+Release: [espn_cfb_adv_position_group_usage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_position_group_usage) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_position_group_usage/adv_position_group_usage_{season}.parquet`
+
+:::caution[Coverage]
+One row per (offense, position group) per game: the position_group_usage section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_position_groups sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); groups come from ESPN position ids on the participants or game roster. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+:::
+
+### Returns {#load_cfb_adv_position_group_usage-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `pos_team_id` | Int64 | ESPN team id (Int64) of the offense (possession team) on the plays counted. |
+| `pos_team` | String | Display name of the offense (possession team), joined on pos_team_id from the season's schedule (home/away display_name), e.g. "Georgia Bulldogs". |
+| `position_group` | String | Position group, one of QB, RB, WR, TE, OL, DL, LB, DB or ST (sportsdataverse.football.positions.position_group); its players' ESPN position ids come from the play participants or, failing that, the game roster. Rushers and receivers with no known group are left out of every group row. |
+| `rushes` | Int64 | Rushes by the group's players in this game, on standing scrimmage plays (scrimmage_play true, not nullified by a penalty). |
+| `targets` | Int64 | Pass targets on which the group's players were the named receiver in this game, complete or not, on standing scrimmage plays. |
+| `receptions` | Int64 | Targets the group's players caught (completions) in this game. |
+| `touches` | Int64 | Rushes plus receptions in this game. |
+| `opportunities` | Int64 | Rushes plus targets in this game -- the denominator of the per-opportunity rates (at least 1 on every row). |
+| `rush_yards` | Float64 | Yards on the group's rushes in this game (yds_rushed, falling back to the play's statYardage); can be negative. |
+| `receiving_yards` | Float64 | Yards on the group's receptions in this game (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
+| `first_downs` | Int64 | The group's rushes and targets in this game that created a first down (first_down_created). |
+| `touchdowns` | Int64 | The group's rushes and targets in this game that scored an offensive touchdown (a defensive return score is excluded). |
+| `fd_or_td` | Int64 | The group's rushes and targets in this game that produced a first down or an offensive touchdown, each play counted once. |
+| `explosive_plays` | Int64 | The group's rushes and targets in this game flagged EPA_explosive on the play-by-play. |
+| `successful_plays` | Int64 | The group's rushes and targets in this game flagged EPA_success on the play-by-play. |
+| `epa` | Float64 | Play EPA summed over the group's rushes and targets in this game (a play with no EPA adds 0). |
+| `rush_epa` | Float64 | Play EPA summed over the group's rushes in this game -- the rush part of epa. |
+| `target_epa` | Float64 | Play EPA summed over the group's targets in this game, incompletions included -- the target part of epa. |
+| `rz_rushes` | Int64 | The group's rushes in this game snapped in the red zone (rz_play: 20 or fewer yards to the end zone). |
+| `rz_targets` | Int64 | The group's targets in this game snapped in the red zone. |
+| `rz_touches` | Int64 | The group's touches (rushes plus receptions) in this game snapped in the red zone. |
+| `rz_touchdowns` | Int64 | The group's red-zone rushes and targets in this game that scored an offensive touchdown. |
+| `so_rushes` | Int64 | The group's rushes in this game snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone). |
+| `so_targets` | Int64 | The group's targets in this game snapped in scoring-opportunity territory. |
+| `so_touches` | Int64 | The group's touches (rushes plus receptions) in this game snapped in scoring-opportunity territory. |
+| `so_touchdowns` | Int64 | The group's scoring-opportunity rushes and targets in this game that scored an offensive touchdown. |
+| `third_down_opportunities` | Int64 | The group's rushes and targets in this game that came on third down. |
+| `third_down_conversions` | Int64 | Of those third-down plays, the ones that converted (a first down or an offensive touchdown). |
+| `third_down_expected` | Float64 | Expected conversions on those third-down plays: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. |
+| `fd_td_rate` | Float64 | fd_or_td / opportunities for this game: the share of opportunities that produced a first down or an offensive touchdown. |
+| `explosive_rate` | Float64 | explosive_plays / opportunities for this game. |
+| `success_rate` | Float64 | successful_plays / opportunities for this game. |
+| `epa_per_opportunity` | Float64 | epa / opportunities for this game. |
+| `epa_per_rush` | Float64 | rush_epa / rushes for this game; null when there was no rush. |
+| `epa_per_target` | Float64 | target_epa / targets for this game; null when there was no target. |
+| `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches for this game; null when there was no red-zone touch. |
+| `so_touchdown_rate` | Float64 | so_touchdowns / so_touches for this game; null when there was no scoring-opportunity touch. |
+| `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities for this game; null when there was no third-down play. |
+| `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected for this game; null when there was no third-down play. |
+| `team_targets` | Int64 | The offense's targets in this game on every standing scrimmage play, whether or not a receiver was named -- the denominator of target_share. |
+| `team_first_downs` | Int64 | The offense's first downs created on standing scrimmage plays in this game -- the denominator of first_down_share. |
+| `team_touches` | Int64 | The offense's rushes plus completions in this game -- the denominator of touch_share. |
+| `target_share` | Float64 | targets / team_targets: the group's share of the offense's targets in this game (the team total counts every target, so group shares sum to at most 1). |
+| `first_down_share` | Float64 | first_downs / team_first_downs: the group's share of the offense's first downs in this game. |
+| `touch_share` | Float64 | touches / team_touches: the group's share of the offense's touches in this game. |
+| `game_id` | Int64 | ESPN game id of the game the row covers (Int64), stamped on every row by the producer. |
+| `season` | Int64 | Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload. |
+| `week` | Int64 | ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column. |
+
+```python
+load_cfb_adv_position_group_usage(seasons=2026)
+```
 
 ## load_cfb_adv_st_blocks
 

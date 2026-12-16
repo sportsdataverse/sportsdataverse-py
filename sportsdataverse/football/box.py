@@ -114,7 +114,7 @@ def fill_missing(df: "pl.DataFrame") -> "pl.DataFrame":
     return df.with_columns(pl.col(pl.Boolean).fill_null(False)).fill_null(0.0)
 
 
-def _first_down_counts() -> "dict[str, pl.Expr]":
+def _first_down_counts() -> dict[str, pl.Expr]:
     """Aggregations for a team's first downs: ``first_downs`` and the three parts that add up to it.
 
     The one rule behind the CFB team box and the ESPN parity check (``boxscore_parity``). Each play counts once, for
@@ -129,7 +129,7 @@ def _first_down_counts() -> "dict[str, pl.Expr]":
     """
 
     def flag(name: str) -> pl.Expr:
-        return (pl.col(name) == True).fill_null(False)  # noqa: E712
+        return (pl.col(name) == True).fill_null(False)
 
     yards, penalty = flag("first_down_yards"), flag("first_down_penalty")
     pass_text = pl.col("text").str.contains(r"(?i)\bpass (?:complete|incomplete|to|from)\b").fill_null(False)
@@ -143,7 +143,7 @@ def _first_down_counts() -> "dict[str, pl.Expr]":
     return {name: expr.cast(pl.Int64).sum() for name, expr in parts.items()}
 
 
-def _first_down_box(play_df: "pl.DataFrame") -> "pl.DataFrame":
+def _first_down_box(play_df: pl.DataFrame) -> pl.DataFrame:
     """One row per offense (``pos_team``) with the :func:`_first_down_counts` columns, over every play."""
     return (
         play_df.filter(pl.col("pos_team").is_not_null())

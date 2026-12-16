@@ -3672,8 +3672,7 @@ from sportsdataverse.football.attribution import (  # noqa: E402
 )
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
-from sportsdataverse.football.box import _avg_start_ep  # noqa: E402
-from sportsdataverse.football.box import _first_down_box  # noqa: E402
+from sportsdataverse.football.box import _avg_start_ep, _first_down_box  # noqa: E402
 from sportsdataverse.football.box import _one_name_per_player  # noqa: E402
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box  # noqa: E402
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box  # noqa: E402
@@ -11866,7 +11865,7 @@ class CFBPlayProcess(object):
             / ``YAC`` / ``AirYdsPct``, null when ESPN's text has no catch spot),
             ``"team"`` (per-team; ``first_downs`` and its ``passing_`` / ``rushing_`` / ``penalty_`` parts count
             touchdowns, while ``first_downs_created``, its parts and the usage sections' own ``first_downs``
-            do not: they need the next play to be 1st down), ``"situational"`` (per-team), ``"defensive"`` and
+            do not (2004 aside): the next play must be 1st down), ``"situational"`` (per-team), ``"defensive"`` and
             ``"defensive_players"`` (team- and player-level havoc),
             ``"specialists"`` (kicking / punting / return players),
             ``"turnover"``, ``"drives"``, and the ESPN-sourced ``"espn_team"`` /
