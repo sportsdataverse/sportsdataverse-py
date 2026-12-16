@@ -137,6 +137,20 @@ def test_a_play_that_enforces_nothing_gives_no_row():
     assert _nfl_enforced_fouls(_play("Penalty on JAC-A, Holding, declined.")).height == 0
 
 
+@pytest.mark.parametrize(
+    "after, rows",
+    [
+        ("B.Favre pass incomplete.", []),  # 251113011: the 25-yard interference told before the reversal never stood
+        ("PENALTY on JAC-A, Holding, 10 yards, enforced at HST 40.", [(30, 10)]),
+        ("PENALTY on HST-B, Offside, 5 yards, enforced at HST 40.", [(34, 5)]),
+    ],
+)
+def test_a_lone_foul_counts_only_if_it_survives_the_reversal(after, rows):
+    text = f"PENALTY on JAC-A, Holding, 10 yards, enforced at HST 40. The play was REVERSED. {after}"
+    fouls = _nfl_enforced_fouls(_play(text, penalty_declined=False))
+    assert fouls.select("penalized_team", "penalty_yards_signed").rows() == rows
+
+
 def test_two_fouls_by_the_defense_give_one_first_down():
     text = (
         "PENALTY on HST-B, Interference, 20 yards, enforced at HST 40. PENALTY on HST-C, Roughing, 10 yards, enforced."

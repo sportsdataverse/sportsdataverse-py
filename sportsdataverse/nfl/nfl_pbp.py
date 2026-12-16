@@ -492,7 +492,8 @@ def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
 
     ``penalized_team`` / ``yds_penalty`` hold a play's first foul, so a play that declines or offsets one foul and
     enforces another, or enforces two, needs its text read. Those plays give one row per enforced foul, with that
-    foul's team and yards. Every other accepted play keeps its row untouched. On a play with two fouls the first
+    foul's team and yards. So does a play whose first foul was wiped out by a replay reversal, which often leaves no
+    foul and no row. Every other accepted play keeps its row untouched. On a play with two fouls the first
     keeps ``EPA_penalty``, which is the play's, and the first on the defense keeps ``penalty_1st_conv``.
     """
     flagged = play_df.filter((pl.col("penalty_flag") == True).fill_null(False))  # noqa: E712
@@ -511,7 +512,9 @@ def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
         ).iter_rows(named=True)
     ):
         fouls = _nfl_fouls_in_text(row["text"])
-        if len(fouls) < 2 and not row["n"]:
+        # the row holds the text's first foul, which a reversal may have wiped out
+        reversed_first = _nfl_fouls_in_text((row["text"] or "").rpartition("REVERSED")[0])[:1]
+        if len(fouls) < 2 and not row["n"] and reversed_first in ([], fouls):
             rows.append((i, None, None, True, True))
             continue
         converted = False

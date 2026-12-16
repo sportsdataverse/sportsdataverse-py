@@ -15554,8 +15554,8 @@
   group: nfl-enforced-fouls
   finding: lane-C-nfl-penalties
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '        if len(fouls) < 2 and not row["n"]:'
-  mutant: '        if len(fouls) < 2:'
+  snippet: '        if len(fouls) < 2 and not row["n"] and'
+  mutant: '        if len(fouls) < 2 and'
   test: tests/nfl/test_nfl_enforced_fouls.py
   expected: kill
   note: >-
@@ -15620,3 +15620,13 @@
   expected: kill
   note: >-
     Two fouls by the defense on one play count its first down twice.
+- id: nfl-enforced-fouls-lone-reversed
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ' and reversed_first in ([], fouls):'
+  mutant: ':'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A play's only foul counts although the reversal wiped it out.
