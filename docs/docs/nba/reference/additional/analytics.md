@@ -593,7 +593,10 @@ null for a game whose home side the score cannot tell. Set on every possession.
 `window[0] < change_clock <= window[1]`; `"went"` when `first_shot_clock >= go_floor`,
 `"held"` when not went and the possession ends with 24 or fewer seconds left (the
 opponent can hold for the last shot), `"other"` otherwise (an early turnover or foul
-trip, or an end between 24 and `go_floor`). `rules="strict_window"` is a narrower,
+trip, or an end between 24 and `go_floor`). Early turnovers and foul trips stay `"other"`
+because which teams were going cannot be read from them: second for second, turnovers come more
+often here than in an ordinary possession (1.5 times the rate in the NBA, 1.2 in the WNBA), but
+most would happen anyway (`tools/models/nba_two_for_one_early_ends.py`). `rules="strict_window"` is a narrower,
 fixed-rule variant for comparison with tables built that way: the change clock rounded
 half-to-even (as numpy does) in 34-40 s, `"went"` for a first shot within 7 s, `"held"`
 for a later first shot and a rounded end clock of 24 or less, and in the 4th quarter only
@@ -616,7 +619,7 @@ in the period; **sequence_net** (Int64), the difference. All four are null outsi
 | `window` | `tuple[float, float]` | `(33.0, 46.0)` | `(lo, hi]` on the change clock for `rules="sdv"`. Default `TWO_FOR_ONE_WINDOW`. |
 | `go_floor` | `float` | `27.0` | The first-shot clock at or above which a possession went 2-for-1, for `rules="sdv"`. Default `TWO_FOR_ONE_GO_FLOOR`. |
 | `rules` | `str` | `'sdv'` | `"sdv"` (default, the calibrated window and floor) or `"strict_window"` (the fixed 34-40 s, 7-second variant above). |
-| `shot_clock` | `float` | `24.0` | Must be 24.0: the window and floor are calibrated for that shot clock only. |
+| `shot_clock` | `float` | `24.0` | Must be 24.0: the window and floor are calibrated for that shot clock only. College (30 seconds) raises: its teams show no window where they hurry. |
 
 **Returns**
 

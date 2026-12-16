@@ -691,7 +691,8 @@ two_for_one_summary:
   net_held: Mean sequence_net of held possessions.
   net_other: Mean sequence_net of other possessions (a sensitivity; not in the comparison).
   net_diff: Went minus held sequence_net within 1-second change_clock bins ((b - 1, b]), averaged with each bin weighted
-    by its went plus held count. Descriptive, not the value of going 2-for-1.
+    by its went plus held count. Early turnovers and foul trips are other, so not in it. Descriptive, not the value of
+    going 2-for-1.
   net_diff_lo: Lower end of net_diff's interval (90% by default) from a bootstrap that resamples whole games.
   net_diff_hi: Upper end of net_diff's interval (90% by default) from a bootstrap that resamples whole games.
 add_sequence_features:
