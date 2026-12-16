@@ -95640,3 +95640,20 @@ nba_team_strength_from_frames:
     at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate, or fewer
     than five qualifiers.
   wins: Wins in the season type's completed games (the schedule's final scores).
+get_go_wp:
+  first_down_prob: Chance the fourth-down try gains a first down or a touchdown, summed from the model's yards-gained distribution.
+  go_wp: Win probability of the team with the ball if it goes for it, weighted over every yards-gained outcome; null when
+    the win probability model is unavailable or cannot value one of an overtime play's outcomes.
+  wp_fail: Win probability of the team with the ball averaged over the outcomes that fall short (ball lost on downs),
+    weighted by each outcome's chance.
+  wp_succeed: Win probability of the team with the ball averaged over the outcomes that convert, weighted by each
+    outcome's chance.
+get_punt_wp:
+  punt_wp: Win probability of the punting team if it punts, weighted over where the punt can end up (muffs and return
+    touchdowns included); null inside its own 31, where the punt table has no rows, or when the model is unavailable.
+get_2pt_wp:
+  go_index: Row key carried over from the input, or the 0-based row number when the input has none.
+  wp_td: Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick;
+    null when the win probability or two-point model is unavailable.
+fit_nfl_field_position_ep:
+  yardline_own: Yard line counted from the offense's own goal line, 1 to 99 (99 is one yard from the opponent's goal).

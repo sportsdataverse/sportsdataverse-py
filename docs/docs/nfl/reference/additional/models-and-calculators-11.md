@@ -403,10 +403,10 @@ A pandas copy of `pbp_df` plus `go_wp` (prob-weighted WP of going for it), `firs
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
 | `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
 | `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
-| `go_wp` | Float64 |  |
-| `first_down_prob` | Float64 |  |
-| `wp_succeed` | Float64 |  |
-| `wp_fail` | Float64 |  |
+| `go_wp` | Float64 | Win probability of the team with the ball if it goes for it, weighted over every yards-gained outcome; null when the win probability model is unavailable or cannot value one of an overtime play's outcomes. |
+| `first_down_prob` | Float64 | Chance the fourth-down try gains a first down or a touchdown, summed from the model's yards-gained distribution. |
+| `wp_succeed` | Float64 | Win probability of the team with the ball averaged over the outcomes that convert, weighted by each outcome's chance. |
+| `wp_fail` | Float64 | Win probability of the team with the ball averaged over the outcomes that fall short (ball lost on downs), weighted by each outcome's chance. |
 
 **Raises**
 

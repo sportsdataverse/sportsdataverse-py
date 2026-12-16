@@ -654,7 +654,7 @@ bundled artifact was produced; re-run it on newer seasons to refresh it.
 
 | col_name | type | description |
 |---|---|---|
-| `yardline_own` | Int64 |  |
+| `yardline_own` | Int64 | Yard line counted from the offense's own goal line, 1 to 99 (99 is one yard from the opponent's goal). |
 | `ep` | Float64 | Using the scoring event probabilities, the estimated expected points with respect to the possession team for the given play. |
 
 **Raises**
@@ -742,9 +742,9 @@ A pandas frame with `go_index`, `yardline_100` (always 0) and `wp_td`. `wp_td` i
 
 | col_name | type | description |
 |---|---|---|
-| `go_index` | Int64 |  |
+| `go_index` | Int64 | Row key carried over from the input, or the 0-based row number when the input has none. |
 | `yardline_100` | Int64 | Numeric distance in the number of yards from the opponent's endzone for the posteam. |
-| `wp_td` | Float64 |  |
+| `wp_td` | Float64 | Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick; null when the win probability or two-point model is unavailable. |
 
 **Raises**
 

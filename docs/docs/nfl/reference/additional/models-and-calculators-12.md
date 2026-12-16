@@ -403,7 +403,7 @@ A pandas copy of `pbp_df` plus `punt_wp`. `punt_wp` is NaN where the punt distri
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
 | `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
 | `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
-| `punt_wp` | Float64 |  |
+| `punt_wp` | Float64 | Win probability of the punting team if it punts, weighted over where the punt can end up (muffs and return touchdowns included); null inside its own 31, where the punt table has no rows, or when the model is unavailable. |
 
 **Raises**
 
