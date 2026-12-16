@@ -627,7 +627,9 @@ def tendencies(
             of games / seasons), optionally with extra grouping columns joined
             on (a ``coach`` on the offense side, a ``def_coach`` on the defense)
             and Boolean game-context columns (``ctx_{c}`` / ``def_ctx_{c}``,
-            ``c`` in :data:`CONTEXTS` or ``win``).
+            ``c`` in :data:`CONTEXTS` or ``win``). Pass every play of each game in
+            feed order, not only scrimmage plays: the drive points read the field
+            goals, kickoffs and scoreboard rows too.
         league: ``"cfb"`` or ``"nfl"`` -- selects the bundled third-down curve.
         group_cols: the offense grouping (a team-season by default).
         def_group_cols: the defense grouping, one column per ``group_cols``

@@ -855,10 +855,10 @@ def weather_forecast_as_issued(
         | wind_gust_kt | Float64 | NBM gust, knots |
         | pop_6h_pct | Float64 | probability of precipitation in the 6 h ending at valid_time, percent |
         | pop_12h_pct | Float64 | probability of precipitation in the 12 h ending at valid_time, percent |
-        | qpf_6h_cat | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV |
+        | qpf_6h_cat | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV / MEX |
         | qpf_12h_cat | Float64 | MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE / LAV |
         | precip_type | String | precipitation type (R rain, S snow, Z freezing) |
-        | qpf_6h_in | Float64 | NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for every other model |
+        | qpf_6h_in | Float64 | NBS precipitation in the 6 h ending at valid_time, inches; null for every other model, NBE included |
         | qpf_12h_in | Float64 | NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model |
         | weather_kind | String | always ``forecast_as_issued`` |
         | source | String | always ``iem_mos`` |

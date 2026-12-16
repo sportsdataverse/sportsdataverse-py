@@ -99282,7 +99282,7 @@ load_wnba_stats_player_season_stats:
   wnba_fantasy_pts: Fantasy points credited to the player under the provider's WNBA fantasy scoring formula.
   wnba_fantasy_pts_rank: Player's league-wide rank in WNBA fantasy points.
 load_wnba_stats_team_season_stats:
-  ast_ratio: 'Assist ratio: assists per 100 possessions the team used (FGA + 0.44 * FTA + AST + TOV).'
+  ast_ratio: 'Assist ratio: assists per 100 possessions the team used (roughly FGA + 0.44 * FTA + AST + TOV).'
   ast_to: 'Assist-to-turnover ratio: team assists divided by team turnovers.'
   blka: Team field-goal attempts that the opponent blocked.
   def_rating: 'Defensive rating: points the team allowed per 100 possessions.'
@@ -101666,10 +101666,10 @@ weather_forecast_as_issued:
   wind_gust_kt: NBM gust, knots.
   pop_6h_pct: Probability of precipitation in the 6 h ending at valid_time, percent.
   pop_12h_pct: Probability of precipitation in the 12 h ending at valid_time, percent.
-  qpf_6h_cat: MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV.
+  qpf_6h_cat: MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV / MEX.
   qpf_12h_cat: MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE / LAV.
   precip_type: Precipitation type (R rain, S snow, Z freezing).
-  qpf_6h_in: NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for every other model.
+  qpf_6h_in: NBS precipitation in the 6 h ending at valid_time, inches; null for every other model, NBE included.
   qpf_12h_in: NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model.
   weather_kind: Always forecast_as_issued.
   source: Always iem_mos.
