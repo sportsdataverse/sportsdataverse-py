@@ -155,11 +155,11 @@ _GAME_ID_CHARS = 10
 
 
 def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> None:
-    """Raise unless both frames carry 10-character text ``game_id``s, every possession's season and game are in the
-    schedule, and the shot counts add up to the points.
+    """Raise unless both frames carry 10-character text ``game_id``s, no possession is repeated, every possession's
+    game is in the schedule under the same season with a ``season_type``, and the shot counts add up to the points.
 
     The neutral-site list is keyed by the zero-padded id, so an id that lost its zeros would join and still drop
-    the neutral-site flag. No released season (61 NBA and WNBA) has a possession game its schedule lacks.
+    the neutral-site flag. All 61 released NBA and WNBA seasons pass.
 
     ``points`` is a score delta and the rates are built from the made-shot counts. Over the 61 released NBA and
     WNBA seasons they differ in one game, by one point (0020900216). Possessions built before the 2026-11-08
@@ -177,7 +177,7 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
             "zero-padded text id (0022400061)"
         )
     for name, frame in (("possessions", possessions), ("schedule", schedule)):
-        bad = frame.filter(pl.col("game_id").str.len_chars() != _GAME_ID_CHARS).get_column("game_id")
+        bad = frame.filter(pl.col("game_id").str.len_chars().fill_null(0) != _GAME_ID_CHARS).get_column("game_id")
         if bad.len():
             raise ValueError(
                 f"nba_team_strength_from_frames: {name} has game_id values that are not {_GAME_ID_CHARS} characters, "
@@ -187,12 +187,19 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
         schedule.get_column("season").unique().to_list()
     )
     if missing:
-        raise ValueError(f"nba_team_strength_from_frames: no schedule for possession season(s) {sorted(missing)}")
-    orphans = possessions.select("game_id").unique().join(schedule.select("game_id"), on="game_id", how="anti")
+        raise ValueError(
+            f"nba_team_strength_from_frames: no schedule for possession season(s) {sorted(missing, key=str)}"
+        )
+    if possessions.select("game_id", "period", "possession_number").is_duplicated().any():
+        raise ValueError("nba_team_strength_from_frames: possessions repeats a (game_id, period, possession_number)")
+    key = ["game_id", pl.col("season").cast(pl.Int64)]
+    usable = schedule.filter(pl.col("season_type").is_not_null()).select(key)
+    orphans = possessions.select(key).unique().join(usable, on=["game_id", "season"], how="anti")
     if orphans.height:
         raise ValueError(
-            f"nba_team_strength_from_frames: {orphans.height} game(s) in possessions are not in schedule, such as "
-            f"{orphans.get_column('game_id').min()}; their possessions would be dropped, so refresh the schedule"
+            f"nba_team_strength_from_frames: {orphans.height} game(s) in possessions are not in schedule under the "
+            f"same season with a season_type, such as {orphans.get_column('game_id').min()}; their possessions or "
+            "result would be dropped, so refresh the schedule"
         )
     made = (2 * pl.col("fg2m") + 3 * pl.col("fg3m") + pl.col("ftm")).sum()
     off = possessions.group_by("season").agg(made.alias("made"), pl.col("points").sum())
@@ -240,7 +247,8 @@ def nba_team_strength_from_frames(
 
     Raises:
         ValueError: If ``league_id`` or ``season_type`` is unknown, a season or a game in
-            ``possessions`` is not in ``schedule`` (any season type), a ``game_id`` is not 10 characters, a season's made shots and points disagree by more than 0.1% (at least 5 points), or
+            ``possessions`` is not in ``schedule`` (the same season, any ``season_type`` but null), a possession is
+            repeated, a ``game_id`` is not 10 characters, a season's made shots and points disagree by more than 0.1% (at least 5 points), or
             non-empty possessions match no schedule game.
         TypeError: If the two frames' ``game_id`` dtypes differ or are not text (an integer id loses its
             leading zeros, and with them the neutral-site flag).

@@ -328,8 +328,18 @@ def test_from_frames_rejects_a_schedule_that_lacks_a_possession_game(nba_frames)
     # a schedule file older than the possessions: the inner join would drop the game without a word
     poss, sched = nba_frames
     last = poss.get_column("game_id").max()
-    with pytest.raises(ValueError, match=f"1 game.s. in possessions are not in schedule, such as {last}"):
-        mod.nba_team_strength_from_frames(poss, sched.filter(pl.col("game_id") != last))
+    is_last = pl.col("game_id") == last
+    relabeled = pl.when(is_last).then(pl.col("season") - 1).otherwise("season").alias("season")
+    untyped = pl.when(~is_last).then("season_type").alias("season_type")
+    for bad in (sched.filter(~is_last), sched.with_columns(relabeled), sched.with_columns(untyped)):
+        with pytest.raises(ValueError, match=rf"1 game\(s\) in possessions are not in schedule .* such as {last}"):
+            mod.nba_team_strength_from_frames(poss, bad)
+
+
+def test_from_frames_rejects_a_repeated_possession(nba_frames) -> None:
+    poss, sched = nba_frames
+    with pytest.raises(ValueError, match="possessions repeats a"):
+        mod.nba_team_strength_from_frames(pl.concat([poss, poss.head(1)]), sched)
 
 
 def test_from_frames_rejects_ids_without_their_leading_zeros(nba_frames) -> None:
@@ -341,6 +351,8 @@ def test_from_frames_rejects_ids_without_their_leading_zeros(nba_frames) -> None
     text = number.cast(pl.Utf8)
     with pytest.raises(ValueError, match="possessions has game_id values that are not 10 characters, such as '\\d{8}'"):
         mod.nba_team_strength_from_frames(poss.with_columns(text), sched.with_columns(text))
+    with pytest.raises(ValueError, match="schedule has game_id values that are not 10 characters, such as None"):
+        mod.nba_team_strength_from_frames(poss, sched.with_columns(pl.lit(None, dtype=pl.Utf8).alias("game_id")))
 
 
 def test_from_frames_as_of_needs_both_frames_cut(nba_frames) -> None:
