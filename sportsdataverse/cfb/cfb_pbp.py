@@ -642,7 +642,8 @@ def _penalty_enforced() -> pl.Expr:
 
 
 #: An overturned call's note, to its own closing parenthesis: "(Original Play: (02:14) ... (#22 ...) PENALTY ...)".
-#: Not 2021's "(OVERTURNED PLAY: ...)": ESPN's box keeps the yards of one of its two fouls, and is over us on the other.
+#: Not the older "(OVERTURNED PLAY: ...)": ESPN's box keeps the yards of one of its two 2021 fouls, and is over us on
+#: the other.
 _OVERTURNED_NOTE_RE = r"(?i)\(Original Play:(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)?"
 
 
@@ -668,16 +669,15 @@ def _penalty_accepted() -> pl.Expr:
     nor is a repeat with other words, no yards or a row between. The last row of a run always counts. So apply this in
     play order, before any other cut.
 
-    A foul named only in an overturned call's note (:data:`_OVERTURNED_NOTE_RE`) went with the call; the review's own
-    label, "Penalty enforcement", names none.
+    A foul named only in an overturned call's note (:data:`_OVERTURNED_NOTE_RE`) went with the call, and a review's own
+    label, "Penalty enforcement", is no foul.
     """
     disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
     spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
     text = pl.col("text").fill_null("").str.replace_all(r"\s+", " ").str.strip_chars()
-    ruling = text.str.replace_all(_OVERTURNED_NOTE_RE, "").str.replace_all(r'(?i)automatic review - "[^"]*"', "")
-    note = text.str.extract(f"({_OVERTURNED_NOTE_RE})", 1)
-    note_only = note.str.contains("(?i)penalty").fill_null(False) & ~ruling.str.contains("(?i)penalty")
+    ruling = text.str.replace_all(_OVERTURNED_NOTE_RE, "").str.replace_all(r' - "[^"]*"', "")
+    note_only = text.str.contains("(?i)penalty") & ~ruling.str.contains("(?i)penalty")
     plain = flagged & ~disposed & ~note_only
     one = ruling.str.count_matches("PENALTY") == 1
     clause = ruling.str.extract(r".*PENALTY (.*)$", 1).str.extract(
@@ -7650,7 +7650,7 @@ class CFBPlayProcess(object):
         # (_ruling_head): a try's foul after a touchdown's clock tail, or a reversed call's in a review tail, did
         # nothing to it. What the row's fouls were (penalty_flag / penalty_detail / declined / offsetting, the
         # counts) keeps the whole text: those fouls happened, and the team penalty box counts them, except one that only
-        # an overturned call's note names (_penalty_accepted).
+        # an overturned call's note or a review's label names (_penalty_accepted).
         head = _ruling_head("scoringPlay" in play_df.columns)
         on_play = (pl.col("type.text") == "Penalty") | head.str.contains("(?i)penalty")
         play_df = (

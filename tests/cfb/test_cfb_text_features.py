@@ -565,6 +565,9 @@ def test_penalty_accepted_counts_a_foul_repeated_on_two_plain_rows_once():
         True,
         True,
     ]
+    first = "PENALTY USF Holding (#1 A.Bell) 10 yards from USF36 to USF26"
+    last = first + " " + alone
+    assert _accepted([(True, False, False, alone), (True, False, False, last)]) == [True, True]
     assert _accepted([(True, False, False, play), (True, True, False, alone + " declined")]) == [True, False]
     # two fouls on consecutive rows are two penalties (2026, 401860918686 / ...690)
     uns = "PENALTY COLO UNS: Unsportsmanlike Conduct (#11 D.Robinson) 15 yards from FRES14 to FRES29. NO PLAY"
@@ -592,9 +595,15 @@ def test_penalty_accepted_drops_a_foul_only_an_overturned_calls_note_names():
     )
     # the review's label is no foul (2025, 401762860224); 2021's note in capitals keeps its foul (401282224101948405)
     label = (
-        'The previous play is under automatic review - "Penalty enforcement". CALL OVERTURNED. (Original Play: (06:12) '
-        "Shotgun #10 C.Johnson pass incomplete short right thrown to SU22 PENALTY TOL Targeting 15 yards from SU22 to SU37)"
+        '1ST DOWN. The previous play is under automatic review - "Penalty enforcement". CALL OVERTURNED. (Original Play: '
+        "(11:33) No Huddle-Shotgun #12 H.Hesson pass complete deep left to #8 K.Perry caught at MIA37, for 20 yards to "
+        "the MIA37 (#4 A.Smith), 1ST DOWN, PENALTY TOL Targeting (#4 A.Smith) 15 yards from MIA37 to TOL48, 1ST DOWN)"
     )
+    upheld = (  # 2025, 401756951246
+        'for 7 yards to the CIN29 (#2 T.Stukes). The previous play is under automatic review - "Penalty enforcement". '
+        "CALL UPHELD"
+    )
+    assert _accepted([(True, False, False, upheld)]) == [False]
     capitals = "T.Chambers for 68 yards. (OVERTURNED PLAY: pass complete PENALTY FIU Illegal Forward Pass 5 yards)."
     assert _accepted([(True, False, False, label), (True, False, False, capitals)]) == [False, True]
     # a foul the text names after the note is the ruling's own (2023, 401531386104897606)
