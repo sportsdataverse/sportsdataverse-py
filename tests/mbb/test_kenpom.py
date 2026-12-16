@@ -218,6 +218,16 @@ def test_depth_chart_number_is_text_when_every_number_is_null() -> None:
     assert pl.concat([as_captured, frame]).height == 2 * frame.height
 
 
+def test_box_fouls_drawn_pairs_use_a_plain_hyphen() -> None:
+    """The box page serves FD-S as ``4&#8209;2`` (a non-breaking hyphen); the career page serves ``4-2``."""
+    html = json.loads((_FIX / "box.json").read_text(encoding="utf-8"))
+    assert "&#8209;" in html or "\u2011" in html  # the capture carries the odd hyphen
+    tables = [t for t in kenpom_runtime.parse_kenpom_page(html).values() if "fd_s" in t.columns]
+    assert len(tables) == 2
+    for table in tables:
+        assert table["fd_s"].str.contains(r"^\d+-\d+$").all()
+
+
 def test_win_probability_without_the_script_is_empty() -> None:
     assert kenpom_runtime.parse_kenpom_win_probability(_MEMBER_PAGE) == {}
     assert kenpom_runtime.parse_kenpom_page(_WINPROB) == {}  # why the generic parser could not serve this page

@@ -284,7 +284,8 @@ def _cast_numerics(frame: pl.DataFrame) -> pl.DataFrame:
     Returns:
         The frame with numeric-looking columns typed.
     """
-    out = frame
+    # box pages write a pair with a non-breaking hyphen ("4\u20112"), every other page with "-"
+    out = frame = frame.with_columns(pl.col(pl.Utf8).str.replace_all("\u2011", "-", literal=True))
     for col in frame.columns:
         if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS or _zero_padded(frame[col]):
             continue

@@ -121,7 +121,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # Fox Sports and KenPom tables from the same capture sweep. KenPom's column names are
     # hoopR's kp_* @return vocabulary in snake case, so it is the source to author them from.
     "native/fox_api": 495,
-    "native/kenpom": 444,
+    "native/kenpom": 435,
     "native/nflpro": 30,  # the un-authorable NGS fields only (2026-10-07); was None
     "native/nba_stats": 207,
     "native/wnba_stats": 191,

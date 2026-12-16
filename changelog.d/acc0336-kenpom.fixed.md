@@ -2,3 +2,5 @@
   parsed from the page's embedded script; it returned `{}`), with the same dtypes for every game. The depth chart's
   `number` is text, like every jersey. `kenpom_game_attributes`' example uses a slug KenPom serves, so its capture was
   redone; six captures whose live columns changed were refreshed, and every page's logged-in bar is redacted.
+- **KenPom:** the `kenpom_efficiency` docs say that `off_rating_adjusted_rk`, `def_rating_adjusted_rk` and
+  `tempo_adjusted_rk` hold the margin over the Division I average, and that the rank is in the `*_rk_rk` column.

@@ -101434,3 +101434,23 @@ wnba_predict_games:
   exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the WNBA''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the league average).'
+efficiency:
+  off_rating_adjusted_rk: 'Adjusted offensive rating minus the Division I average, in points per 100 possessions (e.g. 19.9). Not a rank: the rank is off_rating_adjusted_rk_rk.'
+  off_rating_adjusted_rk_rk: 'National rank of the adjusted offensive rating (1 = best).'
+  def_rating_adjusted_rk: 'Adjusted defensive rating minus the Division I average, in points per 100 possessions (e.g. -10.4; negative is better). Not a rank: the rank is def_rating_adjusted_rk_rk.'
+  def_rating_adjusted_rk_rk: 'National rank of the adjusted defensive rating (1 = best).'
+  tempo_adjusted_rk: 'Adjusted tempo minus the Division I average, in possessions per 40 minutes (e.g. 7.8). Not a rank: the rank is tempo_adjusted_rk_rk.'
+  tempo_adjusted_rk_rk: 'National rank of the adjusted tempo (1 = fastest).'
+  tempo_raw: 'Raw tempo: possessions per 40 minutes, not adjusted for the opponents'' pace.'
+  tempo_raw_rk: 'National rank of the raw tempo (1 = fastest).'
+box:
+  fd_s: 'Fouls the player drew and, after the hyphen, how many of them were shooting fouls (KenPom''s FD-S, e.g. 4-2).'
+player_career:
+  fd_s: 'Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom''s FD-S, e.g. 4-2).'
+  fd_s_rk: 'Unlabeled cell KenPom leaves blank after FD-S in the game log; always null.'
+team_history:
+  offense_2_pad: 'Average distance of the team''s two-point attempts (KenPom''s 2PAD, available since the 2021 season).'
+  defense_2_pad: 'Average distance of the opponents'' two-point attempts (KenPom''s 2PAD, available since the 2021 season).'
+coach_history:
+  offense_2_pad: 'Average distance of the two-point attempts by the coach''s team that season (KenPom''s 2PAD, available since 2021).'
+  defense_2_pad: 'Average distance of the opponents'' two-point attempts that season (KenPom''s 2PAD, available since 2021).'
