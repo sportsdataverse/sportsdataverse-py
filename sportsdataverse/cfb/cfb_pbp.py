@@ -2147,10 +2147,7 @@ def _timeout_team_side(row) -> str | None:
     skeleton, derived initialism against both teams' abbreviation / location / name) and charged
     only to a strict winner; a tie stays unmatched.
     """
-    tok = _squash_team(row["_timeout_token"])
-    if any(tok in _FEED_TEAM_CODES.get(_squash_team(row[k]), ()) for k in ("homeTeamName", "awayTeamName")):
-        return None
-    return _resolve_team_side(tok, *_team_candidates(row))
+    return _resolve_team_side(_squash_team(row["_timeout_token"]), *_team_candidates(row))
 
 
 def _timeout_team_match_len(names) -> pl.Expr:
