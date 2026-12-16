@@ -170,6 +170,16 @@ def nba_possession_rate_rows(
     )
 
 
+def _played_games(schedule: pl.DataFrame, season_type: str) -> pl.DataFrame:
+    """The ``season_type`` games that were played to a result.
+
+    stats.nba.com scores a game that never tipped off 0-0: the cancelled 2013-04-16 Pacers at Celtics
+    and the 2018-08-03 Aces at Mystics forfeit. Neither side won it on the floor, so a non-null score
+    alone would give both teams a loss.
+    """
+    return schedule.filter((pl.col("season_type") == season_type) & (pl.col("home_pts") != pl.col("away_pts")))
+
+
 def _league_loaders(league_id: str):  # type: ignore[no-untyped-def]
     """(possessions, schedule) loaders and the loader season offset for a ``league_id``.
 

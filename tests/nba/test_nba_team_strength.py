@@ -307,3 +307,28 @@ def test_from_frames_wnba_and_mismatched_frames(wnba_2025: pl.DataFrame) -> None
         nba_team_strength_from_frames(poss, sched.with_columns(pl.col("game_id").cast(pl.Int64)), league_id="10")
     with pytest.raises(ValueError, match="no possession matched"):
         nba_team_strength_from_frames(poss, sched, league_id="10", season_type="preseason")
+
+
+@pytest.mark.parametrize(
+    ("season", "game_id", "day", "home", "away"),
+    [
+        (2013, "0021201214", "2013-04-16", 1610612738, 1610612754),  # Pacers at Celtics, cancelled
+        (2018, "1021800162", "2018-08-03", 1611661322, 1611661319),  # Aces at Mystics, forfeited
+    ],
+)
+def test_unplayed_game_is_nobodys_loss(season: int, game_id: str, day: str, home: int, away: int) -> None:
+    # The released schedule rows: 0-0 scores, which every W-L builder read as a loss for both teams.
+    from sportsdataverse.nba.nba_coach_seasons import nba_team_games
+    from sportsdataverse.nba.nba_team_luck import nba_game_results
+    from sportsdataverse.nba.nba_team_strength import _schedule_games
+
+    row = {
+        "season": season, "game_id": game_id, "game_date": day, "season_type": "regular-season",
+        "home_team_id": home, "away_team_id": away, "home_team_abbreviation": "H", "away_team_abbreviation": "A",
+        "home_pts": 0, "away_pts": 0,
+    }  # fmt: skip
+    played = {**row, "game_id": game_id + "x", "home_pts": 101, "away_pts": 99}
+    sched = pl.DataFrame([row, played])
+    for games in (_schedule_games(sched, "regular-season"), nba_game_results(sched), nba_team_games(sched)):
+        assert games["game_id"].to_list() == [game_id + "x"] * 2
+    assert _schedule_games(sched, "regular-season")["won"].to_list() == [True, False]

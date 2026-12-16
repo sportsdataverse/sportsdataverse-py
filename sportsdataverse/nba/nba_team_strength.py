@@ -25,7 +25,13 @@ from sportsdataverse._common.team_strength import (
     possession_ridge_ratings,
     team_strength,
 )
-from sportsdataverse.nba.nba_team_season_rates import _LEAGUES, _check_args, _league_loaders, nba_possession_rate_rows
+from sportsdataverse.nba.nba_team_season_rates import (
+    _LEAGUES,
+    _check_args,
+    _league_loaders,
+    _played_games,
+    nba_possession_rate_rows,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -35,9 +41,7 @@ __all__ = ["nba_team_strength", "nba_team_strength_from_frames"]
 
 def _schedule_games(schedule: pl.DataFrame, season_type: str) -> pl.DataFrame:
     """Two rows per completed game of ``season_type``: each side, its opponent and the result."""
-    done = schedule.filter(
-        (pl.col("season_type") == season_type) & pl.col("home_pts").is_not_null() & pl.col("away_pts").is_not_null()
-    )
+    done = _played_games(schedule, season_type)
     sides = [("home_team_id", "away_team_id", pl.col("home_pts") > pl.col("away_pts"))]
     sides.append(("away_team_id", "home_team_id", pl.col("away_pts") > pl.col("home_pts")))
     return pl.concat(
@@ -97,7 +101,8 @@ def nba_team_strength(
     Returns:
         One row per ``(season, team_id)``; ``team_id`` is the stats.nba.com team id (Int64).
         ``games``, ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts`` are the season totals from the
-        possessions; ``wins`` / ``losses`` come from the schedule's final scores. The rated
+        possessions; ``wins`` / ``losses`` come from the schedule's final scores (a game never played, scored
+        0-0, counts for neither side). The rated
         metrics are ``adj_off_rtg``, ``adj_def_rtg``, ``adj_net_rtg``, ``sos``, ``sov`` and the
         BB-D3 rates (``off_rtg``, ``def_rtg``, ``net_rtg``, ``pace``, the four factors and the
         four against). Each has ``<m>_rank`` (1 = best; ``adj_def_rtg``, ``def_rtg``,
