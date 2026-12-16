@@ -15,6 +15,7 @@
   - [Codegen and the docs site](#codegen-and-the-docs-site)
   - [Adding a league](#adding-a-league)
   - [Test fixtures](#test-fixtures)
+    - [Parser data diff (`data-diff.yml`)](#parser-data-diff-data-diffyml)
   - [Documentation & the docs site](#documentation--the-docs-site)
     - [Updating docs (everyday — including a commit after a release)](#updating-docs-everyday--including-a-commit-after-a-release)
     - [At release time](#at-release-time)
@@ -479,6 +480,36 @@ Capture tools, all run once with network access and their output committed:
   the maintainers' private real captures (nba_stats, wnba_stats, On3) into `tests/fixtures/`,
   for the returns-schema generators. It refuses to write a trimmed file that parses to different
   columns or dtypes than the full capture.
+
+### Parser data diff (`data-diff.yml`)
+
+A pull request that touches `sportsdataverse/**`, the endpoint YAMLs or schemas, or a committed
+fixture runs `tools/pr_data_diff.py`: it runs every parser the repo maps to a committed capture (the
+native captures `tests/codegen/test_native_schema_sweep.py` sweeps, ESPN `ENDPOINT_PARSERS` and the
+curated returns-schema parsers on `tests/fixtures/espn/<short>_<league>.json`, and the soccer/cricket
+`site-v2` captures) at the PR's base and at its head, then posts one comment, updated on each push,
+listing the frames whose output changed. Both sides read **head's** fixtures and run in head's
+environment, so the comment measures only the code change (a dependency bump in `pyproject.toml` or
+`uv.lock` does not show); the fixtures the PR edits are listed under the table. Per changed frame:
+
+- `(rows)`: the row count, base → head. Values are compared only when it is unchanged.
+- `(+N columns)` / `(-N columns)`: columns added or removed, with their dtypes.
+- a column row: its dtype change, a null-rate move of more than 1 point, and the % of rows whose value
+  changed (rows lined up by a stable sort on the id columns, if any, ties broken by the other columns;
+  null equals null, NaN equals NaN).
+- `(error)`: the parser raises on one side only, or a different error on each side (the same error on
+  both sides is listed in the full report only; a base whose package fails to import shows here per case).
+- `(ids at head)`: the dtype of each `*_id`, `id`, `*_key` and `*Id` column in that frame.
+- `(values)`: the values were not compared (a frame parquet cannot hold); shown only beside other changes.
+
+Under the table, **Id dtypes at head** counts the id names that carry more than one dtype across all
+head frames (the one-dtype-per-id rule; an all-null `Null` column is skipped) and lists the ones this
+PR introduced. With no change the comment is one line: "No parser output changed on N frames". The
+check is informational and never fails on a diff; the job fails only when the tool itself breaks. A
+fork PR gets the job summary but no comment (its token is read-only). The `data-diff` artifact holds
+both profiles (a parquet per frame plus `manifest.json`) and `full.md`, the uncapped report. Run it
+locally with `uv run python tools/pr_data_diff.py profile --src <checkout> --out <dir>` on each side,
+then `... diff --base <dir> --head <dir> --md out.md`; dispatch the workflow with a `base` to time it.
 
 ## Documentation & the docs site
 
