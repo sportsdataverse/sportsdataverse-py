@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import warnings
 from pathlib import Path
 
 import pytest
@@ -102,19 +103,44 @@ def test_player_awards_fetches_every_award(monkeypatch):
 
 def test_league_calendar_lists_every_game_day(monkeypatch):
     payload = _capture("league_calendar_nba")
-    seen, frame = _call(monkeypatch, "nba", "espn_nba_league_calendar", payload)
+    seen, out = _call(monkeypatch, "nba", "espn_nba_league_calendar", payload)
     assert seen["url"] == f"{_CORE}/basketball/leagues/nba/calendar/ondays"
-    assert frame["date"].to_list() == payload["eventDate"]["dates"]
-    assert frame["calendar_type"].unique().to_list() == ["ondays"]
-    assert frame.columns == _columns("league_calendar")
+    assert out["dates"]["date"].to_list() == payload["eventDate"]["dates"]
+    assert out["dates"]["calendar_type"].unique().to_list() == ["ondays"]
+    # the NBA lists season types without weeks: one row each, week columns null
+    assert out["sections"]["section_label"].to_list() == [s["label"] for s in payload["sections"]]
+    assert out["sections"]["week"].null_count() == out["sections"].height
+    for section, frame in out.items():
+        assert frame.columns == _columns("league_calendar", section)
     seen, _ = _call(monkeypatch, "nba", "espn_nba_league_calendar", payload, calendar_type="offdays")
     assert seen["url"] == f"{_CORE}/basketball/leagues/nba/calendar/offdays"
+
+
+def test_league_calendar_keeps_footballs_week_labels_and_ranges(monkeypatch):
+    """What the deprecated Site v2 calendar gave football users: each week's label, start and end."""
+    payload = _capture("league_calendar_nfl")
+    _, out = _call(monkeypatch, "nfl", "espn_nfl_league_calendar", payload)
+    weeks = out["sections"].filter(out["sections"]["week"].is_not_null())
+    expected = [
+        (s["label"], w["label"], w["startDate"], w["endDate"])
+        for s in payload["sections"]
+        for w in s.get("entries") or []
+    ]
+    assert weeks.select("section_label", "week_label", "week_start_date", "week_end_date").rows() == expected
+    assert len(expected) > 20  # preseason, 18 regular-season weeks, postseason
+    regular = weeks.filter(weeks["section_label"] == "Regular Season")
+    assert regular["season_type"].unique().to_list() == [2]
+    assert regular["week"].to_list() == list(range(1, regular.height + 1))
+    assert out["sections"]["season"].unique().to_list() == [2026]
 
 
 def test_league_calendar_parser_gives_documented_columns_when_empty():
     from sportsdataverse._common_espn_parsers import parse_league_calendar
 
-    assert parse_league_calendar({"eventDate": {"dates": []}}).columns == _columns("league_calendar")
+    out = parse_league_calendar({"eventDate": {"dates": []}})
+    for section, frame in out.items():
+        assert frame.height == 0
+        assert frame.columns == _columns("league_calendar", section)
 
 
 def test_season_draft_rounds_gives_one_row_per_pick(monkeypatch):
@@ -126,10 +152,25 @@ def test_season_draft_rounds_gives_one_row_per_pick(monkeypatch):
     assert frame.columns == _columns("season_draft_rounds")
 
 
+def test_season_draft_rounds_keeps_its_columns_when_espn_lists_no_rounds(monkeypatch):
+    """College leagues, MLB and the NHL answer zero rounds (MLB 2026: count 0, captured 2026-12-15)."""
+    payload = _capture("season_draft_rounds_mlb")
+    assert payload["count"] == 0
+    _, frame = _call(monkeypatch, "mlb", "espn_mlb_season_draft_rounds", payload, season=2026)
+    full = _call(monkeypatch, "nba", "espn_nba_season_draft_rounds", _capture("season_draft_rounds_nba"), season=2026)[
+        1
+    ]
+    assert frame.height == 0
+    assert frame.schema == full.schema
+    assert frame.columns == _columns("season_draft_rounds")
+
+
 @pytest.mark.parametrize(("prefix", "slug", "group"), [("nfl", "nfl", 9), ("cfb", "college-football", 80)])
 def test_season_qbr_defaults_to_a_group(monkeypatch, prefix, slug, group):
     payload = _capture("season_qbr_nfl")
-    seen, frame = _call(monkeypatch, prefix, f"espn_{prefix}_season_qbr", payload, season=2025)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)  # a whole page (pageCount 1) stays silent
+        seen, frame = _call(monkeypatch, prefix, f"espn_{prefix}_season_qbr", payload, season=2025)
     assert seen["url"] == f"{_CORE}/football/leagues/{slug}/seasons/2025/types/2/groups/{group}/qbr/0"
     assert frame["athlete_id"].n_unique() == payload["count"] == len(payload["items"])
     assert frame.filter(frame["stat_name"] == "qbr").height == payload["count"]
@@ -156,7 +197,9 @@ def test_season_qbr_group_default_is_set_only_for_nfl_and_cfb():
 
 def test_season_qbr_week_parses_one_row_per_passer_and_stat(monkeypatch):
     payload = _capture("season_qbr_week_nfl")
-    seen, frame = _call(monkeypatch, "nfl", "espn_nfl_season_qbr_week", payload, season=2024, week=1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)  # a whole page (pageCount 1) stays silent
+        seen, frame = _call(monkeypatch, "nfl", "espn_nfl_season_qbr_week", payload, season=2024, week=1)
     assert seen["url"] == f"{_CORE}/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0"
     assert seen["params"] == {"limit": 500}
     assert frame["athlete_id"].n_unique() == payload["count"] == len(payload["items"])
@@ -168,8 +211,9 @@ def test_season_qbr_warns_on_a_short_page():
     from sportsdataverse._common_espn_parsers import parse_season_qbr
 
     page = dict(_capture("season_qbr_nfl"), pageCount=2, pageIndex=1)
-    with pytest.warns(UserWarning, match="page 1 of 2"):
+    with pytest.warns(UserWarning, match="page 1 of 2") as caught:
         parse_season_qbr(page)
+    assert caught[0].filename == __file__  # stacklevel reaches the caller, past the parser's wrapper
 
 
 def test_player_vs_player_reads_a_batter_pitcher_split(monkeypatch):
@@ -189,6 +233,11 @@ def test_player_bio_returns_team_history_and_awards(monkeypatch):
     assert out["awards"]["name"].to_list() == [a["name"] for a in payload["awards"]]
     for section, frame in out.items():
         assert frame.columns == _columns("athlete_bio", section)
+    # ESPN omits ``awards`` for an athlete with none: the frame keeps its columns
+    no_awards = {k: v for k, v in payload.items() if k != "awards"}
+    _, out = _call(monkeypatch, "nba", "espn_nba_player_bio", no_awards, athlete_id=1966)
+    assert out["awards"].height == 0
+    assert out["awards"].columns == _columns("athlete_bio", "awards")
 
 
 @pytest.mark.parametrize(

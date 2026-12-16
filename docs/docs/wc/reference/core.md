@@ -42,7 +42,7 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [espn_wc_league_root](core/league.md#espn_wc_league_root) | League root. |
-| [espn_wc_league_calendar](core/league.md#espn_wc_league_calendar) | The league's current-season calendar: one row per date ESPN lists (game days by default). |
+| [espn_wc_league_calendar](core/league.md#espn_wc_league_calendar) | The league's current-season calendar: the dates ESPN lists (game days by default) and its season types and weeks. |
 | [espn_wc_league_notes](core/league.md#espn_wc_league_notes) | Deprecated, removed in 0.4.0. ESPN answers this league route with no notes. |
 
 ## Player
@@ -87,7 +87,7 @@ toc_max_heading_level: 2
 | [espn_wc_season_draft_rounds](core/season.md#espn_wc_season_draft_rounds) | Every pick of one season's draft, round by round: one row per pick. |
 | [espn_wc_season_draft_round_picks](core/season.md#espn_wc_season_draft_round_picks) | Deprecated, removed in 0.4.0; use `espn_wc_season_draft_rounds` instead. ESPN answers this draft route with HTTP 404. |
 | [espn_wc_season_futures](core/season.md#espn_wc_season_futures) | Season futures. |
-| [espn_wc_season_freeagents](core/season.md#espn_wc_season_freeagents) | Deprecated, removed in 0.4.0. ESPN answers this season route with no free agents. |
+| [espn_wc_season_freeagents](core/season.md#espn_wc_season_freeagents) | Deprecated, removed in 0.4.0; use `espn_wc_transactions` instead. ESPN answers this season route with no free agents. |
 | [espn_wc_season_powerindex](core/season.md#espn_wc_season_powerindex) | Season power index. |
 | [espn_wc_season_powerindex_leaders](core/season-2.md#espn_wc_season_powerindex_leaders) | Season power index leaders. |
 | [espn_wc_season_awards](core/season-2.md#espn_wc_season_awards) | Season awards. |

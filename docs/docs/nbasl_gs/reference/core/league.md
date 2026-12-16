@@ -103,7 +103,7 @@ espn_nbasl_gs_league_root()
 
 ## espn_nbasl_gs_league_calendar
 
-The league's current-season calendar: one row per date ESPN lists (game days by default).
+The league's current-season calendar: the dates ESPN lists (game days by default) and its season types and weeks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/calendar/{calendar_type}`
 
@@ -115,7 +115,9 @@ The league's current-season calendar: one row per date ESPN lists (game days by 
 
 ### Returns {#espn_nbasl_gs_league_calendar-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s: `dates` (one row per listed date) and `sections` (one row per week of each season type, with its label and date range; one row per season type where ESPN lists no weeks) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**dates**
 
 | col_name | type | description |
 |---|---|---|
@@ -123,6 +125,23 @@ The league's current-season calendar: one row per date ESPN lists (game days by 
 | `calendar_type` | String | The calendar the dates come from ("ondays", "offdays", "blacklist" or "whitelist"). |
 | `start_date` | String | First day of the calendar's window (the current season). |
 | `end_date` | String | Last day of the calendar's window. |
+
+**sections**
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the calendar, read from the payload's season link (/seasons/<year>). |
+| `season_type` | Int64 | ESPN season type of the section (1 preseason, 2 regular season, 3 postseason, 4 off season). |
+| `section_label` | String | Name of the season type (e.g., "Regular Season"). |
+| `section_detail` | String | Date range of the season type as ESPN displays it (e.g., "Oct 20-Apr 11"); null where ESPN gives none. |
+| `section_start_date` | String | First day of the season type, as ESPN's ISO timestamp. |
+| `section_end_date` | String | Last day of the season type, as ESPN's ISO timestamp. |
+| `week` | Int64 | Week number within the season type; null for a season type without weeks. |
+| `week_label` | String | Name of the week (e.g., "Week 1", "Preseason Week 1"); null for a season type without weeks. |
+| `week_alternate_label` | String | ESPN's alternate name of the week; null for a season type without weeks. |
+| `week_detail` | String | Date range of the week as ESPN displays it (e.g., "Sep 6-15"). |
+| `week_start_date` | String | First day of the week, as ESPN's ISO timestamp. |
+| `week_end_date` | String | Last day of the week, as ESPN's ISO timestamp. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

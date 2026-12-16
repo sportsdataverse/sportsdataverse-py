@@ -1,34 +1,31 @@
 schema: season_draft_rounds
 kind: dataframe
 columns:
-- name: overall
+- name: round_number
   type: integer
   description: ''
 - name: pick
   type: integer
   description: ''
-- name: round
+- name: overall
   type: integer
-  description: ''
-- name: trade_note
-  type: character
   description: ''
 - name: traded
   type: logical
   description: ''
-- name: round_number
-  type: integer
-  description: ''
-- name: athlete_$ref
-  type: character
-  description: ''
-- name: status_description
+- name: trade_note
   type: character
   description: ''
 - name: status_id
   type: integer
   description: ''
 - name: status_name
+  type: character
+  description: ''
+- name: status_description
+  type: character
+  description: ''
+- name: athlete_$ref
   type: character
   description: ''
 - name: team_$ref

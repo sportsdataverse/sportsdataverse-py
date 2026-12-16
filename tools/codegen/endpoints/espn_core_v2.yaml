@@ -409,7 +409,7 @@ endpoints:
   - name: season
     type: int|str
     required: true
-  parser: parse_draft
+  parser: parse_draft_rounds
   docstring:
     notes:
     - >-
@@ -455,6 +455,7 @@ endpoints:
   summary: >-
     ESPN answers this season route with no free agents.
   deprecated:
+    replacement: transactions
     note: >-
       ESPN answered zero items for nfl, cfb, mlb and nhl (seasons 2025 to 2027) and HTTP 400 ("FreeAgent not
       supported") for nba, wnba, mbb and wbb (2026-12-15); hoopR documents the route as dead since 2026-05.
@@ -1631,7 +1632,8 @@ endpoints:
   returns_schema: league_calendar
   scope: universal
   summary: >-
-    The league's current-season calendar: one row per date ESPN lists (game days by default).
+    The league's current-season calendar: the dates ESPN lists (game days by default) and its season
+    types and weeks.
   path: /{sport}/leagues/{league}/calendar/{calendar_type}
   path_params:
   - name: calendar_type
@@ -1643,6 +1645,11 @@ endpoints:
       ``ondays`` (days with games, the default), ``offdays``, or ESPN's ``whitelist`` /
       ``blacklist`` date lists.
   parser: parse_league_calendar
+  docstring:
+    parsed_doc: >-
+      a dict of ``polars.DataFrame``s: ``dates`` (one row per listed date) and ``sections`` (one row per
+      week of each season type, with its label and date range; one row per season type where ESPN lists
+      no weeks)
 - short: league_notes
   returns_schema: league_notes
   summary: >-

@@ -1,11 +1,11 @@
 ---
-title: "Men's college hockey — ESPN core API (v2) — Season: pointer–powerindex"
-sidebar_label: "Season: pointer–powerindex"
+title: "Men's college hockey — ESPN core API (v2) — Season: pointer–freeagents"
+sidebar_label: "Season: pointer–freeagents"
 sidebar_position: 5
-description: "Men's college hockey — ESPN core API (v2) — Season: pointer–powerindex — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college hockey — ESPN core API (v2) — Season: pointer–freeagents — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Men's college hockey — ESPN core API (v2) — Season: pointer–powerindex
+# Men's college hockey — ESPN core API (v2) — Season: pointer–freeagents
 
 ## espn_mch_season_pointer
 
@@ -958,16 +958,15 @@ Every pick of one season's draft, round by round: one row per pick.
 
 | col_name | type | description |
 |---|---|---|
-| `overall` | Int64 | Overall pick number in the draft. |
+| `round_number` | Int64 | Round of the pick, read from the round it is listed under. |
 | `pick` | Int64 | Pick number within the round. |
-| `round` | Int64 | Round of the pick. |
-| `trade_note` | String | ESPN's note on a traded pick (empty when not traded). |
+| `overall` | Int64 | Overall pick number in the draft. |
 | `traded` | Boolean | Whether the pick was traded. |
-| `round_number` | Int64 | Round number, read from the round the pick is listed under. |
-| `athlete_$ref` | String | Core v2 URL of the drafted athlete's draft profile. |
-| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `trade_note` | String | ESPN's note on a traded pick (empty when not traded). |
 | `status_id` | Int64 | ESPN status id of the pick (3 is selection made). |
 | `status_name` | String | Status key of the pick (e.g., "SELECTION_MADE"). |
+| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `athlete_$ref` | String | Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id. |
 | `team_$ref` | String | Core v2 URL of the team holding the pick. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -1070,7 +1069,7 @@ espn_mch_season_futures(season=2024)
 
 ## espn_mch_season_freeagents
 
-Deprecated, removed in 0.4.0. ESPN answers this season route with no free agents.
+Deprecated, removed in 0.4.0; use `espn_mch_transactions` instead. ESPN answers this season route with no free agents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/seasons/{season}/freeagents`
 
@@ -1102,49 +1101,6 @@ No returns table is published for this endpoint: deprecated: zero items in nfl, 
 espn_mch_season_freeagents(season=2024)
 ```
 
-## espn_mch_season_powerindex
+### See Also {#espn_mch_season_freeagents-see-also}
 
-Season power index.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/seasons/{season}/powerindex[/{team_id}]`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/seasons/2024/powerindex](https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/seasons/2024/powerindex)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `team_id` | `team_id` |  |  | `Y` | team_id path parameter. |
-
-### Returns {#espn_mch_season_powerindex-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `last_updated` | String |  |
-| `max_game_date` | String |  |
-| `run_cutoff_date` | String |  |
-| `run_date_time_key` | Int64 |  |
-| `season` | Int64 |  |
-| `season_type` | Int64 |  |
-| `stats` | String |  |
-| `league_$ref` | String |  |
-| `team_$ref` | String | URL of the ESPN Core API team resource for the team this power-index row describes. |
-| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
-| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_mch_season_powerindex-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_mch_season_powerindex-example}
-
-```python
-espn_mch_season_powerindex(season=2024)
-```
+- [`espn_mch_transactions`](../site/other.md#espn_mch_transactions) — its replacement; this wrapper is deprecated.

@@ -66,6 +66,7 @@ _DEFAULT = {
     "parse_coaches": "season_coaches_nba",
     "parse_core_leaders": "season_type_leaders_nba",
     "parse_draft": "season_draft_nba",
+    "parse_draft_rounds": "season_draft_rounds_nba",
     "parse_event_competitor_linescores": "event_competitor_linescores_nba",
     "parse_event_competitor_roster": "event_competitor_roster_nba",
     "parse_event_competitor_statistics": "event_competitor_statistics_nba",

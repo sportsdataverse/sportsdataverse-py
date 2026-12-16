@@ -42,7 +42,7 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [espn_cricket_league_root](core/league.md#espn_cricket_league_root) | Deprecated, removed in 0.4.0. League root. |
-| [espn_cricket_league_calendar](core/league.md#espn_cricket_league_calendar) | Deprecated, removed in 0.4.0. The league's current-season calendar: one row per date ESPN lists (game days by default). |
+| [espn_cricket_league_calendar](core/league.md#espn_cricket_league_calendar) | Deprecated, removed in 0.4.0. The league's current-season calendar: the dates ESPN lists (game days by default) and its season types and weeks. |
 | [espn_cricket_league_notes](core/league.md#espn_cricket_league_notes) | Deprecated, removed in 0.4.0. ESPN answers this league route with no notes. |
 
 ## Player
@@ -88,7 +88,7 @@ toc_max_heading_level: 2
 | [espn_cricket_season_draft_rounds](core/season-2.md#espn_cricket_season_draft_rounds) | Deprecated, removed in 0.4.0. Every pick of one season's draft, round by round: one row per pick. |
 | [espn_cricket_season_draft_round_picks](core/season-2.md#espn_cricket_season_draft_round_picks) | Deprecated, removed in 0.4.0. ESPN answers this draft route with HTTP 404. |
 | [espn_cricket_season_futures](core/season-2.md#espn_cricket_season_futures) | Deprecated, removed in 0.4.0. Season futures. |
-| [espn_cricket_season_freeagents](core/season-2.md#espn_cricket_season_freeagents) | Deprecated, removed in 0.4.0. ESPN answers this season route with no free agents. |
+| [espn_cricket_season_freeagents](core/season-2.md#espn_cricket_season_freeagents) | Deprecated, removed in 0.4.0; use `espn_cricket_transactions` instead. ESPN answers this season route with no free agents. |
 | [espn_cricket_season_powerindex](core/season-2.md#espn_cricket_season_powerindex) | Deprecated, removed in 0.4.0. Season power index. |
 | [espn_cricket_season_powerindex_leaders](core/season-2.md#espn_cricket_season_powerindex_leaders) | Deprecated, removed in 0.4.0. Season power index leaders. |
 | [espn_cricket_season_awards](core/season-2.md#espn_cricket_season_awards) | Deprecated, removed in 0.4.0. Season awards. |

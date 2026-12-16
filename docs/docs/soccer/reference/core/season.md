@@ -978,16 +978,15 @@ Every pick of one season's draft, round by round: one row per pick.
 
 | col_name | type | description |
 |---|---|---|
-| `overall` | Int64 | Overall pick number in the draft. |
+| `round_number` | Int64 | Round of the pick, read from the round it is listed under. |
 | `pick` | Int64 | Pick number within the round. |
-| `round` | Int64 | Round of the pick. |
-| `trade_note` | String | ESPN's note on a traded pick (empty when not traded). |
+| `overall` | Int64 | Overall pick number in the draft. |
 | `traded` | Boolean | Whether the pick was traded. |
-| `round_number` | Int64 | Round number, read from the round the pick is listed under. |
-| `athlete_$ref` | String | Core v2 URL of the drafted athlete's draft profile. |
-| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `trade_note` | String | ESPN's note on a traded pick (empty when not traded). |
 | `status_id` | Int64 | ESPN status id of the pick (3 is selection made). |
 | `status_name` | String | Status key of the pick (e.g., "SELECTION_MADE"). |
+| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `athlete_$ref` | String | Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id. |
 | `team_$ref` | String | Core v2 URL of the team holding the pick. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

@@ -93,7 +93,7 @@ espn_soccer_season_futures(league='eng.1', season=2024)
 
 ## espn_soccer_season_freeagents
 
-Deprecated, removed in 0.4.0. ESPN answers this season route with no free agents.
+Deprecated, removed in 0.4.0; use `espn_soccer_transactions` instead. ESPN answers this season route with no free agents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/freeagents`
 
@@ -125,6 +125,10 @@ No returns table is published for this endpoint: deprecated: zero items in nfl, 
 ```python
 espn_soccer_season_freeagents(league='eng.1', season=2024)
 ```
+
+### See Also {#espn_soccer_season_freeagents-see-also}
+
+- [`espn_soccer_transactions`](../site/other.md#espn_soccer_transactions) — its replacement; this wrapper is deprecated.
 
 ## espn_soccer_season_powerindex
 

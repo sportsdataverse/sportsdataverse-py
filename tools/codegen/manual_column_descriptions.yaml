@@ -91901,14 +91901,25 @@ league_calendar:
   calendar_type: The calendar the dates come from ("ondays", "offdays", "blacklist" or "whitelist").
   start_date: First day of the calendar's window (the current season).
   end_date: Last day of the calendar's window.
+  season: Season of the calendar, read from the payload's season link (/seasons/<year>).
+  season_type: ESPN season type of the section (1 preseason, 2 regular season, 3 postseason, 4 off season).
+  section_label: Name of the season type (e.g., "Regular Season").
+  section_detail: Date range of the season type as ESPN displays it (e.g., "Oct 20-Apr 11"); null where ESPN gives none.
+  section_start_date: First day of the season type, as ESPN's ISO timestamp.
+  section_end_date: Last day of the season type, as ESPN's ISO timestamp.
+  week: Week number within the season type; null for a season type without weeks.
+  week_label: Name of the week (e.g., "Week 1", "Preseason Week 1"); null for a season type without weeks.
+  week_alternate_label: ESPN's alternate name of the week; null for a season type without weeks.
+  week_detail: Date range of the week as ESPN displays it (e.g., "Sep 6-15").
+  week_start_date: First day of the week, as ESPN's ISO timestamp.
+  week_end_date: Last day of the week, as ESPN's ISO timestamp.
 season_draft_rounds:
   overall: Overall pick number in the draft.
   pick: Pick number within the round.
-  round: Round of the pick.
   trade_note: ESPN's note on a traded pick (empty when not traded).
   traded: Whether the pick was traded.
-  round_number: Round number, read from the round the pick is listed under.
-  athlete_$ref: Core v2 URL of the drafted athlete's draft profile.
+  round_number: Round of the pick, read from the round it is listed under.
+  athlete_$ref: Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id.
   status_description: Status of the pick (e.g., "Selection Made").
   status_id: ESPN status id of the pick (3 is selection made).
   status_name: Status key of the pick (e.g., "SELECTION_MADE").

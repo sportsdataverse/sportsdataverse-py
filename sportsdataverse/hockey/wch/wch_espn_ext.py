@@ -25,6 +25,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_coaches,
     parse_core_leaders,
     parse_draft,
+    parse_draft_rounds,
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
     parse_event_competitor_statistics,
@@ -2856,7 +2857,7 @@ def espn_wch_season_draft_rounds(
 
     Args:
         season: season path parameter.
-        return_parsed: parse the payload through parse_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_draft_rounds -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -2887,7 +2888,7 @@ def espn_wch_season_draft_rounds(
         **kwargs,
     )
     if return_parsed:
-        return parse_draft(raw, return_as_pandas=return_as_pandas, documented_table="season_draft_rounds")
+        return parse_draft_rounds(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3007,7 +3008,7 @@ def espn_wch_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. ESPN answers this season route with no free agents.
+    """Deprecated, removed in 0.4.0; use ``espn_wch_transactions`` instead. ESPN answers this season route with no free agents.
 
     Bound to sport='hockey', league='womens-college-hockey'.
 
@@ -3034,12 +3035,15 @@ def espn_wch_season_freeagents(
 
             espn_wch_season_freeagents(season=2024)
 
+        See Also:
+            * :func:`espn_wch_transactions` - its replacement; this wrapper is deprecated.
+
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN answered zero items for nfl, cfb, mlb and nhl (seasons 2025 to 2027) and HTTP 400 ("FreeAgent not supported") for nba, wnba, mbb and wbb (2026-12-15); hoopR documents the route as dead since 2026-05. Signings appear in the league transactions feed.
+        * Deprecated: removed in 0.4.0; use ``espn_wch_transactions`` instead. ESPN answered zero items for nfl, cfb, mlb and nhl (seasons 2025 to 2027) and HTTP 400 ("FreeAgent not supported") for nba, wnba, mbb and wbb (2026-12-15); hoopR documents the route as dead since 2026-05. Signings appear in the league transactions feed.
     """
     warn_deprecated(
         "espn_wch_season_freeagents",
-        replacement=None,
+        replacement="espn_wch_transactions",
         removed_in="0.4.0",
         extra='ESPN answered zero items for nfl, cfb, mlb and nhl (seasons 2025 to 2027) and HTTP 400 ("FreeAgent not supported") for nba, wnba, mbb and wbb (2026-12-15); hoopR documents the route as dead since 2026-05. Signings appear in the league transactions feed.',
     )
@@ -5949,8 +5953,8 @@ def espn_wch_league_calendar(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The league's current-season calendar: one row per date ESPN lists (game days by default).
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
+    """The league's current-season calendar: the dates ESPN lists (game days by default) and its season types and weeks.
 
     Bound to sport='hockey', league='womens-college-hockey'.
 
@@ -5959,11 +5963,12 @@ def espn_wch_league_calendar(
 
     Args:
         calendar_type: ``ondays`` (days with games, the default), ``offdays``, or ESPN's ``whitelist`` / ``blacklist`` date lists.
-        return_parsed: parse the payload through parse_league_calendar -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_league_calendar -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        a dict of ``polars.DataFrame``s: ``dates`` (one row per listed date) and ``sections`` (one row per week of each season type, with its label and date range; one row per season type where ESPN lists no weeks) by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -5986,7 +5991,7 @@ def espn_wch_league_calendar(
         **kwargs,
     )
     if return_parsed:
-        return parse_league_calendar(raw, return_as_pandas=return_as_pandas, documented_table="league_calendar")
+        return parse_league_calendar(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

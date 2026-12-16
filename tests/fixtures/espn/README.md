@@ -286,3 +286,5 @@ after a re-probe in eight leagues. Each URL is the one ESPN's own `$ref` links p
 | `athlete_vs_athlete_mlb.json` | espn_core_v2 `athlete_vs_athlete` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/39832/vsathlete/32081>; Ohtani against Gerrit Cole |
 | `athlete_bio_nba.json` | espn_web_v3 `athlete_bio` | nba | <https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/1966/bio>; team history and awards |
 | `season_qbr_week_nfl.json` | espn_core_v2 `season_qbr_week` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0?limit=500>; re-captured 2026-12-15 whole (32 passers; the 2026-10-07 capture was page 1 of 2) |
+| `league_calendar_nfl.json` | espn_core_v2 `league_calendar` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/calendar/ondays>; 76 game days and 4 season types with 26 week entries (label, detail, start, end) |
+| `season_draft_rounds_mlb.json` | espn_core_v2 `season_draft_rounds` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/draft/rounds>; count 0, ESPN lists no rounds |

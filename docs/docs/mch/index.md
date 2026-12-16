@@ -125,7 +125,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_mch_season_info`](reference/core/season#espn_mch_season_info) | [`espn_mch_season_info`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_info.html) |
 | [`espn_mch_season_players`](reference/core/season#espn_mch_season_players) | [`espn_mch_season_players`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_players.html) |
 | [`espn_mch_season_pointer`](reference/core/season#espn_mch_season_pointer) | [`espn_mch_season_pointer`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_pointer.html) |
-| [`espn_mch_season_powerindex`](reference/core/season#espn_mch_season_powerindex) | [`espn_mch_season_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_powerindex.html) |
+| [`espn_mch_season_powerindex`](reference/core/season-2#espn_mch_season_powerindex) | [`espn_mch_season_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_powerindex.html) |
 | [`espn_mch_season_powerindex_leaders`](reference/core/season-2#espn_mch_season_powerindex_leaders) | [`espn_mch_season_powerindex_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_powerindex_leaders.html) |
 | [`espn_mch_season_recruits`](reference/core/season-2#espn_mch_season_recruits) | [`espn_mch_season_recruits`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_recruits.html) |
 | [`espn_mch_season_team`](reference/core/season#espn_mch_season_team) | [`espn_mch_season_team`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_team.html) |

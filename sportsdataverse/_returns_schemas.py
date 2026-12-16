@@ -8,6 +8,25 @@ import polars as pl
 
 SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "athlete_awards": {"$ref": pl.String, "count": pl.Int64, "page_count": pl.Int64},
+    "athlete_bio:awards": {
+        "display_count": pl.String,
+        "id": pl.Int64,
+        "league": pl.String,
+        "name": pl.String,
+        "seasons": pl.String,
+    },
+    "athlete_bio:team_history": {
+        "display_name": pl.String,
+        "id": pl.Int64,
+        "is_active": pl.Boolean,
+        "links": pl.String,
+        "logo": pl.String,
+        "logo_dark": pl.String,
+        "season_count": pl.String,
+        "seasons": pl.String,
+        "slug": pl.String,
+        "uid": pl.String,
+    },
     "athlete_contracts": {"$ref": pl.String, "count": pl.Int64, "page_count": pl.Int64},
     "athlete_gamelog": {
         "season_type_id": pl.Int64,
@@ -2826,7 +2845,6 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "defensive_avg_steals": pl.Float64,
         "defensive_avg_blocks": pl.Float64,
     },
-    "league_calendar": {"date": pl.String, "calendar_type": pl.String, "start_date": pl.String, "end_date": pl.String},
     "loader_schemas:load_cfb_adjusted_breakdowns": {
         "season": pl.Int64,
         "team_id": pl.Int64,
@@ -24226,19 +24244,6 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "athletes_$ref": pl.String,
         "rounds_$ref": pl.String,
         "status_$ref": pl.String,
-    },
-    "season_draft_rounds": {
-        "overall": pl.Int64,
-        "pick": pl.Int64,
-        "round": pl.Int64,
-        "trade_note": pl.String,
-        "traded": pl.Boolean,
-        "round_number": pl.Int64,
-        "athlete_$ref": pl.String,
-        "status_description": pl.String,
-        "status_id": pl.Int64,
-        "status_name": pl.String,
-        "team_$ref": pl.String,
     },
     "season_futures": {
         "$ref": pl.String,
