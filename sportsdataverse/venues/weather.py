@@ -116,7 +116,7 @@ OBSERVED_SCHEMA: Final[dict[str, pl.DataType]] = {
     "lat": pl.Float64(),
     "lon": pl.Float64(),
     "elevation_m": pl.Float64(),
-    **{name: dtype for name, dtype in _ASOS_FIELDS.values()},
+    **dict(_ASOS_FIELDS.values()),
     "weather_kind": pl.String(),
     "source": pl.String(),
 }
@@ -146,7 +146,7 @@ FORECAST_SCHEMA: Final[dict[str, pl.DataType]] = {
     "issued_before": _UTC,
     "valid_time": _UTC,
     "lead_hours": pl.Int64(),
-    **{name: dtype for name, dtype in _MOS_FIELDS.values()},
+    **dict(_MOS_FIELDS.values()),
     "weather_kind": pl.String(),
     "source": pl.String(),
 }
@@ -421,6 +421,12 @@ def weather_observed(
     start_utc, end_utc = _utc(start, "start"), _utc(end, "end")
     if end_utc <= start_utc:
         raise ValueError(f"end ({end_utc}) must be after start ({start_utc})")
+    out = _observed_frame(station, start_utc, end_utc)
+    return out.to_pandas() if return_as_pandas else out
+
+
+def _observed_frame(station: str, start_utc: dt.datetime, end_utc: dt.datetime) -> pl.DataFrame:
+    """Fetch and type :func:`weather_observed`'s window (arguments already checked, UTC)."""
     text = _fetch_text(IEM_ASOS_URL, _asos_params(station, start_utc, end_utc))
     raw = _read_strings(text, IEM_ASOS_URL, ("station", "valid"), ("lon", "lat", "elevation", *_ASOS_FIELDS))
     typed = _typed(
@@ -437,12 +443,11 @@ def weather_observed(
         ],
         IEM_ASOS_URL,
     )
-    out = (
+    return (
         typed.filter((pl.col("valid_time") >= start_utc) & (pl.col("valid_time") < end_utc))
         .sort("valid_time")
         .cast(OBSERVED_SCHEMA)
     )
-    return out.to_pandas() if return_as_pandas else out
 
 
 def _mos_params(station: str, model: str, cutoff: dt.datetime, lookback: dt.timedelta) -> dict:
@@ -483,19 +488,15 @@ def weather_forecast_as_issued(
 ) -> pl.DataFrame | pd.DataFrame:
     """NWS MOS point forecasts at a station as they stood before a cutoff: never a later run.
 
-    Reads the Iowa Environmental Mesonet MOS archive for runs in the ``lookback_hours`` before
-    ``issued_before`` and keeps a run only when it counts as published before the cutoff:
-    ``available_at = runtime + lag < issued_before``, with the per-model lag in
-    :data:`_MOS_PUBLISH_LAG` (IEM records the model cycle, not the bulletin's release time; the
-    lags are estimates, see the module notes). With ``latest_only`` (the default) only the newest
-    such run is returned, which is the forecast a reader had at the cutoff. Pass the decision time
-    as the cutoff: kickoff for a last-before-kickoff forecast, kickoff minus 24 hours for a
-    day-before one, or the publish time of whatever uses the forecast. Filter ``valid_time`` to the
-    hours around kickoff; the newest run can lack an hour an older one has.
+    Reads IEM's MOS archive for runs in the ``lookback_hours`` before ``issued_before`` and keeps a
+    run only when ``available_at = runtime + lag < issued_before`` (per-model lag in
+    :data:`_MOS_PUBLISH_LAG`; IEM records the model cycle, not the release time, so the lags are
+    estimates). ``latest_only`` returns only the newest such run, the forecast a reader had at the
+    cutoff. Pass the decision time: kickoff, kickoff minus 24 hours, or the publish time of whatever
+    uses the forecast; then filter ``valid_time`` to the hours around kickoff.
 
-    MOS exists only at US (and territory) stations; an international airport returns no rows.
-    Use ``model="AVN"`` for cutoffs before 2003-12-16 (the GFS MOS was named AVN until then;
-    the archive starts 2000-06-01).
+    MOS exists only at US stations; abroad it returns no rows. Use ``model="AVN"`` for cutoffs
+    before 2003-12-16 (the archive starts 2000-06-01).
 
     Args:
         station: 4-character ICAO id, e.g. ``KBUF``.
@@ -564,6 +565,21 @@ def weather_forecast_as_issued(
     .. _IEM MOS: https://mesonet.agron.iastate.edu/mos/
     .. _MOS: https://vlab.noaa.gov/web/mdl/short-range-gfs-mos
     """
+    station, model, cutoff, lookback = _forecast_args(station, issued_before, model, lookback_hours)
+    frame = _mos_frame(station, model, cutoff, lookback)
+    out = (
+        _as_issued(frame, model, cutoff, latest_only)
+        .select(list(FORECAST_SCHEMA))
+        .cast(FORECAST_SCHEMA)
+        .sort("runtime", "valid_time")
+    )
+    return out.to_pandas() if return_as_pandas else out
+
+
+def _forecast_args(
+    station: str, issued_before: dt.datetime, model: str, lookback_hours: int
+) -> tuple[str, str, dt.datetime, dt.timedelta]:
+    """:func:`weather_forecast_as_issued`'s arguments, checked and normalized."""
     station = (station or "").strip().upper()
     if not station:
         raise ValueError("station must be a non-empty ICAO id")
@@ -572,8 +588,11 @@ def weather_forecast_as_issued(
         raise ValueError(f"model must be one of {sorted(_MOS_PUBLISH_LAG)}, got {model!r}")
     if not 1 <= lookback_hours <= 240:
         raise ValueError(f"lookback_hours must be between 1 and 240, got {lookback_hours}")
-    cutoff = _utc(issued_before, "issued_before")
-    lookback = dt.timedelta(hours=lookback_hours)
+    return station, model, _utc(issued_before, "issued_before"), dt.timedelta(hours=lookback_hours)
+
+
+def _mos_frame(station: str, model: str, cutoff: dt.datetime, lookback: dt.timedelta) -> pl.DataFrame:
+    """Every run IEM returns for the request, typed, with ``available_at``; not yet cut at the cutoff."""
     text = _fetch_text(IEM_MOS_URL, _mos_params(station, model, cutoff, lookback))
     raw = _read_strings(text, IEM_MOS_URL, ("station", "model", "runtime", "ftime"), tuple(_MOS_FIELDS))
     # IEM serves runtime / ftime as naive UTC strings ("2023-01-15 12:00:00"; the captures agree).
@@ -592,17 +611,10 @@ def weather_forecast_as_issued(
     foreign = typed.filter(pl.col("model") != model)["model"].unique().to_list()
     if foreign:
         raise AssetFetchError(f"{_where(IEM_MOS_URL)} answered {foreign} rows to a model={model} request")
-    frame = typed.filter(pl.col("runtime") >= cutoff - lookback).with_columns(
+    return typed.filter(pl.col("runtime") >= cutoff - lookback).with_columns(
         (pl.col("runtime") + _MOS_PUBLISH_LAG[model]).alias("available_at"),
         pl.lit(cutoff).cast(_UTC).alias("issued_before"),
         ((pl.col("valid_time") - pl.col("runtime")).dt.total_hours()).alias("lead_hours"),
         pl.lit("forecast_as_issued").alias("weather_kind"),
         pl.lit("iem_mos").alias("source"),
     )
-    out = (
-        _as_issued(frame, model, cutoff, latest_only)
-        .select(list(FORECAST_SCHEMA))
-        .cast(FORECAST_SCHEMA)
-        .sort("runtime", "valid_time")
-    )
-    return out.to_pandas() if return_as_pandas else out
