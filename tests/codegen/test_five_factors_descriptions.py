@@ -62,9 +62,9 @@ def test_every_column_is_described_the_same_in_both_loaders(manual):
         (
             "pts_per_opp_off",
             "Points per scoring opportunity. A scoring opportunity is a drive with a run or pass snap at or "
-            "inside the opponent 40, charged only to the drive's owner (ESPN's drive team); it scores its ESPN "
-            "drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise. Counted on the team's own "
-            "drives. Null when the team had no scoring opportunity.",
+            "inside the opponent 40, charged only to the drive's owner (ESPN's drive team); it scores the drive "
+            "as pts_per_drive does, 7 for the owner's touchdown, 3 for its field goal and 0 otherwise. Counted "
+            "on the team's own drives. Null when the team had no scoring opportunity.",
         ),
         (
             "pts_per_opp_def_rank",
