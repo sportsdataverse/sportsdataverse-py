@@ -9,7 +9,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 119 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 121 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 42 | none |
 | [NHL Web API](#nhl-web-api) | `api-web.nhle.com` | 39 | none |
 | [NHL EDGE](#nhl-edge) | `api-web.nhle.com` | 35 | none |
@@ -22,9 +22,9 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 24 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 82 |
+| [ESPN site API (v2)](reference/site) | 23 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 84 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 1 |
 | [Hand-written wrappers](reference/additional/espn) | 6 |
@@ -171,7 +171,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_nhl_game_official_detail`](reference/core/game-2#espn_nhl_game_official_detail) | [`espn_nhl_game_official_detail`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_official_detail.html) |
 | [`espn_nhl_game_officials`](reference/core/game-2#espn_nhl_game_officials) | [`espn_nhl_game_officials`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_officials.html) |
 | [`espn_nhl_game_play`](reference/core/game#espn_nhl_game_play) | [`espn_nhl_game_play`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_play.html) |
-| [`espn_nhl_game_play_personnel`](reference/core/game#espn_nhl_game_play_personnel) | [`espn_nhl_game_play_personnel`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_play_personnel.html) |
+| [`espn_nhl_game_play_personnel`](reference/core/game-2#espn_nhl_game_play_personnel) | [`espn_nhl_game_play_personnel`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_play_personnel.html) |
 | [`espn_nhl_game_plays`](reference/core/game#espn_nhl_game_plays) | [`espn_nhl_game_plays`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_plays.html) |
 | [`espn_nhl_game_powerindex`](reference/core/game-2#espn_nhl_game_powerindex) | [`espn_nhl_game_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_powerindex.html) |
 | [`espn_nhl_game_predictor`](reference/core/game-2#espn_nhl_game_predictor) | [`espn_nhl_game_predictor`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_predictor.html) |
@@ -191,12 +191,12 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_nhl_injuries`](reference/site/other#espn_nhl_injuries) | [`espn_nhl_injuries`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_injuries.html) |
 | [`espn_nhl_leaders`](reference/web#espn_nhl_leaders) | [`espn_nhl_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_leaders.html) |
 | [`espn_nhl_leaders_core`](reference/core/other#espn_nhl_leaders_core) | [`espn_nhl_leaders_core`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_leaders_core.html) |
-| [`espn_nhl_league_notes`](reference/core/other#espn_nhl_league_notes) | [`espn_nhl_league_notes`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_league_notes.html) |
-| [`espn_nhl_league_root`](reference/core/other#espn_nhl_league_root) | [`espn_nhl_league_root`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_league_root.html) |
+| [`espn_nhl_league_notes`](reference/core/league#espn_nhl_league_notes) | [`espn_nhl_league_notes`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_league_notes.html) |
+| [`espn_nhl_league_root`](reference/core/league#espn_nhl_league_root) | [`espn_nhl_league_root`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_league_root.html) |
 | [`espn_nhl_news`](reference/site/other#espn_nhl_news) | [`espn_nhl_news`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_news.html) |
 | [`espn_nhl_pbp`](reference/additional/espn#espn_nhl_pbp) | [`espn_nhl_pbp`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_pbp.html) |
 | [`espn_nhl_player_awards`](reference/core/player#espn_nhl_player_awards) | [`espn_nhl_player_awards`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_player_awards.html) |
-| [`espn_nhl_player_bio`](reference/site/other#espn_nhl_player_bio) | [`espn_nhl_player_bio`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_player_bio.html) |
+| [`espn_nhl_player_bio`](reference/web#espn_nhl_player_bio) | [`espn_nhl_player_bio`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_player_bio.html) |
 | [`espn_nhl_player_career_stats`](reference/core/player#espn_nhl_player_career_stats) | [`espn_nhl_player_career_stats`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_player_career_stats.html) |
 | [`espn_nhl_player_contracts`](reference/core/player#espn_nhl_player_contracts) | [`espn_nhl_player_contracts`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_player_contracts.html) |
 | [`espn_nhl_player_core`](reference/core/player#espn_nhl_player_core) | [`espn_nhl_player_core`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_player_core.html) |

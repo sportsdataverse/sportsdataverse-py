@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # UEFA Champions League — ESPN site API (v2)
 
-`sportsdataverse.soccer.ucl` — 24 endpoints.
+`sportsdataverse.soccer.ucl` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_ucl_scoreboard](site/other.md#espn_ucl_scoreboard) | Scoreboard. |
 | [espn_ucl_summary](site/other.md#espn_ucl_summary) | Summary. |
-| [espn_ucl_calendar](site/other.md#espn_ucl_calendar) | Calendar. |
+| [espn_ucl_calendar](site/other.md#espn_ucl_calendar) | Deprecated, removed in 0.4.0; use `espn_ucl_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_ucl_news](site/other.md#espn_ucl_news) | News. |
 | [espn_ucl_injuries](site/other.md#espn_ucl_injuries) | Injuries. |
 | [espn_ucl_transactions](site/other.md#espn_ucl_transactions) | Transactions. |
 | [espn_ucl_conferences](site/other.md#espn_ucl_conferences) | Conferences. |
 | [espn_ucl_statistics_league](site/other.md#espn_ucl_statistics_league) | Statistics league. |
 | [espn_ucl_draft](site/other.md#espn_ucl_draft) | Draft. |
-| [espn_ucl_player_info](site/other.md#espn_ucl_player_info) | Athlete info. |
-| [espn_ucl_player_bio](site/other.md#espn_ucl_player_bio) | Athlete bio. |
+| [espn_ucl_player_info](site/other.md#espn_ucl_player_info) | Deprecated, removed in 0.4.0; use `espn_ucl_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_ucl_player_news](site/other.md#espn_ucl_player_news) | Deprecated, removed in 0.4.0; use `espn_ucl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_ucl_standings](site/other.md#espn_ucl_standings) | Standings. |

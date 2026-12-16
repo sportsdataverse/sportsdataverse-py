@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # FIFA World Cup — ESPN site API (v2)
 
-`sportsdataverse.soccer.wc` — 24 endpoints.
+`sportsdataverse.soccer.wc` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_wc_scoreboard](site/other.md#espn_wc_scoreboard) | Scoreboard. |
 | [espn_wc_summary](site/other.md#espn_wc_summary) | Summary. |
-| [espn_wc_calendar](site/other.md#espn_wc_calendar) | Calendar. |
+| [espn_wc_calendar](site/other.md#espn_wc_calendar) | Deprecated, removed in 0.4.0; use `espn_wc_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_wc_news](site/other.md#espn_wc_news) | News. |
 | [espn_wc_injuries](site/other.md#espn_wc_injuries) | Injuries. |
 | [espn_wc_transactions](site/other.md#espn_wc_transactions) | Transactions. |
 | [espn_wc_conferences](site/other.md#espn_wc_conferences) | Conferences. |
 | [espn_wc_statistics_league](site/other.md#espn_wc_statistics_league) | Statistics league. |
 | [espn_wc_draft](site/other.md#espn_wc_draft) | Draft. |
-| [espn_wc_player_info](site/other.md#espn_wc_player_info) | Athlete info. |
-| [espn_wc_player_bio](site/other.md#espn_wc_player_bio) | Athlete bio. |
+| [espn_wc_player_info](site/other.md#espn_wc_player_info) | Deprecated, removed in 0.4.0; use `espn_wc_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_wc_player_news](site/other.md#espn_wc_player_news) | Deprecated, removed in 0.4.0; use `espn_wc_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_wc_standings](site/other.md#espn_wc_standings) | Standings. |
