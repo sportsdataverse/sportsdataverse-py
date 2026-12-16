@@ -16334,3 +16334,13 @@
   expected: kill
   note: >-
     A declined interference leaves the recovery alone.
+- id: cfb-team-codes-before-the-snap
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?:on\s+|Before the snap,\s+)?'
+  mutant: '(?:on\s+)?'
+  test: tests/cfb/test_cfb_team_codes.py -k "before-the-snap"
+  expected: kill
+  note: >-
+    The team comes after these three words, not after PENALTY.
