@@ -503,6 +503,28 @@ def _nfl_parse_recovery_abbrevs(text):
     return [_nfl_norm_abbr(m) for m in _NFL_RECOVERY_RE.findall(text or "")]
 
 
+def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
+    """Drop the second copies from the drives of the three games ESPN filed twice, and say how to sort the rest.
+
+    Returns the drives, less those made only of copies, and ``{play id: the id to sort it by}`` for the plays whose own
+    id isn't in game order. Every other game comes back untouched. Both lists are in ``nfl/data/refiled_plays.json``,
+    built by ``tools/build_nfl_refiled_plays.py``.
+
+    Raises:
+        ValueError: a listed play isn't in the game, so ESPN changed the feed and the list must be rebuilt.
+    """
+    path = _resource_files("sportsdataverse").joinpath("nfl/data/refiled_plays.json")
+    game = json.loads(path.read_text(encoding="utf-8"))["games"].get(str(game_id))
+    if game is None:
+        return drives, {}
+    drop, order = set(game["drop"]), {int(i): n for i, n in game["order"].items()}
+    gone = {*drop, *order} - {int(p["id"]) for drive in drives["previous"] for p in drive["plays"]}
+    if gone:
+        raise ValueError(f"{game_id}: {len(gone)} plays in {path.name} aren't in the game, e.g. {min(gone)}")
+    kept = [{**d, "plays": [p for p in d["plays"] if int(p["id"]) not in drop]} for d in drives["previous"]]
+    return {**drives, "previous": [d for d in kept if d["plays"]]}, order
+
+
 def _nfl_parse_penalty_team_side(row):
     """The penalized side from ``"PENALTY on CLV-S.Williams, ..."`` or ``"5 yard penalty on Denver."``."""
     text = row["text"] or ""
@@ -984,7 +1006,7 @@ def _end_of_game_row() -> pl.Expr:
 
 
 def _repair_espn_period(plays: pl.DataFrame) -> pl.DataFrame:
-    """Sort one game's ESPN plays by id and undo ESPN's out-of-place ``period.number`` (R832-10).
+    """Sort one game's ESPN plays by ``_order`` and undo ESPN's out-of-place ``period.number`` (R832-10).
 
     Before ``ESPN_PERIOD_REPAIR_BEFORE`` ESPN sometimes files a play under a later period than the
     plays on both sides of it while the clock keeps running down across all three (261022011's Q2
@@ -1008,7 +1030,7 @@ def _repair_espn_period(plays: pl.DataFrame) -> pl.DataFrame:
         & ~admin.shift(-1)
     ).fill_null(False)
     return (
-        plays.sort(pl.col("id").cast(pl.Int64), maintain_order=True)
+        plays.sort("_order", maintain_order=True)
         .with_columns(_secs=secs)
         .with_columns(pl.when(out_of_place).then(period.shift(1)).otherwise(period).alias("period.number"))
         .drop("_secs")
@@ -2056,6 +2078,9 @@ class NFLPlayProcess(object):
 
     def __helper_nfl_pbp_features(self, pbp_txt, init):
         pbp_txt["plays"] = pd.DataFrame()
+        order = {}
+        if getattr(self, "source", "espn") == "espn":  # another feed adapted to this shape numbers its own plays
+            pbp_txt["drives"], order = _drop_refiled_plays(pbp_txt["drives"], self.gameId)
         for key in pbp_txt.get("drives").keys():
             logging.debug(f"{self.gameId}: drives key - {key}")
             prev_drives = pd.json_normalize(
@@ -2191,6 +2216,7 @@ class NFLPlayProcess(object):
             )
             .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
             .unnest("clock.mm")
+            .with_columns(_order=pl.col("id").cast(pl.Int64).replace(order))
             .pipe(_repair_espn_period)
             .with_columns(
                 pl.col("clock.minutes").cast(pl.Int32),
@@ -2237,7 +2263,7 @@ class NFLPlayProcess(object):
         )
         # maintain_order: a play repeated under drives.current sorts after its
         # drives.previous copy, so keeping the last copy keeps the fresher one
-        pbp_txt["plays"] = pbp_txt["plays"].sort(by=["id", "start.adj_TimeSecsRem"], maintain_order=True)
+        pbp_txt["plays"] = pbp_txt["plays"].sort(by=["_order", "start.adj_TimeSecsRem"], maintain_order=True)
 
         # drop true duplicates only: the same play id again, or an identical copy
         # (same text and start state) on the next row
@@ -2279,7 +2305,7 @@ class NFLPlayProcess(object):
             )
         )
         pbp_txt["plays"] = pbp_txt["plays"].filter(pl.col("text_dupe") == False)
-        pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", 1)
+        pbp_txt["plays"] = pbp_txt["plays"].drop("_order").with_row_index("game_play_number", 1)
         home_names = tuple(init[f"homeTeam{k}"] for k in ("Abbrev", "Name", "Mascot", "NameAlt"))
         away_names = tuple(init[f"awayTeam{k}"] for k in ("Abbrev", "Name", "Mascot", "NameAlt"))
         timeout_side = pl.col("text").map_elements(
@@ -2901,7 +2927,7 @@ class NFLPlayProcess(object):
             * id, drive_id, game_id
             * down, ydstogo (distance), game_half, period
         """
-        play_df = play_df.sort(by=["id", "start.adj_TimeSecsRem"])
+        play_df = play_df.sort(by="game_play_number")
 
         play_df = play_df.unique(
             subset=["text", "id", "type.text", "start.down", "sequenceNumber"],

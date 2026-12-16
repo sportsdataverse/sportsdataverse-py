@@ -377,7 +377,7 @@ def _fallthrough_order(league: str, source: str, fallthrough: bool = True) -> tu
     return (source, *rest) + (("espn",) if source != "espn" else ())
 
 
-def _run_processor(league: str, espn_id: int, adapted: AdaptedGame):
+def _run_processor(league: str, espn_id: int, adapted: AdaptedGame, source: str = "espn"):
     cls, fetch = _processor_class(league)
     kwargs: dict[str, Any] = {"gameId": int(espn_id)}
     if adapted.participants is not None:
@@ -387,6 +387,7 @@ def _run_processor(league: str, espn_id: int, adapted: AdaptedGame):
     if adapted.odds_override is not None:
         kwargs["odds_override"] = adapted.odds_override
     proc = cls(**kwargs)
+    proc.source = source  # the NFL processor's list of plays ESPN filed twice is for ESPN's own summary
     getattr(proc, fetch)(summary=adapted.summary)  # summary= => _offline: no participants/roster/odds calls
     game = proc.run_processing_pipeline()
     return proc, game
@@ -517,7 +518,7 @@ def _process_game(
             # then the source's own odds (adapter-supplied), else the processor's 2.5 / 55.5 default
             adapted.odds_override = _odds_override_from_row(idmap_row)
         try:
-            proc, game = _run_processor(league, espn_id, adapted)
+            proc, game = _run_processor(league, espn_id, adapted, src)
         except Exception as exc:
             attempts.append(Attempt(src, False, f"processor: {type(exc).__name__}: {exc}", time.perf_counter() - t0))
             continue

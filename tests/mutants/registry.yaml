@@ -15834,3 +15834,33 @@
   expected: kill
   note: >-
     A touchdown in the next quarter under an unchanged score is another touchdown.
+- id: nfl-refiled-order
+  group: nfl-refiled-plays
+  finding: lane-B-nfl-filed-twice
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.cast(pl.Int64).replace(order))'
+  mutant: '.cast(pl.Int64))'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    A play filed only under an ESPN number sorts by its league number.
+- id: nfl-refiled-espn-only
+  group: nfl-refiled-plays
+  finding: lane-B-nfl-filed-twice
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'if getattr(self, "source", "espn") == "espn":'
+  mutant: 'if True:'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    Another feed's play numbers aren't in the list.
+- id: nfl-refiled-drives
+  group: nfl-refiled-plays
+  finding: lane-B-nfl-filed-twice
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '"previous": [d for d in kept if d["plays"]]}'
+  mutant: '"previous": kept}'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    A drive made only of copies goes.
