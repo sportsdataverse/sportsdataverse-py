@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import polars as pl
 
-from sportsdataverse.cfb.cfb_pbp import _PENALTY_NEGATED_TEXT, _resolve_team_side, _squash_team, _team_candidates
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_NEGATED_TEXT, _squash_team, _token_side
 
 #: The text the features read: the ruling, not the original call a reversed review reprints after it.
 _RULING = (
@@ -223,8 +223,7 @@ def _yards_to_endzone(row: dict) -> int | None:
         return None
     if yd == 50:
         return 50
-    home, away, home_alias, away_alias = _team_candidates(row)
-    side = _resolve_team_side(_squash_team(tok), home, away, home_alias, away_alias)
+    side = _token_side(_squash_team(tok), row)
     if side is None:
         return None
     offense_side = (side == "home") == (offense == row["homeTeamId"])

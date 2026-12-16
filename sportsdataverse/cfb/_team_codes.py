@@ -106,3 +106,32 @@ FEED_TEAM_CODES: dict[str, tuple[str, ...]] = {
     "VIRGINIA": ("VA", "VIRG"),
     "VIRGINIATECH": ("VA",),
 }
+
+#: Codes the loose match gives to the opponent: "OSU" is a letter subsequence of HOUSTONCOUGARS, "TEXTC" starts with TEX.
+EXACT_TEAM_CODES: dict[str, tuple[str, ...]] = {
+    "ARKANSASPINEBLUFF": ("ARKPB",),
+    "ARKANSASSTATE": ("ASU",),
+    "FLORIDA": ("UFL",),
+    "FLORIDAATLANTIC": ("FLATL",),
+    "FLORIDAINTERNATIONAL": ("FLAIN",),
+    "FLORIDAINTL": ("FLAIN",),
+    "FLORIDASTATE": ("FLAST",),
+    "GEORGIASTATE": ("GSU",),
+    "ILLINOISSTATE": ("ILLST", "ISU"),
+    "INDIANASTATE": ("INDST",),
+    "LOUISIANAMONROE": ("LAMON",),
+    "MICHIGAN": ("UOM",),
+    "MISSISSIPPISTATE": ("MISST",),
+    "MURRAYSTATE": ("MSU",),
+    "OKLAHOMASTATE": ("OSU",),
+    "OREGONSTATE": ("OSU",),
+    "TENNESSEE": ("UTK",),
+    "TENNESSEEMARTIN": ("TENNMARTIN",),
+    "TENNESSEETECH": ("TTU",),
+    "TEXASAM": ("TEXAM",),
+    "TEXASTECH": ("TEXTC",),
+    "ULMONROE": ("LAMON",),
+    "UTMARTIN": ("TENNMARTIN",),
+    "UTSA": ("TEXSA",),
+    "UTSANANTONIO": ("TEXSA",),
+}
