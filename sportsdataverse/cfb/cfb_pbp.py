@@ -917,6 +917,7 @@ xpass_model.load_model(xpass_model_file)
 
 from sportsdataverse.cfb.model_cards import card_features as _card_features
 from sportsdataverse.cfb._refiled_plays import drop_refiled_plays as _drop_refiled_plays
+from sportsdataverse.cfb._team_codes import FEED_TEAM_CODES as _FEED_TEAM_CODES
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
     infer_second_possession as _infer_second,
@@ -2146,7 +2147,10 @@ def _timeout_team_side(row) -> str | None:
     skeleton, derived initialism against both teams' abbreviation / location / name) and charged
     only to a strict winner; a tie stays unmatched.
     """
-    return _resolve_team_side(_squash_team(row["_timeout_token"]), *_team_candidates(row))
+    tok = _squash_team(row["_timeout_token"])
+    if any(tok in _FEED_TEAM_CODES.get(_squash_team(row[k]), ()) for k in ("homeTeamName", "awayTeamName")):
+        return None
+    return _resolve_team_side(tok, *_team_candidates(row))
 
 
 def _timeout_team_match_len(names) -> pl.Expr:
@@ -2228,6 +2232,7 @@ def _team_alias_initialisms(name):
         out.extend([initials, initials + "U", "U" + initials])
     if alias := _FEED_TEAM_ALIASES.get(_squash_team(name)):
         out.append(alias)
+    out.extend(_FEED_TEAM_CODES.get(_squash_team(name), ()))
     return out
 
 
