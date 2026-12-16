@@ -73,13 +73,6 @@ def test_a_play_with_one_foul_keeps_its_row():
             "Unsportsmanlike Conduct, 10 yards, enforced between downs.",
             [("TB", 41), ("TB", 10)],
         ),
-        # 401547417: the foul before the reversal does not stand
-        (
-            "PENALTY on GB-S.Toure, Illegal Shift, 5 yards, enforced at GB 25 - No Play. The Replay Official reviewed "
-            "the pass completion ruling, and the play was REVERSED. (Shotgun) J.Love pass incomplete short middle to "
-            "S.Toure (T.Flowers). Penalty on GB-S.Toure, Illegal Shift, declined.",
-            [],
-        ),
         # a clause broken over lines, one yard, and yards given only in the foul's name (4011280544057)
         (
             "PENALTY on CAR-R.Manning, Holding,\r\n1 yard, enforced at CAR 1.\r\nPenalty on CAR-B, declined.",
@@ -90,7 +83,6 @@ def test_a_play_with_one_foul_keeps_its_row():
             [("SEA", 11)],
         ),
         ("PENALTY on NO-A.Prentice, Offensive Holding, offsetting, enforced at NO 24 - No Play.", []),
-        (None, []),
     ],
 )
 def test_the_fouls_a_text_enforces(text, fouls):
@@ -109,6 +101,7 @@ def _play(text: str, **columns) -> pl.DataFrame:
         "penalty_yards_signed": 10,
         "EPA_penalty": -0.8,
         "penalty_1st_conv": True,
+        "end.down": 2,
         "def_pos_team": 34,
         "homeTeamId": 34,
         "awayTeamId": 30,
@@ -144,10 +137,12 @@ def test_a_play_that_enforces_nothing_gives_no_row():
         ("PENALTY on JAC-A, Holding, 10 yards, enforced at HST 40.", [(30, 10)]),
         ("PENALTY on JAC-A, Holding, 5 yards, enforced at HST 40.", [(30, 5)]),
         ("PENALTY on HST-B, Offside, 5 yards, enforced at HST 40.", [(34, 5)]),
+        # 401547417: retold as declined
+        ("J.Love pass incomplete. Penalty on JAC-A, Holding, declined.", []),
     ],
 )
 def test_a_lone_foul_counts_only_if_it_survives_the_reversal(after, rows):
-    text = f"PENALTY on JAC-A, Holding, 10 yards, enforced at HST 40. The play was REVERSED. {after}"
+    text = f"PENALTY on JAC-A, Holding, 10 yards, enforced at HST 40.\r\nThe play was REVERSED. {after}"
     fouls = _nfl_enforced_fouls(_play(text, penalty_declined=False))
     assert fouls.select("penalized_team", "penalty_yards_signed").rows() == rows
 
@@ -186,7 +181,14 @@ def test_a_play_without_text_keeps_its_row():
     assert _nfl_enforced_fouls(play).equals(play)
 
 
-@pytest.mark.parametrize("after, first_down", [("B.Favre pass incomplete.", False), (None, True)])
+@pytest.mark.parametrize(
+    "after, first_down",
+    [
+        ("B.Favre pass incomplete.", False),
+        (None, True),
+        ("PENALTY on JAC-A, Holding, 25 yards, enforced at HST 40 - No Play.", False),
+    ],
+)
 def test_a_reversed_foul_gives_no_first_down(after, first_down):
     """251113011: the box must not credit a first down to a foul it no longer counts."""
     foul = "PENALTY on HST-B, Defensive Pass Interference, 25 yards, enforced at HST 40 - No Play."
@@ -200,3 +202,13 @@ def test_a_reversed_foul_gives_no_first_down(after, first_down):
         penalty_no_play=pl.lit(True),
     )
     assert play.select(_nfl_penalty_first_down()).item() is first_down
+
+
+@pytest.mark.parametrize("end_down, stands", [(1, True), (4, False), (None, False)])
+def test_a_text_cut_off_at_256_characters_goes_by_the_next_down(end_down, stands):
+    """3210280093564 (2012): the retelling stops before it reaches the foul; ESPN and nflverse count it."""
+    told = "PENALTY on HST-B, Defensive Offside, 5 yards, enforced at HST 49 - No Play. The play was REVERSED. "
+    text = told.rjust(200, "x") + "B.Gabbert pass deep right to J.Blackmon".ljust(56, "x")
+    play = _play(text, penalty_declined=False).with_columns(pl.lit(end_down, pl.Int64).alias("end.down"))
+    assert len(text) == 256 and _nfl_enforced_fouls(play).height == stands
+    assert _nfl_enforced_fouls(play.with_columns(text=pl.col("text") + "x")).height == 0
