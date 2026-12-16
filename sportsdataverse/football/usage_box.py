@@ -182,7 +182,8 @@ def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     schema = {"distance": pl.Int64(), "rate": pl.Float64(), "n": pl.Int64()}
     if plays.height == 0:
         return pl.DataFrame(schema=schema)
-    third = _third_downs(_standing_scrimmage(plays))
+    # without fg_made no drive points are read, so a scrimmage-only corpus is fine here
+    third = _third_downs(_standing_scrimmage(plays.drop("fg_made", strict=False)))
     if third.height == 0:
         return pl.DataFrame(schema=schema)
     g = (
