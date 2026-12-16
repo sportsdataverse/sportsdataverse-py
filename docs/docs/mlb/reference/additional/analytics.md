@@ -670,6 +670,7 @@ How the winner won it, for one or many MLB games: edges in runs, the moment, inn
 | `periods_agree` | Boolean | True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose plays end on another score. |
 | `n_periods` | Int64 | Periods played, overtimes included. |
 | `overtime` | Boolean | True when the game went past regulation. |
+| `pbp_partial` | Boolean | True when the game is told on plays that stop short of its final (college football given the schedule's finals), so the final is the schedule's and the other frames cover only the plays there are; false otherwise. |
 
 `edges`:
 
