@@ -592,7 +592,7 @@ def _nfl_run_again_ep() -> pl.Expr:
     It is run again from where the foul puts it, so it starts and ends at the value of another one: a kickoff row's
     ``EP_start_touchback``, else 0.92 for the team trying or receiving. On the rows ESPN typed "Penalty" the spot tells
     the two apart (a try starts inside the 50), and the kicker has the ball. nflverse's ``epa`` is within 0.14 of 0 on
-    all 380 such plays of 2002-2026. Three of those rows carry a down (4008746013587, 4017728511290, 2811090341686).
+    all 380 such plays of 2008-2026. Three of those rows carry a down (4008746013587, 4017728511290, 2811090341686).
     """
     down = pl.col("start.down").is_between(1, 4).fill_null(False)
     kickoff = pl.col("orig_play_type").is_in(kickoff_vec).fill_null(False)
