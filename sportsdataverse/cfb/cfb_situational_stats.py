@@ -129,7 +129,9 @@ def create_situational_stats(
 
     Args:
         frame (pl.DataFrame): the enriched plays frame from
-            :meth:`CFBPlayProcess.run_processing_pipeline` (``plays_frame``).
+            :meth:`CFBPlayProcess.run_processing_pipeline` (``plays_frame``), or the
+            NFL processor's. An NFL frame must keep its ``play_type_nfl`` column:
+            without it the penalties are counted by the college rule.
         home_id: ESPN home team id.
         away_id: ESPN away team id.
         window_expr: optional polars filter expression windowing the

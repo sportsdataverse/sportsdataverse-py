@@ -11,7 +11,12 @@ import pytest
 
 from sportsdataverse.cfb.cfb_situational_stats import create_situational_stats
 from sportsdataverse.nfl import NFLPlayProcess
-from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls, _nfl_fouls_in_text, _nfl_penalty_first_down
+from sportsdataverse.nfl.nfl_pbp import (
+    _nfl_enforced_fouls,
+    _nfl_fouls_in_text,
+    _nfl_parse_penalty_team_side,
+    _nfl_penalty_first_down,
+)
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -212,3 +217,30 @@ def test_a_text_cut_off_at_256_characters_goes_by_the_next_down(end_down, stands
     play = _play(text, penalty_declined=False).with_columns(pl.lit(end_down, pl.Int64).alias("end.down"))
     assert len(text) == 256 and _nfl_enforced_fouls(play).height == stands
     assert _nfl_enforced_fouls(play.with_columns(text=pl.col("text") + "x")).height == 0
+
+
+@pytest.mark.parametrize(
+    "text, home, away, side",
+    [
+        ("5 yard penalty on Miami.", "DEN", "MIA", "away"),
+        ("15 yard penalty on Denver.", "DEN", "MIA", "home"),
+        ("10 yard penalty on Giants.", "NYJ", "NYG", "away"),
+        ("10 yard penalty on San Diego.", "SD", "OAK", "home"),
+        ("10 yard penalty on St. Louis.", "SEA", "STL", "away"),
+        ("5 yard penalty on Jax.", "JAX", "IND", "home"),
+    ],
+)
+def test_the_2002_to_2004_texts_name_the_team(text, home, away, side):
+    assert _nfl_parse_penalty_team_side({"text": text, "homeTeamAbbrev": home, "awayTeamAbbrev": away}) == side
+
+
+def test_a_2002_game_charges_each_foul_to_the_team_its_text_names():
+    """221013007, MIA @ DEN: "5 yard penalty on Miami." went to Denver."""
+    plays, box = _process(221013007)
+    named = plays.filter(pl.col("penalty_flag").fill_null(False)).select(
+        "penalized_team", team=pl.col("text").str.extract(r"penalty on (\w+)")
+    )
+    assert named.height > 5
+    assert set(named.rows()) == {(15, "Miami"), (7, "Denver")}
+    ours = {r["pos_team"]: r["penalties"] for r in box["team"]}
+    assert ours == dict(named.group_by("penalized_team").len().rows())

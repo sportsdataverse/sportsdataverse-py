@@ -15724,3 +15724,23 @@
   expected: kill
   note: >-
     A college game served by Fox gets the NFL's penalty rule.
+- id: nfl-penalty-team-by-name
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '_NFL_PENALTY_ON_NAME_RE.search(text) or _NFL_PENALTY_ON_RE.search(text)'
+  mutant: '_NFL_PENALTY_ON_RE.search(text)'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    The 2002-2004 fouls, which name the team, go to the other side.
+- id: cfb-penalty-enforced-cbs-accepted
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'yards?,? accepted\b"'
+  mutant: 'yards?, accepted\b"'
+  test: tests/cfb/test_cfb_text_features.py
+  expected: kill
+  note: >-
+    CBS's "2 yards accepted" beside a declined foul is not counted.

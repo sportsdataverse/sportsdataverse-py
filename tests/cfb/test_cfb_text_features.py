@@ -386,6 +386,13 @@ _SIGN_COLS = ["id", "penalty_flag", "yds_penalty", "penalty_yards_signed", "pena
 # (text, enforced): 2014-24 lists the enforced foul first; a review note repeats a declined foul; an offsetting
 # foul states its own yardage; "10 yards after the change of possession".
 _ENFORCEMENT_FORMS = [
+    # CBS: no comma before "accepted" / "declined"
+    (
+        "Pass incomplete. PENALTY on UTEP-D.Thompson Defensive Pass Interference 1 yards declined. PENALTY on "
+        "UTEP-J.Wilson Defensive Holding 2 yards accepted. No Play.",
+        True,
+    ),
+    ("Pass incomplete. PENALTY on UTEP-D.Thompson Defensive Pass Interference 1 yards declined.", False),
     (
         "Wolford, J pass incomplete to Dortch, G, PENALTY GT pass interference (Austin, Law.) 15 yards to the GT6, "
         "1ST DOWN WF, NO PLAY, PENALTY GT roughing passer declined.",

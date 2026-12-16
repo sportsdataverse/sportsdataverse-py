@@ -593,12 +593,13 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
 
 #: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
 #: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding", and
-#: the Fox adapter's "10 yards, accepted" (no ESPN season writes it). A "penalty 0 yard" foul counts only when the
-#: text says "accepted": without it, it is half of an offsetting pair whose "off-setting" the feed cut off.
+#: Fox's "10 yards, accepted" and CBS's "2 yards accepted" (ESPN writes neither beside a declined foul). A
+#: "penalty 0 yard" foul counts only when the text says "accepted": without it, it is half of an offsetting pair whose
+#: "off-setting" the feed cut off.
 _PENALTY_ENFORCED_RE = (
     r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after the)\b|\(-?\d{1,3} yards?\)"
     r"|\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b|\bpenalty 0 (?:yards?|yds?)\b[^,]*\baccepted\b"
-    r"|\b\d{1,3} yards?, accepted\b"
+    r"|\b\d{1,3} yards?,? accepted\b"
 )
 #: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
 _PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty \d{1,3} (?:yards?|yds?)\b[^,]*\baccepted\b"
