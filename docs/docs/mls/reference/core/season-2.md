@@ -1,7 +1,7 @@
 ---
 title: "MLS — ESPN core API (v2) — Season: powerindex–awards"
 sidebar_label: "Season: powerindex–awards"
-sidebar_position: 5
+sidebar_position: 6
 description: "MLS — ESPN core API (v2) — Season: powerindex–awards — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

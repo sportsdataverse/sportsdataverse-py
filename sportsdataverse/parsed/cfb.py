@@ -69,6 +69,7 @@ from sportsdataverse.cfb import espn_cfb_groups as _raw_espn_cfb_groups
 from sportsdataverse.cfb import espn_cfb_injuries as _raw_espn_cfb_injuries
 from sportsdataverse.cfb import espn_cfb_leaders as _raw_espn_cfb_leaders
 from sportsdataverse.cfb import espn_cfb_leaders_core as _raw_espn_cfb_leaders_core
+from sportsdataverse.cfb import espn_cfb_league_calendar as _raw_espn_cfb_league_calendar
 from sportsdataverse.cfb import espn_cfb_league_notes as _raw_espn_cfb_league_notes
 from sportsdataverse.cfb import espn_cfb_league_root as _raw_espn_cfb_league_root
 from sportsdataverse.cfb import espn_cfb_news as _raw_espn_cfb_news
@@ -103,6 +104,7 @@ from sportsdataverse.cfb import espn_cfb_season_awards as _raw_espn_cfb_season_a
 from sportsdataverse.cfb import espn_cfb_season_coaches as _raw_espn_cfb_season_coaches
 from sportsdataverse.cfb import espn_cfb_season_draft as _raw_espn_cfb_season_draft
 from sportsdataverse.cfb import espn_cfb_season_draft_round_picks as _raw_espn_cfb_season_draft_round_picks
+from sportsdataverse.cfb import espn_cfb_season_draft_rounds as _raw_espn_cfb_season_draft_rounds
 from sportsdataverse.cfb import espn_cfb_season_freeagents as _raw_espn_cfb_season_freeagents
 from sportsdataverse.cfb import espn_cfb_season_group as _raw_espn_cfb_season_group
 from sportsdataverse.cfb import espn_cfb_season_group_children as _raw_espn_cfb_season_group_children
@@ -436,19 +438,31 @@ from sportsdataverse.cfb import helper_cfb_team_items as helper_cfb_team_items  
 from sportsdataverse.cfb import load_cfb_adjusted_breakdowns as load_cfb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_defensive as load_cfb_adv_defensive  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_defensive_players as load_cfb_adv_defensive_players  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_drive_scripting as load_cfb_adv_drive_scripting  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_drives as load_cfb_adv_drives  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_passing as load_cfb_adv_passing  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_player_usage as load_cfb_adv_player_usage  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_position_group_tackles as load_cfb_adv_position_group_tackles  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_position_group_usage as load_cfb_adv_position_group_usage  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_receiving as load_cfb_adv_receiving  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_rushing as load_cfb_adv_rushing  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_situational as load_cfb_adv_situational  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_specialists as load_cfb_adv_specialists  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_st_blocks as load_cfb_adv_st_blocks  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_st_kickers as load_cfb_adv_st_kickers  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_st_punters as load_cfb_adv_st_punters  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_st_returners as load_cfb_adv_st_returners  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_st_team as load_cfb_adv_st_team  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_tackles as load_cfb_adv_tackles  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_team as load_cfb_adv_team  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_team_gamelog as load_cfb_adv_team_gamelog  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adv_team_usage as load_cfb_adv_team_usage  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_turnover as load_cfb_adv_turnover  # noqa: F401
 from sportsdataverse.cfb import load_cfb_betting as load_cfb_betting  # noqa: F401
 from sportsdataverse.cfb import load_cfb_betting_lines as load_cfb_betting_lines  # noqa: F401
 from sportsdataverse.cfb import load_cfb_coach_careers as load_cfb_coach_careers  # noqa: F401
 from sportsdataverse.cfb import load_cfb_coach_tendencies as load_cfb_coach_tendencies  # noqa: F401
+from sportsdataverse.cfb import load_cfb_defense_vs_position as load_cfb_defense_vs_position  # noqa: F401
 from sportsdataverse.cfb import load_cfb_drives as load_cfb_drives  # noqa: F401
 from sportsdataverse.cfb import load_cfb_fpi_weekly as load_cfb_fpi_weekly  # noqa: F401
 from sportsdataverse.cfb import load_cfb_game_rosters as load_cfb_game_rosters  # noqa: F401
@@ -456,7 +470,9 @@ from sportsdataverse.cfb import load_cfb_group_aliases as load_cfb_group_aliases
 from sportsdataverse.cfb import load_cfb_group_seasons as load_cfb_group_seasons  # noqa: F401
 from sportsdataverse.cfb import load_cfb_groups as load_cfb_groups  # noqa: F401
 from sportsdataverse.cfb import load_cfb_injuries as load_cfb_injuries  # noqa: F401
+from sportsdataverse.cfb import load_cfb_league_averages as load_cfb_league_averages  # noqa: F401
 from sportsdataverse.cfb import load_cfb_linescores as load_cfb_linescores  # noqa: F401
+from sportsdataverse.cfb import load_cfb_metric_curves as load_cfb_metric_curves  # noqa: F401
 from sportsdataverse.cfb import load_cfb_model_pbp as load_cfb_model_pbp  # noqa: F401
 from sportsdataverse.cfb import load_cfb_passing as load_cfb_passing  # noqa: F401
 from sportsdataverse.cfb import load_cfb_pbp as load_cfb_pbp  # noqa: F401
@@ -467,6 +483,8 @@ from sportsdataverse.cfb import load_cfb_player_aliases as load_cfb_player_alias
 from sportsdataverse.cfb import load_cfb_player_box as load_cfb_player_box  # noqa: F401
 from sportsdataverse.cfb import load_cfb_player_war as load_cfb_player_war  # noqa: F401
 from sportsdataverse.cfb import load_cfb_players_crosswalk as load_cfb_players_crosswalk  # noqa: F401
+from sportsdataverse.cfb import load_cfb_poll_analytics as load_cfb_poll_analytics  # noqa: F401
+from sportsdataverse.cfb import load_cfb_poll_week_summary as load_cfb_poll_week_summary  # noqa: F401
 from sportsdataverse.cfb import load_cfb_power_index as load_cfb_power_index  # noqa: F401
 from sportsdataverse.cfb import load_cfb_ratings as load_cfb_ratings  # noqa: F401
 from sportsdataverse.cfb import load_cfb_ratings_weekly as load_cfb_ratings_weekly  # noqa: F401
@@ -474,6 +492,7 @@ from sportsdataverse.cfb import load_cfb_receiving as load_cfb_receiving  # noqa
 from sportsdataverse.cfb import load_cfb_recruiting_proj as load_cfb_recruiting_proj  # noqa: F401
 from sportsdataverse.cfb import load_cfb_recruits as load_cfb_recruits  # noqa: F401
 from sportsdataverse.cfb import load_cfb_returning_production as load_cfb_returning_production  # noqa: F401
+from sportsdataverse.cfb import load_cfb_rolling_windows as load_cfb_rolling_windows  # noqa: F401
 from sportsdataverse.cfb import load_cfb_rosters as load_cfb_rosters  # noqa: F401
 from sportsdataverse.cfb import load_cfb_rosters_cfbd as load_cfb_rosters_cfbd  # noqa: F401
 from sportsdataverse.cfb import load_cfb_rosters_crosswalk as load_cfb_rosters_crosswalk  # noqa: F401
@@ -486,6 +505,7 @@ from sportsdataverse.cfb import load_cfb_team_aliases as load_cfb_team_aliases  
 from sportsdataverse.cfb import load_cfb_team_box as load_cfb_team_box  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_group_seasons as load_cfb_team_group_seasons  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_info as load_cfb_team_info  # noqa: F401
+from sportsdataverse.cfb import load_cfb_team_opponent_splits as load_cfb_team_opponent_splits  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_portal as load_cfb_team_portal  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_summaries as load_cfb_team_summaries  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_summaries_weekly as load_cfb_team_summaries_weekly  # noqa: F401
@@ -655,6 +675,7 @@ __all__ = [
     "espn_cfb_injuries",
     "espn_cfb_leaders",
     "espn_cfb_leaders_core",
+    "espn_cfb_league_calendar",
     "espn_cfb_league_notes",
     "espn_cfb_league_root",
     "espn_cfb_news",
@@ -692,6 +713,7 @@ __all__ = [
     "espn_cfb_season_coaches",
     "espn_cfb_season_draft",
     "espn_cfb_season_draft_round_picks",
+    "espn_cfb_season_draft_rounds",
     "espn_cfb_season_freeagents",
     "espn_cfb_season_group",
     "espn_cfb_season_group_children",
@@ -782,19 +804,31 @@ __all__ = [
     "load_cfb_adjusted_breakdowns",
     "load_cfb_adv_defensive",
     "load_cfb_adv_defensive_players",
+    "load_cfb_adv_drive_scripting",
     "load_cfb_adv_drives",
     "load_cfb_adv_passing",
+    "load_cfb_adv_player_usage",
+    "load_cfb_adv_position_group_tackles",
+    "load_cfb_adv_position_group_usage",
     "load_cfb_adv_receiving",
     "load_cfb_adv_rushing",
     "load_cfb_adv_situational",
     "load_cfb_adv_specialists",
+    "load_cfb_adv_st_blocks",
+    "load_cfb_adv_st_kickers",
+    "load_cfb_adv_st_punters",
+    "load_cfb_adv_st_returners",
+    "load_cfb_adv_st_team",
+    "load_cfb_adv_tackles",
     "load_cfb_adv_team",
     "load_cfb_adv_team_gamelog",
+    "load_cfb_adv_team_usage",
     "load_cfb_adv_turnover",
     "load_cfb_betting",
     "load_cfb_betting_lines",
     "load_cfb_coach_careers",
     "load_cfb_coach_tendencies",
+    "load_cfb_defense_vs_position",
     "load_cfb_drives",
     "load_cfb_fpi_weekly",
     "load_cfb_game_rosters",
@@ -802,7 +836,9 @@ __all__ = [
     "load_cfb_group_seasons",
     "load_cfb_groups",
     "load_cfb_injuries",
+    "load_cfb_league_averages",
     "load_cfb_linescores",
+    "load_cfb_metric_curves",
     "load_cfb_model_pbp",
     "load_cfb_passing",
     "load_cfb_pbp",
@@ -813,6 +849,8 @@ __all__ = [
     "load_cfb_player_box",
     "load_cfb_player_war",
     "load_cfb_players_crosswalk",
+    "load_cfb_poll_analytics",
+    "load_cfb_poll_week_summary",
     "load_cfb_power_index",
     "load_cfb_ratings",
     "load_cfb_ratings_weekly",
@@ -820,6 +858,7 @@ __all__ = [
     "load_cfb_recruiting_proj",
     "load_cfb_recruits",
     "load_cfb_returning_production",
+    "load_cfb_rolling_windows",
     "load_cfb_rosters",
     "load_cfb_rosters_cfbd",
     "load_cfb_rosters_crosswalk",
@@ -832,6 +871,7 @@ __all__ = [
     "load_cfb_team_box",
     "load_cfb_team_group_seasons",
     "load_cfb_team_info",
+    "load_cfb_team_opponent_splits",
     "load_cfb_team_portal",
     "load_cfb_team_summaries",
     "load_cfb_team_summaries_weekly",
@@ -1676,6 +1716,20 @@ def espn_cfb_leaders_core(*args, **kwargs):
     return _raw_espn_cfb_leaders_core(*args, **kwargs)
 
 
+def espn_cfb_league_calendar(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``cfb.espn_cfb_league_calendar``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.cfb.espn_cfb_league_calendar` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.cfb.espn_cfb_league_calendar` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_cfb_league_calendar(*args, **kwargs)
+
+
 def espn_cfb_league_notes(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``cfb.espn_cfb_league_notes``).
 
@@ -2150,6 +2204,20 @@ def espn_cfb_season_draft_round_picks(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_espn_cfb_season_draft_round_picks(*args, **kwargs)
+
+
+def espn_cfb_season_draft_rounds(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``cfb.espn_cfb_season_draft_rounds``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.cfb.espn_cfb_season_draft_rounds` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.cfb.espn_cfb_season_draft_rounds` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_cfb_season_draft_rounds(*args, **kwargs)
 
 
 def espn_cfb_season_freeagents(*args, **kwargs):

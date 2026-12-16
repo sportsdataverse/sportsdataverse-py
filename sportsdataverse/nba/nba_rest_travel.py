@@ -46,6 +46,7 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse.nba.nba_neutral_site import BUBBLES, nba_neutral_site_games
+from sportsdataverse.venues.geo import _haversine_km
 
 __all__: list[str] = []
 
@@ -103,7 +104,6 @@ _SITE_SCHEMA: dict[str, pl.DataType] = {
     "elev_source": pl.Utf8(),
 }
 _LEAGUE = {"00": "nba", "10": "wnba"}
-_EARTH_KM = 6371.0
 
 #: :func:`team_game_rest_travel` output, one row per team and game.
 TEAM_GAME_SCHEMA: dict[str, pl.DataType] = {
@@ -186,13 +186,6 @@ def _place_games(games: pl.DataFrame, league_id: str) -> pl.DataFrame:
             ),
         )
     )
-
-
-def _haversine_km(lat1: pl.Expr, lon1: pl.Expr, lat2: pl.Expr, lon2: pl.Expr) -> pl.Expr:
-    """Great-circle distance in km between two latitude / longitude points (degrees)."""
-    p1, p2 = lat1.radians(), lat2.radians()
-    a = ((p2 - p1) / 2).sin() ** 2 + p1.cos() * p2.cos() * ((lon2.radians() - lon1.radians()) / 2).sin() ** 2
-    return 2 * _EARTH_KM * a.sqrt().arcsin()
 
 
 def team_game_rest_travel(games: pl.DataFrame, league_id: str = "00") -> pl.DataFrame:

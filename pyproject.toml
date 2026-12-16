@@ -520,6 +520,8 @@ files = [
     "sportsdataverse/_rds.py",
     "sportsdataverse/release.py",
     "sportsdataverse/espn_snapshots.py",
+    "sportsdataverse/espn_daily_snapshots.py",
+    "sportsdataverse/yahoo_snapshots.py",
     "sportsdataverse/_common/__init__.py",
     "sportsdataverse/_common/league_context.py",
     "sportsdataverse/_common/rate_gates.py",
@@ -614,6 +616,8 @@ files = [
     "sportsdataverse/nfl/nfl_team_week_profile.py",
     "sportsdataverse/nfl/nfl_participant_slots.py",
     "sportsdataverse/nfl/nfl_text_flags.py",
+    "sportsdataverse/nfl/nfl_tag_loaders.py",
+    "sportsdataverse/nfl/nfl_adv_loaders.py",
     "sportsdataverse/football/possession_flags.py",
     "sportsdataverse/football/play_flags.py",
     "sportsdataverse/cfb/cfb_alt_scramble_labels.py",
@@ -1159,7 +1163,14 @@ files = [
     "sdv_cli/app.py",
     "sdv_cli/commands.py",
     "sdv_cli/render.py",
+    "sdv_cli/emit.py",
+    "sdv_cli/library.py",
     # 4.4
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
+    # venue weather (ACC-2026-0121)
+    "sportsdataverse/venues/__init__.py",
+    "sportsdataverse/venues/_era5.py",
+    "sportsdataverse/venues/geo.py",
+    "sportsdataverse/venues/weather.py",
 ]

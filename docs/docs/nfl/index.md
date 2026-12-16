@@ -9,14 +9,14 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 125 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
 | [NFL.com Shield API](#nfl-com-shield-api) | `api.nfl.com` | 22 | WEB_DESKTOP bearer token |
 | [NFL Pro](#nfl-pro) | `pro.nfl.com` | 32 | none |
 | [Sleeper fantasy API](#sleeper-fantasy-api) | `api.sleeper.app` | 15 | none |
 | [PFF Developer API](#pff-developer-api) | `api.pff.com` | 68 | API key (SDV_PY_PFF_API_KEY) |
 | [PFF Premium Stats (LEGACY)](#pff-premium-stats-legacy) | `premium.pff.com` | 46 | cookie (legacy) |
 | [nflverse data releases](#nflverse-data-releases) | `github.com` | 48 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 24 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 56 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 187 | — |
 
@@ -24,9 +24,9 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 24 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 84 |
+| [ESPN site API (v2)](reference/site) | 23 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 86 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional/espn) | 7 |
@@ -74,7 +74,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 24 |
+| [sportsdataverse-data releases](reference/loaders) | 56 |
 
 ## Fox Sports API {#fox-sports-api}
 

@@ -1,0 +1,517 @@
+"""Scraping-domain checks (``tools/validation/checks/raw_capture.py``) on real captures.
+
+The fixture repo is built per test from real nfl-raw captures and the real
+nfl-raw ESPN crosswalk rows (provenance: ``fixtures/raw_captures/README.md``),
+committed into a throwaway git repo because the checks list captures with
+``git ls-tree``. Negative cases mutate those real files the way the defect they
+model would (a dropped key, a truncated file, a renamed capture).
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import gzip
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from tools.validation import cli
+from tools.validation.checks import raw_capture as rc
+from tools.validation.raw_repo import EMPTY_BLOB, RawRepo, load_schedule
+
+FIX = Path(__file__).parent / "fixtures" / "raw_captures"
+ESPN = "nfl/espn/raw/2026"
+AS_OF = dt.date(2026, 12, 16)  # the day after the newest completed fixture game (2026-12-15)
+COMPLETED = ["401873119", "401873120", "401873121", "401873122", "401873123"]
+
+pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="the raw checks list captures with git")
+
+
+#: Fixture repos are throwaway: keep the developer's global git config (hooks, signing) out of them.
+_HERMETIC = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env={**os.environ, **_HERMETIC})
+
+
+def _commit(repo: Path) -> None:
+    _git(repo, "add", "-A")
+    _git(repo, "-c", "user.name=fixture", "-c", "user.email=fixture@example.com", "commit", "-q", "-m", "test: fixture")
+
+
+def _rewrite(path: Path, fn) -> None:
+    data = json.loads(gzip.decompress(path.read_bytes()))
+    path.write_bytes(gzip.compress(json.dumps(fn(data)).encode()))
+
+
+@pytest.fixture
+def root(tmp_path: Path) -> Path:
+    """A checkouts root holding one committed copy of the fixture nfl-raw tree."""
+    repo = tmp_path / "checkouts" / "nfl-raw"
+    shutil.copytree(FIX / "nfl", repo / "nfl")
+    _git(repo, "init", "-q")
+    _commit(repo)
+    return tmp_path / "checkouts"
+
+
+def _config(tmp_path: Path, families: dict | None = None, **source) -> Path:
+    """The production nfl_raw entry, pointed at the fixture checkout."""
+    real = rc.load_config()
+    entry = {**real["sources"]["nfl_raw"], "checkout": "nfl-raw", **source}
+    entry["families"] = families or {"espn": real["sources"]["nfl_raw"]["families"]["espn"]}
+    path = tmp_path / "raw_sources.json"
+    path.write_text(json.dumps({"defaults": real["defaults"], "sources": {"nfl_fx": entry}}), encoding="utf-8")
+    return path
+
+
+def _run(root: Path, config: Path, baselines: Path, as_of: dt.date = AS_OF) -> list:
+    return rc.run_source("nfl_fx", root=root, as_of=as_of, config=config, baseline_dir=baselines)
+
+
+def _refresh(root: Path, config: Path, baselines: Path, **kw) -> int:
+    return rc.refresh("nfl_fx", root=root, config=config, baseline_dir=baselines, as_of=AS_OF, **kw)
+
+
+def _by(findings, check: str, severity: str | None = None) -> list:
+    return [f for f in findings if f.check == check and (severity is None or f.severity.value == severity)]
+
+
+def _errors(findings) -> list:
+    return [f for f in findings if f.severity.value == "error"]
+
+
+@pytest.fixture
+def setup(root: Path, tmp_path: Path) -> tuple[Path, Path, Path]:
+    config = _config(tmp_path)
+    baselines = tmp_path / "baselines"
+    assert _refresh(root, config, baselines) == 0
+    return root, config, baselines
+
+
+def test_clean_real_captures_have_no_error(setup):
+    root, config, baselines = setup
+    findings = _run(root, config, baselines)
+    assert _errors(findings) == []
+    (fresh,) = _by(findings, "raw_freshness")
+    assert fresh.severity.value == "info" and fresh.metric == 0.0
+    (cov,) = _by(findings, "raw_coverage")
+    assert cov.locator["seasons"] == [2026]
+    # the two pregame captures (401873124/5) are listed but never sampled
+    assert cov.locator["families"]["espn"] == {"listed": 7, "sampled": 5, "parsed": 5}
+
+
+def test_missing_capture_of_a_completed_game_is_an_error(setup):
+    root, config, baselines = setup
+    (root / "nfl-raw" / ESPN / "401873121.json.gz").unlink()
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_completeness", "error")
+    assert f.metric == 1.0 and f.expected == 5 and f.sample[0]["id"] == "401873121"
+
+
+def test_uncaptured_pregame_game_is_not_missing(setup):
+    # 401873126 is scheduled (not completed) and has no capture: not a gap.
+    root, config, baselines = setup
+    assert not _by(_run(root, config, baselines), "raw_completeness")
+
+
+def test_zero_byte_capture_is_caught_from_the_listing(setup):
+    root, config, baselines = setup
+    (root / "nfl-raw" / ESPN / "401873122.json.gz").write_bytes(b"")
+    _commit(root / "nfl-raw")
+    entries = {e.name: e for e in RawRepo(root / "nfl-raw").list_dir(ESPN)}
+    assert entries["401873122.json.gz"].oid == EMPTY_BLOB
+    errs = _by(_run(root, config, baselines), "raw_integrity", "error")
+    assert [f.message for f in errs] == ["espn: 1 zero-byte capture(s)"]
+
+
+def test_truncated_capture_does_not_parse(setup):
+    root, config, baselines = setup
+    p = root / "nfl-raw" / ESPN / "401873120.json.gz"
+    p.write_bytes(p.read_bytes()[:200])
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_integrity", "error")
+    assert f.locator["kind"] == "unparseable" and f.sample[0]["id"] == "401873120"
+
+
+def test_capture_under_the_wrong_game_id_is_an_error(setup):
+    root, config, baselines = setup
+    d = root / "nfl-raw" / ESPN
+    shutil.copyfile(d / "401873119.json.gz", d / "401873120.json.gz")
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_integrity", "error")
+    assert f.sample == [{"id": "401873120", "expected": "401873120", "inside": "401873119"}]
+
+
+def test_orphans_warn_and_captures_past_the_schedule_error(setup):
+    root, config, baselines = setup
+    d = root / "nfl-raw" / ESPN
+    shutil.copyfile(d / "401873119.json.gz", d / "401873999.json.gz")  # past every scheduled id
+    shutil.copyfile(d / "401873119.json.gz", d / "300000001.json.gz")  # unknown, older id range
+    _commit(root / "nfl-raw")
+    found = _by(_run(root, config, baselines), "raw_completeness")
+    kinds = {f.locator["kind"]: f for f in found}
+    assert kinds["schedule_behind"].severity.value == "error"
+    assert kinds["schedule_behind"].sample == [{"id": "401873999"}]
+    assert kinds["orphan"].severity.value == "warn" and kinds["orphan"].needs_judgment
+
+
+def test_capture_lag_beyond_the_limit_is_an_error(root, tmp_path):
+    config = _config(tmp_path, freshness_days=1)
+    baselines = tmp_path / "baselines"
+    assert _refresh(root, config, baselines) == 0
+    for gid in ("401873122", "401873123"):  # the 2026-12-14 and 2026-12-15 games
+        (root / "nfl-raw" / ESPN / f"{gid}.json.gz").unlink()
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_freshness")
+    assert f.severity.value == "error" and f.metric == 2.0  # newest capture is 2026-12-13
+
+
+def test_off_season_never_alarms(setup):
+    root, config, baselines = setup
+    (root / "nfl-raw" / ESPN / "401873123.json.gz").unlink()
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines, as_of=dt.date(2027, 3, 1)), "raw_freshness")
+    assert f.severity.value == "info" and "off-season" in f.message
+
+
+def test_schedule_that_stopped_updating_is_an_error(setup):
+    root, config, baselines = setup
+    games = root / "nfl-raw" / "nfl/espn/crosswalk/games.json"
+    rows = json.loads(games.read_text(encoding="utf-8"))
+    for r in rows:
+        if r["kickoff_utc"] >= "2026-12-13":
+            r["status"] = "STATUS_SCHEDULED"
+    games.write_text(json.dumps(rows), encoding="utf-8")
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_freshness")
+    assert f.severity.value == "error" and "schedule stale" in f.message
+
+
+def test_persistent_drift_errors_and_new_keys_warn(setup, monkeypatch):
+    root, config, baselines = setup
+    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)  # the fixture baseline has 5 files
+
+    def drift(d: dict) -> dict:
+        d.pop("standings")  # a section every fixture capture carries
+        d["boxscore"] = "n/a"  # object -> string
+        d["newSection"] = {"x": 1}
+        return d
+
+    for p in (root / "nfl-raw" / ESPN).glob("*.json.gz"):
+        _rewrite(p, drift)
+    _commit(root / "nfl-raw")
+    drift_f = {(f.locator["kind"], f.severity.value): f for f in _by(_run(root, config, baselines), "raw_schema_drift")}
+    assert drift_f[("missing key", "error")].sample[0]["key"] == "standings"
+    assert drift_f[("type change", "error")].sample[0] | {"ids": None} == {
+        "key": "boxscore",
+        "type": "string",
+        "baseline_types": "object",
+        "files": 5,
+        "newest_files": 5,
+        "ids": None,
+    }
+    assert drift_f[("new key", "warn")].sample[0]["key"] == "newSection"
+
+
+def test_scattered_missing_key_is_variance_not_a_gate(setup, monkeypatch):
+    root, config, baselines = setup
+    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)
+    _rewrite(root / "nfl-raw" / ESPN / "401873120.json.gz", lambda d: {k: v for k, v in d.items() if k != "standings"})
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_schema_drift")
+    assert f.severity.value == "warn" and f.locator["kind"] == "missing key" and f.needs_judgment
+
+
+def test_refresh_refuses_to_drop_a_key_until_accepted(setup):
+    root, config, baselines = setup
+    path = rc.baseline_path("nfl_fx", baselines)
+    before = path.read_text(encoding="utf-8")
+    for p in (root / "nfl-raw" / ESPN).glob("*.json.gz"):
+        _rewrite(p, lambda d: {k: v for k, v in d.items() if k != "standings"})
+    _commit(root / "nfl-raw")
+    assert _refresh(root, config, baselines) == 3
+    assert path.read_text(encoding="utf-8") == before
+    assert (
+        _refresh(
+            root, config, baselines, accept_worse=("families/espn/top/standings", "families/espn/second/standings")
+        )
+        == 0
+    )
+    assert "standings" not in json.loads(path.read_text(encoding="utf-8"))["families"]["espn"]["top"]
+
+
+def _set_rows(root: Path, match, **values) -> None:
+    games = root / "nfl-raw" / "nfl/espn/crosswalk/games.json"
+    rows = json.loads(games.read_text(encoding="utf-8"))
+    for r in rows:
+        if match(r):
+            r.update(values)
+    games.write_text(json.dumps(rows), encoding="utf-8")
+    _commit(root / "nfl-raw")
+
+
+def test_inner_id_column_matches_through_the_schedule(root, tmp_path):
+    # The Shield fixtures are week-15 shells; only completed games are sampled, so mark them final.
+    _set_rows(root, lambda r: r["week"] == 15, status="STATUS_FINAL")
+    real = rc.load_config()["sources"]["nfl_raw"]["families"]
+    config = _config(tmp_path, families={"shield": real["shield"]})
+    baselines = tmp_path / "baselines"
+    later = dt.date(2026, 12, 22)
+    assert rc.refresh("nfl_fx", root=root, config=config, baseline_dir=baselines, as_of=later) == 0
+    assert _by(_run(root, config, baselines, as_of=later), "raw_integrity") == []
+    _set_rows(root, lambda r: r["game_id"] == "2026_15_SF_LAC", shield_game_id="00000000-0000-0000-0000-000000000000")
+    (f,) = _by(_run(root, config, baselines, as_of=later), "raw_integrity", "error")
+    assert f.sample[0]["id"] == "2026_15_SF_LAC" and f.locator["kind"] == "game id mismatch"
+
+
+def test_r_written_schedule_with_non_utf8_metadata_loads(tmp_path):
+    src = FIX / "nhl_schedule_master_tail.parquet"
+    with pytest.raises(pl.exceptions.ComputeError):
+        pl.read_parquet(src)  # the real file's R attributes blob is not UTF-8
+    repo = tmp_path / "nhl"
+    (repo / "nhl").mkdir(parents=True)
+    shutil.copyfile(src, repo / "nhl" / "nhl_schedule_master.parquet")
+    spec = rc.load_config()["sources"]["nhl_raw"]["schedule"]
+    sched = load_schedule(RawRepo(repo), spec)
+    assert sched.schema["id"] == pl.String and sched.height == 6
+    assert sched.get_column("completed").all()
+    assert sched.get_column("id").str.contains(r"^\d{10}$").all()
+
+
+def test_signature_collapses_id_keys_and_tracks_always_present():
+    sig = rc.signature({"timeouts": {"12": {"a": 1}, "34": {"a": 2}}, "plays": [{"id": "1", "x": None}, {"id": "2"}]})
+    assert sig["second"]["timeouts"]["types"] == {rc.ID_KEY: {"object"}}
+    assert sig["second"]["plays[]"]["always"] == {"id"}
+    assert sig["second"]["plays[]"]["types"] == {"id": {"string"}, "x": {"null"}}
+
+
+def test_committed_baselines_cover_every_configured_source():
+    cfg = rc.load_config()
+    for name, src in cfg["sources"].items():
+        base = rc.load_baseline(name)
+        assert base is not None, f"no committed baseline for {name}"
+        assert base["repo"] == src["repo"]
+        assert set(base["families"]) == set(src["families"])
+        for fam in base["families"].values():
+            assert fam["n_files"] >= rc.MIN_REQUIRED_FILES
+
+
+def test_cli_raw_subcommand_emits_json(root, tmp_path, capsys):
+    dest = tmp_path / "cli" / "nflverse-dev" / "nfl-raw"
+    shutil.copytree(root / "nfl-raw", dest)
+    rc_code = cli.main(
+        ["raw", "--source", "nfl_raw", "--root", str(tmp_path / "cli"), "--as-of", "2026-12-16", "--json"]
+    )
+    out = json.loads(capsys.readouterr().out)
+    assert {f["dataset"] for f in out} == {"nfl_raw"}
+    assert any(f["check"] == "raw_coverage" for f in out)
+    # the fixture holds pregame shield shells only, so the completed games' shield captures are missing
+    assert rc_code == 1 and any(f["check"] == "raw_completeness" and f["severity"] == "error" for f in out)
+
+
+def test_refresh_refuses_a_required_share_dropping_below_one(setup):
+    # One capture losing `standings` lowers its share from 1.0 to 0.8: it would stop being required.
+    root, config, baselines = setup
+    _rewrite(root / "nfl-raw" / ESPN / "401873120.json.gz", lambda d: {k: v for k, v in d.items() if k != "standings"})
+    _commit(root / "nfl-raw")
+    assert _refresh(root, config, baselines) == 3
+    assert rc.load_baseline("nfl_fx", baselines)["families"]["espn"]["top"]["standings"]["present"] == 1.0
+    assert _refresh(root, config, baselines, accept_worse=("families/espn/top/standings",)) == 0
+    assert rc.load_baseline("nfl_fx", baselines)["families"]["espn"]["top"]["standings"]["present"] == 0.8
+
+
+def test_baseline_worse_guards_only_gated_shares():
+    assert rc.baseline_worse(("families", "f", "top", "k", "present"), 1.0, 0.9)
+    assert rc.baseline_worse(("families", "f", "second", "p", "keys", "c", "always"), 1.0, 0.5)
+    assert rc.baseline_worse(("families", "f", "top", "k", "types", "object"), 1.0, 0.9)
+    assert not rc.baseline_worse(("families", "f", "top", "k", "types", "empty"), 1.0, 0.9)
+    assert not rc.baseline_worse(("families", "f", "top", "k", "present"), 0.8, 0.6)  # never gated
+    assert not rc.baseline_worse(("families", "f", "n_files"), 150, 140)
+
+
+def test_pregame_captures_are_never_sampled(setup, monkeypatch):
+    # 401873124/5 are the newest captures by date, but previews: no drives, no box score.
+    root, config, baselines = setup
+    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)
+    cfg, repo, sched, seasons = rc._prepare("nfl_fx", root, AS_OF, config)
+    fam = cfg["families"]["espn"]
+    captured, _ = rc.list_family(repo, fam, seasons)
+    assert {"401873124", "401873125"} <= set(captured)
+    sample = rc._sample_for(cfg, fam, sched, captured, seasons, AS_OF, 20, "seed")
+    assert sample[:2] == ["401873123", "401873122"] and set(sample) == set(COMPLETED)
+    assert not _by(_run(root, config, baselines), "raw_schema_drift")
+
+
+def test_section_that_empties_out_is_drift(setup, monkeypatch):
+    root, config, baselines = setup
+    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)
+    for gid in COMPLETED:
+        _rewrite(root / "nfl-raw" / ESPN / f"{gid}.json.gz", lambda d: {**d, "standings": {}})
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_schema_drift", "error")
+    assert f.locator["kind"] == "emptied" and f.sample[0]["key"] == "standings"
+    assert f.sample[0]["newest_files"] == 5
+
+
+def test_newer_season_directory_means_a_stale_schedule_not_the_off_season(setup):
+    root, config, baselines = setup
+    newer = root / "nfl-raw" / "nfl/espn/raw/2027"
+    newer.mkdir()
+    shutil.copyfile(root / "nfl-raw" / ESPN / "401873119.json.gz", newer / "401999999.json.gz")
+    _commit(root / "nfl-raw")
+    findings = _run(root, config, baselines, as_of=dt.date(2027, 3, 1))
+    # One cause, one ERROR: completeness reports it; freshness points at it instead of "off-season".
+    (fresh,) = _by(findings, "raw_freshness")
+    assert fresh.severity.value == "info" and fresh.locator["kind"] == "schedule_behind"
+    assert "off-season" not in fresh.message.split(":")[1]
+    (behind,) = [f for f in _by(findings, "raw_completeness") if f.locator.get("kind") == "schedule_behind"]
+    assert behind.severity.value == "error" and behind.sample == [{"id": "401999999"}]
+    assert _errors(findings) == [behind]
+
+
+#: One real capture per id-path shape, gzipped copies (provenance: fixtures README).
+SINGLES = [
+    ("nba_raw", "raw", "nba_raw_401910031.json.gz", "401910031"),
+    ("cfb_raw", "final", "cfb_final_401858286.json.gz", "401858286"),
+    ("nhl_raw", "final", "nhl_final_2025021177.json.gz", "2025021177"),
+    ("nhl_raw", "raw", "nhl_raw_2026020532.json.gz", "2026020532"),
+]
+
+
+@pytest.mark.parametrize(("source", "family", "fname", "gid"), SINGLES)
+def test_real_capture_matches_production_config_and_baseline(source, family, fname, gid):
+    # Production id paths, production baseline, production MIN_REQUIRED_FILES (not patched).
+    payload = json.loads(gzip.decompress((FIX / "single" / fname).read_bytes()))
+    cfg = rc.source_config(source)
+    assert rc.inner_id(payload, cfg["families"][family]["id_paths"]) == gid
+    baseline = rc.load_baseline(source)
+    assert baseline["families"][family]["n_files"] >= rc.MIN_REQUIRED_FILES
+    found = rc.check_schema_drift(cfg, family, [(gid, rc.signature(payload))], baseline)
+    assert [f for f in found if f.severity.value == "error"] == []
+
+
+def test_a_key_only_some_list_elements_carry_is_still_required_of_the_list():
+    # 2026-27 plays carry `details` except on period markers, so its baseline "always" share is below 1.0.
+    payload = json.loads(gzip.decompress((FIX / "single" / "nhl_raw_2026020532.json.gz").read_bytes()))
+    cfg, baseline = rc.source_config("nhl_raw"), rc.load_baseline("nhl_raw")
+    details = baseline["families"]["raw"]["second"]["all_plays[]"]["keys"]["details"]
+    assert details["always"] < 1.0 and details["present"] == 1.0
+    for play in payload["all_plays"]:
+        play.pop("details", None)
+    found = rc.check_schema_drift(cfg, "raw", [("2026020532", rc.signature(payload))], baseline)
+    (missing,) = [f for f in found if f.locator["kind"] == "missing key"]
+    assert missing.severity.value == "error"
+    assert [r["key"] for r in missing.sample] == ["all_plays[].details"]
+
+
+def test_materialize_fetches_into_a_sparse_partial_clone(tmp_path):
+    src = tmp_path / "src"
+    (src / "d").mkdir(parents=True)
+    (src / "README.md").write_text("x\n", encoding="utf-8")
+    (src / "d" / "a.json").write_text('{"id": 1}\n', encoding="utf-8")
+    (src / "d" / "b.json").write_text('{"id": 2}\n', encoding="utf-8")
+    _git(src, "init", "-q")
+    _commit(src)
+    _git(src, "config", "uploadpack.allowFilter", "true")
+    clone = tmp_path / "clone"
+    subprocess.run(
+        ["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", src.as_uri(), str(clone)],
+        check=True,
+        capture_output=True,
+        env={**os.environ, **_HERMETIC},
+    )
+    _git(clone, "sparse-checkout", "set", "--no-cone", "/README.md")
+    repo = RawRepo(clone)
+    assert [e.name for e in repo.list_dir("d")] == ["a.json", "b.json"]
+    assert not (clone / "d" / "a.json").exists()
+    repo.materialize(["d/a.json"])
+    assert repo.read_json("d/a.json") == {"id": 1}
+    assert not (clone / "d" / "b.json").exists()
+
+
+def test_off_season_longer_than_the_league_allows_is_a_stall(setup):
+    # nfl_raw allows 240 quiet days; the fixture's last completed game is 2026-12-15.
+    root, config, baselines = setup
+    (ok,) = _by(_run(root, config, baselines, as_of=dt.date(2027, 8, 1)), "raw_freshness")  # 229 days
+    assert ok.severity.value == "info" and "off-season" in ok.message
+    (f,) = _by(_run(root, config, baselines, as_of=dt.date(2027, 9, 15)), "raw_freshness")  # 274 days
+    assert f.severity.value == "error" and f.locator["kind"] == "stalled" and f.actual == 274
+
+
+def test_every_configured_source_sets_its_off_season_length():
+    for name, src in rc.load_config()["sources"].items():
+        assert 100 <= src["max_offseason_days"] <= 300, name
+
+
+def test_refresh_refuses_a_key_gaining_empty(setup, capsys):
+    root, config, baselines = setup
+    _rewrite(root / "nfl-raw" / ESPN / "401873121.json.gz", lambda d: {**d, "standings": {}})
+    _commit(root / "nfl-raw")
+    capsys.readouterr()
+    assert _refresh(root, config, baselines) == 3
+    out = capsys.readouterr().out
+    assert "REFUSED: families/espn/top/standings/types/empty: added" in out
+    assert "empty" not in rc.load_baseline("nfl_fx", baselines)["families"]["espn"]["top"]["standings"]["types"]
+    assert _refresh(root, config, baselines, accept_worse=("families/espn/top/standings",)) == 0
+
+
+def test_refresh_refuses_a_key_gaining_a_concrete_type(setup, capsys):
+    # header.id is a string in every capture; one capture turning it into a number adds a type.
+    root, config, baselines = setup
+    _rewrite(
+        root / "nfl-raw" / ESPN / "401873121.json.gz",
+        lambda d: {**d, "header": {**d["header"], "id": int(d["header"]["id"])}},
+    )
+    _commit(root / "nfl-raw")
+    capsys.readouterr()
+    assert _refresh(root, config, baselines) == 3
+    assert "REFUSED: families/espn/second/header/keys/id/types/number: added" in capsys.readouterr().out
+
+
+def test_added_types_ignores_new_keys():
+    old = {"families": {"f": {"top": {"a": {"types": {"string": 1.0}}}, "second": {}}}}
+    new = {"families": {"f": {"top": {"a": {"types": {"string": 1.0}}, "b": {"types": {"array": 1.0}}}, "second": {}}}}
+    assert rc.added_types(old, new) == []
+    new["families"]["f"]["top"]["a"]["types"]["null"] = 0.1
+    assert rc.added_types(old, new) == ["families/f/top/a/types/null"]
+
+
+def test_freshness_runs_for_every_family(root, tmp_path):
+    real = rc.load_config()["sources"]["nfl_raw"]["families"]
+    config = _config(tmp_path, families={"espn": real["espn"], "shield": real["shield"]})
+    baselines = tmp_path / "baselines"
+    assert _refresh(root, config, baselines) == 0
+    fresh = _by(_run(root, config, baselines), "raw_freshness")
+    assert sorted(f.locator["family"] for f in fresh) == ["espn", "shield"]
+
+
+def test_pairing_skips_pending_games_by_the_familys_own_schedule_id(root, tmp_path):
+    # Two Shield-keyed families; the second lacks two pregame shells. Pending games keyed by
+    # game_id must be skipped; keyed by the ESPN id they would read as unpaired.
+    repo = root / "nfl-raw"
+    (repo / "nfl/raw2/2026").mkdir(parents=True)
+    shutil.copyfile(repo / "nfl/raw/2026/2026_15_SF_LAC.json", repo / "nfl/raw2/2026/2026_15_SF_LAC.json")
+    _commit(repo)
+    shield = rc.load_config()["sources"]["nfl_raw"]["families"]["shield"]
+    config = _config(tmp_path, families={"shield": shield, "shield2": {**shield, "dir": "nfl/raw2/{season}"}})
+    findings = _run(root, config, tmp_path / "none")
+    assert not [f for f in _by(findings, "raw_completeness") if f.locator.get("kind") == "unpaired"]
+
+
+def test_schedule_behind_is_one_error_across_families(setup, tmp_path):
+    root, _, baselines = setup
+    espn = rc.load_config()["sources"]["nfl_raw"]["families"]["espn"]
+    config = _config(tmp_path, families={"espn": espn, "espn_copy": espn})
+    d = root / "nfl-raw" / ESPN
+    shutil.copyfile(d / "401873119.json.gz", d / "401873999.json.gz")
+    _commit(root / "nfl-raw")
+    behind = [
+        f for f in _by(_run(root, config, baselines), "raw_completeness") if f.locator.get("kind") == "schedule_behind"
+    ]
+    assert len(behind) == 1 and behind[0].locator["families"] == ["espn", "espn_copy"]

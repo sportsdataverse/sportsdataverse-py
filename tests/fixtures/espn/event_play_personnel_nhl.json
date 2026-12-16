@@ -1,0 +1,211 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/plays/401560286000000530/personnel?lang=en&region=us",
+ "playPersonnel": [
+  {
+   "competitor": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5?lang=en&region=us"
+   },
+   "entries": [
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/3870?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/5?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/roster/3870/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/2976850?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/4?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/roster/2976850/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/3025662?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/4?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/roster/3025662/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/3114774?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/1?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/roster/3114774/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/3904181?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/3?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/roster/3904181/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/3024816?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/1?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/roster/3024816/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    }
+   ]
+  },
+  {
+   "competitor": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/2?lang=en&region=us"
+   },
+   "entries": [
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/3900260?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/2?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/2/roster/3900260/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/4233889?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/5?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/2/roster/4233889/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/4294163?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/4?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/2/roster/4294163/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/4565225?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/4?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/2/roster/4565225/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/4565228?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/1?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/2/roster/4565228/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2024/athletes/5149186?lang=en&region=us"
+     },
+     "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/2?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/2/roster/5149186/statistics/0?lang=en&region=us"
+     },
+     "whereabouts": {
+      "description": "In Play",
+      "id": "1",
+      "name": "ROSTER_WHEREABOUTS_IN_PLAY"
+     }
+    }
+   ]
+  }
+ ]
+}

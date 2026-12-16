@@ -1,105 +1,11 @@
 ---
 title: "NFL — ESPN core API (v2) — Other"
 sidebar_label: "Other"
-sidebar_position: 6
+sidebar_position: 7
 description: "NFL — ESPN core API (v2) — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
 # NFL — ESPN core API (v2) — Other
-
-## espn_nfl_league_root
-
-League root.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/nfl](https://sports.core.api.espn.com/v2/sports/football/leagues/nfl)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-
-### Returns {#espn_nfl_league_root-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String | URL of the ESPN Core API resource for this league record (e.g., the NBA league root). |
-| `abbreviation` | String | Short abbreviation of the league (e.g., "NBA"). |
-| `color` | String | Primary brand color of the league, as a hex RGB string without the leading hash (e.g., "253b73"). |
-| `display_name` | String | Display name of the league (e.g., "NBA"). |
-| `gender` | String | Gender of the league's competitors, as an uppercase string (e.g., "MALE"). |
-| `guid` | String | ESPN globally unique identifier (UUID) for the league. |
-| `id` | Int64 | ESPN numeric identifier for the league (e.g., 46 for the NBA). |
-| `is_tournament` | Boolean | Whether the league is a tournament-style competition rather than a standing league. |
-| `links` | String | JSON-encoded list of link nodes for the league's ESPN web pages, each with href, text, rel, language and access flags. |
-| `logos` | String | JSON-encoded list of league logo image nodes, each with href, width, height, rel and last-updated timestamp. |
-| `name` | String | Full official name of the league (e.g., "National Basketball Association"). |
-| `short_name` | String | Short name of the league (e.g., "NBA"). |
-| `slug` | String | URL-friendly lowercase identifier for the league (e.g., "nba"). |
-| `uid` | String | ESPN universal identifier for the league, combining sport and league ids (e.g., "s:40~l:46"). |
-| `athletes_$ref` | String | URL of the ESPN Core API athletes resource for the league. |
-| `awards_$ref` | String | URL of the ESPN Core API awards resource for the league. |
-| `calendar_$ref` | String | URL of the ESPN Core API calendar resource for the league. |
-| `draft_$ref` | String | URL of the ESPN Core API draft resource for the league's current season. |
-| `events_$ref` | String | URL of the ESPN Core API events resource listing the league's games. |
-| `franchises_$ref` | String | URL of the ESPN Core API franchises resource for the league. |
-| `group_$ref` | String | URL of the ESPN Core API group resource (league-level group within the current season type). |
-| `groups_$ref` | String | URL of the ESPN Core API groups resource (conferences/divisions) for the current season type. |
-| `leaders_$ref` | String | URL of the ESPN Core API statistical leaders resource for the league. |
-| `notes_$ref` | String | URL of the ESPN Core API notes resource for the league. |
-| `rankings_$ref` | String | URL of the ESPN Core API rankings resource for the league. |
-| `season_$ref` | String | URL of the ESPN Core API resource for the league's current season. |
-| `season_athletes_$ref` | String | URL of the ESPN Core API athletes resource for the current season. |
-| `season_coaches_$ref` | String | URL of the ESPN Core API coaches resource for the current season. |
-| `season_display_name` | String | Display label of the current season (e.g., "2026-27"). |
-| `season_end_date` | String | End date and time of the current season as an ISO 8601 UTC timestamp (e.g., "2027-06-26T06:59Z"). |
-| `season_futures_$ref` | String | URL of the ESPN Core API futures (betting odds) resource for the current season. |
-| `season_power_index_leaders_$ref` | String | URL of the ESPN Core API power index leaders resource for the current season. |
-| `season_power_indexes_$ref` | String | URL of the ESPN Core API power indexes resource for the current season. |
-| `season_rankings_$ref` | String | URL of the ESPN Core API rankings resource for the current season. |
-| `season_start_date` | String | Start date and time of the current season as an ISO 8601 UTC timestamp (e.g., "2026-09-30T07:00Z"). |
-| `season_type_$ref` | String | URL of the ESPN Core API resource for the current season type (e.g., preseason, regular season). |
-| `season_type_abbreviation` | String | Short abbreviation of the current season type (e.g., "pre"). |
-| `season_type_corrections_$ref` | String | URL of the ESPN Core API corrections resource for the current season type. |
-| `season_type_end_date` | String | End date and time of the current season type as an ISO 8601 UTC timestamp (e.g., "2026-10-20T06:59Z"). |
-| `season_type_groups_$ref` | String | URL of the ESPN Core API groups resource for the current season type. |
-| `season_type_has_groups` | Boolean | Whether the current season type has groups (conferences/divisions). |
-| `season_type_has_legs` | Boolean | Whether the current season type is split into legs. |
-| `season_type_has_standings` | Boolean | Whether standings are published for the current season type. |
-| `season_type_id` | Int64 | ESPN identifier of the current season type (e.g., 1 for preseason). |
-| `season_type_name` | String | Name of the current season type (e.g., "Preseason"). |
-| `season_type_slug` | String | URL-friendly identifier of the current season type (e.g., "preseason"). |
-| `season_type_start_date` | String | Start date and time of the current season type as an ISO 8601 UTC timestamp (e.g., "2026-09-30T07:00Z"). |
-| `season_type_type` | Int64 | Numeric code of the current season type (e.g., 1 for preseason). |
-| `season_type_weeks_$ref` | String | URL of the ESPN Core API weeks resource for the current season type. |
-| `season_type_year` | Int64 | Season year the current season type belongs to (e.g., 2027). |
-| `season_types_$ref` | String | URL of the ESPN Core API resource listing all season types for the current season. |
-| `season_types_count` | Int64 | Total number of season types in the current season (e.g., 5). |
-| `season_types_items` | String | JSON-encoded list of season type nodes for the current season, each with id, name, abbreviation, dates, and links to groups, weeks and corrections. |
-| `season_types_page_count` | Int64 | Total number of pages in the season types listing. |
-| `season_types_page_index` | Int64 | Index of the current page of the season types listing (1-based). |
-| `season_types_page_size` | Int64 | Number of season types returned per page in the listing. |
-| `season_year` | Int64 | Year ESPN uses to label the current season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2027 for 2026-27); American football and soccer use the year it starts. |
-| `seasons_$ref` | String | URL of the ESPN Core API resource listing all seasons for the league. |
-| `teams_$ref` | String | URL of the ESPN Core API teams resource for the league's current season. |
-| `transactions_$ref` | String | URL of the ESPN Core API transactions resource for the league. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_nfl_league_root-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_nfl_league_root-example}
-
-```python
-espn_nfl_league_root()
-```
 
 ## espn_nfl_seasons
 
@@ -614,11 +520,11 @@ espn_nfl_coach_record(coach_id='1')
 
 ## espn_nfl_coach_season
 
-Coach season.
+One coach's season with one team: team, experience and record links, one row.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/coaches/{coach_id}/seasons/{season}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/coaches/{coach_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/coaches/1/seasons/2024](https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/coaches/1/seasons/2024)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches/4872749](https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches/4872749)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -627,9 +533,20 @@ Coach season.
 
 ### Returns {#espn_nfl_coach_season-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | Core v2 URL of the coach's season. |
+| `experience` | Int64 | Years of head-coaching experience ESPN credits the coach with. |
+| `first_name` | String | Coach's first name. |
+| `id` | Int64 | ESPN id of the coach, the same id the coach's person document (person_$ref) and other seasons use. |
+| `last_name` | String | Coach's last name. |
+| `records` | String | JSON-encoded list of links to the coach's records for the season. |
+| `uid` | String | ESPN universal id of the coach (sport, league and coach ids). |
+| `college_$ref` | String | Core v2 URL of the coach's college. |
+| `person_$ref` | String | Core v2 URL of the coach's career document. |
+| `team_$ref` | String | Core v2 URL of the team the coach led that season. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -644,7 +561,7 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_nfl_coach_season-example}
 
 ```python
-espn_nfl_coach_season(coach_id='1', season=2024)
+espn_nfl_coach_season(coach_id='4872749', season=2026)
 ```
 
 ## espn_nfl_positions
@@ -895,9 +812,27 @@ All-time league leaders. ESPN ignores `season` here (nba with and without `seaso
 
 ### Returns {#espn_nfl_leaders_core-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, 2026-10-07); its rows sit under keys it does not read (top level: $ref, abbreviation, categories, id, name, type).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Null on this all-time leaderboard (its $ref names no season). |
+| `season_type` | Int64 | Null on this all-time leaderboard (its $ref names no season type). |
+| `event_id` | Int64 | Null on this all-time leaderboard (only the per-game leaders' $ref names an event). |
+| `category_name` | String | ESPN stat key of the leaderboard (e.g., "points", "passingYards"). |
+| `category_display_name` | String | Full name of the leaderboard (e.g., "Points"). |
+| `category_short_display_name` | String | Short name of the leaderboard (e.g., "PTS"). |
+| `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "PTS"). |
+| `sort_order` | Int64 | Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values still count up. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link (the athlete's team in the season the link names); null in the NFL, MLB and NHL, whose all-time leaders carry no team link (only the NBA's do). |
+| `value` | Float64 | The leader's career value of the category's stat. |
+| `display_value` | String | The value as ESPN displays it (e.g., "38387"). |
+| `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Whether the leader is still an active player, as ESPN flags it on the all-time leaderboard. |
+| `athlete_ref` | String | Core v2 URL of the athlete. |
+| `team_ref` | String | Core v2 URL of the athlete's team for the season the link names. |
+| `statistics_ref` | String | Core v2 URL of the athlete's career statistics. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -913,39 +848,6 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 
 ```python
 espn_nfl_leaders_core()
-```
-
-## espn_nfl_league_notes
-
-League notes.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/notes`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/notes](https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/notes)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-
-### Returns {#espn_nfl_league_notes-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_nfl_league_notes-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_nfl_league_notes-example}
-
-```python
-espn_nfl_league_notes()
 ```
 
 ## espn_nfl_talentpicks

@@ -1,0 +1,3141 @@
+{
+ "count": 117,
+ "items": [
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "21.5",
+     "value": 21.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:59Z",
+   "open": {
+    "target": {
+     "displayValue": "22.5",
+     "value": 22.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "72",
+    "name": "1st Half Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "21.5",
+     "value": 21.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:59Z",
+   "open": {
+    "target": {
+     "displayValue": "22.5",
+     "value": 22.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "72",
+    "name": "1st Half Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "73",
+    "name": "1st Half Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "73",
+    "name": "1st Half Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "-7.5",
+     "value": -7.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "-7.5",
+     "value": -7.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "74",
+    "name": "1st Half Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "74",
+    "name": "1st Half Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "75",
+    "name": "1st Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "75",
+    "name": "1st Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "76",
+    "name": "1st Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "76",
+    "name": "1st Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "-3.5",
+     "value": -3.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "-3.5",
+     "value": -3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "77",
+    "name": "1st Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "77",
+    "name": "1st Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "78",
+    "name": "2nd Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "78",
+    "name": "2nd Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "79",
+    "name": "2nd Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "79",
+    "name": "2nd Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "-4.5",
+     "value": -4.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:58Z",
+   "open": {
+    "target": {
+     "displayValue": "-3.5",
+     "value": -3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "80",
+    "name": "2nd Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "4.5",
+     "value": 4.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:58Z",
+   "open": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "80",
+    "name": "2nd Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "8.5",
+     "value": 8.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "8.5",
+     "value": 8.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "81",
+    "name": "3rd Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "8.5",
+     "value": 8.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "8.5",
+     "value": 8.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "81",
+    "name": "3rd Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "82",
+    "name": "3rd Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "82",
+    "name": "3rd Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "-3.5",
+     "value": -3.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "-3.5",
+     "value": -3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "83",
+    "name": "3rd Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "83",
+    "name": "3rd Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "10.5",
+     "value": 10.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:59Z",
+   "open": {
+    "target": {
+     "displayValue": "11.5",
+     "value": 11.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "84",
+    "name": "4th Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "10.5",
+     "value": 10.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:59Z",
+   "open": {
+    "target": {
+     "displayValue": "11.5",
+     "value": 11.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "84",
+    "name": "4th Quarter Total"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "85",
+    "name": "4th Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "85",
+    "name": "4th Quarter Moneyline"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "-2.5",
+     "value": -2.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:58Z",
+   "open": {
+    "target": {
+     "displayValue": "-2.5",
+     "value": -2.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "86",
+    "name": "4th Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "2.5",
+     "value": 2.5
+    }
+   },
+   "lastUpdated": "2026-12-15T18:58Z",
+   "open": {
+    "target": {
+     "displayValue": "2.5",
+     "value": 2.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "86",
+    "name": "4th Quarter Spread"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "17.5",
+     "value": 17.5
+    }
+   },
+   "lastUpdated": "2026-12-14T20:13Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "18.5",
+     "value": 18.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "19.5",
+     "value": 19.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "20.5",
+     "value": 20.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "21.5",
+     "value": 21.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "22.5",
+     "value": 22.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "23.5",
+     "value": 23.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "24.5",
+     "value": 24.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "25.5",
+     "value": 25.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "26.5",
+     "value": 26.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "27.5",
+     "value": 27.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "29.5",
+     "value": 29.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "30.5",
+     "value": 30.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "31.5",
+     "value": 31.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "32.5",
+     "value": 32.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "33.5",
+     "value": 33.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "34.5",
+     "value": 34.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "35.5",
+     "value": 35.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "36.5",
+     "value": 36.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "37.5",
+     "value": 37.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "17.5",
+     "value": 17.5
+    }
+   },
+   "lastUpdated": "2026-12-14T20:13Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "18.5",
+     "value": 18.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "19.5",
+     "value": 19.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "20.5",
+     "value": 20.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "21.5",
+     "value": 21.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "22.5",
+     "value": 22.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "23.5",
+     "value": 23.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "24.5",
+     "value": 24.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "25.5",
+     "value": 25.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "26.5",
+     "value": 26.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "27.5",
+     "value": 27.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "29.5",
+     "value": 29.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "30.5",
+     "value": 30.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "31.5",
+     "value": 31.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "32.5",
+     "value": 32.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "33.5",
+     "value": 33.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "34.5",
+     "value": 34.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "35.5",
+     "value": 35.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "36.5",
+     "value": 36.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "37.5",
+     "value": 37.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "28.5",
+     "value": 28.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "10.5",
+     "value": 10.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "11.5",
+     "value": 11.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "12.5",
+     "value": 12.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "14.5",
+     "value": 14.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "15.5",
+     "value": 15.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "16.5",
+     "value": 16.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "17.5",
+     "value": 17.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "18.5",
+     "value": 18.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "19.5",
+     "value": 19.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "20.5",
+     "value": 20.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "21.5",
+     "value": 21.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "22.5",
+     "value": 22.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "23.5",
+     "value": 23.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "24.5",
+     "value": 24.5
+    }
+   },
+   "lastUpdated": "2026-12-14T14:06Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "8.5",
+     "value": 8.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "9.5",
+     "value": 9.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "10.5",
+     "value": 10.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "11.5",
+     "value": 11.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "12.5",
+     "value": 12.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "14.5",
+     "value": 14.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "15.5",
+     "value": 15.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "16.5",
+     "value": 16.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "17.5",
+     "value": 17.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "18.5",
+     "value": 18.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "19.5",
+     "value": 19.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "20.5",
+     "value": 20.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "21.5",
+     "value": 21.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "22.5",
+     "value": 22.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "23.5",
+     "value": 23.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "24.5",
+     "value": 24.5
+    }
+   },
+   "lastUpdated": "2026-12-14T14:06Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "7.5",
+     "value": 7.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "8.5",
+     "value": 8.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "9.5",
+     "value": 9.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "13.5",
+     "value": 13.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "98",
+    "name": "Team Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "14.5",
+     "value": 14.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "14.5",
+     "value": 14.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "99",
+    "name": "Team 1st Half Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "14.5",
+     "value": 14.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "14.5",
+     "value": 14.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "99",
+    "name": "Team 1st Half Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "6.5",
+     "value": 6.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "6.5",
+     "value": 6.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "99",
+    "name": "Team 1st Half Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "6.5",
+     "value": 6.5
+    }
+   },
+   "lastUpdated": "2026-12-15T13:49Z",
+   "open": {
+    "target": {
+     "displayValue": "6.5",
+     "value": 6.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "99",
+    "name": "Team 1st Half Total Points"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "104",
+    "name": "Team Total Touchdowns"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "3.5",
+     "value": 3.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   },
+   "type": {
+    "id": "104",
+    "name": "Team Total Touchdowns"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "1.5",
+     "value": 1.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "1.5",
+     "value": 1.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "104",
+    "name": "Team Total Touchdowns"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {
+    "target": {
+     "displayValue": "1.5",
+     "value": 1.5
+    }
+   },
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {
+    "target": {
+     "displayValue": "1.5",
+     "value": 1.5
+    }
+   },
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   },
+   "type": {
+    "id": "104",
+    "name": "Team Total Touchdowns"
+   }
+  },
+  {
+   "competition": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133?lang=en&region=us"
+   },
+   "current": {},
+   "lastUpdated": "2026-12-14T12:39Z",
+   "open": {},
+   "provider": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/casinos/100?lang=en&region=us"
+   },
+   "type": {
+    "id": "153",
+    "name": "Will There Be Overtime?"
+   }
+  }
+ ],
+ "pageCount": 1,
+ "pageIndex": 1,
+ "pageSize": 500
+}

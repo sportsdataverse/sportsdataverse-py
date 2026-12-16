@@ -129,7 +129,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [cfb_player_war](additional/models-and-calculators-2.md#cfb_player_war) | Offensive player wins above replacement per season for FBS players, by the nflWAR method (naive WPA). |
 | [cfb_predict_games](additional/models-and-calculators-2.md#cfb_predict_games) | Predict a whole schedule of games from a ratings frame (vectorized). |
 | [cfb_ratings](additional/models-and-calculators-2.md#cfb_ratings) | One row per team: the full CFB ratings spine (off/def/ST EPA + FEI). |
-| [cfb_ratings_compute_results](additional/models-and-calculators-2.md#cfb_ratings_compute_results) | Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA). |
+| [cfb_ratings_compute_results](additional/models-and-calculators-3.md#cfb_ratings_compute_results) | Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA). |
 | [cfb_recruiting_projection](additional/models-and-calculators-3.md#cfb_recruiting_projection) | Project team wins / scoring margin for a season from preseason roster features. |
 | [cfb_roster_talent](additional/models-and-calculators-3.md#cfb_roster_talent) | Team-talent composite per team-season (247 Team Talent Composite style). |
 | [cfb_simulations](additional/models-and-calculators-3.md#cfb_simulations) | Simulate college football seasons (nflseedR-style week loop). |
@@ -162,7 +162,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [canonical_play_type_expr](additional/analytics.md#canonical_play_type_expr) | Build the polars expression mapping raw `type.text` to a canonical type. |
 | [cfb_adjusted_tempo](additional/analytics.md#cfb_adjusted_tempo) | Team-season situation-neutral, opponent-adjusted tempo / pace. |
 | [cfb_game_excitement](additional/analytics.md#cfb_game_excitement) | Every college football game's excitement index, lead changes and biggest swing, ranked within its season. |
-| [cfb_game_story](additional/analytics.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
+| [cfb_game_story](additional/analytics-2.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
 | [cfb_games_from_schedule](additional/analytics-2.md#cfb_games_from_schedule) | Map a `load_cfb_schedule()` frame into the seedr engine `games` schema. |
 | [cfb_player_havoc](additional/analytics-2.md#cfb_player_havoc) | CFB player havoc per season: tackles for loss, sacks, pass breakups, interceptions and forced fumbles, per game. |
 | [cfb_playoff_seeds](additional/analytics-2.md#cfb_playoff_seeds) | Assign College Football Playoff seeds (12-team straight seeding, by season). |

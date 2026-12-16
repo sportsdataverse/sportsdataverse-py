@@ -20,7 +20,7 @@ toc_max_heading_level: 2
 | [espn_golf_game_team_statistics](core/game.md#espn_golf_game_team_statistics) | Event competitor statistics. |
 | [espn_golf_game_status](core/game.md#espn_golf_game_status) | Event status. |
 | [espn_golf_game_broadcasts](core/game.md#espn_golf_game_broadcasts) | Event broadcasts. |
-| [espn_golf_game_leaders](core/game.md#espn_golf_game_leaders) | Event leaders. |
+| [espn_golf_game_leaders](core/game.md#espn_golf_game_leaders) | One game's statistical leaders by category (passing, rushing, ...): one row per category and leader. |
 
 ## Player
 

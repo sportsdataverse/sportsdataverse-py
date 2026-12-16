@@ -1,5 +1,57 @@
-columns: []
-kind: dataframe
 schema: statistics_league
-unverified: 'parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb, 2026-10-07);
-  its rows sit under keys it does not read (top level: league, season, status, timestamp)'
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: season_type
+  type: integer
+  description: ''
+- name: split_name
+  type: character
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: category_display_name
+  type: character
+  description: ''
+- name: category_short_display_name
+  type: character
+  description: ''
+- name: category_abbreviation
+  type: character
+  description: ''
+- name: sort_order
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: athlete_display_name
+  type: character
+  description: ''
+- name: athlete_short_name
+  type: character
+  description: ''
+- name: athlete_jersey
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team_abbreviation
+  type: character
+  description: ''
+- name: team_display_name
+  type: character
+  description: ''
+- name: value
+  type: double
+  description: ''
+- name: display_value
+  type: character
+  description: ''
+- name: short_display_value
+  type: character
+  description: ''

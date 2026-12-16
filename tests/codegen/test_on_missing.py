@@ -42,7 +42,7 @@ def test_raise_entries_raise_on_missing_season(ld, monkeypatch):
     fn = getattr(nfl, ld.fn)
     assert "seasons" in inspect.signature(fn).parameters
     with pytest.raises(NoDataError):
-        fn(seasons=[2024])
+        fn(seasons=[max(2024, ld.min_season or 2024)])  # a season at or above the loader's floor
 
 
 def test_generated_loaders_skip_missing_season(monkeypatch):

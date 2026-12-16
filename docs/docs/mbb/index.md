@@ -10,21 +10,21 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 9 | — |
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 132 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 36 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 139 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
-| [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 5 | none |
+| [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 406 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 410 | — |
 
 ## ESPN {#espn}
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 25 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 87 |
+| [ESPN site API (v2)](reference/site) | 24 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 89 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional/espn) | 10 |
@@ -53,6 +53,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | Reference | Functions |
 |---|---:|
 | [Bart Torvik T-Rank (barttorvik.com)](reference/torvik) | 5 |
+| [Hand-written wrappers](reference/additional/bart-torvik-t-rank) | 1 |
 
 ## Fox Sports API {#fox-sports-api}
 
@@ -116,6 +117,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`adjust_efficiency`](reference/additional/models-and-calculators#adjust_efficiency)
 - [`adjust_off_rating_stats`](reference/additional/models-and-calculators#adjust_off_rating_stats)
 - [`adjust_tempo`](reference/additional/models-and-calculators#adjust_tempo)
+- [`adjustment_ledger`](reference/additional/models-and-calculators#adjustment_ledger)
 - [`aggregate_player_seasons`](reference/additional/models-and-calculators#aggregate_player_seasons)
 - [`apply_weak_priors`](reference/additional/models-and-calculators#apply_weak_priors)
 - [`as_of_ratings_split`](reference/additional/models-and-calculators#as_of_ratings_split)
@@ -125,7 +127,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`build_d_rtg`](reference/additional/models-and-calculators#build_d_rtg)
 - [`build_mbb_season_wp`](reference/additional/models-and-calculators#build_mbb_season_wp)
 - [`build_net_points`](reference/additional/models-and-calculators#build_net_points)
-- [`build_o_rtg`](reference/additional/models-and-calculators#build_o_rtg)
+- [`build_o_rtg`](reference/additional/models-and-calculators-2#build_o_rtg)
 - [`build_player_context`](reference/additional/models-and-calculators-2#build_player_context)
 - [`build_priors`](reference/additional/models-and-calculators-2#build_priors)
 - [`build_productivity`](reference/additional/models-and-calculators-2#build_productivity)
@@ -145,11 +147,13 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`in_game_features`](reference/additional/models-and-calculators-2#in_game_features)
 - [`inject_rapm_into_players`](reference/additional/models-and-calculators-2#inject_rapm_into_players)
 - [`kmeans_fit`](reference/additional/models-and-calculators-2#kmeans_fit)
+- [`laplacian_adj_em`](reference/additional/models-and-calculators-2#laplacian_adj_em)
 - [`load_artifact`](reference/additional/models-and-calculators-2#load_artifact)
 - [`load_preseason_prior`](reference/additional/models-and-calculators-2#load_preseason_prior)
 - [`log_loss_score`](reference/additional/models-and-calculators-2#log_loss_score)
 - [`logistic_fit`](reference/additional/models-and-calculators-2#logistic_fit)
 - [`mae`](reference/additional/models-and-calculators-2#mae)
+- [`mbb_adjustment_ledger`](reference/additional/models-and-calculators-2#mbb_adjustment_ledger)
 - [`mbb_box_bpm`](reference/additional/models-and-calculators-2#mbb_box_bpm)
 - [`mbb_bracket_sim`](reference/additional/models-and-calculators-2#mbb_bracket_sim)
 - [`mbb_draft_projection`](reference/additional/models-and-calculators-2#mbb_draft_projection)
@@ -157,11 +161,11 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_predict_games`](reference/additional/models-and-calculators-2#mbb_predict_games)
 - [`mbb_pregame_projections`](reference/additional/models-and-calculators-2#mbb_pregame_projections)
 - [`mbb_recruiting_projection`](reference/additional/models-and-calculators-2#mbb_recruiting_projection)
-- [`mbb_season_projections`](reference/additional/models-and-calculators-2#mbb_season_projections)
-- [`mbb_season_sim`](reference/additional/models-and-calculators-2#mbb_season_sim)
-- [`mbb_shooter_talent`](reference/additional/models-and-calculators-2#mbb_shooter_talent)
-- [`mbb_shot_quality`](reference/additional/models-and-calculators-2#mbb_shot_quality)
-- [`mbb_shot_quality_model`](reference/additional/models-and-calculators-2#mbb_shot_quality_model)
+- [`mbb_season_projections`](reference/additional/models-and-calculators-3#mbb_season_projections)
+- [`mbb_season_sim`](reference/additional/models-and-calculators-3#mbb_season_sim)
+- [`mbb_shooter_talent`](reference/additional/models-and-calculators-3#mbb_shooter_talent)
+- [`mbb_shot_quality`](reference/additional/models-and-calculators-3#mbb_shot_quality)
+- [`mbb_shot_quality_model`](reference/additional/models-and-calculators-3#mbb_shot_quality_model)
 - [`mbb_team_ratings`](reference/additional/models-and-calculators-3#mbb_team_ratings)
 - [`mbb_transfer_projection`](reference/additional/models-and-calculators-3#mbb_transfer_projection)
 - [`pick_ridge_regression`](reference/additional/models-and-calculators-3#pick_ridge_regression)
@@ -346,7 +350,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`espn_mbb_game_official_detail`](reference/core/game-2#espn_mbb_game_official_detail) | [`espn_mbb_game_official_detail`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_official_detail.html) |
 | [`espn_mbb_game_officials`](reference/core/game-2#espn_mbb_game_officials) | [`espn_mbb_game_officials`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_officials.html) |
 | [`espn_mbb_game_play`](reference/core/game#espn_mbb_game_play) | [`espn_mbb_game_play`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_play.html) |
-| [`espn_mbb_game_play_personnel`](reference/core/game#espn_mbb_game_play_personnel) | [`espn_mbb_game_play_personnel`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_play_personnel.html) |
+| [`espn_mbb_game_play_personnel`](reference/core/game-2#espn_mbb_game_play_personnel) | [`espn_mbb_game_play_personnel`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_play_personnel.html) |
 | [`espn_mbb_game_powerindex`](reference/core/game-2#espn_mbb_game_powerindex) | [`espn_mbb_game_powerindex`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_powerindex.html) |
 | [`espn_mbb_game_predictor`](reference/core/game-2#espn_mbb_game_predictor) | [`espn_mbb_game_predictor`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_predictor.html) |
 | [`espn_mbb_game_probabilities`](reference/core/game#espn_mbb_game_probabilities) | [`espn_mbb_game_probabilities`](https://hoopR.sportsdataverse.org/reference/espn_mbb_game_probabilities.html) |

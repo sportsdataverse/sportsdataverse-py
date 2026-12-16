@@ -14,10 +14,10 @@
       ]
     },
     "soph_value": {
-      "intercept": 36.128438129771965,
+      "intercept": 37.819934188334926,
       "coef": [
-        -8.450958315031357,
-        0.5093933660023662
+        -8.846623431514091,
+        0.5332426358699469
       ]
     },
     "rookie_min": {
@@ -55,5 +55,168 @@
     }
   },
   "training_script": "tools/models/nba_draft/fit_pick_curve.py",
-  "corpus": "tests/fixtures/nba_draft/pick_corpus.parquet"
+  "corpus": "tests/fixtures/nba_draft/pick_corpus.parquet",
+  "intervals": {
+    "rookie_value": {
+      "design": "pooled",
+      "bands": [
+        [
+          1,
+          14
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      "q": [
+        [
+          -18.283491,
+          21.92208
+        ],
+        [
+          -9.922189,
+          12.233725
+        ],
+        [
+          -4.291196,
+          7.597892
+        ]
+      ],
+      "q_se": [
+        [
+          1.6712,
+          2.9874
+        ],
+        [
+          1.0047,
+          1.7164
+        ],
+        [
+          0.4865,
+          2.0187
+        ]
+      ],
+      "nominal": 0.8,
+      "holdout_coverage80": 0.8,
+      "holdout_coverage80_ci95": [
+        0.7417,
+        0.8542
+      ],
+      "holdout_relative_bias": -0.3499,
+      "holdout_relative_bias_ci95": [
+        -0.5209,
+        -0.0073
+      ],
+      "holdout_mae_ratio": 0.9702,
+      "holdout_gates": {
+        "rank": true,
+        "level": false,
+        "accuracy": true,
+        "coverage": true
+      }
+    },
+    "soph_value": {
+      "design": "recent",
+      "bands": [
+        [
+          1,
+          14
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      "q": [
+        [
+          -24.28944,
+          29.863884
+        ],
+        [
+          -13.032526,
+          23.646781
+        ],
+        [
+          -7.44427,
+          11.214091
+        ]
+      ],
+      "q_se": [
+        [
+          1.8075,
+          4.8314
+        ],
+        [
+          0.6266,
+          3.7144
+        ],
+        [
+          0.4881,
+          1.6362
+        ]
+      ],
+      "nominal": 0.8,
+      "holdout_coverage80": 0.8,
+      "holdout_coverage80_ci95": [
+        0.725,
+        0.8667
+      ],
+      "holdout_relative_bias": -0.2703,
+      "holdout_relative_bias_ci95": [
+        -0.416,
+        -0.0472
+      ],
+      "holdout_mae_ratio": 0.9432,
+      "holdout_gates": {
+        "rank": true,
+        "level": false,
+        "accuracy": true,
+        "coverage": true
+      },
+      "replaced_pooled_curve": {
+        "curve": {
+          "intercept": 36.128438129771965,
+          "coef": [
+            -8.450958315031357,
+            0.5093933660023662
+          ]
+        },
+        "scale": 1.046819,
+        "holdout_relative_bias": -0.3029,
+        "gated": false
+      }
+    }
+  },
+  "regate": {
+    "preregistration": "tools/models/nba_draft/REGATE_PREREGISTRATION.md",
+    "results": "tools/models/nba_draft/regate_results.json",
+    "verdict": "FAIL (level gate); shipped by owner override",
+    "override": {
+      "decisions": [
+        {
+          "date": "2026-12-15T20:56Z",
+          "owner_words": "Ship the intervals anyway",
+          "scope": "the 80% interval columns"
+        },
+        {
+          "date": "2026-12-15T23:03Z",
+          "owner_words": "Accept both",
+          "scope": "the two point-level changes the intervals need: the proj_value_4y column and the proj_soph_value rescale"
+        }
+      ],
+      "changes": [
+        "proj_rookie_value: 80% interval added; the point curve is unchanged (2016-2019 bias -0.350, FAIL)",
+        "proj_soph_value point curve rescaled by 1.0468 (rank unchanged): the rescaled curve's 2016-2019 bias is -0.270 (FAIL vs +/-0.15); the old curve's was -0.303, never gated. Shipped with its 80% interval"
+      ]
+    }
+  }
 }
