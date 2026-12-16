@@ -471,7 +471,7 @@ espn_ligue1_player_injuries(athlete_id='248699', season=2026)
 
 ### See Also {#espn_ligue1_player_injuries-see-also}
 
-- [`espn_ligue1_injuries`](../site.md#espn_ligue1_injuries) — the league-wide injury feed, every team in one request (Site v2).
+- [`espn_ligue1_injuries`](../site/other.md#espn_ligue1_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_ligue1_player_notes
 

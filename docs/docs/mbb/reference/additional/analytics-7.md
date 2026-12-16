@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–weighted_avg"
 sidebar_label: "Analytics: ncaa_mbb–weighted_avg"
-sidebar_position: 21
+sidebar_position: 22
 description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: ncaa_mbb–weighted_avg
@@ -663,20 +663,35 @@ Per-team SoS + Quad 1-4 record + WAB from completed games and ratings.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `results` | `DataFrame` |  | Completed games with `game_id, season, home_team_id, away_team_id, home_score, away_score, neutral_site`. |
-| `ratings` | `DataFrame` |  | One row per team with `season, team_id, adj_em, rank` (the `mbb_team_ratings` output). Team-id dtype must match `results`. |
+| `ratings` | `DataFrame` |  | One row per team with `season, team_id, adj_em, rank` (the `mbb_team_ratings` output). `results`' team ids (or ESPN's `home_id` / `away_id`) are cast to the dtype of `ratings['team_id']`. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (quad thresholds, HFA, bubble EM). |
 
 **Returns**
 
 One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. quad4_l, quality_wins`. `sos` is the mean opponent `adj_em` (rank 1 = hardest schedule); quads follow the NET venue-adjusted opponent-rank thresholds; `quality_wins` is Quad-1 + Quad-2 wins; `wab` is actual wins minus a bubble-quality team's expected wins against the same schedule. Empty input returns the schema with zero rows.
 
-No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `sos` | Float64 | Strength of schedule. |
+| `sos_rank` | Int64 |  |
+| `wab` | Float64 | Wins above bubble. |
+| `quad1_w` | Int64 |  |
+| `quad1_l` | Int64 |  |
+| `quad2_w` | Int64 |  |
+| `quad2_l` | Int64 |  |
+| `quad3_w` | Int64 |  |
+| `quad3_l` | Int64 |  |
+| `quad4_w` | Int64 |  |
+| `quad4_l` | Int64 |  |
+| `quality_wins` | Int64 |  |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If the team-id dtypes of `results` and `ratings` disagree. |
+| `ValueError` | If a team id in `results` has no safe cast to `ratings['team_id']`'s dtype. |
 
 **Example**
 

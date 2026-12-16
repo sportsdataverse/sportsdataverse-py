@@ -16,6 +16,7 @@ from typing import Literal, overload
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._common.ratings import align_team_ids
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
@@ -82,8 +83,8 @@ def strength_of_schedule(
         results: Completed games with ``game_id, season, home_team_id,
             away_team_id, home_score, away_score, neutral_site``.
         ratings: One row per team with ``season, team_id, adj_em, rank``
-            (the :func:`mbb_team_ratings` output). Team-id dtype must match
-            ``results``.
+            (the :func:`mbb_team_ratings` output). ``results``' team ids (or ESPN's
+            ``home_id`` / ``away_id``) are cast to the dtype of ``ratings['team_id']``.
         league: ``"mens"`` or ``"womens"`` (quad thresholds, HFA, bubble EM).
 
     Returns:
@@ -96,8 +97,7 @@ def strength_of_schedule(
         schema with zero rows.
 
     Raises:
-        ValueError: If the team-id dtypes of ``results`` and ``ratings``
-            disagree.
+        ValueError: If a team id in ``results`` has no safe cast to ``ratings['team_id']``'s dtype.
 
     Example:
         Quick start::
@@ -105,12 +105,7 @@ def strength_of_schedule(
             from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
             resume = strength_of_schedule(results, ratings)
     """
-    for key in ("home_team_id", "away_team_id"):
-        if results.schema[key] != ratings.schema["team_id"]:
-            raise ValueError(
-                f"join-key dtype mismatch: results[{key!r}] is {results.schema[key]} "
-                f"but ratings['team_id'] is {ratings.schema['team_id']}"
-            )
+    results = align_team_ids(results, ratings, label="strength_of_schedule")
     if results.height == 0:
         return pl.DataFrame(schema=_SOS_SCHEMA)
 

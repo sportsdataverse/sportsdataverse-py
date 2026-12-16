@@ -26,6 +26,9 @@ overtime correction is fitted on 2004-2021 only.
   team has scored on an earlier row, `cfb_wp_overtime.ot_first_scored`), the booster's `wp_before`,
   and `won`. Rebuilt 2026-12-15 by `--overtime-only` from the 2026-12-14 publish (1,391 rows); the
   two regulation files above are the 2026-12-01 fit's and an overtime-only refit leaves them alone.
+  `ot_second` and `first_scored` were recomputed in place 2026-12-15 when `ot_first_team` stopped
+  requiring a down of 1-4 (periods ESPN files as scoring rows at down 0): 18 rows of 12 games moved,
+  nothing else in the file did. The card's holdout metrics are the refit's, on the earlier labels.
 
 `tests/cfb/test_cfb_wp_endgame.py` scores these rows through the shipped runtime
 (`cfb_wp_overtime.adjust_wp` / `ot_live_wp`). A change to the overtime algebra or its

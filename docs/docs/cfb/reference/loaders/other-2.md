@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Other: passing–ratings_weekly"
 sidebar_label: "Other: passing–ratings_weekly"
-sidebar_position: 18
+sidebar_position: 19
 description: "CFB dataset loaders — Other: passing–ratings_weekly — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -200,7 +200,7 @@ Release: [espn_cfb_receiving](https://github.com/sportsdataverse/sportsdataverse
 | `success_rank` | Float64 | Rank of the receiver's success rate across their plays among receivers clearing the leaderboard minimum of 1.875 targets per team game, where 1 is best. |
 | `comp_rank` | Float64 | Ordinal rank of the player's completions among qualifying players that season; ties share a fractional rank. |
 | `targets_rank` | Float64 | Ordinal rank of the player's targets among qualifying players that season; ties share a fractional rank. |
-| `catchpct_rank` | Float64 | Season rank of catchpct with the best catch rate first, computed only for receivers clearing the leaderboard minimum of 1.875 targets per team game and using averaged ranks for ties. |
+| `catchpct_rank` | Float64 | Season rank of catchpct with the best catch rate first, computed only for receivers clearing the leaderboard minimum of 1.875 targets per team game, ties sharing the best place (1, 2, 2, 4). |
 | `yards_rank` | Float64 | Rank of the receiver's total yards among receivers clearing the leaderboard minimum of 1.875 targets per team game, where 1 is best. |
 | `passing_td_rank` | Float64 | Ordinal rank of the player's passing touchdowns among qualifying players that season; ties share a fractional rank. |
 | `fumbles_rank` | Float64 | Ordinal rank of the player's fumbles among qualifying players that season; ties share a fractional rank. |

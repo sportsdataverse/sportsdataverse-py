@@ -3780,6 +3780,13 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "The per-game validation gate: invariant rules over a game's play-by-play and box score, the findings"
         " they raise, and the report `validate_game` returns.",
     ),
+    "venues": (
+        "Venues and weather",
+        "Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5"
+        " reanalysis abroad) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
+        " kept only when its run was published before the `issued_before` cutoff, so a pregame model never"
+        " sees a later run. Every row names its `source`; `ATTRIBUTION` holds the credit to ship with each.",
+    ),
     "wexp": (
         "Win expectancy (wexp)",
         "The pregame win-expectancy harness for the NFL and college football: market oracles (vig-removed closing"

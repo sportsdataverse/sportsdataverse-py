@@ -71,7 +71,7 @@ Athlete stats.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/{athlete_id}/stats`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/4239/stats](https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/4239/stats)
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/3735/stats](https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/3735/stats)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -105,7 +105,7 @@ Athlete stats.
 ### Example {#espn_nhl_player_stats_v3-example}
 
 ```python
-espn_nhl_player_stats_v3(athlete_id='4239')
+espn_nhl_player_stats_v3(athlete_id='3735')
 ```
 
 ## espn_nhl_player_gamelog

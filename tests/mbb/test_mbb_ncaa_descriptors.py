@@ -33,10 +33,11 @@ V2 = {
     "descriptors/pbp_6639989": ("wbb", "2027"),
     "descriptors/pbp_6624354": ("mbb", "2027"),
 }
-#: 1107641 (2009-10) is the "First Last made Layup" layout bigballR does not split: columns only
 V1 = ("qualifiers/pbp_514736",)
-#: 1113049 also carries bare team rows typed "Turnover" / "Commits Foul", which must not mark it split
-UNSPLIT = ("qualifiers/pbp_1107641", "descriptors/pbp_1113049")
+#: 2009-10 pages in the mixed-case "First Last made Layup" layout bigballR does not split; the parser splits
+#: them at the first event word (``mbb_ncaa_pbp_names._split_v1``). 1113049 also carries bare team rows
+#: typed "Turnover" / "Commits Foul".
+MIXED_CASE = ("qualifiers/pbp_1107641", "descriptors/pbp_1113049")
 
 
 def _parse(name: str) -> tuple[str, pl.DataFrame]:
@@ -46,25 +47,29 @@ def _parse(name: str) -> tuple[str, pl.DataFrame]:
     return html, parse_ncaa_bb_game_pbp(html, name.rsplit("_", 1)[1], period_model=period_model)
 
 
-@pytest.mark.parametrize("name", [*V2, *V1, *UNSPLIT])
+@pytest.mark.parametrize("name", [*V2, *V1, *MIXED_CASE])
 def test_columns_and_dtypes(name: str) -> None:
     _, df = _parse(name)
     assert df.columns[-len(NCAA_PBP_ADDED_SCHEMA) :] == list(NCAA_PBP_ADDED_SCHEMA)  # descriptors, then context
     assert dict(df.schema) == PBP_SCHEMA
-    if name in UNSPLIT:
-        return
     # event flags and the off-kind Falses are never null
     for c in ("is_field_goal", "is_turnover", "is_foul", "is_steal", "is_block", "is_live_ball_turnover"):
         assert df[c].null_count() == 0, c
 
 
-@pytest.mark.parametrize("name", UNSPLIT)
-def test_an_unsplit_page_says_nothing(name: str) -> None:
-    # bigballR leaves "First Last made Layup" in event_type on most 2009-10 pages: no row is a shot
-    # or a turnover it can name, so every descriptor is null rather than a confident False
-    _, df = _parse(name)
-    assert df.height and df["event_type"].str.contains(" made ").any()
-    assert df.select(list(NCAA_DESCRIPTOR_SCHEMA)).null_count().row(0) == (df.height,) * len(NCAA_DESCRIPTOR_SCHEMA)
+@pytest.mark.parametrize("name", MIXED_CASE)
+def test_a_mixed_case_2009_10_page_splits(name: str) -> None:
+    # bigballR leaves "First Last made Layup" whole in event_type on most 2009-10 pages; split at the
+    # event word, every row names a known event and the shots carry descriptors
+    html, df = _parse(name)
+    assert not df["event_type"].str.contains(r" made | missed |^made |^missed ").any()
+    shots = df.filter(pl.col("is_field_goal"))
+    assert shots.height == len(
+        re.findall(r" (?:made|missed) (?:Two Point Jumper|Three Point Jumper|Layup|Dunk|Tip In)", html)
+    )
+    assert shots["event_result"].is_in(["made", "missed"]).all()
+    # FIRST.LAST, upper case, on 94% (1107641) and 96% (1113049) of rows; the rest are team and timeout rows
+    assert df["player_1"].str.contains(r"^[^a-z]+\.[^a-z]+").sum() >= 0.92 * df.height
 
 
 @pytest.mark.parametrize("name", list(V2))
@@ -184,3 +189,12 @@ def test_a_v1_steal_logged_before_its_turnover() -> None:
     assert df["is_live_ball_turnover"].sum() == df["is_steal"].sum() == 8
     assert df["is_blocked"].sum() == df["is_block"].sum() == 7
     assert df.filter(pl.col("is_turnover"))["turnover_type_std"].null_count() == df["is_turnover"].sum()
+
+
+def test_a_row_left_unsplit_nulls_the_game_descriptors() -> None:
+    # 516062 (MBB 2014-15, V1) writes one player as the literal "null" ("null Leaves Game"); the split leaves that
+    # row whole, and the _UNSPLIT guard then nulls every descriptor in the game rather than guess
+    html = gzip.decompress((FIXTURES / "descriptors" / "pbp_516062.html.gz").read_bytes()).decode("utf-8")
+    df = parse_ncaa_bb_game_pbp(html, "516062", period_model=(2, 1200, 300))
+    assert df.filter(pl.col("event_type") == "null Leaves Game").height == 1
+    assert df.select(list(NCAA_DESCRIPTOR_SCHEMA)).null_count().row(0) == (df.height,) * len(NCAA_DESCRIPTOR_SCHEMA)

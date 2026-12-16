@@ -1442,6 +1442,64 @@ bpm = mbb_box_bpm([2025, 2026]).filter(pl.col("min") >= 150)
 moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
 ```
 
+### wbb_adjustment_ledger {#wbb_adjustment_ledger}
+
+`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
+
+Delegates to `sportsdataverse.mbb.mbb_adjustment_ledger.mbb_adjustment_ledger`
+with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `loo` | `bool` | `True` | Fill `loo_influence`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `game_id` | String | ESPN game id (text). |
+| `date` | Date | Game date. |
+| `team_id` | String | ESPN team id (text) of the team this row describes. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | True when the team is the home side. |
+| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
+| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
+| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
+| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
+| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
+| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
+| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
+| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
+| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
+| `games` | Int64 | The team's games in the season (the solver's count). |
+| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
+| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
+| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
+| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
+| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
+| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
+| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
+| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
+wbb_adjustment_ledger(2025).sort("loo_influence").head()
+```
+
 ### wbb_bracket_sim {#wbb_bracket_sim}
 
 `wbb_bracket_sim(seeded_field: 'pl.DataFrame', ratings: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -1532,7 +1590,14 @@ Delegates to `sportsdataverse.mbb.mbb_game_predict.mbb_predict_games` with `leag
 
 One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total` -- see the mbb core for the full contract.
 
-No returns table is published for this function: no capture: it raises a join-key dtype mismatch on every real season (the schedule's home_team_id is Int32, the ratings' team_id is String).
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `home_team_id` | String | Unique identifier for the home team. |
+| `away_team_id` | String | Unique identifier for the away team. |
+| `exp_margin` | Float64 |  |
+| `home_win_prob` | Float64 |  |
+| `exp_total` | Float64 |  |
 
 **Example**
 

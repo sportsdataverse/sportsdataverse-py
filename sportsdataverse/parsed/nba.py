@@ -310,9 +310,14 @@ from sportsdataverse.nba import (
 )  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_draft_combine_spot_shooting as load_nba_stats_draft_combine_spot_shooting  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_draft_combine_stats as load_nba_stats_draft_combine_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_dunk_scores as load_nba_stats_dunk_scores  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_lineups as load_nba_stats_game_lineups  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_matchups as load_nba_stats_game_matchups  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_game_report_moments as load_nba_stats_game_report_moments  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_game_report_shots as load_nba_stats_game_report_shots  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_game_report_spotlights as load_nba_stats_game_report_spotlights  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_rosters as load_nba_stats_game_rosters  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_handle_scores as load_nba_stats_handle_scores  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_hustle_player as load_nba_stats_hustle_player  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_hustle_team as load_nba_stats_hustle_team  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_injury_report as load_nba_stats_injury_report  # noqa: F401
@@ -333,12 +338,14 @@ from sportsdataverse.nba import load_nba_stats_possessions_v3 as load_nba_stats_
 from sportsdataverse.nba import load_nba_stats_rolling_windows as load_nba_stats_rolling_windows  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_rosters as load_nba_stats_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_schedules as load_nba_stats_schedules  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_shot_quality as load_nba_stats_shot_quality  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_shots as load_nba_stats_shots  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_standings as load_nba_stats_standings  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_synergy as load_nba_stats_synergy  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_team_boxscores as load_nba_stats_team_boxscores  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_team_game_logs as load_nba_stats_team_game_logs  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_team_season_stats as load_nba_stats_team_season_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_zone_defense as load_nba_stats_zone_defense  # noqa: F401
 from sportsdataverse.nba import load_nba_team_aliases as load_nba_team_aliases  # noqa: F401
 from sportsdataverse.nba import load_nba_team_boxscore as load_nba_team_boxscore  # noqa: F401
 from sportsdataverse.nba import load_nba_team_crosswalk as load_nba_team_crosswalk  # noqa: F401
@@ -463,6 +470,7 @@ from sportsdataverse.nba import nba_team_season_flow as nba_team_season_flow  # 
 from sportsdataverse.nba import nba_team_season_rates as nba_team_season_rates  # noqa: F401
 from sportsdataverse.nba import nba_team_shot_zones as nba_team_shot_zones  # noqa: F401
 from sportsdataverse.nba import nba_team_strength as nba_team_strength  # noqa: F401
+from sportsdataverse.nba import nba_team_strength_from_frames as nba_team_strength_from_frames  # noqa: F401
 from sportsdataverse.nba import nba_tracking_drive_value as nba_tracking_drive_value  # noqa: F401
 from sportsdataverse.nba import nba_tracking_pass_value as nba_tracking_pass_value  # noqa: F401
 from sportsdataverse.nba import nba_tracking_reb_oe as nba_tracking_reb_oe  # noqa: F401
@@ -836,9 +844,14 @@ __all__ = [
     "load_nba_stats_draft_combine_nonstationary_shooting",
     "load_nba_stats_draft_combine_spot_shooting",
     "load_nba_stats_draft_combine_stats",
+    "load_nba_stats_dunk_scores",
     "load_nba_stats_game_lineups",
     "load_nba_stats_game_matchups",
+    "load_nba_stats_game_report_moments",
+    "load_nba_stats_game_report_shots",
+    "load_nba_stats_game_report_spotlights",
     "load_nba_stats_game_rosters",
+    "load_nba_stats_handle_scores",
     "load_nba_stats_hustle_player",
     "load_nba_stats_hustle_team",
     "load_nba_stats_injury_report",
@@ -859,12 +872,14 @@ __all__ = [
     "load_nba_stats_rolling_windows",
     "load_nba_stats_rosters",
     "load_nba_stats_schedules",
+    "load_nba_stats_shot_quality",
     "load_nba_stats_shots",
     "load_nba_stats_standings",
     "load_nba_stats_synergy",
     "load_nba_stats_team_boxscores",
     "load_nba_stats_team_game_logs",
     "load_nba_stats_team_season_stats",
+    "load_nba_stats_zone_defense",
     "load_nba_team_aliases",
     "load_nba_team_boxscore",
     "load_nba_team_crosswalk",
@@ -990,6 +1005,7 @@ __all__ = [
     "nba_team_season_rates",
     "nba_team_shot_zones",
     "nba_team_strength",
+    "nba_team_strength_from_frames",
     "nba_tracking_drive_value",
     "nba_tracking_pass_value",
     "nba_tracking_reb_oe",

@@ -71,7 +71,7 @@ Athlete stats.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/{athlete_id}/stats`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/4239/stats](https://site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/4239/stats)
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/4427238/stats](https://site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/4427238/stats)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -105,7 +105,7 @@ Athlete stats.
 ### Example {#espn_cfb_player_stats_v3-example}
 
 ```python
-espn_cfb_player_stats_v3(athlete_id='4239')
+espn_cfb_player_stats_v3(athlete_id='4427238')
 ```
 
 ## espn_cfb_player_gamelog

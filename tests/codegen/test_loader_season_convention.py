@@ -142,6 +142,14 @@ def test_only_nba_stats_families_carry_the_end_year_offset():
         "load_nba_stats_pbp_v3",
         "load_nba_stats_possessions_v3",
         "load_nba_stats_lineups_v3",
+        # NBA Stats tracking and game-report tags: assets are END-year named (zone_defense_2027 is 2026-27).
+        "load_nba_stats_dunk_scores",
+        "load_nba_stats_game_report_moments",
+        "load_nba_stats_game_report_shots",
+        "load_nba_stats_game_report_spotlights",
+        "load_nba_stats_handle_scores",
+        "load_nba_stats_shot_quality",
+        "load_nba_stats_zone_defense",
     }
     assert not any(fn.startswith("load_wnba") for fn in offset)
 

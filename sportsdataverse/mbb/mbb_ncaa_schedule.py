@@ -39,7 +39,7 @@ import polars as pl
 
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import UnsupportedPageFormatWarning
-from sportsdataverse.mbb.mbb_ncaa_game_pbp import _normalize_v2_name
+from sportsdataverse.mbb.mbb_ncaa_pbp_names import _normalize_v2_name
 from sportsdataverse.mbb.mbb_ncaa_html import parse_html
 from sportsdataverse.mbb.mbb_ncaa_team_ids import _ncaa_bb_team_ids, resolve_ncaa_team_id
 

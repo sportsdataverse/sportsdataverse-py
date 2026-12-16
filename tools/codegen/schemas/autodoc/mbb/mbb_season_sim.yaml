@@ -1,5 +1,4 @@
 schema: mbb_season_sim
 kind: dataframe
 columns: []
-unverified: 'no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one
-  (load_mbb_schedule ships home_id / away_id)'
+unverified: 'no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first'

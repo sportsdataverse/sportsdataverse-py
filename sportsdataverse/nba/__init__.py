@@ -214,7 +214,7 @@ from sportsdataverse.nba.nba_team_season_rates import (  # noqa: F401
     nba_team_game_possessions,
     nba_team_season_rates,
 )
-from sportsdataverse.nba.nba_team_strength import nba_team_strength  # noqa: F401
+from sportsdataverse.nba.nba_team_strength import nba_team_strength, nba_team_strength_from_frames  # noqa: F401
 from sportsdataverse.nba.nba_team_luck import nba_team_luck  # noqa: F401
 from sportsdataverse.nba.nba_playoff_series import (  # noqa: F401
     nba_playoff_series,
