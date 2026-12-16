@@ -28,7 +28,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `team` | String | Team-side label or team identifier. |
-| `stat_group` | String |  |
+| `stat_group` | String | Text of the first header cell of the Fox boxscore table the row came from, which labels that table's group of player rows, as shown in the feed rather than cleaned like the stat names. |
 | `player` | String | Player name. |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |
 | `stat` | String | Stat. |
@@ -396,7 +396,13 @@ MBB game odds six-pack (spread / to-win / total per team).
 
 A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, or the raw JSON `dict` when `return_parsed=False`.
 
-No returns table is published for this function: no capture: for this sport Fox sends the odds under sectionList modules rather than the top-level sixPack key the shared parser reads (football and MLB still use sixPack), so it returns an empty frame for every game.
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '262052'). |
+| `team` | String | Full team name as Fox shows it on the six-pack row (e.g., 'North Carolina Tar Heels'). |
+| `spread` | String | Team's point spread as a signed string (e.g., '+7.5', '-7.5'). |
+| `to_win` | String | Team's moneyline in American odds, as a signed string (e.g., '+275', '-361'). |
+| `total` | String | Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's (e.g., 'O 149.5'). |
 
 **Example**
 
@@ -427,8 +433,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `period` | String | Period of the game (1-4 quarters; 5+ for OT). |
-| `left_team` | String |  |
-| `right_team` | String |  |
+| `left_team` | String | Abbreviation of the team shown in the left column of the period's play list. It is taken from the period group, so every play in that period carries the same value. |
+| `right_team` | String | Abbreviation of the team shown in the right column of the period's play list. It is taken from the period group, so every play in that period carries the same value. |
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
@@ -532,9 +538,9 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `section` | String |  |
-| `acc` | String |  |
-| `v1` | String |  |
+| `section` | String | Title of the standings section the row's table was listed under in the feed, kept as text. |
+| `acc` | String | Rank cell from the table's first column: the team's place in the conference table, as text (e.g., "1"). The column takes its name from that column's header, the conference name, so the name follows the requested team's conference (e.g., "acc"). |
+| `v1` | String | Team name cell from the table's second column; the feed gives that column no header, so it is named by its position. |
 | `conf` | String | character. |
 | `w_l` | String | W l. |
 | `top_25` | String |  |
@@ -628,7 +634,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `position_group` | String |  |
+| `position_group` | String | Label of the roster position group the player is listed under, taken from the group's title or, when that is missing, from the first header cell of its table. |
 | `player` | String | Player name. |
 | `pos` | String | Position. |
 | `cls` | String |  |
@@ -666,7 +672,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | Unique team identifier. |
 | `category` | String | Category label. |
 | `stat` | String | Stat. |
-| `stat_abbreviation` | String |  |
+| `stat_abbreviation` | String | Short abbreviation Fox shows for the leader's stat, taken from the leader entry's statAbbreviation field. It is null when the feed omits it. |
 | `player` | String | Player name. |
 | `value` | String | Numeric or string value field. |
 

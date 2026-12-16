@@ -40,14 +40,24 @@ docstring:
     note: SportsDataverse men's basketball (R)
     url: https://hoopR.sportsdataverse.org
 endpoints:
-- example_args: {}
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args: {}
   parser: parse_tbf_seasons
   path: /Season/get-seasons
   returns_schema: native/tbf/seasons
   short: seasons
   summary: The 20 most recent TBF seasons, domestic and international (a server cap),
     newest first.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     season: 2027
   extra_params:
   - description: Required. Season END year (2027 = the 2026-2027 season). TBF keys
@@ -64,7 +74,12 @@ endpoints:
   short: leagues
   summary: 'The featured leagues (league-season activities) of one TBF season: BSL,
     TBL, KBSL and the others.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
   extra_params:
   - choices:
@@ -84,7 +99,12 @@ endpoints:
   short: league_seasons
   summary: Every season of one TBF league (bsl back to 1966-67) with its activity
     and season ids.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -112,7 +132,12 @@ endpoints:
   returns_schema: native/tbf/weeks
   short: weeks
   summary: The weeks (rounds) of one league-season, playoff rounds included.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -147,7 +172,12 @@ endpoints:
   short: standings
   summary: League table of one league-season after a week (default the latest), one
     row per team and group.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
     week: 1
@@ -183,7 +213,12 @@ endpoints:
   short: schedule
   summary: 'Schedule and results of one league-season: the games of one week, or of
     every week.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_date: '2026-10-11'
   extra_params:
   - description: Required. Game date 'YYYY-MM-DD' (Turkey local date), e.g. '2026-10-11'.
@@ -214,7 +249,12 @@ endpoints:
   short: daily_matches
   summary: Every TBF game played on one date, grouped by competition, optionally for
     one league-season.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -229,7 +269,12 @@ endpoints:
   short: game_header
   summary: 'Game header of a finished game: teams, coaches, final score, officials,
     venue and the Genius LiveStats id.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -244,7 +289,12 @@ endpoints:
   short: game_players
   summary: 'Game roster from the header: every listed player of both sides (names
     and shirt numbers, no usable ids).'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -259,7 +309,12 @@ endpoints:
   short: player_box
   summary: 'Player box score of a finished game: minutes, shooting splits, rebounds,
     assists, +/- and efficiency.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -274,7 +329,12 @@ endpoints:
   short: team_box
   summary: Team totals of a finished game with the team-credited rebounds, turnovers
     and fouls.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -289,7 +349,12 @@ endpoints:
   short: pbp
   summary: Play-by-play of a finished game (2025-26 onward), in game order, with the
     running score and an English gloss.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -304,7 +369,12 @@ endpoints:
   short: shots
   summary: Every field-goal attempt of a finished game (2025-26 onward) with its court
     position.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -318,7 +388,12 @@ endpoints:
   returns_schema: native/tbf/period_scores
   short: period_scores
   summary: Points each side scored in each period of a finished game, overtime included.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -333,7 +408,12 @@ endpoints:
   short: highlights
   summary: 'Team comparison of a finished game: rebounds, paint points, fast-break
     points, lead changes and more.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     match_id: 346279
   extra_params:
   - description: Required. TBF game id (integer), e.g. 346279; match_id in tbf_schedule.
@@ -347,7 +427,12 @@ endpoints:
   returns_schema: native/tbf/game_leaders
   short: game_leaders
   summary: Game leaders of a finished game per statistic category (top five each).
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -375,7 +460,12 @@ endpoints:
   returns_schema: native/tbf/players
   short: players
   summary: Every player registered in one league-season (birth dates are not returned).
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     player_id: 196413
   parser: parse_tbf_player_career
   path: /Player/get-player-detail-profile-and-career-info/{player_id}
@@ -389,7 +479,12 @@ endpoints:
   short: player_career
   summary: 'One player''s career: a row per season and competition with totals (birth
     date is not returned).'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -418,7 +513,12 @@ endpoints:
   short: teams
   summary: Every team registered in one league-season with its team-season id (team_process_id)
     and club id.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     season: 2027
     team_process_id: 265995
   extra_params:
@@ -454,7 +554,12 @@ endpoints:
   short: team_player_stats
   summary: 'Season player statistics of one team-season: totals, percentages and per-game
     averages.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     season: 2027
     team_process_id: 265995
   extra_params:
@@ -489,7 +594,12 @@ endpoints:
   returns_schema: native/tbf/team_games
   short: team_games
   summary: Games and results of one team-season, scheduled games included.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     season: 2027
     team_process_id: 265995
   extra_params:
@@ -525,7 +635,12 @@ endpoints:
   short: team_roster
   summary: Roster of one team-season with games, minutes and per-game points and efficiency
     (birth dates dropped).
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     season: 2027
     team_process_id: 265995
   extra_params:
@@ -560,7 +675,12 @@ endpoints:
   returns_schema: native/tbf/team_staff
   short: team_staff
   summary: Coaching and club staff of one team-season.
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -589,7 +709,12 @@ endpoints:
   short: leaders_points
   summary: 'Season leaders in points: the server''s top 20 by season total and by
     per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -618,7 +743,12 @@ endpoints:
   short: leaders_assists
   summary: 'Season leaders in assists: the server''s top 20 by season total and by
     per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -647,7 +777,12 @@ endpoints:
   short: leaders_blocks
   summary: 'Season leaders in blocks: the server''s top 20 by season total and by
     per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -676,7 +811,12 @@ endpoints:
   short: leaders_rebounds
   summary: 'Season leaders in rebounds: the server''s top 20 by season total and by
     per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -705,7 +845,12 @@ endpoints:
   short: leaders_steals
   summary: 'Season leaders in steals: the server''s top 20 by season total and by
     per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -734,7 +879,12 @@ endpoints:
   short: leaders_minutes
   summary: 'Season leaders in minutes played: the server''s top 20 by season total
     and by per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -763,7 +913,12 @@ endpoints:
   short: leaders_threes
   summary: 'Season leaders in three-point field goals made: the server''s top 20 by
     season total and by per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:
@@ -792,7 +947,12 @@ endpoints:
   short: leaders_turnovers
   summary: 'Season leaders in turnovers: the server''s top 20 by season total and
     by per-game average.'
-- example_args:
+- deprecated:
+    note: miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare
+      bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential
+      IP for all 32 routes; the package does not solve bot challenges and TBF publishes
+      no other API.
+  example_args:
     competition: bsl
     season: 2027
   extra_params:

@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity"
 sidebar_label: "Models and calculators: AssistEvent–build_productivity"
-sidebar_position: 9
+sidebar_position: 10
 description: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity
@@ -829,7 +829,7 @@ print(o_diags["oRtg"], o_diags["adjORtgPlus"])
 
 `adjust_tempo(game_eff: 'pl.DataFrame', *, league: 'str' = 'mens', max_iter: 'int' = 100, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
 
-Opponent-adjusted tempo (possessions/40) per team-season.
+Opponent-adjusted tempo (possessions per game, overtime not scaled out) per team-season.
 
 Same fixed point as `adjust_efficiency`, applied to game possessions
 under the additive model `poss = tempo_i + tempo_j - avg`: a team's tempo
@@ -854,7 +854,7 @@ One row per (season, team_id): `season, team_id, adj_tempo`. Empty input returns
 |---|---|---|
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `team_id` | String | Unique team identifier. |
-| `adj_tempo` | Float64 |  |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per game for the team-season (overtime is not scaled out). It is solved iteratively from each game's possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo. |
 
 **Example**
 

@@ -52,7 +52,7 @@ Team player dashboard.
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `group_value` | String |  |
+| `group_value` | String | Value of the grouping that defines this row within its group set, such as the season label on the overall row (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `gp` | Int64 | Games played. |
 | `w` | Int64 | Wins. |
 | `l` | Int64 | Losses. |
@@ -234,7 +234,7 @@ Team player on off details.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_value` | String |  |
+| `group_value` | String | Value of the grouping named in group_set that this row covers. In the Overall result set it is the season label (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |

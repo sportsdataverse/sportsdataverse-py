@@ -151,7 +151,28 @@ Port of hoopR's `realgm_draft_prospects()`.
 
 One row per prospect -- `player`, `team` (school / club), `gp`, `mpg`, `ppg`, shooting splits, `rpg`, `apg`, `spg`, `bpg`. Zero rows when the page carried no data table.
 
-No returns table is published for this function: no capture: the RealGM page it reads now carries no table, so it returns an empty frame.
+| col_name | type | description |
+|---|---|---|
+| `player` | String | Prospect's name. |
+| `team` | String | Abbreviation of the prospect's current school or club (e.g., 'ASU'). |
+| `gp` | Int64 | Games played this season. |
+| `mpg` | Float64 | Minutes per game. |
+| `ppg` | Float64 | Points per game; RealGM sorts the table by it, highest first. |
+| `fgm` | Float64 | Field goals made per game. |
+| `fga` | Float64 | Field goal attempts per game. |
+| `fg_pct` | Float64 | Field goal percentage as a fraction (e.g., 0.478). |
+| `3_pm` | Float64 | Three-point field goals made per game. |
+| `3_pa` | Float64 | Three-point field goal attempts per game. |
+| `3_p_pct` | Float64 | Three-point field goal percentage as a fraction (e.g., 0.25). |
+| `ftm` | Float64 | Free throws made per game. |
+| `fta` | Float64 | Free throw attempts per game. |
+| `ft_pct` | Float64 | Free throw percentage as a fraction (e.g., 0.839). |
+| `orb` | Float64 | Offensive rebounds per game. |
+| `drb` | Float64 | Defensive rebounds per game. |
+| `rpg` | Float64 | Rebounds per game. |
+| `apg` | Float64 | Assists per game. |
+| `spg` | Float64 | Steals per game. |
+| `bpg` | Float64 | Blocks per game. |
 
 **Raises**
 
@@ -326,9 +347,10 @@ print(gms.shape)
 
 `realgm_individual_games(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-The all-time best individual NBA games leaderboard.
+The current regular season's best individual NBA games, by points.
 
-Port of hoopR's `realgm_individual_games()`.
+Port of hoopR's `realgm_individual_games()`. RealGM's page covers the season in progress
+(`Best 2026-2027 NBA Regular Season Individual Games` on 2026-12-15), the top 100 games.
 
 **Parameters**
 
@@ -342,7 +364,28 @@ Port of hoopR's `realgm_individual_games()`.
 
 One row per player-game -- `player`, `date`, `team`, `min`, `pts`, `fgm`, `fga`, `reb`, `ast`, `stl`, `blk`, ... Zero rows when the page carried no data table.
 
-No returns table is published for this function: no capture: the RealGM page it reads now carries no table, so it returns an empty frame.
+| col_name | type | description |
+|---|---|---|
+| `number` | Float64 | Rank on the leaderboard (1 = most points), as RealGM numbers the rows. |
+| `player` | String | Name of the player who had the game (e.g., 'Scottie Barnes'). |
+| `date` | String | Game date as RealGM prints it (e.g., 'Dec 7, 2026'). |
+| `team` | String | Team abbreviation the player played for (e.g., 'TOR'). |
+| `min` | String | Minutes played as 'MM:SS' text (e.g., '39:07'). |
+| `pts` | Int64 | Points scored in the game; the leaderboard is sorted by it, highest first. |
+| `fgm` | Int64 | Field goals made in the game. |
+| `fga` | Int64 | Field goal attempts in the game. |
+| `3_pm` | Int64 | Three-point field goals made in the game. |
+| `3_pa` | Int64 | Three-point field goal attempts in the game. |
+| `ftm` | Int64 | Free throws made in the game. |
+| `fta` | Int64 | Free throw attempts in the game. |
+| `orb` | Int64 | Offensive rebounds in the game. |
+| `drb` | Int64 | Defensive rebounds in the game. |
+| `reb` | Int64 | Total rebounds in the game. |
+| `ast` | Int64 | Assists in the game. |
+| `stl` | Int64 | Steals in the game. |
+| `blk` | Int64 | Blocks in the game. |
+| `tov` | Int64 | Turnovers in the game. |
+| `pf` | Int64 | Personal fouls in the game. |
 
 **Raises**
 

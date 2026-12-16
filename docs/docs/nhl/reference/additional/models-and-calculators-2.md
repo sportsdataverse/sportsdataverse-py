@@ -118,24 +118,24 @@ one row per unblocked shot (`SHOT`/`MISSED_SHOT`/`GOAL`) carrying every era one-
 | `away_goalie_id` | Int64 | Player ID of the away goalie on the ice. |
 | `xg` | Float64 | Expected goals value for the shot event. |
 | `game_date` | String | Game date. |
-| `event_zone` | String |  |
-| `last_event_type` | String |  |
-| `last_event_team` | String |  |
-| `time_since_last` | Int64 |  |
-| `last_x` | Int64 |  |
-| `last_y` | Int64 |  |
-| `last_event_zone` | String |  |
-| `distance_from_last` | Float64 |  |
-| `era_2011_2013` | Int64 |  |
-| `era_2014_2018` | Int64 |  |
-| `era_2019_2021` | Int64 |  |
-| `era_2022_2024` | Int64 |  |
-| `era_2025_on` | Int64 |  |
-| `total_skaters_on` | Int64 |  |
-| `event_team_advantage` | Int64 |  |
-| `rebound` | Int64 |  |
-| `rush` | Int64 |  |
-| `cross_ice_event` | Int64 |  |
+| `event_zone` | String | Zone of the event relative to the event team: "NZ" when raw x is between -25 and 25, otherwise "OZ" or "DZ" from x_fixed and whether the event team is home or away. Null when none of these rules applies. |
+| `last_event_type` | String | Event type of the preceding event in the same game and period (e.g., "SHOT"). Shootout, penalty-shot and line-change events are excluded before the lag is taken. |
+| `last_event_team` | String | Team abbreviation of the preceding event in the same game and period, after shootout, penalty-shot and line-change events are dropped. |
+| `time_since_last` | Int64 | Seconds of game time elapsed since the preceding event in the same game and period (game_seconds minus the previous row's game_seconds). |
+| `last_x` | Int64 | Raw x coordinate of the preceding event in the same game and period. |
+| `last_y` | Int64 | Raw y coordinate of the preceding event in the same game and period. |
+| `last_event_zone` | String | Zone ("OZ", "NZ" or "DZ") of the preceding event in the same game and period, computed relative to that event's own team. |
+| `distance_from_last` | Float64 | Straight-line distance between this shot's raw x/y and the preceding event's x/y, in rink coordinate units, rounded to one decimal. |
+| `era_2011_2013` | Int64 | One-hot era flag: 1 when the season is 2010-11, 2011-12 or 2012-13, otherwise 0. |
+| `era_2014_2018` | Int64 | One-hot era flag: 1 when the season is one of 2013-14 through 2017-18, otherwise 0. |
+| `era_2019_2021` | Int64 | One-hot era flag: 1 when the season is 2018-19, 2019-20 or 2020-21, otherwise 0. |
+| `era_2022_2024` | Int64 | One-hot era flag: 1 when the season is 2021-22, 2022-23 or 2023-24, otherwise 0. |
+| `era_2025_on` | Int64 | One-hot era flag: 1 when the season comes after 2023-24 (2024-25 onward), otherwise 0. |
+| `total_skaters_on` | Int64 | Total skaters on the ice at the time of the shot: the event team's skater count plus the opponent's. |
+| `event_team_advantage` | Int64 | Skater differential from the shooting team's view: its skater count minus the opponent's. Positive values mean a man advantage. |
+| `rebound` | Int64 | 1 when the preceding event was a SHOT, MISSED_SHOT or GOAL no more than 2 seconds earlier, otherwise 0. |
+| `rush` | Int64 | 1 when the preceding event was in the neutral or defensive zone (relative to its own team) no more than 4 seconds earlier, otherwise 0. |
+| `cross_ice_event` | Int64 | 1 when the preceding event was in the offensive zone, occurred no more than 2 seconds earlier, and the y coordinate switched sides across the middle (from above 3 to below -3, or the reverse), otherwise 0. |
 | `wrist_shot` | Int64 |  |
 | `snap_shot` | Int64 |  |
 | `slap_shot` | Int64 |  |

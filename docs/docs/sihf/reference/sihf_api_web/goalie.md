@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 ## sihf_goalie_stats
 
-Goaltender season totals: games, starts, goals against, GAA, shots, saves, save percentage, ice time.
+Deprecated, removed in 0.4.0. Goaltender season totals: games, starts, goals against, GAA, shots, saves, save percentage, ice time.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -70,7 +70,7 @@ sihf_goalie_stats(season=2026, league_id=1)
 
 ## sihf_goalie_shots
 
-Goaltender shots against: on goal (total, slot), missed, post, with per-game rates and the slot save percentage.
+Deprecated, removed in 0.4.0. Goaltender shots against: on goal (total, slot), missed, post, with per-game rates and the slot save percentage.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -126,7 +126,7 @@ sihf_goalie_shots(season=2026, league_id=1)
 
 ## sihf_goalie_wins
 
-Goaltender decisions: starts, wins and losses in regulation, overtime and shootout, and shutouts.
+Deprecated, removed in 0.4.0. Goaltender decisions: starts, wins and losses in regulation, overtime and shootout, and shutouts.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -183,7 +183,7 @@ sihf_goalie_wins(season=2026, league_id=1)
 
 ## sihf_goalie_shootouts
 
-Goaltender shootouts: attempts faced, goals against, saves and save percentage.
+Deprecated, removed in 0.4.0. Goaltender shootouts: attempts faced, goals against, saves and save percentage.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 

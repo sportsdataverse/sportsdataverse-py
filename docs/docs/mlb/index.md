@@ -9,7 +9,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 125 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 40 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 79 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
@@ -21,9 +21,9 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 24 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 83 |
+| [ESPN site API (v2)](reference/site) | 23 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 85 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional/espn) | 8 |
@@ -117,9 +117,9 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`mlb_umpire_bias`](reference/additional/analytics#mlb_umpire_bias)
 - [`mlb_umpire_called_strike_prob`](reference/additional/analytics#mlb_umpire_called_strike_prob)
 - [`pitch_features`](reference/additional/analytics#pitch_features)
-- [`pitcher_appearance_trends`](reference/additional/analytics#pitcher_appearance_trends)
-- [`predict_sb_success`](reference/additional/analytics#predict_sb_success)
-- [`sb_attempts_from_pitches`](reference/additional/analytics#sb_attempts_from_pitches)
+- [`pitcher_appearance_trends`](reference/additional/analytics-2#pitcher_appearance_trends)
+- [`predict_sb_success`](reference/additional/analytics-2#predict_sb_success)
+- [`sb_attempts_from_pitches`](reference/additional/analytics-2#sb_attempts_from_pitches)
 - [`sb_success_surface`](reference/additional/analytics-2#sb_success_surface)
 - [`siera_like`](reference/additional/analytics-2#siera_like)
 - [`tto_penalty_table`](reference/additional/analytics-2#tto_penalty_table)
@@ -162,7 +162,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`espn_mlb_game_official_detail`](reference/core/game-2#espn_mlb_game_official_detail) | [`espn_mlb_game_official_detail`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_official_detail.html) |
 | [`espn_mlb_game_officials`](reference/core/game-2#espn_mlb_game_officials) | [`espn_mlb_game_officials`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_officials.html) |
 | [`espn_mlb_game_play`](reference/core/game#espn_mlb_game_play) | [`espn_mlb_game_play`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_play.html) |
-| [`espn_mlb_game_play_personnel`](reference/core/game#espn_mlb_game_play_personnel) | [`espn_mlb_game_play_personnel`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_play_personnel.html) |
+| [`espn_mlb_game_play_personnel`](reference/core/game-2#espn_mlb_game_play_personnel) | [`espn_mlb_game_play_personnel`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_play_personnel.html) |
 | [`espn_mlb_game_powerindex`](reference/core/game-2#espn_mlb_game_powerindex) | [`espn_mlb_game_powerindex`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_powerindex.html) |
 | [`espn_mlb_game_predictor`](reference/core/game-2#espn_mlb_game_predictor) | [`espn_mlb_game_predictor`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_predictor.html) |
 | [`espn_mlb_game_probabilities`](reference/core/game#espn_mlb_game_probabilities) | [`espn_mlb_game_probabilities`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_probabilities.html) |

@@ -247,12 +247,24 @@ _NFL_LEGACY_XP_KICKER_RE = r"\(" + _NFL_LONG_NAME + r" Kick(?: [A-Za-z]+)?\)"
 _NFL_LEGACY_RUSHER_RE2 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" [Rr]un for "
 # ...and the 2015-19 scoring-summary shape "Jordan Reed Pass From Kirk Cousins for 12 Yrds".
 # A generational suffix can sit between the surname and "for" ("Pass From Gardner Minshew II for 36 Yrds").
-_NFL_LEGACY_PASSER_RE3 = r"Pass From " + _NFL_LONG_NAME + r"(?: (?:Jr|Sr)\.?| I{2,3}| IV| V)? for \d+ Yrds?"
+_NFL_NAME_SUFFIX = r"(?: (?:Jr|Sr)\.?| I{2,3}| IV| V)?"
+_NFL_LEGACY_PASSER_RE3 = r"Pass From " + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" for \d+ Yrds?"
 _NFL_LEGACY_RECEIVER_RE3 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" Pass From "
 # ...and its kicker / interceptor forms ("Caleb Sturgis 34 Yd Field Goal", "Malcolm
 # Jenkins 34 Yrd Interception Return").
 _NFL_LEGACY_FG_KICKER_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} (?:Yd|Yrd)s? (?:Field Goal|FG)"
 _NFL_LEGACY_INTERCEPTOR_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} (?:Yd|Yrd)s? Interception Return"
+# ...and its return touchdowns, the only text ESPN gives most of them in 2015-2022 ("Tony Pollard 100 Yd Kickoff
+# Return (Two-Point Run Conversion Failed)", "Kene Nwangwu 98 Yrd KO Return G.Joseph extra point is GOOD", "Jakeem
+# Grant Sr. 97 Yd Punt Return (Cairo Santos Kick)"). A "Yd Return of Blocked Punt" is not a punt return.
+_NFL_LEGACY_KICK_RETURN_YDS_RE = r" (\d{1,3}) (?i:yr?ds?) (?:Kickoff|KO) Return"
+_NFL_LEGACY_PUNT_RETURN_YDS_RE = r" (\d{1,3}) (?i:yr?ds?) Punt Return"
+_NFL_LEGACY_KICK_RETURNER_RE = (
+    r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" \d{1,3} (?i:yr?ds?) (?:Kickoff|KO) Return"
+)
+_NFL_LEGACY_PUNT_RETURNER_RE = (
+    r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" \d{1,3} (?i:yr?ds?) Punt Return"
+)
 # The 2002-09 feed spells names out and tags the team -- "Clinton Portis (DEN)
 # rushed left side for 1 yard", "Brian Griese (DEN) pass left side complete to
 # Clinton Portis (DEN) for 9 yards", "Punt by Mark Royals (MIA) returned 15 yards
@@ -1617,6 +1629,41 @@ def _espn_ot_possession_frame(play_df: pl.DataFrame, game_id: int | str) -> pl.D
     )
 
 
+def _espn_ot_context(play_df: pl.DataFrame, game_id: int | str) -> tuple[pl.DataFrame, list[pl.Expr]]:
+    """``(frame, exprs)``: the plays with an ``_ot_possession`` column when the game has overtime, and the
+    expressions that give a decision view its ``ot_possession`` and ``season_type``.
+
+    The overtime model values a state by its possession number, which only the full game gives: drives in the
+    order they appear, possession changes inside a drive, and kickoffs that don't change it
+    (:func:`sportsdataverse.nfl._ot_wp.ot_possession_number`). Without ESPN's season type every game reads as
+    regular season (a null ``season_type`` is REG), never as a week parsed out of the numeric ESPN id.
+    """
+    from sportsdataverse.nfl import _ot_wp
+
+    exprs: list[pl.Expr] = []
+    src = play_df
+    has_ot = "drive.id" in play_df.columns and bool(
+        play_df.select((pl.col("period") > 4).fill_null(False).any()).item()
+    )
+    if has_ot:
+        src = play_df.with_columns(
+            pl.Series(
+                "_ot_possession",
+                _ot_wp.ot_possession_number(_espn_ot_possession_frame(play_df, game_id)),
+                dtype=pl.Float64,
+            )
+        )
+        exprs.append(pl.col("_ot_possession").alias("ot_possession"))
+    exprs.append(
+        (
+            pl.when(pl.col("seasonType").cast(pl.Int64) == 3).then(pl.lit("POST")).otherwise(pl.lit("REG"))
+            if "seasonType" in play_df.columns
+            else pl.lit(None, dtype=pl.Utf8)
+        ).alias("season_type")
+    )
+    return src, exprs
+
+
 class NFLPlayProcess(object):
     """Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
@@ -2910,7 +2957,12 @@ class NFLPlayProcess(object):
                 punt_safety=pl.when((pl.col("text").str.contains("(?i)punt")).and_(pl.col("safety") == True))
                 .then(True)
                 .otherwise(False),
-                punt_blocked=pl.when((pl.col("text").str.contains("(?i)blocked")).and_(pl.col("punt") == True))
+                punt_blocked=pl.when(
+                    (pl.col("text").str.contains("(?i)blocked"))
+                    .and_(pl.col("punt") == True)
+                    # "Andre Roberts 55 Yrd Punt Return M.Prater extra point is Blocked": the try was, not the punt
+                    .and_(~pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE)),
+                )
                 .then(True)
                 .otherwise(False),
                 penalty_safety=pl.when((pl.col("type.text").is_in(["Penalty"])).and_(pl.col("safety") == True))
@@ -4576,12 +4628,23 @@ class NFLPlayProcess(object):
         _no_gain_or_dead = pl.col("text").str.contains(
             r"(?i)for no gain|fair catch|touchback|out of bounds|downed by|\(didn't try to advance\)",
         )
+        # a short-text punt return touchdown gives no punt length, but the return ran from the catch to the end zone:
+        # length = the punt's spot minus (100 - return). Where ESPN's start only repeats the return length (22 of 68
+        # such rows, 2014-2026) the spot is the previous row's end. 64 of the 68 match nflverse's kick_distance
+        _td_return = pl.col("text").str.extract(_NFL_LEGACY_PUNT_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False)
+        _punt_spot = (
+            pl.when(pl.col("start.yardsToEndzone") == _td_return)
+            .then(pl.col("end.yardsToEndzone").shift(1))
+            .otherwise(pl.col("start.yardsToEndzone"))
+        )
+        _td_return_punt = (_punt_spot - (100 - _td_return)).cast(pl.Int32, strict=False)
         play_df = play_df.with_columns(
             yds_punted=pl.when(pl.col("punt") == True)
             .then(
                 pl.coalesce(
                     pl.col("text").str.extract(r"punts (\d+) yards", 1).cast(pl.Int32, strict=False),
                     pl.col("yds_punted"),
+                    pl.when(_td_return_punt.is_between(1, 75)).then(_td_return_punt),
                 )
             )
             .otherwise(pl.col("yds_punted")),
@@ -4597,12 +4660,20 @@ class NFLPlayProcess(object):
                 pl.col("text").str.extract(r"(\d{1,2}) yard field goal", 1).cast(pl.Int32, strict=False),
                 pl.col("yds_fg"),
             ),
-            yds_punt_return=pl.when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"for -?\d+ yards?")))
+            yds_punt_return=pl.when(
+                (pl.col("punt") == True).and_(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))
+            )
+            .then(pl.col("text").str.extract(_NFL_LEGACY_PUNT_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False))
+            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"for -?\d+ yards?")))
             .then(_first_gain)
             .when((pl.col("punt") == True).and_(_no_gain_or_dead))
             .then(0)
             .otherwise(pl.col("yds_punt_return")),
             yds_kickoff_return=pl.when(
+                (pl.col("kickoff_play") == True).and_(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))
+            )
+            .then(pl.col("text").str.extract(_NFL_LEGACY_KICK_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False))
+            .when(
                 (pl.col("kickoff_play") == True)
                 .and_(pl.col("kickoff_tb") == False)
                 .and_(pl.col("text").str.contains(r"for -?\d+ yards?")),
@@ -5252,10 +5323,16 @@ class NFLPlayProcess(object):
                 )
                 # no fumble in the ruling that stands (a reversed one): no fumbler either
                 .otherwise(None),
-                punter_player=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_PUNTER_RE, 1),
-                    _abbreviated_name(_NFL_TAGGED_PUNTER_RE),
-                    pl.col("punter_player"),
+                # the short return-touchdown text names the returner only: the first pass's "(.+) punt" window reads
+                # him as the punter or kicker, so the name is left to the participants
+                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))
+                .then(None)
+                .otherwise(
+                    pl.coalesce(
+                        pl.col("text").str.extract(_NFL_PUNTER_RE, 1),
+                        _abbreviated_name(_NFL_TAGGED_PUNTER_RE),
+                        pl.col("punter_player"),
+                    )
                 ),
                 punt_block_player=pl.coalesce(
                     pl.col("text").str.extract(_NFL_PUNT_BLOCK_RE, 1),
@@ -5267,16 +5344,20 @@ class NFLPlayProcess(object):
                         pl.col("text").str.extract(_NFL_PUNT_RETURNER_RE, 1),
                         pl.col("text").str.extract(_NFL_FAIR_CATCH_RE, 1),
                         _abbreviated_name(_NFL_TAGGED_PUNT_RETURNER_RE),
+                        _abbreviated_name(_NFL_LEGACY_PUNT_RETURNER_RE),
                         pl.col("punt_return_player"),
                     ),
                 )
                 .otherwise(pl.col("punt_return_player")),
-                kickoff_player=pl.coalesce(pl.col("text").str.extract(_NFL_KICKER_RE, 1), pl.col("kickoff_player")),
+                kickoff_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))
+                .then(None)
+                .otherwise(pl.coalesce(pl.col("text").str.extract(_NFL_KICKER_RE, 1), pl.col("kickoff_player"))),
                 kickoff_return_player=pl.when(pl.col("kickoff_play") == True)
                 .then(
                     pl.coalesce(
                         pl.col("text").str.extract(_NFL_KICK_RETURNER_RE, 1),
                         _abbreviated_name(_NFL_TAGGED_KICK_RETURNER_RE),
+                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),
                         pl.col("kickoff_return_player"),
                     ),
                 )
@@ -5394,7 +5475,9 @@ class NFLPlayProcess(object):
         for c in ("xp_attempt", "two_point_attempt"):
             if c in play_df.columns:
                 tried = tried | (pl.col(c) == True)  # noqa: E712
-        tds = play_df.filter((pl.col("td_play") == True).and_(tried))  # noqa: E712
+        # an overtime try is valued by its possession number and the game's season type, like a fourth down
+        src, ot_exprs = _espn_ot_context(play_df, self.gameId)
+        tds = src.filter((pl.col("td_play") == True).and_(tried))  # noqa: E712
         if tds.height == 0:
             return _with_null_decisions(play_df)
         # the scoring team: the offense on an offensive touchdown, else the defense
@@ -5436,6 +5519,7 @@ class NFLPlayProcess(object):
             home_opening_kickoff.cast(pl.Int64).alias("home_opening_kickoff"),
             pl.col("homeTeamSpread").cast(pl.Float64).alias("spread_line"),
             pl.col("overUnder").cast(pl.Float64).alias("total_line"),
+            *ot_exprs,
         ).with_row_index("go_index")
         try:
             scored = _fd.get_2pt_probs(view)
@@ -6986,7 +7070,6 @@ class NFLPlayProcess(object):
         ``RuntimeWarning`` rather than failing the pipeline.
         """
         import sportsdataverse.nfl.nfl_fourth_down as _fd
-        from sportsdataverse.nfl import _ot_wp
 
         decision_cols = [
             "go_wp",
@@ -7022,32 +7105,8 @@ class NFLPlayProcess(object):
         if any(c not in play_df.columns for c in required):
             return _with_null_decisions(play_df)
 
-        # an overtime fourth down is valued by its possession number (the overtime model's), which only
-        # the full game gives: drives in the order they appear, possession changes inside a drive, and
-        # kickoffs that don't change it (sportsdataverse.nfl._ot_wp.ot_possession_number)
-        extra = []
-        src = play_df
-        has_ot = "drive.id" in play_df.columns and bool(
-            play_df.select((pl.col("period") > 4).fill_null(False).any()).item()
-        )
-        if has_ot:
-            src = play_df.with_columns(
-                pl.Series(
-                    "_ot_possession",
-                    _ot_wp.ot_possession_number(_espn_ot_possession_frame(play_df, self.gameId)),
-                    dtype=pl.Float64,
-                )
-            )
-            extra.append(pl.col("_ot_possession").alias("ot_possession"))
-        # without ESPN's season type every game reads as regular season (a null season_type is REG), never
-        # as a week parsed out of the numeric ESPN id
-        extra.append(
-            (
-                pl.when(pl.col("seasonType").cast(pl.Int64) == 3).then(pl.lit("POST")).otherwise(pl.lit("REG"))
-                if "seasonType" in play_df.columns
-                else pl.lit(None, dtype=pl.Utf8)
-            ).alias("season_type")
-        )
+        # an overtime fourth down is valued by its possession number and the game's season type
+        src, extra = _espn_ot_context(play_df, self.gameId)
 
         # a 4th-down decision is a snap: timeouts, two-minute warnings and period ends
         # carry the down but are not plays (nflverse has no such rows to score)

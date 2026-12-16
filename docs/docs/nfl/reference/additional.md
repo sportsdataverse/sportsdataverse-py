@@ -170,29 +170,29 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [get_2pt_wp](additional/models-and-calculators-8.md#get_2pt_wp) | Win probability of the PAT-vs-2pt choice after a touchdown (nfl4th `get_2pt_wp`). |
 | [get_4th_down_probs](additional/models-and-calculators-9.md#get_4th_down_probs) | Full 4th-down decision surface (nfl4th `add_4th_probs`) + recommendation. |
 | [get_fg_wp](additional/models-and-calculators-10.md#get_fg_wp) | Expected win probability of attempting a field goal (nfl4th `get_fg_wp`). |
-| [get_go_wp](additional/models-and-calculators-10.md#get_go_wp) | Expected win probability of going for it on 4th down (nfl4th `get_go_wp`). |
-| [get_punt_wp](additional/models-and-calculators-10.md#get_punt_wp) | Expected win probability of punting on 4th down (nfl4th `get_punt_wp`). |
-| [home_team_roof](additional/models-and-calculators-10.md#home_team_roof) | The roof of *team*'s home stadium in *season*, from `NFL_HOME_ROOF_BY_SEASON`. |
-| [load_nfl_fp_curve](additional/models-and-calculators-10.md#load_nfl_fp_curve) | Load the bundled NFL EP-by-yardline curve (no network). |
-| [nfl_adjusted_breakdowns](additional/models-and-calculators-10.md#nfl_adjusted_breakdowns) | Season NFL team breakdowns, raw and shrunk toward the league mean for display; every `_adj` is null. |
-| [nfl_adjusted_epa_ledger](additional/models-and-calculators-11.md#nfl_adjusted_epa_ledger) | A team's season opponent-adjusted net EPA per play, game by game, for the NFL. |
-| [nfl_compute_results](additional/models-and-calculators-11.md#nfl_compute_results) | Compute NFL game results for one week of a season simulation. |
-| [nfl_draft_projection](additional/models-and-calculators-11.md#nfl_draft_projection) | Draft outcome projection for one draft class. |
-| [nfl_fantasy_projection](additional/models-and-calculators-11.md#nfl_fantasy_projection) | Fantasy-points projection: deterministic scoring of the Marcel component |
-| [nfl_kicker_rating](additional/models-and-calculators-11.md#nfl_kicker_rating) | Environment-adjusted kicker FG-over-expected ratings. |
-| [nfl_line_grades](additional/models-and-calculators-11.md#nfl_line_grades) | Team-season OL pass-block + DL pass-rush grades (opponent-adjusted, EB-shrunk). |
-| [nfl_player_projection](additional/models-and-calculators-11.md#nfl_player_projection) | Marcel-style next-season player projection with delta-method aging. |
-| [nfl_player_war](additional/models-and-calculators-11.md#nfl_player_war) | Offensive player wins above replacement per season, by the nflWAR method (WPA-based). |
-| [nfl_ratings](additional/models-and-calculators-11.md#nfl_ratings) | One row per team: the native NFL ratings spine (off/def/ST EPA + EPA per drive). |
-| [nfl_simulations](additional/models-and-calculators-11.md#nfl_simulations) | Simulate an NFL season from a schedule with (partially) missing results. |
-| [nfl_special_teams_phase](additional/models-and-calculators-11.md#nfl_special_teams_phase) | Season NFL special-teams value per team by phase (punt, kickoff, punt return, kick return) and FG makes over expected. |
-| [nfl_team_week_profile](additional/models-and-calculators-11.md#nfl_team_week_profile) | Per team-game offense and defense profile: efficiency and neutral-script tendencies, with season to date and ranks. |
-| [nfl_usage_projection](additional/models-and-calculators-11.md#nfl_usage_projection) | Project next-season target share, air-yards share, and WOPR. |
-| [opponent_adjusted_ridge](additional/models-and-calculators-12.md#opponent_adjusted_ridge) | Ridge-regress `resp_col` on offense + defense team indicators + HFA. |
-| [pressure_pairs](additional/models-and-calculators-12.md#pressure_pairs) | Per (season, off_team, def_team) dropbacks + pressures (matchup grid). |
-| [special_teams_ratings](additional/models-and-calculators-12.md#special_teams_ratings) | One row per team: opponent-adjusted special-teams EPA per play. |
-| [team_pressure_rates](additional/models-and-calculators-12.md#team_pressure_rates) | Per (season, team) raw pressure rates, both sides of the ball. |
-| [touchback_yardline_expr](additional/models-and-calculators-12.md#touchback_yardline_expr) | Polars form of `touchback_yardline` for a `season` column expression. |
+| [get_go_wp](additional/models-and-calculators-11.md#get_go_wp) | Expected win probability of going for it on 4th down (nfl4th `get_go_wp`). |
+| [get_punt_wp](additional/models-and-calculators-12.md#get_punt_wp) | Expected win probability of punting on 4th down (nfl4th `get_punt_wp`). |
+| [home_team_roof](additional/models-and-calculators-12.md#home_team_roof) | The roof of *team*'s home stadium in *season*, from `NFL_HOME_ROOF_BY_SEASON`. |
+| [load_nfl_fp_curve](additional/models-and-calculators-12.md#load_nfl_fp_curve) | Load the bundled NFL EP-by-yardline curve (no network). |
+| [nfl_adjusted_breakdowns](additional/models-and-calculators-12.md#nfl_adjusted_breakdowns) | Season NFL team breakdowns, raw and shrunk toward the league mean for display; every `_adj` is null. |
+| [nfl_adjusted_epa_ledger](additional/models-and-calculators-12.md#nfl_adjusted_epa_ledger) | A team's season opponent-adjusted net EPA per play, game by game, for the NFL. |
+| [nfl_compute_results](additional/models-and-calculators-13.md#nfl_compute_results) | Compute NFL game results for one week of a season simulation. |
+| [nfl_draft_projection](additional/models-and-calculators-13.md#nfl_draft_projection) | Draft outcome projection for one draft class. |
+| [nfl_fantasy_projection](additional/models-and-calculators-13.md#nfl_fantasy_projection) | Fantasy-points projection: deterministic scoring of the Marcel component |
+| [nfl_kicker_rating](additional/models-and-calculators-13.md#nfl_kicker_rating) | Environment-adjusted kicker FG-over-expected ratings. |
+| [nfl_line_grades](additional/models-and-calculators-13.md#nfl_line_grades) | Team-season OL pass-block + DL pass-rush grades (opponent-adjusted, EB-shrunk). |
+| [nfl_player_projection](additional/models-and-calculators-13.md#nfl_player_projection) | Marcel-style next-season player projection with delta-method aging. |
+| [nfl_player_war](additional/models-and-calculators-13.md#nfl_player_war) | Offensive player wins above replacement per season, by the nflWAR method (WPA-based). |
+| [nfl_ratings](additional/models-and-calculators-13.md#nfl_ratings) | One row per team: the native NFL ratings spine (off/def/ST EPA + EPA per drive). |
+| [nfl_simulations](additional/models-and-calculators-13.md#nfl_simulations) | Simulate an NFL season from a schedule with (partially) missing results. |
+| [nfl_special_teams_phase](additional/models-and-calculators-13.md#nfl_special_teams_phase) | Season NFL special-teams value per team by phase (punt, kickoff, punt return, kick return) and FG makes over expected. |
+| [nfl_team_week_profile](additional/models-and-calculators-13.md#nfl_team_week_profile) | Per team-game offense and defense profile: efficiency and neutral-script tendencies, with season to date and ranks. |
+| [nfl_usage_projection](additional/models-and-calculators-13.md#nfl_usage_projection) | Project next-season target share, air-yards share, and WOPR. |
+| [opponent_adjusted_ridge](additional/models-and-calculators-13.md#opponent_adjusted_ridge) | Ridge-regress `resp_col` on offense + defense team indicators + HFA. |
+| [pressure_pairs](additional/models-and-calculators-13.md#pressure_pairs) | Per (season, off_team, def_team) dropbacks + pressures (matchup grid). |
+| [special_teams_ratings](additional/models-and-calculators-13.md#special_teams_ratings) | One row per team: opponent-adjusted special-teams EPA per play. |
+| [team_pressure_rates](additional/models-and-calculators-13.md#team_pressure_rates) | Per (season, team) raw pressure rates, both sides of the ball. |
+| [touchback_yardline_expr](additional/models-and-calculators-13.md#touchback_yardline_expr) | Polars form of `touchback_yardline` for a `season` column expression. |
 
 ## Analytics
 

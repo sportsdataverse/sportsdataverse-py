@@ -38,16 +38,16 @@ A `polars`/`pandas` `DataFrame` (one row per bookmaker x available market) by de
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `sport_key` | String |  |
-| `sport_title` | String |  |
-| `commence_time` | String |  |
-| `home_team` | String |  |
-| `away_team` | String |  |
-| `bookmaker_key` | String |  |
-| `bookmaker_title` | String |  |
-| `market_key` | String |  |
-| `market_last_update` | String |  |
+| `event_id` | String | The Odds API event identifier for the game, the same id passed as `event_id` and returned by the events endpoint. |
+| `sport_key` | String | The Odds API sport key the event belongs to (e.g., "americanfootball_nfl"). |
+| `sport_title` | String | Display title of the sport or league the event belongs to, as returned by The Odds API. |
+| `commence_time` | String | Scheduled start time of the event, as returned by The Odds API. It is an ISO 8601 string with the default date_format, or a Unix timestamp when date_format is "unix". |
+| `home_team` | String | Name of the home team in the event, as given by The Odds API. |
+| `away_team` | String | Name of the away team in the event, as given by The Odds API. |
+| `bookmaker_key` | String | The Odds API key identifying the bookmaker that offers the market, the same form accepted by the `bookmakers` argument. |
+| `bookmaker_title` | String | Display name of the bookmaker that offers the market. |
+| `market_key` | String | The Odds API key of a betting market the bookmaker has available for this event; each row is one bookmaker and market pair. |
+| `market_last_update` | String | Time the bookmaker's market was last updated, as an ISO 8601 timestamp string by default, or a Unix timestamp when `date_format="unix"`. |
 
 **Example**
 
@@ -91,23 +91,23 @@ A long-form `polars`/`pandas` `DataFrame` (one row per bookmaker x market x outc
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `sport_key` | String |  |
-| `sport_title` | String |  |
-| `commence_time` | String |  |
-| `home_team` | String |  |
-| `away_team` | String |  |
-| `bookmaker_key` | String |  |
-| `bookmaker_title` | String |  |
-| `bookmaker_last_update` | String |  |
-| `market_key` | String |  |
-| `market_last_update` | String |  |
-| `outcome_name` | String |  |
-| `outcome_description` | String |  |
-| `outcome_price` | Int64 |  |
-| `outcome_point` | Float64 |  |
-| `outcome_link` | String |  |
-| `outcome_sid` | String |  |
+| `event_id` | String | The Odds API identifier of the event the odds belong to, as returned by the events endpoint. |
+| `sport_key` | String | The Odds API sport key the event is listed under (e.g., "americanfootball_nfl"). |
+| `sport_title` | String | Display title of the sport or league the event belongs to, as given by The Odds API. |
+| `commence_time` | String | Scheduled start time of the event. It is an ISO 8601 timestamp by default, or a Unix timestamp when date_format="unix". |
+| `home_team` | String | Name of the home team in the event. |
+| `away_team` | String | Name of the away team in the event. |
+| `bookmaker_key` | String | The Odds API key of the bookmaker offering the odds on this row. |
+| `bookmaker_title` | String | Display name of the bookmaker offering the odds on this row. |
+| `bookmaker_last_update` | String | Time of the bookmaker's most recent odds update for the event, in the requested date format. |
+| `market_key` | String | Key of the betting market the outcome belongs to (e.g., "h2h" or a player-prop market such as "player_pass_tds"). |
+| `market_last_update` | String | Time of the most recent update to this bookmaker's market, in the requested date format. |
+| `outcome_name` | String | Label of the outcome being priced within the market, such as a team name or a side of an over/under line. |
+| `outcome_description` | String | Extra qualifier for the outcome, such as the player a prop-market outcome refers to. It is null for markets that do not use it. |
+| `outcome_price` | Int64 | Price offered for the outcome, in the requested odds format (American odds by default). |
+| `outcome_point` | Float64 | Handicap or total line attached to the outcome, as a number. It is null on head-to-head (h2h) markets. |
+| `outcome_link` | String | Bookmaker deep link for the outcome. It is populated only when include_links is requested and the bookmaker provides one. |
+| `outcome_sid` | String | Bookmaker source id for the outcome. It is populated only when include_sids is requested and the bookmaker provides one. |
 
 **Example**
 
@@ -149,26 +149,26 @@ A long-form `polars`/`pandas` `DataFrame` (one row per bookmaker x market x outc
 
 | col_name | type | description |
 |---|---|---|
-| `snapshot_timestamp` | String |  |
-| `previous_timestamp` | String |  |
-| `next_timestamp` | String |  |
-| `event_id` | String |  |
-| `sport_key` | String |  |
-| `sport_title` | String |  |
-| `commence_time` | String |  |
-| `home_team` | String |  |
-| `away_team` | String |  |
-| `bookmaker_key` | String |  |
-| `bookmaker_title` | String |  |
-| `bookmaker_last_update` | String |  |
-| `market_key` | String |  |
-| `market_last_update` | String |  |
-| `outcome_name` | String |  |
-| `outcome_description` | String |  |
-| `outcome_price` | Int64 |  |
-| `outcome_point` | Float64 |  |
-| `outcome_link` | String |  |
-| `outcome_sid` | String |  |
+| `snapshot_timestamp` | String | Timestamp of the historical odds snapshot returned: the closest available snapshot at or before the requested date. |
+| `previous_timestamp` | String | Timestamp of the snapshot immediately before this one, usable to step backward through the history. |
+| `next_timestamp` | String | Timestamp of the snapshot immediately after this one, usable to step forward through the history. |
+| `event_id` | String | The Odds API identifier of the event the odds belong to. |
+| `sport_key` | String | The Odds API sport key of the event (e.g., "americanfootball_nfl"). |
+| `sport_title` | String | Display title of the event's sport or league as returned by The Odds API. |
+| `commence_time` | String | Scheduled start time of the event, in the requested date format (ISO 8601 by default). |
+| `home_team` | String | Name of the event's home team as listed by The Odds API. |
+| `away_team` | String | Name of the event's away team as listed by The Odds API. |
+| `bookmaker_key` | String | The Odds API key of the bookmaker offering the odds; null on a bare event row with no bookmakers. |
+| `bookmaker_title` | String | Display name of the bookmaker offering the odds. |
+| `bookmaker_last_update` | String | Time the bookmaker's odds for this event were last updated, in the requested date format. |
+| `market_key` | String | Key of the betting market, e.g. "h2h"; event-level requests can include player-prop markets. |
+| `market_last_update` | String | Time this bookmaker's market was last updated, in the requested date format. |
+| `outcome_name` | String | Name of the outcome being priced, such as a team name or Over/Under. |
+| `outcome_description` | String | Additional outcome detail, such as the player name on a player-prop market; null when the market has none. |
+| `outcome_price` | Int64 | Price of the outcome in the requested odds format (American by default). |
+| `outcome_point` | Float64 | Handicap or total line attached to the outcome, as a number; null on markets without a line such as h2h. |
+| `outcome_link` | String | Bookmaker deep link for the outcome, when the API provides one. |
+| `outcome_sid` | String | Bookmaker's id for the bet selection. The API sends it only when includeSids=true, which toa_event_odds_history does not request, so it is normally null. |
 
 **Example**
 
@@ -203,7 +203,7 @@ A `polars`/`pandas` `DataFrame` (one row per sport) by default; the raw JSON `li
 | `group` | String |  |
 | `title` | String |  |
 | `description` | String |  |
-| `active` | Boolean |  |
+| `active` | Boolean | True when the sport is currently in season. The default request returns only active sports; passing all_sports=True also returns out-of-season keys, with False here. |
 | `has_outrights` | Boolean | True for futures keys such as 'americanfootball_ncaaf_championship_winner' or 'americanfootball_nfl_super_bowl_winner', False for game leagues such as 'americanfootball_ncaaf'. |
 
 **Example**
@@ -239,12 +239,12 @@ A `polars`/`pandas` `DataFrame` (one row per event) by default; raw JSON `list` 
 
 | col_name | type | description |
 |---|---|---|
-| `id` | String |  |
+| `id` | String | Unique identifier for the event as assigned by The Odds API, used to filter events and to request per-event data. |
 | `sport_key` | String | The Odds API sport key the event belongs to, the same slug toa_sports returns as key (sampled 'americanfootball_nfl', the function's default sport). |
 | `sport_title` | String | Display title of the sport key, e.g. 'NFL' for americanfootball_nfl. |
 | `commence_time` | String | Scheduled start of the event from The Odds API, an ISO-8601 UTC string with a trailing Z, kept as text. |
-| `home_team` | String |  |
-| `away_team` | String |  |
+| `home_team` | String | Name of the home team as The Odds API reports it for the event. |
+| `away_team` | String | Name of the away team as The Odds API reports it for the event. |
 
 **Example**
 
@@ -436,7 +436,7 @@ A `polars`/`pandas` `DataFrame` (one row per participant) by default; raw JSON `
 
 | col_name | type | description |
 |---|---|---|
-| `full_name` | String |  |
+| `full_name` | String | Full display name of the team or participant as The Odds API lists it for the requested sport key (e.g., a full team name in a team sport). |
 | `id` | String |  |
 
 **Example**
@@ -470,13 +470,13 @@ A `polars`/`pandas` `DataFrame` (one row per event) by default; raw JSON `list` 
 
 | col_name | type | description |
 |---|---|---|
-| `id` | String |  |
+| `id` | String | The Odds API event identifier for the game, the same id the odds endpoints return and the scores endpoint's event_ids filter accepts. |
 | `sport_key` | String | The Odds API sport key the event belongs to, the same slug toa_sports returns as key (sampled 'americanfootball_nfl', the function's default sport). |
 | `sport_title` | String | Display title of the sport key, e.g. 'NFL' for americanfootball_nfl. |
 | `commence_time` | String | Scheduled start of the event from The Odds API, an ISO-8601 UTC string with a trailing Z, kept as text. |
-| `completed` | Boolean |  |
-| `home_team` | String |  |
-| `away_team` | String |  |
+| `completed` | Boolean | Whether The Odds API marks the event as finished; false for live and upcoming events. |
+| `home_team` | String | Name of the home team as The Odds API lists it for the event. |
+| `away_team` | String | Name of the away team as The Odds API lists it for the event. |
 | `scores` | String | Event scores as the parser's str() rendering of the API's list value (Python repr, not JSON); null on all 32 sampled events, none of which had started. |
 | `last_update` | String | Time of the event's last score update; null on all 32 sampled events, none of which had started when the data was pulled. |
 

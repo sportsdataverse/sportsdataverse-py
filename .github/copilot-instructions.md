@@ -501,8 +501,8 @@ EuroLeague, the international families and the ESPN side leagues (`nbl/ fiba/ ol
 ## ESPN Cross-League Architecture
 
 Each `<league>/<prefix>_espn_ext.py` is **codegen output** (~5,700 lines) written by
-`build_live()` from the five ESPN endpoint YAMLs — 127 short names across 42
-league modules, 4,637 wrappers. Never hand-edit one; edit the YAML and regenerate.
+`build_live()` from the five ESPN endpoint YAMLs — 129 short names across 42
+league modules, 4,717 wrappers. Never hand-edit one; edit the YAML and regenerate.
 
 ## Parser Layer
 

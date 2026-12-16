@@ -40,7 +40,7 @@ One row per team: `team_id, adj_off, adj_def, adj_net, raw_off, raw_def, games`.
 | `adj_net` | Float64 |  |
 | `raw_off` | Float64 |  |
 | `raw_def` | Float64 |  |
-| `games` | Int64 |  |
+| `games` | Int64 | Number of completed games for the team found on the scoreboard dates supplied, which feed its ratings. |
 
 **Example**
 

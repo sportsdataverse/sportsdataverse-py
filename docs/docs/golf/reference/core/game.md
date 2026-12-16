@@ -429,11 +429,11 @@ espn_golf_game_broadcasts(league='pga', event_id='401584793')
 
 ## espn_golf_game_leaders
 
-Event leaders.
+One game's statistical leaders by category (passing, rushing, ...): one row per category and leader.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/leaders`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/leaders](https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/leaders)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401873098/competitions/401873098/leaders](https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401873098/competitions/401873098/leaders)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -443,9 +443,27 @@ Event leaders.
 
 ### Returns {#espn_golf_game_leaders-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nfl, mlb, nhl, wnba, cfb, mbb, wbb; 400 in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the leaderboard when the payload's $ref names one; null for a game's leaders. |
+| `season_type` | Int64 | Season type when the payload's $ref names one; null for a game's leaders. |
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `category_name` | String | ESPN stat key of the category (e.g., "passingYards", "totalTackles"). |
+| `category_display_name` | String | Full name of the category (e.g., "Passing Yards"). |
+| `category_short_display_name` | String | Short name of the category (e.g., "PASS"). |
+| `category_abbreviation` | String | Abbreviation of the category's stat (e.g., "PYDS"). |
+| `sort_order` | Int64 | Place of the leader in the category's list, from 1; a position, not a rank. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link. |
+| `value` | Float64 | The leader's value of the category's stat in the game. |
+| `display_value` | String | The leader's line as ESPN displays it (e.g., "19/29, 258 YDS, 1 TD"). |
+| `short_display_value` | String | Short form of the display value; null where ESPN gives none. |
+| `active` | Boolean | Null on a game's leaders (only the all-time leaders carry the flag). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `team_ref` | String | Core v2 URL of the athlete's team for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's box-score statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -460,5 +478,5 @@ No returns table is published for this endpoint: no capture: 404 in nfl, mlb, nh
 ### Example {#espn_golf_game_leaders-example}
 
 ```python
-espn_golf_game_leaders(league='pga', event_id='401584793')
+espn_golf_game_leaders(league='pga', event_id='401873098')
 ```

@@ -101,7 +101,7 @@ Box score traditional v2.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
-| `starters_bench` | String |  |
+| `starters_bench` | String | Which group of the team's players the row totals: "Starters" for those who started the game, otherwise the bench reserves. |
 | `min` | String | Minutes played. |
 | `fgm` | Int64 | Field goals made. |
 | `fga` | Int64 | Field goal attempts. |

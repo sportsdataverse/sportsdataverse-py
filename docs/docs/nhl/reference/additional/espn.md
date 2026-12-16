@@ -28,8 +28,8 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 |---|---|---|
 | `athlete_id` | Int64 | ESPN athlete identifier (echoed from arg). |
 | `athlete_uid` | String |  |
-| `athlete_guid` | String |  |
-| `athlete_type` | String |  |
+| `athlete_guid` | String | ESPN globally unique identifier (GUID) string for the athlete, stable across ESPN systems. |
+| `athlete_type` | String | ESPN athlete-type label from the athlete resource, naming the sport the athlete record belongs to (e.g., "hockey"). |
 | `alternate_id` | Int64 | Alternate player identifier. |
 | `first_name` | String | Player first name. |
 | `last_name` | String | Player last name. |
@@ -62,7 +62,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `draft_display_text` | String |  |
 | `draft_round` | Int64 | Draft round. |
 | `draft_year` | Int64 | Draft year the lottery applies to. |
-| `draft_selection` | Int64 |  |
+| `draft_selection` | Int64 | Overall pick number at which the player was selected in the draft. |
 | `draft_team_href` | String | ESPN API hypermedia URL linking to the team that originally drafted this player. |
 | `status_id` | Int64 | Status identifier. |
 | `status_name` | String | Status name. |
@@ -85,7 +85,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `order` | Int64 | Display order within officials list. |
 | `home_away` | String | Home or away indicator. |
 | `winner` | Boolean | Whether this competitor won the game. |
-| `team_guid` | String |  |
+| `team_guid` | String | ESPN globally unique identifier (GUID) string for the team, stable across ESPN systems. |
 | `team_uid` | String | ESPN team uid. |
 | `team_slug` | String | Team URL slug. |
 | `team_location` | String | Team city/location. |
@@ -99,8 +99,8 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `is_active` | Boolean | Whether the team is active. |
 | `is_all_star` | Boolean | Whether the team is an all-star team. |
 | `team_alternate_ids_sdr` | String | Alternate team identifier from the ESPN SDR (Sports Data Repository) system, used to cross-reference team records across ESPN data sources. |
-| `logo_href` | String |  |
-| `logo_dark_href` | String |  |
+| `logo_href` | String | URL of the team's first (default) logo image from the ESPN Core v2 team resource; logo_dark_href holds the dark variant. Empty string when the team has no logo. |
+| `logo_dark_href` | String | URL of the team's logo image variant intended for dark backgrounds, taken from the ESPN team resource. |
 | `game_id` | Int64 | Unique game identifier. |
 
 **Raises**
@@ -199,10 +199,10 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 |---|---|---|
 | `season` | Int64 | Season year (echoed from arg). |
 | `season_type` | String | Season type code (echoed from arg). |
-| `total` | Boolean |  |
+| `total` | Boolean | Echo of the function's total flag: True when the /statistics/0 totals variant was requested, False for the default season line (ESPN currently returns the same payload either way). |
 | `athlete_id` | Int64 | ESPN athlete identifier (echoed from arg). |
-| `athlete_uid` | String |  |
-| `athlete_guid` | String |  |
+| `athlete_uid` | String | ESPN composite unique identifier string for the athlete, encoding sport, league and athlete id. |
+| `athlete_guid` | String | ESPN globally unique identifier (GUID) string for the athlete, as carried on the core-v2 athlete node. |
 | `athlete_type` | String |  |
 | `first_name` | String | Player first name. |
 | `last_name` | String | Player last name. |
@@ -248,7 +248,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `general_wins` | Float64 | Total wins recorded by a goaltender as the decision goalie over the selected season and season type. |
 | `general_losses` | Float64 | Total regulation-time losses recorded by a goaltender as the decision goalie over the selected season and season type. |
 | `general_ties` | String | Number of games that ended in a tie credited to a goaltender, applicable to seasons before the NHL eliminated ties in 2005-06. |
-| `general_plus_minus` | Float64 |  |
+| `general_plus_minus` | Float64 | Plus/minus for the selected season and season type, from the ESPN general stat category. |
 | `general_time_on_ice` | Float64 | Cumulative time on ice for a skater or goaltender across all games in the selected season and season type, in total seconds or minutes as provided by ESPN. |
 | `general_time_on_ice_per_game` | Float64 | Average time on ice per game for a skater or goaltender over the selected season and season type. |
 | `general_shifts` | Float64 | Total number of shifts a skater took during the selected season and season type. |
@@ -311,7 +311,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `rpi_points_against` | String | Total goals or points allowed used in ESPN's RPI-based standings computation for the player's team over the selected season and season type. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_uid` | String | ESPN team uid. |
-| `team_guid` | String |  |
+| `team_guid` | String | ESPN globally unique identifier (GUID) string for the athlete's team, as carried on the core-v2 team node. |
 | `team_slug` | String | Team URL slug. |
 | `team_location` | String | Team city/location. |
 | `team_name` | String | Team name. |
@@ -320,8 +320,8 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `team_short_display_name` | String | Team short display name. |
 | `team_color` | String | Team primary color hex. |
 | `team_alternate_color` | String | Team alternate color hex. |
-| `team_is_active` | Boolean |  |
-| `team_logo_href` | String |  |
+| `team_is_active` | Boolean | Whether ESPN flags the athlete's team as currently active; null when the team node could not be fetched. |
+| `team_logo_href` | String | URL of the first logo image listed on the athlete's ESPN team node; null when the team has no logos or the team node was not found. |
 
 **Raises**
 
@@ -370,17 +370,17 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `recent` | Boolean | Whether the game is recent. |
 | `start_date` | String | Season start date. |
 | `broadcast` | String | Broadcast network(s). |
-| `highlights` | List |  |
-| `notes_type` | String |  |
-| `notes_headline` | String |  |
-| `broadcast_market` | String |  |
-| `broadcast_name` | String |  |
+| `highlights` | List | List of highlight video entries ESPN attaches to the game in the scoreboard payload; often empty. |
+| `notes_type` | String | Type of the note ESPN attaches to the game (e.g., "event"); null when the game carries no note. |
+| `notes_headline` | String | Headline text of the note ESPN attaches to the game, such as an event or series label; null when the game carries no note. |
+| `broadcast_market` | String | Market type of the game's broadcast listing (e.g., "National"). |
+| `broadcast_name` | String | Name of the network carrying the game's broadcast (e.g., "ESPN"). |
 | `type_id` | Int64 | Play type id. |
 | `type_abbreviation` | String | Play type abbreviation. |
 | `venue_id` | Int64 | Venue identifier. |
 | `venue_full_name` | String | Venue full name. |
-| `venue_address_city` | String |  |
-| `venue_address_state` | String |  |
+| `venue_address_city` | String | City where the game venue is located. |
+| `venue_address_state` | String | State or province abbreviation of the game venue's location, as provided by ESPN. |
 | `venue_address_country` | String | Country name or code for the country in which the game venue is located, as provided by ESPN's schedule endpoint. |
 | `venue_indoor` | Boolean | Whether the venue is indoors. |
 | `status_clock` | Float64 | Game clock in seconds. |
@@ -393,14 +393,14 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `status_type_description` | String | Status description. |
 | `status_type_detail` | String | Status detail text. |
 | `status_type_short_detail` | String | Short status detail. |
-| `format_regulation_periods` | Int64 |  |
+| `format_regulation_periods` | Int64 | Number of regulation periods in the game's format, as reported by ESPN. |
 | `home_id` | Int64 | Home team ESPN identifier. |
-| `home_uid` | String |  |
+| `home_uid` | String | ESPN composite unique identifier string for the home team. |
 | `home_location` | String | Home team city. |
 | `home_name` | String | Home team display name. |
 | `home_abbreviation` | String | Home team abbreviation. |
 | `home_display_name` | String | Home team display name. |
-| `home_short_display_name` | String |  |
+| `home_short_display_name` | String | Shortened display name ESPN uses for the home team in compact listings. |
 | `home_color` | String | Home team primary color hex. |
 | `home_alternate_color` | String | Home team alternate color hex. |
 | `home_is_active` | Boolean |  |
@@ -410,12 +410,12 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `home_linescores` | List | Period-by-period goal totals for the home team, stored as an array of integer scores indexed by period. |
 | `home_records` | List | The home team's records at the time of the game, a list with one struct per record type (name, abbreviation, type, and the summary such as "30-10-5"). |
 | `away_id` | Int64 | Away team ESPN identifier. |
-| `away_uid` | String |  |
+| `away_uid` | String | ESPN composite unique identifier string for the away team. |
 | `away_location` | String | Away team city. |
 | `away_name` | String | Away team display name. |
 | `away_abbreviation` | String | Away team abbreviation. |
 | `away_display_name` | String | Away team display name. |
-| `away_short_display_name` | String |  |
+| `away_short_display_name` | String | Shortened display name ESPN uses for the away team in compact listings. |
 | `away_color` | String | Away team primary color hex. |
 | `away_alternate_color` | String | Away team alternate color hex. |
 | `away_is_active` | Boolean |  |
@@ -427,10 +427,10 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season year (echoed from arg). |
 | `season_type` | Int64 | Season type code (echoed from arg). |
-| `status_featured_athletes` | List |  |
-| `home_logo_dark` | String |  |
+| `status_featured_athletes` | List | List of featured-athlete entries ESPN attaches to the game's status block. |
+| `home_logo_dark` | String | URL of the home team's logo variant for dark backgrounds. |
 | `home_winner` | Boolean | Whether the home team won. |
-| `away_logo_dark` | String |  |
+| `away_logo_dark` | String | URL of the away team's logo variant for dark backgrounds. |
 | `away_winner` | Boolean | Whether the away team won. |
 | `status_type_alt_detail` | String | ESPN's short extra-time label on a final ("OT", "SO"); null when the game ended in regulation. |
 
@@ -475,8 +475,8 @@ Polars dataframe of the NHL teams, one row per team, with the columns in the ret
 | `team_color` | String | Team primary color hex. |
 | `team_display_name` | String | Team display name. |
 | `team_id` | Int64 | Unique team identifier. |
-| `team_is_active` | Boolean |  |
-| `team_is_all_star` | Boolean |  |
+| `team_is_active` | Boolean | Whether the provider flags the team as active (true or false). |
+| `team_is_all_star` | Boolean | Whether the entry is an all-star or exhibition squad rather than a regular franchise; false for regular teams. |
 | `team_location` | String | Team city/location. |
 | `team_logos` | List | Team logo metadata. |
 | `team_name` | String | Team name. |

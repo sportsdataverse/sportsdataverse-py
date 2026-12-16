@@ -107,8 +107,8 @@ Summary.
 | `total` | String |  |
 | `runs_total` | String | Total runs scored by the team or batting side in this innings. |
 | `extras` | String | Additional runs awarded to the batting side from wides, no-balls, byes, or leg byes in this innings. |
-| `player_id` | String |  |
-| `player_name` | String |  |
+| `player_id` | String | ESPN identifier of the player. |
+| `player_name` | String | Display name of the player. |
 | `dismissal` | String | Method by which the batter was dismissed in this innings (e.g., caught, bowled, run out). |
 | `runs` | String |  |
 | `balls_faced` | String | Total number of balls faced by the batter during their innings. |
@@ -121,8 +121,8 @@ Summary.
 |---|---|---|
 | `innings_number` | String | Innings number within the match to which this batting or bowling entry belongs. |
 | `team_name` | String | Full display name of the team. |
-| `player_id` | String |  |
-| `player_name` | String |  |
+| `player_id` | String | ESPN identifier of the player. |
+| `player_name` | String | Display name of the player. |
 | `overs` | String | Number of overs bowled by the bowler in this innings. |
 | `maidens` | String | Number of maiden overs bowled by the bowler in this innings, in which no runs were conceded. |
 | `conceded` | String | Total runs conceded by the bowler during their spell in this innings. |
@@ -149,14 +149,14 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `home_away` | String |  |
-| `winner` | Boolean |  |
-| `athlete_id` | String |  |
+| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
+| `winner` | Boolean | Whether the team won the game. |
+| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
-| `jersey` | String |  |
+| `jersey` | String | Athlete's jersey number, stored as text. |
 | `starter` | Boolean |  |
-| `position` | String |  |
+| `position` | String | Abbreviation of the athlete's playing position (e.g., "G" for a soccer goalkeeper, "WK" for a cricket wicketkeeper); "SUB" for soccer substitutes. |
 | `captain` | Boolean | Indicates whether the player was designated as a team captain for this game. |
 
 **game_info**
@@ -208,7 +208,7 @@ espn_cricket_summary(league='8048')
 
 ## espn_cricket_calendar
 
-Calendar.
+Deprecated, removed in 0.4.0. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar`
 
@@ -222,7 +222,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -537,7 +537,7 @@ espn_cricket_draft(league='8048', season=2024)
 
 ## espn_cricket_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}`
 
@@ -552,7 +552,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -568,41 +568,6 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 
 ```python
 espn_cricket_player_info(league='8048', athlete_id='4239')
-```
-
-## espn_cricket_player_bio
-
-Athlete bio.
-
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_cricket_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cricket_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cricket_player_bio-example}
-
-```python
-espn_cricket_player_bio(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_news

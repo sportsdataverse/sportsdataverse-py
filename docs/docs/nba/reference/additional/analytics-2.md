@@ -1,10 +1,211 @@
 ---
-title: "NBA — additional Python functions — Analytics: make_prob–nba_game"
-sidebar_label: "Analytics: make_prob–nba_game"
+title: "NBA — additional Python functions — Analytics: hoopshype_salaries–nba_foul"
+sidebar_label: "Analytics: hoopshype_salaries–nba_foul"
 sidebar_position: 19
-description: "NBA — additional Python functions — Analytics: make_prob–nba_game — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: hoopshype_salaries–nba_foul — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: make_prob–nba_game
+# NBA — additional Python functions — Analytics: hoopshype_salaries–nba_foul
+
+### hoopshype_salaries {#hoopshype_salaries}
+
+`hoopshype_salaries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+League-wide NBA player salaries from HoopsHype.
+
+One row per player per contract season (current plus the future seasons
+HoopsHype lists), for the whole league (~600 players).
+
+HoopsHype is a Next.js app: the single `/salaries/players/` page paginates
+client-side and only ~20 rows survive a static fetch, but each team page
+embeds that team's complete roster in `<script id="__NEXT_DATA__">`. This
+walks the 30 slugs in `HOOPSHYPE_TEAMS` **serially** -- ~30 requests per
+call -- and parses that JSON. A team page that fails is warned about and
+skipped rather than aborting the league.
+
+Pacing is environment-tunable, never hardcoded in the fetch path:
+
+============================ ==================================================
+`SDV_PY_HOOPSHYPE_DELAY`   seconds slept between team pages (default `0.5`)
+============================ ==================================================
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `proxy` | `Any` | `None` | Proxy configuration forwarded to `~sportsdataverse.dl_utils.download` (`requests` `proxies=` shape). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per player-season with `player_id`, `player`, `first_name`, `last_name`, `team_id`, `team`, `season`, `salary`, `cap_allocation`, `team_option`, `player_option`, `two_way` and `qualifying_offer`. Ids are `Utf8`, money is `Float64`, options are `Boolean`. All 30 pages failing yields a zero-row frame with that schema.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | Unique player identifier. |
+| `player` | String | Player name. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `team_id` | String | Unique team identifier. |
+| `team` | String | Team-side label or team identifier. |
+| `season` | Int64 | Season year. |
+| `salary` | Float64 | Total cap-counting salary for the season ($). |
+| `cap_allocation` | Float64 | Cap allocation for the season (USD). |
+| `team_option` | Boolean | Whether the season is a team option. |
+| `player_option` | Boolean | Whether the season is a player option. |
+| `two_way` | Boolean | Whether it is a two-way contract. |
+| `qualifying_offer` | Boolean | Whether it is a qualifying offer. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `UserWarning` | Emitted (not raised) per team page that cannot be fetched or parsed; the remaining teams still load. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import hoopshype_salaries
+
+salaries = hoopshype_salaries()
+print(salaries.shape)
+
+# As pandas
+
+salaries_pd = hoopshype_salaries(return_as_pandas=True)
+
+# Pipeline next step (this season's top-paid)
+
+salaries.filter(pl.col("season") == 2026).sort("salary", descending=True).head()
+```
+
+### lineup_play_context {#lineup_play_context}
+
+`lineup_play_context(possessions: 'pl.DataFrame', *, min_poss: 'int' = 0, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Roll possessions up into a per-5-man-lineup Play-Context table.
+
+The lineup analogue of `team_play_context`: same metric columns, grouped
+by the five players on the floor **for the offense**. Lineups are identified by
+`lineup_id` — the five player ids sorted ascending and hyphen-joined — so the
+same five players always land in the same bucket regardless of slot order.
+
+Requires the `off_player_1..5` columns from
+`~sportsdataverse.nba.nba_possessions.attach_possession_lineups`
+(which passes the play-context columns through, so the two compose in either
+order).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Frame from `add_play_context` **with lineups attached**. |
+| `min_poss` | `int` | `0` | Drop lineups below this possession count (CTG's tables carry a minimum; 0 keeps everything, which is what the partition identity needs). |
+| `league_non_transition_ppp` | `Optional[float]` | `None` | Pts+/Poss baseline; see `team_play_context`. |
+| `apply_ctg_filters` | `bool` | `True` | Drop garbage-time / heave / non-counting possessions first. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per (team, lineup) with `LINEUP_PLAY_CONTEXT_SCHEMA`. Empty input returns a zero-row frame with that schema.
+
+| col_name | type | description |
+|---|---|---|
+| `offense_team_id` | Int64 | Unique identifier for offense team. |
+| `lineup_id` | String | Five-man offensive lineup key: the five player ids sorted numerically ascending and joined with hyphens, so the same five players always share one key regardless of slot order. |
+| `off_player_1` | Int64 | Player id of the lineup's first player, which is the lowest of the five ids sorted ascending to match lineup_id. |
+| `off_player_2` | Int64 | Player id of the lineup's second player, the second-lowest of the five ids sorted ascending to match lineup_id. |
+| `off_player_3` | Int64 | Player id of the lineup's third player, the middle of the five ids sorted ascending to match lineup_id. |
+| `off_player_4` | Int64 | Player id of the lineup's fourth player, the second-highest of the five ids sorted ascending to match lineup_id. |
+| `off_player_5` | Int64 | Player id of the lineup's fifth player, which is the highest of the five ids sorted ascending to match lineup_id. |
+| `poss` | Int64 | Poss. |
+| `points` | Int64 | Points scored. |
+| `pts_per_100` | Float64 | Offensive efficiency of the lineup, computed as 100 × points / poss. Null when the lineup has no possessions. |
+| `transition_poss` | Int64 | Count of the lineup's offensive possessions flagged as transition starts. |
+| `transition_points` | Int64 | Points the lineup scored on its transition possessions. |
+| `transition_freq` | Float64 | Share of the lineup's possessions that were transition starts, as transition_poss / poss on a 0–1 scale. Null when poss is 0. |
+| `transition_pts_per_100` | Float64 | Points per 100 transition possessions for the lineup, computed as 100 × transition_points / transition_poss. Null when the lineup has no transition possessions. |
+| `non_transition_pts_per_100` | Float64 | Points per 100 non-transition (halfcourt) possessions for the lineup. Null when the lineup has no halfcourt possessions. |
+| `transition_pts_added_per_100` | Float64 | Points added per 100 possessions by transition play, computed as (transition_pts_per_100 − league non-transition points per 100) × transition_freq. The baseline is supplied by the caller or computed from the input frame. |
+| `halfcourt_poss` | Int64 | Count of the lineup's offensive possessions that were not transition starts. |
+| `halfcourt_pts_per_100` | Float64 | Points per 100 halfcourt (non-transition) possessions; identical to non_transition_pts_per_100. |
+| `freq_off_steal` | Float64 | Share of the lineup's possessions that were transition possessions sourced from a steal, as a 0–1 fraction of poss. Null when poss is 0. |
+| `freq_off_live_rebound` | Float64 | Share of the lineup's possessions that were transition possessions sourced from a live-ball defensive rebound, as a 0–1 fraction of poss. Null when poss is 0. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When the `off_player_*` columns are missing. |
+
+**Example**
+
+```python
+poss = attach_possession_lineups(add_play_context(enh), oncourt, enh, home_team_id=home)
+lu = lineup_play_context(poss, min_poss=25)
+print(lu.sort("pts_per_100", descending=True).head())
+```
+
+### load_shot_make_model {#load_shot_make_model}
+
+`load_shot_make_model(league_id: 'str' = '00') -> 'xgb.Booster'`
+
+Load the bundled shot-make booster for `league_id` (only `"00"`, the NBA, has one).
+
+Its attributes carry the shot-type levels it was fitted with (`shot_types`, a JSON list),
+the train / holdout seasons and the fitting script.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `league_id` | `str` | `'00'` | `"00"` NBA. |
+
+**Returns**
+
+The `xgboost.Booster`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | No booster is bundled for `league_id`, or the booster's feature names are not `SHOT_MAKE_NUMERIC` plus its shot-type levels. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_shot_value import load_shot_make_model
+booster = load_shot_make_model("00")
+booster.attr("train_seasons")
+```
+
+### make_prob_by_context {#make_prob_by_context}
+
+`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
+
+Marginal FG% tables by defender distance and by shot clock.
+
+The public API exposes defender-distance and shot-clock only as aggregate
+bucket tables (`playerdashptshots`), not per-shot fields, so this
+aggregates `Σfgm/Σfga` across players within each bucket.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ptshots` | `DataFrame` |  | The stacked `playerdashptshots` fixture — one frame with a `result_set` tag (`ClosestDefenderShooting` / `ShotClockShooting`) plus `bucket, fga, fgm`. |
+| `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
+
+**Returns**
+
+`{"defender": frame, "shot_clock": frame}` each with rows per `bucket` (`bucket, fga, fgm, fg_pct`). Missing result sets return the zero-row schema.
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_shot_value import make_prob_by_context
+tables = make_prob_by_context(ptshots)
+tables["defender"].sort("fg_pct")
+```
 
 ### make_prob_joint {#make_prob_joint}
 
@@ -835,131 +1036,4 @@ f = nba_foul_drawing("2023-24", base=base_df, player_mix=mix_df)
 # Pipeline next step
 
 f.filter(pl.col("poss") >= 200).sort("foul_draw_skill", descending=True)
-```
-
-### nba_game_flow {#nba_game_flow}
-
-`nba_game_flow(seasons: 'int | list[int]', *, league_id: 'str' = '00', season_type: 'str' = 'regular-season', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Game flow per team and game: runs, droughts, kills, lead changes, time leading and game control.
-
-The definitions are in `sportsdataverse._common.game_flow`. Over the 1,315 games of the
-2025-26 NBA season (every season type), `lead_changes` equals the official cdn.nba.com box
-score's in every game and `times_tied` and `largest_lead` in all but one; over the 310 games
-of the 2025 WNBA season all three equal cdn.wnba.com's in every game.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `season_type` | `str` | `'regular-season'` | `"regular-season"` (default), `"preseason"`, `"playoffs"` or `"play-in"`, matched to the schedule's `season_type`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id)`: `opp_team_id`, `is_home`, `pts` / `opp_pts` and `won`; `game_seconds`; `lead_sec` / `trail_sec` / `tied_sec` and `lead_pct`; `lead_changes` and `times_tied` (game totals); `largest_lead`, `largest_deficit` and `comeback`; `max_run`, `runs_10` and `opp_runs_10` (unanswered-point runs); `longest_drought_sec`; `avg_margin` and `avg_wp` (game control); `def_poss`, `stops`, `kills` and `double_kills`. Ids are the stats.nba.com ids (Int64; `game_id` a String). Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `is_home` | Boolean | True for the home side. |
-| `pts` | Int64 | The team's final points: its running score after the last play. |
-| `opp_pts` | Int64 | The opponent's final points. |
-| `won` | Boolean | True when pts > opp_pts. |
-| `game_seconds` | Float64 | Game length in seconds: regulation plus the overtimes played. |
-| `lead_sec` | Float64 | Game-clock seconds with the team ahead; the score after a play holds until the next play. |
-| `trail_sec` | Float64 | Game-clock seconds with the team behind. |
-| `tied_sec` | Float64 | Game-clock seconds with the score level, the clock before the first play included. |
-| `lead_pct` | Float64 | lead_sec / game_seconds. |
-| `lead_changes` | Int64 | How often the leader flipped (a tie is not a lead, and the first lead is not a change); the same on both rows of a game. |
-| `times_tied` | Int64 | How often the score became level, the 0-0 start not counted; the same on both rows of a game. |
-| `largest_lead` | Int64 | The team's biggest lead in points (0 if never ahead). |
-| `largest_deficit` | Int64 | The team's biggest deficit in points (0 if never behind). |
-| `comeback` | Int64 | largest_deficit for a game the team won, else 0. |
-| `max_run` | Int64 | The most points the team scored in a row with the opponent scoring none (an n-0 run); a score correction comes off the run of the side it lowers. 0 if the team never scored. |
-| `runs_10` | Int64 | The team's runs of 10 or more unanswered points. |
-| `opp_runs_10` | Int64 | The opponent's runs of 10 or more unanswered points (a non-D1 opponent's included). |
-| `longest_drought_sec` | Float64 | The longest stretch of game clock between two of the team's scores, counted from the tip to its first score and from its last score to the end. |
-| `avg_margin` | Float64 | Game control: the team's score margin averaged over the game clock. |
-| `avg_wp` | Float64 | Game control: the team's in-game win probability averaged over the game clock (the league's in-game model with a home-court-only prior, 0.5 at a neutral site). |
-| `def_poss` | Int64 | The team's defensive possessions (every row of the possessions release); null for a game with no published possessions. |
-| `stops` | Int64 | Defensive possessions on which the opponent scored no points. |
-| `kills` | Int64 | Kills: each run of n straight stops adds n // 3 (a kill is three straight stops; a run of stops goes on across period breaks). |
-| `double_kills` | Int64 | Double kills: each run of n straight stops adds n // 6 (six straight stops are two kills and one double kill). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`, or `season_type` is not one of the four above. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_flow import nba_game_flow
-flow = nba_game_flow(2026)
-flow.sort("comeback", descending=True).head()
-```
-
-### nba_game_lineups_used {#nba_game_lineups_used}
-
-`nba_game_lineups_used(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-The lineups used: per five-man unit and game, minutes, possessions, +/- and ratings.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, lineup_id)`: `lineup_id` (the five player ids sorted and joined with `-`), `player_1..5`, and the same totals and ratings as `nba_game_player_impact`, sorted by minutes within each team and game. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `lineup_id` | String | The five player ids of the unit, sorted and joined with '-'. |
-| `player_1` | Int64 | Player 1 of the unit, in lineup_id order. |
-| `player_2` | Int64 | Player 2 of the unit, in lineup_id order. |
-| `player_3` | Int64 | Player 3 of the unit, in lineup_id order. |
-| `player_4` | Int64 | Player 4 of the unit, in lineup_id order. |
-| `player_5` | Int64 | Player 5 of the unit, in lineup_id order. |
-| `minutes` | Float64 | Game-clock minutes on the floor (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds on the floor: the clock that ran into each action, credited to the lineup at that action. |
-| `poss` | Int64 | Offensive possessions on the floor (a possession counts for the five on the floor when it starts). |
-| `opp_poss` | Int64 | Defensive possessions on the floor. |
-| `pts` | Int64 | The team's points while on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul, the official scorer's rule). |
-| `opp_pts` | Int64 | The opponent's points while on the floor, credited as pts is. |
-| `plus_minus` | Int64 | On-court +/-: pts - opp_pts. |
-| `off_rtg` | Float64 | On-court offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | On-court defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | On-court net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_impact import nba_game_lineups_used
-units = nba_game_lineups_used(2026)
-units.filter(game_id="0022500101").group_by("team_id").head(5)
 ```

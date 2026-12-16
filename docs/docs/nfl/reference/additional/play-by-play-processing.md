@@ -306,7 +306,7 @@ A polars (or pandas) DataFrame in the published `load_nfl_player_stats` schema. 
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `week` | Int64 | Season week. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
-| `opponent_team` | String |  |
+| `opponent_team` | String | Team the player faced in that week's game, taken from the first available of the player's passing, rushing, receiving or special-teams plays. Present only in weekly summaries; season-level output drops it. |
 | `completions` | Int64 | The number of completed passes. |
 | `attempts` | Int64 | The number of pass attempts as defined by the NFL. |
 | `passing_yards` | Float64 | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
@@ -493,40 +493,40 @@ A polars (or pandas) DataFrame with the `fg_*`/`pat_*`/`gwfg_*` column set docum
 | `position` | String | Primary position as reported by NFL.com |
 | `position_group` | String | Postion group of player as listed by NFL |
 | `headshot_url` | String | A URL string that points to player photos used by NFL.com (or sometimes ESPN) |
-| `fg_made` | Int64 |  |
-| `fg_att` | Int64 |  |
-| `fg_missed` | Int64 |  |
-| `fg_blocked` | Int64 |  |
-| `fg_long` | Float64 |  |
-| `fg_pct` | Float64 |  |
-| `fg_made_0_19` | Int64 |  |
-| `fg_made_20_29` | Int64 |  |
-| `fg_made_30_39` | Int64 |  |
-| `fg_made_40_49` | Int64 |  |
-| `fg_made_50_59` | Int64 |  |
-| `fg_made_60_` | Int64 |  |
-| `fg_missed_0_19` | Int64 |  |
-| `fg_missed_20_29` | Int64 |  |
-| `fg_missed_30_39` | Int64 |  |
-| `fg_missed_40_49` | Int64 |  |
-| `fg_missed_50_59` | Int64 |  |
-| `fg_missed_60_` | Int64 |  |
-| `fg_made_list` | String |  |
-| `fg_missed_list` | String |  |
-| `fg_blocked_list` | String |  |
-| `fg_made_distance` | Int64 |  |
-| `fg_missed_distance` | Int64 |  |
-| `fg_blocked_distance` | Int64 |  |
-| `pat_made` | Int64 |  |
-| `pat_att` | Int64 |  |
-| `pat_missed` | Int64 |  |
-| `pat_blocked` | Int64 |  |
-| `pat_pct` | Float64 |  |
-| `gwfg_att` | Int64 |  |
-| `gwfg_distance_list` | String |  |
-| `gwfg_made` | Int64 |  |
-| `gwfg_missed` | Int64 |  |
-| `gwfg_blocked` | Int64 |  |
+| `fg_made` | Int64 | Number of field-goal attempts by the kicker that were good, over the supplied play-by-play; 0 when none. |
+| `fg_att` | Int64 | Total field-goal attempts by the kicker over the supplied play-by-play, including made, missed and blocked kicks; 0 when none. |
+| `fg_missed` | Int64 | Number of field-goal attempts with a result of missed. Blocked kicks are counted separately in fg_blocked. |
+| `fg_blocked` | Int64 | Number of the kicker's field-goal attempts that were blocked. |
+| `fg_long` | Float64 | Distance in yards of the kicker's longest made field goal; null when no field goal was made. |
+| `fg_pct` | Float64 | Field-goal success rate, fg_made divided by fg_att, as a fraction rounded to 3 decimals; null when there were no attempts. |
+| `fg_made_0_19` | Int64 | Number of made field goals with a kick distance of 0 to 19 yards. |
+| `fg_made_20_29` | Int64 | Number of made field goals with a kick distance of 20 to 29 yards. |
+| `fg_made_30_39` | Int64 | Number of made field goals with a kick distance of 30 to 39 yards. |
+| `fg_made_40_49` | Int64 | Number of made field goals with a kick distance of 40 to 49 yards. |
+| `fg_made_50_59` | Int64 | Number of made field goals with a kick distance of 50 to 59 yards. |
+| `fg_made_60_` | Int64 | Number of made field goals with a kick distance of 60 yards or longer. |
+| `fg_missed_0_19` | Int64 | Number of missed field goals, excluding blocked kicks, with a kick distance of 0 to 19 yards. |
+| `fg_missed_20_29` | Int64 | Number of missed field goals, excluding blocked kicks, with a kick distance of 20 to 29 yards. |
+| `fg_missed_30_39` | Int64 | Number of missed field goals, excluding blocked kicks, with a kick distance of 30 to 39 yards. |
+| `fg_missed_40_49` | Int64 | Number of missed field goals, excluding blocked kicks, with a kick distance of 40 to 49 yards. |
+| `fg_missed_50_59` | Int64 | Number of missed field goals, excluding blocked kicks, with a kick distance of 50 to 59 yards. |
+| `fg_missed_60_` | Int64 | Number of missed field goals, excluding blocked kicks, with a kick distance of 60 yards or longer. |
+| `fg_made_list` | String | Semicolon-separated list of the yard distances of each made field goal, in whole yards; null when none were made. |
+| `fg_missed_list` | String | Semicolon-separated list of the yard distances of each missed (non-blocked) field goal, in whole yards; null when none were missed. |
+| `fg_blocked_list` | String | Semicolon-separated list of the yard distances of each blocked field-goal attempt, in whole yards; null when none were blocked. |
+| `fg_made_distance` | Int64 | Sum of the kick distances, in yards, of all made field goals. |
+| `fg_missed_distance` | Int64 | Sum of the kick distances, in yards, of all missed (non-blocked) field goals. |
+| `fg_blocked_distance` | Int64 | Sum of the kick distances, in yards, of all blocked field-goal attempts. |
+| `pat_made` | Int64 | Number of extra-point attempts by the kicker with a result of good; 0 when none. |
+| `pat_att` | Int64 | Total extra-point (PAT) kick attempts by the kicker over the supplied play-by-play; 0 when none. |
+| `pat_missed` | Int64 | Number of extra-point attempts with a result of failed. Blocked PATs are counted separately in pat_blocked. |
+| `pat_blocked` | Int64 | Number of the kicker's extra-point attempts that were blocked. |
+| `pat_pct` | Float64 | Extra-point success rate, pat_made divided by pat_att, as a fraction rounded to 3 decimals; null when there were no attempts. |
+| `gwfg_att` | Int64 | Number of game-winning field-goal attempts: field goals tried on the kicking team's last drive of the game while tied or trailing by 1 or 2 points; 0 when none. |
+| `gwfg_distance_list` | String | Semicolon-separated list of the yard distances of the kicker's game-winning field-goal attempts; null when there were none. |
+| `gwfg_made` | Int64 | Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were made. |
+| `gwfg_missed` | Int64 | Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were missed. |
+| `gwfg_blocked` | Int64 | Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were blocked. |
 
 **Example**
 

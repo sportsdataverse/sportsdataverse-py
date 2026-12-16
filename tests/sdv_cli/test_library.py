@@ -269,6 +269,55 @@ def test_csv_writes_nested_columns_as_json(capsys):
     assert capsys.readouterr().out.splitlines()[1] == '1,"[""a"", ""b""]","{""k"": 1}"'
 
 
+def _two_frames(monkeypatch, tmp_path, **extra):
+    """Make ``sdv call cfb espn_cfb_scoreboard`` return a dict of a polars and a pandas frame."""
+    import sportsdataverse.cfb as cfb
+
+    result = {
+        "players": pl.DataFrame({"id": [1, 2], "pct": [0.5, float("nan")]}),
+        "teams": pl.DataFrame({"team": ["LSU"]}).to_pandas(),
+        **extra,
+    }
+
+    def espn_cfb_scoreboard():
+        """Two frames."""
+        return result
+
+    espn_cfb_scoreboard.__module__ = cfb.espn_cfb_scoreboard.__module__  # `call` lists only the package's own
+    monkeypatch.setattr(cfb, "espn_cfb_scoreboard", espn_cfb_scoreboard)
+    monkeypatch.setattr(library, "_indexed_types", lambda name: {})
+    monkeypatch.setenv("SDV_CONFIG", str(tmp_path / "sdv.toml"))
+    return ["call", "cfb", "espn_cfb_scoreboard"]
+
+
+def test_call_json_writes_the_rows_of_every_frame_in_a_dict(monkeypatch, capsys, tmp_path):
+    argv = _two_frames(monkeypatch, tmp_path, season=2024, deep={"shots": [pl.DataFrame({"x": [3]}).lazy()]})
+    assert run([*argv, "--format", "json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "players": [{"id": 1, "pct": 0.5}, {"id": 2, "pct": None}],
+        "teams": [{"team": "LSU"}],
+        "season": 2024,
+        "deep": {"shots": [[{"x": 3}]]},
+    }
+
+
+def test_call_table_previews_every_frame_in_a_dict(monkeypatch, capsys, tmp_path):
+    argv = _two_frames(monkeypatch, tmp_path, season=2024, long=pl.DataFrame({"n": range(30)}))
+    assert run(argv) == 0
+    out = capsys.readouterr().out
+    for text in ("players", "2 rows x 2 columns", "teams", "LSU", "season", "2024"):
+        assert text in out
+    assert "shape:" not in out  # polars' own repr
+    assert "json" in out and "csv" not in out  # the caption names only a format that takes this result
+
+
+@pytest.mark.parametrize("fmt", ["csv", "ndjson", "parquet"])
+def test_call_one_table_formats_refuse_a_dict_of_frames(monkeypatch, capsys, tmp_path, fmt):
+    out = tmp_path / f"o.{fmt}"
+    assert run([*_two_frames(monkeypatch, tmp_path), "--format", fmt, "--output", str(out)]) == 2
+    assert "use --format json" in capsys.readouterr().err and not out.exists()
+
+
 def test_parquet_needs_an_output_path():
     from rich.console import Console
 

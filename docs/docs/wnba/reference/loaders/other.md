@@ -1,7 +1,7 @@
 ---
 title: "WNBA dataset loaders — Other"
 sidebar_label: "Other"
-sidebar_position: 4
+sidebar_position: 5
 description: "WNBA dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -88,100 +88,6 @@ Release: [espn_wnba_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 load_wnba_pbp(seasons=2024)
 ```
 
-## load_wnba_schedule
-
-Release: [espn_wnba_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_schedules) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_schedules/wnba_schedule_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/schedules.md)
-
-:::caution[Coverage]
-type_abbreviation and type_id differ from the release for the 2001 and 2002 All-Star games, which ESPN files as STD: the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them.
-:::
-
-### Returns {#load_wnba_schedule-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int32 | Unique play identification number |
-| `uid` | String | ESPN UID string. |
-| `date` | String | Date in YYYY-MM-DD format. |
-| `attendance` | Float64 | Reported attendance. |
-| `time_valid` | Boolean | Time valid. |
-| `neutral_site` | Boolean | Neutral site. |
-| `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean |  |
-| `recent` | Boolean | Recent. |
-| `start_date` | String | Start date (YYYY-MM-DD). |
-| `broadcast` | String | Broadcast information string. |
-| `highlights` | String |  |
-| `notes_type` | String | Notes type. |
-| `notes_headline` | String | Notes headline. |
-| `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
-| `broadcast_name` | String | Broadcast name. |
-| `type_id` | Int32 | Type identifier (numeric). |
-| `type_abbreviation` | String | Play type abbreviation |
-| `venue_id` | Int32 | Unique venue identifier. |
-| `venue_full_name` | String | Venue full name. |
-| `venue_address_city` | String | Venue address city. |
-| `venue_address_state` | String | Venue address state / region. |
-| `venue_indoor` | Boolean | TRUE if the venue is indoors. |
-| `status_clock` | Float64 | Status clock. |
-| `status_display_clock` | String | Status display clock. |
-| `status_period` | Float64 | Status period. |
-| `status_type_id` | Int32 | ESPN's numeric game-status code, passed through unchanged. ESPN publishes no reference for these codes, so read status_type_name rather than hard-coding numbers. |
-| `status_type_name` | String | ESPN's game-status enum (STATUS_FINAL, STATUS_SCHEDULED, STATUS_POSTPONED, STATUS_CANCELED, ...), passed through unchanged. ESPN does not document the full set, and no value certifies an ordinary final as distinct from a forfeit or an awarded result. |
-| `status_type_state` | String | ESPN's coarse game state, passed through unchanged: pre, in or post. post covers every game that is over, whatever the reason. |
-| `status_type_completed` | Boolean | ESPN's completed flag, passed through unchanged: true once ESPN considers the game over. It does not separate an ordinary final from a forfeited, protested, replayed or awarded result; ESPN documents no such distinction. |
-| `status_type_description` | String | ESPN's display text for the game status (for example "Final" or "Postponed"), passed through unchanged. |
-| `status_type_detail` | String | ESPN's longer status text, passed through unchanged; an overtime final reads like "Final/OT". |
-| `status_type_short_detail` | String | ESPN's short status text for scoreboards, passed through unchanged. |
-| `format_regulation_periods` | Float64 | Format regulation periods. |
-| `home_id` | Int32 | Unique identifier for home. |
-| `home_uid` | String | Home team's uid. |
-| `home_location` | String | Home team's location. |
-| `home_name` | String | Home name. |
-| `home_abbreviation` | String | Home team's abbreviation. |
-| `home_display_name` | String | Home display name. |
-| `home_short_display_name` | String | Home short display name. |
-| `home_color` | String | Color code (hex) for home. |
-| `home_alternate_color` | String | Color code (hex) for home alternate. |
-| `home_is_active` | Boolean | Home team's is active. |
-| `home_venue_id` | Int32 | Unique identifier for home venue. |
-| `home_logo` | String | Home team logo URL. |
-| `home_score` | Int32 | Home team's points as ESPN reports them: once the game is final, the full-game total including every overtime period. ESPN corrects a score in place, so this is the value ESPN showed when the release was last built. Not a final score until status_type_completed is true. |
-| `home_winner` | Boolean | Home team's winner. |
-| `home_linescores` | String | Stringified list of the home team's period-by-period scores from the ESPN schedule feed. |
-| `home_records` | String | Stringified list of the home team's record summaries (overall/home/away) from the ESPN schedule feed. |
-| `away_id` | Int32 | Unique identifier for away. |
-| `away_uid` | String | Away team's uid. |
-| `away_location` | String | Away team's location. |
-| `away_name` | String | Away name. |
-| `away_abbreviation` | String | Away team's abbreviation. |
-| `away_display_name` | String | Away display name. |
-| `away_short_display_name` | String | Away short display name. |
-| `away_color` | String | Color code (hex) for away. |
-| `away_alternate_color` | String | Color code (hex) for away alternate. |
-| `away_is_active` | Boolean | Away team's is active. |
-| `away_venue_id` | Int32 | Unique identifier for away venue. |
-| `away_logo` | String | Away team logo URL. |
-| `away_score` | Int32 | Away team's points as ESPN reports them: once the game is final, the full-game total including every overtime period. ESPN corrects a score in place, so this is the value ESPN showed when the release was last built. Not a final score until status_type_completed is true. |
-| `away_winner` | Boolean | Away team's winner. |
-| `away_linescores` | String | Stringified list of the away team's period-by-period scores from the ESPN schedule feed. |
-| `away_records` | String | Stringified list of the away team's record summaries (overall/home/away) from the ESPN schedule feed. |
-| `game_id` | Int32 | Unique game identifier. |
-| `season` | Int32 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
-| `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `status_type_alt_detail` | String | Status type alt detail. |
-| `game_json` | Boolean |  |
-| `game_json_url` | String |  |
-| `game_date_time` | Datetime(time_unit='us', time_zone='America/New_York') | Game start date/time (ISO 8601). |
-| `game_date` | Date | Game date (YYYY-MM-DD). |
-| `PBP` | Boolean |  |
-| `team_box` | Boolean | Team box. |
-| `player_box` | Boolean | Player box. |
-
-```python
-load_wnba_schedule(seasons=2024)
-```
-
 ## load_wnba_draft
 
 Release: [espn_wnba_draft](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_draft) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_draft/draft_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/draft.md)
@@ -204,19 +110,19 @@ ESPN has no WNBA drafts before 2018 (the site and core draft endpoints return no
 | `athlete_id` | Int32 | Unique athlete identifier (ESPN). |
 | `athlete_uid` | String | ESPN athlete UID (universal identifier). |
 | `athlete_guid` | String | ESPN athlete GUID. |
-| `athlete_first_name` | String |  |
-| `athlete_last_name` | String |  |
-| `athlete_full_name` | String |  |
+| `athlete_first_name` | String | Given name of the drafted player. Null on every pick in the 2026 file. |
+| `athlete_last_name` | String | Family name of the drafted player. Null on every pick in the 2026 file. |
+| `athlete_full_name` | String | Full name of the drafted player as listed on the ESPN pick (e.g., "Azzi Fudd"). |
 | `athlete_display_name` | String | Athlete display name (full). |
 | `athlete_short_name` | String | Athlete short display name. |
-| `athlete_height` | String |  |
-| `athlete_weight` | String |  |
+| `athlete_height` | String | Listed height of the drafted player as a feet-and-inches string (e.g., "6'4\""). |
+| `athlete_weight` | String | Listed weight of the drafted player as a string. Null on every pick in the 2026 file. |
 | `athlete_position_abbreviation` | String | Athlete position abbreviation (G / F / C). |
 | `athlete_position_name` | String | Athlete position ('Guard', 'Forward', 'Center'). |
 | `athlete_headshot_href` | String | Athlete headshot image URL. |
 | `college_id` | Int32 | Unique identifier for college. |
 | `college_name` | String | College name. |
-| `college_short_name` | String |  |
+| `college_short_name` | String | Shortened name of the drafted player's college. Null on every pick in the 2026 file. |
 | `college_abbreviation` | String | Short code for the drafted player's school, read from the athlete's ESPN college block; null throughout the published data because ESPN ships no college block on these picks. |
 | `team_id` | Int32 | Unique team identifier. |
 | `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
@@ -253,8 +159,8 @@ Release: [espn_wnba_game_rosters](https://github.com/sportsdataverse/sportsdatav
 | `athlete_guid` | String | ESPN athlete GUID. |
 | `athlete_display_name` | String | Athlete display name (full). |
 | `athlete_short_name` | String | Athlete short display name. |
-| `athlete_first_name` | String |  |
-| `athlete_last_name` | String |  |
+| `athlete_first_name` | String | Player's first (given) name, as a separate field alongside the display and short names. It may be empty; it was null on every row in the 2024 file, so athlete_display_name is the reliable name column. |
+| `athlete_last_name` | String | Player's last (family) name, as a separate field alongside the display and short names. It may be empty; it was null on every row in the 2024 file, so athlete_display_name is the reliable name column. |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `athlete_position` | String | Athlete position. |
 | `athlete_headshot` | String | Direct link to the player's ESPN headshot image, always of the form https://a.espncdn.com/i/headshots/wnba/players/full/{athlete_id}.png, and null for the few players ESPN has no photo for. |
@@ -385,8 +291,8 @@ Release: [espn_wnba_standings](https://github.com/sportsdataverse/sportsdatavers
 |---|---|---|
 | `season` | Int32 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
 | `group_id` | String | ESPN group id. |
-| `group_name` | String |  |
-| `group_abbreviation` | String |  |
+| `group_name` | String | Full name of the standings group (conference) the team is listed under, e.g. "Eastern Conference". |
+| `group_abbreviation` | String | Abbreviation of the standings group (conference) the team is listed under, e.g. "E" or "W". |
 | `group_short_name` | String | Short label of the standings group node the team sits under, read from ESPN shortName; the WNBA conference nodes ship only name and abbreviation, so it is null on every published row. |
 | `team_id` | Int32 | Unique team identifier. |
 | `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
@@ -401,7 +307,7 @@ Release: [espn_wnba_standings](https://github.com/sportsdataverse/sportsdatavers
 | `team_logo` | String | Team logo image URL. |
 | `stat_name` | String | Internal stat key. |
 | `stat_display_name` | String | Stat display name. |
-| `stat_short_display_name` | String |  |
+| `stat_short_display_name` | String | Short display label for the standings stat as used in column headers, e.g. "PPG", "OPP PPG", or "DIFF". |
 | `stat_description` | String | ESPN's long-form explanation of the standings stat, such as Clinched Best League Record for clincher or Record last 10 games for lasttengames. |
 | `stat_abbreviation` | String | ESPN's abbreviation for the standings stat, which can differ from stat_short_display_name (playoffSeed is SEED here but POS there) and is null on the record-split rows such as Home and vs. Conf. |
 | `stat_type` | String | Stat type code (e.g. "win", "loss"). |
@@ -410,39 +316,6 @@ Release: [espn_wnba_standings](https://github.com/sportsdataverse/sportsdatavers
 
 ```python
 load_wnba_standings(seasons=2024)
-```
-
-## load_wnba_schedule_crosswalk
-
-Release: [wnba_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_crosswalk/wnba_schedule_crosswalk_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/schedule_crosswalk.md)
-
-:::caution[Coverage]
-wnba_game_id stays String, the WNBA Stats game id's dtype; the wnba_*_team_id bridge ids are Int64, as WNBA Stats ships team_id.
-:::
-
-### Returns {#load_wnba_schedule_crosswalk-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
-| `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `game_date` | Date | Game date (YYYY-MM-DD). |
-| `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
-| `away_espn_team_id` | Int32 | ESPN away team id (NA for bart-only rows). |
-| `espn_game_id` | Int32 | ESPN game id (NA for bart-only rows). |
-| `wnba_game_id` | String | Game identifier on stats.wnba.com matched to the ESPN game. |
-| `wnba_game_code` | String | stats.wnba.com game code (date/matchup slug) for the matched game. |
-| `wnba_home_team_id` | Int64 | Home team identifier on stats.wnba.com for the matched game. |
-| `wnba_away_team_id` | Int64 | Away team identifier on stats.wnba.com for the matched game. |
-| `fox_game_id` | String | Fox Sports game id (string), filled when the crosswalk is built with fox=True from Fox's per-date scoreboard, matched on the US-Eastern date and the two teams in either home/away order; null otherwise and where Fox lists no matching game. |
-| `fox_home_team_id` | String | Fox Sports team id of the side Fox calls home in fox_game_id, filled with fox=True; at a neutral site it can be the reverse of home_espn_team_id. Null when fox_game_id is. |
-| `fox_away_team_id` | String | Fox Sports team id of the side Fox calls away in fox_game_id, filled with fox=True; at a neutral site it can be the reverse of away_espn_team_id. Null when fox_game_id is. |
-| `yahoo_game_id` | String | Yahoo Sports game id, wnba.g.<YYYYMMDD US-Eastern date><home Yahoo team id, 3 digits>, filled when built with yahoo=True and checked against the ids Yahoo lists, so a neutral-site game carries the side Yahoo calls home; null otherwise and where Yahoo lists no such game (a non-Division-I home team). |
-| `match_method` | String | Combination of matched sources, e.g. "fox+bart" / "fox_only" / "bart_only" / "espn_only". |
-| `match_confidence` | Float64 | Jaro-Winkler score or 1 for exact (NA if none). |
-
-```python
-load_wnba_schedule_crosswalk(seasons=2026)
 ```
 
 ## load_wnba_current_impact

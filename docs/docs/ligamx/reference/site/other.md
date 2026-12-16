@@ -102,13 +102,13 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `home_away` | String |  |
+| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
-| `athlete_id` | String |  |
-| `position` | String |  |
+| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
+| `position` | String | Abbreviation of the athlete's playing position (e.g., "G" for a soccer goalkeeper, "WK" for a cricket wicketkeeper); "SUB" for soccer substitutes. |
 | `starter` | Boolean |  |
-| `jersey` | String |  |
+| `jersey` | String | Athlete's jersey number, stored as text. |
 | `formation_place` | String | Starting formation position or role assigned to the player within the team lineup for the match. |
 | `subbed_in` | Boolean | Indicates whether the player entered the game as a substitute, or the minute of substitution. |
 | `subbed_out` | Boolean | Indicates whether the player was substituted out of the game, or the minute of substitution. |
@@ -119,16 +119,16 @@ Summary.
 |---|---|---|
 | `id` | String |  |
 | `type` | String |  |
-| `type_id` | String |  |
+| `type_id` | String | ESPN identifier of the event type, as text (e.g., "70" for a goal, "76" for a substitution). |
 | `type_slug` | String |  |
-| `text` | String |  |
+| `text` | String | Full narrative text describing the play. |
 | `short_text` | String |  |
 | `clock` | String |  |
 | `clock_value` | Float64 |  |
 | `period` | Int64 |  |
-| `team_id` | String |  |
+| `team_id` | String | ESPN identifier of the team the row belongs to. |
 | `team_name` | String | Full display name of the team. |
-| `scoring_play` | Boolean |  |
+| `scoring_play` | Boolean | Whether the event was a scoring play, i.e. a goal or a converted penalty; null on commentary rows. |
 | `field_position_x` | Float64 | Distance of the event from the goal line the event's team attacks, as a fraction of half the pitch (penalty spot = 0.23); 0 together with a 0 y means ESPN recorded no location. |
 | `field_position_y` | Float64 | Position of the event across the pitch from 0 to 1, where values below 0.5 are the attacking team's left; 0 together with a 0 x means ESPN recorded no location. |
 | `field_position2_x` | Float64 | Distance of the event's end location from the goal line the team attacks, as a fraction of half the pitch, in the same frame as field_position_x; 0 when not recorded. |
@@ -137,18 +137,18 @@ Summary.
 | `goal_position_y` | Float64 | Vertical position at which a shot crossed the goal frame; 0 when not recorded. |
 | `source_id` | String |  |
 | `source_description` | String |  |
-| `athlete_id` | String |  |
-| `athlete_name` | String |  |
-| `wallclock` | String |  |
+| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
+| `athlete_name` | String | Display name of the athlete. |
+| `wallclock` | String | Real-world UTC timestamp of the event, as an ISO 8601 string (e.g., "2026-05-24T15:04:31Z"). |
 
 **team_stats**
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
+| `team_id` | String | ESPN identifier of the team the row belongs to. |
 | `team_name` | String | Full display name of the team. |
-| `team_abbreviation` | String |  |
-| `home_away` | String |  |
+| `team_abbreviation` | String | Short abbreviation of the team (e.g., "ARS"). |
+| `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
 | `fouls_committed` | String | Total number of fouls committed by the team during the match. |
 | `yellow_cards` | String | Total number of yellow cards received by the team during the match. |
 | `red_cards` | String | Total number of red cards received by the team during the match. |
@@ -185,27 +185,27 @@ Summary.
 | `sequence` | Int64 |  |
 | `time_display` | String | Human-readable game clock time at which a match event occurred. |
 | `time_value` | Float64 | Numeric game clock value at which a match event occurred. |
-| `text` | String |  |
-| `play_id` | String |  |
-| `play_type` | String |  |
-| `play_type_id` | String |  |
+| `text` | String | Full narrative text describing the play. |
+| `play_id` | String | ESPN identifier of the play the row refers to. |
+| `play_type` | String | Text label of the play type (e.g., "Kickoff"). |
+| `play_type_id` | String | ESPN identifier of the play type, as text (e.g., "70"). |
 | `play_type_slug` | String | ESPN's lowercase slug for the play type of the linked play, e.g. foul or goal. |
-| `play_text` | String |  |
+| `play_text` | String | Full narrative text describing the play. |
 | `play_short_text` | String | ESPN's short label for the play linked to this commentary item, e.g. a player name followed by the event type. |
 | `period` | Int64 |  |
 | `clock` | String |  |
 | `clock_value` | Float64 |  |
-| `scoring_play` | Boolean |  |
+| `scoring_play` | Boolean | Whether the event was a scoring play, i.e. a goal or a converted penalty; null on commentary rows. |
 | `team_name` | String | Full display name of the team. |
-| `athlete_id` | String |  |
-| `athlete_name` | String |  |
+| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
+| `athlete_name` | String | Display name of the athlete. |
 | `field_position_x` | Float64 | Distance of the event from the goal line the event's team attacks, as a fraction of half the pitch (penalty spot = 0.23); 0 together with a 0 y means ESPN recorded no location. |
 | `field_position_y` | Float64 | Position of the event across the pitch from 0 to 1, where values below 0.5 are the attacking team's left; 0 together with a 0 x means ESPN recorded no location. |
 | `field_position2_x` | Float64 | Distance of the event's end location from the goal line the team attacks, as a fraction of half the pitch, in the same frame as field_position_x; 0 when not recorded. |
 | `field_position2_y` | Float64 | Position of the event's end location across the pitch from 0 to 1, in the same frame as field_position_y; 0 when not recorded. |
 | `goal_position_x` | Float64 | Horizontal position at which a shot crossed the goal frame; 0 when not recorded. |
 | `goal_position_y` | Float64 | Vertical position at which a shot crossed the goal frame; 0 when not recorded. |
-| `wallclock` | String |  |
+| `wallclock` | String | Real-world UTC timestamp of the event, as an ISO 8601 string (e.g., "2026-05-24T15:04:31Z"). |
 
 **leaders**
 
@@ -244,23 +244,23 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `game_date` | String |  |
-| `at_vs` | String |  |
-| `score` | String |  |
-| `home_team_id` | String |  |
-| `away_team_id` | String |  |
+| `event_id` | String | ESPN identifier of the game (event). |
+| `game_date` | String | Scheduled start of the match, as an ISO 8601 UTC string at minute precision (e.g., "2026-01-11T16:30Z"). |
+| `at_vs` | String | Home/away marker for the game, "vs" when the team was at home and "@" when it was on the road. |
+| `score` | String | Final score of the match as display text with the higher score first (e.g., "2-1"), whichever team was at home. Use home_team_score and away_team_score for the sides. |
+| `home_team_id` | String | ESPN identifier of the home team. |
+| `away_team_id` | String | ESPN identifier of the away team. |
 | `home_team_score` | String |  |
 | `away_team_score` | String |  |
 | `home_aggregate_score` | String | Aggregate score for the home team across both legs of the two-legged tie. |
 | `away_aggregate_score` | String | Aggregate score for the away team across both legs of the two-legged tie. |
 | `home_shootout_score` | String | Number of penalties scored by the home team in a shootout to decide the tie. |
 | `away_shootout_score` | String | Number of penalties scored by the away team in a shootout to decide the tie. |
-| `game_result` | String |  |
+| `game_result` | String | Result of the match for the team: "W", "L" or "D". |
 | `match_note` | String | Optional editorial note or special circumstance annotation attached to this match in the series. |
 | `competition_name` | String | Full name of the competition or tournament to which this series match belongs. |
 | `round_name` | String | Name or label for the round or stage of the competition in which this series match is played. |
-| `league_name` | String |  |
+| `league_name` | String | Full name of the league the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
 | `opponent` | Struct | The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN's nested team object (id, uid, displayName, abbreviation, links, logo, logos). |
 | `perspective_team_id` | String | ESPN identifier for the team whose perspective is used to orient the series or match result display. |
@@ -269,20 +269,20 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
+| `team_id` | String | ESPN identifier of the team the row belongs to. |
 | `team_name` | String | Full display name of the team. |
 | `display_order` | Int64 | Numeric order in which the team or entry is displayed within the box score table. |
-| `event_id` | String |  |
-| `game_date` | String |  |
-| `at_vs` | String |  |
-| `score` | String |  |
-| `home_team_id` | String |  |
-| `away_team_id` | String |  |
+| `event_id` | String | ESPN identifier of the game (event). |
+| `game_date` | String | Scheduled start of the match, as an ISO 8601 UTC string at minute precision (e.g., "2026-01-11T16:30Z"). |
+| `at_vs` | String | Home/away marker for the game, "vs" when the team was at home and "@" when it was on the road. |
+| `score` | String | Final score of the match as display text with the higher score first (e.g., "2-1"), whichever team was at home. Use home_team_score and away_team_score for the sides. |
+| `home_team_id` | String | ESPN identifier of the home team. |
+| `away_team_id` | String | ESPN identifier of the away team. |
 | `home_team_score` | String |  |
 | `away_team_score` | String |  |
-| `game_result` | String |  |
+| `game_result` | String | Result of the match for the team: "W", "L" or "D". |
 | `competition_name` | String | Full name of the competition or tournament to which this series match belongs. |
-| `league_name` | String |  |
+| `league_name` | String | Full name of the league the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
 | `opponent` | Struct | The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN's nested team object (id, uid, displayName, abbreviation, links, logo, logos). |
 
@@ -305,7 +305,7 @@ Summary.
 | `team_entry_id` | String | ESPN identifier for the team entry associated with this shootout or penalty record. |
 | `team_name` | String | Full display name of the team. |
 | `shot_id` | String | ESPN identifier for an individual shootout or penalty kick attempt. |
-| `player_id` | String |  |
+| `player_id` | String | ESPN identifier of the player. |
 | `player` | String |  |
 | `shot_number` | Int64 | Sequential number of the penalty kick or shootout attempt within the series. |
 | `did_score` | Boolean | Boolean flag indicating whether the penalty kick or shootout attempt resulted in a goal. |
@@ -328,7 +328,7 @@ espn_ligamx_summary()
 
 ## espn_ligamx_calendar
 
-Calendar.
+Deprecated, removed in 0.4.0; use `espn_ligamx_league_calendar` instead. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/calendar`
 
@@ -341,7 +341,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -358,6 +358,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_ligamx_calendar()
 ```
+
+### See Also {#espn_ligamx_calendar-see-also}
+
+- [`espn_ligamx_league_calendar`](../core/league.md#espn_ligamx_league_calendar) — its replacement; this wrapper is deprecated.
 
 ## espn_ligamx_news
 
@@ -650,7 +654,7 @@ espn_ligamx_draft(season=2024)
 
 ## espn_ligamx_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0; use `espn_ligamx_player_core` instead. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/athletes/{athlete_id}`
 
@@ -664,7 +668,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -682,39 +686,9 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 espn_ligamx_player_info(athlete_id='4239')
 ```
 
-## espn_ligamx_player_bio
+### See Also {#espn_ligamx_player_info-see-also}
 
-Athlete bio.
-
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_ligamx_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_ligamx_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_ligamx_player_bio-example}
-
-```python
-espn_ligamx_player_bio(athlete_id='4239')
-```
+- [`espn_ligamx_player_core`](../core/player.md#espn_ligamx_player_core) — its replacement; this wrapper is deprecated.
 
 ## espn_ligamx_player_news
 

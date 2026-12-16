@@ -75,8 +75,9 @@ def torvik_ratings_daily(
         year: Season ending year (``2025`` = the 2024-25 season), 2010 on.
         as_of: Keep, for each team, its latest row dated on or before this day (the ratings as
             of that date). Each row keeps its own ``date``: a team with no row on ``as_of`` keeps
-            its last earlier rank (2024-25 has every team on every day). The source does not say whether the file for a day already counts
-            that day's games, so for a leak-free pregame comparison pass the day before the game.
+            its last earlier rank (2024-25 has every team on every day).
+            A day's file already counts that day's games (2024-25: 314 teams are 1-0 or 0-1 on opening
+            day, 2024-11-04), so for a leak-free pregame comparison pass the day before the game.
             ``None`` returns every day.
         return_as_pandas: Return a pandas frame instead of polars.
 

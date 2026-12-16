@@ -309,7 +309,7 @@ Deprecated, removed in 0.4.0; use `espn_nbasl_ca_team` instead. ESPN answers thi
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by team): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -351,7 +351,7 @@ Team depth charts.
 |---|---|---|
 | `season` | Int64 | Season the depth chart belongs to (payload season.year). |
 | `season_type` | Int64 | Season type of the depth chart (payload season.type; 2 regular season, 4 off season). |
-| `team_id` | Int64 | ESPN team id. |
+| `team_id` | Int64 | ESPN team id (Int64), read from the payload's inline team object (team.id, sent as a string such as "4"); the same on every row. |
 | `team_display_name` | String | Full name of the team (e.g., "Cincinnati Bengals"). |
 | `team_abbreviation` | String | Abbreviation of the team (e.g., "CIN"). |
 | `group_id` | Int64 | ESPN id of the depth-chart group (e.g., 16 for the NFL's "Base 4-3 D"). |
@@ -361,7 +361,7 @@ Team depth charts.
 | `position_abbreviation` | String | Abbreviation of the slot's position (e.g., "WR", "LDE"). |
 | `position_name` | String | Full name of the slot's position (e.g., "Wide Receiver"). |
 | `depth_rank` | Int64 | The athlete's place in the slot's list, from 1 (1 = the starter). |
-| `athlete_id` | Int64 | ESPN athlete id. |
+| `athlete_id` | Int64 | ESPN athlete id (Int64), read from the athlete entry's own id in the slot's athletes list (inline, sent as a string, no $ref). |
 | `athlete_display_name` | String | Full name of the athlete. |
 | `athlete_short_name` | String | Short name of the athlete (e.g., "B. Cook"). |
 | `espn_timestamp` | String | Time ESPN stamped on the payload (ISO-8601 UTC, e.g., "2026-12-15T16:55:43Z"). |
@@ -440,7 +440,7 @@ Deprecated, removed in 0.4.0; use `espn_nbasl_ca_transactions` instead. ESPN ans
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by transactions): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -478,7 +478,7 @@ Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, mbb, wbb; 400 in cfb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -569,7 +569,7 @@ Deprecated, removed in 0.4.0; use `espn_nbasl_ca_season_type_leaders` instead. E
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by season_type_leaders): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

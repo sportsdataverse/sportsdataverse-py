@@ -1,0 +1,1120 @@
+{
+ "count": 2,
+ "items": [
+  {
+   "displayName": "1st Round",
+   "number": 1,
+   "picks": [
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110904?lang=en&region=us"
+     },
+     "overall": 1,
+     "pick": 1,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/27?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110903?lang=en&region=us"
+     },
+     "overall": 2,
+     "pick": 2,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/26?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110905?lang=en&region=us"
+     },
+     "overall": 3,
+     "pick": 3,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/29?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110906?lang=en&region=us"
+     },
+     "overall": 4,
+     "pick": 4,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110908?lang=en&region=us"
+     },
+     "overall": 5,
+     "pick": 5,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/12?lang=en&region=us"
+     },
+     "tradeNote": "via IND",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110911?lang=en&region=us"
+     },
+     "overall": 6,
+     "pick": 6,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/17?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110910?lang=en&region=us"
+     },
+     "overall": 7,
+     "pick": 7,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/23?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110907?lang=en&region=us"
+     },
+     "overall": 8,
+     "pick": 8,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/1?lang=en&region=us"
+     },
+     "tradeNote": "via NO",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110943?lang=en&region=us"
+     },
+     "overall": 9,
+     "pick": 9,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/6?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110919?lang=en&region=us"
+     },
+     "overall": 10,
+     "pick": 10,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/15?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110914?lang=en&region=us"
+     },
+     "overall": 11,
+     "pick": 11,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/9?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110934?lang=en&region=us"
+     },
+     "overall": 12,
+     "pick": 12,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/25?lang=en&region=us"
+     },
+     "tradeNote": "via LAC",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110909?lang=en&region=us"
+     },
+     "overall": 13,
+     "pick": 13,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/14?lang=en&region=us"
+     },
+     "tradeNote": "Traded to MIL",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110915?lang=en&region=us"
+     },
+     "overall": 14,
+     "pick": 14,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/30?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110931?lang=en&region=us"
+     },
+     "overall": 15,
+     "pick": 15,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "tradeNote": "via POR",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110924?lang=en&region=us"
+     },
+     "overall": 16,
+     "pick": 16,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/29?lang=en&region=us"
+     },
+     "tradeNote": "Traded to OKC",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110947?lang=en&region=us"
+     },
+     "overall": 17,
+     "pick": 17,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/25?lang=en&region=us"
+     },
+     "tradeNote": "Traded to DET via MEM",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110921?lang=en&region=us"
+     },
+     "overall": 18,
+     "pick": 18,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/30?lang=en&region=us"
+     },
+     "tradeNote": "from ORL via PHX",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/4582714?lang=en&region=us"
+     },
+     "overall": 19,
+     "pick": 19,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/28?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110920?lang=en&region=us"
+     },
+     "overall": 20,
+     "pick": 20,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/24?lang=en&region=us"
+     },
+     "tradeNote": "via ATL",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110912?lang=en&region=us"
+     },
+     "overall": 21,
+     "pick": 21,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/8?lang=en&region=us"
+     },
+     "tradeNote": "Traded to MEM",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110923?lang=en&region=us"
+     },
+     "overall": 22,
+     "pick": 22,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/20?lang=en&region=us"
+     },
+     "tradeNote": "from HOU via OKC",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110938?lang=en&region=us"
+     },
+     "overall": 23,
+     "pick": 23,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/1?lang=en&region=us"
+     },
+     "tradeNote": "via CLE",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110925?lang=en&region=us"
+     },
+     "overall": 24,
+     "pick": 24,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/18?lang=en&region=us"
+     },
+     "tradeNote": "Traded to LAL",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111782?lang=en&region=us"
+     },
+     "overall": 25,
+     "pick": 25,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/13?lang=en&region=us"
+     },
+     "tradeNote": "Traded to DAL via NYK",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110965?lang=en&region=us"
+     },
+     "overall": 26,
+     "pick": 26,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/7?lang=en&region=us"
+     },
+     "tradeNote": "Traded to SA",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110917?lang=en&region=us"
+     },
+     "overall": 27,
+     "pick": 27,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/2?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110933?lang=en&region=us"
+     },
+     "overall": 28,
+     "pick": 28,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/16?lang=en&region=us"
+     },
+     "tradeNote": "Traded to BKN",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110932?lang=en&region=us"
+     },
+     "overall": 29,
+     "pick": 29,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/5?lang=en&region=us"
+     },
+     "tradeNote": "Traded to SAC",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110918?lang=en&region=us"
+     },
+     "overall": 30,
+     "pick": 30,
+     "round": 1,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/6?lang=en&region=us"
+     },
+     "tradeNote": "Traded to PHX via NYK",
+     "traded": false
+    }
+   ],
+   "shortDisplayName": "1st",
+   "status": {
+    "round": 1,
+    "type": {
+     "description": "Completed",
+     "id": 3,
+     "name": "COMPLETED",
+     "state": "post"
+    }
+   }
+  },
+  {
+   "displayName": "2nd Round",
+   "number": 2,
+   "picks": [
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110984?lang=en&region=us"
+     },
+     "overall": 31,
+     "pick": 1,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/18?lang=en&region=us"
+     },
+     "tradeNote": "Traded to HOU",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110942?lang=en&region=us"
+     },
+     "overall": 32,
+     "pick": 2,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/29?lang=en&region=us"
+     },
+     "tradeNote": "from IND via MIL",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110927?lang=en&region=us"
+     },
+     "overall": 33,
+     "pick": 3,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/17?lang=en&region=us"
+     },
+     "tradeNote": "Traded to MIN",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110937?lang=en&region=us"
+     },
+     "overall": 34,
+     "pick": 4,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/23?lang=en&region=us"
+     },
+     "tradeNote": "Traded to CLE",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110983?lang=en&region=us"
+     },
+     "overall": 35,
+     "pick": 5,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/24?lang=en&region=us"
+     },
+     "tradeNote": "Traded to DEN",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110966?lang=en&region=us"
+     },
+     "overall": 36,
+     "pick": 6,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/12?lang=en&region=us"
+     },
+     "tradeNote": "from MEM via ATL and UTA",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110941?lang=en&region=us"
+     },
+     "overall": 37,
+     "pick": 7,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/25?lang=en&region=us"
+     },
+     "tradeNote": "Traded to MIA",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110936?lang=en&region=us"
+     },
+     "overall": 38,
+     "pick": 8,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "tradeNote": "Traded to IND",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111760?lang=en&region=us"
+     },
+     "overall": 39,
+     "pick": 9,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/10?lang=en&region=us"
+     },
+     "tradeNote": "Traded to NYK",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110974?lang=en&region=us"
+     },
+     "overall": 40,
+     "pick": 10,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/2?lang=en&region=us"
+     },
+     "tradeNote": "from MIL via ORL",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110995?lang=en&region=us"
+     },
+     "overall": 41,
+     "pick": 11,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/14?lang=en&region=us"
+     },
+     "tradeNote": "Traded to OKC",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111000?lang=en&region=us"
+     },
+     "overall": 42,
+     "pick": 12,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/24?lang=en&region=us"
+     },
+     "tradeNote": "from POR via NO",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110992?lang=en&region=us"
+     },
+     "overall": 43,
+     "pick": 13,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/17?lang=en&region=us"
+     },
+     "tradeNote": "from LAC via HOU",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111537?lang=en&region=us"
+     },
+     "overall": 44,
+     "pick": 14,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/24?lang=en&region=us"
+     },
+     "tradeNote": "from MIA via IND",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110985?lang=en&region=us"
+     },
+     "overall": 45,
+     "pick": 15,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/23?lang=en&region=us"
+     },
+     "tradeNote": "from CHA via SA, ATL and NYK",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111001?lang=en&region=us"
+     },
+     "overall": 46,
+     "pick": 16,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/19?lang=en&region=us"
+     },
+     "tradeNote": "Traded to WSH",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110990?lang=en&region=us"
+     },
+     "overall": 47,
+     "pick": 17,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/21?lang=en&region=us"
+     },
+     "tradeNote": "Traded to NYK",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111765?lang=en&region=us"
+     },
+     "overall": 48,
+     "pick": 18,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/6?lang=en&region=us"
+     },
+     "tradeNote": "from PHX via WSH",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111770?lang=en&region=us"
+     },
+     "overall": 49,
+     "pick": 19,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/7?lang=en&region=us"
+     },
+     "tradeNote": "from ATL via BKN and GS",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110957?lang=en&region=us"
+     },
+     "overall": 50,
+     "pick": 20,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/28?lang=en&region=us"
+     },
+     "tradeNote": "",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111762?lang=en&region=us"
+     },
+     "overall": 51,
+     "pick": 21,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/27?lang=en&region=us"
+     },
+     "tradeNote": "Traded to ORL",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110935?lang=en&region=us"
+     },
+     "overall": 52,
+     "pick": 22,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/12?lang=en&region=us"
+     },
+     "tradeNote": "Traded to ATL",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111536?lang=en&region=us"
+     },
+     "overall": 53,
+     "pick": 23,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/10?lang=en&region=us"
+     },
+     "tradeNote": "Traded to DET via NYK",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/111776?lang=en&region=us"
+     },
+     "overall": 54,
+     "pick": 24,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/9?lang=en&region=us"
+     },
+     "tradeNote": "from LAL via TOR, MIA and CLE",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110986?lang=en&region=us"
+     },
+     "overall": 55,
+     "pick": 25,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/18?lang=en&region=us"
+     },
+     "tradeNote": "Traded to LAC via HOU",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/4582726?lang=en&region=us"
+     },
+     "overall": 56,
+     "pick": 26,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "tradeNote": "Traded to DAL via LAL",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/4582817?lang=en&region=us"
+     },
+     "overall": 57,
+     "pick": 27,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/1?lang=en&region=us"
+     },
+     "tradeNote": "Traded to LAC",
+     "traded": true
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110998?lang=en&region=us"
+     },
+     "overall": 58,
+     "pick": 28,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/3?lang=en&region=us"
+     },
+     "tradeNote": "from DET via NYK, BKN, PHX, ORL and LAC",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/110988?lang=en&region=us"
+     },
+     "overall": 59,
+     "pick": 29,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/16?lang=en&region=us"
+     },
+     "tradeNote": "from SA via IND",
+     "traded": false
+    },
+    {
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/athletes/4582727?lang=en&region=us"
+     },
+     "overall": 60,
+     "pick": 30,
+     "round": 2,
+     "status": {
+      "description": "Selection Made",
+      "id": 3,
+      "name": "SELECTION_MADE"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/27?lang=en&region=us"
+     },
+     "tradeNote": "Traded to MIL via ORL",
+     "traded": true
+    }
+   ],
+   "shortDisplayName": "2nd",
+   "status": {
+    "round": 2,
+    "type": {
+     "description": "Completed",
+     "id": 3,
+     "name": "COMPLETED",
+     "state": "post"
+    }
+   }
+  }
+ ],
+ "pageCount": 1,
+ "pageIndex": 1,
+ "pageSize": 25
+}

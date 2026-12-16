@@ -17,6 +17,17 @@ not lines of the stat are dropped (tacklers with no sack, kickers with only
 extra points). Before 2012 ESPN's player box lists about half the players
 (O2), so coverage there is low by construction; the floors record it.
 
+Both rates are graded only over games the pbp carries, so the check also
+proves the population is whole:
+  * ``games`` -- per season, the share of the games in ESPN's player box that
+    the pbp carries under that same season, against its own floor
+    (``floors_games``; a season with no floor yet is held to the lowest one).
+    A dropped season, dropped games, games filed under a null or wrong season,
+    and a season missing from the downloaded box fire here.
+  * a floored era with no measured row (a null ``season`` / ``game_id``), a
+    floored rate that measured nothing, an empty player box, or a missing
+    required column each fire a WARN instead of reading as a clean run.
+
 Refresh the floors with::
 
     python -m tools.validation.checks.boxscore_parity_player --refresh cfb_pbp
@@ -38,12 +49,24 @@ from pathlib import Path
 import polars as pl
 
 from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
+from tools.validation.checks.boxscore_parity import _games_floors
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
 
 #: Absolute percentage points an era may fall below its floor before firing.
 DEFAULT_TOLERANCE_PP = 2.0
+
+#: Snapshot key of the per-season ``games`` floors (share of ESPN's box games the pbp carries).
+GAMES_KEY = "floors_games"
+
+#: Percentage points a season's carried share may fall below its floor, about 4
+#: games a season (as ``boxscore_parity.GAMES_TOLERANCE_PP``). ESPN's box is read
+#: fresh each run, so a boxed game the pbp release lacks counts too. Both assets
+#: come out of the same cfb-data daily build of the same game JSON, so in an open
+#: season that gap means a failed pbp upload or ESPN games with no plays -- worth
+#: a WARN, not a reason to widen the band.
+GAMES_TOLERANCE_PP = 0.5
 
 #: Era buckets: pre-2007 text, the 2007-13 "Last, First" feed, the 2014-19
 #: vendor feed, and 2020 on (truncated / skipped-down feeds).
@@ -334,8 +357,8 @@ def espn_player_lines(source_glob: str) -> pl.DataFrame:
         source_glob: Glob of ``player_box_*.parquet`` files.
 
     Returns:
-        Long frame with ``espn_<stat>`` Float64 columns; empty when the glob
-        matches nothing.
+        Long frame with ``season`` (Int64) and ``espn_<stat>`` Float64 columns;
+        empty when the glob matches nothing.
 
     Example:
         Read the box under the data root::
@@ -349,6 +372,7 @@ def espn_player_lines(source_glob: str) -> pl.DataFrame:
         pb = pl.read_parquet(path)
         missing = [col for col in _ESPN_SOURCE_COLS if col not in pb.columns]
         pb = pb.with_columns(*[pl.lit(None, dtype=pl.String).alias(col) for col in missing])
+        season = c("season").cast(pl.Int64, strict=False) if "season" in pb.columns else pl.lit(None, pl.Int64)
         for cat, stats in ESPN_STATS.items():
             part = pb.filter((c("category") == cat) & c("athlete_id").is_not_null())
             if part.height:
@@ -357,6 +381,7 @@ def espn_player_lines(source_glob: str) -> pl.DataFrame:
                         c("game_id").cast(pl.Int64),
                         c("athlete_id").cast(pl.Int64),
                         "athlete_name",
+                        season=season,
                         category=pl.lit(cat),
                         **{f"espn_{s}": e for s, e in stats},
                     )
@@ -416,7 +441,7 @@ def measure(frame: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
     for key in ("game_id", "athlete_id"):
         if pbp.schema[key] != espn.schema[key]:
             raise JoinKeyError(f"{key}: pbp {pbp.schema[key]} vs ESPN {espn.schema[key]}")
-    games = frame.select("game_id", "season").unique(subset="game_id")
+    games = _pbp_games(frame)
     espn = espn.join(games, on="game_id", how="semi")  # judge only games the pbp carries
     rows = []
     for cat, stats in ESPN_STATS.items():
@@ -467,22 +492,97 @@ METRICS: dict[str, tuple[str, str]] = {
 }
 
 
+def game_coverage(frame: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
+    """Per season, the share of the games in ESPN's player box that the pbp carries.
+
+    :func:`measure` judges only games the pbp carries, and files each under the
+    pbp's ``season``, so a season the pbp lost or a game filed under a null or
+    wrong season would leave the era rates untouched. This counts ESPN's games
+    instead, by the box's own ``season``: a game is carried only when the pbp
+    has it under that same season (its first play's, as :func:`measure` takes it).
+
+    Args:
+        frame: Play-by-play frame carrying ``game_id`` and ``season``.
+        espn: ESPN player lines from :func:`espn_player_lines`.
+
+    Returns:
+        One row per ESPN season: ``season``, ``n_espn``, ``n_carried`` and
+        ``games_pct`` (100 * carried / ESPN games).
+
+    Raises:
+        JoinKeyError: If ``game_id`` differs in dtype between the two.
+
+    Example:
+        Count the carried games per season::
+
+            from tools.validation.checks import boxscore_parity_player as bpp
+            from tools.validation.registry import resolve
+
+            frame, _ = resolve("cfb_pbp")
+            print(bpp.game_coverage(frame, bpp.espn_player_lines(bpp.espn_box_glob())))
+    """
+    if frame.schema["game_id"] != espn.schema["game_id"]:
+        raise JoinKeyError(f"game_id: pbp {frame.schema['game_id']} vs ESPN {espn.schema['game_id']}")
+    carried = _pbp_games(frame).rename({"season": "pbp_season"})
+    return (
+        espn.filter(c("season").is_not_null())
+        .select("game_id", "season")
+        .sort("game_id", "season")
+        .unique(subset="game_id", keep="first", maintain_order=True)
+        .join(carried, on="game_id", how="left")
+        .group_by("season")
+        .agg(n_espn=pl.len(), n_carried=(c("pbp_season") == c("season")).fill_null(False).sum())
+        .with_columns(games_pct=100.0 * c("n_carried") / c("n_espn"))
+        .sort("season")
+    )
+
+
+def _pbp_games(frame: pl.DataFrame) -> pl.DataFrame:
+    """One ``(game_id, season)`` per pbp game: the season of its first play."""
+    return (
+        frame.filter(c("game_id").is_not_null())
+        .select("game_id", "season")
+        .unique(subset="game_id", keep="first", maintain_order=True)
+    )
+
+
+def _warn(dataset: str, ctx: CheckContext, message: str, locator: dict, **kw: object) -> Finding:
+    return Finding(
+        "boxscore_parity_player",
+        Severity.WARN,
+        ctx.domain,
+        dataset,
+        message,
+        locator=locator,
+        needs_judgment=True,
+        **kw,
+    )
+
+
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Report (category, stat, era) player parity that fell below its floor.
 
-    Skips (returning an empty list) when the floors or ESPN's player box are
-    absent, or required columns are missing.
+    Skips (returning an empty list) when the floors are absent. Once they
+    exist, an incomplete population is reported rather than graded as clean:
+    a missing required column, an empty ESPN player box, a season short of its
+    ``games`` floor (a season with no floor yet is held to the lowest committed
+    one) or missing from the box, a floored era with no measured
+    row, and a floored rate that measured nothing each fire a WARN.
 
     Args:
         dataset: Registered dataset name.
         frame: The data frame under validation.
-        ctx: Check context; ``boxscore_parity_tolerance_pp`` overrides the tolerance.
+        ctx: Check context; ``boxscore_parity_tolerance_pp`` and
+            ``boxscore_parity_games_tolerance_pp`` override the tolerances.
 
     Returns:
-        One WARN Finding per (category, stat, era, metric) below floor minus tolerance.
+        WARN Findings: one per (category, stat, era, metric) below floor minus
+        tolerance or measured nothing, one per season short of its ``games``
+        floor, one per floored era with no measured row, or a single one for
+        missing required columns or an empty player box.
 
     Raises:
-        JoinKeyError: Propagated from :func:`measure`.
+        JoinKeyError: Propagated from :func:`measure` and :func:`game_coverage`.
 
     Example:
         Run over the registered dataset::
@@ -494,38 +594,114 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             boxscore_parity_player.run("cfb_pbp", frame, ctx)
     """
     fp = floor_path(dataset)
-    if not fp.exists() or any(col not in frame.columns for col in _REQUIRED):
+    if not fp.exists():
         return []
     snapshot = json.loads(fp.read_text(encoding="utf-8"))
+    if missing := [col for col in _REQUIRED if col not in frame.columns]:
+        return [
+            _warn(
+                dataset,
+                ctx,
+                f"player box-score parity not graded: {dataset} lacks required column(s) {missing}",
+                {"metric": "missing", "columns": missing},
+            )
+        ]
     espn = espn_player_lines(espn_box_glob())
     if espn.is_empty():
-        return []
+        return [
+            _warn(
+                dataset,
+                ctx,
+                f"player box-score parity not graded: no ESPN player line under {espn_box_glob()}",
+                {"metric": "missing"},
+            )
+        ]
     measured = measure(frame, espn)
-    if measured.is_empty():
-        return []
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
+    games_tol = ctx.thresholds.get("boxscore_parity_games_tolerance_pp", GAMES_TOLERANCE_PP)
     findings: list[Finding] = []
-    for row in measured.to_dicts():
-        key = f"{row['category']}.{row['stat']}"
-        for metric, (floors_key, col) in METRICS.items():
-            floor = snapshot.get(floors_key, {}).get(key, {}).get(row["era"])
-            if floor is None or row[col] is None or row[col] >= floor - tol:
-                continue
+
+    # Completeness first: the rates below are graded only over games the pbp carries.
+    coverage = {row["season"]: row for row in game_coverage(frame, espn).to_dicts()}
+    for season, floor, note in _games_floors(snapshot, coverage):
+        row = coverage.get(season)
+        if row is None:
             findings.append(
-                Finding(
-                    "boxscore_parity_player",
-                    Severity.WARN,
-                    ctx.domain,
+                _warn(
                     dataset,
-                    f"{key} player parity ({metric}) regressed in {row['era']}: "
-                    f"{row[col]:.1f}% vs floor {floor:.1f}% (tolerance {tol}pp)",
-                    locator={"category": row["category"], "stat": row["stat"], "era": row["era"], "metric": metric},
+                    ctx,
+                    f"player box-score parity not graded in {season}: ESPN's player box under "
+                    f"{espn_box_glob()} has no game of that season",
+                    {"season": season, "metric": "games"},
                     expected=round(floor, 2),
-                    actual=round(row[col], 2),
-                    metric=round(row[col] - floor, 2),
-                    needs_judgment=True,
                 )
             )
+        elif row["games_pct"] < floor - games_tol:
+            findings.append(
+                _warn(
+                    dataset,
+                    ctx,
+                    f"{dataset} carries {row['games_pct']:.1f}% of the {season} games in ESPN's player box "
+                    f"({row['n_carried']:,} of {row['n_espn']:,}) vs floor {floor:.1f}%{note} "
+                    f"(tolerance {games_tol}pp): games, their keys or their season are missing or mislabeled",
+                    {"season": season, "metric": "games"},
+                    expected=round(floor, 2),
+                    actual=round(row["games_pct"], 2),
+                    metric=round(row["games_pct"] - floor, 2),
+                )
+            )
+
+    rows = {(f"{r['category']}.{r['stat']}", r["era"]): r for r in measured.to_dicts()}
+    eras = {era for _, era in rows}
+    floored = sorted(
+        {(key, era) for fk, _ in METRICS.values() for key, per in snapshot.get(fk, {}).items() for era in per}
+    )
+    for era in sorted({era for _, era in floored} - eras):
+        findings.append(
+            _warn(
+                dataset,
+                ctx,
+                f"player box-score parity not graded in {era}: no player line of that era was measured "
+                f"(its seasons are missing from {dataset}, or their game_id / season keys are null)",
+                {"era": era, "metric": "missing"},
+            )
+        )
+
+    for key, era in floored:
+        if era not in eras:
+            continue  # reported once per era above
+        category, stat = key.split(".", 1)
+        row = rows.get((key, era), {})
+        for metric, (floors_key, col) in METRICS.items():
+            floor = snapshot.get(floors_key, {}).get(key, {}).get(era)
+            if floor is None:
+                continue
+            locator = {"category": category, "stat": stat, "era": era, "metric": metric}
+            value = row.get(col)
+            if value is None:
+                findings.append(
+                    _warn(
+                        dataset,
+                        ctx,
+                        f"{key} player parity ({metric}) not measured in {era}: "
+                        f"no player line left to grade vs floor {floor:.1f}%",
+                        locator,
+                        expected=round(floor, 2),
+                    )
+                )
+            elif value < floor - tol:
+                findings.append(
+                    _warn(
+                        dataset,
+                        ctx,
+                        f"{key} player parity ({metric}) regressed in {era}: "
+                        f"{value:.1f}% vs floor {floor:.1f}% (tolerance {tol}pp)",
+                        locator,
+                        expected=round(floor, 2),
+                        actual=round(value, 2),
+                        metric=round(value - floor, 2),
+                    )
+                )
     return findings
 
 
@@ -533,7 +709,8 @@ def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> i
     from tools.validation.registry import resolve
 
     frame, _ = resolve(dataset)
-    measured = measure(frame, espn_player_lines(espn_box_glob()))
+    espn = espn_player_lines(espn_box_glob())
+    measured = measure(frame, espn)
     if measured.is_empty():
         print(f"nothing measured -- is ESPN's player box under {espn_box_glob()}?")
         return 2
@@ -544,6 +721,7 @@ def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> i
             if row[col] is not None:
                 floors.setdefault(f"{row['category']}.{row['stat']}", {})[row["era"]] = round(row[col], 2)
         payload[floors_key] = floors
+    payload[GAMES_KEY] = {str(r["season"]): round(r["games_pct"], 2) for r in game_coverage(frame, espn).to_dicts()}
     if rc := write_guarded(floor_path(dataset), payload, lower_is_worse, accept_worse=accept_worse):
         return rc
     print(f"wrote {floor_path(dataset)}: {measured.height} (category, stat, era) rows")

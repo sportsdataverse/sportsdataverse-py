@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_pbp import _penalty_accepted
+
 __all__ = ["create_situational_stats"]
 
 _TRUE = lambda c: pl.col(c) == True  # noqa: E712, E731
@@ -189,6 +191,7 @@ def create_situational_stats(
         "penalty_1st_conv",
         "penalty_declined",
         "penalty_flag",
+        "penalty_offset",
         "penalty_team_id",
         "period",
         "pos_score_diff",
@@ -209,6 +212,7 @@ def create_situational_stats(
         "start.yardsToEndzone.touchback",
         "statYardage",
         "stuffed_run",
+        "text",
         "touchdown",
         "turnover_team",
         "under_2",
@@ -220,6 +224,8 @@ def create_situational_stats(
     if not needed.issubset(set(frame.columns)):
         return None
 
+    # read before the window cut: the rule compares each penalty with the next row
+    frame = frame.with_columns(_penalty_accepted().alias("_pen_accepted"))
     if window_expr is not None:
         frame = frame.filter(window_expr)
         if frame.height == 0:
@@ -439,11 +445,7 @@ def create_situational_stats(
         t["score_state"] = states
 
         # --- penalties, situational -----------------------------------------
-        my_pens = frame.filter(
-            _TRUE("penalty_flag")
-            & (_TRUE("penalty_declined") == False)  # noqa: E712
-            & (pl.col("penalty_team_id").cast(pl.Utf8) == tid)
-        )
+        my_pens = frame.filter(pl.col("_pen_accepted") & (pl.col("penalty_team_id").cast(pl.Utf8) == tid))
 
         def _pen_leaf(df):
             return {
@@ -457,11 +459,7 @@ def create_situational_stats(
 
         t["penalties_situational"] = {
             "accepted": my_pens.height,
-            "drive_extending_committed": int(
-                frame.select(
-                    (_TRUE("penalty_1st_conv") & (pl.col("penalty_team_id").cast(pl.Utf8) == tid)).sum()
-                ).item()
-            ),
+            "drive_extending_committed": int(my_pens.select(_TRUE("penalty_1st_conv").sum()).item()),
             "epa_swing": _num(my_pens["EPA_penalty"].fill_null(0).sum(), 2),
             "by_quarter": {int(k): int(v) for k, v in my_pens.group_by("period").len().iter_rows() if k is not None},
             "by_unit": _by_unit(_unit_of(my_pens, tid), _pen_leaf),

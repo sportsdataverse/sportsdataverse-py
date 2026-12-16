@@ -541,3 +541,37 @@ def test_a_challenge_page_raises_from_every_endpoint() -> None:
     for endpoint in endpoints:
         with pytest.raises(AssetFetchError, match="Cloudflare challenge"):
             endpoint(fetcher=lambda path, proxy: _CHALLENGE)
+
+
+# Real pages captured 2026-12-15 from a residential IP through the package's own browser fetch, trimmed to the
+# <title> and the <table> elements (tests/fixtures/realgm/README.md). The 2026-10-07 docs capture read these
+# pages as tableless; live, both carry their data table.
+_FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "realgm"
+
+
+@pytest.mark.parametrize(
+    ("fn", "fixture", "path", "rows", "first"),
+    [
+        (
+            "realgm_individual_games",
+            "individual_games.html",
+            "/nba/individual-games",
+            100,
+            {"player": "Scottie Barnes", "date": "Dec 7, 2026", "team": "TOR", "pts": 54, "reb": 7},
+        ),
+        (
+            "realgm_draft_prospects",
+            "draft_prospects_stats.html",
+            "/nba/draft/prospects/stats",
+            97,
+            {"player": "Paulius Murauskas", "team": "ASU", "gp": 11, "ppg": 26.3, "rpg": 9.5},
+        ),
+    ],
+)
+def test_captured_page_parses_to_its_data_table(fn, fixture, path, rows, first):
+    html = (_FIXTURES / fixture).read_text(encoding="utf-8")
+    calls: List[str] = []
+    frame = getattr(realgm, fn)(fetcher=_fetcher(html, calls))
+    assert calls == [path]
+    assert frame.height == rows
+    assert {k: frame.row(0, named=True)[k] for k in first} == first

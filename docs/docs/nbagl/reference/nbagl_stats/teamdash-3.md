@@ -341,7 +341,7 @@ Team dashboard by shooting splits.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_value` | String |  |
+| `group_value` | String | Label of the split bucket within the grouping family, such as a shot-distance band (e.g., "Less Than 5 ft.") or the season on the overall row (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `fgm` | Int64 |  |
 | `fga` | Int64 |  |
 | `fg_pct` | Float64 |  |
@@ -376,7 +376,7 @@ Team dashboard by shooting splits.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_value` | String |  |
+| `group_value` | String | Label of the split bucket within the grouping family, such as a shot-distance band (e.g., "Less Than 5 ft.") or the season on the overall row (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `fgm` | Int64 |  |
 | `fga` | Int64 |  |
 | `fg_pct` | Float64 |  |
@@ -411,7 +411,7 @@ Team dashboard by shooting splits.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_value` | String |  |
+| `group_value` | String | Label of the split bucket within the grouping family, such as a shot-distance band (e.g., "Less Than 5 ft.") or the season on the overall row (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `fgm` | Int64 |  |
 | `fga` | Int64 |  |
 | `fg_pct` | Float64 |  |
@@ -446,7 +446,7 @@ Team dashboard by shooting splits.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_value` | String |  |
+| `group_value` | String | Label of the split bucket within the grouping family, such as a shot-distance band (e.g., "Less Than 5 ft.") or the season on the overall row (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `fgm` | Int64 |  |
 | `fga` | Int64 |  |
 | `fg_pct` | Float64 |  |
@@ -481,7 +481,7 @@ Team dashboard by shooting splits.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_value` | String |  |
+| `group_value` | String | Label of the split bucket within the grouping family, such as a shot-distance band (e.g., "Less Than 5 ft.") or the season on the overall row (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `fgm` | Int64 |  |
 | `fga` | Int64 |  |
 | `fg_pct` | Float64 |  |
@@ -516,7 +516,7 @@ Team dashboard by shooting splits.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_value` | String |  |
+| `group_value` | String | Label of the split bucket within the grouping family, such as a shot-distance band (e.g., "Less Than 5 ft.") or the season on the overall row (e.g., "2023-24", or a single year such as "2023" for the WNBA). |
 | `fgm` | Int64 |  |
 | `fga` | Int64 |  |
 | `fg_pct` | Float64 |  |

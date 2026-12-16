@@ -32,6 +32,7 @@ See Also:
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Union
 
 import polars as pl
@@ -150,15 +151,16 @@ def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
     The Savant leaderboard names the id ``player_id`` (Int64 from the wrapper, text in some exports).
     Every id is normalized to its integer digits, the form :func:`advancement_opportunities` reads from
     the pitches, so ``" 0677951"`` and ``677951`` meet ``"677951"``. A float id or a non-numeric one raises
-    rather than silently matching no runner, and so does a runner listed twice.
+    rather than silently matching no runner, and so does a runner listed twice. An empty frame (no
+    leaderboard exists for the level, as in MiLB) gives an empty result.
     """
+    if sprint_speed.height == 0:
+        return pl.DataFrame(schema={"runner_id": pl.Utf8, "sprint_speed": pl.Float64})
     key = "runner_id" if "runner_id" in sprint_speed.columns else "player_id"
     if key not in sprint_speed.columns or "sprint_speed" not in sprint_speed.columns:
         raise ValueError(
             f"sprint_speed needs a runner_id or player_id column and sprint_speed; got {sprint_speed.columns}"
         )
-    if sprint_speed.height == 0:
-        raise ValueError("sprint_speed is empty; pass the leaderboard for the pitches' season")
     dtype = sprint_speed.schema[key]
     if dtype.is_float() or (isinstance(dtype, pl.Decimal) and (dtype.scale or 0) > 0):
         raise ValueError(f"sprint_speed.{key} is {dtype}; ids must be integers or text")
@@ -187,20 +189,22 @@ def mlb_baserunning_value(
 
     Expected extra-base probability is an empirical rate by ``(opp_type,
     speed_bin)``, fitted on the same ``events`` (each runner's own plays included); a runner who is not
-    on the sprint-speed board has no speed bin and is scored against a flat 0.5.
+    on the sprint-speed board has no speed bin and is scored against a flat 0.5. When that is every
+    runner (an empty board, or one from the wrong season) the call warns.
     ``baserunning_runs = extra_bases_above_expected * RUN_VALUES["extra_base"]``.
 
     Args:
         events: Pitch-level frame passed to
             :func:`advancement_opportunities`. MiLB feeds run through the
-            same function -- there is no Savant baserunning leaderboard
-            oracle for MiLB.
+            same function: Savant has no MiLB sprint-speed board, so pass
+            an empty ``sprint_speed`` and every runner is scored against
+            0.5, with a warning.
         sprint_speed: A
             :func:`sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed`
             frame as returned, polars or pandas: its ``player_id`` (integer or text) is the runner's MLBAM
             id; a ``runner_id`` column, if present, is used instead. Either way the ids are normalized
             to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id
-            are dropped). Plus ``sprint_speed`` (ft/sec). An empty frame raises.
+            are dropped). Plus ``sprint_speed`` (ft/sec). An empty frame is accepted, with a warning.
         speed_bin: Bin width (ft/sec) for the sprint-speed bucket. Defaults
             to ``1.0``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -242,8 +246,16 @@ def mlb_baserunning_value(
     joined = opps.join(spd.select("runner_id", "sprint_speed"), on="runner_id", how="left").with_columns(
         (pl.col("sprint_speed") / speed_bin).floor().cast(pl.Int64, strict=False).alias("speed_b")
     )
-    if spd.height and joined["sprint_speed"].null_count() == joined.height:
-        raise ValueError("no runner in the pitches is on the sprint-speed board; check that both use MLBAM ids")
+    if joined["sprint_speed"].null_count() == joined.height:
+        why = (
+            "no runner in the pitches has a speed on the sprint-speed board" if spd.height else "sprint_speed is empty"
+        )
+        warnings.warn(
+            f"{why}: every runner is scored against a flat 0.5, not a rate for their speed. That is expected for "
+            "MiLB, which has no board; for MLB, pass the pitches' season and check that both use MLBAM ids",
+            UserWarning,
+            stacklevel=2,
+        )
     rate = joined.group_by(["opp_type", "speed_b"]).agg(pl.col("took_extra").mean().alias("expected_rate"))
     rv = RUN_VALUES["extra_base"]
 

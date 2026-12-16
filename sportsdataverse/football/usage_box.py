@@ -76,7 +76,8 @@ punts) and blocks made (``*_blocks_by``) and suffered.
 
 Conventions: only ``scrimmage_play`` rows that were not nullified by a
 penalty count for the usage sections (special teams rows that stood count
-for the ``st_*`` sections); drive points come from ``drive.result`` (TD 7, FG 3) so a
+for the ``st_*`` sections); drive points are the offense's own touchdown (7) or field goal (3) on the
+drive, scored from its plays (:mod:`sportsdataverse.football.drive_points`) over every play, so a
 field goal counts even though its row is a special-teams play; a touchdown
 is the offense's own (a pick-six or fumble-return score, ``defense_score_play``,
 is the defense's and counts nowhere here); "converted" on third down is a
@@ -107,6 +108,7 @@ from typing import Any, Optional
 import numpy as np
 import polars as pl
 
+from sportsdataverse.football.drive_points import with_drive_points
 from sportsdataverse.football.positions import position_group
 
 __all__ = [
@@ -135,10 +137,6 @@ SECTIONS = (
 #: yards-to-go grid of the bundled third-down curves (the last row is 25+)
 _TD_MAX_DISTANCE = 25
 _SCRIPTED_DRIVES_PER_HALF = 2
-
-_DRIVE_PTS = (
-    pl.when(pl.col("drive.result") == "TD").then(7.0).when(pl.col("drive.result") == "FG").then(3.0).otherwise(0.0)
-)
 
 
 # --------------------------------------------------------------------------
@@ -225,7 +223,8 @@ def _standing_scrimmage(plays: pl.DataFrame) -> pl.DataFrame:
     """Scrimmage plays that counted (no nullifying penalty), typed for the aggregations."""
     if "scrimmage_play" not in plays.columns:
         return plays.clear()
-    df = plays.filter(pl.col("scrimmage_play") == True)  # noqa: E712
+    # drive points first, over every play: field goals and return TDs are special-teams rows
+    df = with_drive_points(plays, out="u_drive_pts").filter(pl.col("scrimmage_play") == True)  # noqa: E712
     if "penalty_no_play" in df.columns:
         df = df.filter(pl.col("penalty_no_play").fill_null(False) == False)  # noqa: E712
     down = _col(df, "start.down", "down")
@@ -597,7 +596,7 @@ def _drive_frame(df: pl.DataFrame) -> pl.DataFrame:
             touchdown=pl.col("u_touchdown").any(),
             rz=pl.col("u_rz_play").any(),
             scoring_opp=pl.col("u_scoring_opp").any(),
-            drive_pts=_DRIVE_PTS.first() if "drive.result" in d.columns else pl.lit(0.0),
+            drive_pts=pl.col("u_drive_pts").first() if "u_drive_pts" in d.columns else pl.lit(0.0),
         )
         .sort(["pos_team", "half", "first_play"])
     )
@@ -822,6 +821,20 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         fg_kick_team=pl.coalesce(pl.col("s_fg_team"), pl.col("s_pos_team")),
         kick_epa=-pl.col("s_EPA"),
         punt_landing=(pl.col("s_start.yardsToEndzone") - pl.col("s_yds_punted")),
+        # the returner's side scored. The kicking team taking his fumble or muff in reads, in the NFL text, as an
+        # uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" (a lowercase "recovers" is his own team's), and has its
+        # own play type in CFB
+        return_td=pl.col("s_touchdown")
+        & (
+            ~pl.col("text").cast(pl.Utf8).str.contains(r"(?s)RECOVERED by [A-Z]{2,3}-.*TOUCHDOWN").fill_null(False)
+            if "text" in plays.columns
+            else pl.lit(True)
+        )
+        & (
+            pl.col("type.text").cast(pl.Utf8).ne_missing("Kickoff Team Fumble Recovery Touchdown")
+            if "type.text" in plays.columns
+            else pl.lit(True)
+        ),
         kick_returned=(
             pl.col("s_kickoff_play")
             & ~pl.col("s_kickoff_tb")
@@ -948,7 +961,7 @@ def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
             kickoff_out_of_bounds=pl.col("s_kickoff_oob").sum(),
             kickoff_returns_allowed=pl.col("kick_returned").sum(),
             kickoff_return_yards_allowed=pl.col("s_yds_kickoff_return").filter(pl.col("kick_returned")).sum(),
-            kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("s_touchdown")).sum(),
+            kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("return_td")).sum(),
             kickoff_epa=pl.col("kick_epa").sum(),
         )
     )
@@ -1033,7 +1046,7 @@ def _st_punter_rows(st: pl.DataFrame) -> pl.DataFrame:
             punt_blocked=pl.col("s_punt_blocked").sum(),
             punt_returns_allowed=pl.col("punt_returned").sum(),
             punt_return_yards_allowed=pl.col("s_yds_punt_return").filter(pl.col("punt_returned")).sum(),
-            punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("s_touchdown")).sum(),
+            punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("return_td")).sum(),
             punt_epa=pl.col("s_EPA").sum(),
         )
     )
@@ -1073,7 +1086,7 @@ def _st_returner_rows(st: pl.DataFrame) -> pl.DataFrame:
             kick_returns=pl.len(),
             kick_return_yards=pl.col("s_yds_kickoff_return").sum(),
             kick_return_long=pl.col("s_yds_kickoff_return").max(),
-            kick_return_tds=pl.col("s_touchdown").sum(),
+            kick_return_tds=pl.col("return_td").sum(),
             kick_return_epa=pl.col("s_EPA").sum(),  # pos_team is the return team on a kickoff
         )
     )
@@ -1086,7 +1099,7 @@ def _st_returner_rows(st: pl.DataFrame) -> pl.DataFrame:
             punt_returns=pl.len(),
             punt_return_yards=pl.col("s_yds_punt_return").sum(),
             punt_return_long=pl.col("s_yds_punt_return").max(),
-            punt_return_tds=pl.col("s_touchdown").sum(),
+            punt_return_tds=pl.col("return_td").sum(),
             punt_return_epa=-pl.col("s_EPA").sum(),  # pos_team is the punting team on a punt
         )
     )
@@ -1144,7 +1157,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         kickoff_touchbacks=pl.col("s_kickoff_tb").sum(),
         kickoff_returns_allowed=pl.col("kick_returned").sum(),
         kickoff_return_yards_allowed=pl.col("s_yds_kickoff_return").filter(pl.col("kick_returned")).sum(),
-        kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("s_touchdown")).sum(),
+        kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("return_td")).sum(),
         kickoff_epa=pl.col("kick_epa").sum(),
     )
     kret = (
@@ -1153,7 +1166,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         .agg(
             kick_returns=pl.len(),
             kick_return_yards=pl.col("s_yds_kickoff_return").sum(),
-            kick_return_tds=pl.col("s_touchdown").sum(),
+            kick_return_tds=pl.col("return_td").sum(),
             kick_return_epa=pl.col("s_EPA").sum(),
         )
     )
@@ -1165,7 +1178,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         punts_blocked=pl.col("s_punt_blocked").sum(),
         punt_returns_allowed=pl.col("punt_returned").sum(),
         punt_return_yards_allowed=pl.col("s_yds_punt_return").filter(pl.col("punt_returned")).sum(),
-        punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("s_touchdown")).sum(),
+        punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("return_td")).sum(),
         punt_epa=pl.col("s_EPA").sum(),
     )
     pret = (
@@ -1174,7 +1187,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         .agg(
             punt_returns=pl.len(),
             punt_return_yards=pl.col("s_yds_punt_return").sum(),
-            punt_return_tds=pl.col("s_touchdown").sum(),
+            punt_return_tds=pl.col("return_td").sum(),
             punt_return_epa=-pl.col("s_EPA").sum(),
         )
     )

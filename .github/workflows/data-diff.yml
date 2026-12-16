@@ -1,0 +1,139 @@
+# Parser data diff: on a PR that touches parser or producer code, run every parser on the same
+# committed fixtures at the PR's base and head and post one column-level diff of the frames that
+# changed (columns added/removed, dtypes, row counts, null rates, % of values changed, and the
+# one-dtype-per-id check), plus what was not compared. Informational: it never fails on a diff, only
+# when the tool breaks or nothing was compared. Both sides read head's fixtures, so only the code
+# difference is measured; the fixtures the PR changed are listed separately. See CONTRIBUTING.md
+# "Parser data diff".
+name: data-diff
+on:
+  pull_request:
+    paths:
+      - "sportsdataverse/**"
+      - "tools/codegen/endpoints/**"
+      - "tools/codegen/schemas/**"
+      - "tests/fixtures/**"
+      - "tests/*/fixtures/**"
+      - "tools/pr_data_diff.py"
+      # the case list: tools/codegen/{generate,spec,gen_nba_stats,native_captures}.py, native_fixture_map.yaml
+      - "tools/codegen/*.py"
+      - "tools/codegen/native_fixture_map.yaml"
+      - ".github/workflows/data-diff.yml"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base commit, branch or tag to diff the dispatched ref against"
+        required: true
+        default: "main"
+concurrency:
+  group: data-diff-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  data-diff:
+    name: parser data diff (base vs head)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: "0"  # set-ordered output must order alike in the two profile processes
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          # the profiles run the PR's code and the base's; neither may inherit the checkout token
+          persist-credentials: false
+      - name: Check out the base in a worktree
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_BASE: ${{ inputs.base || 'main' }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            # HEAD is the PR's merge commit; its first parent is the base it was merged onto.
+            base="$(git rev-parse HEAD^1)"
+          else
+            base="$(git rev-parse --verify "${INPUT_BASE}^{commit}" 2>/dev/null || git rev-parse --verify "origin/${INPUT_BASE}^{commit}")"
+          fi
+          git worktree add --detach ../base "$base"
+          OUT="$RUNNER_TEMP/data-diff"
+          mkdir -p "$OUT"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          echo "BASE_SHA=$base" >> "$GITHUB_ENV"
+          # Every path this PR changed: the report names the fixtures, and the parser files no case runs.
+          git -c core.quotePath=false diff --name-only --no-renames "$base" HEAD > "$OUT/changed_files.txt"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - name: Set up Python
+        run: uv python install 3.13.2
+      - name: Install project + extras + dep groups
+        run: uv sync --all-extras --all-groups --frozen --python 3.13.2
+      # Step timeouts fail a hung profile while the job still has time to update the comment.
+      - name: Profile head
+        timeout-minutes: 8
+        run: uv run --frozen python tools/pr_data_diff.py profile --src . --fixtures . --out "$OUT/head"
+      - name: Profile base (head's fixtures)
+        timeout-minutes: 8
+        run: uv run --frozen python tools/pr_data_diff.py profile --src ../base --fixtures . --out "$OUT/base"
+      - name: Diff
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: >-
+          uv run --frozen python tools/pr_data_diff.py diff --base "$OUT/base" --head "$OUT/head"
+          --md "$OUT/comment.md" --full "$OUT/full.md" --changed-files "$OUT/changed_files.txt"
+          --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -s "$OUT/comment.md" ]; then
+            cat "$OUT/comment.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Parser data diff" >> "$GITHUB_STEP_SUMMARY"
+            echo "The data diff did not finish; see the step logs." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload profiles and the full diff
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: data-diff
+          path: ${{ runner.temp }}/data-diff
+          if-no-files-found: ignore
+          retention-days: 14
+      # Same-repo PRs only: a fork PR's token is read-only, so the job summary is all it gets. Runs after a
+      # failure too (not a cancel: the newer run owns the comment), so a stale comment never outlives a broken run.
+      # A failed post fails the job: the previous push's comment is then still up, and must not look current.
+      - name: Post or update the sticky comment
+        if: >-
+          !cancelled()
+          && github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker='<!-- sdv-data-diff -->'
+          body="${RUNNER_TEMP}/data-diff-comment.md"
+          if [ -n "${OUT:-}" ] && [ -s "$OUT/comment.md" ]; then
+            cp "$OUT/comment.md" "$body"
+          else
+            printf '%s\n### Parser data diff\n\nThe data diff did not finish on this push: see %s.\n' "$marker" "$RUN_URL" > "$body"
+          fi
+          jq -n --rawfile body "$body" '{body: $body}' > "${body}.json"
+          ids="$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")"
+          first="$(printf '%s\n' "$ids" | head -n 1)"
+          if [ -n "$first" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$first" --input "${body}.json" > /dev/null
+            # A run cancelled between the lookup and the post can leave a second marker comment: drop it.
+            for extra in $(printf '%s\n' "$ids" | tail -n +2); do
+              gh api -X DELETE "repos/$REPO/issues/comments/$extra" > /dev/null
+            done
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" --input "${body}.json" > /dev/null
+          fi

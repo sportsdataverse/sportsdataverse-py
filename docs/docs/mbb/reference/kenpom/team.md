@@ -64,9 +64,9 @@ GET /teamstats.php - team shooting and style splits; side='o' for offense, 'd' f
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_team_stats-example}
 
@@ -109,7 +109,7 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `2` | Int64 |  |
 | `3` | String |  |
 | `4` | String |  |
-| `5` | Int64 |  |
+| `5` | Float64 |  |
 | `6` | String |  |
 | `7` | String |  |
 | `8` | String |  |
@@ -160,6 +160,7 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `pct_pf` | Float64 |  |
 | `pct_c` | Float64 |  |
 | `name` | String | Display name. |
+| `number` | String | Number. |
 | `pct_poss` | Float64 |  |
 | `fta` | Int64 | Free throw attempts. |
 | `fg2_a` | Int64 |  |
@@ -175,9 +176,9 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_team-example}
 
@@ -294,9 +295,9 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_team_players_expanded-example}
 
@@ -342,6 +343,7 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | `offense_3_pa_pct` | Float64 |  |
 | `offense_a_pct` | Float64 |  |
 | `offense_apl` | Float64 |  |
+| `offense_2_pad` | Float64 | Average distance of the team's two-point attempts (KenPom's 2PAD, available since the 2021 season). |
 | `defense_e_fg_pct` | Float64 |  |
 | `defense_to_pct` | Float64 |  |
 | `defense_or_pct` | Float64 |  |
@@ -352,6 +354,7 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | `defense_3_pa_pct` | Float64 |  |
 | `defense_a_pct` | Float64 |  |
 | `defense_apl` | Float64 |  |
+| `defense_2_pad` | Float64 | Average distance of the opponents' two-point attempts (KenPom's 2PAD, available since the 2021 season). |
 | `2_fp_pct` | Float64 |  |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
@@ -361,9 +364,9 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_team_history-example}
 

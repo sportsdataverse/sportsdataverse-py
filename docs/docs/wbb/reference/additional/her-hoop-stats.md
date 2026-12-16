@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Her Hoop Stats"
 sidebar_label: "Her Hoop Stats"
-sidebar_position: 7
+sidebar_position: 8
 description: "Women's college basketball — additional Python functions — Her Hoop Stats — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Her Hoop Stats
@@ -194,13 +194,13 @@ One row per team-season, plus a `team_link` column carrying each team's page pat
 | `pts` | Float64 | Points scored. |
 | `opp_pts` | Float64 | Opponent points. |
 | `net_pts` | Float64 |  |
-| `off_rtg` | Float64 |  |
-| `def_rtg` | Float64 |  |
-| `net_rtg` | Float64 |  |
+| `off_rtg` | Float64 | Offensive rating: points the team scored per 100 possessions over the season. |
+| `def_rtg` | Float64 | Defensive rating: points the team allowed per 100 possessions over the season. |
+| `net_rtg` | Float64 | Net rating: offensive rating minus defensive rating, i.e. point margin per 100 possessions. |
 | `pace` | Float64 | Possessions per 48 minutes. |
-| `team_link` | String |  |
-| `min_season` | Int64 |  |
-| `max_season` | Int64 |  |
+| `team_link` | String | Relative path of the team's Her Hoop Stats page, shaped like /stats/ncaa/team/{season}/natl/{slug}-{uuid}/. It is the only way to reach the team stats and roster functions; null when no team anchor was found in the row. |
+| `min_season` | Int64 | First season requested for the pull, as a 4-digit ending year (2024 = 2023-24), repeated on every row so concatenated pulls stay traceable. |
+| `max_season` | Int64 | Last season requested for the pull, as a 4-digit ending year (2024 = 2023-24), repeated on every row. Equals min_season when no max was given. |
 | `division` | Int64 | Team division. |
 
 **Raises**
