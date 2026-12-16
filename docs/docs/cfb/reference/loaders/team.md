@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Team: info–box"
 sidebar_label: "Team: info–box"
-sidebar_position: 10
+sidebar_position: 11
 description: "CFB dataset loaders — Team: info–box — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

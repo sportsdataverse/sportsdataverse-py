@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Coach: careers"
 sidebar_label: "Coach: careers"
-sidebar_position: 2
+sidebar_position: 4
 description: "NFL dataset loaders — Coach: careers — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

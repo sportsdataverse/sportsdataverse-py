@@ -616,6 +616,8 @@ files = [
     "sportsdataverse/nfl/nfl_team_week_profile.py",
     "sportsdataverse/nfl/nfl_participant_slots.py",
     "sportsdataverse/nfl/nfl_text_flags.py",
+    "sportsdataverse/nfl/nfl_tag_loaders.py",
+    "sportsdataverse/nfl/nfl_adv_loaders.py",
     "sportsdataverse/football/possession_flags.py",
     "sportsdataverse/football/play_flags.py",
     "sportsdataverse/cfb/cfb_alt_scramble_labels.py",
