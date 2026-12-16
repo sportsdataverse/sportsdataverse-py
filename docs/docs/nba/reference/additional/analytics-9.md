@@ -1131,7 +1131,10 @@ and averaged with each bin weighted by its went plus held count, so the time eac
 starts with does not drive it. `net_diff_lo` / `net_diff_hi` are the `ci` interval of
 a bootstrap that resamples whole games (never rows) within the group; a replicate whose draw
 leaves no bin holding both choices is dropped, so the interval is conditional on the
-comparison existing. `"other"` stays out of the comparison.
+comparison existing. `"other"` stays out of the comparison, so `net_went` holds no possession
+that lost the ball before a shot, while `net_held` has those that lost it late. Counting early
+turnovers and foul trips as went lowers the pooled 2015-16 to 2025-26 `net_diff` from 0.52 to 0.42
+(WNBA 0.56 to 0.44; `tools/models/nba_two_for_one_early_ends.py`).
 
 **Parameters**
 
@@ -1164,7 +1167,7 @@ One row per group: the `by` columns then `TWO_FOR_ONE_SUMMARY_SCHEMA`, sorted by
 | `net_went` | Float64 | Mean sequence_net (the offense's rest-of-period points minus the defense's) of went possessions. |
 | `net_held` | Float64 | Mean sequence_net of held possessions. |
 | `net_other` | Float64 | Mean sequence_net of other possessions (a sensitivity; not in the comparison). |
-| `net_diff` | Float64 | Went minus held sequence_net within 1-second change_clock bins ((b - 1, b]), averaged with each bin weighted by its went plus held count. Descriptive, not the value of going 2-for-1. |
+| `net_diff` | Float64 | Went minus held sequence_net within 1-second change_clock bins ((b - 1, b]), averaged with each bin weighted by its went plus held count. Early turnovers and foul trips are other, so not in it. Descriptive, not the value of going 2-for-1. |
 | `net_diff_lo` | Float64 | Lower end of net_diff's interval (90% by default) from a bootstrap that resamples whole games. |
 | `net_diff_hi` | Float64 | Upper end of net_diff's interval (90% by default) from a bootstrap that resamples whole games. |
 

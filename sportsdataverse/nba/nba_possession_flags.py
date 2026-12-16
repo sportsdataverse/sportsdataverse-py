@@ -403,7 +403,11 @@ TWO_FOR_ONE_WINDOW: Final[tuple[float, float]] = (33.0, 46.0)
 #: 2023-24). A full shot clock plus about 3 seconds for the rebound or inbound.
 TWO_FOR_ONE_GO_FLOOR: Final[float] = 27.0
 
-#: The one shot clock the window and floor are calibrated for (NBA, WNBA, G League).
+#: The one shot clock the window and floor are calibrated for (NBA, WNBA, G League). College was tried
+#: (``tools/models/ncaa_two_for_one_window.py``, 2010-11 to 2025-26): the floor is there (36 s for the men's
+#: 30-second clock, 34-35 for the women's), but teams hardly hurry to reach it: no change-clock bin has the
+#: 5-point excess that sets :data:`TWO_FOR_ONE_WINDOW` (the men's best is 3.8, the NBA's 25.7), so there is no
+#: window to set. The men's excess is growing (about 0 through 2018-19, 2.9 in 2025-26): rerun it each season.
 TWO_FOR_ONE_SHOT_CLOCK: Final[float] = 24.0
 
 #: ``rules="strict_window"``: change clock 34-40 s, a first shot within 7 s, an end at 24 s or less
@@ -459,7 +463,10 @@ def add_two_for_one_flags(
     ``window[0] < change_clock <= window[1]``; ``"went"`` when ``first_shot_clock >= go_floor``,
     ``"held"`` when not went and the possession ends with 24 or fewer seconds left (the
     opponent can hold for the last shot), ``"other"`` otherwise (an early turnover or foul
-    trip, or an end between 24 and ``go_floor``). ``rules="strict_window"`` is a narrower,
+    trip, or an end between 24 and ``go_floor``). Early turnovers and foul trips stay ``"other"``
+    because which teams were going cannot be read from them: second for second, turnovers come more
+    often here than in an ordinary possession (1.5 times the rate in the NBA, 1.2 in the WNBA), but
+    most would happen anyway (``tools/models/nba_two_for_one_early_ends.py``). ``rules="strict_window"`` is a narrower,
     fixed-rule variant for comparison with tables built that way: the change clock rounded
     half-to-even (as numpy does) in 34-40 s, ``"went"`` for a first shot within 7 s, ``"held"``
     for a later first shot and a rounded end clock of 24 or less, and in the 4th quarter only
@@ -487,7 +494,8 @@ def add_two_for_one_flags(
             ``rules="sdv"``. Default :data:`TWO_FOR_ONE_GO_FLOOR`.
         rules: ``"sdv"`` (default, the calibrated window and floor) or ``"strict_window"`` (the
             fixed 34-40 s, 7-second variant above).
-        shot_clock: Must be 24.0: the window and floor are calibrated for that shot clock only.
+        shot_clock: Must be 24.0: the window and floor are calibrated for that shot clock only. College
+            (30 seconds) raises: its teams show no window where they hurry.
 
     Returns:
         ``possessions`` with :data:`TWO_FOR_ONE_SCHEMA` appended; every input column, value,
@@ -796,7 +804,10 @@ def two_for_one_summary(
     starts with does not drive it. ``net_diff_lo`` / ``net_diff_hi`` are the ``ci`` interval of
     a bootstrap that resamples whole games (never rows) within the group; a replicate whose draw
     leaves no bin holding both choices is dropped, so the interval is conditional on the
-    comparison existing. ``"other"`` stays out of the comparison.
+    comparison existing. ``"other"`` stays out of the comparison, so ``net_went`` holds no possession
+    that lost the ball before a shot, while ``net_held`` has those that lost it late. Counting early
+    turnovers and foul trips as went lowers the pooled 2015-16 to 2025-26 ``net_diff`` from 0.52 to 0.42
+    (WNBA 0.56 to 0.44; ``tools/models/nba_two_for_one_early_ends.py``).
 
     Args:
         flagged: :func:`add_two_for_one_flags` output with every possession of each game (the
