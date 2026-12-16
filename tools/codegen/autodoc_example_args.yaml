@@ -425,6 +425,7 @@ mbb:
   espn_mbb_schedule: {}
   espn_mbb_teams: {}
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
+  odds_espn_team_crosswalk: {names: ['Miami (OH) RedHawks', 'SE Missouri St Redhawks']}  # 2 rows x 4 cols
   ncaa_mbb_team_ids: {}  # 6006 rows x 4 cols
   fox_mbb_boxscore: {game_id: 262052}  # 314 rows x 7 cols
   fox_mbb_odds: {game_id: 262052}  # 2 rows x 5 cols
@@ -557,6 +558,7 @@ wbb:
   # ncaa_espn_team_crosswalk is shared with mbb and defaults to league="mbb": without this the
   # wbb schema was captured from the MEN'S table (6006 rows vs the women's 5972).
   ncaa_espn_team_crosswalk: {league: wbb}
+  odds_espn_team_crosswalk: {names: ['Miami (OH) RedHawks', 'SE Missouri St Redhawks'], league: wbb}  # 2 rows x 4 cols
   ncaa_espn_schools: {league: wbb}
   ncaa_espn_school_seasons: {league: wbb}
   ncaa_espn_player_crosswalk: {season: 2024, league: wbb}  # 5055 rows x 12 cols

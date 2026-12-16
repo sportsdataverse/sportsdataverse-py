@@ -55107,6 +55107,13 @@ ncaa_espn_schools:
   ncaa_team: School name as stats.ncaa.org writes it, in AP-style abbreviations (e.g. 'Alabama St.').
   espn_team_id: ESPN team id (Int32) the school maps to; null when the school has no ESPN team.
   espn_display_name: The ESPN team's display name (e.g. 'Alabama Crimson Tide'); null when unmapped.
+odds_espn_team_crosswalk:
+  odds_team: Team name exactly as The Odds API writes it (e.g. 'SE Missouri St Redhawks').
+  espn_team_id: ESPN team id (Int32) the name resolves to; null when match_method is 'unmatched' or 'ambiguous'.
+  espn_display_name: ESPN's latest display name for that id (e.g. 'IU Indianapolis Jaguars' for 'IUPUI Jaguars'); null
+    when unmapped.
+  match_method: "'exact' (the normalized name is an ESPN display name), 'alias' (a reviewed spelling of one), 'ambiguous'
+    (more than one ESPN team) or 'unmatched'."
 ncaa_espn_team_crosswalk:
   conference_id: SportsDataverse conference (group) id for that season, prefixed by the league (e.g. 'mbb:big-ten'), from the
     {mbb,wbb}_team_group_seasons release table joined on espn_team_id and the season's ending year. Stable across renames and

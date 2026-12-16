@@ -476,6 +476,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_espn_schools](additional/ids-and-crosswalks.md#ncaa_espn_schools) | stats.ncaa.org schools (org ids) and the ESPN team each one maps to. |
 | [ncaa_espn_team_crosswalk](additional/ids-and-crosswalks.md#ncaa_espn_team_crosswalk) | Season-keyed stats.ncaa.org -> ESPN team-id crosswalk. |
 | [ncaa_mbb_team_ids](additional/ids-and-crosswalks.md#ncaa_mbb_team_ids) | Men's-basketball `(team, season) -> stats.ncaa.org id` crosswalk. |
+| [odds_espn_team_crosswalk](additional/ids-and-crosswalks.md#odds_espn_team_crosswalk) | The Odds API college-basketball team names -> ESPN team ids. |
 | [refresh_ncaa_team_ids](additional/ids-and-crosswalks.md#refresh_ncaa_team_ids) | Extend the bundled crosswalk with a new season (update_team_ids recipe). |
 | [resolve_ncaa_team_id](additional/ids-and-crosswalks.md#resolve_ncaa_team_id) | Resolve a school name + season to its stats.ncaa.org team id. |
 | [tidy_player](additional/ids-and-crosswalks.md#tidy_player) | Resolve a raw play-by-play name to its box-score full name, via an |

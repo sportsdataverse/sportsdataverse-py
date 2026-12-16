@@ -474,6 +474,7 @@ from sportsdataverse.wbb import ncaa_wbb_team_roster as ncaa_wbb_team_roster  # 
 from sportsdataverse.wbb import ncaa_wbb_team_schedule as ncaa_wbb_team_schedule  # noqa: F401
 from sportsdataverse.wbb import ncaa_wbb_team_stats as ncaa_wbb_team_stats  # noqa: F401
 from sportsdataverse.wbb import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
+from sportsdataverse.wbb import odds_espn_team_crosswalk as odds_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.wbb import order_lineup as order_lineup  # noqa: F401
 from sportsdataverse.wbb import parse_any_play as parse_any_play  # noqa: F401
 from sportsdataverse.wbb import parse_assist as parse_assist  # noqa: F401
@@ -1085,6 +1086,7 @@ __all__ = [
     "ncaa_wbb_team_schedule",
     "ncaa_wbb_team_stats",
     "normalize_team_roster_columns",
+    "odds_espn_team_crosswalk",
     "order_lineup",
     "parse_any_play",
     "parse_assist",

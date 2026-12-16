@@ -598,6 +598,7 @@ from sportsdataverse.mbb import ncaa_team_game_counts as ncaa_team_game_counts  
 from sportsdataverse.mbb import normalize_player_key as normalize_player_key  # noqa: F401
 from sportsdataverse.mbb import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
 from sportsdataverse.mbb import observed_pairs as observed_pairs  # noqa: F401
+from sportsdataverse.mbb import odds_espn_team_crosswalk as odds_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.mbb import order_lineup as order_lineup  # noqa: F401
 from sportsdataverse.mbb import parse_any_play as parse_any_play  # noqa: F401
 from sportsdataverse.mbb import parse_assist as parse_assist  # noqa: F401
@@ -1305,6 +1306,7 @@ __all__ = [
     "normalize_player_key",
     "normalize_team_roster_columns",
     "observed_pairs",
+    "odds_espn_team_crosswalk",
     "order_lineup",
     "parse_any_play",
     "parse_assist",
