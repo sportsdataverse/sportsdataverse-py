@@ -7094,6 +7094,26 @@ class CFBPlayProcess(object):
                     ),
                 )
                 .then(pl.lit("Interception Return Touchdown"))
+                # A pick typed "Passing Touchdown" with no completion in the text: three 2005 pick-sixes
+                # ("Richard Kovalcheck pass intercepted by Eric Weddle at the AAL 24, returned for 24 yards
+                # for a TOUCHDOWN.", 252450254161), six 2005 picks that scored nothing ("Reggie McNeal pass
+                # intercepted by Sergio Gilliam at the CCL 19, returned for 38 yards to the TTJ 43.",
+                # 252460228083; ESPN's scoringPlay is False on those six) and one 2012 pick-six ("Dysert, Zac
+                # pass pass intended for Cruse, Andy intercepted by Gates, BooBoo ... TOUCHDOWN",
+                # 322870189223). Their score does not move on the row, so the margin rule below misses them,
+                # and the type booked a completion and the thrower's touchdown; nflfastR books a pick an
+                # attempt and an interception, never a completion. A touchdown pass whose try was picked
+                # ("... for a TD, (Kyle Bolin intercepted )") names no interceptor and stays.
+                .when(
+                    (pl.col("type.text") == "Passing Touchdown")
+                    & _ruling_text().str.contains(r"(?i)\bintercepted by\b")
+                    & ~_ruling_text().str.contains(r"(?i)\bpass complete")
+                )
+                .then(
+                    pl.when(_espn_text.returned_for_touchdown("text"))
+                    .then(pl.lit("Interception Return Touchdown"))
+                    .otherwise(pl.lit("Interception Return"))
+                )
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
             )
