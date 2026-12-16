@@ -1,0 +1,130 @@
+"""Drive points scored from the drive's plays, not ESPN's drive.result header (football.drive_points).
+
+Real fixtures, cut 2026-12-15 from the sportsdataverse-data releases (the columns the rule,
+``tendencies`` and the usage box read):
+
+* ``fixtures/drive_points/cfb_drives.parquet``: ``espn_cfb_pbp`` ``play_by_play_2025`` (asset
+  updated 2026-12-14T10:44Z) games 401757224 and 401754523, and ``play_by_play_2018`` game
+  401012295 (Georgia-Tennessee). Drive 40175722411 is ESPN "TD" whose touchdown is an
+  interception return; 40175452311 is "END OF HALF" over a made field goal; 4010122952 is "TD"
+  on a fumble Georgia recovered in the end zone, which the release flags a defensive score. Game
+  401752794 (Rutgers-Ohio, 2025) adds drive 4017527942: Rutgers' rushing TD and Ohio's next
+  possession under ONE drive id labeled "TD".
+* ``fixtures/drive_points/nfl_drives.parquet``: ``espn_nfl_pbp`` ``play_by_play_2005`` (2026-12-08)
+  games 250911025 and 250918010 and ``play_by_play_2022`` (2026-12-04) game 401437865. Drive
+  25091801027 is "TD" whose touchdown is B. Kassell's interception return against Baltimore;
+  25091102511 ("END OF 1ST HALF") and 40143786521 ("END OF GAME") end in a made field goal.
+"""
+
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.football.drive_points import DRIVE_RESULT_POINTS, with_drive_points
+from sportsdataverse.football.tendencies import tendencies
+from sportsdataverse.football.usage_box import _drive_frame, _standing_scrimmage
+
+FIX = Path(__file__).parent / "fixtures" / "drive_points"
+
+
+@pytest.fixture(scope="module")
+def cfb() -> pl.DataFrame:
+    return pl.read_parquet(FIX / "cfb_drives.parquet")
+
+
+def _per_drive(plays: pl.DataFrame) -> dict[tuple[str, str], tuple[float, float]]:
+    """(drive id, offense) -> (label points, drive points) over the standing scrimmage snaps."""
+    d = (
+        with_drive_points(plays)
+        .filter(
+            (pl.col("scrimmage_play") == True)  # noqa: E712
+            & (pl.col("penalty_no_play").fill_null(False) == False)  # noqa: E712
+            & pl.col("drive.id").is_not_null()
+        )
+        .group_by("drive.id", "pos_team")
+        .agg(
+            label=pl.col("drive.result").first().replace_strict(DRIVE_RESULT_POINTS, default=0.0),
+            pts=pl.col("drive_pts").first(),
+        )
+    )
+    return {(r[0], r[1]): (r[2], r[3]) for r in d.iter_rows()}
+
+
+def test_the_plays_decide_where_the_label_misleads(cfb):
+    d = _per_drive(cfb)
+    owner = {k[0]: k for k in d if k[0] in ("40175722411", "40175452311", "4010122952")}
+    # a pick-six under the passer's "TD" label: the offense scored nothing
+    assert d[owner["40175722411"]] == (7.0, 0.0)
+    # a field goal as the half ran out, labeled with the clock
+    assert d[owner["40175452311"]] == (0.0, 3.0)
+    # an own fumble recovered for a TD is the offense's, whatever the flags say
+    assert d[("4010122952", "Georgia Bulldogs")] == (7.0, 7.0)
+    moved = sorted(k[0] for k, (lab, pts) in d.items() if lab != pts and not k[0].startswith("401752794"))
+    # and a "TD" header over a drive whose only score is UNLV's field goal
+    assert d[("4017572249", "UNLV Rebels")] == (7.0, 3.0)
+    assert moved == ["40175452311", "40175722411", "4017572249"]
+
+
+def test_a_merged_drive_credits_the_touchdown_to_the_team_that_scored(cfb):
+    d = _per_drive(cfb)
+    assert d[("4017527942", "Rutgers Scarlet Knights")] == (7.0, 7.0)
+    assert d[("4017527942", "Ohio Bobcats")] == (7.0, 0.0)
+
+
+def test_a_drive_with_no_label_scores_from_its_plays(cfb):
+    nulled = cfb.with_columns(
+        pl.when(pl.col("drive.id") == "40175452311").then(None).otherwise(pl.col("drive.result")).alias("drive.result")
+    )
+    assert {k: v for k, v in _per_drive(nulled).items() if k[0] == "40175452311"} == {
+        k: v for k, v in _per_drive(cfb).items() if k[0] == "40175452311"
+    }
+
+
+def test_the_defense_is_charged_the_same_points(cfb):
+    t = tendencies(cfb, league="cfb")
+    for team in t["pos_team"]:
+        row = t.filter(pl.col("pos_team") == team).row(0, named=True)
+        games = cfb.filter((pl.col("pos_team") == team) | (pl.col("def_pos_team") == team))
+        opp = sum(pts for (drv, tm), (_, pts) in _per_drive(games).items() if tm != team)
+        assert row["def_drive_points"] == opp, team
+
+
+def test_tendencies_and_the_usage_box_score_drives_the_same_way(cfb):
+    d = _per_drive(cfb)
+    t = tendencies(cfb, league="cfb")
+    for team in t["pos_team"]:
+        want = sum(pts for (_, tm), (_, pts) in d.items() if tm == team)
+        assert t.filter(pl.col("pos_team") == team)["drive_points"].item() == want, team
+    for gid in (401757224, 401754523):
+        drv = _drive_frame(_standing_scrimmage(cfb.filter(pl.col("game_id") == gid)))
+        for r in drv.iter_rows(named=True):
+            assert r["drive_pts"] == d[(r["drive.id"], r["pos_team"])][1]
+
+
+def test_the_nfl_follows_the_same_rule():
+    nfl = pl.read_parquet(FIX / "nfl_drives.parquet")
+    d = _per_drive(nfl)
+    assert d[("25091801027", "Baltimore Ravens")] == (7.0, 0.0)
+    assert d[("25091102511", "St. Louis Rams")] == (0.0, 3.0)
+    assert d[("40143786521", "Cincinnati Bengals")] == (0.0, 3.0)
+    assert sorted(k[0] for k, (lab, pts) in d.items() if lab != pts) == ["25091102511", "25091801027", "40143786521"]
+    t = tendencies(nfl, league="nfl")
+    ravens = sum(pts for (_, tm), (_, pts) in d.items() if tm == "Baltimore Ravens")
+    assert t.filter(pl.col("pos_team") == "Baltimore Ravens")["drive_points"].item() == ravens
+    for gid in (250911025, 250918010, 401437865):
+        drv = _drive_frame(_standing_scrimmage(nfl.filter(pl.col("game_id") == gid)))
+        for r in drv.iter_rows(named=True):
+            assert r["drive_pts"] == d[(r["drive.id"], r["pos_team"])][1]
+
+
+def test_a_frame_without_the_flags_scores_the_label():
+    plays = pl.DataFrame(
+        {
+            "game_id": [1, 1],
+            "drive.id": ["11", "12"],
+            "pos_team": ["A", "B"],
+            "drive.result": ["RUSHING TD", "END OF HALF"],
+        }
+    )
+    assert with_drive_points(plays)["drive_pts"].to_list() == [7.0, 0.0]

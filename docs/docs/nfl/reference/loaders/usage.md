@@ -231,7 +231,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `rz_targets` | Int64 | Red-zone pass plays with a targeted receiver. |
 | `rz_rushes` | Int64 | Red-zone rushing plays. |
 | `rz_trips` | Int64 | Drives with at least one red-zone play. |
-| `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the red zone. |
+| `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result, or from the drive''s plays where that label misleads, as football.drive_points rules) summed over the drives that reached the red zone. |
 | `so_plays` | Int64 | Scrimmage plays snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_successes` | Int64 | Scoring-opportunity plays flagged EPA_success. |
 | `so_epa` | Float64 | Play EPA summed over the scoring-opportunity plays. |
@@ -239,7 +239,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `so_targets` | Int64 | Scoring-opportunity pass plays with a targeted receiver. |
 | `so_rushes` | Int64 | Scoring-opportunity rushing plays. |
 | `so_trips` | Int64 | Drives with at least one play snapped in scoring-opportunity territory (the opponent's 40). |
-| `so_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the opponent's 40. |
+| `so_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result, or from the drive''s plays where that label misleads, as football.drive_points rules) summed over the drives that reached the opponent's 40. |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |
 | `success_rate` | Float64 | successful_plays / plays; null with no plays. |
 | `explosive_rate` | Float64 | explosive_plays / plays; null with no plays. |
@@ -280,7 +280,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `epa` | Float64 | Play EPA summed over those drives. |
 | `successes` | Int64 | Plays flagged EPA_success on those drives. |
 | `yards` | Float64 | statYardage summed over the plays on those drives. |
-| `points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over those drives. |
+| `points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result, or from the drive''s plays where that label misleads, as football.drive_points rules) summed over those drives. |
 | `touchdowns` | Int64 | Drives that included an offensive touchdown play. |
 | `scoring_opps` | Int64 | Drives that reached scoring-opportunity territory (a play snapped 40 or fewer yards from the end zone). |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |

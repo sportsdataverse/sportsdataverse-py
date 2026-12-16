@@ -7607,7 +7607,7 @@ load_cfb_coach_careers:
     while this coach''s defense was on the field: eSPN drive.offensivePlays summed over the clocked drives whose first play
     was situation-neutral.'
   def_drive_points: 'Defense-allowed twin of drive_points -- the same measure over the opposing offenses'' plays while this
-    coach''s defense was on the field: drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.'
+    coach''s defense was on the field: drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.'
   def_drive_seconds: 'Defense-allowed twin of drive_seconds -- the same measure over the opposing offenses'' plays while this
     coach''s defense was on the field: eSPN elapsed drive time in seconds, summed over the drives with a usable clock.'
   def_drive_seconds_neutral: 'Defense-allowed twin of drive_seconds_neutral -- the same measure over the opposing offenses''
@@ -8328,7 +8328,7 @@ load_cfb_coach_careers:
     when the denominator is 0.'
   drive_plays: ESPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator.
   drive_plays_neutral: ESPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral.
-  drive_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.
+  drive_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.
   drive_seconds: ESPN elapsed drive time in seconds, summed over the drives with a usable clock.
   drive_seconds_neutral: ESPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral.
   drives: 'Offensive drives: distinct drive.id values with at least one standing scrimmage play.'
@@ -8780,7 +8780,7 @@ load_cfb_coach_tendencies:
     while this coach''s defense was on the field: eSPN drive.offensivePlays summed over the clocked drives whose first play
     was situation-neutral.'
   def_drive_points: 'Defense-allowed twin of drive_points -- the same measure over the opposing offenses'' plays while this
-    coach''s defense was on the field: drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.'
+    coach''s defense was on the field: drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.'
   def_drive_seconds: 'Defense-allowed twin of drive_seconds -- the same measure over the opposing offenses'' plays while this
     coach''s defense was on the field: eSPN elapsed drive time in seconds, summed over the drives with a usable clock.'
   def_drive_seconds_neutral: 'Defense-allowed twin of drive_seconds_neutral -- the same measure over the opposing offenses''
@@ -9501,7 +9501,7 @@ load_cfb_coach_tendencies:
     when the denominator is 0.'
   drive_plays: ESPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator.
   drive_plays_neutral: ESPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral.
-  drive_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.
+  drive_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.
   drive_seconds: ESPN elapsed drive time in seconds, summed over the drives with a usable clock.
   drive_seconds_neutral: ESPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral.
   drives: 'Offensive drives: distinct drive.id values with at least one standing scrimmage play.'
@@ -16972,7 +16972,7 @@ load_cfb_team_tendencies:
     while this team''s defense was on the field: eSPN drive.offensivePlays summed over the clocked drives whose first play
     was situation-neutral.'
   def_drive_points: 'Defense-allowed twin of drive_points -- the same measure over the opposing offenses'' plays while this
-    team''s defense was on the field: drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.'
+    team''s defense was on the field: drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.'
   def_drive_seconds: 'Defense-allowed twin of drive_seconds -- the same measure over the opposing offenses'' plays while this
     team''s defense was on the field: eSPN elapsed drive time in seconds, summed over the drives with a usable clock.'
   def_drive_seconds_neutral: 'Defense-allowed twin of drive_seconds_neutral -- the same measure over the opposing offenses''
@@ -17692,7 +17692,7 @@ load_cfb_team_tendencies:
     when the denominator is 0.'
   drive_plays: ESPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator.
   drive_plays_neutral: ESPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral.
-  drive_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.
+  drive_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.
   drive_seconds: ESPN elapsed drive time in seconds, summed over the drives with a usable clock.
   drive_seconds_neutral: ESPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral.
   drives: 'Offensive drives: distinct drive.id values with at least one standing scrimmage play.'
@@ -18240,7 +18240,7 @@ load_cfb_usage_drive_scripting:
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   plays: Standing scrimmage plays on those drives.
-  points: Drive points (touchdown 7, field goal 3, from drive.result) summed over those drives.
+  points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over those drives.
   points_per_drive: points / drives; null with no drives.
   pos_team: Display name of the possession team (offense), as carried on the released play-by-play (e.g. "Kansas City Chiefs",
     "Georgia Bulldogs").
@@ -18623,7 +18623,7 @@ load_cfb_usage_teams:
   rz_epa: Play EPA summed over the red-zone plays.
   rz_epa_per_play: rz_epa / rz_plays; null with no red-zone plays.
   rz_plays: 'Scrimmage plays snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap).'
-  rz_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the red zone.
+  rz_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the red zone.
   rz_points_per_trip: rz_points / rz_trips; null with no trips.
   rz_rushes: Red-zone rushing plays.
   rz_success_rate: rz_successes / rz_plays; null with no red-zone plays.
@@ -18639,7 +18639,7 @@ load_cfb_usage_teams:
   so_epa_per_play: so_epa / so_plays; null with no scoring-opportunity plays.
   so_plays: 'Scrimmage plays snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the
     snap).'
-  so_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the opponent's
+  so_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the opponent's
     40.
   so_points_per_trip: so_points / so_trips; null with no trips.
   so_rushes: Scoring-opportunity rushing plays.
@@ -46625,7 +46625,7 @@ load_nfl_coach_careers:
     while this coach''s defense was on the field: eSPN drive.offensivePlays summed over the clocked drives whose first play
     was situation-neutral.'
   def_drive_points: 'Defense-allowed twin of drive_points -- the same measure over the opposing offenses'' plays while this
-    coach''s defense was on the field: drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.'
+    coach''s defense was on the field: drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.'
   def_drive_seconds: 'Defense-allowed twin of drive_seconds -- the same measure over the opposing offenses'' plays while this
     coach''s defense was on the field: eSPN elapsed drive time in seconds, summed over the drives with a usable clock.'
   def_drive_seconds_neutral: 'Defense-allowed twin of drive_seconds_neutral -- the same measure over the opposing offenses''
@@ -47313,7 +47313,7 @@ load_nfl_coach_careers:
     when the denominator is 0.'
   drive_plays: ESPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator.
   drive_plays_neutral: ESPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral.
-  drive_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.
+  drive_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.
   drive_seconds: ESPN elapsed drive time in seconds, summed over the drives with a usable clock.
   drive_seconds_neutral: ESPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral.
   drives: 'Offensive drives: distinct drive.id values with at least one standing scrimmage play.'
@@ -47747,7 +47747,7 @@ load_nfl_coach_tendencies:
     while this coach''s defense was on the field: eSPN drive.offensivePlays summed over the clocked drives whose first play
     was situation-neutral.'
   def_drive_points: 'Defense-allowed twin of drive_points -- the same measure over the opposing offenses'' plays while this
-    coach''s defense was on the field: drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.'
+    coach''s defense was on the field: drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.'
   def_drive_seconds: 'Defense-allowed twin of drive_seconds -- the same measure over the opposing offenses'' plays while this
     coach''s defense was on the field: eSPN elapsed drive time in seconds, summed over the drives with a usable clock.'
   def_drive_seconds_neutral: 'Defense-allowed twin of drive_seconds_neutral -- the same measure over the opposing offenses''
@@ -48435,7 +48435,7 @@ load_nfl_coach_tendencies:
     when the denominator is 0.'
   drive_plays: ESPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator.
   drive_plays_neutral: ESPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral.
-  drive_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.
+  drive_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.
   drive_seconds: ESPN elapsed drive time in seconds, summed over the drives with a usable clock.
   drive_seconds_neutral: ESPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral.
   drives: 'Offensive drives: distinct drive.id values with at least one standing scrimmage play.'
@@ -49342,7 +49342,7 @@ load_nfl_team_tendencies:
     while this team''s defense was on the field: eSPN drive.offensivePlays summed over the clocked drives whose first play
     was situation-neutral.'
   def_drive_points: 'Defense-allowed twin of drive_points -- the same measure over the opposing offenses'' plays while this
-    team''s defense was on the field: drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.'
+    team''s defense was on the field: drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.'
   def_drive_seconds: 'Defense-allowed twin of drive_seconds -- the same measure over the opposing offenses'' plays while this
     team''s defense was on the field: eSPN elapsed drive time in seconds, summed over the drives with a usable clock.'
   def_drive_seconds_neutral: 'Defense-allowed twin of drive_seconds_neutral -- the same measure over the opposing offenses''
@@ -50030,7 +50030,7 @@ load_nfl_team_tendencies:
     when the denominator is 0.'
   drive_plays: ESPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator.
   drive_plays_neutral: ESPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral.
-  drive_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives.
+  drive_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives.
   drive_seconds: ESPN elapsed drive time in seconds, summed over the drives with a usable clock.
   drive_seconds_neutral: ESPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral.
   drives: 'Offensive drives: distinct drive.id values with at least one standing scrimmage play.'
@@ -50474,7 +50474,7 @@ load_nfl_usage_drive_scripting:
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   plays: Standing scrimmage plays on those drives.
-  points: Drive points (touchdown 7, field goal 3, from drive.result) summed over those drives.
+  points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over those drives.
   points_per_drive: points / drives; null with no drives.
   pos_team: Display name of the possession team (offense), as carried on the released play-by-play (e.g. "Kansas City Chiefs",
     "Georgia Bulldogs").
@@ -50833,7 +50833,7 @@ load_nfl_usage_teams:
   rz_epa: Play EPA summed over the red-zone plays.
   rz_epa_per_play: rz_epa / rz_plays; null with no red-zone plays.
   rz_plays: 'Scrimmage plays snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap).'
-  rz_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the red zone.
+  rz_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the red zone.
   rz_points_per_trip: rz_points / rz_trips; null with no trips.
   rz_rushes: Red-zone rushing plays.
   rz_success_rate: rz_successes / rz_plays; null with no red-zone plays.
@@ -50848,7 +50848,7 @@ load_nfl_usage_teams:
   so_epa_per_play: so_epa / so_plays; null with no scoring-opportunity plays.
   so_plays: 'Scrimmage plays snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the
     snap).'
-  so_points: Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the opponent's
+  so_points: Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the opponent's
     40.
   so_points_per_trip: so_points / so_trips; null with no trips.
   so_rushes: Scoring-opportunity rushing plays.
