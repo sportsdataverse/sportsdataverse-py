@@ -917,6 +917,7 @@ xpass_model.load_model(xpass_model_file)
 
 from sportsdataverse.cfb.model_cards import card_features as _card_features
 from sportsdataverse.cfb._refiled_plays import drop_refiled_plays as _drop_refiled_plays
+from sportsdataverse.cfb._team_codes import EXACT_TEAM_CODES as _EXACT_TEAM_CODES
 from sportsdataverse.cfb._team_codes import FEED_TEAM_CODES as _FEED_TEAM_CODES
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
@@ -2147,7 +2148,7 @@ def _timeout_team_side(row) -> str | None:
     skeleton, derived initialism against both teams' abbreviation / location / name) and charged
     only to a strict winner; a tie stays unmatched.
     """
-    return _resolve_team_side(_squash_team(row["_timeout_token"]), *_team_candidates(row))
+    return _token_side(_squash_team(row["_timeout_token"]), row)
 
 
 def _timeout_team_match_len(names) -> pl.Expr:
@@ -2280,6 +2281,25 @@ def _resolve_team_side(tok, home, away, home_alias, away_alias):
     return None
 
 
+def _exact_code_side(tok, row):
+    """ "home" / "away" for a code the loose match would give to the opponent (:data:`EXACT_TEAM_CODES`), else None.
+
+    Only the whole code counts ("GS" is not Georgia State's "GSU"), and never the opponent's own spelling ("KENT" when
+    Kentucky plays Kent State).
+    """
+    home, away, _, _ = _team_candidates(row)
+    hit_h = tok in _EXACT_TEAM_CODES.get(_squash_team(row["homeTeamName"]), ()) and tok not in away
+    hit_a = tok in _EXACT_TEAM_CODES.get(_squash_team(row["awayTeamName"]), ()) and tok not in home
+    if hit_h == hit_a:
+        return None
+    return "home" if hit_h else "away"
+
+
+def _token_side(tok, row):
+    """ "home" / "away" / None for one squashed team token: an exact code first, else the scored match."""
+    return _exact_code_side(tok, row) or _resolve_team_side(tok, *_team_candidates(row))
+
+
 #: The enforcement spot: "to the FlaSt 23", "to LOUISVILLE38", "to the 50 yard line".
 #: The team class must exclude digits -- a greedy [A-Za-z0-9]* swallows the leading
 #: digit of the yardline, turning "to the FLORIDAST13" into team "FLORIDAST1" at the
@@ -2313,8 +2333,7 @@ def _spot_from_text(txt, row):
     if not matches:
         return None
     tok_raw, yardline = matches[-1].group(1), matches[-1].group(2)
-    home, away, home_alias, away_alias = _team_candidates(row)
-    side = _resolve_team_side(_squash_team(tok_raw), home, away, home_alias, away_alias)
+    side = _token_side(_squash_team(tok_raw), row)
     return None if side is None else f"{side}:{int(yardline)}"
 
 
@@ -2761,6 +2780,8 @@ def _recovery_token_side(tok, row, *, paren=False):
     u = _squash_team(tok)
     if len(u) < 2:
         return None
+    if side := _exact_code_side(u, row):
+        return side
     if not paren and not (_is_plain_word(tok) and len(u) < 3):  # "Al" is a name, not ALA's prefix
         ha, aa = _squash_team(row["homeTeamAbbrev"]), _squash_team(row["awayTeamAbbrev"])
         hit_h = bool(ha) and (u == ha or ha.startswith(u) or u.startswith(ha))
@@ -2969,7 +2990,6 @@ def _parse_penalty_team_side(row):
     text = row["text"]
     if not text:
         return None
-    home, away, home_alias, away_alias = _team_candidates(row)
     for rx, direction in _PENALTY_TOKEN_RES:
         for m in rx.finditer(text):
             words = m.group(1).split()
@@ -2979,7 +2999,7 @@ def _parse_penalty_team_side(row):
                 if len(tok) < 2:
                     continue
                 # also try the U-university prefix stripped ("UMass" -> "MASS")
-                side = _resolve_team_side(tok, home, away, home_alias, away_alias)
+                side = _token_side(tok, row)
                 if side is not None:
                     return side
     return None

@@ -15854,3 +15854,43 @@
   expected: kill
   note: >-
     2004 names North Texas by an old nickname in its timeouts.
+- id: cfb-team-codes-exact-first
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return _exact_code_side(tok, row) or _resolve_team_side(tok, *_team_candidates(row))'
+  mutant: 'return _resolve_team_side(tok, *_team_candidates(row))'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread-foul"
+  expected: kill
+  note: >-
+    An exact code beats the loose match that names the opponent.
+- id: cfb-team-codes-exact-recovery
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _exact_code_side(u, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread-recovery"
+  expected: kill
+  note: >-
+    A recovery token has its own loose steps, so it asks for an exact code first.
+- id: cfb-team-codes-own-spelling
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_squash_team(row["awayTeamName"]), ()) and tok not in home'
+  mutant: '_squash_team(row["awayTeamName"]), ())'
+  test: tests/cfb/test_cfb_team_codes.py -k "own_spelling"
+  expected: kill
+  note: >-
+    Ohio State is OSU in the payload, so OSU is never Oregon State's there.
+- id: cfb-team-codes-feature-spot
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_text_features.py
+  snippet: 'side = _token_side(_squash_team(tok), row)'
+  mutant: 'side = None'
+  test: tests/cfb/test_cfb_team_codes.py -k "text_feature"
+  expected: kill
+  note: >-
+    The text-feature spots read the same codes.
