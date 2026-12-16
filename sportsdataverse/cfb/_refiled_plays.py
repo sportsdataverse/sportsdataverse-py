@@ -478,12 +478,13 @@ class _Copies:
         return any(x != y for x, y in names) and any(row["penalty"] for row in self.rows[a + 1 : b])
 
     def note_partners(self, links: list[_Link]) -> None:
-        """Count, for each drive id, the other drive ids it shares plays with."""
+        """Note, for each drive id, the other drive ids that hold plays of its own team's."""
         for link in links:
-            first, second = (self.rows[i]["drive"] for i in link.pairs[0])
-            if first != second:
-                self.partners[first].add(second)
-                self.partners[second].add(first)
+            first, second = (self.rows[i] for i in link.pairs[0])
+            if first["drive"] != second["drive"]:
+                for row, other in ((first, second), (second, first)):
+                    if row["own_drive"]:
+                        self.partners[row["drive"]].add(other["drive"])
 
     def drop_link(self, link: _Link, late_filing_wrong: bool) -> None:
         """Drop one side of a drive filed twice."""
@@ -653,7 +654,7 @@ class _Copies:
         ESPN stamps a drive it files again with the score at filing time, so in 2005-07 the third
         quarter's own filing opens at the score it ended on (260020057: 7-31 from the kickoff, with
         7-24 on the copy filed in the second quarter). Where the row kept jumps ahead of the play
-        before it and the copy does not, the copy's score runs on until the two agree.
+        before it and the copy sits between the two, the copy's score runs on until they agree.
         """
         out = []
         for i in self.witness:
@@ -662,23 +663,31 @@ class _Copies:
                 out.append((kept["i"], {"text": lost["text"]}))
             elif _gain_fits(lost) and not _gain_fits(kept) and lost["end_spot"] == kept["end_spot"]:
                 out.append((kept["i"], {"text": lost["text"], "statYardage": lost["gain"]}))
-        last, behind = (0, 0), False
+        # stamped: the score the filing kept shows while its copy's runs on
+        last, stamped = (0, 0), None
+        later, following = {}, None
+        for row in reversed(self.rows):
+            later[row["i"]] = following
+            following = self.other_score.get(row["i"], following)
         for row in self.rows:
             score = (row["home"], row["away"])
             if row["i"] in self.witness or None in score:
                 continue
-            other = self.other_score.get(row["i"])
-            if row["admin"]:
-                if behind and score != last:
-                    out.append((row["i"], {"homeScore": last[0], "awayScore": last[1]}))
+            other, true = self.other_score.get(row["i"]), score
+            # a row with no twin follows while the next twin still shows the running score
+            if stamped is not None and (row["admin"] or (other is None and later[row["i"]] == last)):
+                true = last
+            elif row["admin"]:
                 continue
-            if other is None or None in other or other == score:
-                behind = False
-            elif behind or (other == last and sum(score) > sum(last)):
-                behind = True
-                score = other
-                out.append((row["i"], {"homeScore": score[0], "awayScore": score[1]}))
-            last = score
+            elif other is not None and None not in other:
+                # a copy behind by the try alone is ESPN's lag (401760376), not a stamped drive
+                between = all(a <= b <= c for a, b, c in zip(last, other, score)) and sum(score) - sum(other) > 2
+                if stamped is not None or between:
+                    true = other
+            if true != score:
+                out.append((row["i"], {"homeScore": true[0], "awayScore": true[1]}))
+            if not row["admin"]:
+                last, stamped = true, score if true != score else None
         return out
 
 

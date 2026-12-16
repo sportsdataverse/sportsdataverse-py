@@ -277,6 +277,26 @@ def test_a_touchdown_filed_with_and_without_its_try_is_one_touchdown():
     assert drop_refiled_plays(plays).filter(runs).height == 1
 
 
+def test_a_drive_id_is_judged_by_its_own_teams_plays():
+    """401287938 (Oklahoma-Baylor 2021): Baylor's touchdown drive is 19 and 21; 21 also ends in a field goal.
+
+    Drive 19 holds Oklahoma plays too. They are not its own and must not count against it.
+    """
+    plays = with_drive_points(_parsed(401287938)).filter(pl.col("scrimmage_play") == True)
+    drives = plays.group_by("drive.id", "pos_team").agg(pl.col("drive_pts").max())
+    points = {str(t): p for t, p in drives.group_by("pos_team").agg(pl.col("drive_pts").sum()).iter_rows()}
+    assert points == {"239": 27.0, "201": 14.0}
+
+
+def test_the_score_runs_on_across_an_extra_point():
+    """252530142 (New Mexico-Missouri 2005): the third quarter's own filing reads 21-21 from its kickoff."""
+    run = pl.col("text").str.contains("Brad Smith rush for 31 yards to the NMex0")
+    kept = drop_refiled_plays(_plays_in(252530142)).with_row_index("n")
+    at = kept.filter(run)["n"].item()
+    assert kept[at].select("awayScore", "homeScore").row(0) == (21, 20)
+    assert kept[at - 1].select("awayScore", "homeScore").row(0) == (21, 14)
+
+
 def test_a_misfiled_quarter_keeps_its_own_period_and_the_running_score():
     """Florida's 24-7 lead opens the third quarter; the filing there carried the final 31-7 throughout."""
     kept = drop_refiled_plays(_plays_in(260020057))

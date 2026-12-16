@@ -260,6 +260,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 243392572 | 2004 | California Golden Bears @ Southern Miss Golden Eagles | 4 | trimmed | `summary_243392572_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 252452117 | 2005 | Indiana Hoosiers @ Central Michigan Chippewas | 4 | trimmed | `summary_252452117_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 252460252 | 2005 | Boston College Eagles @ BYU Cougars | 4 | raw allowlist | `summary_252460252.json` | `7c30c24442` 2026-09-17 #506 |
+| 252530142 | 2005 | New Mexico Lobos @ Missouri Tigers | 4 | trimmed | `summary_252530142_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 252532751 | 2005 | Louisiana Monroe Warhawks @ Wyoming Cowboys | 4 | raw allowlist | `summary_252532751.json` | `7c30c24442` 2026-09-17 #506 |
 | 252600087 | 2005 | Michigan State Spartans @ Notre Dame Fighting Irish | 5 | raw allowlist | `summary_252600087.json` | `e9c3ca7c48` 2026-09-18 #538 |
 | 252740026 | 2005 | Washington Huskies @ UCLA Bruins | 4 | full summary | `summary_252740026.json` | `5fc20535a6` 2026-08-29 |
@@ -336,6 +337,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401282146 | 2021 | Alabama Crimson Tide @ Auburn Tigers | 8 | trimmed | `summary_401282146_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 401282183 | 2021 | Georgia Southern Eagles @ Florida Atlantic Owls | 4 | trimmed | `summary_401282183_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401282184 | 2021 | SE Louisiana Lions @ Louisiana Tech Bulldogs | 4 | trimmed | `summary_401282184_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
+| 401287938 | 2021 | Oklahoma Sooners @ Baylor Bears | 4 | trimmed | `summary_401287938_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401301042 | 2021 | East Carolina Pirates @ Memphis Tigers | 5 | raw allowlist | `summary_401301042.json` | `c578431ac2` 2026-09-17 #517 |
 | 401309542 | 2021 | Wagner Seahawks @ Buffalo Bulls | 4 | trimmed | `summary_401309542_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401309611 | 2021 | Troy Trojans @ UL Monroe Warhawks | 4 | raw allowlist | `summary_401309611.json` | `c578431ac2` 2026-09-17 #517 |
