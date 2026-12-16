@@ -95988,27 +95988,28 @@ load_nfl_adv_passing:
   WPA: Win probability added (0-to-1 scale) summed over the passer's scrimmage pass plays, rounded to 2 decimals.
   SR: 'Success rate: share of the passer''s scrimmage pass plays with positive EPA.'
   Sck: Times the passer was sacked.
-  xComp: 'Expected completions: sdv-py''s nflfastR-style completion probability (cp) summed over the attempts. Not available
-    from ESPN: cp needs air yards, which come from its yardsAfterCatch field, filled only on completions (from 2025), so the
-    box leaves it null. Rows built before that rule hold 0 for sack-only passers and, from 2025, a value for most passers who
-    completed every attempt.'
+  xComp: 'Expected completions: sdv-py''s nflfastR-style completion probability (cp) summed over the attempts. Not
+    available from ESPN: cp needs air yards, which come from its yardsAfterCatch field (published from 2025) and are known
+    only for completions, so the box leaves it null. Rows built before that rule hold 0 for sack-only passers and, from
+    2025, a value for most passers who completed every attempt.'
   CompPct: Comp / Att as a 0-to-1 fraction; 0 when Att is 0.
-  xCompPct: xComp / Att as a 0-to-1 fraction; null when xComp is null or Att is 0. Not available from ESPN (see xComp).
+  xCompPct: xComp / Att as a 0-to-1 fraction; null when xComp is null or Att is 0 (0, not null, in older rows with Att 0).
+    Not available from ESPN (see xComp).
   CPOE: CompPct minus xCompPct (0-to-1 scale). Not available from ESPN (see xComp). Ignore the few values in rows built before
     that rule; they exist only for passers with no incompletion, so they are never negative.
   AirYds: Air yards summed over the passer's passes that carry them; null on every row before 2025 (from ESPN's
-    yardsAfterCatch field, which it fills only on completions and only from 2025). Equal to CompAirYds wherever both are
+    yardsAfterCatch field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are
     present.
   aDOT: 'Mean air yards over the passer''s passes that carry air yards, rounded to 2 decimals: air yards per charted
-    completion, not per attempt; null on every row before 2025 (from ESPN''s yardsAfterCatch field, which it fills only on
-    completions and only from 2025).'
+    completion, not per attempt; null on every row before 2025 (from ESPN''s yardsAfterCatch field, published from 2025
+    and used here only on completions).'
   CompAirYds: Air yards on completed passes only; identical to AirYds, since only completions carry air yards; null on
-    every row before 2025 (from ESPN's yardsAfterCatch field, which it fills only on completions and only from 2025).
+    every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions).
   YAC: Yards after catch summed over the passer's charted completions; null on every row before 2025 (from ESPN's
-    yardsAfterCatch field, which it fills only on completions and only from 2025).
+    yardsAfterCatch field, published from 2025 and used here only on completions).
   AirYdsPct: 'CompAirYds divided by the summed yds_receiving of the passer''s pass plays, rounded to 2 decimals: a share,
     not a 0-100 percentage, that can be negative or above 1 on small yardage (-3 to 1.33 in 2026); null on every row
-    before 2025 (from ESPN''s yardsAfterCatch field, which it fills only on completions and only from 2025).'
+    before 2025 (from ESPN''s yardsAfterCatch field, published from 2025 and used here only on completions).'
   qbr_epa: 'Weighted mean of capped EPA over the QB''s scrimmage plays as passer or rusher: EPA floored at -5, a fumble set
     to -3.5, plays weighted 0.6 or 0.9 when the home win probability is lopsided. An input to exp_qbr.'
   sack_epa: The qbr_epa weighted mean over the QB's non-fumble sacks; 0 when he took none.
@@ -96225,17 +96226,17 @@ load_nfl_adv_receiving:
   Fum_Lost: His pass plays with a fumble and a change of possession, interceptions excluded. 0 on every 2002-2004 row (ESPN's
     terse early feed lacks it).
   AirYds: Air yards summed over his targets that carry them; null on every row before 2025 (from ESPN's yardsAfterCatch
-    field, which it fills only on completions and only from 2025). Equal to CompAirYds wherever both are present.
+    field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are present.
   aDOT: 'Mean air yards over his targets that carry air yards, rounded to 2 decimals: per charted reception, not per
-    target; null on every row before 2025 (from ESPN''s yardsAfterCatch field, which it fills only on completions and only
-    from 2025).'
+    target; null on every row before 2025 (from ESPN''s yardsAfterCatch field, published from 2025 and used here only on
+    completions).'
   CompAirYds: Air yards on his completed targets only; identical to AirYds, since only completions carry air yards; null
-    on every row before 2025 (from ESPN's yardsAfterCatch field, which it fills only on completions and only from 2025).
+    on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions).
   YAC: Yards after catch summed over his charted receptions; null on every row before 2025 (from ESPN's yardsAfterCatch
-    field, which it fills only on completions and only from 2025).
+    field, published from 2025 and used here only on completions).
   AirYdsPct: 'CompAirYds divided by his summed yds_receiving, rounded to 2 decimals: a share, not a 0-100 percentage, that
     can be negative or far above 1 on small yardage (-24 to 19 in 2026); null on every row before 2025 (from ESPN''s
-    yardsAfterCatch field, which it fills only on completions and only from 2025).'
+    yardsAfterCatch field, published from 2025 and used here only on completions).'
   game_id: ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to
     the ESPN NFL schedule and play-by-play.
   season: Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game
@@ -97778,7 +97779,7 @@ adjust_pace:
   adj_pace: Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under
     the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed.
 adjust_tempo:
-  adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes for the team-season. It is solved iteratively from each game's
+  adj_tempo: Opponent-adjusted tempo in possessions per game for the team-season (overtime is not scaled out). It is solved iteratively from each game's
     possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo.
 advancement_opportunities:
   opp_type: 'Kind of advancement opportunity detected: "first_to_third" (runner on first when the batter singles), "second_to_home"
@@ -97829,12 +97830,12 @@ build_nfl_player_stats_kicking:
     when none were missed.
   fg_pct: Field-goal success rate, fg_made divided by fg_att, as a fraction rounded to 3 decimals; null when there were no attempts.
   gwfg_att: 'Number of game-winning field-goal attempts: field goals tried on the kicking team''s last drive of the game while
-    trailing by 2 or fewer points; 0 when none.'
-  gwfg_blocked: Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were blocked.
+    tied or trailing by 1 or 2 points; 0 when none.'
+  gwfg_blocked: Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were blocked.
   gwfg_distance_list: Semicolon-separated list of the yard distances of the kicker's game-winning field-goal attempts; null
     when there were none.
-  gwfg_made: Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were made.
-  gwfg_missed: Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were missed.
+  gwfg_made: Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were made.
+  gwfg_missed: Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were missed.
   pat_att: Total extra-point (PAT) kick attempts by the kicker over the supplied play-by-play; 0 when none.
   pat_blocked: Number of the kicker's extra-point attempts that were blocked.
   pat_made: Number of extra-point attempts by the kicker with a result of good; 0 when none.
@@ -99249,7 +99250,7 @@ load_wnba_stats_player_season_stats:
   wnba_fantasy_pts: Fantasy points credited to the player under the provider's WNBA fantasy scoring formula.
   wnba_fantasy_pts_rank: Player's league-wide rank in WNBA fantasy points.
 load_wnba_stats_team_season_stats:
-  ast_ratio: 'Assist ratio: assists per 100 of the team''s possessions.'
+  ast_ratio: 'Assist ratio: assists per 100 possessions the team used (FGA + 0.44 * FTA + AST + TOV).'
   ast_to: 'Assist-to-turnover ratio: team assists divided by team turnovers.'
   blka: Team field-goal attempts that the opponent blocked.
   def_rating: 'Defensive rating: points the team allowed per 100 possessions.'
@@ -101544,6 +101545,99 @@ get_punt_wp:
 get_2pt_wp:
   go_index: Row key carried over from the input, or the 0-based row number when the input has none.
   wp_td: Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick;
-    null when the win probability or two-point model is unavailable.
+    null when the win probability or two-point model is unavailable, or for an overtime try without a
+    usable possession number.
 fit_nfl_field_position_ep:
   yardline_own: Yard line counted from the offense's own goal line, 1 to 99 (99 is one yard from the opponent's goal).
+# --- sportsdataverse.venues weather (docs/docs/reference/subpackages/venues.md); text from the docstring tables ---
+weather_stations_nearest:
+  ghcn_id: GHCNh station id, e.g. USW00014733.
+  icao: ICAO id, e.g. KBUF; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata
+    only).
+  station_name: Station name as GHCNh spells it, usually the airport's, in capitals.
+  state: Two-letter code where GHCNh has one (a US state, or EN for England), else null.
+  country_iso: ISO 3166 alpha-2 country code; US airports are coded US, PR, GU, MP or VI; no other code is accepted by weather_observed
+    (see the module notes on licenses).
+  lat: Station latitude, degrees.
+  lon: Station longitude, degrees.
+  elevation_m: Station elevation, meters; null where GHCNh has none.
+  distance_km: Great-circle distance from (lat, lon), km.
+weather_observed:
+  station: IEM station id (3 letters in the contiguous US, e.g. BUF).
+  valid_time: Time of the observation, UTC.
+  lat: Station latitude, degrees.
+  lon: Station longitude, degrees.
+  elevation_m: Station elevation, meters.
+  temp_c: Air temperature, deg C.
+  dewpoint_c: Dew point, deg C.
+  rel_humidity_pct: Relative humidity, percent.
+  wind_dir_deg: Wind direction, degrees from north (0 when calm).
+  wind_speed_kt: Wind speed, knots.
+  wind_gust_kt: Gust, knots; null when the station reported none.
+  precip_1h_in: Precipitation since the previous routine report, inches; 0.0001 = trace.
+  wx_codes: Present-weather codes (-SN, RA BR).
+  weather_kind: Always observed.
+  source: Always metar_station (credit in venues.weather.ATTRIBUTION).
+  source_kind: Always observed_station.
+weather_observed_at_venue:
+  station: IEM station id of the airport used; null on ERA5 rows.
+  valid_time: Time of the observation, or the ERA5 hour, in UTC.
+  lat: Latitude of the station or of the ERA5 grid cell, degrees.
+  lon: Longitude of the station or of the ERA5 grid cell, degrees.
+  elevation_m: Station elevation, meters; null on ERA5 rows.
+  temp_c: Air temperature, deg C.
+  dewpoint_c: Dew point, deg C.
+  rel_humidity_pct: Relative humidity, percent.
+  wind_dir_deg: Wind direction, degrees from north (0 when calm).
+  wind_speed_kt: Wind speed, knots.
+  wind_gust_kt: Gust, knots; null when a station reported none, filled even in light wind on ERA5 rows.
+  precip_1h_in: 'Precipitation, inches: since the previous routine report at a station, the hour ending at valid_time on ERA5
+    rows.'
+  wx_codes: Present-weather codes a station reported (-SN, RA BR); null on ERA5 rows.
+  weather_kind: Always observed.
+  source: 'Where the row came from: metar_station or era5_reanalysis; venues.weather.ATTRIBUTION holds the credit each one
+    needs.'
+  source_kind: 'Kind of source: observed_station or reanalysis.'
+  distance_km: Distance from the venue to the station or to the grid cell's center, km.
+weather_reanalysis:
+  station: 'Always null: ERA5 is a grid, not a station.'
+  valid_time: The hour the values are for, UTC.
+  lat: Grid cell latitude, degrees.
+  lon: Grid cell longitude, degrees.
+  elevation_m: 'Always null: ERA5 is a grid, not a station.'
+  temp_c: 2 m temperature, deg C.
+  dewpoint_c: 2 m dew point, deg C.
+  rel_humidity_pct: Relative humidity from those two (Magnus formula), percent.
+  wind_dir_deg: 10 m wind direction it blows from, degrees (0 when calm).
+  wind_speed_kt: 10 m wind speed, knots.
+  wind_gust_kt: Instantaneous 10 m gust, knots; filled even in light wind, unlike a METAR's.
+  precip_1h_in: Total precipitation in the hour ending at valid_time, inches.
+  wx_codes: 'Always null: ERA5 is a grid, not a station.'
+  weather_kind: Always observed.
+  source: Always era5_reanalysis (credit in venues.weather.ATTRIBUTION).
+  source_kind: Always reanalysis.
+  distance_km: From (lat, lon) to the grid cell's center, km.
+weather_forecast_as_issued:
+  station: ICAO id, upper case, as IEM returns it.
+  model: 'MOS model under its IEM name: GFS, MEX, NAM, ETA, AVN, LAV, NBS or NBE.'
+  runtime: Model cycle the forecast came from.
+  available_at: 'Earliest time the run counts as issued: runtime plus the model''s publish lag (an estimate).'
+  issued_before: The cutoff this frame was built for.
+  valid_time: Time the forecast is for, UTC.
+  lead_hours: Hours from runtime to valid_time.
+  temp_f: Temperature, deg F.
+  dewpoint_f: Dew point, deg F.
+  cloud_cover: 'Cloud category as the bulletin prints it (GFS: CL, FW, SC, BK, OV).'
+  sky_cover_pct: NBM sky cover, percent.
+  wind_dir_deg: Wind direction, degrees.
+  wind_speed_kt: Wind speed, knots.
+  wind_gust_kt: NBM gust, knots.
+  pop_6h_pct: Probability of precipitation in the 6 h ending at valid_time, percent.
+  pop_12h_pct: Probability of precipitation in the 12 h ending at valid_time, percent.
+  qpf_6h_cat: MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV.
+  qpf_12h_cat: MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE / LAV.
+  precip_type: Precipitation type (R rain, S snow, Z freezing).
+  qpf_6h_in: NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for every other model.
+  qpf_12h_in: NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model.
+  weather_kind: Always forecast_as_issued.
+  source: Always iem_mos.

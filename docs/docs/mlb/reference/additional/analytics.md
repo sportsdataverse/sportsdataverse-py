@@ -357,15 +357,16 @@ Per-runner baserunning runs from extra-bases-taken above expected.
 
 Expected extra-base probability is an empirical rate by `(opp_type,
 speed_bin)`, fitted on the same `events` (each runner's own plays included); a runner who is not
-on the sprint-speed board has no speed bin and is scored against a flat 0.5.
+on the sprint-speed board has no speed bin and is scored against a flat 0.5. When that is every
+runner (an empty board, or one from the wrong season) the call warns.
 `baserunning_runs = extra_bases_above_expected * RUN_VALUES["extra_base"]`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `events` | `DataFrame` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function -- there is no Savant baserunning leaderboard oracle for MiLB. |
-| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). An empty frame raises. |
+| `events` | `DataFrame` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function: Savant has no MiLB sprint-speed board, so pass an empty `sprint_speed` and every runner is scored against 0.5, with a warning. |
+| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). An empty frame is accepted, with a warning. |
 | `speed_bin` | `float` | `1.0` | Bin width (ft/sec) for the sprint-speed bucket. Defaults to `1.0`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

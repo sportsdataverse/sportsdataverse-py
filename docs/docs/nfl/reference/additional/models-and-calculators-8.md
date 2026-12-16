@@ -744,7 +744,7 @@ A pandas frame with `go_index`, `yardline_100` (always 0) and `wp_td`. `wp_td` i
 |---|---|---|
 | `go_index` | Int64 | Row key carried over from the input, or the 0-based row number when the input has none. |
 | `yardline_100` | Int64 | Numeric distance in the number of yards from the opponent's endzone for the posteam. |
-| `wp_td` | Float64 | Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick; null when the win probability or two-point model is unavailable. |
+| `wp_td` | Float64 | Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick; null when the win probability or two-point model is unavailable, or for an overtime try without a usable possession number. |
 
 **Raises**
 

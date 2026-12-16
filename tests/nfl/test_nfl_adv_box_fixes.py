@@ -20,6 +20,7 @@ import polars as pl
 import pytest
 
 import sportsdataverse.nfl.nfl_pbp as mod
+from sportsdataverse.football.usage_box import create_usage_box
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -275,10 +276,25 @@ def test_cpoe_is_published_once_the_feed_scores_the_misses_too(cle_bal):
     assert partial["J.Flacco"]["CPOE"] is None
     assert partial["L.Jackson"]["CPOE"] == pytest.approx(19 / 29 - 0.6)
 
-    # a feed that scores one miss in the game has still not scored the misses
+
+@pytest.mark.parametrize(("share", "published"), [(0.0, False), (0.3, False), (0.7, True)])
+def test_cpoe_waits_until_most_of_the_misses_are_scored(cle_bal, share, published):
+    """Dillon Gabriel missed nobody, so only the game's other misses can say whether the feed scores them."""
+    proc, _ = cle_bal
     miss = _ATTEMPT & ~pl.col("completion")
-    one = scored.with_columns(cp=pl.when(~miss | (pl.col("game_play_number") == first)).then(pl.col("cp")))
-    assert {r["CPOE"] for r in _passers(proc.create_box_score(one)).values()} == {None}
+    misses = proc.plays_frame.filter(miss)["game_play_number"].to_list()
+    scored = pl.col("game_play_number").is_in(misses[: round(share * len(misses))])
+    plays = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT & (~miss | scored)).then(0.6))
+    assert (_passers(proc.create_box_score(plays))["D.Gabriel"]["CPOE"] is not None) is published
+
+
+def test_a_frame_without_a_miss_publishes_no_cpoe(cle_bal):
+    """No miss is no evidence that the feed scores them (a short ``?span=`` box)."""
+    proc, _ = cle_bal
+    plays = proc.plays_frame.filter(~(_ATTEMPT & ~pl.col("completion")))
+    passers = _passers(proc.create_box_score(plays))
+    assert passers["D.Gabriel"]["Att"] == passers["D.Gabriel"]["Comp"] == 3
+    assert {r["CPOE"] for r in passers.values()} == {None}
 
 
 def test_a_passer_who_only_took_sacks_has_no_expected_rate(cle_bal):
@@ -292,3 +308,87 @@ def test_a_passer_who_only_took_sacks_has_no_expected_rate(cle_bal):
     row = _passers(proc.create_box_score(only_sacks))["D.Gabriel"]
     assert (row["Att"], row["CompPct"]) == (0, 0)
     assert (row["xCompPct"], row["CPOE"]) == (None, None)
+
+
+@pytest.mark.parametrize(
+    "name, kind, returner, yards",
+    [
+        # "Jamal Agnew 102 Yrd KO Return TWO-POINT CONVERSION ATTEMPT. ..."
+        ("summary_401326132_trimmed.json.gz", "kick", "J.Agnew", 102),
+        # "Steven Sims Jr. 91 Yrd KO Return D.Hopkins extra point is GOOD, ..."
+        ("era_play_order/summary_401127996_trimmed.json.gz", "kick", "S.Sims", 91),
+        # "Jarvis Landry 69 Yrd Punt Return A.Franks extra point is GOOD, ..."
+        ("era_play_order/summary_400791544_trimmed.json.gz", "punt", "J.Landry", 69),
+    ],
+)
+def test_a_return_touchdown_in_the_short_text_reaches_the_special_teams_box(name, kind, returner, yards):
+    """ESPN rewrites most return touchdowns from 2014 to the scoring-summary text, which named no returner, so the box
+    dropped the return: the published seasons 2015-2022 kept 5 of the 117 nflverse counts."""
+    plays, _ = _process(int(name.split("_")[-2]), name)
+    box = create_usage_box(plays, league="nfl")
+    (mine,) = [r for r in box["st_returners"] if r["player_name"] == returner]
+    assert mine[f"{kind}_return_tds"] == 1 and mine[f"{kind}_return_long"] == yards
+    team, allowed = f"{kind}_return_tds", "kickoff_return_tds_allowed" if kind == "kick" else "punt_return_tds_allowed"
+    assert sum(r[team] for r in box["st_team"]) == sum(r[allowed] for r in box["st_team"]) == 1
+    # the text names the returner only, and the first pass read him as the kicker or punter ("Jarvis Landry 69 Yrd")
+    kickers = [r["player_name"] for s in ("st_kickers", "st_punters") for r in box[s]]
+    assert kickers and not [n for n in kickers if n and ("Yd" in n or "Yrd" in n)]
+
+
+def test_a_touchdown_by_the_kicking_team_is_not_the_returners():
+    """2010 GB @ DAL: McCann fumbles the kickoff return and Green Bay's Collins takes it in for 26 yards."""
+    plays, _ = _process(301107009, "era_play_order/summary_301107009_trimmed.json.gz")
+    box = create_usage_box(plays, league="nfl")
+    assert [r["kick_returns"] > 0 for r in box["st_returners"] if r["player_name"] == "B.McCann"] == [True]
+    assert sum(r["kick_return_tds"] for r in box["st_returners"]) == 0
+    assert sum(r["kick_return_tds"] + r["kickoff_return_tds_allowed"] for r in box["st_team"]) == 0
+    crosby = [r for r in box["st_kickers"] if r["player_name"] == "M.Crosby"]
+    assert [(r["kickoff_returns_allowed"] > 0, r["kickoff_return_tds_allowed"]) for r in crosby] == [(True, 0)]
+
+
+def _landry(text: str) -> tuple[pl.DataFrame, dict]:
+    """2015 MIA @ WSH with the text of Landry's 69-yard return touchdown replaced."""
+    with gzip.open(FIX / "era_play_order" / "summary_400791544_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"] if "69 Yrd Punt Return" in p.get("text", "")]
+    assert len(plays) == 1
+    plays[0]["text"] = text
+    proc = mod.NFLPlayProcess(gameId=400791544, join_participants=False)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return proc.plays_frame, create_usage_box(proc.plays_frame, league="nfl")
+
+
+def test_a_muffed_punt_the_punting_team_scores_is_no_return_touchdown():
+    """The shape of 2019 NYJ @ NE (401127861), where Olszewski's muff was his published return touchdown."""
+    _, box = _landry(
+        "T.Way punts 54 yards to MIA 31, Center-N.Sundberg. J.Landry MUFFS catch, touched at MIA 8, "
+        "RECOVERED by WAS-T.Robinson at MIA 0. TOUCHDOWN."
+    )
+    assert [r["punt_returns_allowed"] > 0 for r in box["st_punters"] if r["player_name"] == "T.Way"] == [True]
+    assert sum(r["punt_return_tds_allowed"] for r in box["st_punters"]) == 0
+    assert sum(r["punt_return_tds"] for r in box["st_returners"]) == 0
+    assert sum(r["punt_return_tds"] + r["punt_return_tds_allowed"] for r in box["st_team"]) == 0
+
+
+def test_a_short_text_punt_keeps_its_length():
+    """nflverse has this punt at 54 yards from its own 15. ESPN's start is the return length (69), so the spot comes
+    from the snap before; without the length the return alone came off the net."""
+    plays, _ = _process(400791544, "era_play_order/summary_400791544_trimmed.json.gz")
+    landry = plays.filter(pl.col("text").str.contains("Yrd Punt Return"))
+    assert landry["yds_punted"].to_list() == [54]
+
+
+def test_a_blocked_extra_point_does_not_block_the_punt():
+    """2016 DET (400874641): "Andre Roberts 55 Yrd Punt Return M.Prater extra point is Blocked (S.Marks)"; that game
+    is not a fixture, so its try is put on Landry's return."""
+    plays, _ = _landry("Jarvis Landry 69 Yrd Punt Return A.Franks extra point is Blocked (S.Marks), Center-J.Denney.")
+    landry = plays.filter(pl.col("text").str.contains("Yrd Punt Return"))
+    assert landry["punt_blocked"].to_list() == [False] and landry["yds_punt_return"].to_list() == [69]
+
+
+def test_a_fumbled_try_does_not_cancel_the_return_touchdown():
+    _, box = _landry(
+        "Jarvis Landry 69 Yrd Punt Return TWO-POINT CONVERSION ATTEMPT. FUMBLES (Aborted), RECOVERED by WAS-T.Robinson."
+    )
+    assert sum(r["punt_return_tds"] for r in box["st_returners"]) == 1

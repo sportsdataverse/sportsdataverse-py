@@ -614,7 +614,7 @@ def _adjust_tempo_one_season(sub: pl.DataFrame, season: int, avg: float, max_ite
 def adjust_tempo(
     game_eff: pl.DataFrame, *, league: str = "mens", max_iter: int = 100, tol: float = 1e-4
 ) -> pl.DataFrame:
-    """Opponent-adjusted tempo (possessions/40) per team-season.
+    """Opponent-adjusted tempo (possessions per game, overtime not scaled out) per team-season.
 
     Same fixed point as :func:`adjust_efficiency`, applied to game possessions
     under the additive model ``poss = tempo_i + tempo_j - avg``: a team's tempo

@@ -593,13 +593,15 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
 
 #: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
 #: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding", and
-#: the Fox adapter's "10 yards, accepted" (no ESPN season writes it).
+#: the Fox adapter's "10 yards, accepted" (no ESPN season writes it). A "penalty 0 yard" foul counts only when the
+#: text says "accepted": without it, it is half of an offsetting pair whose "off-setting" the feed cut off.
 _PENALTY_ENFORCED_RE = (
-    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)|\bpenalty \d{1,3} (?:yards?|yds?)\b"
+    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)"
+    r"|\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b|\bpenalty 0 (?:yards?|yds?)\b[^,]*\baccepted\b"
     r"|\b\d{1,3} yards?, accepted\b"
 )
 #: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
-_PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b[^,]*\baccepted\b"
+_PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty \d{1,3} (?:yards?|yds?)\b[^,]*\baccepted\b"
 _NOT_ENFORCED_RE = r"(?i)declined|off-?setting"
 
 
@@ -613,9 +615,10 @@ def _penalty_enforced() -> pl.Expr:
     clause for two fouls: "PENALTY COLO Holding declined COLO Holding (#20 C.Thomas) 10 yards from TTU27 to
     TTU37"), less an offsetting foul's own "(-13 Yards)"; or, in 2005-13, when a comma clause says
     "penalty N yard ... accepted" (an offsetting pair is "0 yard ... off-setting accepted", which does not count).
+    A ruling that names no "declined" / "offsetting" itself (only the stripped note does) has no such tail.
     """
     text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
-    after_last = (
+    after_last = text.str.contains(_NOT_ENFORCED_RE) & (
         text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
         .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
         .str.contains(_PENALTY_ENFORCED_RE)
@@ -636,6 +639,83 @@ def _penalty_enforced() -> pl.Expr:
         > 0
     )
     return after_last | penalty_clause | accepted
+
+
+def _penalty_accepted() -> pl.Expr:
+    """Whether a penalty row counts as one of its team's penalties, as ESPN's box counts them (owner, 2026-12-16).
+
+    A flagged row whose foul was neither declined nor offsetting, or one that declines / offsets a foul and enforces
+    another (:func:`_penalty_enforced`), charged to ``penalized_team``. The team box's ``penalties`` and
+    ``penalty_yards``, the situational penalties and ``tools/validation/checks/boxscore_parity.py`` all read this, so
+    the published count is the one the check grades. It reads college text: on an NFL frame (the situational stats
+    take one) no "enforced" NFL wording matches, so there it drops declined and offsetting fouls.
+
+    The feed can list the enforced foul again as the next row ("PENALTY WIS Offside declined ORE Personal Foul 15
+    yards from WIS05 to WIS20", then "PENALTY ORE Personal Foul 15 yards from WIS05 to WIS20"): the plain row counts
+    it, the mixed one does not. The next row repeats it when it gives the same enforcement spots, or names the same
+    foul and player ("PENALTY WSU Personal Foul (#17 J.Smith)"). So apply this in play order, before any other cut.
+    """
+    disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
+    flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
+    spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
+    plain = flagged & ~disposed
+    foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
+    same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
+    listed_again = (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)).fill_null(False)
+    return plain | (flagged & disposed & _penalty_enforced() & ~listed_again)
+
+
+def _penalty_team_text() -> pl.Expr:
+    """The text the penalized-team resolver reads: on a declined / offsetting play that enforces another foul
+    (:func:`_penalty_enforced`), that foul's clause, so the team whose foul was enforced is penalized (owner,
+    2026-12-15); else the whole text.
+
+    The clause is the first "PENALTY" clause that states enforcement yards and is not declined or offsetting
+    ("PENALTY NIU offside defense declined, PENALTY NIU pass interference 15 yards to the PC43"), else the text after
+    the last "declined" / "offsetting" when it does ("PENALTY TECH Holding declined LSU Personal Foul ... 25 yards
+    from TECH34 to TECH39", "... declined, Ohio St penalty 15 yard unsportsmanlike conduct ... accepted"), else
+    2005-13's comma clause "TEAM penalty N yard ... accepted". The first two are read as "PENALTY <clause>".
+    """
+    text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
+    clause = pl.element()
+    penalty_clause = (
+        text.str.replace_all(r"(?i)\bpenalty\b", "\x1f")
+        .str.split("\x1f")
+        .list.slice(1)
+        .list.filter(clause.str.contains(_PENALTY_ENFORCED_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
+        .list.first()
+    )
+    after_last = (
+        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
+        .str.strip_chars_start(" ,.;")
+        # 2023-24: "... declined Before the snap, HOU Illegal Substitution enforced 5 yards from ..."
+        .str.replace(r"(?i)^before the snap,?\s*", "")
+    )
+    # the ruling itself names no marker when its declined foul sits in a stripped review note: no clause then
+    has_marker = text.str.contains(_NOT_ENFORCED_RE)
+    accepted = (
+        text.str.split(",")
+        .list.filter(clause.str.contains(_PENALTY_ACCEPTED_CLAUSE_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
+        .list.first()
+    )
+    # a clause that does not open with a team ("RIC Offside declined 15 yards from UL 09") names no team: the whole
+    # text is read then, as before
+    penalty_clause = penalty_clause.str.strip_chars_start()
+    team_first = r"^[A-Z]"
+    enforced_clause = pl.coalesce(
+        pl.when(penalty_clause.str.contains(team_first)).then(pl.lit("PENALTY ") + penalty_clause),
+        pl.when(has_marker & after_last.str.contains(_PENALTY_ENFORCED_RE) & after_last.str.contains(team_first)).then(
+            pl.lit("PENALTY ") + after_last
+        ),
+        accepted,
+    )
+    two_dispositions = (pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)  # noqa: E712
+    return (
+        pl.when(two_dispositions.fill_null(False) & _penalty_enforced())
+        .then(pl.coalesce(enforced_clause, pl.col("text")))
+        .otherwise(pl.col("text"))
+    )
 
 
 def _strip_presentational_tokens(name_expr: pl.Expr) -> pl.Expr:
@@ -2110,6 +2190,9 @@ def _team_alias_initialisms(name):
     else:
         initials = "".join(w[0] for w in words if w).upper()
         out.extend([initials, initials + "U", "U" + initials])
+    if _squash_team(name) in ("UTSANANTONIO", "UTSA"):
+        # the 2012-16 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN" (fouls, timeouts)
+        out.append("TEXASSAN")
     return out
 
 
@@ -9665,6 +9748,7 @@ class CFBPlayProcess(object):
             parse_recovery_sides=_recovery_sides_by_recoverer(self.__box_sides(play_df)),
             parse_penalty_team_side=_parse_penalty_team_side,
             parse_penalty_spot=_parse_penalty_spot,
+            penalty_team_text=_penalty_team_text(),
             sign_penalty_yards=True,
         )
         if {"pos_fumble_lost", "def_fumble_lost"} <= set(play_df.columns):
@@ -12095,12 +12179,7 @@ class CFBPlayProcess(object):
         )
 
         team_penalized_box = (
-            play_df.filter(
-                (pl.col("penalty_flag") == True)
-                & (pl.col("penalty_declined") == False)
-                & (pl.col("penalty_offset") == False)
-                & (pl.col("penalized_team").is_not_null()),
-            )
+            play_df.filter(_penalty_accepted() & pl.col("penalized_team").is_not_null())
             .group_by(["penalized_team"])
             .agg(
                 penalties=pl.len(),
