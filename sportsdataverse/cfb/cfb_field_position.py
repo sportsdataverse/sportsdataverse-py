@@ -61,9 +61,9 @@ _OUT_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
-def _drives_from_pbp(pbp: pl.DataFrame, *, exclude_garbage: bool = True) -> pl.DataFrame:
-    """One row per drive: offense/defense ids, start yardline (own goal), points."""
-    required = {
+#: The columns :func:`_drives_from_pbp` needs; without any of them it returns no drives.
+_DRIVES_REQUIRED = frozenset(
+    {
         "season",
         "game_id",
         "drive_id",
@@ -74,7 +74,12 @@ def _drives_from_pbp(pbp: pl.DataFrame, *, exclude_garbage: bool = True) -> pl.D
         "pos_team_id",
         "def_pos_team_id",
     }
-    if pbp.height == 0 or not required <= set(pbp.columns):
+)
+
+
+def _drives_from_pbp(pbp: pl.DataFrame, *, exclude_garbage: bool = True) -> pl.DataFrame:
+    """One row per drive: offense/defense ids, start yardline (own goal), points."""
+    if pbp.height == 0 or not _DRIVES_REQUIRED <= set(pbp.columns):
         return pl.DataFrame(
             schema={
                 "season": pl.Int64(),

@@ -163,6 +163,10 @@ nfl:
   build_nfl_player_stats_kicking: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 280 rows x 42 cols
   calculate_nfl_standings: {games: {$call: nfl.load_nfl_schedule, args: {seasons: [2023]}}}  # 32 rows x 13 cols
   player_usage_efficiency: {player_stats: {$call: nfl.load_nfl_player_stats, args: {seasons: [2023]}}, as_of_week: 10}  # 480 rows x 13 cols
+  # fourth-down / two-point decision surfaces, captured on a real nflverse season (lane H, 2026-12-15)
+  get_2pt_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 3 cols (31s)
+  get_go_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 376 cols (~7 min: past the 120s refresh timeout, kept as captured)
+  get_punt_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 373 cols (~7 min, likewise)
 
 nba:
   nba_predict_games: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}, ratings: {$call: nba.nba_team_ratings, args: {seasons: 2025}}}
