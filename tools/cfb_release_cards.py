@@ -56,8 +56,9 @@ on a re-run; a card the MANIFEST lists but GitHub no longer serves is compared w
 card on neither the release nor the pin is new and passes; any other card whose old shape cannot
 be read refuses (fail closed). ``--allow-card-shape-change REASON`` lets a shape change
 through, with a loud warning, only when REASON names every changed card and the released cfbfastR
-version that reads the new shape ("wp_ot_reach: cfbfastR X.Y.Z reads ..."); the reason is recorded
-in the MANIFEST note. ``check`` (and ``check --live``) flags a card whose shape differs from the
+version that reads the new shape ("wp_ot_reach: cfbfastR X.Y.Z reads ..."); the version is the
+operator's word, not checked against cfbfastR's releases, and the reason is recorded in the MANIFEST
+note. ``check`` (and ``check --live``) flags a card whose shape differs from the
 release's, and ``snapshot`` reports cards whose shape moved on (or that left) the release since the
 last pin. cfbfastR-cfb-data's ``cfb_model_publish``, which uploads a trainer's card, vendors the shape
 functions below (``card_shape.py``) and refuses the same way; a test in each repo pins the shared code's
@@ -120,13 +121,19 @@ _SHAPE_LINES = 20
 #: ``spread_slope``, ``p_extra_point``, ``p_two_point``, ``live_bound`` and ``drive_model``'s ``coef`` and
 #: ``intercept``) and over the ``sportsdataverse`` package (the same keys). Only sdv-py's own fit, gate
 #: and tests read the skipped ones, from the bundled card they ship with. Keep this short; every other
-#: path must keep its shape, and a path added here must first be checked against both again.
+#: path must keep its shape, and a path added here must first be checked against both again, R's partial
+#: matching included (``ot$live_bound`` would find the grid below on a card with no ``live_bound``, which
+#: the guard never lets go).
 DOC_ONLY_PATHS = frozenset(
     {
         "$.caveats",  # prose list (wp_ot_reach)
         "$.holdout_metrics",  # evaluation numbers (wp_ot_reach); cfbfastR reports none of them
         "$.overtime.live_bound_train_logloss",  # the grid the live bound was chosen on (wp_ot_reach)
         "$.overtime.impossible_states",  # prose describing the rule (wp_ot_reach)
+        # carried by the served card, written by hand or per season: a plain refit's card lacks or grows them
+        "$.feature_semantics",  # prose on what a feature means (wp_spread, wp_naive)
+        "$.gate",  # the publish gate's record (fg_model)
+        "$.label_rows_by_season",  # label counts, one key per training season (two_pt_model)
     }
 )
 
@@ -877,16 +884,7 @@ def _bundle_dirty(bundle_dir: Path = BUNDLE_DIR) -> str:
     return out.stdout.strip()
 
 
-def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int:
-    """Run the CLI.
-
-    Args:
-        argv: Arguments after the program name; ``None`` reads ``sys.argv``.
-        runner: Runs one ``gh`` argument list; injectable so tests stay offline.
-
-    Returns:
-        The exit code: 0 when the release matches (or the dry run / upload succeeded), 1 otherwise.
-    """
+def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check", help="compare the bundle with the pinned (or --live) release; exit 1 on a mismatch")
@@ -903,38 +901,14 @@ def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int
             'first), e.g. "wp_ot_reach: cfbfastR X.Y.Z reads the 3x8 drive-model coef"'
         ),
     )
-    args = ap.parse_args(argv)
+    return ap
 
-    if args.cmd == "check":
-        pin = build_pin(runner) if args.live else load_pin()
-        rows = compare(pin)
-        print(render(rows, pin))
-        return 0 if all(r.ok for r in rows) else 1
 
-    if args.cmd == "snapshot":
-        pin = build_pin(runner)
-        old = load_pin() if PIN_PATH.exists() else {}
-        moved = pin_shape_changes(old, pin)
-        for line in moved:
-            print(f"SHAPE CHANGE on {TAG} since the last pin (cfbfastR parsing the old shape breaks): {line}")
-        write_pin(pin)
-        print(
-            f"pinned {pin['tag']} MANIFEST {pin['model_version']} ({len(pin['assets'])} assets) -> {PIN_PATH.relative_to(ROOT).as_posix()}"
-        )
-        return 0
+_REASON_EXAMPLE = 'e.g. "wp_ot_reach: cfbfastR X.Y.Z reads the 3x8 drive-model coef" (X.Y.Z released)'
 
-    reason = (args.allow_card_shape_change or "").strip()
-    example = 'e.g. "wp_ot_reach: cfbfastR X.Y.Z reads the 3x8 drive-model coef" (X.Y.Z released)'
-    if args.allow_card_shape_change is not None and not _CFBFASTR_VERSION.search(reason):
-        print(
-            "REFUSED --allow-card-shape-change needs a reason naming the released cfbfastR version that reads the new "
-            f"shape, {example}"
-        )
-        return 1
-    manifest, digests = _read_manifest(runner), _release_digests(runner)
-    plan = plan_upload(manifest, digests)
-    pinned = _pin_cards(load_pin()) if PIN_PATH.exists() else {}
-    shapes = card_shape_problems(plan.files, set(manifest["assets"]), set(digests), runner, pinned)
+
+def _apply_shape_verdict(plan: UploadPlan, shapes: ShapeCheck, reason: str, *, publishing: bool) -> None:
+    """Add the card shape refusals to ``plan``, or print the loud warning when ``reason`` allows the change."""
     for name in shapes.new:
         print(f"new card {name}: not on {TAG} yet, so there is no shape to keep")
     unnamed = [
@@ -948,12 +922,28 @@ def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int
             *shapes.changed,
             "a card shape change breaks every cfbfastR that parses the old shape: ship a cfbfastR that reads the "
             "new shape first, then re-run with --allow-card-shape-change naming each changed card and that "
-            f"cfbfastR version, {example}" + (f" (not named: {', '.join(unnamed)})" if reason else ""),
+            f"cfbfastR version, {_REASON_EXAMPLE}" + (f" (not named: {', '.join(unnamed)})" if reason else ""),
         ]
     elif shapes.changed:
-        print(_shape_override_warning(shapes.changed, reason, publishing=args.publish), file=sys.stderr)
+        print(_shape_override_warning(shapes.changed, reason, publishing=publishing), file=sys.stderr)
     elif reason:
         print("note: --allow-card-shape-change given, but no planned card changes shape")
+
+
+def _upload(args: argparse.Namespace, runner: Runner) -> int:
+    """The ``upload`` command: plan, refuse or (with ``--publish``) upload, verify and re-pin."""
+    reason = (args.allow_card_shape_change or "").strip()
+    if args.allow_card_shape_change is not None and not _CFBFASTR_VERSION.search(reason):
+        print(
+            "REFUSED --allow-card-shape-change needs a reason naming the released cfbfastR version that reads the new "
+            f"shape, {_REASON_EXAMPLE}"
+        )
+        return 1
+    manifest, digests = _read_manifest(runner), _release_digests(runner)
+    plan = plan_upload(manifest, digests)
+    pinned = _pin_cards(load_pin()) if PIN_PATH.exists() else {}
+    shapes = card_shape_problems(plan.files, set(manifest["assets"]), set(digests), runner, pinned)
+    _apply_shape_verdict(plan, shapes, reason, publishing=args.publish)
     for line in plan.refused:
         print(f"REFUSED {line}")
     for path in plan.files:
@@ -986,6 +976,39 @@ def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int
     write_pin(pin)
     print(f"re-pinned {PIN_PATH.relative_to(ROOT).as_posix()}: commit it")
     return 0
+
+
+def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int:
+    """Run the CLI.
+
+    Args:
+        argv: Arguments after the program name; ``None`` reads ``sys.argv``.
+        runner: Runs one ``gh`` argument list; injectable so tests stay offline.
+
+    Returns:
+        The exit code: 0 when the release matches (or the dry run / upload succeeded), 1 otherwise.
+    """
+    args = _parser().parse_args(argv)
+
+    if args.cmd == "check":
+        pin = build_pin(runner) if args.live else load_pin()
+        rows = compare(pin)
+        print(render(rows, pin))
+        return 0 if all(r.ok for r in rows) else 1
+
+    if args.cmd == "snapshot":
+        pin = build_pin(runner)
+        old = load_pin() if PIN_PATH.exists() else {}
+        moved = pin_shape_changes(old, pin)
+        for line in moved:
+            print(f"SHAPE CHANGE on {TAG} since the last pin (cfbfastR parsing the old shape breaks): {line}")
+        write_pin(pin)
+        print(
+            f"pinned {pin['tag']} MANIFEST {pin['model_version']} ({len(pin['assets'])} assets) -> {PIN_PATH.relative_to(ROOT).as_posix()}"
+        )
+        return 0
+
+    return _upload(args, runner)
 
 
 if __name__ == "__main__":

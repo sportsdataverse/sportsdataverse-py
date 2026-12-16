@@ -603,7 +603,7 @@ def test_the_coef_change_is_refused_even_when_every_doc_only_path_matches(tmp_pa
 
 def test_the_doc_only_list_is_short_and_current(monkeypatch):
     """Every skipped path is one a bundled card carries (no stale entries), and the list stays short."""
-    assert len(cards.DOC_ONLY_PATHS) <= 6
+    assert len(cards.DOC_ONLY_PATHS) <= 8
     monkeypatch.setattr(cards, "DOC_ONLY_PATHS", frozenset())
     seen = set()
     for path in sorted(cards.BUNDLE_DIR.glob("*.card.json")):
@@ -612,11 +612,11 @@ def test_the_doc_only_list_is_short_and_current(monkeypatch):
 
 
 #: cfbfastR-cfb-data tests/cfb_model_publish/test_card_shape.py pins the same value over its vendored card_shape.py.
-SHARED_SHAPE_SHA256 = "9773685ac9d2c8209d4cd5bb752a144b1e157c4939ed8293f91f4cc559c6bd82"
+SHARED_SHAPE_SHA256 = "5d35929358a249c6699b494a85330592c892e04785d5559da62bec4c768a448b"
 
 
 def test_the_shape_code_matches_cfbfastr_cfb_datas_copy():
-    """Change the shape rules in both repos, then both pins: one side alone goes red."""
+    """An edit to the shape code goes red here until this pin moves: make the same edit in the other repo."""
     funcs = (
         cards._kind,
         cards._dims,
