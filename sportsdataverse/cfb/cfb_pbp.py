@@ -645,8 +645,10 @@ def _penalty_accepted() -> pl.Expr:
     """Whether a penalty row counts as one of its team's penalties, as ESPN's box counts them (owner, 2026-12-16).
 
     A flagged row whose foul was neither declined nor offsetting, or one that declines / offsets a foul and enforces
-    another (:func:`_penalty_enforced`), charged to ``penalized_team``. The team box, the situational stats and
-    ``tools/validation/checks/boxscore_parity.py`` all read this, so the published count is the one the check grades.
+    another (:func:`_penalty_enforced`), charged to ``penalized_team``. The team box's ``penalties`` and
+    ``penalty_yards``, the situational penalties and ``tools/validation/checks/boxscore_parity.py`` all read this, so
+    the published count is the one the check grades. It reads college text: on an NFL frame (the situational stats
+    take one) no "enforced" NFL wording matches, so there it drops declined and offsetting fouls.
     """
     disposed = (pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
@@ -11961,8 +11963,16 @@ class CFBPlayProcess(object):
                 # Only ACCEPTED penalties award a first down; a declined/offsetting penalty
                 # whose text mentions "1st down" earned it from the play (counted as a
                 # passing/rushing first down), so excluding them avoids double-counting.
-                penalty_first_downs_created=((pl.col("penalty_1st_conv") == True) & _penalty_accepted()).sum(),
-                penalty_first_downs_created_rate=((pl.col("penalty_1st_conv") == True) & _penalty_accepted()).mean(),
+                penalty_first_downs_created=(
+                    (pl.col("penalty_1st_conv") == True)
+                    & (pl.col("penalty_declined") == False)
+                    & (pl.col("penalty_offset") == False)
+                ).sum(),
+                penalty_first_downs_created_rate=(
+                    (pl.col("penalty_1st_conv") == True)
+                    & (pl.col("penalty_declined") == False)
+                    & (pl.col("penalty_offset") == False)
+                ).mean(),
             )
             .with_columns(pl.col(pl.Float32).round(2))
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))

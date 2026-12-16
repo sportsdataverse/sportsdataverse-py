@@ -289,10 +289,9 @@ def test_penalty_box_sums_the_magnitude_of_the_signed_yards(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    ("fixture", "first_downs"),
-    [("fair_catch/401856875_trimmed.json.gz", {}), ("nm0293/summary_401856787_trimmed.json.gz", {2582: 2})],
+    "fixture", ["fair_catch/401856875_trimmed.json.gz", "nm0293/summary_401856787_trimmed.json.gz"]
 )
-def test_team_box_and_situational_stats_count_the_enforced_foul_of_a_mixed_play(fixture, first_downs):
+def test_team_box_and_situational_stats_count_the_enforced_foul_of_a_mixed_play(fixture):
     """A play that declines one foul and enforces another is one penalty of the enforced foul's team: both published
     counts equal ESPN's own box (401856875 holds four such plays: 10-85 / 9-88 without them, 12-112 / 11-99 in ESPN's)."""
     summary = json.loads(gzip.decompress((FIX / fixture).read_bytes()))
@@ -308,8 +307,9 @@ def test_team_box_and_situational_stats_count_the_enforced_foul_of_a_mixed_play(
     sit = {int(t): v["penalties_situational"] for t, v in teams.items()}
     yards = {t: sum(u["yards"] for u in v["by_unit"].values()) for t, v in sit.items()}
     assert {t: f"{v['accepted']}-{yards[t]}" for t, v in sit.items()} == espn
-    # 401856787236: Houston's enforced roughing the kicker gives team 2582 its second penalty first down
-    assert {t: box[t]["penalty_first_downs_created"] for t in first_downs} == first_downs
+    # a declined foul extends no drive: the total is the units' own first downs
+    for v in sit.values():
+        assert v["drive_extending_committed"] == sum(u["auto_first"] for u in v["by_unit"].values())
 
 
 def test_mirrored_end_yardline_is_repaired(monkeypatch):

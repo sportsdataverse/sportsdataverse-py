@@ -1,3 +1,3 @@
-- **CFB box score:** `penalties`, `penalty_yards` and `penalty_first_downs_created` (team box) and the situational
-  penalties count the enforced foul of a play that declines or offsets another, as ESPN's box does; the situational
-  count no longer includes offsetting fouls. 2026 team-games equal to ESPN's count: 78.0% -> 83.1%. (#1676)
+- **CFB box score:** the team box's `penalties` / `penalty_yards` and the situational penalties count the enforced foul
+  of a play that declines or offsets another, as ESPN's box does (2026 counts equal to ESPN's: 78.0% -> 83.1%). The
+  situational ones drop offsetting and declined fouls (NFL frames too) and need `text` and `penalty_offset`. (#1676)

@@ -457,11 +457,7 @@ def create_situational_stats(
 
         t["penalties_situational"] = {
             "accepted": my_pens.height,
-            "drive_extending_committed": int(
-                frame.select(
-                    (_TRUE("penalty_1st_conv") & (pl.col("penalty_team_id").cast(pl.Utf8) == tid)).sum()
-                ).item()
-            ),
+            "drive_extending_committed": int(my_pens.select(_TRUE("penalty_1st_conv").sum()).item()),
             "epa_swing": _num(my_pens["EPA_penalty"].fill_null(0).sum(), 2),
             "by_quarter": {int(k): int(v) for k, v in my_pens.group_by("period").len().iter_rows() if k is not None},
             "by_unit": _by_unit(_unit_of(my_pens, tid), _pen_leaf),
