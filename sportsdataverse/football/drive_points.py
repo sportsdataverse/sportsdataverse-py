@@ -6,7 +6,8 @@ offense's points on a drive id are 7 when it scored a touchdown on its own play 
 rushing, passing or kickoff-return touchdown, its own fumble recovered in the end zone, or a muffed punt
 its punt team recovered there), else 3 when it made a field goal, else 0. A defensive or return touchdown (pick-six, fumble return, punt or blocked
 kick return) is the other team's and scores 0 for everyone here: these columns count the points an
-offense scored. ESPN's ``drive.result`` label is read only when the frame carries no scoring flags.
+offense scored. The scoreboard settles a flag that is wrong, and ESPN's ``drive.result`` label is read only where the
+scoreboard confirms it (the scoring row is missing from the feed) or the frame carries no scoring flags.
 
 The reference rules: nflfastR's ``fixed_drive_result`` (``R/helper_add_fixed_drives.R`` ``play_result``)
 is "Touchdown" only when ``td_team`` is the drive's team, "Opp touchdown" otherwise, and "Field goal" on
@@ -44,6 +45,35 @@ DRIVE_RESULT_POINTS: dict[str, float] = {
 
 #: the play flags the rule needs, beside ``td_play`` (else ``touchdown``); without them the label scores
 _FLAGS = ("offense_score_play", "fg_made")
+#: the columns the scoreboard check needs; without them every flagged score stands
+_BOARD = ("game_id", "end.homeScore", "end.awayScore", "homeTeamId", "pos_team_id")
+
+
+def _with_board_moves(plays: pl.DataFrame, drive: str) -> pl.DataFrame:
+    """Add ``_ours`` / ``_theirs``: points the scoreboard adds over a drive id for the row's offense / defense.
+
+    From the row before the drive to the second row after it, since ESPN often posts a score late (on the
+    kickoff or the play after it). Null when the frame has no scoreboard.
+    """
+    if not {*_BOARD, drive} <= set(plays.columns):
+        return plays.with_columns(_ours=pl.lit(None, dtype=pl.Float64), _theirs=pl.lit(None, dtype=pl.Float64))
+    sides = {"h": "end.homeScore", "a": "end.awayScore"}
+    score = {k: pl.col(c).cast(pl.Float64, strict=False) for k, c in sides.items()}
+    # in steps: a window over the game cannot sit inside a window over the drive
+    df = plays.with_columns(
+        *(v.shift(1).over("game_id").fill_null(0.0).alias(f"_{k}_before") for k, v in score.items()),
+        *(
+            pl.max_horizontal(v, *(v.shift(-n).over("game_id") for n in (1, 2))).alias(f"_{k}_after")
+            for k, v in score.items()
+        ),
+    ).with_columns(
+        (pl.col(f"_{k}_after").max() - pl.col(f"_{k}_before").first()).over("game_id", drive).alias(f"_{k}")
+        for k in sides
+    )
+    home = pl.col("pos_team_id").cast(pl.Utf8) == pl.col("homeTeamId").cast(pl.Utf8)
+    return df.with_columns(
+        _ours=pl.when(home).then("_h").otherwise("_a"), _theirs=pl.when(home).then("_a").otherwise("_h")
+    ).drop([f"_{k}{x}" for k in sides for x in ("", "_before", "_after")])
 
 
 def with_drive_points(
@@ -55,13 +85,19 @@ def with_drive_points(
 ) -> pl.DataFrame:
     """Add ``out``: the points the row's offense (``team``) scored on its drive id (``drive``).
 
-    Run it on EVERY play of the game, before any scrimmage filter: field goals and kickoff returns
-    are special-teams rows. It reads the release's ``td_play`` (else ``touchdown``),
-    ``offense_score_play`` and ``fg_made``. A touchdown on a "Fumble Recovery (Own)" play is the
-    offense's whatever the flags say: the releases flag 10 CFB and 3 NFL such plays as defensive and
-    leave 42 NFL ones unflagged. A field goal on a ``penalty_no_play`` row was nullified and scores
-    nothing. Without ``offense_score_play`` and ``fg_made`` the ``drive.result``
-    label scores (:data:`DRIVE_RESULT_POINTS`).
+    Run it on EVERY play of the game in feed order, before any scrimmage filter: field goals and kickoff
+    returns are special-teams rows. It reads the release's ``td_play`` (else ``touchdown``),
+    ``offense_score_play`` and ``fg_made``, and checks them against the scoreboard:
+
+    * a flagged score counts when ESPN marks the row ``scoringPlay`` or the offense's score rose by it. A
+      kickoff whose text repeats the last touchdown, or a missed kick typed "Field Goal Good", does not;
+    * a fumble or kick touchdown on which only the opponent's score rose is the opponent's. A "Fumble Recovery (Own)"
+      touchdown is otherwise the offense's, though the releases flag 10 CFB and 3 NFL of them defensive;
+    * a drive with no scoring row at all takes its label's points when the offense's score rose by them:
+      ESPN left the touchdown or the kick out of the feed.
+
+    A field goal on a ``penalty_no_play`` row was nullified. Without ``offense_score_play`` and ``fg_made``
+    the ``drive.result`` label scores (:data:`DRIVE_RESULT_POINTS`).
 
     Args:
         plays: plays with ``drive`` and ``team`` (``game_id`` too when present).
@@ -94,17 +130,35 @@ def with_drive_points(
     def flag(c: str) -> pl.Expr:
         return pl.col(c).cast(pl.Boolean, strict=False).fill_null(False) if c in have else pl.lit(False)
 
-    td = flag("td_play") if "td_play" in have else flag("touchdown")
     ptype = next((c for c in ("type.text", "play_type") if c in have), None)
     kind = (pl.col(ptype) if ptype else pl.lit(None)).cast(pl.Utf8).fill_null("")
-    own = kind.str.contains("(Own)", literal=True)
-    by_team = [*(c for c in ("game_id", drive) if c in have), team]
-    # a blocked kick run back for a touchdown can be typed "Field Goal Good" with the kicking team
-    # flagged as the scorer (10 CFB plays): nobody on offense scored
-    off_td = (td & (kind != "Field Goal Good") & (flag("offense_score_play") | own)).any().over(by_team)
-    # a nullified kick keeps fg_made (90 NFL plays). Not so for touchdowns: the 4 TD rows flagged
-    # penalty_no_play all stood (replay reversals, a foul after the score).
-    fg = (flag("fg_made") & ~td & ~flag("penalty_no_play")).any().over(by_team)
-    return plays.with_columns(
-        pl.when(pl.col(drive).is_null()).then(0.0).when(off_td).then(7.0).when(fg).then(3.0).otherwise(0.0).alias(out)
+    by_drive = [c for c in ("game_id", drive) if c in have]
+    by_team = [*by_drive, team]
+    ours, theirs = pl.col("_ours"), pl.col("_theirs")
+
+    def posted(points: int) -> pl.Expr:
+        return flag("scoringPlay") | (ours >= points).fill_null(True)
+
+    td = flag("td_play") if "td_play" in have else flag("touchdown")
+    # a kick run back for a touchdown can be typed "Field Goal Good" with the kicking team flagged as the
+    # scorer (10 CFB plays); on a nullified one fg_made stays set (90 NFL). Touchdowns flagged
+    # penalty_no_play all stood (4 NFL: replay reversals, a foul after the score), so they count.
+    offense = flag("offense_score_play") | kind.str.contains("(Own)", literal=True)
+    # not asked of a plain rushing or passing touchdown: its own score can post a row before the drive
+    opponents = ((theirs >= 6) & (ours < 6)).fill_null(False) & ~kind.is_in(["Rushing Touchdown", "Passing Touchdown"])
+    off_td = (td & offense & (kind != "Field Goal Good") & ~opponents & posted(6)).any().over(by_team)
+    off_fg = (flag("fg_made") & ~td & ~flag("penalty_no_play") & posted(3)).any().over(by_team)
+    unfiled = ~(td | flag("fg_made")).any().over(by_drive)
+    board_agrees = ((from_label == 7) & ours.is_between(6, 8)) | ((from_label == 3) & (ours == 3))
+    points = (
+        pl.when(pl.col(drive).is_null())
+        .then(0.0)
+        .when(off_td)
+        .then(7.0)
+        .when(off_fg)
+        .then(3.0)
+        .when((unfiled & board_agrees).fill_null(False))
+        .then(from_label)
+        .otherwise(0.0)
     )
+    return _with_board_moves(plays, drive).with_columns(points.alias(out)).drop("_ours", "_theirs")

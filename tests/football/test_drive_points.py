@@ -17,6 +17,8 @@ Real fixtures, cut 2026-12-15 from the sportsdataverse-data releases (the column
   E. McPherson's 31-yarder "GOOD, NULLIFIED by Penalty", which the release still flags ``fg_made``.
 * ``fixtures/drive_points/cfb_blocked_fg_td.parquet``: drive 30247200619 of ``play_by_play_2010``,
   Akron's field goal run back 57 yards for a touchdown, typed "Field Goal Good" with Akron as scorer.
+* ``fixtures/drive_points/scoreboard_cases.parquet``: five drives of the same releases, each with the row
+  before it and the two after it, where the play flags and the scoreboard disagree (see the test).
 """
 
 from pathlib import Path
@@ -139,6 +141,27 @@ def test_a_blocked_kick_returned_for_a_touchdown_scores_nothing_for_the_kicking_
         True,
     )
     assert with_drive_points(drive)["drive_pts"].unique().to_list() == [0.0]
+
+
+@pytest.mark.parametrize(
+    "drive, team, points",
+    [
+        # "Fumble Recovery (Own)" touchdown, but the score went to Troy: the defense recovered it
+        ("4017616087", "Memphis Tigers", 0.0),
+        # Hurts' touchdown run is filed as a fumble recovery without td_play; the score moved 7 to 14
+        ("40167166611", "Philadelphia Eagles", 7.0),
+        # "53 yd FG MISSED", typed "Field Goal Good" and flagged fg_made
+        ("40130983613", "Colorado Buffaloes", 0.0),
+        # a real touchdown whose own score is already on the row before the drive
+        ("40175292322", "Maryland Terrapins", 7.0),
+        ("4005479664", "Nebraska Cornhuskers", 0.0),
+    ],
+)
+def test_the_scoreboard_settles_a_wrong_flag(drive, team, points):
+    rows = with_drive_points(pl.read_parquet(FIX / "scoreboard_cases.parquet")).filter(
+        (pl.col("drive.id") == drive) & (pl.col("pos_team") == team)
+    )
+    assert rows.height and rows["drive_pts"].unique().to_list() == [points]
 
 
 def test_a_frame_without_a_touchdown_column_scores_the_label():

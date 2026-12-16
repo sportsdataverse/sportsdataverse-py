@@ -355,8 +355,7 @@ _PPD = (
     "drive's plays and not from ESPN's drive result, so a defensive or return touchdown scores 0 for the offense "
     "that gave it up. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS "
     "game, charged only to its owner: ESPN's drive team, or the team with the most snaps in it when that label "
-    "fits none of its snaps. A possession with a first-down snap inside a drive ESPN filed under the other team "
-    "counts as a drive of its own"
+    "fits none of its snaps"
 )
 for _s, _who, _null, _best, _dir in (
     ("off", "the team's own drives", "the team owned", "most points per drive", "Higher"),
@@ -375,8 +374,8 @@ for _s, _who, _null, _best, _dir in (
             f"Null when pts_per_drive_{_s} is null: unranked, not last."
         ),
         f"pts_per_drive_{_s}_n": (
-            f"Sample size behind pts_per_drive_{_s}: the number of {_who} it is computed over, plus any "
-            f"possession of its own inside a drive ESPN filed under the other team. 0 when there were none, and "
+            f"Sample size behind pts_per_drive_{_s}: the number of {_who} it is computed over. "
+            f"0 when there were none, and "
             f"pts_per_drive_{_s} is then null. Can sit slightly below drives_{_s}, which also counts "
             "drive ids holding only a stray snap."
         ),
