@@ -4092,7 +4092,9 @@ def _erase_no_play_snap(play_df: pl.DataFrame) -> pl.DataFrame:
     The rest keep their play type ("Pass Reception ... for 4 yards ... NO PLAY", 401756930; "Rush ... offsetting.
     NO PLAY", 401756930; an incompletion, 401831583; a fumbled catch, 401752753; a sack, 401754372), so the box
     counted a carry, a catch, a target or a sack that was erased. They take the ``Penalty``-typed convention: no
-    rush, pass, completion, attempt, target, sack, fumble or scrimmage play, and no yards. The ruling is
+    rush, pass, completion, attempt, target, sack, fumble, kneel-down or scrimmage play, and no yards. A kneel the
+    flag wiped out ("TEAM run quarterback kneel for loss of 3 yards ... Defensive Offside ... NO PLAY",
+    400869478) was still a TEAM carry in the box, which counts every ``kneel_down`` row. The ruling is
     :func:`_ruling_head`: a review's account of a reversed call ("CALL OVERTURNED. (Original Play: ... NO PLAY",
     401754372) and the try ESPN appends to a touchdown carry NO PLAY markers that are not this snap's. The play's
     own gains stay in ``_yds_*_play`` for the penalty counterfactual.
@@ -4101,7 +4103,18 @@ def _erase_no_play_snap(play_df: pl.DataFrame) -> pl.DataFrame:
         return play_df
     ruling = _ruling_head("scoringPlay" in play_df.columns)
     erased = ((pl.col("type.text") != "Penalty") & ruling.str.contains(_NO_PLAY_TEXT)).fill_null(False)
-    flags = ("rush", "pass", "completion", "pass_attempt", "target", "sack", "sack_vec", "fumble_vec", "scrimmage_play")
+    flags = (
+        "rush",
+        "pass",
+        "completion",
+        "pass_attempt",
+        "target",
+        "sack",
+        "sack_vec",
+        "fumble_vec",
+        "kneel_down",
+        "scrimmage_play",
+    )
     yards = ("yds_rushed", "yds_receiving", "yds_sacked")
     return play_df.with_columns(
         *(pl.when(erased).then(False).otherwise(pl.col(c)).alias(c) for c in flags if c in play_df.columns),
