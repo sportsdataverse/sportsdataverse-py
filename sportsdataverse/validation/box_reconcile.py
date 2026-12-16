@@ -28,7 +28,8 @@ are absent from the shared checks. The league-specific ones are checked per leag
 (:data:`_LEAGUE_TEAM_CHECKS` / :data:`_LEAGUE_PLAYER_CHECKS`): NFL's ``off_yards`` /
 ``total_yards`` and ``pass_yards_net``, and the box-score rushing count -- the rusher
 lines and ``rushing_attempts`` / ``rushing_yards`` count kneel-downs in both, and CFB's
-follow the NCAA convention (a sack is the passer's rush, a kneel-down a TEAM rush).
+follow the NCAA convention (a sack is the passer's rush, a kneel-down a TEAM rush), and
+CFB's ``first_downs`` with its passing / rushing / penalty parts (NFL's box has none).
 
 **Fail closed.** A team the frame has rows for but the box has no row for is a
 violation, not a skip -- the #553 review's finding 4 (a failed id join read as
@@ -46,6 +47,7 @@ from typing import Any, Callable
 
 import polars as pl
 
+from sportsdataverse.football.box import _first_down_counts
 from sportsdataverse.validation.findings import Severity
 
 _SAMPLE_N = 5
@@ -176,6 +178,14 @@ def _cfb_box_rush_yds() -> pl.Expr:
         .fill_null(0.0)
         .sum()
     )
+
+
+_FIRST_DOWN_NEEDS = ("first_down_yards", "first_down_penalty", "pass", "rush", "text")
+
+
+def _first_downs() -> pl.Expr:
+    """CFB ``first_downs``: plays that earned a first down by yards (touchdowns included) or by penalty, each once."""
+    return (_t("first_down_yards") | _t("first_down_penalty")).sum()
 
 
 def _nfl_yards_less_int_returns() -> pl.Expr:
@@ -314,6 +324,12 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
             "yds_rushed",
             "statYardage",
             "fumble_vec",
+        ),
+        # _first_down_box (whole frame): the total restated here, the parts through the builder's own rule
+        _ck("team", "pos_team", "first_downs", "all", _first_downs, *_FIRST_DOWN_NEEDS),
+        *(
+            _ck("team", "pos_team", part, "all", lambda part=part: _first_down_counts()[part], *_FIRST_DOWN_NEEDS)
+            for part in ("passing_first_downs", "rushing_first_downs", "penalty_first_downs")
         ),
     ),
 }

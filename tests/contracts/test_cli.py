@@ -76,11 +76,16 @@ def test_the_cron_runs_cfb_pbp_parity_and_gates_its_warns():
     from pathlib import Path
 
     cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
-    assert "--dataset cfb_pbp \\\n            --checks boxscore_parity,boxscore_parity_player \\" in cron
+    assert (
+        "--dataset cfb_pbp \\\n            --checks boxscore_parity,boxscore_parity_player,boxscore_parity_team_box \\"
+        in cron
+    )
     assert '"espn_cfb_player_box:player_box:player_box"' in cron  # the player check needs ESPN's player box
+    assert '"espn_cfb_adv_team:adv_team:adv_team"' in cron  # the team box check needs our released box
     datasets = cron.split("const datasets = [", 1)[1].split("];", 1)[0]
     assert "'cfb_pbp'" in datasets  # the drift issue reads its findings
     assert "'boxscore_parity', 'boxscore_parity_player'" in cron
+    assert "'boxscore_parity_team_box'" in cron.split("GATED_WARN = new Set([", 1)[1].split("])", 1)[0]
 
 
 def test_the_cron_reports_a_missing_findings_file_as_not_run():
