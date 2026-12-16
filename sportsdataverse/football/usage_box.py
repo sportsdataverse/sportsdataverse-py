@@ -822,12 +822,18 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         fg_kick_team=pl.coalesce(pl.col("s_fg_team"), pl.col("s_pos_team")),
         kick_epa=-pl.col("s_EPA"),
         punt_landing=(pl.col("s_start.yardsToEndzone") - pl.col("s_yds_punted")),
-        # the returner's side scored: the NFL text's uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" is the kicking
-        # team taking his fumble or muff in, and a lowercase "recovers" his own team's
+        # the returner's side scored. The kicking team taking his fumble or muff in reads, in the NFL text, as an
+        # uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" (a lowercase "recovers" is his own team's), and has its
+        # own play type in CFB
         return_td=pl.col("s_touchdown")
         & (
-            ~pl.col("text").str.contains(r"RECOVERED by [A-Z]{2,3}-").fill_null(False)
+            ~pl.col("text").cast(pl.Utf8).str.contains(r"(?s)RECOVERED by [A-Z]{2,3}-.*TOUCHDOWN").fill_null(False)
             if "text" in plays.columns
+            else pl.lit(True)
+        )
+        & (
+            pl.col("type.text").cast(pl.Utf8).ne_missing("Kickoff Team Fumble Recovery Touchdown")
+            if "type.text" in plays.columns
             else pl.lit(True)
         ),
         kick_returned=(

@@ -4593,12 +4593,23 @@ class NFLPlayProcess(object):
         _no_gain_or_dead = pl.col("text").str.contains(
             r"(?i)for no gain|fair catch|touchback|out of bounds|downed by|\(didn't try to advance\)",
         )
+        # a short-text punt return touchdown gives no punt length, but the return ran from the catch to the end zone:
+        # length = the punt's spot minus (100 - return). Where ESPN's start only repeats the return length (22 of 68
+        # such rows, 2014-2026) the spot is the previous row's end. 64 of the 68 match nflverse's kick_distance
+        _td_return = pl.col("text").str.extract(_NFL_LEGACY_PUNT_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False)
+        _punt_spot = (
+            pl.when(pl.col("start.yardsToEndzone") == _td_return)
+            .then(pl.col("end.yardsToEndzone").shift(1))
+            .otherwise(pl.col("start.yardsToEndzone"))
+        )
+        _td_return_punt = (_punt_spot - (100 - _td_return)).cast(pl.Int32, strict=False)
         play_df = play_df.with_columns(
             yds_punted=pl.when(pl.col("punt") == True)
             .then(
                 pl.coalesce(
                     pl.col("text").str.extract(r"punts (\d+) yards", 1).cast(pl.Int32, strict=False),
                     pl.col("yds_punted"),
+                    pl.when(_td_return_punt.is_between(1, 75)).then(_td_return_punt),
                 )
             )
             .otherwise(pl.col("yds_punted")),
@@ -5277,10 +5288,16 @@ class NFLPlayProcess(object):
                 )
                 # no fumble in the ruling that stands (a reversed one): no fumbler either
                 .otherwise(None),
-                punter_player=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_PUNTER_RE, 1),
-                    _abbreviated_name(_NFL_TAGGED_PUNTER_RE),
-                    pl.col("punter_player"),
+                # the short return-touchdown text names the returner only: the first pass's "(.+) punt" window reads
+                # him as the punter or kicker, so the name is left to the participants
+                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))
+                .then(None)
+                .otherwise(
+                    pl.coalesce(
+                        pl.col("text").str.extract(_NFL_PUNTER_RE, 1),
+                        _abbreviated_name(_NFL_TAGGED_PUNTER_RE),
+                        pl.col("punter_player"),
+                    )
                 ),
                 punt_block_player=pl.coalesce(
                     pl.col("text").str.extract(_NFL_PUNT_BLOCK_RE, 1),
@@ -5297,7 +5314,9 @@ class NFLPlayProcess(object):
                     ),
                 )
                 .otherwise(pl.col("punt_return_player")),
-                kickoff_player=pl.coalesce(pl.col("text").str.extract(_NFL_KICKER_RE, 1), pl.col("kickoff_player")),
+                kickoff_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))
+                .then(None)
+                .otherwise(pl.coalesce(pl.col("text").str.extract(_NFL_KICKER_RE, 1), pl.col("kickoff_player"))),
                 kickoff_return_player=pl.when(pl.col("kickoff_play") == True)
                 .then(
                     pl.coalesce(

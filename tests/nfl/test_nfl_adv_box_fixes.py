@@ -250,6 +250,9 @@ def test_a_return_touchdown_in_the_short_text_reaches_the_special_teams_box(name
     assert mine[f"{kind}_return_tds"] == 1 and mine[f"{kind}_return_long"] == yards
     team, allowed = f"{kind}_return_tds", "kickoff_return_tds_allowed" if kind == "kick" else "punt_return_tds_allowed"
     assert sum(r[team] for r in box["st_team"]) == sum(r[allowed] for r in box["st_team"]) == 1
+    # the text names the returner only, and the first pass read him as the kicker or punter ("Jarvis Landry 69 Yrd")
+    kickers = [r["player_name"] for s in ("st_kickers", "st_punters") for r in box[s]]
+    assert kickers and not [n for n in kickers if n and ("Yd" in n or "Yrd" in n)]
 
 
 def test_a_touchdown_by_the_kicking_team_is_not_the_returners():
@@ -259,20 +262,53 @@ def test_a_touchdown_by_the_kicking_team_is_not_the_returners():
     assert [r["kick_returns"] > 0 for r in box["st_returners"] if r["player_name"] == "B.McCann"] == [True]
     assert sum(r["kick_return_tds"] for r in box["st_returners"]) == 0
     assert sum(r["kick_return_tds"] + r["kickoff_return_tds_allowed"] for r in box["st_team"]) == 0
+    crosby = [r for r in box["st_kickers"] if r["player_name"] == "M.Crosby"]
+    assert [(r["kickoff_returns_allowed"] > 0, r["kickoff_return_tds_allowed"]) for r in crosby] == [(True, 0)]
+
+
+def _landry(text: str) -> tuple[pl.DataFrame, dict]:
+    """2015 MIA @ WSH with the text of Landry's 69-yard return touchdown replaced."""
+    with gzip.open(FIX / "era_play_order" / "summary_400791544_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"] if "69 Yrd Punt Return" in p.get("text", "")]
+    assert len(plays) == 1
+    plays[0]["text"] = text
+    proc = mod.NFLPlayProcess(gameId=400791544, join_participants=False)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return proc.plays_frame, create_usage_box(proc.plays_frame, league="nfl")
+
+
+def test_a_muffed_punt_the_punting_team_scores_is_no_return_touchdown():
+    """The shape of 2019 NYJ @ NE (401127861), where Olszewski's muff was his published return touchdown."""
+    _, box = _landry(
+        "T.Way punts 54 yards to MIA 31, Center-N.Sundberg. J.Landry MUFFS catch, touched at MIA 8, "
+        "RECOVERED by WAS-T.Robinson at MIA 0. TOUCHDOWN."
+    )
+    assert [r["punt_returns_allowed"] > 0 for r in box["st_punters"] if r["player_name"] == "T.Way"] == [True]
+    assert sum(r["punt_return_tds_allowed"] for r in box["st_punters"]) == 0
+    assert sum(r["punt_return_tds"] for r in box["st_returners"]) == 0
+    assert sum(r["punt_return_tds"] + r["punt_return_tds_allowed"] for r in box["st_team"]) == 0
+
+
+def test_a_short_text_punt_keeps_its_length():
+    """nflverse has this punt at 54 yards from its own 15. ESPN's start is the return length (69), so the spot comes
+    from the snap before; without the length the return alone came off the net."""
+    plays, _ = _process(400791544, "era_play_order/summary_400791544_trimmed.json.gz")
+    landry = plays.filter(pl.col("text").str.contains("Yrd Punt Return"))
+    assert landry["yds_punted"].to_list() == [54]
 
 
 def test_a_blocked_extra_point_does_not_block_the_punt():
-    """2016 DET (400874641) reads "Andre Roberts 55 Yrd Punt Return M.Prater extra point is Blocked (S.Marks)"; that
-    game is not a fixture, so its try is put on Landry's return."""
-    path = FIX / "era_play_order" / "summary_400791544_trimmed.json.gz"
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        raw = fh.read()
-    blocked = raw.replace(
-        "A.Franks extra point is GOOD, Center-J.Denney", "A.Franks extra point is Blocked (S.Marks), Center-J.Denney"
-    )
-    assert blocked != raw
-    proc = mod.NFLPlayProcess(gameId=400791544, join_participants=False)
-    proc.espn_nfl_pbp(summary=json.loads(blocked))
-    proc.run_processing_pipeline()
-    landry = proc.plays_frame.filter(pl.col("text").str.contains("Yrd Punt Return"))
+    """2016 DET (400874641): "Andre Roberts 55 Yrd Punt Return M.Prater extra point is Blocked (S.Marks)"; that game
+    is not a fixture, so its try is put on Landry's return."""
+    plays, _ = _landry("Jarvis Landry 69 Yrd Punt Return A.Franks extra point is Blocked (S.Marks), Center-J.Denney.")
+    landry = plays.filter(pl.col("text").str.contains("Yrd Punt Return"))
     assert landry["punt_blocked"].to_list() == [False] and landry["yds_punt_return"].to_list() == [69]
+
+
+def test_a_fumbled_try_does_not_cancel_the_return_touchdown():
+    _, box = _landry(
+        "Jarvis Landry 69 Yrd Punt Return TWO-POINT CONVERSION ATTEMPT. FUMBLES (Aborted), RECOVERED by WAS-T.Robinson."
+    )
+    assert sum(r["punt_return_tds"] for r in box["st_returners"]) == 1

@@ -15432,9 +15432,29 @@
   group: nfl-short-text-returns
   finding: lane-B-return-tds
   file: sportsdataverse/football/usage_box.py
-  snippet: '            ~pl.col("text").str.contains(r"RECOVERED by [A-Z]{2,3}-").fill_null(False)'
+  snippet: '            ~pl.col("text").cast(pl.Utf8).str.contains(r"(?s)RECOVERED by [A-Z]{2,3}-.*TOUCHDOWN").fill_null(False)'
   mutant: '            pl.lit(True)'
   test: tests/nfl/test_nfl_adv_box_fixes.py -k kicking_team
   expected: kill
   note: >-
     The kicking team's touchdown on a recovered fumble or muff counted as the returner's.
+- id: nfl-short-text-punt-length
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '            .then(pl.col("end.yardsToEndzone").shift(1))'
+  mutant: '            .then(pl.col("start.yardsToEndzone"))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k keeps_its_length
+  expected: kill
+  note: >-
+    ESPN's start repeats the return length on 22 of these rows, which gives a 38-yard punt for Landry's 54.
+- id: nfl-short-text-phantom-punter
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
+  mutant: '                punter_player=pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
+  expected: kill
+  note: >-
+    The text names the returner only; "(.+) punt" read him as the punter who allowed his own touchdown.
