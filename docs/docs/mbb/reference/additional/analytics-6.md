@@ -418,21 +418,26 @@ near the start of the data). Nothing a target season's games produce enters its 
 who has played for whom: an in-season call counts only the transfers who have appeared so far.
 
 Out of sample the transfer term helps, modestly. Mean absolute error in points per 100 possessions
-(`tools/models/cbb_transfer_impact/evaluate.py`, 95% intervals resample whole seasons):
+(`tools/models/cbb_transfer_impact/evaluate.py`; 95% t intervals on the season means):
 
-================== ========= ============== ===== ==============================
-Targets            No change Mean reversion Model Model minus mean reversion
-================== ========= ============== ===== ==============================
-Men 2012-2026      6.23      6.02           5.86  -0.16 [-0.26, -0.08]
-Men 2022-2026      6.48      6.31           5.98  -0.33 [-0.53, -0.18]
-Women 2021-2026    7.59      7.54           7.29  -0.26 [-0.38, -0.11]
-================== ========= ============== ===== ==============================
+================== ======= ========= ============== ===== ==============================
+Targets            Seasons No change Mean reversion Model Model minus mean reversion
+================== ======= ========= ============== ===== ==============================
+Men 2012-2026      15      6.23      6.02           5.86  -0.16 [-0.26, -0.05]
+Men 2022-2026      5       6.48      6.31           5.98  -0.33 [-0.62, -0.04]
+Women 2021-2026    6       7.59      7.54           7.29  -0.26 [-0.45, -0.06]
+================== ======= ========= ============== ===== ==============================
+
+Only the 15-season row is firm. The other two rest on five and six seasons, and an exact sign-flip
+test over those seasons gives p = 0.06 for each. How many transfers came in adds nothing once
+`net_transfer_talent` is in the fit.
 
 The correlation with the realized change is about 0.35, so most of a team's change comes from
 elsewhere (freshmen, development, injuries, graduation). Read it as an association, not as what a
 transfer class caused. The box BPM weights were fitted on 2025-2026, later than most of these
-targets; with every player given his team's average value instead, which needs no weights, the
-gain over mean reversion is smaller (men -0.11 [-0.19, -0.04], women -0.18 [-0.27, -0.08]).
+targets. With every player given his team's average value instead, the gain over mean reversion is
+smaller: men -0.11, women -0.18. That check still uses the fitted replacement levels (2014-2019
+for men, 2017-2021 for women), so it is not free of later information either.
 
 **Parameters**
 
@@ -451,13 +456,13 @@ One row per Division I (season, team_id) with a box score, moves or not: `transf
 |---|---|---|
 | `season` | Int64 | Season scored, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | ESPN team id of a Division I team, as text; a team with no transfers has a row too. |
-| `transfers_in` | Int64 | Players in their first season for the team whose previous Division I season (mbb_transfer_moves) was elsewhere. |
+| `transfers_in` | Int64 | Players on the team this season whose previous Division I season (mbb_transfer_moves) was with another team. |
 | `transfers_out` | Int64 | Players on the team last season who play for another Division I team this season. A player sitting the season out is not counted. |
 | `talent_in` | Float64 | Sum of the arriving players' talent_points (mbb_transfer_moves): prior-season value in points per 100 possessions of team margin. |
 | `talent_out` | Float64 | Sum of the departed players' talent_points (mbb_transfer_moves), for the players transfers_out counts. |
 | `net_transfer_talent` | Float64 | talent_in minus talent_out, in points per 100 possessions of team margin. |
 | `prior_adj_em` | Float64 | Last season's adjusted efficiency margin (mbb_ratings adj_em) minus the mean of the teams with 10 or more games that season; null for a team not rated then. |
-| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. |
+| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. The box BPM weights behind the talent were fitted on 2025-2026. |
 
 **Raises**
 
@@ -487,6 +492,9 @@ Division I again. A player with no Division I season in that window is not a mov
 freshman, a junior-college, Division II or overseas signing, or a gap in the data, and the box
 score cannot tell which.
 
+A player with minutes for two teams in one season belongs to the one he played more for, so a
+mid-season transfer moves once. LIU's women carry their current team id, 112358, in every season.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -510,7 +518,7 @@ One row per move side: `season` (Int64, the season he first plays for the new te
 | `prior_season` | Int64 | The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons. |
 | `prior_min` | Float64 | Minutes the player had for prior_team_id in prior_season. |
 | `prior_box_bpm` | Float64 | The player's box plus-minus for prior_team_id in prior_season (mbb_player_value box_bpm), points per 100 possessions. |
-| `talent_points` | Float64 | The player's worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share of the team's minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement. |
+| `talent_points` | Float64 | The player's worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share of the team's minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement. The box BPM weights were fitted on 2025-2026, so they are later information for an earlier season. |
 
 **Raises**
 

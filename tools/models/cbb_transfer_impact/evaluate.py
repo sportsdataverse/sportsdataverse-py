@@ -1,16 +1,18 @@
 """Out-of-sample check of the college basketball transfer-impact model (men's and women's).
 
 Every target season is scored by fits on strictly earlier seasons through the shipped
-``sportsdataverse.mbb.mbb_transfer_impact`` code. Four forecasts of the change in adjusted margin:
+``sportsdataverse.mbb.mbb_transfer_impact`` code. Five forecasts of the change in adjusted margin:
 
 * ``zero``     -- no change
 * ``revert``   -- a ridge on last season's adjusted margin alone (mean reversion)
 * ``net_only`` -- a ridge on net transfer talent alone (the football model's form)
 * ``model``    -- both (what ``mbb_transfer_impact`` ships)
+* ``counted``  -- both plus the number of transfers in: does how many came add anything?
 
 The specification, the five-season window and alpha = 1 were fixed before this was run; the script
 selects nothing. Intervals are 95% paired bootstraps of the difference in mean absolute error,
-resampling whole seasons or whole teams.
+resampling whole seasons or whole teams. A bootstrap over five or six seasons is too narrow, so each
+slice also gets a t interval on its season means and an exact sign-flip p-value.
 
 Run (reads published releases only)::
 
@@ -20,16 +22,19 @@ Run (reads published releases only)::
 game: the shipped moves count anyone who plays in the season, which nobody knows in October.
 ``--flat`` gives every player his team's average value (its margin / 5), so talent is team quality times
 minutes: the box BPM weights were fitted on 2025-2026, after most targets, and this variant has none.
+It keeps the replacement levels, which were fitted on 2014-2019 (men) and 2017-2021 (women).
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib
+import itertools
 from pathlib import Path
 
 import numpy as np
 import polars as pl
+from scipy import stats
 
 from sportsdataverse.mbb.mbb_loaders import load_mbb_player_boxscore
 from sportsdataverse.mbb.mbb_player_value_constants import _played_rows
@@ -43,6 +48,7 @@ FORECASTS = {
     "revert": ["prior_adj_em"],
     "net_only": ["net_transfer_talent"],
     "model": ["prior_adj_em", "net_transfer_talent"],
+    "counted": ["prior_adj_em", "net_transfer_talent", "transfers_in"],
 }
 REPS, SEED = 5000, 20261215
 
@@ -74,6 +80,16 @@ def paired_ci(pred: pl.DataFrame, a: str, b: str, cluster: str) -> tuple[float, 
     return float(d.sum() / n.sum()), float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))
 
 
+def season_test(pred: pl.DataFrame, a: str, b: str) -> tuple[float, float, float]:
+    """95% t interval on the season means of |error a| - |error b|, and the exact two-sided sign-flip p."""
+    gap = (pl.col(a) - pl.col("em_delta")).abs() - (pl.col(b) - pl.col("em_delta")).abs()
+    d = pred.group_by("season").agg(gap.mean().alias("d")).sort("season")["d"].to_numpy()
+    half = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+    flips = np.array(list(itertools.product([1, -1], repeat=len(d)))) @ d
+    p = float(np.mean(np.abs(flips) >= abs(d.sum()) - 1e-12))
+    return float(d.mean() - half), float(d.mean() + half), p
+
+
 def report(pred: pl.DataFrame, label: str) -> None:
     """Print MAE, correlation and the paired intervals for one slice."""
     y = pred["em_delta"].to_numpy()
@@ -82,10 +98,18 @@ def report(pred: pl.DataFrame, label: str) -> None:
         p = pred[name].to_numpy()
         corr = float(np.corrcoef(p, y)[0, 1]) if p.std() > 0 else float("nan")
         print(f"  {name:9s} MAE {np.abs(p - y).mean():.3f}  r {corr:+.3f}")
-    for a, b in (("model", "revert"), ("model", "zero"), ("net_only", "zero"), ("revert", "zero")):
+    for a, b in (
+        ("model", "revert"),
+        ("model", "zero"),
+        ("net_only", "zero"),
+        ("revert", "zero"),
+        ("counted", "model"),
+    ):
         for cluster in ("season", "team_id"):
             diff, lo, hi = paired_ci(pred, a, b, cluster)
             print(f"  {a} - {b} by {cluster:7s} {diff:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+        lo, hi, p_flip = season_test(pred, a, b)
+        print(f"  {a} - {b} season t [{lo:+.3f}, {hi:+.3f}], sign-flip p {p_flip:.4f}")
 
 
 def played_early(seasons: list[int], league: str, games: int) -> pl.DataFrame:

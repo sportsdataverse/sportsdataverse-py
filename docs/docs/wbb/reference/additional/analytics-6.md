@@ -325,7 +325,9 @@ runs.filter(runs["run_result"] == "champion")
 Women's net transfer talent and the projected change in team strength per team-season.
 
 Delegates to `sportsdataverse.mbb.mbb_transfer_impact.mbb_transfer_impact` with
-`league="womens"`; the method and its out-of-sample check are described there.
+`league="womens"`; the method and its out-of-sample check are described there. The check covers
+only six women's seasons (2021-2026), and the box BPM weights behind the talent were fitted on
+2025-2026, so an earlier season's forecast carries later information.
 
 **Parameters**
 
@@ -343,13 +345,13 @@ One row per Division I (season, team_id): `transfers_in`, `transfers_out`, `tale
 |---|---|---|
 | `season` | Int64 | Season scored, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | ESPN team id of a Division I team, as text; a team with no transfers has a row too. |
-| `transfers_in` | Int64 | Players in their first season for the team whose previous Division I season (wbb_transfer_moves) was elsewhere. |
+| `transfers_in` | Int64 | Players on the team this season whose previous Division I season (wbb_transfer_moves) was with another team. |
 | `transfers_out` | Int64 | Players on the team last season who play for another Division I team this season. A player sitting the season out is not counted. |
 | `talent_in` | Float64 | Sum of the arriving players' talent_points (wbb_transfer_moves): prior-season value in points per 100 possessions of team margin. |
 | `talent_out` | Float64 | Sum of the departed players' talent_points (wbb_transfer_moves), for the players transfers_out counts. |
 | `net_transfer_talent` | Float64 | talent_in minus talent_out, in points per 100 possessions of team margin. |
 | `prior_adj_em` | Float64 | Last season's adjusted efficiency margin (wbb_ratings adj_em) minus the mean of the teams with 10 or more games that season; null for a team not rated then. |
-| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. |
+| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. The box BPM weights behind the talent were fitted on 2025-2026. |
 
 **Raises**
 
@@ -372,7 +374,9 @@ imp.sort("net_transfer_talent", descending=True).head(10)
 Women's Division I transfer moves, read from who played for whom in the box score.
 
 Delegates to `sportsdataverse.mbb.mbb_transfer_impact.mbb_transfer_moves` with
-`league="womens"`, which states the rule for a sat-out year and a first season.
+`league="womens"`, which states the rule for a sat-out year and a first season. The box BPM
+weights behind `talent_points` were fitted on 2025-2026. LIU has its current team id, 112358,
+in every season.
 
 **Parameters**
 
@@ -396,7 +400,7 @@ One row per move side: `season`, `team_id`, `player_id`, `player`, `direction` (
 | `prior_season` | Int64 | The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons. |
 | `prior_min` | Float64 | Minutes the player had for prior_team_id in prior_season. |
 | `prior_box_bpm` | Float64 | The player's box plus-minus for prior_team_id in prior_season (wbb_player_value box_bpm), points per 100 possessions. |
-| `talent_points` | Float64 | The player's worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share of the team's minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement. |
+| `talent_points` | Float64 | The player's worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share of the team's minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement. The box BPM weights were fitted on 2025-2026, so they are later information for an earlier season. |
 
 **Raises**
 
