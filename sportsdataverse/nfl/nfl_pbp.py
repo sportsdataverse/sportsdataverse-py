@@ -503,6 +503,27 @@ def _nfl_parse_recovery_abbrevs(text):
     return [_nfl_norm_abbr(m) for m in _NFL_RECOVERY_RE.findall(text or "")]
 
 
+def _drop_refiled_plays(plays: pl.DataFrame, game_id) -> pl.DataFrame:
+    """Drop the second copies in the three games ESPN filed twice, and add ``_order``, the key that sorts the plays.
+
+    A play's id sorts it, except where ESPN filed a league play only under a number of its own: there the league's
+    number does. Both lists are in ``nfl/data/refiled_plays.json``, built by ``tools/build_nfl_refiled_plays.py``.
+
+    Raises:
+        ValueError: a listed play isn't in the game, so ESPN changed the feed and the list must be rebuilt.
+    """
+    path = _resource_files("sportsdataverse").joinpath("nfl/data/refiled_plays.json")
+    game = json.loads(path.read_text(encoding="utf-8"))["games"].get(str(game_id))
+    plays = plays.with_columns(_order=pl.col("id").cast(pl.Int64))
+    if game is None:
+        return plays
+    order = {int(i): int(f"{game_id}{n}") for i, n in game["order"].items()}
+    gone = {*game["drop"], *order} - set(plays["_order"].to_list())
+    if gone:
+        raise ValueError(f"{game_id}: {len(gone)} plays in {path.name} aren't in the game, e.g. {min(gone)}")
+    return plays.filter(~pl.col("_order").is_in(game["drop"])).with_columns(pl.col("_order").replace(order))
+
+
 def _nfl_parse_penalty_team_side(row):
     """The penalized side from ``"PENALTY on CLV-S.Williams, ..."`` or ``"5 yard penalty on Denver."``."""
     text = row["text"] or ""
@@ -524,6 +545,26 @@ def _nfl_standing_text() -> pl.Expr:
     standing = text.str.replace(r"(?s)^.*REVERSED", "")
     cut_off = (text.str.len_chars() == 256) & (pl.col("end.down") == 1) & ~standing.str.contains("(?i)penalty on")
     return pl.when(cut_off.fill_null(False)).then(text).otherwise(standing)
+
+
+def _nfl_no_play() -> pl.Expr:
+    """Whether a penalty wiped the play out (needs ``season``, ``scoringPlay``, ``orig_play_type``, ``end.down``).
+
+    The league writes "No Play" on a snap that didn't count, and ESPN's box leaves it out. "TOUCHDOWN NULLIFIED by
+    Penalty" alone takes back only the touchdown: the run counts up to the foul (3010170253543, "credited with 9-yard
+    rush"). "No player announced" isn't the marker. On a touchdown ESPN scored, the marker is the try's
+    (4005542932688). Ten texts from September 2012 tell a false start and the snap after it on one row, typed as the
+    snap, which counts (3209100132744).
+    """
+    standing = _nfl_standing_text()
+    marked = standing.str.contains("(?i)penalty") & standing.str.contains(r"(?i)\bno play\b")
+    scored = (pl.col("scoringPlay") == True) & pl.col("orig_play_type").str.contains("Touchdown")  # noqa: E712
+    two_snaps = (
+        (pl.col("season") == 2012)
+        & (pl.col("orig_play_type") != "Penalty")
+        & pl.col("text").str.contains("(?i)false start|delay of game")
+    )
+    return marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)
 
 
 def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
@@ -984,7 +1025,7 @@ def _end_of_game_row() -> pl.Expr:
 
 
 def _repair_espn_period(plays: pl.DataFrame) -> pl.DataFrame:
-    """Sort one game's ESPN plays by id and undo ESPN's out-of-place ``period.number`` (R832-10).
+    """Sort one game's ESPN plays by ``_order`` and undo ESPN's out-of-place ``period.number`` (R832-10).
 
     Before ``ESPN_PERIOD_REPAIR_BEFORE`` ESPN sometimes files a play under a later period than the
     plays on both sides of it while the clock keeps running down across all three (261022011's Q2
@@ -1008,7 +1049,7 @@ def _repair_espn_period(plays: pl.DataFrame) -> pl.DataFrame:
         & ~admin.shift(-1)
     ).fill_null(False)
     return (
-        plays.sort(pl.col("id").cast(pl.Int64), maintain_order=True)
+        plays.sort("_order", maintain_order=True)
         .with_columns(_secs=secs)
         .with_columns(pl.when(out_of_place).then(period.shift(1)).otherwise(period).alias("period.number"))
         .drop("_secs")
@@ -2191,6 +2232,7 @@ class NFLPlayProcess(object):
             )
             .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
             .unnest("clock.mm")
+            .pipe(_drop_refiled_plays, self.gameId)
             .pipe(_repair_espn_period)
             .with_columns(
                 pl.col("clock.minutes").cast(pl.Int32),
@@ -2237,7 +2279,7 @@ class NFLPlayProcess(object):
         )
         # maintain_order: a play repeated under drives.current sorts after its
         # drives.previous copy, so keeping the last copy keeps the fresher one
-        pbp_txt["plays"] = pbp_txt["plays"].sort(by=["id", "start.adj_TimeSecsRem"], maintain_order=True)
+        pbp_txt["plays"] = pbp_txt["plays"].sort(by=["_order", "start.adj_TimeSecsRem"], maintain_order=True)
 
         # drop true duplicates only: the same play id again, or an identical copy
         # (same text and start state) on the next row
@@ -2279,7 +2321,7 @@ class NFLPlayProcess(object):
             )
         )
         pbp_txt["plays"] = pbp_txt["plays"].filter(pl.col("text_dupe") == False)
-        pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", 1)
+        pbp_txt["plays"] = pbp_txt["plays"].drop("_order").with_row_index("game_play_number", 1)
         home_names = tuple(init[f"homeTeam{k}"] for k in ("Abbrev", "Name", "Mascot", "NameAlt"))
         away_names = tuple(init[f"awayTeam{k}"] for k in ("Abbrev", "Name", "Mascot", "NameAlt"))
         timeout_side = pl.col("text").map_elements(
@@ -2625,6 +2667,16 @@ class NFLPlayProcess(object):
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
             )
+            .with_columns(penalty_no_play=_nfl_no_play())
+            .with_columns(
+                # ESPN typed 99% of the wiped-out snaps "Penalty" in 2005-2013 but 46% in 2021-2024, so the rest counted
+                # as carries, attempts, sacks and plays. ``orig_play_type`` keeps ESPN's type. A safety the foul gave
+                # ("enforced in End Zone, SAFETY - No Play") keeps its type: it scored.
+                pl.when(pl.col("penalty_no_play") & ~pl.col("type.text").is_in([*clock_stoppage_vec, "Safety"]))
+                .then(pl.lit("Penalty"))
+                .otherwise(pl.col("type.text"))
+                .alias("type.text"),
+            )
             # ESPN's "Blocked Field Goal" keeps its type: relabeled "Extra Point Missed"
             # it scored as a missed PAT (EPA -0.92) instead of the turnover it is, and
             # the "Blocked Field Goal Touchdown" relabel below never fired.
@@ -2901,7 +2953,7 @@ class NFLPlayProcess(object):
             * id, drive_id, game_id
             * down, ydstogo (distance), game_half, period
         """
-        play_df = play_df.sort(by=["id", "start.adj_TimeSecsRem"])
+        play_df = play_df.sort(by="game_play_number")
 
         play_df = play_df.unique(
             subset=["text", "id", "type.text", "start.down", "sequenceNumber"],
@@ -3780,7 +3832,6 @@ class NFLPlayProcess(object):
         Creates the following columns in play_df:
             * Penalty flag
             * Penalty declined
-            * Penalty no play
             * Penalty off-set
             * Penalty 1st down conversion
             * Penalty in text
@@ -3804,21 +3855,6 @@ class NFLPlayProcess(object):
                 )
                 .then(True)
                 .when((pl.col("text").str.contains("(?i)penalty")).and_(pl.col("text").str.contains("(?i)declined")))
-                .then(True)
-                .otherwise(False),
-                # -- T/F flag conditions penalty_no_play
-                # "nullified by penalty" is the vendor's own wiped-play verdict
-                penalty_no_play=pl.when(
-                    (pl.col("type.text") == "Penalty").and_(
-                        pl.col("text").str.contains("(?i)no play|nullified by penalty"),
-                    ),
-                )
-                .then(True)
-                .when(
-                    (pl.col("text").str.contains("(?i)penalty")).and_(
-                        pl.col("text").str.contains("(?i)no play|nullified by penalty"),
-                    ),
-                )
                 .then(True)
                 .otherwise(False),
                 # -- T/F flag conditions penalty_offset
@@ -3846,7 +3882,7 @@ class NFLPlayProcess(object):
                         pl.col("type.text") != "Penalty",
                         pl.col("text").str.contains("(?i)declined") == False,
                         pl.col("text").str.contains("(?i)off-?set") == False,
-                        pl.col("text").str.contains("(?i)no play") == False,
+                        pl.col("text").str.contains(r"(?i)\bno play\b") == False,
                     ),
                 )
                 .then(True)
@@ -4370,14 +4406,8 @@ class NFLPlayProcess(object):
                         )
                         == False,
                     )
-                    # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
-                    .and_(
-                        (
-                            (pl.col("penalty_no_play") == True)
-                            & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)
-                        )
-                        == False
-                    ),
+                    # a play a penalty wiped out (No Play) is no snap, even one typed "Safety"
+                    .and_(pl.col("penalty_no_play") == False),
                 )
                 .then(True)
                 .otherwise(False),
@@ -7798,6 +7828,12 @@ class NFLPlayProcess(object):
         auto-runs the pipeline first if it hasn't been triggered yet, so
         callers can also invoke it directly on a freshly-instantiated
         processor.
+
+        A play a penalty wiped out ("No Play") isn't a snap: it counts in no
+        carries, attempts, sacks, play totals or per-play rates, as in ESPN's
+        box. nflfastR keeps about a third of those plays in EPA per play, so
+        the rates differ a little from it. The penalty and its EPA still
+        count, in the penalty columns and the EPA totals.
 
         Args:
             play_df (pl.DataFrame): The plays frame produced after the full

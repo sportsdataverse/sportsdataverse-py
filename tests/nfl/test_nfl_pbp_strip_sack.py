@@ -29,9 +29,9 @@ from sportsdataverse.nfl import NFLPlayProcess
 FIX = Path(__file__).parent / "fixtures"
 
 
-def _process(game_id: int) -> pl.DataFrame:
+def _process(game_id: int, drop: str = "") -> pl.DataFrame:
     with gzip.open(FIX / f"summary_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
-        summary = json.load(fh)
+        summary = json.loads(fh.read().replace(drop, "") if drop else fh.read())
     proc = NFLPlayProcess(gameId=game_id)
     proc.espn_nfl_pbp(summary=summary)
     proc.run_processing_pipeline()
@@ -73,13 +73,13 @@ def test_a_strip_sack_the_defense_recovers_is_the_defenses_recovery(atl_ind_2025
         assert row["EPA"] == pytest.approx(gsis_epa, abs=0.15)
 
 
-def test_a_strip_sack_the_offense_recovers_itself_is_not_a_turnover(cle_pit_2025):
+def test_a_strip_sack_the_offense_recovers_itself_is_not_a_turnover():
     """ESPN types this own recovery 80 as well; possession comes from the feed, not the type.
 
     nflfastR ``epa`` for GSIS play 2288 is +0.77 -- CLE was sacked at CLV 20 and
-    recovered at CLV 30, a net gain.
+    recovered at CLV 30, a net gain. A foul wiped the snap out; it's read here as if it had stood.
     """
-    row = _row(cle_pit_2025, 4017727482288)
+    row = _row(_process(401772748, drop=", 4 yards, enforced at CLV 27 - No Play"), 4017727482288)
     assert row["orig_play_type"] == "Sack Opp Fumble Recovery"
     assert row["type.text"] == "Fumble Recovery (Own)"
     assert row["turnover_vec"] is False
