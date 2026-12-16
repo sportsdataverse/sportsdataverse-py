@@ -88,8 +88,8 @@ one row per matched player, carrying `espn_team_id` / `fox_team_id` provenance p
 
 | col_name | type | description |
 |---|---|---|
-| `espn_team_id` | Int64 |  |
-| `fox_team_id` | String |  |
+| `espn_team_id` | Int64 | ESPN team id of the roster the player was matched on (e.g., 194), carried as provenance for the ESPN<->Fox team pair. |
+| `fox_team_id` | String | Fox Sports team id paired with the ESPN team for the roster crosswalk, stored as text. |
 | `person_key` | String | Normalized player-name join key: 'Last, First' flipped, lowercased, ASCII-folded, punctuation stripped and runs of initials merged, so 'C.J.' and 'CJ' both give 'cj' (e.g. 'josh brown'). |
 | `espn_athlete_id` | Int64 |  |
 | `fox_athlete_id` | String |  |
@@ -97,7 +97,7 @@ one row per matched player, carrying `espn_team_id` / `fox_team_id` provenance p
 | `name` | String | Position name (e.g. `Quarterback`). |
 | `espn_jersey` | String |  |
 | `fox_jersey` | String |  |
-| `espn_position` | String |  |
+| `espn_position` | String | Position abbreviation from the ESPN roster (e.g., 'QB'); null when the player is not on the ESPN roster. |
 | `fox_position` | String | Position abbreviation from the Fox Sports roster (e.g. 'QB', 'OL', 'DB'); null when the player has no Fox roster match or Fox lists no position. |
 | `yahoo_position` | String | Present but unpopulated in the published data (all null): the asset is built with providers=('espn', 'fox'), so no Yahoo positions are joined. |
 | `match_method` | String | Combination of matched sources, e.g. "fox+bart" / "fox_only" / "bart_only" / "espn_only". |

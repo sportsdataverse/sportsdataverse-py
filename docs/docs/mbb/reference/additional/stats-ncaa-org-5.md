@@ -1,10 +1,431 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup"
-sidebar_label: "stats.ncaa.org: select_matching–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup"
+sidebar_label: "stats.ncaa.org: remove_diacritics–validate_lineup"
 sidebar_position: 8
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup
+
+### remove_diacritics {#remove_diacritics}
+
+`remove_diacritics(fragment: 'str') -> 'str'`
+
+Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"`
+
+(NFD normalization then removal of the
+combining-diacritical-marks block).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `fragment` | `str` |  | Any string (a full player name or a name fragment). |
+
+**Returns**
+
+The string with combining marks removed.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_stints import remove_diacritics
+print(remove_diacritics("Dorka Juhász"))  # "Dorka Juhasz"
+```
+
+### remove_html_encoding {#remove_html_encoding}
+
+`remove_html_encoding(html_str: 'str') -> 'str'`
+
+Undo a handful of literal HTML entity escapes (``ExtractorUtils
+
+.remove_html_encoding`). **Scope
+addition** -- the first consumer is
+`mbb_ncaa_shot_parser.parse_shot_html` (the `player` name / shooting
+team name extracted from an SVG shot's `<title>` text).
+
+In practice bs4/lxml already decode standard HTML entities (`&#39;`,
+`&quot;`, `&amp;``) while parsing text nodes, so this is usually a
+no-op by the time it runs on already-parsed text -- ported anyway for
+exact behavioral parity with any double-escaped input the upstream
+Scala guards against (JSoup has the same auto-decoding behavior, so the
+Scala original is equally a defensive no-op in the common case).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `html_str` | `str` |  | Any string, typically already-parsed element text. |
+
+**Returns**
+
+`html_str` with `&#39;`/`&quot;`/`&amp;` replaced by their literal characters, only if `"&"` appears at all (short-circuit matching the Scala's `if (html_str.indexOf("&") >= 0)` guard).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_stints import remove_html_encoding
+remove_html_encoding("De&#39;Shayne")  # "De'Shayne"
+remove_html_encoding("Plain Name")  # "Plain Name" (unchanged)
+```
+
+### reorder_and_reverse {#reorder_and_reverse}
+
+`reorder_and_reverse(reversed_partial_events: 'Iterable[PlayByPlayEvent]') -> 'list[PlayByPlayEvent]'`
+
+Orders same-minute play-by-play events so subs never enclose the plays
+
+they logically precede/follow.
+
+Groups consecutive events sharing the same `min` into a block (the
+input arrives in descending/reverse-chronological order, so blocks are
+discovered and internally accumulated in reverse too), then -- for any
+block containing a sub -- reorders it via `inner_sort`: events
+referencing a subbed-OUT player (or scoring no higher than the sub) land
+in a pre-sub group, the subs themselves come next (in ascending-score
+order), and events referencing a subbed-IN player (or scoring higher
+than the sub) land in a trailing post-sub group. Free-throw attempts
+sharing the sub's inferred "direction" (team vs. opponent, inferred from
+the nearest preceding shot/FT/foul) are pulled into the pre-sub group
+unless the shooter is one of the players being subbed in. Blocks with no
+sub are returned unchanged apart from the initial score-based sort.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `reversed_partial_events` | `Iterable[PlayByPlayEvent]` |  | Events for one lineup event, in reverse-chronological (descending-time) order -- the natural order encountered walking play-by-play text bottom-up. |
+
+**Returns**
+
+The same events, forward-chronological (ascending time), with each same-minute block internally reordered so no sub encloses a play it logically shouldn't.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_models import Score
+from sportsdataverse.mbb.mbb_ncaa_stints import (
+    OtherTeamEvent,
+    SubInEvent,
+    reorder_and_reverse,
+)
+events = [
+    SubInEvent(0.4, Score(0, 0), "player1"),
+    OtherTeamEvent(0.4, Score(0, 0), "rebound"),
+]
+reorder_and_reverse(events)
+# [OtherTeamEvent(...), SubInEvent(...)]
+```
+
+### reset_config {#reset_config}
+
+`reset_config() -> 'NcaaFetchConfig'`
+
+Reset the active config to its env-var-derived defaults.
+
+**Returns**
+
+The live singleton, now holding the env-var-derived defaults again.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_fetch import update_config, reset_config
+update_config(timeout=5)
+reset_config()
+```
+
+### resolve_possessions {#resolve_possessions}
+
+`resolve_possessions(possessions: 'pl.DataFrame', xwalk: 'pl.DataFrame', *, non_di: "Literal['drop', 'pool']" = 'drop') -> 'pl.DataFrame'`
+
+Attach a `player_id` to each of the ten on-floor slots.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Published `ncaa_{lg}_possessions` frame, carrying `home`/`away` and `home_1..5`/`away_1..5`. |
+| `xwalk` | `DataFrame` |  | Output of `build_player_xwalk`. |
+| `non_di` | `Literal['drop', 'pool']` | `'drop'` | How to treat possessions involving a team with no roster. `"drop"` (default, conservative) discards them; `"pool"` rewrites the team to `NON_DI_TEAM` so the D-I side keeps its minutes. |
+
+**Returns**
+
+`possessions` plus ten `{slot}_id` columns. `TEAM` slots and unresolved players carry a null id -- an explicit "not a rated player" that the design-matrix build must skip, never impute.
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `home` | String | Home. |
+| `away` | String | Away record. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `poss_num` | Int64 | Sequential possession number within the game. |
+| `poss_team` | String | Name of the team in possession. |
+| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `away_score` | Int64 | Away team score at the time of the play. |
+| `pts` | Int64 | Points scored. |
+| `is_assisted` | Int64 | Count of the possession's events that carry an assisting second player (0, 1, rarely 2) -- a count, not a flag, kept from the R source for parity. |
+| `is_transition` | Int64 | 1 for transition possessions, else 0. |
+| `is_garbage_time` | Int64 | 1 for possessions in garbage time under the score-margin and clock rule, else 0. |
+| `start_event_type` | String | Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket), not the possession's own first event. |
+| `first_shot_time` | Int64 | Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot. |
+| `first_shot_type` | String | stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot. |
+| `last_event_time` | Int64 | Seconds into the possession (poss_length) at its final event. |
+| `last_event_type` | String | Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound). |
+| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
+| `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
+| `home_espn_team_id` | String | ESPN home team id (NA for bart-only rows). |
+| `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
+| `away_espn_team_id` | String | ESPN away team id (NA for bart-only rows). |
+| `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
+| `poss_team_espn_team_id` | String | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
+| `home_1_player_id` | String | stats.ncaa.org player identifier for the home slot-1 on-floor player. |
+| `home_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player. |
+| `home_2_player_id` | String | stats.ncaa.org player identifier for the home slot-2 on-floor player. |
+| `home_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player. |
+| `home_3_player_id` | String | stats.ncaa.org player identifier for the home slot-3 on-floor player. |
+| `home_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player. |
+| `home_4_player_id` | String | stats.ncaa.org player identifier for the home slot-4 on-floor player. |
+| `home_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player. |
+| `home_5_player_id` | String | stats.ncaa.org player identifier for the home slot-5 on-floor player. |
+| `home_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player. |
+| `away_1_player_id` | String | stats.ncaa.org player identifier for the away slot-1 on-floor player. |
+| `away_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player. |
+| `away_2_player_id` | String | stats.ncaa.org player identifier for the away slot-2 on-floor player. |
+| `away_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player. |
+| `away_3_player_id` | String | stats.ncaa.org player identifier for the away slot-3 on-floor player. |
+| `away_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player. |
+| `away_4_player_id` | String | stats.ncaa.org player identifier for the away slot-4 on-floor player. |
+| `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
+| `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
+| `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
+| `espn_game_id` | String | ESPN game id (NA for bart-only rows). |
+| `season` | Int64 | Season year. |
+| `home_1_id` | String | Resolved player_id of the home slot-1 player; null for a TEAM slot or an unresolved name. |
+| `home_2_id` | String | Resolved player_id of the home slot-2 player; null for a TEAM slot or an unresolved name. |
+| `home_3_id` | String | Resolved player_id of the home slot-3 player; null for a TEAM slot or an unresolved name. |
+| `home_4_id` | String | Resolved player_id of the home slot-4 player; null for a TEAM slot or an unresolved name. |
+| `home_5_id` | String | Resolved player_id of the home slot-5 player; null for a TEAM slot or an unresolved name. |
+| `away_1_id` | String | Resolved player_id of the away slot-1 player; null for a TEAM slot or an unresolved name. |
+| `away_2_id` | String | Resolved player_id of the away slot-2 player; null for a TEAM slot or an unresolved name. |
+| `away_3_id` | String | Resolved player_id of the away slot-3 player; null for a TEAM slot or an unresolved name. |
+| `away_4_id` | String | Resolved player_id of the away slot-4 player; null for a TEAM slot or an unresolved name. |
+| `away_5_id` | String | Resolved player_id of the away slot-5 player; null for a TEAM slot or an unresolved name. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `non_di` is not `"drop"` or `"pool"`. |
+
+### right_kind_of_shot {#right_kind_of_shot}
+
+`right_kind_of_shot(shot: 'ShotEvent', pbp_event: 'MiscGameEvent', strict: 'bool') -> 'bool'`
+
+Whether `pbp_event`'s shot type is compatible with `shot`'s
+
+distance and make/miss (`ShotEnrichmentUtils.right_kind_of_shot`).
+
+The distance-in-the-data is approximate, so exact 2-vs-3 discrimination is
+impossible; this only rules out the *obvious* mismatches (a clearly-short
+shot matched to a 3, or vice versa) and always requires make/miss
+agreement.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shot` | `ShotEvent` |  | The shot being enriched (`pts`/`dist` read). |
+| `pbp_event` | `MiscGameEvent` |  | The candidate play-by-play event. |
+| `strict` | `bool` |  | If `True`, also apply the distance gate; if `False`, only the make/miss agreement is required. |
+
+**Returns**
+
+`True` if the event could plausibly be this shot.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_pbp_glue import right_kind_of_shot
+right_kind_of_shot(shot, pbp_event, strict=True)
+```
+
+### run_iterative_adjustment_with_hca {#run_iterative_adjustment_with_hca}
+
+`run_iterative_adjustment_with_hca(teams: 'Sequence[TeamDetail]', team_by_name: 'dict[str, TeamDetail]', fields: 'Sequence[str]', league_averages: 'LeagueAverages', poss_splits: 'dict[str, PossessionSplits]', *, max_iterations: 'int' = 100, tolerance: 'float' = 1e-06) -> 'IterationResult'`
+
+Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`).
+
+Each iteration (Jacobi -- all teams read the *previous* iteration's
+adjustments, then commit together):
+
+1. Per team/field, adjust every game
+   `adj_game = raw_game * (league / (opp_adj +/- hca))` and take the
+   weighted mean; a field with no valid games keeps its current value.
+2. Re-estimate per-field HCA from home/away possession-imbalance residuals
+   `hca = sum((raw - pred) * |imbalance|) / sum(|imbalance|)` over teams
+   with `|imbalance| >= IMBALANCE_MIN`.
+
+Stops when the max per-team/field change drops below `tolerance` or after
+`max_iterations` sweeps (the HCA re-estimate still runs on the final
+sweep). The cross-guard on the per-game branch, the asymmetric residual
+prediction, and the cross-named opponent strengths are all preserved -- see
+the module docstring's landmine list.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `teams` | `Sequence[TeamDetail]` |  | The teams to solve over. |
+| `team_by_name` | `dict[str, TeamDetail]` |  | `{team_name: team_detail}` for opponent lookup. |
+| `fields` | `Sequence[str]` |  | The stat fields to solve. |
+| `league_averages` | `LeagueAverages` |  | Output of `compute_league_averages_from_per_game`. |
+| `poss_splits` | `dict[str, PossessionSplits]` |  | `{team_name:` `PossessionSplits` `}`. |
+| `max_iterations` | `int` | `100` | Iteration cap (default `MAX_ITERATIONS`; pin to `1` to inspect a single sweep). |
+| `tolerance` | `float` | `1e-06` | Convergence tolerance (default `TOLERANCE`). |
+
+**Returns**
+
+An `IterationResult` (`adj_values`, `hca_per_field`).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_strength import (
+    STRENGTH_ADJUSTED_FIELDS,
+    compute_league_averages_from_per_game,
+    compute_possession_splits,
+    run_iterative_adjustment_with_hca,
+)
+
+by_name = {t["team_name"]: t for t in teams}
+league = compute_league_averages_from_per_game(teams)
+splits = {t["team_name"]: compute_possession_splits(t) for t in teams}
+result = run_iterative_adjustment_with_hca(
+    teams, by_name, STRENGTH_ADJUSTED_FIELDS, league, splits,
+)
+print(result.hca_per_field["3p"]["hca_off"])
+```
+
+### same_school {#same_school}
+
+`same_school(a: 'str', b: 'str') -> 'bool'`
+
+Whether two team-name spellings denote the same school.
+
+Exact match, or both names inside one `team_name_equivalents` class.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `a` | `str` |  | One team-name spelling. |
+| `b` | `str` |  | The other team-name spelling. |
+
+**Returns**
+
+`True` if the two names refer to the same school.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_data_quality import same_school
+same_school("New Orleans", "LSU New Orleans")  # True
+same_school("Miami (FL)", "Miami (OH)")        # False
+```
+
+### season_slice {#season_slice}
+
+`season_slice(players: 'pl.DataFrame', stints: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Cut a POOLED fit's players back to ONE season's participants and exposure.
+
+A fit pooled over seasons `t-2 .. t` rates everyone who played in any of
+them, and its `off_poss` / `def_poss` are three-season sums. A per-season
+published asset must be neither: this inner-joins the players to the
+exposure of `stints` (the TARGET season alone), which in one step drops
+everyone who did not play that season and restores the season's own
+possession counts. Every other column -- coefficients and standard errors,
+which are properties of the pooled fit -- is carried through untouched.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `players` | `DataFrame` |  | First element of a `solve_rapm_league` return. |
+| `stints` | `DataFrame` |  | The TARGET season's stints only (`aggregate_stints` output), NOT the pooled design. |
+
+**Returns**
+
+`players` restricted to the season's participants, with `off_poss` / `def_poss` recomputed from `stints`.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | Unique player identifier. |
+| `orapm` | Float64 | Offensive regularized adjusted plus-minus: points contributed per 100 possessions on offense, adjusted for the other 9 players on the floor. |
+| `drapm` | Float64 | Defensive regularized adjusted plus-minus: points prevented per 100 possessions on defense (higher is better defense), adjusted for the other 9 players on the floor. |
+| `rapm_net` | Float64 | Net RAPM (orapm plus drapm): overall point contribution per 100 possessions. Verified against live data: rapm_net == orapm + drapm exactly. |
+| `off_poss` | Int64 | Offensive possessions the player was on court for; the regression weight behind orapm. |
+| `def_poss` | Int64 | Defensive possessions the player was on court for; the regression weight behind drapm. |
+| `orapm_se` | Float64 | Posterior standard error of orapm (per 100 possessions) from the ridge fit. |
+| `drapm_se` | Float64 | Posterior standard error of drapm (per 100 possessions) from the ridge fit. |
+| `rapm_net_se` | Float64 | Posterior standard error of rapm_net (per 100 possessions) from the ridge fit. |
+| `orapm_se_sampling` | Float64 | Frequentist (sandwich) standard error of the shrunk orapm estimate -- its refit-to-refit repeatability, not an interval for the true effect (see orapm_se); near 0 for a player the ridge holds at zero. |
+| `drapm_se_sampling` | Float64 | Frequentist (sandwich) standard error of the shrunk drapm estimate -- its refit-to-refit repeatability, not an interval for the true effect (see drapm_se); near 0 for a player the ridge holds at zero. |
+| `rapm_net_se_sampling` | Float64 | Frequentist (sandwich) standard error of the shrunk rapm_net estimate -- its refit-to-refit repeatability, not an interval for the true effect (see rapm_net_se); near 0 for a player the ridge holds at zero. |
+
+**Example**
+
+```python
+pooled = stack_seasons({2023: s23, 2024: s24}, 2024, 0.5)
+players, info = solve_rapm_league(pooled)
+season_2024 = season_slice(players, s24)
+```
+
+### select_contains {#select_contains}
+
+`select_contains(root: 'Tag', selector: 'str', text: 'str') -> 'list[Tag]'`
+
+JSoup `root.select(sel + ":contains(text)")`: candidates whose full
+
+text (own + every descendant's) case-insensitively CONTAINS `text` as
+a plain substring -- **not** a regex (see the module
+docstring's "Critical divergence" note).
+
+JSoup's `:contains()` is documented case-insensitive substring
+containment; soupsieve's `:-soup-contains()` (the non-deprecated
+spelling of its `:contains()`) is case-SENSITIVE, with no
+case-insensitive variant of its own. Reproducing JSoup's actual
+semantics therefore needs this helper rather than `:-soup-contains()`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `root` | `Tag` |  | The element to search within. |
+| `selector` | `str` |  | A plain (soupsieve-legal) CSS selector for the structural part of the match (everything before `:contains`). |
+| `text` | `str` |  | The plain substring each candidate's collapsed text must case-insensitively contain. |
+
+**Returns**
+
+Every `selector` match whose `jsoup_text` case-insensitively contains `text`, in document order.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_html import parse_html, select_contains
+soup = parse_html("<td>game date:</td><td>Location:</td>")
+select_contains(soup, "td", "Game Date:")  # [<td>game date:</td>]
+```
 
 ### select_matching {#select_matching}
 

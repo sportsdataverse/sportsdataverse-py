@@ -1,5 +1,7 @@
 """Unit tests for the NFL closed-form pregame market module (Phase 2)."""
 
+from pathlib import Path
+
 import polars as pl
 import pytest
 from scipy.stats import norm
@@ -115,3 +117,56 @@ def test_predict_games_missing_team_yields_null_not_nan():
     row = out.row(0, named=True)
     assert row["exp_margin"] is None
     assert row["home_win_prob"] is None  # null, not NaN
+
+
+# --- the package schedules, as they come (real 2024 slices: tests/nfl/fixtures/record_market_schedules.py) ---
+MARKET_FIX = Path(__file__).resolve().parent / "fixtures" / "market_schedules"
+
+
+def _pair_margins(preds: pl.DataFrame, games: pl.DataFrame, home: str, away: str) -> dict:
+    keyed = preds.join(games.select("game_id", home, away).with_columns(pl.col("game_id").cast(pl.Utf8)), on="game_id")
+    return {(h, a): m for h, a, m in keyed.select(home, away, "exp_margin").iter_rows()}
+
+
+def test_the_package_schedules_predict_as_they_come():
+    """load_nfl_schedule (home_team/location) and espn_nfl_schedule (Int64 ids, LAR/WSH) both predict, identically."""
+    ratings = pl.read_parquet(MARKET_FIX / "ratings_2024.parquet")
+    nflverse = pl.read_parquet(MARKET_FIX / "nflverse_schedule_2024.parquet")
+    espn = pl.read_parquet(MARKET_FIX / "espn_schedule_2024.parquet")
+    assert espn.schema["home_id"] == pl.Int64  # the dtype the old join assert refused
+
+    a = nfl_predict_games(nflverse, ratings)
+    b = nfl_predict_games(espn, ratings)
+    assert a.height == nflverse.height and a["exp_margin"].null_count() == 0
+    pro_bowl = b.filter(pl.col("home_team_id") == "AFC")
+    assert pro_bowl.height == 1 and pro_bowl["exp_margin"].null_count() == 1  # no rating: null, not a guess
+    assert b.filter(pl.col("home_team_id") != "AFC")["exp_margin"].null_count() == 0
+    assert {"LA", "WAS"} <= set(b["home_team_id"]) | set(b["away_team_id"])
+
+    by_teams = _pair_margins(a, nflverse, "home_team", "away_team")
+    espn_named = b.filter(pl.col("home_team_id") != "AFC").select("home_team_id", "away_team_id", "exp_margin")
+    assert len(by_teams) == espn_named.height == 16
+    for h, aw, m in espn_named.iter_rows():
+        assert m == pytest.approx(by_teams[(h, aw)], abs=1e-12)
+
+
+def test_a_relocated_team_keeps_its_rating():
+    """nflverse's 2015 schedule says OAK / SD / STL; its play-by-play, and so the ratings, says LV / LAC / LA."""
+    ratings = pl.read_parquet(MARKET_FIX / "ratings_2024.parquet")
+    for home, away, rated in (("OAK", "SD", ("LV", "LAC")), ("STL", "WAS", ("LA", "WAS"))):
+        row = {"game_id": ["g"], "home_team": [home], "away_team": [away], "location": ["Home"]}
+        out = nfl_predict_games(pl.DataFrame(row), ratings)
+        assert (out["home_team_id"][0], out["away_team_id"][0]) == rated
+        assert out["exp_margin"].null_count() == 0
+        as_ids = pl.DataFrame(row).rename({"home_team": "home_team_id", "away_team": "away_team_id"})
+        assert nfl_predict_games(as_ids, ratings)["exp_margin"].equals(out["exp_margin"])
+
+
+def test_ratings_keyed_on_other_names_still_join():
+    """A name the ratings carry is not mapped away from them (ESPN's LAR / WSH on both sides)."""
+    ratings = pl.read_parquet(MARKET_FIX / "ratings_2024.parquet").with_columns(
+        pl.col("team_id").replace({"LA": "LAR", "WAS": "WSH"})
+    )
+    row = {"game_id": ["g"], "home_team_id": ["LAR"], "away_team_id": ["WSH"], "neutral_site": [False]}
+    out = nfl_predict_games(pl.DataFrame(row), ratings)
+    assert out["home_team_id"].to_list() == ["LAR"] and out["exp_margin"].null_count() == 0

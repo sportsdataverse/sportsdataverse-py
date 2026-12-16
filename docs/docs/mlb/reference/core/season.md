@@ -1127,13 +1127,13 @@ Season power index.
 | col_name | type | description |
 |---|---|---|
 | `last_updated` | String | Last-updated timestamp. |
-| `max_game_date` | String |  |
-| `run_cutoff_date` | String |  |
-| `run_date_time_key` | Int64 |  |
+| `max_game_date` | String | Timestamp of the latest game included in this power-index run, as an ISO-8601 UTC string (e.g., "2024-06-18T05:51Z"). |
+| `run_cutoff_date` | String | Cutoff timestamp for the data feeding this power-index model run, as an ISO-8601 UTC string (e.g., "2024-06-21T10:00Z"). |
+| `run_date_time_key` | Int64 | Numeric key identifying the model run, formatted as YYYYMMDDHHMMSS digits (e.g., 20240621222237). |
 | `season` | Int64 | Season year. |
 | `season_type` | Int64 | Season-type id. |
 | `stats` | String |  |
-| `league_$ref` | String |  |
+| `league_$ref` | String | URL of the ESPN Core API league resource for the league this power-index row belongs to. |
 | `team_$ref` | String | URL of the ESPN Core API team resource for the team this power-index row describes. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |

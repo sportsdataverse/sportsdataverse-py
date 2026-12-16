@@ -28,7 +28,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `team` | String | Team-side label or team identifier. |
-| `stat_group` | String |  |
+| `stat_group` | String | Label from the first header cell of the Fox boxscore table the row came from, naming the stat group of that table. It is the same for every player-stat row parsed from that table. |
 | `player` | String | Player name. |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |
 | `stat` | String | Stat. |
@@ -428,8 +428,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `period` | String | Period of the game (1-4 quarters; 5+ for OT). |
-| `left_team` | String |  |
-| `right_team` | String |  |
+| `left_team` | String | Abbreviation of the team shown in the left column of Fox's play-by-play layout. It is taken from the period group, so every play in a period carries the same value. |
+| `right_team` | String | Abbreviation of the team shown in the right column of Fox's play-by-play layout. It is taken from the period group, so every play in a period carries the same value. |
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
@@ -639,7 +639,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `position_group` | String |  |
+| `position_group` | String | Label of the roster group the player is listed under, taken from the group's title or, when the title is missing, from the first header cell of that group's table (e.g., a position grouping). |
 | `player` | String | Player name. |
 | `pos` | String | Position. |
 | `age` | String | Player age (in years). |
@@ -678,7 +678,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | Unique team identifier. |
 | `category` | String | Category label. |
 | `stat` | String | Stat. |
-| `stat_abbreviation` | String |  |
+| `stat_abbreviation` | String | Short abbreviation of the statistic the leader is ranked in, such as a points or rebounds abbreviation, as given by the provider. |
 | `player` | String | Player name. |
 | `value` | String | Numeric or string value field. |
 

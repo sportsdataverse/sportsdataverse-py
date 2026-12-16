@@ -6,6 +6,83 @@ description: "NBA — additional Python functions — Models and calculators: te
 ---
 # NBA — additional Python functions — Models and calculators: team_second–wp_variants
 
+### team_second_chance_box {#team_second_chance_box}
+
+`team_second_chance_box(pbp: 'pl.DataFrame', *, league: 'str | None' = None) -> 'pl.DataFrame'`
+
+Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game).
+
+As the module docstring defines them; `sc_pts` is the basketball game story's `second_chance_points`.
+Join it to the team box on `game_id` and `team_id` (both Int32, as the releases carry them). Rows without
+a `game_id` are dropped with a UserWarning.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema, one or many games; see `second_chance_plays` (plus `athlete_id_2` for `sc_ast`'s passer test, read when present). |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+
+**Returns**
+
+Two rows per game with a play that names an offense (an empty frame with these columns otherwise): |col_name |type |description | |:-------------------|:-------|:-----------------------------------------------------------------| |game_id |Int32 |ESPN game id. | |team_id |Int32 |ESPN team id. | |opp_team_id |Int32 |The opponent's ESPN team id. | |sc_poss |Int64 |Possessions with an offensive rebound (`team_game_splits`' `second_chance_poss`). | |sc_fga |Int64 |Second-chance field-goal attempts (a missed end-of-period heave left out). | |sc_fgm |Int64 |Second-chance field goals made. | |sc_fg3a |Int64 |Second-chance three-point attempts. | |sc_fg3m |Int64 |Second-chance threes made. | |sc_fta |Int64 |Second-chance free-throw attempts (technical free throws included). | |sc_ftm |Int64 |Second-chance free throws made. | |sc_fg_pts |Int64 |`2 * sc_fgm + sc_fg3m`. | |sc_ft_pts |Int64 |`sc_ftm`. | |sc_pts |Int64 |Second-chance points from the running score (the game story's `second_chance_points`). | |sc_ast |Int64 |Assisted second-chance field goals. | |sc_pts_unattributed |Int64 |`sc_pts - sc_fg_pts - sc_ft_pts`: 0 unless the feed's score and its plays disagree. | |sc_fg_pct |Float64 |`sc_fgm / sc_fga` (null without an attempt). | |sc_fg3_pct |Float64 |`sc_fg3m / sc_fg3a`. | |sc_ft_pct |Float64 |`sc_ftm / sc_fta`. | |sc_ppp |Float64 |`sc_pts / sc_poss`. | |opp_sc_poss |Int64 |The opponent's `sc_poss` (and `opp_sc_fga` ... `opp_sc_ast` likewise for every count above but `sc_pts_unattributed`). | |opp_sc_fg_pct |Float64 |The opponent's `sc_fg_pct`. | |opp_sc_ppp |Float64 |The opponent's `sc_ppp`. |
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | ESPN game id, the join key to the play-by-play and box-score frames (Int32, as the releases carry it). |
+| `team_id` | Int64 | ESPN team id, the join key to the team box score (Int32). |
+| `opp_team_id` | Int64 | The opponent's team_id. |
+| `sc_poss` | Int64 | Possessions with an offensive rebound (equals team_game_splits' second_chance_poss). |
+| `sc_fga` | Int64 | Second-chance field-goal attempts: the offense's attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out). |
+| `sc_fgm` | Int64 | Second-chance field goals made. |
+| `sc_fg3a` | Int64 | Second-chance three-point attempts. |
+| `sc_fg3m` | Int64 | Second-chance threes made. |
+| `sc_fta` | Int64 | Second-chance free-throw attempts (the offense's technical free throws in the window included). |
+| `sc_ftm` | Int64 | Second-chance free throws made. |
+| `sc_fg_pts` | Int64 | Second-chance field-goal points: 2 * sc_fgm + sc_fg3m. |
+| `sc_ft_pts` | Int64 | Second-chance free-throw points: sc_ftm. |
+| `sc_pts` | Int64 | Second-chance points from the running score: the rise of the offense's highest score so far on each play after its first offensive rebound, to the end of the possession. The basketball game story's second_chance_points. |
+| `sc_ast` | Int64 | Assisted second-chance field goals (the make's text credits an assist and names the passer, athlete_id_2); a player's are the passes the player made. |
+| `sc_pts_unattributed` | Int64 | sc_pts - sc_fg_pts - sc_ft_pts: 0 unless the feed's running score and its plays disagree (a stale or corrected score row). |
+| `sc_fg_pct` | Float64 | sc_fgm / sc_fga; null without an attempt. |
+| `sc_fg3_pct` | Float64 | sc_fg3m / sc_fg3a; null without an attempt. |
+| `sc_ft_pct` | Float64 | sc_ftm / sc_fta; null without an attempt. |
+| `sc_ppp` | Float64 | Second-chance points per second-chance possession, sc_pts / sc_poss; null without one. |
+| `opp_sc_poss` | Int64 | The opponent's sc_poss. |
+| `opp_sc_fga` | Int64 | The opponent's sc_fga. |
+| `opp_sc_fgm` | Int64 | The opponent's sc_fgm. |
+| `opp_sc_fg3a` | Int64 | The opponent's sc_fg3a. |
+| `opp_sc_fg3m` | Int64 | The opponent's sc_fg3m. |
+| `opp_sc_fta` | Int64 | The opponent's sc_fta. |
+| `opp_sc_ftm` | Int64 | The opponent's sc_ftm. |
+| `opp_sc_fg_pts` | Int64 | The opponent's sc_fg_pts. |
+| `opp_sc_ft_pts` | Int64 | The opponent's sc_ft_pts. |
+| `opp_sc_pts` | Int64 | The opponent's sc_pts. |
+| `opp_sc_ast` | Int64 | The opponent's sc_ast. |
+| `opp_sc_fg_pct` | Float64 | The opponent's sc_fg_pct. |
+| `opp_sc_ppp` | Float64 | The opponent's sc_ppp. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the league is unknown. |
+| `polars.exceptions.ColumnNotFoundError` | If a column the count reads is missing. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_loaders import load_nba_pbp, load_nba_team_boxscore
+from sportsdataverse.nba.nba_second_chance import team_second_chance_box
+sc = team_second_chance_box(load_nba_pbp([2025]))
+load_nba_team_boxscore([2025]).join(sc, on=["game_id", "team_id"], how="left")
+
+# Women's college, second-chance points allowed
+
+from sportsdataverse.wbb.wbb_loaders import load_wbb_pbp
+team_second_chance_box(load_wbb_pbp([2025]), league="wbb").select("team_id", "opp_sc_pts")
+```
+
 ### team_second_chance_season {#team_second_chance_season}
 
 `team_second_chance_season(team_box: 'pl.DataFrame') -> 'pl.DataFrame'`

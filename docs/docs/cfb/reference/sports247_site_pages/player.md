@@ -31,11 +31,11 @@ Player detail (identity + primary-sport rating/ranks).
 | `weight` | Float64 | Listed weight (lbs). |
 | `bio` | String | Player biography text authored on 247Sports. |
 | `scout_evaluation` | String | 247Sports scouting evaluation text for the player. |
-| `birthdate` | String |  |
+| `birthdate` | String | Player's date of birth as a date-time string in M/D/YYYY h:mm:ss AM/PM form, with the time portion set to midnight. |
 | `modified_user` | String | 247Sports user who last modified the player record. |
 | `modified_date` | String | Date the player record was last modified. |
 | `cbs_key` | Int64 | Cross-reference key into the CBS Sports id space. |
-| `url` | String |  |
+| `url` | String | Canonical URL of the player's profile page on 247sports.com, built from the name slug and player key (e.g., "https://247sports.com/player/jason-marshall-jr-46051367/"). |
 | `last_recruitment_player_institution` | Int64 | Nested player-institution record from the player's most recent recruitment (stringified). |
 | `current_player_institution` | Int64 | FK -> PlayerInstitution (current school). |
 | `twitter_contact` | Int64 | Nested 247Sports contact record for the player's Twitter/X account (stringified). |
@@ -412,11 +412,11 @@ Player name search.
 | `weight` | Float64 | Listed weight (lbs). |
 | `bio` | String | Player biography text authored on 247Sports. |
 | `scout_evaluation` | String | 247Sports scouting evaluation text for the player. |
-| `birthdate` | String |  |
+| `birthdate` | String | Player's date of birth as a date-time string in M/D/YYYY h:mm:ss AM/PM form, with the time portion set to midnight. |
 | `modified_user` | String | 247Sports user who last modified the player record. |
 | `modified_date` | String | Date the player record was last modified. |
 | `cbs_key` | Int64 | Cross-reference key into the CBS Sports id space. |
-| `url` | String |  |
+| `url` | String | Canonical URL of the player's profile page on 247sports.com, built from the name slug and player key (e.g., "https://247sports.com/player/jason-marshall-jr-46051367/"). |
 | `last_recruitment_player_institution` | Int64 | Nested player-institution record from the player's most recent recruitment (stringified). |
 | `current_player_institution` | Int64 | FK -> PlayerInstitution (current school). |
 | `twitter_contact` | Int64 | Nested 247Sports contact record for the player's Twitter/X account (stringified). |

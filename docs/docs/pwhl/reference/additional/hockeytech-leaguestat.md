@@ -340,7 +340,7 @@ One row per event (shot, goal, penalty, faceoff, hit, goalie change ...): `game_
 | `player_name_last` | String | Primary player last name. |
 | `player_position` | String | Primary player position. |
 | `goal` | Boolean | Flag for whether the event was a goal. |
-| `is_goal_twin` | Boolean |  |
+| `is_goal_twin` | Boolean | True on the duplicate shot row the feed emits alongside a goal row; twin shot rows count toward boxscore shots-on-goal totals, and dropping them gives a deduplicated event stream. |
 | `goalie_id` | Int64 | Goalie identifier on the play. |
 | `goalie_first` | String | Goalie first name. |
 | `goalie_last` | String | Goalie last name. |
@@ -967,7 +967,7 @@ One row per game in the window, as the feed ships it (`id` and the `*_id` column
 | `period` | String | Period number. |
 | `period_name_short` | String | Abbreviated name of the current or final game period (e.g., "3rd", "OT"). |
 | `period_name_long` | String | Verbose name of the current or final game period (e.g., "Third Period", "Overtime"). |
-| `game_clock` | String |  |
+| `game_clock` | String | Game clock as reported by the HockeyTech scorebar feed, a text string showing the time in the current or final period. |
 | `game_summary_url` | String | Game-summary link target, not a full URL: the bare game id in some leagues (e.g. PWHL '74') and a site-relative path in others (e.g. '/game-center/?game_id=4896'). |
 | `home_wins` | String | Home team's wins in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
 | `home_regulation_losses` | String | Home team's regulation losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
@@ -1156,7 +1156,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `non_reg_losses` | String | Non-regulation losses. |
 | `games_remaining` | String | Games remaining in the season. |
 | `percentage` | String | Points percentage earned by the PWHL team (points divided by maximum possible points), expressed as a decimal between 0 and 1. |
-| `overall_rank` | String |  |
+| `overall_rank` | String | Team's overall position in the league standings, kept as the text string the HockeyTech standings feed ships rather than converted to a number. |
 | `games_played` | String | Games played. |
 | `team_rank` | Int64 | Team rank in the standings. |
 | `team` | String | Team name. |

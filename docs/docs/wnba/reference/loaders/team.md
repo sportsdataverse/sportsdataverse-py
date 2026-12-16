@@ -1,7 +1,7 @@
 ---
 title: "WNBA dataset loaders — Team"
 sidebar_label: "Team"
-sidebar_position: 3
+sidebar_position: 4
 description: "WNBA dataset loaders — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -95,7 +95,7 @@ Release: [espn_wnba_team_season_stats](https://github.com/sportsdataverse/sports
 | `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
 | `team_logo` | String | Team logo image URL. |
 | `category` | String | Category label. |
-| `stat_label` | String |  |
+| `stat_label` | String | Short abbreviated label for the statistic the row reports (e.g., "RPG", "AST/TO", "GP"). |
 | `stat_name` | String | Internal stat key. |
 | `stat_display_name` | String | Stat display name. |
 | `stat_description` | String | Human-readable description of the statistic the row reports. |

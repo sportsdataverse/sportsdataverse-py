@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Fox Sports API"
 sidebar_label: "Fox Sports API"
-sidebar_position: 6
+sidebar_position: 7
 description: "Women's college basketball — additional Python functions — Fox Sports API — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Fox Sports API
@@ -470,8 +470,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `period` | String | Period of the game (1-4 quarters; 5+ for OT). |
-| `left_team` | String |  |
-| `right_team` | String |  |
+| `left_team` | String | Abbreviation of the team in the left score column of Fox's play-by-play layout, taken from the period group and repeated on every play in that period. |
+| `right_team` | String | Abbreviation of the team in the right score column of Fox's play-by-play layout, taken from the period group and repeated on every play in that period. |
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
@@ -582,7 +582,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `section` | String |  |
+| `section` | String | Title of the Fox standings section the row was listed under, taken from the section's title field. |
 | `big_east` | String |  |
 | `v1` | String |  |
 | `conf` | String | character. |
@@ -692,7 +692,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `position_group` | String |  |
+| `position_group` | String | Label of the roster group the player is listed under, taken from the group's title or, when there is none, the first header cell of the group's table. |
 | `player` | String | Player name. |
 | `pos` | String | Position. |
 | `cls` | String |  |
@@ -736,7 +736,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | Unique team identifier. |
 | `category` | String | Category label. |
 | `stat` | String | Stat. |
-| `stat_abbreviation` | String |  |
+| `stat_abbreviation` | String | Short abbreviation Fox shows for the stat this leader row ranks, as text, taken from the leader entry's statAbbreviation field. |
 | `player` | String | Player name. |
 | `value` | String | Numeric or string value field. |
 

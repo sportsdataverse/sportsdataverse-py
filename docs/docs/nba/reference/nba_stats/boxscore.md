@@ -822,15 +822,15 @@ Box score summary v2.
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
 | `pts_paint` | Int64 | Points scored in the paint. |
-| `pts_2_nd_chance` | Int64 |  |
-| `pts_fb` | Int64 |  |
+| `pts_2_nd_chance` | Int64 | Second-chance points the team scored, i.e., points on possessions extended by an offensive rebound. |
+| `pts_fb` | Int64 | Fast-break points the team scored. |
 | `largest_lead` | Int64 | Largest lead during the game. |
 | `lead_changes` | Int64 | Lead changes. |
 | `times_tied` | Int64 | Times tied. |
 | `team_turnovers` | Int64 | Team turnovers (turnovers credited to the team rather than a player). |
 | `total_turnovers` | Int64 | Total turnovers (player + team). |
 | `team_rebounds` | Int64 | Team rebounds (rebounds credited to the team rather than a player). |
-| `pts_off_to` | Int64 |  |
+| `pts_off_to` | Int64 | Points the team scored off the opponent's turnovers. |
 
 **Officials**
 
@@ -983,11 +983,11 @@ Box score summary v3.
 | `attendance` | Int64 | Reported attendance. |
 | `sellout` | Int64 | Sellout. |
 | `series_game_number` | String | Series game number. |
-| `game_label` | String |  |
+| `game_label` | String | Label the stats API gives the game, such as a playoff round or special-event name; an empty string when the game has no label. |
 | `game_sub_label` | String |  |
 | `series_text` | String | Series text. |
 | `if_necessary` | Boolean | If necessary. |
-| `is_neutral` | Boolean |  |
+| `is_neutral` | Boolean | True when the game is played at a neutral site rather than the home team's arena, otherwise false. |
 | `video_available_flag` | Int64 | Video available flag. |
 | `pt_available` | Int64 | Pt available. |
 | `pt_xyz_available` | Int64 | Pt xyz available. |
@@ -1031,11 +1031,11 @@ Box score summary v3.
 | `attendance` | Int64 | Reported attendance. |
 | `sellout` | Int64 | Sellout. |
 | `series_game_number` | String | Series game number. |
-| `game_label` | String |  |
+| `game_label` | String | Label the stats API gives the game, such as a playoff round or special-event name; an empty string when the game has no label. |
 | `game_sub_label` | String |  |
 | `series_text` | String | Series text. |
 | `if_necessary` | Boolean | If necessary. |
-| `is_neutral` | Boolean |  |
+| `is_neutral` | Boolean | True when the game is played at a neutral site rather than the home team's arena, otherwise false. |
 | `video_available_flag` | Int64 | Video available flag. |
 | `pt_available` | Int64 | Pt available. |
 | `pt_xyz_available` | Int64 | Pt xyz available. |

@@ -101,7 +101,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `yardsPerRushAttempt` | String | Yards gained per rushing attempt. |
 | `rushingTouchdowns` | String | Rushing touchdowns. |
 | `longRushing` | String | Longest rush of the game, in yards. |
-| `receptions` | String |  |
+| `receptions` | String | Passes the player caught in the game (ESPN box score), stored as a numeric string (e.g., "4"); null on rows from non-receiving stat categories. |
 | `receivingYards` | String | Receiving yards gained. |
 | `yardsPerReception` | String | Yards gained per reception. |
 | `receivingTouchdowns` | String | Receiving touchdowns. |

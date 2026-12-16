@@ -126,7 +126,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`brier_score`](reference/additional/models-and-calculators#brier_score)
 - [`build_d_rtg`](reference/additional/models-and-calculators#build_d_rtg)
 - [`build_mbb_season_wp`](reference/additional/models-and-calculators#build_mbb_season_wp)
-- [`build_net_points`](reference/additional/models-and-calculators#build_net_points)
+- [`build_net_points`](reference/additional/models-and-calculators-2#build_net_points)
 - [`build_o_rtg`](reference/additional/models-and-calculators-2#build_o_rtg)
 - [`build_player_context`](reference/additional/models-and-calculators-2#build_player_context)
 - [`build_priors`](reference/additional/models-and-calculators-2#build_priors)
@@ -160,7 +160,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_in_game_win_prob`](reference/additional/models-and-calculators-2#mbb_in_game_win_prob)
 - [`mbb_predict_games`](reference/additional/models-and-calculators-2#mbb_predict_games)
 - [`mbb_pregame_projections`](reference/additional/models-and-calculators-2#mbb_pregame_projections)
-- [`mbb_recruiting_projection`](reference/additional/models-and-calculators-2#mbb_recruiting_projection)
+- [`mbb_recruiting_projection`](reference/additional/models-and-calculators-3#mbb_recruiting_projection)
 - [`mbb_season_projections`](reference/additional/models-and-calculators-3#mbb_season_projections)
 - [`mbb_season_sim`](reference/additional/models-and-calculators-3#mbb_season_sim)
 - [`mbb_shooter_talent`](reference/additional/models-and-calculators-3#mbb_shooter_talent)
@@ -267,8 +267,8 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`ncaa_impact_rows`](reference/additional/analytics-6#ncaa_impact_rows)
 - [`ncaa_lineup_count_rows`](reference/additional/analytics-6#ncaa_lineup_count_rows)
 - [`ncaa_mbb_lineups`](reference/additional/analytics-6#ncaa_mbb_lineups)
-- [`ncaa_mbb_on_off`](reference/additional/analytics-6#ncaa_mbb_on_off)
-- [`ncaa_mbb_player_combos`](reference/additional/analytics-6#ncaa_mbb_player_combos)
+- [`ncaa_mbb_on_off`](reference/additional/analytics-7#ncaa_mbb_on_off)
+- [`ncaa_mbb_player_combos`](reference/additional/analytics-7#ncaa_mbb_player_combos)
 - [`ncaa_mbb_player_lineups`](reference/additional/analytics-7#ncaa_mbb_player_lineups)
 - [`ncaa_possession_rate_rows`](reference/additional/analytics-7#ncaa_possession_rate_rows)
 - [`ncaa_score_rows`](reference/additional/analytics-7#ncaa_score_rows)
@@ -416,7 +416,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`fox_mbb_teams`](reference/additional/fox-sports-api#fox_mbb_teams) | [`fox_mbb_teams`](https://hoopR.sportsdataverse.org/reference/fox_mbb_teams.html) |
 | [`fox_mbb_teams_all`](reference/additional/fox-sports-api#fox_mbb_teams_all) | [`fox_mbb_teams_all`](https://hoopR.sportsdataverse.org/reference/fox_mbb_teams_all.html) |
 | [`kenpom_archive_ratings`](reference/kenpom/other#kenpom_archive_ratings) | [`kp_pomeroy_archive_ratings`](https://hoopR.sportsdataverse.org/reference/kp_pomeroy_archive_ratings.html) |
-| [`kenpom_arenas`](reference/kenpom/other#kenpom_arenas) | [`kp_arenas`](https://hoopR.sportsdataverse.org/reference/kp_arenas.html) |
+| [`kenpom_arenas`](reference/kenpom/other-2#kenpom_arenas) | [`kp_arenas`](https://hoopR.sportsdataverse.org/reference/kp_arenas.html) |
 | [`kenpom_box`](reference/kenpom/other#kenpom_box) | [`kp_box`](https://hoopR.sportsdataverse.org/reference/kp_box.html) |
 | [`kenpom_coach_history`](reference/kenpom/other#kenpom_coach_history) | [`kp_coach_history`](https://hoopR.sportsdataverse.org/reference/kp_coach_history.html) |
 | [`kenpom_conference`](reference/kenpom/other#kenpom_conference) | [`kp_conf`](https://hoopR.sportsdataverse.org/reference/kp_conf.html) |
@@ -426,19 +426,19 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`kenpom_fan_match`](reference/kenpom/other#kenpom_fan_match) | [`kp_fanmatch`](https://hoopR.sportsdataverse.org/reference/kp_fanmatch.html) |
 | [`kenpom_foul_trouble`](reference/kenpom/other#kenpom_foul_trouble) | [`kp_foul_trouble`](https://hoopR.sportsdataverse.org/reference/kp_foul_trouble.html) |
 | [`kenpom_four_factors`](reference/kenpom/other#kenpom_four_factors) | [`kp_fourfactors`](https://hoopR.sportsdataverse.org/reference/kp_fourfactors.html) |
-| [`kenpom_game_attributes`](reference/kenpom/other#kenpom_game_attributes) | [`kp_game_attrs`](https://hoopR.sportsdataverse.org/reference/kp_game_attrs.html) |
+| [`kenpom_game_attributes`](reference/kenpom/other-2#kenpom_game_attributes) | [`kp_game_attrs`](https://hoopR.sportsdataverse.org/reference/kp_game_attrs.html) |
 | [`kenpom_game_plan`](reference/kenpom/other#kenpom_game_plan) | [`kp_gameplan`](https://hoopR.sportsdataverse.org/reference/kp_gameplan.html) |
 | [`kenpom_height`](reference/kenpom/other#kenpom_height) | [`kp_height`](https://hoopR.sportsdataverse.org/reference/kp_height.html) |
-| [`kenpom_home_court_advantage`](reference/kenpom/other#kenpom_home_court_advantage) | [`kp_hca`](https://hoopR.sportsdataverse.org/reference/kp_hca.html) |
+| [`kenpom_home_court_advantage`](reference/kenpom/other-2#kenpom_home_court_advantage) | [`kp_hca`](https://hoopR.sportsdataverse.org/reference/kp_hca.html) |
 | [`kenpom_kpoy`](reference/kenpom/other#kenpom_kpoy) | [`kp_kpoy`](https://hoopR.sportsdataverse.org/reference/kp_kpoy.html) |
-| [`kenpom_officials`](reference/kenpom/other#kenpom_officials) | [`kp_officials`](https://hoopR.sportsdataverse.org/reference/kp_officials.html) |
+| [`kenpom_officials`](reference/kenpom/other-2#kenpom_officials) | [`kp_officials`](https://hoopR.sportsdataverse.org/reference/kp_officials.html) |
 | [`kenpom_opponent_tracker`](reference/kenpom/other#kenpom_opponent_tracker) | [`kp_opptracker`](https://hoopR.sportsdataverse.org/reference/kp_opptracker.html) |
 | [`kenpom_player_career`](reference/kenpom/other#kenpom_player_career) | [`kp_player_career`](https://hoopR.sportsdataverse.org/reference/kp_player_career.html) |
 | [`kenpom_player_stats`](reference/kenpom/other#kenpom_player_stats) | [`kp_playerstats`](https://hoopR.sportsdataverse.org/reference/kp_playerstats.html) |
 | [`kenpom_point_distribution`](reference/kenpom/other#kenpom_point_distribution) | [`kp_pointdist`](https://hoopR.sportsdataverse.org/reference/kp_pointdist.html) |
 | [`kenpom_program_ratings`](reference/kenpom/other#kenpom_program_ratings) | [`kp_program_ratings`](https://hoopR.sportsdataverse.org/reference/kp_program_ratings.html) |
 | [`kenpom_ratings`](reference/kenpom/other#kenpom_ratings) | [`kp_pomeroy_ratings`](https://hoopR.sportsdataverse.org/reference/kp_pomeroy_ratings.html) |
-| [`kenpom_referee`](reference/kenpom/other#kenpom_referee) | [`kp_referee`](https://hoopR.sportsdataverse.org/reference/kp_referee.html) |
+| [`kenpom_referee`](reference/kenpom/other-2#kenpom_referee) | [`kp_referee`](https://hoopR.sportsdataverse.org/reference/kp_referee.html) |
 | [`kenpom_team`](reference/kenpom/team#kenpom_team) | [`kp_team_schedule`](https://hoopR.sportsdataverse.org/reference/kp_team_schedule.html) |
 | [`kenpom_team_history`](reference/kenpom/team#kenpom_team_history) | [`kp_team_history`](https://hoopR.sportsdataverse.org/reference/kp_team_history.html) |
 | [`kenpom_team_players_expanded`](reference/kenpom/team#kenpom_team_players_expanded) | [`kp_team_player_stats`](https://hoopR.sportsdataverse.org/reference/kp_team_player_stats.html) |
@@ -459,8 +459,8 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`load_mbb_player_value`](reference/loaders/player#load_mbb_player_value) | [`load_mbb_player_value`](https://hoopR.sportsdataverse.org/reference/load_mbb_player_value.html) |
 | [`load_mbb_ratings`](reference/loaders/other#load_mbb_ratings) | [`load_mbb_ratings`](https://hoopR.sportsdataverse.org/reference/load_mbb_ratings.html) |
 | [`load_mbb_rosters`](reference/loaders/other#load_mbb_rosters) | [`load_mbb_rosters`](https://hoopR.sportsdataverse.org/reference/load_mbb_rosters.html) |
-| [`load_mbb_schedule`](reference/loaders/other#load_mbb_schedule) | [`load_mbb_schedule`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule.html) |
-| [`load_mbb_schedule_crosswalk`](reference/loaders/other#load_mbb_schedule_crosswalk) | [`load_mbb_schedule_crosswalk`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule_crosswalk.html) |
+| [`load_mbb_schedule`](reference/loaders/schedule#load_mbb_schedule) | [`load_mbb_schedule`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule.html) |
+| [`load_mbb_schedule_crosswalk`](reference/loaders/schedule#load_mbb_schedule_crosswalk) | [`load_mbb_schedule_crosswalk`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule_crosswalk.html) |
 | [`load_mbb_shots`](reference/loaders/other#load_mbb_shots) | [`load_mbb_shots`](https://hoopR.sportsdataverse.org/reference/load_mbb_shots.html) |
 | [`load_mbb_standings`](reference/loaders/other#load_mbb_standings) | [`load_mbb_standings`](https://hoopR.sportsdataverse.org/reference/load_mbb_standings.html) |
 | [`load_mbb_team_aliases`](reference/loaders/team#load_mbb_team_aliases) | [`load_mbb_team_aliases`](https://hoopR.sportsdataverse.org/reference/load_mbb_team_aliases.html) |

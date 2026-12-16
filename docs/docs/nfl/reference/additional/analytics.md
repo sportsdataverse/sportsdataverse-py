@@ -36,18 +36,18 @@ A polars (or pandas) DataFrame with one row per (season, team): `conf`, `divisio
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `conf` | String |  |
-| `division` | String |  |
-| `div_rank` | Int64 |  |
-| `seed` | Int64 |  |
+| `conf` | String | Team's conference, joined from the teams frame's team_conf (e.g., "AFC"); null when the team is missing from the teams frame. |
+| `division` | String | Team's division, joined from the teams frame's team_division (e.g., "AFC East"); null when the team is missing from the teams frame. |
+| `div_rank` | Int64 | 1-based finish within the team's season division, ordered by win_pct and then the tiebreakers allowed by tiebreaker_depth (head-to-head, division record, conference record), with alphabetical team order as the final fallback. |
+| `seed` | Int64 | Conference playoff seed, with division winners ranked first and the remaining teams after them. Null for teams ranked past the seed cutoff (by default 6 per conference through 2019 and 7 from 2020). |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
 | `games` | Int64 | Games played in career |
-| `wins` | Int64 |  |
-| `losses` | Int64 |  |
-| `ties` | Int64 |  |
-| `win_pct` | Float64 |  |
-| `div_pct` | Float64 |  |
-| `conf_pct` | Float64 |  |
+| `wins` | Int64 | Regular-season games the team won, counting only REG games with both scores recorded. |
+| `losses` | Int64 | Regular-season games the team lost, counting only REG games with both scores recorded. |
+| `ties` | Int64 | Regular-season games that ended tied, counting only REG games with both scores recorded. |
+| `win_pct` | Float64 | Regular-season winning percentage as a 0-1 fraction, with each tie counted as half a win. |
+| `div_pct` | Float64 | Winning percentage in regular-season games against division opponents, as a 0-1 fraction with ties counted as half a win. Set to 0.5 when the team played no division games. |
+| `conf_pct` | Float64 | Winning percentage in regular-season games against conference opponents, as a 0-1 fraction with ties counted as half a win. Set to 0.5 when the team played no conference games. |
 
 **Raises**
 
@@ -580,6 +580,12 @@ One row per (player-game, stat): `season` / `week` (Int64), `game_id` / `player_
 | `line` | Float64 | Market prop line joined from the caller-supplied lines frame (e.g. espn_nfl_game_propbets); null when no line is available. |
 | `p_over` | Float64 | Probability the player exceeds `line`, 1 - Phi((line - proj_mean) / proj_sd); null without a line. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | A season with a published schedule has no player stats yet (before its week 1). |
+
 **Example**
 
 ```python
@@ -608,7 +614,7 @@ predictions themselves (the binding non-market boundary).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `DataFrame` |  | One row per game: `game_id` (Utf8), `home_team_id` / `away_team_id` (Utf8 team abbreviations), `neutral_site` (Boolean). |
+| `games` | `DataFrame` |  | One row per game: `game_id` (Utf8), `home_team_id` / `away_team_id` (Utf8 team abbreviations), `neutral_site` (Boolean). The package schedules are taken as they come: `load_nfl_schedule` (`home_team` / `away_team` / `location`) and `espn_nfl_schedule` (its abbreviations). Their team names are mapped to the ratings' current franchise abbreviations (2015 `OAK` is `LV`). A game whose team has no rating, such as the Pro Bowl, predicts null. |
 | `ratings` | `DataFrame` |  | The `sportsdataverse.nfl.nfl_ratings.nfl_ratings` output (needs `team_id`, `adj_off_epa`, `adj_def_epa`, `adj_net`). |
 | `era` | `str` | `'modern'` | Constants era key. |
 | `odds` | `DataFrame \| None` | `None` | Optional market frame (`game_id`, `close_spread_home` -- the market's expected home margin, positive = home favored). A sportsbook quotes the home favorite as `-7`: negate the quoted line (`close_spread_home = 7`) before passing it. Nothing in the package builds this column. Games absent from `odds` get a null `market_edge`. |
@@ -616,7 +622,7 @@ predictions themselves (the binding non-market boundary).
 
 **Returns**
 
-One row per input game: `game_id` / `home_team_id` / `away_team_id` (Utf8), `neutral_site` (Boolean), `exp_margin` / `home_win_prob` / `exp_total` / `market_edge` (Float64; `market_edge` null without odds). Zero-row, correctly-typed on empty input.
+One row per input game: `game_id` / `home_team_id` / `away_team_id` (Utf8), `neutral_site` (Boolean), `exp_margin` / `home_win_prob` / `exp_total` / `market_edge` (Float64; `market_edge` null without odds). The team ids are the ratings' names, so join back to a schedule on `game_id`. Zero-row, correctly-typed on empty input.
 
 | col_name | type | description |
 |---|---|---|
@@ -638,14 +644,17 @@ One row per input game: `game_id` / `home_team_id` / `away_team_id` (Utf8), `neu
 **Example**
 
 ```python
-from sportsdataverse.nfl import nfl_ratings
+import polars as pl
+from sportsdataverse.nfl import load_nfl_schedule, nfl_ratings
 from sportsdataverse.nfl.nfl_market import nfl_predict_games
 ratings = nfl_ratings(2023)
+games = load_nfl_schedule([2023])
 preds = nfl_predict_games(games, ratings)
 preds.sort("home_win_prob", descending=True).head()
 
-# With a market edge (display only)
+# With a market edge (display only); nflverse's ``spread_line`` is already the home side's expected margin
 
+odds = games.select("game_id", pl.col("spread_line").alias("close_spread_home"))
 preds = nfl_predict_games(games, ratings, odds=odds)
 ```
 
@@ -1059,7 +1068,7 @@ played and `kappa` the stat family's fitted shrinkage.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `player_stats` | `DataFrame` |  | One season of `load_nfl_player_stats()` rows (columns `player_id`, `position`, `recent_team`, `week`, `attempts`, `passing_yards`, `passing_tds`, `carries`, `rushing_yards`, `rushing_tds`, `targets`, `receiving_yards`, `receiving_tds`). |
+| `player_stats` | `DataFrame` |  | One season of `load_nfl_player_stats` rows (columns `player_id`, `position`, `recent_team`, `week`, `attempts`, `passing_yards`, `passing_tds`, `carries`, `rushing_yards`, `rushing_tds`, `targets`, `receiving_yards`, `receiving_tds`). |
 | `as_of_week` | `int` |  | Only weeks `< as_of_week` are used. |
 | `era` | `str` | `'modern'` | Constants era key (supplies kappas + position priors). |
 
@@ -1071,24 +1080,23 @@ One row per `player_id` (Utf8) whose position has a prior table: `position` / `t
 |---|---|---|
 | `player_id` | String | Player ID (aka GSIS ID) as defined by nflreadr::load_rosters |
 | `position` | String | Primary position as reported by NFL.com |
-| `team_id` | String |  |
+| `team_id` | String | Team code from the player's latest week before the as-of week, taken from the player-stats recent_team column. |
 | `games` | Int64 | Games played in career |
-| `exp_attempts` | Float64 |  |
-| `exp_carries` | Float64 |  |
-| `exp_targets` | Float64 |  |
-| `ypa` | Float64 |  |
-| `ypc` | Float64 |  |
-| `ypt` | Float64 |  |
-| `pass_td_rate` | Float64 |  |
-| `rush_td_rate` | Float64 |  |
-| `rec_td_rate` | Float64 |  |
+| `exp_attempts` | Float64 | Expected passing attempts per game: the player's per-game attempts over weeks before the as-of week, shrunk toward the position prior by (n * per_game + kappa * prior) / (n + kappa), where n is games played. |
+| `exp_carries` | Float64 | Expected rushing carries per game: the player's per-game carries over weeks before the as-of week, shrunk toward the position prior by games played (empirical-Bayes). |
+| `exp_targets` | Float64 | Expected receiving targets per game: the player's per-game targets over weeks before the as-of week, shrunk toward the position prior by games played (empirical-Bayes). |
+| `ypa` | Float64 | Shrunk passing yards per attempt over weeks before the as-of week, blended toward the position prior by games played; the prior is used alone when the player has no attempts. |
+| `ypc` | Float64 | Shrunk rushing yards per carry over weeks before the as-of week, blended toward the position prior by games played; the prior is used alone when the player has no carries. |
+| `ypt` | Float64 | Shrunk receiving yards per target over weeks before the as-of week, blended toward the position prior by games played; the prior is used alone when the player has no targets. |
+| `pass_td_rate` | Float64 | Shrunk passing touchdowns per passing attempt over weeks before the as-of week, blended toward the position prior by games played. |
+| `rush_td_rate` | Float64 | Shrunk rushing touchdowns per carry over weeks before the as-of week, blended toward the position prior by games played. |
+| `rec_td_rate` | Float64 | Shrunk receiving touchdowns per target over weeks before the as-of week, blended toward the position prior by games played. |
 
 **Example**
 
 ```python
-import polars as pl
 import sportsdataverse.nfl as nfl
-stats = nfl.load_nfl_player_stats().filter(pl.col("season") == 2023)
+stats = nfl.load_nfl_player_stats([2023])
 usage = nfl.player_usage_efficiency(stats, as_of_week=10)
 usage.sort("exp_attempts", descending=True).head()
 ```

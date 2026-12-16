@@ -914,8 +914,8 @@ One row per `team_id` (Utf8) with `adj_st_epa` (Float64). Zero-row, correctly-ty
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `adj_st_epa` | Float64 |  |
+| `team_id` | String | Team abbreviation taken from the play-by-play posteam column; the table has one row per team that appears as the possession team anywhere in the input plays. |
+| `adj_st_epa` | Float64 | Opponent-adjusted special-teams EPA per play. It is the team's ridge-regression coefficient when acting as the possession team on special-teams plays (special == 1), adjusted for opponent and home field. It is 0.0 for teams with no special-teams plays. |
 
 **Example**
 

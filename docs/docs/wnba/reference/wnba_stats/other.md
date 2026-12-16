@@ -33,7 +33,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `gp` | Int64 | Games played. |
-| `gp_rank` | Int64 |  |
+| `gp_rank` | Int64 | All-time league rank of the player's career games-played total on the leaders grid (1 = most games). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **PTSLeaders**
@@ -43,7 +43,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `pts` | Float64 | Points scored. |
-| `pts_rank` | Int64 |  |
+| `pts_rank` | Int64 | All-time league rank of the player's career points figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **ASTLeaders**
@@ -53,7 +53,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `ast` | Float64 | Assists. |
-| `ast_rank` | Int64 |  |
+| `ast_rank` | Int64 | All-time league rank of the player's career assists figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **STLLeaders**
@@ -63,7 +63,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `stl` | Float64 | Steals. |
-| `stl_rank` | Int64 |  |
+| `stl_rank` | Int64 | All-time league rank of the player's career steals figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **OREBLeaders**
@@ -73,7 +73,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `oreb` | Float64 | Offensive rebounds. |
-| `oreb_rank` | Int64 |  |
+| `oreb_rank` | Int64 | All-time league rank of the player's career offensive rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **DREBLeaders**
@@ -83,7 +83,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `dreb` | Float64 | Defensive rebounds. |
-| `dreb_rank` | Int64 |  |
+| `dreb_rank` | Int64 | All-time league rank of the player's career defensive rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **REBLeaders**
@@ -93,7 +93,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `reb` | Float64 | Total rebounds. |
-| `reb_rank` | Int64 |  |
+| `reb_rank` | Int64 | All-time league rank of the player's career total rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **BLKLeaders**
@@ -103,7 +103,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `blk` | Float64 | Blocks. |
-| `blk_rank` | Int64 |  |
+| `blk_rank` | Int64 | All-time league rank of the player's career blocks figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FGMLeaders**
@@ -113,7 +113,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fgm` | Float64 | Field goals made. |
-| `fgm_rank` | Int64 |  |
+| `fgm_rank` | Int64 | All-time league rank of the player's career field goals made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FGALeaders**
@@ -123,7 +123,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fga` | Float64 | Field goal attempts. |
-| `fga_rank` | Int64 |  |
+| `fga_rank` | Int64 | All-time league rank of the player's career field goal attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FG_PCTLeaders**
@@ -133,7 +133,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `fg_pct_rank` | Int64 |  |
+| `fg_pct_rank` | Int64 | All-time league rank of the player's career field goal percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **TOVLeaders**
@@ -153,7 +153,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg3_m` | Float64 | Three-point field goals made. |
-| `fg3_m_rank` | Int64 |  |
+| `fg3_m_rank` | Int64 | All-time league rank of the player's career three-point field goals made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FG3ALeaders**
@@ -163,7 +163,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_a_rank` | Int64 |  |
+| `fg3_a_rank` | Int64 | All-time league rank of the player's career three-point field goal attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FG3_PCTLeaders**
@@ -173,7 +173,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg3_pct` | Float64 | Three-point field goal percentage (0-1). |
-| `fg3_pct_rank` | Int64 |  |
+| `fg3_pct_rank` | Int64 | All-time league rank of the player's career three-point field goal percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **PFLeaders**
@@ -183,7 +183,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `pf` | Float64 | Personal fouls. |
-| `pf_rank` | Int64 |  |
+| `pf_rank` | Int64 | All-time league rank of the player's career personal fouls figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FTMLeaders**
@@ -193,7 +193,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `ftm` | Float64 | Free throws made. |
-| `ftm_rank` | Int64 |  |
+| `ftm_rank` | Int64 | All-time league rank of the player's career free throws made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FTALeaders**
@@ -203,7 +203,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fta` | Float64 | Free throw attempts. |
-| `fta_rank` | Int64 |  |
+| `fta_rank` | Int64 | All-time league rank of the player's career free throw attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FT_PCTLeaders**
@@ -213,7 +213,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `ft_pct_rank` | Int64 |  |
+| `ft_pct_rank` | Int64 | All-time league rank of the player's career free throw percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

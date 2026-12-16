@@ -263,11 +263,11 @@ last remnants (`_common_espn.py`, the `extract*.py` bootstraps and the committed
 `tools/codegen/_generated/` staging copies) are deleted on main and ship in 0.2.0. If you find a
 description of that pattern anywhere, it predates 0.1.x.
 
-Total cross-league surface: **127 short names** (from the five ESPN
+Total cross-league surface: **129 short names** (from the five ESPN
 endpoint YAMLs in `generate.ESPN_APIS`) emitted across 42 league modules
-= **4,637 wrappers** (an endpoint's `scope` and `exclude_leagues`, ESPN slugs in the endpoint
+= **4,717 wrappers** (an endpoint's `scope` and `exclude_leagues`, ESPN slugs in the endpoint
 YAML, and a league's `endpoints:` allowlist in `leagues.yaml`, among others, narrow a league's set: cfl emits
-111, cfb 125, lacrosse 35, golf 46). The `espn_cdn` family (`cdn.espn.com/core`, shorts
+113, cfb 127, lacrosse 35, golf 46). The `espn_cdn` family (`cdn.espn.com/core`, shorts
 `cdn_playbyplay` / `cdn_boxscore` / `cdn_schedule` / `cdn_scoreboard` /
 `cdn_rankings`) is the one family whose per-league reach was live-probed:
 each endpoint carries an `include_prefixes` allowlist (league prefixes, so
@@ -1396,7 +1396,8 @@ event data, the reep football id register (`reep`, the bundled ESPN soccer team-
 (`transfermarkt_datasets`: clubs, players, market values, transfers; snapshot to 2026-07-06, read from the
 `soccer_transfermarkt` release mirror with the original files as fallback, plus bundled ESPN team and athlete
 bridges to Transfermarkt ids), Football-Data.co.uk (`football_data`), OpenLigaDB (`openligadb`),
-TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the PGA TOUR
+TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the venue weather sources (Iowa Environmental
+Mesonet `iem`, NOAA's `ncei_ghcnh` station list, ERA5 reanalysis `arco_era5`), the PGA TOUR
 GraphQL API (`pgatour`), the Premier Lacrosse League stats API (`pll`), `cbs_napi`, `yahoo_shangrila`, `fox_api`,
 HockeyTech, the European hockey leagues (the eSports
 hokejovyzapis S3 feeds `del_esports` / `icehl_esports` / `eihl_esports` / `metal_esports`,

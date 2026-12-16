@@ -42,7 +42,7 @@ Release: [phf_pbp](https://github.com/sportsdataverse/sportsdataverse-data/relea
 
 | col_name | type | description |
 |---|---|---|
-| `play_type` | String |  |
+| `play_type` | String | Category of the play-by-play event (e.g., "Goalie", "Faceoff", "Shot", "Goal"). |
 | `team` | String | Team name. |
 | `time` | String | Game clock at infraction (MM:SS). |
 | `play_description` | String | Free-text description of the play as published by the league. |
@@ -62,7 +62,7 @@ Release: [phf_pbp](https://github.com/sportsdataverse/sportsdataverse-data/relea
 | `away_goalie` | String | Name of the away goalie on the ice. |
 | `away_goalie_jersey` | String | Jersey number of the away goaltender on the ice. |
 | `goalie_change` | String | True when the play records a goaltender change. |
-| `penalty` | Int32 |  |
+| `penalty` | Int32 | Indicator equal to 1 when the play is a penalty and 0 otherwise. |
 | `on_ice_situation` | String | Strength situation on the ice for the play (e.g. even strength, power play). |
 | `score` | String | Final score string. |
 | `minute_start` | Int32 | Minute mark of the period when the event started. |
@@ -73,8 +73,8 @@ Release: [phf_pbp](https://github.com/sportsdataverse/sportsdataverse-data/relea
 | `home_goals` | String | Home goals in the period. |
 | `sec_from_start` | Int32 | Seconds elapsed since the start of the game. |
 | `power_play_seconds` | Int32 | Elapsed seconds of the power play at this play. |
-| `time_elapsed` | String |  |
-| `time_remaining` | String |  |
+| `time_elapsed` | String | Game-clock time elapsed in the period at the play, as an "MM:SS" string (e.g., "00:27"). |
+| `time_remaining` | String | Game-clock time remaining in the period at the play, as an "MM:SS" string (e.g., "19:33"). |
 | `player_name_1` | String | Name of the player in slot 1 of the play's participant list. |
 | `player_jersey_1` | String | Jersey number of the player in slot 1 of the play's participant list. |
 | `home_skaters` | Int32 | Number of home skaters on the ice. |
@@ -83,9 +83,9 @@ Release: [phf_pbp](https://github.com/sportsdataverse/sportsdataverse-data/relea
 | `home_goalie_jersey` | String | Jersey number of the home goaltender on the ice. |
 | `player_name_2` | String | Name of the player in slot 2 of the play's participant list. |
 | `player_jersey_2` | String | Jersey number of the player in slot 2 of the play's participant list. |
-| `shot_result` | String |  |
+| `shot_result` | String | Shot outcome: "made" on goal plays, otherwise "saved", "blocked" or "failed attempt" when the play description contains that phrase; null when it contains none of them, which covers most non-shot plays. |
 | `goalie_involved` | String | Name of the goaltender involved in the play. |
-| `penalty_type` | String |  |
+| `penalty_type` | String | Infraction called on a penalty play (e.g., "Hooking", "Tripping"); null on plays that are not penalties. |
 | `penalty_level` | String | Severity classification of the penalty (e.g. minor, major). |
 | `penalty_length` | String | Penalty length in minutes. |
 | `start_power_play` | Int32 | True on the play where a power play begins. |
@@ -142,7 +142,7 @@ Release: [phf_player_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `penalty_minutes` | Int32 | Penalty minutes. |
 | `plus_minus` | Int32 | Plus/minus rating. |
 | `shots_on_goal` | Int32 | Shots on goal. |
-| `blocks` | Int32 |  |
+| `blocks` | Int32 | Blocks credited to the skater in the game (the box score's skater-table "Blk" column, separate from shots_blocked); null on goalie rows, which come from the goalie table. |
 | `giveaways` | Int32 | Giveaways. |
 | `takeaways` | Int32 | Takeaways. |
 | `faceoffs_won_lost` | String | Faceoffs won and lost, as the league's combined won-lost string. |
@@ -212,7 +212,7 @@ Release: [phf_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `home_division_id` | Int32 | League identifier for the home team's division. |
 | `home_division` | String | Home team division. |
 | `away_division_id` | Int32 | League identifier for the away team's division. |
-| `away_division` | String |  |
+| `away_division` | String | Name of the away team's division as the league's schedule feed labels it; in the 2023 release every game reads "PHF", the league name. |
 | `home_score` | Int32 | Home team final score. |
 | `away_score` | Int32 | Away team final score. |
 | `home_shots` | Int32 | Home team shots in the period. |
@@ -229,7 +229,7 @@ Release: [phf_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `game_type` | String | Game type the row belongs to. |
 | `notes` | String | Notes flag for the pick. |
 | `status` | String | Status string (e.g. captain markers). |
-| `overtime` | Boolean |  |
+| `overtime` | Boolean | True when the game went to overtime. |
 | `shootout` | Boolean | Whether shootout data is available. |
 | `allow_players` | Boolean | League flag for whether player-level detail is published for the game. |
 | `tickets_url` | String | Link to purchase tickets for the game. |

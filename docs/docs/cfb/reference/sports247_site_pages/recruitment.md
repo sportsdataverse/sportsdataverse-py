@@ -108,8 +108,8 @@ Committed institution for a recruitment.
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
 | `abbreviation` | String | Metric abbreviation. |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
+| `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
 | `site` | Int64 | FK -> team Site (network site key). |
 | `default_asset` | Float64 | Nested 247Sports image asset for the institution's primary logo (stringified). |
@@ -165,8 +165,8 @@ All institutions the recruit has interest links with.
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
 | `abbreviation` | String | Metric abbreviation. |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
+| `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
 | `site` | Int64 | FK -> team Site (network site key). |
 | `default_asset` | Float64 | Nested 247Sports image asset for the institution's primary logo (stringified). |
@@ -222,8 +222,8 @@ Institutions that have offered the recruit.
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
 | `abbreviation` | String | Metric abbreviation. |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
+| `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
 | `site` | Int64 | FK -> team Site (network site key). |
 | `default_asset` | Float64 | Nested 247Sports image asset for the institution's primary logo (stringified). |

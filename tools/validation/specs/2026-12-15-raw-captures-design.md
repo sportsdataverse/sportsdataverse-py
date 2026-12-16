@@ -75,7 +75,8 @@ Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
    section, its child keys, each with JSON types (`number` merges int and float;
    `{}` and `[]` are `empty`; digit-only child keys such as
    `timeouts.{team_id}` collapse to `{id}`; for a list section a child is
-   required only if every element carries it). Compared with the committed
+   required of every element if every element always carried it, and of the list
+   as a whole if some element always did). Compared with the committed
    baseline `tools/validation/checks/raw_baselines/<source>.json`:
    - a required key (present in every baseline file, baseline of at least 20
      files) that is missing, or a non-null value of a type the baseline never saw
@@ -186,7 +187,7 @@ and were accepted: cfb raw `scoringPlays[].scoringType` (0.9933); nfl espn
 Once the schedule master listed 2026-27 again (fastRhockey-nhl-raw #17), the check
 read that season for the first time and raised three ERRORs. The NHL API had not
 changed; the capture writer had. 2025-26 was captured by the R scraper, which padded
-`details` and `pptReplayUrl` onto every play and turned the team stats into strings.
+`details` and (in nearly every game) `pptReplayUrl` onto every play and turned the team stats into strings.
 The Python scraper has written 2026-27 from its first game and stores the payload as
 served. Evidence: the API today serves 2025021200 (an R capture) in the 2026-27 shape,
 and so did `tests/fixtures/nhl_api_web/` on 2026-05-24.
@@ -195,20 +196,23 @@ The refresh from `1620dc7c` was refused for 8 values, each accepted by path:
 
 | family | change | evidence | decision |
 |---|---|---|---|
-| final, raw | `team_box[].awayValue` / `homeValue` gain `number` | all 535 2026-27 raw captures; 0 of 200 sampled 2025-26 | accepted: as served |
+| final, raw | `team_box[].awayValue` / `homeValue` gain `number` | all 535 2026-27 raw captures; 0 of 1,394 2025-26 | accepted: as served |
 | raw | `all_plays[].details` in every play: 1.0 -> 0.6467 | absent only on `period-start`, `period-end`, `shootout-complete`, `game-end`, which carry no details | accepted: as served |
 | raw | `all_plays[].pptReplayUrl` in every play: 1.0 -> 0.6467 | served only on plays with a replay; null on 98% of 2025-26 plays | accepted: as served |
-| final | `all_plays[].home_on_7` gains `string`, `home_on_7_id` gains `number` | 14 of 465 sampled 2025-26 finals, 13 of 535 2026-27 | accepted: rare in both seasons, missed by the first sample |
+| final | `all_plays[].home_on_7` gains `string`, `home_on_7_id` gains `number` | 32 of 1,394 2025-26 finals, 13 of 535 2026-27 | accepted: rare in both seasons, missed by the first sample |
 
 The two lowered `always` shares would have stopped the check noticing either key vanish from
 raw plays altogether, because a list section gated only on `always`. It now also requires a
 key with `present` 1.0 (some element carried it in every baseline file) somewhere in the list.
+Two limits: a key that vanishes from most plays but stays on one still passes, and
+`pptReplayUrl` is missing from every play of 4 of 1,929 captures, so it raises a scattered
+WARN now and then.
 
 No consumer breaks on the new shape. sdv-py's play-by-play, boxscore, landing and
 right-rail parsers read 100 captures (40 of 2025-26, 60 of 2026-27) without an error, a
 lost play or a nulled stat. fastRhockey-nhl-raw's parser rebuilds the committed final of
-2026020535 exactly. The 2027 datasets published by fastRhockey-nhl-data have the 2026
-column types, and no column lost values to the change.
+2026020535 exactly. The 2027 datasets published by fastRhockey-nhl-data have the same
+types as 2026 in every shared column, and none lost values to the change.
 
 ## CLI and cron
 
@@ -217,8 +221,8 @@ column types, and no column lost values to the change.
 - `validation-cron.yml` clones each source sparsely, runs the CLI per source
   into `findings_<source>.json`, writes a `run_error` sentinel when the CLI
   leaves no valid JSON and a gated `run_skipped` WARN when the clone fails, and
-  adds the sources to the aggregation step's list. The platform-ingest step is
-  untouched (another branch is editing it).
+  adds the sources to the aggregation step's list. The `-raw` sources are
+  not ingested to the platform.
 
 ## Out of scope / follow-ups
 
