@@ -95,6 +95,41 @@ def _range_rule(
     )
 
 
+def _field_loss_rule(
+    col: str,
+    hi: float,
+    spot: pl.Expr,
+    columns: tuple[str, ...],
+    *,
+    contradicted: pl.Expr | None = None,
+) -> Rule:
+    """A kick or return length within ``[0, hi]``, or a loss the field allows from the play's own spot.
+
+    *spot* is where the ball was kicked or fielded, as the own yard line of the team that kicks or runs. A loss
+    can reach that team's goal line and no further. ESPN's feed also files a spot on the wrong side of the
+    field, which turns an ordinary length into a loss that carries the ball back across midfield ("punt for 3
+    yards, returned by Javier Arenas for a loss of 54 yards to the Alab 21", 272580333). Nothing on the row says
+    which reading is right, so a loss that crosses midfield keeps failing, as does one with no spot to check.
+
+    Args:
+        col: The yardage column.
+        hi: Its upper bound.
+        spot: Own yard line the ball was kicked or fielded at.
+        columns: The columns *spot* and *contradicted* read.
+        contradicted: A further test a loss must not meet.
+    """
+    end = spot + _c(col)
+    impossible = (spot > 100) | (end < 0) | ((spot > 50) & (end < 50))
+    if contradicted is not None:
+        impossible = impossible | contradicted
+    return Rule(
+        f"{col}_range",
+        (col, *columns),
+        (_c(col) > hi) | ((_c(col) < 0) & impossible.fill_null(True)),
+        f"{col} must be within [0, {hi:g}], or a loss inside the field from the play's spot that stays on its side",
+    )
+
+
 def _id_format_rule(col: str, pattern: str, label: str) -> Rule:
     """A non-null string id must match its canonical format.
 
@@ -867,13 +902,57 @@ _CFB_PBP_RULES: tuple[Rule, ...] = (
     _range_rule("yds_rushed", -99, 99),
     _range_rule("yds_receiving", -99, 99),
     _range_rule("yds_sacked", -99, 0),
-    _range_rule("yds_punted", 0, 99),
+    # A loss is real when the field allows it: "punt for a loss of 1 yard downed at the SSQ 10" (252460251) was
+    # kicked from the team's own 11. A ball that came back behind the line is not a touchback, a fair catch or a
+    # return, so those keep failing ("punt for a loss of 48 yards, fair catch ... at the LaLaf 8", 292620099).
+    _field_loss_rule(
+        "yds_punted",
+        99,
+        100 - _c("start.yardsToEndzone"),
+        ("start.yardsToEndzone", "text"),
+        contradicted=_c("text")
+        .str.replace_all("(?i)no return", "")
+        .str.contains(r"(?i)touchback|fair c|\breturn(?:s|ed)?\b"),
+    ),
     _range_rule("yds_fg", 0, 99, severity=Severity.WARN, needs_judgment=True),
     _range_rule("yds_kickoff", 0, 99, severity=Severity.WARN, needs_judgment=True),
-    _range_rule("yds_kickoff_return", 0, 100),
-    _range_rule("yds_punt_return", 0, 100),
+    # "returned -1 yards by Adam Jones (WVU) to the Mountaineers 13" (242480277), "Kickoff returned by Eric Newman
+    # (LT) for -1 yards" (242622390): fielded at start - kick, or at the start itself on a 2004 kickoff, whose
+    # start is the catch. A kickoff with no length is fielded where the loss ends plus the loss, which cannot be
+    # behind the kicking spot.
+    _field_loss_rule(
+        "yds_kickoff_return",
+        100,
+        pl.when(_c("season") <= 2004)
+        .then(_c("start.yardsToEndzone"))
+        .otherwise(
+            pl.coalesce(
+                _c("start.yardsToEndzone") - _c("yds_kickoff"),
+                100 - _c("end.yardsToEndzone") - _c("yds_kickoff_return"),
+            )
+        ),
+        ("season", "start.yardsToEndzone", "end.yardsToEndzone", "yds_kickoff"),
+        contradicted=(_c("season") > 2004)
+        & _c("yds_kickoff").is_null()
+        & (100 - _c("end.yardsToEndzone") - _c("yds_kickoff_return") > _c("start.yardsToEndzone")),
+    ),
+    _field_loss_rule(
+        "yds_punt_return",
+        100,
+        _c("start.yardsToEndzone") - _c("yds_punted"),
+        ("start.yardsToEndzone", "yds_punted"),
+        # a punt that lost yards was not returned behind its own line of scrimmage
+        contradicted=_c("yds_punted") < 0,
+    ),
     _range_rule("yds_int_return", -100, 100),
-    _range_rule("yds_fumble_return", 0, 100),
+    # "recovered by FlaIn Maurice Alexander, return for a loss of 10 yards to the FlaIn 14" (401015051): recovered
+    # at the stated end plus the loss
+    _field_loss_rule(
+        "yds_fumble_return",
+        100,
+        100 - _c("end.yardsToEndzone") - _c("yds_fumble_return"),
+        ("end.yardsToEndzone",),
+    ),
     _range_rule("air_yards", -99, 99),
     _range_rule("yards_after_catch", -99, 100),
     # --- play-mechanics grammar -------------------------------------------

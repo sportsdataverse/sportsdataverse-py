@@ -3760,6 +3760,121 @@ def _mirror_next(col: str) -> pl.Expr:
     return pl.when(admin_next & _in_same_half(_next_real_play) & agrees).then(_next_real_play(col)).otherwise(nxt)
 
 
+#: ESPN's 2005-2022 kick lengths that run backward: "punt for a loss of 4 yards", "kickoff for a loss of 34 yards",
+#: "kickoff for -33 yards".
+_KICK_LOSS_RE = r"(?i)\b(?:punt|kickoff) for (?:a loss of |-)(\d+) y"
+#: A kick's return clause that states a loss, and the spot it ends at. No other number comes first, except a
+#: player ESPN names by jersey ("returned by - 34 for a loss of 15 yards", "tackled by - 55 for a loss of 21").
+_RETURN_LOSS_RE = (
+    r"(?i)\breturn(?:s|ed)?\b(?:[^\d-]|- \d+|-)*?(?: for a loss of | for -| -)(\d+) yards?(?: to the [^\d,]*(\d+))?"
+)
+
+
+def _unmirror_kick_landings(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Re-read the kicks whose stated lengths put the landing on the wrong side of the field.
+
+    ESPN states a spot as a team and a yard line. Where its feed filed the landing on the wrong side, the
+    lengths were computed from the mirrored spot and run backward: "Jason Robbins kickoff for a loss of 34 yards
+    returned by Brian Allbroooks for a loss of 79 yards to the Temp 20" (252600218) is a kick from the 35 to the
+    Temple 1 and a 19-yard return; "Mark Vassett punt for a loss of 2 yards , Billy Kemp IV returns for a loss of
+    39 yards to the Virg 34" (401282653) is a 44-yard punt and a 7-yard return. The landing is ``100 - (start +
+    kick loss)`` on the receiver's side. A row is re-read only when its own spots prove it:
+
+    * the stated return loss, run from the mirrored landing, ends on ``end.yardsToEndzone`` or the stated spot;
+    * the kick is a touchback and the stated loss runs all the way back to the kicker's goal line ("punt for a
+      loss of 48 yards for a touchback" from the 52, 400869127);
+    * a kickoff's gain, run from the true landing, ends on ``end.yardsToEndzone``;
+    * the kickoff states no length and the catch would be behind the kicking spot ("Jamari Gilbert return for a
+      loss of 87 yards to the InWrd 13", 400945248: caught on the goal line, a 13-yard return).
+
+    A kickoff that starts past midfield is filed on the wrong side too, and its stated loss is the length
+    (252602572). A punt's start is not knowable from the row -- 272862050's is the punter's own 39, 312530238's
+    the opponent's 45 -- so that length is null. A kickoff never loses yards, so a loss no reading supports is no
+    length either (262660248: "a loss of 102 yards returned ... for a loss of 134 yards" lands off the field).
+    Every other stated loss stands: a shanked punt is real ("punt for a loss of 1 yard downed at the SSQ 10",
+    252460251).
+
+    Args:
+        play_df: one game's plays after the yardage step, carrying ``text``, the kick flags, the kick and return
+            yardages with their ``_source`` columns, and the start and end ``yardsToEndzone``.
+
+    Returns:
+        pl.DataFrame: the same rows; a re-read kick length or punt return is marked ``"derived"``.
+    """
+    start = pl.col("start.yardsToEndzone").cast(pl.Int64)
+    own_end = 100 - pl.col("end.yardsToEndzone").cast(pl.Int64)  # the receiver's own yard line
+    kick_loss = pl.col("text").str.extract(_KICK_LOSS_RE, 1).cast(pl.Int64)
+    return_loss = pl.col("text").str.extract(_RETURN_LOSS_RE, 1).cast(pl.Int64)
+    spot = pl.col("text").str.extract(_RETURN_LOSS_RE, 2).cast(pl.Int64)
+    kickoff = (pl.col("kickoff_play") == True).fill_null(False)  # noqa: E712
+    punt = ((pl.col("punt") == True) & (pl.col("punt_blocked") == False)).fill_null(False)  # noqa: E712
+
+    # no length stated, and the loss would start behind the kicking spot whichever side the end is on: the loss
+    # to the kicker's goal line (a 2004 kickoff's start is the catch itself)
+    behind = (
+        kickoff
+        & (pl.col("season") > 2004)
+        & (start >= 50)
+        & pl.col("yds_kickoff").is_null()
+        & (pl.min_horizontal(own_end, 100 - own_end) + return_loss > start)
+    )
+    kick_loss = pl.when(behind).then(own_end + return_loss - start).otherwise(kick_loss)
+    landing = 100 - start - kick_loss
+    end_line = pl.coalesce(
+        pl.when(line == start + kick_loss - return_loss).then(line) for line in (own_end, spot, 100 - spot)
+    )
+    touchback = pl.when(kickoff).then(pl.col("kickoff_tb")).otherwise(pl.col("punt_tb")) == True  # noqa: E712
+    gain_fits = kickoff & (own_end - pl.col("yds_kickoff_return") == landing)
+    proven = (
+        pl.when(end_line.is_not_null()).then(landing >= -10).otherwise((touchback & (landing == 0)) | gain_fits)
+    ).fill_null(False)
+    length = pl.when(proven & (start >= 50)).then(start - landing).when(proven & kickoff).then(kick_loss)
+    length = pl.when(length.is_between(0, pl.when(kickoff).then(75).otherwise(80))).then(length)
+    back = pl.when(proven).then(end_line - landing)
+    # a punt is re-read only when proven; a kickoff's stated loss is never a length
+    new_kickoff = kickoff & kick_loss.is_not_null()
+    new_punt = punt & kick_loss.is_not_null() & proven
+    new_return = end_line.is_not_null()
+
+    def _set(col: str, changed: pl.Expr, value: pl.Expr) -> list[pl.Expr]:
+        out = [pl.when(changed).then(value).otherwise(pl.col(col)).cast(pl.Int32).alias(col)]
+        source = f"{col}_source"
+        if source in play_df.columns:
+            mark = pl.when(value.is_not_null()).then(pl.lit("derived"))
+            out.append(pl.when(changed).then(mark).otherwise(pl.col(source)).alias(source))
+        return out
+
+    return play_df.with_columns(
+        *_set("yds_kickoff", new_kickoff, length),
+        *_set("yds_kickoff_return", kickoff & new_return, back),
+        *_set("yds_punted", new_punt, length),
+        *_set("yds_punt_return", new_punt & new_return, back),
+    )
+
+
+#: The vendor template's fumble return, whose two spots state its length: "recovered by MOST #7 D.Wesolak at LU36
+#: #7 D.Wesolak return for loss of 64 yards to the LU06".
+_FUMBLE_RETURN_SPOTS_RE = (
+    r"recovered by (\S+) [^()]*? at ([A-Z&.]+) ?(\d{2}) #\S+ [^()#]*?return (?:for loss of )?(\d+) yards? "
+    r"to the ([A-Z&.]+) ?(\d{2})"
+)
+
+
+def _fumble_return_by_spots() -> pl.Expr:
+    """The fumble return between two spots on one side of the field, when the stated length contradicts them.
+
+    Three of the 78 vendor fumble returns on one side in the 2025-26 release do: "recovered by MOST ... at LU36
+    ... return for loss of 64 yards to the LU06" (401757299) gained 30, "recovered by UTEP ... at NIU47 ... return
+    for loss of 3 yards to the NIU31" (401864550) gained 16, and 401858264's GT 22 to GT 22 is no gain. Null on
+    every other text. Moving toward the goal line of the side's own team is a loss for that team only.
+    """
+    g = pl.col("text").str.extract_groups(_FUMBLE_RETURN_SPOTS_RE)
+    toward_goal = g.struct.field("3").cast(pl.Int32) - g.struct.field("6").cast(pl.Int32)
+    return pl.when(
+        (g.struct.field("2") == g.struct.field("5")) & (toward_goal.abs() != g.struct.field("4").cast(pl.Int32))
+    ).then(pl.when(g.struct.field("1") == g.struct.field("2")).then(-toward_goal).otherwise(toward_goal))
+
+
 def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataFrame:
     """Fill kick distances and bare-punt returns the play text does not state, and say which.
 
@@ -7746,6 +7861,10 @@ class CFBPlayProcess(object):
                 )
                 .then(True)
                 .otherwise(False),
+                # A grounded throw ESPN types "Sack" is a sack, not an attempt or a target, though the vendor text
+                # calls it "pass incomplete short middle ... Intentional Grounding" (401757284). ESPN's 2025-26 box
+                # leaves it out of the attempts in 119 of 130 team games and counts it in 5. nflfastR books an NFL
+                # grounding as an incomplete attempt; college scoring does not.
                 pass_attempt=pl.when(
                     pl.col("type.text").is_in(
                         ["Pass Reception", "Pass Completion", "Passing Touchdown", "Pass Incompletion"],
@@ -7768,7 +7887,11 @@ class CFBPlayProcess(object):
                     .and_(pl.col("text").str.contains("(?i)sacked") == False),
                 )
                 .then(True)
-                .when((pl.col("pass") == True).and_(pl.col("text").str.contains("(?i)sacked") == False))
+                .when(
+                    (pl.col("pass") == True)
+                    .and_(pl.col("text").str.contains("(?i)sacked") == False)
+                    .and_(pl.col("type.text") != "Sack")
+                )
                 .then(True)
                 .otherwise(False),
                 target=pl.when(
@@ -7793,7 +7916,11 @@ class CFBPlayProcess(object):
                     .and_(pl.col("text").str.contains("(?i)sacked") == False),
                 )
                 .then(True)
-                .when((pl.col("pass") == True).and_(pl.col("text").str.contains("(?i)sacked") == False))
+                .when(
+                    (pl.col("pass") == True)
+                    .and_(pl.col("text").str.contains("(?i)sacked") == False)
+                    .and_(pl.col("type.text") != "Sack")
+                )
                 .then(True)
                 .otherwise(False),
                 pass_breakup=pl.when(pl.col("text").str.contains("(?i)broken up by")).then(True).otherwise(False),
@@ -8464,12 +8591,16 @@ class CFBPlayProcess(object):
             .then(0)
             # Losses first: the generic branches grab the first unsigned int,
             # so "returns for a loss of 9 yards" stored +9 (2,482 rows measured).
+            # Read inside the return clause: in "punt for a loss of 8 yards, returned by Ryne Robinson
+            # for a loss of 56 yards" the first loss is the punt's (262522509).
             .when(
                 (pl.col("punt") == True).and_(
                     pl.col("text").str.contains(r"(?i)return(?:s|ed)?[^,]{0,20}? for a loss of \d+")
                 )
             )
-            .then(-1 * pl.col("text").str.extract(r"(?i)for a loss of (\d+)", 1).cast(pl.Int32))
+            .then(
+                -1 * pl.col("text").str.extract(r"(?i)return(?:s|ed)?[^,]{0,20}? for a loss of (\d+)", 1).cast(pl.Int32)
+            )
             # Dominant 2005-2013 shape, previously never matched: 18,746 real
             # returns carried NULL yardage ("...punt for 39 yards, returned by
             # Haruki Nakamura for 1 yard to the Cincy 16.").
@@ -8491,7 +8622,9 @@ class CFBPlayProcess(object):
             # ("pass intercepted by X, returned for 19 yards, fumbled by X ..." returned nothing)
             yds_fumble_return=pl.when((pl.col("fumble_vec") == True).and_(pl.col("kickoff_play") == False))
             .then(
-                pl.when(pl.col("text").str.contains("(?i)fumbl"))
+                pl.when(_fumble_return_by_spots().is_not_null())
+                .then(_fumble_return_by_spots())
+                .when(pl.col("text").str.contains("(?i)fumbl"))
                 .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))
                 .otherwise(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
             )
@@ -8610,7 +8743,7 @@ class CFBPlayProcess(object):
             .then(_jersey_return)
             .otherwise(pl.col("yds_kickoff_return")),
         )
-        return _derive_special_teams_from_field_position(play_df)
+        return _unmirror_kick_landings(_derive_special_teams_from_field_position(play_df))
 
     def __add_air_yards_cols(self, play_df):
         """Derive air yards / yards-after-catch from the ESPN play text.
