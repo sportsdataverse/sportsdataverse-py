@@ -2166,7 +2166,7 @@ def _team_alias_initialisms(name):
         initials = "".join(w[0] for w in words if w).upper()
         out.extend([initials, initials + "U", "U" + initials])
     if _squash_team(name) in ("UTSANANTONIO", "UTSA"):
-        # the 2012-14 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN"
+        # the 2012-16 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN" (fouls, timeouts)
         out.append("TEXASSAN")
     return out
 

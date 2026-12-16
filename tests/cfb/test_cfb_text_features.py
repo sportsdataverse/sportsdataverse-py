@@ -429,6 +429,12 @@ _ENFORCEMENT_FORMS = [
         "face mask declined, WESTRN KENTUCKY penalty 0 yard intentional grounding on Kawaun Jakes accepted.",
         True,
     ),
+    # the same two fouls the other way round (no release row lists them so)
+    (
+        "WESTRN KENTUCKY penalty 0 yard intentional grounding on Kawaun Jakes accepted, "
+        "WESTRN KENTUCKY penalty face mask declined.",
+        True,
+    ),
 ]
 
 
