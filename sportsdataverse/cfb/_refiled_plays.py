@@ -56,6 +56,8 @@ _RUN_SPOTS = 3
 _FAR_RUN = 4
 # the runner or passer, then the target: "Chris Smith run for", "pass incomplete to Jordan Brown"
 _PLAYERS = re.compile(r"(?:^|(?:complete|incomplete) to )([A-Z][\w.'-]+(?: [A-Z][\w.'-]+)+)")
+# a foul with the spots it was enforced from and to
+_FOUL = r"(?i)PENALTY (.*? \d+ yards? from (\w+) to (\w+))"
 _FLAGGED_PLAY = r"(?i)\b(?:rush|run|pass|sacked|punt|kickoff|field goal|kneel|scramble)"
 # a play the dropped filing alone has sits within a minute of the plays around it
 _NEAR_ROW = 60
@@ -123,7 +125,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     late_filing_wrong = _later_quarter_is_wrong(copies.rows, links)
     copies.note_partners(links)
     for link in links:
-        copies.drop_link(link, late_filing_wrong)
+        if not copies.two_stretches(link):
+            copies.drop_link(link, late_filing_wrong)
     copies.drop_rest_of_quarters(pairs, late_filing_wrong)
     copies.drop_single_plays(pairs, any(link.run for link in links))
     copies.drop_rest_of_drives()
@@ -216,9 +219,11 @@ def _same_fouls(frame: pl.DataFrame) -> list[list[int]]:
     hold at the same spot on 1st and on 3rd down.
     """
     flagged = frame.with_columns(
-        foul=pl.col("text").str.extract(r"(?i)PENALTY (.*? \d+ yards? from \w+ to \w+)").str.to_lowercase(),
+        foul=pl.col("text").str.extract(_FOUL, 1).str.to_lowercase(),
         play=pl.col("text").str.extract(r"(?i)^(.*?)PENALTY ").str.contains(_FLAGGED_PLAY),
-    ).filter(pl.col("foul").is_not_null() & pl.col("play"))
+        # "Offside 0 yards from OPP01 to OPP01" moves nothing, so the next snap can draw it again
+        moved=pl.col("text").str.extract(_FOUL, 2) != pl.col("text").str.extract(_FOUL, 3),
+    ).filter(pl.col("foul").is_not_null() & pl.col("play") & pl.col("moved"))
     groups = flagged.group_by("drive", "period", "team", "down", "foul", maintain_order=True).agg("i")
     return groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
 
@@ -472,7 +477,7 @@ class _Copies:
     def mark_real_repeats(self, pairs: pl.DataFrame) -> pl.DataFrame:
         """The pairs with ``real``: whether the two are plays of their own (:meth:`both_real`)."""
         real = [
-            same_period and (self.both_real(a, b) if exact else self.other_player(a, b))
+            same_period and (self.own_places(a, b) or (self.both_real(a, b) if exact else self.other_words(a, b)))
             for a, b, exact, same_period in pairs.select("i", "i_b", "exact", "same_period").iter_rows()
         ]
         return pairs.with_columns(real=pl.Series(real, dtype=pl.Boolean))
@@ -496,6 +501,76 @@ class _Copies:
         flags = [row for row in self.rows[a + 1 : b] if row["penalty"]]
         return bool(flags) and (
             any(row["end_spot"] == second["spot"] for row in flags) or (self.follows(a, b) and self.follows(b, a))
+        )
+
+    def leads(self, i: int, twin: int) -> bool:
+        """Whether the next play of row ``i``'s drive starts where the row ended; ``twin`` is passed over."""
+        row = self.rows[i]
+        after = next((r for r in self.rows[i + 1 :] if r["i"] != twin and not r["admin"]), None)
+        if after is None or after["drive"] != row["drive"]:
+            return False
+        return bool(row["end_spot"]) and after["spot"] == row["end_spot"]
+
+    def own_places(self, a: int, b: int) -> bool:
+        """Whether a flag in one unbroken drive gave the down back and both rows sit in the chain of plays.
+
+        However far apart they are: 262862116 has Kevin Smith gain 3 on 1st and goal at the 8, a pass, a
+        pass interference, and Smith gain 3 on 1st and goal at the 8 again.
+        """
+        between, drive = self.rows[a + 1 : b], self.rows[a]["drive"]
+        return (
+            self.rows[b]["drive"] == drive
+            and all(row["drive"] == drive and not row["kick"] for row in between)
+            and any(row["penalty"] for row in between)
+            and all(self.follows(i, twin) and self.leads(i, twin) for i, twin in ((a, b), (b, a)))
+        )
+
+    def other_words(self, a: int, b: int) -> bool:
+        """Whether two rows at one state in other words are two plays after all."""
+        return self.other_player(a, b) or self.two_downs(a, b)
+
+    def two_downs(self, a: int, b: int) -> bool:
+        """Whether the downs around two rows side by side count both of them.
+
+        ESPN can stamp the second with the first one's down. The down after them has then moved on twice
+        (302750166), or a timeout between them already shows the next one (333320251). Or a flag on the
+        play before lengthened the distance and the down moved on all the same (401777326).
+        """
+        first, second = self.rows[a], self.rows[b]
+        between = self.rows[a + 1 : b]
+        if first["drive"] != second["drive"] or not all(row["admin"] for row in between):
+            return False
+        before = next((r for r in reversed(self.rows[:a]) if not r["admin"]), None)
+        after = next((r for r in self.rows[b + 1 :] if not r["admin"]), None)
+        own = [r is not None and r["drive"] == first["drive"] for r in (before, after)]
+        flagged = (
+            own[0]
+            and before["penalty"]
+            and 0 < before["down"] == first["down"] - 1
+            and (first["distance"] or 0) > (before["distance"] or 0)
+        )
+        twice = own[1] and after["team"] == first["team"] and after["down"] == first["down"] + 2
+        return flagged or twice or any(row["down"] == first["down"] + 1 for row in between)
+
+    def two_stretches(self, link: _Link) -> bool:
+        """Whether the two sides of a short link between two drive ids are plays of their own.
+
+        Two overtime possessions alike at their blank clocks, when the score moved between them
+        (401013365). Two stretches at the same clocks of two quarters, when each has its place inside its
+        own drive (400548337).
+        """
+        first, second = (self.rows[i] for i in link.pairs[0])
+        if link.run or first["drive"] == second["drive"]:
+            return False
+        if link.kind == "drive":
+            overtime = min(first["period"], second["period"]) >= 5 and first["blank"] and second["blank"]
+            return overtime and (first["home"], first["away"]) != (second["home"], second["away"])
+        sides = [[pair[side] for pair in link.pairs] for side in (0, 1)]
+        return link.kind == "quarter" and all(
+            self.follows(side[0], -1)
+            and self.leads(side[-1], -1)
+            and self.rows[side[0] - 1]["drive"] == self.rows[side[0]]["drive"]
+            for side in sides
         )
 
     def other_player(self, a: int, b: int) -> bool:
