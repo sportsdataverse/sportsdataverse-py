@@ -92024,3 +92024,102 @@ event_play_personnel:
   whereabouts_description: The whereabouts as ESPN describes it (e.g., "In Play").
   athlete_ref: Core v2 URL of the athlete for that season.
   statistics_ref: Core v2 URL of the athlete's statistics for the game.
+adjustment_ledger:
+  season: Season, named by the year it ends (2025 = 2024-25).
+  game_id: ESPN game id (text).
+  date: Game date.
+  team_id: ESPN team id (text) of the team this row describes.
+  opp_team_id: ESPN team id (text) of its opponent.
+  is_home: True when the team is the home side.
+  neutral_site: True for a neutral-site game (no home edge).
+  poss: Possessions in the game (box estimate averaged over both teams).
+  off_eff: Points scored per 100 possessions in the game.
+  def_eff: Points allowed per 100 possessions in the game.
+  league_avg: 'The season''s mean off_eff over every game row: the solver''s baseline.'
+  home_term: 'Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense
+    and defense terms).'
+  opp_adj_o: The opponent's season adjusted offensive efficiency (adj_o) at the fixed point.
+  opp_adj_d: The opponent's season adjusted defensive efficiency (adj_d) at the fixed point.
+  opp_adj_em: The opponent's season adjusted efficiency margin (adj_em).
+  game_adj_o: 'The game''s offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team''s adj_o is the mean
+    of these over its games.'
+  game_adj_d: 'The game''s defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team''s adj_d is the mean
+    over its games.'
+  game_adj_em: 'game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game''s term in the season adj_em.'
+  games: The team's games in the season (the solver's count).
+  weight: 'The game''s weight in the team''s season rating: 1 / games.'
+  contribution_o: 'game_adj_o * weight: per team these sum to adj_o (to 1e-6).'
+  contribution_d: 'game_adj_d * weight: per team these sum to adj_d (to 1e-6).'
+  contribution_em: 'game_adj_em * weight: per team these sum to adj_em (to 1e-6).'
+  adj_o: The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at
+    1e-4, so it can differ by about 4e-4.
+  adj_d: The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better).
+  adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
+  loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
+    from the graph-Laplacian form). Null for a team whose only game it is.'
+mbb_adjustment_ledger:
+  season: Season, named by the year it ends (2025 = 2024-25).
+  game_id: ESPN game id (text).
+  date: Game date.
+  team_id: ESPN team id (text) of the team this row describes.
+  opp_team_id: ESPN team id (text) of its opponent.
+  is_home: True when the team is the home side.
+  neutral_site: True for a neutral-site game (no home edge).
+  poss: Possessions in the game (box estimate averaged over both teams).
+  off_eff: Points scored per 100 possessions in the game.
+  def_eff: Points allowed per 100 possessions in the game.
+  league_avg: 'The season''s mean off_eff over every game row: the solver''s baseline.'
+  home_term: 'Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense
+    and defense terms).'
+  opp_adj_o: The opponent's season adjusted offensive efficiency (adj_o) at the fixed point.
+  opp_adj_d: The opponent's season adjusted defensive efficiency (adj_d) at the fixed point.
+  opp_adj_em: The opponent's season adjusted efficiency margin (adj_em).
+  game_adj_o: 'The game''s offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team''s adj_o is the mean
+    of these over its games.'
+  game_adj_d: 'The game''s defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team''s adj_d is the mean
+    over its games.'
+  game_adj_em: 'game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game''s term in the season adj_em.'
+  games: The team's games in the season (the solver's count).
+  weight: 'The game''s weight in the team''s season rating: 1 / games.'
+  contribution_o: 'game_adj_o * weight: per team these sum to adj_o (to 1e-6).'
+  contribution_d: 'game_adj_d * weight: per team these sum to adj_d (to 1e-6).'
+  contribution_em: 'game_adj_em * weight: per team these sum to adj_em (to 1e-6).'
+  adj_o: The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at
+    1e-4, so it can differ by about 4e-4.
+  adj_d: The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better).
+  adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
+  loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
+    from the graph-Laplacian form). Null for a team whose only game it is.'
+wbb_adjustment_ledger:
+  season: Season, named by the year it ends (2025 = 2024-25).
+  game_id: ESPN game id (text).
+  date: Game date.
+  team_id: ESPN team id (text) of the team this row describes.
+  opp_team_id: ESPN team id (text) of its opponent.
+  is_home: True when the team is the home side.
+  neutral_site: True for a neutral-site game (no home edge).
+  poss: Possessions in the game (box estimate averaged over both teams).
+  off_eff: Points scored per 100 possessions in the game.
+  def_eff: Points allowed per 100 possessions in the game.
+  league_avg: 'The season''s mean off_eff over every game row: the solver''s baseline.'
+  home_term: 'Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense
+    and defense terms).'
+  opp_adj_o: The opponent's season adjusted offensive efficiency (adj_o) at the fixed point.
+  opp_adj_d: The opponent's season adjusted defensive efficiency (adj_d) at the fixed point.
+  opp_adj_em: The opponent's season adjusted efficiency margin (adj_em).
+  game_adj_o: 'The game''s offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team''s adj_o is the mean
+    of these over its games.'
+  game_adj_d: 'The game''s defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team''s adj_d is the mean
+    over its games.'
+  game_adj_em: 'game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game''s term in the season adj_em.'
+  games: The team's games in the season (the solver's count).
+  weight: 'The game''s weight in the team''s season rating: 1 / games.'
+  contribution_o: 'game_adj_o * weight: per team these sum to adj_o (to 1e-6).'
+  contribution_d: 'game_adj_d * weight: per team these sum to adj_d (to 1e-6).'
+  contribution_em: 'game_adj_em * weight: per team these sum to adj_em (to 1e-6).'
+  adj_o: The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at
+    1e-4, so it can differ by about 4e-4.
+  adj_d: The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better).
+  adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
+  loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
+    from the graph-Laplacian form). Null for a team whose only game it is.'

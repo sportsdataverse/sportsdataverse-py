@@ -501,6 +501,8 @@ mbb:
   raw_game_efficiency: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}  # 12478 rows x 10 cols
   adjust_efficiency: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 8 cols
   adjust_tempo: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 3 cols
+  adjustment_ledger: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2025}}}}}  # 12570 rows x 27 cols  [private: _normalize_schedule]
+  mbb_adjustment_ledger: {seasons: 2025}  # 12570 rows x 27 cols
   build_mbb_season_wp: {season: 2024}  # 2004997 rows x 61 cols (full pbp season, 29 s)
   aggregate_player_seasons: {seasons: [2025, 2026]}  # 19785 rows x 22 cols
   player_per100_features: {season_stats: {$call: mbb.aggregate_player_seasons, args: {seasons: [2025, 2026]}}}  # 19785 rows x 20 cols
@@ -535,6 +537,7 @@ mbb:
 wbb:
   wbb_predict_games: {games: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}}
   strength_of_schedule: {results: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}, league: womens}
+  wbb_adjustment_ledger: {seasons: 2025}  # 11252 rows x 27 cols
   espn_wbb_calendar: {season: 2025}
   espn_wbb_standings: {season: 2025}
   espn_wbb_team_roster: {team_id: 2579}
