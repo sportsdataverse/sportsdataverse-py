@@ -8,6 +8,8 @@ the run whose cycle equals the cutoff, which was published after it and must nev
 from __future__ import annotations
 
 import datetime as dt
+import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -15,9 +17,15 @@ import polars as pl
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
+from sportsdataverse.venues import _era5 as era5_module
 from sportsdataverse.venues import weather as w
-from sportsdataverse.venues import weather_forecast_as_issued, weather_observed, weather_stations_nearest
-from tests.conftest import skip_if_no_live
+from sportsdataverse.venues import (
+    weather_forecast_as_issued,
+    weather_observed,
+    weather_observed_at_venue,
+    weather_reanalysis,
+    weather_stations_nearest,
+)
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "venues_weather"
 UTC = dt.timezone.utc
@@ -152,15 +160,6 @@ def test_observed_window_is_half_open(served) -> None:
     end = dt.datetime(2023, 1, 15, 18, 8, tzinfo=UTC)  # a SPECI was reported at exactly 18:08
     df = weather_observed("KBUF", dt.datetime(2023, 1, 15, 15, tzinfo=UTC), end)
     assert df["valid_time"].max() == dt.datetime(2023, 1, 15, 17, 54, tzinfo=UTC)
-
-
-@skip_if_no_live
-def test_observed_international_airport_live() -> None:
-    # Live only: non-US METARs fall under WMO Resolution 40, so none are committed as fixtures.
-    ko = dt.datetime(2023, 10, 8, 13, 30, tzinfo=UTC)  # Jaguars vs Bills at Tottenham
-    df = weather_observed("EGLC", ko - dt.timedelta(hours=2, minutes=30), ko + dt.timedelta(hours=3, minutes=30))
-    assert df.height > 0 and df["station"].unique().to_list() == ["EGLC"]
-    assert df["temp_c"].is_between(-30, 45).all()
 
 
 def test_observed_rejects_naive_and_reversed_windows() -> None:
@@ -420,3 +419,227 @@ def test_all_runs_respect_the_lookback(served) -> None:
         dt.datetime(2023, 1, 15, 6, tzinfo=UTC),
         dt.datetime(2023, 1, 15, 12, tzinfo=UTC),
     ]
+
+
+# --- ERA5 abroad, US-only stations (owner decision 2026-12-15) ---------------------------------
+
+ERA5 = FIXTURES / "era5"
+ERA5_INDEX = json.loads((ERA5 / "index.json").read_text(encoding="utf-8"))
+ORACLE = json.loads((ERA5 / "oracle_cblosc.json").read_text(encoding="utf-8"))
+TOTTENHAM = (51.6043, -0.0664)
+LONDON_KO = dt.datetime(2023, 10, 8, 13, tzinfo=UTC)  # Jaguars vs Bills kicked off 13:30Z; the 13Z hour
+
+
+def _oracle(variable: str, when: dt.datetime) -> float:
+    return ORACLE["values"][f"{variable} {when.isoformat()}"]
+
+
+class _BinResp:
+    def __init__(self, content: bytes, status: int = 206) -> None:
+        self.content = content
+        self.status_code = status
+        self.text = ""
+
+
+def _patch_era5(monkeypatch: pytest.MonkeyPatch, calls: list[tuple[str, str]]) -> None:
+    """Serve the captured ARCO-ERA5 byte ranges by (url, Range); refuse every station-side request."""
+
+    def fake_download(url: str, headers: Any = None, **kw: Any) -> _BinResp:
+        rng = (headers or {}).get("Range", "")
+        calls.append((url, rng))
+        hit = ERA5_INDEX.get(f"{url} {rng}")
+        if hit is None:
+            raise AssertionError(f"unexpected ERA5 request {url} {rng}")
+        return _BinResp((ERA5 / hit["file"]).read_bytes(), hit["status"])
+
+    def no_station_requests(url: str, **kw: Any) -> Any:
+        raise AssertionError(f"station-side request {url}")
+
+    monkeypatch.setattr(era5_module, "download", fake_download)
+    monkeypatch.setattr(w, "download", no_station_requests)
+
+
+@pytest.fixture
+def arco(monkeypatch: pytest.MonkeyPatch):
+    calls: list[tuple[str, str]] = []
+    w._station_table.cache_clear()
+    _patch_era5(monkeypatch, calls)
+    yield calls
+    w._station_table.cache_clear()
+
+
+def test_era5_point_from_real_capture(arco) -> None:
+    df = weather_reanalysis(*TOTTENHAM, LONDON_KO, LONDON_KO + dt.timedelta(hours=1))
+    assert df.schema == pl.Schema(w.VENUE_OBSERVED_SCHEMA)
+    assert len(arco) == 12 and all(u.startswith(era5_module.ARCO_ERA5_URL) for u, _ in arco)
+    row = df.row(0, named=True)
+    assert (row["valid_time"], row["lat"], row["lon"]) == (LONDON_KO, 51.5, 0.0)
+    assert (row["source"], row["source_kind"], row["weather_kind"], row["station"]) == (
+        "era5_reanalysis",
+        "reanalysis",
+        "observed",
+        None,
+    )
+    # expected values come from c-blosc (numcodecs) decoding the whole chunks, not from the code under test
+    t, d = _oracle("2m_temperature", LONDON_KO), _oracle("2m_dewpoint_temperature", LONDON_KO)
+    u, v = _oracle("10m_u_component_of_wind", LONDON_KO), _oracle("10m_v_component_of_wind", LONDON_KO)
+    assert row["temp_c"] == pytest.approx(t - 273.15, abs=1e-9)
+    assert row["dewpoint_c"] == pytest.approx(d - 273.15, abs=1e-9)
+    knots = 3600 / 1852
+    assert row["wind_speed_kt"] == pytest.approx((u * u + v * v) ** 0.5 * knots, abs=1e-9)
+    # u, v > 0 blows toward the northeast, so it comes from the southwest: 180 + atan(u / v) in degrees
+    assert row["wind_dir_deg"] == pytest.approx(180 + math.degrees(math.atan(u / v)), abs=1e-9)
+    assert row["wind_gust_kt"] == pytest.approx(_oracle("instantaneous_10m_wind_gust", LONDON_KO) * knots, abs=1e-9)
+    assert row["precip_1h_in"] == _oracle("total_precipitation", LONDON_KO) == 0.0
+    assert 6.0 < row["wind_speed_kt"] < 6.1 and 234 < row["wind_dir_deg"] < 236  # Open-Meteo ERA5: 6.0 kt, 234
+    assert row["rel_humidity_pct"] == pytest.approx(49.28, abs=0.01)
+    assert row["distance_km"] == pytest.approx(12.47, abs=0.01)
+
+
+def test_era5_wet_hour_matches_cblosc_and_converts_to_inches(arco, monkeypatch: pytest.MonkeyPatch) -> None:
+    wet = dt.datetime(2023, 10, 20, 12, tzinfo=UTC)
+    tp = era5_module.read_cell("total_precipitation", wet, 154, 0)
+    assert tp == _oracle("total_precipitation", wet) > 0
+    real = era5_module.read_cell
+    monkeypatch.setattr(
+        era5_module,
+        "read_cell",
+        lambda name, when, r, c: real(name, when, r, c) if name == "total_precipitation" else 280.0,
+    )
+    row = w._era5_row(era5_module.grid_cell(*TOTTENHAM), wet, 0.0)
+    assert row["precip_1h_in"] == pytest.approx(tp / 0.0254, abs=1e-12)
+
+
+def test_non_us_venue_never_calls_the_station_path(arco) -> None:
+    df = weather_observed_at_venue(*TOTTENHAM, LONDON_KO, LONDON_KO + dt.timedelta(hours=1), country_iso="gb")
+    assert df["source"].to_list() == ["era5_reanalysis"]
+    assert {u.split("/")[2] for u, _ in arco} == {"storage.googleapis.com"}
+
+
+def test_us_venue_uses_the_nearest_us_airport(served) -> None:
+    serve, calls, _ = served
+    serve("ghcnh_station_list_trimmed.csv", "asos_KBUF_20230115T15_21Z.csv")
+    df = weather_observed_at_venue(
+        42.7738,
+        -78.7870,
+        dt.datetime(2023, 1, 15, 15, tzinfo=UTC),
+        KICKOFF + dt.timedelta(hours=3),
+        country_iso="US",
+    )
+    assert calls[1][1]["station"] == "KBUF"
+    assert df.schema == pl.Schema(w.VENUE_OBSERVED_SCHEMA)
+    assert df.select("source", "source_kind").unique().rows() == [("metar_station", "observed_station")]
+    assert df["distance_km"].round(1).unique().to_list() == [19.9]
+
+
+def test_us_venue_without_a_close_airport_gets_era5(monkeypatch: pytest.MonkeyPatch) -> None:
+    body = (FIXTURES / "ghcnh_station_list_trimmed.csv").read_text(encoding="utf-8")
+    w._station_table.cache_clear()
+    try:
+        monkeypatch.setattr(w, "download", lambda url, **kw: _Resp(body))
+        w._station_table()  # the real station list, cached for the call below
+        calls: list[tuple[str, str]] = []
+        _patch_era5(monkeypatch, calls)
+        df = weather_observed_at_venue(
+            *TOTTENHAM, LONDON_KO, LONDON_KO + dt.timedelta(hours=1), country_iso="US", max_station_km=1.0
+        )
+    finally:
+        w._station_table.cache_clear()
+    assert df["source_kind"].to_list() == ["reanalysis"] and len(calls) == 12
+
+
+@pytest.mark.parametrize(
+    "station", ["EGLC", "EGLL", "CYYZ", "MMMX", "BUF", "", " eglc ", "PKMJ", "PTRO", "NSFA", "TXKF", "KBÜF"]
+)
+def test_non_us_station_is_refused_before_any_request(monkeypatch: pytest.MonkeyPatch, station: str) -> None:
+    def no_requests(url: str, **kw: Any) -> Any:
+        raise AssertionError(f"request made for {station}: {url}")
+
+    monkeypatch.setattr(w, "download", no_requests)
+    with pytest.raises(ValueError, match="US ICAO"):
+        weather_observed(station, LONDON_KO, LONDON_KO + dt.timedelta(hours=1))
+
+
+@pytest.mark.parametrize("station", ["KBUF", "panc", "PHNL", "TJSJ", "PGUM", "TIST", " kgrb "])
+def test_us_and_territory_airports_are_accepted(station: str) -> None:
+    assert w._us_icao(station) == station.strip().upper()
+
+
+def _cached_station_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    body = (FIXTURES / "ghcnh_station_list_trimmed.csv").read_text(encoding="utf-8")
+    w._station_table.cache_clear()
+    monkeypatch.setattr(w, "download", lambda url, **kw: _Resp(body))
+    w._station_table()
+
+
+def test_border_venue_skips_a_closer_foreign_airport(monkeypatch: pytest.MonkeyPatch) -> None:
+    # a point north of Lake Ontario: every airport within 60 km is Canadian (real GHCNh rows)
+    point = (43.86, -79.37)
+    try:
+        _cached_station_table(monkeypatch)
+        closest = weather_stations_nearest(*point, n=1)
+        us = w._nearest_us_stations(*point, 200.0)
+    finally:
+        w._station_table.cache_clear()
+    assert closest["country_iso"][0] == "CA"
+    assert us and all(icao.startswith("K") for icao, _ in us)
+    assert us[0][1] > closest["distance_km"][0]
+
+
+def test_silent_station_falls_through_to_the_next_then_era5(monkeypatch: pytest.MonkeyPatch) -> None:
+    header = (FIXTURES / "asos_KBUF_20230115T15_21Z.csv").read_text(encoding="utf-8").splitlines()[0] + "\n"
+    asked: list[str] = []
+    try:
+        _cached_station_table(monkeypatch)
+
+        def header_only(url: str, params: Any = None, **kw: Any) -> _Resp:
+            asked.append(params["station"])
+            return _Resp(header)  # a real header with no reports: the station was silent
+
+        monkeypatch.setattr(w, "download", header_only)
+        monkeypatch.setattr(w, "_era5_frame", lambda *a: pl.DataFrame(schema=w.VENUE_OBSERVED_SCHEMA))
+        w._venue_frame(42.7738, -78.7870, KICKOFF - dt.timedelta(hours=1), KICKOFF, True, 50.0)
+    finally:
+        w._station_table.cache_clear()
+    assert asked == ["KBUF", "KXNT", "KIAG"]
+
+
+def test_window_without_a_whole_hour_is_refused() -> None:
+    with pytest.raises(ValueError, match="no whole UTC hour"):
+        weather_reanalysis(*TOTTENHAM, LONDON_KO + dt.timedelta(minutes=10), LONDON_KO + dt.timedelta(minutes=50))
+
+
+def test_era5_refuses_a_codec_it_does_not_decode(arco, monkeypatch: pytest.MonkeyPatch) -> None:
+    head = bytearray((ERA5 / "2m_temperature__1084933.0.0__0-271.bin").read_bytes())
+    head[2] |= 0x04  # the real header with bitshuffle switched on
+    monkeypatch.setattr(era5_module, "_range_get", lambda url, first, last: bytes(head))
+    with pytest.raises(AssetFetchError, match="codec"):
+        era5_module.read_cell("2m_temperature", LONDON_KO, 154, 0)
+
+
+def test_era5_missing_hour_is_a_failed_fetch(monkeypatch: pytest.MonkeyPatch) -> None:
+    def gone(url: str, **kw: Any) -> Any:
+        raise NoDataError("404")
+
+    monkeypatch.setattr(era5_module, "download", gone)
+    with pytest.raises(AssetFetchError, match="404"):
+        era5_module.read_cell("2m_temperature", LONDON_KO, 154, 0)
+
+
+def test_era5_window_is_capped() -> None:
+    with pytest.raises(ValueError, match="at most 72"):
+        weather_reanalysis(*TOTTENHAM, LONDON_KO, LONDON_KO + dt.timedelta(hours=73))
+
+
+@pytest.mark.parametrize(
+    ("point", "cell"),
+    [((51.6043, -0.0664), (154, 0, 51.5, 0.0)), ((19.4028, -99.0953), (282, 1044, 19.5, -99.0))],
+)
+def test_grid_cell(point: tuple[float, float], cell: tuple[int, int, float, float]) -> None:
+    # rows run 90 -> -90 and columns 0 -> 359.75 (the store's latitude / longitude arrays, checked live)
+    assert era5_module.grid_cell(*point) == cell
+
+
+def test_attribution_covers_every_source() -> None:
+    assert set(w.ATTRIBUTION) == {"metar_station", "iem_mos", "era5_reanalysis"}
+    assert "CC BY 4.0" in w.ATTRIBUTION["era5_reanalysis"] and "Copernicus" in w.ATTRIBUTION["era5_reanalysis"]

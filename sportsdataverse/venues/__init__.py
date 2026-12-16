@@ -14,10 +14,18 @@ if TYPE_CHECKING:
     from sportsdataverse.venues.weather import (
         weather_forecast_as_issued,
         weather_observed,
+        weather_observed_at_venue,
+        weather_reanalysis,
         weather_stations_nearest,
     )
 
-__all__ = ["weather_forecast_as_issued", "weather_observed", "weather_stations_nearest"]
+__all__ = [
+    "weather_forecast_as_issued",
+    "weather_observed",
+    "weather_observed_at_venue",
+    "weather_reanalysis",
+    "weather_stations_nearest",
+]
 
 
 def __getattr__(name: str) -> Any:  # PEP 562
