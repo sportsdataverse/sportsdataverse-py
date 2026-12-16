@@ -230,6 +230,16 @@ def create_situational_stats(
         frame = frame.filter(window_expr)
         if frame.height == 0:
             return None
+    # the NFL text writes each foul as its own "PENALTY on ARI-A.Francisco, ..." clause, so its rule reads them all
+    nfl_text = pl.col("text").cast(pl.Utf8).str.contains(r"\b(?i:penalty) on [A-Z]{2,3}(?:-|, [A-Z])").any()
+    if frame.select(nfl_text).item():
+        from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls  # nfl_pbp imports this package
+
+        if not {"homeTeamAbbrev", "awayTeamAbbrev", "homeTeamId", "awayTeamId", "def_pos_team"} <= set(frame.columns):
+            return None
+        pens = _nfl_enforced_fouls(frame)
+    else:
+        pens = frame.filter(pl.col("_pen_accepted"))
     # the offense's margin at the snap (C17); the after-play value only when the
     # frame does not carry the start one, the fallback football.tendencies uses
     snap = "pos_score_diff_start" if "pos_score_diff_start" in frame.columns else "pos_score_diff"
@@ -445,7 +455,7 @@ def create_situational_stats(
         t["score_state"] = states
 
         # --- penalties, situational -----------------------------------------
-        my_pens = frame.filter(pl.col("_pen_accepted") & (pl.col("penalty_team_id").cast(pl.Utf8) == tid))
+        my_pens = pens.filter(pl.col("penalty_team_id").cast(pl.Utf8) == tid)
 
         def _pen_leaf(df):
             return {

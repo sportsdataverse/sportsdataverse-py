@@ -394,6 +394,7 @@ _NFL_TEXT_TEAM_ALIASES = {
     "BLT": "BAL",
     "CLV": "CLE",
     "HST": "HOU",
+    "JAC": "JAX",  # 2005-2008
     "WAS": "WSH",
     "LA": "LAR",
     "SL": "STL",
@@ -404,6 +405,9 @@ _NFL_TEXT_TEAM_ALIASES = {
 _NFL_NAME_SUFFIX_RE = re.compile(r"(?:,? (?:Jr|Sr)\.?|,? (?:III|II|IV)\b| (?:V|lll|ll)\b)\.?$")
 _NFL_RECOVERY_RE = re.compile(r"(?i)recovered by\s+([A-Z]{2,3})-")
 _NFL_PENALTY_ON_RE = re.compile(r"(?i)penalty on\s+([A-Z]{2,3})\b")
+# one foul's clause, up to the next ("Penalty on WAS-M.Sellers, Ineligible Downfield Kick, declined. ")
+_NFL_FOUL_CLAUSE_RE = re.compile(r"(?is)penalty on\s+([A-Z]{2,3})\b(.*?)(?=penalty on\s|\Z)")
+_NFL_WALKED_OFF_RE = re.compile(r"(?i)(\d{1,3}) yards?\)?, enforced")  # or "Face Mask (11 Yards), enforced"
 _NFL_ENFORCED_AT_RE = re.compile(r"(?i)enforced at\s+(?:([A-Z]{2,3})\s+)?(\d{1,2})\b")
 
 
@@ -471,6 +475,89 @@ def _nfl_parse_penalty_team_side(row):
     """The penalized side from ``"PENALTY on CLV-S.Williams, ..."``."""
     m = _NFL_PENALTY_ON_RE.search(row["text"] or "")
     return _nfl_side_of_abbrev(m.group(1), row["homeTeamAbbrev"], row["awayTeamAbbrev"]) if m else None
+
+
+def _nfl_standing_text() -> pl.Expr:
+    """The play's text as it stands after a replay reversal (needs ``end.down``).
+
+    What is told before "the play was REVERSED" is told again after it if it stands. The 2012-2013 texts stop at 256
+    characters, often before the second telling reaches the foul: a first down next says that it stood.
+    """
+    text = pl.col("text").fill_null("")
+    standing = text.str.replace(r"(?s)^.*REVERSED", "")
+    cut_off = (text.str.len_chars() == 256) & (pl.col("end.down") == 1) & ~standing.str.contains("(?i)penalty on")
+    return pl.when(cut_off.fill_null(False)).then(text).otherwise(standing)
+
+
+def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
+    """``[(team code, yards), ...]`` of the fouls a play's text enforces, in order.
+
+    A foul counts when its clause walks off yards: "PENALTY on ARI-A.Francisco, Illegal Block, 10 yards, enforced at
+    WAS 49". A declined or offsetting one walks off none.
+    """
+    clauses = _NFL_FOUL_CLAUSE_RE.findall(text)
+    fouls = [(team, _NFL_WALKED_OFF_RE.search(clause)) for team, clause in clauses]
+    return [(team, int(yards.group(1))) for team, yards in fouls if yards]
+
+
+def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
+    """One row per enforced foul, charged to its own team, as ESPN's box counts them.
+
+    ``penalized_team`` / ``yds_penalty`` hold a play's first foul, so a play that declines or offsets one foul and
+    enforces another, or enforces two, needs its text read. Those plays give one row per enforced foul, with that
+    foul's team and yards. So does a play whose first foul was wiped out by a replay reversal, which often leaves no
+    foul and no row. Every other accepted play keeps its row untouched. On a play with two fouls the first
+    keeps ``EPA_penalty``, which is the play's, and the first on the defense keeps ``penalty_1st_conv``.
+    """
+    if "end.down" not in play_df.columns:
+        return _nfl_enforced_fouls(play_df.with_columns(pl.lit(None, pl.Int64).alias("end.down"))).drop("end.down")
+    flagged = play_df.filter((pl.col("penalty_flag") == True).fill_null(False))  # noqa: E712
+    negated = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
+    rows = []
+    for i, row in enumerate(
+        flagged.select(
+            "text",
+            "homeTeamAbbrev",
+            "awayTeamAbbrev",
+            # an id of another type (Float64, "34.0") still compares; one that isn't a number is null
+            pl.col("homeTeamId", "awayTeamId", "def_pos_team")
+            .cast(pl.Float64, strict=False)
+            .cast(pl.Int64, strict=False),
+            n=negated,
+            standing=_nfl_standing_text(),
+        ).iter_rows(named=True)
+    ):
+        fouls = _nfl_fouls_in_text(row["standing"])
+        # the row holds the text's first foul, which a reversal may have wiped out
+        reversed_first = _nfl_fouls_in_text((row["text"] or "").removesuffix(row["standing"]))[:1]
+        if len(fouls) < 2 and not row["n"] and reversed_first in ([], fouls):
+            rows.append((i, None, None, True, True))
+            continue
+        converted = False
+        for k, (code, yards) in enumerate(fouls):
+            side = _nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
+            team = row[f"{side}TeamId"] if side else None
+            on_defense = team is not None and team == row["def_pos_team"]
+            rows.append((i, team, yards, k == 0, on_defense and not converted))
+            converted |= on_defense
+    schema = {"i": pl.UInt32, "_team": pl.Int64, "_yards": pl.Int64, "_first": pl.Boolean, "_converts": pl.Boolean}
+    fouls = pl.DataFrame(rows, schema=schema, orient="row", strict=False)
+    out = fouls.join(flagged.with_row_index("i"), on="i", how="left", maintain_order="left")
+    read = pl.col("_yards").is_not_null()
+    return out.with_columns(
+        *(
+            pl.when(read).then(pl.col(new).cast(flagged.schema[c], strict=False)).otherwise(c).alias(c)
+            for c, new in (
+                ("penalized_team", "_team"),
+                ("penalty_team_id", "_team"),
+                ("yds_penalty", "_yards"),
+                ("penalty_yards_signed", "_yards"),
+            )
+            if c in flagged.columns
+        ),
+        *(pl.when("_first").then(c).alias(c) for c in ("EPA_penalty",) if c in flagged.columns),
+        *(pl.when("_converts").then(c).alias(c) for c in ("penalty_1st_conv",) if c in flagged.columns),
+    ).select(flagged.columns)
 
 
 def _nfl_parse_penalty_spot(row):
@@ -817,12 +904,14 @@ def _nfl_penalty_first_down() -> pl.Expr:
     ``penalized_team`` names the play's first foul. The foul that gives the first down may be a later one, so its
     side is read from its own clause: a clause naming the first foul's team shares its side, one naming the other team
     is on the other side ("PENALTY on SEA-..., Defensive Offside, declined. PENALTY on ARI-..., Unnecessary
-    Roughness, 15 yards, accepted" is the offense's foul, no first down).
+    Roughness, 15 yards, accepted" is the offense's foul, no first down). A foul that a replay reversal wiped
+    out gives none.
     """
-    text = pl.col("text").fill_null("")
+    told = pl.col("text").fill_null("")
+    text = _nfl_standing_text()
     first_on_defense = pl.col("penalized_team") == pl.col("def_pos_team")
     # the same read as penalized_team's (``_NFL_PENALTY_ON_RE``), so the two always name one clause
-    first_team = text.str.extract(_NFL_PENALTY_ON_RE.pattern, 1)
+    first_team = told.str.extract(_NFL_PENALTY_ON_RE.pattern, 1)
 
     def by_defense(pattern: str) -> pl.Expr:
         # the clause's team in penalized_team's own read (2-3 letters, ``_NFL_PENALTY_ON_RE``)
@@ -8164,12 +8253,8 @@ class NFLPlayProcess(object):
         )
 
         team_penalized_box = (
-            play_df.filter(
-                (pl.col("penalty_flag") == True)  # noqa: E712
-                & (pl.col("penalty_declined") == False)  # noqa: E712
-                & (pl.col("penalty_offset") == False)  # noqa: E712
-                & (pl.col("penalized_team").is_not_null()),
-            )
+            _nfl_enforced_fouls(play_df)
+            .filter(pl.col("penalized_team").is_not_null())
             .group_by(["penalized_team"])
             .agg(
                 penalties=pl.len(),

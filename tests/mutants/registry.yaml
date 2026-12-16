@@ -15624,3 +15624,83 @@
   note: >-
     A frame with no incompletion says nothing about the feed, and publishing there brings back a CPOE
     that is never negative.
+- id: nfl-enforced-fouls-negated-plays
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        if len(fouls) < 2 and not row["n"] and'
+  mutant: '        if len(fouls) < 2 and'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A play that declines one foul and enforces another keeps the first foul's team.
+- id: nfl-enforced-fouls-reversed
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'standing = text.str.replace(r"(?s)^.*REVERSED", "")'
+  mutant: 'standing = text'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul told before a reversal that wiped it out still counts.
+- id: nfl-enforced-fouls-one-first-down
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'on_defense and not converted))'
+  mutant: 'on_defense))'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    Two fouls by the defense on one play count its first down twice.
+- id: nfl-enforced-fouls-lone-reversed
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ' and reversed_first in ([], fouls):'
+  mutant: ':'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A play's only foul counts although the reversal wiped it out.
+- id: nfl-jac-team-code
+  group: nfl-jac-team-code
+  finding: lane-B-jac
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '    "JAC": "JAX",  # 2005-2008'
+  mutant: '    "JAC": "JAC",'
+  test: tests/nfl/test_nfl_jac_team_code.py
+  expected: kill
+  note: >-
+    Jacksonville's 2005-2008 fouls go to the opponent.
+- id: nfl-enforced-fouls-restated-yards
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'reversed_first in ([], fouls):'
+  mutant: '[t for t, _ in reversed_first] in ([], [t for t, _ in fouls]):'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul retold with other yards after a reversal keeps the yards that did not stand.
+- id: nfl-penalty-first-down-reversed
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '    text = _nfl_standing_text()'
+  mutant: '    text = told'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul a reversal wiped out still gives a first down.
+- id: nfl-enforced-fouls-cut-off-text
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.when(cut_off.fill_null(False))'
+  mutant: '.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A 2012-2013 text that stops before its second telling drops a foul that stood.
