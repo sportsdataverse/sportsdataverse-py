@@ -316,6 +316,48 @@ def test_from_frames_wnba_and_mismatched_frames(wnba_2025: pl.DataFrame) -> None
         nba_team_strength_from_frames(poss, sched, league_id="10", season_type="preseason")
 
 
+@pytest.fixture(scope="module")
+def nba_frames() -> tuple[pl.DataFrame, pl.DataFrame]:
+    return (
+        pl.read_parquet(RATES / "nba_possessions_2026.parquet"),
+        pl.read_parquet(RATES / "nba_schedule_2026.parquet"),
+    )
+
+
+def test_from_frames_rejects_a_schedule_that_lacks_a_possession_game(nba_frames) -> None:
+    # a schedule file older than the possessions: the inner join would drop the game without a word
+    poss, sched = nba_frames
+    last = poss.get_column("game_id").max()
+    with pytest.raises(ValueError, match=f"1 game.s. in possessions are not in schedule, such as {last}"):
+        mod.nba_team_strength_from_frames(poss, sched.filter(pl.col("game_id") != last))
+
+
+def test_from_frames_rejects_ids_without_their_leading_zeros(nba_frames) -> None:
+    # integer ids in both frames join, but the neutral-site list is keyed by the padded text
+    poss, sched = nba_frames
+    number = pl.col("game_id").cast(pl.Int64)
+    with pytest.raises(TypeError, match="game_id is Int64 in both frames"):
+        mod.nba_team_strength_from_frames(poss.with_columns(number), sched.with_columns(number))
+    text = number.cast(pl.Utf8)
+    with pytest.raises(ValueError, match="possessions has game_id values that are not 10 characters, such as '\\d{8}'"):
+        mod.nba_team_strength_from_frames(poss.with_columns(text), sched.with_columns(text))
+
+
+def test_from_frames_as_of_needs_both_frames_cut(nba_frames) -> None:
+    # the documented split: the schedule drives the record, SOS and SOV, the possessions everything else
+    poss, sched = nba_frames
+    ids = poss.get_column("game_id").unique().sort()
+    early = ids.head(ids.len() // 2).to_list()
+    cut = poss.filter(pl.col("game_id").is_in(early))
+    full = mod.nba_team_strength_from_frames(cut, sched)
+    both = mod.nba_team_strength_from_frames(cut, sched.filter(pl.col("game_id").is_in(early)))
+    from_possessions = ["team_id", "games", "poss", "adj_net_rtg", "off_rtg", "pace"]
+    assert full.select(from_possessions).equals(both.select(from_possessions))
+    assert (both["wins"] + both["losses"] == both["games"]).all()
+    assert (full["wins"] + full["losses"] > full["games"]).all()
+    assert (full["sos_n"] > both["sos_n"]).all()
+
+
 def test_loader_path_returns_zero_rows_for_an_unplayed_season_type(monkeypatch: pytest.MonkeyPatch) -> None:
     # e.g. the playoffs asked for in January: an answer, not an error (the from_frames path raises)
     from sportsdataverse.wnba import wnba_loaders

@@ -150,8 +150,16 @@ def _strength(rows: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season
     )
 
 
+#: Characters in a stats.nba.com game id, leading zeros included.
+_GAME_ID_CHARS = 10
+
+
 def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> None:
-    """Raise unless the frames share a ``game_id`` dtype and seasons, and the shot counts add up to the points.
+    """Raise unless both frames carry 10-character text ``game_id``s, every possession's season and game are in the
+    schedule, and the shot counts add up to the points.
+
+    The neutral-site list is keyed by the zero-padded id, so an id that lost its zeros would join and still drop
+    the neutral-site flag. No released season (61 NBA and WNBA) has a possession game its schedule lacks.
 
     ``points`` is a score delta and the rates are built from the made-shot counts. Over the 61 released NBA and
     WNBA seasons they differ in one game, by one point (0020900216). Possessions built before the 2026-11-08
@@ -163,11 +171,29 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
             f"nba_team_strength_from_frames: game_id is {possessions.schema['game_id']} in possessions but "
             f"{schedule.schema['game_id']} in schedule"
         )
+    if possessions.schema["game_id"] != pl.Utf8:
+        raise TypeError(
+            f"nba_team_strength_from_frames: game_id is {possessions.schema['game_id']} in both frames; it must be the "
+            "zero-padded text id (0022400061)"
+        )
+    for name, frame in (("possessions", possessions), ("schedule", schedule)):
+        bad = frame.filter(pl.col("game_id").str.len_chars() != _GAME_ID_CHARS).get_column("game_id")
+        if bad.len():
+            raise ValueError(
+                f"nba_team_strength_from_frames: {name} has game_id values that are not {_GAME_ID_CHARS} characters, "
+                f"such as {bad[0]!r}; keep the leading zeros (0022400061)"
+            )
     missing = set(possessions.get_column("season").unique().to_list()) - set(
         schedule.get_column("season").unique().to_list()
     )
     if missing:
         raise ValueError(f"nba_team_strength_from_frames: no schedule for possession season(s) {sorted(missing)}")
+    orphans = possessions.select("game_id").unique().join(schedule.select("game_id"), on="game_id", how="anti")
+    if orphans.height:
+        raise ValueError(
+            f"nba_team_strength_from_frames: {orphans.height} game(s) in possessions are not in schedule, such as "
+            f"{orphans.get_column('game_id').min()}; their possessions would be dropped, so refresh the schedule"
+        )
     made = (2 * pl.col("fg2m") + 3 * pl.col("fg3m") + pl.col("ftm")).sum()
     off = possessions.group_by("season").agg(made.alias("made"), pl.col("points").sum())
     off = off.filter((pl.col("made") - pl.col("points")).abs() > pl.max_horizontal(0.001 * pl.col("points"), 5)).sort(
@@ -206,15 +232,18 @@ def nba_team_strength_from_frames(
 
     Returns:
         The :func:`nba_team_strength` frame: one row per ``(season, team_id)``; zero rows for empty
-        input. ``wins`` / ``losses`` come from the schedule's final scores and ``games`` from the
-        possessions, so a completed game missing from the possessions counts in the record only.
+        input. ``wins``, ``losses``, ``sos`` and ``sov`` (and their ``_n``) come from every completed game
+        in the schedule; ``games``, the ratings and the rates come from the possessions. A completed
+        game missing from the possessions is not an error (the released WNBA 1998 and 2006 seasons
+        each have one), so for a table as of a date cut **both** frames to the games before it: with
+        only the possessions cut, the record, SOS and SOV count the later games.
 
     Raises:
-        ValueError: If ``league_id`` or ``season_type`` is unknown, a season in ``possessions`` is
-            not in ``schedule``, a season's made shots and points disagree by more than 0.1% (at least 5 points), or
+        ValueError: If ``league_id`` or ``season_type`` is unknown, a season or a game in
+            ``possessions`` is not in ``schedule`` (any season type), a ``game_id`` is not 10 characters, a season's made shots and points disagree by more than 0.1% (at least 5 points), or
             non-empty possessions match no schedule game.
-        TypeError: If the two frames' ``game_id`` dtypes differ (an integer id loses its leading
-            zeros and would match nothing).
+        TypeError: If the two frames' ``game_id`` dtypes differ or are not text (an integer id loses its
+            leading zeros, and with them the neutral-site flag).
 
     Example:
         Quick start::
