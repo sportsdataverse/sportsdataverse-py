@@ -213,6 +213,23 @@ def _fetch_gleague_bridge(draft_years: list[int]) -> pl.DataFrame:
     return pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
 
 
+def _board(
+    draft_year: "Union[int, list[int]]",
+    league: str,
+    pre_draft_features: bool,
+    college_prior: "Optional[pl.DataFrame]",
+    gleague_bridge: bool,
+) -> pl.DataFrame:
+    """The polars body of :func:`nba_draft_model`: load, score, add the optional columns, sort."""
+    # one load per year: a repeated year would duplicate every pick
+    years = list(dict.fromkeys([draft_year] if isinstance(draft_year, int) else [int(y) for y in draft_year]))
+    picks = _picks(years) if years else pl.DataFrame()
+    if picks.is_empty():
+        return pl.DataFrame(schema=dict(_SCHEMA, **(FEATURE_SCHEMA if pre_draft_features else {})))
+    out = _add_columns(_score(picks, _load_artifact(league)), years, pre_draft_features, college_prior, gleague_bridge)
+    return out.sort("draft_year", "overall_pick")
+
+
 @overload
 def nba_draft_model(
     draft_year: "Union[int, list[int]]",
@@ -255,15 +272,12 @@ def nba_draft_model(
     holdout, 240 picks: Spearman 0.571 for both) and only adds a value scale. No pre-draft measurement
     (combine drills, college BPM / RAPM / seasons, EuroLeague production) beat the pick.
 
-    ``proj_value_4y`` is the same kind of curve on a fixed horizon: box value over the four seasons
-    after the draft (the rookie-scale window), with an 80% interval ``proj_value_4y_p10`` /
-    ``proj_value_4y_p90``. **Read the values as ranks.** In the pre-registered re-gate
-    (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) the curve ran 28% low on the 2016-2019
-    classes (mean bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424, a
-    diagnostic), so recent classes likely run lower still. The likely cause is that the
-    box-value label inflates with the era. Interval coverage held on 2016-2019 (0.783 inside the
-    80% interval), but around that low center. The level gate FAILED; the owner shipped the column
-    and its interval anyway (2026-12-15: "Ship the intervals anyway", then "Accept both").
+    ``proj_value_4y`` is the same kind of curve on a fixed horizon (box value over the four seasons
+    after the draft) with an 80% interval ``proj_value_4y_p10`` / ``_p90``. **Read values as ranks:**
+    in the pre-registered re-gate (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) it ran 28%
+    low on 2016-2019 (bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424), likely
+    from era inflation of the value label. Coverage held (0.783) around that low center. The level
+    gate FAILED; the owner shipped it anyway (2026-12-15: "Ship the intervals anyway", "Accept both").
 
     Args:
         draft_year: A draft year (e.g. ``2019``) or a list of years.
@@ -338,14 +352,5 @@ def nba_draft_model(
             * `nba_api <https://github.com/swar/nba_api>`_ -- NBA/WNBA (Python)
     """
     _check_league(league)
-    # one load per year: a repeated year would duplicate every pick
-    years = list(dict.fromkeys([draft_year] if isinstance(draft_year, int) else [int(y) for y in draft_year]))
-    schema = dict(_SCHEMA, **(FEATURE_SCHEMA if pre_draft_features else {}))
-    picks = _picks(years) if years else pl.DataFrame()
-    if picks.is_empty():
-        out = pl.DataFrame(schema=schema)
-        return out.to_pandas() if return_as_pandas else out
-
-    out = _add_columns(_score(picks, _load_artifact(league)), years, pre_draft_features, college_prior, gleague_bridge)
-    out = out.sort("draft_year", "overall_pick")
+    out = _board(draft_year, league, pre_draft_features, college_prior, gleague_bridge)
     return out.to_pandas() if return_as_pandas else out

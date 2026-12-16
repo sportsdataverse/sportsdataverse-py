@@ -873,15 +873,12 @@ It ranks a class exactly as the pick does, so it ties the pick baseline by const
 holdout, 240 picks: Spearman 0.571 for both) and only adds a value scale. No pre-draft measurement
 (combine drills, college BPM / RAPM / seasons, EuroLeague production) beat the pick.
 
-`proj_value_4y` is the same kind of curve on a fixed horizon: box value over the four seasons
-after the draft (the rookie-scale window), with an 80% interval `proj_value_4y_p10` /
-`proj_value_4y_p90`. **Read the values as ranks.** In the pre-registered re-gate
-(`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) the curve ran 28% low on the 2016-2019
-classes (mean bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424, a
-diagnostic), so recent classes likely run lower still. The likely cause is that the
-box-value label inflates with the era. Interval coverage held on 2016-2019 (0.783 inside the
-80% interval), but around that low center. The level gate FAILED; the owner shipped the column
-and its interval anyway (2026-12-15: "Ship the intervals anyway", then "Accept both").
+`proj_value_4y` is the same kind of curve on a fixed horizon (box value over the four seasons
+after the draft) with an 80% interval `proj_value_4y_p10` / `_p90`. **Read values as ranks:**
+in the pre-registered re-gate (`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) it ran 28%
+low on 2016-2019 (bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424), likely
+from era inflation of the value label. Coverage held (0.783) around that low center. The level
+gate FAILED; the owner shipped it anyway (2026-12-15: "Ship the intervals anyway", "Accept both").
 
 **Parameters**
 
