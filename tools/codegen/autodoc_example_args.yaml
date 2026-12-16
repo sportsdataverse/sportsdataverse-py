@@ -503,6 +503,7 @@ mbb:
   adjust_tempo: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 3 cols
   adjustment_ledger: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2025}}}}}  # 12570 rows x 27 cols  [private: _normalize_schedule]
   mbb_adjustment_ledger: {seasons: 2025}  # 12570 rows x 27 cols
+  torvik_ratings_daily: {year: 2025}  # 58604 rows x 46 cols
   build_mbb_season_wp: {season: 2024}  # 2004997 rows x 61 cols (full pbp season, 29 s)
   aggregate_player_seasons: {seasons: [2025, 2026]}  # 19785 rows x 22 cols
   player_per100_features: {season_stats: {$call: mbb.aggregate_player_seasons, args: {seasons: [2025, 2026]}}}  # 19785 rows x 20 cols

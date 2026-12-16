@@ -92048,7 +92048,7 @@ event_play_personnel:
 adjustment_ledger:
   season: Season, named by the year it ends (2025 = 2024-25).
   game_id: ESPN game id (text).
-  date: Game date.
+  date: Calendar day the game was played (the schedule frame's game_date), the key an as-of cutoff compares against.
   team_id: ESPN team id (text) of the team this row describes.
   opp_team_id: ESPN team id (text) of its opponent.
   is_home: True when the team is the home side.
@@ -92081,7 +92081,7 @@ adjustment_ledger:
 mbb_adjustment_ledger:
   season: Season, named by the year it ends (2025 = 2024-25).
   game_id: ESPN game id (text).
-  date: Game date.
+  date: Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against.
   team_id: ESPN team id (text) of the team this row describes.
   opp_team_id: ESPN team id (text) of its opponent.
   is_home: True when the team is the home side.
@@ -92114,7 +92114,7 @@ mbb_adjustment_ledger:
 wbb_adjustment_ledger:
   season: Season, named by the year it ends (2025 = 2024-25).
   game_id: ESPN game id (text).
-  date: Game date.
+  date: Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against.
   team_id: ESPN team id (text) of the team this row describes.
   opp_team_id: ESPN team id (text) of its opponent.
   is_home: True when the team is the home side.
@@ -92144,6 +92144,90 @@ wbb_adjustment_ledger:
   adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
   loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
     from the graph-Laplacian form). Null for a team whose only game it is.'
+mbb_predict_games:
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_em gap times the league''s fitted scale, plus the
+    home edge unless the game is at a neutral site.'
+  home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
+  exp_total: 'Predicted combined points: each side''s adj_o averaged with the opponent''s defense, times the expected possessions
+    (adj_tempo of the two teams multiplied, over the league average).'
+wbb_predict_games:
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_em gap times the league''s fitted scale, plus the
+    home edge unless the game is at a neutral site.'
+  home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
+  exp_total: 'Predicted combined points: each side''s adj_o averaged with the opponent''s defense, times the expected possessions
+    (adj_tempo of the two teams multiplied, over the league average).'
+nba_predict_games:
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus
+    the home edge unless the game is at a neutral site.'
+  home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
+  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected
+    possessions (adj_pace of the two teams multiplied, over the league average).'
+strength_of_schedule:
+  sos_rank: Rank of sos within the season, 1 = the hardest schedule (ties share the better rank).
+  quality_wins: Quad 1 plus Quad 2 wins (quad1_w + quad2_w).
+  quad1_w: 'Wins against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by
+    the ratings frame''s rank.'
+  quad1_l: 'Losses against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45),
+    by the ratings frame''s rank.'
+  quad2_w: 'Wins against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80),
+    by the ratings frame''s rank.'
+  quad2_l: 'Losses against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and
+    46-80), by the ratings frame''s rank.'
+  quad3_w: 'Wins against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and
+    81-130), by the ratings frame''s rank.'
+  quad3_l: 'Losses against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105
+    and 81-130), by the ratings frame''s rank.'
+  quad4_w: 'Wins against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by
+    the ratings frame''s rank.'
+  quad4_l: 'Losses against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by
+    the ratings frame''s rank.'
+torvik_ratings_daily:
+  date: Day the ratings are dated; the source does not say whether that day's games are already counted.
+  rank: T-Rank position on that day (national rank of barthag).
+  team: Torvik's team name as of that day, which can differ from the season's final file after a rename.
+  conf: Torvik conference abbreviation (e.g. B12, ACC, BE).
+  record: Overall win-loss record to date.
+  adjoe: Adjusted offensive efficiency (points per 100 possessions vs an average defense).
+  oe_rk: National rank of adjusted offensive efficiency.
+  adjde: Adjusted defensive efficiency (points allowed per 100 possessions vs an average offense).
+  de_rk: National rank of adjusted defensive efficiency.
+  barthag: 'Torvik power rating: win probability vs an average team on a neutral floor.'
+  barthag_rk: National rank of barthag, repeated as shipped by the host (equal to rank).
+  proj_w: Projected full-season wins.
+  proj_l: Projected full-season losses.
+  pro_con_w: Projected conference wins.
+  pro_con_l: Projected conference losses.
+  con_rec: Conference win-loss record to date.
+  sos: Strength of schedule faced to date.
+  ncsos: Non-conference strength of schedule.
+  consos: Conference strength of schedule.
+  proj_sos: Projected full-season strength of schedule.
+  proj_ncsos: Projected non-conference strength of schedule.
+  proj_consos: Projected conference strength of schedule.
+  elite_sos: Elite strength of schedule (share of schedule vs elite opponents).
+  elite_ncsos: Elite non-conference strength of schedule.
+  opp_oe: Average opponent offensive efficiency.
+  opp_de: Average opponent defensive efficiency.
+  opp_proj_oe: Projected average opponent offensive efficiency.
+  opp_proj_de: Projected average opponent defensive efficiency.
+  con_adj_oe: Adjusted offensive efficiency in conference games only.
+  con_adj_de: Adjusted defensive efficiency in conference games only.
+  qual_o: Offensive efficiency vs quality (top-tier) opponents.
+  qual_d: Defensive efficiency vs quality (top-tier) opponents.
+  qual_barthag: Barthag computed from the quality-opponent efficiency splits.
+  qual_games: Number of quality games underlying the qual_* splits.
+  fun: Torvik's FUN style/entertainment index.
+  con_pf: Points scored in conference play.
+  con_pa: Points allowed in conference play.
+  con_poss: Possessions played in conference play.
+  con_oe: Raw offensive efficiency in conference play, in points per possession (con_pf / con_poss).
+  con_de: Raw defensive efficiency in conference play, in points allowed per possession (con_pa / con_poss).
+  con_sos_remain: Strength of the remaining conference schedule.
+  conf_win_pct: Conference win share from con_rec, 0 to 1 (0 before the first conference game).
+  wab: Wins above bubble (resume quality vs a bubble-level team).
+  wab_rk: National rank of wins above bubble.
+  fun_rk: National rank of the FUN index.
+  adjt: Adjusted tempo (possessions per 40 minutes).
 load_nfl_drives:
   drive_id: 'ESPN drive id as text: the ESPN game id followed by the drive''s sequence number in the game (e.g. ''4018726561''
     is drive 1 of game 401872656).'
