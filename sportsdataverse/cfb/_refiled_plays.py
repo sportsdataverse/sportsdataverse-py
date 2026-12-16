@@ -316,10 +316,9 @@ def _links(pairs: pl.DataFrame) -> list[_Link]:
     for r in found.iter_rows(named=True):
         # a whole drive filed again can look like a replayed down here and there; a pair of twins cannot
         twins = _one_to_one([t for t in r["twins"] if r["run"] or not t["real"]])
-        if not r["run"] and not r["short"]:
-            # nothing but the words: two real drives shared three plays to the letter, never four
-            if sum(exact for *_, exact in twins) < far_run:
-                continue
+        # nothing but the words: two real drives shared three plays to the letter, never four
+        if not r["run"] and not r["short"] and sum(exact for *_, exact in twins) < far_run:
+            continue
         links.append(_Link(r["kind"], r["run"], [(a, b) for a, b, _ in twins]))
     return links + _next_quarter_links(pairs)
 
@@ -509,7 +508,7 @@ class _Copies:
         first, second = self.rows[a], self.rows[b]
         if first["drive"] != second["drive"] or b - a > _REPLAY_ROWS or first["spot"] != second["spot"]:
             return False
-        names = zip(_PLAYERS.findall(first["text"]), _PLAYERS.findall(second["text"]))
+        names = zip(_PLAYERS.findall(first["text"]), _PLAYERS.findall(second["text"]), strict=False)
         return any(x != y for x, y in names) and any(row["penalty"] for row in self.rows[a + 1 : b])
 
     def note_partners(self, links: list[_Link]) -> None:
@@ -562,9 +561,11 @@ class _Copies:
             for row in self.rows:
                 if row["period"] == right and (row["kick"] or row["admin"]):
                     events.setdefault(_event(row, whole), row["i"])
-            for row in self.rows:
-                if row["period"] == wrong and (row["kick"] or row["admin"]) and _event(row, whole) in events:
-                    shared.append((row["i"], events[_event(row, whole)]))
+            shared += [
+                (row["i"], events[_event(row, whole)])
+                for row in self.rows
+                if row["period"] == wrong and (row["kick"] or row["admin"]) and _event(row, whole) in events
+            ]
         for a, b in shared:
             gone, stays = self.rows[a], self.rows[b]
             if gone["period"] != _wrong_quarter(gone, stays, late_filing_wrong):
@@ -599,7 +600,7 @@ class _Copies:
                 groups[tuple(sorted((filing, filing_b)))].append((a, b) if filing < filing_b else (b, a))
         for twins in groups.values():
             twins = [(a, b) for a, b in twins if a not in self.witness and b not in self.witness]
-            worth = [[sum(w) for w in zip(*(self.worth(t[s], t[1 - s]) for t in twins))] for s in (0, 1)]
+            worth = [[sum(w) for w in zip(*(self.worth(t[s], t[1 - s]) for t in twins), strict=True)] for s in (0, 1)]
             for a, b in twins:
                 self.drop(*((b, a) if worth[0] > worth[1] else (a, b)))
                 gone = self.rows[a if a in self.witness else b]
@@ -717,11 +718,6 @@ class _Copies:
         """What a kept row takes from its copy: the players' names, a gain that fits its spots, the score.
 
         401645342 keeps a run from the 75 to the 79 as a gain of 4; its copy has the loss.
-
-        ESPN stamps a drive it files again with the score at filing time, so in 2005-07 the third
-        quarter's own filing opens at the score it ended on (260020057: 7-31 from the kickoff, with
-        7-24 on the copy filed in the second quarter). Where the row kept jumps ahead of the play
-        before it and the copy sits between the two, the copy's score runs on until they agree.
         """
         out = []
         for i in self.witness:
@@ -731,6 +727,17 @@ class _Copies:
             elif _gain_fits(lost) and not _gain_fits(kept) and lost["end_spot"] == kept["end_spot"]:
                 out.append((kept["i"], {"text": lost["text"], "statYardage": lost["gain"]}))
         out += self.rescored
+        return out + self.running_scores()
+
+    def running_scores(self) -> list[tuple[int, dict]]:
+        """The score of each row whose own filing jumps ahead of the game.
+
+        ESPN stamps a drive it files again with the score at filing time, so in 2005-07 the third
+        quarter's own filing opens at the score it ended on (260020057: 7-31 from the kickoff, with
+        7-24 on the copy filed in the second quarter). Where the row kept jumps ahead of the play
+        before it and the copy sits between the two, the copy's score runs on until they agree.
+        """
+        out = []
         # stamped: the score the filing kept shows while its copy's runs on
         last, stamped = (0, 0), None
         later, following = {}, None
@@ -749,7 +756,9 @@ class _Copies:
                 continue
             elif other is not None and None not in other:
                 # a copy behind by the try alone is ESPN's lag (401760376), not a stamped drive
-                between = all(a <= b <= c for a, b, c in zip(last, other, score)) and sum(score) - sum(other) > 2
+                between = (
+                    all(a <= b <= c for a, b, c in zip(last, other, score, strict=True)) and sum(score) - sum(other) > 2
+                )
                 if stamped is not None or between:
                     true = other
             if true != score:
