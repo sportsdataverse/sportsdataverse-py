@@ -336,6 +336,40 @@ def test_from_frames_rejects_a_schedule_that_lacks_a_possession_game(nba_frames)
             mod.nba_team_strength_from_frames(poss, bad)
 
 
+def test_from_frames_rejects_float_text_ids_and_the_other_league(nba_frames) -> None:
+    poss, sched = nba_frames
+    floats = pl.col("game_id").cast(pl.Float64).cast(pl.Utf8)  # "22500001.0" is 10 characters too
+    with pytest.raises(ValueError, match=r"such as '\d{8}\.0'"):
+        mod.nba_team_strength_from_frames(poss.with_columns(floats), sched.with_columns(floats))
+    with pytest.raises(ValueError, match="not 10 digits starting with '10'"):
+        mod.nba_team_strength_from_frames(poss, sched, league_id="10")
+
+
+def test_from_frames_rejects_a_rated_game_without_a_final_score(nba_frames) -> None:
+    # the schedule row exists but its score has not landed: the game would be rated and left out of the record
+    poss, sched = nba_frames
+    regular = sched.filter(pl.col("season_type") == "regular-season")
+    last = poss.join(regular, on="game_id", how="semi").get_column("game_id").max()
+    for score in (None, 0):
+        lagging = sched.with_columns(
+            pl.when(pl.col("game_id") == last).then(score).otherwise(c).cast(sched.schema[c]).alias(c)
+            for c in ("home_pts", "away_pts")
+        )
+        with pytest.raises(ValueError, match=f"1 regular-season game.s. with possessions have no final .*{last}"):
+            mod.nba_team_strength_from_frames(poss, lagging)
+
+
+def test_from_frames_checks_points_team_by_team(nba_frames) -> None:
+    # 200 points added to one team are 0.07% of a season's points but 2 points per 100 for that team
+    poss, sched = nba_frames
+    team = 1610612737
+    extra = pl.col("ftm") + (
+        (pl.col("offense_team_id") == team) & (pl.int_range(pl.len()).over("offense_team_id") < 200)
+    )
+    with pytest.raises(ValueError, match=rf"such as .season, offense_team_id, made, points. .2026, {team}, "):
+        mod.nba_team_strength_from_frames(poss.with_columns(extra.cast(poss.schema["ftm"]).alias("ftm")), sched)
+
+
 def test_from_frames_rejects_a_repeated_possession(nba_frames) -> None:
     poss, sched = nba_frames
     with pytest.raises(ValueError, match="possessions repeats a"):
@@ -349,9 +383,13 @@ def test_from_frames_rejects_ids_without_their_leading_zeros(nba_frames) -> None
     with pytest.raises(TypeError, match="game_id is Int64 in both frames"):
         mod.nba_team_strength_from_frames(poss.with_columns(number), sched.with_columns(number))
     text = number.cast(pl.Utf8)
-    with pytest.raises(ValueError, match="possessions has game_id values that are not 10 characters, such as '\\d{8}'"):
+    with pytest.raises(
+        ValueError, match="possessions has game_id values that are not 10 digits starting with '00', such as '\\d{8}'"
+    ):
         mod.nba_team_strength_from_frames(poss.with_columns(text), sched.with_columns(text))
-    with pytest.raises(ValueError, match="schedule has game_id values that are not 10 characters, such as None"):
+    with pytest.raises(
+        ValueError, match="schedule has game_id values that are not 10 digits starting with '00', such as None"
+    ):
         mod.nba_team_strength_from_frames(poss, sched.with_columns(pl.lit(None, dtype=pl.Utf8).alias("game_id")))
 
 

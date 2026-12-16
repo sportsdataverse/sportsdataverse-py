@@ -317,7 +317,7 @@ frames from the releases and runs the same math without these checks.
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | `nba_stats_possessions` / `wnba_stats_possessions` rows for the seasons (the release schema; a producer's committed `{nba,wnba}_possessions_{season}.parquet`). |
 | `schedule` | `DataFrame` |  | `nba_stats_schedules` / `wnba_stats_schedules` rows covering every season in `possessions` (a producer's `{nba,wnba}_schedule_{season}.parquet`). |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. It must match the frames: it picks the ridge penalty and the quarter length, and nothing checks it against the data. |
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. It picks the ridge penalty and the quarter length, and the frames' `game_id`s must start with it. |
 | `season_type` | `str` | `'regular-season'` | `"regular-season"` (default), `"preseason"`, `"playoffs"` or `"play-in"`. |
 
 **Returns**
@@ -408,7 +408,7 @@ The `nba_team_strength` frame: one row per `(season, team_id)`; zero rows for em
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league_id` or `season_type` is unknown, a season or a game in `possessions` is not in `schedule` (the same season, any `season_type` but null), a possession is repeated, a `game_id` is not 10 characters, a season's made shots and points disagree by more than 0.1% (at least 5 points), or non-empty possessions match no schedule game. |
+| `ValueError` | If `league_id` or `season_type` is unknown, a season or a game in `possessions` is not in `schedule` (the same season, any `season_type` but null), a game being rated has possessions but no final score, a possession is repeated, a `game_id` is not 10 digits starting with `league_id`, a season's made shots and points disagree by more than 0.1% (1% for one team, at least 5 points), or non-empty possessions match no schedule game. |
 | `TypeError` | If the two frames' `game_id` dtypes differ or are not text (an integer id loses its leading zeros, and with them the neutral-site flag). |
 
 **Example**

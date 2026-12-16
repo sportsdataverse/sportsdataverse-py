@@ -150,13 +150,10 @@ def _strength(rows: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season
     )
 
 
-#: Characters in a stats.nba.com game id, leading zeros included.
-_GAME_ID_CHARS = 10
-
-
-def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> None:
-    """Raise unless both frames carry 10-character text ``game_id``s, no possession is repeated, every possession's
-    game is in the schedule under the same season with a ``season_type``, and the shot counts add up to the points.
+def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season_type: str) -> None:
+    """Raise unless both frames carry ``league_id``'s 10-digit text ``game_id``s, no possession is repeated, every
+    possession's game is in the schedule under the same season with a ``season_type`` (and, for the games being
+    rated, a final score), and the shot counts add up to the points.
 
     The neutral-site list is keyed by the zero-padded id, so an id that lost its zeros would join and still drop
     the neutral-site flag. All 61 released NBA and WNBA seasons pass.
@@ -164,7 +161,8 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
     ``points`` is a score delta and the rates are built from the made-shot counts. Over the 61 released NBA and
     WNBA seasons they differ in one game, by one point (0020900216). Possessions built before the 2026-11-08
     missed-free-throw fix (sportsdataverse-py #1123) count some misses as makes and run up to 9% over. The limit
-    is 0.1% of the points and never under 5, so a handful of games is not rejected over a point.
+    is 0.1% of a season's points and 1% of a team's, never under 5: a handful of games is not rejected over a point,
+    and a team may drift a little between exports, but 1% is already about 1 point per 100 on its rating.
     """
     if possessions.schema["game_id"] != schedule.schema["game_id"]:
         raise TypeError(
@@ -177,11 +175,12 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
             "zero-padded text id (0022400061)"
         )
     for name, frame in (("possessions", possessions), ("schedule", schedule)):
-        bad = frame.filter(pl.col("game_id").str.len_chars().fill_null(0) != _GAME_ID_CHARS).get_column("game_id")
+        well_formed = pl.col("game_id").str.contains(rf"^{league_id}\d{{8}}$").fill_null(False)
+        bad = frame.filter(~well_formed).get_column("game_id")
         if bad.len():
             raise ValueError(
-                f"nba_team_strength_from_frames: {name} has game_id values that are not {_GAME_ID_CHARS} characters, "
-                f"such as {bad[0]!r}; keep the leading zeros (0022400061)"
+                f"nba_team_strength_from_frames: {name} has game_id values that are not 10 digits starting with {league_id!r}, "
+                f"such as {bad[0]!r}; keep the leading zeros (0022400061) and pass the frames' own league_id"
             )
     missing = set(possessions.get_column("season").unique().to_list()) - set(
         schedule.get_column("season").unique().to_list()
@@ -201,16 +200,25 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
             f"same season with a season_type, such as {orphans.get_column('game_id').min()}; their possessions or "
             "result would be dropped, so refresh the schedule"
         )
-    made = (2 * pl.col("fg2m") + 3 * pl.col("fg3m") + pl.col("ftm")).sum()
-    off = possessions.group_by("season").agg(made.alias("made"), pl.col("points").sum())
-    off = off.filter((pl.col("made") - pl.col("points")).abs() > pl.max_horizontal(0.001 * pl.col("points"), 5)).sort(
-        "season"
+    final = (pl.col("home_pts") != pl.col("away_pts")).fill_null(False)
+    unscored = schedule.filter((pl.col("season_type") == season_type) & ~final).join(
+        possessions.select("game_id"), on="game_id", how="semi"
     )
-    if off.height:
+    if unscored.height:
         raise ValueError(
-            "nba_team_strength_from_frames: made shots do not add up to the points scored (season, made, points): "
-            f"{off.rows()}; rebuild these possessions"
+            f"nba_team_strength_from_frames: {unscored.height} {season_type} game(s) with possessions have no final "
+            f"score in schedule, such as {unscored.get_column('game_id').min()}; the record, SOS and SOV would miss "
+            "them, so refresh the schedule"
         )
+    made = (2 * pl.col("fg2m") + 3 * pl.col("fg3m") + pl.col("ftm")).sum()
+    for key, share in ((["season"], 0.001), (["season", "offense_team_id"], 0.01)):
+        off = possessions.group_by(key).agg(made.alias("made"), pl.col("points").sum())
+        off = off.filter((pl.col("made") - pl.col("points")).abs() > pl.max_horizontal(share * pl.col("points"), 5))
+        if off.height:
+            raise ValueError(
+                "nba_team_strength_from_frames: made shots do not add up to the points scored, such as "
+                f"({', '.join(key)}, made, points) {off.sort(key).row(0)}; rebuild these possessions"
+            )
 
 
 def nba_team_strength_from_frames(
@@ -232,8 +240,8 @@ def nba_team_strength_from_frames(
             (the release schema; a producer's committed ``{nba,wnba}_possessions_{season}.parquet``).
         schedule: ``nba_stats_schedules`` / ``wnba_stats_schedules`` rows covering every season in
             ``possessions`` (a producer's ``{nba,wnba}_schedule_{season}.parquet``).
-        league_id: ``"00"`` NBA or ``"10"`` WNBA. It must match the frames: it picks the ridge
-            penalty and the quarter length, and nothing checks it against the data.
+        league_id: ``"00"`` NBA or ``"10"`` WNBA. It picks the ridge penalty and the quarter length, and the
+            frames' ``game_id``s must start with it.
         season_type: ``"regular-season"`` (default), ``"preseason"``, ``"playoffs"`` or
             ``"play-in"``.
 
@@ -247,8 +255,10 @@ def nba_team_strength_from_frames(
 
     Raises:
         ValueError: If ``league_id`` or ``season_type`` is unknown, a season or a game in
-            ``possessions`` is not in ``schedule`` (the same season, any ``season_type`` but null), a possession is
-            repeated, a ``game_id`` is not 10 characters, a season's made shots and points disagree by more than 0.1% (at least 5 points), or
+            ``possessions`` is not in ``schedule`` (the same season, any ``season_type`` but null), a game being
+            rated has possessions but no final score, a possession is repeated, a ``game_id`` is not 10 digits
+            starting with ``league_id``, a season's made shots and points disagree by more than 0.1%
+            (1% for one team, at least 5 points), or
             non-empty possessions match no schedule game.
         TypeError: If the two frames' ``game_id`` dtypes differ or are not text (an integer id loses its
             leading zeros, and with them the neutral-site flag).
@@ -264,7 +274,7 @@ def nba_team_strength_from_frames(
     """
     _check_args(league_id, season_type)
     if possessions.height and schedule.height:
-        _check_frames_agree(possessions, schedule)
+        _check_frames_agree(possessions, schedule, league_id, season_type)
     rows = nba_possession_rate_rows(possessions, schedule, league_id=league_id, season_type=season_type)
     if possessions.height and not rows.height:
         raise ValueError(
