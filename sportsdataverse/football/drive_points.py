@@ -74,12 +74,13 @@ def _with_board_moves(plays: pl.DataFrame, drive: str, made: pl.Expr) -> pl.Data
 
     ``_ours`` / ``_theirs`` are the points it adds for the row's offense / defense, from the row before the
     drive to the second row after it: ESPN often posts a score late, on the kickoff or the play after it.
+    ``_theirs_new`` counts only defense points above its highest earlier score, as the board can dip and recover.
     ``_claimed`` is true when a play of the same offense that scored (``made``) sits within three rows of the
     drive, so the points belong to that play. All null without a scoreboard.
     """
     if plays["_home"].null_count() == plays.height:
         none = pl.lit(None, dtype=pl.Float64)
-        return plays.with_columns(_ours=none, _theirs=none, _claimed=pl.lit(None, dtype=pl.Boolean))
+        return plays.with_columns(_ours=none, _theirs=none, _theirs_new=none, _claimed=pl.lit(None, dtype=pl.Boolean))
     score = {"h": pl.col("end.homeScore"), "a": pl.col("end.awayScore")}
     score = {k: v.cast(pl.Float64, strict=False) for k, v in score.items()}
     by = {"h": made & pl.col("_home"), "a": made & ~pl.col("_home")}
@@ -87,6 +88,7 @@ def _with_board_moves(plays: pl.DataFrame, drive: str, made: pl.Expr) -> pl.Data
     # in steps: a window over the game cannot sit inside a window over the drive
     df = plays.with_columns(
         *(v.shift(1).over("game_id").fill_null(0.0).alias(f"_{k}_before") for k, v in score.items()),
+        *(v.cum_max().shift(1).over("game_id").fill_null(0.0).alias(f"_{k}_high") for k, v in score.items()),
         *(
             pl.max_horizontal(v, *(v.shift(-n).over("game_id") for n in (1, 2))).alias(f"_{k}_after")
             for k, v in score.items()
@@ -103,14 +105,52 @@ def _with_board_moves(plays: pl.DataFrame, drive: str, made: pl.Expr) -> pl.Data
             (pl.col(f"_{k}_after").max() - pl.col(f"_{k}_before").first()).over("game_id", drive).alias(f"_{k}")
             for k in score
         ),
+        *(
+            (pl.col(f"_{k}_after").max() - pl.col(f"_{k}_high").first()).over("game_id", drive).alias(f"_{k}_new")
+            for k in score
+        ),
         *(pl.col(f"_{k}_near").any().over("game_id", drive).alias(f"_{k}_claimed") for k in score),
     )
     home = pl.col("_home")
     return df.with_columns(
         _ours=pl.when(home).then("_h").otherwise("_a"),
         _theirs=pl.when(home).then("_a").otherwise("_h"),
+        _theirs_new=pl.when(home).then("_a_new").otherwise("_h_new"),
         _claimed=pl.when(home).then("_h_claimed").otherwise("_a_claimed"),
-    ).drop([f"_{k}{x}" for k in score for x in ("", "_before", "_after", "_made", "_near", "_claimed")])
+    ).drop(
+        [f"_{k}{x}" for k in score for x in ("", "_before", "_high", "_after", "_new", "_made", "_near", "_claimed")]
+    )
+
+
+def _not_a_field_goal(label: pl.Expr) -> pl.Expr:
+    """A kick flagged good that was not: only the opponent's score rose and the drive's label is no field goal.
+
+    It is a blocked kick run back or a safety typed "Field Goal Good", or a copy of another drive's kick filed on
+    this one. Neither witness is enough alone: the board can show an earlier score posted late, and a drive id that
+    holds two drives has one label. So unless the label is a missed kick, the opponent's points must also be new
+    ones. A copy is caught only when the opponent's score also rises beside it; the other copies still count.
+    """
+    missed = label.str.contains(r"(?i)miss")
+    rose = pl.when(missed).then("_theirs").otherwise("_theirs_new") > 0
+    no_kick = label.replace_strict(DRIVE_RESULT_POINTS, default=0.0, return_dtype=pl.Float64) != 3
+    # the CFB and NFL processors write "Not provided" where ESPN sent no label
+    labeled = ~label.fill_null("").is_in(["", "Not provided"])
+    return (rose & (pl.col("_ours") < 3) & no_kick & labeled).fill_null(False)
+
+
+def _warn_if_cut_to_snaps(plays: pl.DataFrame) -> None:
+    """Warn when every row is a scrimmage play or none is a special-teams one: a whole game has kickoffs."""
+
+    def rows(c: str) -> pl.Series:
+        return plays[c].cast(pl.Boolean, strict=False).fill_null(False)
+
+    if plays.height and (
+        ("scrimmage_play" in plays.columns and rows("scrimmage_play").all())
+        or ("sp" in plays.columns and plays["sp"].null_count() < plays.height and not rows("sp").any())
+    ):
+        logger.warning(
+            "drive points: no special-teams rows, so field goals and late scores are missed; pass every play"
+        )
 
 
 def with_drive_points(
@@ -127,8 +167,8 @@ def with_drive_points(
     ``offense_score_play`` and ``fg_made``, and checks them against the scoreboard:
 
     * a flagged score counts when ESPN marks the row ``scoringPlay``, the offense's score rose by it, or (a
-      touchdown) the drive is labeled one. A
-      kickoff whose text repeats the last touchdown, or a missed kick typed "Field Goal Good", does not;
+      touchdown) the drive is labeled one. A kickoff whose text repeats the last touchdown does not, nor does
+      a kick typed "Field Goal Good" when only the opponent's score rose and the label is no field goal;
     * a fumble or kick touchdown on which only the opponent's score rose is the opponent's. A "Fumble Recovery (Own)"
       touchdown is otherwise the offense's, though the releases flag 10 CFB and 3 NFL of them defensive;
     * a drive with no scoring row at all takes its label's points when the offense's score rose by them
@@ -164,6 +204,7 @@ def with_drive_points(
         return plays.with_columns(from_label.alias(out))
     if not set(_FLAGS) <= have or not have & {"td_play", "touchdown"}:
         return plays.with_columns(pl.when(pl.col(drive).is_null()).then(0.0).otherwise(from_label).alias(out))
+    _warn_if_cut_to_snaps(plays)
 
     def flag(c: str) -> pl.Expr:
         return pl.col(c).cast(pl.Boolean, strict=False).fill_null(False) if c in have else pl.lit(False)
@@ -187,10 +228,11 @@ def with_drive_points(
     off_td = (
         (td & offense & (kind != "Field Goal Good") & ~opponents & (posted(6) | (from_label == 7))).any().over(by_team)
     )
-    off_fg = (flag("fg_made") & ~td & ~flag("penalty_no_play") & posted(3)).any().over(by_team)
+    kick = flag("fg_made") & ~td & ~flag("penalty_no_play")
+    off_fg = (kick & ~_not_a_field_goal(label) & posted(3)).any().over(by_team)
     unfiled = ~(td | flag("fg_made")).any().over(by_drive)
     board_agrees = ((from_label == 7) & ours.is_between(6, 8)) | ((from_label == 3) & (ours == 3))
-    made = (td & offense & (kind != "Field Goal Good")) | (flag("fg_made") & ~td & ~flag("penalty_no_play"))
+    made = (td & offense & (kind != "Field Goal Good")) | kick
     points = (
         pl.when(pl.col(drive).is_null())
         .then(0.0)
@@ -203,4 +245,4 @@ def with_drive_points(
         .otherwise(0.0)
     )
     board = _with_board_moves(_with_home_offense(plays, drive), drive, made)
-    return board.with_columns(points.alias(out)).drop("_home", "_ours", "_theirs", "_claimed")
+    return board.with_columns(points.alias(out)).drop("_home", "_ours", "_theirs", "_theirs_new", "_claimed")

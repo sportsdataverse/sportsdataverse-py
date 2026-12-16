@@ -15570,3 +15570,43 @@
   expected: kill
   note: >-
     A foul told before a reversal that wiped it out still counts.
+- id: cfb-punting-team-return-td
+  group: kicking-team-return-tds
+  finding: panel-3-8
+  file: sportsdataverse/football/usage_box.py
+  snippet: '_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")'
+  mutant: '_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown",)'
+  test: tests/cfb/test_cfb_pbp_offline.py -k to_no_returner
+  expected: kill
+  note: >-
+    A punt the punting team recovers and scores on is the returner's touchdown, and the punter's allowed.
+- id: cfb-kicking-team-return-td
+  group: kicking-team-return-tds
+  finding: panel-3-8
+  file: sportsdataverse/football/usage_box.py
+  snippet: '_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")'
+  mutant: '_KICKING_TEAM_TD_TYPES = ("Punt Team Fumble Recovery Touchdown",)'
+  test: tests/cfb/test_cfb_pbp_offline.py -k to_no_returner
+  expected: kill
+  note: >-
+    The same on a kickoff.
+- id: nfl-short-text-no-kicker
+  group: nfl-short-text-returns
+  finding: panel-3-10
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'kickoff_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))'
+  mutant: 'kickoff_player=pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k wording_names_no_kicker
+  expected: kill
+  note: >-
+    "Jamal Agnew 102 Yd Kickoff Return" names a kicker "Jamal Agnew 102 Yd".
+- id: nfl-punt-type-keeps-return-td
+  group: kicking-team-return-tds
+  finding: panel-3-8
+  file: sportsdataverse/football/usage_box.py
+  snippet: '            if league == "cfb" and "type.text" in plays.columns'
+  mutant: '            if "type.text" in plays.columns'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k punting_teams_type
+  expected: kill
+  note: >-
+    The NFL processor gives the punt type to clean returns too; 250911025 and 250918003 lose their touchdown.
