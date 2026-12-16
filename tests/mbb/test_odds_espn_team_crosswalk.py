@@ -69,6 +69,66 @@ def test_a_renamed_school_keeps_its_id() -> None:
         assert ids[old] is not None and ids[old] == ids[new], (old, new, ids)
 
 
+#: Every aliased name with the ESPN team that met its opponents on its dates (2020-21 to 2026-12-15 schedules).
+ALIASED = {
+    "Albany Great Danes": 399,  # UAlbany Great Danes
+    "Appalachian St Mountaineers": 2026,  # App State Mountaineers
+    "Arkansas-Little Rock Trojans": 2031,  # Little Rock Trojans
+    "Army Knights": 349,  # Army Black Knights
+    "Boston Univ. Terriers": 104,  # Boston University Terriers
+    "CSU Bakersfield Roadrunners": 2934,  # Cal State Bakersfield Roadrunners
+    "CSU Fullerton Titans": 2239,  # Cal State Fullerton Titans
+    "CSU Northridge Matadors": 2463,  # Cal State Northridge Matadors
+    "Cal Baptist Lancers": 2856,  # California Baptist Lancers
+    "Central Connecticut St Blue Devils": 2115,  # Central Connecticut Blue Devils
+    "Dixie State Trailblazers": 3101,  # Utah Tech Trailblazers
+    "Florida Int'l Golden Panthers": 2229,  # Florida International Panthers
+    "Fort Wayne Mastodons": 2870,  # Purdue Fort Wayne Mastodons
+    "GW Revolutionaries": 45,  # George Washington Revolutionaries
+    "Gardner-Webb Bulldogs": 2241,  # Gardner-Webb Runnin' Bulldogs
+    "George Washington Colonials": 45,  # George Washington Revolutionaries
+    "Grambling St Tigers": 2755,  # Grambling Tigers
+    "Grand Canyon Antelopes": 2253,  # Grand Canyon Lopes
+    "Houston Baptist Huskies": 2277,  # Houston Christian Huskies
+    "IU Indy Jaguars": 85,  # IU Indianapolis Jaguars
+    "IUPUI Jaguars": 85,  # IU Indianapolis Jaguars
+    "LIU Brooklyn Blackbirds": 112358,  # Long Island University Sharks
+    "LIU Sharks": 112358,  # Long Island University Sharks
+    "Long Beach St 49ers": 299,  # Long Beach State Beach
+    "Loyola (Chi) Ramblers": 2350,  # Loyola Chicago Ramblers
+    "Loyola (MD) Greyhounds": 2352,  # Loyola Maryland Greyhounds
+    "Massachusetts Minutewomen": 113,  # Massachusetts Minutemen
+    "McNeese Cowgirls": 2377,  # McNeese Cowboys
+    "Mcneese St Mcneese": 2377,  # McNeese Cowboys
+    "Miss Valley St Delta Devilettes": 2400,  # Mississippi Valley State Delta Devils
+    "Miss Valley St Delta Devils": 2400,  # Mississippi Valley State Delta Devils
+    "Mt. St. Mary's Mountaineers": 116,  # Mount St. Mary's Mountaineers
+    "N Colorado Bears": 2458,  # Northern Colorado Bears
+    "New Orleans Privateers": 2443,  # LSU New Orleans Privateers
+    "Nicholls St Colonels": 2447,  # Nicholls Colonels
+    "Oklahoma St Cowgirls": 197,  # Oklahoma State Cowboys
+    "Prairie View Panthers": 2504,  # Prairie View A&M Panthers
+    "SE Missouri St Redhawks": 2546,  # Southeast Missouri State Redhawks
+    "Sam Houston St Bearkats": 2534,  # Sam Houston Bearkats
+    "Seattle Redhawks": 2547,  # Seattle U Redhawks
+    "St. Francis BKN Terriers": 2597,  # St. Francis Brooklyn Terriers
+    "St. Thomas (MN) Tommies": 2900,  # St. Thomas Tommies
+    "Tenn-Martin Skyhawks": 2630,  # UT Martin Skyhawks
+    "Texas A&M-CC Islanders": 357,  # Texas A&M-Corpus Christi Islanders
+    "Texas A&M-Commerce Lions": 2837,  # East Texas A&M Lions
+    "UMKC Kangaroos": 140,  # Kansas City Roos
+    "Valparaiso Crusaders": 2674,  # Valparaiso Beacons
+    "Wyoming Cowgirls": 2751,  # Wyoming Cowboys
+}
+
+
+def test_every_alias_is_the_team_that_played() -> None:
+    assert {xw.normalize_college_team(n) for n in ALIASED} == set(xw._ODDS_TEAM_ALIASES)
+    df = odds_espn_team_crosswalk(ALIASED)
+    assert dict(df.select("odds_team", "espn_team_id").iter_rows()) == ALIASED
+    assert df["match_method"].unique().to_list() == ["alias"]
+
+
 @pytest.mark.parametrize("league", ["mbb", "wbb"])
 def test_every_alias_is_needed_and_points_at_a_team(league) -> None:
     """An alias whose name ESPN adopts is dead weight, and one that then disagrees would make the name ambiguous."""
