@@ -13,6 +13,7 @@
   - [Core v2 athlete and leaders parser captures (2026-12-05, #1520)](#core-v2-athlete-and-leaders-parser-captures-2026-12-05-1520)
   - [Daily snapshot captures (2026-12-15)](#daily-snapshot-captures-2026-12-15)
   - [Site v2 and Core v2 parser captures (2026-12-15, ACC-0336)](#site-v2-and-core-v2-parser-captures-2026-12-15-acc-0336)
+  - [Dead-route re-probe captures (2026-12-15, ACC-0336)](#dead-route-re-probe-captures-2026-12-15-acc-0336)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -140,7 +141,6 @@ which keeps every parsed column). `generate.py --schemas` turns each into `schem
 | `season_info_nba.json` | espn_core_v2 `season_info` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024> |
 | `season_pointer_nba.json` | espn_core_v2 `season_pointer` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/season> |
 | `season_powerindex_nba.json` | espn_core_v2 `season_powerindex` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/powerindex> |
-| `season_qbr_week_nfl.json` | espn_core_v2 `season_qbr_week` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0> |
 | `season_recruits_cfb.json` | espn_core_v2 `season_recruits` | cfb | <https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/recruits?limit=1000&page=1> |
 | `season_team_nba.json` | espn_core_v2 `season_team` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/teams/4> |
 | `season_teams_nba.json` | espn_core_v2 `season_teams` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/teams?limit=1000&page=1> |
@@ -278,6 +278,7 @@ Captured live from a residential IP on 2026-12-15 for the daily surfaces of `spo
 | file | endpoint | notes |
 |---|---|---|
 | `transactions_nfl.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions?limit=500> | first 6 of the 500 on page 1 (`count` 2565, `pageCount` 6), every top-level key kept |
+| `transactions_nfl_p1.json` / `transactions_nfl_p2.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions?limit=500> and `&page=2` | pages 1 and 2 of 6 (`pageIndex` 1 / 2, `count` 2565), each trimmed to its first 2 and last 2 rows (page 1: 2026-12-14 .. 11-04, page 2: 11-04 .. 09-22) with `team` cut to `id` / `abbreviation` / `displayName`; the pager's `since_date` test |
 | `transactions_cfb.json` | <https://site.api.espn.com/apis/site/v2/sports/football/college-football/transactions?limit=500> | as captured: HTTP 200 with `count: 0` and no `transactions` key (MBB and WBB answer the same) |
 | `season_coaches_nfl.json` | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches?limit=500> | as captured: 32 `$ref`-only items |
 | `season_coach_nfl.json` | the first item's `$ref` (coach 4872749) | as captured: `experience: 0`, `team.$ref` .../teams/22 |
@@ -314,3 +315,25 @@ same list shape on 2026-12-15; `statistics_league_epl.json` stands for them.
 | `leaders_core_nba.json` | espn_core_v2 `leaders_core` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/leaders>; all-time, 5 categories of 25 |
 | `event_competitor_leaders_nba.json` | espn_core_v2 `event_competitor_leaders` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/leaders>; 6 categories, 42 rows |
 | `event_play_personnel_nhl.json` | espn_core_v2 `event_play_personnel` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/plays/401560286000000530/personnel>; 6 skaters a side |
+
+## Dead-route re-probe captures (2026-12-15, ACC-0336)
+
+Raw captures (`capture_fixtures.py`, NOT trimmed) of the routes recorded dead on 2026-10-07, taken with real ids
+after a re-probe in eight leagues. Each URL is the one ESPN's own `$ref` links point at. Replayed by
+`tests/codegen/test_espn_dead_routes.py`.
+
+| file | endpoint | league | URL |
+|---|---|---|---|
+| `event_competitor_record_nba.json` | espn_core_v2 `event_competitor_record` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records>; 5 records |
+| `event_propbets_nfl.json` | espn_core_v2 `event_propbets` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133/odds/100/propBets?limit=500>; 117 props of a scheduled game, provider 100 |
+| `event_leaders_nfl.json` | espn_core_v2 `event_leaders` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873098/competitions/401873098/leaders>; a played game |
+| `coach_season_nba.json` | espn_core_v2 `coach_season` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/coaches/52120> |
+| `athlete_awards_nba.json` | espn_core_v2 `athlete_awards` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1966/awards?limit=500>; 42 awards |
+| `league_calendar_nba.json` | espn_core_v2 `league_calendar` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/calendar/ondays>; the 2027 season's game days |
+| `season_draft_rounds_nba.json` | espn_core_v2 `season_draft_rounds` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/rounds>; 2 rounds, 60 picks |
+| `season_qbr_nfl.json` | espn_core_v2 `season_qbr` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2025/types/2/groups/9/qbr/0?limit=500>; 28 qualified passers |
+| `athlete_vs_athlete_mlb.json` | espn_core_v2 `athlete_vs_athlete` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/39832/vsathlete/32081>; Ohtani against Gerrit Cole |
+| `athlete_bio_nba.json` | espn_web_v3 `athlete_bio` | nba | <https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/1966/bio>; team history and awards |
+| `season_qbr_week_nfl.json` | espn_core_v2 `season_qbr_week` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0?limit=500>; re-captured 2026-12-15 whole (32 passers; the 2026-10-07 capture was page 1 of 2) |
+| `league_calendar_nfl.json` | espn_core_v2 `league_calendar` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/calendar/ondays>; 76 game days and 4 season types with 26 week entries (label, detail, start, end) |
+| `season_draft_rounds_mlb.json` | espn_core_v2 `season_draft_rounds` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/draft/rounds>; count 0, ESPN lists no rounds |

@@ -380,6 +380,7 @@ SINGLES = [
     ("nba_raw", "raw", "nba_raw_401910031.json.gz", "401910031"),
     ("cfb_raw", "final", "cfb_final_401858286.json.gz", "401858286"),
     ("nhl_raw", "final", "nhl_final_2025021177.json.gz", "2025021177"),
+    ("nhl_raw", "raw", "nhl_raw_2026020532.json.gz", "2026020532"),
 ]
 
 
@@ -393,6 +394,20 @@ def test_real_capture_matches_production_config_and_baseline(source, family, fna
     assert baseline["families"][family]["n_files"] >= rc.MIN_REQUIRED_FILES
     found = rc.check_schema_drift(cfg, family, [(gid, rc.signature(payload))], baseline)
     assert [f for f in found if f.severity.value == "error"] == []
+
+
+def test_a_key_only_some_list_elements_carry_is_still_required_of_the_list():
+    # 2026-27 plays carry `details` except on period markers, so its baseline "always" share is below 1.0.
+    payload = json.loads(gzip.decompress((FIX / "single" / "nhl_raw_2026020532.json.gz").read_bytes()))
+    cfg, baseline = rc.source_config("nhl_raw"), rc.load_baseline("nhl_raw")
+    details = baseline["families"]["raw"]["second"]["all_plays[]"]["keys"]["details"]
+    assert details["always"] < 1.0 and details["present"] == 1.0
+    for play in payload["all_plays"]:
+        play.pop("details", None)
+    found = rc.check_schema_drift(cfg, "raw", [("2026020532", rc.signature(payload))], baseline)
+    (missing,) = [f for f in found if f.locator["kind"] == "missing key"]
+    assert missing.severity.value == "error"
+    assert [r["key"] for r in missing.sample] == ["all_plays[].details"]
 
 
 def test_materialize_fetches_into_a_sparse_partial_clone(tmp_path):

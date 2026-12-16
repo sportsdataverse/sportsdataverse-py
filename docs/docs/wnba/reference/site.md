@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # WNBA — ESPN site API (v2)
 
-`sportsdataverse.wnba` — 24 endpoints.
+`sportsdataverse.wnba` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_wnba_scoreboard](site/other.md#espn_wnba_scoreboard) | Scoreboard. |
 | [espn_wnba_summary](site/other.md#espn_wnba_summary) | Summary. |
-| [espn_wnba_calendar_site](site/other.md#espn_wnba_calendar_site) | Calendar. |
+| [espn_wnba_calendar_site](site/other.md#espn_wnba_calendar_site) | Deprecated, removed in 0.4.0; use `espn_wnba_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_wnba_news](site/other.md#espn_wnba_news) | News. |
 | [espn_wnba_injuries](site/other.md#espn_wnba_injuries) | Injuries. |
 | [espn_wnba_transactions](site/other.md#espn_wnba_transactions) | Transactions. |
 | [espn_wnba_conferences](site/other.md#espn_wnba_conferences) | Conferences. |
 | [espn_wnba_statistics_league](site/other.md#espn_wnba_statistics_league) | Statistics league. |
 | [espn_wnba_draft_site](site/other.md#espn_wnba_draft_site) | Draft. |
-| [espn_wnba_player_info](site/other.md#espn_wnba_player_info) | Athlete info. |
-| [espn_wnba_player_bio](site/other.md#espn_wnba_player_bio) | Athlete bio. |
+| [espn_wnba_player_info](site/other.md#espn_wnba_player_info) | Deprecated, removed in 0.4.0; use `espn_wnba_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_wnba_player_news](site/other.md#espn_wnba_player_news) | Deprecated, removed in 0.4.0; use `espn_wnba_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_wnba_standings_site](site/other.md#espn_wnba_standings_site) | Standings. |

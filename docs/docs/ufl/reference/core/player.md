@@ -1,7 +1,7 @@
 ---
 title: "UFL — ESPN core API (v2) — Player"
 sidebar_label: "Player"
-sidebar_position: 3
+sidebar_position: 4
 description: "UFL — ESPN core API (v2) — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -308,17 +308,22 @@ Athlete awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/{athlete_id}/awards`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/4239/awards](https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/4239/awards)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/1966/awards?limit=500](https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/1966/awards?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
+| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
 ### Returns {#espn_ufl_player_awards-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | Core v2 URL of one award the athlete won (season and award id in the path). |
+| `count` | Int64 | Number of awards ESPN lists for the athlete, across every page. |
+| `page_count` | Int64 | Number of pages at the requested page size. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -333,7 +338,7 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ### Example {#espn_ufl_player_awards-example}
 
 ```python
-espn_ufl_player_awards(athlete_id='4239')
+espn_ufl_player_awards(athlete_id='1966')
 ```
 
 ## espn_ufl_player_seasons
@@ -376,7 +381,7 @@ espn_ufl_player_seasons(athlete_id='4239')
 
 ## espn_ufl_player_records
 
-Athlete records.
+Deprecated, removed in 0.4.0. ESPN answers this athlete route with no records.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/{athlete_id}/records`
 
@@ -390,7 +395,7 @@ Athlete records.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl, star athletes included (2026-12-15); no rows to capture.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -475,7 +480,7 @@ espn_ufl_player_injuries(athlete_id='3910148', season=2026)
 
 ## espn_ufl_player_notes
 
-Athlete notes.
+Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/{athlete_id}/notes`
 
@@ -489,7 +494,7 @@ Athlete notes.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -513,7 +518,7 @@ Athlete vs athlete.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/{athlete_id}/vsathlete/{opp_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/4239/vsathlete/5](https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/4239/vsathlete/5)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/39832/vsathlete/32081](https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/athletes/39832/vsathlete/32081)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -522,9 +527,19 @@ Athlete vs athlete.
 
 ### Returns {#espn_ufl_player_vs_player-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `athlete_id` | Int64 | ESPN athlete id of the batter, read from the payload's athlete link. |
+| `opposing_athlete_id` | Int64 | ESPN athlete id of the opposing pitcher, read from the payload's opposingAthlete link. |
+| `split_name` | String | Name of the head-to-head split ("bvpCareer": the batter's career against the pitcher). |
+| `category_name` | String | ESPN stat category of the row ("batting"). |
+| `stat_name` | String | ESPN stat key in camelCase. |
+| `stat_abbreviation` | String | Short label of the stat. |
+| `stat_value` | Float64 | Numeric value of the stat; null where ESPN sends no number. |
+| `stat_display_value` | String | The value as ESPN displays it (a string). |
+| `stat_description` | String | ESPN's one-sentence definition of the stat. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -539,5 +554,5 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_ufl_player_vs_player-example}
 
 ```python
-espn_ufl_player_vs_player(athlete_id='4239', opp_id='5')
+espn_ufl_player_vs_player(athlete_id='39832', opp_id='32081')
 ```

@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # MLB — ESPN site API (v2)
 
-`sportsdataverse.mlb` — 24 endpoints.
+`sportsdataverse.mlb` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_mlb_scoreboard](site/other.md#espn_mlb_scoreboard) | Scoreboard. |
 | [espn_mlb_summary](site/other.md#espn_mlb_summary) | Summary. |
-| [espn_mlb_calendar_site](site/other.md#espn_mlb_calendar_site) | Calendar. |
+| [espn_mlb_calendar_site](site/other.md#espn_mlb_calendar_site) | Deprecated, removed in 0.4.0; use `espn_mlb_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_mlb_news](site/other.md#espn_mlb_news) | News. |
 | [espn_mlb_injuries](site/other.md#espn_mlb_injuries) | Injuries. |
 | [espn_mlb_transactions](site/other.md#espn_mlb_transactions) | Transactions. |
 | [espn_mlb_conferences](site/other.md#espn_mlb_conferences) | Conferences. |
 | [espn_mlb_statistics_league](site/other.md#espn_mlb_statistics_league) | Statistics league. |
 | [espn_mlb_draft](site/other.md#espn_mlb_draft) | Draft. |
-| [espn_mlb_player_info](site/other.md#espn_mlb_player_info) | Athlete info. |
-| [espn_mlb_player_bio](site/other.md#espn_mlb_player_bio) | Athlete bio. |
+| [espn_mlb_player_info](site/other.md#espn_mlb_player_info) | Deprecated, removed in 0.4.0; use `espn_mlb_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_mlb_player_news](site/other.md#espn_mlb_player_news) | Deprecated, removed in 0.4.0; use `espn_mlb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_mlb_standings](site/other.md#espn_mlb_standings) | Standings. |

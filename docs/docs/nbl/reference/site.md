@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # NBL — ESPN site API (v2)
 
-`sportsdataverse.basketball.nbl` — 24 endpoints.
+`sportsdataverse.basketball.nbl` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_nbl_scoreboard](site/other.md#espn_nbl_scoreboard) | Scoreboard. |
 | [espn_nbl_summary](site/other.md#espn_nbl_summary) | Summary. |
-| [espn_nbl_calendar](site/other.md#espn_nbl_calendar) | Calendar. |
+| [espn_nbl_calendar](site/other.md#espn_nbl_calendar) | Deprecated, removed in 0.4.0; use `espn_nbl_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_nbl_news](site/other.md#espn_nbl_news) | News. |
 | [espn_nbl_injuries](site/other.md#espn_nbl_injuries) | Injuries. |
 | [espn_nbl_transactions](site/other.md#espn_nbl_transactions) | Transactions. |
 | [espn_nbl_conferences](site/other.md#espn_nbl_conferences) | Conferences. |
 | [espn_nbl_statistics_league](site/other.md#espn_nbl_statistics_league) | Statistics league. |
 | [espn_nbl_draft](site/other.md#espn_nbl_draft) | Draft. |
-| [espn_nbl_player_info](site/other.md#espn_nbl_player_info) | Athlete info. |
-| [espn_nbl_player_bio](site/other.md#espn_nbl_player_bio) | Athlete bio. |
+| [espn_nbl_player_info](site/other.md#espn_nbl_player_info) | Deprecated, removed in 0.4.0; use `espn_nbl_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_nbl_player_news](site/other.md#espn_nbl_player_news) | Deprecated, removed in 0.4.0; use `espn_nbl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_nbl_standings](site/other.md#espn_nbl_standings) | Standings. |

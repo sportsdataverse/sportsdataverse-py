@@ -14,7 +14,7 @@
 #     Rates and thresholds are compared at 0.01 points, as the checks compare them.
 # status is "failed" when any gate fails. findings_total leaves out the INFO gate findings (they
 # are rates, not findings).
-["boxscore_parity_nfl", "boxscore_parity_bball", "run_skipped"] as $gated
+["boxscore_parity_nfl", "boxscore_parity", "boxscore_parity_player", "boxscore_parity_bball", "run_skipped"] as $gated
 | ($findings[0] // []) as $f
 | [$f[] | select(.severity == "info" and (.locator.gate? // null) != null)] as $rates
 | [$f[] | select((.severity == "info" and (.locator.gate? // null) != null) | not)] as $real

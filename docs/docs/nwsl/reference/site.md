@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # NWSL — ESPN site API (v2)
 
-`sportsdataverse.soccer.nwsl` — 24 endpoints.
+`sportsdataverse.soccer.nwsl` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_nwsl_scoreboard](site/other.md#espn_nwsl_scoreboard) | Scoreboard. |
 | [espn_nwsl_summary](site/other.md#espn_nwsl_summary) | Summary. |
-| [espn_nwsl_calendar](site/other.md#espn_nwsl_calendar) | Calendar. |
+| [espn_nwsl_calendar](site/other.md#espn_nwsl_calendar) | Deprecated, removed in 0.4.0; use `espn_nwsl_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_nwsl_news](site/other.md#espn_nwsl_news) | News. |
 | [espn_nwsl_injuries](site/other.md#espn_nwsl_injuries) | Injuries. |
 | [espn_nwsl_transactions](site/other.md#espn_nwsl_transactions) | Transactions. |
 | [espn_nwsl_conferences](site/other.md#espn_nwsl_conferences) | Conferences. |
 | [espn_nwsl_statistics_league](site/other.md#espn_nwsl_statistics_league) | Statistics league. |
 | [espn_nwsl_draft](site/other.md#espn_nwsl_draft) | Draft. |
-| [espn_nwsl_player_info](site/other.md#espn_nwsl_player_info) | Athlete info. |
-| [espn_nwsl_player_bio](site/other.md#espn_nwsl_player_bio) | Athlete bio. |
+| [espn_nwsl_player_info](site/other.md#espn_nwsl_player_info) | Deprecated, removed in 0.4.0; use `espn_nwsl_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_nwsl_player_news](site/other.md#espn_nwsl_player_news) | Deprecated, removed in 0.4.0; use `espn_nwsl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_nwsl_standings](site/other.md#espn_nwsl_standings) | Standings. |

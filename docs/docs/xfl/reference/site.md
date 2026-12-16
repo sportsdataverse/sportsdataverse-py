@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # XFL — ESPN site API (v2)
 
-`sportsdataverse.football.xfl` — 24 endpoints.
+`sportsdataverse.football.xfl` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_xfl_scoreboard](site/other.md#espn_xfl_scoreboard) | Scoreboard. |
 | [espn_xfl_summary](site/other.md#espn_xfl_summary) | Summary. |
-| [espn_xfl_calendar](site/other.md#espn_xfl_calendar) | Calendar. |
+| [espn_xfl_calendar](site/other.md#espn_xfl_calendar) | Deprecated, removed in 0.4.0; use `espn_xfl_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_xfl_news](site/other.md#espn_xfl_news) | News. |
 | [espn_xfl_injuries](site/other.md#espn_xfl_injuries) | Injuries. |
 | [espn_xfl_transactions](site/other.md#espn_xfl_transactions) | Transactions. |
 | [espn_xfl_conferences](site/other.md#espn_xfl_conferences) | Conferences. |
 | [espn_xfl_statistics_league](site/other.md#espn_xfl_statistics_league) | Statistics league. |
 | [espn_xfl_draft](site/other.md#espn_xfl_draft) | Draft. |
-| [espn_xfl_player_info](site/other.md#espn_xfl_player_info) | Athlete info. |
-| [espn_xfl_player_bio](site/other.md#espn_xfl_player_bio) | Athlete bio. |
+| [espn_xfl_player_info](site/other.md#espn_xfl_player_info) | Deprecated, removed in 0.4.0; use `espn_xfl_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_xfl_player_news](site/other.md#espn_xfl_player_news) | Deprecated, removed in 0.4.0; use `espn_xfl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_xfl_standings](site/other.md#espn_xfl_standings) | Standings. |

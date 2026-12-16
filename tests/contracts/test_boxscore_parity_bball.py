@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -170,7 +171,8 @@ def test_registered_with_the_projected_columns():
 
 def test_the_cron_runs_gates_and_ingests_these_datasets():
     cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
-    assert "GATED_WARN = new Set(['boxscore_parity_nfl', 'boxscore_parity_bball', 'run_skipped'])" in cron
+    gated = re.search(r"GATED_WARN = new Set\(\[([^\]]*)\]\)", cron)
+    assert gated and "'boxscore_parity_bball'" in gated.group(1) and "'run_skipped'" in gated.group(1)
     for dataset, league in bb.LEAGUES.items():
         assert f"'{dataset}'" in cron  # the drift issue reads its findings
         assert f'"{dataset} {league} ${{{league.upper()}_AVAILABLE}}"' in cron  # the platform ingest

@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Serie A — ESPN site API (v2)
 
-`sportsdataverse.soccer.seriea` — 24 endpoints.
+`sportsdataverse.soccer.seriea` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_seriea_scoreboard](site/other.md#espn_seriea_scoreboard) | Scoreboard. |
 | [espn_seriea_summary](site/other.md#espn_seriea_summary) | Summary. |
-| [espn_seriea_calendar](site/other.md#espn_seriea_calendar) | Calendar. |
+| [espn_seriea_calendar](site/other.md#espn_seriea_calendar) | Deprecated, removed in 0.4.0; use `espn_seriea_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_seriea_news](site/other.md#espn_seriea_news) | News. |
 | [espn_seriea_injuries](site/other.md#espn_seriea_injuries) | Injuries. |
 | [espn_seriea_transactions](site/other.md#espn_seriea_transactions) | Transactions. |
 | [espn_seriea_conferences](site/other.md#espn_seriea_conferences) | Conferences. |
 | [espn_seriea_statistics_league](site/other.md#espn_seriea_statistics_league) | Statistics league. |
 | [espn_seriea_draft](site/other.md#espn_seriea_draft) | Draft. |
-| [espn_seriea_player_info](site/other.md#espn_seriea_player_info) | Athlete info. |
-| [espn_seriea_player_bio](site/other.md#espn_seriea_player_bio) | Athlete bio. |
+| [espn_seriea_player_info](site/other.md#espn_seriea_player_info) | Deprecated, removed in 0.4.0; use `espn_seriea_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_seriea_player_news](site/other.md#espn_seriea_player_news) | Deprecated, removed in 0.4.0; use `espn_seriea_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_seriea_standings](site/other.md#espn_seriea_standings) | Standings. |

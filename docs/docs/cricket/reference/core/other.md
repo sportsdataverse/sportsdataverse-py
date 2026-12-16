@@ -589,7 +589,7 @@ espn_cricket_coach_record(league='8048', coach_id='1')
 
 ## espn_cricket_coach_season
 
-Deprecated, removed in 0.4.0. Coach season.
+Deprecated, removed in 0.4.0. One coach's season with one team: team, experience and record links, one row.
 
 :::warning[Deprecated]
 
@@ -597,9 +597,9 @@ Deprecated, removed in 0.4.0. Coach season.
 
 :::
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/{coach_id}/seasons/{season}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/coaches/{coach_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/seasons/2024](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/seasons/2024)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/coaches/52120](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/coaches/52120)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -609,9 +609,20 @@ Deprecated, removed in 0.4.0. Coach season.
 
 ### Returns {#espn_cricket_coach_season-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | Core v2 URL of the coach's season. |
+| `experience` | Int64 | Years of head-coaching experience ESPN credits the coach with. |
+| `first_name` | String | Coach's first name. |
+| `id` | Int64 | ESPN id of the coach, the same id the coach's person document (person_$ref) and other seasons use. |
+| `last_name` | String | Coach's last name. |
+| `records` | String | JSON-encoded list of links to the coach's records for the season. |
+| `uid` | String | ESPN universal id of the coach (sport, league and coach ids). |
+| `college_$ref` | String | Core v2 URL of the coach's college. |
+| `person_$ref` | String | Core v2 URL of the coach's career document. |
+| `team_$ref` | String | Core v2 URL of the team the coach led that season. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -626,7 +637,7 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_coach_season-example}
 
 ```python
-espn_cricket_coach_season(league='8048', coach_id='1', season=2024)
+espn_cricket_coach_season(league='8048', coach_id='52120', season=2027)
 ```
 
 ## espn_cricket_positions

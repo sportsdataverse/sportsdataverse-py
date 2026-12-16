@@ -1,7 +1,7 @@
 ---
 title: "Soccer (all) — ESPN core API (v2) — Season: pointer–draft"
 sidebar_label: "Season: pointer–draft"
-sidebar_position: 4
+sidebar_position: 5
 description: "Soccer (all) — ESPN core API (v2) — Season: pointer–draft — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -961,29 +961,39 @@ Season draft.
 espn_soccer_season_draft(league='eng.1', season=2024)
 ```
 
-## espn_soccer_season_draft_round_picks
+## espn_soccer_season_draft_rounds
 
-Season draft round picks.
+Every pick of one season's draft, round by round: one row per pick.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/draft/rounds/{round_num}/picks`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/draft/rounds`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/draft/rounds/1/picks](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/draft/rounds/1/picks)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2026/draft/rounds](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2026/draft/rounds)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `season` | `season` |  | `Y` |  | season path parameter. |
-| `round_num` | `round_num` |  | `Y` |  | round_num path parameter. |
 
-### Returns {#espn_soccer_season_draft_round_picks-returns}
+### Returns {#espn_soccer_season_draft_rounds-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `round_number` | Int64 | Round of the pick, read from the round it is listed under. |
+| `pick` | Int64 | Pick number within the round. |
+| `overall` | Int64 | Overall pick number in the draft. |
+| `traded` | Boolean | Whether the pick was traded. |
+| `trade_note` | String | ESPN's note on how the team got the pick (e.g., "via IND"); it can be set when traded is false. |
+| `status_id` | Int64 | ESPN status id of the pick (3 is selection made). |
+| `status_name` | String | Status key of the pick (e.g., "SELECTION_MADE"). |
+| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `athlete_$ref` | String | Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id. |
+| `team_$ref` | String | Core v2 URL of the team holding the pick. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
-### Raises {#espn_soccer_season_draft_round_picks-raises}
+### Raises {#espn_soccer_season_draft_rounds-raises}
 
 | Exception | Description |
 |---|---|
@@ -991,8 +1001,8 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
-### Example {#espn_soccer_season_draft_round_picks-example}
+### Example {#espn_soccer_season_draft_rounds-example}
 
 ```python
-espn_soccer_season_draft_round_picks(league='eng.1', season=2024, round_num='1')
+espn_soccer_season_draft_rounds(league='eng.1', season=2026)
 ```

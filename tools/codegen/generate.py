@@ -2070,15 +2070,17 @@ def _see_also_fns(
 
 
 def _with_league_defaults(ep: spec.Endpoint, prefix: str) -> spec.Endpoint:
-    """``ep`` with this league's ``league_defaults`` swapped into its query-param defaults."""
+    """``ep`` with this league's ``league_defaults`` swapped into its query- and path-param defaults."""
     defaults = ep.league_defaults.get(prefix)
     if not defaults:
         return ep
-    params = [
-        dataclasses.replace(p, default=defaults[p.python_name]) if p.python_name in defaults else p
-        for p in ep.query_params
-    ]
-    return dataclasses.replace(ep, query_params=params)
+
+    def swap(params):
+        return [
+            dataclasses.replace(p, default=defaults[p.python_name]) if p.python_name in defaults else p for p in params
+        ]
+
+    return dataclasses.replace(ep, query_params=swap(ep.query_params), path_params=swap(ep.path_params))
 
 
 def _deprecation(
