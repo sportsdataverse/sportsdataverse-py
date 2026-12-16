@@ -641,8 +641,9 @@ def _penalty_enforced() -> pl.Expr:
     return after_last | penalty_clause | accepted
 
 
-#: An overturned call's note, to its own closing parenthesis: "(Original Play: (02:14) ... #22 ... PENALTY ...)".
-_OVERTURNED_NOTE_RE = r"(?i)\((?:Original|OVERTURNED) Play:(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)?"
+#: An overturned call's note, to its own closing parenthesis: "(Original Play: (02:14) ... (#22 ...) PENALTY ...)".
+#: Not 2021's "(OVERTURNED PLAY: ...)": ESPN's box keeps the yards of one of its two fouls, and is over us on the other.
+_OVERTURNED_NOTE_RE = r"(?i)\(Original Play:(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)?"
 
 
 def _penalty_accepted() -> pl.Expr:
