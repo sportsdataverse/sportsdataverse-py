@@ -3673,6 +3673,7 @@ from sportsdataverse.football.attribution import (  # noqa: E402
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
 from sportsdataverse.football.box import _avg_start_ep  # noqa: E402
+from sportsdataverse.football.box import _first_down_box  # noqa: E402
 from sportsdataverse.football.box import _one_name_per_player  # noqa: E402
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box  # noqa: E402
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box  # noqa: E402
@@ -11863,7 +11864,9 @@ class CFBPlayProcess(object):
             ``"rush"`` / ``"receiver"`` (per-player advanced + EPA lines; the
             pass and receiver lines carry ``AirYds`` / ``aDOT`` / ``CompAirYds``
             / ``YAC`` / ``AirYdsPct``, null when ESPN's text has no catch spot),
-            ``"team"`` and ``"situational"`` (per-team), ``"defensive"`` and
+            ``"team"`` (per-team; ``first_downs`` and its ``passing_`` / ``rushing_`` / ``penalty_`` parts count
+            touchdowns, while ``first_downs_created``, its parts and the usage sections' own ``first_downs``
+            do not: they need the next play to be 1st down), ``"situational"`` (per-team), ``"defensive"`` and
             ``"defensive_players"`` (team- and player-level havoc),
             ``"specialists"`` (kicking / punting / return players),
             ``"turnover"``, ``"drives"``, and the ESPN-sourced ``"espn_team"`` /
@@ -11959,7 +11962,6 @@ class CFBPlayProcess(object):
         # credited yds_rushed): the rusher box only, never the team's plays / yards / first downs
         _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
         rush_box = play_df.filter(_ran)
-        # pass_box.yds_receiving.fillna(0.0, inplace=True)
         passer_box = (
             _fill_missing(pass_box)
             .group_by(["pos_team", "passer_player_name"])
@@ -11991,7 +11993,6 @@ class CFBPlayProcess(object):
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
             .join(_air_yards_box(pass_box, "passer_player_name"), on=["pos_team", "passer_player_name"], how="left")
         )
-        # passer_box = passer_box.replace(pl.all(), pl.Null)
         qbs_list = passer_box["passer_player_name"].to_list()
 
         # Recompute athlete_name here rather than trusting the copy made during
@@ -12033,7 +12034,6 @@ class CFBPlayProcess(object):
             era2=pl.lit(1 if _era_mid < _qbr_season <= _era_hi else 0, dtype=pl.Int32),
             era3=pl.lit(1 if _qbr_season > _era_hi else 0, dtype=pl.Int32),
         )
-        # # self.logger.info(pass_qbr)
 
         dtest_qbr = DMatrix(pass_qbr[qbr_vars])
         # No passers yet (a live game's opening drive): score the empty frame without XGBoost's
@@ -12116,7 +12116,6 @@ class CFBPlayProcess(object):
             .with_columns(pl.col("Car", "Yds", "Rush_TD", "EPA", "WPA", "Fum", "Fum_Lost").fill_null(0))
             .sort("Car", descending=True)  # 0.36-live: box tables sorted by volume
         )
-        # rusher_box = rusher_box.replace({np.nan: None})
 
         receiver_box = (
             _fill_missing(pass_box)
@@ -12379,6 +12378,7 @@ class CFBPlayProcess(object):
             team_rush_base_box,
             team_rush_power_box,
             team_rush_box,
+            _first_down_box(play_df),
         ]
         team_box = reduce(
             lambda left, right: left.join(right, on=["pos_team"], how="full", coalesce=True),

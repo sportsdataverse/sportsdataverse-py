@@ -583,6 +583,14 @@ load_cfb_adv_team:
   type: Float64
 - name: open_field_yards
   type: Float64
+- name: first_downs
+  type: Int64
+- name: passing_first_downs
+  type: Int64
+- name: rushing_first_downs
+  type: Int64
+- name: penalty_first_downs
+  type: Int64
 - name: game_id
   type: Int64
 - name: season
@@ -770,6 +778,14 @@ load_cfb_adv_team_gamelog:
   type: Float64
 - name: open_field_yards
   type: Float64
+- name: first_downs
+  type: Int64
+- name: passing_first_downs
+  type: Int64
+- name: rushing_first_downs
+  type: Int64
+- name: penalty_first_downs
+  type: Int64
 load_cfb_adv_turnover:
 - name: pos_team_id
   type: Int64
