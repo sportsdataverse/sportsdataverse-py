@@ -2285,8 +2285,8 @@ def _resolve_team_side(tok, home, away, home_alias, away_alias):
 def _exact_code_side(tok, row):
     """ "home" / "away" for a code the loose match would give to the opponent (:data:`EXACT_TEAM_CODES`), else None.
 
-    Only the whole code counts ("GS" is not Georgia State's "GSU"), and never the opponent's own spelling ("KENT" when
-    Kentucky plays Kent State).
+    Only the whole code counts ("GS" is not Georgia State's "GSU"), and never the opponent's own spelling ("OSU" when
+    Oregon State plays Ohio State).
     """
     home, away, _, _ = _team_candidates(row)
     hit_h = tok in _EXACT_TEAM_CODES.get(_squash_team(row["homeTeamName"]), ()) and tok not in away
@@ -2823,7 +2823,8 @@ _CATCH_INTERFERENCE_RE = re.compile(
 def _parse_recovery_sides(row):
     """The ordered recovering sides of a play's "recovered by <TEAM>" clauses.
 
-    One entry per clause (a ball that changes hands twice has two), each
+    One entry per clause (a ball that changes hands twice has two), none after an
+    enforced kick-catch interference, each
     ``"home"`` / ``"away"`` or None when the clause names no team. A
     parenthesized school after the recoverer's name ("recovered by Omar Jacobs
     (BGSU)") is preferred to the first word when it names a side. Reads the overturn-stripped text in
@@ -3000,14 +3001,18 @@ def _parse_penalty_team_side(row):
     for rx, direction in _PENALTY_TOKEN_RES:
         for m in rx.finditer(text):
             words = m.group(1).split()
-            for k in range(len(words), 0, -1):
-                run = words[:k] if direction == "prefix" else words[-k:]
-                tok = _squash_team(" ".join(run))
-                if len(tok) < 2:
-                    continue
-                # also try the U-university prefix stripped ("UMass" -> "MASS")
-                side = _token_side(tok, row)
-                if side is not None:
+            runs = [words[:k] if direction == "prefix" else words[-k:] for k in range(len(words), 0, -1)]
+            toks = [t for t in (_squash_team(" ".join(run)) for run in runs) if len(t) >= 2]
+            # an exact code in any run first ("ASU HL" is a letter subsequence of GEORGIASOUTHERNEAGLES), up to a run
+            # that spells a school ("NC State" is not North Carolina's "NC")
+            home, away, _, _ = _team_candidates(row)
+            for tok in toks:
+                if tok in home or tok in away:
+                    break
+                if side := _exact_code_side(tok, row):
+                    return side
+            for tok in toks:
+                if side := _token_side(tok, row):
                     return side
     return None
 

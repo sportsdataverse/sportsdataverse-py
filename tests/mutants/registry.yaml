@@ -15900,7 +15900,7 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: 'if not text or _CATCH_INTERFERENCE_RE.search(text):'
   mutant: 'if not text:'
-  test: tests/cfb/test_cfb_team_codes.py -k "punt-recovery-322522393080"
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule-recovery-322522393080"
   expected: kill
   note: >-
     The receiving team keeps the ball, so the kicking team's recovery does not stand.
@@ -15924,3 +15924,43 @@
   expected: kill
   note: >-
     The team comes after these three words, not after PENALTY.
+- id: cfb-team-codes-exact-any-run
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _exact_code_side(tok, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "401121974"
+  expected: kill
+  note: >-
+    ASU HL must not be scored as one word before ASU is read.
+- id: cfb-team-codes-own-spelling-home
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_squash_team(row["homeTeamName"]), ()) and tok not in away'
+  mutant: '_squash_team(row["homeTeamName"]), ())'
+  test: tests/cfb/test_cfb_team_codes.py -k "own_spelling"
+  expected: kill
+  note: >-
+    The same guard with Oregon State at home.
+- id: cfb-team-codes-catch-interference-offset
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '{0,5}?(?:declined|off-?setting))'
+  mutant: '{0,5}?(?:declined))'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    Offsetting fouls replay the down: the interference changes nothing.
+- id: cfb-team-codes-catch-interference-wording
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'kick catch(?:ing)? interference'
+  mutant: 'kick catching interference'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    2026 writes Kick Catch Interference.
