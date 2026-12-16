@@ -7717,6 +7717,24 @@
    "team_alternate_color": "String"
   }
  },
+ "transactions_nfl_p1": {
+  "": {
+   "date": "String",
+   "description": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String"
+  }
+ },
+ "transactions_nfl_p2": {
+  "": {
+   "date": "String",
+   "description": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String"
+  }
+ },
  "venue_nfl": {
   "": {
    "$ref": "String",

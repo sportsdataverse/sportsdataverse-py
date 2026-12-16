@@ -44,7 +44,6 @@ from sportsdataverse.espn_snapshots import _INT64_MAX, _as_id, _as_int, _gather,
 
 __all__ = [
     "COACH_SNAPSHOT_SCHEMA",
-    "CoachesSkippedWarning",
     "ESPN_COACH_LEAGUES",
     "ESPN_EVENT_ODDS_LEAGUES",
     "ESPN_FUTURES_LEAGUES",
@@ -52,6 +51,7 @@ __all__ = [
     "EVENT_ODDS_SNAPSHOT_SCHEMA",
     "FUTURES_SNAPSHOT_SCHEMA",
     "TRANSACTION_SNAPSHOT_SCHEMA",
+    "CoachesSkippedWarning",
     "espn_coaches_snapshot",
     "espn_event_odds_snapshot",
     "espn_futures_snapshot",
