@@ -10,7 +10,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 132 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 100 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 2 | none (Terms gate + rate rotation) |
 | [On3 Recruit Database](#on3-recruit-database) | `api.on3.com` | 82 | API key (ON3_API_KEY) |
@@ -23,9 +23,9 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 25 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 89 |
+| [ESPN site API (v2)](reference/site) | 24 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 91 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 5 |
 | [Hand-written wrappers](reference/additional/espn) | 7 |
@@ -102,7 +102,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_player_war`](reference/additional/models-and-calculators-2#cfb_player_war)
 - [`cfb_predict_games`](reference/additional/models-and-calculators-2#cfb_predict_games)
 - [`cfb_ratings`](reference/additional/models-and-calculators-2#cfb_ratings)
-- [`cfb_ratings_compute_results`](reference/additional/models-and-calculators-2#cfb_ratings_compute_results)
+- [`cfb_ratings_compute_results`](reference/additional/models-and-calculators-3#cfb_ratings_compute_results)
 - [`cfb_recruiting_projection`](reference/additional/models-and-calculators-3#cfb_recruiting_projection)
 - [`cfb_roster_talent`](reference/additional/models-and-calculators-3#cfb_roster_talent)
 - [`cfb_simulations`](reference/additional/models-and-calculators-3#cfb_simulations)

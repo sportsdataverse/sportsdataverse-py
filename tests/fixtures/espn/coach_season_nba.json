@@ -1,0 +1,27 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/coaches/52120?lang=en&region=us",
+ "college": {
+  "$ref": "http://sports.core.api.espn.com/v2/colleges/2000?lang=en&region=us"
+ },
+ "experience": 12,
+ "firstName": "Quin",
+ "id": "52120",
+ "lastName": "Snyder",
+ "person": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/coaches/52120?lang=en&region=us"
+ },
+ "records": [
+  {
+   "record": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/types/2/coaches/52120/record?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/teams/1?lang=en&region=us"
+   }
+  }
+ ],
+ "team": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/teams/1?lang=en&region=us"
+ },
+ "uid": "s:40~l:46~co:52120"
+}

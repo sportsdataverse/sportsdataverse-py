@@ -1,0 +1,56 @@
+{
+ "timestamp": "2026-12-15T20:17:08Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026"
+ },
+ "requestedYear": {
+  "year": 2026,
+  "displayName": "2026"
+ },
+ "count": 2565,
+ "pageIndex": 2,
+ "pageSize": 500,
+ "pageCount": 6,
+ "transactions": [
+  {
+   "date": "2026-11-04T08:00Z",
+   "description": "Reinstated TE Carter Runyon from injured reserve. Released WR Cody White.",
+   "team": {
+    "id": "13",
+    "abbreviation": "LV",
+    "displayName": "Las Vegas Raiders"
+   }
+  },
+  {
+   "date": "2026-11-04T08:00Z",
+   "description": "Designated TE Terrance Ferguson, LB Myles Garrett and RB Ronnie Rivers to return from injured reserve. Signed WR Alex Bachman to the practice squad.",
+   "team": {
+    "id": "14",
+    "abbreviation": "LAR",
+    "displayName": "Los Angeles Rams"
+   }
+  },
+  {
+   "date": "2026-09-22T07:00Z",
+   "description": "Signed LB Andre Jones Jr. off Buffalo's practice squad. Signed LS Luke Basso to the practice squad.",
+   "team": {
+    "id": "15",
+    "abbreviation": "MIA",
+    "displayName": "Miami Dolphins"
+   }
+  },
+  {
+   "date": "2026-09-22T07:00Z",
+   "description": "Signed P Johnny Hekker and RB Jaret Patterson to the practice squad. Released WR Trayvon Rudolph and CB Bryce Phillips from the practice squad. Waived DL Taki Taimani from reserve/injured.",
+   "team": {
+    "id": "16",
+    "abbreviation": "MIN",
+    "displayName": "Minnesota Vikings"
+   }
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+schema: league_calendar
+kind: frames
+frames:
+- section: dates
+  columns:
+  - name: date
+    type: character
+    description: ''
+  - name: calendar_type
+    type: character
+    description: ''
+  - name: start_date
+    type: character
+    description: ''
+  - name: end_date
+    type: character
+    description: ''
+- section: sections
+  columns:
+  - name: season
+    type: integer
+    description: ''
+  - name: season_type
+    type: integer
+    description: ''
+  - name: section_label
+    type: character
+    description: ''
+  - name: section_detail
+    type: character
+    description: ''
+  - name: section_start_date
+    type: character
+    description: ''
+  - name: section_end_date
+    type: character
+    description: ''
+  - name: week
+    type: integer
+    description: ''
+  - name: week_label
+    type: character
+    description: ''
+  - name: week_alternate_label
+    type: character
+    description: ''
+  - name: week_detail
+    type: character
+    description: ''
+  - name: week_start_date
+    type: character
+    description: ''
+  - name: week_end_date
+    type: character
+    description: ''

@@ -105,8 +105,10 @@ def align_team_ids(
         ``games`` with every column in ``cols`` in the ratings' dtype.
 
     Raises:
-        ValueError: A column is missing, an id does not cast (a non-numeric text id against
-            integer ratings, a fractional float id), or no safe cast exists between the dtypes.
+        ValueError: A column is missing, a canonical id column is null on a row where ESPN's
+            ``home_id`` / ``away_id`` has an id, an id does not cast (a non-numeric text id
+            against integer ratings, a fractional float id), or no safe cast exists between the
+            dtypes.
     """
     if cols == ("home_team_id", "away_team_id"):
         games = _espn_id_names(games, label)
@@ -128,10 +130,14 @@ def align_team_ids(
 def _espn_id_names(games: pl.DataFrame, label: str) -> pl.DataFrame:
     """``games`` with ESPN's ``home_id`` / ``away_id`` under the canonical names, when those are absent."""
     renames = {"home_id": "home_team_id", "away_id": "away_team_id"}
-    for old, new in renames.items():  # a concat can leave an all-null canonical column beside ESPN's
-        if old in games.columns and new in games.columns and games.get_column(new).is_null().all():
-            if games.get_column(old).is_not_null().any():
-                raise ValueError(f"{label}: {new!r} is all null but {old!r} has ids: drop one of the two columns")
+    for old, new in renames.items():  # a concat can leave canonical nulls beside ESPN's ids, wholly or in part
+        if old in games.columns and new in games.columns:
+            gap = (games.get_column(new).is_null() & games.get_column(old).is_not_null()).sum()
+            if gap:
+                raise ValueError(
+                    f"{label}: {new!r} is null on {gap} row(s) where {old!r} has an id (all null after a "
+                    "concat?): fill it from the other column or drop one of the two"
+                )
     return games.rename({o: n for o, n in renames.items() if o in games.columns and n not in games.columns})
 
 

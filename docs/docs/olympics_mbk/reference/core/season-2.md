@@ -1,11 +1,58 @@
 ---
 title: "Olympics men's basketball — ESPN core API (v2) — Season: powerindex–awards"
 sidebar_label: "Season: powerindex–awards"
-sidebar_position: 5
+sidebar_position: 6
 description: "Olympics men's basketball — ESPN core API (v2) — Season: powerindex–awards — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
 # Olympics men's basketball — ESPN core API (v2) — Season: powerindex–awards
+
+## espn_olympics_mbk_season_powerindex
+
+Season power index.
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/{season}/powerindex[/{team_id}]`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2024/powerindex](https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2024/powerindex)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  | `Y` |  | season path parameter. |
+| `team_id` | `team_id` |  |  | `Y` | team_id path parameter. |
+
+### Returns {#espn_olympics_mbk_season_powerindex-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `last_updated` | String |  |
+| `max_game_date` | String |  |
+| `run_cutoff_date` | String |  |
+| `run_date_time_key` | Int64 |  |
+| `season` | Int64 |  |
+| `season_type` | Int64 |  |
+| `stats` | String |  |
+| `league_$ref` | String |  |
+| `team_$ref` | String | URL of the ESPN Core API team resource for the team this power-index row describes. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_olympics_mbk_season_powerindex-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_olympics_mbk_season_powerindex-example}
+
+```python
+espn_olympics_mbk_season_powerindex(season=2024)
+```
 
 ## espn_olympics_mbk_season_powerindex_leaders
 

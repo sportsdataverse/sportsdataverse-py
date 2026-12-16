@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # College football — ESPN site API (v2)
 
-`sportsdataverse.cfb` — 25 endpoints.
+`sportsdataverse.cfb` — 24 endpoints.
 
 ## Team
 
@@ -31,15 +31,14 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_cfb_scoreboard](site/other.md#espn_cfb_scoreboard) | Scoreboard. |
 | [espn_cfb_summary](site/other.md#espn_cfb_summary) | Summary. |
-| [espn_cfb_calendar_site](site/other.md#espn_cfb_calendar_site) | Calendar. |
+| [espn_cfb_calendar_site](site/other.md#espn_cfb_calendar_site) | Deprecated, removed in 0.4.0; use `espn_cfb_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_cfb_news](site/other.md#espn_cfb_news) | News. |
 | [espn_cfb_injuries](site/other.md#espn_cfb_injuries) | Injuries. |
 | [espn_cfb_transactions](site/other.md#espn_cfb_transactions) | Transactions. |
 | [espn_cfb_conferences](site/other.md#espn_cfb_conferences) | Conferences. |
 | [espn_cfb_statistics_league](site/other.md#espn_cfb_statistics_league) | Statistics league. |
 | [espn_cfb_draft](site/other.md#espn_cfb_draft) | Draft. |
-| [espn_cfb_player_info](site/other.md#espn_cfb_player_info) | Athlete info. |
-| [espn_cfb_player_bio](site/other.md#espn_cfb_player_bio) | Athlete bio. |
+| [espn_cfb_player_info](site/other.md#espn_cfb_player_info) | Deprecated, removed in 0.4.0; use `espn_cfb_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_cfb_player_news](site/other.md#espn_cfb_player_news) | Deprecated, removed in 0.4.0; use `espn_cfb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_cfb_standings](site/other.md#espn_cfb_standings) | Standings. |
 | [espn_cfb_rankings](site/other.md#espn_cfb_rankings) | Rankings. |

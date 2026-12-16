@@ -19,6 +19,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
+from sportsdataverse._common.ratings import id_text
 from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule
 from sportsdataverse.cfb.cfb_game_predict import slope_for_games
 from sportsdataverse.cfb.cfb_prediction_constants import get_constants
@@ -269,9 +270,10 @@ def cfb_season_odds(
 
     # Re-key the engine on ESPN team_id (Utf8) so it aligns with ratings.team_id -- the
     # schedule ships numeric home_id/away_id alongside the display names.
+    # (id_text, not cast(Utf8): a float id must read "401", never "401.0".)
     schedule = schedule.with_columns(
-        pl.col("home_id").cast(pl.Utf8).alias("home_team"),
-        pl.col("away_id").cast(pl.Utf8).alias("away_team"),
+        id_text(schedule, "home_id").alias("home_team"),
+        id_text(schedule, "away_id").alias("away_team"),
     )
     # `as_of_date` bounds the GAME SET, not just the ratings vintage. Without this a
     # historical as-of run conditions on the whole season's realized results and

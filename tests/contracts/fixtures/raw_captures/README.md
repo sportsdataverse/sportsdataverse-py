@@ -23,6 +23,7 @@ cases mutate copies of these files, never the files here.
 | `single/nba_raw_401910031.json.gz` | `sportsdataverse/hoopR-nba-raw` | `453c4e0a3e3a` | `nba/json/raw/401910031.json`, gzipped (`gzip -9`) |
 | `single/cfb_final_401858286.json.gz` | `sportsdataverse/cfbfastR-cfb-raw` | `f52206ed6f58` | `cfb/json/final/401858286.json`, gzipped |
 | `single/nhl_final_2025021177.json.gz` | `sportsdataverse/fastRhockey-nhl-raw` | `76b864424d60` | `nhl/json/final/2025021177.json`, gzipped |
+| `single/nhl_raw_2026020532.json.gz` | `sportsdataverse/fastRhockey-nhl-raw` | `1620dc7c0670` | `nhl/json/raw/2026020532.json`, gzipped |
 | `nhl_schedule_master_tail.parquet` | `sportsdataverse/fastRhockey-nhl-raw` | `76b864424d6087257226476aeaa1e4cbbf5848ba` | `nhl/nhl_schedule_master.parquet`, its last 6 rows rewritten with pyarrow keeping the file's original key-value metadata |
 
 What they cover:
@@ -33,10 +34,14 @@ What they cover:
   count as missing.
 - The three Shield files are pregame shells whose inner `id` is the crosswalk's
   `shield_game_id`, not the filename's nflverse id: the `inner_id_column` path.
-- The three `single/` captures (the smallest completed-game capture of the
+- The first three `single/` captures (the smallest completed-game capture of the
   scanned seasons in each repo) cover the other id-path shapes (`header.id`,
   `gameId`, `game_info[0].game_id`) and are checked against the committed
   production baselines with the production `MIN_REQUIRED_FILES` gate.
+- `nhl_raw_2026020532` is a 2026-27 shootout game written by the Python scraper, which
+  stores the API payload as served: numeric `teamGameStats` values, no `details` on
+  period markers, `pptReplayUrl` only where the API sends it. It must pass the baseline;
+  `tests/test_nhl_api_web_parsers.py` also runs sdv-py's four game-center parsers on it.
 - The NHL tail keeps the R attributes blob that polars refuses as non-UTF-8
   metadata, so the schedule loader's pyarrow fallback is exercised on the real
   bytes.
