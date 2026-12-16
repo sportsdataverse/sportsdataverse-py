@@ -437,7 +437,7 @@ def _same(x: Any, y: Any) -> bool:
     if isinstance(x, float) and isinstance(y, float) and math.isnan(x) and math.isnan(y):
         return True
     if isinstance(x, (list, tuple)) and isinstance(y, (list, tuple)):
-        return len(x) == len(y) and all(_same(a, b) for a, b in zip(x, y))
+        return len(x) == len(y) and all(_same(a, b) for a, b in zip(x, y, strict=True))
     if isinstance(x, dict) and isinstance(y, dict):
         return x.keys() == y.keys() and all(_same(x[k], y[k]) for k in x)
     try:
@@ -450,7 +450,7 @@ def _changed_rows(a: pl.Series, b: pl.Series) -> int:
     """How many positions hold a different value (null equals null, NaN equals NaN)."""
     nested = a.dtype.is_nested() or b.dtype.is_nested() or pl.Object in (a.dtype, b.dtype)
     if nested or (a.dtype != b.dtype and a.dtype.is_integer() and b.dtype.is_integer()):
-        return sum(not _same(x, y) for x, y in zip(a.to_list(), b.to_list()))
+        return sum(not _same(x, y) for x, y in zip(a.to_list(), b.to_list(), strict=True))
     if a.dtype != b.dtype:
         try:  # the common supertype first (Datetime us vs ns, Float32 vs Float64 keep equal values equal)
             to = pl.concat([a.head(0).to_frame("v"), b.head(0).to_frame("v")], how="vertical_relaxed")["v"].dtype
