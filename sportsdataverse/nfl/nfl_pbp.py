@@ -1001,9 +1001,13 @@ def _nfl_penalty_first_down() -> pl.Expr:
         same_side = (team == first_team).fill_null(True)
         return (same_side == first_on_defense).fill_null(False)
 
+    # ESPN's yards on a wiped-out kick are the kick's (4017729422789, a 5-yard foul on 4th and 14)
+    kicked = pl.col("penalty_no_play").fill_null(False) & text.str.contains(_NFL_TOLD_KICK)
+    foul_yards = text.str.extract(_NFL_WALKED_OFF_RE.pattern, 1).cast(pl.Float64, strict=False)
+    gain = pl.when(kicked).then(foul_yards).otherwise(pl.col("statYardage"))
     gains_line = (
         text.str.contains(_NFL_ACCEPTED_FOUL)
-        & (pl.col("statYardage") >= pl.col("start.distance")).fill_null(False)
+        & (gain >= pl.col("start.distance")).fill_null(False)
         & (pl.col("penalty_no_play").fill_null(False) | (pl.col("type.text") == "Penalty").fill_null(False))
         & by_defense(_NFL_ACCEPTED_FOUL)
     )
@@ -1236,6 +1240,10 @@ def _end_state_from_next_play(plays: pl.DataFrame) -> pl.DataFrame:
     ).drop("_nxt", "_turnover")
 
 
+#: A kick a play's text tells, good or not.
+_NFL_TOLD_KICK = r"(?i)\d+ yard field goal is|\bpunts -?\d+ yards?"
+
+
 def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     """A play ends where the next snap of its game and half starts, when the evidence says ESPN's end is wrong.
 
@@ -1254,8 +1262,8 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     receiver's next snap and clocks, as the punt branch does (400951721/3623). An incompletion keeps the end
     ``_nfl_incompletion_end_y2e`` corrected: its 0 yards is no evidence against it (400791493/4472). On 154 games
     the summed play-level gap to nflfastR's EPA fell from 3,296 to 2,881 (r 0.964 to 0.978).
-    Both read the next snap on the same terms: no score, no kick next, and the
-    clock stoppages in between skipped. ``start.yardsToEndzone`` is final here, so it is the spot read,
+    Both read the next snap on the same terms: no score, no kick next (except after a kick a penalty wiped out, which is
+    often kicked again), and the clock stoppages in between skipped. ``start.yardsToEndzone`` is final here, so it is the spot read,
     except before a field goal, which ESPN starts at the kick spot, not the line of scrimmage (331124022/1541:
     a sack fumble the offense keeps at the IND 30, then a field goal "starting" at the 38). The next play by id
     must also be the next by sequenceNumber and not start later on the clock, the guards of
@@ -1293,6 +1301,7 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     # the punter's frame): like the punt branch, the receiver's next snap ends it
     flagged_punt = ~pl.col("type.text").is_in(punt_vec) & pl.col("text").str.contains(r"(?i)\bpunts -?\d+ yards?")
     own_kick = (kick | pl.col("type.text").is_in(punt_vec) | flagged_punt).fill_null(False)
+    told_kick = own_kick | pl.col("text").str.contains(_NFL_TOLD_KICK).fill_null(False)  # most are typed "Penalty"
     # an incompletion's end is already corrected (_nfl_incompletion_end_y2e moves it by an enforced penalty), and its
     # statYardage is the pass's 0, so the yardage is no evidence against that end
     incompletion = (pl.col("type.text") == "Pass Incompletion").fill_null(False)
@@ -1300,7 +1309,7 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     guards = ready & (n.field("kick") == False)  # noqa: E712
     takes_punt_snap = ((flagged_punt & flipped).fill_null(False) & guards).fill_null(False)
     # a kick a penalty wiped out ends where the same offense snaps next; ESPN's end is the kick's (400951576716)
-    wiped_kick = wiped & own_kick & ~flipped.fill_null(True) & (guards | (ready & n.field("field_goal")))
+    wiped_kick = wiped & told_kick & ~flipped.fill_null(True) & (guards | (ready & n.field("field_goal")))
     use = wiped_kick | ((turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards)
     return plays.with_columns(
         pl.when(use.fill_null(False))
@@ -6586,6 +6595,14 @@ class NFLPlayProcess(object):
         EP_start = np.clip(_probs_start @ _EP_POINT_VALUES, -10.0, 10.0)
 
         tb_fallback = (pl.col("kickoff_tb") == True) & ~pl.col("_kick_spot")  # R831-1: next snap wins
+        # a play that ends at :00 ends its half, unless a penalty wiped it out and another snap follows (4013261274615)
+        snap = ~pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+        snaps_left = snap.cast(pl.Int32).cum_sum(reverse=True).over((pl.col("period") + 1) // 2) - snap
+        half_over = (
+            (pl.col("end.TimeSecsRem") <= 0)
+            & (pl.col("period") < 5)
+            & ~(pl.col("penalty_no_play").fill_null(False) & (snaps_left > 0))
+        )
         play_df = (
             play_df.with_columns(
                 pl.when(pl.col("end.TimeSecsRem") <= 0)
@@ -6594,26 +6611,11 @@ class NFLPlayProcess(object):
                 .alias("end.TimeSecsRem"),
             )
             .with_columns(
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(99)
-                .otherwise(pl.col("end.yardsToEndzone"))
-                .alias("end.yardsToEndzone"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(True)
-                .otherwise(pl.col("down_1_end"))
-                .alias("down_1_end"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(False)
-                .otherwise(pl.col("down_2_end"))
-                .alias("down_2_end"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(False)
-                .otherwise(pl.col("down_3_end"))
-                .alias("down_3_end"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(False)
-                .otherwise(pl.col("down_4_end"))
-                .alias("down_4_end"),
+                pl.when(half_over).then(99).otherwise(pl.col("end.yardsToEndzone")).alias("end.yardsToEndzone"),
+                pl.when(half_over).then(True).otherwise(pl.col("down_1_end")).alias("down_1_end"),
+                pl.when(half_over).then(False).otherwise(pl.col("down_2_end")).alias("down_2_end"),
+                pl.when(half_over).then(False).otherwise(pl.col("down_3_end")).alias("down_3_end"),
+                pl.when(half_over).then(False).otherwise(pl.col("down_4_end")).alias("down_4_end"),
             )
             .with_columns(
                 pl.when(pl.col("end.yardsToEndzone") >= 100)

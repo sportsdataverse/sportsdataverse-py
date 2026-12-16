@@ -113,6 +113,9 @@ def test_a_wiped_out_kick_ends_where_the_offense_snaps_next():
     again = {**spot, "type.text": "Field Goal Good", "text": "field goal is GOOD", "start.yardsToEndzone": 13}
     assert _ends(rows, wiped=True) == 5 and _ends(rows, wiped=False) == 95
     assert _ends([rows[0], again], wiped=True) == 5 and _ends([rows[0], again], wiped=False) == 95
+    # ESPN types most of them "Penalty" (4008745092319)
+    typed = {**rows[0], "type.text": "Penalty", "text": "27 yard field goal is GOOD, NULLIFIED by Penalty"}
+    assert _ends([typed, again], wiped=True) == 5
 
 
 def _ends(rows: list[dict], *, wiped: bool) -> int:
@@ -161,6 +164,26 @@ def test_a_wiped_out_good_kick_is_followed_by_the_next_snap():
     row = _wiped(text, "Field Goal Good", end={"down": 4, "distance": 25})
     assert (row["end.down"], row["end.distance"]) == (1, 10)
     assert row["type.text"] == "Penalty" and not row["fg_attempt"]
+
+
+def test_a_wiped_out_kick_at_the_gun_is_kicked_again_from_its_spot():
+    """4013261274615: the clock reads 0:00, but the foul gives another snap, so the half isn't over."""
+    text = "J.Elliott 47 yard field goal is No Good. PENALTY on NYJ-X.Yz, Defensive Offside, 5 yards, enforced at PHI 39 - No Play."
+    out = {"clock": {"displayValue": "0:00"}}
+    kick = {"type": {"text": "Field Goal Missed"}, "text": text, "start": {"yardsToEndzone": 69}, **out}
+    later = {str(i): out for i in (4013265171328,)}
+    row = _plays({"4013265171298": kick, **later}).filter(pl.col("id") == 4013265171298).row(0, named=True)
+    # ESPN starts a kick 8 yards behind the line of scrimmage, which its yard line has (61)
+    assert row["start.yardsToEndzone"] == 61 and row["end.TimeSecsRem"] == 0
+    assert (row["end.down"], row["end.yardsToEndzone"]) == (1, 46)
+
+
+def test_a_wiped_out_kicks_length_gains_no_first_down():
+    """4017729422789: a 5-yard foul on a 32-yard kick, 4th and 14."""
+    text = "J.Elliott 32 yard field goal is GOOD, NULLIFIED by Penalty. "
+    text += "PENALTY on NYJ-X.Yz, Too Many Men on Field, {} yards, enforced at NYJ 39 - No Play."
+    short, long = (_wiped(text.format(n), "Field Goal Good", statYardage=32) for n in (5, 10))
+    assert short["first_down_penalty"] is False and long["first_down_penalty"] is True
 
 
 def test_a_safety_the_foul_took_back_is_no_safety():
