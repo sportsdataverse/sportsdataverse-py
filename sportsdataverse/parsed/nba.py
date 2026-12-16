@@ -463,6 +463,7 @@ from sportsdataverse.nba import nba_team_season_flow as nba_team_season_flow  # 
 from sportsdataverse.nba import nba_team_season_rates as nba_team_season_rates  # noqa: F401
 from sportsdataverse.nba import nba_team_shot_zones as nba_team_shot_zones  # noqa: F401
 from sportsdataverse.nba import nba_team_strength as nba_team_strength  # noqa: F401
+from sportsdataverse.nba import nba_team_strength_from_frames as nba_team_strength_from_frames  # noqa: F401
 from sportsdataverse.nba import nba_tracking_drive_value as nba_tracking_drive_value  # noqa: F401
 from sportsdataverse.nba import nba_tracking_pass_value as nba_tracking_pass_value  # noqa: F401
 from sportsdataverse.nba import nba_tracking_reb_oe as nba_tracking_reb_oe  # noqa: F401
@@ -990,6 +991,7 @@ __all__ = [
     "nba_team_season_rates",
     "nba_team_shot_zones",
     "nba_team_strength",
+    "nba_team_strength_from_frames",
     "nba_tracking_drive_value",
     "nba_tracking_pass_value",
     "nba_tracking_reb_oe",

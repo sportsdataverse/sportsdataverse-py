@@ -19,7 +19,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 310 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 311 | — |
 
 ## ESPN {#espn}
 
@@ -283,16 +283,17 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_team_season_rates`](reference/additional/analytics-7#nba_team_season_rates)
 - [`nba_team_shot_zones`](reference/additional/analytics-8#nba_team_shot_zones)
 - [`nba_team_strength`](reference/additional/analytics-8#nba_team_strength)
+- [`nba_team_strength_from_frames`](reference/additional/analytics-8#nba_team_strength_from_frames)
 - [`nba_tracking_drive_value`](reference/additional/analytics-8#nba_tracking_drive_value)
 - [`nba_tracking_pass_value`](reference/additional/analytics-8#nba_tracking_pass_value)
 - [`nba_tracking_reb_oe`](reference/additional/analytics-8#nba_tracking_reb_oe)
-- [`nba_tracking_rim_protect_value`](reference/additional/analytics-8#nba_tracking_rim_protect_value)
-- [`nba_tracking_shot_diet_value`](reference/additional/analytics-8#nba_tracking_shot_diet_value)
-- [`nba_tracking_touch_value`](reference/additional/analytics-8#nba_tracking_touch_value)
-- [`nbadraft_mock_draft`](reference/additional/analytics-8#nbadraft_mock_draft)
-- [`player_play_context`](reference/additional/analytics-8#player_play_context)
-- [`player_rates`](reference/additional/analytics-8#player_rates)
-- [`players_on_court_from_pbp`](reference/additional/analytics-8#players_on_court_from_pbp)
+- [`nba_tracking_rim_protect_value`](reference/additional/analytics-9#nba_tracking_rim_protect_value)
+- [`nba_tracking_shot_diet_value`](reference/additional/analytics-9#nba_tracking_shot_diet_value)
+- [`nba_tracking_touch_value`](reference/additional/analytics-9#nba_tracking_touch_value)
+- [`nbadraft_mock_draft`](reference/additional/analytics-9#nbadraft_mock_draft)
+- [`player_play_context`](reference/additional/analytics-9#player_play_context)
+- [`player_rates`](reference/additional/analytics-9#player_rates)
+- [`players_on_court_from_pbp`](reference/additional/analytics-9#players_on_court_from_pbp)
 - [`players_on_court_from_quarter_boxscores`](reference/additional/analytics-9#players_on_court_from_quarter_boxscores)
 - [`players_on_court_from_rotation`](reference/additional/analytics-9#players_on_court_from_rotation)
 - [`prob_over`](reference/additional/analytics-9#prob_over)
@@ -628,7 +629,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`nba_stats_videoeventsasset`](reference/nba_stats/video#nba_stats_videoeventsasset) | [`nba_videoeventsasset`](https://hoopR.sportsdataverse.org/reference/nba_videoeventsasset.html) |
 | [`nba_stats_videostatus`](reference/nba_stats/video#nba_stats_videostatus) | [`nba_videostatus`](https://hoopR.sportsdataverse.org/reference/nba_videostatus.html) |
 | [`nba_team_crosswalk`](reference/additional/ids-and-crosswalks#nba_team_crosswalk) | [`nba_team_crosswalk`](https://hoopR.sportsdataverse.org/reference/nba_team_crosswalk.html) |
-| [`nbadraft_mock_draft`](reference/additional/analytics-8#nbadraft_mock_draft) | [`nbadraft_mock_draft`](https://hoopR.sportsdataverse.org/reference/nbadraft_mock_draft.html) |
+| [`nbadraft_mock_draft`](reference/additional/analytics-9#nbadraft_mock_draft) | [`nbadraft_mock_draft`](https://hoopR.sportsdataverse.org/reference/nbadraft_mock_draft.html) |
 | [`realgm_coaches`](reference/additional/realgm#realgm_coaches) | [`realgm_coaches`](https://hoopR.sportsdataverse.org/reference/realgm_coaches.html) |
 | [`realgm_draft`](reference/additional/realgm#realgm_draft) | [`realgm_draft`](https://hoopR.sportsdataverse.org/reference/realgm_draft.html) |
 | [`realgm_draft_prospects`](reference/additional/realgm#realgm_draft_prospects) | [`realgm_draft_prospects`](https://hoopR.sportsdataverse.org/reference/realgm_draft_prospects.html) |
