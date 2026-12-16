@@ -405,6 +405,37 @@ _NFL_TEXT_TEAM_ALIASES = {
 _NFL_NAME_SUFFIX_RE = re.compile(r"(?:,? (?:Jr|Sr)\.?|,? (?:III|II|IV)\b| (?:V|lll|ll)\b)\.?$")
 _NFL_RECOVERY_RE = re.compile(r"(?i)recovered by\s+([A-Z]{2,3})-")
 _NFL_PENALTY_ON_RE = re.compile(r"(?i)penalty on\s+([A-Z]{2,3})\b")
+# The 2002-2004 texts name the team instead ("5 yard penalty on Giants."). These are all the names they use beside the
+# ones a code already fits (NE, NO, SF, KC, "Jax", "St. Louis"); no later season writes one after "penalty on".
+_NFL_TEXT_TEAM_NAMES = {
+    "arizona": "ARI",
+    "atlanta": "ATL",
+    "baltimore": "BAL",
+    "buffalo": "BUF",
+    "carolina": "CAR",
+    "chicago": "CHI",
+    "cincinnati": "CIN",
+    "cleveland": "CLE",
+    "dallas": "DAL",
+    "denver": "DEN",
+    "detroit": "DET",
+    "giants": "NYG",
+    "green bay": "GB",
+    "houston": "HOU",
+    "indy": "IND",
+    "jets": "NYJ",
+    "miami": "MIA",
+    "minnesota": "MIN",
+    "oakland": "OAK",
+    "philly": "PHI",
+    "pittsburgh": "PIT",
+    "san diego": "SD",
+    "seattle": "SEA",
+    "tampa bay": "TB",
+    "tennessee": "TEN",
+    "washington": "WSH",
+}
+_NFL_PENALTY_ON_NAME_RE = re.compile(rf"(?i)penalty on\s+({'|'.join(_NFL_TEXT_TEAM_NAMES)})\b")
 # one foul's clause, up to the next ("Penalty on WAS-M.Sellers, Ineligible Downfield Kick, declined. ")
 _NFL_FOUL_CLAUSE_RE = re.compile(r"(?is)penalty on\s+([A-Z]{2,3})\b(.*?)(?=penalty on\s|\Z)")
 # or "Face Mask (11 Yards), enforced"; Fox writes "10 yards, accepted"
@@ -473,9 +504,13 @@ def _nfl_parse_recovery_abbrevs(text):
 
 
 def _nfl_parse_penalty_team_side(row):
-    """The penalized side from ``"PENALTY on CLV-S.Williams, ..."``."""
-    m = _NFL_PENALTY_ON_RE.search(row["text"] or "")
-    return _nfl_side_of_abbrev(m.group(1), row["homeTeamAbbrev"], row["awayTeamAbbrev"]) if m else None
+    """The penalized side from ``"PENALTY on CLV-S.Williams, ..."`` or ``"5 yard penalty on Denver."``."""
+    text = row["text"] or ""
+    m = _NFL_PENALTY_ON_NAME_RE.search(text) or _NFL_PENALTY_ON_RE.search(text)
+    if not m:
+        return None
+    code = _NFL_TEXT_TEAM_NAMES.get(m.group(1).lower(), m.group(1))
+    return _nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
 
 
 def _nfl_standing_text() -> pl.Expr:
