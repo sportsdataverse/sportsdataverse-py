@@ -11818,9 +11818,9 @@ load_cfb_pbp:
   rush_epa: EPA credited to the play when it is a rush.
   rush_weight: Weighting applied to the rush component of the play.
   rusher_player_id: 'ESPN athlete id of the ball carrier: ESPN''s participant from 2014, else the text''s name matched
-    on the game roster and box score. Null when unmatched, and when the first name is another player''s and the box
-    score''s counts do not bear the match out (Selvin Young is not Vince Young). Every matched player id follows this
-    rule.'
+    on the game roster and box score. Null when unmatched, and when the text''s first name is neither his, a form of it
+    nor his initial, unless the box score''s counts put the plays in his line (Selvin Young is not Vince Young). Every
+    matched player id follows this rule.'
   rusher_player_jersey: 'Jersey number of the rusher, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for rusher_player_id; null when neither has one.'
   rusher_player_position: 'ESPN position abbreviation of the rusher ("QB", "WR", "CB", ...): the play participant''s

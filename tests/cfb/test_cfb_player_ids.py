@@ -14,7 +14,13 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _norm_player_name
-from sportsdataverse.cfb.cfb_player_ids import _contradicts, _drop_contradicted_ids, _fill_sole_passer, _name_parts
+from sportsdataverse.cfb.cfb_player_ids import (
+    _contradicts,
+    _counted_category,
+    _drop_contradicted_ids,
+    _fill_sole_passer,
+    _name_parts,
+)
 from sportsdataverse.football.espn_box import parse_espn_player_box
 
 #: The 2004-09 captures carry no odds, and 401309548's feed steps a period back once; neither touches a name.
@@ -28,12 +34,12 @@ ATTEMPT = (pl.col("pass") == True) & (pl.col("sack") == False)
 CARRY = (pl.col("rush") == True) | (pl.col("sack") == True)
 
 
-def _game(game_id: int) -> tuple[pl.DataFrame, dict]:
+def _game(game_id: int, participants: list | None = None) -> tuple[pl.DataFrame, dict]:
     """``(plays, boxscore)`` of one capture through the whole parser, offline."""
     with gzip.open(FIX / f"summary_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         summary = json.load(fh)
     box = summary["boxscore"]
-    proc = CFBPlayProcess(gameId=game_id, join_participants=False)
+    proc = CFBPlayProcess(gameId=game_id, join_participants=False, participants=participants)
     proc.espn_cfb_pbp(summary=summary)
     proc.run_processing_pipeline()
     return proc.plays_frame, box
@@ -112,6 +118,56 @@ def test_a_kicker_called_by_his_full_name_keeps_his_id():
     assert _line(box, 4569923, "kicking")["athlete"] == "Andy Borregales"
 
 
+def test_espn_naming_him_on_the_play_vouches_for_the_text_name():
+    # Western Kentucky @ Florida Atlantic, 2014: the text says "Greg Howell", ESPN's participant is Buddy Howell. They
+    # file him as the rusher only, and the box counts no fumbles.
+    with gzip.open(FIX / "participants_400548051.json.gz", "rt", encoding="utf-8") as fh:
+        participants = json.load(fh)
+    plays, _ = _game(400548051, participants)
+    fumble = plays.filter(pl.col("fumble_player_name") == "Greg Howell")
+    assert fumble.select("rusher_player_name", "rusher_player_id", "fumble_player_id").rows() == [
+        ("Buddy Howell", 3122716, 3122716)
+    ]
+
+
+def test_a_team_code_before_a_surname_is_no_first_name():
+    # Oregon State @ Arizona, 2023: "recovered by OSU BOLDEN, Silas", captured as "OSU BOLDEN"
+    plays, _ = _game(401524039)
+    recovered = plays.filter(pl.col("fumble_recovered_player_name").str.starts_with("OSU "))
+    assert recovered.select("fumble_recovered_player_name", "fumble_recovered_player_id").rows() == [
+        ("OSU BOLDEN", 4590532),
+        ("OSU CHILES", 5075805),
+    ]
+
+
+def test_one_box_count_is_enough_to_keep_the_id():
+    # Texas A&M @ Oklahoma, 2009: EZ Nwachukwu's one official catch is "Uzoma Nwachukwu" in the text, and so is a punt
+    # return the box gives to no one
+    plays, box = _game(293180201)
+    catch = plays.filter((pl.col("receiver_player_name") == "Uzoma Nwachukwu") & (pl.col("completion") == True))
+    assert catch["receiver_player_id"].to_list() == [483059]
+    assert _line(box, 483059, "receiving")["receptions"] == 1
+
+
+@pytest.mark.parametrize(
+    ("role", "play", "category"),
+    [
+        ("passer", {"pass": True, "sack": False}, "passing"),
+        ("passer", {"pass": True, "sack": True}, "rushing"),
+        ("passer", {"pass": False}, None),
+        ("rusher", {"rush": True}, "rushing"),
+        ("rusher", {"rush": False}, None),
+        ("receiver", {"completion": True}, "receiving"),
+        ("receiver", {"completion": False}, None),
+        ("punt_return", {"punt_fair_catch": False}, "puntReturns"),
+        ("punt_return", {"punt_fair_catch": True}, None),
+        ("kickoff", {}, None),
+    ],
+)
+def test_what_the_box_counts(role, play, category):
+    assert _counted_category(role, play) == category
+
+
 def test_a_box_row_without_a_numeric_id_or_a_name_is_skipped(washington):
     plays, box = washington
     team = pl.col("passer_player_name").is_in(["Dylan Morris"])
@@ -168,6 +224,9 @@ def test_an_id_from_espn_is_never_dropped(texas):
         ("Andres Borregales", "Andy Borregales", False),
         ("PnSt Robert Bolden", "Rob Bolden", False),
         ("Ark Brandon Allen", "Austin Allen", True),
+        ("Johnnie Lee Higgins", "Johnnie Higgins", False),
+        ("Jordan Travis Travis", "Jordan Travis", False),
+        ("Mike G. Williams", "Mike T. Williams", True),
     ],
 )
 def test_which_first_names_contradict(text, official, contradicts):
@@ -192,6 +251,55 @@ def test_two_box_passers_leave_the_play_to_the_team():
     assert by_team == {2117: {"TEAM"}, 2523: {"George Martin"}}
     passers = [r["team_id"] for r in parse_espn_player_box(box) if r["category"] == "passing"]
     assert (passers.count(2117), passers.count(2523)) == (4, 1)
+
+
+def test_a_second_box_passer_leaves_every_throw_to_the_team(washington):
+    # Morris's official line has room for all of them, but another Washington passer in the box could be the one
+    plays, box = washington
+    blank = plays.with_columns(
+        pl.when(pl.col("passer_player_id") == 4569598)
+        .then(pl.lit("TEAM"))
+        .otherwise(pl.col("passer_player_name"))
+        .alias("passer_player_name"),
+        pl.col("passer_player_id").replace(4569598, None),
+    )
+    two = json.loads(json.dumps(box))
+    for side in two["players"]:
+        passing = next(s for s in side["statistics"] if s["name"] == "passing")
+        if passing["athletes"][0]["athlete"]["displayName"] == "Dylan Morris":
+            passing["athletes"].append(
+                {"athlete": {"id": "1", "displayName": "Second Passer"}, "stats": passing["athletes"][0]["stats"]}
+            )
+    assert _fill_sole_passer(blank, box)["passer_player_id"].eq_missing(plays["passer_player_id"]).all()
+    assert _fill_sole_passer(blank, two).equals(blank)
+
+
+def test_only_a_nameless_throw_with_no_athlete_is_filled(washington):
+    plays, box = washington
+    throw = plays.filter(pl.col("passer_player_id") == 4569598).head(1)["id"].item()
+    this = pl.col("id") == throw
+    nobody = plays.with_columns(
+        pl.when(this).then(pl.lit("TEAM")).otherwise(pl.col("passer_player_name")).alias("passer_player_name"),
+        pl.when(this).then(None).otherwise(pl.col("passer_player_id")).alias("passer_player_id"),
+    )
+    spike = nobody.with_columns(
+        pl.when(this).then(pl.lit("TEAM pass incomplete")).otherwise(pl.col("text")).alias("text")
+    )
+    other = nobody.with_columns(
+        pl.when(this).then(99).otherwise(pl.col("passer_player_id")).cast(pl.Int64).alias("passer_player_id")
+    )
+    # 46 official attempts and 46 throws: a sack counted as a throw would leave no room
+    sacked = nobody.with_columns(
+        pl.when((pl.col("sack") == True) & (pl.col("pos_team") == 264))
+        .then(pl.lit("Dylan Morris"))
+        .otherwise(pl.col("passer_player_name"))
+        .alias("passer_player_name")
+    )
+    filled = [
+        _fill_sole_passer(frame, box).filter(this)["passer_player_id"].item()
+        for frame in (nobody, spike, other, sacked)
+    ]
+    assert filled == [4569598, None, 99, 4569598]
 
 
 def test_more_throws_than_the_box_leave_the_play_to_the_team(washington):
