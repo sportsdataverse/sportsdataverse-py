@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import functools
 from pathlib import Path
-from typing import Dict, List, NamedTuple
+from typing import Dict, List, NamedTuple, Tuple
 
 import yaml
 
@@ -44,6 +44,12 @@ def api(stem: str) -> spec.FlatApi:
 def stems() -> List[str]:
     """Every native stem with a ``schemas/native/<stem>/`` directory, sorted."""
     return sorted(p.name for p in NATIVE.iterdir() if p.is_dir())
+
+
+def parsed_endpoints() -> List[Tuple[str, str]]:
+    """``(stem, short)`` of every endpoint that names a parser, captured or not, over every native API YAML."""
+    flat = [p.stem for p in sorted(generate.ENDPOINTS.glob("*.yaml")) if "\nparser_module:" in p.read_text("utf-8")]
+    return [(stem, e.short) for stem in flat for e in api(stem).endpoints if e.parser]
 
 
 def captures(stem: str, short: str) -> List[Path]:

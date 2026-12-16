@@ -1,9 +1,10 @@
 # Parser data diff: on a PR that touches parser or producer code, run every parser on the same
 # committed fixtures at the PR's base and head and post one column-level diff of the frames that
 # changed (columns added/removed, dtypes, row counts, null rates, % of values changed, and the
-# one-dtype-per-id check). Informational: it never fails on a diff, only when the tool itself breaks.
-# Both sides read head's fixtures, so only the code difference is measured; the fixtures the PR
-# changed are listed separately. See CONTRIBUTING.md "Parser data diff".
+# one-dtype-per-id check), plus what was not compared. Informational: it never fails on a diff, only
+# when the tool breaks or nothing was compared. Both sides read head's fixtures, so only the code
+# difference is measured; the fixtures the PR changed are listed separately. See CONTRIBUTING.md
+# "Parser data diff".
 name: data-diff
 on:
   pull_request:
@@ -41,6 +42,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          # the profiles run the PR's code and the base's; neither may inherit the checkout token
+          persist-credentials: false
       - name: Check out the base in a worktree
         env:
           EVENT: ${{ github.event_name }}
@@ -57,8 +60,8 @@ jobs:
           mkdir -p "$OUT"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
           echo "BASE_SHA=$base" >> "$GITHUB_ENV"
-          # The fixtures this PR changed (head's copies are profiled on both sides).
-          git diff --name-only "$base" HEAD -- tests/fixtures ':(glob)tests/*/fixtures/**' > "$OUT/changed_fixtures.txt"
+          # Every path this PR changed: the report names the fixtures, and the parser files no case runs.
+          git diff --name-only --no-renames "$base" HEAD > "$OUT/changed_files.txt"
       - name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
         with:
@@ -81,7 +84,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: >-
           uv run --frozen python tools/pr_data_diff.py diff --base "$OUT/base" --head "$OUT/head"
-          --md "$OUT/comment.md" --full "$OUT/full.md" --changed-fixtures "$OUT/changed_fixtures.txt"
+          --md "$OUT/comment.md" --full "$OUT/full.md" --changed-files "$OUT/changed_files.txt"
           --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
       - name: Job summary
         if: always()

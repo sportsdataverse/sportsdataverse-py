@@ -1,17 +1,20 @@
 """``tools/pr_data_diff.py``: the PR data diff's profile and column-level diff.
 
 The diff logic runs on small synthetic frames (it is tooling; the parsers are not under test here).
-One test profiles a real capture through the real parser end to end, and one proves ``--src``
-really imports ``sportsdataverse`` from the given checkout, not from the editable install.
+One test profiles a real capture through the real parser end to end, one breaks a real parser and sees
+the diff report it, and two prove ``--src`` really imports ``sportsdataverse`` from the given checkout,
+not from the editable install. The render tests hold the report to one rule: what was skipped, failed or
+not compared is counted and named, never folded into "no change".
 """
 
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import polars as pl
 import pytest
@@ -23,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools" / "pr_data_diff.py"
 
 
-def _profile(out: Path, cases: Dict[str, Any], sha: str = "0" * 40) -> Path:
+def _profile(out: Path, cases: Dict[str, Any], **meta: Any) -> Path:
     """Write a profile of ``{case id: frame | {section: frame} | exception}`` the way ``profile`` does."""
     results = {}
     for cid, v in cases.items():
@@ -33,7 +36,7 @@ def _profile(out: Path, cases: Dict[str, Any], sha: str = "0" * 40) -> Path:
             "frames": frames,
             "error": dd._error(v) if isinstance(v, Exception) else None,
         }
-    dd.write_profile(out, results, {"git_sha": sha})
+    dd.write_profile(out, results, {"git_sha": "0" * 40, "mapped": 9, "uncovered": [], **meta})
     return out
 
 
@@ -71,12 +74,13 @@ def test_diff_reports_every_change_kind(tmp_path):
     assert _rows(rep, "p @ f.json") == {
         "(+1 columns)": "`new` Boolean",
         "(-1 columns)": "`gone` Int64",
+        "(row order)": "the same rows in another order",
         "`text`": "25.0% of rows changed",
         "`rate`": "nulls 0.0% → 50.0%; 50.0% of rows changed",
         "`team_id`": "dtype Int64 → String",
         "(ids at head)": "`game_id` Int64 · `team_id` String",
     }
-    assert _rows(rep, "q @ g.json") == {"(rows)": "2 → 3"}  # no value compare across row counts
+    assert _rows(rep, "q @ g.json") == {"(rows)": "2 → 3; values not compared"}
 
 
 def test_a_null_rate_move_within_one_point_is_not_shown(tmp_path):
@@ -92,8 +96,8 @@ def test_frames_and_sections_on_one_side_are_findings(tmp_path):
     h = _profile(tmp_path / "h", {"p @ f.json": {"box": one, "new": one}, "added @ y.json": one})
     got = {f.key: f.rows for f in dd.diff_profiles(b, h).changed}
     assert got == {
-        "added @ y.json": [("(case)", "profiled on head only")],
-        "gone @ x.json": [("(case)", "profiled on base only")],
+        "added @ y.json": [("(case)", "no such case on base")],
+        "gone @ x.json": [("(case)", "removed at head: no such case there")],
         "p @ f.json [new]": [("(frame)", "added at head")],
         "p @ f.json [old]": [("(frame)", "removed at head")],
     }
@@ -121,26 +125,155 @@ def test_a_parser_that_raises_is_a_finding_not_a_crash(tmp_path):
     )
     rep = dd.diff_profiles(b, h)
     assert {f.key: f.rows for f in rep.changed} == {
-        "broke @ b.json": [("(error)", "head raises TypeError: nope")],
-        "fixed @ a.json": [("(error)", "parses on head; base raised ValueError: bad")],
-        "moved @ d.json": [("(error)", "base raised KeyError: 'x'; head raises KeyError: 'y'")],
+        "broke @ b.json": [("(error)", "head raises `TypeError: nope`")],
+        "fixed @ a.json": [("(error)", "parses on head; base raised `ValueError: bad`")],
+        "moved @ d.json": [("(error)", "base raised `KeyError: 'x'`; head raises `KeyError: 'y'`")],
     }
-    assert rep.both_raise == [("same @ c.json", "KeyError: 'x'")]
+    assert rep.both_raise == [("moved @ d.json", "`KeyError: 'y'`"), ("same @ c.json", "`KeyError: 'x'`")]
 
 
 def test_run_cases_records_a_raising_parser(tmp_path):
     (tmp_path / "f.json").write_text("{}", encoding="utf-8")
     case = {"id": "x @ f.json", "module": "json", "attr": "loads", "fixture": "f.json"}  # loads({}) raises TypeError
-    res = dd.run_cases([case], tmp_path)
+    res = dd.run_cases([case], tmp_path, Path(json.__file__).parent)
     assert res["x @ f.json"]["error"].startswith("TypeError: ")
     assert res["x @ f.json"]["frames"] == {}
 
 
-def test_no_change_says_only_that(tmp_path):
+def test_no_change_names_the_commits_and_always_lists_what_was_not_compared(tmp_path):
     frames = {"p @ f.json": pl.DataFrame({"game_id": [1], "v": [float("nan")]}), "q @ g.json": pl.DataFrame()}
-    b, h = _profile(tmp_path / "b", frames), _profile(tmp_path / "h", frames)
+    b, h = _profile(tmp_path / "b", frames), _profile(tmp_path / "h", frames, git_sha="b" * 40)
+    assert dd.render(dd.diff_profiles(b, h), changed_files=[]) == (
+        "<!-- sdv-data-diff -->\n### Parser data diff\n\n"
+        "No change on the 2 frames compared (base `0000000` → head `bbbbbbb`, 2 parser × fixture cases).\n\n"
+        "**Not compared**\n\n"
+        "- 0 cases raise on both sides.\n"
+        "- 0 frames or cases hold values that could not be compared.\n"
+        "- 0 of 9 mapped parsers have no committed capture and did not run.\n\n"
+        "Fixtures changed in this PR (0; both sides read head's copies).\n"
+    )
+
+
+def test_a_case_that_raises_on_both_sides_is_in_the_no_change_comment(tmp_path):
+    ok, bad = pl.DataFrame({"a": [1]}), ValueError("not @someone's payload")
+    b, h = (_profile(tmp_path / n, {"p @ f.json": ok, "bad @ g.json": bad}) for n in "bh")
     md = dd.render(dd.diff_profiles(b, h))
-    assert md == "<!-- sdv-data-diff -->\n### Parser data diff\n\nNo parser output changed on 2 frames.\n"
+    assert "No change on the 1 frames compared" in md
+    # in a code span, with a zero-width space after the @: an error text must never mention a user
+    assert "- 1 cases raise on both sides: `bad @ g.json` (`ValueError: not @\u200bsomeone's payload`).\n" in md
+
+
+@pytest.mark.parametrize(
+    ("cases", "meta", "why"),
+    [
+        ({"p @ f.json": ValueError("x")}, {}, "nothing was compared"),
+        ({}, {}, "nothing was compared"),
+        ({"p @ f.json": RuntimeError("x")}, {"import_error": "RuntimeError: x"}, "does not import on either side"),
+    ],
+)
+def test_nothing_compared_is_a_failed_run(tmp_path, capsys, cases, meta, why):
+    b, h = _profile(tmp_path / "b", cases, **meta), _profile(tmp_path / "h", cases, **meta)
+    md = tmp_path / "c.md"
+    assert dd.main(["diff", "--base", str(b), "--head", str(h), "--md", str(md)]) == 1
+    text = md.read_text(encoding="utf-8")
+    assert "**The data diff failed:**" in text and why in text and "No change" not in text
+    assert why in capsys.readouterr().err
+
+
+def test_another_parser_for_the_same_case_is_a_finding(tmp_path):
+    case = {"id": "nhl.x @ f.json", "module": "json"}
+    for side, name in (("b", "json:loads"), ("h", "json:load")):
+        res = {"case": case, "frames": {"": pl.DataFrame({"a": [1]})}, "error": None, "parser": name}
+        dd.write_profile(tmp_path / side, {case["id"]: res}, {"mapped": 1, "uncovered": []})
+    rep = dd.diff_profiles(tmp_path / "b", tmp_path / "h")
+    assert [(f.key, f.rows, f.is_case) for f in rep.changed] == [
+        ("nhl.x @ f.json", [("(parser)", "`json:loads` → `json:load`")], True)
+    ]
+    assert "**0 of 1 frames changed; 1 of 1 cases raise differently, run another parser or are" in dd.render(rep)
+
+
+_STUB_TOOL = """
+import pathlib, sys
+src = pathlib.Path(__file__).parents[1]
+pathlib.Path(sys.argv[sys.argv.index("--out") + 1]).write_text((src / "plan.json").read_text())
+"""
+
+
+def _checkout(root: Path, cases: Dict[str, str]) -> Path:
+    """A fake checkout whose own tool lists ``cases`` (``{id: parser attribute}``)."""
+    (root / "tools").mkdir(parents=True)
+    (root / "tools" / "pr_data_diff.py").write_text(_STUB_TOOL, encoding="utf-8")
+    plan = {"cases": [{"id": k, "attr": v} for k, v in cases.items()], "mapped": 2, "uncovered": []}
+    (root / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    return root
+
+
+def test_a_base_with_the_tool_keeps_its_own_cases_and_parsers(tmp_path, monkeypatch):
+    head = _checkout(tmp_path / "head", {"a @ 1.json": "parse_new", "added @ 2.json": "p"})
+    base = _checkout(tmp_path / "base", {"a @ 1.json": "parse_old", "gone @ 3.json": "p"})
+    monkeypatch.setattr(dd, "ROOT", head)
+    plan = dd._plan_for(base, head)
+    assert {c["id"]: c["attr"] for c in plan["cases"]} == {
+        "a @ 1.json": "parse_old",  # the base runs its own mapping, not the one head repointed
+        "added @ 2.json": "p",
+        "gone @ 3.json": "p",
+    }
+    assert "note" not in plan and "note" not in dd._plan_for(head, head)
+
+
+def test_a_base_without_a_case_list_of_its_own_says_it_used_heads(tmp_path, monkeypatch):
+    head = _checkout(tmp_path / "head", {"a @ 1.json": "p"})
+    monkeypatch.setattr(dd, "ROOT", head)
+    (tmp_path / "old").mkdir()
+    none = dd._plan_for(tmp_path / "old", head)["note"]
+    assert none.startswith("it has no `tools/pr_data_diff.py`, so it ran head's case list: an endpoint, parser mapping")
+    broken = _checkout(tmp_path / "broken", {})
+    (broken / "tools" / "pr_data_diff.py").write_text("raise ValueError('no plan')\n", encoding="utf-8")
+    why = dd._plan_for(broken, head)["note"]
+    assert why.startswith(
+        "its own case list could not be built (`RuntimeError: ValueError: no plan`), so it ran head's"
+    )
+    ok = {"p @ f.json": pl.DataFrame({"a": [1]})}
+    b, h = _profile(tmp_path / "b", ok, case_list_note=none), _profile(tmp_path / "h", ok)
+    assert f"- Base: {none}.\n" in dd.render(dd.diff_profiles(b, h))
+
+
+def test_changed_parser_files_without_a_case_are_named(tmp_path):
+    """Real paths of this checkout, with a made-up coverage: what matters is which files are parser files."""
+    gaps = [
+        {"parser": "kbl.teams", "module": "sportsdataverse.basketball.kbl.kbl_parsers"},
+        {"parser": "kalshi.trades", "module": "sportsdataverse.odds.kalshi_parsers"},
+    ]
+    res = {"error": None, "frames": {"": pl.DataFrame({"a": [1]})}, "parser": "sportsdataverse.odds.kalshi_parsers:p"}
+    case = {"id": "kalshi.events @ f.json", "module": "sportsdataverse.odds.kalshi_parsers"}
+    dd.write_profile(tmp_path / "p", {case["id"]: {**res, "case": case}}, {"mapped": 3, "uncovered": gaps})
+    files = [
+        "sportsdataverse/basketball/kbl/kbl_parsers.py",
+        "tools/codegen/endpoints/kbl.yaml",
+        "sportsdataverse/cfb/cfb_pbp.py",  # no mapping reaches it, but it defines parse functions
+        "sportsdataverse/odds/kalshi_parsers.py",
+        "tools/codegen/endpoints/kalshi.yaml",
+        "sportsdataverse/errors.py",
+        "README.md",
+        "tests/fixtures/kbl/README.md",
+    ]
+    md = dd.render(dd.diff_profiles(tmp_path / "p", tmp_path / "p"), changed_files=files)
+    assert (
+        "- **3 parser files this PR changes have no case, so a change in their output does not show here:** "
+        "`sportsdataverse/basketball/kbl/kbl_parsers.py`; `sportsdataverse/cfb/cfb_pbp.py`; "
+        "`tools/codegen/endpoints/kbl.yaml`\n"
+        "- 2 parser files this PR changes are only partly covered: "
+        "`sportsdataverse/odds/kalshi_parsers.py` (1 endpoints without a capture); "
+        "`tools/codegen/endpoints/kalshi.yaml` (1 endpoints without a capture)\n"
+        "- 1 other library files this PR changes were checked only through the parsers above.\n"
+    ) in md
+    assert "- 2 of 3 mapped parsers have no committed capture and did not run.\n" in md
+    assert md.endswith(
+        "Fixtures changed in this PR (1; both sides read head's copies): `tests/fixtures/kbl/README.md`\n"
+    )
+    full = dd.render(dd.diff_profiles(tmp_path / "p", tmp_path / "p"), cap=None, changed_files=files)
+    assert "did not run: `kbl.teams`; `kalshi.trades`.\n" in full
+    assert "were not given" in dd.render(dd.diff_profiles(tmp_path / "p", tmp_path / "p"))
 
 
 def test_id_dtype_conflicts_flag_the_new_ones(tmp_path):
@@ -184,19 +317,8 @@ def test_render_caps_the_table_and_points_at_the_artifact(tmp_path):
     rep = dd.diff_profiles(b, h)
     capped, full = dd.render(rep, cap=60), dd.render(rep, cap=None)
     assert capped.count("| `p") == 60 and full.count("| `p") == 100
-    assert "…and 40 more rows (40 more frames): the full table is in the `data-diff` artifact." in capped
+    assert "…and 40 more rows (40 more frames or cases): the full table is in the `data-diff` artifact." in capped
     assert "more rows" not in full
-
-
-def test_render_lists_the_changed_fixtures_under_a_diff_only(tmp_path):
-    b = _profile(tmp_path / "b", {"p @ f.json": pl.DataFrame({"v": [1]})})
-    h = _profile(tmp_path / "h", {"p @ f.json": pl.DataFrame({"v": [2]})})
-    md = dd.render(dd.diff_profiles(b, h), changed_fixtures=["tests/fixtures/x/a.json"])
-    assert md.endswith(
-        "Fixtures changed in this PR (1; head's copies are profiled on both sides): `tests/fixtures/x/a.json`\n"
-    )
-    same = dd.render(dd.diff_profiles(b, b), changed_fixtures=["tests/fixtures/x/a.json"])
-    assert same.endswith("\n\nNo parser output changed on 1 frames.\n")  # one line, nothing else
 
 
 def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
@@ -206,25 +328,71 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
     from tools.codegen import native_captures
 
     want_id = "espn.parse_teams @ tests/fixtures/espn/teams_nba.json"
-    full = dd.build_plan(ROOT)
+    everything = dd.build_plan(ROOT)
+    full = everything["cases"]
+    ran, gaps = {c["parser"] for c in full}, {u["parser"] for u in everything["uncovered"]}
+    assert not ran & gaps and everything["mapped"] >= len(ran | gaps) > 2000
+    assert "kbl.teams" in gaps  # kbl has captures, but under names no case reads: counted as a gap
     natives = {c.cap.relative_to(ROOT).as_posix() for c in native_captures.cases()}
     assert {c["fixture"] for c in full} >= natives and len(natives) > 500
     assert len([c for c in full if c.get("registry") == "ENDPOINT_PARSERS"]) > 100
     assert any("/site-v2/" in c["fixture"] for c in full)
     plan = [c for c in full if c["id"] == want_id]
     assert len(plan) == 1, "the ESPN teams capture is not in the enumeration"
-    (tmp_path / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    _write_plan(tmp_path / "plan.json", plan)
     r = _run("profile", "--src", str(ROOT), "--plan", str(tmp_path / "plan.json"), "--out", str(tmp_path / "p"))
     assert r.returncode == 0, r.stderr
     m = json.loads((tmp_path / "p" / "manifest.json").read_text(encoding="utf-8"))
-    assert m["cases"][want_id] == {"error": None, "frames": [want_id]}
+    assert m["cases"][want_id]["error"] is None and m["cases"][want_id]["frames"] == [want_id]
+    assert m["cases"][want_id]["parser"] == "sportsdataverse._common_espn_parsers:parse_teams"
     got = pl.read_parquet(tmp_path / "p" / m["frames"][want_id]["file"])
     payload = json.loads((ROOT / "tests/fixtures/espn/teams_nba.json").read_text(encoding="utf-8"))
     expected = parse_teams(payload)
     assert expected.height == 30
     assert_frame_equal(got, expected)
     rep = dd.diff_profiles(tmp_path / "p", tmp_path / "p")
-    assert dd.render(rep).endswith("No parser output changed on 1 frames.\n")
+    assert "No change on the 1 frames compared" in dd.render(rep)
+
+
+def _write_plan(path: Path, cases: List[Dict[str, str]]) -> None:
+    path.write_text(json.dumps({"cases": cases, "mapped": len(cases), "uncovered": []}), encoding="utf-8")
+
+
+def test_a_broken_real_parser_shows_in_the_comment(tmp_path):
+    """The whole loop on two checkouts that differ by one bug in one real parser: the comment must name it."""
+    cases = [
+        {
+            "id": f"kalshi.{n} @ tests/fixtures/kalshi/{n}.json",
+            "module": "sportsdataverse.odds.kalshi_parsers",
+            "attr": "parse_kalshi",
+            "fixture": f"tests/fixtures/kalshi/{n}.json",
+        }
+        for n in ("markets", "events")
+    ]
+    _write_plan(tmp_path / "plan.json", cases)
+    for side in ("base", "head"):
+        pkg = tmp_path / side / "sportsdataverse"
+        (pkg / "odds").mkdir(parents=True)
+        for f in (ROOT / "sportsdataverse").glob("*.py"):
+            shutil.copy(f, pkg / f.name)
+        (pkg / "__init__.py").write_text("", encoding="utf-8")
+        (pkg / "odds" / "__init__.py").write_text("", encoding="utf-8")
+        code = (ROOT / "sportsdataverse/odds/kalshi_parsers.py").read_text(encoding="utf-8")
+        if side == "head":
+            good = '("events", "event", "markets",'
+            assert good in code
+            code = code.replace(good, '("events", "event", "marketz",')  # the markets payload loses its rows
+        (pkg / "odds" / "kalshi_parsers.py").write_text(code, encoding="utf-8")
+        argv = ["--src", str(pkg.parent), "--plan", str(tmp_path / "plan.json"), "--out", str(tmp_path / f"p_{side}")]
+        r = _run("profile", *argv)
+        assert r.returncode == 0, r.stderr
+    md = tmp_path / "c.md"
+    r = _run("diff", "--base", str(tmp_path / "p_base"), "--head", str(tmp_path / "p_head"), "--md", str(md))
+    assert r.returncode == 0, r.stderr
+    text = md.read_text(encoding="utf-8")
+    assert "**1 of 2 frames changed; 0 of 2 cases" in text
+    assert "| `kalshi.markets @ tests/fixtures/kalshi/markets.json` | (rows) |" in text
+    assert "kalshi.events" not in text
 
 
 def _run(*args: str, cwd: Optional[Path] = None) -> subprocess.CompletedProcess:
@@ -243,7 +411,9 @@ def test_src_imports_sportsdataverse_from_the_given_checkout(tmp_path):
     (tmp_path / "fx").mkdir()
     (tmp_path / "fx" / "p.json").write_text('{"x": 7}', encoding="utf-8")
     case = {"id": "fake @ p.json", "module": "sportsdataverse.fake_parsers", "attr": "parse", "fixture": "p.json"}
-    (tmp_path / "plan.json").write_text(json.dumps([case]), encoding="utf-8")
+    # a module this checkout lacks and the editable install has: it must be missing, not borrowed
+    lacks = {**case, "id": "lacks @ p.json", "module": "sportsdataverse._parser_common", "attr": "_empty_frame"}
+    _write_plan(tmp_path / "plan.json", [case, lacks])
     out = tmp_path / "out"
     r = _run(
         "profile",
@@ -261,10 +431,18 @@ def test_src_imports_sportsdataverse_from_the_given_checkout(tmp_path):
     assert Path(m["sportsdataverse_file"]).is_relative_to(pkg.resolve())
     assert m["cases"]["fake @ p.json"]["error"] is None
     assert pl.read_parquet(out / m["frames"]["fake @ p.json"]["file"])["marker"].to_list() == [7]
+    assert m["cases"]["lacks @ p.json"]["error"].startswith("ModuleNotFoundError: No module named 'sportsdataverse._")
+
+
+def test_a_parser_module_from_outside_src_stops_the_run(tmp_path):
+    (tmp_path / "f.json").write_text("{}", encoding="utf-8")
+    case = {"id": "x @ f.json", "module": "json", "attr": "loads", "fixture": "f.json"}
+    with pytest.raises(SystemExit, match="was not imported; json resolved to"):
+        dd.run_cases([case], tmp_path, tmp_path)
 
 
 def test_src_without_sportsdataverse_exits_nonzero(tmp_path):
-    (tmp_path / "plan.json").write_text("[]", encoding="utf-8")
+    _write_plan(tmp_path / "plan.json", [])
     r = _run("profile", "--src", str(tmp_path), "--plan", str(tmp_path / "plan.json"), "--out", str(tmp_path / "out"))
     assert r.returncode != 0
     assert "was not imported; sportsdataverse resolved to" in r.stderr
@@ -277,7 +455,7 @@ def test_diff_cli_exits_zero_on_a_diff_and_names_the_given_shas(tmp_path):
     md, full = tmp_path / "out" / "c.md", tmp_path / "out" / "full.md"
     argv = ["diff", "--base", str(b), "--head", str(h), "--md", str(md), "--full", str(full)]
     assert dd.main([*argv, "--base-sha", "a" * 40, "--head-sha", "b" * 40]) == 0
-    assert "base `aaaaaaa` → head `bbbbbbb`: **1 of 1 frames changed**" in md.read_text(encoding="utf-8")
+    assert "base `aaaaaaa` → head `bbbbbbb`: **1 of 1 frames changed; 0 of 1 cases" in md.read_text(encoding="utf-8")
     assert "| `p @ f.json` | `v` | 100.0% of rows changed |" in full.read_text(encoding="utf-8")
 
 
@@ -290,11 +468,23 @@ def test_nested_values_compare_by_value_with_nan_equal(tmp_path):
     assert rows["`l`"] == "50.0% of rows changed"
 
 
-def test_rows_reordered_within_a_repeated_id_are_unchanged(tmp_path):
+def test_rows_reordered_within_a_repeated_id_are_one_row_order_finding(tmp_path):
     base = pl.DataFrame({"team_id": [1, 1, 2, 2], "player": ["a", "b", "c", "d"], "pts": [1, 2, 3, 4]})
     head = pl.DataFrame({"team_id": [2, 1, 2, 1], "player": ["d", "b", "c", "a"], "pts": [4, 2, 3, 1]})
     b, h = _profile(tmp_path / "b", {"p @ f.json": base}), _profile(tmp_path / "h", {"p @ f.json": head})
-    assert dd.diff_profiles(b, h).changed == []
+    assert _rows(dd.diff_profiles(b, h), "p @ f.json") == {
+        "(row order)": "the same rows in another order",
+        "(ids at head)": "`team_id` Int64",
+    }
+
+
+def test_reordered_columns_are_a_finding(tmp_path):
+    b = _profile(tmp_path / "b", {"p @ f.json": pl.DataFrame({"a": [1], "gone": [0], "c": [2]})})
+    h = _profile(tmp_path / "h", {"p @ f.json": pl.DataFrame({"c": [2], "a": [1]})})
+    rows = _rows(dd.diff_profiles(b, h), "p @ f.json")
+    assert rows == {"(-1 columns)": "`gone` Int64", "(column order)": "the shared columns are in another order"}
+    h2 = _profile(tmp_path / "h2", {"p @ f.json": pl.DataFrame({"a": [1], "c": [2]})})
+    assert "(column order)" not in _rows(dd.diff_profiles(b, h2), "p @ f.json")
 
 
 def test_an_unwritable_column_is_stored_as_text_and_not_compared(tmp_path):
@@ -308,6 +498,22 @@ def test_an_unwritable_column_is_stored_as_text_and_not_compared(tmp_path):
     entry = json.loads((h / "manifest.json").read_text(encoding="utf-8"))["frames"]["p @ f.json"]
     assert entry["file"] and entry["text_columns"] == ["o"]
     assert _rows(dd.diff_profiles(b, h), "p @ f.json") == {"`v`": "50.0% of rows changed"}
+    same = _profile(tmp_path / "same", {"p @ f.json": frame([1, 2])})
+    rep = dd.diff_profiles(b, same)  # nothing else changed: the uncompared column is still named
+    assert rep.changed == []
+    line = (
+        "- 1 frames or cases hold values that could not be compared: `p @ f.json` (columns parquet cannot hold: `o`)."
+    )
+    assert line in dd.render(rep)
+
+
+def test_an_unreadable_frame_is_named_as_not_compared(tmp_path):
+    b, h = (_profile(tmp_path / n, {"p @ f.json": pl.DataFrame({"a": [1]})}) for n in "bh")
+    for f in h.glob("*.parquet"):
+        f.write_bytes(b"not parquet")
+    rep = dd.diff_profiles(b, h)
+    assert rep.changed == [] and [k for k, _ in rep.not_compared] == ["p @ f.json"]
+    assert "- 1 frames or cases hold values that could not be compared: `p @ f.json` (all values: `" in dd.render(rep)
 
 
 def test_a_one_sided_text_fallback_leaves_the_other_nested_columns_compared(tmp_path):
@@ -352,7 +558,7 @@ def _returns_a_list(payload):
 def _returns_pandas(payload):
     import pandas as pd
 
-    return {"box": pd.DataFrame({"a": [payload["x"]]})}
+    return {"box": pd.DataFrame({"a": [payload["x"]]}), "season": 2026}
 
 
 def test_run_cases_records_a_panic_and_a_non_frame_and_converts_pandas(tmp_path):
@@ -362,7 +568,7 @@ def test_run_cases_records_a_panic_and_a_non_frame_and_converts_pandas(tmp_path)
         {"id": f"{attr} @ f.json", "module": mod, "attr": attr, "fixture": "f.json"}
         for attr in ("_panics", "_returns_a_list", "_returns_pandas")
     ]
-    res = dd.run_cases(cases, tmp_path)
+    res = dd.run_cases(cases, tmp_path, ROOT)
     assert res["_panics @ f.json"]["error"] == "PanicException: boom"
     assert (
         res["_returns_a_list @ f.json"]["error"]
@@ -370,6 +576,9 @@ def test_run_cases_records_a_panic_and_a_non_frame_and_converts_pandas(tmp_path)
     )
     assert res["_returns_pandas @ f.json"]["error"] is None
     assert_frame_equal(res["_returns_pandas @ f.json"]["frames"]["box"], pl.DataFrame({"a": [4]}))
+    dd.write_profile(tmp_path / "p", res, {"mapped": 3, "uncovered": []})
+    rep = dd.diff_profiles(tmp_path / "p", tmp_path / "p")
+    assert rep.not_compared == [("_returns_pandas @ f.json", "sections that are not frames: `season`")]
 
 
 def test_a_long_change_cell_is_clipped_between_items():
@@ -378,6 +587,8 @@ def test_a_long_change_cell_is_clipped_between_items():
     assert len(clipped) <= dd.CELL_CHARS + 3 and clipped.endswith("Int64, …")
     assert clipped.count("`") % 2 == 0
     assert dd._clip(cell, cap=None) == cell
+    cut = dd._clip("head raises `" + "x, " * 200 + "`", cap=60)  # cut inside a code span: closed again
+    assert cut.endswith("x`, …") and cut.count("`") == 2
 
 
 def test_a_checkout_that_fails_to_import_is_an_error_on_every_case(tmp_path):
@@ -387,7 +598,7 @@ def test_a_checkout_that_fails_to_import_is_an_error_on_every_case(tmp_path):
     cases = [
         {"id": f"c{i} @ p.json", "module": "sportsdataverse.x", "attr": "f", "fixture": "p.json"} for i in range(2)
     ]
-    (tmp_path / "plan.json").write_text(json.dumps(cases), encoding="utf-8")
+    _write_plan(tmp_path / "plan.json", cases)
     r = _run("profile", "--src", str(pkg.parent), "--plan", str(tmp_path / "plan.json"), "--out", str(tmp_path / "out"))
     assert r.returncode == 0, r.stderr
     m = json.loads((tmp_path / "out" / "manifest.json").read_text(encoding="utf-8"))

@@ -11,13 +11,15 @@ Usage::
     uv run python tools/pr_data_diff.py profile --src <checkout> --out <dir>
     uv run python tools/pr_data_diff.py diff --base <dir> --head <dir> --md <file> [--full <file>]
 
-``profile --src`` imports ``sportsdataverse`` from ``<checkout>`` (first on ``sys.path``) and exits
-nonzero if it would resolve anywhere else: an editable install's finder would otherwise win and
-profile the wrong code. A checkout whose package fails to import is recorded as that error on every
-case. The case list (which parser on which capture) comes from this tool's own checkout and the
-fixture bytes from ``--fixtures`` (default and normal use: this checkout), so both sides run the same
-cases on the same bytes and only the code differs. The cases reuse the repo's enumerations, never a
-list of their own:
+``profile --src`` imports ``sportsdataverse`` from ``<checkout>`` only: the editable install's finder is
+dropped first, and the tool exits nonzero if the package or a parser module still resolves anywhere
+else. A checkout whose package fails to import is recorded as that error on every case. The fixture
+bytes come from ``--fixtures`` (default and normal use: this checkout), so both sides parse the same
+bytes and only the code differs. The case list (which parser on which capture) is this checkout's plus,
+when ``--src`` is another checkout that has this tool, that checkout's own: a removed endpoint, mapping
+or fixture stays in the base's profile, and a repointed one runs each side's own parser. A base without
+the tool runs head's list, and the report says so. The cases reuse the repo's enumerations, never a list
+of their own:
 
 - every native endpoint on every committed capture (``tools/codegen/native_captures.py``, shared with
   ``tests/codegen/test_native_schema_sweep.py``);
@@ -26,8 +28,10 @@ list of their own:
   (``generate._return_schema_parsers``) on the same captures where the registry does not reach them;
 - the soccer/cricket ESPN parsers on their ``site-v2`` captures (``generate._SPORT_SPECIFIC_SCHEMAS``).
 
-A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 whatever it finds (the
-report is informational); either subcommand exits nonzero only when the tool itself fails.
+A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
+report is informational) and nonzero when the tool fails or no frame could be compared. Every report
+lists what was not compared: cases that raise on both sides, frames or columns it could not read back,
+mapped endpoints without a capture, and changed parser files that no case runs.
 """
 
 from __future__ import annotations
@@ -47,33 +51,41 @@ import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 import polars as pl
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
+TOOL = "tools/pr_data_diff.py"
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
 DEFAULT_CAP = 60  # table rows in the capped (comment) report
+LIST_CAP = 10  # names per list in the capped report
 CELL_CHARS = 300  # a longer change cell (a long column list) is clipped in the capped report
 # What a parser run may raise: a polars panic is a BaseException, not an Exception.
 _RAISES = (Exception, pl.exceptions.PanicException)
+_FIXTURE = re.compile(r"tests/(?:[^/]+/)?fixtures/")
 
 
 # ----------------------------------------------------------------------------------------- plan
 
 
-def build_plan(fixtures: Path) -> List[Dict[str, str]]:
-    """Every (parser, capture) case this checkout maps, as JSON-ready dicts.
+def _drop_editable_finders() -> None:
+    """Forget setuptools' editable finders: one would serve a submodule a checkout lacks from the installed tree."""
+    sys.meta_path[:] = [f for f in sys.meta_path if not getattr(f, "__module__", "").startswith("__editable__")]
+
+
+def build_plan(fixtures: Path) -> Dict[str, Any]:
+    """``{"cases": every (parser, capture) case this checkout maps, "mapped": n, "uncovered": [...]}``.
 
     Imports this checkout's ``tools.codegen`` and ``sportsdataverse`` (for ``ENDPOINT_PARSERS``),
     so ``profile`` runs it in a child process and never imports two ``sportsdataverse`` trees at once.
     Each case names the module and attribute to call, not the callable, so ``profile`` resolves it
     in the checkout under test. Fixture paths are relative to the repo root; a case is kept only when
-    its capture exists under ``fixtures``.
+    its capture exists under ``fixtures``. ``uncovered`` names each of the ``mapped`` parsers no case runs.
     """
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -81,34 +93,36 @@ def build_plan(fixtures: Path) -> List[Dict[str, str]]:
     from tools.codegen import generate, native_captures
 
     cases: List[Dict[str, str]] = []
+    mapped: Dict[str, str] = {}  # parser label -> its module
+    covered = set()  # the labels at least one capture reaches
+    for stem, short in native_captures.parsed_endpoints():
+        mapped[f"{stem}.{short}"] = f"sportsdataverse.{native_captures.api(stem).parser_module}"
     for c in native_captures.cases():
         api = native_captures.api(c.stem)
         ep = next(e for e in api.endpoints if e.short == c.short)
         fx = c.cap.resolve().relative_to(ROOT).as_posix()
         if (fixtures / fx).exists():
-            cases.append(
-                {
-                    "parser": f"{c.stem}.{c.short}",
-                    "module": f"sportsdataverse.{api.parser_module}",
-                    "attr": ep.parser,
-                    "fixture": fx,
-                }
-            )
+            label = f"{c.stem}.{c.short}"
+            covered.add(label)
+            cases.append({"parser": label, "module": mapped[label], "attr": ep.parser, "fixture": fx})
     leagues = generate._espn_capture_leagues()
 
     def rel(p: Path) -> str:
         return p.resolve().relative_to(ROOT).as_posix()
 
-    covered = set()  # (fixture, function): a curated schema parser already reached through the registry
+    reached = set()  # (fixture, function): a curated schema parser already reached through the registry
     for short in sorted(ENDPOINT_PARSERS):
         fn = ENDPOINT_PARSERS[short]
+        label = f"espn.{short}"
+        mapped[label] = fn.__module__
         for lg in leagues:
             fx = rel(generate._espn_capture(short, lg))
             if (fixtures / fx).exists():
-                covered.add((fx, fn.__module__, fn.__qualname__))
+                covered.add(label)
+                reached.add((fx, fn.__module__, fn.__qualname__))
                 cases.append(
                     {
-                        "parser": f"espn.{short}",
+                        "parser": label,
                         "module": "sportsdataverse._common_espn_parsers",
                         "registry": "ENDPOINT_PARSERS",
                         "attr": short,
@@ -118,44 +132,72 @@ def build_plan(fixtures: Path) -> List[Dict[str, str]]:
     # The curated returns-schema parsers (``generate.py --schemas``) read ``<name>_<league>.json`` too, some
     # under a name the registry does not use (``teams`` is ``parse_teams``; the registry calls it ``teams_site``).
     for name, (fn, _kind) in generate._return_schema_parsers().items():
+        label = f"espn.{fn.__name__}"
+        mapped[label] = fn.__module__
         for lg in leagues:
             fx = rel(generate._espn_capture(name, lg))
-            if (fixtures / fx).exists() and (fx, fn.__module__, fn.__qualname__) not in covered:
-                cases.append(
-                    {"parser": f"espn.{fn.__name__}", "module": fn.__module__, "attr": fn.__name__, "fixture": fx}
-                )
+            if (fixtures / fx).exists():
+                covered.add(label)
+                if (fx, fn.__module__, fn.__qualname__) not in reached:
+                    cases.append({"parser": label, "module": fn.__module__, "attr": fn.__name__, "fixture": fx})
     for sport, _prefix, sport_leagues, endpoints, modpath in generate._SPORT_SPECIFIC_SCHEMAS:
         for schema_key, (attr, _kind) in endpoints.items():
+            label = f"{sport}.{attr}"
+            mapped[label] = modpath
             for lg in sport_leagues:
                 fx = rel(generate._sport_capture(sport, lg, schema_key))
                 if (fixtures / fx).exists():
-                    cases.append({"parser": f"{sport}.{attr}", "module": modpath, "attr": attr, "fixture": fx})
+                    covered.add(label)
+                    cases.append({"parser": label, "module": modpath, "attr": attr, "fixture": fx})
     for c in cases:
         c["id"] = f"{c['parser']} @ {c['fixture']}"
     dupes = sorted(k for k, n in Counter(c["id"] for c in cases).items() if n > 1)
     if dupes:
         raise ValueError(f"duplicate case ids: {dupes[:5]}")
-    return cases
+    uncovered = [{"parser": k, "module": m} for k, m in sorted(mapped.items()) if k not in covered]
+    return {"cases": cases, "mapped": len(mapped), "uncovered": uncovered}
 
 
-def _plan_in_child(fixtures: Path) -> List[Dict[str, str]]:
-    """:func:`build_plan` in a fresh interpreter (it imports this checkout's ``sportsdataverse``)."""
+def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
+    """``checkout``'s :func:`build_plan` in a fresh interpreter (it imports that checkout's ``sportsdataverse``)."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "plan.json"
-        cmd = [sys.executable, str(Path(__file__).resolve()), "_plan", "--fixtures", str(fixtures), "--out", str(out)]
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        cmd = [sys.executable, str(checkout / TOOL), "_plan", "--fixtures", str(fixtures), "--out", str(out)]
+        r = subprocess.run(cmd, cwd=checkout, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
-            raise SystemExit(f"pr_data_diff: building the case list failed:\n{r.stderr[-4000:]}")
+            print(r.stderr[-4000:], file=sys.stderr)
+            raise RuntimeError((r.stderr.strip().splitlines() or [f"exit code {r.returncode}"])[-1])
         return json.loads(out.read_text(encoding="utf-8"))
+
+
+def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
+    """This checkout's plan joined with ``src``'s own, whose mapping wins; ``note`` says when ``src`` had none."""
+    plan = _plan_in_child(ROOT, fixtures)
+    if src == ROOT:
+        return plan
+    if not (src / TOOL).exists():
+        why = f"it has no `{TOOL}`"
+    else:
+        try:
+            own = _plan_in_child(src, src)["cases"]  # its own fixtures: one that head deleted is still a case
+            plan["cases"] = list({c["id"]: c for c in plan["cases"] + own}.values())
+            return plan
+        except (RuntimeError, ValueError, KeyError) as exc:
+            why = f"its own case list could not be built ({_tick(_error(exc))})"
+    plan["note"] = (
+        f"{why}, so it ran head's case list: an endpoint, parser mapping or fixture that this PR removes or "
+        "repoints is not reported"
+    )
+    return plan
 
 
 # -------------------------------------------------------------------------------------- profile
 
 
-def _under(path: Optional[Path], src: Path) -> str:
+def _under(path: Optional[Path], src: Path, name: str = "sportsdataverse") -> str:
     """``path`` as text; exits nonzero unless it lies inside ``src`` (an editable install's finder won)."""
     if path is None or not path.resolve().is_relative_to(src):
-        raise SystemExit(f"pr_data_diff: --src {src} was not imported; sportsdataverse resolved to {path}")
+        raise SystemExit(f"pr_data_diff: --src {src} was not imported; {name} resolved to {path}")
     return str(path.resolve())
 
 
@@ -166,6 +208,7 @@ def import_from(src: Path) -> Tuple[str, Optional[str]]:
     (a broken checkout) is returned, so every case records it instead of the tool crashing.
     """
     src = src.resolve()
+    _drop_editable_finders()
     sys.path.insert(0, str(src))
     importlib.invalidate_caches()
     try:
@@ -176,15 +219,17 @@ def import_from(src: Path) -> Tuple[str, Optional[str]]:
     return _under(Path(sportsdataverse.__file__), src), None
 
 
-def _resolve(case: Dict[str, str]) -> Callable[..., Any]:
+def _resolve(case: Dict[str, str], src: Path) -> Callable[..., Any]:
+    """The parser a case names; exits nonzero when its module did not come from ``src``."""
     mod = importlib.import_module(case["module"])
+    _under(Path(mod.__file__) if mod.__file__ else None, src.resolve(), case["module"])
     if case.get("registry"):
         return getattr(mod, case["registry"])[case["attr"]]
     return getattr(mod, case["attr"])
 
 
-def _as_frames(out: Any) -> Dict[str, pl.DataFrame]:
-    """A parser's return value as ``{section: frame}`` (``""`` for a single frame)."""
+def _as_frames(out: Any) -> Tuple[Dict[str, pl.DataFrame], List[str]]:
+    """A parser's return value as ``{section: frame}`` (``""`` for a single frame), plus the non-frame sections."""
 
     def one(v: Any) -> Optional[pl.DataFrame]:
         if isinstance(v, pl.LazyFrame):
@@ -197,11 +242,11 @@ def _as_frames(out: Any) -> Dict[str, pl.DataFrame]:
 
     single = one(out)
     if single is not None:
-        return {"": single}
+        return {"": single}, []
     if isinstance(out, dict):
         frames = {str(k): f for k, v in out.items() if (f := one(v)) is not None}
         if frames or not out:
-            return frames
+            return frames, [str(k) for k in out if str(k) not in frames]
     raise TypeError(f"the parser returned {type(out).__name__}, not a frame or a dict of frames")
 
 
@@ -210,19 +255,22 @@ def _error(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {msg[0][:200]}" if msg else type(exc).__name__
 
 
-def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path) -> Dict[str, Dict[str, Any]]:
-    """Run each case; ``{case id: {"case": case, "frames": {section: frame}, "error": str | None}}``."""
+def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dict[str, Dict[str, Any]]:
+    """Run each case on ``src``'s code: ``{case id: {"case", "frames", "error", "parser", "skipped"}}``.
+
+    ``parser`` is the function that ran (``module:name``), ``skipped`` the sections that are not frames."""
     results: Dict[str, Dict[str, Any]] = {}
     for case in cases:
         res: Dict[str, Any] = {"case": case, "frames": {}, "error": None}
         try:
-            parser = _resolve(case)
+            parser = _resolve(case, src)
+            res["parser"] = f"{parser.__module__}:{parser.__qualname__}"
             path = fixtures / case["fixture"]
             text = path.read_text(encoding="utf-8")
             payload = json.loads(text) if path.suffix == ".json" else text
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                res["frames"] = _as_frames(parser(payload))
+                res["frames"], res["skipped"] = _as_frames(parser(payload))
         except _RAISES as exc:  # noqa: BLE001 -- a parser that raises is a finding to report, not a crash
             res["error"] = _error(exc)
         results[case["id"]] = res
@@ -256,7 +304,13 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
     cases: Dict[str, Any] = {}
     frames: Dict[str, Any] = {}
     for cid, res in results.items():
-        cases[cid] = {"error": res["error"], "frames": []}
+        cases[cid] = {
+            "error": res["error"],
+            "frames": [],
+            "module": res["case"].get("module"),
+            "parser": res.get("parser"),
+            "skipped": res.get("skipped", []),
+        }
         for section, df in res["frames"].items():
             key = _frame_key(cid, section)
             cases[cid]["frames"].append(key)
@@ -277,7 +331,7 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
                     text_df, entry["text_columns"] = _as_text(df)
                     text_df.write_parquet(out / name)
                     entry["file"] = name
-                except _RAISES as exc:  # noqa: BLE001 -- an unwritable frame only skips the value compare
+                except _RAISES as exc:  # noqa: BLE001 -- the diff names an unwritable frame as not compared
                     entry["write_error"] = _error(exc)
             frames[key] = entry
     manifest = {**meta, "cases": cases, "frames": frames}
@@ -293,27 +347,31 @@ def _git_sha(src: Path) -> Optional[str]:
     return out.stdout.strip() or None
 
 
-def profile(
-    src: Path, fixtures: Path, out: Path, plan: Optional[Path] = None, only: Optional[str] = None
-) -> Dict[str, Any]:
-    """Profile ``src``'s parsers on the cases of ``plan`` (default: this checkout's) into ``out``."""
+def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None) -> Dict[str, Any]:
+    """Profile ``src``'s parsers on the cases of ``plan_file`` (default: :func:`_plan_for`) into ``out``."""
     t0 = time.perf_counter()
-    fixtures = fixtures.resolve()
-    cases = json.loads(plan.read_text(encoding="utf-8")) if plan else _plan_in_child(fixtures)
-    if only:
-        cases = [c for c in cases if only in c["id"]]
+    src, fixtures = src.resolve(), fixtures.resolve()
+    if plan_file:
+        plan = json.loads(plan_file.read_text(encoding="utf-8"))
+        plan["note"] = f"it ran only the {len(plan['cases'])} cases of `{plan_file.name}`"
+    else:
+        plan = _plan_for(src, fixtures)
+    cases = plan["cases"]
     sdv_file, import_error = import_from(src)
     if import_error:
         results = {c["id"]: {"case": c, "frames": {}, "error": import_error} for c in cases}
     else:
-        results = run_cases(cases, fixtures)
+        results = run_cases(cases, fixtures, src)
     meta = {
-        "src": str(src.resolve()),
+        "src": str(src),
         "git_sha": _git_sha(src),
         "sportsdataverse_file": sdv_file,
         "import_error": import_error,
         "polars": pl.__version__,
         "n_cases": len(cases),
+        "case_list_note": plan.get("note"),
+        "mapped": plan["mapped"],
+        "uncovered": plan["uncovered"],
         "elapsed_s": round(time.perf_counter() - t0, 1),
     }
     return write_profile(out, results, meta)
@@ -324,10 +382,11 @@ def profile(
 
 @dataclass
 class FrameDiff:
-    """What changed in one frame (or one case, when a side raised or a frame is on one side only)."""
+    """What changed in one frame, or in one case (it raised, is on one side only, or runs another parser)."""
 
     key: str
     rows: List[Tuple[str, str]] = field(default_factory=list)  # (column or "(rows)" etc., change)
+    is_case: bool = False
 
 
 @dataclass
@@ -336,10 +395,17 @@ class Report:
 
     base_sha: Optional[str]
     head_sha: Optional[str]
-    n_frames: int
+    n_frames: int  # on either side, of the cases that parse on both
+    n_compared: int  # of those, the ones on both sides
     n_cases: int
     changed: List[FrameDiff]
     both_raise: List[Tuple[str, str]]
+    not_compared: List[Tuple[str, str]]  # (frame or case, why its values were not compared)
+    notes: List[str]  # how a side's case list falls short
+    mapped: int  # parsers head maps, and the ones no case runs
+    uncovered: List[Dict[str, str]]
+    ran: Set[str]  # the parser modules and the native API stems that a case ran on either side
+    failure: Optional[str]  # why this diff shows nothing
     id_conflicts: Dict[str, Dict[str, int]]  # at head: id name -> {dtype: frame count}
     new_id_conflicts: List[str]
 
@@ -416,23 +482,31 @@ def _tick(name: str) -> str:
     return "`" + name.replace("`", "'") + "`"
 
 
-def _value_changes(b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path, shared: List[str]) -> Dict[str, int]:
-    """``{column: rows whose value changed}`` for the shared columns of two equal-height frames."""
+def _value_changes(
+    b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path, shared: List[str]
+) -> Tuple[Dict[str, int], bool]:
+    """``{column: rows whose value changed}`` for the columns of two equal-height frames, and whether the rows moved."""
     bs, hs = dict(b["schema"]), dict(h["schema"])
     bdf, hdf = pl.read_parquet(bdir / b["file"]), pl.read_parquet(hdir / h["file"])
     flat = [c for c in shared if _flat(bs[c]) and _flat(hs[c])]
     ids = [c for c in flat if ID_RE.search(c)]
     keys = _sort_keys(bdf, hdf, ids, [c for c in flat if c not in ids])
-    bdf, hdf = _sorted(bdf, keys), _sorted(hdf, keys)
+    bsorted, hsorted = _sorted(bdf, keys), _sorted(hdf, keys)
+    as_text = [pl.col(c).cast(pl.String, strict=False) for c in keys]
+    moved = not bdf.select(as_text).equals(hdf.select(as_text))
+    reordered = moved and bsorted.select(as_text).equals(hsorted.select(as_text))
     text = set(b.get("text_columns", [])) | set(h.get("text_columns", []))  # repr text: never compared
-    return {c: n for c in shared if c not in text and (n := _changed_rows(bdf[c], hdf[c]))}
+    return {c: n for c in shared if c not in text and (n := _changed_rows(bsorted[c], hsorted[c]))}, reordered
 
 
-def _compare_frames(key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path) -> FrameDiff:
+def _compare_frames(
+    key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path
+) -> Tuple[FrameDiff, Optional[str]]:
+    """What changed in a frame, and why some or all of its values were not compared (``None``: all were)."""
     fd = FrameDiff(key)
     bs, hs = dict(b["schema"]), dict(h["schema"])
     if b["height"] != h["height"]:
-        fd.rows.append(("(rows)", f"{b['height']} → {h['height']}"))
+        fd.rows.append(("(rows)", f"{b['height']} → {h['height']}; values not compared"))
     added = [f"{_tick(c)} {t}" for c, t in hs.items() if c not in bs]
     removed = [f"{_tick(c)} {t}" for c, t in bs.items() if c not in hs]
     if added:
@@ -440,6 +514,8 @@ def _compare_frames(key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, 
     if removed:
         fd.rows.append((f"(-{len(removed)} columns)", ", ".join(removed)))
     shared = [c for c in hs if c in bs]
+    if shared != [c for c in bs if c in hs]:
+        fd.rows.append(("(column order)", "the shared columns are in another order"))
     per_col: Dict[str, List[str]] = {}
     for c in shared:
         if bs[c] != hs[c]:
@@ -449,22 +525,26 @@ def _compare_frames(key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, 
             per_col.setdefault(c, []).append(f"nulls {bn:.1f}% → {hn:.1f}%")
     not_compared = None
     if b["height"] == h["height"] and h["height"] and shared:
+        text = sorted((set(b.get("text_columns", [])) | set(h.get("text_columns", []))) & set(shared))
+        if text:
+            not_compared = f"columns parquet cannot hold: {', '.join(map(_tick, text))}"
         if b["file"] and h["file"]:
             try:
-                for c, n in _value_changes(b, h, bdir, hdir, shared).items():
+                changes, reordered = _value_changes(b, h, bdir, hdir, shared)
+                if reordered:
+                    fd.rows.append(("(row order)", "the same rows in another order"))
+                for c, n in changes.items():
                     per_col.setdefault(c, []).append(f"{_pct(n, h['height']):.1f}% of rows changed")
             except _RAISES as exc:  # noqa: BLE001 -- one frame's odd dtype must not sink the whole diff
-                not_compared = _error(exc)
+                not_compared = f"all values: {_tick(_error(exc))}"
         else:
-            not_compared = b.get("write_error") or h.get("write_error") or "no parquet"
+            not_compared = f"all values: {_tick(b.get('write_error') or h.get('write_error') or 'no parquet')}"
     fd.rows += [(_tick(c), "; ".join(v)) for c, v in per_col.items()]
-    if fd.rows and not_compared:  # alone it is not a change: an unwritable frame is unwritable on every PR
-        fd.rows.append(("(values)", f"not compared: {not_compared}"))
     if fd.rows:
         ids_at_head = [f"{_tick(c)} {t}" for c, t in hs.items() if ID_RE.search(c)]
         if ids_at_head:
             fd.rows.append(("(ids at head)", " · ".join(ids_at_head)))
-    return fd
+    return fd, not_compared
 
 
 def _id_dtypes(m: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
@@ -478,51 +558,83 @@ def _id_dtypes(m: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
     return out
 
 
-def _case_finding(cid: str, be: Optional[str], he: Optional[str]) -> Optional[FrameDiff]:
-    """The finding for a case that raised on at least one side (``None``: the same error on both)."""
+def _case_rows(bc: Dict[str, Any], hc: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """The findings on a case itself: another parser ran, or a side raised (not the same error on both)."""
+    rows, (be, he) = [], (bc["error"], hc["error"])
+    if bc["parser"] and hc["parser"] and bc["parser"] != hc["parser"]:
+        rows.append(("(parser)", f"{_tick(bc['parser'])} → {_tick(hc['parser'])}"))
     if be and he:
-        return None if be == he else FrameDiff(cid, [("(error)", f"base raised {be}; head raises {he}")])
-    if he:
-        return FrameDiff(cid, [("(error)", f"head raises {he}")])
-    return FrameDiff(cid, [("(error)", f"parses on head; base raised {be}")])
+        if be != he:
+            rows.append(("(error)", f"base raised {_tick(be)}; head raises {_tick(he)}"))
+    elif he:
+        rows.append(("(error)", f"head raises {_tick(he)}"))
+    elif be:
+        rows.append(("(error)", f"parses on head; base raised {_tick(be)}"))
+    return rows
 
 
 def diff_profiles(base: Path, head: Path) -> Report:
-    """Compare two ``profile`` outputs: the frames and cases that changed, plus the head's id dtypes."""
+    """Compare two ``profile`` outputs: what changed, what could not be compared, and the head's id dtypes."""
     bm, hm = _load_manifest(base), _load_manifest(head)
     changed: List[FrameDiff] = []
     both_raise: List[Tuple[str, str]] = []
-    for cid in sorted(set(bm["cases"]) | set(hm["cases"])):
+    not_compared: List[Tuple[str, str]] = []
+    n_frames = n_compared = 0
+    ids = sorted(set(bm["cases"]) | set(hm["cases"]))
+    for cid in ids:
         bc, hc = bm["cases"].get(cid), hm["cases"].get(cid)
         if bc is None or hc is None:
-            side = "profiled on head only" if bc is None else "profiled on base only"
-            changed.append(FrameDiff(cid, [("(case)", side)]))
+            side = "no such case on base" if bc is None else "removed at head: no such case there"
+            changed.append(FrameDiff(cid, [("(case)", side)], is_case=True))
             continue
+        rows = _case_rows(bc, hc)
+        if rows:
+            changed.append(FrameDiff(cid, rows, is_case=True))
+        if bc["error"] and hc["error"]:
+            both_raise.append((cid, _tick(hc["error"])))
         if bc["error"] or hc["error"]:
-            finding = _case_finding(cid, bc["error"], hc["error"])
-            if finding is None:
-                both_raise.append((cid, hc["error"]))
-            else:
-                changed.append(finding)
             continue
+        skipped = sorted(set(bc["skipped"]) | set(hc["skipped"]))
+        if skipped:
+            not_compared.append((cid, f"sections that are not frames: {', '.join(map(_tick, skipped))}"))
+        elif not bc["frames"] and not hc["frames"]:
+            not_compared.append((cid, "the parser returned no frame on either side"))
         for key in sorted(set(bc["frames"]) | set(hc["frames"])):
+            n_frames += 1
             if key not in bc["frames"] or key not in hc["frames"]:
                 side = "added at head" if key not in bc["frames"] else "removed at head"
                 changed.append(FrameDiff(key, [("(frame)", side)]))
                 continue
-            fd = _compare_frames(key, bm["frames"][key], hm["frames"][key], base, head)
+            n_compared += 1
+            fd, why = _compare_frames(key, bm["frames"][key], hm["frames"][key], base, head)
             if fd.rows:
                 changed.append(fd)
+            if why:
+                not_compared.append((key, why))
+    failure = None
+    if bm.get("import_error") and hm.get("import_error"):
+        failure = f"`sportsdataverse` does not import on either side (head: {_tick(hm['import_error'])})"
+    elif not n_compared:
+        failure = "no frame was produced on both sides, so nothing was compared"
+    cases = [*bm["cases"].values(), *hm["cases"].values()]
     hid, bid = _id_dtypes(hm), _id_dtypes(bm)
     conflicts = {c: t for c, t in sorted(hid.items()) if len(t) > 1}
     new = [c for c in conflicts if len(bid.get(c, {})) < 2 or not set(conflicts[c]) <= set(bid[c])]
     return Report(
         base_sha=bm.get("git_sha"),
         head_sha=hm.get("git_sha"),
-        n_frames=len(hm["frames"]),
-        n_cases=len(hm["cases"]),
+        n_frames=n_frames,
+        n_compared=n_compared,
+        n_cases=len(ids),
         changed=changed,
         both_raise=both_raise,
+        not_compared=not_compared,
+        notes=[f"{side}: {m['case_list_note']}" for side, m in (("Base", bm), ("Head", hm)) if m.get("case_list_note")],
+        mapped=hm["mapped"],
+        uncovered=hm["uncovered"],
+        ran={m for c in cases for m in (c["module"], (c["parser"] or "").partition(":")[0]) if m}
+        | {cid.partition(".")[0] for cid in ids},
+        failure=failure,
         id_conflicts=conflicts,
         new_id_conflicts=new,
     )
@@ -533,11 +645,12 @@ def _cell(s: str) -> str:
 
 
 def _clip(s: str, cap: Optional[int]) -> str:
-    """``s`` cut to about ``CELL_CHARS`` at a list boundary (never inside a code span) in the capped report."""
+    """``s`` cut to about ``CELL_CHARS`` at a list boundary, closing a cut code span, in the capped report."""
     if cap is None or len(s) <= CELL_CHARS:
         return s
     cut = s.rfind(", ", 0, CELL_CHARS)
-    return (s[:cut] if cut > 0 else s[: CELL_CHARS - 1]) + ", …"
+    out = s[:cut] if cut > 0 else s[: CELL_CHARS - 1]
+    return out + ("`" if out.count("`") % 2 else "") + ", …"
 
 
 def _code(s: str) -> str:
@@ -552,33 +665,78 @@ def _id_line(c: str, t: Dict[str, int]) -> str:
     return f"{_tick(c)} (" + ", ".join(f"{k} ×{v}" for k, v in sorted(t.items(), key=lambda kv: -kv[1])) + ")"
 
 
-def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_fixtures: Iterable[str] = ()) -> str:
-    """The markdown report; ``cap`` bounds the table rows (``None``: the full report, for the artifact)."""
+def _listed(items: List[str], cap: Optional[int]) -> str:
+    """``items`` joined, cut to ``LIST_CAP`` names in the capped report."""
+    more = len(items) - LIST_CAP
+    if cap is None or more <= 0:
+        return "; ".join(items)
+    return "; ".join(items[:LIST_CAP]) + f" and {more} more (named in the `data-diff` artifact)"
+
+
+def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int]) -> List[str]:
+    """The PR's parser modules and endpoint YAMLs that no case, or not every case, exercises."""
+    none, partly, other = [], [], 0
+    for f in sorted(changed_files):
+        lib, yml = re.fullmatch(r"(sportsdataverse/.+)\.py", f), re.fullmatch(r"tools/codegen/endpoints/(\w+)\.yaml", f)
+        if lib:
+            mod = lib[1].replace("/", ".").removesuffix(".__init__")
+            gaps = [u["parser"] for u in r.uncovered if u["module"] == mod]
+            ran, defines = mod in r.ran, r"^def _?parse\w*\("
+        elif yml:
+            gaps = [u["parser"] for u in r.uncovered if u["parser"].startswith(yml[1] + ".")]
+            ran, defines = yml[1] in r.ran, r"^[ -]*parser:"
+        else:
+            continue
+        text = (ROOT / f).read_text(encoding="utf-8") if (ROOT / f).exists() else ""
+        if ran and gaps:
+            partly.append(f"{_tick(f)} ({len(gaps)} endpoints without a capture)")
+        elif not ran and (gaps or "parser" in f.rpartition("/")[2] or re.search(defines, text, re.M)):
+            none.append(_tick(f))
+        elif not ran:
+            other += 1
+    lines = []
+    if none:
+        lines.append(f"- **{len(none)} parser files this PR changes have no case, so a change in their output ")
+        lines[-1] += f"does not show here:** {_listed(none, cap)}"
+    if partly:
+        lines.append(f"- {len(partly)} parser files this PR changes are only partly covered: {_listed(partly, cap)}")
+    if other:
+        lines.append(f"- {other} other library files this PR changes were checked only through the parsers above.")
+    return lines
+
+
+def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[List[str]] = None) -> str:
+    """The markdown report; ``cap`` bounds the table rows (``None``: the full report, for the artifact).
+
+    ``changed_files`` are the paths the PR changed (``None``: not known, and the report says so)."""
     lines = [MARKER, "### Parser data diff", ""]
-    fixtures = sorted(changed_fixtures)
-    fx_line = (
-        f"Fixtures changed in this PR ({len(fixtures)}; head's copies are profiled on both sides): "
-        + ", ".join(_tick(f) for f in fixtures[:10])
-        + (f" and {len(fixtures) - 10} more" if len(fixtures) > 10 else "")
-    )
-    if not r.changed:
-        return "\n".join([*lines, f"No parser output changed on {r.n_frames} frames."]) + "\n"
-    lines.append(
-        f"base {_sha(r.base_sha)} → head {_sha(r.head_sha)}: **{len(r.changed)} of {r.n_frames} frames changed** "
-        f"({r.n_cases} parser × fixture cases, head's fixtures on both sides)."
-    )
-    lines += ["", "| frame | column | change |", "|---|---|---|"]
-    rows = [(fd.key if i == 0 else "", col, ch) for fd in r.changed for i, (col, ch) in enumerate(fd.rows)]
-    shown = rows if cap is None else rows[:cap]
-    lines += [f"| {_code(k)} | {_cell(c)} | {_cell(_clip(ch, cap))} |" for k, c, ch in shown]
-    if len(rows) > len(shown):
-        more_frames = len(r.changed) - sum(1 for k, _, _ in shown if k)
+    shas = f"base {_sha(r.base_sha)} → head {_sha(r.head_sha)}"
+    if r.failure:
+        lines.append(f"**The data diff failed:** {r.failure} ({shas}). This says nothing about the parser output.")
+    elif not r.changed:
+        lines.append(f"No change on the {r.n_compared} frames compared ({shas}, {r.n_cases} parser × fixture cases).")
+    if r.changed:
+        n_case = sum(fd.is_case for fd in r.changed)
         lines += [
+            *([""] if r.failure else []),
+            f"{shas}: **{len(r.changed) - n_case} of {r.n_frames} frames changed; {n_case} of {r.n_cases} cases "
+            "raise differently, run another parser or are on one side only** "
+            "(a case is a parser × fixture; both sides read head's fixtures).",
             "",
-            f"…and {len(rows) - len(shown)} more rows ({more_frames} more frames): "
-            "the full table is in the `data-diff` artifact.",
+            "| frame or case | column | change |",
+            "|---|---|---|",
         ]
-    if r.id_conflicts:
+        rows = [(fd.key if i == 0 else "", col, ch) for fd in r.changed for i, (col, ch) in enumerate(fd.rows)]
+        shown = rows if cap is None else rows[:cap]
+        lines += [f"| {_code(k)} | {_cell(c)} | {_cell(_clip(ch, cap))} |" for k, c, ch in shown]
+        if len(rows) > len(shown):
+            more = len(r.changed) - sum(1 for k, _, _ in shown if k)
+            lines += [
+                "",
+                f"…and {len(rows) - len(shown)} more rows ({more} more frames or cases): "
+                "the full table is in the `data-diff` artifact.",
+            ]
+    if r.changed and r.id_conflicts:
         lines += [
             "",
             f"**Id dtypes at head:** {len(r.id_conflicts)} id or key column names carry more than one dtype "
@@ -588,12 +746,25 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_fixtures: Iterab
         lines += [
             f"- {_id_line(c, r.id_conflicts[c])}" + (" **new**" if c in r.new_id_conflicts else "") for c in listed
         ]
-    if r.both_raise and cap is None:
-        lines += ["", f"**Raise on both sides ({len(r.both_raise)}):**"]
-        lines += [f"- {_tick(k)}: {_cell(e)}" for k, e in r.both_raise]
-    if fixtures:
-        lines += ["", fx_line]
-    return "\n".join(lines) + "\n"
+    lines += ["", "**Not compared**", ""]
+    if changed_files is None:
+        lines.append("- The files this PR changes were not given, so a changed parser without a case is not named.")
+    else:
+        lines += _changed_parser_lines(r, changed_files, cap)
+    lines += [f"- {n}." for n in r.notes]
+    for n, what, items in (
+        (len(r.both_raise), "cases raise on both sides", r.both_raise),
+        (len(r.not_compared), "frames or cases hold values that could not be compared", r.not_compared),
+    ):
+        names = [f"{_tick(k)} ({why})" for k, why in items]
+        lines.append(f"- {n} {what}" + (f": {_listed(names, cap)}" if items else "") + ".")
+    gaps = f"- {len(r.uncovered)} of {r.mapped} mapped parsers have no committed capture and did not run"
+    lines.append(gaps + (f": {_listed([_tick(u['parser']) for u in r.uncovered], None)}." if cap is None else "."))
+    if changed_files is not None:
+        fixtures = [_tick(f) for f in sorted(changed_files) if _FIXTURE.match(f)]
+        lines += ["", f"Fixtures changed in this PR ({len(fixtures)}; both sides read head's copies)"]
+        lines[-1] += f": {_listed(fixtures, cap)}" if fixtures else "."
+    return re.sub(r"@(?=\w)", "@\u200b", "\n".join(lines)) + "\n"  # a column or error text must not @-mention anyone
 
 
 # ------------------------------------------------------------------------------------------ cli
@@ -606,14 +777,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--src", type=Path, required=True, help="the checkout whose sportsdataverse is profiled")
     p.add_argument("--fixtures", type=Path, default=ROOT, help="the checkout whose committed fixtures are read")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--plan", type=Path, help="a case list (JSON) instead of this checkout's enumeration")
-    p.add_argument("--only", help="profile only the cases whose id contains this text")
+    p.add_argument("--plan", type=Path, help="a case list (the JSON of build_plan) instead of the enumeration")
     d = sub.add_parser("diff", help="compare two profiles and write a markdown report")
     d.add_argument("--base", type=Path, required=True)
     d.add_argument("--head", type=Path, required=True)
     d.add_argument("--md", type=Path, required=True, help="the capped report (the PR comment)")
     d.add_argument("--full", type=Path, help="the uncapped report (the job artifact)")
-    d.add_argument("--changed-fixtures", type=Path, help="a file listing the fixtures the PR changed, one per line")
+    d.add_argument("--changed-files", type=Path, help="a file listing the paths the PR changed, one per line")
     d.add_argument("--cap", type=int, default=DEFAULT_CAP)
     d.add_argument("--base-sha", help="the base commit to name in the report (default: the profile's)")
     d.add_argument("--head-sha", help="the head commit to name in the report (default: the profile's)")
@@ -623,24 +793,28 @@ def main(argv: Optional[List[str]] = None) -> int:
     a = ap.parse_args(argv)
 
     if a.cmd == "_plan":
+        _drop_editable_finders()
         a.out.write_text(json.dumps(build_plan(a.fixtures.resolve())), encoding="utf-8")
         return 0
     if a.cmd == "profile":
-        m = profile(a.src, a.fixtures, a.out, a.plan, a.only)
+        m = profile(a.src, a.fixtures, a.out, a.plan)
         raised = sum(1 for c in m["cases"].values() if c["error"])
         print(f"profiled {m['n_cases']} cases -> {len(m['frames'])} frames ({raised} raised) in {m['elapsed_s']}s")
         return 0
     rep = diff_profiles(a.base, a.head)
     rep.base_sha, rep.head_sha = a.base_sha or rep.base_sha, a.head_sha or rep.head_sha
-    fixtures: List[str] = []
-    if a.changed_fixtures and a.changed_fixtures.exists():
-        fixtures = [ln.strip() for ln in a.changed_fixtures.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    files = None
+    if a.changed_files:
+        files = [ln.strip() for ln in a.changed_files.read_text(encoding="utf-8").splitlines() if ln.strip()]
     a.md.parent.mkdir(parents=True, exist_ok=True)
-    a.md.write_text(render(rep, a.cap, fixtures), encoding="utf-8")
+    a.md.write_text(render(rep, a.cap, files), encoding="utf-8")
     if a.full:
         a.full.parent.mkdir(parents=True, exist_ok=True)
-        a.full.write_text(render(rep, None, fixtures), encoding="utf-8")
-    print(f"{len(rep.changed)} of {rep.n_frames} frames changed")
+        a.full.write_text(render(rep, None, files), encoding="utf-8")
+    if rep.failure:
+        print(f"pr_data_diff: {rep.failure}", file=sys.stderr)
+        return 1
+    print(f"{len(rep.changed)} findings on {rep.n_compared} frames compared")
     return 0
 
 
