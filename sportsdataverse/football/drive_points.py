@@ -20,9 +20,13 @@ where the label credited every offense in the id with the scoring segment's resu
 
 from __future__ import annotations
 
+import logging
+
 import polars as pl
 
 __all__ = ["DRIVE_RESULT_POINTS", "with_drive_points"]
+
+logger = logging.getLogger(__name__)
 
 #: Offensive points by ESPN ``drive.result``, the fallback for a frame without scoring flags. CFB
 #: 2004-2013 and NFL 2002-2005 spell the outcome out ("RUSHING TD", "FG GOOD", "MADE FG", ...); a
@@ -45,20 +49,41 @@ DRIVE_RESULT_POINTS: dict[str, float] = {
 
 #: the play flags the rule needs, beside ``td_play`` (else ``touchdown``); without them the label scores
 _FLAGS = ("offense_score_play", "fg_made")
-#: the columns the scoreboard check needs; without them every flagged score stands
-_BOARD = ("game_id", "end.homeScore", "end.awayScore", "homeTeamId", "pos_team_id")
+#: the columns the scoreboard check needs, beside a home and an offense team id
+_BOARD = ("game_id", "end.homeScore", "end.awayScore")
+#: where the ids sit: the release, then cfbfastR-cfb-data's renamed frame / the processor's ``final.json``
+_HOME_ID = ("homeTeamId", "home_id")
+_OFFENSE_ID = ("pos_team_id", "start.pos_team.id")
 
 
-def _with_board_moves(plays: pl.DataFrame, drive: str) -> pl.DataFrame:
-    """Add ``_ours`` / ``_theirs``: points the scoreboard adds over a drive id for the row's offense / defense.
+def _with_home_offense(plays: pl.DataFrame, drive: str) -> pl.DataFrame:
+    """Add ``_home``: the row's offense is the home team. Null, with a warning, when the scoreboard can't be read."""
+    have = set(plays.columns)
+    home = next((c for c in _HOME_ID if c in have), None)
+    offense = next((c for c in _OFFENSE_ID if c in have), None)
+    if not {*_BOARD, drive} <= have or home is None or offense is None:
+        logger.warning("drive points: no scoreboard or team id columns, so the play flags are not checked")
+        return plays.with_columns(_home=pl.lit(None, dtype=pl.Boolean))
+    # both as integers: the same id is text, integer or float depending on the frame
+    ids = [pl.col(c).cast(pl.Float64, strict=False).cast(pl.Int64, strict=False) for c in (offense, home)]
+    return plays.with_columns(_home=ids[0] == ids[1])
 
-    From the row before the drive to the second row after it, since ESPN often posts a score late (on the
-    kickoff or the play after it). Null when the frame has no scoreboard.
+
+def _with_board_moves(plays: pl.DataFrame, drive: str, made: pl.Expr) -> pl.DataFrame:
+    """Add what the scoreboard says about the row's drive id, for a frame with ``_home``.
+
+    ``_ours`` / ``_theirs`` are the points it adds for the row's offense / defense, from the row before the
+    drive to the second row after it: ESPN often posts a score late, on the kickoff or the play after it.
+    ``_claimed`` is true when a play of the same offense that scored (``made``) sits within three rows of the
+    drive, so the points belong to that play. All null without a scoreboard.
     """
-    if not {*_BOARD, drive} <= set(plays.columns):
-        return plays.with_columns(_ours=pl.lit(None, dtype=pl.Float64), _theirs=pl.lit(None, dtype=pl.Float64))
-    sides = {"h": "end.homeScore", "a": "end.awayScore"}
-    score = {k: pl.col(c).cast(pl.Float64, strict=False) for k, c in sides.items()}
+    if plays["_home"].null_count() == plays.height:
+        none = pl.lit(None, dtype=pl.Float64)
+        return plays.with_columns(_ours=none, _theirs=none, _claimed=pl.lit(None, dtype=pl.Boolean))
+    score = {"h": pl.col("end.homeScore"), "a": pl.col("end.awayScore")}
+    score = {k: v.cast(pl.Float64, strict=False) for k, v in score.items()}
+    by = {"h": made & pl.col("_home"), "a": made & ~pl.col("_home")}
+    near = [n for n in range(-3, 4) if n]
     # in steps: a window over the game cannot sit inside a window over the drive
     df = plays.with_columns(
         *(v.shift(1).over("game_id").fill_null(0.0).alias(f"_{k}_before") for k, v in score.items()),
@@ -66,14 +91,26 @@ def _with_board_moves(plays: pl.DataFrame, drive: str) -> pl.DataFrame:
             pl.max_horizontal(v, *(v.shift(-n).over("game_id") for n in (1, 2))).alias(f"_{k}_after")
             for k, v in score.items()
         ),
+        *(v.fill_null(False).alias(f"_{k}_made") for k, v in by.items()),
     ).with_columns(
-        (pl.col(f"_{k}_after").max() - pl.col(f"_{k}_before").first()).over("game_id", drive).alias(f"_{k}")
-        for k in sides
+        pl.any_horizontal(pl.col(f"_{k}_made").shift(n).over("game_id").fill_null(False) for n in near).alias(
+            f"_{k}_near"
+        )
+        for k in score
     )
-    home = pl.col("pos_team_id").cast(pl.Utf8) == pl.col("homeTeamId").cast(pl.Utf8)
+    df = df.with_columns(
+        *(
+            (pl.col(f"_{k}_after").max() - pl.col(f"_{k}_before").first()).over("game_id", drive).alias(f"_{k}")
+            for k in score
+        ),
+        *(pl.col(f"_{k}_near").any().over("game_id", drive).alias(f"_{k}_claimed") for k in score),
+    )
+    home = pl.col("_home")
     return df.with_columns(
-        _ours=pl.when(home).then("_h").otherwise("_a"), _theirs=pl.when(home).then("_a").otherwise("_h")
-    ).drop([f"_{k}{x}" for k in sides for x in ("", "_before", "_after")])
+        _ours=pl.when(home).then("_h").otherwise("_a"),
+        _theirs=pl.when(home).then("_a").otherwise("_h"),
+        _claimed=pl.when(home).then("_h_claimed").otherwise("_a_claimed"),
+    ).drop([f"_{k}{x}" for k in score for x in ("", "_before", "_after", "_made", "_near", "_claimed")])
 
 
 def with_drive_points(
@@ -89,12 +126,13 @@ def with_drive_points(
     returns are special-teams rows. It reads the release's ``td_play`` (else ``touchdown``),
     ``offense_score_play`` and ``fg_made``, and checks them against the scoreboard:
 
-    * a flagged score counts when ESPN marks the row ``scoringPlay`` or the offense's score rose by it. A
+    * a flagged score counts when ESPN marks the row ``scoringPlay``, the offense's score rose by it, or (a
+      touchdown) the drive is labeled one. A
       kickoff whose text repeats the last touchdown, or a missed kick typed "Field Goal Good", does not;
     * a fumble or kick touchdown on which only the opponent's score rose is the opponent's. A "Fumble Recovery (Own)"
       touchdown is otherwise the offense's, though the releases flag 10 CFB and 3 NFL of them defensive;
-    * a drive with no scoring row at all takes its label's points when the offense's score rose by them:
-      ESPN left the touchdown or the kick out of the feed.
+    * a drive with no scoring row at all takes its label's points when the offense's score rose by them
+      and no scoring play of its own sits beside the drive: ESPN left the score out of the feed.
 
     A field goal on a ``penalty_no_play`` row was nullified. Without ``offense_score_play`` and ``fg_made``
     the ``drive.result`` label scores (:data:`DRIVE_RESULT_POINTS`).
@@ -146,10 +184,13 @@ def with_drive_points(
     offense = flag("offense_score_play") | kind.str.contains("(Own)", literal=True)
     # not asked of a plain rushing or passing touchdown: its own score can post a row before the drive
     opponents = ((theirs >= 6) & (ours < 6)).fill_null(False) & ~kind.is_in(["Rushing Touchdown", "Passing Touchdown"])
-    off_td = (td & offense & (kind != "Field Goal Good") & ~opponents & posted(6)).any().over(by_team)
+    off_td = (
+        (td & offense & (kind != "Field Goal Good") & ~opponents & (posted(6) | (from_label == 7))).any().over(by_team)
+    )
     off_fg = (flag("fg_made") & ~td & ~flag("penalty_no_play") & posted(3)).any().over(by_team)
     unfiled = ~(td | flag("fg_made")).any().over(by_drive)
     board_agrees = ((from_label == 7) & ours.is_between(6, 8)) | ((from_label == 3) & (ours == 3))
+    made = (td & offense & (kind != "Field Goal Good")) | (flag("fg_made") & ~td & ~flag("penalty_no_play"))
     points = (
         pl.when(pl.col(drive).is_null())
         .then(0.0)
@@ -157,8 +198,9 @@ def with_drive_points(
         .then(7.0)
         .when(off_fg)
         .then(3.0)
-        .when((unfiled & board_agrees).fill_null(False))
+        .when((unfiled & board_agrees & ~pl.col("_claimed")).fill_null(False))
         .then(from_label)
         .otherwise(0.0)
     )
-    return _with_board_moves(plays, drive).with_columns(points.alias(out)).drop("_ours", "_theirs")
+    board = _with_board_moves(_with_home_offense(plays, drive), drive, made)
+    return board.with_columns(points.alias(out)).drop("_home", "_ours", "_theirs", "_claimed")

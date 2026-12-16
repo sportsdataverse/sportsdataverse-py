@@ -17,7 +17,7 @@ Real fixtures, cut 2026-12-15 from the sportsdataverse-data releases (the column
   E. McPherson's 31-yarder "GOOD, NULLIFIED by Penalty", which the release still flags ``fg_made``.
 * ``fixtures/drive_points/cfb_blocked_fg_td.parquet``: drive 30247200619 of ``play_by_play_2010``,
   Akron's field goal run back 57 yards for a touchdown, typed "Field Goal Good" with Akron as scorer.
-* ``fixtures/drive_points/scoreboard_cases.parquet``: five drives of the same releases, each with the row
+* ``fixtures/drive_points/scoreboard_cases.parquet``: six drives of the same releases, each with the row
   before it and the two after it, where the play flags and the scoreboard disagree (see the test).
 """
 
@@ -155,6 +155,9 @@ def test_a_blocked_kick_returned_for_a_touchdown_scores_nothing_for_the_kicking_
         # a real touchdown whose own score is already on the row before the drive
         ("40175292322", "Maryland Terrapins", 7.0),
         ("4005479664", "Nebraska Cornhuskers", 0.0),
+        # labeled TD with no scoring row: the touchdown is in the next drive id, which keeps its 7
+        ("40175452917", "Pittsburgh Panthers", 0.0),
+        ("40175452918", "Pittsburgh Panthers", 7.0),
     ],
 )
 def test_the_scoreboard_settles_a_wrong_flag(drive, team, points):
@@ -162,6 +165,27 @@ def test_the_scoreboard_settles_a_wrong_flag(drive, team, points):
         (pl.col("drive.id") == drive) & (pl.col("pos_team") == team)
     )
     assert rows.height and rows["drive_pts"].unique().to_list() == [points]
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        {"pos_team_id": "start.pos_team.id"},  # the processor's final.json, which the usage box and tendencies read
+        {"homeTeamId": "home_id"},  # cfbfastR-cfb-data's team-summaries frame
+    ],
+)
+def test_the_scoreboard_is_read_under_every_producers_column_names(names, caplog):
+    release = pl.read_parquet(FIX / "scoreboard_cases.parquet")
+    frame = release.with_columns(pl.col(c).cast(pl.Utf8) for c in names).rename(names)
+    assert with_drive_points(frame)["drive_pts"].to_list() == with_drive_points(release)["drive_pts"].to_list()
+    assert not caplog.records
+
+
+def test_a_frame_without_a_scoreboard_says_so(caplog):
+    blind = pl.read_parquet(FIX / "scoreboard_cases.parquet").drop("end.homeScore")
+    pts = with_drive_points(blind).filter(pl.col("drive.id") == "4017616087")["drive_pts"]
+    assert pts.unique().to_list() == [7.0]  # the wrong flag stands
+    assert "play flags are not checked" in caplog.text
 
 
 def test_a_frame_without_a_touchdown_column_scores_the_label():
