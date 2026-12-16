@@ -153,7 +153,10 @@ jobs:
 
       - name: Skip cfb_model_pbp (no data)
         if: steps.dl_cfb.outputs.available != 'true'
-        run: echo '[]' > findings_cfb_model_pbp.json
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "cfb", dataset: "cfb_model_pbp", needs_judgment: true,
+                   message: "cfb_model_pbp not validated: the espn_cfb_model_pbp release asset was unavailable"}]' \
+            > findings_cfb_model_pbp.json
 
       # -----------------------------------------------------------------------
       # Dataset: nfl_model_pbp
@@ -253,7 +256,10 @@ jobs:
 
       - name: Skip nfl_model_pbp (no data)
         if: steps.dl_nfl.outputs.available != 'true'
-        run: echo '[]' > findings_nfl_model_pbp.json
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "nfl", dataset: "nfl_model_pbp", needs_judgment: true,
+                   message: "nfl_model_pbp not validated: the nfl_model_pbp release asset was unavailable"}]' \
+            > findings_nfl_model_pbp.json
 
       # -----------------------------------------------------------------------
       # Dataset: nfl_espn_adv_team (Game on Paper's NFL team box)
@@ -450,11 +456,10 @@ jobs:
             const today = new Date().toISOString().slice(0, 10);
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
 
-            // Collect findings from each dataset JSON. A dataset may have been
-            // skipped (file is `[]`) or its validate step may have crashed
-            // (file missing / empty / truncated / non-JSON). In every such case
-            // treat it as "no findings" and continue — never let a read or parse
-            // failure abort the aggregation.
+            // Collect findings from each dataset JSON. A step killed partway leaves
+            // its file missing, empty or truncated: that run did not happen, so it
+            // becomes a gated run_skipped WARN, never "no findings". A read or parse
+            // failure never aborts the aggregation.
             const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team',
                               'nba_espn_pbp', 'wnba_espn_pbp', 'mbb_espn_pbp', 'wbb_espn_pbp'];
             // The -raw sources come from their config, so a new source needs no edit here.
@@ -463,6 +468,7 @@ jobs:
               datasets.push(...Object.keys(raw.sources));
             } catch (e) {
               core.warning(`Could not read tools/validation/raw_sources.json (${e.message}); -raw sources not aggregated.`);
+              datasets.push('raw_sources');  // has no findings file, so it reports as run_skipped
             }
             const allFindings = {};
             // ERRORs gate every dataset. A few checks report WARN by design but
@@ -479,25 +485,14 @@ jobs:
             let anyError = false;
             for (const ds of datasets) {
               const path = `findings_${ds}.json`;
-              let findings = [];
+              let findings;
               try {
-                if (!fs.existsSync(path)) {
-                  core.info(`${path} missing — treating ${ds} as no findings.`);
-                } else {
-                  const raw = fs.readFileSync(path, 'utf8').trim();
-                  if (raw === '') {
-                    core.info(`${path} empty — treating ${ds} as no findings.`);
-                  } else {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                      findings = parsed;
-                    } else {
-                      core.warning(`${path} is not a JSON array — treating ${ds} as no findings.`);
-                    }
-                  }
-                }
+                findings = JSON.parse(fs.readFileSync(path, 'utf8'));
+                if (!Array.isArray(findings)) throw new Error('not a JSON array');
               } catch (e) {
-                core.warning(`Could not parse ${path} (${e.message}) — treating ${ds} as no findings.`);
+                core.warning(`${path}: ${e.message}`);
+                findings = [{check: 'run_skipped', severity: 'warn', dataset: ds, needs_judgment: true,
+                             message: `${ds} not validated: no usable ${path} (${e.message})`}];
               }
               allFindings[ds] = findings;
               if (findings.some(gating)) {
