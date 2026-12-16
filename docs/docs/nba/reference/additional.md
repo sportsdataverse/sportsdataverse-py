@@ -129,7 +129,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [realgm_early_entry](additional/realgm.md#realgm_early_entry) | The current NBA draft early-entrant and withdrawal list. |
 | [realgm_future_free_agents](additional/realgm.md#realgm_future_free_agents) | RealGM's projected future NBA free-agent classes, with each player's agent. |
 | [realgm_gms](additional/realgm.md#realgm_gms) | Current NBA general managers. |
-| [realgm_individual_games](additional/realgm.md#realgm_individual_games) | The all-time best individual NBA games leaderboard. |
+| [realgm_individual_games](additional/realgm.md#realgm_individual_games) | The current regular season's best individual NBA games, by points. |
 | [realgm_individual_seasons](additional/realgm.md#realgm_individual_seasons) | The all-time best individual NBA seasons leaderboard. |
 | [realgm_player_stats](additional/realgm.md#realgm_player_stats) | Season player-statistics leaderboard for one stat family and season segment. |
 | [realgm_players](additional/realgm.md#realgm_players) | The active NBA player index from RealGM. |

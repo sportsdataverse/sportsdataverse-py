@@ -1,0 +1,173 @@
+{
+ "sectionList": [
+  {
+   "modules": [
+    {
+     "type": "six-pack",
+     "model": {
+      "title": "MATCHUP ODDS",
+      "odds": {
+       "columnHeaders": [
+        "SPREAD",
+        "TO WIN",
+        "TOTAL"
+       ],
+       "rows": [
+        {
+         "text": "CON",
+         "fullText": "Connecticut Sun",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/wnba/team-logos/Sun.vresize.200.200.medium.1.png",
+          "altUrl": "https://b.fssta.com/uploads/application/wnba/team-logos/Sun.vresize.200.200.medium.1.png",
+          "type": "image-logo",
+          "altText": "Connecticut Sun"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/wnba/team-logos/Sun.vresize.200.200.medium.1.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/wnba/team-logos/Sun.vresize.200.200.medium.1.png",
+         "imageType": "image-logo",
+         "imageAltText": "Connecticut Sun",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "+11.5",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "+443",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "O 173.5",
+           "success": false
+          }
+         ],
+         "template": "entity"
+        },
+        {
+         "text": "DAL",
+         "fullText": "Dallas Wings",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/wnba/team-logos/Wings.vresize.200.200.medium.2.png",
+          "altUrl": "https://b.fssta.com/uploads/application/wnba/team-logos/Wings.vresize.200.200.medium.2.png",
+          "type": "image-logo",
+          "altText": "Dallas Wings"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/wnba/team-logos/Wings.vresize.200.200.medium.2.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/wnba/team-logos/Wings.vresize.200.200.medium.2.png",
+         "imageType": "image-logo",
+         "imageAltText": "Dallas Wings",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "-11.5",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "-641",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "U 173.5",
+           "success": true
+          }
+         ],
+         "template": "entity"
+        }
+       ],
+       "template": "default"
+      },
+      "eventStatus": 3,
+      "isTba": false,
+      "moduleLinkText": "ODDS INFO",
+      "betSection": {
+       "name": "SUN vs WINGS",
+       "bets": [
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "SPREAD",
+          "mainText": "The Wings needed to win by 12 points or more to cover the spread. They did cover, so people who took the Wings won.",
+          "odds": [
+           {
+            "text": "+11.5",
+            "subText": "CON"
+           },
+           {
+            "text": "-11.5",
+            "subText": "DAL",
+            "success": true
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TEAM TO WIN",
+          "mainText": "The Wings won at -641 odds so a bet of $641 won $741 total",
+          "odds": [
+           {
+            "text": "+443",
+            "subText": "CON"
+           },
+           {
+            "text": "-641",
+            "subText": "DAL",
+            "success": true
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TOTAL",
+          "mainText": "The over/under was 173.5 and the teams scored 146 points, so people who bet the under won",
+          "odds": [
+           {
+            "text": "-112",
+            "subText": "OVER 173.5"
+           },
+           {
+            "text": "-111",
+            "subText": "UNDER 173.5",
+            "success": true
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "entityLink": {
+       "webUrl": "/wnba/connecticut-sun-vs-dallas-wings-aug-02-2026-game-boxscore-2278?tab=odds",
+       "contentUri": "basketball/wnba/events/2278",
+       "contentType": "event",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=wnbaEventLayout",
+        "tokens": {
+         "id": "2278",
+         "eventUri": "basketball/wnba/events/2278",
+         "homeUri": "basketball/wnba/teams/7",
+         "awayUri": "basketball/wnba/teams/3"
+        }
+       },
+       "analyticsSport": "wnba",
+       "tab": "odds",
+       "type": "entity"
+      },
+      "contentUri": "basketball/wnba/events/2278",
+      "fairPlayMetaData": {
+       "parameters": {
+        "homeTeam": "Dallas Wings"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
