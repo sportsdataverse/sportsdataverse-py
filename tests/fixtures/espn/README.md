@@ -271,7 +271,7 @@ Each now has its own parser (`parse_athlete_career_stats`, `parse_athlete_eventl
 
 ## Daily snapshot captures (2026-12-15)
 
-Captured live from a residential IP on 2026-12-15 for the daily surfaces of `sportsdataverse/espn_snapshots.py`
+Captured live from a residential IP on 2026-12-15 for the daily surfaces of `sportsdataverse/espn_daily_snapshots.py`
 (`parse_transactions_snapshot`, `parse_coaches_snapshot`, `parse_futures_snapshot`, `parse_event_odds_snapshot`), used by
 `tests/test_espn_snapshots.py`. Trimmed to a few rows with real values; `logos` / `links` dropped.
 

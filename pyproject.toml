@@ -520,6 +520,8 @@ files = [
     "sportsdataverse/_rds.py",
     "sportsdataverse/release.py",
     "sportsdataverse/espn_snapshots.py",
+    "sportsdataverse/espn_daily_snapshots.py",
+    "sportsdataverse/yahoo_snapshots.py",
     "sportsdataverse/_common/__init__.py",
     "sportsdataverse/_common/league_context.py",
     "sportsdataverse/_common/rate_gates.py",

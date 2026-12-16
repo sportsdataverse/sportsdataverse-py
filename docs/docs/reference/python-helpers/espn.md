@@ -8,7 +8,7 @@ description: "Package — additional Python functions — ESPN — function refe
 
 ### espn_coaches_snapshot {#espn_coaches_snapshot}
 
-`espn_coaches_snapshot(league: 'str', *, season: 'Optional[int]' = None, as_of_date: 'Optional[date]' = None, request_delay: 'Optional[float]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch a season's head coaches: the Core v2 list, then each coach's `$ref` in turn.
 
@@ -22,9 +22,9 @@ one warning and the rest are kept.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `league` | `str` |  | League slug; see `ESPN_COACH_LEAGUES`. |
-| `season` | `Optional[int]` | `None` | Season to list; defaults to the season ESPN's league object calls current (one extra request). |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
-| `request_delay` | `Optional[float]` | `None` | Seconds between Core v2 requests; defaults to the `SDV_PY_ESPN_CORE_DELAY` environment variable, else 0.5. |
+| `season` | `int \| None` | `None` | Season to list; defaults to the season ESPN's league object calls current (one extra request). |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `request_delay` | `float \| None` | `None` | Seconds between Core v2 requests; defaults to the `SDV_PY_ESPN_CORE_DELAY` environment variable, else 0.5. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -41,13 +41,13 @@ One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
 **Example**
 
 ```python
-from sportsdataverse.espn_snapshots import espn_coaches_snapshot
+from sportsdataverse.espn_daily_snapshots import espn_coaches_snapshot
 df = espn_coaches_snapshot("nfl")
 ```
 
 ### espn_depthcharts_snapshot {#espn_depthcharts_snapshot}
 
-`espn_depthcharts_snapshot(league: 'str', *, team_ids: 'Optional[Sequence[Union[str, int]]]' = None, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_depthcharts_snapshot(league: 'str', *, team_ids: 'Sequence[str | int] | None' = None, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch today's depth chart for every team in a league, stamped with the date.
 
@@ -65,8 +65,8 @@ persisted as data.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `league` | `str` |  | League slug; see `ESPN_DEPTHCHART_LEAGUES`. |
-| `team_ids` | `Optional[Sequence[Union[str, int]]]` | `None` | Teams to fetch. Defaults to every team from `espn_{league}_teams()` (one extra request). |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `team_ids` | `Sequence[str \| int] \| None` | `None` | Teams to fetch. Defaults to every team from `espn_{league}_teams()` (one extra request). |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between team requests. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -93,7 +93,7 @@ df = espn_depthcharts_snapshot("nba", team_ids=[1, 2])
 
 ### espn_event_odds_snapshot {#espn_event_odds_snapshot}
 
-`espn_event_odds_snapshot(leagues: 'Union[str, Sequence[str]]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'Optional[date]' = None, days: 'int' = 7, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch the scoreboard odds for `start_date` .. `start_date + days` in each league.
 
@@ -107,10 +107,10 @@ kept once per provider.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `leagues` | `Union[str, Sequence[str]]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence; defaults to `ESPN_EVENT_ODDS_LEAGUES`. |
-| `start_date` | `Optional[date]` | `None` | First scoreboard date; defaults to today in US Eastern time, the zone ESPN files scoreboard dates on. |
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence; defaults to `ESPN_EVENT_ODDS_LEAGUES`. |
+| `start_date` | `date \| None` | `None` | First scoreboard date; defaults to today in US Eastern time, the zone ESPN files scoreboard dates on. |
 | `days` | `int` | `7` | Days after `start_date` to include. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between requests. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -128,13 +128,13 @@ One frame with `EVENT_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
 **Example**
 
 ```python
-from sportsdataverse.espn_snapshots import espn_event_odds_snapshot
+from sportsdataverse.espn_daily_snapshots import espn_event_odds_snapshot
 df = espn_event_odds_snapshot("nfl")
 ```
 
 ### espn_futures_snapshot {#espn_futures_snapshot}
 
-`espn_futures_snapshot(leagues: 'Union[str, Sequence[str]]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'Optional[int]' = None, as_of_date: 'Optional[date]' = None, request_delay: 'Optional[float]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch the Core v2 futures markets for one or more leagues.
 
@@ -145,10 +145,10 @@ Markets come inline, so a league costs one request, plus one for its current sea
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `leagues` | `Union[str, Sequence[str]]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence; defaults to `ESPN_FUTURES_LEAGUES`. |
-| `season` | `Optional[int]` | `None` | Season for every league; defaults to each league's current season. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
-| `request_delay` | `Optional[float]` | `None` | Seconds between Core v2 requests; defaults to the `SDV_PY_ESPN_CORE_DELAY` environment variable, else 0.5. |
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence; defaults to `ESPN_FUTURES_LEAGUES`. |
+| `season` | `int \| None` | `None` | Season for every league; defaults to each league's current season. |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `request_delay` | `float \| None` | `None` | Seconds between Core v2 requests; defaults to the `SDV_PY_ESPN_CORE_DELAY` environment variable, else 0.5. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -165,13 +165,13 @@ One frame with `FUTURES_SNAPSHOT_SCHEMA`'s columns, long over league.
 **Example**
 
 ```python
-from sportsdataverse.espn_snapshots import espn_futures_snapshot
+from sportsdataverse.espn_daily_snapshots import espn_futures_snapshot
 df = espn_futures_snapshot(["nfl", "nba"])
 ```
 
 ### espn_injuries_snapshot {#espn_injuries_snapshot}
 
-`espn_injuries_snapshot(leagues: 'Union[str, Sequence[str]]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_injuries_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch today's injury report for one or more leagues, stamped with the date.
 
@@ -188,8 +188,8 @@ persisted as data.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `leagues` | `Union[str, Sequence[str]]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence of them; defaults to `ESPN_INJURY_LEAGUES`. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence of them; defaults to `ESPN_INJURY_LEAGUES`. |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between league requests. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -215,7 +215,7 @@ df = espn_injuries_snapshot(["nfl", "nba", "nhl", "mlb", "wnba", "cfb"])
 
 ### espn_transactions_snapshot {#espn_transactions_snapshot}
 
-`espn_transactions_snapshot(leagues: 'Union[str, Sequence[str]]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 
@@ -230,8 +230,8 @@ deduped on `transaction_key` and `description`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `leagues` | `Union[str, Sequence[str]]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb')` | One league slug or a sequence; defaults to `ESPN_TRANSACTION_LEAGUES`. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb')` | One league slug or a sequence; defaults to `ESPN_TRANSACTION_LEAGUES`. |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between requests (leagues and pages). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -249,7 +249,7 @@ One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
 **Example**
 
 ```python
-from sportsdataverse.espn_snapshots import espn_transactions_snapshot
+from sportsdataverse.espn_daily_snapshots import espn_transactions_snapshot
 df = espn_transactions_snapshot()
 ```
 
@@ -431,116 +431,4 @@ from sportsdataverse.football.xfl import xfl_pbp
 
 df = xfl_pbp("401517780")
 print(df.select("play_id", "epa", "wp").head())
-```
-
-### yahoo_injuries_snapshot {#yahoo_injuries_snapshot}
-
-`yahoo_injuries_snapshot(leagues: 'Union[str, Sequence[str]]' = ('nfl',), *, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
-
-Fetch Yahoo's league injury report for one or more leagues (one request each).
-
-Measured on 2026-12-15 for `nfl` only (32 teams, 459 players); other leagues use the same
-persisted query with Yahoo's league key and are unverified.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `leagues` | `Union[str, Sequence[str]]` | `('nfl',)` | One league slug or a sequence; defaults to `("nfl",)`. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
-| `request_delay` | `float` | `1.5` | Seconds to sleep between league requests. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One frame with `YAHOO_INJURY_SNAPSHOT_SCHEMA`'s columns, long over league.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a league slug has no Yahoo league key (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
-| `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
-
-**Example**
-
-```python
-from sportsdataverse.espn_snapshots import yahoo_injuries_snapshot
-df = yahoo_injuries_snapshot("nfl")
-```
-
-### yahoo_odds_snapshot {#yahoo_odds_snapshot}
-
-`yahoo_odds_snapshot(leagues: 'Union[str, Sequence[str]]' = ('nfl', 'nba'), *, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
-
-Fetch Yahoo's playbook game odds for one or more leagues (one request each).
-
-With no date argument Yahoo serves its current slate: on 2026-12-15 `nfl` returned the
-15 games of the week just played (all `FINAL`, 90 bets) and `nba` the 2 games that
-night (`PREGAME`). Other leagues are unverified.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `leagues` | `Union[str, Sequence[str]]` | `('nfl', 'nba')` | One league slug or a sequence; defaults to `("nfl", "nba")`. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
-| `request_delay` | `float` | `1.5` | Seconds to sleep between league requests. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One frame with `YAHOO_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a league slug has no Yahoo league key (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
-| `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
-
-**Example**
-
-```python
-from sportsdataverse.espn_snapshots import yahoo_odds_snapshot
-df = yahoo_odds_snapshot("nba")
-```
-
-### yahoo_transactions_snapshot {#yahoo_transactions_snapshot}
-
-`yahoo_transactions_snapshot(league: 'str', yahoo_team_ids: 'Union[str, Sequence[str]]', *, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
-
-Fetch Yahoo's per-team transaction pages for the given teams.
-
-Yahoo has no league-level transaction feed: each team is one request (NFL 32, ~186 KB and
-the whole season each), sequential and `request_delay` apart. The ESPN league feed
-(`espn_transactions_snapshot`) is one request per league, so this is the costlier
-second source; the caller decides whether to run it daily.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `league` | `str` |  | League slug (`nfl`, `nba`, ...). |
-| `yahoo_team_ids` | `Union[str, Sequence[str]]` |  | One Yahoo team id (`nfl.t.22`) or a sequence of them. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
-| `request_delay` | `float` | `1.5` | Seconds to sleep between team requests. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One frame with `YAHOO_TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over team.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the league slug has no Yahoo league key (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
-| `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
-
-**Example**
-
-```python
-from sportsdataverse.espn_snapshots import yahoo_transactions_snapshot
-df = yahoo_transactions_snapshot("nfl", [f"nfl.t.{n}" for n in range(1, 35) if n not in (31, 32)])
 ```

@@ -21,9 +21,6 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_transactions_snapshot](python-helpers/espn.md#espn_transactions_snapshot) | Fetch the league `transactions` feed (500 rows a page) for one or more leagues. |
 | [pregame_state_as_of](python-helpers/espn.md#pregame_state_as_of) | Keep the snapshot rows that were known at decision time `t`. |
 | [xfl_pbp](python-helpers/espn.md#xfl_pbp) | Enriched XFL play-by-play (EP/EPA/WP/WPA/CP/CPOE). |
-| [yahoo_injuries_snapshot](python-helpers/espn.md#yahoo_injuries_snapshot) | Fetch Yahoo's league injury report for one or more leagues (one request each). |
-| [yahoo_odds_snapshot](python-helpers/espn.md#yahoo_odds_snapshot) | Fetch Yahoo's playbook game odds for one or more leagues (one request each). |
-| [yahoo_transactions_snapshot](python-helpers/espn.md#yahoo_transactions_snapshot) | Fetch Yahoo's per-team transaction pages for the given teams. |
 
 ## PFF Premium Stats (LEGACY)
 
@@ -221,6 +218,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [college_softball_re24](python-helpers/stats-ncaa-org.md#college_softball_re24) | see the core function's Returns table. |
 | [college_softball_state](python-helpers/stats-ncaa-org.md#college_softball_state) | see the core function's Returns table. |
 | [college_softball_wpa](python-helpers/stats-ncaa-org.md#college_softball_wpa) | see the core function's Returns table. |
+
+## Yahoo Sports Shangrila
+
+| Function | Summary |
+|---|---|
+| [yahoo_injuries_snapshot](python-helpers/yahoo-sports-shangrila.md#yahoo_injuries_snapshot) | Fetch Yahoo's league injury report for one or more leagues (one request each). |
+| [yahoo_odds_snapshot](python-helpers/yahoo-sports-shangrila.md#yahoo_odds_snapshot) | Fetch Yahoo's playbook game odds for one or more leagues (one request each). |
+| [yahoo_transactions_snapshot](python-helpers/yahoo-sports-shangrila.md#yahoo_transactions_snapshot) | Fetch Yahoo's per-team transaction pages for the given teams. |
 
 ## Play-by-play processing
 

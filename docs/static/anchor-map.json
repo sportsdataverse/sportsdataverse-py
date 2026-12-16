@@ -11148,9 +11148,9 @@
   "shot_events": "analytics",
   "wch_ratings": "models-and-calculators",
   "xfl_pbp": "espn",
-  "yahoo_injuries_snapshot": "espn",
-  "yahoo_odds_snapshot": "espn",
-  "yahoo_transactions_snapshot": "espn"
+  "yahoo_injuries_snapshot": "yahoo-sports-shangrila",
+  "yahoo_odds_snapshot": "yahoo-sports-shangrila",
+  "yahoo_transactions_snapshot": "yahoo-sports-shangrila"
  },
  "/docs/reference/subpackages/wexp": {
   "EloConfig": "models-and-calculators",

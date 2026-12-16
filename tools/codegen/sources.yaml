@@ -31,6 +31,7 @@ providers:
       - sportsdataverse._espn_basketball_pbp
       - sportsdataverse._espn_basketball_roles
       - sportsdataverse.espn_snapshots
+      - sportsdataverse.espn_daily_snapshots
       - sportsdataverse.scrape.espn.*
       - sportsdataverse.cfb.cfb_schedule
       - sportsdataverse.mbb.mbb_schedule
@@ -765,6 +766,7 @@ providers:
     modules:
       - sportsdataverse.football.yahoo_common
       - sportsdataverse.*.*_yahoo_ext
+      - sportsdataverse.yahoo_snapshots
 
   fox:
     label: Fox Sports API

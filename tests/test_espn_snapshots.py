@@ -18,43 +18,49 @@ from zoneinfo import ZoneInfo
 import polars as pl
 import pytest
 
+import sportsdataverse.espn_daily_snapshots as daily
 import sportsdataverse.espn_snapshots as mod
+import sportsdataverse.yahoo_snapshots as ysnap
 from sportsdataverse.errors import AssetFetchError, SchemaDriftWarning
-from sportsdataverse.espn_snapshots import (
+from sportsdataverse.espn_daily_snapshots import (
     COACH_SNAPSHOT_SCHEMA,
+    EVENT_ODDS_SNAPSHOT_SCHEMA,
+    FUTURES_SNAPSHOT_SCHEMA,
+    TRANSACTION_SNAPSHOT_SCHEMA,
+    _american,
+    _line,
+    _ref_id,
+    espn_coaches_snapshot,
+    espn_event_odds_snapshot,
+    espn_futures_snapshot,
+    espn_transactions_snapshot,
+    parse_coaches_snapshot,
+    parse_event_odds_snapshot,
+    parse_futures_snapshot,
+    parse_transactions_snapshot,
+)
+from sportsdataverse.espn_snapshots import (
     DEPTHCHART_SNAPSHOT_SCHEMA,
     ESPN_DEPTHCHART_LEAGUES,
     ESPN_INJURY_LEAGUES,
-    EVENT_ODDS_SNAPSHOT_SCHEMA,
-    FUTURES_SNAPSHOT_SCHEMA,
     INJURY_SNAPSHOT_SCHEMA,
     PROBABLES_SNAPSHOT_SCHEMA,
-    TRANSACTION_SNAPSHOT_SCHEMA,
+    _as_id,
+    espn_depthcharts_snapshot,
+    espn_injuries_snapshot,
+    parse_depthchart_snapshot,
+    parse_injuries_snapshot,
+    parse_probables_snapshot,
+    pregame_state_as_of,
+)
+from sportsdataverse.yahoo_snapshots import (
     YAHOO_INJURY_SNAPSHOT_SCHEMA,
     YAHOO_ODDS_SNAPSHOT_SCHEMA,
     YAHOO_TRANSACTION_SNAPSHOT_SCHEMA,
-    _american,
-    _as_id,
-    _line,
-    _ref_id,
     _yahoo_espn_team_id,
-    espn_coaches_snapshot,
-    espn_depthcharts_snapshot,
-    espn_event_odds_snapshot,
-    espn_futures_snapshot,
-    espn_injuries_snapshot,
-    espn_transactions_snapshot,
-    parse_coaches_snapshot,
-    parse_depthchart_snapshot,
-    parse_event_odds_snapshot,
-    parse_futures_snapshot,
-    parse_injuries_snapshot,
-    parse_probables_snapshot,
-    parse_transactions_snapshot,
     parse_yahoo_injuries_snapshot,
     parse_yahoo_odds_snapshot,
     parse_yahoo_transactions_snapshot,
-    pregame_state_as_of,
     yahoo_injuries_snapshot,
     yahoo_odds_snapshot,
     yahoo_transactions_snapshot,
@@ -943,7 +949,7 @@ def test_transactions_fetch_calls_each_league_once_with_limit_500(monkeypatch):
         calls.append((url, params))
         return load_fixture("espn", "transactions_nfl" if "/nfl/" in url else "transactions_cfb")
 
-    monkeypatch.setattr(mod, "_get", fake_get)
+    monkeypatch.setattr(daily, "_get", fake_get)
     # the trimmed capture holds only 2026-12-14 rows; stamped 12-16 its page already reaches past
     # yesterday, as the untrimmed 40-day page 1 does every day (paging has its own test below)
     stamp = date(2026, 12, 16)
@@ -975,8 +981,8 @@ def test_transactions_fetch_reads_further_pages_while_a_full_page_is_still_recen
         calls.append(params)
         return pages[params.get("page", 1)]
 
-    monkeypatch.setattr(mod, "_get", fake_get)
-    monkeypatch.setattr(mod, "_TRANSACTION_PAGE", 6)
+    monkeypatch.setattr(daily, "_get", fake_get)
+    monkeypatch.setattr(daily, "_TRANSACTION_PAGE", 6)
     df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
     assert calls == [{"limit": 6}, {"limit": 6, "page": 2}, {"limit": 6, "page": 3}]
     assert df.height == 6
@@ -999,7 +1005,7 @@ def test_transactions_fetch_keeps_page_one_when_a_later_page_fails(monkeypatch):
             raise AssetFetchError("403")
         return {**load_fixture("espn", "transactions_nfl"), "pageIndex": 1, "pageCount": 6}
 
-    monkeypatch.setattr(mod, "_get", fake_get)
+    monkeypatch.setattr(daily, "_get", fake_get)
     with pytest.warns(UserWarning, match="page 2 of 6 failed"):
         df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
     assert df.height == 6
@@ -1007,7 +1013,7 @@ def test_transactions_fetch_keeps_page_one_when_a_later_page_fails(monkeypatch):
 
 def test_transactions_fetch_warns_when_a_recent_page_has_no_page_count(monkeypatch):
     raw = {k: v for k, v in load_fixture("espn", "transactions_nfl").items() if k != "pageCount"}
-    monkeypatch.setattr(mod, "_get", lambda url, params=None: raw)
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: raw)
     with pytest.warns(UserWarning, match="cannot say whether page 2 exists"):
         df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
     assert df.height == 6
@@ -1017,7 +1023,7 @@ def test_transactions_fetch_stops_when_the_page_index_does_not_advance(monkeypat
     """ESPN ignoring ``page`` (answering page 1 again) must not loop forever."""
     calls = []
     raw = {**load_fixture("espn", "transactions_nfl"), "pageIndex": 1, "pageCount": 6}
-    monkeypatch.setattr(mod, "_get", lambda url, params=None: calls.append(params) or raw)
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: calls.append(params) or raw)
     with pytest.warns(UserWarning, match=r"\(1/6\) cannot say whether page 3 exists"):
         df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
     assert calls == [{"limit": 500}, {"limit": 500, "page": 2}]
@@ -1065,8 +1071,8 @@ def test_coaches_fetch_derefs_each_ref_sequentially_over_https_and_keeps_the_res
             raise AssetFetchError("403")
         return coach
 
-    monkeypatch.setattr(mod, "_get", fake_get)
-    monkeypatch.setattr(mod.time, "sleep", sleeps.append)
+    monkeypatch.setattr(daily, "_get", fake_get)
+    monkeypatch.setattr(daily.time, "sleep", sleeps.append)
     with pytest.warns(UserWarning, match="1 of 3 fetches failed"):
         df = espn_coaches_snapshot("nfl", season=2026, as_of_date=DAILY_STAMP, request_delay=0.25)
     assert calls[0] == "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches"
@@ -1081,7 +1087,7 @@ def test_coaches_fetch_warns_when_the_list_is_short_of_its_count(monkeypatch):
     listing = load_fixture("espn", "season_coaches_nfl")
     short = {**listing, "items": listing["items"][:1]}  # count still says 32
     coach = load_fixture("espn", "season_coach_nfl")
-    monkeypatch.setattr(mod, "_get", lambda url, params=None: short if url.endswith("/coaches") else coach)
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: short if url.endswith("/coaches") else coach)
     with pytest.warns(UserWarning, match="lists 32 items but returned 1"):
         df = espn_coaches_snapshot("nfl", season=2026, as_of_date=DAILY_STAMP, request_delay=0)
     assert df.height == 1
@@ -1098,10 +1104,10 @@ def test_an_id_past_int64_is_null_with_a_warning_not_a_crash():
 
 def test_core_delay_reads_the_environment(monkeypatch):
     monkeypatch.setenv("SDV_PY_ESPN_CORE_DELAY", "2.5")
-    assert mod._core_delay(None) == 2.5
-    assert mod._core_delay(0) == 0
+    assert daily._core_delay(None) == 2.5
+    assert daily._core_delay(0) == 0
     monkeypatch.setenv("SDV_PY_ESPN_CORE_DELAY", "fast")
-    assert mod._core_delay(None) == 0.5
+    assert daily._core_delay(None) == 0.5
 
 
 # ---------------------------------------------------------------------------
@@ -1141,7 +1147,7 @@ def test_futures_fetch_reads_the_current_season_when_none_is_given(monkeypatch):
             {"season": {"year": 2026}} if url.endswith("/leagues/nfl") else load_fixture("espn", "season_futures_nfl")
         )
 
-    monkeypatch.setattr(mod, "_get", fake_get)
+    monkeypatch.setattr(daily, "_get", fake_get)
     # the committed capture keeps ESPN's count (21) over its 2 trimmed markets: the shortfall warns
     with pytest.warns(UserWarning, match="lists 21 items but returned 2"):
         df = espn_futures_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
@@ -1287,7 +1293,7 @@ def test_event_odds_fetch_asks_one_date_at_a_time_and_dedupes(monkeypatch):
         calls.append((url, params))
         return load_fixture("espn", "scoreboard_odds_nba")
 
-    monkeypatch.setattr(mod, "_get", fake_get)
+    monkeypatch.setattr(daily, "_get", fake_get)
     df = espn_event_odds_snapshot("nba", start_date=date(2026, 12, 30), days=3, as_of_date=DAILY_STAMP, request_delay=0)
     assert [p["dates"] for _, p in calls] == ["20261230", "20261231", "20270101", "20270102"]
     assert {u for u, _ in calls} == {"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"}
@@ -1296,7 +1302,7 @@ def test_event_odds_fetch_asks_one_date_at_a_time_and_dedupes(monkeypatch):
 
 def test_event_odds_fetch_asks_college_scoreboards_for_every_division_i_game(monkeypatch):
     calls = []
-    monkeypatch.setattr(mod, "_get", lambda url, params=None: calls.append(params) or {})
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: calls.append(params) or {})
     espn_event_odds_snapshot(["mbb", "cfb", "nfl"], start_date=date(2026, 12, 15), days=0, request_delay=0)
     assert calls == [
         {"dates": "20261215", "groups": 50, "limit": 1000},
@@ -1307,7 +1313,7 @@ def test_event_odds_fetch_asks_college_scoreboards_for_every_division_i_game(mon
 
 def test_event_odds_fetch_starts_on_todays_eastern_date_by_default(monkeypatch):
     calls = []
-    monkeypatch.setattr(mod, "_get", lambda url, params=None: calls.append(params["dates"]) or {})
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: calls.append(params["dates"]) or {})
     before = datetime.now(ZoneInfo("America/New_York")).date()
     espn_event_odds_snapshot("nba", days=0, request_delay=0)
     after = datetime.now(ZoneInfo("America/New_York")).date()
@@ -1332,8 +1338,8 @@ def test_event_odds_fetch_refuses_a_negative_window():
     ],
 )
 def test_unknown_league_raises_before_any_request(fetch, monkeypatch):
-    monkeypatch.setattr(mod, "_get", lambda *a, **k: pytest.fail("no request expected"))
-    monkeypatch.setattr(mod, "_yahoo_get", lambda *a, **k: pytest.fail("no request expected"))
+    monkeypatch.setattr(daily, "_get", lambda *a, **k: pytest.fail("no request expected"))
+    monkeypatch.setattr(ysnap, "_yahoo_get", lambda *a, **k: pytest.fail("no request expected"))
     with pytest.raises(ValueError, match="unknown league 'notaleague'"):
         fetch()
 
@@ -1437,13 +1443,13 @@ def test_yahoo_dates_that_are_not_real_dates_read_as_null():
     df = parse_yahoo_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
     assert df.height == 5
     assert df["transaction_date"].to_list()[:2] == [None, date(2026, 12, 7)]
-    assert mod._utc("0001-01-01T00:00+01:00") is None
+    assert daily._utc("0001-01-01T00:00+01:00") is None
 
 
 def test_yahoo_transactions_take_one_team_id_as_one_request(monkeypatch):
     calls = []
     monkeypatch.setattr(
-        mod,
+        ysnap,
         "_yahoo_get",
         lambda query, params: calls.append(params) or load_fixture("yahoo", "shangrila_team_transactions_nfl_22"),
     )
@@ -1463,7 +1469,7 @@ def test_yahoo_fetchers_send_yahoo_league_keys(monkeypatch):
             "teamTransactions": load_fixture("yahoo", "shangrila_team_transactions_nfl_22"),
         }[query]
 
-    monkeypatch.setattr(mod, "_yahoo_get", fake)
+    monkeypatch.setattr(ysnap, "_yahoo_get", fake)
     assert yahoo_injuries_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0).height == 6
     assert yahoo_odds_snapshot("mbb", as_of_date=DAILY_STAMP, request_delay=0).height == 12
     assert yahoo_transactions_snapshot("nfl", ["nfl.t.22"], as_of_date=DAILY_STAMP, request_delay=0).height == 5
@@ -1511,3 +1517,23 @@ def test_live_yahoo_nfl_injuries_snapshot():
     df = yahoo_injuries_snapshot("nfl", request_delay=0)
     assert df.height > 0
     assert df["espn_team_id"].null_count() == 0
+
+
+def test_moved_public_names_still_import_from_espn_snapshots_and_the_top_level():
+    import sportsdataverse
+
+    for home, names in ((daily, daily.__all__), (ysnap, ysnap.__all__)):
+        for name in names:
+            assert getattr(mod, name) is getattr(home, name), name
+    for name in (
+        "espn_transactions_snapshot",
+        "espn_coaches_snapshot",
+        "espn_futures_snapshot",
+        "espn_event_odds_snapshot",
+        "yahoo_injuries_snapshot",
+        "yahoo_odds_snapshot",
+        "yahoo_transactions_snapshot",
+    ):
+        assert getattr(sportsdataverse, name) is getattr(mod, name), name
+    with pytest.raises(AttributeError, match="no attribute 'not_a_name'"):
+        mod.not_a_name  # noqa: B018

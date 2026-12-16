@@ -227,14 +227,14 @@ from sportsdataverse.analytics.paper_index import deserved_wins, paper_index_gam
 # ESPN league-level injuries / depth-chart / transactions / coaches / futures / event-odds snapshots and the
 # Yahoo second-host injuries / odds / transactions snapshots, stamped with as_of_date for append-only
 # collection, and the as-of reader for valid_from / valid_to pregame snapshot tables.
-from sportsdataverse.espn_snapshots import (
+from sportsdataverse.espn_daily_snapshots import (
     espn_coaches_snapshot,
-    espn_depthcharts_snapshot,
     espn_event_odds_snapshot,
     espn_futures_snapshot,
-    espn_injuries_snapshot,
     espn_transactions_snapshot,
-    pregame_state_as_of,
+)
+from sportsdataverse.espn_snapshots import espn_depthcharts_snapshot, espn_injuries_snapshot, pregame_state_as_of
+from sportsdataverse.yahoo_snapshots import (
     yahoo_injuries_snapshot,
     yahoo_odds_snapshot,
     yahoo_transactions_snapshot,
