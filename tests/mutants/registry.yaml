@@ -15814,3 +15814,23 @@
   expected: kill
   note: >-
     Offsetting penalties give a down back too.
+- id: cfb-refiled-plays-touchdown-clock
+  group: cfb-refiled-plays
+  finding: lane-A-pr3-r4
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: '.filter("one")'
+  mutant: '.filter(pl.lit(True))'
+  test: tests/cfb/test_cfb_refiled_plays.py -k a_touchdown_again
+  expected: kill
+  note: >-
+    Two touchdowns in the same words under one unchanged score would be one.
+- id: cfb-refiled-plays-touchdown-quarter
+  group: cfb-refiled-plays
+  finding: lane-A-pr3-r4
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'touchdowns.group_by("period", "home", "away", "text", maintain_order=True)'
+  mutant: 'touchdowns.group_by("home", "away", "text", maintain_order=True)'
+  test: tests/cfb/test_cfb_refiled_plays.py -k a_touchdown_again
+  expected: kill
+  note: >-
+    A touchdown in the next quarter under an unchanged score is another touchdown.

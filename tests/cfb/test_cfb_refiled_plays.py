@@ -39,7 +39,7 @@ import polars as pl
 import pytest
 
 import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
-from sportsdataverse.cfb._refiled_plays import _wrong_quarter, drop_refiled_plays
+from sportsdataverse.cfb._refiled_plays import _same_scores, _wrong_quarter, drop_refiled_plays
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 from sportsdataverse.football.drive_points import with_drive_points
 
@@ -496,6 +496,35 @@ def test_two_overtime_touchdowns_both_stay():
     later = pl.col("homeScore") + pl.when(pl.col("drive.id") == "31281263621").then(7).otherwise(0)
     kept = drop_refiled_plays(_plays_in(312812636).with_columns(later))
     assert kept.filter(pl.col("text") == "Demetre Baker rush for 25 yards for a TOUCHDOWN.").height == 2
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "copies"),
+    [
+        (("1", 2, "10:28", 2428.0), ("2", 2, "10:14", 2414.0), 1),
+        (("1", 2, "10:28", 2428.0), ("1", 2, "9:28", 2368.0), 1),
+        (("1", 2, "10:28", 2428.0), ("2", 2, "9:28", 2368.0), 0),
+        (("1", 1, "0:00", 2700.0), ("2", 2, "15:00", 2700.0), 0),
+    ],
+    ids=["14 seconds apart", "one drive", "a minute apart", "two quarters"],
+)
+def test_a_touchdown_again_needs_the_clock_and_the_quarter(first, second, copies):
+    """ESPN can leave the score unchanged: 272582439 has two Brennan 1-yard touchdowns at 7-28, a quarter apart.
+
+    Pat White ran in from 14 yards twice in a minute (253060277); one unchanged score would make them a copy.
+    """
+    drives, periods, clocks, times = zip(first, second)
+    frame = pl.DataFrame(
+        {"i": [0, 1], "drive": drives, "period": periods, "clock": clocks, "time": times}
+    ).with_columns(
+        pl.lit(7).alias("home"),
+        pl.lit(28).alias("away"),
+        pl.lit("Rushing Touchdown").alias("type"),
+        pl.lit("Pat White rush for 14 yards for a TOUCHDOWN.").alias("text"),
+        touchdown=True,
+        edge=pl.col("clock").is_in(["0:00", "15:00"]),
+    )
+    assert len(_same_scores(frame)) == copies
 
 
 def test_a_field_goal_at_another_clock_is_left_alone():

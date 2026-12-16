@@ -87,10 +87,10 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     * **A clockless filing** (every row at 0:00) beside the clocked one: the clocked one stays.
     * **One play again**: the same text in the same drive at any clock, or in another drive within 15
       seconds. In the next quarter it takes the same drive, at the same clock or within 15 seconds of
-      game time, or two plays that share their clocks. A down given back by a penalty and a second
+      game time; in another drive it takes the same clock. A down given back by a penalty and a second
       touchdown are plays of their own (``_Copies.both_real``).
     * **A score again**: a field goal of the same distance, clock and score, or a touchdown in the same
-      words at the same score (:func:`_same_scores`).
+      words at the same score, in one drive, within 15 seconds or without a clock (:func:`_same_scores`).
     * **A flagged play again** with its words corrected: the same foul on one down (:func:`_same_fouls`).
 
     Between two filings of one drive the first of these decides which stays:
@@ -201,16 +201,21 @@ def _same_scores(frame: pl.DataFrame) -> list[list[int]]:
     A score moves the score, so two of one distance at one clock and one score are one kick, whatever
     the words, the spot or the drive id. Of 41,170 made field goals in the 2004-2026 releases 25 repeat
     like this, and ESPN's kicking line counts every one of them once. Two touchdowns in one set of
-    words at one score are one too (312812636, under drives 18 and 21). Their clock says nothing:
-    332642247 files one at 15:00 and at 0:00.
+    words at one score are one too within 15 seconds (312812636, under drives 18 and 21), in one drive
+    (332642117, at 4:37 and 0:35) or where the clocks say nothing (332642247, at 15:00 and 0:00).
+    Otherwise they can be two, because ESPN sometimes leaves a score unchanged (272582439: two 1-yard
+    runs at 7-28).
     """
     scored = frame.drop_nulls(["home", "away"]).filter(pl.col("home") + pl.col("away") > 0)
     scored = scored.with_columns(long=pl.col("text").str.extract(r"(?i)(\d+)[ -]ya?r?ds?\b"))
     kicks = scored.filter((pl.col("type") == "Field Goal Good") & pl.col("long").is_not_null())
     touchdowns = scored.filter(pl.col("touchdown"))
+    near = pl.col("time").max() - pl.col("time").min() <= _NEAR
     found = [
         kicks.group_by("period", "clock", "home", "away", "long", maintain_order=True).agg("i"),
-        touchdowns.group_by("period", "home", "away", "text", maintain_order=True).agg("i"),
+        touchdowns.group_by("period", "home", "away", "text", maintain_order=True)
+        .agg("i", one=near | pl.col("edge").all() | (pl.col("drive").n_unique() == 1))
+        .filter("one"),
     ]
     return pl.concat([groups.select("i") for groups in found]).filter(pl.col("i").list.len() > 1)["i"].to_list()
 
