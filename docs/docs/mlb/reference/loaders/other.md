@@ -724,3 +724,38 @@ One season-less file, seasons 2001 on: one row per MLB venue per season (regular
 ```python
 load_mlb_park_dimensions()
 ```
+
+## load_mlb_depth_charts
+
+Release: [espn_mlb_depthcharts](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_depthcharts) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_depthcharts/depthcharts_{season}.parquet`
+
+:::caution[Coverage]
+ESPN MLB team depth charts, snapshotted daily by cfbfastR-cfb-data's espn_depthcharts_daily_snapshot (parser: sportsdataverse.espn_snapshots.parse_depthchart_snapshot): one row per (as_of_date, team, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players; one player can hold several slots. Only season 2026 is published: first snapshot 2026-09-08, 94 snapshot dates through 2026-12-15 (2026-10-05, 11-23, 11-30, 12-07 and 12-09 have no snapshot), so it covers the end of the regular season, the postseason and the offseason. A season with no asset is skipped.
+:::
+
+### Returns {#load_mlb_depth_charts-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date of the daily snapshot the row belongs to; one ESPN depth chart per team per as_of_date, so filter to one date (the latest is the current chart). |
+| `league` | String | League slug of the source ESPN depth chart, always 'mlb'. |
+| `season` | Int64 | ESPN season, the calendar year of the MLB season (2026). |
+| `season_type` | Int64 | ESPN season type in the team's payload at capture: 2 regular season (rows through 2026-11-11), 3 postseason (2026-09-29 to 11-12), 4 offseason (from 2026-11-13); teams can differ on the same date. |
+| `team_id` | Int64 | ESPN MLB team id of the depth chart (Int64, e.g. 1 for the Baltimore Orioles). |
+| `team_display_name` | String | Full team name as ESPN displays it (e.g. 'Baltimore Orioles', 'Athletics'). |
+| `team_abbreviation` | String | ESPN team abbreviation (e.g. 'BAL', 'ATH'). |
+| `group_id` | Int64 | ESPN depth-chart group id; MLB teams publish a single group, 1. |
+| `group_name` | String | Name of the ESPN depth-chart group, 'Depth Chart' for every MLB row. |
+| `position_slot` | String | Lower-case position key of the slot on the chart (p, rp, cl, c, 1b, 2b, 3b, ss, lf, cf, rf, dh). |
+| `position_id` | Int64 | ESPN position id of the slot (1 P, 0 RP, 17 CL, 2 C, 3 1B, 4 2B, 5 3B, 6 SS, 7 LF, 8 CF, 9 RF, 10 DH). |
+| `position_abbreviation` | String | Upper-case position abbreviation of the slot (P, RP, CL, C, 1B, 2B, 3B, SS, LF, CF, RF, DH). |
+| `position_name` | String | Full position name of the slot (e.g. 'Relief Pitcher', 'First Baseman'). On 2026-09-22 ESPN served the field spots as 'First Base', 'Center Field' and so on, so group on position_slot. |
+| `depth_rank` | Int64 | Order of the athlete within the slot, 1 = first listed (up to 17, in the rp slot, in 2026); a player can hold several slots on one day. |
+| `athlete_id` | Int64 | ESPN athlete id of the listed player (Int64). |
+| `athlete_display_name` | String | Player's full name as ESPN displays it. |
+| `athlete_short_name` | String | Player's abbreviated name as ESPN displays it (e.g. 'A. Ashby'). |
+| `espn_timestamp` | String | ESPN's payload timestamp at capture, ISO 8601 UTC text. In 2026 it falls inside that day's capture run (e.g. '2026-09-08T17:05:42Z'; the 2026-12-08 run ended past midnight UTC), so it marks when ESPN served the chart, not a last-edited time. |
+
+```python
+load_mlb_depth_charts(seasons=2026)
+```

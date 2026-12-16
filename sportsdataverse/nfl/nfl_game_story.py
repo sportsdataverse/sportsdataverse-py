@@ -41,7 +41,8 @@ def nfl_game_story(
         no timeout rows, no misread after-states); quarters and ``OT``. A tie (``decided`` false) has null
         winner ids. Plays without a ``game_id``, games whose plays stop before the fourth quarter short of
         their final (a partial play-by-play, or a live game not yet in it) and games whose plays carry no
-        period are dropped with a :class:`UserWarning`.
+        period are dropped with a :class:`UserWarning`, so ``summary.pbp_partial`` is false (the college
+        adapter's ``schedule=`` is not bound here).
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column the football adapter reads.

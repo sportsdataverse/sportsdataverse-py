@@ -27,6 +27,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
     parse_event_competitor_statistics,
+    parse_event_play_personnel,
     parse_event_plays,
     parse_fpi,
     parse_groups,
@@ -36,8 +37,11 @@ from sportsdataverse._common_espn_parsers import (
     parse_news,
     parse_scoreboard,
     parse_single_entity,
+    parse_site_draft,
     parse_standings,
+    parse_statistics_league,
     parse_summary,
+    parse_team_depthcharts,
     parse_team_roster,
     parse_team_schedule,
     parse_teams,
@@ -530,7 +534,7 @@ def espn_ufl_statistics_league(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/football/ufl/statistics
 
     Args:
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_statistics_league -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -557,11 +561,12 @@ def espn_ufl_statistics_league(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_statistics_league(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
 def espn_ufl_draft(
+    season: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -572,10 +577,11 @@ def espn_ufl_draft(
     Bound to sport='football', league='ufl'.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
-    Example URL: https://site.api.espn.com/apis/site/v2/sports/football/ufl/draft
+    Example URL: https://site.api.espn.com/apis/site/v2/sports/football/ufl/draft?season=2024
 
     Args:
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: Season year (e.g. 2024).
+        return_parsed: parse the payload through parse_site_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -590,11 +596,13 @@ def espn_ufl_draft(
     Example:
         Quick start::
 
-            espn_ufl_draft()
+            espn_ufl_draft(season=2024)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ufl_draft", kwargs)
-    _params = {}
+    _params = {
+        "season": season,
+    }
     _params.update(_caller_params)
     raw = _get(
         "https://site.api.espn.com/apis/site/v2/sports/football/ufl/draft",
@@ -602,7 +610,7 @@ def espn_ufl_draft(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_site_draft(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -886,7 +894,7 @@ def espn_ufl_team_depthcharts(
 
     Args:
         team_id: team_id path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_team_depthcharts -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -913,7 +921,7 @@ def espn_ufl_team_depthcharts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_team_depthcharts(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4136,7 +4144,7 @@ def espn_ufl_game_team_leaders(
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -4165,7 +4173,7 @@ def espn_ufl_game_team_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4407,7 +4415,7 @@ def espn_ufl_game_play_personnel(
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_event_play_personnel -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -4436,7 +4444,7 @@ def espn_ufl_game_play_personnel(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_event_play_personnel(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -5697,7 +5705,7 @@ def espn_ufl_leaders_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/leaders
 
     Args:
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -5728,7 +5736,7 @@ def espn_ufl_leaders_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

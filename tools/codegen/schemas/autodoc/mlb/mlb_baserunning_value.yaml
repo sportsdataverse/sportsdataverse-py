@@ -1,4 +1,15 @@
 schema: mlb_baserunning_value
 kind: dataframe
-columns: []
-unverified: 'no capture: it raises ColumnNotFoundError (runner_id) on its documented sprint-speed input, which carries player_id'
+columns:
+- name: runner_id
+  type: character
+  description: ''
+- name: opportunities
+  type: integer
+  description: ''
+- name: extra_bases_above_expected
+  type: double
+  description: ''
+- name: baserunning_runs
+  type: double
+  description: ''

@@ -402,10 +402,10 @@ def test_hand_checked_rows() -> None:
     assert dict(zip(buzzer["shot_distance"], buzzer["is_end_period_heave"])) == {10.0: False, 57.0: True}
 
 
-def test_unsplit_and_v1_pages() -> None:
-    # the unsplit 2009-10 page carries no descriptors, so no context; the V1 text names no "n of m"
-    _, unsplit = _ncaa("qualifiers/pbp_1107641")
-    assert unsplit.select(list(NCAA_CONTEXT_SCHEMA)).null_count().row(0) == (unsplit.height,) * len(NCAA_CONTEXT_SCHEMA)
+def test_mixed_case_and_v1_pages() -> None:
+    # the mixed-case 2009-10 page now splits into events, so it carries context; the V1 text names no "n of m"
+    _, mixed = _ncaa("qualifiers/pbp_1107641")
+    assert mixed["possession_start_type"].null_count() == 0  # every row, as on the V1 page below
     _, v1 = _ncaa("qualifiers/pbp_514736")
     assert v1["possession_start_type"].null_count() < v1.height
     fouled = v1.filter(pl.col("is_and_one").is_null())

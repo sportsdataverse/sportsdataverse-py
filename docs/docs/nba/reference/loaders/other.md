@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Other"
 sidebar_label: "Other"
-sidebar_position: 6
+sidebar_position: 7
 description: "NBA dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

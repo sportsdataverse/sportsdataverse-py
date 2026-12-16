@@ -59,7 +59,8 @@ def with_drive_points(
     are special-teams rows. It reads the release's ``td_play`` (else ``touchdown``),
     ``offense_score_play`` and ``fg_made``. A touchdown on a "Fumble Recovery (Own)" play is the
     offense's whatever the flags say: the releases flag 10 CFB and 3 NFL such plays as defensive and
-    leave 42 NFL ones unflagged. Without ``offense_score_play`` and ``fg_made`` the ``drive.result``
+    leave 42 NFL ones unflagged. A field goal on a ``penalty_no_play`` row was nullified and scores
+    nothing. Without ``offense_score_play`` and ``fg_made`` the ``drive.result``
     label scores (:data:`DRIVE_RESULT_POINTS`).
 
     Args:
@@ -98,7 +99,9 @@ def with_drive_points(
     own = pl.col(ptype).cast(pl.Utf8).str.contains("(Own)", literal=True).fill_null(False) if ptype else pl.lit(False)
     by_team = [*(c for c in ("game_id", drive) if c in have), team]
     off_td = (td & (flag("offense_score_play") | own)).any().over(by_team)
-    fg = flag("fg_made").any().over(by_team)
+    # a nullified kick keeps fg_made (90 NFL plays). Not so for touchdowns: the 4 TD rows flagged
+    # penalty_no_play all stood (replay reversals, a foul after the score).
+    fg = (flag("fg_made") & ~flag("penalty_no_play")).any().over(by_team)
     return plays.with_columns(
         pl.when(pl.col(drive).is_null()).then(0.0).when(off_td).then(7.0).when(fg).then(3.0).otherwise(0.0).alias(out)
     )

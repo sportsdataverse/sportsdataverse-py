@@ -9,8 +9,9 @@ The event flags come from bigballR's ``event_type``, so they hold on both page f
 come from the V2 (LiveStats) tokens, e.g. ``Jo Doe, 2pt drivinglayup blocked;  missed`` or
 ``Jo Doe, foul personal shooting;2freethrow;``, and are null on a V1 row (``DOE,JO made Layup``),
 which carries none: there a token-read detail is null where the ESPN college adapter, which reads
-free text, says False. A game whose page bigballR cannot split (most 2009-10 pages read
-``First Last made Layup``, leaving the name inside ``event_type``) gets every descriptor null.
+free text, says False. A game whose rows stay unsplit (the name left inside ``event_type``, as
+bigballR leaves the mixed-case 2009-10 ``First Last made Layup`` pages the parser now splits) gets
+every descriptor null.
 
 The steal and the block are their own rows, each paired with at most one turnover or shot, in the
 same period and at most 24 s apart. A V2 shot names its block (``blocked``); a V1 block is the next
@@ -90,8 +91,8 @@ _TURNOVER_TYPE = {
 }
 
 
-#: bigballR's unsplit 2009-10 layout leaves the name in ``event_type`` ("Rick Jackson made Layup",
-#: "Tim Ambrose Turnover"); one such row marks the game, whatever bare team rows it also carries
+#: An unsplit row leaves the name in ``event_type`` ("Rick Jackson made Layup", "Tim Ambrose Turnover", as
+#: bigballR reads the 2009-10 pages); one such row marks the game, whatever bare team rows it also carries
 _UNSPLIT = (
     r"^.+ (?:made|missed) "
     r"|^.+ (?:Turnover|Steal|Blocked Shot|Commits Foul|Enters Game|Leaves Game|Assist|Defensive Rebound|Offensive Rebound)$"

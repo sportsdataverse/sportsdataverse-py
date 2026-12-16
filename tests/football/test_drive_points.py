@@ -13,7 +13,8 @@ Real fixtures, cut 2026-12-15 from the sportsdataverse-data releases (the column
 * ``fixtures/drive_points/nfl_drives.parquet``: ``espn_nfl_pbp`` ``play_by_play_2005`` (2026-12-08)
   games 250911025 and 250918010 and ``play_by_play_2022`` (2026-12-04) game 401437865. Drive
   25091801027 is "TD" whose touchdown is B. Kassell's interception return against Baltimore;
-  25091102511 ("END OF 1ST HALF") and 40143786521 ("END OF GAME") end in a made field goal.
+  25091102511 ("END OF 1ST HALF") ends in a made field goal; 40143786521 ("END OF GAME") in
+  E. McPherson's 31-yarder "GOOD, NULLIFIED by Penalty", which the release still flags ``fg_made``.
 """
 
 from pathlib import Path
@@ -107,8 +108,8 @@ def test_the_nfl_follows_the_same_rule():
     d = _per_drive(nfl)
     assert d[("25091801027", "Baltimore Ravens")] == (7.0, 0.0)
     assert d[("25091102511", "St. Louis Rams")] == (0.0, 3.0)
-    assert d[("40143786521", "Cincinnati Bengals")] == (0.0, 3.0)
-    assert sorted(k[0] for k, (lab, pts) in d.items() if lab != pts) == ["25091102511", "25091801027", "40143786521"]
+    assert d[("40143786521", "Cincinnati Bengals")] == (0.0, 0.0)  # nullified: see below
+    assert sorted(k[0] for k, (lab, pts) in d.items() if lab != pts) == ["25091102511", "25091801027"]
     t = tendencies(nfl, league="nfl")
     ravens = sum(pts for (_, tm), (_, pts) in d.items() if tm == "Baltimore Ravens")
     assert t.filter(pl.col("pos_team") == "Baltimore Ravens")["drive_points"].item() == ravens
@@ -116,6 +117,14 @@ def test_the_nfl_follows_the_same_rule():
         drv = _drive_frame(_standing_scrimmage(nfl.filter(pl.col("game_id") == gid)))
         for r in drv.iter_rows(named=True):
             assert r["drive_pts"] == d[(r["drive.id"], r["pos_team"])][1]
+
+
+def test_a_nullified_field_goal_scores_nothing():
+    drive = pl.read_parquet(FIX / "nfl_drives.parquet").filter(pl.col("drive.id") == "40143786521")
+    assert drive.filter(pl.col("fg_made") == True)["penalty_no_play"].to_list() == [True]  # noqa: E712
+    assert with_drive_points(drive)["drive_pts"].unique().to_list() == [0.0]
+    stood = with_drive_points(drive.with_columns(penalty_no_play=pl.lit(False)))
+    assert 3.0 in stood["drive_pts"].to_list()
 
 
 def test_a_frame_without_the_flags_scores_the_label():

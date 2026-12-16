@@ -104,11 +104,21 @@ def test_strength_faced_is_not_swapped(manual, loader):
 @pytest.mark.parametrize("col", ["pts_per_drive_off", "pts_per_drive_def"])
 @pytest.mark.parametrize("loader", _LOADERS)
 def test_return_touchdown_caveat(manual, loader, col):
-    """A return TD on a drive ESPN labels plain "TD" is credited to the drive's owner (a known ceiling)."""
+    """ACC-2026-0340: every drive scores from its plays, so ESPN's drive result credits nobody."""
     text = manual[loader][col]
-    assert "return touchdowns are the other team's" not in text
-    assert 'labels plain "TD" is credited to the drive\'s owner' in text
+    assert 'labels plain "TD" is credited to the drive\'s owner' not in text
+    assert "read from the drive's plays and not from ESPN's drive result" in text
+    assert "a defensive or return touchdown scores 0 for the offense" in text
+    assert "misleads" not in text  # the label decided until 2026-12
     assert "FBS-vs-FBS" in text
+
+
+@pytest.mark.parametrize("col", ["pts_per_drive_off_rank", "off_strength_faced_rank"])
+@pytest.mark.parametrize("loader", _LOADERS)
+def test_ties_take_the_best_place(manual, loader, col):
+    """cfb-data's `_rank` is a min (competition) rank since ACC-2026-0340."""
+    assert "Ties share the best place (1, 2, 2, 4)." in manual[loader][col]
+    assert "average rank" not in manual[loader][col]
 
 
 @pytest.mark.parametrize(
@@ -128,9 +138,10 @@ def test_return_touchdown_caveat(manual, loader, col):
         ),
         (
             "pts_per_drive_off_n",
-            "Sample size behind pts_per_drive_off: the number of the team's own drives it is computed over. 0 when "
-            "there were none, and pts_per_drive_off is then null. Can sit slightly below drives_off, which also "
-            "counts drive ids holding only a stray snap.",
+            "Sample size behind pts_per_drive_off: the number of the team's own drives it is computed over, "
+            "plus any possession that scored inside a drive ESPN filed under the other team. 0 when there were "
+            "none, and pts_per_drive_off is then null. Can sit slightly below drives_off, which also counts drive "
+            "ids holding only a stray snap.",
         ),
     ],
 )

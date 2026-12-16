@@ -330,6 +330,14 @@ from sportsdataverse.nhl import helper_nhl_roster_items as helper_nhl_roster_ite
 from sportsdataverse.nhl import helper_nhl_team_items as helper_nhl_team_items  # noqa: F401
 from sportsdataverse.nhl import in_game_features as in_game_features  # noqa: F401
 from sportsdataverse.nhl import key_check as key_check  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_mhockey_group_aliases as load_ncaa_mhockey_group_aliases  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_mhockey_group_seasons as load_ncaa_mhockey_group_seasons  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_mhockey_groups as load_ncaa_mhockey_groups  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_mhockey_team_group_seasons as load_ncaa_mhockey_team_group_seasons  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_whockey_group_aliases as load_ncaa_whockey_group_aliases  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_whockey_group_seasons as load_ncaa_whockey_group_seasons  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_whockey_groups as load_ncaa_whockey_groups  # noqa: F401
+from sportsdataverse.nhl import load_ncaa_whockey_team_group_seasons as load_ncaa_whockey_team_group_seasons  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_info as load_nhl_game_info  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_rosters as load_nhl_game_rosters  # noqa: F401
 from sportsdataverse.nhl import load_nhl_games as load_nhl_games  # noqa: F401
@@ -618,6 +626,14 @@ __all__ = [
     "helper_nhl_team_items",
     "in_game_features",
     "key_check",
+    "load_ncaa_mhockey_group_aliases",
+    "load_ncaa_mhockey_group_seasons",
+    "load_ncaa_mhockey_groups",
+    "load_ncaa_mhockey_team_group_seasons",
+    "load_ncaa_whockey_group_aliases",
+    "load_ncaa_whockey_group_seasons",
+    "load_ncaa_whockey_groups",
+    "load_ncaa_whockey_team_group_seasons",
     "load_nhl_game_info",
     "load_nhl_game_rosters",
     "load_nhl_games",
