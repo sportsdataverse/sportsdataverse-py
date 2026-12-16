@@ -1,0 +1,30 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Tag release loader fixtures](#tag-release-loader-fixtures)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+# Tag release loader fixtures
+
+The first three rows of real published sportsdataverse-data release assets, downloaded 2026-12-15 from
+`https://github.com/sportsdataverse/sportsdataverse-data/releases/download/<tag>/<file>` and rewritten with
+`pl.read_parquet(f).head(3).write_parquet(...)`, so every column and dtype is the producer's own (before the
+loader's `id_int64` casts). Each file is `<tag>/<asset>`: the season-2026 asset (`*_2027` for the NBA tags, whose
+assets are keyed by the season's end year), the season `tools/codegen/schemas/loader_schemas.yaml` was captured
+from, or the tag's season-less file. `tests/release/test_tag_release_loaders.py` reads them. One exception to
+`head(3)`: `nfl_metric_curves/metric_curves_2026.parquet` holds the first league, team and player row, because the
+first three rows are league rows whose `team_id` is null and would not exercise the loader's `team_id` cast.
+
+| Tags | Producer |
+|---|---|
+| `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
+| `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_player_box` | nfl-data |
+| `espn_nfl_depthcharts`, `espn_mlb_depthcharts` | cfbfastR-cfb-data (`python/espn_depthcharts_daily_snapshot.py`) |
+| `nba_stats_*` | hoopR-nba-stats-data |
+| `wnba_stats_shot_quality` | wehoop-wnba-stats-data |
+| `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk` | sdv-reference-data |
+
+Refresh after a producer changes a schema: download the new asset, take `head(3)` again, and update
+`tools/codegen/schemas/loader_schemas.yaml` in the same change.

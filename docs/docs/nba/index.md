@@ -11,7 +11,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 126 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 69 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 76 | none |
 | [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 139 | none (curl_cffi chrome TLS impersonation) |
 | [NBA.com Inside the Game](#nba-com-inside-the-game) | `www.nba.com` | 3 | none (curl_cffi chrome TLS impersonation; blueprint pages' __NEXT_DATA__) |
 | [NBA Official Injury Report](#nba-official-injury-report) | `official.nba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
@@ -36,7 +36,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 58 |
+| [sportsdataverse-data releases](reference/loaders) | 65 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 11 |
 
 ## NBA Stats API {#nba-stats-api}

@@ -237,6 +237,7 @@ from sportsdataverse.wnba import load_wnba_stats_possessions as load_wnba_stats_
 from sportsdataverse.wnba import load_wnba_stats_rolling_windows as load_wnba_stats_rolling_windows  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_rosters as load_wnba_stats_rosters  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_schedules as load_wnba_stats_schedules  # noqa: F401
+from sportsdataverse.wnba import load_wnba_stats_shot_quality as load_wnba_stats_shot_quality  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_shots as load_wnba_stats_shots  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_standings as load_wnba_stats_standings  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_team_boxscores as load_wnba_stats_team_boxscores  # noqa: F401
@@ -555,6 +556,7 @@ __all__ = [
     "load_wnba_stats_rolling_windows",
     "load_wnba_stats_rosters",
     "load_wnba_stats_schedules",
+    "load_wnba_stats_shot_quality",
     "load_wnba_stats_shots",
     "load_wnba_stats_standings",
     "load_wnba_stats_team_boxscores",

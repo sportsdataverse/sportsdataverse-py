@@ -1,11 +1,11 @@
 ---
-title: "CFB dataset loaders — Team: group–aliases"
-sidebar_label: "Team: group–aliases"
-sidebar_position: 15
-description: "CFB dataset loaders — Team: group–aliases — function reference in sdv-py, the SportsDataverse Python package."
+title: "CFB dataset loaders — Team: group–opponent"
+sidebar_label: "Team: group–opponent"
+sidebar_position: 16
+description: "CFB dataset loaders — Team: group–opponent — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Team: group–aliases
+# CFB dataset loaders — Team: group–opponent
 
 ## load_cfb_team_group_seasons
 
@@ -62,4 +62,45 @@ One season-less file: every id and name another source (cbs, cfbd, fox, on3, spo
 
 ```python
 load_cfb_team_aliases()
+```
+
+## load_cfb_team_opponent_splits
+
+Release: [cfb_team_opponent_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_team_opponent_splits) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_team_opponent_splits/cfb_team_opponent_splits_{season}.parquet`
+
+:::caution[Coverage]
+One row per team per game (two rows per game): the team's offensive EPA per play, success rate, pass / rush splits and the final score, projected from cfbfastR-cfb-data's adv_team_gamelog and left-joined to adv_situational on (game_id, team_id) (derived.py). Every game is kept, FCS opponents, bowls and all-star games included; filter season_type or opponent_fbs for narrower views. Published 2004-2026; a season with no asset is skipped. epa_per_play, epa_per_pass and epa_per_rush carry two decimals in the published asset (checked on 2026).
+:::
+
+### Returns {#load_cfb_team_opponent_splits-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) of the game. |
+| `season_type` | Int64 | ESPN season type of the game: 2 regular season, 3 postseason; 4 is an all-star game (e.g. East-West Shrine), 5 the 2020-21 spring games. |
+| `week` | Int64 | ESPN week of the game; the postseason restarts at 1. |
+| `game_id` | Int64 | ESPN game id (Int64). |
+| `team_id` | Int64 | ESPN team id (Int64) of the team the row describes. |
+| `opponent_id` | Int64 | ESPN team id (Int64) of its opponent in the game. |
+| `opponent` | String | Opponent's display name (e.g. 'Utah Utes'). |
+| `is_home` | Boolean | True when the team was the listed home side (also at a neutral site). |
+| `points_for` | Int64 | The team's final score. |
+| `points_against` | Int64 | The opponent's final score. |
+| `plays` | Int64 | The team's offensive scrimmage plays in the game (adv_team_gamelog.scrimmage_plays), the plays epa_per_play averages over. |
+| `epa_per_play` | Float64 | The team's offensive EPA per scrimmage play in the game (adv_team_gamelog.EPA_per_play). |
+| `success_rate` | Float64 | The team's offensive EPA success rate in the game, 0-1 (adv_situational.EPA_success_rate); null when the game has no adv_situational row for the team. |
+| `pass_plays` | Int64 | The team's offensive pass plays in the game (adv_team_gamelog.passes), the plays epa_per_pass averages over. |
+| `rush_plays` | Int64 | The team's offensive rush plays in the game (adv_team_gamelog.rushes), the plays epa_per_rush averages over. |
+| `epa_per_pass` | Float64 | The team's offensive EPA per pass play in the game (adv_team_gamelog.EPA_passing_per_play). |
+| `epa_per_rush` | Float64 | The team's offensive EPA per rush play in the game (adv_team_gamelog.EPA_rushing_per_play). |
+| `success_rate_pass` | Float64 | The team's EPA success rate on pass plays, 0-1 (adv_situational.EPA_success_pass_rate); null when the game has no adv_situational row for the team. |
+| `success_rate_rush` | Float64 | The team's EPA success rate on rush plays, 0-1 (adv_situational.EPA_success_rush_rate); null when the game has no adv_situational row for the team. |
+| `is_conference_game` | Boolean | ESPN's conferenceCompetition flag (schedule master conference_competition): false for conference title games, bowls and the CFP; null before 2014, when ESPN did not set it. |
+| `neutral_site` | Boolean | True when the game was at a neutral site (is_home is then the listed home side). |
+| `opponent_fbs` | Boolean | True when the opponent was FBS that season (cfb_teams.is_fbs); null if ESPN lists no such team. |
+| `game_date` | Date | Kickoff's calendar day in US/Eastern. |
+| `win` | Boolean | points_for > points_against: true for a win, false for a loss; null when the game has no final score or ended tied. |
+
+```python
+load_cfb_team_opponent_splits(seasons=2026)
 ```

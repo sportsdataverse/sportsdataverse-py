@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Other: model_pbp–ngs"
 sidebar_label: "Other: model_pbp–ngs"
-sidebar_position: 7
+sidebar_position: 10
 description: "NFL dataset loaders — Other: model_pbp–ngs — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
