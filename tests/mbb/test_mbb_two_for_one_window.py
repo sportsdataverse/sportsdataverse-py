@@ -1,4 +1,4 @@
-"""Why college has no 2-for-1 flag: the calibration's possessions on a real game, and its committed curves.
+"""Why the NBA's 2-for-1 rule does not transfer to college: the calibration's possessions on a real game, and its committed curves.
 
 ``tools/models/ncaa_two_for_one_window.py`` builds possessions from the play-by-play release and runs the NBA
 floor and window rules on them. The real rows are ``tests/fixtures/bb_ncaa_pbp_canonical`` (stats.ncaa.org).
@@ -80,7 +80,7 @@ def test_possessions_match_a_walk(calib: ModuleType, name: str) -> None:
         assert (g["change_clock"], g["first_shot_clock"], g["extra_possession"]) == (w["change"], w["shot"], back)
 
 
-def test_college_floor_is_there_but_no_window(calib: ModuleType, curves: pl.DataFrame) -> None:
+def test_college_floor_is_there_but_the_rule_gives_no_window(calib: ModuleType, curves: pl.DataFrame) -> None:
     """The committed curves restate the result: a floor in every regime, and no bin with the NBA's 5-point hurry."""
     assert set(calib.REGIMES) == set(FLOORS)
     for (league, regime), (_, shot_clock, _) in calib.REGIMES.items():
@@ -91,6 +91,18 @@ def test_college_floor_is_there_but_no_window(calib: ModuleType, curves: pl.Data
         assert floor == FLOORS[league, regime]
         go = c.filter(pl.col("curve") == "go_by_change")
         assert calib.window_of(go, floor) is None
+
+
+def test_the_rule_is_uneven_across_leagues(curves: pl.DataFrame, calib: ModuleType) -> None:
+    """Limits of the result: the WNBA's own data gives one second, and recent men's seconds pass the near baseline."""
+    go = curves.filter(pl.col("curve") == "go_by_change")
+    by = {lg: go.filter((pl.col("league") == lg) & (pl.col("regime") == "24s")) for lg in ("nba", "wnba")}
+    assert calib.window_of(by["nba"], 27.0) == (34.0, 47.0)
+    assert calib.window_of(by["wnba"], 27.0) == (41.0, 42.0)
+    men = go.filter(
+        (pl.col("league") == "mens") & (pl.col("regime") == "30s_reset20") & pl.col("bin").is_between(37, 66)
+    )
+    assert men.filter(pl.col("excess_near") >= calib.EXCESS_MIN)["bin"].to_list() == [47.0, 49.0, 51.0]
 
 
 def test_the_window_rule_finds_the_nba_window(calib: ModuleType) -> None:

@@ -23,6 +23,7 @@ team-level correlations resample teams' whole seasons).
 * ``go_rate`` / ``go_rate_early`` and ``extra_went`` / ``extra_went_early``: today's rule and the rule
   that counts early ends as ``went``. ``net_diff*``: the summary's clock-matched went minus held under
   today's rule, the early-end rule, and with no-shot possessions out of both sides (``_shots_only``).
+  ``net_diff_split`` divides the early ends between the two choices at each second's own go rate.
 * ``rank_*``: the two rules' team orders within a season (Spearman, mean and largest move), on go rate
   and on the went extra-possession rate. ``rank_go_noise_move`` is the mean move from resampling each
   team's own games under today's rule: how far luck alone shifts a team.
@@ -35,17 +36,15 @@ team-level correlations resample teams' whole seasons).
 * ``tov_rate_ratio`` / ``trip_rate_ratio``: the window's early ends over the number expected at the ordinary
   rate for the seconds each possession was exposed (``n`` is that expected number; see :func:`expected`).
 * ``used_tov`` / ``used_went``: mean seconds used by an early turnover, and before a went's first shot.
-* ``team_corr_*``: across team-seasons, the early-end rate against the go rate among possessions that
-  did not end early. If early ends were mostly teams trying to go, teams that go more would have more.
+* ``team_corr_*``: across team-seasons, the go rate against the rate of all early ends, and of early turnovers.
 
-Result: they stay ``other``. Early ends are 18% of NBA window possessions (19% WNBA). For the seconds a
-possession was exposed, the window's early turnovers come at 1.5 times the ordinary rate in the NBA and 1.2 times
-in the WNBA: hurrying does cost some, but two thirds (NBA) to five sixths (WNBA) are what ordinary possessions
-lose anyway, nothing in a row says which is which, and teams that go more do not turn it over early more. Leaving
-them out treats them as splitting like the rest; counting them all as ``went`` would lift every go rate (NBA 0.68
-to 0.74, WNBA 0.51 to 0.61) and move a team 1.3 places on average, less than luck does (3.7; WNBA 1.2 against
-1.9). The cost of leaving them out is in ``net_went``, which then holds no possession that lost the ball before a
-shot: with them ``net_diff`` is 0.42, not 0.52 (WNBA 0.44, not 0.56).
+Result: they stay ``other``, because whether the team was going cannot be read from the row. (A turnover at the
+ordinary rate says nothing about it: two thirds of the NBA's ``went`` are what ordinary possessions do too.)
+Early ends are 18% of NBA window possessions (19% WNBA). Counting them as ``went`` would lift every go rate (NBA
+0.68 to 0.74, WNBA 0.51 to 0.61) and move a team 1.3 places on average, against 3.7 from luck; the WNBA's margin
+is thinner, 1.2 against 1.9. Leaving them out costs something: ``net_went`` then holds no possession that lost the
+ball before a shot, while ``net_held`` does. The gap ``net_diff``, 0.52 today (WNBA 0.56), is 0.48 (0.51) with
+no-shot possessions out of both sides, and 0.42 (0.44) with early ends in ``went``.
 """
 
 from __future__ import annotations
@@ -115,6 +114,7 @@ def season_frame(root: Path, league: str, season: int) -> pl.DataFrame:
 def game_boot(w: pl.DataFrame, num: pl.Expr, den: pl.Expr, seed: int = 0) -> tuple[float, float, float, int]:
     """``sum(num) / sum(den)`` with a whole-game bootstrap interval, and the denominator's count."""
     g = w.group_by("game_id").agg(num.cast(pl.Float64).sum().alias("a"), den.cast(pl.Float64).sum().alias("b"))
+    g = g.sort("game_id")  # the resamples draw games by position
     a, b = g["a"].to_numpy(), g["b"].to_numpy()
     if b.sum() == 0:
         return np.nan, np.nan, np.nan, 0
@@ -196,6 +196,38 @@ def relabel(d: pl.DataFrame, rule: str) -> pl.DataFrame:
             pl.when(held_no_shot).then(pl.lit("other")).otherwise(pl.col("two_for_one")).alias("two_for_one")
         )
     return d
+
+
+def split_diff(w: pl.DataFrame) -> tuple[float, float, float, int]:
+    """Went minus held with each change-clock bin's early ends divided between them at that bin's go rate.
+
+    Same bins and weights as ``two_for_one_summary``; the early ends enter at their mean, so nothing is drawn.
+    """
+    kind = pl.when(pl.col("group").is_in(EARLY)).then(pl.lit("early")).otherwise(pl.col("group"))
+    c = (
+        w.select("game_id", pl.col("change_clock").ceil().cast(pl.Int64).alias("b"), kind.alias("k"), "sequence_net")
+        .filter(pl.col("k").is_in(["went", "held", "early"]))
+        .group_by("game_id", "b", "k")
+        .agg(pl.col("sequence_net").sum().alias("s"), pl.len().alias("n"))
+        .sort("game_id", "b", "k")
+    )
+    games, bins = c["game_id"].unique().sort().to_list(), c["b"].unique().sort().to_list()
+    gi = {g: i for i, g in enumerate(games)}
+    at = {(b, k): i for i, (b, k) in enumerate((b, k) for b in bins for k in ("went", "held", "early"))}
+    total, count = np.zeros((len(games), len(at))), np.zeros((len(games), len(at)))
+    for g, b, k, s, n in c.iter_rows():
+        total[gi[g], at[b, k]], count[gi[g], at[b, k]] = s, n
+    draws = np.random.default_rng(0).multinomial(len(games), np.full(len(games), 1 / len(games)), N_BOOT)
+    weights = np.vstack([np.ones(len(games)), draws])
+    s, n = (m.reshape(len(weights), len(bins), 3) for m in (weights @ total, weights @ count))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        go = n[:, :, 0] / (n[:, :, 0] + n[:, :, 1])
+        mean = [(s[:, :, i] + p * s[:, :, 2]) / (n[:, :, i] + p * n[:, :, 2]) for i, p in ((0, go), (1, 1 - go))]
+        diff = mean[0] - mean[1]
+    size = np.where(np.isnan(diff), 0.0, n.sum(axis=2))
+    est = (np.nan_to_num(diff) * size).sum(axis=1) / size.sum(axis=1)
+    lo, hi = np.quantile(est[1:], [(1 - CI) / 2, (1 + CI) / 2])
+    return float(est[0]), lo, hi, int(count.sum())
 
 
 def team_rows(w: pl.DataFrame) -> pl.DataFrame:
@@ -307,6 +339,8 @@ def measures(d: pl.DataFrame, w: pl.DataFrame) -> list[tuple]:
         s = two_for_one_summary(relabel(d, rule), by=(), n_boot=N_BOOT, ci=CI)
         v = [s[c].item() for c in ("net_diff", "net_diff_lo", "net_diff_hi")]
         rows.append((f"net_diff_{rule}", s["n_went"].item() + s["n_held"].item(), *v))
+    est, lo, hi, n = split_diff(w)
+    rows.append(("net_diff_split", n, est, lo, hi))
     return rows
 
 
@@ -329,7 +363,9 @@ def league_rows(root: Path, league: str) -> list[tuple]:
     t = pl.concat(teams).filter(pl.col("season").is_in(list(POOL)))
     for y in ("early_rate", "tov_rate"):
         out.append((league, None, f"team_corr_go_{y}", *(lambda r: (r[3], r[0], r[1], r[2]))(corr_boot(t, "go", y))))
-    per = pl.concat([pl.DataFrame([{"season": s, **rank_rows(x)}]) for (s,), x in t.group_by(["season"])])
+    per = pl.concat(
+        [pl.DataFrame([{"season": s, **rank_rows(x)}]) for (s,), x in t.group_by(["season"], maintain_order=True)]
+    )
     out += [(league, None, k, t.height, float(per[k].mean()), None, None) for k in per.columns if k != "season"]
     moves = [v for s, v in noise if s in POOL]
     out.append((league, None, "rank_go_noise_move", t.height, float(np.mean(moves)), None, None))
