@@ -91,10 +91,16 @@ def test_the_cron_reports_a_missing_findings_file_as_not_run():
     for why in ("'is missing'", "'is empty'", "'is not a JSON array'", "`could not be parsed"):
         assert f"findings = notRun(ds, {why}" in cron
     assert "check: 'run_skipped', severity: 'warn'" in cron  # gated by GATED_WARN
-    # ...and a cancelled run validated nothing, so it neither opens nor closes the issue
-    assert "name: Aggregate findings and file drift issue" in cron
+    # ...it runs on a cancelled or timed-out job too, which then reports run_skipped, not clean
     step = cron.split("name: Aggregate findings and file drift issue", 1)[1].split("uses:", 1)[0]
-    assert "if: ${{ !cancelled() }}" in step
+    assert "if: always()" in step
+    # a failed download is a gated run_skipped for every dataset, never a clean `[]`
+    assert "echo '[]' > findings_" not in cron
+    for ds in ("cfb_model_pbp", "nfl_model_pbp", "nfl_espn_adv_team", "cfb_pbp"):
+        assert f'dataset: "{ds}", needs_judgment: true' in cron
+    # and the platform ingest never posts a truncated file as a completed run with 0 findings
+    ingest = cron.split("name: Ingest runs to platform", 1)[1]
+    assert """if ! jq -e 'type == "array"' "findings_${ds}.json" """ in ingest
 
 
 def test_main_rejects_an_empty_checks_value():

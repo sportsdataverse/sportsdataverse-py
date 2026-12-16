@@ -20,9 +20,10 @@ extra points). Before 2012 ESPN's player box lists about half the players
 Both rates are graded only over games the pbp carries, so the check also
 proves the population is whole:
   * ``games`` -- per season, the share of the games in ESPN's player box that
-    the pbp carries, against its own floor (``floors_games``). A dropped
-    season or dropped games fire here, and so does a season missing from the
-    downloaded box.
+    the pbp carries under that same season, against its own floor
+    (``floors_games``; a season with no floor yet is held to the lowest one).
+    A dropped season, dropped games, games filed under a null or wrong season,
+    and a season missing from the downloaded box fire here.
   * a floored era with no measured row (a null ``season`` / ``game_id``), a
     floored rate that measured nothing, an empty player box, or a missing
     required column each fire a WARN instead of reading as a clean run.
@@ -48,6 +49,7 @@ from pathlib import Path
 import polars as pl
 
 from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
+from tools.validation.checks.boxscore_parity import _games_floors
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
@@ -60,7 +62,10 @@ GAMES_KEY = "floors_games"
 
 #: Percentage points a season's carried share may fall below its floor, about 4
 #: games a season (as ``boxscore_parity.GAMES_TOLERANCE_PP``). ESPN's box is read
-#: fresh each run, so a boxed game the pbp release has not caught up to counts too.
+#: fresh each run, so a boxed game the pbp release lacks counts too. Both assets
+#: come out of the same cfb-data daily build of the same game JSON, so in an open
+#: season that gap means a failed pbp upload or ESPN games with no plays -- worth
+#: a WARN, not a reason to widen the band.
 GAMES_TOLERANCE_PP = 0.5
 
 #: Era buckets: pre-2007 text, the 2007-13 "Last, First" feed, the 2014-19
@@ -436,7 +441,7 @@ def measure(frame: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
     for key in ("game_id", "athlete_id"):
         if pbp.schema[key] != espn.schema[key]:
             raise JoinKeyError(f"{key}: pbp {pbp.schema[key]} vs ESPN {espn.schema[key]}")
-    games = frame.select("game_id", "season").unique(subset="game_id")
+    games = _pbp_games(frame)
     espn = espn.join(games, on="game_id", how="semi")  # judge only games the pbp carries
     rows = []
     for cat, stats in ESPN_STATS.items():
@@ -490,12 +495,14 @@ METRICS: dict[str, tuple[str, str]] = {
 def game_coverage(frame: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
     """Per season, the share of the games in ESPN's player box that the pbp carries.
 
-    :func:`measure` judges only games the pbp carries, so a season the pbp lost
-    would leave its era's rates untouched. This counts ESPN's games instead,
-    by the box's own ``season``.
+    :func:`measure` judges only games the pbp carries, and files each under the
+    pbp's ``season``, so a season the pbp lost or a game filed under a null or
+    wrong season would leave the era rates untouched. This counts ESPN's games
+    instead, by the box's own ``season``: a game is carried only when the pbp
+    has it under that same season (its first play's, as :func:`measure` takes it).
 
     Args:
-        frame: Play-by-play frame carrying ``game_id``.
+        frame: Play-by-play frame carrying ``game_id`` and ``season``.
         espn: ESPN player lines from :func:`espn_player_lines`.
 
     Returns:
@@ -516,16 +523,26 @@ def game_coverage(frame: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
     """
     if frame.schema["game_id"] != espn.schema["game_id"]:
         raise JoinKeyError(f"game_id: pbp {frame.schema['game_id']} vs ESPN {espn.schema['game_id']}")
-    carried = frame.select("game_id").drop_nulls().unique().with_columns(__carried=pl.lit(True))
+    carried = _pbp_games(frame).rename({"season": "pbp_season"})
     return (
         espn.filter(c("season").is_not_null())
         .select("game_id", "season")
-        .unique(subset="game_id")
+        .sort("game_id", "season")
+        .unique(subset="game_id", keep="first", maintain_order=True)
         .join(carried, on="game_id", how="left")
         .group_by("season")
-        .agg(n_espn=pl.len(), n_carried=c("__carried").fill_null(False).sum())
+        .agg(n_espn=pl.len(), n_carried=(c("pbp_season") == c("season")).fill_null(False).sum())
         .with_columns(games_pct=100.0 * c("n_carried") / c("n_espn"))
         .sort("season")
+    )
+
+
+def _pbp_games(frame: pl.DataFrame) -> pl.DataFrame:
+    """One ``(game_id, season)`` per pbp game: the season of its first play."""
+    return (
+        frame.filter(c("game_id").is_not_null())
+        .select("game_id", "season")
+        .unique(subset="game_id", keep="first", maintain_order=True)
     )
 
 
@@ -548,7 +565,8 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     Skips (returning an empty list) when the floors are absent. Once they
     exist, an incomplete population is reported rather than graded as clean:
     a missing required column, an empty ESPN player box, a season short of its
-    ``games`` floor or missing from the box, a floored era with no measured
+    ``games`` floor (a season with no floor yet is held to the lowest committed
+    one) or missing from the box, a floored era with no measured
     row, and a floored rate that measured nothing each fire a WARN.
 
     Args:
@@ -605,8 +623,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
 
     # Completeness first: the rates below are graded only over games the pbp carries.
     coverage = {row["season"]: row for row in game_coverage(frame, espn).to_dicts()}
-    for season_key, floor in sorted(snapshot.get(GAMES_KEY, {}).items()):
-        season = int(season_key)
+    for season, floor, note in _games_floors(snapshot, coverage):
         row = coverage.get(season)
         if row is None:
             findings.append(
@@ -625,8 +642,8 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                     dataset,
                     ctx,
                     f"{dataset} carries {row['games_pct']:.1f}% of the {season} games in ESPN's player box "
-                    f"({row['n_carried']:,} of {row['n_espn']:,}) vs floor {floor:.1f}% "
-                    f"(tolerance {games_tol}pp): games, or their keys, are missing",
+                    f"({row['n_carried']:,} of {row['n_espn']:,}) vs floor {floor:.1f}%{note} "
+                    f"(tolerance {games_tol}pp): games, their keys or their season are missing or mislabeled",
                     {"season": season, "metric": "games"},
                     expected=round(floor, 2),
                     actual=round(row["games_pct"], 2),

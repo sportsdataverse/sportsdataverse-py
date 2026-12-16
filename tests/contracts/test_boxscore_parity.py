@@ -122,7 +122,7 @@ def test_missing_required_columns_warn_instead_of_reading_clean(wired):
 
 
 def test_stat_absent_from_floors_is_not_invented(wired):
-    """A stat with no recorded floor must be ignored, not treated as floor 0."""
+    """A stat with no recorded floor must be ignored, not held to an invented one: completions sits at 50%."""
     wired(_oracle(2).with_columns(espn_interceptions=pl.lit(0)), {"interceptions": {"2024": 100.0}})
     frame = _plays([{"pass": True, "completion": True}, {"pass": True, "completion": False}])
     assert boxscore_parity.run("toy", frame, _ctx()) == []
@@ -210,6 +210,33 @@ def test_null_keys_fire_instead_of_reading_clean(wired, key):
     nulled = frame.with_columns(pl.lit(None, frame.schema[key]).alias(key))
     (f,) = boxscore_parity.run("toy", nulled, _ctx())
     assert f.locator == {"season": 2024, "metric": "missing"}
+
+
+@pytest.mark.parametrize("season", [None, 2023])
+def test_one_game_under_a_null_or_wrong_season_fires(wired, season):
+    """A game filed under a null season is graded nowhere, under the wrong one against another floor:
+    either way it is not the oracle's team-game, so the games floor fires (a January bowl filed a season late)."""
+    wired(_two_game_oracle(), {})
+    _write_floors({"floors": {"completions": {"2024": 100.0}}, "floors_games": {"2024": 100.0}})
+    frame = _plays([{"game_id": g, "pass": True, "completion": g == 1} for g in (1, 2)])  # game 2 regressed
+    (exact,) = boxscore_parity.run("toy", frame, _ctx())  # filed right, game 2's regression shows
+    assert exact.locator == {"stat": "completions", "season": 2024, "metric": "exact"}
+    moved = frame.with_columns(season=pl.when(pl.col("game_id") == 2).then(season).otherwise(pl.col("season")))
+    (f,) = boxscore_parity.run("toy", moved, _ctx())
+    assert f.locator == {"season": 2024, "metric": "games"} and f.actual == 50.0
+
+
+def test_a_season_with_no_games_floor_is_held_to_the_lowest(wired):
+    """A new season the floors predate is graded, not skipped: held to the lowest committed games floor."""
+    oracle = pl.concat([_two_game_oracle(), _two_game_oracle(2027).with_columns(game_id=pl.col("game_id") + 10)])
+    wired(oracle, {})
+    _write_floors({"floors": {"completions": {"2024": 100.0}}, "floors_games": {"2024": 80.0}})
+    frame = _plays([{"game_id": g, "pass": True, "completion": True} for g in (1, 2)])
+    (f,) = boxscore_parity.run("toy", frame, _ctx())
+    assert f.locator == {"season": 2027, "metric": "games"} and f.expected == 80.0
+    assert "no floor of its own yet" in f.message
+    both = pl.concat([frame, frame.with_columns(game_id=pl.col("game_id") + 10, season=pl.lit(2027, pl.Int64))])
+    assert boxscore_parity.run("toy", both, _ctx()) == []
 
 
 def test_null_keys_fire_the_games_floor(wired):

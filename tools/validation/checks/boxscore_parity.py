@@ -45,8 +45,9 @@ The rates are graded only over team-games that join the box, so the check also
 proves the population is whole (``--checks`` runs it without
 ``schema_contract``, so nothing else would notice):
   * ``games`` -- per season, the share of the oracle's team-games the pbp
-    joins, against its own floor (``floors_games``). Dropped games or a
-    dropped season fire here.
+    joins under that same season, against its own floor (``floors_games``;
+    a season with no floor yet is held to the lowest one). Dropped games, a
+    dropped season and games filed under a null or wrong season fire here.
   * a floored season with no measured row at all (a null ``season`` /
     ``game_id`` / ``pos_team_id``), a floored rate that measured nothing, or a
     missing required column each fire a WARN instead of reading as a clean run.
@@ -480,17 +481,24 @@ def measure(frame: pl.DataFrame, oracle: pl.DataFrame) -> pl.DataFrame:
 def game_coverage(frame: pl.DataFrame, oracle: pl.DataFrame) -> pl.DataFrame:
     """Per season, the share of the oracle's team-games that the pbp joins.
 
-    :func:`measure` grades only the team-games that join, so a season the pbp
-    lost, or whose keys went null, would leave its rates untouched. This counts
-    the join against the oracle instead, by the oracle's own ``season``.
+    :func:`measure` grades only the team-games that join, and grades each under
+    the pbp's ``season``, so a season the pbp lost, a game whose keys went null
+    or a game filed under the wrong season would leave the rates untouched.
+    This counts the join against the oracle instead, by the oracle's own
+    ``season``: a team-game is joined only when the pbp carries it under that
+    same season (its first play's, as :func:`aggregate` takes it).
 
     Args:
-        frame: Play-by-play frame carrying ``game_id`` and ``pos_team_id``.
+        frame: Play-by-play frame carrying ``game_id``, ``season`` and ``pos_team_id``.
         oracle: ESPN team box, one row per ``(game_id, team_id)``.
 
     Returns:
         One row per oracle season: ``season``, ``n_oracle``, ``n_joined`` and
         ``games_pct`` (100 * joined / oracle).
+
+    Raises:
+        JoinKeyError: If ``game_id`` differs in dtype between the two, or a
+            non-null ``pos_team_id`` does not survive the ``Int64`` cast.
 
     Example:
         Count the joined team-games per season::
@@ -503,17 +511,21 @@ def game_coverage(frame: pl.DataFrame, oracle: pl.DataFrame) -> pl.DataFrame:
             oracle = pl.read_parquet(boxscore_parity.oracle_path("cfb_pbp"))
             print(boxscore_parity.game_coverage(frame, oracle))
     """
+    if frame.schema["game_id"] != oracle.schema["game_id"]:
+        raise JoinKeyError(f"game_id: pbp {frame.schema['game_id']} vs oracle {oracle.schema['game_id']}")
     keys = (
         frame.filter(c("game_id").is_not_null() & c("pos_team_id").is_not_null())
-        .select("game_id", team_id=c("pos_team_id").cast(pl.Int64, strict=False))
-        .unique()
-        .with_columns(__joined=pl.lit(True))
+        .group_by("game_id", "pos_team_id")
+        .agg(pbp_season=c("season").first())
+        .with_columns(team_id=c("pos_team_id").cast(pl.Int64, strict=False))
     )
+    if (lost := int(keys.get_column("team_id").null_count())) > 0:
+        raise JoinKeyError(f"{lost} team key(s) did not survive the Int64 cast; refusing to count a subset")
     return (
         oracle.select("game_id", "team_id", "season")
-        .join(keys, on=["game_id", "team_id"], how="left")
+        .join(keys.select("game_id", "team_id", "pbp_season"), on=["game_id", "team_id"], how="left")
         .group_by("season")
-        .agg(n_oracle=pl.len(), n_joined=c("__joined").fill_null(False).sum())
+        .agg(n_oracle=pl.len(), n_joined=(c("pbp_season") == c("season")).fill_null(False).sum())
         .with_columns(games_pct=100.0 * c("n_joined") / c("n_oracle"))
         .sort("season")
     )
@@ -525,15 +537,34 @@ def _warn(dataset: str, ctx: CheckContext, message: str, locator: dict, **kw: ob
     )
 
 
+def _games_floors(snapshot: dict, coverage: dict) -> list[tuple[int, float, str]]:
+    """``(season, floor, note)`` to grade: every floored season, plus each measured season with no floor yet.
+
+    A season the floors predate (a new season in the data) is held to the lowest
+    committed floor until a ``--refresh`` records its own, so it is never
+    ungraded. No ``games`` floors at all (an older snapshot) grades nothing.
+    """
+    floors = {int(s): f for s, f in snapshot.get(GAMES_KEY, {}).items()}
+    if not floors:
+        return []
+    lowest = min(floors.values())
+    seasons = set(floors) | {s for s in coverage if s is not None}
+    return [
+        (s, floors[s], "") if s in floors else (s, lowest, " (no floor of its own yet: the lowest committed one)")
+        for s in sorted(seasons)
+    ]
+
+
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Report seasons whose box-score parity regressed below its measured floor.
 
     Skips (returning an empty list) when the committed oracle or floor snapshot
-    is absent -- a check that aborts the run is worse than one that reports
-    nothing. Once floors exist, an incomplete population is reported rather
-    than graded as clean: a missing required column, a season short of its
-    ``games`` floor, a floored season with no measured row, and a floored rate
-    that measured nothing each fire a WARN.
+    is absent or the snapshot carries no floor -- a check that aborts the run
+    is worse than one that reports nothing. Once floors exist, an incomplete
+    population is reported rather than graded as clean: a missing required
+    column, a season short of its ``games`` floor (a season with no floor yet
+    is held to the lowest committed one), a floored season with no measured
+    row, and a floored rate that measured nothing each fire a WARN.
 
     Args:
         dataset: Registered dataset name.
@@ -588,8 +619,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     # Completeness first: the rates below are graded only over what joined.
     coverage = {row["season"]: row for row in game_coverage(frame, oracle).to_dicts()}
     short: set[int] = set()
-    for season_key, floor in sorted(snapshot.get(GAMES_KEY, {}).items()):
-        season = int(season_key)
+    for season, floor, note in _games_floors(snapshot, coverage):
         row = coverage.get(season, {"games_pct": 0.0, "n_joined": 0, "n_oracle": 0})
         if row["games_pct"] >= floor - games_tol:
             continue
@@ -599,8 +629,8 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                 dataset,
                 ctx,
                 f"{dataset} joins {row['games_pct']:.1f}% of ESPN's {season} team-games "
-                f"({row['n_joined']:,} of {row['n_oracle']:,}) vs floor {floor:.1f}% "
-                f"(tolerance {games_tol}pp): games, or their keys, are missing",
+                f"({row['n_joined']:,} of {row['n_oracle']:,}) vs floor {floor:.1f}%{note} "
+                f"(tolerance {games_tol}pp): games, their keys or their season are missing or mislabeled",
                 {"season": season, "metric": "games"},
                 expected=round(floor, 2),
                 actual=round(row["games_pct"], 2),
@@ -692,13 +722,12 @@ def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> i
             if row[col] is not None:
                 floors.setdefault(row["stat"], {})[str(row["season"])] = round(row[col], 2)
         payload[key] = floors
-    payload[GAMES_KEY] = {str(r["season"]): round(r["games_pct"], 2) for r in game_coverage(frame, oracle).to_dicts()}
+    games = {str(r["season"]): round(r["games_pct"], 2) for r in game_coverage(frame, oracle).to_dicts()}
+    payload[GAMES_KEY] = games
     if rc := write_guarded(floor_path(dataset), payload, lower_is_worse, accept_worse=accept_worse):
         return rc
     n = sum(len(v) for key, _ in METRICS.values() for v in payload[key].values())  # type: ignore[union-attr]
-    print(
-        f"wrote {floor_path(dataset)}: {n} (stat, season, metric) floors, {len(payload[GAMES_KEY])} season games floors"
-    )  # type: ignore[arg-type]
+    print(f"wrote {floor_path(dataset)}: {n} (stat, season, metric) floors, {len(games)} season games floors")
     return 0
 
 

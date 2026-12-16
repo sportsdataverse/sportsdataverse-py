@@ -169,6 +169,32 @@ def test_dropped_games_fire_the_games_floor(wired):
     assert bpp.run("toy", _carries(1), _ctx(thresholds={"boxscore_parity_games_tolerance_pp": 60.0})) == []
 
 
+@pytest.mark.parametrize("season", [None, 2021])
+def test_one_game_under_a_null_or_wrong_season_fires(wired, season):
+    """A game filed under a null or wrong season leaves its era's rates untouched; the games floor catches it."""
+    wired(_box([{**_CARRY, "game_id": g} for g in (1, 2)]), {**_ERA_FLOORS, "floors_games": {"2018": 100.0}})
+    frame = _plays(
+        [{"game_id": 1, "rush": True, "rusher_player_id": 7, "yds_rushed": 12}]
+        + [{"game_id": 2, "rush": True, "rusher_player_id": 7, "yds_rushed": 5}]  # game 2 regressed
+    )
+    (exact,) = bpp.run("toy", frame, _ctx())
+    assert exact.locator["metric"] == "exact"
+    moved = frame.with_columns(season=pl.when(pl.col("game_id") == 2).then(season).otherwise(pl.col("season")))
+    (f,) = bpp.run("toy", moved, _ctx())
+    assert f.locator == {"season": 2018, "metric": "games"} and f.actual == 50.0
+
+
+def test_a_season_with_no_games_floor_is_held_to_the_lowest(wired):
+    """ESPN's box gains a season the floors predate and the pbp lacks it: graded against the lowest floor."""
+    wired(_box([_CARRY]), {**_ERA_FLOORS, "floors_games": {"2018": 90.0}})
+    _box([{**_CARRY, "game_id": 9, "season": 2019}]).write_parquet(
+        bpp.espn_box_glob().replace("player_box_*", "player_box_2019")
+    )
+    (f,) = bpp.run("toy", _carries(1), _ctx())
+    assert f.locator == {"season": 2019, "metric": "games"} and f.expected == 90.0
+    assert "no floor of its own yet" in f.message
+
+
 def test_a_season_missing_from_the_box_fires(wired):
     """A partial player-box download (one season's file absent) must not read as clean."""
     wired(_box([_CARRY]), {**_ERA_FLOORS, "floors_games": {"2017": 100.0, "2018": 100.0}})
