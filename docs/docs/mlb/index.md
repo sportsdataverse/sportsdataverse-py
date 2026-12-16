@@ -10,7 +10,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 125 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 37 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 40 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 79 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 1 | none |
@@ -32,7 +32,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 37 |
+| [sportsdataverse-data releases](reference/loaders) | 40 |
 
 ## MLB Stats API {#mlb-stats-api}
 
@@ -120,7 +120,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`pitcher_appearance_trends`](reference/additional/analytics#pitcher_appearance_trends)
 - [`predict_sb_success`](reference/additional/analytics#predict_sb_success)
 - [`sb_attempts_from_pitches`](reference/additional/analytics#sb_attempts_from_pitches)
-- [`sb_success_surface`](reference/additional/analytics#sb_success_surface)
+- [`sb_success_surface`](reference/additional/analytics-2#sb_success_surface)
 - [`siera_like`](reference/additional/analytics-2#siera_like)
 - [`tto_penalty_table`](reference/additional/analytics-2#tto_penalty_table)
 - [`x_era`](reference/additional/analytics-2#x_era)

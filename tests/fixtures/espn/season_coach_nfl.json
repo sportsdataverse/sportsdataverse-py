@@ -1,0 +1,32 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches/4872749?lang=en&region=us",
+ "id": "4872749",
+ "uid": "s:20~l:28~co:4872749",
+ "firstName": "Mike",
+ "lastName": "LaFleur",
+ "person": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/coaches/4872749?lang=en&region=us"
+ },
+ "team": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/22?lang=en&region=us"
+ },
+ "experience": 0,
+ "records": [
+  {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/22?lang=en&region=us"
+   },
+   "record": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/types/2/coaches/4872749/record?lang=en&region=us"
+   }
+  },
+  {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/22?lang=en&region=us"
+   },
+   "record": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/types/3/coaches/4872749/record?lang=en&region=us"
+   }
+  }
+ ]
+}

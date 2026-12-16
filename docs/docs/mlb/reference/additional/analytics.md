@@ -1,10 +1,10 @@
 ---
-title: "MLB — additional Python functions — Analytics: add_sequence–sb_success"
-sidebar_label: "Analytics: add_sequence–sb_success"
+title: "MLB — additional Python functions — Analytics: add_sequence–sb_attempts"
+sidebar_label: "Analytics: add_sequence–sb_attempts"
 sidebar_position: 8
-description: "MLB — additional Python functions — Analytics: add_sequence–sb_success — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Analytics: add_sequence–sb_attempts — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Analytics: add_sequence–sb_success
+# MLB — additional Python functions — Analytics: add_sequence–sb_attempts
 
 ### add_sequence_features {#add_sequence_features}
 
@@ -356,15 +356,16 @@ model = fit_zone_model(pitches)
 Per-runner baserunning runs from extra-bases-taken above expected.
 
 Expected extra-base probability is an empirical rate by `(opp_type,
-speed_bin)`; `baserunning_runs = extra_bases_above_expected *
-RUN_VALUES["extra_base"]`.
+speed_bin)`, fitted on the same `events` (each runner's own plays included); a runner who is not
+on the sprint-speed board has no speed bin and is scored against a flat 0.5.
+`baserunning_runs = extra_bases_above_expected * RUN_VALUES["extra_base"]`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `events` | `DataFrame` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function -- there is no Savant baserunning leaderboard oracle for MiLB. |
-| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame with `runner_id` (Utf8) and `sprint_speed`. |
+| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). An empty frame raises. |
 | `speed_bin` | `float` | `1.0` | Bin width (ft/sec) for the sprint-speed bucket. Defaults to `1.0`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -372,7 +373,12 @@ RUN_VALUES["extra_base"]`.
 
 one row per runner. | Column | Type | Description | |---|---|---| | runner_id | Utf8 | Runner MLBAM id | | opportunities | Int64 | Advancement opportunities faced | | extra_bases_above_expected | Float64 | Sum of (took_extra - expected rate) | | baserunning_runs | Float64 | extra_bases_above_expected x RUN_VALUES["extra_base"] |
 
-No returns table is published for this function: no capture: it raises ColumnNotFoundError (runner_id) on its documented sprint-speed input, which carries player_id.
+| col_name | type | description |
+|---|---|---|
+| `runner_id` | String | MLBAM id of the runner, as text (e.g., "660271"), read from the pitches' on_1b, on_2b and on_3b columns; runners missing from the sprint-speed board still appear. |
+| `opportunities` | Int64 | Number of advancement chances the runner had in the input pitches: on first or second when the batter singled, or on third on a field_out or sac_fly. |
+| `extra_bases_above_expected` | Float64 | Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate for that opportunity type and sprint-speed bin, fitted on the same pitches; a runner not on the sprint-speed board is scored against 0.5. |
+| `baserunning_runs` | Float64 | Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"], 0.22 runs), in runs; higher is better. |
 
 **Example**
 
@@ -664,6 +670,7 @@ How the winner won it, for one or many MLB games: edges in runs, the moment, inn
 | `periods_agree` | Boolean | True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose plays end on another score. |
 | `n_periods` | Int64 | Periods played, overtimes included. |
 | `overtime` | Boolean | True when the game went past regulation. |
+| `pbp_partial` | Boolean | True when the game is told on plays that stop short of its final (college football given the schedule's finals), so the final is the schedule's and the other frames cover only the plays there are; false otherwise. |
 
 `edges`:
 
@@ -1235,43 +1242,4 @@ one row per attempt. | Column | Type | Description | |---|---|---| | game_date |
 ```python
 from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_pitches
 sb_attempts = sb_attempts_from_pitches(pitches)
-```
-
-### sb_success_surface {#sb_success_surface}
-
-`sb_success_surface(sb_attempts: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", poptime: "'pl.DataFrame'", *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0) -> "'pl.DataFrame'"`
-
-Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`.
-
-Rate per bin is Laplace-smoothed: `(successes + alpha) / (n + 2 * alpha)`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `sb_attempts` | `DataFrame` |  | One row per attempt (`runner_id`, `catcher_id`, `base`, `outcome`). |
-| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame with `runner_id` (Utf8) and `sprint_speed`. |
-| `poptime` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_poptime` frame with `catcher_id` (Utf8) and the pop-time column named by `pop_col`. |
-| `speed_bin` | `float` | `0.5` | Bin width (ft/sec) for sprint speed. Defaults to `0.5`. |
-| `pop_bin` | `float` | `0.05` | Bin width (seconds) for pop time. Defaults to `0.05`. |
-| `pop_col` | `str` | `'pop_2b_sba'` | Name of the pop-time column in `poptime`. Defaults to `"pop_2b_sba"`. |
-| `alpha` | `float` | `2.0` | Laplace smoothing strength. Defaults to `2.0`. |
-
-**Returns**
-
-one row per observed `(speed_b, pop_b, base)`. | Column | Type | Description | |---|---|---| | speed_b | Int64 | Sprint-speed bin index | | pop_b | Int64 | Pop-time bin index | | base | Utf8 | Attempted base | | p_success | Float64 | Laplace-smoothed empirical success probability | | n | Int64 | Attempts observed in this bin |
-
-| col_name | type | description |
-|---|---|---|
-| `speed_b` | Int64 |  |
-| `pop_b` | Int64 |  |
-| `base` | String |  |
-| `p_success` | Float64 |  |
-| `n` | Int64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mlb.mlb_stolen_base import sb_success_surface
-surface = sb_success_surface(sb_attempts, sprint_speed, poptime)
 ```

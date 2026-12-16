@@ -142,7 +142,7 @@ Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/statistics[/{stat_type}]`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/4239/statistics](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/4239/statistics)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/3735/statistics](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/3735/statistics)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -177,7 +177,7 @@ Athlete career stats.
 ### Example {#espn_nhl_player_career_stats-example}
 
 ```python
-espn_nhl_player_career_stats(athlete_id='4239')
+espn_nhl_player_career_stats(athlete_id='3735')
 ```
 
 ## espn_nhl_player_statisticslog

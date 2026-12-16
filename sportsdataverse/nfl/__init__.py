@@ -62,6 +62,8 @@ from sportsdataverse.nfl.sleeper_parsers import *  # noqa: F401,F403
 # preserves the cross-sport disambiguation for users importing the umbrella
 # package while still giving nflreadpy parity within the NFL submodule.
 from sportsdataverse.nfl.nfl_loaders import *
+from sportsdataverse.nfl.nfl_tag_loaders import *
+from sportsdataverse.nfl.nfl_adv_loaders import *
 from sportsdataverse.nfl.nfl_loaders import load_nfl_combine as load_combine
 from sportsdataverse.nfl.nfl_loaders import load_nfl_contracts as load_contracts
 from sportsdataverse.nfl.nfl_loaders import load_nfl_depth_charts as load_depth_charts

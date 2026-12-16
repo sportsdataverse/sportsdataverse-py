@@ -1,0 +1,861 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "nflGames": [
+     {
+      "gameId": "nfl.g.20261210017",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayName": "Minnesota @ New England",
+      "league": {
+       "name": "National Football League",
+       "fullName": "nfl",
+       "displayShort": "NFL",
+       "shortName": "NFL",
+       "sport": {
+        "name": "Football"
+       }
+      },
+      "startDate": "2026-12-10-06:00",
+      "startTime": "2026-12-10T19:15:00-06:00",
+      "awayTeamId": "nfl.t.16",
+      "awayTeam": {
+       "fullName": "Minnesota Vikings",
+       "teamId": "nfl.t.16",
+       "primaryColor": "4F2683",
+       "secondaryColor": "FFC62F",
+       "displayName": "Minnesota",
+       "abbreviation": "MIN",
+       "location": "Minnesota",
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "homeTeamId": "nfl.t.17",
+      "homeTeam": {
+       "fullName": "New England Patriots",
+       "teamId": "nfl.t.17",
+       "primaryColor": "002244",
+       "secondaryColor": "c60c30",
+       "displayName": "New England",
+       "abbreviation": "NE",
+       "location": "New England",
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "awayScore": 10,
+      "homeScore": 9,
+      "season": 2026,
+      "seasonPhase": "REGULAR_SEASON",
+      "tournamentId": null,
+      "winningTeamId": "nfl.t.16",
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-4.5, O/U 39.5",
+       "favoriteId": "nfl.t.16",
+       "underdogTeamPredictedScore": 17.5,
+       "favoriteTeamPredictedScore": 22.0
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-11T01:15:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954905,
+          "americanOdds": 190,
+          "decimalOdds": "2.900",
+          "name": "New England",
+          "shortName": "+190",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "New England",
+            "abbreviation": "NE",
+            "teamId": "nfl.t.17",
+            "fullName": "New England Patriots"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.17"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "16.13"
+         },
+         {
+          "id": 787954906,
+          "americanOdds": -233,
+          "decimalOdds": "1.430",
+          "name": "Minnesota",
+          "shortName": "-233",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Minnesota",
+            "abbreviation": "MIN",
+            "teamId": "nfl.t.16",
+            "fullName": "Minnesota Vikings"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.16"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "83.87"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463755
+       },
+       {
+        "baseCategory": "SPREAD",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Spread",
+        "closeTime": "2026-12-11T01:15:00Z",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954907,
+          "americanOdds": -105,
+          "decimalOdds": "1.950",
+          "name": "New England +4.5",
+          "shortName": "+4.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "New England",
+            "abbreviation": "NE",
+            "teamId": "nfl.t.17",
+            "fullName": "New England Patriots"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.17"
+          ],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "4.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "40.03"
+         },
+         {
+          "id": 787954908,
+          "americanOdds": -105,
+          "decimalOdds": "1.950",
+          "name": "Minnesota -4.5",
+          "shortName": "-4.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Minnesota",
+            "abbreviation": "MIN",
+            "teamId": "nfl.t.16",
+            "fullName": "Minnesota Vikings"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.16"
+          ],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "-4.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "59.97"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463756
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-11T01:15:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816822850,
+          "americanOdds": -149,
+          "decimalOdds": "1.671",
+          "name": "Minnesota",
+          "shortName": "-149",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Minnesota",
+            "abbreviation": "MIN",
+            "teamId": "nfl.t.16",
+            "fullName": "Minnesota Vikings"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.16"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816822851,
+          "americanOdds": 103,
+          "decimalOdds": "2.030",
+          "name": "New England",
+          "shortName": "+103",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "New England",
+            "abbreviation": "NE",
+            "teamId": "nfl.t.17",
+            "fullName": "New England Patriots"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.17"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270794971
+       },
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "LIVE",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-11T01:15:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816822852,
+          "americanOdds": -149,
+          "decimalOdds": "1.671",
+          "name": "Over 21.5",
+          "shortName": "O 21.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "21.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816822853,
+          "americanOdds": 114,
+          "decimalOdds": "2.140",
+          "name": "Under 21.5",
+          "shortName": "U 21.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "21.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270794972
+       },
+       {
+        "baseCategory": "SPREAD",
+        "eventState": "LIVE",
+        "name": "Game Matchup Spread",
+        "closeTime": "2026-12-11T01:15:00Z",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816822854,
+          "americanOdds": 626,
+          "decimalOdds": "7.260",
+          "name": "Minnesota -1.5",
+          "shortName": "-1.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Minnesota",
+            "abbreviation": "MIN",
+            "teamId": "nfl.t.16",
+            "fullName": "Minnesota Vikings"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.16"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "-1.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816822855,
+          "americanOdds": -1077,
+          "decimalOdds": "1.093",
+          "name": "New England +1.5",
+          "shortName": "+1.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "New England",
+            "abbreviation": "NE",
+            "teamId": "nfl.t.17",
+            "fullName": "New England Patriots"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.17"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "1.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270794973
+       },
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-11T01:15:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954903,
+          "americanOdds": -110,
+          "decimalOdds": "1.909",
+          "name": "Over 39.5",
+          "shortName": "O 39.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "39.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": "69.68"
+         },
+         {
+          "id": 787954904,
+          "americanOdds": -109,
+          "decimalOdds": "1.917",
+          "name": "Under 39.5",
+          "shortName": "U 39.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "39.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": "30.32"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463754
+       }
+      ]
+     },
+     {
+      "gameId": "nfl.g.20261213004",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayName": "Kansas City @ Cincinnati",
+      "league": {
+       "name": "National Football League",
+       "fullName": "nfl",
+       "displayShort": "NFL",
+       "shortName": "NFL",
+       "sport": {
+        "name": "Football"
+       }
+      },
+      "startDate": "2026-12-13-06:00",
+      "startTime": "2026-12-13T12:00:00-06:00",
+      "awayTeamId": "nfl.t.12",
+      "awayTeam": {
+       "fullName": "Kansas City Chiefs",
+       "teamId": "nfl.t.12",
+       "primaryColor": "e31837",
+       "secondaryColor": "ffb612",
+       "displayName": "Kansas City",
+       "abbreviation": "KC",
+       "location": "Kansas City",
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "homeTeamId": "nfl.t.4",
+      "homeTeam": {
+       "fullName": "Cincinnati Bengals",
+       "teamId": "nfl.t.4",
+       "primaryColor": "fb4f14",
+       "secondaryColor": "000000",
+       "displayName": "Cincinnati",
+       "abbreviation": "CIN",
+       "location": "Cincinnati",
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "awayScore": 20,
+      "homeScore": 30,
+      "season": 2026,
+      "seasonPhase": "REGULAR_SEASON",
+      "tournamentId": null,
+      "winningTeamId": "nfl.t.4",
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-1.5, O/U 49.5",
+       "favoriteId": "nfl.t.12",
+       "underdogTeamPredictedScore": 24.0,
+       "favoriteTeamPredictedScore": 25.5
+      },
+      "bets": [
+       {
+        "baseCategory": "SPREAD",
+        "eventState": "LIVE",
+        "name": "Game Matchup Spread",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 817333526,
+          "americanOdds": -387,
+          "decimalOdds": "1.258",
+          "name": "Cincinnati -2.5",
+          "shortName": "-2.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Cincinnati",
+            "abbreviation": "CIN",
+            "teamId": "nfl.t.4",
+            "fullName": "Cincinnati Bengals"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.4"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "-2.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": null
+         },
+         {
+          "id": 817333527,
+          "americanOdds": 275,
+          "decimalOdds": "3.750",
+          "name": "Kansas City +2.5",
+          "shortName": "+2.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Kansas City",
+            "abbreviation": "KC",
+            "teamId": "nfl.t.12",
+            "fullName": "Kansas City Chiefs"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.12"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "2.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271045208
+       },
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "LIVE",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 817333524,
+          "americanOdds": 258,
+          "decimalOdds": "3.580",
+          "name": "Over 47",
+          "shortName": "O 47",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "47",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": null
+         },
+         {
+          "id": 817333525,
+          "americanOdds": -340,
+          "decimalOdds": "1.294",
+          "name": "Under 47",
+          "shortName": "U 47",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "47",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271045207
+       },
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954945,
+          "americanOdds": -108,
+          "decimalOdds": "1.930",
+          "name": "Over 49.5",
+          "shortName": "O 49.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "49.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": "60.45"
+         },
+         {
+          "id": 787954946,
+          "americanOdds": -110,
+          "decimalOdds": "1.900",
+          "name": "Under 49.5",
+          "shortName": "U 49.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "49.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": "39.55"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463775
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954947,
+          "americanOdds": 108,
+          "decimalOdds": "2.080",
+          "name": "Cincinnati",
+          "shortName": "+108",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Cincinnati",
+            "abbreviation": "CIN",
+            "teamId": "nfl.t.4",
+            "fullName": "Cincinnati Bengals"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.4"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "17.24"
+         },
+         {
+          "id": 787954948,
+          "americanOdds": -130,
+          "decimalOdds": "1.780",
+          "name": "Kansas City",
+          "shortName": "-130",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Kansas City",
+            "abbreviation": "KC",
+            "teamId": "nfl.t.12",
+            "fullName": "Kansas City Chiefs"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.12"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "82.76"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463776
+       },
+       {
+        "baseCategory": "SPREAD",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Spread",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954949,
+          "americanOdds": -108,
+          "decimalOdds": "1.930",
+          "name": "Cincinnati +1.5",
+          "shortName": "+1.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Cincinnati",
+            "abbreviation": "CIN",
+            "teamId": "nfl.t.4",
+            "fullName": "Cincinnati Bengals"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.4"
+          ],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "1.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "40.74"
+         },
+         {
+          "id": 787954950,
+          "americanOdds": -110,
+          "decimalOdds": "1.900",
+          "name": "Kansas City -1.5",
+          "shortName": "-1.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Kansas City",
+            "abbreviation": "KC",
+            "teamId": "nfl.t.12",
+            "fullName": "Kansas City Chiefs"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.12"
+          ],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "-1.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "59.26"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463777
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 817333522,
+          "americanOdds": -781,
+          "decimalOdds": "1.128",
+          "name": "Cincinnati",
+          "shortName": "-781",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Cincinnati",
+            "abbreviation": "CIN",
+            "teamId": "nfl.t.4",
+            "fullName": "Cincinnati Bengals"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.4"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 817333523,
+          "americanOdds": 1868,
+          "decimalOdds": "19.680",
+          "name": "Kansas City",
+          "shortName": "+1868",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Kansas City",
+            "abbreviation": "KC",
+            "teamId": "nfl.t.12",
+            "fullName": "Kansas City Chiefs"
+           }
+          ],
+          "teamIds": [
+           "nfl.t.12"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271045206
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -1,11 +1,61 @@
 ---
-title: "NHL — ESPN core API (v2) — Game: status–official"
-sidebar_label: "Game: status–official"
+title: "NHL — ESPN core API (v2) — Game: situation–official"
+sidebar_label: "Game: situation–official"
 sidebar_position: 2
-description: "NHL — ESPN core API (v2) — Game: status–official — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — ESPN core API (v2) — Game: situation–official — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NHL — ESPN core API (v2) — Game: status–official
+# NHL — ESPN core API (v2) — Game: situation–official
+
+## espn_nhl_game_situation
+
+Event situation.
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/situation`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/situation](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/situation)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
+| `cid` | `cid` |  |  | `Y` | cid path parameter. |
+
+### Returns {#espn_nhl_game_situation-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | URL of the ESPN Core API event situation resource for this game, which holds the live foul, timeout and last-play state. |
+| `away_fouls_bonus_state` | String | Foul bonus status of the away team in the current period (e.g., "DOUBLE"). |
+| `away_fouls_fouls_to_give` | Int64 | Number of team fouls the away team can still commit in the current period before the opponent is awarded bonus free throws. |
+| `away_fouls_team_fouls` | Int64 | Total team fouls committed by the away team over the game so far. |
+| `away_fouls_team_fouls_current` | Int64 | Team fouls committed by the away team in the current period. |
+| `away_timeouts_timeouts_current` | Int64 | Away team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
+| `away_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the away team has remaining in the current period. |
+| `home_fouls_bonus_state` | String | Foul bonus status of the home team in the current period (e.g., "DOUBLE"). |
+| `home_fouls_fouls_to_give` | Int64 | Number of team fouls the home team can still commit in the current period before the opponent is awarded bonus free throws. |
+| `home_fouls_team_fouls` | Int64 | Total team fouls committed by the home team over the game so far. |
+| `home_fouls_team_fouls_current` | Int64 | Team fouls committed by the home team in the current period. |
+| `home_timeouts_timeouts_current` | Int64 | Home team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
+| `home_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the home team has remaining in the current period. |
+| `last_play_$ref` | String | URL of the ESPN Core API play resource for the most recent play in the game. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_nhl_game_situation-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_nhl_game_situation-example}
+
+```python
+espn_nhl_game_situation(event_id='401584793')
+```
 
 ## espn_nhl_game_status
 

@@ -45,3 +45,71 @@ def test_baserunning_pipeline_wires_on_real_capture():
 
     j = mine.join(sav.select("runner_id", "runner_runs_tot"), on="runner_id", how="inner")
     assert j.height >= 20, f"join produced only {j.height} runners against the real leaderboard"
+
+
+def test_baserunning_takes_the_leaderboard_frame_as_returned():
+    """The documented input is the sprint-speed leaderboard itself, keyed by ``player_id``.
+
+    Before the fix this raised ColumnNotFoundError (runner_id). The leaderboard as captured (text
+    ``player_id``), as the wrapper returns it (Int64) and with a hand-built ``runner_id`` must give the
+    same answer.
+    """
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    expected = mlb_baserunning_value(
+        pitches, board.with_columns(pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id"))
+    )
+    as_text = mlb_baserunning_value(pitches, board)
+    as_int = mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Int64)))
+    assert expected.height > 0
+    assert as_text.equals(expected) and as_int.equals(expected)
+    assert not as_int["runner_id"].str.contains(r"\.").any(), "ids must not be float strings"
+
+
+def test_baserunning_rejects_float_ids():
+    import pytest
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    with pytest.raises(ValueError, match="ids must be integers or text"):
+        mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Float64)))
+
+
+def test_baserunning_normalizes_text_ids_and_guards_the_board():
+    """A padded or spaced text id must still meet the pitches' runner id; duplicates and no-match raise."""
+    import pytest
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    expected = mlb_baserunning_value(pitches, board)
+    padded = board.with_columns((" 0" + pl.col("player_id") + " ").alias("player_id"))
+    assert mlb_baserunning_value(pitches, padded).equals(expected)
+    with pytest.raises(ValueError, match="more than once"):
+        mlb_baserunning_value(pitches, pl.concat([board, board]))
+    with pytest.raises(ValueError, match="not whole numbers"):
+        mlb_baserunning_value(pitches, board.with_columns(pl.lit("x1").alias("player_id")))
+    nobody = board.with_columns(("9" + pl.col("player_id")).alias("player_id"))
+    with pytest.raises(ValueError, match="no runner in the pitches"):
+        mlb_baserunning_value(pitches, nobody)
+
+
+def test_baserunning_output_is_sorted_with_a_runner_id_tiebreak():
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    out = mlb_baserunning_value(pitches, pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet"))
+    assert out.equals(out.sort(["baserunning_runs", "runner_id"], descending=[True, False]))
+
+
+def test_baserunning_board_edge_cases():
+    """Round-2 review: empty board, null ids, fractional Decimal ids and a pandas board."""
+    import pytest
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    expected = mlb_baserunning_value(pitches, board)
+    with pytest.raises(ValueError, match="sprint_speed is empty"):
+        mlb_baserunning_value(pitches, board.head(0))
+    with_nulls = pl.concat([board, board.head(2).with_columns(pl.lit(None, dtype=pl.String).alias("player_id"))])
+    assert mlb_baserunning_value(pitches, with_nulls).equals(expected)  # null ids dropped, not "duplicates"
+    with pytest.raises(ValueError, match="ids must be integers or text"):
+        mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Int64).cast(pl.Decimal(12, 1))))
+    assert mlb_baserunning_value(pitches, board.to_pandas()).equals(expected)

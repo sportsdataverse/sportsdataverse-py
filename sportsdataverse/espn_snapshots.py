@@ -20,7 +20,7 @@ so a full multi-league snapshot is one request per league per day.
 
 The team ``depthcharts`` endpoint is the module's second surface and has the same
 character -- current state, no history -- but is priced per team rather than per
-league (NFL 32, NBA 30, MLB 30). ESPN publishes no depth chart at all for NHL,
+league (NFL 32, NBA 30, MLB 30, NHL 32). ESPN publishes no depth chart at all for the
 WNBA or college football: those answer 200 with the ``depthchart`` key absent.
 
 The third surface is the scoreboard's ``probables`` (NHL starting goalies, MLB starting
@@ -28,6 +28,10 @@ pitchers), read by :func:`parse_probables_snapshot`. A pregame capture keeps the
 sub-daily resolution, stamped by the caller with the capture time, and stores each state as a
 ``valid_from`` / ``valid_to`` interval; :func:`pregame_state_as_of` reads such a table at a
 decision time without seeing anything published after it.
+
+Transactions, head coaches, futures and scoreboard odds live in
+:mod:`sportsdataverse.espn_daily_snapshots`, and the Yahoo second host in
+:mod:`sportsdataverse.yahoo_snapshots`; their public names still import from here.
 
 Example:
     Snapshot one league::
@@ -60,7 +64,8 @@ import re
 import time
 import warnings
 from datetime import date, datetime, timezone
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
+from typing import Any
+from collections.abc import Callable, Mapping, Sequence
 
 import polars as pl
 
@@ -104,7 +109,7 @@ ESPN_INJURY_LEAGUES: tuple[str, ...] = (
 #: Every id is ``Int64``, like every ESPN id the package emits (task 5.2, B-M15). ESPN
 #: ships them as numeric strings here and as ints in other ESPN families; :func:`_as_id`
 #: reads the integer at this boundary and never goes through ``float``.
-INJURY_SNAPSHOT_SCHEMA: Dict[str, Any] = {
+INJURY_SNAPSHOT_SCHEMA: dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
     "team_id": pl.Int64,
@@ -147,29 +152,36 @@ _ATHLETE_ID_RE = re.compile(r"/id/(\d+)")
 _HEADSHOT_ID_RE = re.compile(r"/(\d+)\.png")
 
 
+#: The largest value an ``Int64`` column holds; a bigger id cannot be kept and reads as null.
+_INT64_MAX = 2**63 - 1
+
 #: An integer id as ESPN writes one: no leading zero ("007" is not the id 7), optional minus.
 _INTEGER_ID = re.compile(r"-?(?:0|[1-9]\d*)")
 
 
-def _as_id(value: Any, field: str, outcome: str = "read as null") -> Optional[int]:
+def _as_id(value: Any, field: str, outcome: str = "read as null") -> int | None:
     """Read the ESPN id ``field`` as an ``int``, never via ``float``.
 
     A numeric string (ESPN's injury ids are negative: ``"-1975351"``) and an int are read as
     they are; a float id is kept only when it is integral, so ``123.0`` is ``123`` and never
     ``"123.0"``. A missing or blank id is ``None``. Anything else -- text, ``12.5``, a
-    zero-padded ``"007"`` (reading it as 7 would change the id), a ``bool`` -- is ``None`` with a
+    zero-padded ``"007"`` (reading it as 7 would change the id), a ``bool``, an id past the
+    ``Int64`` range -- is ``None`` with a
     :class:`~sportsdataverse.errors.SchemaDriftWarning` naming ``field`` and the value (R981-4):
     the column is ``Int64``, so the value cannot be kept, and an append-only snapshot must not
     lose it silently. ``outcome`` is what the warning says happens next (R981-10).
     """
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
+    number: int | None = None
     if isinstance(value, str) and _INTEGER_ID.fullmatch(value.strip()):
-        return int(value.strip())
-    if isinstance(value, int) and not isinstance(value, bool):
-        return value
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
+        number = int(value.strip())
+    elif isinstance(value, int) and not isinstance(value, bool):
+        number = value
+    elif isinstance(value, float) and value.is_integer():
+        number = int(value)
+    if number is not None and -_INT64_MAX - 1 <= number <= _INT64_MAX:
+        return number
     warnings.warn(
         f"ESPN snapshot id {field}: {value!r} is not an integer id; {outcome}",
         SchemaDriftWarning,
@@ -187,7 +199,7 @@ def _mapping(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, Mapping) else {}
 
 
-def _list(value: Any) -> List[Any]:
+def _list(value: Any) -> list[Any]:
     """A nested array as a list, or an empty one.
 
     Anything that is not a list is dropped rather than iterated. A truthy scalar
@@ -199,7 +211,7 @@ def _list(value: Any) -> List[Any]:
     return value if isinstance(value, list) else []
 
 
-def _athlete_id(athlete: Mapping[str, Any]) -> Optional[int]:
+def _athlete_id(athlete: Mapping[str, Any]) -> int | None:
     """Athlete id from ``athlete.id``, else the player-card link, else the headshot.
 
     ESPN omits ``athlete.id`` from the injuries payload on every record, so the
@@ -225,7 +237,7 @@ def _athlete_id(athlete: Mapping[str, Any]) -> Optional[int]:
     return direct if direct is not None else recovered
 
 
-def _text(container: Any, key: str) -> Optional[str]:
+def _text(container: Any, key: str) -> str | None:
     """A string field from a possibly-absent nested dict."""
     if not isinstance(container, Mapping):
         return None
@@ -234,10 +246,10 @@ def _text(container: Any, key: str) -> Optional[str]:
 
 
 def parse_injuries_snapshot(
-    payload: Optional[Mapping[str, Any]],
+    payload: Mapping[str, Any] | None,
     *,
     league: str,
-    as_of_date: Optional[date] = None,
+    as_of_date: date | None = None,
     return_as_pandas: bool = False,
 ) -> Any:
     """Flatten one league-level ``injuries`` payload to one row per athlete injury.
@@ -264,7 +276,7 @@ def parse_injuries_snapshot(
     """
     stamp = as_of_date or datetime.now(timezone.utc).date()
     teams = _list(_mapping(payload).get("injuries"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for team in teams:
         if not isinstance(team, Mapping):
             continue
@@ -346,9 +358,9 @@ def _gather(
 
 
 def espn_injuries_snapshot(
-    leagues: Union[str, Sequence[str]] = ESPN_INJURY_LEAGUES,
+    leagues: str | Sequence[str] = ESPN_INJURY_LEAGUES,
     *,
-    as_of_date: Optional[date] = None,
+    as_of_date: date | None = None,
     request_delay: float = 1.5,
     return_as_pandas: bool = False,
 ) -> Any:
@@ -407,11 +419,13 @@ def espn_injuries_snapshot(
 
 #: Leagues whose ESPN ``teams/{team_id}/depthcharts`` payload carries a
 #: ``depthchart`` block. Measured live on 2026-09-02: ``nfl`` 3 groups / ~68
-#: athletes per team, ``mlb`` 1 group / ~76, ``nba`` 1 / ~39. ``nhl``, ``wnba``
-#: and ``college-football`` answer 200 with the key absent entirely -- ESPN
-#: publishes no depth chart for them, so polling those leagues is wasted
-#: requests, not an empty dataset. Re-probe before adding one.
-ESPN_DEPTHCHART_LEAGUES: tuple[str, ...] = ("nfl", "nba", "mlb")
+#: athletes per team, ``mlb`` 1 group / ~76, ``nba`` 1 / ~39. ``nhl`` answered
+#: without the key then (preseason) and with 3 groups (Default, Power Play,
+#: Penalty Kill) / ~43 athletes on teams 1, 4, 10 and 25 on 2026-12-15. ``wnba``
+#: and ``college-football`` answer 200 with the key absent entirely (re-checked
+#: 2026-12-15) -- ESPN publishes no depth chart for them, so polling those leagues
+#: is wasted requests, not an empty dataset. Re-probe before adding one.
+ESPN_DEPTHCHART_LEAGUES: tuple[str, ...] = ("nfl", "nba", "mlb", "nhl")
 
 #: One row per athlete SLOT. A depth chart is a group (NFL ships three -- an
 #: offensive package, a defensive front and special teams) of positions, each an
@@ -425,7 +439,7 @@ ESPN_DEPTHCHART_LEAGUES: tuple[str, ...] = ("nfl", "nba", "mlb")
 #:
 #: Ids are ``Int64`` for the same reason as the injuries schema (task 5.2): ESPN's own
 #: wire form, read as an integer and never through ``float``.
-DEPTHCHART_SNAPSHOT_SCHEMA: Dict[str, Any] = {
+DEPTHCHART_SNAPSHOT_SCHEMA: dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
     "season": pl.Int64,
@@ -447,19 +461,20 @@ DEPTHCHART_SNAPSHOT_SCHEMA: Dict[str, Any] = {
 }
 
 
-def _as_int(value: Any) -> Optional[int]:
-    """Coerce to ``int``, or ``None`` -- never a partially-parsed number."""
+def _as_int(value: Any) -> int | None:
+    """Coerce to ``int``, or ``None`` -- never a partially-parsed number, nor one past ``Int64``."""
     try:
-        return int(str(value).strip())
+        number = int(str(value).strip())
     except (TypeError, ValueError):
         return None
+    return number if -_INT64_MAX - 1 <= number <= _INT64_MAX else None
 
 
 def parse_depthchart_snapshot(
-    payload: Optional[Mapping[str, Any]],
+    payload: Mapping[str, Any] | None,
     *,
     league: str,
-    as_of_date: Optional[date] = None,
+    as_of_date: date | None = None,
     return_as_pandas: bool = False,
 ) -> Any:
     """Flatten one team's ``depthcharts`` payload to one row per athlete slot.
@@ -499,7 +514,7 @@ def parse_depthchart_snapshot(
     season = _mapping(root.get("season"))
     team = _mapping(root.get("team"))
     timestamp = root.get("timestamp")
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for group in _list(root.get("depthchart")):
         group_map = _mapping(group)
         for slot_key, slot in _mapping(group_map.get("positions")).items():
@@ -543,15 +558,15 @@ def parse_depthchart_snapshot(
 def espn_depthcharts_snapshot(
     league: str,
     *,
-    team_ids: Optional[Sequence[Union[str, int]]] = None,
-    as_of_date: Optional[date] = None,
+    team_ids: Sequence[str | int] | None = None,
+    as_of_date: date | None = None,
     request_delay: float = 1.5,
     return_as_pandas: bool = False,
 ) -> Any:
     """Fetch today's depth chart for every team in a league, stamped with the date.
 
     Unlike ``injuries``, this endpoint is **per team**, so a league costs one
-    request per team -- NFL 32, NBA 30, MLB 30. Requests are issued
+    request per team -- NFL 32, NBA 30, MLB 30, NHL 32. Requests are issued
     **sequentially** with ``request_delay`` seconds between them because ESPN
     answers aggressive polling with 403.
 
@@ -791,3 +806,57 @@ def pregame_state_as_of(snapshots: Any, t: datetime | pl.Expr) -> Any:
     start = pl.col("valid_from").dt.convert_time_zone("UTC")
     end = pl.col("valid_to").dt.convert_time_zone("UTC")
     return snapshots.filter((start <= t) & (end.is_null() | (t < end)))
+
+
+#: Public names that moved to their own modules, still importable from here (resolved on first
+#: use, so neither module imports the other at load time and there is no import cycle).
+_REHOMED: dict[str, str] = {
+    **dict.fromkeys(
+        (
+            "COACH_SNAPSHOT_SCHEMA",
+            "ESPN_COACH_LEAGUES",
+            "ESPN_EVENT_ODDS_LEAGUES",
+            "ESPN_FUTURES_LEAGUES",
+            "ESPN_TRANSACTION_LEAGUES",
+            "EVENT_ODDS_SNAPSHOT_SCHEMA",
+            "FUTURES_SNAPSHOT_SCHEMA",
+            "TRANSACTION_SNAPSHOT_SCHEMA",
+            "espn_coaches_snapshot",
+            "espn_event_odds_snapshot",
+            "espn_futures_snapshot",
+            "espn_transactions_snapshot",
+            "parse_coaches_snapshot",
+            "parse_event_odds_snapshot",
+            "parse_futures_snapshot",
+            "parse_transactions_snapshot",
+        ),
+        "sportsdataverse.espn_daily_snapshots",
+    ),
+    **dict.fromkeys(
+        (
+            "YAHOO_INJURY_SNAPSHOT_SCHEMA",
+            "YAHOO_ODDS_SNAPSHOT_SCHEMA",
+            "YAHOO_TRANSACTION_SNAPSHOT_SCHEMA",
+            "parse_yahoo_injuries_snapshot",
+            "parse_yahoo_odds_snapshot",
+            "parse_yahoo_transactions_snapshot",
+            "yahoo_injuries_snapshot",
+            "yahoo_odds_snapshot",
+            "yahoo_transactions_snapshot",
+        ),
+        "sportsdataverse.yahoo_snapshots",
+    ),
+}
+
+
+def __getattr__(name: str) -> Any:
+    """Resolve a public name that moved to ``espn_daily_snapshots`` or ``yahoo_snapshots``."""
+    home = _REHOMED.get(name)
+    if home is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return getattr(importlib.import_module(home), name)
+
+
+def __dir__() -> list[str]:
+    """This module's names plus the ones that moved, so ``dir()`` and tab completion still list them."""
+    return sorted({*globals(), *_REHOMED})

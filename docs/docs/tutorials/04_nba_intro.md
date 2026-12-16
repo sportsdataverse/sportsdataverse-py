@@ -33,11 +33,11 @@ releases — fast and reliable. Click any name for the full reference.
 | Function | What it gives you | Source |
 |---|---|---|
 | [`espn_nba_teams`](../nba/reference/additional/highlights.md#espn_nba_teams) | All 30 NBA teams (grab `team_id`s here) | ⭐ ESPN |
-| [`espn_nba_scoreboard`](../nba/reference/site.md#espn_nba_scoreboard) | A day's slate — scores, status, matchups | ⭐ ESPN |
+| [`espn_nba_scoreboard`](../nba/reference/site/other.md#espn_nba_scoreboard) | A day's slate — scores, status, matchups | ⭐ ESPN |
 | [`espn_nba_schedule`](../nba/reference/additional/highlights.md#espn_nba_schedule) | Schedule for a date / date-range | ⭐ ESPN |
-| [`espn_nba_standings`](../nba/reference/site.md#espn_nba_standings) | Conference standings (W-L, win%, streak) | ⭐ ESPN |
-| [`espn_nba_team_roster`](../nba/reference/site.md#espn_nba_team_roster) | A team's active roster | ⭐ ESPN |
-| [`espn_nba_team_schedule`](../nba/reference/site.md#espn_nba_team_schedule) | One team's full-season schedule | ⭐ ESPN |
+| [`espn_nba_standings`](../nba/reference/site/other.md#espn_nba_standings) | Conference standings (W-L, win%, streak) | ⭐ ESPN |
+| [`espn_nba_team_roster`](../nba/reference/site/team.md#espn_nba_team_roster) | A team's active roster | ⭐ ESPN |
+| [`espn_nba_team_schedule`](../nba/reference/site/team.md#espn_nba_team_schedule) | One team's full-season schedule | ⭐ ESPN |
 | [`espn_nba_player_gamelog`](../nba/reference/web.md#espn_nba_player_gamelog) | A player's game-by-game log | ⭐ ESPN |
 | [`espn_nba_leaders`](../nba/reference/web.md#espn_nba_leaders) | League statistical leaders | ⭐ ESPN |
 | [`espn_nba_pbp`](../nba/reference/additional.md) | Full game payload (play-by-play, win prob, box) | ⭐ ESPN |
@@ -45,7 +45,7 @@ releases — fast and reliable. Click any name for the full reference.
 | [`load_nba_schedule`](../nba/reference/loaders/other.md#load_nba_pbp) | Multi-season schedule parquet | 📦 release |
 | [`load_nba_player_boxscore`](../nba/reference/loaders/player.md#load_nba_player_boxscore) | Player box scores, every game | 📦 release |
 | [`load_nba_standings`](../nba/reference/loaders/other.md#load_nba_standings) | Historical standings | 📦 release |
-| [`espn_nba_injuries`](../nba/reference/site.md#espn_nba_injuries) | League-wide injury report, one row per team | ⭐ ESPN |
+| [`espn_nba_injuries`](../nba/reference/site/other.md#espn_nba_injuries) | League-wide injury report, one row per team | ⭐ ESPN |
 | [`load_nba_team_boxscore`](../nba/reference/loaders/team.md#load_nba_team_boxscore) | Team box scores, every game (off/def, shooting) | 📦 release |
 | [`load_nba_shots`](../nba/reference/loaders/other.md#load_nba_shots) | Every made shot with court coordinates | 📦 release |
 | [`most_recent_nba_season`](../nba/reference/additional/highlights.md#most_recent_nba_season) | The current season year helper | 🧮 util |
@@ -134,7 +134,7 @@ teams = safe('teams', sdv.nba.espn_nba_teams)
 
 ## 📅 Today on the slate (scoreboard)
 
-[`espn_nba_scoreboard`](../nba/reference/site.md#espn_nba_scoreboard) returns a
+[`espn_nba_scoreboard`](../nba/reference/site/other.md#espn_nba_scoreboard) returns a
 tidy frame of every game for a date — final scores, live status, and
 matchups. Pass `dates='YYYYMMDD'` for one day. Here's a slice of the 2024
 NBA Finals opener.
@@ -168,7 +168,7 @@ keep = ['game_id', 'short_name', 'home_abbreviation', 'away_abbreviation',
 
 ## 🏆 Standings
 
-[`espn_nba_standings`](../nba/reference/site.md#espn_nba_standings) gives one
+[`espn_nba_standings`](../nba/reference/site/other.md#espn_nba_standings) gives one
 row per team with wins, losses, win%, point differential and current streak.
 Pass `season=` (the end year of the season).
 
@@ -217,7 +217,7 @@ Each one leans on the premium `espn_nba_*` wrappers.
 
 Grab a `team_id` from [`espn_nba_teams`](../nba/reference/additional/highlights.md#espn_nba_teams),
 then pull the active roster with
-[`espn_nba_team_roster`](../nba/reference/site.md#espn_nba_team_roster).
+[`espn_nba_team_roster`](../nba/reference/site/team.md#espn_nba_team_roster).
 
 
 ```python
@@ -260,7 +260,7 @@ cols = ['full_name', 'jersey', 'position_abbreviation', 'height', 'weight', 'age
 
 ### Recipe 2 — One team's season schedule 📆
 
-[`espn_nba_team_schedule`](../nba/reference/site.md#espn_nba_team_schedule)
+[`espn_nba_team_schedule`](../nba/reference/site/team.md#espn_nba_team_schedule)
 returns every game on a team's calendar for a season — perfect for building
 a results table or a strength-of-schedule view.
 
@@ -726,7 +726,7 @@ out
 
 ### Recipe 11 — Who's banged up? 🩹 (pandas interop)
 
-[`espn_nba_injuries`](../nba/reference/site.md#espn_nba_injuries) hits ESPN
+[`espn_nba_injuries`](../nba/reference/site/other.md#espn_nba_injuries) hits ESPN
 live for the league-wide injury report. Ask for a **pandas** frame with
 `return_as_pandas=True` (a handy interop point), count the listed players
 per team, then hand the result back to polars for the final sort.

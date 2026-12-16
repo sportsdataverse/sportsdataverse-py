@@ -41,6 +41,9 @@ frames:
   - name: overtime
     type: logical
     description: ''
+  - name: pbp_partial
+    type: logical
+    description: ''
 - section: edges
   columns:
   - name: game_id

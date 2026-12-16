@@ -688,6 +688,62 @@
    "children_count": "Int64"
   }
  },
+ "draft_nba": {
+  "": {
+   "year": "Int64",
+   "round": "Int64",
+   "pick": "Int64",
+   "overall": "Int64",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "traded": "Boolean",
+   "trade_note": "String",
+   "pick_status": "String",
+   "athlete_id": "Int64",
+   "prospect_id": "Int64",
+   "athlete_display_name": "String",
+   "position_id": "Int64",
+   "position_abbreviation": "String",
+   "athlete_height": "String",
+   "athlete_weight": "String",
+   "prior_team_abbreviation": "String",
+   "prior_team_location": "String",
+   "prior_team_name": "String",
+   "league_affiliation": "String",
+   "position_rank": "Int64",
+   "overall_rank": "Int64",
+   "grade": "Int64"
+  }
+ },
+ "draft_wnba": {
+  "": {
+   "year": "Int64",
+   "round": "Int64",
+   "pick": "Int64",
+   "overall": "Int64",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "traded": "Boolean",
+   "trade_note": "String",
+   "pick_status": "String",
+   "athlete_id": "Int64",
+   "prospect_id": "Int64",
+   "athlete_display_name": "String",
+   "position_id": "Int64",
+   "position_abbreviation": "String",
+   "athlete_height": "String",
+   "athlete_weight": "String",
+   "prior_team_abbreviation": "String",
+   "prior_team_location": "String",
+   "prior_team_name": "String",
+   "league_affiliation": "String",
+   "position_rank": "Int64",
+   "overall_rank": "Int64",
+   "grade": "Int64"
+  }
+ },
  "event_broadcasts_nba": {
   "": {
    "channel": "Int64",
@@ -798,6 +854,27 @@
    "venue_id": "Int64",
    "venue_images": "String",
    "venue_indoor": "Boolean"
+  }
+ },
+ "event_competitor_leaders_nba": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "event_id": "Int64",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String",
+   "active": "Boolean",
+   "athlete_ref": "String",
+   "team_ref": "String",
+   "statistics_ref": "String"
   }
  },
  "event_competitor_linescores_nba": {
@@ -1124,6 +1201,21 @@
    "team_$ref": "String",
    "type_id": "Int64",
    "type_text": "String"
+  }
+ },
+ "event_play_personnel_nhl": {
+  "": {
+   "event_id": "Int64",
+   "competition_id": "Int64",
+   "play_id": "Int64",
+   "team_id": "Int64",
+   "athlete_id": "Int64",
+   "position_id": "Int64",
+   "whereabouts_id": "Int64",
+   "whereabouts_name": "String",
+   "whereabouts_description": "String",
+   "athlete_ref": "String",
+   "statistics_ref": "String"
   }
  },
  "event_plays_nba": {
@@ -1602,6 +1694,27 @@
    "punting_punt_returns": "Float64",
    "punting_punt_return_yards": "Float64",
    "punting_avg_punt_return_yards": "Float64"
+  }
+ },
+ "leaders_core_nba": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "event_id": "Int64",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String",
+   "active": "Boolean",
+   "athlete_ref": "String",
+   "team_ref": "String",
+   "statistics_ref": "String"
   }
  },
  "leaders_mbb": {
@@ -3144,6 +3257,168 @@
    "away_rank": "Int64"
   }
  },
+ "scoreboard_odds_nba": {
+  "": {
+   "game_id": "Int64",
+   "uid": "String",
+   "date": "String",
+   "name": "String",
+   "short_name": "String",
+   "season_year": "Int64",
+   "season_type": "Int64",
+   "season_slug": "String",
+   "status_type_id": "Int64",
+   "status_type_name": "String",
+   "status_type_state": "String",
+   "status_type_completed": "Boolean",
+   "status_type_description": "String",
+   "status_type_detail": "String",
+   "status_type_short_detail": "String",
+   "status_clock": "Float64",
+   "status_display_clock": "String",
+   "status_period": "Int64",
+   "neutral_site": "Boolean",
+   "conference_competition": "Boolean",
+   "attendance": "Int64",
+   "venue_id": "Int64",
+   "venue_full_name": "String",
+   "venue_city": "String",
+   "venue_state": "String",
+   "venue_indoor": "String",
+   "broadcast": "String",
+   "note": "String",
+   "home_id": "Int64",
+   "home_name": "String",
+   "home_abbreviation": "String",
+   "home_display_name": "String",
+   "home_location": "String",
+   "home_color": "String",
+   "home_alternate_color": "String",
+   "home_logo": "String",
+   "home_score": "String",
+   "home_winner": "String",
+   "home_rank": "String",
+   "away_id": "Int64",
+   "away_name": "String",
+   "away_abbreviation": "String",
+   "away_display_name": "String",
+   "away_location": "String",
+   "away_color": "String",
+   "away_alternate_color": "String",
+   "away_logo": "String",
+   "away_score": "String",
+   "away_winner": "String",
+   "away_rank": "String"
+  }
+ },
+ "scoreboard_odds_nfl": {
+  "": {
+   "game_id": "Int64",
+   "uid": "String",
+   "date": "String",
+   "name": "String",
+   "short_name": "String",
+   "season_year": "Int64",
+   "season_type": "Int64",
+   "season_slug": "String",
+   "status_type_id": "Int64",
+   "status_type_name": "String",
+   "status_type_state": "String",
+   "status_type_completed": "Boolean",
+   "status_type_description": "String",
+   "status_type_detail": "String",
+   "status_type_short_detail": "String",
+   "status_clock": "Float64",
+   "status_display_clock": "String",
+   "status_period": "Int64",
+   "neutral_site": "Boolean",
+   "conference_competition": "Boolean",
+   "attendance": "Int64",
+   "venue_id": "Int64",
+   "venue_full_name": "String",
+   "venue_city": "String",
+   "venue_state": "String",
+   "venue_indoor": "String",
+   "broadcast": "String",
+   "note": "String",
+   "home_id": "Int64",
+   "home_name": "String",
+   "home_abbreviation": "String",
+   "home_display_name": "String",
+   "home_location": "String",
+   "home_color": "String",
+   "home_alternate_color": "String",
+   "home_logo": "String",
+   "home_score": "String",
+   "home_winner": "String",
+   "home_rank": "Int64",
+   "away_id": "Int64",
+   "away_name": "String",
+   "away_abbreviation": "String",
+   "away_display_name": "String",
+   "away_location": "String",
+   "away_color": "String",
+   "away_alternate_color": "String",
+   "away_logo": "String",
+   "away_score": "String",
+   "away_winner": "String",
+   "away_rank": "Int64"
+  }
+ },
+ "scoreboard_odds_nfl_final": {
+  "": {
+   "game_id": "Int64",
+   "uid": "String",
+   "date": "String",
+   "name": "String",
+   "short_name": "String",
+   "season_year": "Int64",
+   "season_type": "Int64",
+   "season_slug": "String",
+   "status_type_id": "Int64",
+   "status_type_name": "String",
+   "status_type_state": "String",
+   "status_type_completed": "Boolean",
+   "status_type_description": "String",
+   "status_type_detail": "String",
+   "status_type_short_detail": "String",
+   "status_clock": "Float64",
+   "status_display_clock": "String",
+   "status_period": "Int64",
+   "neutral_site": "Boolean",
+   "conference_competition": "Boolean",
+   "attendance": "Int64",
+   "venue_id": "Int64",
+   "venue_full_name": "String",
+   "venue_city": "String",
+   "venue_state": "String",
+   "venue_indoor": "String",
+   "broadcast": "String",
+   "note": "String",
+   "home_id": "Int64",
+   "home_name": "String",
+   "home_abbreviation": "String",
+   "home_display_name": "String",
+   "home_location": "String",
+   "home_color": "String",
+   "home_alternate_color": "String",
+   "home_logo": "String",
+   "home_score": "String",
+   "home_winner": "Boolean",
+   "home_rank": "Int64",
+   "away_id": "Int64",
+   "away_name": "String",
+   "away_abbreviation": "String",
+   "away_display_name": "String",
+   "away_location": "String",
+   "away_color": "String",
+   "away_alternate_color": "String",
+   "away_logo": "String",
+   "away_score": "String",
+   "away_winner": "Boolean",
+   "away_rank": "Int64"
+  }
+ },
  "scoreboard_wbb": {
   "": {
    "game_id": "Int64",
@@ -3271,6 +3546,11 @@
    "$ref": "String"
   }
  },
+ "season_coaches_nfl": {
+  "": {
+   "$ref": "String"
+  }
+ },
  "season_draft_nba": {
   "": {
    "$ref": "String",
@@ -3313,6 +3593,21 @@
    "count": "Int64",
    "page_count": "Int64"
   }
+ },
+ "season_futures_nfl": {
+  "": {
+   "$ref": "String",
+   "id": "Int64",
+   "name": "String",
+   "futures": "String",
+   "display_name": "String",
+   "type": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "season_futures_wbb": {
+  "": {}
  },
  "season_group_cfb": {
   "": {
@@ -3538,6 +3833,7 @@
   "": {
    "season": "Int64",
    "season_type": "Int64",
+   "event_id": "Int64",
    "category_name": "String",
    "category_display_name": "String",
    "category_short_display_name": "String",
@@ -3548,6 +3844,7 @@
    "value": "Float64",
    "display_value": "String",
    "short_display_value": "String",
+   "active": "Boolean",
    "athlete_ref": "String",
    "team_ref": "String",
    "statistics_ref": "String"
@@ -3557,6 +3854,7 @@
   "": {
    "season": "Int64",
    "season_type": "Int64",
+   "event_id": "Int64",
    "category_name": "String",
    "category_display_name": "String",
    "category_short_display_name": "String",
@@ -3567,6 +3865,7 @@
    "value": "Float64",
    "display_value": "String",
    "short_display_value": "String",
+   "active": "Boolean",
    "athlete_ref": "String",
    "team_ref": "String",
    "statistics_ref": "String"
@@ -3576,6 +3875,7 @@
   "": {
    "season": "Int64",
    "season_type": "Int64",
+   "event_id": "Int64",
    "category_name": "String",
    "category_display_name": "String",
    "category_short_display_name": "String",
@@ -3586,6 +3886,7 @@
    "value": "Float64",
    "display_value": "String",
    "short_display_value": "String",
+   "active": "Boolean",
    "athlete_ref": "String",
    "team_ref": "String",
    "statistics_ref": "String"
@@ -4038,6 +4339,138 @@
    "vs. div.": "String",
    "vs. conf.": "String",
    "last ten games": "String"
+  }
+ },
+ "statistics_league_cfb": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "athlete_jersey": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String"
+  }
+ },
+ "statistics_league_epl": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "athlete_jersey": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String"
+  }
+ },
+ "statistics_league_mbb": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "athlete_jersey": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String"
+  }
+ },
+ "statistics_league_nfl": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "athlete_jersey": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String"
+  }
+ },
+ "statistics_league_nhl": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "athlete_jersey": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String"
+  }
+ },
+ "statistics_league_wnba": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "athlete_jersey": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String"
   }
  },
  "summary_cfb": {
@@ -6171,6 +6604,46 @@
    "venue_short_name": "String"
   }
  },
+ "team_depthcharts_nfl": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "team_id": "Int64",
+   "team_display_name": "String",
+   "team_abbreviation": "String",
+   "group_id": "Int64",
+   "group_name": "String",
+   "position_slot": "String",
+   "position_id": "Int64",
+   "position_abbreviation": "String",
+   "position_name": "String",
+   "depth_rank": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "espn_timestamp": "String"
+  }
+ },
+ "team_depthcharts_nhl": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "team_id": "Int64",
+   "team_display_name": "String",
+   "team_abbreviation": "String",
+   "group_id": "Int64",
+   "group_name": "String",
+   "position_slot": "String",
+   "position_id": "Int64",
+   "position_abbreviation": "String",
+   "position_name": "String",
+   "depth_rank": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "espn_timestamp": "String"
+  }
+ },
  "team_nba": {
   "": {
    "team_abbreviation": "String",
@@ -7006,6 +7479,21 @@
    "page_count": "Int64"
   }
  },
+ "transactions_cfb": {
+  "": {
+   "date": "String",
+   "description": "String",
+   "team_abbreviation": "String",
+   "team_alternate_color": "String",
+   "team_color": "String",
+   "team_display_name": "String",
+   "team_id": "Int64",
+   "team_links": "String",
+   "team_location": "String",
+   "team_logos": "String",
+   "team_name": "String"
+  }
+ },
  "transactions_nba": {
   "": {
    "date": "String",
@@ -7019,6 +7507,19 @@
    "team_location": "String",
    "team_logos": "String",
    "team_name": "String"
+  }
+ },
+ "transactions_nfl": {
+  "": {
+   "date": "String",
+   "description": "String",
+   "team_id": "Int64",
+   "team_location": "String",
+   "team_name": "String",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "team_color": "String",
+   "team_alternate_color": "String"
   }
  },
  "venue_nfl": {

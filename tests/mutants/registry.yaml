@@ -1241,7 +1241,7 @@
 - id: ncaa-v1-name-last-dot-first
   group: provider-gates
   finding: B-L39
-  file: sportsdataverse/mbb/mbb_ncaa_game_pbp.py
+  file: sportsdataverse/mbb/mbb_ncaa_pbp_names.py
   snippet: 'name = f"{first}.{last}"'
   mutant: 'name = f"{last}.{first}"'
   test: tests/scrape/ncaa/test_parse_era.py::test_v1_last_first_names_become_first_dot_last
@@ -3617,8 +3617,8 @@
   group: codegen-runtime
   finding: C-L57
   file: sdv_cli/commands.py
-  snippet: 'if isinstance(e, (ValueError, RuntimeError, SportsDataverseError)):'
-  mutant: 'if isinstance(e, (ValueError, RuntimeError)):'
+  snippet: 'if isinstance(e, SportsDataverseError):'
+  mutant: 'if isinstance(e, ()):'
   test: tests/sdv_cli/test_commands.py -k exit_2
   expected: kill
   note: the cyclopts CLI keeps the classic contract; NoDataError / AssetFetchError must be 'sdv:' + exit 2
@@ -7786,8 +7786,8 @@
   group: dtype-contract-5-2
   finding: B-M15
   file: sportsdataverse/espn_snapshots.py
-  snippet: '        return int(value.strip())'
-  mutant: '        return value.strip()'
+  snippet: '        number = int(value.strip())'
+  mutant: '        number = value.strip()'
   test: tests/test_espn_snapshots.py -k "as_id_coerces"
   expected: kill
   note: The injuries snapshot reads its ids as text again (the inverted Utf8 pin).

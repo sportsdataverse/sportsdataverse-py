@@ -295,6 +295,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [talent_split_mse](additional/models-and-calculators-2.md#talent_split_mse) | Weighted MSE of the k-regressed first half predicting the raw second half. |
 | [three_point_radius](additional/models-and-calculators-2.md#three_point_radius) | Three-point arc radius (feet) for a league x season. |
 | [transfer_cohort](additional/models-and-calculators-2.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
+| [wbb_adjustment_ledger](additional/models-and-calculators-2.md#wbb_adjustment_ledger) | Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM. |
 | [wbb_bracket_sim](additional/models-and-calculators-2.md#wbb_bracket_sim) | Women's single-elimination bracket Monte Carlo. |
 | [wbb_in_game_win_prob](additional/models-and-calculators-2.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
 | [wbb_predict_games](additional/models-and-calculators-2.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |

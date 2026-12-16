@@ -76,6 +76,16 @@ nflfastR  —  https://github.com/nflverse/nflfastR
   ot_wp_dur.ubj and ot_wp_tables.npz (exported by tools/models/nfl_ot_wp/).
 
 -------------------------------------------------------------------------------
+MoneyPuck  —  https://moneypuck.com/data.htm
+  Data: MoneyPuck.com. Free to use for non-commercial purposes, with credit.
+
+  Three small test-only oracle fixtures are MoneyPuck downloads:
+  tests/fixtures/nhl_player_impact/mp_gsax.parquet, mp_shots_sample.parquet
+  and tests/fixtures/nhl_prediction/moneypuck_teams_2023.parquet. They are
+  not shipped in the distributed wheel or sdist, and no package output
+  redistributes MoneyPuck data.
+
+-------------------------------------------------------------------------------
 Each port is a faithful translation of the upstream logic; documented
 divergences are noted in the respective module docstrings. Test-only oracle
 fixtures vendored byte-exact from the upstream repositories live under

@@ -453,5 +453,9 @@
         "final_minute_away_share": 0.0
       }
     }
-  }
+  },
+  "prior_gate_scored_on": "2026-11-18",
+  "prior_gate_commit": "5801a629bd9",
+  "holdout_scored_on": "2026-11-18",
+  "holdout_commit": "5801a629bd9"
 }

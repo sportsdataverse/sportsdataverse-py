@@ -85,8 +85,8 @@ def _pregame_probs(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.DataFra
 
     # ID discipline: raw_game_efficiency casts team ids to Utf8, so ratings'
     # team_id is Utf8. Match the games' join keys to it up front -- the raw
-    # ESPN schedule ships Int32 ids and wnba_predict_games' dtype guard would
-    # otherwise raise on the live path.
+    # ESPN schedule ships Int32 ids (wnba_predict_games would also align them, via
+    # align_team_ids; game_id is cast here too).
     results = results.with_columns(
         id_text(results, "game_id"),
         id_text(results, "home_team_id"),

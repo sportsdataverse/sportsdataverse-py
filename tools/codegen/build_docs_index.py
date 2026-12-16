@@ -262,7 +262,17 @@ def _reexport(name: str, obj: Any) -> bool:
 
 # Packages whose public helpers are exported only at the ``sportsdataverse`` top level, not by any league module.
 _HELPER_HOMES = tuple(
-    f"sportsdataverse.{pkg}" for pkg in ("analytics", "validation", "wexp", "registry", "release", "espn_snapshots")
+    f"sportsdataverse.{pkg}"
+    for pkg in (
+        "analytics",
+        "validation",
+        "wexp",
+        "registry",
+        "release",
+        "espn_snapshots",
+        "espn_daily_snapshots",
+        "yahoo_snapshots",
+    )
 )
 
 

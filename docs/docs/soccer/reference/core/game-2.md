@@ -7,6 +7,70 @@ toc_max_heading_level: 2
 ---
 # Soccer (all) — ESPN core API (v2) — Game: play–official
 
+## espn_soccer_game_play
+
+Event play.
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/plays/{play_id}`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/plays/1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/plays/1)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
+| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
+| `play_id` | `play_id` |  | `Y` |  | play_id path parameter. |
+| `cid` | `cid` |  |  | `Y` | cid path parameter. |
+
+### Returns {#espn_soccer_game_play-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | URL of the ESPN Core API resource for this play within its event. |
+| `alternative_text` | String | Alternate play-by-play description of the play, often with extra context such as who gains possession (e.g., "Jalen Duren vs. Brook Lopez (Cade Cunningham gains possession)"). |
+| `away_score` | Int64 | Away team's score immediately after this play. |
+| `home_score` | Int64 | Home team's score immediately after this play. |
+| `id` | Int64 | Unique ESPN identifier for the play, built from the event id plus a play suffix (e.g., 4015847934). |
+| `modified` | String | UTC timestamp, to the minute, of the last modification to the play record (e.g., "2023-11-09T01:10Z"). |
+| `participants` | String | JSON-encoded list of players involved in the play, each with an order and ESPN Core API links to the athlete, position and statistics resources. |
+| `points_attempted` | Int64 | Number of points the play attempted (e.g., 2 or 3 for a field goal attempt, 1 for a free throw), 0 for non-shot plays. |
+| `priority` | Boolean | Whether ESPN flags the play as a priority (highlighted) play. |
+| `score_value` | Int64 | Points scored on the play (0 if no points were scored). |
+| `scoring_play` | Boolean | Whether the play resulted in points being scored. |
+| `sequence_number` | String | Ordering number of the play within the game, stored as text; sorts plays chronologically. |
+| `shooting_play` | Boolean | Whether the play is a shot attempt (made or missed). |
+| `text` | String | Play-by-play description of the play (e.g., "Jalen Duren vs. Brook Lopez (Cade Cunningham gains possession)"). |
+| `valid` | Boolean | Whether the play record is valid (not voided or removed). |
+| `wallclock` | String | UTC timestamp of when the play happened in real time (e.g., "2023-11-09T01:10:45Z"). |
+| `clock_display_value` | String | Game clock remaining in the period when the play occurred, as displayed (e.g., "12:00"). |
+| `clock_value` | Float64 | Game clock remaining in the period when the play occurred, in seconds (e.g., 720.0). |
+| `coordinate_x` | Int64 | X coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748340) appears when no location is recorded. |
+| `coordinate_y` | Int64 | Y coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748365) appears when no location is recorded. |
+| `period_display_value` | String | Label of the period in which the play occurred (e.g., "1st Quarter"). |
+| `period_number` | Int64 | Number of the period (quarter, half or period, by sport) in which the play occurred; overtime periods continue the count. |
+| `probability_$ref` | String | URL of the ESPN Core API win probability resource tied to this play within the event. |
+| `team_$ref` | String | URL of the ESPN Core API team resource (for the season) for the team the play is credited to. |
+| `type_id` | Int64 | ESPN identifier for the play type (e.g., 615 for a jump ball). |
+| `type_text` | String | Name of the play type (e.g., "Jumpball"). |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_soccer_game_play-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_soccer_game_play-example}
+
+```python
+espn_soccer_game_play(league='eng.1', event_id='401584793', play_id='1')
+```
+
 ## espn_soccer_game_play_personnel
 
 Event play personnel.
@@ -24,9 +88,21 @@ Event play personnel.
 
 ### Returns {#espn_soccer_game_play_personnel-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does not read (top level: $ref, playPersonnel).
+| col_name | type | description |
+|---|---|---|
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `competition_id` | Int64 | ESPN competition id, read from the payload's $ref (the event id for a single-competition game). |
+| `play_id` | Int64 | ESPN play id, read from the payload's $ref. |
+| `team_id` | Int64 | ESPN team id of the athlete's side, read from the competitor link. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the entry's athlete link. |
+| `position_id` | Int64 | ESPN position id the athlete is listed at, read from the entry's position link. |
+| `whereabouts_id` | Int64 | ESPN id of the athlete's whereabouts on the play (1 = in play). |
+| `whereabouts_name` | String | ESPN key of the athlete's whereabouts (e.g., "ROSTER_WHEREABOUTS_IN_PLAY"). |
+| `whereabouts_description` | String | The whereabouts as ESPN describes it (e.g., "In Play"). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

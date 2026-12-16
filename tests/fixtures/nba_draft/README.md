@@ -141,7 +141,8 @@ fixtures below come from `tools/models/nba_draft/capture_pick_corpus.py`
   a draft with the END year of the season it opens, and the capture shifts it
   back.
   - Columns: `player_id:Utf8`, `draft_year`, `overall_pick`, `player_name`,
-    and `career_value`, `rookie_value`, `soph_value`, `rookie_min`.
+    and `career_value`, `rookie_value`, `soph_value`, `rookie_min`,
+    `value_4y`.
   - The labels are the box-value formula above, applied to the
     `nba_stats_player_season_stats` release (regular season, totals, base),
     seasons after the draft only. A pick who never played gets 0.
@@ -153,6 +154,25 @@ fixtures below come from `tools/models/nba_draft/capture_pick_corpus.py`
     2024-2025 is the unscored rookie reserve.
   - `tools/models/nba_draft/fit_pick_curve.py` fits on 2003-2015 and holds
     out 2016-2019.
+  - `value_4y` (added 2026-12-15, `capture_pick_corpus.py --corpus-only`):
+    the fixed-horizon label of `tools/models/nba_draft/REGATE_PREREGISTRATION.md`,
+    the seasons ending `draft_year + 1` through `draft_year + 4`, a season not
+    played counting 0. Seasons through 2025-26 only. The recapture reproduced
+    every earlier column exactly (max abs difference 0).
+- **`post_2020_2022.parquet`** (178 rows, 2026-12-15,
+  `capture_pick_corpus.py --post 2020 2022`): the same labels plus
+  `first_season` (END year of the first season played, null if none) for
+  the 2020-2022 classes, the pre-registered `value_4y` diagnostic window of
+  `tools/models/nba_draft/regate_pick_curves.py`. Reported there, never
+  gated or fitted on. The 2024-2025 rookie reserve is not captured: the
+  re-gate failed on 2016-2019, so it stays unscored.
+- **`horizon_player_seasons.parquet`** (52 rows, 2026-12-15): the
+  `nba_stats_player_season_stats` release rows (regular season, totals, base;
+  `season` = END year, through 2025-26) of the first three picks of 2016 and
+  2017, the columns `box_vorp` reads. Cut from the release copy the 2026-11-25
+  rebuild cached; it reproduces their corpus `value_4y` exactly, so
+  `test_nba_draft_regate.py` can show the label uses four seasons, not three
+  or five. `player_id:Utf8`.
 - **`pre_draft_2019/`**: each pre-draft source the optional
   `pre_draft_features=True` columns read, cut to the rows the 2019 picks can
   match.

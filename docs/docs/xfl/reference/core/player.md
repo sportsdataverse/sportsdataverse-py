@@ -471,7 +471,7 @@ espn_xfl_player_injuries(athlete_id='3923397', season=2023)
 
 ### See Also {#espn_xfl_player_injuries-see-also}
 
-- [`espn_xfl_injuries`](../site.md#espn_xfl_injuries) — the league-wide injury feed, every team in one request (Site v2).
+- [`espn_xfl_injuries`](../site/other.md#espn_xfl_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_xfl_player_notes
 

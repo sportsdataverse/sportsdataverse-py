@@ -471,7 +471,7 @@ espn_seriea_player_injuries(athlete_id='143100', season=2026)
 
 ### See Also {#espn_seriea_player_injuries-see-also}
 
-- [`espn_seriea_injuries`](../site.md#espn_seriea_injuries) — the league-wide injury feed, every team in one request (Site v2).
+- [`espn_seriea_injuries`](../site/other.md#espn_seriea_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_seriea_player_notes
 
