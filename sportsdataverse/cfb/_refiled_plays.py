@@ -56,6 +56,7 @@ _RUN_SPOTS = 3
 _FAR_RUN = 4
 # the runner or passer, then the target: "Chris Smith run for", "pass incomplete to Jordan Brown"
 _PLAYERS = re.compile(r"(?:^|(?:complete|incomplete) to )([A-Z][\w.'-]+(?: [A-Z][\w.'-]+)+)")
+_FLAGGED_PLAY = r"(?i)\b(?:rush|run|pass|sacked|punt|kickoff|field goal|kneel|scramble)"
 # a play the dropped filing alone has sits within a minute of the plays around it
 _NEAR_ROW = 60
 # a down given back by a penalty is played again two to four rows later; a drive filed again repeats
@@ -87,6 +88,7 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
       game time, or two plays that share their clocks. A down given back by a penalty and a second
       touchdown are plays of their own (``_Copies.both_real``).
     * **A made field goal again**: the same distance, clock and score (:func:`_made_kicks`).
+    * **A flagged play again** with its words corrected: the same foul on one down (:func:`_same_fouls`).
 
     Between two filings of one drive the first of these decides which stays:
 
@@ -112,8 +114,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
         return plays_df
     frame = _working_frame(plays_df)
     pairs = _twin_pairs(frame)
-    kicks = _made_kicks(frame)
-    if pairs.height == 0 and not kicks:
+    kicks, fouls = _made_kicks(frame), _same_fouls(frame)
+    if pairs.height == 0 and not kicks and not fouls:
         return plays_df
     copies = _Copies(frame.to_dicts())
     pairs = copies.mark_real_repeats(pairs)
@@ -126,6 +128,7 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     copies.drop_single_plays(pairs, any(link.run for link in links))
     copies.drop_rest_of_drives()
     copies.drop_made_kicks(kicks)
+    copies.drop_same_fouls(fouls)
     if not copies.witness:
         return plays_df
     moved = copies.rows_to_move()
@@ -138,7 +141,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
             pl.when(pl.col("_i") == i).then(pl.lit(value)).otherwise(pl.col(c)).cast(df.schema[c]).alias(c)
             for c, value in values.items()
         )
-    return df.drop("_i")
+    places = {i: place for i, (place, _) in copies.placed.items()}
+    return df.sort(pl.col("_i").replace(places)).drop("_i")
 
 
 def _working_frame(plays_df: pl.DataFrame) -> pl.DataFrame:
@@ -195,6 +199,24 @@ def _made_kicks(frame: pl.DataFrame) -> list[list[int]]:
     made = made.filter((pl.col("type") == "Field Goal Good") & pl.col("long").is_not_null())
     made = made.drop_nulls(["home", "away"]).filter(pl.col("home") + pl.col("away") > 0)
     groups = made.group_by("period", "clock", "home", "away", "long", maintain_order=True).agg("i")
+    return groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
+
+
+def _same_fouls(frame: pl.DataFrame) -> list[list[int]]:
+    """The rows of each flagged play filed again with a corrected gain, name, distance or spot.
+
+    401752679 has "pass intercepted by at CSU12 PENALTY CSU Pass Interference (Tucker,Canii) 10 yards
+    from CSU29 to CSU19", then the same with "intercepted by Cook,Knai". One foul with both of its
+    spots, on one down of a drive, is one play. Both rows describe the play; a row with the foul
+    alone is the penalty rules' business. In the 2020-2026 releases (no earlier feed gives a foul
+    its spots) 22 pairs match and none is two plays. The down matters: 401862838 has one lineman
+    hold at the same spot on 1st and on 3rd down.
+    """
+    flagged = frame.with_columns(
+        foul=pl.col("text").str.extract(r"(?i)PENALTY (.*? \d+ yards? from \w+ to \w+)").str.to_lowercase(),
+        play=pl.col("text").str.extract(r"(?i)^(.*?)PENALTY ").str.contains(_FLAGGED_PLAY),
+    ).filter(pl.col("foul").is_not_null() & pl.col("play"))
+    groups = flagged.group_by("drive", "period", "team", "down", "foul", maintain_order=True).agg("i")
     return groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
 
 
@@ -380,6 +402,8 @@ class _Copies:
         # the other drive ids that hold plays of a drive id: two for a live drive that runs two together
         self.partners: dict[str, set[str]] = defaultdict(set)
         self.witness: dict[int, int] = {}
+        # the place and the score a row that stays takes from its copy
+        self.placed: dict[int, tuple[int, dict]] = {}
         self.kept: set[int] = set()
         self.drives: set[tuple] = set()
         # (quarter it was filed in by mistake, its own quarter): whether a whole drive was
@@ -602,6 +626,22 @@ class _Copies:
             for row in rows:
                 self.drop(row["i"], best["i"])
 
+    def drop_same_fouls(self, fouls: list[list[int]]) -> None:
+        """Keep one row of each flagged play: the better one (:meth:`worth`), else the later, corrected one.
+
+        ESPN can file the correction at the end of the game with the final score (401761667: a pass at
+        7-42 again after the last play at 26-49), so the row kept takes the first place and the lower score.
+        """
+        for foul in fouls:
+            rows = [i for i in foul if i not in self.witness]
+            for i in rows[:-1]:
+                last = self.stays(rows[-1])
+                self.drop(*((last, i) if self.worth(i, last) > self.worth(last, i) else (i, last)))
+            if len(rows) > 1:
+                kept = self.stays(rows[0])
+                score = min(((self.rows[i]["home"] or 0, self.rows[i]["away"] or 0) for i in rows), key=sum)
+                self.placed[kept] = (min(rows), {"homeScore": score[0], "awayScore": score[1]})
+
     def rows_to_move(self) -> dict[int, int]:
         """The plays only a dropped filing has, each with a row of the drive it belongs in.
 
@@ -663,6 +703,7 @@ class _Copies:
                 out.append((kept["i"], {"text": lost["text"]}))
             elif _gain_fits(lost) and not _gain_fits(kept) and lost["end_spot"] == kept["end_spot"]:
                 out.append((kept["i"], {"text": lost["text"], "statYardage": lost["gain"]}))
+        out += [(i, score) for i, (_, score) in self.placed.items()]
         # stamped: the score the filing kept shows while its copy's runs on
         last, stamped = (0, 0), None
         later, following = {}, None

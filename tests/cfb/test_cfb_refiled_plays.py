@@ -277,6 +277,32 @@ def test_a_touchdown_filed_with_and_without_its_try_is_one_touchdown():
     assert drop_refiled_plays(plays).filter(runs).height == 1
 
 
+def test_a_flagged_play_filed_again_with_its_words_corrected_is_one_play():
+    """401752679 (Charleston Southern-Vanderbilt 2025): "intercepted by at CSU12", then "by Cook,Knai"."""
+    pick = pl.col("text").str.contains("Berlowitz,Blaze pass intercepted by (?:Cook,Knai )?at CSU12")
+    plays = _plays_in(401752679)
+    assert plays.filter(pick).height == 2
+    assert "by Cook,Knai at CSU12" in drop_refiled_plays(plays).filter(pick)["text"].item()
+
+
+def test_a_correction_filed_after_the_game_takes_the_first_filings_place_and_score():
+    """401761667 (South Alabama-Texas State 2025): a pass at 7-42 is filed again after the last play, at 26-49."""
+    catch = pl.col("text").str.contains("J.Hollins pass complete short left to #11 A.Eager caught at TXST")
+    plays = _plays_in(401761667)
+    first, last = plays.with_row_index("n").filter(catch).select("n", "awayScore", "homeScore").rows()
+    assert first[1:] == (7, 42) and last == (plays.height - 1, 26, 49)
+    kept = drop_refiled_plays(plays).with_row_index("n").filter(catch)
+    assert kept.select("n", "awayScore", "homeScore", "start.yardsToEndzone").rows() == [(first[0], 7, 42, 12)]
+
+
+def test_one_foul_on_two_downs_is_two_plays():
+    """401862838 (Temple-Memphis 2026): Pruitt holds at the TEM35 on 1st down and again on 3rd."""
+    hold = pl.col("text").str.contains(r"PENALTY TEM Holding \(#54 J.Pruitt\) 10 yards from TEM35 to TEM25")
+    plays = _plays_in(401862838)
+    assert plays.filter(hold).height == 2
+    assert drop_refiled_plays(plays).filter(hold).height == 2
+
+
 def test_a_drive_id_is_judged_by_its_own_teams_plays():
     """401287938 (Oklahoma-Baylor 2021): Baylor's touchdown drive is 19 and 21; 21 also ends in a field goal.
 
