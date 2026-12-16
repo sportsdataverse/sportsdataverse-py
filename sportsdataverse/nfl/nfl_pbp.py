@@ -7773,6 +7773,12 @@ class NFLPlayProcess(object):
                 if "cp" in play_df.columns
                 else pl.lit(False)
             ),
+            # did the feed score any pass that was not caught? ESPN's never does
+            _cp_scores_misses=(
+                (pl.col("cp").is_not_null() & (pl.col("pass_attempt") == True) & (pl.col("completion") == False)).any()  # noqa: E712
+                if "cp" in play_df.columns
+                else pl.lit(False)
+            ),
         )
         rush_box = play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
         # pass_box.yds_receiving.fillna(0.0, inplace=True)
@@ -7781,11 +7787,18 @@ class NFLPlayProcess(object):
         # yards, which ESPN's NFL feed only yields for completions (yardsAfterCatch),
         # so a passer's expected completions are published only when EVERY attempt
         # in the group was scored -- a sum over completions alone would make
-        # CPOE a completed-passes-only number wearing an all-attempts name.
+        # CPOE a completed-passes-only number wearing an all-attempts name -- and
+        # only in a game whose feed scored a pass that was not caught: otherwise
+        # "every attempt scored" selects the passers who missed nobody (3 for 3,
+        # CPOE +0.35), and a value exists only where it is positive.
         # (``_cp_scored`` is captured before the aggregation's ``fill_null(0.0)``
         # turns an unscored attempt into a 0.0 expectation.)
         _cp_expr = pl.col("cp") if "cp" in play_df.columns else pl.lit(None, dtype=pl.Float64)
-        _xcomp_expr = pl.when(pl.col("_cp_scored").all()).then(_cp_expr.sum()).otherwise(None)
+        _xcomp_expr = (
+            pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())
+            .then(_cp_expr.sum())
+            .otherwise(None)
+        )
         passer_box = (
             pass_box.fill_null(0.0)
             .group_by(["pos_team", "passer_player_name"])
@@ -7805,13 +7818,8 @@ class NFLPlayProcess(object):
             )
             .with_columns(
                 CompPct=(pl.when(pl.col("Att") == pl.lit(0)).then(0).otherwise(pl.col("Comp") / pl.col("Att"))),
-                xCompPct=(
-                    pl.when(pl.col("Att") == pl.lit(0))
-                    .then(0)
-                    .when(pl.col("xComp").is_null())
-                    .then(None)
-                    .otherwise(pl.col("xComp") / pl.col("Att"))
-                ),
+                # null, not 0, for a passer who only took sacks: no attempt, no expectation
+                xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")),
             )
             .with_columns(
                 CPOE=(pl.col("CompPct") - pl.col("xCompPct")),

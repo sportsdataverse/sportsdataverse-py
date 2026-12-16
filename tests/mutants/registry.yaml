@@ -15590,3 +15590,25 @@
   expected: kill
   note: >-
     The NFL processor gives the punt type to clean returns too; 250911025 and 250918003 lose their touchdown.
+
+- id: nfl-box-cpoe-completions-only
+  group: nfl-box-cpoe
+  finding: lane-G-2-nfl-cpoe
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '            pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
+  mutant: '            pl.when(pl.col("_cp_scored").all())'
+  test: tests/nfl/test_nfl_adv_box_fixes.py
+  expected: kill
+  note: >-
+    ESPN scores completions only, so "every attempt scored" picks the passers without a miss and
+    publishes a CPOE that is never negative.
+- id: nfl-box-cpoe-sack-only
+  group: nfl-box-cpoe
+  finding: lane-G-2-nfl-cpoe
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")),'
+  mutant: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")).otherwise(0),'
+  test: tests/nfl/test_nfl_adv_box_fixes.py
+  expected: kill
+  note: >-
+    A passer who only took sacks threw nothing, so CPOE 0 reads as a measured average passer.
