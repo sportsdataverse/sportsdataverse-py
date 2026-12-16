@@ -5,6 +5,7 @@
 - [Football fixtures](#football-fixtures)
   - [`nflverse_third_down_2022_2023.csv`](#nflverse_third_down_2022_2023csv)
   - [`fourth_down_rules_nfl_2025.json`](#fourth_down_rules_nfl_2025json)
+  - [`cfb_st_kickers_xp_team.parquet`](#cfb_st_kickers_xp_teamparquet)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -43,3 +44,11 @@ labeled by `case`. One edit: `fg_defensive_first_down` (Denver's wiped-out
 processor emits since #1556 (re-run on game 401772729). The Data API row still
 had the pre-#1556 `true`. With `false`, the test checks that the play's text
 marks it a kick.
+
+## `cfb_st_kickers_xp_team.parquet`
+
+Every kickoff, punt, field goal and extra-point row of five real games (312530264, 400547649, 401013365,
+401110776, 401628327), cut from the `espn_cfb_pbp` release (assets as of 2026-12-15) to the columns the
+special-teams sections of `football/usage_box.py` read, plus `text`; `pos_team_id` / `def_pos_team_id` are
+renamed `pos_team` / `def_pos_team`, as the processor passes them. The kickers' teams in the test are the ones
+in the `espn_cfb_player_box` release (category `kicking`).
