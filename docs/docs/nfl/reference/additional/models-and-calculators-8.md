@@ -691,7 +691,7 @@ the decision columns instead of folding them into `wp_td`. The two option
 
 **Returns**
 
-A pandas frame with `go_index` plus `two_pt_wp`, `xp_wp`, `prob_2pt`, `two_pt_recommendation` (`"go_for_2"` iff `two_pt_wp > xp_wp` else `"kick_xp"`) and `two_pt_wp_diff` (`two_pt_wp - xp_wp`). All NaN / null when the models are unavailable. In overtime (`qtr > 4`) the outcome WPs come from nflfastR's overtime model under the game's overtime rule (it needs the possession number: an `ot_possession` column, else `game_id` and `drive`); a row without one is NaN, and a touchdown that ended the game (no try is played) has no recommendation.
+A pandas frame with `go_index` plus `two_pt_wp`, `xp_wp`, `prob_2pt`, `two_pt_recommendation` (`"go_for_2"` iff `two_pt_wp > xp_wp` else `"kick_xp"`) and `two_pt_wp_diff` (`two_pt_wp - xp_wp`). All NaN / null when the models are unavailable. In overtime (`qtr > 4`) the outcome WPs come from nflfastR's overtime model under the game's overtime rule. It needs the scoring team's own possession number (an `ot_possession` column, else `game_id` and `drive`); a row without one is NaN. It reads a playoff game from `season_type`, else from the week in `game_id`; with neither, the regular-season rule applies. A touchdown that ended the game (no try is played) has no recommendation.
 
 | col_name | type | description |
 |---|---|---|

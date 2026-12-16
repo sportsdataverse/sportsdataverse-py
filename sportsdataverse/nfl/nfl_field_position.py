@@ -23,6 +23,7 @@ from importlib.resources import files
 import polars as pl
 
 from sportsdataverse.cfb.cfb_field_position import (
+    _DRIVES_REQUIRED,
     FP_PBP_COLS,
     _drives_from_pbp,
     fit_field_position_ep,
@@ -34,10 +35,8 @@ __all__ = ["NFL_FP_ARTIFACT", "fit_nfl_field_position_ep", "load_nfl_fp_curve"]
 NFL_FP_ARTIFACT = "nfl_field_position_ep.parquet"
 
 
-#: The canonical fields _drives_from_pbp needs that only the ESPN play shape supplies.
-_DRIVE_COLUMNS = frozenset(
-    {"drive_id", "drive_result", "drive_start_yardline_raw", "home_team_id", "period", "pos_team_id", "def_pos_team_id"}
-)
+#: Every field _drives_from_pbp needs; without one, every drive drops out silently.
+_DRIVE_COLUMNS = _DRIVES_REQUIRED
 
 
 def fit_nfl_field_position_ep(pbp: pl.DataFrame, *, exclude_garbage: bool = True) -> pl.DataFrame:

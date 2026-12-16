@@ -41,8 +41,7 @@ def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False, wh
     :func:`~sportsdataverse.nfl.ep_wp.calculate_win_probability` does. An overtime
     row without a possession number can't be valued; its decision columns are NaN, with a warning that names
     the rows as ``what``. ``fourth_downs_only``: the caller's overtime rows were all fourth downs (or all
-    tries), so a number derived from the
-    drives here misses the possessions between them; that warns too.
+    tries), so a number derived from the drives here misses the possessions between them; that warns too.
     """
     qtr = d["qtr"].to_numpy().astype(float)
     with np.errstate(invalid="ignore"):
@@ -288,13 +287,13 @@ def _ot_try_values(d: pd.DataFrame) -> np.ndarray:
     )
     tables = _ot_wp._tables()
     ok = ~np.isnan(phase) & ~np.isnan(lead) & ~np.isnan(x.secs) & (x.di >= 0)
-    # the first possession can't trail or be level after its own touchdown: its possession number is wrong
-    # (numbered on part of the overtime), so it isn't valued
-    impossible = ok & (phase == 1) & (lead <= 0)
+    # overtime starts level, and a third or later possession starts level too: a touchdown there leads by exactly
+    # six. Any other lead means the possession number is wrong (numbered on part of the overtime), so it isn't valued
+    impossible = ok & (phase != 2) & (lead != 6)
     if impossible.any():
         warnings.warn(
-            f"{int(impossible.sum())} overtime row(s) on the first possession trail or are level after the touchdown, "
-            "which no try can: either the possession number is wrong (number the possessions on the whole game, "
+            f"{int(impossible.sum())} overtime row(s) on a possession other than the second don't lead by six after "
+            "the touchdown, as every try does: either the possession number is wrong (number them on the whole game, "
             "an ot_possession column) or the rows are not post-touchdown states. Their columns are NaN.",
             RuntimeWarning,
             stacklevel=3,

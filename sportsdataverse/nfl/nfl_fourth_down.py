@@ -94,10 +94,10 @@ import polars as pl
 
 from sportsdataverse.nfl._nfl_fourth_down_ot import (
     _add_ot_snap_columns,
-    _ot_try_values,
     _ot_fg_override,
     _ot_go_override,
     _ot_punt_override,
+    _ot_try_values,
 )
 from sportsdataverse.nfl.ep_wp import (
     _load_model,
@@ -425,7 +425,13 @@ def _prepare(df: pd.DataFrame, *, what: str = "fourth down(s)") -> pd.DataFrame:
             if "down" in d
             else None
         )
-        ot_fourth_only = ot_downs is None or bool((ot_downs == 4).all() or np.isnan(ot_downs).all())
+        # fourth downs and tries mixed (a try has no down) are still not a whole overtime
+        ot_fourth_only = ot_downs is None or bool(((ot_downs == 4) | np.isnan(ot_downs)).all())
+        # touchdown snaps keep their own down, so tries cut from the play-by-play are told by their drives: every
+        # whole overtime has a drive of more than one row
+        drive = "fixed_drive" if "fixed_drive" in d else "drive"
+        if what == "two-point tries" and {"game_id", drive} <= set(d.columns):
+            ot_fourth_only |= not d.loc[qtr.astype(float) > 4, ["game_id", drive]].duplicated().any()
     d["down"] = 4
     qsr = d["quarter_seconds_remaining"].to_numpy()
     d["half_seconds_remaining"] = np.where((qtr == 2) | (qtr == 4), qsr, qsr + 900)
@@ -622,7 +628,7 @@ def _two_pt_components(d: pd.DataFrame, *, overtime: bool = True) -> Optional[pd
     Returns one row per ``go_index`` with the kicking-off team's ensuing-drive WP
     after 0 / 1 / 2 added points (``wp0`` / ``wp1`` / ``wp2``), the 2-pt
     conversion probability (``conv_2pt``, ``two_pt_model``) and the PAT make
-    probability (``conv_1pt``, the FG model at ``yardline_100 = 15``) -- or
+    probability (``conv_1pt``, the FG model at ``yardline_100 = 15``) and ``_ot`` (the row is in overtime) -- or
     ``None`` when any of the WP / FG / 2-pt models is unavailable. In overtime (``qtr > 4``) ``wp0`` / ``wp1`` /
     ``wp2`` are the scoring team's WP after the try from nflfastR's overtime model (:func:`_ot_try_values`): the
     regulation booster's next-drive WP knows nothing about the overtime rules. The conversion probabilities stay
@@ -680,7 +686,14 @@ def _two_pt_components(d: pd.DataFrame, *, overtime: bool = True) -> Optional[pd
         {"go_index": piv.index, "wp0": piv[0].to_numpy(), "wp1": piv[1].to_numpy(), "wp2": piv[2].to_numpy()}
     )
     res = res.merge(
-        d[["go_index"]].assign(conv_2pt=conv_2pt, conv_1pt=conv_1pt, _ot=d["_ot"].to_numpy()), on="go_index", how="left"
+        d[["go_index"]].assign(
+            conv_2pt=conv_2pt,
+            conv_1pt=conv_1pt,
+            # overtime=False callers may pass a frame without the snap columns: no row is then valued as overtime
+            _ot=d["_ot"].to_numpy() if "_ot" in d.columns else np.zeros(n, dtype=bool),
+        ),
+        on="go_index",
+        how="left",
     )
     # overtime: the kicking-off team's next drive is not what a try decides. Value each try outcome with nflfastR's
     # overtime model instead of the regulation booster, which knows nothing about the overtime rules.
@@ -723,6 +736,9 @@ def get_2pt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
         RuntimeWarning: an overtime try without a usable possession number (its ``wp_td`` is NaN).
+        RuntimeWarning: overtime possessions numbered on the tries alone (add an ``ot_possession`` column).
+        RuntimeWarning: an overtime try on a possession other than the second that doesn't lead by six after its
+            touchdown, as every such try does; its possession number is wrong and its ``wp_td`` is NaN.
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -795,15 +811,19 @@ def get_2pt_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
         ``two_pt_wp > xp_wp`` else ``"kick_xp"``) and ``two_pt_wp_diff``
         (``two_pt_wp - xp_wp``). All NaN / null when the models are unavailable.
         In overtime (``qtr > 4``) the outcome WPs come from nflfastR's overtime
-        model under the game's overtime rule (it needs the possession number:
-        an ``ot_possession`` column, else ``game_id`` and ``drive``); a row
-        without one is NaN, and a touchdown that ended the game (no try is
+        model under the game's overtime rule. It needs the scoring team's own
+        possession number (an ``ot_possession`` column, else ``game_id`` and
+        ``drive``); a row without one is NaN. It reads a playoff game from
+        ``season_type``, else from the week in ``game_id``; with neither, the
+        regular-season rule applies. A touchdown that ended the game (no try is
         played) has no recommendation.
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
         RuntimeWarning: an overtime try without a usable possession number (its columns are NaN), or
             possessions numbered on the tries alone.
+        RuntimeWarning: an overtime try on a possession other than the second that doesn't lead by six after its
+            touchdown, as every such try does; its possession number is wrong and its columns are NaN.
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
