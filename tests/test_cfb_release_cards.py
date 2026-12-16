@@ -496,9 +496,9 @@ def _release_serving(tmp_path: Path, card_bytes: bytes | None, *, listed: bool =
     """
     manifest, digests, files, runner, calls = _fake_release(tmp_path, tuple(cards.bundle_stems()))
     real = _manifest(cards.load_pin())["assets"]
-    for name, entry in manifest["assets"].items():  # what the MANIFEST derives from each booster
-        if name.endswith(".ubj"):
-            entry.update({k: v for k, v in real[name].items() if k not in ("sha256", "bytes")})
+    for stem in cards.bundle_stems():  # what the MANIFEST derives from each booster
+        derived = {k: v for k, v in real[f"{stem}.ubj"].items() if k not in ("sha256", "bytes")}
+        manifest["assets"][f"{stem}.ubj"].update(derived)
     if card_bytes is None:
         del manifest["assets"][_OT], digests[_OT], files[_OT]
     else:
