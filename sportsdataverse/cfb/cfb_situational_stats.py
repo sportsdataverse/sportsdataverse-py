@@ -230,9 +230,8 @@ def create_situational_stats(
         frame = frame.filter(window_expr)
         if frame.height == 0:
             return None
-    # the NFL text writes each foul as its own "PENALTY on ARI-A.Francisco, ..." clause, so its rule reads them all
-    nfl_text = pl.col("text").cast(pl.Utf8).str.contains(r"\b(?i:penalty) on [A-Z]{2,3}(?:-|, [A-Z])").any()
-    if frame.select(nfl_text).item():
+    # the NFL's own rule, for the frames its processor builds: Fox and CBS write college fouls the NFL's way too
+    if "play_type_nfl" in frame.columns:
         from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls  # nfl_pbp imports this package
 
         if not {"homeTeamAbbrev", "awayTeamAbbrev", "homeTeamId", "awayTeamId", "def_pos_team"} <= set(frame.columns):

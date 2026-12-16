@@ -15704,3 +15704,23 @@
   expected: kill
   note: >-
     A 2012-2013 text that stops before its second telling drops a foul that stood.
+- id: nfl-enforced-fouls-fox-accepted
+  group: nfl-enforced-fouls-fox
+  finding: lane-A-pr3-r2
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'yards?\)?, (?:enforced|accepted)")'
+  mutant: 'yards?\)?, enforced")'
+  test: tests/nfl/fox_pbp/test_fox_nfl_adapter.py -k espns_box
+  expected: kill
+  note: >-
+    Fox's "10 yards, accepted" beside a declined foul is not counted.
+- id: nfl-situational-rule-by-league
+  group: nfl-enforced-fouls-fox
+  finding: lane-A-pr3-r2
+  file: sportsdataverse/cfb/cfb_situational_stats.py
+  snippet: '    if "play_type_nfl" in frame.columns:'
+  mutant: '    if "text" in frame.columns:'
+  test: tests/cfb/fox_pbp/test_fox_cfb_adapter.py -k college_penalty_rule
+  expected: kill
+  note: >-
+    A college game served by Fox gets the NFL's penalty rule.

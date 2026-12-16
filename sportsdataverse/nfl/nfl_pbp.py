@@ -407,7 +407,8 @@ _NFL_RECOVERY_RE = re.compile(r"(?i)recovered by\s+([A-Z]{2,3})-")
 _NFL_PENALTY_ON_RE = re.compile(r"(?i)penalty on\s+([A-Z]{2,3})\b")
 # one foul's clause, up to the next ("Penalty on WAS-M.Sellers, Ineligible Downfield Kick, declined. ")
 _NFL_FOUL_CLAUSE_RE = re.compile(r"(?is)penalty on\s+([A-Z]{2,3})\b(.*?)(?=penalty on\s|\Z)")
-_NFL_WALKED_OFF_RE = re.compile(r"(?i)(\d{1,3}) yards?\)?, enforced")  # or "Face Mask (11 Yards), enforced"
+# or "Face Mask (11 Yards), enforced"; Fox writes "10 yards, accepted"
+_NFL_WALKED_OFF_RE = re.compile(r"(?i)(\d{1,3}) yards?\)?, (?:enforced|accepted)")
 _NFL_ENFORCED_AT_RE = re.compile(r"(?i)enforced at\s+(?:([A-Z]{2,3})\s+)?(\d{1,2})\b")
 
 
@@ -481,7 +482,8 @@ def _nfl_standing_text() -> pl.Expr:
     """The play's text as it stands after a replay reversal (needs ``end.down``).
 
     What is told before "the play was REVERSED" is told again after it if it stands. The 2012-2013 texts stop at 256
-    characters, often before the second telling reaches the foul: a first down next says that it stood.
+    characters, often before the second telling reaches the foul: a first down next says that a foul by the defense
+    stood. One by the offense leaves no such sign, so it's dropped (340112029).
     """
     text = pl.col("text").fill_null("")
     standing = text.str.replace(r"(?s)^.*REVERSED", "")
@@ -493,7 +495,7 @@ def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
     """``[(team code, yards), ...]`` of the fouls a play's text enforces, in order.
 
     A foul counts when its clause walks off yards: "PENALTY on ARI-A.Francisco, Illegal Block, 10 yards, enforced at
-    WAS 49". A declined or offsetting one walks off none.
+    WAS 49", or "10 yards, accepted" from Fox. A declined or offsetting one walks off none.
     """
     clauses = _NFL_FOUL_CLAUSE_RE.findall(text)
     fouls = [(team, _NFL_WALKED_OFF_RE.search(clause)) for team, clause in clauses]
@@ -3785,13 +3787,13 @@ class NFLPlayProcess(object):
                 .then(True)
                 .otherwise(False),
                 # -- T/F flag conditions penalty_offset
-                # off-?setting: the unhyphenated spelling dominates 44:1
+                # off-?set: the unhyphenated "offsetting" dominates 44:1; Fox and CBS write "15 yards, offset"
                 penalty_offset=pl.when(
-                    (pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains("(?i)off-?setting")),
+                    (pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains("(?i)off-?set")),
                 )
                 .then(True)
                 .when(
-                    (pl.col("text").str.contains("(?i)penalty")).and_(pl.col("text").str.contains("(?i)off-?setting")),
+                    (pl.col("text").str.contains("(?i)penalty")).and_(pl.col("text").str.contains("(?i)off-?set")),
                 )
                 .then(True)
                 .otherwise(False),
@@ -3808,7 +3810,7 @@ class NFLPlayProcess(object):
                     (pl.col("text").str.contains("(?i)penalty")).and_(
                         pl.col("type.text") != "Penalty",
                         pl.col("text").str.contains("(?i)declined") == False,
-                        pl.col("text").str.contains("(?i)off-?setting") == False,
+                        pl.col("text").str.contains("(?i)off-?set") == False,
                         pl.col("text").str.contains("(?i)no play") == False,
                     ),
                 )

@@ -602,7 +602,7 @@ _PENALTY_ENFORCED_RE = (
 )
 #: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
 _PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty \d{1,3} (?:yards?|yds?)\b[^,]*\baccepted\b"
-_NOT_ENFORCED_RE = r"(?i)declined|off-?setting"
+_NOT_ENFORCED_RE = r"(?i)declined|off-?set"  # "offsetting"; Fox and CBS write "offset"
 
 
 def _penalty_enforced() -> pl.Expr:
@@ -619,7 +619,7 @@ def _penalty_enforced() -> pl.Expr:
     """
     text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
     after_last = text.str.contains(_NOT_ENFORCED_RE) & (
-        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        text.str.replace(r"(?is)^.*(?:declined|off-?set(?:ting)?)", "")
         .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
         .str.contains(_PENALTY_ENFORCED_RE)
     )
@@ -715,7 +715,7 @@ def _penalty_team_text() -> pl.Expr:
         .list.first()
     )
     after_last = (
-        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        text.str.replace(r"(?is)^.*(?:declined|off-?set(?:ting)?)", "")
         .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
         .str.strip_chars_start(" ,.;")
         # 2023-24: "... declined Before the snap, HOU Illegal Substitution enforced 5 yards from ..."
@@ -7686,7 +7686,7 @@ class CFBPlayProcess(object):
                 # the hyphen-only pattern matched exactly one.
                 penalty_offset=(
                     ((pl.col("type.text") == "Penalty") | pl.col("text").str.contains("(?i)penalty"))
-                    & pl.col("text").str.contains("(?i)off-?setting")
+                    & pl.col("text").str.contains("(?i)off-?set")
                 ).fill_null(False),
                 # -- T/F flag conditions penalty_1st_conv
                 penalty_1st_conv=(on_play & head.str.contains("(?i)1st down")).fill_null(False),
@@ -7695,7 +7695,7 @@ class CFBPlayProcess(object):
                     (pl.col("text").str.contains("(?i)penalty")).and_(
                         pl.col("type.text") != "Penalty",
                         pl.col("text").str.contains("(?i)declined") == False,
-                        pl.col("text").str.contains("(?i)off-?setting") == False,
+                        pl.col("text").str.contains("(?i)off-?set") == False,
                         pl.col("text").str.contains(_PENALTY_NEGATED_TEXT) == False,
                     ),
                 )

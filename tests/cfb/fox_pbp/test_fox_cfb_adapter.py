@@ -347,3 +347,24 @@ def test_a_coach_challenge_and_a_touchdown_the_ruling_took_away():
         "touched and the play was overturned. PENALTY on OKLA-J.Nesta, Illegal Crackback, 5 yards, accepted."
     )
     assert _overturned(onside, "cfb")[0].endswith("accepted. No Play.")
+
+
+@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+def test_a_college_game_in_the_nfls_wording_keeps_the_college_penalty_rule(final, monkeypatch):
+    """Fox writes "PENALTY on FSU-..., 10 yards, accepted" in college too; three-letter codes read like the NFL's."""
+    from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+    from sportsdataverse.cfb.cfb_situational_stats import create_situational_stats
+    from sportsdataverse.nfl import nfl_pbp
+
+    def nfl_rule(frame):
+        raise AssertionError("a college frame was counted by the NFL rule")
+
+    monkeypatch.setattr(nfl_pbp, "_nfl_enforced_fouls", nfl_rule)
+    fox = json.loads(json.dumps(final).replace("OKLA", "OKL").replace("MICH", "MIC"))
+    proc = CFBPlayProcess(gameId=401856679, join_participants=False)
+    proc.espn_cfb_pbp(summary=_fox_cfb_to_espn_summary(fox, ROW)[0])
+    box = proc.run_processing_pipeline()["advBoxScore"]["team"]
+    assert proc.plays_frame["text"].str.contains(r"PENALTY on (?:OKL|MIC)-").any()
+    teams = create_situational_stats(proc.plays_frame, "130", "201")["teams"]
+    for row in box:
+        assert teams[str(row["pos_team"])]["penalties_situational"]["accepted"] == row["penalties"]
