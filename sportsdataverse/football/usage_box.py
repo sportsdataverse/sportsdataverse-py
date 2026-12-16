@@ -1386,7 +1386,10 @@ def create_usage_box(
     """Build the eleven usage / situational / special-teams sections for one game.
 
     Args:
-        plays: the processed plays frame (``NFLPlayProcess`` / ``CFBPlayProcess``).
+        plays: the processed plays frame (``NFLPlayProcess`` / ``CFBPlayProcess``):
+            every play of the game in feed order, special teams included. Points per
+            drive read the field goals and the score after each play, so a frame cut
+            to scrimmage plays misses points (and logs a warning).
         participants: the wide per-play participants frame (tackles and
             position ids come from it); ``None`` yields empty tackle
             sections, and position groups only where ``rosters`` supplies

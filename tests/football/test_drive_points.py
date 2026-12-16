@@ -188,6 +188,16 @@ def test_a_safety_typed_as_a_field_goal_scores_nothing_for_the_team_that_gave_it
     assert drive["fg_made"].any() and drive["drive_pts"].unique().to_list() == [0.0]
 
 
+def test_a_made_field_goal_stands_when_only_the_opponents_score_moved_beside_it():
+    """Sacramento State 2024 (401634106): a 36-yard field goal the feed lists after the opponent's next drive.
+
+    The board beside it shows only the opponent gaining, so the "FG" label is what keeps the three points.
+    """
+    rows = with_drive_points(pl.read_parquet(FIX / "cfb_fg_earlier_score_posted_late.parquet"))
+    drive = rows.filter(pl.col("drive.id") == "40163410626")
+    assert drive["fg_made"].any() and drive["drive_pts"].unique().to_list() == [3.0]
+
+
 def test_a_scrimmage_only_frame_warns(cfb, caplog):
     with_drive_points(cfb.filter(pl.col("scrimmage_play") == True))  # noqa: E712
     assert "no special-teams rows" in caplog.text
