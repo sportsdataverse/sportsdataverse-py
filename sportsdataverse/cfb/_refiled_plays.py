@@ -93,7 +93,7 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     Between two filings of one drive the first of these decides which stays:
 
     1. its drive id is listed under the team that has the ball;
-    2. its drive id shares plays with the fewest others, then holds the least else. The live feed can
+    2. its drive id holds the least else, then shares plays with the fewest others. The live feed can
        run two drives together: 401636866 files a missed field goal and the next touchdown drive as
        drive 5, and the touchdown drive again as drive 8;
     3. it fits its neighbors better (spot and clock; a spot some filings lost, 0, fits nothing);
@@ -133,16 +133,19 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
         return plays_df
     moved = copies.rows_to_move()
     df = plays_df.with_row_index("_i").filter(~pl.col("_i").is_in(list(copies.witness)))
-    if moved:
-        drive = plays_df.select(pl.col("^drive\\..*$"))
-        df = df.with_columns(drive[[moved.get(i, i) for i in df["_i"].to_list()]].get_columns())
+    for columns, source in (
+        (r"^drive\..*$", moved),
+        (r"^(?:clock\.|start\.(?:adj_)?TimeSecsRem).*$", copies.reclocked),
+    ):
+        if source:
+            taken = plays_df.select(pl.col(columns))
+            df = df.with_columns(taken[[source.get(i, i) for i in df["_i"].to_list()]].get_columns())
     for i, values in copies.values_to_restore():
         df = df.with_columns(
             pl.when(pl.col("_i") == i).then(pl.lit(value)).otherwise(pl.col(c)).cast(df.schema[c]).alias(c)
             for c, value in values.items()
         )
-    places = {i: place for i, (place, _) in copies.placed.items()}
-    return df.sort(pl.col("_i").replace(places)).drop("_i")
+    return df.sort(pl.col("_i").replace(copies.placed)).drop("_i")
 
 
 def _working_frame(plays_df: pl.DataFrame) -> pl.DataFrame:
@@ -402,8 +405,10 @@ class _Copies:
         # the other drive ids that hold plays of a drive id: two for a live drive that runs two together
         self.partners: dict[str, set[str]] = defaultdict(set)
         self.witness: dict[int, int] = {}
-        # the place and the score a row that stays takes from its copy
-        self.placed: dict[int, tuple[int, dict]] = {}
+        # the row whose place, whose clock, and the score a row that stays takes from its copy
+        self.placed: dict[int, int] = {}
+        self.reclocked: dict[int, int] = {}
+        self.rescored: list[tuple[int, dict]] = []
         self.kept: set[int] = set()
         self.drives: set[tuple] = set()
         # (quarter it was filed in by mistake, its own quarter): whether a whole drive was
@@ -455,9 +460,15 @@ class _Copies:
         return points
 
     def worth(self, i: int, twin: int) -> tuple[int, ...]:
-        """What makes row ``i`` the one to keep: a clock, a spot, the players' names, its fit, its own drive."""
+        """What makes row ``i`` the one to keep: a clock, a spot, the players' names, its fit, its drive.
+
+        Its drive is the one of its own team, then the one both its neighbors are in, so one play again
+        does not cut a drive in two (401761632).
+        """
         row = self.rows[i]
-        return (not row["blank"], bool(row["spot"]), row["named"], self.fit(i, twin), row["own_drive"])
+        beside = [i - 2 if i - 1 == twin else i - 1, i + 2 if i + 1 == twin else i + 1]
+        inside = all(0 <= n < len(self.rows) and self.rows[n]["drive"] == row["drive"] for n in beside)
+        return (not row["blank"], bool(row["spot"]), row["named"], self.fit(i, twin), row["own_drive"], inside)
 
     def mark_real_repeats(self, pairs: pl.DataFrame) -> pl.DataFrame:
         """The pairs with ``real``: whether the two are plays of their own (:meth:`both_real`)."""
@@ -521,8 +532,8 @@ class _Copies:
             sides = [
                 (
                     sum(self.rows[p[s]]["own_drive"] for p in link.pairs),
-                    -len(self.partners[side["drive"]]),
                     len(link.pairs) / max(self.snaps[side["drive"]], 1),
+                    -len(self.partners[side["drive"]]),
                     sum(self.fit(p[s], p[1 - s]) for p in link.pairs),
                 )
                 for s, side in enumerate((first, second))
@@ -627,10 +638,11 @@ class _Copies:
                 self.drop(row["i"], best["i"])
 
     def drop_same_fouls(self, fouls: list[list[int]]) -> None:
-        """Keep one row of each flagged play: the better one (:meth:`worth`), else the later, corrected one.
+        """Keep one row of each flagged play: the better one (:meth:`worth`), else the later.
 
         ESPN can file the correction at the end of the game with the final score (401761667: a pass at
-        7-42 again after the last play at 26-49), so the row kept takes the first place and the lower score.
+        7-42 again after the last play at 26-49), so the row kept takes the first place, and a score and
+        a clock that fit there (401934107 files one at 10:55 of the second quarter and at 0:00).
         """
         for foul in fouls:
             rows = [i for i in foul if i not in self.witness]
@@ -638,9 +650,24 @@ class _Copies:
                 last = self.stays(rows[-1])
                 self.drop(*((last, i) if self.worth(i, last) > self.worth(last, i) else (i, last)))
             if len(rows) > 1:
-                kept = self.stays(rows[0])
-                score = min(((self.rows[i]["home"] or 0, self.rows[i]["away"] or 0) for i in rows), key=sum)
-                self.placed[kept] = (min(rows), {"homeScore": score[0], "awayScore": score[1]})
+                self.place(self.stays(rows[0]), rows)
+
+    def place(self, kept: int, rows: list[int]) -> None:
+        """Put ``kept`` where the first of its filings ``rows`` is, with the score and clock that fit there."""
+        first = min(rows)
+        self.placed[kept] = first
+        stay = [r for r in self.rows if r["i"] not in self.witness and r["i"] != kept and not r["admin"]]
+        before = next((r for r in reversed(stay) if r["i"] < first), None)
+        after = next((r for r in stay if r["i"] > first), None)
+        scores = [(r["home"], r["away"]) for r in (self.rows[i] for i in rows) if None not in (r["home"], r["away"])]
+        if scores:
+            beside = [(r["home"], r["away"]) for r in (after, before) if r]
+            home, away = next((s for s in beside if s in scores), min(scores, key=sum))
+            self.rescored.append((kept, {"homeScore": home, "awayScore": away}))
+        low, high = after["time"] if after else 0, before["time"] if before else 3600
+        off = {i: max(self.rows[i]["time"] - high, low - self.rows[i]["time"], 0) for i in (kept, first)}
+        if off[first] < off[kept]:
+            self.reclocked[kept] = first
 
     def rows_to_move(self) -> dict[int, int]:
         """The plays only a dropped filing has, each with a row of the drive it belongs in.
@@ -703,7 +730,7 @@ class _Copies:
                 out.append((kept["i"], {"text": lost["text"]}))
             elif _gain_fits(lost) and not _gain_fits(kept) and lost["end_spot"] == kept["end_spot"]:
                 out.append((kept["i"], {"text": lost["text"], "statYardage": lost["gain"]}))
-        out += [(i, score) for i, (_, score) in self.placed.items()]
+        out += self.rescored
         # stamped: the score the filing kept shows while its copy's runs on
         last, stamped = (0, 0), None
         later, following = {}, None

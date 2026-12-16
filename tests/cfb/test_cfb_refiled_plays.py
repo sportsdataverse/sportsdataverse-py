@@ -293,6 +293,45 @@ def test_a_correction_filed_after_the_game_takes_the_first_filings_place_and_sco
     assert first[1:] == (7, 42) and last == (plays.height - 1, 26, 49)
     kept = drop_refiled_plays(plays).with_row_index("n").filter(catch)
     assert kept.select("n", "awayScore", "homeScore", "start.yardsToEndzone").rows() == [(first[0], 7, 42, 12)]
+    # a filing with no score has none to give
+    lost = plays.with_columns(
+        pl.when(pl.int_range(pl.len()) == first[0]).then(None).otherwise(pl.col(c)).alias(c)
+        for c in ("homeScore", "awayScore")
+    )
+    assert drop_refiled_plays(lost).filter(catch).select("awayScore", "homeScore").row(0) != (0, 0)
+
+
+def test_a_correction_with_no_clock_takes_the_first_filings():
+    """401934107 (2026): an interception at 10:55 of the second quarter is filed again at 0:00."""
+    pick = pl.col("text").str.contains("N.Dahle pass intercepted by #6 P.Kim at WSU35")
+    plays = _plays_in(401934107)
+    assert plays.filter(pick)["clock.displayValue"].to_list() == ["10:55", "0:00"]
+    kept = drop_refiled_plays(plays).filter(pick)
+    assert kept.select("clock.displayValue", "clock.minutes", "start.yardsToEndzone").rows() == [("10:55", 10, 75)]
+
+
+@pytest.mark.parametrize("column", ["period.number", "drive.id", "text"])
+def test_one_foul_in_two_places_or_alone_is_not_one_play(column):
+    """The same words in another quarter or drive, or with the foul alone in one row, stay two rows."""
+    pick = pl.col("text").str.contains("Berlowitz,Blaze pass intercepted by (?:Cook,Knai )?at CSU12")
+    second = pick & pl.col("text").str.contains("Cook,Knai")
+    other = {
+        "period.number": pl.lit(2),
+        "drive.id": pl.lit("40175267999"),
+        "text": pl.col("text").str.extract("(PENALTY .*)"),
+    }[column]
+    plays = _plays_in(401752679).with_columns(pl.when(second).then(other).otherwise(pl.col(column)).alias(column))
+    foul = pl.col("text").str.contains("Pass Interference \\(Tucker,Canii\\) 10 yards from CSU29 to CSU19")
+    assert drop_refiled_plays(plays).filter(foul).height == 2
+
+
+def test_a_lone_repeat_stays_with_the_drive_around_it():
+    """401761632 (Texas State-Marshall 2025): Marshall's touchdown drive is 4; one run of it is also under 6."""
+    plays = drop_refiled_plays(_plays_in(401761632))
+    end = plays.filter(pl.col("text").str.contains("Antwan Roberts run for 5 yds for a TD"))
+    assert end.select("drive.id", "drive.result").rows() == [("4017616324", "TD")]
+    run = pl.col("text").str.contains("Carlos Del Rio-Wilson run for 2 yds") & (pl.col("start.yardsToEndzone") == 7)
+    assert plays.filter(run & (pl.col("period.number") == 1))["drive.id"].to_list() == ["4017616324"]
 
 
 def test_one_foul_on_two_downs_is_two_plays():
@@ -321,6 +360,30 @@ def test_the_score_runs_on_across_an_extra_point():
     at = kept.filter(run)["n"].item()
     assert kept[at].select("awayScore", "homeScore").row(0) == (21, 20)
     assert kept[at - 1].select("awayScore", "homeScore").row(0) == (21, 14)
+
+
+def test_the_score_stops_running_on_at_the_try():
+    """332850349 (Eastern Michigan-Army 2013): the try after Baggett's touchdown has no copy; its 18-29 is right."""
+    kept = drop_refiled_plays(_plays_in(332850349))
+    tries = kept.filter(
+        pl.col("text").str.contains("Daniel Grochowski extra point GOOD") & (pl.col("period.number") == 3)
+    )
+    assert (18, 29) in tries.select("awayScore", "homeScore").rows()
+
+
+def test_a_copy_behind_by_the_try_is_lag():
+    """401760376 (UNLV-Miami (OH) 2025): copies of the drive after 24-38 still read 24-37."""
+    third = pl.col("period.number") == 3
+    kept = drop_refiled_plays(_plays_in(401760376)).filter(third & pl.col("drive.id").str.ends_with("16"))
+    assert kept.filter(pl.col("type.text") == "Rush").select("awayScore", "homeScore").unique().rows() == [(24, 38)]
+
+
+def test_the_flagged_play_with_a_spot_stays():
+    """401856798 (2026): the row with the start spot is the later filing by id, though first in the feed."""
+    run = pl.col("text").str.contains(r"J.Raynor rush (?:right|middle) for . yards? gain \(1\) to the BGSU0")
+    plays = _plays_in(401856798)
+    assert plays.filter(run)["start.yardsToEndzone"].to_list() == [9, 0]
+    assert drop_refiled_plays(plays).filter(run)["start.yardsToEndzone"].to_list() == [9]
 
 
 def test_a_misfiled_quarter_keeps_its_own_period_and_the_running_score():
