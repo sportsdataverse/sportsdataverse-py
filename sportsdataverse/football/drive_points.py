@@ -21,6 +21,7 @@ where the label credited every offense in the id with the scoring segment's resu
 from __future__ import annotations
 
 import logging
+import warnings
 
 import polars as pl
 
@@ -148,8 +149,9 @@ def _warn_if_cut_to_snaps(plays: pl.DataFrame) -> None:
         ("scrimmage_play" in plays.columns and rows("scrimmage_play").all())
         or ("sp" in plays.columns and plays["sp"].null_count() < plays.height and not rows("sp").any())
     ):
-        logger.warning(
-            "drive points: no special-teams rows, so field goals and late scores are missed; pass every play"
+        warnings.warn(
+            "drive points: no special-teams rows, so field goals and late scores are missed; pass every play",
+            stacklevel=3,
         )
 
 

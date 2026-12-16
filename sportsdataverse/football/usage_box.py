@@ -1436,7 +1436,7 @@ def create_usage_box(
         plays: the processed plays frame (``NFLPlayProcess`` / ``CFBPlayProcess``):
             every play of the game in feed order, special teams included. Points per
             drive read the field goals and the score after each play, so a frame cut
-            to scrimmage plays misses points (and logs a warning).
+            to scrimmage plays misses points (and warns).
         participants: the wide per-play participants frame (tackles and
             position ids come from it); ``None`` yields empty tackle
             sections, and position groups only where ``rosters`` supplies
