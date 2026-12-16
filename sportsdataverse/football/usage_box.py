@@ -811,6 +811,8 @@ def _st_frame(plays: pl.DataFrame, league: str) -> pl.DataFrame:
                 f"s_{c}"
             )
         )
+    has_type = "type.text" in plays.columns
+    exprs.append((pl.col("type.text") if has_type else pl.lit(None, dtype=pl.Utf8)).alias("s_type.text"))
     df = plays.with_columns(exprs).filter(pl.col("s_penalty_no_play") == False)  # noqa: E712
     return df.filter(
         pl.col("s_kickoff_play") | pl.col("s_punt") | pl.col("s_fg_attempt") | pl.col("s_xp_attempt")
@@ -942,13 +944,20 @@ def _fill_counts(df: pl.DataFrame, skip: tuple[str, ...]) -> pl.DataFrame:
     )
 
 
+#: Rows whose extra point is ``pos_team``'s whatever the score did: its own run or pass, or the try's own row.
+_OFFENSE_TRY_TYPES = r"^(?:Rushing Touchdown|Passing Touchdown|Extra Point)"
+
+
 def xp_kick_team(prefix: str = "") -> pl.Expr:
     """The team trying the extra point: the one that scored the touchdown the try is written on.
 
     ``pos_team`` on its own-row try and after its own touchdown; ``def_pos_team`` after a pick-six, a fumble
     or punt return or a blocked kick (``defense_score_play``), unless the score says ``pos_team`` scored (an
-    interception fumbled back for a touchdown). A kick the defense returned for two is no touchdown, so
-    it stays with ``pos_team``, which kicked it.
+    interception fumbled back for a touchdown). The flags miss some scores by the other side (a kickoff the
+    kicking team recovered for a touchdown), so a swing of six or more to it decides too, except where the
+    play itself says who scored: a run or a pass, or a try on its own row, whose score ESPN posted late or
+    to the wrong side. A kick the defense returned for two is no touchdown, so it stays with ``pos_team``,
+    which kicked it. A score that is missing or did not move decides nothing.
 
     Args:
         prefix: Prefix of the play columns read (``"s_"`` in the special-teams frame).
@@ -961,8 +970,10 @@ def xp_kick_team(prefix: str = "") -> pl.Expr:
         return pl.col(prefix + name)
 
     pos_scored = (c("pos_score_pts") >= 6).fill_null(False)
+    by_flag = c("touchdown") & c("defense_score_play") & ~pos_scored
+    by_score = (c("pos_score_pts") <= -6) & ~c("type.text").str.contains(_OFFENSE_TRY_TYPES)
     return (
-        pl.when(c("touchdown") & c("defense_score_play") & ~pos_scored).then(c("def_pos_team")).otherwise(c("pos_team"))
+        pl.when(by_flag.fill_null(False) | by_score.fill_null(False)).then(c("def_pos_team")).otherwise(c("pos_team"))
     )
 
 
