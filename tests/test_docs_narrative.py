@@ -499,7 +499,7 @@ _SITE_STALE = {
 _SITE_CURRENT = {
     "intro": ["## Errors", "AssetFetchError", "sdv-docs", "is deprecated", "pip install sportsdataverse"],
     "qol": ["from sportsdataverse.nba import espn_nba_summary", "**deprecated**"],
-    "espn": ["| CFB | 125 |", "default to `return_parsed=True`"],
+    "espn": ["default to `return_parsed=True`"],  # the per-league counts are computed below, not pinned
     "parsers": ["21-section", "**Errors.**", "21 sub-frames"],
     "ecosystem": ["twenty-two executed", "cfbfastR-cfb-data", "nfl/reference/loaders.md"],
 }
