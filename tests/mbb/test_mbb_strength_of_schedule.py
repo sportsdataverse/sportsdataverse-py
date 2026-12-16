@@ -113,3 +113,15 @@ def test_wab_matches_hand_computed_single_game():
     t = out.filter(pl.col("team_id") == "T").row(0, named=True)
     p_bubble = float(norm.cdf((c.em_scale * (c.bubble_adj_em - 25.0) + c.hfa) / c.margin_sd))
     assert t["wab"] == pytest.approx(1.0 - p_bubble)
+
+
+@pytest.mark.parametrize("score", [0, None])
+def test_game_without_a_result_is_ignored(score: int | None) -> None:
+    # ESPN ships canceled and postponed games 0-0 (18 men's and 24 women's in 2026): they read as an away win.
+    played = _results()
+    extra = played.head(1).with_columns(
+        pl.lit("g5").alias("game_id"),
+        pl.lit(score, dtype=pl.Int64).alias("home_score"),
+        pl.lit(score, dtype=pl.Int64).alias("away_score"),
+    )
+    assert strength_of_schedule(pl.concat([played, extra]), _ratings()).equals(strength_of_schedule(played, _ratings()))
