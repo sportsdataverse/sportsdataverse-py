@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Play-by-play processing"
 sidebar_label: "Play-by-play processing"
-sidebar_position: 11
+sidebar_position: 12
 description: "Men's college basketball — additional Python functions — Play-by-play processing — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Play-by-play processing

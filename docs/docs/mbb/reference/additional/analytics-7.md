@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–weighted_avg"
 sidebar_label: "Analytics: ncaa_mbb–weighted_avg"
-sidebar_position: 21
+sidebar_position: 22
 description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: ncaa_mbb–weighted_avg
