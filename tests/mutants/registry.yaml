@@ -16374,6 +16374,26 @@
   expected: kill
   note: >-
     Ohio State is OSU in the payload, so OSU is never Oregon State there.
+- id: cfb-team-codes-shared-start
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'shared = tok in initials or any(c.startswith(tok) for c in spellings)'
+  mutant: 'shared = tok in initials'
+  test: tests/cfb/test_cfb_team_codes.py -k "could_derive"
+  expected: kill
+  note: >-
+    UT is also Texas and Utah.
+- id: cfb-team-codes-settled
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return not shared or other in _SETTLED_OPPONENTS.get(tok, ())'
+  mutant: 'return not shared'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread or more-codes"
+  expected: kill
+  note: >-
+    GSU, ASU, GS, LU and MU are settled against opponents with the same initials.
 - id: cfb-team-codes-st-is-state
   group: cfb-team-codes
   finding: lane-C-team-codes
@@ -16398,9 +16418,29 @@
   group: cfb-team-codes
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'if not text or _CATCH_INTERFERENCE_RE.search(text):'
-  mutant: 'if not text:'
-  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule-recovery-322522393080"
+  snippet: 'return [None if side == penalized else side for side in sides]'
+  mutant: 'return sides'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
   expected: kill
   note: >-
-    The receiving team keeps the ball, so the kicking team's recovery does not stand.
+    The kicking team cannot keep a muff it recovered by interference.
+- id: cfb-team-codes-catch-interference-keeps
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return [None if side == penalized else side for side in sides]'
+  mutant: 'return []'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    The receiving team's own recovery stands.
+- id: cfb-team-codes-shared-initials
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'shared = tok in initials or any(c.startswith(tok) for c in spellings)'
+  mutant: 'shared = any(c.startswith(tok) for c in spellings)'
+  test: tests/cfb/test_cfb_team_codes.py -k "could_derive"
+  expected: kill
+  note: >-
+    UT is also the initials of Texas.
