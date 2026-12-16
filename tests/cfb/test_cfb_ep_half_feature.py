@@ -99,6 +99,8 @@ def test_half_booster_scores_a_real_game(monkeypatch):
         assert cols == HALF_NAMES
         np.testing.assert_array_equal(half, (p >= 3).astype(float))
     assert {0.0, 1.0} <= set(calls[0][1].tolist())  # the game has snaps in both halves
+    # the sites pass the plays' own period, not some other column
+    np.testing.assert_array_equal(calls[1][2], plays["period"].cast(pl.Float64).to_numpy())
     assert plays["EP_start"].is_finite().all()
     # the swapped booster really scored: its EP differs from the bundled booster's somewhere
     assert plays.height == shipped.height
@@ -255,3 +257,9 @@ def test_player_war_naive_wp_feeds_the_half(monkeypatch):
     wp = cfb_player_war._naive_wp(state)
     assert seen == [HALF_NAMES]
     assert wp.shape == (2,)
+
+
+def test_nullable_pandas_period_reads_as_missing():
+    out = _ep_features_for(_x8(3).to_pandas(), pd.Series([2, pd.NA, 4], dtype="Int64"), HALF_NAMES)
+    half = np.asarray(out[ep_half_feature], dtype=float)
+    assert half[0] == 0.0 and np.isnan(half[1]) and half[2] == 1.0

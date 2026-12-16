@@ -132,7 +132,8 @@ def _ep_features_for(features: Any, period: Any, feature_names: Any) -> Any:
     if unknown:
         raise ValueError(f"the EP booster asks for features this package does not build: {unknown}")
     if ep_half_feature in names:
-        p = np.asarray(period, dtype=np.float64)
+        # through polars so a pandas nullable Int64 with pd.NA reads as missing rather than raising
+        p = pl.Series(values=period).cast(pl.Float64, strict=False).fill_null(np.nan).to_numpy()
         half = np.where(np.isnan(p), np.nan, (p >= 3).astype(np.float64))
         if isinstance(features, pl.DataFrame):
             features = features.with_columns(pl.Series(ep_half_feature, half, dtype=pl.Float64))
