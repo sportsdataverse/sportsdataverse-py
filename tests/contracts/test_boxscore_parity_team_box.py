@@ -62,7 +62,9 @@ def _faults():
 
 
 def test_a_box_that_matches_espn_is_clean_and_other_datasets_are_ignored(release):
-    assert _run() == [] and _run("cfb_passing") == []
+    assert _run() == []
+    release(2019, None)
+    assert _run() != [] and _run("cfb_passing") == []
 
 
 def test_a_season_under_its_floor_fires(release):
@@ -84,9 +86,28 @@ def test_a_null_part_is_not_a_sum_that_adds_up(release):
     assert _faults() == [(2019, "team_box")]
 
 
-def test_lost_games_fire_though_the_rest_still_match(release):
-    release(2019, lambda b: b.head(b.height - 20))
-    assert _faults() == [(2019, "games_pct")]
+@pytest.mark.parametrize(("lost", "fires"), [(0.4, False), (0.6, True)])
+def test_lost_games_fire_past_half_a_point_though_the_rest_still_match(release, lost, fires):
+    keep = (FLOORS["floors_games"]["2019"] - lost) / 100
+    release(2019, lambda b: b.head(round(b.height * keep)))
+    assert _faults() == ([(2019, "games_pct")] if fires else [])
+
+
+@pytest.mark.parametrize(("short", "fires"), [(1.8, False), (2.2, True)])
+def test_the_match_may_sit_two_points_under_its_floor(release, short, fires):
+    def miss(b):
+        right = pl.int_range(pl.len()) < round(b.height * (FLOORS["floors"]["first_downs"]["2019"] - short) / 100)
+        cols = ("first_downs", "passing_first_downs")
+        return b.with_columns(pl.when(right).then(pl.col(col)).otherwise(pl.col(col) - 1).alias(col) for col in cols)
+
+    release(2019, miss)
+    assert _faults() == ([(2019, "exact_pct")] if fires else [])
+
+
+def test_the_match_is_a_share_of_the_joined_team_games_each_once():
+    espn = pl.DataFrame({"game_id": [1, 1, 2, 2], "team_id": [7, 8, 7, 8], "season": 2019, "espn_first_downs": 20})
+    box = pl.DataFrame({"game_id": [1, 1, 1], "team_id": [7, 7, 8], "season": 2019, "first_downs": [20, 19, 19]})
+    assert tb.measure(box, espn).row(0) == (2019, 50.0, 50.0)
 
 
 @pytest.mark.parametrize(
@@ -113,17 +134,28 @@ def test_repeated_team_games_fire(release):
     assert _faults() == [(2019, "team_box")]
 
 
-def test_a_release_not_rebuilt_yet_is_info_until_the_deadline(release, monkeypatch):
-    for season in release.seasons:
+def test_games_parsed_before_the_columns_are_info_until_the_deadline(release, monkeypatch):
+    # the state an in-season build leaves: no column in the old seasons, values only in 2026's newest games
+    new = pl.int_range(pl.len()) >= pl.len() - 20
+    for season in release.seasons[:-1]:
         release(season, lambda b: b.drop("first_downs", *PARTS))
-    assert [f.severity for f in _run()] == [Severity.INFO]
-    monkeypatch.setattr(tb, "_today", lambda: tb._REBUILD_BY)
-    assert [f.severity for f in _run()] == [Severity.WARN]
+    release(2026, lambda b: b.with_columns(pl.when(new).then(pl.col("first_downs", *PARTS))))
+    (f,) = _run()
+    assert f.severity is Severity.INFO and "in 23 seasons" in f.message
+    monkeypatch.setattr(tb, "_today", lambda: tb._REPROCESSED_BY)
+    assert _faults() == [(season, "missing") for season in release.seasons]
 
 
-def test_one_file_without_the_columns_warns(release):
-    release(2018, lambda b: b.drop("first_downs"))
-    assert _faults() == [(2018, "missing")]
+def test_a_rebuilt_season_is_graded_while_others_wait(release):
+    release(2018, lambda b: b.drop("first_downs", *PARTS))
+    release(2019, lambda b: b.with_columns(pl.col("first_downs", "passing_first_downs") - 1))
+    assert [(f.severity, f.locator and f.locator.get("season")) for f in _run()][1:] == [(Severity.WARN, 2019)]
+
+
+@pytest.mark.parametrize("column", ["first_downs", *PARTS])
+def test_a_file_missing_one_of_the_columns_warns(release, column):
+    release(2018, lambda b: b.drop(column))
+    assert (2018, "team_box") in _faults()
 
 
 def test_no_team_box_at_all_warns(release):

@@ -83,8 +83,8 @@ DESCS: dict[str, str] = {
     # --- first downs created ------------------------------------------------
     "first_downs": (
         "First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts "
-        "once and a touchdown that reached the line to gain counts. Not the `first_downs` of the usage "
-        "tables, which leaves out touchdowns."
+        "once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. Not the "
+        "`first_downs` of the usage tables, which leaves out touchdowns."
     ),
     "first_downs_created": (
         "Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; "
@@ -94,7 +94,9 @@ DESCS: dict[str, str] = {
         "Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns "
         "except in 2004."
     ),
-    "passing_first_downs": "Part of `first_downs` gained by yards on pass plays, touchdowns included.",
+    "passing_first_downs": (
+        "Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go."
+    ),
     "passing_first_downs_created": (
         "Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see "
         "`passing_first_downs`."
@@ -103,7 +105,7 @@ DESCS: dict[str, str] = {
         "Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns except in 2004."
     ),
     "rushing_first_downs": (
-        "Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included."
+        "Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go."
     ),
     "rushing_first_downs_created": (
         "Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see "

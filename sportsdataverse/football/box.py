@@ -118,13 +118,14 @@ def _first_down_counts() -> dict[str, pl.Expr]:
     """Aggregations for a team's first downs: ``first_downs`` and the three parts that add up to it.
 
     The one rule behind the CFB team box and the ESPN parity check (``boxscore_parity``). Each play counts once, for
-    the team in possession, from the flags ``add_series_data`` sets (``first_down_yards`` includes touchdowns that
-    reached the line to gain):
+    the team in possession, from the flags ``add_series_data`` sets (``first_down_yards`` includes a
+    touchdown that reached the line to gain; a goal-to-go touchdown has none and does not count):
 
     * ``penalty_first_downs``: ``first_down_penalty`` without ``first_down_yards``. A play that gained the line is a
       first down by yards even when a foul on it also awarded one.
     * ``passing_first_downs``: ``first_down_yards`` on a ``pass`` play, or on a play flagged neither ``pass`` nor
-      ``rush`` whose text is a pass (a fumbled catch, a pass ESPN typed "Penalty").
+      ``rush`` whose text is a pass (a fumbled catch, a pass ESPN typed "Penalty",
+      complete or not).
     * ``rushing_first_downs``: every other ``first_down_yards`` play, so the parts always add up.
     """
 

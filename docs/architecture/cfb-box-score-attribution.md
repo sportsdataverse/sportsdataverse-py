@@ -330,7 +330,7 @@ are additive. Notable:
   These follow `first_down_created` (the next play is 1st down for the same team), so they leave out
   touchdowns (2004 excepted) and can count a penalty play twice. The box-score count is `first_downs`, the sum of
   `passing_first_downs`, `rushing_first_downs` and `penalty_first_downs`: each play once, touchdowns
-  that reached the line to gain included.
+  that reached the line to gain included (goal-to-go touchdowns are not, as in ESPN's box).
 - New sections `espn_team`, `espn_players`.
 - Per-play frame: new `is_blocked_punt_turnover` / `is_blocked_fg_turnover` flags (§4.1). ESPN's
   native `isTurnover` / `isPenalty` booleans pass through unchanged (§4.2) for use as cross-checks.
