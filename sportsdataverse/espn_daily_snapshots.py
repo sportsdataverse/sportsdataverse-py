@@ -44,6 +44,7 @@ from sportsdataverse.espn_snapshots import _INT64_MAX, _as_id, _as_int, _gather,
 
 __all__ = [
     "COACH_SNAPSHOT_SCHEMA",
+    "CoachesSkippedWarning",
     "ESPN_COACH_LEAGUES",
     "ESPN_EVENT_ODDS_LEAGUES",
     "ESPN_FUTURES_LEAGUES",
@@ -137,8 +138,11 @@ _UTC = pl.Datetime("us", "UTC")
 #: five leagues, and 280 of 500 NFL descriptions list several moves). ``transaction_key`` is
 #: therefore a sha1 of ``transaction_date|team_id`` as ESPN wrote them, not of the description:
 #: when ESPN adds a move to a day's entry the key stays, and the row with the latest
-#: ``as_of_date`` carries the complete description. ``season`` is the season the feed is filed
-#: under (the NBA feed says 2027 for rows back to 2026-01-02), not each row's own season.
+#: ``as_of_date`` carries the complete description. A row without ``team.id`` (none of the
+#: 2,082 rows on 2026-12-15 lacked one) is keyed on the team's abbreviation, else its display
+#: name, else the description, so two teams' id-less rows on one day never share a key.
+#: ``season`` is the season the feed is filed under (the NBA feed says 2027 for rows back to
+#: 2026-01-02), not each row's own season.
 TRANSACTION_SNAPSHOT_SCHEMA: dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
@@ -365,6 +369,15 @@ def _current_season(league: str) -> int:
     return year
 
 
+def _team_tag(team: Mapping[str, Any], description: str | None) -> str:
+    """What names a transaction's team when ESPN gives no ``team.id``, tagged by its source."""
+    for field, tag in (("abbreviation", "abbr"), ("displayName", "name")):
+        value = _text(team, field)
+        if value:
+            return f"{tag}:{value}"
+    return f"desc:{description or ''}"
+
+
 def parse_transactions_snapshot(
     payload: Mapping[str, Any] | None,
     *,
@@ -416,7 +429,9 @@ def parse_transactions_snapshot(
                 "team_abbreviation": _text(team, "abbreviation"),
                 "team_display_name": _text(team, "displayName"),
                 "description": description,
-                "transaction_key": _key(when, team_id),
+                "transaction_key": _key(when, team_id)
+                if team_id is not None
+                else _key(when, _team_tag(team, description)),
             }
         )
     df = pl.DataFrame(rows, schema=TRANSACTION_SNAPSHOT_SCHEMA)
@@ -427,21 +442,27 @@ def espn_transactions_snapshot(
     leagues: str | Sequence[str] = ESPN_TRANSACTION_LEAGUES,
     *,
     as_of_date: date | None = None,
+    since_date: date | None = None,
+    max_pages: int = 20,
     request_delay: float = 1.5,
     return_as_pandas: bool = False,
 ) -> Any:
     """Fetch the league ``transactions`` feed (500 rows a page) for one or more leagues.
 
     Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
-    page's oldest row is not yet older than the day before ``as_of_date`` and the feed's
-    ``pageIndex`` is below its ``pageCount``, the next page is read too, so a daily snapshot
-    misses no row. Requests (leagues and pages) are sequential, ``request_delay`` apart. A
-    failed later page keeps the pages already read, with a warning. Pages that overlap are
-    deduped on ``transaction_key`` and ``description``.
+    page's oldest row is not yet older than ``since_date`` and the feed's ``pageIndex`` is below
+    its ``pageCount``, the next page is read too, up to ``max_pages``, so a snapshot misses no
+    row back to ``since_date`` (after an outage, pass the last day collected). Requests (leagues
+    and pages) are sequential, ``request_delay`` apart. A failed later page keeps the pages
+    already read, with a warning. Pages that overlap are deduped on ``transaction_key`` and
+    ``description``.
 
     Args:
         leagues: One league slug or a sequence; defaults to :data:`ESPN_TRANSACTION_LEAGUES`.
         as_of_date: Observation date stamped on every row; defaults to today (UTC).
+        since_date: Oldest transaction date the snapshot must reach; defaults to the day
+            before ``as_of_date``.
+        max_pages: Most pages read per league (a hard cap; NFL had 6 on 2026-12-15).
         request_delay: Seconds to sleep between requests (leagues and pages).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
@@ -450,10 +471,12 @@ def espn_transactions_snapshot(
 
     Warns:
         UserWarning: A later page failed, or a page that needed a successor had no
-            ``pageIndex`` / ``pageCount``, or a ``pageIndex`` that did not advance.
+            ``pageIndex`` / ``pageCount``, or a ``pageIndex`` that did not advance, or
+            ``max_pages`` ran out before ``since_date``.
 
     Raises:
-        ValueError: If a league slug is not one ESPN snapshots know (before any request).
+        ValueError: If a league slug is not one ESPN snapshots know, or ``max_pages`` is below
+            1 (before any request).
             The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
         AssetFetchError: Every request failed (the last error is raised; when only some fail,
             one warning names them and the rest are kept). ``NoDataError`` when it was a 404.
@@ -471,8 +494,11 @@ def espn_transactions_snapshot(
     .. _nflreadpy: https://github.com/nflverse/nflreadpy
     .. _hoopR: https://hoopR.sportsdataverse.org
     """
+    if max_pages < 1:
+        raise ValueError(f"espn_transactions_snapshot: max_pages must be >= 1, got {max_pages}")
     slugs = _slugs(leagues)
     stamp = as_of_date or datetime.now(timezone.utc).date()
+    since = since_date or stamp - timedelta(days=1)
     paths = {slug: _espn_path(slug, "espn_transactions_snapshot", ESPN_TRANSACTION_LEAGUES) for slug in slugs}
 
     def _one(slug: str) -> pl.DataFrame:
@@ -483,8 +509,8 @@ def espn_transactions_snapshot(
         pages = [parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)]
         while True:
             oldest = pages[-1]["transaction_date"].min()
-            if oldest is None or oldest.date() < stamp - timedelta(days=1):
-                break  # this page already reaches past yesterday (or is empty)
+            if oldest is None or oldest.date() < since:
+                break  # this page already reaches past since_date (or is empty)
             index, count = (_as_int(_mapping(raw).get(k)) for k in ("pageIndex", "pageCount"))
             if index is None or count is None or index != len(pages):
                 # no page count, or a page index that did not advance (ESPN ignoring ``page``
@@ -497,6 +523,13 @@ def espn_transactions_snapshot(
                 )
                 break
             if index >= count:
+                break
+            if len(pages) >= max_pages:
+                warnings.warn(
+                    f"espn_transactions_snapshot({slug}): stopped at max_pages={max_pages} with the oldest "
+                    f"row on {oldest.date()}, not yet before since_date={since}; raise max_pages to reach it",
+                    stacklevel=2,
+                )
                 break
             if request_delay > 0:
                 time.sleep(request_delay)
@@ -516,6 +549,28 @@ def espn_transactions_snapshot(
 
     frames = _gather(slugs, _one, request_delay=request_delay, label="espn_transactions_snapshot")
     return _frame(frames, TRANSACTION_SNAPSHOT_SCHEMA, return_as_pandas)
+
+
+class CoachesSkippedWarning(UserWarning):
+    """Some coach ``$ref`` fetches failed and those coaches are missing from the snapshot.
+
+    Attributes:
+        league: League slug.
+        coaches_skipped: How many coaches were skipped.
+        coaches_total: How many the list named.
+        skipped_refs: The ``$ref`` URLs that failed.
+    """
+
+    def __init__(self, league: str, skipped_refs: list[str], coaches_total: int, last_error: Exception) -> None:
+        self.league = league
+        self.skipped_refs = skipped_refs
+        self.coaches_skipped = len(skipped_refs)
+        self.coaches_total = coaches_total
+        super().__init__(
+            f"espn_coaches_snapshot({league}): coaches_skipped={self.coaches_skipped} of {coaches_total}; "
+            f"kept the other {coaches_total - self.coaches_skipped}. Skipped: {', '.join(skipped_refs)}. "
+            f"Last error: {last_error}"
+        )
 
 
 def parse_coaches_snapshot(
@@ -579,8 +634,9 @@ def espn_coaches_snapshot(
 
     The list is ``$ref``-only, so a league costs one request per coach plus the list (NFL 33,
     MBB 382 on 2026-12-15). The dereferences run **sequentially**, ``request_delay`` apart,
-    because Core v2 answers aggressive polling with 403. A coach whose fetch fails is named in
-    one warning and the rest are kept.
+    because Core v2 answers aggressive polling with 403. A coach whose fetch fails for any
+    reason (an HTTP 400 included) is skipped and the rest are kept; one
+    :class:`CoachesSkippedWarning` carries the ``coaches_skipped`` count and the failed refs.
 
     Args:
         league: League slug; see :data:`ESPN_COACH_LEAGUES`.
@@ -595,15 +651,17 @@ def espn_coaches_snapshot(
         One frame with :data:`COACH_SNAPSHOT_SCHEMA`'s columns.
 
     Warns:
+        CoachesSkippedWarning: Some coach dereferences failed; the snapshot keeps the rest.
         UserWarning: The list reports more coaches (``count``) than it returned, so the
             snapshot is incomplete.
 
     Raises:
-        ValueError: If the league slug is not one ESPN snapshots know (before any request).
-            The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
+        ValueError: If the league slug is not one ESPN snapshots know (before any request), or
+            the season lookup or the coach list answered HTTP 400 / 422, or every dereference
+            did (the last error).
         AssetFetchError: The season lookup or the coach list failed, the league object had no
-            ``season.year``, or every dereference failed (when only some fail, one warning names
-            them and the rest are kept). ``NoDataError`` when it was a 404.
+            ``season.year``, or every dereference failed (the last error is raised).
+            ``NoDataError`` when it was a 404.
 
     Example:
         This season's NFL head coaches::
@@ -634,14 +692,21 @@ def espn_coaches_snapshot(
         for item in items
         if isinstance(item, Mapping) and isinstance(item.get("$ref"), str)
     ]
-    if refs and delay > 0:
-        time.sleep(delay)
-    frames = _gather(
-        refs,
-        lambda ref: parse_coaches_snapshot([_get(ref)], league=league, season=year, as_of_date=stamp),
-        request_delay=delay,
-        label=f"espn_coaches_snapshot({league})",
-    )
+    frames: list[pl.DataFrame] = []
+    skipped: list[str] = []
+    last: Exception | None = None
+    for ref in refs:
+        if delay > 0:
+            time.sleep(delay)  # after the list, then between dereferences
+        try:
+            frames.append(parse_coaches_snapshot([_get(ref)], league=league, season=year, as_of_date=stamp))
+        except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422 on that ref
+            skipped.append(ref)
+            last = exc
+    if last is not None:
+        if not frames:
+            raise last
+        warnings.warn(CoachesSkippedWarning(league, skipped, len(refs), last), stacklevel=2)
     return _frame(frames, COACH_SNAPSHOT_SCHEMA, return_as_pandas)
 
 

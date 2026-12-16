@@ -134,7 +134,10 @@ YAHOO_ODDS_SNAPSHOT_SCHEMA: dict[str, Any] = {
 
 #: One row per transaction on one Yahoo team's page. Yahoo serves transactions per team only
 #: (NFL: 32 requests, ~186 KB each, the whole season -- 290 rows for ARI on 2026-12-15).
-#: ``transaction_key`` is a sha1 of ``transaction_date|yahoo_team_id|yahoo_player_id|type_id|comment``.
+#: ``transaction_key`` is a sha1 of ``transaction_date|yahoo_team_id|yahoo_player_id|type_id``, the
+#: stable fields: Yahoo gives a transaction no id of its own, and its ``comment`` text can be
+#: edited, which must not mint a second ledger row (the four fields were unique across all 290
+#: ARI rows on 2026-12-15).
 YAHOO_TRANSACTION_SNAPSHOT_SCHEMA: dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
@@ -497,7 +500,7 @@ def parse_yahoo_transactions_snapshot(
                     "yahoo_player_id": player_id,
                     "player_display_name": _text(player, "displayName"),
                     "player_position": _first_position(player),
-                    "transaction_key": _key(when, team_id, player_id, type_id, comment),
+                    "transaction_key": _key(when, team_id, player_id, type_id),
                 }
             )
     df = pl.DataFrame(rows, schema=YAHOO_TRANSACTION_SNAPSHOT_SCHEMA)

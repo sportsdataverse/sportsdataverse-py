@@ -14,8 +14,9 @@ Fetch a season's head coaches: the Core v2 list, then each coach's `$ref` in tur
 
 The list is `$ref`-only, so a league costs one request per coach plus the list (NFL 33,
 MBB 382 on 2026-12-15). The dereferences run **sequentially**, `request_delay` apart,
-because Core v2 answers aggressive polling with 403. A coach whose fetch fails is named in
-one warning and the rest are kept.
+because Core v2 answers aggressive polling with 403. A coach whose fetch fails for any
+reason (an HTTP 400 included) is skipped and the rest are kept; one
+`CoachesSkippedWarning` carries the `coaches_skipped` count and the failed refs.
 
 **Parameters**
 
@@ -35,8 +36,8 @@ One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If the league slug is not one ESPN snapshots know (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
-| `AssetFetchError` | The season lookup or the coach list failed, the league object had no `season.year`, or every dereference failed (when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
+| `ValueError` | If the league slug is not one ESPN snapshots know (before any request), or the season lookup or the coach list answered HTTP 400 / 422, or every dereference did (the last error). |
+| `AssetFetchError` | The season lookup or the coach list failed, the league object had no `season.year`, or every dereference failed (the last error is raised). `NoDataError` when it was a 404. |
 
 **Example**
 
@@ -215,16 +216,17 @@ df = espn_injuries_snapshot(["nfl", "nba", "nhl", "mlb", "wnba", "cfb"])
 
 ### espn_transactions_snapshot {#espn_transactions_snapshot}
 
-`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, since_date: 'date | None' = None, max_pages: 'int' = 20, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 
 Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
-page's oldest row is not yet older than the day before `as_of_date` and the feed's
-`pageIndex` is below its `pageCount`, the next page is read too, so a daily snapshot
-misses no row. Requests (leagues and pages) are sequential, `request_delay` apart. A
-failed later page keeps the pages already read, with a warning. Pages that overlap are
-deduped on `transaction_key` and `description`.
+page's oldest row is not yet older than `since_date` and the feed's `pageIndex` is below
+its `pageCount`, the next page is read too, up to `max_pages`, so a snapshot misses no
+row back to `since_date` (after an outage, pass the last day collected). Requests (leagues
+and pages) are sequential, `request_delay` apart. A failed later page keeps the pages
+already read, with a warning. Pages that overlap are deduped on `transaction_key` and
+`description`.
 
 **Parameters**
 
@@ -232,6 +234,8 @@ deduped on `transaction_key` and `description`.
 |---|---|---|---|
 | `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb')` | One league slug or a sequence; defaults to `ESPN_TRANSACTION_LEAGUES`. |
 | `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `since_date` | `date \| None` | `None` | Oldest transaction date the snapshot must reach; defaults to the day before `as_of_date`. |
+| `max_pages` | `int` | `20` | Most pages read per league (a hard cap; NFL had 6 on 2026-12-15). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between requests (leagues and pages). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -243,7 +247,7 @@ One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a league slug is not one ESPN snapshots know (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `ValueError` | If a league slug is not one ESPN snapshots know, or `max_pages` is below 1 (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
 | `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
 
 **Example**

@@ -812,6 +812,7 @@ _REHOMED: dict[str, str] = {
     **dict.fromkeys(
         (
             "COACH_SNAPSHOT_SCHEMA",
+            "CoachesSkippedWarning",
             "ESPN_COACH_LEAGUES",
             "ESPN_EVENT_ODDS_LEAGUES",
             "ESPN_FUTURES_LEAGUES",

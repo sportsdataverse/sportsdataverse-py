@@ -1,0 +1,56 @@
+{
+ "timestamp": "2026-12-15T18:15:57Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026"
+ },
+ "requestedYear": {
+  "year": 2026,
+  "displayName": "2026"
+ },
+ "count": 2565,
+ "pageIndex": 1,
+ "pageSize": 500,
+ "pageCount": 6,
+ "transactions": [
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Signed TE Qadir Ismail from the practice squad to the active roster. Signed TE Rivaldo Fairweather to the practice squad.",
+   "team": {
+    "id": "3",
+    "abbreviation": "CHI",
+    "displayName": "Chicago Bears"
+   }
+  },
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Placed DB Chuck Clark on the reserve/suspended list.",
+   "team": {
+    "id": "8",
+    "abbreviation": "DET",
+    "displayName": "Detroit Lions"
+   }
+  },
+  {
+   "date": "2026-11-04T08:00Z",
+   "description": "Designated RB Christopher Brooks to return from injured reserve.",
+   "team": {
+    "id": "9",
+    "abbreviation": "GB",
+    "displayName": "Green Bay Packers"
+   }
+  },
+  {
+   "date": "2026-11-04T08:00Z",
+   "description": "Signed WR Jacob De Jesus to the practice squad.",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "displayName": "Kansas City Chiefs"
+   }
+  }
+ ]
+}
