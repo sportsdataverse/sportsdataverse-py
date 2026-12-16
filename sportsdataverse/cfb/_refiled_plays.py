@@ -557,11 +557,15 @@ class _Copies:
 
         Two overtime possessions alike at their blank clocks, when the score moved between them
         (401013365). Two stretches at the same clocks of two quarters, when each has its place inside its
-        own drive (400548337).
+        own drive (400548337). Twins that make up half the snaps of either side are the drive filed again.
         """
         first, second = (self.rows[i] for i in link.pairs[0])
         if link.run or first["drive"] == second["drive"]:
             return False
+        for side in (first, second):
+            filing = [r for r in self.rows if (r["drive"], r["period"]) == (side["drive"], side["period"])]
+            if len(link.pairs) * 2 >= sum(not r["kick"] and not r["admin"] for r in filing):
+                return False
         if link.kind == "drive":
             overtime = min(first["period"], second["period"]) >= 5 and first["blank"] and second["blank"]
             return overtime and (first["home"], first["away"]) != (second["home"], second["away"])
