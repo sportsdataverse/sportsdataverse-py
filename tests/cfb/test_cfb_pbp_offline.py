@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
+import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _drop_espn_play_copies, _drop_feed_snapshot_copies
 from sportsdataverse.errors import AssetFetchError, DefaultOddsWarning, PlayOrderWarning
 
@@ -645,9 +646,11 @@ def test_only_a_copy_stranded_outside_its_drive_goes(order, home, copy, kept):
         "blank-clock-3",
     ],
 )
-def test_a_stranded_copy_needs_every_key_of_its_twin(game_id, play_id, kept):
+def test_a_stranded_copy_needs_every_key_of_its_twin(monkeypatch, game_id, play_id, kept):
     """R312-1, R312-2: one real row per match key (and per frame-edge or blank-clock rule) from the
-    stranded_copies/ trimmed captures."""
+    stranded_copies/ trimmed captures. ``_refiled_plays`` is out of the way: its drive-level match
+    takes the "drive" row (401636866, a drive filed again), which this rule must leave alone."""
+    monkeypatch.setattr(cfb_pbp_mod, "_drop_refiled_plays", lambda plays_df: plays_df)
     with gzip.open(FIX / "stranded_copies" / f"{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         summary = json.load(fh)
     proc = CFBPlayProcess(gameId=game_id, join_participants=False)
@@ -2049,7 +2052,7 @@ def _feed_frame(summary: dict) -> pl.DataFrame:
 
 @pytest.mark.parametrize(
     ("game_id", "rows", "plays", "left_twice"),
-    [(292620166, 1417, 209, 0), (312602572, 889, 162, 0), (400756912, 1493, 195, 2)],
+    [(292620166, 1417, 172, 0), (312602572, 889, 156, 0), (400756912, 1493, 194, 2)],
 )
 def test_a_feeds_repeated_snapshots_collapse_and_the_game_is_enriched(game_id, rows, plays, left_twice):
     """Over 500 rows of live-feed snapshots read as a corrupt game and published unenriched.
@@ -2058,6 +2061,10 @@ def test_a_feeds_repeated_snapshots_collapse_and_the_game_is_enriched(game_id, r
     period. 400756912 keeps one pair, "Brad Kaaya pass complete to Joseph Yearby for 11 yds"
     at 2:50, because ESPN's later copy corrected the start distance (7 to 6), and a different
     start state is a different play to every copy rule.
+
+    The counts are after ``_refiled_plays``, which drops the drives these feeds also hold under a
+    second drive id or clock: 292620166 went from 209 plays to 172, and from 28 rushes and passes off
+    ESPN's team box to 2.
     """
     assert len(_feed_plays(_snapshot_capture(game_id))) == rows
     frame = _snapshot_plays(game_id)

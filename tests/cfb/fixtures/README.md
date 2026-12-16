@@ -262,9 +262,11 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 252532751 | 2005 | Louisiana Monroe Warhawks @ Wyoming Cowboys | 4 | raw allowlist | `summary_252532751.json` | `7c30c24442` 2026-09-17 #506 |
 | 252600087 | 2005 | Michigan State Spartans @ Notre Dame Fighting Irish | 5 | raw allowlist | `summary_252600087.json` | `e9c3ca7c48` 2026-09-18 #538 |
 | 252740026 | 2005 | Washington Huskies @ UCLA Bruins | 4 | full summary | `summary_252740026.json` | `5fc20535a6` 2026-08-29 |
+| 260020057 | 2005 | Iowa Hawkeyes @ Florida Gators | 4 | trimmed | `summary_260020057_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 262522509 | 2006 | Miami (OH) RedHawks @ Purdue Boilermakers | 5 | raw allowlist | `summary_262522509.json` | `14e1c8c10f` 2026-09-17 #526 |
 | 262660245 | 2006 | Louisiana Tech Bulldogs @ Texas A&M Aggies | 4 | raw allowlist | `summary_262660245.json` | `14e1c8c10f` 2026-09-17 #526 |
 | 262940151 | 2006 | SMU Mustangs @ East Carolina Pirates | 4 | full summary | `summary_262940151.json` | `bc28eda428` 2026-08-29 |
+| 263080052 | 2006 | Virginia Cavaliers @ Florida State Seminoles | 4 | trimmed | `summary_263080052_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 272650152 | 2007 | Clemson Tigers @ NC State Wolfpack | 4 | trimmed | `summary_272650152_trimmed.json.gz` | `edd88af3b2` 2026-09-26 #580 |
 | 272650194 | 2007 | Northwestern Wildcats @ Ohio State Buckeyes | 4 | trimmed | `summary_272650194_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 272870068 | 2007 | Nevada Wolf Pack @ Boise State Broncos | 5 | trimmed | `summary_272870068_trimmed.json.gz` | task 3.2 (#792), 2026-10-11, from `cfbfastR-cfb-raw` `5c7cc45df3` |
@@ -275,16 +277,22 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 282640084 | 2008 | Ball State Cardinals @ Indiana Hoosiers | 4 | trimmed | `summary_282640084_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 282710130 | 2008 | Wisconsin Badgers @ Michigan Wolverines | 4 | trimmed | `summary_282710130_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 292542649 | 2009 | Colorado Buffaloes @ Toledo Rockets | 4 | trimmed | `summary_292542649_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 292550142 | 2009 | Bowling Green Falcons @ Missouri Tigers | 4 | trimmed | `summary_292550142_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 292810142 | 2009 | Nebraska Cornhuskers @ Missouri Tigers | 4 | trimmed | `summary_292810142_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 293182305 | 2009 | Nebraska Cornhuskers @ Kansas Jayhawks | 4 | trimmed | `summary_293182305_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 293250145 | 2009 | LSU Tigers @ Ole Miss Rebels | 4 | trimmed | `summary_293250145_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 302450154 | 2010 | Presbyterian College Blue Hose @ Wake Forest Demon Deacons | 4 | trimmed | `summary_302450154_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 302540025 | 2010 | Colorado Buffaloes @ California Golden Bears | 4 | raw allowlist | `summary_302540025.json` | `e9c3ca7c48` 2026-09-18 #538 |
+| 302890150 | 2010 | Miami Hurricanes @ Duke Blue Devils | 4 | trimmed | `summary_302890150_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 303102638 | 2010 | SMU Mustangs @ UTEP Miners | 4 | trimmed | `summary_303102638_trimmed.json.gz` | `88acd48d21` 2026-09-30 #643 |
+| 312600158 | 2011 | Washington Huskies @ Nebraska Cornhuskers | 4 | trimmed | `summary_312600158_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
+| 312742426 | 2011 | Air Force Falcons @ Navy Midshipmen | 5 | trimmed | `summary_312742426_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 313090025 | 2011 | Washington State Cougars @ California Golden Bears | 4 | trimmed | `summary_313090025_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 322430041 | 2012 | Massachusetts Minutemen @ Connecticut Huskies | 4 | trimmed | `summary_322430041_trimmed.json.gz` | `c146e82803` 2026-09-26 #585 |
 | 322590228 | 2012 | Furman Paladins @ Clemson Tigers | 4 | trimmed | `summary_322590228_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 322802005 | 2012 | Navy Midshipmen @ Air Force Falcons | 5 | trimmed | `summary_322802005_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 322942309 | 2012 | Western Michigan Broncos @ Kent State Golden Flashes | 4 | trimmed | `summary_322942309_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
+| 323150249 | 2012 | South Alabama Jaguars @ North Texas Mean Green | 4 | trimmed | `summary_323150249_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 332570254 | 2013 | Oregon State Beavers @ Utah Utes | 5 | raw allowlist | `summary_332570254.json` | `7c30c24442` 2026-09-17 #506 |
 | 332852449 | 2013 | Missouri State Bears @ North Dakota State Bison | 4 | trimmed | `summary_332852449_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 332990030 | 2013 | Utah Utes @ USC Trojans | 4 | raw allowlist | `summary_332990030.json` | `c578431ac2` 2026-09-17 #517 |
@@ -298,6 +306,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 400548110 | 2014 | Western Michigan Broncos @ Idaho Vandals | 4 | trimmed | `summary_400548110_trimmed.json.gz` | cfb 3.4 R837-1, 2026-10-19, from `cfbfastR-cfb-raw` `ee755dc65a` |
 | 400548134 | 2014 | Army Black Knights @ Kent State Golden Flashes | 4 | trimmed | `summary_400548134_trimmed.json.gz` | `46b754c9fb` 2026-09-30 #637 |
 | 400548250 | 2014 | Utah State Aggies @ Boise State Broncos | 4 | trimmed | `summary_400548250_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 400548335 | 2014 | Vanderbilt Commodores @ Mississippi State Bulldogs | 4 | trimmed | `summary_400548335_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 400548425 | 2014 | Idaho Vandals @ Georgia Southern Eagles | 4 | trimmed | `summary_400548425_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 400559176 | 2014 | West Alabama Tigers @ Jacksonville State Gamecocks | 4 | trimmed | `summary_400559176_trimmed.json.gz` | `01d3c1ad62` 2026-09-30 #636 |
 | 400756970 | 2015 | Miami Hurricanes @ Duke Blue Devils | 4 | trimmed | `summary_400756970_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
@@ -305,6 +314,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 400787459 | 2015 | Texas State Bobcats @ Georgia Southern Eagles | 4 | trimmed | `summary_400787459_trimmed.json.gz` | `46b754c9fb` 2026-09-30 #637 |
 | 400869264 | 2016 | Texas State Bobcats @ Ohio Bobcats | 7 | trimmed | `summary_400869264_trimmed.json.gz` | `71a8f0863f` 2026-09-30 #639 |
 | 400869270 | 2016 | Central Michigan Chippewas @ Oklahoma State Cowboys | 4 | full summary | `summary_400869270.json` | `fd65da22d9` 2026-06-30 #148 |
+| 400869703 | 2016 | Minnesota Golden Gophers @ Wisconsin Badgers | 4 | trimmed | `summary_400869703_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 400869817 | 2016 | Nicholls Colonels @ South Alabama Jaguars | 5 | raw allowlist | `summary_400869817.json` | `c578431ac2` 2026-09-17 #517 |
 | 400876049 | 2016 | Middle Tennessee Blue Raiders @ Hawai'i Rainbow Warriors | 4 | trimmed | `summary_400876049_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 400953391 | 2017 | San Diego State Aztecs @ Army Black Knights | 4 | trimmed | `summary_400953391_trimmed.json.gz` | `c921519970` 2026-09-19 #554 |
@@ -312,15 +322,19 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401032062 | 2018 | Western Michigan Broncos @ BYU Cougars | 4 | raw allowlist | `summary_401032062.json` | `3173503f76` 2026-06-08 #92 |
 | 401110775 | 2019 | UT Martin Skyhawks @ Florida Gators | 4 | raw allowlist | `summary_401110775.json` | `c578431ac2` 2026-09-17 #517 |
 | 401112081 | 2019 | Baylor Bears @ TCU Horned Frogs | 5 | raw allowlist | `summary_401112081.json` | `3173503f76` 2026-06-08 #92 |
+| 401112265 | 2019 | Boston College Eagles @ Rutgers Scarlet Knights | 4 | trimmed | `summary_401112265_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401112489 | 2019 | North Carolina Tar Heels @ Virginia Tech Hokies | 10 | trimmed | `summary_401112489_trimmed.json.gz` | this PR, 2026-10-11 |
 | 401135269 | 2019 | BYU Cougars @ Hawai'i Rainbow Warriors | 4 | raw allowlist | `summary_401135269.json` | `3173503f76` 2026-06-08 #92 |
 | 401234597 | 2020 | North Carolina Tar Heels @ Boston College Eagles | 4 | trimmed | `summary_401234597_trimmed.json.gz` | `a43428ecf9` 2026-09-25 #577 |
 | 401234617 | 2020 | Georgia Tech Yellow Jackets @ Boston College Eagles | 4 | trimmed | `summary_401234617_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 401236002 | 2020 | TCU Horned Frogs @ Texas Longhorns | 4 | full summary | `summary_401236002.json` | `fd65da22d9` 2026-06-30 #148 |
 | 401282146 | 2021 | Alabama Crimson Tide @ Auburn Tigers | 8 | trimmed | `summary_401282146_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 401282184 | 2021 | SE Louisiana Lions @ Louisiana Tech Bulldogs | 4 | trimmed | `summary_401282184_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401301042 | 2021 | East Carolina Pirates @ Memphis Tigers | 5 | raw allowlist | `summary_401301042.json` | `c578431ac2` 2026-09-17 #517 |
+| 401309542 | 2021 | Wagner Seahawks @ Buffalo Bulls | 4 | trimmed | `summary_401309542_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401309611 | 2021 | Troy Trojans @ UL Monroe Warhawks | 4 | raw allowlist | `summary_401309611.json` | `c578431ac2` 2026-09-17 #517 |
 | 401309854 | 2021 | Arizona State Sun Devils @ BYU Cougars | 4 | raw allowlist | `summary_401309854.json` | `3173503f76` 2026-06-08 #92 |
+| 401327913 | 2021 | Fordham Rams @ Nebraska Cornhuskers | 4 | trimmed | `summary_401327913_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401403886 | 2022 | Ole Miss Rebels @ Georgia Tech Yellow Jackets | 4 | trimmed | `summary_401403886_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 401411109 | 2022 | Florida State Seminoles @ Louisville Cardinals | 4 | trimmed | `summary_401411109_trimmed.json.gz` | `12ddb2ad28` 2026-09-22 #567 |
 | 401420836 | 2022 | Drake Bulldogs @ North Dakota State Bison | 4 | trimmed | `summary_401420836_trimmed.json.gz` | cfb 3.4 R837-1, 2026-10-19, from `cfbfastR-cfb-raw` `882a510899` |
@@ -333,9 +347,11 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401628334 | 2024 | USC Trojans @ LSU Tigers | 4 | full summary | `summary_401628334.json` | `fd65da22d9` 2026-06-30 #148 |
 | 401628344 | 2024 | Buffalo Bulls @ Missouri Tigers | 4 | full summary | `summary_401628344.json` | `4a5dc77674` 2026-08-29 |
 | 401628374 | 2024 | Georgia Bulldogs @ Alabama Crimson Tide | 4 | full summary | `summary_401628374.json` | `dbcc7837f7` 2026-08-29 |
+| 401628416 | 2024 | Mississippi State Bulldogs @ Tennessee Volunteers | 4 | trimmed | `summary_401628416_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401628439 | 2024 | Georgia Tech Yellow Jackets @ Georgia Bulldogs | 12 | trimmed | `summary_401628439_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 401628455 | 2024 | Akron Zips @ Ohio State Buckeyes | 4 | full summary | `summary_401628455.json` | `c5ae9ef0f2` 2026-06-03 #91 |
 | 401628559 | 2024 | Penn State Nittany Lions @ Minnesota Golden Gophers | 4 | trimmed | `summary_401628559_trimmed.json.gz` | `edd88af3b2` 2026-09-26 #580 |
+| 401636866 | 2024 | UCF Knights @ TCU Horned Frogs | 4 | trimmed | `summary_401636866_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401636889 | 2024 | Baylor Bears @ Iowa State Cyclones | 4 | full summary | `summary_401636889.json` | `825258e81b` 2026-08-29 |
 | 401636929 | 2024 | Baylor Bears @ West Virginia Mountaineers | 4 | raw allowlist | `summary_401636929.json` | `7c30c24442` 2026-09-17 #506 |
 | 401643775 | 2024 | North Texas Mean Green @ South Alabama Jaguars | 4 | trimmed | `summary_401643775_trimmed.json.gz` | `a69a6d063e` 2026-09-30 #631 |
@@ -363,12 +379,14 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401754623 | 2025 | Clemson Tigers @ Georgia Tech Yellow Jackets | 4 | trimmed | `summary_401754623_trimmed.json.gz` | `408a21e9cb` 2026-09-30 #626 |
 | 401756930 | 2025 | Baylor Bears @ Cincinnati Bearcats | 4 | trimmed | `summary_401756930_trimmed.json.gz` | `c146e82803` 2026-09-26 #585 |
 | 401756960 | 2025 | Kansas State Wildcats @ Utah Utes | 4 | trimmed | `summary_401756960_trimmed.json.gz` | `edd88af3b2` 2026-09-26 #580 |
+| 401760395 | 2025 | Nevada Wolf Pack @ New Mexico Lobos | 4 | trimmed | `summary_401760395_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401760419 | 2025 | Nevada Wolf Pack @ Wyoming Cowboys | 4 | full summary | `summary_401760419.json` | `bc28eda428` 2026-08-29 |
 | 401761622 | 2025 | Southern Miss Golden Eagles @ Georgia Southern Eagles | 4 | trimmed | `summary_401761622_trimmed.json.gz` | `0dbba992e0` 2026-09-27 #597 |
 | 401761656 | 2025 | Marshall Thundering Herd @ App State Mountaineers | 4 | trimmed | `summary_401761656_trimmed.json.gz` | `408a21e9cb` 2026-09-30 #626 |
 | 401761657 | 2025 | Old Dominion Monarchs @ Georgia Southern Eagles | 4 | trimmed | `summary_401761657_trimmed.json.gz` | `9e20c292a6` 2026-09-27 #593 |
 | 401761665 | 2025 | UL Monroe Warhawks @ Louisiana Ragin' Cajuns | 5 | trimmed | `summary_401761665_trimmed.json.gz` | `408a21e9cb` 2026-09-30 #626 |
 | 401762461 | 2025 | North Texas Mean Green @ Western Michigan Broncos | 5 | trimmed | `summary_401762461_trimmed.json.gz` | `408a21e9cb` 2026-09-30 #626 |
+| 401762818 | 2025 | New Hampshire Wildcats @ Ball State Cardinals | 4 | trimmed | `summary_401762818_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401762835 | 2025 | Toledo Rockets @ Bowling Green Falcons | 4 | trimmed | `summary_401762835_trimmed.json.gz` | `29c209708f` 2026-09-27 #595 |
 | 401762856 | 2025 | Kent State Golden Flashes @ Akron Zips | 5 | trimmed | `summary_401762856_trimmed.json.gz` | `408a21e9cb` 2026-09-30 #626 |
 | 401762858 | 2025 | Buffalo Bulls @ Central Michigan Chippewas | 4 | raw allowlist | `summary_401762858.json` | `7c30c24442` 2026-09-17 #506 |

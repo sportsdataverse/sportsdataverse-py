@@ -1,0 +1,287 @@
+"""Plays an ESPN file holds twice are dropped once, and real repeats stay.
+
+ESPN files a drive again under new ids, in another quarter or without a clock, and leaves the first
+filing in. The judge is ESPN's own team box in the same capture, which the plays never touch.
+
+Fixtures, trimmed from ``cfbfastR-cfb-raw/cfb/json/raw/{game_id}.json`` (see
+``test_cfb_pbp_offline._trimmed``). Filed twice:
+
+* ``401636866`` -- TCU-UCF 2024: drives filed again under the next drive id, clocks 2-15 s off.
+* ``401762818`` -- New Hampshire-Ball State 2025: the whole game in two text formats.
+* ``260020057`` -- Iowa-Florida, January 2006: the third quarter filed in the second as well.
+* ``401282184`` -- SE Louisiana-Louisiana Tech 2021: the first half again with every clock at 0:00.
+* ``400548335`` -- Vanderbilt-Mississippi State 2014: drives filed again with no start spot.
+
+Real repeats, which the rule must leave alone:
+
+* ``401112265`` -- Boston College-Rutgers 2019: two touchdown drives end on the same three plays.
+* ``312600158`` -- Washington-Nebraska 2011: the same 1-yard touchdown twice in nine seconds,
+  around a fumbled kickoff.
+* ``401760395`` -- Nevada-New Mexico 2025: the same 2-yard run on 1st and 12, before and after a
+  pass interference and a hold.
+* ``401327913`` -- Fordham-Nebraska 2021: every play of a period at one spot and 0:00.
+* ``302890150``, ``322942309`` -- a row that carries the type and gain of the play before it and the
+  words of another.
+* ``400869703`` -- two touchback drives 25 seconds apart open with the same incompletion.
+
+One copy each, named where it is tested: ``401628416``, ``312742426``, ``323150249``,
+``263080052``, ``292550142``, ``401309542``.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
+from sportsdataverse.cfb._refiled_plays import drop_refiled_plays
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+FIX = Path(__file__).parent / "fixtures"
+# some of these captures carry no pregame line; a market one keeps DefaultOddsWarning quiet
+ODDS = {
+    "gameSpread": 2.5,
+    "overUnder": 55.5,
+    "homeFavorite": True,
+    "gameSpreadAvailable": True,
+    "overUnderAvailable": True,
+}
+
+
+class _Reached(Exception):
+    """The plays as they go into the rule."""
+
+
+def _summary(game_id: int) -> dict:
+    with gzip.open(FIX / f"summary_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@lru_cache(maxsize=None)
+def _plays_in(game_id: int) -> pl.DataFrame:
+    """ESPN's plays as the parser hands them to the rule: its own order, after its other copy rules."""
+
+    def stop(plays_df: pl.DataFrame) -> pl.DataFrame:
+        raise _Reached(plays_df)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(cfb_pbp_mod, "_drop_refiled_plays", stop)
+        proc = CFBPlayProcess(gameId=game_id, join_participants=False, odds_override=ODDS)
+        proc.espn_cfb_pbp(summary=_summary(game_id))
+        with pytest.raises(_Reached) as reached:
+            proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    return reached.value.args[0]
+
+
+def _attempts(plays_df: pl.DataFrame) -> dict[str, tuple[int, int]]:
+    """Rushes (sacks are rushes in college) and passes by team id, from ESPN's play types."""
+    kind = pl.col("type.text").str.to_lowercase()
+    rush = kind.str.contains("rush|sack")
+    passed = kind.str.contains("pass|interception") & ~rush
+    counts = (
+        plays_df.filter(~pl.col("text").fill_null("").str.contains("(?i)no play"))
+        .group_by("start.team.id")
+        .agg(rush=rush.sum(), passed=passed.sum())
+        .drop_nulls("start.team.id")
+    )
+    return {str(team): (rushes, passes) for team, rushes, passes in counts.iter_rows()}
+
+
+def _box(game_id: int) -> dict[str, tuple[int, int]]:
+    """ESPN's official rushes and passes by team id."""
+    out = {}
+    for team in _summary(game_id)["boxscore"]["teams"]:
+        stats = {s["name"]: s["displayValue"] for s in team["statistics"]}
+        passes = int(stats["completionAttempts"].replace("-", "/").split("/")[1])
+        out[str(team["team"]["id"])] = (int(stats["rushingAttempts"]), passes)
+    return out
+
+
+def _error(plays_df: pl.DataFrame, game_id: int) -> int:
+    """Attempts off ESPN's box, both teams, rushes and passes."""
+    ours = _attempts(plays_df)
+    return sum(abs(a - b) for team, box in _box(game_id).items() for a, b in zip(ours[team], box))
+
+
+# (game, attempts off the box with the copies in, the most that may be left)
+FILED_TWICE = [
+    (401636866, 94, 5),
+    (401762818, 127, 4),
+    (260020057, 43, 3),
+    (401282184, 61, 7),
+    (400548335, 32, 6),
+]
+
+
+@pytest.mark.parametrize(("game_id", "doubled", "left"), FILED_TWICE)
+def test_a_game_filed_twice_comes_back_to_the_box_score(game_id, doubled, left):
+    plays = _plays_in(game_id)
+    assert _error(plays, game_id) >= doubled
+    assert _error(drop_refiled_plays(plays), game_id) <= left
+
+
+@pytest.mark.parametrize("game_id", [401112265, 312600158, 401760395, 401327913, 302890150, 400869703])
+def test_real_repeats_stay(game_id):
+    plays = _plays_in(game_id)
+    repeats = plays.filter(pl.struct("text", "start.down", "start.distance", "start.yardsToEndzone").is_duplicated())
+    assert repeats.height >= 2
+    assert drop_refiled_plays(plays)["id"].to_list() == plays["id"].to_list()
+
+
+def test_the_parser_applies_the_rule():
+    """The published plays are the rule's, so the box check above holds for the parser itself."""
+    proc = CFBPlayProcess(gameId=401636866, join_participants=False, odds_override=ODDS)
+    proc.espn_cfb_pbp(summary=_summary(401636866))
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    plays = pl.from_dicts(proc.plays_json, infer_schema_length=None)
+    assert plays.height < 200  # 294 with the copies in
+    official = _box(401636866)
+    for team, rushes, passes in (
+        plays.group_by("start.pos_team.id")
+        .agg(
+            rush=((pl.col("rush") == True) | (pl.col("sack") == True)).sum(),
+            passed=(pl.col("pass_attempt") == True).sum(),
+        )
+        .iter_rows()
+    ):
+        assert abs(rushes - official[str(team)][0]) <= 1
+        assert abs(passes - official[str(team)][1]) <= 3
+
+
+def test_a_misfiled_quarter_keeps_its_own_period_and_the_running_score():
+    """Florida's 24-7 lead opens the third quarter; the filing there carried the final 31-7 throughout."""
+    kept = drop_refiled_plays(_plays_in(260020057))
+    second = kept.filter((pl.col("period.number") == 2) & (pl.col("text").str.contains("kickoff|punt|rush|pass")))
+    assert second["start.adj_TimeSecsRem"].is_sorted(descending=True)
+    third = kept.filter(pl.col("period.number") == 3)
+    assert third["homeScore"].to_list()[0] == 24
+    assert third["homeScore"].is_sorted()
+    assert third["homeScore"].to_list()[-1] == 31
+
+
+def test_the_wording_that_names_the_passer_stays():
+    """One of UCF's two filings lost the passer: "pass incomplete to Kobe Hudson"."""
+    plays = _plays_in(401636866)
+    state = ["period.number", "start.team.id", "start.down", "start.distance", "start.yardsToEndzone"]
+    incomplete = pl.col("text").str.contains("pass incomplete")
+    unnamed = pl.col("text").str.starts_with("pass incomplete")
+    named_twin = plays.filter(incomplete & ~unnamed).select(state).unique()
+    assert plays.filter(unnamed).join(named_twin, on=state, how="semi").height >= 8
+    assert drop_refiled_plays(plays).filter(unnamed).join(named_twin, on=state, how="semi").height == 0
+
+
+@pytest.mark.parametrize("game_id", [g for g, *_ in FILED_TWICE])
+def test_every_dropped_snap_leaves_its_twin(game_id):
+    plays = _plays_in(game_id)
+    kept = drop_refiled_plays(plays)
+    snaps = plays.filter((pl.col("start.down") > 0) & pl.col("type.text").str.contains("(?i)rush|pass|sack|punt"))
+    gone = snaps.join(kept, on="id", how="anti")
+    assert gone.height > 0
+    team_state = ["start.team.id", "start.down", "start.distance"]
+    twins = gone.join(kept, on=team_state, suffix="_kept").filter(
+        (
+            (pl.col("start.yardsToEndzone") == pl.col("start.yardsToEndzone_kept"))
+            | (pl.col("text") == pl.col("text_kept"))
+        )
+        & ((pl.col("period.number") - pl.col("period.number_kept")).abs() <= 1)
+    )
+    assert set(gone["id"]) == set(twins["id"])
+
+
+def _dropped(game_id: int) -> list[tuple[str, str]]:
+    """The rows the rule drops, as ``(clock, text)``."""
+    plays = _plays_in(game_id)
+    gone = plays.join(drop_refiled_plays(plays), on="id", how="anti", maintain_order="left")
+    return list(gone.select("clock.displayValue", "text").iter_rows())
+
+
+def test_the_punt_at_the_enforced_spot_stays():
+    """401628416: one punt before and after a penalty on the return; Mississippi State starts at its 12."""
+    (copy,) = _dropped(401628416)
+    assert copy[0] == "12:56" and copy[1].strip().endswith("returns for 7 yds to the MSST 27")
+
+
+def test_overtime_rows_twin_at_one_clock():
+    """312742426 (Air Force-Navy 2011): overtime reads 15:00 on every row; two exact twins mark the copy."""
+    gone = _dropped(312742426)
+    assert {clock for clock, _ in gone} == {"15:00"}
+    assert sum("Kriss Proctor rush for 1 yard for a TOUCHDOWN" in text for _, text in gone) == 1
+    assert sum("Parker Herrington extra point GOOD" in text for _, text in gone) == 1
+
+
+def test_a_play_filed_on_both_sides_of_a_quarter_break():
+    """323150249: a 4th-down run at 0:03 and 15:00, and a touchdown with its try at 14:41 in both quarters."""
+    gone = [text for _, text in _dropped(323150249)]
+    assert any(text.startswith("Trey Fetner rush for no gain") for text in gone)
+    assert any(text.startswith("Jeremy Brown rush for 51 yards") for text in gone)
+    assert any(text.startswith("Zach Olen extra point GOOD") for text in gone)
+
+
+def test_plays_filed_in_two_quarters_go_from_one_of_them():
+    """263080052: Florida State's touchdown drive opens the fourth quarter; the third loses all of it."""
+    plays = _plays_in(263080052)
+    gone = plays.join(drop_refiled_plays(plays), on="id", how="anti")
+    assert set(gone["period.number"]) == {3}
+    assert gone.filter(pl.col("text").str.contains("extra point")).height == 1
+
+
+def test_a_nullified_run_is_not_a_copy_of_the_down_played_again():
+    """292550142: Geter's run came back for a hold; the drive's other plays really are filed twice."""
+    gone = [text for _, text in _dropped(292550142)]
+    assert len(gone) == 2
+    assert not any("Willie Geter" in text for text in gone)
+
+
+def test_a_try_typed_as_its_touchdown_is_not_the_touchdown():
+    """322942309: "Andrew Haldeman extra point GOOD." carries the 81-yard touchdown's type and gain."""
+    assert not any("extra point" in text or "Josh Schaffer" in text for _, text in _dropped(322942309))
+
+
+def test_a_kept_row_takes_the_names_only_its_copy_has():
+    """401309542: the clocked filing reads "pass complete to  for 9 yds"; the clockless one names both men."""
+    plays = _plays_in(401309542)
+    kept = drop_refiled_plays(plays)
+    nameless = pl.col("text").str.contains("pass complete to  for 9 yds")
+    assert plays.filter(nameless).height >= 3
+    borland = kept.filter(pl.col("text").str.contains("complete to Trevor Borland for 9 yds"))
+    assert borland["clock.displayValue"].to_list() == ["7:34"]
+
+
+def test_the_clocked_filing_stays():
+    """401282184's first half is filed twice, once with every clock at 0:00."""
+    half = pl.col("period.number") <= 2
+    snaps = pl.col("type.text").str.contains("(?i)rush|pass|sack|punt")
+    plays, kept = (
+        frame.filter(half & snaps) for frame in (_plays_in(401282184), drop_refiled_plays(_plays_in(401282184)))
+    )
+    blank = pl.col("clock.displayValue") == "0:00"
+    assert plays.filter(blank).height >= 60
+    assert kept.filter(blank).height <= 9  # rows the clocked filing words or spots otherwise
+    assert kept.filter(~blank).height == plays.filter(~blank).height
+
+
+def test_a_refiled_drive_takes_its_kickoffs_with_it():
+    """401636866: no team kicks off twice within 15 seconds once the copies are gone."""
+
+    def doubled(frame: pl.DataFrame) -> int:
+        kicks = frame.filter(pl.col("type.text").str.contains("(?i)kickoff")).sort(
+            "start.adj_TimeSecsRem", descending=True
+        )
+        close = (pl.col("start.adj_TimeSecsRem").diff().abs() <= 15) & (
+            pl.col("start.team.id") == pl.col("start.team.id").shift(1)
+        )
+        return kicks.select(close.fill_null(False).sum()).item()
+
+    plays = _plays_in(401636866)
+    assert doubled(plays) >= 3
+    assert doubled(drop_refiled_plays(plays)) == 0
+
+
+def test_a_frame_without_the_columns_passes_through():
+    plays = _plays_in(401636866).drop("end.yardsToEndzone")
+    assert drop_refiled_plays(plays).height == plays.height

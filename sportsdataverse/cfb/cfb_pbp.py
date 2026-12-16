@@ -805,6 +805,7 @@ xpass_model = Booster({"nthread": _xgb_threads()})  # init model
 xpass_model.load_model(xpass_model_file)
 
 from sportsdataverse.cfb.model_cards import card_features as _card_features
+from sportsdataverse.cfb._refiled_plays import drop_refiled_plays as _drop_refiled_plays
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
     infer_second_possession as _infer_second,
@@ -4662,6 +4663,7 @@ class CFBPlayProcess(object):
         # reordering (401752914's "(Sean O'Haire Kick)" sits inside its touchdown's drive)
         untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
         pbp_txt["plays"] = _drop_espn_play_copies(_sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin)))
+        pbp_txt["plays"] = _drop_refiled_plays(pbp_txt["plays"])
 
         # Drop true duplicates only: the next row carries the same play id (a live
         # feed repeating the drive in progress) or is an identical copy -- same text,
