@@ -100910,6 +100910,7 @@ raw_game_efficiency:
     points / poss.'
   opp_team_id: Identifier of the opposing team in the game, stored as text and taken from the other team row of the same game
     in the team box score.
+  ot_periods: Overtime periods the game went to; 0 when it ended in regulation or the schedule does not say.
 rolling_windows:
   as_of_date: Latest event date across all entities in the season, i.e. the date the whole table is current through.
   career_baseline: Mean metric value over every event before cur's window, including earlier events within the season itself.
