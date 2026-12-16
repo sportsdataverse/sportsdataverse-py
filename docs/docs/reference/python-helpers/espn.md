@@ -37,7 +37,7 @@ One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
 | Exception | Description |
 |---|---|
 | `ValueError` | If the league slug is not one ESPN snapshots know (before any request), or the season lookup or the coach list answered HTTP 400 / 422, or every dereference did (the last error). |
-| `AssetFetchError` | The season lookup or the coach list failed, the league object had no `season.year`, or every dereference failed (the last error is raised). `NoDataError` when it was a 404. |
+| `AssetFetchError` | The season lookup or the coach list failed, the league object had no `season.year`, or every dereference failed (the last error is raised). `NoDataError` when it was a 404 or an empty answer. |
 
 **Example**
 
@@ -202,7 +202,7 @@ One frame with `INJURY_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a league slug has no `espn_{league}_injuries` wrapper. |
+| `ValueError` | If a league slug has no `espn_{league}_injuries` wrapper (before any request). |
 
 **Example**
 
@@ -223,8 +223,9 @@ Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
 page's oldest row is not yet older than `since_date` and the feed's `pageIndex` is below
 its `pageCount`, the next page is read too, up to `max_pages`, so a snapshot reads back
-to `since_date` (after an outage, pass the last day collected) or warns that it could not:
-the feed can end sooner. Requests (leagues and pages) are sequential, `request_delay` apart.
+to `since_date` (after an outage, pass the last day collected) or warns that it could not.
+The feed looks filed by calendar year (`requestedYear`), so an early-January snapshot may
+not reach late December; that warns only when `since_date` was passed. Requests (leagues and pages) are sequential, `request_delay` apart.
 A failed later page keeps the pages already read, with a warning. Pages that overlap are
 deduped on `transaction_key` and `description`.
 

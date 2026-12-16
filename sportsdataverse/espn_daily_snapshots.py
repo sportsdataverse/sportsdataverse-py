@@ -140,7 +140,8 @@ _UTC = pl.Datetime("us", "UTC")
 #: when ESPN adds a move to a day's entry the key stays, and the row with the latest
 #: ``as_of_date`` carries the complete description. A row without ``team.id`` (none of the
 #: 2,082 rows on 2026-12-15 lacked one) is keyed on the team's abbreviation, else its display
-#: name, else the description, so id-less rows on one day share a key only when those match.
+#: name, else the description, so id-less rows on one day share a key only when those match;
+#: such a row gets a new key if ESPN later fills in the id.
 #: ``season`` is the season the feed is filed under (the NBA feed says 2027 for rows back to
 #: 2026-01-02), not each row's own season.
 TRANSACTION_SNAPSHOT_SCHEMA: dict[str, Any] = {
@@ -438,6 +439,71 @@ def parse_transactions_snapshot(
     return _pandas_ids(df) if return_as_pandas else df
 
 
+def _pager_stop(
+    raw: Any, pages: list[pl.DataFrame], stamp: date, since_date: date | None, max_pages: int
+) -> tuple[bool, str | None]:
+    """Whether the transactions pager stops after ``pages[-1]``, and the warning it owes if so."""
+    since = since_date or stamp - timedelta(days=1)
+    read, page = len(pages), _mapping(raw)
+    oldest = pages[-1]["transaction_date"].min()
+    if oldest is not None and oldest.date() < since:
+        return True, None  # this page already reaches past since_date
+    if oldest is None and read == 1:
+        listed = _as_int(page.get("count"))
+        dated = f"page 1 gave no dated row though the feed counts {listed}"
+        return True, dated if listed or pages[0].height else None  # else the league lists nothing
+    index, count = _as_int(page.get("pageIndex")), _as_int(page.get("pageCount"))
+    if index is None or count is None or index != read:
+        # no page count, or a page index that did not advance (ESPN ignoring ``page`` would
+        # otherwise loop forever): stop, and say the last day may be incomplete
+        return True, (
+            f"page {read} is still recent but its pageIndex/pageCount ({index}/{count}) cannot say whether "
+            f"page {read + 1} exists; older rows of the last day may be missing"
+        )
+    if oldest is None or index >= count:
+        # an exhausted feed is normal on a quiet league's daily run: warn when a page that should
+        # hold rows is empty, or when the caller asked for a day it does not reach
+        short = oldest is None or (since_date is not None and oldest.date() > since_date)
+        ran_out = f"the feed ran out at page {index} of {count} before since_date={since}; older rows may be missing"
+        return True, ran_out if short else None
+    if read >= max_pages:
+        return True, (
+            f"stopped at max_pages={max_pages} with the oldest row on {oldest.date()}, not yet before "
+            f"since_date={since}; raise max_pages to reach it"
+        )
+    return False, None
+
+
+def _transaction_pages(
+    slug: str, url: str, stamp: date, since_date: date | None, max_pages: int, request_delay: float
+) -> pl.DataFrame:
+    """One league's transactions, page by page until :func:`_pager_stop` or a failed later page."""
+    # page 1 is the request verified with no page argument; page=2.. verified 2026-12-15
+    raw = _get(url, params={"limit": _TRANSACTION_PAGE})
+    pages = [parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)]
+    while True:
+        stop, note = _pager_stop(raw, pages, stamp, since_date, max_pages)
+        if not stop:
+            if request_delay > 0:
+                time.sleep(request_delay)
+            try:
+                raw = _get(url, params={"limit": _TRANSACTION_PAGE, "page": len(pages) + 1})
+            except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422
+                note = (
+                    f"page {len(pages) + 1} of {_mapping(raw).get('pageCount')} failed; keeping the {len(pages)} read. "
+                    f"Error: {exc}"
+                )
+                stop = True
+        if note:
+            warnings.warn(f"espn_transactions_snapshot({slug}): {note}", stacklevel=5)
+        if stop:
+            break
+        pages.append(parse_transactions_snapshot(raw, league=slug, as_of_date=stamp))
+    return pl.concat(pages, how="vertical").unique(
+        subset=["transaction_key", "description"], keep="first", maintain_order=True
+    )
+
+
 def espn_transactions_snapshot(
     leagues: str | Sequence[str] = ESPN_TRANSACTION_LEAGUES,
     *,
@@ -452,8 +518,9 @@ def espn_transactions_snapshot(
     Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
     page's oldest row is not yet older than ``since_date`` and the feed's ``pageIndex`` is below
     its ``pageCount``, the next page is read too, up to ``max_pages``, so a snapshot reads back
-    to ``since_date`` (after an outage, pass the last day collected) or warns that it could not:
-    the feed can end sooner. Requests (leagues and pages) are sequential, ``request_delay`` apart.
+    to ``since_date`` (after an outage, pass the last day collected) or warns that it could not.
+    The feed looks filed by calendar year (``requestedYear``), so an early-January snapshot may
+    not reach late December; that warns only when ``since_date`` was passed. Requests (leagues and pages) are sequential, ``request_delay`` apart.
     A failed later page keeps the pages already read, with a warning. Pages that overlap are
     deduped on ``transaction_key`` and ``description``.
 
@@ -472,7 +539,8 @@ def espn_transactions_snapshot(
     Warns:
         UserWarning: A later page failed, or a page that needed a successor had no
             ``pageIndex`` / ``pageCount``, or a ``pageIndex`` that did not advance, or
-            ``max_pages`` or the feed itself ran out before ``since_date``.
+            ``max_pages`` or the feed itself ran out before ``since_date``, or page 1 gave no
+            dated row though the feed counts some.
 
     Raises:
         ValueError: If a league slug is not one ESPN snapshots know, or ``max_pages`` is below
@@ -498,60 +566,12 @@ def espn_transactions_snapshot(
         raise ValueError(f"espn_transactions_snapshot: max_pages must be >= 1, got {max_pages}")
     slugs = _slugs(leagues)
     stamp = as_of_date or datetime.now(timezone.utc).date()
-    since = since_date or stamp - timedelta(days=1)
     paths = {slug: _espn_path(slug, "espn_transactions_snapshot", ESPN_TRANSACTION_LEAGUES) for slug in slugs}
 
     def _one(slug: str) -> pl.DataFrame:
         sport, path = paths[slug]
-        url = f"{_SITE}/{sport}/{path}/transactions"
-        # page 1 is the request verified with no page argument; page=2.. verified 2026-12-15
-        raw = _get(url, params={"limit": _TRANSACTION_PAGE})
-        pages = [parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)]
-        while True:
-            oldest = pages[-1]["transaction_date"].min()
-            if oldest is None and len(pages) == 1:
-                break  # the league lists nothing
-            if oldest is not None and oldest.date() < since:
-                break  # this page already reaches past since_date
-            index, count = (_as_int(_mapping(raw).get(k)) for k in ("pageIndex", "pageCount"))
-            if index is None or count is None or index != len(pages):
-                # no page count, or a page index that did not advance (ESPN ignoring ``page``
-                # would otherwise loop forever): stop, and say the last day may be incomplete
-                warnings.warn(
-                    f"espn_transactions_snapshot({slug}): page {len(pages)} is still recent but its "
-                    f"pageIndex/pageCount ({index}/{count}) cannot say whether page {len(pages) + 1} "
-                    "exists; older rows of the last day may be missing",
-                    stacklevel=2,
-                )
-                break
-            if oldest is None or index >= count:
-                warnings.warn(
-                    f"espn_transactions_snapshot({slug}): the feed ran out at page {index} of {count} before "
-                    f"since_date={since}; older rows may be missing",
-                    stacklevel=2,
-                )
-                break
-            if len(pages) >= max_pages:
-                warnings.warn(
-                    f"espn_transactions_snapshot({slug}): stopped at max_pages={max_pages} with the oldest "
-                    f"row on {oldest.date()}, not yet before since_date={since}; raise max_pages to reach it",
-                    stacklevel=2,
-                )
-                break
-            if request_delay > 0:
-                time.sleep(request_delay)
-            try:
-                raw = _get(url, params={"limit": _TRANSACTION_PAGE, "page": index + 1})
-            except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422
-                warnings.warn(
-                    f"espn_transactions_snapshot({slug}): page {index + 1} of {count} failed; keeping "
-                    f"the {len(pages)} read. Error: {exc}",
-                    stacklevel=2,
-                )
-                break
-            pages.append(parse_transactions_snapshot(raw, league=slug, as_of_date=stamp))
-        return pl.concat(pages, how="vertical").unique(
-            subset=["transaction_key", "description"], keep="first", maintain_order=True
+        return _transaction_pages(
+            slug, f"{_SITE}/{sport}/{path}/transactions", stamp, since_date, max_pages, request_delay
         )
 
     frames = _gather(slugs, _one, request_delay=request_delay, label="espn_transactions_snapshot")
@@ -566,6 +586,7 @@ class CoachesSkippedWarning(UserWarning):
         coaches_skipped: How many coaches were skipped.
         coaches_total: How many the list named.
         skipped_refs: The ``$ref`` URLs that failed.
+        last_error: The last failure.
     """
 
     def __init__(self, league: str, skipped_refs: list[str], coaches_total: int, last_error: Exception) -> None:
@@ -573,11 +594,15 @@ class CoachesSkippedWarning(UserWarning):
         self.skipped_refs = skipped_refs
         self.coaches_skipped = len(skipped_refs)
         self.coaches_total = coaches_total
+        self.last_error = last_error
         super().__init__(
             f"espn_coaches_snapshot({league}): coaches_skipped={self.coaches_skipped} of {coaches_total}; "
             f"kept the other {coaches_total - self.coaches_skipped}. Last error: {last_error}. "
             f"Skipped: {', '.join(skipped_refs)}"
         )
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return type(self), (self.league, self.skipped_refs, self.coaches_total, self.last_error)
 
 
 def parse_coaches_snapshot(
@@ -629,6 +654,29 @@ def parse_coaches_snapshot(
     return _pandas_ids(df) if return_as_pandas else df
 
 
+def _coach_frames(league: str, season: int, refs: list[str], stamp: date, delay: float) -> list[pl.DataFrame]:
+    """Each coach ``$ref`` as a one-row frame; failed ones end up in one ``CoachesSkippedWarning``."""
+    frames: list[pl.DataFrame] = []
+    skipped: list[str] = []
+    last: Exception | None = None
+    for ref in refs:
+        if delay > 0:
+            time.sleep(delay)  # after the list, then between dereferences
+        try:
+            frame = parse_coaches_snapshot([_get(ref)], league=league, season=season, as_of_date=stamp)
+            if frame["coach_id"].null_count() or frame.is_empty():
+                raise NoDataError(f"{ref} answered no coach id")  # an empty 204 body, say
+            frames.append(frame)
+        except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422 on that ref
+            skipped.append(ref)
+            last = exc
+    if last is not None:
+        if not frames:
+            raise last
+        warnings.warn(CoachesSkippedWarning(league, skipped, len(refs), last), stacklevel=3)
+    return frames
+
+
 def espn_coaches_snapshot(
     league: str,
     *,
@@ -660,7 +708,7 @@ def espn_coaches_snapshot(
     Warns:
         CoachesSkippedWarning: Some coach dereferences failed; the snapshot keeps the rest.
         UserWarning: The list reports more coaches (``count``) than it returned, so the
-            snapshot is incomplete.
+            snapshot is incomplete, or it answered no coach list at all.
 
     Raises:
         ValueError: If the league slug is not one ESPN snapshots know (before any request), or
@@ -668,7 +716,7 @@ def espn_coaches_snapshot(
             did (the last error).
         AssetFetchError: The season lookup or the coach list failed, the league object had no
             ``season.year``, or every dereference failed (the last error is raised).
-            ``NoDataError`` when it was a 404.
+            ``NoDataError`` when it was a 404 or an empty answer.
 
     Example:
         This season's NFL head coaches::
@@ -699,24 +747,9 @@ def espn_coaches_snapshot(
         for item in items
         if isinstance(item, Mapping) and isinstance(item.get("$ref"), str)
     ]
-    frames: list[pl.DataFrame] = []
-    skipped: list[str] = []
-    last: Exception | None = None
-    for ref in refs:
-        if delay > 0:
-            time.sleep(delay)  # after the list, then between dereferences
-        try:
-            frame = parse_coaches_snapshot([_get(ref)], league=league, season=year, as_of_date=stamp)
-            if frame["coach_id"].null_count() or frame.is_empty():
-                raise NoDataError(f"{ref} answered no coach id")  # an empty 204 body, say
-            frames.append(frame)
-        except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422 on that ref
-            skipped.append(ref)
-            last = exc
-    if last is not None:
-        if not frames:
-            raise last
-        warnings.warn(CoachesSkippedWarning(league, skipped, len(refs), last), stacklevel=2)
+    if not refs and (items or not isinstance(_mapping(listing).get("items"), list)):
+        warnings.warn(f"espn_coaches_snapshot({league}): the answer held no coach refs", stacklevel=2)
+    frames = _coach_frames(league, year, refs, stamp, delay)
     return _frame(frames, COACH_SNAPSHOT_SCHEMA, return_as_pandas)
 
 

@@ -12,6 +12,7 @@ row) are all invisible to a synthetic capture.
 from __future__ import annotations
 
 import hashlib
+import pickle
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -943,6 +944,10 @@ def test_transactions_without_a_team_id_keep_distinct_keys():
     first = raw["transactions"][0]
     assert df["transaction_key"][0] == hashlib.sha1(f"{first['date']}|abbr:CHI".encode()).hexdigest()
     assert df["transaction_key"][0] != with_ids["transaction_key"][0]
+    raw["transactions"][0]["team"] = {"displayName": "Chicago Bears"}
+    named = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    expected = hashlib.sha1(f"{first['date']}|name:Chicago Bears".encode()).hexdigest()
+    assert named["transaction_key"][0] == expected
     raw["transactions"][0]["team"] = {}
     bare = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
     expected = hashlib.sha1(f"{first['date']}|desc:{first['description']}".encode()).hexdigest()
@@ -1005,13 +1010,42 @@ def test_transactions_fetch_reads_further_pages_while_a_full_page_is_still_recen
     calls.clear()
     espn_transactions_snapshot("nfl", as_of_date=date(2026, 12, 16), request_delay=0)
     assert calls == [{"limit": 6}]
-    # the feed's last page ends the loop even when it is still recent, and says so
+    # the feed's last page ends the loop even when it is still recent: silent on a daily run (the
+    # suite turns a warning into an error), a warning when the caller asked for an older day
     calls.clear()
     pages[1] = page(1, 2)
     pages[2] = page(2, 2)
-    with pytest.warns(UserWarning, match="ran out at page 2 of 2"):
-        espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
-    assert calls == [{"limit": 6}, {"limit": 6, "page": 2}]
+    espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, since_date=date(2026, 12, 14), request_delay=0)
+    assert calls == [{"limit": 6}, {"limit": 6, "page": 2}] * 2
+    with pytest.warns(UserWarning, match="ran out at page 2 of 2 before since_date=2026-12-13"):
+        espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, since_date=date(2026, 12, 13), request_delay=0)
+
+
+def test_transactions_fetch_warns_when_page_one_is_empty_but_the_feed_counts_rows(monkeypatch):
+    empty = load_fixture("espn", "transactions_cfb")
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: empty)
+    assert espn_transactions_snapshot("cfb", as_of_date=DAILY_STAMP, request_delay=0).is_empty()  # count 0: quiet
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: {**empty, "count": 2565})
+    with pytest.warns(UserWarning, match="no dated row though the feed counts 2565"):
+        espn_transactions_snapshot("cfb", as_of_date=DAILY_STAMP, request_delay=0)
+
+
+def test_injuries_fetch_rejects_a_bad_slug_in_a_list_before_any_request(monkeypatch):
+    import sportsdataverse.nfl as nfl
+
+    monkeypatch.setattr(nfl, "espn_nfl_injuries", lambda **_: pytest.fail("no request may go out"))
+    with pytest.raises(ValueError, match="no espn_nope_injuries wrapper"):
+        espn_injuries_snapshot(["nfl", "nope"], request_delay=0)
+
+
+@pytest.mark.parametrize("listing", [{}, {"count": 1, "items": [{"id": "1"}]}])
+def test_coaches_fetch_warns_when_the_answer_holds_no_refs(monkeypatch, listing):
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: listing)
+    with pytest.warns(UserWarning, match="held no coach refs"):
+        assert espn_coaches_snapshot("nfl", season=2026, as_of_date=DAILY_STAMP, request_delay=0).is_empty()
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: {"count": 0, "items": []})
+    assert espn_coaches_snapshot("nfl", season=2026, as_of_date=DAILY_STAMP, request_delay=0).is_empty()
 
 
 def test_transactions_fetch_reads_back_to_since_date_after_an_outage(monkeypatch):
@@ -1155,6 +1189,7 @@ def test_coaches_fetch_skips_a_bad_coach_ref_and_keeps_the_league(monkeypatch, a
     assert df.height == 31
     skip = next(w.message for w in caught if isinstance(w.message, daily.CoachesSkippedWarning))
     assert skip.skipped_refs == [bad]
+    assert str(pickle.loads(pickle.dumps(skip))) == str(skip)
 
 
 def test_coaches_fetch_raises_when_every_ref_fails(monkeypatch):
@@ -1545,12 +1580,13 @@ def test_yahoo_dates_that_are_not_real_dates_read_as_null():
     assert daily._utc("0001-01-01T00:00+01:00") is None
 
 
+@pytest.mark.parametrize("blank", [None, {"playerId": "", "id": ""}])
 @pytest.mark.parametrize("missing", ["player", "type"])
-def test_yahoo_transactions_without_a_player_or_type_keep_separate_rows(missing):
+def test_yahoo_transactions_without_a_player_or_type_keep_separate_rows(missing, blank):
     raw = load_fixture("yahoo", "shangrila_team_transactions_nfl_22")
     first, second = raw["data"]["teams"][0]["transactions"][:2]
     second.update({k: first[k] for k in ("transactionDate", "player", "type")})
-    first[missing] = second[missing] = None
+    first[missing] = second[missing] = blank
     assert first["comment"] != second["comment"]
     df = parse_yahoo_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
     assert df["transaction_key"].n_unique() == df.height == 5

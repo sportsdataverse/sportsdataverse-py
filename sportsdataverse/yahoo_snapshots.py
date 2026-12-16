@@ -138,7 +138,8 @@ YAHOO_ODDS_SNAPSHOT_SCHEMA: dict[str, Any] = {
 #: stable fields (the date without Yahoo's UTC offset): Yahoo gives a transaction no id of its
 #: own, and its ``comment`` text can be edited, which must not mint a second ledger row (the four
 #: fields were unique across all 290 ARI rows on 2026-12-15). A row without a player or type id
-#: adds the comment, so two such moves on one day keep separate rows.
+#: adds the comment, so two such moves on one day keep separate rows; it gets a new key if Yahoo
+#: later edits that comment or fills in the id.
 YAHOO_TRANSACTION_SNAPSHOT_SCHEMA: dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
@@ -486,7 +487,7 @@ def parse_yahoo_transactions_snapshot(
             when, type_id, comment = (_text(record, "transactionDate"), _text(type_, "id"), _text(record, "comment"))
             player_id = _text(player, "playerId")
             key = [_day(when) or when, team_id, player_id, type_id]
-            if player_id is None or type_id is None:
+            if not player_id or not type_id:
                 key.append(f"comment:{comment or ''}")
             rows.append(
                 {
