@@ -142,6 +142,15 @@ _SCRIPTED_DRIVES_PER_HALF = 2
 # --------------------------------------------------------------------------
 # third-down expected conversion
 # --------------------------------------------------------------------------
+
+#: CFB's play types for a kick or punt the kicking team recovers and scores on: 32 kickoffs and 51 punts in 2004-2026.
+#: Checked against the scoreboard, no other special teams touchdown type holds one, except three kickoffs whose score
+#: never reaches the feed's scoreboard (262592229, 312742348, 332992636): the processor types them "Kickoff Return
+#: Touchdown", so the box still credits the returner. CFB only: the NFL processor gives the punt type to any punt that
+#: scores without a change of possession flag, two clean returns of 2005 among them.
+_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")
+
+
 def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     """Fit P(convert | yards to go) on third down from released plays.
 
@@ -768,7 +777,7 @@ _ST_TEAMS = (
 )
 
 
-def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
+def _st_frame(plays: pl.DataFrame, league: str) -> pl.DataFrame:
     """Special-teams rows typed for the aggregations (kickoffs, punts, FGs, XPs that stood)."""
     if plays.height == 0:
         return plays.clear()
@@ -821,9 +830,9 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         fg_kick_team=pl.coalesce(pl.col("s_fg_team"), pl.col("s_pos_team")),
         kick_epa=-pl.col("s_EPA"),
         punt_landing=(pl.col("s_start.yardsToEndzone") - pl.col("s_yds_punted")),
-        # the returner's side scored. The kicking team taking his fumble or muff in reads, in the NFL text, as an
-        # uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" (a lowercase "recovers" is his own team's), and has its
-        # own play type in CFB
+        # the returner's side scored. The kicking team taking a fumbled or muffed return in reads, in the NFL text, as
+        # an uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" (a lowercase "recovers" is the returner's own side),
+        # and has its own play type in CFB, one for kickoffs and one for punts
         return_td=pl.col("s_touchdown")
         & (
             ~pl.col("text").cast(pl.Utf8).str.contains(r"(?s)RECOVERED by [A-Z]{2,3}-.*TOUCHDOWN").fill_null(False)
@@ -831,8 +840,8 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
             else pl.lit(True)
         )
         & (
-            pl.col("type.text").cast(pl.Utf8).ne_missing("Kickoff Team Fumble Recovery Touchdown")
-            if "type.text" in plays.columns
+            ~pl.col("type.text").cast(pl.Utf8).is_in(_KICKING_TEAM_TD_TYPES).fill_null(False)
+            if league == "cfb" and "type.text" in plays.columns
             else pl.lit(True)
         ),
         kick_returned=(
@@ -1263,8 +1272,8 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
 _ST_SECTIONS = ("st_kickers", "st_punters", "st_returners", "st_blocks", "st_team")
 
 
-def _special_teams(plays: pl.DataFrame) -> dict[str, pl.DataFrame]:
-    st = _st_frame(plays) if isinstance(plays, pl.DataFrame) else pl.DataFrame()
+def _special_teams(plays: pl.DataFrame, league: str) -> dict[str, pl.DataFrame]:
+    st = _st_frame(plays, league) if isinstance(plays, pl.DataFrame) else pl.DataFrame()
     if st.height == 0:
         return {k: pl.DataFrame() for k in _ST_SECTIONS}
     return {
@@ -1426,7 +1435,7 @@ def create_usage_box(
             curve = None
     df = _standing_scrimmage(plays)
     if df.height == 0 or "pos_team" not in df.columns:
-        empty.update({k: _to_rows(v, k) for k, v in _special_teams(plays).items()})
+        empty.update({k: _to_rows(v, k) for k, v in _special_teams(plays, league).items()})
         return empty
     positions = _position_map(participants, rosters)
 
@@ -1483,7 +1492,7 @@ def create_usage_box(
     drv = _drive_frame(df)
     team = _team_rows(df, drv, curve)
     scripting = _drive_eff(drv, ["pos_team", "script"]) if drv.height else pl.DataFrame()
-    st = _special_teams(plays)
+    st = _special_teams(plays, league)
 
     out = {
         "player_usage": _to_rows(player, "player_usage"),
