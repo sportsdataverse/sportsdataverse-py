@@ -80,6 +80,35 @@ def test_possessions_match_a_walk(calib: ModuleType, name: str) -> None:
         assert (g["change_clock"], g["first_shot_clock"], g["extra_possession"]) == (w["change"], w["shot"], back)
 
 
+def test_only_division_one_games_before_the_last_period_count(calib: ModuleType) -> None:
+    """Real games, one against a non-Division I team: a game without two ESPN ids, or a late period, is out."""
+    pbp = pl.read_parquet(ROOT / "tests" / "fixtures" / "bb_ncaa_pbp_canonical" / "ncaa_mbb_pbp_2027.parquet")
+    ids = {r["contest_id"]: (r["home_espn_team_id"], r["away_espn_team_id"]) for r in pbp.to_dicts()}
+    d1 = {g for g, pair in ids.items() if all(x not in (None, "") for x in pair)}
+    assert 0 < len(d1) < len(ids)
+    poss = calib.possessions(pbp)
+    for last in (2, 4):
+        got = {(r["game_id"], r["possession_number"]) for r in calib.early(poss, last).to_dicts()}
+        want = {
+            (r["game_id"], r["possession_number"])
+            for r in poss.to_dicts()
+            if r["game_id"] in d1 and r["period"] < last and not r["is_garbage_time"]
+        }
+        assert got == want and 0 < len(got) < poss.height
+
+
+def test_a_shot_by_the_team_without_the_ball_raises(calib: ModuleType) -> None:
+    """The release files every shot under the shooter's possession; a feed that did not would misdate the first shot."""
+    pbp = pl.read_parquet(ROOT / "tests" / "fixtures" / "bb_ncaa_pbp_canonical" / "ncaa_mbb_pbp_2026.parquet")
+    row = pl.int_range(pl.len())
+    made = (pl.col("event_result") == "made") & (pl.col("event_type") != "Free Throw")
+    first = pbp.select(row.filter(made).first()).item()
+    other = pl.when(pl.col("event_team") == pl.col("home")).then(pl.col("away")).otherwise(pl.col("home"))
+    swapped = pbp.with_columns(pl.when(row == first).then(other).otherwise(pl.col("event_team")).alias("event_team"))
+    with pytest.raises(ValueError, match="1 shots are by a team"):
+        calib.possessions(swapped)
+
+
 def test_college_floor_is_there_but_the_rule_gives_no_window(calib: ModuleType, curves: pl.DataFrame) -> None:
     """The committed curves restate the result: a floor in every regime, and no bin with the NBA's 5-point hurry."""
     assert set(calib.REGIMES) == set(FLOORS)

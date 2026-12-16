@@ -15,15 +15,16 @@ Regular seasons, with ``two_for_one_summary``'s filter (no garbage time; period 
 calibration's own). Intervals are 90%, from 1,000 resamples of whole games (team ranks and the
 team-level correlations resample teams' whole seasons).
 
-* ``n_*``: window possessions by what happened. ``early_tov`` / ``early_trip`` / ``early_none``: no
-  shot, the possession over with 27 or more seconds left, on a turnover, on free throws, on neither (a
-  jump ball, an engine split). ``gap_noshot`` / ``gap_shot``: over, or first shot, between 24 and 27 s
-  and the end above 24. The first three are the candidates, the last two stay ``other`` either way.
+* ``n_*``: window possessions by what happened. ``early_tov`` / ``early_trip``: no shot, the possession over with
+  27 or more seconds left, on a turnover or on free throws (an early end that was neither raises: there are none in
+  any season). ``gap_noshot`` / ``gap_shot``: over, or first shot, between 24 and 27 s and the end above 24. The
+  early ones are the candidates, the gap ones stay ``other`` either way.
 * ``extra_*`` and ``net_*``: ``P(extra_possession)`` and mean ``sequence_net`` of each group.
 * ``go_rate`` / ``go_rate_early`` and ``extra_went`` / ``extra_went_early``: today's rule and the rule
   that counts early ends as ``went``. ``net_diff*``: the summary's clock-matched went minus held under
   today's rule, the early-end rule, and with no-shot possessions out of both sides (``_shots_only``).
-  ``net_diff_split`` divides the early ends between the two choices at each second's own go rate.
+  ``net_diff_split`` divides the early ends between the two choices at each second's own go rate. Pooled only, the
+  other ``SCENARIOS``: both as ``held``, only turnovers as ``went``, and the two treated in opposite ways.
 * ``rank_*``: the two rules' team orders within a season (Spearman, mean and largest move), on go rate
   and on the went extra-possession rate. ``rank_go_noise_move`` is the mean move from resampling each
   team's own games under today's rule: how far luck alone shifts a team.
@@ -42,9 +43,11 @@ Result: they stay ``other``, because whether the team was going cannot be read f
 ordinary rate says nothing about it: two thirds of the NBA's ``went`` are what ordinary possessions do too.)
 Early ends are 18% of NBA window possessions (19% WNBA). Counting them as ``went`` would lift every go rate (NBA
 0.68 to 0.74, WNBA 0.51 to 0.61) and move a team 1.3 places on average, against 3.7 from luck; the WNBA's margin
-is thinner, 1.2 against 1.9. Leaving them out costs something: ``net_went`` then holds no possession that lost the
-ball before a shot, while ``net_held`` does. The gap ``net_diff``, 0.52 today (WNBA 0.56), is 0.48 (0.51) with
-no-shot possessions out of both sides, and 0.42 (0.44) with early ends in ``went``.
+is thinner, 1.2 against 1.9. Leaving them out matters for ``net_diff``, 0.52 today (WNBA
+0.56), and how much depends on which of them were going. If turnovers and trips are split alike it is 0.42 (0.44);
+with no-shot possessions out of both sides, 0.48 (0.51). Those are scenarios, not bounds: a turnover averages -0.64
+net and a trip +1.16, so treating the two differently takes it from -0.01 (-0.06), turnovers went and trips held, to
+0.90 (0.95), the reverse. Nothing in the data picks one.
 """
 
 from __future__ import annotations
@@ -73,8 +76,16 @@ COLS = [
     "first_shot_clock", "two_for_one", "extra_possession", "sequence_points", "sequence_points_allowed",
     "sequence_net", "margin_at_change",
 ]  # fmt: skip
-GROUPS = ("went", "held", "early_tov", "early_trip", "early_none", "gap_noshot", "gap_shot")
-EARLY = ("early_tov", "early_trip", "early_none")
+GROUPS = ("went", "held", "early_tov", "early_trip", "gap_noshot", "gap_shot")
+EARLY = ("early_tov", "early_trip")
+#: what each early end is called under a scenario; a group not named keeps its published label (``other``)
+SCENARIOS = {
+    "early": {"early_tov": "went", "early_trip": "went"},
+    "both_held": {"early_tov": "held", "early_trip": "held"},
+    "tov_went": {"early_tov": "went"},
+    "tov_went_trip_held": {"early_tov": "went", "early_trip": "held"},
+    "tov_held_trip_went": {"early_tov": "held", "early_trip": "went"},
+}
 
 
 def season_frame(root: Path, league: str, season: int) -> pl.DataFrame:
@@ -89,6 +100,9 @@ def season_frame(root: Path, league: str, season: int) -> pl.DataFrame:
     live = pl.col("is_garbage_time") == False  # noqa: E712
     other = pl.col("two_for_one") == "other"
     early = other & no_shot & (end >= TWO_FOR_ONE_GO_FLOOR)
+    neither = d.filter(early & (pl.col("tov") == 0) & (pl.col("fta") == 0)).height
+    if neither:
+        raise ValueError(f"{league} {season}: {neither} early ends are neither a turnover nor a foul trip")
     return (
         d.select(COLS)
         .join(regular, on="game_id", how="semi")
@@ -97,10 +111,8 @@ def season_frame(root: Path, league: str, season: int) -> pl.DataFrame:
             pl.when((late_ok & live).fill_null(False)).then(
                 pl.when(early & (pl.col("tov") > 0))
                 .then(pl.lit("early_tov"))
-                .when(early & (pl.col("fta") > 0))
-                .then(pl.lit("early_trip"))
                 .when(early)
-                .then(pl.lit("early_none"))
+                .then(pl.lit("early_trip"))
                 .when(other & no_shot)
                 .then(pl.lit("gap_noshot"))
                 .when(other)
@@ -182,20 +194,24 @@ def expected(d: pl.DataFrame, w: pl.DataFrame) -> pl.DataFrame:
 
 
 def relabel(d: pl.DataFrame, rule: str) -> pl.DataFrame:
-    """The published flag under another rule: early ends as ``went``, or no-shot possessions left out."""
-    if rule == "early":
-        return d.with_columns(
-            pl.when(pl.col("group").is_in(EARLY))
-            .then(pl.lit("went"))
-            .otherwise(pl.col("two_for_one"))
-            .alias("two_for_one")
-        )
+    """The published flag under another rule: one of ``SCENARIOS``, ``shots_only`` or ``today`` (unchanged)."""
+    if rule in SCENARIOS:
+        choice = pl.col("group").replace_strict(SCENARIOS[rule], default=None, return_dtype=pl.Utf8)
+        return d.with_columns(pl.coalesce(choice, "two_for_one").alias("two_for_one"))
     if rule == "shots_only":
         held_no_shot = (pl.col("two_for_one") == "held") & pl.col("first_shot_clock").is_null()
         return d.with_columns(
             pl.when(held_no_shot).then(pl.lit("other")).otherwise(pl.col("two_for_one")).alias("two_for_one")
         )
+    if rule != "today":
+        raise ValueError(f"unknown rule {rule!r}")
     return d
+
+
+def net_diff_row(d: pl.DataFrame, rule: str) -> tuple:
+    s = two_for_one_summary(relabel(d, rule), by=(), n_boot=N_BOOT, ci=CI)
+    est = [s[c].item() for c in ("net_diff", "net_diff_lo", "net_diff_hi")]
+    return f"net_diff_{rule}", s["n_went"].item() + s["n_held"].item(), *est
 
 
 def split_diff(w: pl.DataFrame) -> tuple[float, float, float, int]:
@@ -336,9 +352,7 @@ def measures(d: pl.DataFrame, w: pl.DataFrame) -> list[tuple]:
     add("used_tov", (pl.col("change_clock") - pl.col("end_seconds_remaining")) * (g == "early_tov"), g == "early_tov")
     add("used_went", pl.col("seconds_to_first_shot").fill_null(0) * (g == "went"), g == "went")
     for rule in ("today", "early", "shots_only"):
-        s = two_for_one_summary(relabel(d, rule), by=(), n_boot=N_BOOT, ci=CI)
-        v = [s[c].item() for c in ("net_diff", "net_diff_lo", "net_diff_hi")]
-        rows.append((f"net_diff_{rule}", s["n_went"].item() + s["n_held"].item(), *v))
+        rows.append(net_diff_row(d, rule))
     est, lo, hi, n = split_diff(w)
     rows.append(("net_diff_split", n, est, lo, hi))
     return rows
@@ -360,6 +374,7 @@ def league_rows(root: Path, league: str) -> list[tuple]:
             pool_d.append(d.join(periods, on=["game_id", "period"], how="semi"))
             pool_w.append(w)
     out += [(league, None, *r) for r in measures(pl.concat(pool_d), pl.concat(pool_w))]
+    out += [(league, None, *net_diff_row(pl.concat(pool_d), rule)) for rule in SCENARIOS if rule != "early"]
     t = pl.concat(teams).filter(pl.col("season").is_in(list(POOL)))
     for y in ("early_rate", "tov_rate"):
         out.append((league, None, f"team_corr_go_{y}", *(lambda r: (r[3], r[0], r[1], r[2]))(corr_boot(t, "go", y))))

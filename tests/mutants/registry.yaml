@@ -15411,19 +15411,15 @@
 
 # --- two-for-one-scripts: the 2-for-1 measurement scripts -------------------------------------------
 # Killers: tests/nba/test_nba_two_for_one_early_ends.py on the real 2023-24 NBA season.
-- id: two-for-one-relabel-early-ignored
+- id: two-for-one-relabel-trip-ignored
   group: two-for-one-scripts
   finding: ACC-2026-0354
   file: tools/models/nba_two_for_one_early_ends.py
-  snippet: |-
-    pl.when(pl.col("group").is_in(EARLY))
-                .then(pl.lit("went"))
-  mutant: |-
-    pl.when(pl.col("group").is_in(EARLY[:1]))
-                .then(pl.lit("went"))
+  snippet: '"tov_went_trip_held": {"early_tov": "went", "early_trip": "held"},'
+  mutant: '"tov_went_trip_held": {"early_tov": "went"},'
   test: tests/nba/test_nba_two_for_one_early_ends.py::test_relabel_moves_only_its_rows
   expected: kill
-  note: Counting only the turnovers as went leaves the foul trips out of net_diff_early.
+  note: Leaving the trips out turns this scenario into tov_went, 0.33 instead of -0.01.
 
 - id: two-for-one-expected-full-last-second
   group: two-for-one-scripts
@@ -15494,3 +15490,103 @@
   test: tests/nba/test_nba_two_for_one_early_ends.py::test_team_hurry_uses_the_teams_own_pace
   expected: kill
   note: The league mean weighs teams by their window possessions.
+
+- id: two-for-one-frame-keeps-garbage
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'pl.when((late_ok & live).fill_null(False)).then('
+  mutant: 'pl.when(late_ok.fill_null(False)).then('
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_season_frame_keeps_the_summarys_possessions
+  expected: kill
+  note: Garbage time is out of the summary, so out of the groups.
+
+- id: two-for-one-frame-ignores-late-margin
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'late_ok = (pl.col("period") < 4) | (pl.col("margin_at_change").abs() <= 10)'
+  mutant: 'late_ok = pl.col("period") > 0'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_season_frame_keeps_the_summarys_possessions
+  expected: kill
+  note: Late games outside 10 points are fouling, not a 2-for-1 choice.
+
+- id: two-for-one-frame-keeps-playoffs
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'sched.filter(pl.col("season_type") == "regular-season").select("game_id")'
+  mutant: 'sched.select("game_id")'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_season_frame_keeps_the_summarys_possessions
+  expected: kill
+  note: The tables are regular seasons only.
+
+- id: two-for-one-game-boot-oversampled
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'm = rng.multinomial(len(a), np.full(len(a), 1 / len(a)), N_BOOT)'
+  mutant: 'm = rng.multinomial(4 * len(a), np.full(len(a), 1 / len(a)), N_BOOT)'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_game_boot_does_not_depend_on_row_order
+  expected: kill
+  note: Four seasons of games in every draw halve the interval.
+
+- id: two-for-one-split-diff-oversampled
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: '.multinomial(len(games), np.full(len(games), 1 / len(games)), N_BOOT)'
+  mutant: '.multinomial(4 * len(games), np.full(len(games), 1 / len(games)), N_BOOT)'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_split_diff_restates
+  expected: kill
+  note: Four seasons of games in every draw halve the interval.
+
+- id: two-for-one-corr-boot-oversampled
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'rng.integers(0, len(part), len(part))'
+  mutant: 'rng.integers(0, len(part), 4 * len(part))'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_corr_boot_centers_seasons_and_draws_every_team
+  expected: kill
+  note: A resample draws as many teams as the league has.
+
+- id: two-for-one-corr-boot-uncentered
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: '(pl.col(v) - pl.col(v).mean().over("season")).alias(v) for v in (x, y)'
+  mutant: '(pl.col(v) - pl.col(v).mean()).alias(v) for v in (x, y)'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_corr_boot_centers_seasons_and_draws_every_team
+  expected: kill
+  note: Go rates rose over the years, which is not a difference between teams.
+
+- id: two-for-one-college-keeps-last-period
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/ncaa_two_for_one_window.py
+  snippet: '(pl.col("period") < last) & pl.col("is_d1_game")'
+  mutant: '(pl.col("period") <= last) & pl.col("is_d1_game")'
+  test: tests/mbb/test_mbb_two_for_one_window.py::test_only_division_one_games_before_the_last_period_count
+  expected: kill
+  note: The last regulation period is mostly late fouling.
+
+- id: two-for-one-college-keeps-non-d1
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/ncaa_two_for_one_window.py
+  snippet: '(pl.col("period") < last) & pl.col("is_d1_game")'
+  mutant: '(pl.col("period") < last)'
+  test: tests/mbb/test_mbb_two_for_one_window.py::test_only_division_one_games_before_the_last_period_count
+  expected: kill
+  note: Only Division I against Division I counts.
+
+- id: two-for-one-college-shooter-unchecked
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/ncaa_two_for_one_window.py
+  snippet: "    if other:\n        raise ValueError(f\"{other} shots"
+  mutant: "    if other < 0:\n        raise ValueError(f\"{other} shots"
+  test: tests/mbb/test_mbb_two_for_one_window.py::test_a_shot_by_the_team_without_the_ball_raises
+  expected: kill
+  note: A shot filed under the other team would misdate the first shot.
