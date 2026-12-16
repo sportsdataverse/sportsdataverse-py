@@ -1,10 +1,40 @@
 ---
-title: "Women's college basketball — additional Python functions — Analytics: wbb_bracketology–wbb_game"
-sidebar_label: "Analytics: wbb_bracketology–wbb_game"
+title: "Women's college basketball — additional Python functions — Analytics: using_roster–wbb_game"
+sidebar_label: "Analytics: using_roster–wbb_game"
 sidebar_position: 13
-description: "Women's college basketball — additional Python functions — Analytics: wbb_bracketology–wbb_game — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Analytics: using_roster–wbb_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Analytics: wbb_bracketology–wbb_game
+# Women's college basketball — additional Python functions — Analytics: using_roster–wbb_game
+
+### using_roster_pos {#using_roster_pos}
+
+`using_roster_pos(pos_class: 'str', roster_pos: 'str | None') -> 'tuple[str, str | None]'`
+
+Reconcile a stats-derived position class against roster metadata.
+
+Faithful port of `PositionUtils.usingRosterPos` (`PositionUtils.ts:583-626`).
+When the classifier landed on an "unsure" bucket (`"G?"`/`"F/C?"`),
+roster info narrows it (a roster `"C"` always wins outright); otherwise
+an obviously-wrong stats classification is compromised toward the
+roster-implied side, gated by `pos_class_to_score` thresholds.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pos_class` | `str` |  | The stats-derived position class. |
+| `roster_pos` | `str \| None` |  | The roster-reported position (`"G"`/`"F"`/`"C"`), or `None`/`""` when unknown. `if (rosterPos)` (ts:587) is a plain JS truthiness check on a string -- `""` and `None` behave identically (both mean "no correction"), so `if not roster_pos` is the faithful Python mirror, not an `is None` landmine. |
+
+**Returns**
+
+A `(position, info)` tuple. `info` is `None` when no correction/explanation applies (matches the TS `undefined`), else a human-readable note on why the position was adjusted.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_positions import using_roster_pos
+using_roster_pos("G?", "C")
+```
 
 ### wbb_bracketology {#wbb_bracketology}
 

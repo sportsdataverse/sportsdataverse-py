@@ -347,7 +347,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [regress_shot_quality](additional/analytics.md#regress_shot_quality) | Shrink a small-sample shot-quality stat toward its positional average. |
 | [strength_of_schedule](additional/analytics.md#strength_of_schedule) | Per-team SoS + Quad 1-4 record + WAB from completed games and ratings. |
 | [test_positional_aware_filter](additional/analytics.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
-| [using_roster_pos](additional/analytics.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
+| [using_roster_pos](additional/analytics-2.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
 | [wbb_bracketology](additional/analytics-2.md#wbb_bracketology) | Women's daily `bracketology` table: the projected field, seeds and bubble. |
 | [wbb_coach_careers](additional/analytics-2.md#wbb_coach_careers) | Women's college head-coach careers over `seasons`. |
 | [wbb_coach_seasons](additional/analytics-2.md#wbb_coach_seasons) | Women's college head-coach seasons: W-L, ratings and four factors of each coach's team-seasons. |
