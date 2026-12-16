@@ -188,18 +188,46 @@ def test_a_safety_typed_as_a_field_goal_scores_nothing_for_the_team_that_gave_it
     assert drive["fg_made"].any() and drive["drive_pts"].unique().to_list() == [0.0]
 
 
-def test_a_made_field_goal_stands_when_only_the_opponents_score_moved_beside_it():
-    """Sacramento State 2024 (401634106): a 36-yard field goal the feed lists after the opponent's next drive.
+@pytest.mark.parametrize(
+    ("drive_id", "points"),
+    [
+        # the kick counted
+        ("40163410626", 3.0),  # labeled FG; the feed lists it after the opponent's next drive
+        ("40128793026", 3.0),  # labeled FG; only the opponent's score moves on the board beside it
+        ("31259264912", 3.0),  # labeled PUNT (two drives under one id); the opponent's 20 dips to 13 and returns
+        ("4013099124", 3.0),  # labeled END OF HALF; both scores rose, the offense's by this kick
+        # it was blocked and run back
+        ("25260244011", 0.0),  # labeled FG MISSED
+        ("29276263806", 0.0),  # labeled TURNOVER ON DOWNS
+        ("32308211704", 0.0),  # labeled PUNT
+    ],
+)
+def test_a_flagged_kick_counts_unless_the_board_and_the_label_both_deny_it(drive_id, points):
+    """Each kick is typed "Field Goal Good" and flagged ``fg_made``; the final score settles which ones counted."""
+    rows = with_drive_points(pl.read_parquet(FIX / "fg_rule_cases.parquet"))
+    kick = rows.filter((pl.col("drive.id") == drive_id) & (pl.col("fg_made") == True))  # noqa: E712
+    assert kick.height and kick["drive_pts"].unique().to_list() == [points]
 
-    The board beside it shows only the opponent gaining, so the "FG" label is what keeps the three points.
-    """
-    rows = with_drive_points(pl.read_parquet(FIX / "cfb_fg_earlier_score_posted_late.parquet"))
-    drive = rows.filter(pl.col("drive.id") == "40163410626")
-    assert drive["fg_made"].any() and drive["drive_pts"].unique().to_list() == [3.0]
+
+def test_a_kick_without_a_label_is_not_denied_by_the_board_alone():
+    rows = pl.read_parquet(FIX / "fg_rule_cases.parquet").filter(pl.col("drive.id") != "25260244011")
+    rows = with_drive_points(rows.with_columns(pl.lit(None, dtype=pl.Utf8).alias("drive.result")))
+    late = rows.filter((pl.col("drive.id") == "40128793026") & (pl.col("fg_made") == True))  # noqa: E712
+    assert late["drive_pts"].unique().to_list() == [3.0]
 
 
-def test_a_scrimmage_only_frame_warns(cfb, caplog):
-    with_drive_points(cfb.filter(pl.col("scrimmage_play") == True))  # noqa: E712
+@pytest.mark.parametrize("cut", ["scrimmage_play", "snaps"])
+def test_a_frame_cut_to_snaps_warns_and_a_whole_game_does_not(caplog, cut):
+    plays = pl.read_parquet(FIX / "fg_rule_cases.parquet")
+    with_drive_points(plays)
+    assert "no special-teams rows" not in caplog.text
+    keep = pl.col("scrimmage_play") == True if cut == "scrimmage_play" else pl.col("sp") == False  # noqa: E712
+    with_drive_points(plays.filter(keep))
+    assert "no special-teams rows" in caplog.text
+
+
+def test_a_scrimmage_only_frame_without_the_special_teams_flag_warns(cfb, caplog):
+    with_drive_points(cfb.drop("sp", strict=False).filter(pl.col("scrimmage_play") == True))  # noqa: E712
     assert "no special-teams rows" in caplog.text
 
 
