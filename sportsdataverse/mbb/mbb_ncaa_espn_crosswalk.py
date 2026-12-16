@@ -22,12 +22,15 @@ time, and a school that cannot be resolved is emitted with a null
 from __future__ import annotations
 
 import io
+from collections import defaultdict
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 import polars as pl
 import pyarrow as pa
 
 from sportsdataverse._codegen_runtime import _pandas_ids, _read_release_parquet, cli_warn
+from sportsdataverse._common_crosswalk_basketball import normalize_college_team
 from sportsdataverse.config import SDVRELEASES
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mbb.mbb_ncaa_team_ids import _LEAGUE_PKG, _league_data_bytes
@@ -148,6 +151,135 @@ def ncaa_espn_team_crosswalk(league: str = "mbb", *, return_as_pandas: bool = Fa
             # Not cached: a later call retries the release (a transient failure must not pin the
             # bundled copy for the life of the process).
             df = _packaged_crosswalk(league)
+    return _pandas_ids(df) if return_as_pandas else df
+
+
+_ODDS_SCHEMA: dict[str, pl.DataType] = {
+    "odds_team": pl.Utf8,
+    "espn_team_id": pl.Int32,
+    "espn_display_name": pl.Utf8,
+    "match_method": pl.Utf8,
+}
+
+#: The Odds API's college team names that do not normalize to the ESPN display name, as
+#: ``normalize_college_team(odds name) -> ESPN team id``. ESPN keeps one id through a rename, so an old name
+#: (Dixie State, IUPUI, Houston Baptist) and the new one share an id and no season key is needed. Each entry was
+#: checked against the games the team played (opponent and date), not only by its name.
+_ODDS_TEAM_ALIASES: dict[str, int] = {
+    "albany great danes": 399,  # UAlbany
+    "appalachian st mountaineers": 2026,  # App State
+    "arkansas little rock trojans": 2031,  # Little Rock
+    "army knights": 349,
+    "boston univ terriers": 104,
+    "cal baptist lancers": 2856,
+    "central connecticut st blue devils": 2115,
+    "csu bakersfield roadrunners": 2934,  # "CSU" is Cal State; Colorado State is "Colorado St Rams"
+    "csu fullerton titans": 2239,
+    "csu northridge matadors": 2463,
+    "dixie st trailblazers": 3101,  # Utah Tech since 2022-23
+    "florida int l golden panthers": 2229,
+    "fort wayne mastodons": 2870,  # Purdue Fort Wayne
+    "gardner webb bulldogs": 2241,
+    "george washington colonials": 45,  # Revolutionaries since 2023-24
+    "grambling st tigers": 2755,
+    "grand canyon antelopes": 2253,
+    "gw revolutionaries": 45,
+    "houston baptist huskies": 2277,  # Houston Christian since 2022-23
+    "iu indy jaguars": 85,
+    "iupui jaguars": 85,  # IU Indianapolis since 2024-25
+    "liu brooklyn blackbirds": 112358,  # Long Island University
+    "liu sharks": 112358,
+    "long beach st 49ers": 299,
+    "loyola chi ramblers": 2350,
+    "loyola md greyhounds": 2352,
+    "massachusetts minutewomen": 113,
+    "mcneese cowgirls": 2377,
+    "mcneese st mcneese": 2377,
+    "miss valley st delta devils": 2400,
+    "miss valley st delta devilettes": 2400,
+    "mt st mary s mountaineers": 116,
+    "n colorado bears": 2458,
+    "new orleans privateers": 2443,
+    "nicholls st colonels": 2447,
+    "oklahoma st cowgirls": 197,
+    "prairie view panthers": 2504,
+    "sam houston st bearkats": 2534,
+    "se missouri st redhawks": 2546,
+    "seattle redhawks": 2547,
+    "st francis bkn terriers": 2597,  # St. Francis (PA) is the "Red Flash"
+    "st thomas mn tommies": 2900,
+    "tenn martin skyhawks": 2630,
+    "texas a and m cc islanders": 357,  # Corpus Christi
+    "texas a and m commerce lions": 2837,  # East Texas A&M since 2024-25
+    "umkc kangaroos": 140,  # Kansas City
+    "valparaiso crusaders": 2674,  # Beacons since 2021-22
+    "wyoming cowgirls": 2751,
+}
+
+
+def odds_espn_team_crosswalk(
+    names: Iterable[str | None], league: str = "mbb", *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """The Odds API college-basketball team names -> ESPN team ids.
+
+    Sportsbook feeds name a college team but carry no team id (``"SE Missouri St
+    Redhawks"``). Each name is normalized and looked up among the ESPN display
+    names of :func:`ncaa_espn_team_crosswalk`, then in a reviewed alias list.
+    There is no fuzzy matching: a name that resolves to no team, or to more than
+    one, keeps its row with a null ``espn_team_id``, and a warning lists it.
+
+    Args:
+        names: Team names as The Odds API writes them (``home_team`` / ``away_team``
+            of ``basketball_ncaab`` or ``basketball_wncaab`` events). Repeats are dropped.
+        league: ``"mbb"`` (men's) or ``"wbb"`` (women's): which crosswalk to read.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        One row per distinct name, in input order: ``odds_team`` (str, as given),
+        ``espn_team_id`` (Int32, nullable), ``espn_display_name`` (str, nullable --
+        ESPN's latest name for that id) and ``match_method`` (str -- ``"exact"``,
+        ``"alias"``, ``"ambiguous"`` or ``"unmatched"``).
+
+    Raises:
+        ValueError: If *league* is not ``"mbb"`` or ``"wbb"``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb import odds_espn_team_crosswalk
+            df = odds_espn_team_crosswalk(["Miami (OH) RedHawks", "Miami Hurricanes", "SE Missouri St Redhawks"])
+            print(df)
+
+        Pipeline next step (one line)::
+
+            df.filter(pl.col("espn_team_id").is_null())["odds_team"].to_list()
+
+    See Also:
+        * `hoopR`_ -- men's college basketball in R
+        * `wehoop`_ -- women's college basketball in R
+
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    teams = ncaa_espn_team_crosswalk(league).sort("season").select("espn_team_id", "espn_display_name").drop_nulls()
+    display: dict[int, str] = {}
+    ids_of: defaultdict[str, set[int]] = defaultdict(set)
+    for team_id, name in teams.iter_rows():
+        display[team_id] = name
+        ids_of[normalize_college_team(name)].add(team_id)
+    rows = []
+    for name in dict.fromkeys([names] if isinstance(names, str) else names):
+        key = normalize_college_team(name)
+        exact = ids_of.get(key, set())
+        ids = exact | ({_ODDS_TEAM_ALIASES[key]} if key in _ODDS_TEAM_ALIASES else set())
+        method = "unmatched" if not ids else "ambiguous" if len(ids) > 1 else "exact" if exact else "alias"
+        team_id = next(iter(ids)) if len(ids) == 1 else None
+        rows.append((name, team_id, display.get(team_id), method))
+    df = pl.DataFrame(rows, schema=_ODDS_SCHEMA, orient="row")
+    missed = df.filter(pl.col("espn_team_id").is_null())
+    if missed.height:
+        listed = ", ".join(f"{n!r} ({m})" for n, m in missed.select("odds_team", "match_method").iter_rows())
+        cli_warn(f"odds_espn_team_crosswalk: no ESPN {league} team id for {missed.height} name(s): {listed}")
     return _pandas_ids(df) if return_as_pandas else df
 
 
@@ -446,4 +578,10 @@ def _build_player_crosswalk(league: str, season: int) -> pl.DataFrame:
     ).select([pl.col(c).cast(t) for c, t in _PLAYER_SCHEMA.items()])
 
 
-__all__ = ["ncaa_espn_player_crosswalk", "ncaa_espn_school_seasons", "ncaa_espn_schools", "ncaa_espn_team_crosswalk"]
+__all__ = [
+    "ncaa_espn_player_crosswalk",
+    "ncaa_espn_school_seasons",
+    "ncaa_espn_schools",
+    "ncaa_espn_team_crosswalk",
+    "odds_espn_team_crosswalk",
+]

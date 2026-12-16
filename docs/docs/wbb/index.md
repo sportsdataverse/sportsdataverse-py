@@ -15,7 +15,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
 | [Her Hoop Stats](#her-hoop-stats) | `herhoopstats.com` | 5 | subscription |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 367 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 368 | — |
 
 ## ESPN {#espn}
 
@@ -278,6 +278,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`ncaa_espn_schools`](reference/additional/ids-and-crosswalks#ncaa_espn_schools)
 - [`ncaa_espn_team_crosswalk`](reference/additional/ids-and-crosswalks#ncaa_espn_team_crosswalk)
 - [`ncaa_wbb_team_ids`](reference/additional/ids-and-crosswalks#ncaa_wbb_team_ids)
+- [`odds_espn_team_crosswalk`](reference/additional/ids-and-crosswalks#odds_espn_team_crosswalk)
 - [`resolve_ncaa_team_id`](reference/additional/ids-and-crosswalks#resolve_ncaa_team_id)
 - [`tidy_player`](reference/additional/ids-and-crosswalks#tidy_player)
 - [`wbb_player_crosswalk`](reference/additional/ids-and-crosswalks#wbb_player_crosswalk)

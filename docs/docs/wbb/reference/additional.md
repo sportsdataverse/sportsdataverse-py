@@ -415,6 +415,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_espn_schools](additional/ids-and-crosswalks.md#ncaa_espn_schools) | stats.ncaa.org schools (org ids) and the ESPN team each one maps to. |
 | [ncaa_espn_team_crosswalk](additional/ids-and-crosswalks.md#ncaa_espn_team_crosswalk) | Season-keyed stats.ncaa.org -> ESPN team-id crosswalk. |
 | [ncaa_wbb_team_ids](additional/ids-and-crosswalks.md#ncaa_wbb_team_ids) | Women's-basketball `(team, season) -> stats.ncaa.org id` crosswalk. |
+| [odds_espn_team_crosswalk](additional/ids-and-crosswalks.md#odds_espn_team_crosswalk) | The Odds API college-basketball team names -> ESPN team ids. |
 | [resolve_ncaa_team_id](additional/ids-and-crosswalks.md#resolve_ncaa_team_id) | Resolve a school name + season to its stats.ncaa.org team id. |
 | [tidy_player](additional/ids-and-crosswalks.md#tidy_player) | Resolve a raw play-by-play name to its box-score full name, via an |
 | [wbb_player_crosswalk](additional/ids-and-crosswalks.md#wbb_player_crosswalk) | Build the WBB cross-source player crosswalk (ESPN / Fox). |
