@@ -163,7 +163,7 @@ def strength_of_schedule(
             (pl.col("quad1_w") + pl.col("quad2_w")).alias("quality_wins"),
         )
         .select(*_SOS_SCHEMA)
-        .sort("season", "sos_rank")
+        .sort("season", "sos_rank", "team_id")
     )
     return out
 
