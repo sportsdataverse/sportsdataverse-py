@@ -43,7 +43,7 @@ from sportsdataverse.cfb._refiled_plays import _wrong_quarter, drop_refiled_play
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 from sportsdataverse.football.drive_points import with_drive_points
 
-FIX = Path(__file__).parent / "fixtures"
+FIX = Path(__file__).parent / "fixtures" / "refiled"
 # some of these captures carry no pregame line; a market one keeps DefaultOddsWarning quiet
 ODDS = {
     "gameSpread": 2.5,
