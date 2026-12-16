@@ -640,7 +640,7 @@ def nba_player_props(
         assume he plays (rate x mean minutes when playing x pace); the recent line and weight feed
         the :func:`prob_over` mixture (weight 0 with <= 10 earlier games, null outside the NBA).
         ``minutes_exp`` is his share of his team's logged minutes x ``5 * game_minutes``. A team with
-        no game before the cut has no rows and the league pace; empty input gives that schema.
+        no game before the cut has no rows and the season's average pace; empty input gives that schema.
 
     Raises:
         ValueError: The box logs carry no ``game_date`` (the as-of cut cannot be applied), or

@@ -1062,7 +1062,7 @@ predict_margin(20.0, 10.0)
 
 ### predict_total {#predict_total}
 
-`predict_total(home_adj_o: 'float', home_adj_d: 'float', away_adj_o: 'float', away_adj_d: 'float', home_tempo: 'float', away_tempo: 'float') -> 'float'`
+`predict_total(home_adj_o: 'float', home_adj_d: 'float', away_adj_o: 'float', away_adj_d: 'float', home_tempo: 'float', away_tempo: 'float', *, avg_tempo: 'float | None' = None) -> 'float'`
 
 Women's expected total points.
 
@@ -1076,8 +1076,9 @@ Delegates to `sportsdataverse.mbb.mbb_game_predict.predict_total` with `league="
 | `home_adj_d` | `float` |  | Home adjusted defensive efficiency. |
 | `away_adj_o` | `float` |  | Away adjusted offensive efficiency. |
 | `away_adj_d` | `float` |  | Away adjusted defensive efficiency. |
-| `home_tempo` | `float` |  | Home adjusted tempo (possessions / game). |
+| `home_tempo` | `float` |  | Home adjusted tempo (possessions per 40 minutes). |
 | `away_tempo` | `float` |  | Away adjusted tempo. |
+| `avg_tempo` | `float \| None` | `None` | The season's average tempo. `None` uses the league constant, the 2024 average. |
 
 **Returns**
 
