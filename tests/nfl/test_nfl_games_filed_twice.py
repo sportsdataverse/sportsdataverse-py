@@ -63,18 +63,33 @@ def test_a_play_filed_only_under_espns_number_sits_in_league_order():
 
 
 def _drives(plays: list[int]) -> dict:
-    return {"previous": [{"id": "1", "plays": [{"id": str(i)} for i in plays]}]}
+    return {"previous": [{"id": "1", "plays": [{"id": str(i), "period": {"number": 4}} for i in plays]}]}
+
+
+@pytest.mark.parametrize("game_id", [300103016, 301024024])
+def test_a_play_filed_under_another_quarter_gets_the_leagues(game_id):
+    """3010240240115 and four more first-quarter plays sat in the 3rd and 4th, so the play before ended a half."""
+    plays = _run(game_id)["plays"]
+    periods = [p["period.number"] for p in plays]
+    assert periods == sorted(periods)
+    if game_id == 301024024:
+        row = next(p for p in plays if p["id"] == 3010240240298)
+        assert not row["end_of_half"] and abs(row["EPA"]) < 1
 
 
 def test_a_listed_play_missing_from_the_game_raises():
     path = Path(nfl_pbp.__file__).parent / "data" / "refiled_plays.json"
     game = json.loads(path.read_text(encoding="utf-8"))["games"]["301024024"]
-    listed = [*game["drop"], *map(int, game["order"])]
+    kept = {**game["order"], **game["quarter"]}
+    listed = [*game["drop"], *map(int, kept)]
     drives, order = nfl_pbp._drop_refiled_plays(_drives(listed), 301024024)
-    assert [p["id"] for d in drives["previous"] for p in d["plays"]] == list(game["order"])
+    plays = {p["id"]: p["period"]["number"] for d in drives["previous"] for p in d["plays"]}
+    assert list(plays) == list(kept) and {i: plays[i] for i in game["quarter"]} == game["quarter"]
     assert order == {int(i): n for i, n in game["order"].items()}
-    assert nfl_pbp._drop_refiled_plays(_drives(game["drop"] + listed[-1:]), 301024024)[0]["previous"]
-    with pytest.raises(ValueError, match="1 plays in refiled_plays.json aren't in the game"):
+    # drives already cleaned come back as they are, and a game with no plays yet has nothing to drop
+    assert nfl_pbp._drop_refiled_plays(drives, 301024024) == (drives, order)
+    assert nfl_pbp._drop_refiled_plays({}, 301024024) == ({}, {})
+    with pytest.raises(ValueError, match="1 plays listed in refiled_plays.json.*rebuild the list"):
         nfl_pbp._drop_refiled_plays(_drives(listed[1:]), 301024024)
     assert nfl_pbp._drop_refiled_plays(_drives(listed), 401326517) == (_drives(listed), {})
 

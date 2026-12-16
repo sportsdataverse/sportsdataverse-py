@@ -99,7 +99,8 @@ carries, attempts, sacks, play totals or per-play rates, as in ESPN's
 box. nflfastR keeps a run or pass a penalty wiped out in its pass and
 rush flags, so EPA per play over those flags counts it and ours
 doesn't. The penalty and its EPA still count, in the penalty columns
-and the EPA totals.
+and the EPA totals; a try or kickoff wiped out is run again, so its
+EPA is 0.
 
 **Parameters**
 

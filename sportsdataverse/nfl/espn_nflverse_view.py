@@ -112,7 +112,6 @@ _FLAG_RENAMES = {
     "extra_point_attempt": "xp_attempt",
     "two_point_attempt": "two_point_attempt",
     "qb_kneel": "kneel_down",
-    "special": "sp",
     "tackled_for_loss": "TFL_rush",
     "goal_to_go": "goal_to_go",
 }
@@ -361,7 +360,11 @@ def _flags(df: pl.DataFrame) -> list[pl.Expr]:
         "incomplete_pass": attempt & ~comp & ~intc & ~sack,
         "fumble_forced": forced,
         # nflverse leaves a made field goal out of special_teams_play (it is in special)
-        "special_teams_play": b("sp") & ~b("fg_made"),
+        # a kickoff a penalty wiped out is special too, though its row is typed "Penalty" (151 of 151 in nflverse,
+        # 2005-2026); a "delay of kickoff" has no special_teams_play
+        "special": b("sp") | _penalized_kick(),
+        "special_teams_play": (b("sp") & ~b("fg_made"))
+        | (_penalized_kick() & ~text.str.contains("(?i)delay of kickoff")),
         "fumble_not_forced": b("fumble_vec") & ~forced,
         "penalty": b("penalty_flag") & ~b("penalty_declined"),
         "return_touchdown": b("touchdown") & ~b("pass_td") & ~b("rush_td"),

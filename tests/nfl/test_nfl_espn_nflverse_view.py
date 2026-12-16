@@ -518,6 +518,7 @@ def test_a_wiped_out_kickoff_row_stays_the_receivers():
     plays = plays.with_columns(
         pl.when(wiped).then(pl.lit("Penalty")).otherwise(pl.col("type.text")).alias("type.text"),
         kickoff_play=pl.col("kickoff_play") & ~wiped,
+        sp=pl.col("sp") & ~wiped,
     )
     row = (
         espn_nfl_pbp_nflverse(plays)
@@ -527,6 +528,7 @@ def test_a_wiped_out_kickoff_row_stays_the_receivers():
     assert row["play_type"].item() == "kickoff"
     assert row["posteam"].item() == row["posteam__nv"].item() == "JAX"
     assert row["score_differential"].item() == -10  # Jacksonville trailed by 10
+    assert row.select("special", "special_teams_play", "kickoff_attempt").row(0) == (1, 1, 0)
 
 
 def test_kickoff_attempt_and_play_type_follow_nflverse_on_kickoffs():
