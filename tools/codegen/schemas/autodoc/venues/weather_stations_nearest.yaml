@@ -1,0 +1,30 @@
+schema: weather_stations_nearest
+kind: dataframe
+columns:
+- name: ghcn_id
+  type: character
+  description: ''
+- name: icao
+  type: character
+  description: ''
+- name: station_name
+  type: character
+  description: ''
+- name: state
+  type: character
+  description: ''
+- name: country_iso
+  type: character
+  description: ''
+- name: lat
+  type: double
+  description: ''
+- name: lon
+  type: double
+  description: ''
+- name: elevation_m
+  type: double
+  description: ''
+- name: distance_km
+  type: double
+  description: ''

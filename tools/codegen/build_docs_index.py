@@ -272,6 +272,7 @@ _HELPER_HOMES = tuple(
         "espn_snapshots",
         "espn_daily_snapshots",
         "yahoo_snapshots",
+        "venues",
     )
 )
 

@@ -95343,3 +95343,91 @@ nba_team_strength_from_frames:
     at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate, or fewer
     than five qualifiers.
   wins: Wins in the season type's completed games (the schedule's final scores).
+# --- sportsdataverse.venues weather (docs/docs/reference/subpackages/venues.md); text from the docstring tables ---
+weather_stations_nearest:
+  ghcn_id: GHCNh station id, e.g. USW00014733.
+  icao: ICAO id, e.g. KBUF; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata
+    only).
+  station_name: Station name as GHCNh spells it, usually the airport's, in capitals.
+  state: US state code where GHCNh has one, else null.
+  country_iso: ISO 3166 alpha-2 country code; anything but US is non-US data (see the module notes on licenses).
+  lat: Station latitude, degrees.
+  lon: Station longitude, degrees.
+  elevation_m: Station elevation, meters; null where GHCNh has none.
+  distance_km: Great-circle distance from (lat, lon), km.
+weather_observed:
+  station: IEM station id (3-letter for US ASOS, ICAO elsewhere).
+  valid_time: Time of the observation, UTC.
+  lat: Station latitude, degrees.
+  lon: Station longitude, degrees.
+  elevation_m: Station elevation, meters.
+  temp_c: Air temperature, deg C.
+  dewpoint_c: Dew point, deg C.
+  rel_humidity_pct: Relative humidity, percent.
+  wind_dir_deg: Wind direction, degrees from north (0 when calm).
+  wind_speed_kt: Wind speed, knots.
+  wind_gust_kt: Gust, knots; null when the station reported none (ERA5 rows always carry one).
+  precip_1h_in: Precipitation since the previous routine report, inches; 0.0001 = trace.
+  wx_codes: Present-weather codes (-SN, RA BR).
+  weather_kind: Always observed.
+  source: Always metar_station (credit in venues.weather.ATTRIBUTION).
+  source_kind: Always observed_station.
+weather_observed_at_venue:
+  station: IEM station id of the airport used; null on ERA5 rows.
+  valid_time: Time of the observation, or the ERA5 hour, in UTC.
+  lat: Latitude of the station or of the ERA5 grid cell, degrees.
+  lon: Longitude of the station or of the ERA5 grid cell, degrees.
+  elevation_m: Station elevation, meters; null on ERA5 rows.
+  temp_c: Air temperature, deg C.
+  dewpoint_c: Dew point, deg C.
+  rel_humidity_pct: Relative humidity, percent.
+  wind_dir_deg: Wind direction, degrees from north (0 when calm).
+  wind_speed_kt: Wind speed, knots.
+  wind_gust_kt: Gust, knots; null when a station reported none, always filled on ERA5 rows.
+  precip_1h_in: 'Precipitation, inches: since the previous routine report at a station, the hour ending at valid_time on ERA5
+    rows.'
+  wx_codes: Present-weather codes a station reported (-SN, RA BR); null on ERA5 rows.
+  weather_kind: Always observed.
+  source: Metar_station or era5_reanalysis; venues.weather.ATTRIBUTION holds the credit each one needs.
+  source_kind: Observed_station or reanalysis.
+  distance_km: Distance from the venue to the station or to the grid cell's center, km.
+weather_reanalysis:
+  station: 'Always null: ERA5 is a grid, not a station.'
+  valid_time: The hour the values are for, UTC.
+  lat: Grid cell latitude, degrees.
+  lon: Grid cell longitude, degrees.
+  elevation_m: 'Always null: ERA5 is a grid, not a station.'
+  temp_c: 2 m temperature, deg C.
+  dewpoint_c: 2 m dew point, deg C.
+  rel_humidity_pct: Relative humidity from those two (Magnus formula), percent.
+  wind_dir_deg: 10 m wind direction it blows from, degrees (0 when calm).
+  wind_speed_kt: 10 m wind speed, knots.
+  wind_gust_kt: Instantaneous 10 m gust, knots; always filled, unlike a METAR's.
+  precip_1h_in: Total precipitation in the hour ending at valid_time, inches.
+  wx_codes: 'Always null: ERA5 is a grid, not a station.'
+  weather_kind: Always observed.
+  source: Always era5_reanalysis (credit in venues.weather.ATTRIBUTION).
+  source_kind: Always reanalysis.
+  distance_km: From (lat, lon) to the grid cell's center, km.
+weather_forecast_as_issued:
+  station: ICAO id of the airport the forecast is for, as passed in (e.g. KBUF).
+  model: 'MOS model under its IEM name: GFS, MEX, NAM, ETA, AVN, LAV, NBS or NBE.'
+  runtime: Model cycle the forecast came from.
+  available_at: 'Runtime + publish lag: earliest time the run counts as issued (an estimate).'
+  issued_before: The cutoff this frame was built for.
+  valid_time: Time the forecast is for, UTC.
+  lead_hours: Valid_time - runtime in hours.
+  temp_f: Temperature, deg F.
+  dewpoint_f: Dew point, deg F.
+  cloud_cover: MOS cloud category (CL, FW, SC, BK, OV).
+  sky_cover_pct: NBM sky cover, percent.
+  wind_dir_deg: Wind direction, degrees.
+  wind_speed_kt: Wind speed, knots.
+  wind_gust_kt: NBM gust, knots.
+  pop_6h_pct: Probability of precipitation in the 6 h ending at valid_time, percent.
+  pop_12h_pct: Probability of precipitation in the 12 h ending at valid_time, percent.
+  qpf_6h_cat: MOS 6 h precipitation-amount category.
+  qpf_12h_cat: MOS 12 h precipitation-amount category.
+  precip_type: Precipitation type (R rain, S snow, Z freezing).
+  weather_kind: Always forecast_as_issued.
+  source: Always iem_mos.

@@ -32,3 +32,8 @@ def __getattr__(name: str) -> Any:  # PEP 562
     if name in __all__:
         return getattr(importlib.import_module("sportsdataverse.venues.weather"), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    """This package's names plus the lazy ones, so ``dir()``, tab completion and the docs list them."""
+    return sorted({*globals(), *__all__})
