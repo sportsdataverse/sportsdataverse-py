@@ -1665,3 +1665,18 @@ def test_a_play_that_declines_one_foul_and_enforces_another_penalizes_the_enforc
     assert out["yds_penalty"].to_list() == signed
     assert out["penalty_yards_signed"].to_list() == signed
     assert min(signed) < 0 < max(signed)
+
+
+def test_merrimack_is_mc_in_the_feed():
+    """2026, 401858290205: Merrimack is MRMK in the payload and "MC" in the text, so its offside went to Wake Forest,
+    the offense."""
+    text = (
+        "pass incomplete deep right to #84 D.Barry thrown to WAKE38 PENALTY MC Offside (#46 L.Graham) 5 yards from "
+        "WAKE15 to WAKE20. NO PLAY"
+    )
+    names = {"homeTeamAbbrev": "WAKE", "homeTeamName": "Wake Forest", "homeTeamNameAlt": "Wake Forest"}
+    names |= {"awayTeamAbbrev": "MRMK", "awayTeamName": "Merrimack", "awayTeamNameAlt": "Merrimack"}
+    names |= {"homeTeamMascot": "Demon Deacons", "awayTeamMascot": "Warriors", "homeTeamId": 154, "awayTeamId": 2771}
+    row = _base(pos_team=154, def_pos_team=2771, text=text, penalty_detail="Offside", yds_penalty="5", fumble_vec=False)
+    out = _attr([row | names | {"penalty_declined": False, "penalty_offset": False}]).to_dicts()[0]
+    assert (out["penalized_team"], out["yds_penalty"]) == (2771, 5)

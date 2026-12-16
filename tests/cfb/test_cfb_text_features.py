@@ -540,6 +540,50 @@ def test_penalty_accepted_counts_no_nfl_play_that_also_declines_or_offsets_a_fou
     )
 
 
+def test_penalty_accepted_counts_a_foul_repeated_on_two_plain_rows_once():
+    """The feed lists a play's foul again as its own "PENALTY ..." row; the last row of the pair counts."""
+    play = (  # 2025, 401762500693, then 401762500697
+        "(11:33) No Huddle-Shotgun #17 B.Tennison rush right for 12 yards gain to the USF21 (#25 "
+        "Z.Hamilton), out of bounds, 1ST DOWN, PENALTY UTSA UNR: Unnecessary Roughness (#73 D.Allen) 15 "
+        "yards from USF21 to USF36"
+    )
+    alone = "PENALTY UTSA UNR: Unnecessary Roughness (#73 D.Allen) 15 yards from USF21 to USF36"
+    assert _accepted([(True, False, False, play), (True, False, False, alone)]) == [False, True]
+    kick = (  # 2026, 40185846575, the row after 40185846570: the bare row came first
+        "#49 M.Diomede kickoff 65 yards to the Illini00 #21 A.Laughery return 11 yards to the Illini11 "
+        "(#21 B.Jones) PENALTY Illini UNS: Unsportsmanlike Conduct (#83 K.Feagin) 5 yards from Illini11 "
+        "to Illini06"
+    )
+    uns = "PENALTY Illini UNS: Unsportsmanlike Conduct (#83 K.Feagin) 5 yards from Illini11 to Illini06. NO PLAY"
+    assert _accepted([(True, False, False, uns), (True, False, False, kick)]) == [False, True]
+    # two fouls on consecutive rows are two penalties (2026, 401860918686 / ...690)
+    uns = "PENALTY COLO UNS: Unsportsmanlike Conduct (#11 D.Robinson) 15 yards from FRES14 to FRES29. NO PLAY"
+    start = "PENALTY COLO False Start (#73 B.Hales) 5 yards from FRES29 to FRES34. NO PLAY"
+    assert _accepted([(True, False, False, uns), (True, False, False, start)]) == [True, True]
+    # a whole play filed twice (2025, 401752679104875201 / ...203) is the doubled-plays rule's
+    filed = (
+        "(12:47) Shotgun Berlowitz,Blaze pass intercepted by at CSU12 PENALTY CSU Pass Interference "
+        "(Tucker,Canii) 10 yards from CSU29 to CSU19, 1ST DOWN. NO PLAY."
+    )
+    again = (
+        "(12:47) Shotgun Berlowitz,Blaze pass intercepted by Cook,Knai at CSU12 PENALTY CSU Pass "
+        "Interference (Tucker,Canii) 10 yards from CSU29 to CSU19, 1ST DOWN. NO PLAY."
+    )
+    assert _accepted([(True, False, False, filed), (True, False, False, again)]) == [True, True]
+
+
+def test_penalty_accepted_drops_a_foul_only_an_overturned_calls_note_names():
+    """2026, 401864505562: the overturned note ends in a bare "PENALTY)"; ESPN's box has UTEP at 4 and not 5."""
+    note = (
+        "(02:14) No Huddle-Shotgun #1 E.Colson Jr. pass incomplete short left to #3 J.Smith thrown to "
+        'TSU47 broken up by #20 D.Jones. The previous play is under automatic review - "Incomplete pass".'
+        " CALL OVERTURNED. (Original Play: (02:14) No Huddle-Shotgun #1 E.Colson Jr. pass incomplete "
+        "short left to #3 J.Smith thrown to UTEP47 broken up by #20 D.Jones PENALTY)"
+    )
+    ruled = "PENALTY UTEP Holding 8 yards from UTEP17 to UTEP09. NO PLAY. CALL OVERTURNED. (Original Play: PENALTY UTEP Holding)"
+    assert _accepted([(True, False, False, note), (True, False, False, ruled)]) == [False, True]
+
+
 def test_load_cfb_pbp_hook_publishes_yds_penalty_int64(monkeypatch):
     import sportsdataverse.cfb._season_type as season_type
     from sportsdataverse.cfb.cfb_player_slots import _load_cfb_pbp_post_hook
