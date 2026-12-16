@@ -457,8 +457,9 @@ def call(
     """Run any public function of a league module; its flags and help come from its own docstring.
 
     `sdv call nba` lists the functions; `sdv call nba espn_nba_schedule --help` shows one's flags;
-    `sdv call nba espn_nba_schedule --dates 20241225 --format csv` runs it. Add --format
-    (table, json, ndjson, csv, parquet) and --output PATH to any call.
+    `sdv call nba espn_nba_schedule --dates 20241225 --format csv` runs it. --format
+    takes table, json, ndjson, csv or parquet, and --output PATH saves any of them but table. A function
+    that returns several tables takes only table or json.
 
     Args:
         league: League module, e.g. nba, cfb, nhl, euroleague.
