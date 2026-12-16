@@ -278,6 +278,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 282570328 | 2008 | Utah Utes @ Utah State Aggies | 4 | trimmed | `summary_282570328_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 282640084 | 2008 | Ball State Cardinals @ Indiana Hoosiers | 4 | trimmed | `summary_282640084_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 282710130 | 2008 | Wisconsin Badgers @ Michigan Wolverines | 4 | trimmed | `summary_282710130_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 282782116 | 2008 | SMU Mustangs @ UCF Knights | 4 | trimmed | `summary_282782116_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 292542649 | 2009 | Colorado Buffaloes @ Toledo Rockets | 4 | trimmed | `summary_292542649_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 292550142 | 2009 | Bowling Green Falcons @ Missouri Tigers | 4 | trimmed | `summary_292550142_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 292810142 | 2009 | Nebraska Cornhuskers @ Missouri Tigers | 4 | trimmed | `summary_292810142_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
@@ -343,6 +344,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401327913 | 2021 | Fordham Rams @ Nebraska Cornhuskers | 4 | trimmed | `summary_401327913_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401403886 | 2022 | Ole Miss Rebels @ Georgia Tech Yellow Jackets | 4 | trimmed | `summary_401403886_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 401411109 | 2022 | Florida State Seminoles @ Louisville Cardinals | 4 | trimmed | `summary_401411109_trimmed.json.gz` | `12ddb2ad28` 2026-09-22 #567 |
+| 401416598 | 2022 | Eastern Michigan Eagles @ Louisiana Ragin' Cajuns | 4 | trimmed | `summary_401416598_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401420836 | 2022 | Drake Bulldogs @ North Dakota State Bison | 4 | trimmed | `summary_401420836_trimmed.json.gz` | cfb 3.4 R837-1, 2026-10-19, from `cfbfastR-cfb-raw` `882a510899` |
 | 401424416 | 2022 | Albany Great Danes @ Baylor Bears | 4 | full summary | `summary_401424416.json` | `a0c17d9a5e` 2026-08-29 |
 | 401425418 | 2022 | Grambling Tigers @ Arkansas State Red Wolves | 4 | full summary | `summary_401425418.json` | `4b2d0b4676` 2026-08-29 |

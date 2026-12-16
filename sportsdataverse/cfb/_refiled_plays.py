@@ -13,6 +13,7 @@ drive unless a penalty gives the down back. The rules below rest on that, and ev
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from typing import NamedTuple
 
@@ -53,6 +54,8 @@ _RUN_SPOTS = 3
 # College's 12-yard touchdown drives in two quarters) but never four; a game ESPN is known to have
 # filed again needs three.
 _FAR_RUN = 4
+# the runner or passer, then the target: "Chris Smith run for", "pass incomplete to Jordan Brown"
+_PLAYERS = re.compile(r"(?:^|(?:complete|incomplete) to )([A-Z][\w.'-]+(?: [A-Z][\w.'-]+)+)")
 # a play the dropped filing alone has sits within a minute of the plays around it
 _NEAR_ROW = 60
 # a down given back by a penalty is played again two to four rows later; a drive filed again repeats
@@ -435,7 +438,7 @@ class _Copies:
     def mark_real_repeats(self, pairs: pl.DataFrame) -> pl.DataFrame:
         """The pairs with ``real``: whether the two are plays of their own (:meth:`both_real`)."""
         real = [
-            exact and same_period and self.both_real(a, b)
+            same_period and (self.both_real(a, b) if exact else self.other_player(a, b))
             for a, b, exact, same_period in pairs.select("i", "i_b", "exact", "same_period").iter_rows()
         ]
         return pairs.with_columns(real=pl.Series(real, dtype=pl.Boolean))
@@ -460,6 +463,19 @@ class _Copies:
         return bool(flags) and (
             any(row["end_spot"] == second["spot"] for row in flags) or (self.follows(a, b) and self.follows(b, a))
         )
+
+    def other_player(self, a: int, b: int) -> bool:
+        """Whether a penalty a few rows apart gave the down back and another player took it.
+
+        401416598: Chris Smith is stopped at the 1, a hold in the end zone brings first down again,
+        and Jacob Kibodi is stopped at the 1. With no penalty between them two names are one play
+        ESPN corrected.
+        """
+        first, second = self.rows[a], self.rows[b]
+        if first["drive"] != second["drive"] or b - a > _REPLAY_ROWS or first["spot"] != second["spot"]:
+            return False
+        names = zip(_PLAYERS.findall(first["text"]), _PLAYERS.findall(second["text"]))
+        return any(x != y for x, y in names) and any(row["penalty"] for row in self.rows[a + 1 : b])
 
     def note_partners(self, links: list[_Link]) -> None:
         """Count, for each drive id, the other drive ids it shares plays with."""
@@ -582,7 +598,7 @@ class _Copies:
             rows = [self.rows[i] for i in kick if i not in self.witness]
             if len(rows) < 2:
                 continue
-            best = max(rows, key=lambda r: (self.follows(r["i"], -1), r["own_drive"], r["fg_drive"], r["i"]))
+            best = max(rows, key=lambda r: (self.follows(r["i"], -1), r["fg_drive"], r["i"]))
             for row in rows:
                 self.drop(row["i"], best["i"])
 

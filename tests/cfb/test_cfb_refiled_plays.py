@@ -230,6 +230,22 @@ def test_a_made_field_goal_filed_under_two_drives_counts_once():
     assert drives.group_by("drive.id").agg(pl.col("drive_pts").max())["drive_pts"].sum() == 13  # 16 with both
 
 
+def test_of_two_field_goals_that_both_follow_the_labeled_drive_stays():
+    """282782116 (SMU-UCF 2008): Daly's 36-yarder ends two drive ids; ESPN calls only the first a field goal."""
+    kick = pl.col("text").str.contains("Daren Daly 36 yard field goal GOOD")
+    plays = _plays_in(282782116)
+    assert plays.filter(kick)["drive.id"].to_list() == ["28278211602", "28278211604"]
+    assert drop_refiled_plays(plays).filter(kick)["drive.id"].to_list() == ["28278211602"]
+
+
+def test_two_backs_stopped_at_the_one_around_a_penalty_both_ran():
+    """401416598 (Louisiana-Eastern Michigan 2022): a hold in the end zone gives first down back at the 1."""
+    runs = pl.col("text").str.contains("(?:Chris Smith|Jacob Kibodi) run for no gain to the EMich 1")
+    plays = _plays_in(401416598)
+    assert plays.filter(runs).height == 2
+    assert drop_refiled_plays(plays).filter(runs).height == 2
+
+
 def test_a_made_field_goal_filed_for_both_teams_stays_with_the_kicker():
     """272792711 (Akron-Western Michigan 2007): Akron's 51-yarder is also filed, in other words, on Western's drive."""
     kick = pl.col("text").str.contains("51 yard field goal GOOD")
