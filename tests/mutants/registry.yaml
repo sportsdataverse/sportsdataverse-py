@@ -15408,3 +15408,43 @@
   expected: kill
   note: >-
     A key-format drift joins nothing; without the finding every column skips silently.
+- id: nfl-market-espn-abbreviations
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_market.py
+  snippet: '                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).replace(team_abbr_mapping).alias(f"{side}_team_id")'
+  mutant: '                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).alias(f"{side}_team_id")'
+  test: tests/nfl/test_nfl_market.py -k package_schedules
+  expected: kill
+  note: >-
+    ESPN's LAR / WSH are not the ratings' LA / WAS: unmapped, those games predict null.
+- id: nfl-market-nflverse-schedule-columns
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_market.py
+  snippet: '    for suffix in ("team_id", "team", "abbreviation"):'
+  mutant: '    for suffix in ("team_id", "abbreviation"):'
+  test: tests/nfl/test_nfl_market.py -k package_schedules
+  expected: kill
+  note: >-
+    load_nfl_schedule names the teams home_team / away_team; without them the join finds no ids.
+- id: nfl-props-relocated-teams
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_market.py
+  snippet: '    for suffix in ("team_id", "team", "abbreviation"):'
+  mutant: '    for suffix in ("team", "abbreviation"):'
+  test: tests/nfl/test_nfl_player_props.py -k relocated
+  expected: kill
+  note: >-
+    nflverse's schedule keeps OAK / SD / STL; player stats and ratings say LV / LAC / LA, so both sides drop out.
+- id: nfl-usage-projection-repeated-season
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_usage_projection.py
+  snippet: '    history = [s for s in dict.fromkeys(seasons) if s < target_season]'
+  mutant: '    history = [s for s in seasons if s < target_season]'
+  test: tests/nfl/test_nfl_player_stats_callers.py
+  expected: kill
+  note: >-
+    A season loaded twice doubles every total.

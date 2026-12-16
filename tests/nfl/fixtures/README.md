@@ -20,6 +20,7 @@
   - [Lateral credit names (`lateral_names/`)](#lateral-credit-names-lateral_names)
   - [Participant slots (`participant_slots/`)](#participant-slots-participant_slots)
   - [Non-play rows with a stale `posteam` (`nfl_model_pbp/`)](#non-play-rows-with-a-stale-posteam-nfl_model_pbp)
+  - [Schedules for `nfl_predict_games` (`market_schedules/`)](#schedules-for-nfl_predict_games-market_schedules)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -493,3 +494,9 @@ as `released_home_wp`, `released_vegas_home_wp`, `released_wpa`, `released_home_
 and nflverse's `home_wp`, `vegas_home_wp`, `wpa` for the same plays as `nflverse_*` (from
 `nflverse/nflverse-data` `pbp/play_by_play_2026.parquet`, asset updated 2026-12-01T05:30:59Z; whole-number Float64
 `play_id` cast to Int64 before a left join on `game_id`, `play_id`).
+
+## Schedules for `nfl_predict_games` (`market_schedules/`)
+
+Recorded by `record_market_schedules.py`. `nflverse_schedule_2024.parquet` is week 1 of `load_nfl_schedule([2024])`;
+`espn_schedule_2024.parquet` is the same week of `espn_nfl_schedule` plus the Pro Bowl (an unrated pairing), with ESPN's
+Int64 ids and its `LAR` / `WSH`; `ratings_2024.parquet` is the `nfl_ratings(2024)` columns the predictor reads.

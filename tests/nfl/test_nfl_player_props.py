@@ -256,6 +256,15 @@ def test_props_null_projection_yields_null_p_over_not_nan(monkeypatch):
     assert wr2["p_over"] is None  # null, not NaN
 
 
+def test_a_relocated_team_keeps_its_props(monkeypatch):
+    """nflverse's schedule says OAK before 2020; player stats and ratings say LV, and both sides of the game dropped."""
+    mod = _assembly_fixtures(monkeypatch)
+    expected = mod.nfl_player_props(2023)
+    moved = mod.load_nfl_schedule([2023]).with_columns(pl.col("away_team").replace({"LV": "OAK"}))
+    monkeypatch.setattr(mod, "load_nfl_schedule", lambda seasons, **kw: moved)
+    assert "OAK" in moved["away_team"] and mod.nfl_player_props(2023).equals(expected)
+
+
 # --- supp-009: a real load_nfl_player_stats slice -------------------------------------------------------
 # Every test above builds its inputs from literals. The committed slice is nflverse's 2023 regular-season
 # weekly player stats, weeks 1-9, QB/RB/WR/TE of KC/SF/DET/BUF (342 rows, 60 players; provenance in

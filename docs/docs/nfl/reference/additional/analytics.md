@@ -579,6 +579,12 @@ One row per (player-game, stat): `season` / `week` (Int64), `game_id` / `player_
 | `line` | Float64 | Market prop line joined from the caller-supplied lines frame (e.g. espn_nfl_game_propbets); null when no line is available. |
 | `p_over` | Float64 | Probability the player exceeds `line`, 1 - Phi((line - proj_mean) / proj_sd); null without a line. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | A season with a published schedule has no player stats yet (before its week 1). |
+
 **Example**
 
 ```python
@@ -607,7 +613,7 @@ predictions themselves (the binding non-market boundary).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `DataFrame` |  | One row per game: `game_id` (Utf8), `home_team_id` / `away_team_id` (Utf8 team abbreviations), `neutral_site` (Boolean). |
+| `games` | `DataFrame` |  | One row per game: `game_id` (Utf8), `home_team_id` / `away_team_id` (Utf8 team abbreviations), `neutral_site` (Boolean). The package schedules are taken as they come: `load_nfl_schedule` (`home_team` / `away_team` / `location`) and `espn_nfl_schedule` (its abbreviations). Their team names are mapped to the ratings' current franchise abbreviations (2015 `OAK` is `LV`). A game whose team has no rating, such as the Pro Bowl, predicts null. |
 | `ratings` | `DataFrame` |  | The `sportsdataverse.nfl.nfl_ratings.nfl_ratings` output (needs `team_id`, `adj_off_epa`, `adj_def_epa`, `adj_net`). |
 | `era` | `str` | `'modern'` | Constants era key. |
 | `odds` | `DataFrame \| None` | `None` | Optional market frame (`game_id`, `close_spread_home` -- the market's expected home margin, positive = home favored). A sportsbook quotes the home favorite as `-7`: negate the quoted line (`close_spread_home = 7`) before passing it. Nothing in the package builds this column. Games absent from `odds` get a null `market_edge`. |
@@ -637,14 +643,17 @@ One row per input game: `game_id` / `home_team_id` / `away_team_id` (Utf8), `neu
 **Example**
 
 ```python
-from sportsdataverse.nfl import nfl_ratings
+import polars as pl
+from sportsdataverse.nfl import load_nfl_schedule, nfl_ratings
 from sportsdataverse.nfl.nfl_market import nfl_predict_games
 ratings = nfl_ratings(2023)
+games = load_nfl_schedule([2023])
 preds = nfl_predict_games(games, ratings)
 preds.sort("home_win_prob", descending=True).head()
 
-# With a market edge (display only)
+# With a market edge (display only); nflverse's ``spread_line`` is already the home side's expected margin
 
+odds = games.select("game_id", pl.col("spread_line").alias("close_spread_home"))
 preds = nfl_predict_games(games, ratings, odds=odds)
 ```
 
@@ -1058,7 +1067,7 @@ played and `kappa` the stat family's fitted shrinkage.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `player_stats` | `DataFrame` |  | One season of `load_nfl_player_stats()` rows (columns `player_id`, `position`, `recent_team`, `week`, `attempts`, `passing_yards`, `passing_tds`, `carries`, `rushing_yards`, `rushing_tds`, `targets`, `receiving_yards`, `receiving_tds`). |
+| `player_stats` | `DataFrame` |  | One season of `load_nfl_player_stats` rows (columns `player_id`, `position`, `recent_team`, `week`, `attempts`, `passing_yards`, `passing_tds`, `carries`, `rushing_yards`, `rushing_tds`, `targets`, `receiving_yards`, `receiving_tds`). |
 | `as_of_week` | `int` |  | Only weeks `< as_of_week` are used. |
 | `era` | `str` | `'modern'` | Constants era key (supplies kappas + position priors). |
 
@@ -1085,9 +1094,8 @@ One row per `player_id` (Utf8) whose position has a prior table: `position` / `t
 **Example**
 
 ```python
-import polars as pl
 import sportsdataverse.nfl as nfl
-stats = nfl.load_nfl_player_stats().filter(pl.col("season") == 2023)
+stats = nfl.load_nfl_player_stats([2023])
 usage = nfl.player_usage_efficiency(stats, as_of_week=10)
 usage.sort("exp_attempts", descending=True).head()
 ```
