@@ -97775,7 +97775,7 @@ adjust_pace:
   adj_pace: Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under
     the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed.
 adjust_tempo:
-  adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes for the team-season. It is solved iteratively from each game's
+  adj_tempo: Opponent-adjusted tempo in possessions per game for the team-season (overtime is not scaled out). It is solved iteratively from each game's
     possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo.
 advancement_opportunities:
   opp_type: 'Kind of advancement opportunity detected: "first_to_third" (runner on first when the batter singles), "second_to_home"
@@ -97826,12 +97826,12 @@ build_nfl_player_stats_kicking:
     when none were missed.
   fg_pct: Field-goal success rate, fg_made divided by fg_att, as a fraction rounded to 3 decimals; null when there were no attempts.
   gwfg_att: 'Number of game-winning field-goal attempts: field goals tried on the kicking team''s last drive of the game while
-    trailing by 2 or fewer points; 0 when none.'
-  gwfg_blocked: Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were blocked.
+    tied or trailing by 1 or 2 points; 0 when none.'
+  gwfg_blocked: Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were blocked.
   gwfg_distance_list: Semicolon-separated list of the yard distances of the kicker's game-winning field-goal attempts; null
     when there were none.
-  gwfg_made: Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were made.
-  gwfg_missed: Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were missed.
+  gwfg_made: Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were made.
+  gwfg_missed: Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were missed.
   pat_att: Total extra-point (PAT) kick attempts by the kicker over the supplied play-by-play; 0 when none.
   pat_blocked: Number of the kicker's extra-point attempts that were blocked.
   pat_made: Number of extra-point attempts by the kicker with a result of good; 0 when none.
@@ -99246,7 +99246,7 @@ load_wnba_stats_player_season_stats:
   wnba_fantasy_pts: Fantasy points credited to the player under the provider's WNBA fantasy scoring formula.
   wnba_fantasy_pts_rank: Player's league-wide rank in WNBA fantasy points.
 load_wnba_stats_team_season_stats:
-  ast_ratio: 'Assist ratio: assists per 100 of the team''s possessions.'
+  ast_ratio: 'Assist ratio: assists per 100 possessions the team used (FGA + 0.44 * FTA + AST + TOV).'
   ast_to: 'Assist-to-turnover ratio: team assists divided by team turnovers.'
   blka: Team field-goal attempts that the opponent blocked.
   def_rating: 'Defensive rating: points the team allowed per 100 possessions.'

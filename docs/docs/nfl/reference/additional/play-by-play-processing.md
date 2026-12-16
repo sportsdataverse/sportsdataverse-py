@@ -522,11 +522,11 @@ A polars (or pandas) DataFrame with the `fg_*`/`pat_*`/`gwfg_*` column set docum
 | `pat_missed` | Int64 | Number of extra-point attempts with a result of failed. Blocked PATs are counted separately in pat_blocked. |
 | `pat_blocked` | Int64 | Number of the kicker's extra-point attempts that were blocked. |
 | `pat_pct` | Float64 | Extra-point success rate, pat_made divided by pat_att, as a fraction rounded to 3 decimals; null when there were no attempts. |
-| `gwfg_att` | Int64 | Number of game-winning field-goal attempts: field goals tried on the kicking team's last drive of the game while trailing by 2 or fewer points; 0 when none. |
+| `gwfg_att` | Int64 | Number of game-winning field-goal attempts: field goals tried on the kicking team's last drive of the game while tied or trailing by 1 or 2 points; 0 when none. |
 | `gwfg_distance_list` | String | Semicolon-separated list of the yard distances of the kicker's game-winning field-goal attempts; null when there were none. |
-| `gwfg_made` | Int64 | Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were made. |
-| `gwfg_missed` | Int64 | Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were missed. |
-| `gwfg_blocked` | Int64 | Number of game-winning field-goal attempts (last drive, trailing by 2 or fewer points) that were blocked. |
+| `gwfg_made` | Int64 | Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were made. |
+| `gwfg_missed` | Int64 | Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were missed. |
+| `gwfg_blocked` | Int64 | Number of game-winning field-goal attempts (last drive, tied or trailing by 1 or 2 points) that were blocked. |
 
 **Example**
 
