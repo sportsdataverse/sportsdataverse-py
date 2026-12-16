@@ -407,6 +407,28 @@ _ENFORCEMENT_FORMS = [
         "the HOU20 to the HOU10. NO PLAY (replay the down).",
         True,
     ),
+    # the feed cut the second "off-setting" off: an offsetting pair, nothing enforced
+    (
+        "Conner Smith pass complete to Marquise Law for a loss of 5 yards, fumbled, forced by Josh Wade, "
+        "recovered by SDSt Jake Fely at the ColSt 14, SAN DIEGO ST penalty 0 yard personal foul off-setting "
+        "accepted, SAN DIEGO ST penalty 0 yard personal foul off-setti",
+        False,
+    ),
+    # the only declined foul sits in the overturned call's note
+    (
+        "(06:12) Shotgun #10 C.Johnson rush right for 8 yards loss to the SU22 lateral to #6 T.Holly for 0 yards "
+        "to the SU22 fumbled by #6 T.Holly at SU22 recovered by HOU #12 S.Fotu at SU22, End Of Play. The previous"
+        ' play is under automatic review - "Backwards pass". CALL OVERTURNED. (Original Play: (06:12) Shotgun #10'
+        " C.Johnson pass incomplete short right to #6 T.Holly thrown to SU22 QB hurried by #1 J.Yates PENALTY SU "
+        "Chop Block declined)",
+        False,
+    ),
+    # a 0-yard foul the text calls accepted is enforced
+    (
+        "Kawaun Jakes sacked by Ryan Carrethers for a loss of 8 yards to the WKent 21, WESTRN KENTUCKY penalty "
+        "face mask declined, WESTRN KENTUCKY penalty 0 yard intentional grounding on Kawaun Jakes accepted.",
+        True,
+    ),
 ]
 
 

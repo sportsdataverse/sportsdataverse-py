@@ -29,7 +29,8 @@ loose for 2014-2020 (90%+) and impossible for 2004 (0.3% on yardage). See
 Aggregation definitions encode conventions PROVEN against the box score:
   * NCAA charges sacks to RUSHING -- attempts and yardage (unlike the NFL)
   * pass attempts EXCLUDE sacks
-  * penalties count ACCEPTED fouls only (not declined or offsetting), belong to
+  * penalties count ACCEPTED fouls only (a play that declines or offsets one
+    foul and enforces another counts the enforced one), belong to
     the team that COMMITTED them (the parser's ``penalty_team_id``, else the
     yardage sign), and intentional grounding counts 0 yards
   * fumbles lost: ``pos_fumble_lost`` to the offense, ``def_fumble_lost`` to the

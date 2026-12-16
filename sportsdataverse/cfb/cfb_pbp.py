@@ -593,13 +593,15 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
 
 #: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
 #: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding", and
-#: the Fox adapter's "10 yards, accepted" (no ESPN season writes it).
+#: the Fox adapter's "10 yards, accepted" (no ESPN season writes it). A "penalty 0 yard" foul counts only when the
+#: text says "accepted": without it, it is half of an offsetting pair whose "off-setting" the feed cut off.
 _PENALTY_ENFORCED_RE = (
-    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)|\bpenalty \d{1,3} (?:yards?|yds?)\b"
+    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)"
+    r"|\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b|\bpenalty 0 (?:yards?|yds?)\b[^,]*\baccepted\b"
     r"|\b\d{1,3} yards?, accepted\b"
 )
 #: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
-_PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b[^,]*\baccepted\b"
+_PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty \d{1,3} (?:yards?|yds?)\b[^,]*\baccepted\b"
 _NOT_ENFORCED_RE = r"(?i)declined|off-?setting"
 
 
@@ -613,9 +615,10 @@ def _penalty_enforced() -> pl.Expr:
     clause for two fouls: "PENALTY COLO Holding declined COLO Holding (#20 C.Thomas) 10 yards from TTU27 to
     TTU37"), less an offsetting foul's own "(-13 Yards)"; or, in 2005-13, when a comma clause says
     "penalty N yard ... accepted" (an offsetting pair is "0 yard ... off-setting accepted", which does not count).
+    A ruling that names no "declined" / "offsetting" itself (only the stripped note does) has no such tail.
     """
     text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
-    after_last = (
+    after_last = text.str.contains(_NOT_ENFORCED_RE) & (
         text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
         .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
         .str.contains(_PENALTY_ENFORCED_RE)
@@ -2162,6 +2165,9 @@ def _team_alias_initialisms(name):
     else:
         initials = "".join(w[0] for w in words if w).upper()
         out.extend([initials, initials + "U", "U" + initials])
+    if _squash_team(name) in ("UTSANANTONIO", "UTSA"):
+        # the 2012-14 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN"
+        out.append("TEXASSAN")
     return out
 
 

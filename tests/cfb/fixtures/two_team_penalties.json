@@ -1,5 +1,5 @@
 {
- "source": "sportsdataverse-data espn_cfb_pbp release (play_by_play_<season>.parquet as published 2026-12-14), every row whose penalized team moves to the enforced foul's team (11) plus three that must not move: two 'declined Before the snap, TEAM ... enforced' rows and a declined foul inside a reversed call's review note",
+ "source": "sportsdataverse-data espn_cfb_pbp release (play_by_play_<season>.parquet as published 2026-12-14), every row whose penalized team moves to the enforced foul's team (12) plus three that must not move: two 'declined Before the snap, TEAM ... enforced' rows and a declined foul inside a reversed call's review note",
  "rows": [
   {
    "id": "272442305085",
@@ -20,7 +20,8 @@
    "homeTeamMascot": "Jayhawks",
    "awayTeamMascot": "Chippewas",
    "expected_penalized_team": 2117,
-   "release_penalty_team_id": 2305
+   "release_penalty_team_id": 2305,
+   "yds_penalty": 10
   },
   {
    "id": "272582226106",
@@ -41,7 +42,8 @@
    "homeTeamMascot": "Owls",
    "awayTeamMascot": "Golden Gophers",
    "expected_penalized_team": 2226,
-   "release_penalty_team_id": 135
+   "release_penalty_team_id": 135,
+   "yds_penalty": 10
   },
   {
    "id": "273140183102",
@@ -62,7 +64,8 @@
    "homeTeamMascot": "Orange",
    "awayTeamMascot": "Bulls",
    "expected_penalized_team": 183,
-   "release_penalty_team_id": 58
+   "release_penalty_team_id": 58,
+   "yds_penalty": 10
   },
   {
    "id": "273210145087",
@@ -83,7 +86,8 @@
    "homeTeamMascot": "Rebels",
    "awayTeamMascot": "Tigers",
    "expected_penalized_team": 145,
-   "release_penalty_team_id": 99
+   "release_penalty_team_id": 99,
+   "yds_penalty": 14
   },
   {
    "id": "313370228223",
@@ -104,7 +108,8 @@
    "homeTeamMascot": "Tigers",
    "awayTeamMascot": "Hokies",
    "expected_penalized_team": 259,
-   "release_penalty_team_id": 228
+   "release_penalty_team_id": 228,
+   "yds_penalty": 15
   },
   {
    "id": "401020753102939601",
@@ -125,7 +130,8 @@
    "homeTeamMascot": "Broncos",
    "awayTeamMascot": "Eagles",
    "expected_penalized_team": 2199,
-   "release_penalty_team_id": 2711
+   "release_penalty_team_id": 2711,
+   "yds_penalty": 1
   },
   {
    "id": "401525894102849912",
@@ -146,7 +152,8 @@
    "homeTeamMascot": "Cougars",
    "awayTeamMascot": "Cowboys",
    "expected_penalized_team": 248,
-   "release_penalty_team_id": 248
+   "release_penalty_team_id": 248,
+   "yds_penalty": 5
   },
   {
    "id": "401628625102954802",
@@ -167,7 +174,8 @@
    "homeTeamMascot": "Panthers",
    "awayTeamMascot": "Hawks",
    "expected_penalized_team": 2229,
-   "release_penalty_team_id": 2229
+   "release_penalty_team_id": 2229,
+   "yds_penalty": 5
   },
   {
    "id": "401752687103865802",
@@ -188,7 +196,8 @@
    "homeTeamMascot": "Tigers",
    "awayTeamMascot": "Bulldogs",
    "expected_penalized_team": 99,
-   "release_penalty_team_id": 2348
+   "release_penalty_team_id": 2348,
+   "yds_penalty": 25
   },
   {
    "id": "401752886689",
@@ -209,7 +218,8 @@
    "homeTeamMascot": "Ducks",
    "awayTeamMascot": "Badgers",
    "expected_penalized_team": 2483,
-   "release_penalty_team_id": 275
+   "release_penalty_team_id": 275,
+   "yds_penalty": 15
   },
   {
    "id": "401761648322",
@@ -230,7 +240,8 @@
    "homeTeamMascot": "Ragin' Cajuns",
    "awayTeamMascot": "Bobcats",
    "expected_penalized_team": 326,
-   "release_penalty_team_id": 326
+   "release_penalty_team_id": 326,
+   "yds_penalty": 0
   },
   {
    "id": "401762860331",
@@ -251,7 +262,8 @@
    "homeTeamMascot": "RedHawks",
    "awayTeamMascot": "Rockets",
    "expected_penalized_team": 2649,
-   "release_penalty_team_id": 193
+   "release_penalty_team_id": 193,
+   "yds_penalty": 15
   },
   {
    "id": "401762860569",
@@ -272,7 +284,8 @@
    "homeTeamMascot": "RedHawks",
    "awayTeamMascot": "Rockets",
    "expected_penalized_team": 193,
-   "release_penalty_team_id": 2649
+   "release_penalty_team_id": 2649,
+   "yds_penalty": 5
   },
   {
    "id": "401866433240",
@@ -293,7 +306,30 @@
    "homeTeamMascot": "Minutemen",
    "awayTeamMascot": "Eagles",
    "expected_penalized_team": 2199,
-   "release_penalty_team_id": 113
+   "release_penalty_team_id": 113,
+   "yds_penalty": 15
+  },
+  {
+   "id": "322592247167",
+   "season": 2012,
+   "text": "Eric Soza pass complete to Evans Okotcha for 11 yards to the GeoSt 39, tackled by Kail Singleton and Melvin King, GEORGIA ST penalty offside defense declined, TEXASSAN penalty 15 yard personal foul accepted.",
+   "penalty_declined": true,
+   "penalty_offset": false,
+   "pos_team_id": 2636,
+   "def_pos_team_id": 2247,
+   "homeTeamId": 2247,
+   "awayTeamId": 2636,
+   "homeTeamAbbrev": "GAST",
+   "awayTeamAbbrev": "UTSA",
+   "homeTeamName": "Georgia State",
+   "awayTeamName": "UT San Antonio",
+   "homeTeamNameAlt": "Georgia St",
+   "awayTeamNameAlt": "UT San Antonio",
+   "homeTeamMascot": "Panthers",
+   "awayTeamMascot": "Roadrunners",
+   "expected_penalized_team": 2636,
+   "release_penalty_team_id": 2247,
+   "yds_penalty": 15
   }
  ]
 }

@@ -1623,7 +1623,7 @@ def test_running_margin_guard_keeps_a_two_point_rush_jump():
 
 def test_a_play_that_declines_one_foul_and_enforces_another_penalizes_the_enforced_team():
     """Real release rows (tests/cfb/fixtures/two_team_penalties.json): the team whose foul was enforced is penalized
-    (owner, 2026-12-15). 11 of them named the declined foul's team before; three must not move: "declined Before the
+    (owner, 2026-12-15), and the yards are signed by it. 12 of them named another team before; three must not move: "declined Before the
     snap, TEAM ... enforced" (the enforced foul is the same team's) and a declined foul inside a reversed call's note."""
     import json
     from pathlib import Path
@@ -1643,17 +1643,25 @@ def test_a_play_that_declines_one_foul_and_enforces_another_penalizes_the_enforc
     ]
     rows = [
         _base(
-            pos_team=r["pos_team_id"],
-            def_pos_team=r["def_pos_team_id"],
             **{k: r[k] for k in names},
             text=r["text"],
             penalty_declined=r["penalty_declined"],
             penalty_offset=r["penalty_offset"],
-            penalty_detail="Holding",
+            # the declined foul's label: the enforced foul's team must come from its clause, never from this
+            penalty_detail="Defensive Offside" if "offside defense declined" in r["text"] else "Holding",
+            yds_penalty=str(r["yds_penalty"]),
+            pos_team=r["pos_team_id"],
+            def_pos_team=r["def_pos_team_id"],
             fumble_vec=False,
         )
         for r in fix["rows"]
     ]
-    out = _attr(rows)["penalized_team"].to_list()
-    assert out == [r["expected_penalized_team"] for r in fix["rows"]]
-    assert sum(r["expected_penalized_team"] != r["release_penalty_team_id"] for r in fix["rows"]) == 11
+    out = _attr(rows)
+    assert out["penalized_team"].to_list() == [r["expected_penalized_team"] for r in fix["rows"]]
+    assert sum(r["expected_penalized_team"] != r["release_penalty_team_id"] for r in fix["rows"]) == 12
+    signed = [
+        r["yds_penalty"] * (1 if r["expected_penalized_team"] == r["def_pos_team_id"] else -1) for r in fix["rows"]
+    ]
+    assert out["yds_penalty"].to_list() == signed
+    assert out["penalty_yards_signed"].to_list() == signed
+    assert min(signed) < 0 < max(signed)
