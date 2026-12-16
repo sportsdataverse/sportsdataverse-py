@@ -471,7 +471,7 @@ espn_bundesliga_player_injuries(athlete_id='121007', season=2026)
 
 ### See Also {#espn_bundesliga_player_injuries-see-also}
 
-- [`espn_bundesliga_injuries`](../site.md#espn_bundesliga_injuries) — the league-wide injury feed, every team in one request (Site v2).
+- [`espn_bundesliga_injuries`](../site/other.md#espn_bundesliga_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_bundesliga_player_notes
 

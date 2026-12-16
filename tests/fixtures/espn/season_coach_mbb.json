@@ -1,0 +1,32 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/coaches/32116?lang=en&region=us",
+ "id": "32116",
+ "uid": "s:40~l:41~co:32116",
+ "firstName": "Steven",
+ "lastName": "Pearl",
+ "dateOfBirth": "1987-09-14T07:00Z",
+ "birthPlace": {
+  "city": "Knoxville",
+  "state": "TN",
+  "country": "USA"
+ },
+ "college": {
+  "$ref": "http://sports.core.api.espn.com/v2/colleges/2633?lang=en&region=us"
+ },
+ "person": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/coaches/32116?lang=en&region=us"
+ },
+ "team": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/teams/2?lang=en&region=us"
+ },
+ "records": [
+  {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/teams/2?lang=en&region=us"
+   },
+   "record": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/types/2/coaches/32116/record?lang=en&region=us"
+   }
+  }
+ ]
+}

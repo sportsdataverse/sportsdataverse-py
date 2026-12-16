@@ -1,10 +1,56 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot"
-sidebar_label: "Models and calculators: build_player–mbb_shot"
-sidebar_position: 13
-description: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot — function reference in sdv-py, the SportsDataverse Python package."
+title: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting"
+sidebar_label: "Models and calculators: build_o–mbb_recruiting"
+sidebar_position: 14
+description: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot
+# Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting
+
+### build_o_rtg {#build_o_rtg}
+
+`build_o_rtg(stat_set: 'LineupStatSet | None', roster_stats_by_code: 'dict[str, LineupStatSet] | None', extra_team_stat_info: 'LineupStatSet', avg_efficiency: 'float', calc_diags: 'bool', override_adjusted: 'bool') -> 'tuple[dict[str, float] | None, dict[str, float] | None, dict[str, float] | None, dict[str, float] | None, ORtgDiagnostics | None]'`
+
+Individual offensive rating (Dean-Oliver ORtg) + diagnostics.
+
+Faithful port of `RatingUtils.buildORtg` (`RatingUtils.ts:398-960`).
+See the module docstring for the signature-vs-brief note (this mirrors
+the TS 6-positional-arg / 5-tuple contract verbatim, snake_cased) and
+the diagnostics-dict key-naming convention (TS-verbatim, not
+snake_cased).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `stat_set` | `LineupStatSet \| None` |  | The player's `LineupStatSet` (ES-aggregation-shaped per-player doc, "IndivStatSet" upstream). `None` returns an all-`None` 5-tuple (`RatingUtils.ts:412-413`'s `if (!statSet)` -- null/undefined only). An **empty dict does NOT short-circuit** (`{}` is truthy in JS and falls through to compute upstream); in this port it falls into unguarded-division landmine 1 and raises `ZeroDivisionError` where the TS degrades to a NaN-laced degenerate result -- see the module docstring's landmine list. |
+| `roster_stats_by_code` | `dict[str, LineupStatSet] \| None` |  | `{player_code: LineupStatSet}` for every player on the roster -- used for the approximate team-ORB apportionment and the per-shot-location assisted-eFG fallback. `None` is treated as `{}` (every vendored jest call passes a literal `{}`). |
+| `extra_team_stat_info` | `LineupStatSet` |  | `{"total_off_to": {...}, "sum_total_off_to": {...}}` -- team-level TOV bookkeeping used to compute "unblamed" team turnovers apportioned by `off_team_poss_pct`. |
+| `avg_efficiency` | `float` |  | League/context average efficiency (`100` in every vendored jest call). |
+| `calc_diags` | `bool` |  | When `True`, populate the 5th tuple slot (`ORtgDiagnostics`); otherwise it is `None`. |
+| `override_adjusted` | `bool` |  | When `True`, apply `_build_off_overrides` to the raw made/attempt/turnover fields before computing, and additionally recurse once (with `calc_diags=False, override_adjusted=False`) to compute the un-overridden "raw" values for the 3rd/4th tuple slots. |
+
+**Returns**
+
+A 5-tuple `(o_rtg, adj_o_rtg, raw_o_rtg, raw_adj_o_rtg, o_rtg_diags)`: - `o_rtg`: `{"value": ORtg}` when `TotPoss > 0`, else `None`. - `adj_o_rtg`: `{"value": Adj_ORtgPlus}` when `TotPoss > 0`, else `None`. - `raw_o_rtg`: when `calc_diags or override_adjusted`, the un-overridden `ORtg` (`None` if `override_adjusted=False`, since no un-overridden pass was computed); otherwise a special internal-recursion value `{"value": usage}` (`RatingUtils.ts:835`'s "if called internally return usage here" case). - `raw_adj_o_rtg`: the un-overridden `adj_o_rtg` (`None` when `override_adjusted=False`). - `o_rtg_diags`: the full `ORtgDiagnostics` dict (`None` unless `calc_diags=True`).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ratings import build_o_rtg
+
+o_rtg, adj_o_rtg, _, _, diags = build_o_rtg(
+    player, {}, {"total_off_to": {"value": 0}, "sum_total_off_to": {}},
+    100.0, True, False,
+)
+print(o_rtg["value"], diags["oRtg"])
+
+# Override-adjusted (manual shooting-% overrides applied)
+
+o_rtg2, adj_o_rtg2, raw_o_rtg2, raw_adj_o_rtg2, _ = build_o_rtg(
+    player, {}, {"total_off_to": {"value": 0}, "sum_total_off_to": {}},
+    100.0, False, True,
+)
+```
 
 ### build_player_context {#build_player_context}
 
@@ -757,6 +803,34 @@ Seeded Lloyd's KMeans, best-of-`n_init` by inertia.
 centers, labels = kmeans_fit(Z, k=8, seed=0)
 ```
 
+### laplacian_adj_em {#laplacian_adj_em}
+
+`laplacian_adj_em(team: 'np.ndarray', opp: 'np.ndarray', margin: 'np.ndarray', n: 'int') -> 'tuple[np.ndarray, np.ndarray]'`
+
+AdjEM of every team from the graph-Laplacian form of the fixed point.
+
+With `margin = off_eff - def_eff - home_term` per (game, team) row, the fixed
+point `adj_em_t = mean(margin + adj_em_opp)` is `L @ adj_em = b` with `L` the
+schedule graph's Laplacian (games per team on the diagonal, minus games against each
+opponent off it) and `b` each team's summed margins. `L` is singular once per
+connected group of teams; each group's level is pinned at a games-weighted mean of zero,
+where the fixed point leaves it when every game has its two mirrored rows (a group that
+splits into two sides, such as two teams that only played each other, makes the fixed point
+oscillate; this route still returns the pinned solution).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team` | `ndarray` |  | Row team index (0..n-1). |
+| `opp` | `ndarray` |  | Row opponent index. |
+| `margin` | `ndarray` |  | `off_eff - def_eff - home_term` per row. |
+| `n` | `int` |  | Number of teams. |
+
+**Returns**
+
+`(adj_em, played)`: AdjEM per team, and a mask of the teams with a game (a team with none gets 0 and `played` False).
+
 ### load_artifact {#load_artifact}
 
 `load_artifact(name: 'str') -> 'dict'`
@@ -892,6 +966,63 @@ The mean absolute error.
 import numpy as np
 from sportsdataverse._common.metrics import mae
 mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
+```
+
+### mbb_adjustment_ledger {#mbb_adjustment_ledger}
+
+`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Load a season's schedule and team box and build its `adjustment_ledger`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"`. |
+| `loo` | `bool` | `True` | Fill `loo_influence` (a few seconds per men's season). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `game_id` | String | ESPN game id (text). |
+| `date` | Date | Game date. |
+| `team_id` | String | ESPN team id (text) of the team this row describes. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | True when the team is the home side. |
+| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
+| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
+| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
+| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
+| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
+| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
+| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
+| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
+| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
+| `games` | Int64 | The team's games in the season (the solver's count). |
+| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
+| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
+| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
+| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
+| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
+| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
+| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
+| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_adjustment_ledger import mbb_adjustment_ledger
+ledger = mbb_adjustment_ledger(2025)
+ledger.filter(pl.col("team_id") == "248").sort("loo_influence")
 ```
 
 ### mbb_box_bpm {#mbb_box_bpm}
@@ -1101,22 +1232,29 @@ Joins the ratings frame twice (home / away) and applies the closed-form
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `DataFrame` |  | One row per game with `game_id`, `home_team_id`, `away_team_id` and optionally `neutral_site` (missing column means every game is a true home game). Team-id dtypes must match `ratings['team_id']` exactly. |
+| `games` | `DataFrame` |  | One row per game with `game_id`, `home_team_id`, `away_team_id` and optionally `neutral_site` (missing column means every game is a true home game). ESPN's `home_id` / `away_id` (what the package schedules ship) are accepted, and the team ids are cast to the dtype of `ratings['team_id']` (an integer id becomes text, never through a float). |
 | `ratings` | `DataFrame` |  | One row per team with `team_id, adj_o, adj_d, adj_em, adj_tempo` (the `mbb_team_ratings` output for one season / as-of date). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total`. Games whose teams are missing from `ratings` carry nulls.
+One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype, also when the input named them `home_id` / `away_id`): `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total`. Games whose teams are missing from `ratings` carry nulls.
 
-No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `home_team_id` | String | Unique identifier for the home team. |
+| `away_team_id` | String | Unique identifier for the away team. |
+| `exp_margin` | Float64 |  |
+| `home_win_prob` | Float64 |  |
+| `exp_total` | Float64 |  |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a join-key dtype mismatches `ratings['team_id']`, or if `ratings` has duplicate `team_id` rows (e.g. multiple seasons passed at once). |
+| `ValueError` | If a team id has no safe cast to `ratings['team_id']`'s dtype, or if `ratings` has duplicate `team_id` rows (e.g. multiple seasons passed at once). |
 
 **Example**
 
@@ -1235,264 +1373,4 @@ proj = mbb_recruiting_projection(2026)
 # Pipeline next step (one line)
 
 proj.sort("exp_box_bpm", descending=True).head(15)
-```
-
-### mbb_season_projections {#mbb_season_projections}
-
-`mbb_season_projections(season: 'int', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-The daily `season_sim` table: projected W-L, conference standings, title and bid odds.
-
-Loads the released ESPN schedule and team box, rates every team on the games strictly
-before `as_of_date`, and runs
-`~sportsdataverse.mbb.mbb_college_season.simulate_season`: the remaining regular
-season, the regular-season conference titles, every unfinished conference tournament
-(the auto-bid), and the 68-team field and its seeds, `n_sims` times from
-`numpy.random.default_rng(seed)`. The same arguments give the same table.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `int` |  | Season to project (e.g. `2024`). |
-| `as_of_date` | `date \| None` | `None` | Only use games strictly before this date; `None` uses every completed game (today's table). |
-| `n_sims` | `int` | `10000` | Simulated seasons. |
-| `seed` | `int` | `0` | RNG seed. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-| `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (no bid; see `~sportsdataverse.mbb.mbb_bracketology.mbb_bracketology`). `None` (default) reads the bundled list. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays the First Four and the 64-team bracket, seeded on the S-curve).
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
-| `as_of_date` | Date | The as-of date: only games strictly before it count as played. Null when every completed game is used. |
-| `team_id` | String | ESPN team id (Utf8). |
-| `team` | String | Team (ESPN location name). |
-| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
-| `conference` | String | Conference short name. Null for independents, which get no auto-bid. |
-| `wins` | Int64 | Wins as of the date (every opponent). |
-| `losses` | Int64 | Losses as of the date. |
-| `conf_wins` | Int64 | Regular-season conference wins as of the date. |
-| `conf_losses` | Int64 | Regular-season conference losses as of the date. |
-| `proj_wins` | Float64 | Projected wins: played wins plus the mean simulated wins in the remaining regular-season games (conference tournaments not counted). |
-| `proj_losses` | Float64 | Projected losses, on the same games. |
-| `proj_conf_wins` | Float64 | Projected regular-season conference wins. |
-| `proj_conf_losses` | Float64 | Projected regular-season conference losses. |
-| `proj_conf_win_pct` | Float64 | proj_conf_wins / (proj_conf_wins + proj_conf_losses). |
-| `proj_conf_win_pct_rank` | Float64 | Projected conference standing: rank of proj_conf_win_pct within the conference, 1 is best, average ties. Null for independents. |
-| `proj_conf_win_pct_pct` | Float64 | Percentile of proj_conf_win_pct within the conference. |
-| `reg_season_title_prob` | Float64 | Share of sims with the conference's best regular-season conference winning percentage; co-champions all count, so a conference can sum past 1. |
-| `conf_tourney_title_prob` | Float64 | Share of sims winning the conference tournament (a played final is certain). Ineligible teams play it too, so this can differ from auto_bid_prob. |
-| `auto_bid_prob` | Float64 | Share of sims holding the conference's auto-bid: the tournament champion, or the runner-up when the champion is ineligible. |
-| `at_large_prob` | Float64 | Share of sims with an at-large bid. |
-| `bid_prob` | Float64 | Share of sims in the 68-team field (auto_bid_prob + at_large_prob). |
-| `seed_mean` | Float64 | Mean seed line over the sims with a bid; null when never in the field. |
-| `seed_1_prob` | Float64 | Share of all sims with a 1 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_2_prob` | Float64 | Share of all sims with a 2 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_3_prob` | Float64 | Share of all sims with a 3 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_4_prob` | Float64 | Share of all sims with a 4 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_5_prob` | Float64 | Share of all sims with a 5 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_6_prob` | Float64 | Share of all sims with a 6 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_7_prob` | Float64 | Share of all sims with a 7 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_8_prob` | Float64 | Share of all sims with a 8 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_9_prob` | Float64 | Share of all sims with a 9 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_10_prob` | Float64 | Share of all sims with a 10 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_11_prob` | Float64 | Share of all sims with a 11 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_12_prob` | Float64 | Share of all sims with a 12 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_13_prob` | Float64 | Share of all sims with a 13 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_14_prob` | Float64 | Share of all sims with a 14 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_15_prob` | Float64 | Share of all sims with a 15 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_16_prob` | Float64 | Share of all sims with a 16 seed (unconditional; the 16 lines sum to bid_prob). |
-| `reach_s16_prob` | Float64 | Share of all sims in which the team reaches the Sweet 16 (unconditional: a sim without a bid counts as not reaching it). Null once an NCAA tournament game has been played. |
-| `reach_e8_prob` | Float64 | Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `reach_f4_prob` | Float64 | Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
-| `n_sims` | Int64 | Simulated seasons. |
-
-**Example**
-
-```python
-import datetime
-from sportsdataverse.mbb import mbb_season_projections
-odds = mbb_season_projections(2024, as_of_date=datetime.date(2024, 2, 1), n_sims=2000)
-
-# Pipeline next step (one line)
-
-odds.sort("bid_prob", descending=True).head(68)
-```
-
-### mbb_season_sim {#mbb_season_sim}
-
-`mbb_season_sim(ratings: 'pl.DataFrame', remaining_schedule: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Monte Carlo the remaining schedule: expected wins + title odds.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | One row per team: `season, team_id, adj_em` and optionally `conference` (enables `conf_title_prob`) and `current_wins` (added to the simulated remaining wins). |
-| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site`. |
-| `n_sims` | `int` | `10000` | Number of simulated seasons. |
-| `seed` | `int` | `0` | Seed for `numpy.random.default_rng` (deterministic output). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
-
-No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If a scheduled team is missing from `ratings` -- every `home_team_id` / `away_team_id` must have a ratings row. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_season_sim import mbb_season_sim
-odds = mbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
-```
-
-### mbb_shooter_talent {#mbb_shooter_talent}
-
-`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: "'float | None'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Per-shooter EB-regressed make% over expected + points over expected.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `scored` | `DataFrame` |  | `mbb_shot_quality` output (needs `shooter_id, made, point_value, xmake, xpoints`). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (default `k` source). |
-| `k` | `float \| None` | `None` | Shrinkage pseudo-shots; `None` uses `get_constants(league).shrink_k_talent` (fitted split-half). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per shooter: `shooter_id:Utf8, n_shots, make_rate, xmake_mean, oe_pct, oe_pct_regressed, points_over_expected, poe_per_100`. Empty input returns the zero-row schema.
-
-| col_name | type | description |
-|---|---|---|
-| `shooter_id` | String | Unique identifier for shooter. |
-| `n_shots` | Int64 |  |
-| `make_rate` | Float64 |  |
-| `xmake_mean` | Float64 |  |
-| `oe_pct` | Float64 |  |
-| `oe_pct_regressed` | Float64 |  |
-| `points_over_expected` | Float64 |  |
-| `poe_per_100` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality, mbb_shooter_talent
-talent = mbb_shooter_talent(mbb_shot_quality(mbb_shot_data(2025)))
-
-# Pipeline next step (one line)
-
-talent.filter(pl.col("n_shots") >= 200).sort("oe_pct_regressed", descending=True).head(15)
-```
-
-### mbb_shot_quality {#mbb_shot_quality}
-
-`mbb_shot_quality(shots: 'pl.DataFrame', *, model: "'pl.DataFrame | None'" = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Score each shot with `xmake` / `xpoints` from the cell table.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shots` | `DataFrame` |  | Canonical shot frame. |
-| `model` | `DataFrame \| None` | `None` | A `mbb_shot_quality_model` table. When `None` it is built from `shots` itself -- convenient, but leakage-safe evaluation should pass a model fit on PRIOR data. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`shots`'s columns plus `xmake:Float64, xpoints:Float64` (null for cells absent from the model). Empty input returns the input schema plus the two columns, zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `shooter_id` | String | Unique identifier for shooter. |
-| `shot_x` | Float64 |  |
-| `shot_y` | Float64 |  |
-| `dist_ft` | Float64 |  |
-| `shot_zone` | String |  |
-| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `made` | Boolean |  |
-| `point_value` | Int64 |  |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `sec_left` | Float64 |  |
-| `source` | String |  |
-| `xmake` | Float64 |  |
-| `xpoints` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality
-scored = mbb_shot_quality(mbb_shot_data(2025))
-
-# Pipeline next step (one line)
-
-scored.group_by("team_id").agg(pl.col("xpoints").sum()).sort("xpoints", descending=True)
-```
-
-### mbb_shot_quality_model {#mbb_shot_quality_model}
-
-`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Empirical-Bayes `zone x type` make-rate / xPoints table.
-
-Each cell's raw make rate is shrunk toward its PARENT-ZONE mean by
-`n / (n + k)` with `k = get_constants(league).shrink_k_zone`
-pseudo-attempts, so sparse cells (e.g. tip-ins in the mid zone) borrow
-strength from their zone; `xpoints = make_rate_shrunk * point_value`
-(the cell's modal point value).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shots` | `DataFrame` |  | Canonical shot frame (needs `shot_zone, shot_type, made, point_value`). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the shrinkage `k`). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per `(shot_zone, shot_type)`: `shot_zone, shot_type, n, make_rate_raw, make_rate_shrunk, point_value, xpoints`. Empty input returns the zero-row schema.
-
-| col_name | type | description |
-|---|---|---|
-| `shot_zone` | String |  |
-| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `n` | Int64 |  |
-| `make_rate_raw` | Float64 |  |
-| `make_rate_shrunk` | Float64 |  |
-| `point_value` | Float64 |  |
-| `xpoints` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality_model
-model = mbb_shot_quality_model(mbb_shot_data(2025))
-
-# Pipeline next step (one line)
-
-model.sort("xpoints", descending=True).head(5)
 ```

@@ -78,7 +78,8 @@ def test_the_cron_runs_cfb_pbp_parity_and_gates_its_warns():
     cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
     assert "--dataset cfb_pbp \\\n            --checks boxscore_parity,boxscore_parity_player \\" in cron
     assert '"espn_cfb_player_box:player_box:player_box"' in cron  # the player check needs ESPN's player box
-    assert "'cfb_pbp']" in cron
+    datasets = cron.split("const datasets = [", 1)[1].split("];", 1)[0]
+    assert "'cfb_pbp'" in datasets  # the drift issue reads its findings
     assert "'boxscore_parity', 'boxscore_parity_player'" in cron
 
 

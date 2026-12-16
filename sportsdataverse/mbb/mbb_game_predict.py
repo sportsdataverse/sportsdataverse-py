@@ -22,6 +22,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
+from sportsdataverse._common.ratings import align_team_ids
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 from sportsdataverse.nba.nba_game_predict import in_game_features as nba_in_game_features
 
@@ -410,8 +411,9 @@ def mbb_predict_games(
     Args:
         games: One row per game with ``game_id``, ``home_team_id``,
             ``away_team_id`` and optionally ``neutral_site`` (missing column
-            means every game is a true home game). Team-id dtypes must match
-            ``ratings['team_id']`` exactly.
+            means every game is a true home game). ESPN's ``home_id`` / ``away_id``
+            (what the package schedules ship) are accepted, and the team ids are cast to
+            the dtype of ``ratings['team_id']`` (an integer id becomes text, never through a float).
         ratings: One row per team with ``team_id, adj_o, adj_d, adj_em,
             adj_tempo`` (the :func:`mbb_team_ratings` output for one season /
             as-of date).
@@ -419,12 +421,13 @@ def mbb_predict_games(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per input game: ``game_id, home_team_id, away_team_id,
+        One row per input game (``home_team_id`` / ``away_team_id`` in the ratings' id
+        dtype, also when the input named them ``home_id`` / ``away_id``): ``game_id, home_team_id, away_team_id,
         exp_margin, home_win_prob, exp_total``. Games whose teams are missing
         from ``ratings`` carry nulls.
 
     Raises:
-        ValueError: If a join-key dtype mismatches ``ratings['team_id']``, or
+        ValueError: If a team id has no safe cast to ``ratings['team_id']``'s dtype, or
             if ``ratings`` has duplicate ``team_id`` rows (e.g. multiple
             seasons passed at once).
 
@@ -435,12 +438,7 @@ def mbb_predict_games(
             from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
             preds = mbb_predict_games(games, mbb_team_ratings([2024]))
     """
-    for key in ("home_team_id", "away_team_id"):
-        if games.schema[key] != ratings.schema["team_id"]:
-            raise ValueError(
-                f"join-key dtype mismatch: games[{key!r}] is {games.schema[key]} "
-                f"but ratings['team_id'] is {ratings.schema['team_id']}"
-            )
+    games = align_team_ids(games, ratings, label="mbb_predict_games")
     if ratings.get_column("team_id").n_unique() != ratings.height:
         raise ValueError("ratings must have one row per team_id (pass a single season / as-of frame)")
 

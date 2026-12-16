@@ -26,6 +26,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
     parse_event_competitor_statistics,
+    parse_event_play_personnel,
     parse_event_plays,
     parse_fpi,
     parse_groups,
@@ -34,6 +35,9 @@ from sportsdataverse._common_espn_parsers import (
     parse_leaders,
     parse_news,
     parse_single_entity,
+    parse_site_draft,
+    parse_statistics_league,
+    parse_team_depthcharts,
     parse_team_roster,
     parse_team_schedule,
     parse_teams,
@@ -543,7 +547,7 @@ def espn_cricket_statistics_league(
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_statistics_league -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -570,12 +574,13 @@ def espn_cricket_statistics_league(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_statistics_league(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
 def espn_cricket_draft(
     league: str,
+    season: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -586,11 +591,12 @@ def espn_cricket_draft(
     Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
-    Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft
+    Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft?season=2024
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: Season year (e.g. 2024).
+        return_parsed: parse the payload through parse_site_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -605,11 +611,13 @@ def espn_cricket_draft(
     Example:
         Quick start::
 
-            espn_cricket_draft(league='8048')
+            espn_cricket_draft(league='8048', season=2024)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_draft", kwargs)
-    _params = {}
+    _params = {
+        "season": season,
+    }
     _params.update(_caller_params)
     raw = _get(
         f"https://site.api.espn.com/apis/site/v2/sports/cricket/{_path_seg(league)}/draft",
@@ -617,7 +625,7 @@ def espn_cricket_draft(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_site_draft(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -907,7 +915,7 @@ def espn_cricket_team_depthcharts(
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_team_depthcharts -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -934,7 +942,7 @@ def espn_cricket_team_depthcharts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_team_depthcharts(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4747,7 +4755,7 @@ def espn_cricket_game_team_leaders(
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -4786,7 +4794,7 @@ def espn_cricket_game_team_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -5075,7 +5083,7 @@ def espn_cricket_game_play_personnel(
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_event_play_personnel -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -5114,7 +5122,7 @@ def espn_cricket_game_play_personnel(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_event_play_personnel(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -6668,7 +6676,7 @@ def espn_cricket_leaders_core(
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -6706,7 +6714,7 @@ def espn_cricket_leaders_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

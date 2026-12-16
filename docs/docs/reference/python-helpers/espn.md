@@ -6,14 +6,53 @@ description: "Package — additional Python functions — ESPN — function refe
 ---
 # Package — additional Python functions — ESPN
 
+### espn_coaches_snapshot {#espn_coaches_snapshot}
+
+`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+
+Fetch a season's head coaches: the Core v2 list, then each coach's `$ref` in turn.
+
+The list is `$ref`-only, so a league costs one request per coach plus the list (NFL 33,
+MBB 382 on 2026-12-15). The dereferences run **sequentially**, `request_delay` apart,
+because Core v2 answers aggressive polling with 403. A coach whose fetch fails is named in
+one warning and the rest are kept.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `league` | `str` |  | League slug; see `ESPN_COACH_LEAGUES`. |
+| `season` | `int \| None` | `None` | Season to list; defaults to the season ESPN's league object calls current (one extra request). |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `request_delay` | `float \| None` | `None` | Seconds between Core v2 requests; defaults to the `SDV_PY_ESPN_CORE_DELAY` environment variable, else 0.5. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the league slug is not one ESPN snapshots know (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `AssetFetchError` | The season lookup or the coach list failed, the league object had no `season.year`, or every dereference failed (when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
+
+**Example**
+
+```python
+from sportsdataverse.espn_daily_snapshots import espn_coaches_snapshot
+df = espn_coaches_snapshot("nfl")
+```
+
 ### espn_depthcharts_snapshot {#espn_depthcharts_snapshot}
 
-`espn_depthcharts_snapshot(league: 'str', *, team_ids: 'Optional[Sequence[Union[str, int]]]' = None, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_depthcharts_snapshot(league: 'str', *, team_ids: 'Sequence[str | int] | None' = None, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch today's depth chart for every team in a league, stamped with the date.
 
 Unlike `injuries`, this endpoint is **per team**, so a league costs one
-request per team -- NFL 32, NBA 30, MLB 30. Requests are issued
+request per team -- NFL 32, NBA 30, MLB 30, NHL 32. Requests are issued
 **sequentially** with `request_delay` seconds between them because ESPN
 answers aggressive polling with 403.
 
@@ -26,8 +65,8 @@ persisted as data.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `league` | `str` |  | League slug; see `ESPN_DEPTHCHART_LEAGUES`. |
-| `team_ids` | `Optional[Sequence[Union[str, int]]]` | `None` | Teams to fetch. Defaults to every team from `espn_{league}_teams()` (one extra request). |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `team_ids` | `Sequence[str \| int] \| None` | `None` | Teams to fetch. Defaults to every team from `espn_{league}_teams()` (one extra request). |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between team requests. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -52,9 +91,87 @@ df = espn_depthcharts_snapshot("nfl")
 df = espn_depthcharts_snapshot("nba", team_ids=[1, 2])
 ```
 
+### espn_event_odds_snapshot {#espn_event_odds_snapshot}
+
+`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+
+Fetch the scoreboard odds for `start_date` .. `start_date + days` in each league.
+
+ESPN rejected the `dates=YYYYMMDD-YYYYMMDD` range with HTTP 400 for every league on
+2026-12-15, so each date is one request: `len(leagues) * (days + 1)` requests in all
+(64 for all eight leagues at the default), sequential and `request_delay` apart. The
+default eight-day window reaches the next NFL game week in season. An event listed on two dates is
+kept once per provider.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence; defaults to `ESPN_EVENT_ODDS_LEAGUES`. |
+| `start_date` | `date \| None` | `None` | First scoreboard date; defaults to today in US Eastern time, the zone ESPN files scoreboard dates on. |
+| `days` | `int` | `7` | Days after `start_date` to include. |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `request_delay` | `float` | `1.5` | Seconds to sleep between requests. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One frame with `EVENT_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a league slug is not one ESPN snapshots know, or `days` is negative (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
+
+**Example**
+
+```python
+from sportsdataverse.espn_daily_snapshots import espn_event_odds_snapshot
+df = espn_event_odds_snapshot("nfl")
+```
+
+### espn_futures_snapshot {#espn_futures_snapshot}
+
+`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+
+Fetch the Core v2 futures markets for one or more leagues.
+
+Markets come inline, so a league costs one request, plus one for its current season when
+`season` is not given. Requests are sequential, `request_delay` apart.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence; defaults to `ESPN_FUTURES_LEAGUES`. |
+| `season` | `int \| None` | `None` | Season for every league; defaults to each league's current season. |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `request_delay` | `float \| None` | `None` | Seconds between Core v2 requests; defaults to the `SDV_PY_ESPN_CORE_DELAY` environment variable, else 0.5. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One frame with `FUTURES_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a league slug is not one ESPN snapshots know (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
+
+**Example**
+
+```python
+from sportsdataverse.espn_daily_snapshots import espn_futures_snapshot
+df = espn_futures_snapshot(["nfl", "nba"])
+```
+
 ### espn_injuries_snapshot {#espn_injuries_snapshot}
 
-`espn_injuries_snapshot(leagues: 'Union[str, Sequence[str]]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, as_of_date: 'Optional[date]' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_injuries_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Fetch today's injury report for one or more leagues, stamped with the date.
 
@@ -71,8 +188,8 @@ persisted as data.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `leagues` | `Union[str, Sequence[str]]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence of them; defaults to `ESPN_INJURY_LEAGUES`. |
-| `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb')` | One league slug or a sequence of them; defaults to `ESPN_INJURY_LEAGUES`. |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between league requests. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -94,6 +211,46 @@ df = espn_injuries_snapshot("nfl")
 # Every league that reports injuries
 
 df = espn_injuries_snapshot(["nfl", "nba", "nhl", "mlb", "wnba", "cfb"])
+```
+
+### espn_transactions_snapshot {#espn_transactions_snapshot}
+
+`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+
+Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
+
+Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
+page's oldest row is not yet older than the day before `as_of_date` and the feed's
+`pageIndex` is below its `pageCount`, the next page is read too, so a daily snapshot
+misses no row. Requests (leagues and pages) are sequential, `request_delay` apart. A
+failed later page keeps the pages already read, with a warning. Pages that overlap are
+deduped on `transaction_key` and `description`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb')` | One league slug or a sequence; defaults to `ESPN_TRANSACTION_LEAGUES`. |
+| `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
+| `request_delay` | `float` | `1.5` | Seconds to sleep between requests (leagues and pages). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a league slug is not one ESPN snapshots know (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
+
+**Example**
+
+```python
+from sportsdataverse.espn_daily_snapshots import espn_transactions_snapshot
+df = espn_transactions_snapshot()
 ```
 
 ### pregame_state_as_of {#pregame_state_as_of}

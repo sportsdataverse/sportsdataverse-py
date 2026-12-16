@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Coach: tendencies"
 sidebar_label: "Coach: tendencies"
-sidebar_position: 2
+sidebar_position: 3
 description: "CFB dataset loaders — Coach: tendencies — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

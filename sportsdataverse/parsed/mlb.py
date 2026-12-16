@@ -319,6 +319,7 @@ from sportsdataverse.mlb import load_mlb_batter_projection as load_mlb_batter_pr
 from sportsdataverse.mlb import load_mlb_catcher_framing as load_mlb_catcher_framing  # noqa: F401
 from sportsdataverse.mlb import load_mlb_chadwick_register as load_mlb_chadwick_register  # noqa: F401
 from sportsdataverse.mlb import load_mlb_command_plus as load_mlb_command_plus  # noqa: F401
+from sportsdataverse.mlb import load_mlb_depth_charts as load_mlb_depth_charts  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_hr as load_mlb_expected_hr  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_stats as load_mlb_expected_stats  # noqa: F401
 from sportsdataverse.mlb import load_mlb_group_aliases as load_mlb_group_aliases  # noqa: F401
@@ -353,6 +354,8 @@ from sportsdataverse.mlb import load_ncaa_baseball_situational_stats as load_nca
 from sportsdataverse.mlb import load_ncaa_baseball_team_group_seasons as load_ncaa_baseball_team_group_seasons  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_team_stats as load_ncaa_baseball_team_stats  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_teams as load_ncaa_baseball_teams  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_espn_schools as load_ncaa_softball_espn_schools  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_espn_team_crosswalk as load_ncaa_softball_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.mlb import mae as mae  # noqa: F401
 from sportsdataverse.mlb import mlb_attendance as mlb_attendance  # noqa: F401
 from sportsdataverse.mlb import mlb_base_out_transitions as mlb_base_out_transitions  # noqa: F401
@@ -602,6 +605,7 @@ __all__ = [
     "load_mlb_catcher_framing",
     "load_mlb_chadwick_register",
     "load_mlb_command_plus",
+    "load_mlb_depth_charts",
     "load_mlb_expected_hr",
     "load_mlb_expected_stats",
     "load_mlb_group_aliases",
@@ -636,6 +640,8 @@ __all__ = [
     "load_ncaa_baseball_team_group_seasons",
     "load_ncaa_baseball_team_stats",
     "load_ncaa_baseball_teams",
+    "load_ncaa_softball_espn_schools",
+    "load_ncaa_softball_espn_team_crosswalk",
     "mae",
     "mlb_all_star_ballot",
     "mlb_all_star_final_vote",

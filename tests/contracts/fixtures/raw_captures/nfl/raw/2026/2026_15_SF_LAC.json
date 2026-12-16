@@ -1,0 +1,127 @@
+{
+  "id": "ac413e34-4feb-11f1-abca-2c54536568a9",
+  "homeTeam": {
+    "id": "10404400-3b35-073f-197e-194bb8240723",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/LAC",
+    "fullName": "Los Angeles Chargers"
+  },
+  "awayTeam": {
+    "id": "10404500-e7cb-7fce-3f10-4eeb269bd179",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/SF",
+    "fullName": "San Francisco 49ers"
+  },
+  "category": "TNF",
+  "hideCategory": false,
+  "date": "2026-12-18",
+  "time": "2026-12-18T01:15:00Z",
+  "broadcastInfo": {
+    "homeNetworkChannels": [
+      "Prime Video"
+    ],
+    "awayNetworkChannels": [
+      "Prime Video"
+    ],
+    "internationalWatchOptions": [],
+    "streamingNetworks": [
+      {
+        "hostNetwork": "PRIME",
+        "networks": [
+          "PRIME"
+        ],
+        "streamType": "en-pri"
+      },
+      {
+        "hostNetwork": "PRIMESPANISH",
+        "networks": [
+          "PRIMESPANISH"
+        ],
+        "streamType": "es-alt-1"
+      },
+      {
+        "hostNetwork": "PRIMEALT1",
+        "networks": [
+          "PRIMEALT1"
+        ],
+        "streamType": "en-alt-1"
+      }
+    ],
+    "territory": "NATIONAL",
+    "audioNetworks": [
+      {
+        "audience": "AUDIO_NETWORK_AUDIENCE_WESTWOOD_ONE",
+        "languages": [
+          "en"
+        ]
+      },
+      {
+        "audience": "AUDIO_NETWORK_AUDIENCE_HOME",
+        "languages": [
+          "en"
+        ]
+      },
+      {
+        "audience": "AUDIO_NETWORK_AUDIENCE_AWAY",
+        "languages": [
+          "en"
+        ]
+      },
+      {
+        "audience": "AUDIO_NETWORK_AUDIENCE_HOME_SAP",
+        "languages": [
+          "es"
+        ]
+      }
+    ]
+  },
+  "gameType": "UNSPECIFIED",
+  "international": false,
+  "neutralSite": false,
+  "venue": {
+    "id": "00083005-73cf-76e4-0b7c-b1a83f72b2c5",
+    "name": "SoFi Stadium",
+    "city": "Inglewood",
+    "country": "USA"
+  },
+  "season": 2026,
+  "seasonType": "REG",
+  "status": "SCHEDULED",
+  "week": 15,
+  "weekType": "REG",
+  "externalIds": [
+    {
+      "source": "elias",
+      "id": "2026121700"
+    },
+    {
+      "source": "gsis",
+      "id": "60386"
+    },
+    {
+      "source": "slug",
+      "id": "49ers-at-chargers-2026-reg-15"
+    }
+  ],
+  "ticketUrl": "https://www.ticketmaster.com/event/0A00646BA4F4E585?wt.mc_id=NFL_LEAGUE_SCHED_PG_LAC_LINK9&utm_source=NFL.com&utm_medium=client&utm_campaign=NFL_LEAGUE&utm_content=SCHED_PG_LAC_LINK9&campaign=lac-ti-iw-sp-2072634",
+  "ticketVendors": [
+    {
+      "vendorName": "lodgingUrl",
+      "ticketUrl": "https://www.marriott.com/search/findHotels.mi?pageType=advanced&showMore=true&destinationAddress.location=SoFi+Stadium&cid=PMO_GLB0003VDI_GLE00095QM_GLF000HKF9&deviceType=desktop-web&view=list#/1/"
+    },
+    {
+      "vendorName": "oneBoxUrl",
+      "ticketUrl": "https://www.ticketmaster.com/event/0A00646BA4F4E585?wt.mc_id=NFL_LEAGUE_GOOGLE_ONEBOX_LAC_LINK9&utm_source=NFL.com&utm_medium=client&utm_campaign=NFL_LEAGUE&utm_content=GOOGLE_ONEBOX_LAC_LINK9&campaign=lac-ti-na-vg-2072188"
+    },
+    {
+      "vendorName": "ticketmaster",
+      "ticketUrl": "https://www.ticketmaster.com/event/0A00646BA4F4E585?wt.mc_id=NFL_LEAGUE_SCHED_PG_LAC_LINK9&utm_source=NFL.com&utm_medium=client&utm_campaign=NFL_LEAGUE&utm_content=SCHED_PG_LAC_LINK9&campaign=lac-ti-iw-sp-2072634"
+    }
+  ],
+  "extensions": [],
+  "version": 7,
+  "summary": null,
+  "driveChart": null,
+  "replays": null,
+  "taggedVideos": null,
+  "awayTeamStandings": null,
+  "homeTeamStandings": null
+}

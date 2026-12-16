@@ -25,8 +25,8 @@ No API keys needed.
 
 | Function | What it gives you |
 |---|---|
-| [`espn_nbagl_standings`](../nbagl/reference/site.md#espn_nbagl_standings) | G League standings |
-| [`espn_nbagl_scoreboard`](../nbagl/reference/site.md#espn_nbagl_scoreboard) | G League scoreboard |
+| [`espn_nbagl_standings`](../nbagl/reference/site/other.md#espn_nbagl_standings) | G League standings |
+| [`espn_nbagl_scoreboard`](../nbagl/reference/site/other.md#espn_nbagl_scoreboard) | G League scoreboard |
 | [`f1_schedule`](../f1/reference/f1.md#f1_schedule) | Race calendar of a season |
 | [`f1_driver_standings`](../f1/reference/f1.md#f1_driver_standings) | Drivers' championship |
 | [`f1_results`](../f1/reference/f1.md#f1_results) | Race classification |
@@ -84,7 +84,7 @@ def safe(label, thunk):
 ## 🏀 NBA G League
 
 The G League rides the cross-league ESPN wrappers (`espn_nbagl_*`).
-[`espn_nbagl_standings`](../nbagl/reference/site.md#espn_nbagl_standings) takes a `season` (END year),
+[`espn_nbagl_standings`](../nbagl/reference/site/other.md#espn_nbagl_standings) takes a `season` (END year),
 and sdvplot's `team_colors("nbagl", ...)` resolves ESPN team ids to each team's color.
 
 The `nbagl_enhanced_pbp` / `nbagl_possessions` / `nbagl_rapm_from_games` helpers in the same module

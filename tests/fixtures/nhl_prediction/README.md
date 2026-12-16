@@ -19,6 +19,8 @@ Validation season: **2023** (sdv-py / MoneyPuck convention for the 2022-23
 NHL regular season). All fixtures are regular-season only (`game_type == "R"`)
 to stay comparable with MoneyPuck's `regular` folder.
 
+MoneyPuck data (`moneypuck_teams_2023.parquet`): Data: MoneyPuck.com. Its terms (<https://moneypuck.com/data.htm>) allow non-commercial use with credit; it is kept here only as a test oracle and is not shipped in the wheel or sdist.
+
 ## Files
 
 | File | Source | Rows | Notes |

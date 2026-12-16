@@ -352,9 +352,9 @@ def aggregate(frame: pl.DataFrame) -> pl.DataFrame:
         .with_columns(total_yds=c("rush_yds") + c("pass_yds"))
         .rename({"pos_team_id": "team_key"})
     )
-    # Accepted fouls only. Text yardage before 2014 is always positive, so the
-    # sign rule alone would put every foul on the defense: prefer the parser's
-    # resolved team. Intentional grounding is a 0-yard penalty in ESPN's box
+    # Accepted fouls only. Releases built before the signed yds_penalty (2026-12)
+    # carry the text's own sign, always positive before 2014, so the sign rule
+    # alone would put every foul on the defense: prefer the parser's resolved team. Intentional grounding is a 0-yard penalty in ESPN's box
     # (its loss is the play result).
     accepted = (_b("penalty_flag") == 1) & (_b("penalty_declined") == 0) & (_b("penalty_offset") == 0)
     sign_team = pl.when(c("penalty_yards_signed") > 0).then(c("def_pos_team_id")).otherwise(c("pos_team_id"))

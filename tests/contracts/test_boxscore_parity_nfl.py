@@ -108,6 +108,11 @@ def _nflverse(**kw):
     return pl.DataFrame([row | kw])
 
 
+def _warns(findings):
+    """The WARNs; the INFO findings are the per-(reference, stat) gates the platform ingest reads."""
+    return [f for f in findings if f.severity != Severity.INFO]
+
+
 def _rates(adv, nflverse=None):
     m = bpn.measure(bpn.gop_box(adv), bpn.espn_box([2024]), nflverse)
     return {(r["reference"], r["stat"]): (r["exact_pct"], r["joined_pct"]) for r in m.to_dicts()}
@@ -144,13 +149,22 @@ def test_regression_below_floor_is_reported(wired):
     floors = {"exact": {"espn": {"rush_yards": {"2024": 100.0}}}, "joined": {}}
     wired(_team_box(rushingYards="130"), floors=floors)
     findings = bpn.run(bpn.DATASET, _adv(), _ctx())
-    assert [(f.locator["stat"], f.locator["metric"]) for f in findings] == [("rush_yards", "exact")]
+    assert [(f.locator["stat"], f.locator["metric"]) for f in _warns(findings)] == [("rush_yards", "exact")]
+    (gate,) = [f for f in findings if f.severity == Severity.INFO]
+    assert (gate.locator["gate"], gate.actual, gate.expected, gate.locator["tolerance_pp"]) == (
+        "espn:rush_yards",
+        0.0,
+        100.0,
+        bpn.DEFAULT_TOLERANCE_PP,
+    )
 
 
 def test_holding_floors_and_other_datasets_produce_nothing(wired):
     floors = {"exact": {"espn": {"rush_yards": {"2024": 100.0}}}, "joined": {"espn": {"rush_yards": {"2024": 100.0}}}}
     wired(_team_box(), floors=floors)
-    assert bpn.run(bpn.DATASET, _adv(), _ctx()) == []
+    findings = bpn.run(bpn.DATASET, _adv(), _ctx())
+    assert _warns(findings) == []
+    assert sorted(f.locator["gate"] for f in findings) == ["espn:rush_yards", "espn:rush_yards:joined"]
     assert bpn.run("nfl_model_pbp", _adv(rush_yards=0.0), _ctx()) == []
 
 
@@ -166,10 +180,12 @@ def test_a_floor_that_was_not_measured_warns(wired):
     wired(_team_box(), floors=floors, skip=("adv_passing",))
     findings = bpn.run(bpn.DATASET, _adv(), _ctx())
     # 2023 is not in the frame (the cron reads recent seasons only): not graded.
-    assert [(f.severity, f.locator["stat"], f.locator["season"]) for f in findings] == [
+    assert [(f.severity, f.locator["stat"], f.locator["season"]) for f in _warns(findings)] == [
         (Severity.WARN, "completions", 2024)
     ]
-    assert "not measured" in findings[0].message
+    assert "not measured" in _warns(findings)[0].message
+    # its gate carries no observed rate, so the ingest marks it failed
+    assert [f.actual for f in findings if f.locator.get("gate") == "espn:completions"] == [None]
 
 
 def test_a_skipped_check_says_so(wired):
@@ -199,16 +215,23 @@ def test_a_floor_season_missing_from_the_frame_warns(wired):
     floors = {"exact": {"espn": {"rushes": {"2023": 90.0, "2024": 0.0, "2025": 90.0}}}, "joined": {}}
     wired(_team_box(), floors=floors)
     findings = bpn.run(bpn.DATASET, _adv(), _ctx())
-    assert [(f.severity, f.locator.get("season")) for f in findings] == [(Severity.WARN, 2025)]
+    assert [(f.severity, f.locator.get("season")) for f in _warns(findings)] == [(Severity.WARN, 2025)]
+
+
+def test_a_season_without_floors_warns(wired):
+    """A new season in the frame is not graded until --refresh measures it: say so."""
+    wired(_team_box(), floors={"exact": {"espn": {"rushes": {"2023": 90.0}}}, "joined": {}})
+    findings = bpn.run(bpn.DATASET, _adv(), _ctx())
+    assert [(f.locator.get("season"), "no floors" in f.message) for f in _warns(findings)] == [(2024, True)]
 
 
 def test_the_cron_opens_an_issue_on_this_checks_warns():
     """The drift issue opens on ERRORs; this check only WARNs, so it must be gated by name."""
+    import re
     from pathlib import Path
 
     cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
-    assert (
-        "GATED_WARN = new Set(['boxscore_parity_nfl', 'boxscore_parity', 'boxscore_parity_player', 'run_skipped'])"
-        in cron
-    )
+    gated = re.search(r"GATED_WARN = new Set\(\[([^\]]*)\]\)", cron)
+    assert gated, "GATED_WARN not found"
+    assert "'boxscore_parity_nfl'" in gated.group(1) and "'run_skipped'" in gated.group(1)
     assert "findings.some(gating)" in cron

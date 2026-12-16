@@ -1,5 +1,36 @@
-columns: []
-kind: dataframe
 schema: event_play_personnel
-unverified: 'parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does
-  not read (top level: $ref, playPersonnel)'
+kind: dataframe
+columns:
+- name: event_id
+  type: integer
+  description: ''
+- name: competition_id
+  type: integer
+  description: ''
+- name: play_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: position_id
+  type: integer
+  description: ''
+- name: whereabouts_id
+  type: integer
+  description: ''
+- name: whereabouts_name
+  type: character
+  description: ''
+- name: whereabouts_description
+  type: character
+  description: ''
+- name: athlete_ref
+  type: character
+  description: ''
+- name: statistics_ref
+  type: character
+  description: ''

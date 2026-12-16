@@ -1,0 +1,2037 @@
+{
+ "league": {
+  "abbreviation": "Premier League",
+  "id": "700",
+  "isTournament": false,
+  "midsizeName": "ENG.1",
+  "name": "English Premier League",
+  "shortName": "Premier League",
+  "slug": "eng.1"
+ },
+ "season": {
+  "displayName": "2026-27 English Premier League",
+  "name": "2026-27 English Premier League",
+  "type": 14308,
+  "year": 2026
+ },
+ "stats": [
+  {
+   "abbreviation": "G",
+   "displayName": "Goals",
+   "leaders": [
+    {
+     "athlete": {
+      "displayName": "Erling Haaland",
+      "guid": "63b48f6c-a73d-78e7-71b9-21edae6b0e31",
+      "id": "253989",
+      "jersey": "9",
+      "shortName": "E. Haaland",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:253989"
+     },
+     "displayValue": "Matches: 15, Goals: 13",
+     "shortDisplayValue": "M: 15, G: 13: A: 0",
+     "value": 13.0
+    },
+    {
+     "athlete": {
+      "displayName": "Nicolas Jackson",
+      "guid": "ed90b32c-f09c-302e-af63-852a1e2a9352",
+      "id": "308524",
+      "jersey": "11",
+      "shortName": "N. Jackson",
+      "team": {
+       "abbreviation": "AVL",
+       "color": "660e36",
+       "displayName": "Aston Villa",
+       "id": "362",
+       "name": "Aston Villa"
+      },
+      "uid": "s:600~a:308524"
+     },
+     "displayValue": "Matches: 14, Goals: 9",
+     "shortDisplayValue": "M: 14, G: 9: A: 1",
+     "value": 9.0
+    },
+    {
+     "athlete": {
+      "displayName": "Dominic Calvert-Lewin",
+      "guid": "c1ab7cf3-7971-f55e-018a-7d8eff11dafd",
+      "id": "197717",
+      "jersey": "9",
+      "shortName": "D. Calvert-Lewin",
+      "team": {
+       "abbreviation": "LEE",
+       "color": "ffffff",
+       "displayName": "Leeds United",
+       "id": "357",
+       "name": "Leeds United"
+      },
+      "uid": "s:600~a:197717"
+     },
+     "displayValue": "Matches: 15, Goals: 7",
+     "shortDisplayValue": "M: 15, G: 7: A: 2",
+     "value": 7.0
+    },
+    {
+     "athlete": {
+      "displayName": "Thierno Barry",
+      "guid": "3620afac-7ad7-34c8-ba6b-3c78a011c2a5",
+      "id": "301166",
+      "jersey": "11",
+      "shortName": "T. Barry",
+      "team": {
+       "abbreviation": "EVE",
+       "color": "0606fa",
+       "displayName": "Everton",
+       "id": "368",
+       "name": "Everton"
+      },
+      "uid": "s:600~a:301166"
+     },
+     "displayValue": "Matches: 15, Goals: 7",
+     "shortDisplayValue": "M: 15, G: 7: A: 2",
+     "value": 7.0
+    },
+    {
+     "athlete": {
+      "displayName": "Oliver McBurnie",
+      "guid": "d68a833a-c31a-8abe-8e1c-f96ed4a80c3b",
+      "id": "193010",
+      "jersey": "9",
+      "shortName": "O. McBurnie",
+      "team": {
+       "abbreviation": "HUL",
+       "color": "f28800",
+       "displayName": "Hull City",
+       "id": "306",
+       "name": "Hull City"
+      },
+      "uid": "s:600~a:193010"
+     },
+     "displayValue": "Matches: 14, Goals: 7",
+     "shortDisplayValue": "M: 14, G: 7: A: 3",
+     "value": 7.0
+    },
+    {
+     "athlete": {
+      "displayName": "Alexander Isak",
+      "guid": "d29363ad-0204-25cf-7611-8aff328308b1",
+      "id": "235662",
+      "jersey": "9",
+      "shortName": "A. Isak",
+      "team": {
+       "abbreviation": "LIV",
+       "color": "d11317",
+       "displayName": "Liverpool",
+       "id": "364",
+       "name": "Liverpool"
+      },
+      "uid": "s:600~a:235662"
+     },
+     "displayValue": "Matches: 14, Goals: 7",
+     "shortDisplayValue": "M: 14, G: 7: A: 0",
+     "value": 7.0
+    },
+    {
+     "athlete": {
+      "displayName": "Morgan Rogers",
+      "guid": "e171ebec-16a6-1878-80fa-22924d9f0b4e",
+      "id": "265653",
+      "jersey": "17",
+      "shortName": "M. Rogers",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:265653"
+     },
+     "displayValue": "Matches: 15, Goals: 6",
+     "shortDisplayValue": "M: 15, G: 6: A: 2",
+     "value": 6.0
+    },
+    {
+     "athlete": {
+      "displayName": "Harvey Barnes",
+      "guid": "6e0a5cc3-04fa-6bb4-6c45-c1f8f97ff3b3",
+      "id": "243386",
+      "jersey": "11",
+      "shortName": "H. Barnes",
+      "team": {
+       "abbreviation": "NEW",
+       "color": "000000",
+       "displayName": "Newcastle United",
+       "id": "361",
+       "name": "Newcastle United"
+      },
+      "uid": "s:600~a:243386"
+     },
+     "displayValue": "Matches: 15, Goals: 6",
+     "shortDisplayValue": "M: 15, G: 6: A: 2",
+     "value": 6.0
+    },
+    {
+     "athlete": {
+      "displayName": "Evanilson",
+      "guid": "3b3f5c93-57fe-66a9-0dbc-ad7549607242",
+      "id": "102368",
+      "jersey": "9",
+      "shortName": "Evanilson",
+      "team": {
+       "abbreviation": "BOU",
+       "color": "f42727",
+       "displayName": "AFC Bournemouth",
+       "id": "349",
+       "name": "AFC Bournemouth"
+      },
+      "uid": "s:600~a:102368"
+     },
+     "displayValue": "Matches: 15, Goals: 6",
+     "shortDisplayValue": "M: 15, G: 6: A: 5",
+     "value": 6.0
+    },
+    {
+     "athlete": {
+      "displayName": "Marcus Tavernier",
+      "guid": "8f16edd2-f2cb-6768-8669-5d2115f47263",
+      "id": "243364",
+      "jersey": "16",
+      "shortName": "M. Tavernier",
+      "team": {
+       "abbreviation": "BOU",
+       "color": "f42727",
+       "displayName": "AFC Bournemouth",
+       "id": "349",
+       "name": "AFC Bournemouth"
+      },
+      "uid": "s:600~a:243364"
+     },
+     "displayValue": "Matches: 15, Goals: 6",
+     "shortDisplayValue": "M: 15, G: 6: A: 1",
+     "value": 6.0
+    },
+    {
+     "athlete": {
+      "displayName": "Alysson",
+      "guid": "3d34feba-3a57-36cf-a3d6-35e47a5859c6",
+      "id": "382839",
+      "jersey": "47",
+      "shortName": "Alysson",
+      "team": {
+       "abbreviation": "AVL",
+       "color": "660e36",
+       "displayName": "Aston Villa",
+       "id": "362",
+       "name": "Aston Villa"
+      },
+      "uid": "s:600~a:382839"
+     },
+     "displayValue": "Matches: 14, Goals: 6",
+     "shortDisplayValue": "M: 14, G: 6: A: 0",
+     "value": 6.0
+    },
+    {
+     "athlete": {
+      "displayName": "Pascal Gross",
+      "guid": "36d2a0f6-efa1-a403-4a50-d35462ec78b3",
+      "id": "132659",
+      "jersey": "13",
+      "shortName": "P. Gross",
+      "team": {
+       "abbreviation": "BHA",
+       "color": "0606fa",
+       "displayName": "Brighton & Hove Albion",
+       "id": "331",
+       "name": "Brighton & Hove Albion"
+      },
+      "uid": "s:600~a:132659"
+     },
+     "displayValue": "Matches: 15, Goals: 5",
+     "shortDisplayValue": "M: 15, G: 5: A: 4",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Martin Ødegaard",
+      "guid": "b0aef523-0156-389c-809c-1048d4660717",
+      "id": "203669",
+      "jersey": "8",
+      "shortName": "M. Ødegaard",
+      "team": {
+       "abbreviation": "ARS",
+       "color": "e20520",
+       "displayName": "Arsenal",
+       "id": "359",
+       "name": "Arsenal"
+      },
+      "uid": "s:600~a:203669"
+     },
+     "displayValue": "Matches: 15, Goals: 5",
+     "shortDisplayValue": "M: 15, G: 5: A: 1",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Bryan Mbeumo",
+      "guid": "1a9bd2b3-66a0-53fd-3cae-0f4dbde6bb47",
+      "id": "271170",
+      "jersey": "19",
+      "shortName": "B. Mbeumo",
+      "team": {
+       "abbreviation": "MAN",
+       "color": "da020e",
+       "displayName": "Manchester United",
+       "id": "360",
+       "name": "Manchester United"
+      },
+      "uid": "s:600~a:271170"
+     },
+     "displayValue": "Matches: 15, Goals: 5",
+     "shortDisplayValue": "M: 15, G: 5: A: 1",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Keane Lewis-Potter",
+      "guid": "fa64f17c-1051-8d09-3342-b810a880f972",
+      "id": "284490",
+      "jersey": "23",
+      "shortName": "K. Lewis-Potter",
+      "team": {
+       "abbreviation": "BRE",
+       "color": "f42727",
+       "displayName": "Brentford",
+       "id": "337",
+       "name": "Brentford"
+      },
+      "uid": "s:600~a:284490"
+     },
+     "displayValue": "Matches: 15, Goals: 5",
+     "shortDisplayValue": "M: 15, G: 5: A: 1",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Kai Havertz",
+      "guid": "d0c27eed-c6bd-932e-b348-d8c2e3449d5f",
+      "id": "231182",
+      "jersey": "29",
+      "shortName": "K. Havertz",
+      "team": {
+       "abbreviation": "ARS",
+       "color": "e20520",
+       "displayName": "Arsenal",
+       "id": "359",
+       "name": "Arsenal"
+      },
+      "uid": "s:600~a:231182"
+     },
+     "displayValue": "Matches: 15, Goals: 5",
+     "shortDisplayValue": "M: 15, G: 5: A: 1",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Bruno Fernandes",
+      "guid": "5e490c67-60b6-f477-f896-b28512206edc",
+      "id": "124091",
+      "jersey": "8",
+      "shortName": "B. Fernandes",
+      "team": {
+       "abbreviation": "MAN",
+       "color": "da020e",
+       "displayName": "Manchester United",
+       "id": "360",
+       "name": "Manchester United"
+      },
+      "uid": "s:600~a:124091"
+     },
+     "displayValue": "Matches: 14, Goals: 5",
+     "shortDisplayValue": "M: 14, G: 5: A: 4",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Rayan Cherki",
+      "guid": "57f97ed1-4a0b-3dda-ae5f-388ba7fe8602",
+      "id": "298008",
+      "jersey": "10",
+      "shortName": "R. Cherki",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:298008"
+     },
+     "displayValue": "Matches: 12, Goals: 5",
+     "shortDisplayValue": "M: 12, G: 5: A: 2",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jean-Philippe Mateta",
+      "guid": "dc059b52-c8f7-515a-e9f7-9f9e871e43da",
+      "id": "241187",
+      "jersey": "14",
+      "shortName": "J. Mateta",
+      "team": {
+       "abbreviation": "CRY",
+       "color": "0202fb",
+       "displayName": "Crystal Palace",
+       "id": "384",
+       "name": "Crystal Palace"
+      },
+      "uid": "s:600~a:241187"
+     },
+     "displayValue": "Matches: 7, Goals: 5",
+     "shortDisplayValue": "M: 7, G: 5: A: 0",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "João Pedro",
+      "guid": "b2794d14-b1a5-e794-a585-72607c888282",
+      "id": "284960",
+      "jersey": "9",
+      "shortName": "João Pedro",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:284960"
+     },
+     "displayValue": "Matches: 6, Goals: 5",
+     "shortDisplayValue": "M: 6, G: 5: A: 3",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Cole Palmer",
+      "guid": "6db4c779-7f2c-07f7-14ce-64d74f7d7fad",
+      "id": "296395",
+      "jersey": "10",
+      "shortName": "C. Palmer",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:296395"
+     },
+     "displayValue": "Matches: 15, Goals: 4",
+     "shortDisplayValue": "M: 15, G: 4: A: 3",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Kiernan Dewsbury-Hall",
+      "guid": "209db1df-36ce-4f86-83ac-f5bc52b6566c",
+      "id": "252389",
+      "jersey": "8",
+      "shortName": "K. Dewsbury-Hall",
+      "team": {
+       "abbreviation": "EVE",
+       "color": "0606fa",
+       "displayName": "Everton",
+       "id": "368",
+       "name": "Everton"
+      },
+      "uid": "s:600~a:252389"
+     },
+     "displayValue": "Matches: 15, Goals: 4",
+     "shortDisplayValue": "M: 15, G: 4: A: 1",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jack Rudoni",
+      "guid": "af3d25b8-488d-0207-3ed0-0bb9f5684eb4",
+      "id": "286967",
+      "jersey": "5",
+      "shortName": "J. Rudoni",
+      "team": {
+       "abbreviation": "COV",
+       "color": "87cced",
+       "displayName": "Coventry City",
+       "id": "388",
+       "name": "Coventry City"
+      },
+      "uid": "s:600~a:286967"
+     },
+     "displayValue": "Matches: 15, Goals: 4",
+     "shortDisplayValue": "M: 15, G: 4: A: 3",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Kevin Schade",
+      "guid": "1ff993a4-cece-3004-9822-a54b4b756f63",
+      "id": "310958",
+      "jersey": "7",
+      "shortName": "K. Schade",
+      "team": {
+       "abbreviation": "BRE",
+       "color": "f42727",
+       "displayName": "Brentford",
+       "id": "337",
+       "name": "Brentford"
+      },
+      "uid": "s:600~a:310958"
+     },
+     "displayValue": "Matches: 15, Goals: 4",
+     "shortDisplayValue": "M: 15, G: 4: A: 0",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Charalambos Kostoulas",
+      "guid": "863d8ad2-0968-30e2-97c2-78c62f3a0421",
+      "id": "387655",
+      "jersey": "19",
+      "shortName": "C. Kostoulas",
+      "team": {
+       "abbreviation": "BHA",
+       "color": "0606fa",
+       "displayName": "Brighton & Hove Albion",
+       "id": "331",
+       "name": "Brighton & Hove Albion"
+      },
+      "uid": "s:600~a:387655"
+     },
+     "displayValue": "Matches: 15, Goals: 4",
+     "shortDisplayValue": "M: 15, G: 4: A: 2",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Mohamed Belloumi",
+      "guid": "aeed1c7f-e705-3cef-beae-3c30e3405d12",
+      "id": "320417",
+      "jersey": "10",
+      "shortName": "M. Belloumi",
+      "team": {
+       "abbreviation": "HUL",
+       "color": "f28800",
+       "displayName": "Hull City",
+       "id": "306",
+       "name": "Hull City"
+      },
+      "uid": "s:600~a:320417"
+     },
+     "displayValue": "Matches: 14, Goals: 4",
+     "shortDisplayValue": "M: 14, G: 4: A: 3",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Liam Delap",
+      "guid": "0406d93b-ba27-3365-9c3b-5aba080308c6",
+      "id": "307114",
+      "jersey": "19",
+      "shortName": "L. Delap",
+      "team": {
+       "abbreviation": "NFO",
+       "color": "c8102e",
+       "displayName": "Nottingham Forest",
+       "id": "393",
+       "name": "Nottingham Forest"
+      },
+      "uid": "s:600~a:307114"
+     },
+     "displayValue": "Matches: 13, Goals: 4",
+     "shortDisplayValue": "M: 13, G: 4: A: 0",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Noah Okafor",
+      "guid": "70782ac0-5394-d12d-7ae5-b52ec9945fca",
+      "id": "270641",
+      "jersey": "19",
+      "shortName": "N. Okafor",
+      "team": {
+       "abbreviation": "LEE",
+       "color": "ffffff",
+       "displayName": "Leeds United",
+       "id": "357",
+       "name": "Leeds United"
+      },
+      "uid": "s:600~a:270641"
+     },
+     "displayValue": "Matches: 13, Goals: 4",
+     "shortDisplayValue": "M: 13, G: 4: A: 0",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Rodrigo Muniz",
+      "guid": "608761ae-e73d-3a33-9ed7-0eec3a04dd1b",
+      "id": "301525",
+      "jersey": "9",
+      "shortName": "R. Muniz",
+      "team": {
+       "abbreviation": "FUL",
+       "color": "ffffff",
+       "displayName": "Fulham",
+       "id": "370",
+       "name": "Fulham"
+      },
+      "uid": "s:600~a:301525"
+     },
+     "displayValue": "Matches: 13, Goals: 4",
+     "shortDisplayValue": "M: 13, G: 4: A: 1",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Emmanuel Emegha",
+      "guid": "15b10f4c-3dd2-3300-b820-e56598cbeaff",
+      "id": "304871",
+      "jersey": "22",
+      "shortName": "E. Emegha",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:304871"
+     },
+     "displayValue": "Matches: 6, Goals: 4",
+     "shortDisplayValue": "M: 6, G: 4: A: 0",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Leif Davis",
+      "guid": "1aa46710-4b3d-47dc-46a9-3a09d7842ece",
+      "id": "283086",
+      "jersey": "3",
+      "shortName": "L. Davis",
+      "team": {
+       "abbreviation": "IPS",
+       "color": "0000fa",
+       "displayName": "Ipswich Town",
+       "id": "373",
+       "name": "Ipswich Town"
+      },
+      "uid": "s:600~a:283086"
+     },
+     "displayValue": "Matches: 15, Goals: 3",
+     "shortDisplayValue": "M: 15, G: 3: A: 1",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Florian Wirtz",
+      "guid": "6fb5c533-f861-37b8-8315-0d57da82124f",
+      "id": "303748",
+      "jersey": "7",
+      "shortName": "F. Wirtz",
+      "team": {
+       "abbreviation": "LIV",
+       "color": "d11317",
+       "displayName": "Liverpool",
+       "id": "364",
+       "name": "Liverpool"
+      },
+      "uid": "s:600~a:303748"
+     },
+     "displayValue": "Matches: 15, Goals: 3",
+     "shortDisplayValue": "M: 15, G: 3: A: 5",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Pedro Neto",
+      "guid": "02aa5087-e2ac-7557-f098-7d2db41656e2",
+      "id": "256115",
+      "jersey": "7",
+      "shortName": "P. Neto",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:256115"
+     },
+     "displayValue": "Matches: 15, Goals: 3",
+     "shortDisplayValue": "M: 15, G: 3: A: 5",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Emersonn",
+      "guid": "bfb13819-e7b2-3d31-b25c-dcfefd44dac5",
+      "id": "322654",
+      "jersey": "19",
+      "shortName": "Emersonn",
+      "team": {
+       "abbreviation": "IPS",
+       "color": "0000fa",
+       "displayName": "Ipswich Town",
+       "id": "373",
+       "name": "Ipswich Town"
+      },
+      "uid": "s:600~a:322654"
+     },
+     "displayValue": "Matches: 15, Goals: 3",
+     "shortDisplayValue": "M: 15, G: 3: A: 1",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Morgan Gibbs-White",
+      "guid": "82230ee6-c4d7-63bc-59f9-392cf8350fc1",
+      "id": "243396",
+      "jersey": "10",
+      "shortName": "M. Gibbs-White",
+      "team": {
+       "abbreviation": "NFO",
+       "color": "c8102e",
+       "displayName": "Nottingham Forest",
+       "id": "393",
+       "name": "Nottingham Forest"
+      },
+      "uid": "s:600~a:243396"
+     },
+     "displayValue": "Matches: 14, Goals: 3",
+     "shortDisplayValue": "M: 14, G: 3: A: 4",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Vitaly Janelt",
+      "guid": "ce5f4fc9-d17d-c519-d4c9-5f714f6fcb99",
+      "id": "225564",
+      "jersey": "27",
+      "shortName": "V. Janelt",
+      "team": {
+       "abbreviation": "BRE",
+       "color": "f42727",
+       "displayName": "Brentford",
+       "id": "337",
+       "name": "Brentford"
+      },
+      "uid": "s:600~a:225564"
+     },
+     "displayValue": "Matches: 14, Goals: 3",
+     "shortDisplayValue": "M: 14, G: 3: A: 0",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Yasin Ayari",
+      "guid": "cdad008c-c17f-354a-b167-364b939decd7",
+      "id": "304242",
+      "jersey": "26",
+      "shortName": "Y. Ayari",
+      "team": {
+       "abbreviation": "BHA",
+       "color": "0606fa",
+       "displayName": "Brighton & Hove Albion",
+       "id": "331",
+       "name": "Brighton & Hove Albion"
+      },
+      "uid": "s:600~a:304242"
+     },
+     "displayValue": "Matches: 14, Goals: 3",
+     "shortDisplayValue": "M: 14, G: 3: A: 0",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Yéremy Pino",
+      "guid": "38a94c10-67b5-ea38-6e35-0fff904994e5",
+      "id": "297370",
+      "jersey": "10",
+      "shortName": "Y. Pino",
+      "team": {
+       "abbreviation": "CRY",
+       "color": "0202fb",
+       "displayName": "Crystal Palace",
+       "id": "384",
+       "name": "Crystal Palace"
+      },
+      "uid": "s:600~a:297370"
+     },
+     "displayValue": "Matches: 14, Goals: 3",
+     "shortDisplayValue": "M: 14, G: 3: A: 2",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Matheus Cunha",
+      "guid": "e23ba36a-2422-dcd8-38cb-0931d17443ed",
+      "id": "259902",
+      "jersey": "10",
+      "shortName": "M. Cunha",
+      "team": {
+       "abbreviation": "MAN",
+       "color": "da020e",
+       "displayName": "Manchester United",
+       "id": "360",
+       "name": "Manchester United"
+      },
+      "uid": "s:600~a:259902"
+     },
+     "displayValue": "Matches: 14, Goals: 3",
+     "shortDisplayValue": "M: 14, G: 3: A: 2",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Dan Ndoye",
+      "guid": "f4e97457-2066-0df8-5d09-9db6a16ea292",
+      "id": "275842",
+      "jersey": "14",
+      "shortName": "D. Ndoye",
+      "team": {
+       "abbreviation": "NFO",
+       "color": "c8102e",
+       "displayName": "Nottingham Forest",
+       "id": "393",
+       "name": "Nottingham Forest"
+      },
+      "uid": "s:600~a:275842"
+     },
+     "displayValue": "Matches: 14, Goals: 3",
+     "shortDisplayValue": "M: 14, G: 3: A: 1",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Víctor Muñoz",
+      "guid": "776d7a92-39fb-3084-ad78-37624648621b",
+      "id": "397545",
+      "jersey": "23",
+      "shortName": "V. Muñoz",
+      "team": {
+       "abbreviation": "LIV",
+       "color": "d11317",
+       "displayName": "Liverpool",
+       "id": "364",
+       "name": "Liverpool"
+      },
+      "uid": "s:600~a:397545"
+     },
+     "displayValue": "Matches: 14, Goals: 3",
+     "shortDisplayValue": "M: 14, G: 3: A: 1",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Dominik Szoboszlai",
+      "guid": "fab1b006-532b-8133-de47-647e95a46877",
+      "id": "257206",
+      "jersey": "8",
+      "shortName": "D. Szoboszlai",
+      "team": {
+       "abbreviation": "LIV",
+       "color": "d11317",
+       "displayName": "Liverpool",
+       "id": "364",
+       "name": "Liverpool"
+      },
+      "uid": "s:600~a:257206"
+     },
+     "displayValue": "Matches: 13, Goals: 3",
+     "shortDisplayValue": "M: 13, G: 3: A: 1",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Enzo Fernández",
+      "guid": "b6765ac7-63b2-227c-12e8-f6342bf9405c",
+      "id": "285450",
+      "jersey": "17",
+      "shortName": "E. Fernández",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:285450"
+     },
+     "displayValue": "Matches: 13, Goals: 3",
+     "shortDisplayValue": "M: 13, G: 3: A: 0",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Bruno Guimarães",
+      "guid": "c33411df-3312-09c1-662b-0097aa3a7e72",
+      "id": "218522",
+      "jersey": "39",
+      "shortName": "B. Guimarães",
+      "team": {
+       "abbreviation": "ARS",
+       "color": "e20520",
+       "displayName": "Arsenal",
+       "id": "359",
+       "name": "Arsenal"
+      },
+      "uid": "s:600~a:218522"
+     },
+     "displayValue": "Matches: 13, Goals: 3",
+     "shortDisplayValue": "M: 13, G: 3: A: 0",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Wilson Isidor",
+      "guid": "25ee55aa-ce30-b12c-effb-d800cae8f96f",
+      "id": "265915",
+      "jersey": "18",
+      "shortName": "W. Isidor",
+      "team": {
+       "abbreviation": "SUN",
+       "color": "EB172B",
+       "displayName": "Sunderland",
+       "id": "366",
+       "name": "Sunderland"
+      },
+      "uid": "s:600~a:265915"
+     },
+     "displayValue": "Matches: 13, Goals: 3",
+     "shortDisplayValue": "M: 13, G: 3: A: 0",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Enzo Le Fée",
+      "guid": "2bd266b1-7f9d-b1eb-e232-c8a5d1381e3c",
+      "id": "288340",
+      "jersey": "28",
+      "shortName": "E. Le Fée",
+      "team": {
+       "abbreviation": "SUN",
+       "color": "EB172B",
+       "displayName": "Sunderland",
+       "id": "366",
+       "name": "Sunderland"
+      },
+      "uid": "s:600~a:288340"
+     },
+     "displayValue": "Matches: 12, Goals: 3",
+     "shortDisplayValue": "M: 12, G: 3: A: 1",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Igor Thiago",
+      "guid": "b45856db-7abf-3a50-bdaf-251ea427b2b1",
+      "id": "301894",
+      "jersey": "9",
+      "shortName": "I. Thiago",
+      "team": {
+       "abbreviation": "BRE",
+       "color": "f42727",
+       "displayName": "Brentford",
+       "id": "337",
+       "name": "Brentford"
+      },
+      "uid": "s:600~a:301894"
+     },
+     "displayValue": "Matches: 12, Goals: 3",
+     "shortDisplayValue": "M: 12, G: 3: A: 2",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Johan Manzambi",
+      "guid": "3f5accb0-fff5-38fe-831b-56bcd28cefdd",
+      "id": "386992",
+      "jersey": "44",
+      "shortName": "J. Manzambi",
+      "team": {
+       "abbreviation": "AVL",
+       "color": "660e36",
+       "displayName": "Aston Villa",
+       "id": "362",
+       "name": "Aston Villa"
+      },
+      "uid": "s:600~a:386992"
+     },
+     "displayValue": "Matches: 12, Goals: 3",
+     "shortDisplayValue": "M: 12, G: 3: A: 5",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Justin Kluivert",
+      "guid": "b5d71ff5-635f-8a87-7259-808d607758d8",
+      "id": "245916",
+      "jersey": "19",
+      "shortName": "J. Kluivert",
+      "team": {
+       "abbreviation": "BOU",
+       "color": "f42727",
+       "displayName": "AFC Bournemouth",
+       "id": "349",
+       "name": "AFC Bournemouth"
+      },
+      "uid": "s:600~a:245916"
+     },
+     "displayValue": "Matches: 12, Goals: 3",
+     "shortDisplayValue": "M: 12, G: 3: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jørgen Strand Larsen",
+      "guid": "fe95722d-81b3-30a3-802a-94c16e59e61e",
+      "id": "252747",
+      "jersey": "22",
+      "shortName": "J. Larsen",
+      "team": {
+       "abbreviation": "CRY",
+       "color": "0202fb",
+       "displayName": "Crystal Palace",
+       "id": "384",
+       "name": "Crystal Palace"
+      },
+      "uid": "s:600~a:252747"
+     },
+     "displayValue": "Matches: 12, Goals: 3",
+     "shortDisplayValue": "M: 12, G: 3: A: 1",
+     "value": 3.0
+    }
+   ],
+   "name": "goalsLeaders",
+   "shortDisplayName": "Goals"
+  },
+  {
+   "abbreviation": "A",
+   "displayName": "Assists",
+   "leaders": [
+    {
+     "athlete": {
+      "displayName": "Declan Rice",
+      "guid": "6d2a6f94-d9e3-a1ed-461e-4c0e61d67be3",
+      "id": "238262",
+      "jersey": "41",
+      "shortName": "D. Rice",
+      "team": {
+       "abbreviation": "ARS",
+       "color": "e20520",
+       "displayName": "Arsenal",
+       "id": "359",
+       "name": "Arsenal"
+      },
+      "uid": "s:600~a:238262"
+     },
+     "displayValue": "Matches: 14, Assists: 6",
+     "shortDisplayValue": "M: 14, G: 0: A: 6",
+     "value": 6.0
+    },
+    {
+     "athlete": {
+      "displayName": "Evanilson",
+      "guid": "3b3f5c93-57fe-66a9-0dbc-ad7549607242",
+      "id": "102368",
+      "jersey": "9",
+      "shortName": "Evanilson",
+      "team": {
+       "abbreviation": "BOU",
+       "color": "f42727",
+       "displayName": "AFC Bournemouth",
+       "id": "349",
+       "name": "AFC Bournemouth"
+      },
+      "uid": "s:600~a:102368"
+     },
+     "displayValue": "Matches: 15, Assists: 5",
+     "shortDisplayValue": "M: 15, G: 6: A: 5",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Florian Wirtz",
+      "guid": "6fb5c533-f861-37b8-8315-0d57da82124f",
+      "id": "303748",
+      "jersey": "7",
+      "shortName": "F. Wirtz",
+      "team": {
+       "abbreviation": "LIV",
+       "color": "d11317",
+       "displayName": "Liverpool",
+       "id": "364",
+       "name": "Liverpool"
+      },
+      "uid": "s:600~a:303748"
+     },
+     "displayValue": "Matches: 15, Assists: 5",
+     "shortDisplayValue": "M: 15, G: 3: A: 5",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "John McGinn",
+      "guid": "72de2b32-02aa-faf6-8b3c-cca76d2a698d",
+      "id": "162843",
+      "jersey": "7",
+      "shortName": "J. McGinn",
+      "team": {
+       "abbreviation": "AVL",
+       "color": "660e36",
+       "displayName": "Aston Villa",
+       "id": "362",
+       "name": "Aston Villa"
+      },
+      "uid": "s:600~a:162843"
+     },
+     "displayValue": "Matches: 15, Assists: 5",
+     "shortDisplayValue": "M: 15, G: 2: A: 5",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Pedro Neto",
+      "guid": "02aa5087-e2ac-7557-f098-7d2db41656e2",
+      "id": "256115",
+      "jersey": "7",
+      "shortName": "P. Neto",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:256115"
+     },
+     "displayValue": "Matches: 15, Assists: 5",
+     "shortDisplayValue": "M: 15, G: 3: A: 5",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Johan Manzambi",
+      "guid": "3f5accb0-fff5-38fe-831b-56bcd28cefdd",
+      "id": "386992",
+      "jersey": "44",
+      "shortName": "J. Manzambi",
+      "team": {
+       "abbreviation": "AVL",
+       "color": "660e36",
+       "displayName": "Aston Villa",
+       "id": "362",
+       "name": "Aston Villa"
+      },
+      "uid": "s:600~a:386992"
+     },
+     "displayValue": "Matches: 12, Assists: 5",
+     "shortDisplayValue": "M: 12, G: 3: A: 5",
+     "value": 5.0
+    },
+    {
+     "athlete": {
+      "displayName": "Pascal Gross",
+      "guid": "36d2a0f6-efa1-a403-4a50-d35462ec78b3",
+      "id": "132659",
+      "jersey": "13",
+      "shortName": "P. Gross",
+      "team": {
+       "abbreviation": "BHA",
+       "color": "0606fa",
+       "displayName": "Brighton & Hove Albion",
+       "id": "331",
+       "name": "Brighton & Hove Albion"
+      },
+      "uid": "s:600~a:132659"
+     },
+     "displayValue": "Matches: 15, Assists: 4",
+     "shortDisplayValue": "M: 15, G: 5: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Diego Gómez",
+      "guid": "eaa328d2-09b8-38e5-b31b-ddc5a35ef75f",
+      "id": "192278",
+      "jersey": "25",
+      "shortName": "D. Gómez",
+      "team": {
+       "abbreviation": "BHA",
+       "color": "0606fa",
+       "displayName": "Brighton & Hove Albion",
+       "id": "331",
+       "name": "Brighton & Hove Albion"
+      },
+      "uid": "s:600~a:192278"
+     },
+     "displayValue": "Matches: 15, Assists: 4",
+     "shortDisplayValue": "M: 15, G: 2: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Josko Gvardiol",
+      "guid": "f39eb21f-9e32-3de5-9e31-7e3dd3eb5e05",
+      "id": "299910",
+      "jersey": "24",
+      "shortName": "J. Gvardiol",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:299910"
+     },
+     "displayValue": "Matches: 15, Assists: 4",
+     "shortDisplayValue": "M: 15, G: 1: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Morgan Gibbs-White",
+      "guid": "82230ee6-c4d7-63bc-59f9-392cf8350fc1",
+      "id": "243396",
+      "jersey": "10",
+      "shortName": "M. Gibbs-White",
+      "team": {
+       "abbreviation": "NFO",
+       "color": "c8102e",
+       "displayName": "Nottingham Forest",
+       "id": "393",
+       "name": "Nottingham Forest"
+      },
+      "uid": "s:600~a:243396"
+     },
+     "displayValue": "Matches: 14, Assists: 4",
+     "shortDisplayValue": "M: 14, G: 3: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Bruno Fernandes",
+      "guid": "5e490c67-60b6-f477-f896-b28512206edc",
+      "id": "124091",
+      "jersey": "8",
+      "shortName": "B. Fernandes",
+      "team": {
+       "abbreviation": "MAN",
+       "color": "da020e",
+       "displayName": "Manchester United",
+       "id": "360",
+       "name": "Manchester United"
+      },
+      "uid": "s:600~a:124091"
+     },
+     "displayValue": "Matches: 14, Assists: 4",
+     "shortDisplayValue": "M: 14, G: 5: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Andy Robertson",
+      "guid": "2ac3f3cf-816a-d765-a27a-4039ab6d6f13",
+      "id": "104943",
+      "jersey": "3",
+      "shortName": "A. Robertson",
+      "team": {
+       "abbreviation": "TOT",
+       "color": "ffffff",
+       "displayName": "Tottenham Hotspur",
+       "id": "367",
+       "name": "Tottenham Hotspur"
+      },
+      "uid": "s:600~a:104943"
+     },
+     "displayValue": "Matches: 14, Assists: 4",
+     "shortDisplayValue": "M: 14, G: 0: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jaidon Anthony",
+      "guid": "ca938689-3fa7-3695-97d1-0718d20bdec1",
+      "id": "307657",
+      "jersey": "19",
+      "shortName": "J. Anthony",
+      "team": {
+       "abbreviation": "BRE",
+       "color": "f42727",
+       "displayName": "Brentford",
+       "id": "337",
+       "name": "Brentford"
+      },
+      "uid": "s:600~a:307657"
+     },
+     "displayValue": "Matches: 14, Assists: 4",
+     "shortDisplayValue": "M: 14, G: 2: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Bradley Barcola",
+      "guid": "8a9acfa0-b32c-3ba1-b399-338ab8e9d9c3",
+      "id": "328238",
+      "jersey": "29",
+      "shortName": "B. Barcola",
+      "team": {
+       "abbreviation": "LIV",
+       "color": "d11317",
+       "displayName": "Liverpool",
+       "id": "364",
+       "name": "Liverpool"
+      },
+      "uid": "s:600~a:328238"
+     },
+     "displayValue": "Matches: 12, Assists: 4",
+     "shortDisplayValue": "M: 12, G: 1: A: 4",
+     "value": 4.0
+    },
+    {
+     "athlete": {
+      "displayName": "Cole Palmer",
+      "guid": "6db4c779-7f2c-07f7-14ce-64d74f7d7fad",
+      "id": "296395",
+      "jersey": "10",
+      "shortName": "C. Palmer",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:296395"
+     },
+     "displayValue": "Matches: 15, Assists: 3",
+     "shortDisplayValue": "M: 15, G: 4: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Daichi Kamada",
+      "guid": "c9a43fda-559a-d9d4-84c3-7c0c13d6a21c",
+      "id": "219362",
+      "jersey": "18",
+      "shortName": "D. Kamada",
+      "team": {
+       "abbreviation": "CRY",
+       "color": "0202fb",
+       "displayName": "Crystal Palace",
+       "id": "384",
+       "name": "Crystal Palace"
+      },
+      "uid": "s:600~a:219362"
+     },
+     "displayValue": "Matches: 15, Assists: 3",
+     "shortDisplayValue": "M: 15, G: 1: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Julio Enciso",
+      "guid": "8115530e-c02c-c93b-c170-9f2233fab617",
+      "id": "20975",
+      "jersey": "10",
+      "shortName": "J. Enciso",
+      "team": {
+       "abbreviation": "IPS",
+       "color": "0000fa",
+       "displayName": "Ipswich Town",
+       "id": "373",
+       "name": "Ipswich Town"
+      },
+      "uid": "s:600~a:20975"
+     },
+     "displayValue": "Matches: 15, Assists: 3",
+     "shortDisplayValue": "M: 15, G: 2: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Maxim De Cuyper",
+      "guid": "9e61f2a8-7240-32e0-95c9-28466722e014",
+      "id": "301327",
+      "jersey": "29",
+      "shortName": "M. De Cuyper",
+      "team": {
+       "abbreviation": "BHA",
+       "color": "0606fa",
+       "displayName": "Brighton & Hove Albion",
+       "id": "331",
+       "name": "Brighton & Hove Albion"
+      },
+      "uid": "s:600~a:301327"
+     },
+     "displayValue": "Matches: 15, Assists: 3",
+     "shortDisplayValue": "M: 15, G: 2: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jack Rudoni",
+      "guid": "af3d25b8-488d-0207-3ed0-0bb9f5684eb4",
+      "id": "286967",
+      "jersey": "5",
+      "shortName": "J. Rudoni",
+      "team": {
+       "abbreviation": "COV",
+       "color": "87cced",
+       "displayName": "Coventry City",
+       "id": "388",
+       "name": "Coventry City"
+      },
+      "uid": "s:600~a:286967"
+     },
+     "displayValue": "Matches: 15, Assists: 3",
+     "shortDisplayValue": "M: 15, G: 4: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Dango Ouattara",
+      "guid": "c7185b8e-8acd-3e6d-87d6-985fc9356dc2",
+      "id": "315530",
+      "jersey": "11",
+      "shortName": "D. Ouattara",
+      "team": {
+       "abbreviation": "BRE",
+       "color": "f42727",
+       "displayName": "Brentford",
+       "id": "337",
+       "name": "Brentford"
+      },
+      "uid": "s:600~a:315530"
+     },
+     "displayValue": "Matches: 15, Assists: 3",
+     "shortDisplayValue": "M: 15, G: 2: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Oliver McBurnie",
+      "guid": "d68a833a-c31a-8abe-8e1c-f96ed4a80c3b",
+      "id": "193010",
+      "jersey": "9",
+      "shortName": "O. McBurnie",
+      "team": {
+       "abbreviation": "HUL",
+       "color": "f28800",
+       "displayName": "Hull City",
+       "id": "306",
+       "name": "Hull City"
+      },
+      "uid": "s:600~a:193010"
+     },
+     "displayValue": "Matches: 14, Assists: 3",
+     "shortDisplayValue": "M: 14, G: 7: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Mohamed Belloumi",
+      "guid": "aeed1c7f-e705-3cef-beae-3c30e3405d12",
+      "id": "320417",
+      "jersey": "10",
+      "shortName": "M. Belloumi",
+      "team": {
+       "abbreviation": "HUL",
+       "color": "f28800",
+       "displayName": "Hull City",
+       "id": "306",
+       "name": "Hull City"
+      },
+      "uid": "s:600~a:320417"
+     },
+     "displayValue": "Matches: 14, Assists: 3",
+     "shortDisplayValue": "M: 14, G: 4: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Mohammed Kudus",
+      "guid": "e3a3d2d6-2713-3100-ee57-98317dc42fcd",
+      "id": "266599",
+      "jersey": "20",
+      "shortName": "M. Kudus",
+      "team": {
+       "abbreviation": "TOT",
+       "color": "ffffff",
+       "displayName": "Tottenham Hotspur",
+       "id": "367",
+       "name": "Tottenham Hotspur"
+      },
+      "uid": "s:600~a:266599"
+     },
+     "displayValue": "Matches: 14, Assists: 3",
+     "shortDisplayValue": "M: 14, G: 1: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jacob Murphy",
+      "guid": "a10a0c96-a2ed-2930-32b2-a63f4337887f",
+      "id": "172836",
+      "jersey": "23",
+      "shortName": "J. Murphy",
+      "team": {
+       "abbreviation": "NEW",
+       "color": "000000",
+       "displayName": "Newcastle United",
+       "id": "361",
+       "name": "Newcastle United"
+      },
+      "uid": "s:600~a:172836"
+     },
+     "displayValue": "Matches: 14, Assists: 3",
+     "shortDisplayValue": "M: 14, G: 1: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Iliman Ndiaye",
+      "guid": "f94a88fe-780a-244a-36fc-91126185bd8e",
+      "id": "268641",
+      "jersey": "7",
+      "shortName": "I. Ndiaye",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:268641"
+     },
+     "displayValue": "Matches: 13, Assists: 3",
+     "shortDisplayValue": "M: 13, G: 1: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Justin Kluivert",
+      "guid": "b5d71ff5-635f-8a87-7259-808d607758d8",
+      "id": "245916",
+      "jersey": "19",
+      "shortName": "J. Kluivert",
+      "team": {
+       "abbreviation": "BOU",
+       "color": "f42727",
+       "displayName": "AFC Bournemouth",
+       "id": "349",
+       "name": "AFC Bournemouth"
+      },
+      "uid": "s:600~a:245916"
+     },
+     "displayValue": "Matches: 12, Assists: 3",
+     "shortDisplayValue": "M: 12, G: 3: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jérémy Doku",
+      "guid": "83df61d3-f3dd-12d2-31c8-aaa22f6c2419",
+      "id": "283672",
+      "jersey": "11",
+      "shortName": "J. Doku",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:283672"
+     },
+     "displayValue": "Matches: 11, Assists: 3",
+     "shortDisplayValue": "M: 11, G: 1: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Antoine Semenyo",
+      "guid": "ed520531-3344-157f-7be2-dec0351d41db",
+      "id": "273292",
+      "jersey": "42",
+      "shortName": "A. Semenyo",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:273292"
+     },
+     "displayValue": "Matches: 10, Assists: 3",
+     "shortDisplayValue": "M: 10, G: 2: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Cody Gakpo",
+      "guid": "c9ad2796-537e-c93b-4f14-1b323d48644a",
+      "id": "249524",
+      "jersey": "18",
+      "shortName": "C. Gakpo",
+      "team": {
+       "abbreviation": "LIV",
+       "color": "d11317",
+       "displayName": "Liverpool",
+       "id": "364",
+       "name": "Liverpool"
+      },
+      "uid": "s:600~a:249524"
+     },
+     "displayValue": "Matches: 9, Assists: 3",
+     "shortDisplayValue": "M: 9, G: 1: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Ben White",
+      "guid": "db3d680c-98ac-691f-b52a-2da79478c7a8",
+      "id": "241077",
+      "jersey": "4",
+      "shortName": "B. White",
+      "team": {
+       "abbreviation": "ARS",
+       "color": "e20520",
+       "displayName": "Arsenal",
+       "id": "359",
+       "name": "Arsenal"
+      },
+      "uid": "s:600~a:241077"
+     },
+     "displayValue": "Matches: 9, Assists: 3",
+     "shortDisplayValue": "M: 9, G: 0: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Darío Osorio",
+      "guid": "d318aa8e-2e2a-3560-9151-360c8a4fc208",
+      "id": "315668",
+      "jersey": "24",
+      "shortName": "D. Osorio",
+      "team": {
+       "abbreviation": "CRY",
+       "color": "0202fb",
+       "displayName": "Crystal Palace",
+       "id": "384",
+       "name": "Crystal Palace"
+      },
+      "uid": "s:600~a:315668"
+     },
+     "displayValue": "Matches: 8, Assists: 3",
+     "shortDisplayValue": "M: 8, G: 0: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "João Pedro",
+      "guid": "b2794d14-b1a5-e794-a585-72607c888282",
+      "id": "284960",
+      "jersey": "9",
+      "shortName": "João Pedro",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:284960"
+     },
+     "displayValue": "Matches: 6, Assists: 3",
+     "shortDisplayValue": "M: 6, G: 5: A: 3",
+     "value": 3.0
+    },
+    {
+     "athlete": {
+      "displayName": "Tarik Muharemovic",
+      "guid": "f0258c1d-d5c8-3aeb-b5bc-d46873444490",
+      "id": "318390",
+      "jersey": "5",
+      "shortName": "T. Muharemovic",
+      "team": {
+       "abbreviation": "LEE",
+       "color": "ffffff",
+       "displayName": "Leeds United",
+       "id": "357",
+       "name": "Leeds United"
+      },
+      "uid": "s:600~a:318390"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 0: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Morgan Rogers",
+      "guid": "e171ebec-16a6-1878-80fa-22924d9f0b4e",
+      "id": "265653",
+      "jersey": "17",
+      "shortName": "M. Rogers",
+      "team": {
+       "abbreviation": "CHE",
+       "color": "144992",
+       "displayName": "Chelsea",
+       "id": "363",
+       "name": "Chelsea"
+      },
+      "uid": "s:600~a:265653"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 6: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Harvey Barnes",
+      "guid": "6e0a5cc3-04fa-6bb4-6c45-c1f8f97ff3b3",
+      "id": "243386",
+      "jersey": "11",
+      "shortName": "H. Barnes",
+      "team": {
+       "abbreviation": "NEW",
+       "color": "000000",
+       "displayName": "Newcastle United",
+       "id": "361",
+       "name": "Newcastle United"
+      },
+      "uid": "s:600~a:243386"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 6: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Regan Slater",
+      "guid": "a5b1d340-2eb3-deaa-d947-051530e6f474",
+      "id": "249851",
+      "jersey": "27",
+      "shortName": "R. Slater",
+      "team": {
+       "abbreviation": "HUL",
+       "color": "f28800",
+       "displayName": "Hull City",
+       "id": "306",
+       "name": "Hull City"
+      },
+      "uid": "s:600~a:249851"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 1: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Dominic Calvert-Lewin",
+      "guid": "c1ab7cf3-7971-f55e-018a-7d8eff11dafd",
+      "id": "197717",
+      "jersey": "9",
+      "shortName": "D. Calvert-Lewin",
+      "team": {
+       "abbreviation": "LEE",
+       "color": "ffffff",
+       "displayName": "Leeds United",
+       "id": "357",
+       "name": "Leeds United"
+      },
+      "uid": "s:600~a:197717"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 7: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Thierno Barry",
+      "guid": "3620afac-7ad7-34c8-ba6b-3c78a011c2a5",
+      "id": "301166",
+      "jersey": "11",
+      "shortName": "T. Barry",
+      "team": {
+       "abbreviation": "EVE",
+       "color": "0606fa",
+       "displayName": "Everton",
+       "id": "368",
+       "name": "Everton"
+      },
+      "uid": "s:600~a:301166"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 7: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Elliot Anderson",
+      "guid": "ffa78c92-c4e6-2dbd-1243-5397a39af680",
+      "id": "238472",
+      "jersey": "5",
+      "shortName": "E. Anderson",
+      "team": {
+       "abbreviation": "MNC",
+       "color": "99c5ea",
+       "displayName": "Manchester City",
+       "id": "382",
+       "name": "Manchester City"
+      },
+      "uid": "s:600~a:238472"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 1: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Xaver Schlager",
+      "guid": "6e8fc00b-585d-b9ca-6a77-a3f3e73faef9",
+      "id": "238886",
+      "jersey": "21",
+      "shortName": "X. Schlager",
+      "team": {
+       "abbreviation": "NFO",
+       "color": "c8102e",
+       "displayName": "Nottingham Forest",
+       "id": "393",
+       "name": "Nottingham Forest"
+      },
+      "uid": "s:600~a:238886"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 0: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Abdoul Ouattara",
+      "guid": "8af2161e-9ee2-39b9-bf6b-b07fd7bbf5ea",
+      "id": "336794",
+      "jersey": "42",
+      "shortName": "A. Ouattara",
+      "team": {
+       "abbreviation": "IPS",
+       "color": "0000fa",
+       "displayName": "Ipswich Town",
+       "id": "373",
+       "name": "Ipswich Town"
+      },
+      "uid": "s:600~a:336794"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 1: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Charalambos Kostoulas",
+      "guid": "863d8ad2-0968-30e2-97c2-78c62f3a0421",
+      "id": "387655",
+      "jersey": "19",
+      "shortName": "C. Kostoulas",
+      "team": {
+       "abbreviation": "BHA",
+       "color": "0606fa",
+       "displayName": "Brighton & Hove Albion",
+       "id": "331",
+       "name": "Brighton & Hove Albion"
+      },
+      "uid": "s:600~a:387655"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 4: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Brandon Thomas-Asante",
+      "guid": "b8851d4c-c5cf-89d7-dccd-fa6a84c4e96e",
+      "id": "240495",
+      "jersey": "23",
+      "shortName": "B. Thomas-Asante",
+      "team": {
+       "abbreviation": "COV",
+       "color": "87cced",
+       "displayName": "Coventry City",
+       "id": "388",
+       "name": "Coventry City"
+      },
+      "uid": "s:600~a:240495"
+     },
+     "displayValue": "Matches: 15, Assists: 2",
+     "shortDisplayValue": "M: 15, G: 2: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Trai Hume",
+      "guid": "2f3ecabc-f224-e014-8bbe-187dc4ec6ee9",
+      "id": "290207",
+      "jersey": "32",
+      "shortName": "T. Hume",
+      "team": {
+       "abbreviation": "SUN",
+       "color": "EB172B",
+       "displayName": "Sunderland",
+       "id": "366",
+       "name": "Sunderland"
+      },
+      "uid": "s:600~a:290207"
+     },
+     "displayValue": "Matches: 14, Assists: 2",
+     "shortDisplayValue": "M: 14, G: 1: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Riccardo Calafiori",
+      "guid": "e82a0904-b970-38ba-ae61-3bf8efe49198",
+      "id": "298329",
+      "jersey": "33",
+      "shortName": "R. Calafiori",
+      "team": {
+       "abbreviation": "ARS",
+       "color": "e20520",
+       "displayName": "Arsenal",
+       "id": "359",
+       "name": "Arsenal"
+      },
+      "uid": "s:600~a:298329"
+     },
+     "displayValue": "Matches: 14, Assists: 2",
+     "shortDisplayValue": "M: 14, G: 1: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Yéremy Pino",
+      "guid": "38a94c10-67b5-ea38-6e35-0fff904994e5",
+      "id": "297370",
+      "jersey": "10",
+      "shortName": "Y. Pino",
+      "team": {
+       "abbreviation": "CRY",
+       "color": "0202fb",
+       "displayName": "Crystal Palace",
+       "id": "384",
+       "name": "Crystal Palace"
+      },
+      "uid": "s:600~a:297370"
+     },
+     "displayValue": "Matches: 14, Assists: 2",
+     "shortDisplayValue": "M: 14, G: 3: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Matheus Cunha",
+      "guid": "e23ba36a-2422-dcd8-38cb-0931d17443ed",
+      "id": "259902",
+      "jersey": "10",
+      "shortName": "M. Cunha",
+      "team": {
+       "abbreviation": "MAN",
+       "color": "da020e",
+       "displayName": "Manchester United",
+       "id": "360",
+       "name": "Manchester United"
+      },
+      "uid": "s:600~a:259902"
+     },
+     "displayValue": "Matches: 14, Assists: 2",
+     "shortDisplayValue": "M: 14, G: 3: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Jack Clarke",
+      "guid": "7ceb826b-7729-31e3-affd-4a557a96f1e9",
+      "id": "269343",
+      "jersey": "47",
+      "shortName": "J. Clarke",
+      "team": {
+       "abbreviation": "IPS",
+       "color": "0000fa",
+       "displayName": "Ipswich Town",
+       "id": "373",
+       "name": "Ipswich Town"
+      },
+      "uid": "s:600~a:269343"
+     },
+     "displayValue": "Matches: 14, Assists: 2",
+     "shortDisplayValue": "M: 14, G: 2: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Daniel Muñoz",
+      "guid": "4fa878bc-01e7-066a-04af-73838052c07a",
+      "id": "146679",
+      "jersey": "27",
+      "shortName": "D. Muñoz",
+      "team": {
+       "abbreviation": "NFO",
+       "color": "c8102e",
+       "displayName": "Nottingham Forest",
+       "id": "393",
+       "name": "Nottingham Forest"
+      },
+      "uid": "s:600~a:146679"
+     },
+     "displayValue": "Matches: 13, Assists: 2",
+     "shortDisplayValue": "M: 13, G: 0: A: 2",
+     "value": 2.0
+    },
+    {
+     "athlete": {
+      "displayName": "Emiliano Buendía",
+      "guid": "dda39ed9-f396-9880-209e-fb6336d7f18b",
+      "id": "214375",
+      "jersey": "10",
+      "shortName": "E. Buendía",
+      "team": {
+       "abbreviation": "AVL",
+       "color": "660e36",
+       "displayName": "Aston Villa",
+       "id": "362",
+       "name": "Aston Villa"
+      },
+      "uid": "s:600~a:214375"
+     },
+     "displayValue": "Matches: 13, Assists: 2",
+     "shortDisplayValue": "M: 13, G: 1: A: 2",
+     "value": 2.0
+    }
+   ],
+   "name": "assistsLeaders",
+   "shortDisplayName": "Assists"
+  }
+ ],
+ "status": "success",
+ "timestamp": "2026-12-15T19:54:45Z"
+}

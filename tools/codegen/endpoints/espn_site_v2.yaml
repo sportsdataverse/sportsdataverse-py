@@ -147,12 +147,21 @@ endpoints:
   returns_schema: statistics_league
   scope: universal
   path: /{sport}/{league}/statistics
-  parser: parse_items
+  parser: parse_statistics_league
 - short: draft
   returns_schema: draft
   scope: universal
   path: /{sport}/{league}/draft
-  parser: parse_items
+  extra_params:
+  - name: season
+    query_key: season
+    type: int|str
+  parser: parse_site_draft
+  example_args:  # without season ESPN answers the next draft, whose picks carry no athlete yet (2026-12-15)
+    season: 2024
+  league_example_args:  # NHL: 2024 answers HTTP 500 "No draft found"; 2025 and 2026 list picks with no athlete (null ids)
+    nhl:
+      season: 2025
 - short: teams_site
   related:
     teams_core: the Core v2 index of team ``$ref`` pointers.
@@ -249,7 +258,7 @@ endpoints:
   - name: team_id
     type: int|str
     required: true
-  parser: parse_items
+  parser: parse_team_depthcharts
   example_args:
     team_id: '4'
 - short: team_injuries

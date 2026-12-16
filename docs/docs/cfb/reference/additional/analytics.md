@@ -46,7 +46,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...", Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is declined or offsetting; null when no penalty or above 25 yards (50 before 2014). |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |
@@ -363,7 +363,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
 | `punt_team` | Int64 | Team id punting the ball (the kicking team). |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
-| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
+| `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
@@ -685,138 +685,4 @@ proc = CFBPlayProcess(gameId=401752873)
 proc.espn_cfb_pbp()
 proc.run_processing_pipeline()
 cfb_game_excitement(proc.plays_frame)
-```
-
-### cfb_game_story {#cfb_game_story}
-
-`cfb_game_story(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
-
-How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | The ESPN-processed plays of one or many games: `load_cfb_pbp` (the `espn_cfb_pbp` release) or a live game's `CFBPlayProcess.plays_frame` (set by `run_processing_pipeline()`). Needs `game_id`, `id`, `game_play_number`, `period.number`, `clock.displayValue`, `text`, `pos_team_id` (the processor's frame calls it `pos_team`), `homeTeamId`, `awayTeamId`, `homeScore`, `awayScore`, `EPA`, `wpa`, `scrimmage_play`, `pass`, `rush`, `type.text`, `is_pos_team_turnover`, `EPA_explosive`, `EPA_success`, `start.yardsToEndzone`, `late_down` and the `passer` / `rusher` / `receiver` `_player_id` / `_player_name` columns. With `home_wp_before` and `home_wp_after` too (both releases and the processor carry them), plays whose after-state was misread are kept out of the moment. |
-| `return_as_pandas` | `bool` | `False` | Return pandas frames instead of polars. |
-
-**Returns**
-
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and the splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`), each in expected points and ranked by `points_worth`. The moment is the largest-`|wpa|` play from the first snap on (an opening kickoff only if it scores), never a timeout row, and never a play that leaves the score as it was while its `home_wp_after` sits more than 0.05 from the next play's `home_wp_before` in the same period (0.15 across a timeout; see the module docstring). The final score is the release's `homeFinalScore` / `awayFinalScore` where present, else the last running score. Plays without a `game_id`, games whose plays stop before the fourth quarter short of their final (a partial play-by-play, or a live game not yet in it) and games whose plays carry no period are dropped with a `UserWarning`.
-
-`summary`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `home_team_id` | Int64 | Home team's ESPN team id. |
-| `away_team_id` | Int64 | Away team's ESPN team id. |
-| `home_score` | Int64 | Home team's official final score. |
-| `away_score` | Int64 | Away team's official final score. |
-| `winner_team_id` | Int64 | Winning team's id; null on a tie. |
-| `loser_team_id` | Int64 | Losing team's id; null on a tie. |
-| `margin` | Int64 | Winner's final score less the loser's; 0 on a tie. |
-| `decided` | Boolean | True when the game has a winner (false on a tie). |
-| `periods_agree` | Boolean | True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose plays end on another score. |
-| `n_periods` | Int64 | Periods played, overtimes included. |
-| `overtime` | Boolean | True when the game went past regulation. |
-
-`edges`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `winner_team_id` | Int64 | Winning team's id (null on a tie, where the edges read from the home side's view). |
-| `loser_team_id` | Int64 | Losing team's id (null on a tie). |
-| `edge` | String | Edge name. Accounting: passing, rushing, special_teams, other (every play with an EPA once; their sum is the net EPA). Splits: turnovers, explosive_plays, success_rate, red_zone, late_downs. |
-| `kind` | String | accounting for edges that split the game between them (their points_worth add up to the margin, exactly or nearly; see the function's docstring), split for overlapping cuts. |
-| `unit` | String | Always points: expected points added, the unit the edges are priced in. |
-| `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
-| `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
-| `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
-
-`moment`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `play_id` | Int64 | ESPN play id of the deciding moment. |
-| `order` | Int64 | The play's position in the game's play order. |
-| `period` | Int64 | Period of the play. |
-| `clock` | String | Game clock of the play as the source shows it. |
-| `team_id` | Int64 | Team of the play (the offense in football, the event's team in basketball). |
-| `text` | String | Play description as the source writes it. |
-| `wpa` | Float64 | Home win probability after the play less before it. |
-| `winner_wpa` | Float64 | The same change from the winner's side (null on a tie). |
-| `home_score` | Int64 | Home score after the play. |
-| `away_score` | Int64 | Away score after the play. |
-| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. |
-
-`periods`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `period` | Int64 | Period number, from 1; overtimes follow regulation. |
-| `period_label` | String | Q1-Q4, then OT, OT2, ... |
-| `is_overtime` | Boolean | True for a period after regulation. |
-| `home_pts` | Int64 | Home points in the period: its last running score less the previous period's. |
-| `away_pts` | Int64 | Away points in the period. |
-| `home_cum` | Int64 | Home running score at the end of the period. |
-| `away_cum` | Int64 | Away running score at the end of the period. |
-
-`runs`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `team_id` | Int64 | Team that made the run. |
-| `points` | Int64 | The side's largest unanswered run: points it scored in a row with no score by the other side (a score correction stays in the run and counts against its side). |
-| `start_order` | Int64 | Play order of the run's first score. |
-| `end_order` | Int64 | Play order of the run's last score. |
-| `start_period` | Int64 | Period of the run's first score. |
-| `end_period` | Int64 | Period of the run's last score. |
-| `home_score_after` | Int64 | Home score at the end of the run. |
-| `away_score_after` | Int64 | Away score at the end of the run. |
-
-`performers`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `team_id` | Int64 | Team of the top performer. |
-| `player_id` | Int64 | ESPN athlete id of the side's top performer. |
-| `player_name` | String | Player's display name. |
-| `metric` | String | Always epa: the expected points added the performer is chosen by. |
-| `value` | Float64 | The player's EPA as passer, rusher and receiver combined (a target credits both the passer and the receiver; ties go to touchdowns). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `polars.exceptions.ColumnNotFoundError` | If `pbp` lacks a column named above. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.cfb import load_cfb_pbp
-from sportsdataverse.cfb.cfb_game_story import cfb_game_story
-pbp = load_cfb_pbp([2025]).filter(pl.col("game_id") == 401752873)
-story = cfb_game_story(pbp)
-story["edges"].head(3)
-
-# A live game
-
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
-proc = CFBPlayProcess(gameId=401752873)
-proc.espn_cfb_pbp()
-proc.run_processing_pipeline()
-cfb_game_story(proc.plays_frame)["moment"]
-
-# The deciding play of each game in a week
-
-week = load_cfb_pbp([2025]).filter(pl.col("week") == 5)
-cfb_game_story(week)["moment"].select("game_id", "text", "winner_wpa")
 ```

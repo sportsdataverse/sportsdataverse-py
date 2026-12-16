@@ -419,3 +419,55 @@ One row per team, id space and season: the SDV subdivision, conference and divis
 ```python
 load_ncaa_baseball_team_group_seasons(seasons=2024)
 ```
+
+## load_ncaa_softball_espn_team_crosswalk
+
+Release: [ncaa_softball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_crosswalk/ncaa_softball_espn_team_crosswalk.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per stats.ncaa.org D-I softball team-season (unique season, ncaa_team_id), 1982-2025 (the source, a Feb 2025 stats.ncaa.org scrape, ends at 2025), each mapped to ESPN's college-softball team id, a third ESPN id system (Alabama: 560 in softball, 148 in baseball, 333 in football and basketball). espn_team_id is published as a numeric string and cast to Int64; it is null for the 41 unmatched team-seasons, whose 9 schools are listed in the release's csv-only ncaa_softball_espn_unmatched table (no loader). Conference labels are sparse: '-' on nearly every row before 1997 and on 232 of 233 rows in 1998, so conference_id is null there.
+:::
+
+### Returns {#load_ncaa_softball_espn_team_crosswalk-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the team-season (the spring year, Int64), 1982-2025. |
+| `ncaa_team_id` | Int64 | stats.ncaa.org org id of the school (Int64): stable across seasons (not a per-season team id), the same id space as the ncaa_org team_id in sdv-reference-data's ncaa_softball groups tables. |
+| `ncaa_season_team_id` | Int64 | stats.ncaa.org per-season team id; always null for softball, since the softball source has none (the column keeps the baseball crosswalk's layout). |
+| `ncaa_team` | String | stats.ncaa.org's name for the school as given in the source scrape; one name per school across all its seasons here (e.g. 'Ball St.', 'App State'). |
+| `ncaa_conference` | String | stats.ncaa.org's conference label for the team-season. The scrape writes today's conference names into past seasons (Arizona reads 'Pac-12' from 1997); '-' means none listed, and a few independents carry the school's own name or 'DI Independent'. |
+| `conference_id` | String | SDV group id of the team's conference that season (e.g. 'ncaa_softball:sec'), mapped from ncaa_conference; null for an independent or a '-' label. |
+| `espn_team_id` | Int64 | ESPN college-softball team id (Int64, cast from the published numeric string), e.g. 560 for Alabama; one ESPN id per school across seasons. Null for the 41 unmatched team-seasons. |
+| `espn_display_name` | String | ESPN's display name for the team (e.g. 'Alabama Crimson Tide'), from sdv-reference-data's snapshot of ESPN's college-softball team list (446 teams, 2026-11-02): today's name, not the season's; null when unmatched. |
+| `espn_location` | String | ESPN's location name for the team (e.g. 'Alabama'), from sdv-reference-data's snapshot of ESPN's college-softball team list (446 teams, 2026-11-02): today's name, not the season's; null when unmatched. |
+| `espn_mascot` | String | ESPN's team name field, the mascot (e.g. 'Crimson Tide'), from sdv-reference-data's snapshot of ESPN's college-softball team list (446 teams, 2026-11-02): today's name, not the season's; null when unmatched. |
+| `espn_abbreviation` | String | ESPN's abbreviation for the team (e.g. 'ALA'), from sdv-reference-data's snapshot of ESPN's college-softball team list (446 teams, 2026-11-02): today's name, not the season's; null when unmatched. |
+| `match_method` | String | How espn_team_id was found: 'exact' (the normalized stats.ncaa.org name matches one ESPN softball team), 'school_hint' (the school's ESPN basketball name, from the mbb/wbb crosswalks, matches one), 'alias' (curated/ncaa_softball_espn_aliases.csv, checked by hand) or 'unmatched' (espn_team_id null). The build can also emit 'org' and 'ambiguous'; neither occurs in the published asset. |
+
+```python
+load_ncaa_softball_espn_team_crosswalk()
+```
+
+## load_ncaa_softball_espn_schools
+
+Release: [ncaa_softball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_crosswalk/ncaa_softball_espn_schools.parquet`
+
+:::caution[Coverage]
+One row per NCAA school (ncaa_team_id) that played D-I softball in 1982-2025 (343 schools): its latest stats.ncaa.org name, first and last D-I season, and its one ESPN college-softball team id, the school-level roll-up of load_ncaa_softball_espn_team_crosswalk. espn_team_id is published as a numeric string and cast to Int64; it is null for the 9 unmatched schools (the rows of the release's csv-only ncaa_softball_espn_unmatched table; none played D-I softball after 2014).
+:::
+
+### Returns {#load_ncaa_softball_espn_schools-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `ncaa_team_id` | Int64 | stats.ncaa.org org id of the school (Int64), stable across seasons; one row per id. |
+| `ncaa_team` | String | stats.ncaa.org's name for the school in its latest D-I season (e.g. 'Abilene Christian'). |
+| `first_season` | Int64 | First D-I softball season of the school in the crosswalk (spring year, Int64); a school can have gaps between first_season and last_season. |
+| `last_season` | Int64 | Last D-I softball season of the school in the crosswalk (spring year, Int64); 2025 for a current D-I program, as the crosswalk ends at 2025. |
+| `espn_team_id` | Int64 | The school's ESPN college-softball team id (Int64, cast from the published numeric string), e.g. 560 for Alabama; null for the 9 schools with no ESPN match. |
+| `espn_display_name` | String | ESPN's display name for that team (e.g. 'Abilene Christian Wildcats'), from ESPN's college-softball team list snapshot (2026-11-02); null when unmatched. |
+
+```python
+load_ncaa_softball_espn_schools()
+```
