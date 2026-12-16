@@ -3810,9 +3810,9 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
     "venues": (
         "Venues and weather",
         "Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5"
-        " reanalysis abroad) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
-        " kept only when its run was published before the `issued_before` cutoff, so a pregame model never"
-        " sees a later run. Every row names its `source`; `ATTRIBUTION` holds the credit to ship with each.",
+        " reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
+        " kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row"
+        " names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.",
     ),
     "wexp": (
         "Win expectancy (wexp)",
