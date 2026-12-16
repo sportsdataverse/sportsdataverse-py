@@ -189,6 +189,10 @@ def _first_downs() -> pl.Expr:
     return (_t("first_down_yards") | _t("first_down_penalty")).sum()
 
 
+def _first_down_part(name: str) -> Callable[[], pl.Expr]:
+    return lambda: _first_down_counts()[name]
+
+
 def _nfl_yards_less_int_returns() -> pl.Expr:
     """NFL ``off_yards`` / ``total_yards``: ``statYardage`` with an interception's (its return) zeroed."""
     return pl.when(_t("int")).then(0).otherwise(c("statYardage")).cast(pl.Float64, strict=False).fill_null(0.0).sum()
@@ -329,7 +333,7 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
         # _first_down_box (whole frame): the total restated here, the parts through the builder's own rule
         _ck("team", "pos_team", "first_downs", "all", _first_downs, *_FIRST_DOWN_NEEDS),
         *(
-            _ck("team", "pos_team", part, "all", lambda part=part: _first_down_counts()[part], *_FIRST_DOWN_NEEDS)
+            _ck("team", "pos_team", part, "all", _first_down_part(part), *_FIRST_DOWN_NEEDS)
             for part in _FIRST_DOWN_COLUMNS[1:]
         ),
     ),
