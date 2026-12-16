@@ -207,6 +207,17 @@ def test_team_returns_schema_keeps_its_text_columns() -> None:
     assert schema["depth_chart"]["number"] == pl.Utf8
 
 
+def test_depth_chart_number_is_text_when_every_number_is_null() -> None:
+    """An all-null column has no value to take a dtype from; it must still stack with a normal page's."""
+    page = json.loads((_FIX / "team.json").read_text(encoding="utf-8"))
+    as_captured = kenpom_runtime.parse_kenpom_page(page)["depth_chart"]
+    nulled, n = re.subn(r'"Number":"\d+"', '"Number":null', page)
+    frame = kenpom_runtime.parse_kenpom_page(nulled)["depth_chart"]
+    assert n >= frame.height == as_captured.height and frame["number"].null_count() == frame.height
+    assert frame.schema == as_captured.schema and frame.schema["number"] == pl.Utf8
+    assert pl.concat([as_captured, frame]).height == 2 * frame.height
+
+
 def test_win_probability_without_the_script_is_empty() -> None:
     assert kenpom_runtime.parse_kenpom_win_probability(_MEMBER_PAGE) == {}
     assert kenpom_runtime.parse_kenpom_page(_WINPROB) == {}  # why the generic parser could not serve this page
