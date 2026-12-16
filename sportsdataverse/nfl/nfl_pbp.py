@@ -254,7 +254,7 @@ _NFL_LEGACY_RECEIVER_RE3 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" Pass From "
 # Jenkins 34 Yrd Interception Return").
 _NFL_LEGACY_FG_KICKER_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} (?:Yd|Yrd)s? (?:Field Goal|FG)"
 _NFL_LEGACY_INTERCEPTOR_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} (?:Yd|Yrd)s? Interception Return"
-# ...and its return touchdowns, the only text ESPN gives most of them from 2014 ("Tony Pollard 100 Yd Kickoff
+# ...and its return touchdowns, the only text ESPN gives most of them in 2015-2022 ("Tony Pollard 100 Yd Kickoff
 # Return (Two-Point Run Conversion Failed)", "Kene Nwangwu 98 Yrd KO Return G.Joseph extra point is GOOD", "Jakeem
 # Grant Sr. 97 Yd Punt Return (Cairo Santos Kick)"). A "Yd Return of Blocked Punt" is not a punt return.
 _NFL_LEGACY_KICK_RETURN_YDS_RE = r" (\d{1,3}) (?i:yr?ds?) (?:Kickoff|KO) Return"
@@ -2922,7 +2922,12 @@ class NFLPlayProcess(object):
                 punt_safety=pl.when((pl.col("text").str.contains("(?i)punt")).and_(pl.col("safety") == True))
                 .then(True)
                 .otherwise(False),
-                punt_blocked=pl.when((pl.col("text").str.contains("(?i)blocked")).and_(pl.col("punt") == True))
+                punt_blocked=pl.when(
+                    (pl.col("text").str.contains("(?i)blocked"))
+                    .and_(pl.col("punt") == True)
+                    # "Andre Roberts 55 Yrd Punt Return M.Prater extra point is Blocked": the try was, not the punt
+                    .and_(~pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE)),
+                )
                 .then(True)
                 .otherwise(False),
                 penalty_safety=pl.when((pl.col("type.text").is_in(["Penalty"])).and_(pl.col("safety") == True))

@@ -15428,3 +15428,13 @@
   expected: kill
   note: >-
     The short text has no "for N yards", so the return length comes from "55 Yd Punt Return".
+- id: nfl-return-td-kicking-team
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/football/usage_box.py
+  snippet: '            ~pl.col("text").str.contains(r"RECOVERED by [A-Z]{2,3}-").fill_null(False)'
+  mutant: '            pl.lit(True)'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k kicking_team
+  expected: kill
+  note: >-
+    The kicking team's touchdown on a recovered fumble or muff counted as the returner's.

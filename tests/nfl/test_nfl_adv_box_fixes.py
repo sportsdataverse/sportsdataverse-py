@@ -243,10 +243,36 @@ def test_a_loss_on_a_fumble_typed_rush_is_a_stuff_and_a_short_rushing_td_a_stopp
 )
 def test_a_return_touchdown_in_the_short_text_reaches_the_special_teams_box(name, kind, returner, yards):
     """ESPN rewrites most return touchdowns from 2014 to the scoring-summary text, which named no returner, so the box
-    dropped the return: the published seasons 2015-2022 kept 7 of the 117 nflverse counts."""
+    dropped the return: the published seasons 2015-2022 kept 5 of the 117 nflverse counts."""
     plays, _ = _process(int(name.split("_")[-2]), name)
     box = create_usage_box(plays, league="nfl")
     (mine,) = [r for r in box["st_returners"] if r["player_name"] == returner]
     assert mine[f"{kind}_return_tds"] == 1 and mine[f"{kind}_return_long"] == yards
     team, allowed = f"{kind}_return_tds", "kickoff_return_tds_allowed" if kind == "kick" else "punt_return_tds_allowed"
     assert sum(r[team] for r in box["st_team"]) == sum(r[allowed] for r in box["st_team"]) == 1
+
+
+def test_a_touchdown_by_the_kicking_team_is_not_the_returners():
+    """2010 GB @ DAL: McCann fumbles the kickoff return and Green Bay's Collins takes it in for 26 yards."""
+    plays, _ = _process(301107009, "era_play_order/summary_301107009_trimmed.json.gz")
+    box = create_usage_box(plays, league="nfl")
+    assert [r["kick_returns"] > 0 for r in box["st_returners"] if r["player_name"] == "B.McCann"] == [True]
+    assert sum(r["kick_return_tds"] for r in box["st_returners"]) == 0
+    assert sum(r["kick_return_tds"] + r["kickoff_return_tds_allowed"] for r in box["st_team"]) == 0
+
+
+def test_a_blocked_extra_point_does_not_block_the_punt():
+    """2016 DET (400874641) reads "Andre Roberts 55 Yrd Punt Return M.Prater extra point is Blocked (S.Marks)"; that
+    game is not a fixture, so its try is put on Landry's return."""
+    path = FIX / "era_play_order" / "summary_400791544_trimmed.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        raw = fh.read()
+    blocked = raw.replace(
+        "A.Franks extra point is GOOD, Center-J.Denney", "A.Franks extra point is Blocked (S.Marks), Center-J.Denney"
+    )
+    assert blocked != raw
+    proc = mod.NFLPlayProcess(gameId=400791544, join_participants=False)
+    proc.espn_nfl_pbp(summary=json.loads(blocked))
+    proc.run_processing_pipeline()
+    landry = proc.plays_frame.filter(pl.col("text").str.contains("Yrd Punt Return"))
+    assert landry["punt_blocked"].to_list() == [False] and landry["yds_punt_return"].to_list() == [69]

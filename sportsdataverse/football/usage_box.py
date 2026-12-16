@@ -822,6 +822,14 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         fg_kick_team=pl.coalesce(pl.col("s_fg_team"), pl.col("s_pos_team")),
         kick_epa=-pl.col("s_EPA"),
         punt_landing=(pl.col("s_start.yardsToEndzone") - pl.col("s_yds_punted")),
+        # the returner's side scored: the NFL text's uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" is the kicking
+        # team taking his fumble or muff in, and a lowercase "recovers" his own team's
+        return_td=pl.col("s_touchdown")
+        & (
+            ~pl.col("text").str.contains(r"RECOVERED by [A-Z]{2,3}-").fill_null(False)
+            if "text" in plays.columns
+            else pl.lit(True)
+        ),
         kick_returned=(
             pl.col("s_kickoff_play")
             & ~pl.col("s_kickoff_tb")
@@ -948,7 +956,7 @@ def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
             kickoff_out_of_bounds=pl.col("s_kickoff_oob").sum(),
             kickoff_returns_allowed=pl.col("kick_returned").sum(),
             kickoff_return_yards_allowed=pl.col("s_yds_kickoff_return").filter(pl.col("kick_returned")).sum(),
-            kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("s_touchdown")).sum(),
+            kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("return_td")).sum(),
             kickoff_epa=pl.col("kick_epa").sum(),
         )
     )
@@ -1033,7 +1041,7 @@ def _st_punter_rows(st: pl.DataFrame) -> pl.DataFrame:
             punt_blocked=pl.col("s_punt_blocked").sum(),
             punt_returns_allowed=pl.col("punt_returned").sum(),
             punt_return_yards_allowed=pl.col("s_yds_punt_return").filter(pl.col("punt_returned")).sum(),
-            punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("s_touchdown")).sum(),
+            punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("return_td")).sum(),
             punt_epa=pl.col("s_EPA").sum(),
         )
     )
@@ -1073,7 +1081,7 @@ def _st_returner_rows(st: pl.DataFrame) -> pl.DataFrame:
             kick_returns=pl.len(),
             kick_return_yards=pl.col("s_yds_kickoff_return").sum(),
             kick_return_long=pl.col("s_yds_kickoff_return").max(),
-            kick_return_tds=pl.col("s_touchdown").sum(),
+            kick_return_tds=pl.col("return_td").sum(),
             kick_return_epa=pl.col("s_EPA").sum(),  # pos_team is the return team on a kickoff
         )
     )
@@ -1086,7 +1094,7 @@ def _st_returner_rows(st: pl.DataFrame) -> pl.DataFrame:
             punt_returns=pl.len(),
             punt_return_yards=pl.col("s_yds_punt_return").sum(),
             punt_return_long=pl.col("s_yds_punt_return").max(),
-            punt_return_tds=pl.col("s_touchdown").sum(),
+            punt_return_tds=pl.col("return_td").sum(),
             punt_return_epa=-pl.col("s_EPA").sum(),  # pos_team is the punting team on a punt
         )
     )
@@ -1144,7 +1152,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         kickoff_touchbacks=pl.col("s_kickoff_tb").sum(),
         kickoff_returns_allowed=pl.col("kick_returned").sum(),
         kickoff_return_yards_allowed=pl.col("s_yds_kickoff_return").filter(pl.col("kick_returned")).sum(),
-        kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("s_touchdown")).sum(),
+        kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("return_td")).sum(),
         kickoff_epa=pl.col("kick_epa").sum(),
     )
     kret = (
@@ -1153,7 +1161,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         .agg(
             kick_returns=pl.len(),
             kick_return_yards=pl.col("s_yds_kickoff_return").sum(),
-            kick_return_tds=pl.col("s_touchdown").sum(),
+            kick_return_tds=pl.col("return_td").sum(),
             kick_return_epa=pl.col("s_EPA").sum(),
         )
     )
@@ -1165,7 +1173,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         punts_blocked=pl.col("s_punt_blocked").sum(),
         punt_returns_allowed=pl.col("punt_returned").sum(),
         punt_return_yards_allowed=pl.col("s_yds_punt_return").filter(pl.col("punt_returned")).sum(),
-        punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("s_touchdown")).sum(),
+        punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("return_td")).sum(),
         punt_epa=pl.col("s_EPA").sum(),
     )
     pret = (
@@ -1174,7 +1182,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         .agg(
             punt_returns=pl.len(),
             punt_return_yards=pl.col("s_yds_punt_return").sum(),
-            punt_return_tds=pl.col("s_touchdown").sum(),
+            punt_return_tds=pl.col("return_td").sum(),
             punt_return_epa=-pl.col("s_EPA").sum(),
         )
     )
