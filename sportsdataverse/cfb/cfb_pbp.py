@@ -3770,33 +3770,46 @@ _RETURN_LOSS_RE = (
 )
 
 
-def _unmirror_kick_landings(play_df: pl.DataFrame) -> pl.DataFrame:
+def _next_start_if_receivers() -> pl.Expr:
+    """Where the receiving team snaps next, as its yards to the end zone; null when the next play is not its snap."""
+    return pl.when(
+        (_next_real_play("start.pos_team.id") == pl.col("end.pos_team.id"))
+        & (_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE) == False)  # noqa: E712
+    ).then(_next_real_play("start.yardsToEndzone").cast(pl.Int64))
+
+
+def _unmirror_kick_landings(play_df: pl.DataFrame, next_start: pl.Expr | None = None) -> pl.DataFrame:
     """Re-read the kicks whose stated lengths put the landing on the wrong side of the field.
 
     ESPN states a spot as a team and a yard line. Where its feed filed the landing on the wrong side, the
     lengths were computed from the mirrored spot and run backward: "Jason Robbins kickoff for a loss of 34 yards
     returned by Brian Allbroooks for a loss of 79 yards to the Temp 20" (252600218) is a kick from the 35 to the
-    Temple 1 and a 19-yard return; "Mark Vassett punt for a loss of 2 yards , Billy Kemp IV returns for a loss of
-    39 yards to the Virg 34" (401282653) is a 44-yard punt and a 7-yard return. The landing is ``100 - (start +
-    kick loss)`` on the receiver's side. A row is re-read only when its own spots prove it:
+    Temple 1. The landing is ``100 - (start + kick loss)`` on the receiver's side, and it is taken only when the
+    row's lengths add up that way:
 
-    * the stated return loss, run from the mirrored landing, ends on ``end.yardsToEndzone`` or the stated spot;
+    * the stated return loss, run from the filed landing, ends on ``end.yardsToEndzone`` or the stated spot;
     * the kick is a touchback and the stated loss runs all the way back to the kicker's goal line ("punt for a
       loss of 48 yards for a touchback" from the 52, 400869127);
     * a kickoff's gain, run from the true landing, ends on ``end.yardsToEndzone``;
     * the kickoff states no length and the catch would be behind the kicking spot ("Jamari Gilbert return for a
-      loss of 87 yards to the InWrd 13", 400945248: caught on the goal line, a 13-yard return).
+      loss of 87 yards to the InWrd 13", 400945248: caught on the goal line).
 
-    A kickoff that starts past midfield is filed on the wrong side too, and its stated loss is the length
-    (252602572). A punt's start is not knowable from the row -- 272862050's is the punter's own 39, 312530238's
-    the opponent's 45 -- so that length is null. A kickoff never loses yards, so a loss no reading supports is no
-    length either (262660248: "a loss of 102 yards returned ... for a loss of 134 yards" lands off the field).
-    Every other stated loss stands: a shanked punt is real ("punt for a loss of 1 yard punt
+    The lengths do not say which side the return ended on: both sides add up. The receiver's next snap does.
+    Temple's is at its own 20, so that return is 19 yards; Clemson's after "a loss of 20 yards to the Clem 25"
+    (252530120) is at its own 25, so that one is 20. With no such snap (a score, a lost fumble, a penalty between)
+    the return is null.
+
+    A kickoff that starts past midfield is filed on the wrong side too, and its stated loss is the length (one
+    over 75 yards is null). A punt's start is not knowable from the row -- 272862050's is the punter's own 39,
+    312530238's the opponent's 45 -- so that length is null. A kickoff never loses yards, so a loss no reading
+    supports is no length either (262660248: "a loss of 102 yards returned ... for a loss of 134 yards" lands off
+    the field). Every other stated loss stands: a shanked punt is real ("punt for a loss of 1 yard punt
     out-of-bounds at the KentS 17", 263012309: Ohio's touchdown run from there was 17 yards).
 
     Args:
         play_df: one game's plays after the yardage step, carrying ``text``, the kick flags, the kick and return
             yardages with their ``_source`` columns, and the start and end ``yardsToEndzone``.
+        next_start: the receiver's next start, when the rows are not a whole game (tests, the cfbfastR oracle).
 
     Returns:
         pl.DataFrame: the same rows; a re-read kick length or punt return is marked ``"derived"``.
@@ -3820,21 +3833,21 @@ def _unmirror_kick_landings(play_df: pl.DataFrame) -> pl.DataFrame:
     )
     kick_loss = pl.when(behind).then(own_end + return_loss - start).otherwise(kick_loss)
     landing = 100 - start - kick_loss
-    end_line = pl.coalesce(
-        pl.when(line == start + kick_loss - return_loss).then(line) for line in (own_end, spot, 100 - spot)
-    )
+    filed_end = start + kick_loss - return_loss
+    two_sided = pl.any_horizontal((line == filed_end).fill_null(False) for line in (own_end, spot, 100 - spot))
     touchback = pl.when(kickoff).then(pl.col("kickoff_tb")).otherwise(pl.col("punt_tb")) == True  # noqa: E712
     gain_fits = kickoff & (own_end - pl.col("yds_kickoff_return") == landing)
-    proven = (
-        pl.when(end_line.is_not_null()).then(landing >= -10).otherwise((touchback & (landing == 0)) | gain_fits)
-    ).fill_null(False)
+    proven = (pl.when(two_sided).then(landing >= -10).otherwise((touchback & (landing == 0)) | gain_fits)).fill_null(
+        False
+    )
     length = pl.when(proven & (start >= 50)).then(start - landing).when(proven & kickoff).then(kick_loss)
     length = pl.when(length.is_between(0, pl.when(kickoff).then(75).otherwise(80))).then(length)
-    back = pl.when(proven).then(end_line - landing)
+
+    next_line = 100 - (_next_start_if_receivers() if next_start is None else next_start)
+    back = pl.when(proven & ((next_line == filed_end) | (next_line == 100 - filed_end))).then(next_line - landing)
     # a punt is re-read only when proven; a kickoff's stated loss is never a length
     new_kickoff = kickoff & kick_loss.is_not_null()
     new_punt = punt & kick_loss.is_not_null() & proven
-    new_return = end_line.is_not_null()
 
     def _set(col: str, changed: pl.Expr, value: pl.Expr) -> list[pl.Expr]:
         out = [pl.when(changed).then(value).otherwise(pl.col(col)).cast(pl.Int32).alias(col)]
@@ -3846,9 +3859,9 @@ def _unmirror_kick_landings(play_df: pl.DataFrame) -> pl.DataFrame:
 
     return play_df.with_columns(
         *_set("yds_kickoff", new_kickoff, length),
-        *_set("yds_kickoff_return", kickoff & new_return, back),
+        *_set("yds_kickoff_return", kickoff & two_sided, back),
         *_set("yds_punted", new_punt, length),
-        *_set("yds_punt_return", new_punt & new_return, back),
+        *_set("yds_punt_return", new_punt & two_sided, back),
     )
 
 

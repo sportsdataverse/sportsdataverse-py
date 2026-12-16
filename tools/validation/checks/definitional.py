@@ -133,7 +133,9 @@ def _ends_elsewhere(spot: pl.Expr, col: str) -> pl.Expr:
     """A return loss that ends neither at the play's end nor at the stated spot, on either side of the field.
 
     "Jalen Moss returns for a loss of 16 yards to the FRES 42" from the 43 (401643765) states two lengths. A
-    penalty, a fumble or a lateral moves the end, so those rows are not held to it.
+    penalty, a fumble or a lateral moves both the end and the spot the feed states (holding those rows to the
+    stated spot fails about 420 ordinary short punt-return losses), so they are not checked. Two impossible ones
+    pass for that: 400945288's -46 and 400869177's -42, each filed as ending within seven yards of the catch.
     """
     end = spot + _c(col)
     stated = _c("text").str.extract(r"(?i)\breturn.*? to the [^\d,]*(\d+)", 1).cast(pl.Int64)

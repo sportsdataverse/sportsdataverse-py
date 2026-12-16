@@ -2,7 +2,8 @@
 
 ``kick_rows.parquet`` holds 643 rows of the ``espn_cfb_pbp`` release (2004-26, read 2026-12-15): every punt and
 kickoff whose text or yardage states a loss on the kick, every kickoff return for a loss and every punt return
-that lost 15 yards or more. The six summaries are ``trimmed`` captures (fixtures/README.md).
+that lost 15 yards or more, with where the receiver snaps next (``next_start``). The eight summaries are
+``trimmed`` captures (fixtures/README.md).
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultO
 @functools.cache
 def _kicks() -> tuple[pl.DataFrame, pl.DataFrame]:
     rows = pl.read_parquet(FIX / "kick_rows.parquet")
-    return rows, _unmirror_kick_landings(rows)
+    return rows, _unmirror_kick_landings(rows, pl.col("next_start"))
 
 
 @functools.cache
@@ -50,6 +51,9 @@ def _violations(df: pl.DataFrame, rule: str) -> int:
     [
         ("Jason Robbins kickoff for a loss of 34 yards", 64, 19),  # to the Temple 1, back to the Temple 20
         ("Jamari Gilbert return for a loss of 87 yards to the InWrd 13", 65, 13),  # no length stated
+        ("Terrell Allen for a loss of 7 yards to the SFla 14", 58, 7),  # Pitt's ball at its own 14 next
+        ("Parrott for a loss of 12 yards", 57, 72),  # Missouri's 20, the kicking side's ball next
+        ("Dorien Bryant for a loss of 75 yards to the Prdue 23", 63, None),  # snapped at the 22: no witness
         ("returned by - 34 for a loss of 15 yards to the Troy 21", 64, 73),  # a returner named by jersey
         ("Garrett Lefevre kickoff for a loss of 102 yards", None, None),  # no landing on the field fits
         # filed as kicked from the opponent's 15 (401114342), so a catch behind the spot proves nothing
@@ -68,8 +72,8 @@ def test_kickoff_for_a_loss(text: str, kick: int | None, back: int | None) -> No
         ("Billy Kemp IV returns for a loss of 39 yards to the Virg 34", 44, 7),
         ("returned by Vernell Brown for a loss of 24 yards to the MiSt 42", 52, 40),
         ("Kenneth Olugbode punt for a loss of 48 yards for a touchback", 52, 20),
-        ("Alex Nance punt for a loss of 46 yards", None, 42),  # the punter's own 39, filed as the opponent's
-        ("Austin Monahan punt for a loss of 35 yards", None, 50),  # the opponent's 45
+        ("Alex Nance punt for a loss of 46 yards", None, None),  # the punter's own 39, filed as the opponent's
+        ("Austin Monahan punt for a loss of 35 yards", None, None),  # the opponent's 45; no snap of the receiver's next
         ("Jake Kilroy punt for a loss of 1 yard punt out-of-bounds at the KentS 17", -1, 0),  # a shank is real
         ("Keegan Peterson punt for a loss of 38 yards", -38, 0),
         ("returned by Javier Arenas for a loss of 54 yards to the Alab 21", 3, -54),  # ambiguous: untouched
@@ -80,18 +84,16 @@ def test_punt_for_a_loss(text: str, kick: int | None, back: int) -> None:
     assert (row["yds_punted"], row["yds_punt_return"]) == (kick, back)
 
 
-def test_every_reread_return_ends_on_its_spot() -> None:
-    """Start, kick and return add up to the end on every re-read kickoff, and no other return moves."""
+def test_every_reread_return_ends_where_the_receiver_snaps() -> None:
+    """The lengths add up on both sides of the field; the next snap says which, and without one there is no return."""
     before, after = _kicks()
     moved = ~before["yds_kickoff_return"].eq_missing(after["yds_kickoff_return"])
-    assert moved.sum() == 60
-    rows = after.filter(moved & after["yds_kickoff"].is_not_null() & (after["start.yardsToEndzone"] >= 50))
-    ends = (rows["start.yardsToEndzone"] - rows["yds_kickoff"] + rows["yds_kickoff_return"]).to_list()
-    own = (100 - rows["end.yardsToEndzone"]).to_list()
-    spot = rows["text"].str.extract(r"for a loss of \d+ yards? to the [^\d,]*(\d+)|yards to \D*(\d+)\.", 1).to_list()
-    # end.yardsToEndzone is wrong where the stated spot is right (272510145: "to the Miss 32", filed at the 99)
-    assert all(e == o or str(e) == s or str(100 - e) == s for e, o, s in zip(ends, own, spot, strict=True))
-    assert after.filter(moved)["yds_kickoff_return"].drop_nulls().min() >= 0
+    assert (moved.sum(), after.filter(moved)["yds_kickoff_return"].null_count()) == (60, 23)
+    rows = after.filter(moved & after["yds_kickoff_return"].is_not_null())
+    known = rows.filter(pl.col("yds_kickoff").is_not_null())
+    ends = known["start.yardsToEndzone"] - known["yds_kickoff"] + known["yds_kickoff_return"]
+    assert known.height == 36 and (ends == 100 - known["next_start"]).all()
+    assert rows["yds_kickoff_return"].min() >= 0
 
 
 def test_pipeline_rereads_kicks_and_reads_the_returns_own_loss() -> None:
@@ -128,6 +130,11 @@ def test_fumble_loss_rule_and_fixed_bounds() -> None:
     assert _violations(rows, "yds_fumble_return_range") == 1
     # the bounds need no other column
     assert next(r for r in definitional.RULES["cfb_pbp"] if r.name == "yds_punted_range").columns == ("yds_punted",)
+
+
+def test_a_twenty_character_name_keeps_its_loss() -> None:
+    """252532305: "returned by Jerome Touchstone for a loss of 3 yards" was null, its name longer than the window."""
+    assert _one(_plays(252532305), "returned by Jerome Touchstone for a loss of 3 yards")["yds_punt_return"] == -3
 
 
 @pytest.mark.parametrize(
@@ -167,6 +174,11 @@ def test_pick_typed_passing_touchdown() -> None:
     )
     assert row["yds_int_return"] == 24
     assert row["EPA"] < -5
+
+
+def test_pick_typed_passing_touchdown_that_scored_nothing() -> None:
+    row = _one(_plays(252460228), "Reggie McNeal pass intercepted by Sergio Gilliam")
+    assert (row["type.text"], row["int_td"], row["pass_td"]) == ("Interception Return", False, False)
 
 
 def test_grounding_typed_sack_is_no_attempt() -> None:
