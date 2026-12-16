@@ -11,18 +11,19 @@ FLOORS are the **observed full-season Pearson**, rounded down with margin --
 NOT the design targets (which need Savant's proprietary tracking data this
 public per-pitch feed lacks). Observed values from
 ``tools/models/mlb_fullseason/measure_deferred_gates.py`` on the 2024 season
-(710,878 pitches):
+(710,632 pitches):
 
-    OAA               Pearson 0.605  (n=272)  -> floor 0.55
-    FRAMING           Pearson 0.468  (n=44)   -> floor 0.40
-    CATCHER_THROWING  Pearson 0.073  (n=52)   -> floor 0.03
+    OAA               Pearson 0.607  (n=272)  -> floor 0.55
+    FRAMING           Pearson 0.884  (n=58)   -> floor 0.80
+    CATCHER_THROWING  Pearson 0.476  (n=66)   -> floor 0.40
 
-The framing/OAA ceilings are feature-capped: the public feed has no pitch
-movement / release / receiving (framing) nor fielder start coordinates (OAA).
-Catcher-throwing is data-capped: only ~401 of ~1773 real SB/CS attempts are
-narrated in the ``des`` text this feed exposes (``events`` carries none), so
-per-catcher samples are thin -- the model's pop-time self-cancellation bug is
-fixed (it read ~-0.01 before), leaving a small but clearly positive signal.
+Until 2026-12-15 the framing and throwing floors were 0.40 and 0.03: their
+"2024" leaderboard fixtures held partial 2026 data (see the fixtures README),
+which read 0.463 (n=44) and 0.073 (n=52) on the same pitches.
+
+OAA lacks fielder start coordinates. Catcher throwing sees only ~401 of ~1773
+real SB/CS attempts: the ones narrated in the ``des`` text this feed exposes
+(``events`` carries none).
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ def test_fielding_models_full_season_concurrent_validity_live() -> None:
     j = oaa.join(sav_oaa.select("fielder_id", "outs_above_average"), on="fielder_id", how="inner")
     assert j.height >= 200, f"OAA join too sparse: {j.height}"
     r_oaa = pearson_corr(j["oaa"].to_numpy(), j["outs_above_average"].to_numpy())
-    assert r_oaa >= 0.55, f"OAA full-season corr {r_oaa:.3f} < 0.55 (observed 0.605)"
+    assert r_oaa >= 0.55, f"OAA full-season corr {r_oaa:.3f} < 0.55 (observed 0.607)"
 
     # -- FRAMING: smooth logistic + shadow zone vs Savant rv_tot --------------
     framing = mlb_catcher_framing(pitches).filter(pl.col("takes") >= 500)
@@ -69,7 +70,7 @@ def test_fielding_models_full_season_concurrent_validity_live() -> None:
     jf = framing.join(sav_fr.select("catcher_id", "rv_tot"), on="catcher_id", how="inner")
     assert jf.height >= 30, f"framing join too sparse: {jf.height}"
     r_fr = pearson_corr(jf["framing_runs"].to_numpy(), jf["rv_tot"].to_numpy())
-    assert r_fr >= 0.40, f"framing full-season corr {r_fr:.3f} < 0.40 (observed 0.468)"
+    assert r_fr >= 0.80, f"framing full-season corr {r_fr:.3f} < 0.80 (observed 0.884)"
 
     # -- CATCHER_THROWING: caught-stealing above per-base baseline ------------
     sb_attempts = sb_attempts_from_pitches(pitches)
@@ -80,5 +81,4 @@ def test_fielding_models_full_season_concurrent_validity_live() -> None:
     jt = throwing.join(sav_th.select("catcher_id", "catcher_stealing_runs"), on="catcher_id", how="inner")
     assert jt.height >= 30, f"throwing join too sparse: {jt.height}"
     r_th = pearson_corr(jt["throwing_runs"].to_numpy(), jt["catcher_stealing_runs"].to_numpy())
-    # Data-capped (see module docstring); the bug fix moved this from ~-0.01 to clearly positive.
-    assert r_th >= 0.03, f"catcher-throwing full-season corr {r_th:.3f} < 0.03 (observed 0.073)"
+    assert r_th >= 0.40, f"catcher-throwing full-season corr {r_th:.3f} < 0.40 (observed 0.476)"

@@ -33,6 +33,45 @@ from sportsdataverse.dl_utils import download
 #: ``const data=[...]`` script blob); from any other endpoint a page is an error or challenge page.
 _HTML_PAGES = ("/leaderboard/fielding-run-value", "/leaderboard/statcast-park-factors")
 
+_RANGE = ("season_start", "season_end")
+_CAMEL_RANGE = ("seasonStart", "seasonEnd")
+#: Boards that do not read the wrappers' ``year`` / ``type`` but the names given here. Savant ignores
+#: a name it does not know and answers the CURRENT season (or its default group) with a 200, so the
+#: mismatch is silent. Measured 2026-12-15 against each board's page and its CSV, one file per season.
+_QUERY_NAMES: dict[str, dict[str, tuple]] = {
+    "/leaderboard/baserunning": {"year": _RANGE},
+    "/leaderboard/baserunning-run-value": {"year": _RANGE},
+    "/leaderboard/basestealing-run-value": {"year": _RANGE},
+    "/leaderboard/catcher-blocking": {"year": _RANGE},
+    "/leaderboard/catcher-throwing": {"year": _RANGE},
+    "/leaderboard/pitch-tempo": {"year": _RANGE},
+    "/leaderboard/pitcher-running-game": {"year": _RANGE},
+    "/leaderboard/bat-tracking": {"year": _CAMEL_RANGE},
+    "/leaderboard/bat-tracking/swing-path-attack-angle": {"year": _CAMEL_RANGE},
+    "/leaderboard/catcher-framing": {"year": _CAMEL_RANGE},
+    "/leaderboard/catcher-stance": {"year": _CAMEL_RANGE},
+    "/leaderboard/fielding-run-value": {"year": _CAMEL_RANGE},
+    "/leaderboard/bat-tracking/swing-timing-miss-distance": {"year": ("season[]",)},
+    "/leaderboard/pitch-timer-infractions": {"year": ("season",)},
+    "/leaderboard/pitcher-arm-angles": {"year": ("season",)},
+    "/leaderboard/home-runs": {"type": ("player_type",)},
+    "/leaderboard/statcast-year-to-year": {"type": ("group",)},
+    "/leaderboard/swing-take": {"type": ("group",)},
+}
+
+
+def _savant_params(path: str, params: dict[str, Any]) -> dict[str, Any]:
+    """``params`` under the names the board at ``path`` reads; a name the caller sent itself wins."""
+    out = dict(params)
+    for ours, theirs in _QUERY_NAMES.get(path, {}).items():
+        if ours in out:
+            value = out.pop(ours)
+            if isinstance(value, (list, tuple, range)):
+                raise ValueError(f"{path} takes one {ours} per call, got {value!r}")
+            for name in theirs:
+                out.setdefault(name, value)
+    return out
+
 
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, str]:
     """GET ``url`` and return JSON (``dict``) or raw text (``str``).
@@ -40,7 +79,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
     Content-type drives the shape: ``application/json`` is parsed to a ``dict``;
     anything else (``text/csv``, ``application/download`` for the search export,
     ``text/html`` for embedded-JSON leaderboards) is returned as the raw response
-    text. ``None`` params are stripped.
+    text. ``None`` params are stripped, and ``year`` / ``type`` are sent under the names the
+    board reads (see ``_QUERY_NAMES``).
 
     Args:
         url: fully-qualified endpoint URL.
@@ -52,13 +92,14 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
 
     Raises:
         NoDataError: Savant answered 404.
-        ValueError: Savant answered 400 / 422 -- the request is wrong.
+        ValueError: Savant answered 400 / 422 -- the request is wrong -- or several seasons were
+            asked of a board that takes one (before any request).
         AssetFetchError: any other non-2xx or a connection failure after retries, or
             an empty 200, a JSON-labeled body that does not decode, or an HTML page
             from an endpoint other than the two HTML leaderboards -- its error page is
             not data.
     """
-    clean = {k: v for k, v in (params or {}).items() if v is not None}
+    clean = _savant_params(urlsplit(url).path.rstrip("/"), {k: v for k, v in (params or {}).items() if v is not None})
     with _transport_errors(url):
         resp = download(url=url, params=clean, **kwargs)
     _check_response(resp, url)

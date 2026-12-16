@@ -28,7 +28,7 @@ toc_max_heading_level: 2
 | [mlb_statcast_leaderboard_pitch_arsenal_stats](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_pitch_arsenal_stats) | GET /leaderboard/pitch-arsenal-stats — per-pitch-type outcome stats leaderboard. |
 | [mlb_statcast_leaderboard_pitch_movement](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_pitch_movement) | GET /leaderboard/pitch-movement — pitch-movement leaderboard. |
 | [mlb_statcast_leaderboard_pitch_tempo](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_pitch_tempo) | GET /leaderboard/pitch-tempo — pitch-tempo leaderboard. |
-| [mlb_statcast_leaderboard_active_spin](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_active_spin) | GET /leaderboard/active-spin — active-spin leaderboard. |
+| [mlb_statcast_leaderboard_active_spin](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_active_spin) | GET /leaderboard/active-spin — active-spin leaderboard. A bare year is Savant's spin-based method (2020 on); year='2018_observed' picks the observed one. |
 | [mlb_statcast_leaderboard_spin_direction](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_spin_direction) | GET /leaderboard/spin-direction-pitches — spin-direction (per-pitch) leaderboard. |
 | [mlb_statcast_leaderboard_arm_angles](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_arm_angles) | GET /leaderboard/pitcher-arm-angles — pitcher arm-angle leaderboard. |
 | [mlb_statcast_leaderboard_pitcher_running_game](mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_pitcher_running_game) | GET /leaderboard/pitcher-running-game — pitcher running-game (holding runners) leaderboard. |
