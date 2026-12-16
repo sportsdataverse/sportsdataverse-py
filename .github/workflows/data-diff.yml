@@ -18,6 +18,9 @@ on:
       - "tools/codegen/*.py"
       - "tools/codegen/native_fixture_map.yaml"
       - ".github/workflows/data-diff.yml"
+  # TEMPORARY (lane H B2 measurement): one push run registers the workflow so it can be dispatched.
+  push:
+    branches: [feat/lane-h-b2-data-diff]
   workflow_dispatch:
     inputs:
       base:
