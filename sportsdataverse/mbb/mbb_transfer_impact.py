@@ -9,7 +9,8 @@ Where it differs from football:
 
 * **Moves come from the box score, not rosters.** The basketball roster releases under-report moves
   (see :func:`~sportsdataverse.mbb.mbb_transfer_projection.mbb_transfer_projection`), so a season is
-  one a player has box-score minutes in. A transfer who never plays for his new team is not a move.
+  one a player has box-score minutes in, and his team that season is the one he played most for. A
+  transfer who never plays for his new team is not a move.
 * **The previous season need not be last season.** Until 2021 most transfers sat out a year, so the
   lookup goes back over up to three missed seasons to the last one he played in Division I.
 * **A first season is never a move.** A player with no earlier Division I season in the window can be
@@ -44,6 +45,19 @@ _MAX_GAP = 3
 #: Seasons of history behind each target's fit (the football window).
 _TRAIN_SEASONS = 5
 _FEATURES = ["prior_adj_em", "net_transfer_talent"]
+#: Old ESPN team id -> current one, where the id changed and the program did not: LIU's women in
+#: 2019-20. The only such case among Division I teams, men 2006-2027 and women 2017-2027.
+_TEAM_ALIASES: dict[str, dict[str, str]] = {"mens": {}, "womens": {"2341": "112358"}}
+#: (player_id, team_id) rows of a second person filed under another player's id, proved by full
+#: schedules for two teams on overlapping dates. None of the three changed Division I teams himself.
+_NAMESAKES: dict[str, list[tuple[str, str]]] = {
+    "mens": [
+        ("4067017", "2579"),  # A.J. Lawson of South Carolina, 2019-2021 (the id's other is North Texas, McNeese)
+        ("66768", "2655"),  # a Tulane player, 2014-2018, under Omer Yurtseven's id
+        ("23570", "2029"),  # Larry Williams of Arkansas-Pine Bluff, 2006-2008 (the id's other is Auburn)
+    ],
+    "womens": [],
+}
 
 _MOVES_SCHEMA: dict[str, pl.PolarsDataType] = {
     "season": pl.Int64,
@@ -100,21 +114,38 @@ def _season_list(seasons: int | list[int], league: str) -> list[int]:
     return out
 
 
+def _current_team_ids(frame: pl.DataFrame, league: str) -> pl.DataFrame:
+    """``frame`` with each :data:`_TEAM_ALIASES` id replaced by the program's current one."""
+    return frame.with_columns(pl.col("team_id").replace(_TEAM_ALIASES[league]))
+
+
 def _player_seasons(seasons: list[int], league: str) -> pl.DataFrame:
-    """One row per Division I (season, team_id, player_id) with minutes, and its ``talent_points``."""
+    """One row per (season, player_id) with Division I minutes: his main team and ``talent_points``.
+
+    His team is the one he played most for. ESPN files a few box scores under the wrong team (the
+    women's Drake-DePaul game of 2021-03-20 has 21 players on both sides), and one game must not make
+    a move.
+    A real mid-season transfer moves in whichever season the new team first has most of his minutes.
+    """
     keys = ["season", "team_id"]
-    value = _load_player_value(seasons, league).filter(pl.col("min") > 0)
-    d1 = _conferences(seasons, league).select(keys).unique()
+    value = _current_team_ids(_load_player_value(seasons, league).filter(pl.col("min") > 0), league)
+    d1 = _current_team_ids(_conferences(seasons, league).select(keys), league).unique()
     assert value.schema["team_id"] == d1.schema["team_id"] == value.schema["player_id"] == pl.Utf8
     replacement = REPLACEMENT_LEVEL[get_player_value_constants(league).bundle_prefix]
     share = 5.0 * pl.col("min") / pl.col("min").sum().over(keys)
-    return value.join(d1, on=keys, how="semi").select(
+    rows = value.join(d1, on=keys, how="semi").select(
         *keys,
         "player_id",
         "player",
         "min",
         "box_bpm",
         ((pl.col("box_bpm") - replacement) * share).alias("talent_points"),
+    )
+    namesakes = pl.DataFrame(_NAMESAKES[league], schema={"player_id": pl.Utf8, "team_id": pl.Utf8}, orient="row")
+    return (
+        rows.join(namesakes, on=["player_id", "team_id"], how="anti")  # after the share: they did play
+        .sort("min", "team_id", descending=[True, False])
+        .unique(["season", "player_id"], keep="first", maintain_order=True)
     )
 
 
@@ -130,16 +161,7 @@ def _moves(played: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
     moved = (
         transfer_cohort(played, max_gap=_MAX_GAP)
         .filter(pl.col("to_season").is_in(seasons))
-        # a player who changed teams during his previous season and stayed put has not moved again
-        .join(
-            prior.select("player_id", "from_season", pl.col("from_team_id").alias("to_team_id")),
-            on=["player_id", "from_season", "to_team_id"],
-            how="anti",
-        )
         .join(prior, on=["player_id", "from_season", "from_team_id"], how="inner", validate="m:1")
-        # two teams in the previous season: he left the one he played most for
-        .sort("min", "from_team_id", descending=[True, False])
-        .unique(["player_id", "to_season", "to_team_id"], keep="first", maintain_order=True)
         .rename(
             {
                 "to_season": "season",
@@ -152,11 +174,9 @@ def _moves(played: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
     )
     incoming = moved.with_columns(pl.col("to_team_id").alias("team_id"), pl.lit("in").alias("direction"))
     outgoing = moved.with_columns(pl.col("prior_team_id").alias("team_id"), pl.lit("out").alias("direction"))
-    # a player on two teams in the season is two "in" moves but one "out" (identical rows)
     return (
         pl.concat([incoming, outgoing])
         .select([pl.col(c).cast(t) for c, t in _MOVES_SCHEMA.items()])
-        .unique(maintain_order=True)
         .sort("season", "team_id", "direction", "player_id")
     )
 
@@ -172,6 +192,9 @@ def mbb_transfer_moves(
     Division I again. A player with no Division I season in that window is not a move: he may be a
     freshman, a junior-college, Division II or overseas signing, or a gap in the data, and the box
     score cannot tell which.
+
+    A player with minutes for two teams in one season belongs to the one he played more for, so a
+    mid-season transfer moves once. LIU's women carry their current team id, 112358, in every season.
 
     Args:
         seasons: Destination season(s), named by the year they end (``2026`` is 2025-26). Men's
@@ -246,7 +269,7 @@ def _net_transfer_talent(seasons: list[int], league: str) -> pl.DataFrame:
 
 def _team_strength(seasons: list[int], league: str) -> pl.DataFrame:
     """Per (season, team_id) with 10+ games: ``adj_em`` minus that season's mean over those teams."""
-    rated = _load_ratings(seasons, league).filter(_D1)
+    rated = _current_team_ids(_load_ratings(seasons, league), league).filter(_D1)
     return rated.select("season", "team_id", pl.col("adj_em") - pl.col("adj_em").mean().over("season"))
 
 
@@ -293,21 +316,26 @@ def mbb_transfer_impact(
     who has played for whom: an in-season call counts only the transfers who have appeared so far.
 
     Out of sample the transfer term helps, modestly. Mean absolute error in points per 100 possessions
-    (``tools/models/cbb_transfer_impact/evaluate.py``, 95% intervals resample whole seasons):
+    (``tools/models/cbb_transfer_impact/evaluate.py``; 95% t intervals on the season means):
 
-    ================== ========= ============== ===== ==============================
-    Targets            No change Mean reversion Model Model minus mean reversion
-    ================== ========= ============== ===== ==============================
-    Men 2012-2026      6.23      6.02           5.86  -0.16 [-0.26, -0.08]
-    Men 2022-2026      6.48      6.31           5.98  -0.33 [-0.53, -0.18]
-    Women 2021-2026    7.59      7.54           7.29  -0.26 [-0.38, -0.11]
-    ================== ========= ============== ===== ==============================
+    ================== ======= ========= ============== ===== ==============================
+    Targets            Seasons No change Mean reversion Model Model minus mean reversion
+    ================== ======= ========= ============== ===== ==============================
+    Men 2012-2026      15      6.23      6.02           5.86  -0.16 [-0.26, -0.05]
+    Men 2022-2026      5       6.48      6.31           5.98  -0.33 [-0.62, -0.04]
+    Women 2021-2026    6       7.59      7.54           7.29  -0.26 [-0.45, -0.06]
+    ================== ======= ========= ============== ===== ==============================
+
+    Only the 15-season row is firm. The other two rest on five and six seasons, and an exact sign-flip
+    test over those seasons gives p = 0.06 for each. How many transfers came in adds nothing once
+    ``net_transfer_talent`` is in the fit.
 
     The correlation with the realized change is about 0.35, so most of a team's change comes from
     elsewhere (freshmen, development, injuries, graduation). Read it as an association, not as what a
     transfer class caused. The box BPM weights were fitted on 2025-2026, later than most of these
-    targets; with every player given his team's average value instead, which needs no weights, the
-    gain over mean reversion is smaller (men -0.11 [-0.19, -0.04], women -0.18 [-0.27, -0.08]).
+    targets. With every player given his team's average value instead, the gain over mean reversion is
+    smaller: men -0.11, women -0.18. That check still uses the fitted replacement levels (2014-2019
+    for men, 2017-2021 for women), so it is not free of later information either.
 
     Args:
         target_season: Season (or list) to score, named by the year it ends.

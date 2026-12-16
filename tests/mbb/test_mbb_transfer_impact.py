@@ -36,17 +36,24 @@ evaluate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(evaluate)
 
 
-def _install(monkeypatch, *, value=None, ratings=None) -> None:
-    """Serve the real slices through the module's three loaders."""
-    frames = {
-        "_load_player_value": value
-        if value is not None
-        else pl.read_parquet(_FIXTURES / "mbb_player_value_slice.parquet"),
-        "_load_ratings": ratings if ratings is not None else pl.read_parquet(_FIXTURES / "mbb_ratings_slice.parquet"),
-        "_conferences": pl.read_parquet(_FIXTURES / "mbb_d1_slice.parquet"),
-    }
-    for name, frame in frames.items():
-        monkeypatch.setattr(_mod, name, lambda seasons, league, f=frame: f.filter(pl.col("season").is_in(seasons)))
+_LOADERS = {"value": "_load_player_value", "ratings": "_load_ratings", "d1": "_conferences"}
+
+
+def _fixture(kind: str, name: str = "mens_slice") -> pl.DataFrame:
+    return pl.read_parquet(_FIXTURES / f"{name}_{kind}.parquet")
+
+
+def _install(monkeypatch, name: str = "mens_slice", **replaced: pl.DataFrame) -> None:
+    """Serve a real slice through the module's three loaders, with any frame in ``replaced`` instead."""
+    for kind, loader in _LOADERS.items():
+        frame = replaced[kind] if kind in replaced else _fixture(kind, name)
+        monkeypatch.setattr(_mod, loader, lambda seasons, league, f=frame: f.filter(pl.col("season").is_in(seasons)))
+
+
+def _into(moves: pl.DataFrame) -> list[tuple]:
+    """``(season, prior_team_id, team_id, prior_season)`` of each arrival."""
+    cols = ("season", "prior_team_id", "team_id", "prior_season")
+    return moves.filter(pl.col("direction") == "in").select(cols).rows()
 
 
 def test_a_direct_transfer_is_one_in_and_one_out_with_his_prior_season_value(monkeypatch) -> None:
@@ -60,9 +67,7 @@ def test_a_direct_transfer_is_one_in_and_one_out_with_his_prior_season_value(mon
         ("344", "out", "344", 2025),
     ]
     # worked from the fixture by hand: (box BPM + 1.66) * 5 * his minutes / the team's
-    team = pl.read_parquet(_FIXTURES / "mbb_player_value_slice.parquet").filter(
-        (pl.col("season") == 2025) & (pl.col("team_id") == "344")
-    )
+    team = _fixture("value").filter((pl.col("season") == 2025) & (pl.col("team_id") == "344"))
     him = team.filter(pl.col("player_id") == "4683756").row(0, named=True)
     expected = (him["box_bpm"] + 1.66) * 5 * him["min"] / team["min"].sum()
     assert murphy["talent_points"].to_list() == pytest.approx([expected, expected], abs=1e-4)
@@ -89,7 +94,7 @@ def test_a_sit_out_year_is_one_move_in_the_season_he_plays_again(monkeypatch) ->
 
 def test_a_first_season_or_a_stayer_is_not_a_move(monkeypatch) -> None:
     _install(monkeypatch)
-    value = pl.read_parquet(_FIXTURES / "mbb_player_value_slice.parquet")
+    value = _fixture("value")
     played = value.filter((pl.col("season") == 2026) & (pl.col("min") > 0))
     before = value.filter(pl.col("season").is_between(2022, 2025) & (pl.col("min") > 0))
     newcomers = set(played["player_id"]) - set(before["player_id"])
@@ -100,23 +105,109 @@ def test_a_first_season_or_a_stayer_is_not_a_move(monkeypatch) -> None:
     assert not moved & set(stayers["player_id"])
 
 
-def test_changing_teams_in_mid_season_is_not_a_second_move_when_he_stays() -> None:
-    """A player on A and B in one season and on B the next moved once, not twice."""
-    played = pl.DataFrame(
-        {
-            "season": [2024, 2025, 2025, 2026],
-            "team_id": ["A", "A", "B", "B"],
-            "player_id": ["p"] * 4,
-            "player": ["P"] * 4,
-            "min": [300.0, 100.0, 200.0, 500.0],
-            "box_bpm": [1.0] * 4,
-            "talent_points": [1.0] * 4,
-        }
+def test_a_swapped_box_score_moves_nobody(monkeypatch) -> None:
+    """ESPN lists 21 players on both sides of the Drake-DePaul game of 2021-03-20.
+
+    Counting every team a player has minutes for gave 17 moves between the two that season.
+    """
+    _install(monkeypatch, "womens_cases")
+    both = _fixture("value", "womens_cases").filter(pl.col("season") == 2021).filter(pl.len().over("player_id") > 1)
+    assert both["player_id"].n_unique() == 21
+    moves = wbb_transfer_moves([2021, 2022])
+    between = moves.filter((pl.col("direction") == "in") & pl.col("prior_team_id").is_in(["305", "2181"]))
+    # Kierra Collier really did leave Drake for DePaul in 2021-22
+    assert between.select("season", "player", "team_id").rows() == [(2022, "Kierra Collier", "305")]
+
+
+def test_a_real_mid_season_transfer_moves_once(monkeypatch) -> None:
+    """Mir McLean: 9 minutes for UConn (41) in November 2021, then 308 for Virginia (258) from January."""
+    _install(monkeypatch, "womens_cases")
+    moves = wbb_transfer_moves([2021, 2022, 2023, 2024]).filter(pl.col("player_id") == "4433737")
+    assert _into(moves) == [(2022, "41", "258", 2021)]
+    assert moves.height == 2
+
+
+def test_a_new_team_id_is_not_a_new_team(monkeypatch) -> None:
+    """LIU's women are 2341 through 2018-19 and 112358 from 2019-20; seven players stayed."""
+    _install(monkeypatch, "womens_cases")
+    value = _fixture("value", "womens_cases")
+    stayed = value.filter((pl.col("season") == 2019) & (pl.col("team_id") == "2341")).join(
+        value.filter((pl.col("season") == 2020) & (pl.col("team_id") == "112358")), on="player_id", how="semi"
     )
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(_mod, "_player_seasons", lambda seasons, league: played.filter(pl.col("season").is_in(seasons)))
-        assert mbb_transfer_moves(2026).height == 0
-        assert mbb_transfer_moves(2025).filter(pl.col("direction") == "in")["team_id"].to_list() == ["B"]
+    assert stayed.height == 7
+    assert not [m for m in _into(wbb_transfer_moves([2020, 2021, 2022])) if "2341" in m or m[1] == m[2]]
+    liu = wbb_transfer_impact(2020).filter(pl.col("team_id") == "112358").row(0, named=True)
+    assert liu["prior_adj_em"] is not None  # last season's rating is filed under the old id
+
+
+def test_two_players_under_one_id_are_kept_apart(monkeypatch) -> None:
+    """Ids ESPN gave to two people, each with a full schedule for both teams in one season."""
+    _install(monkeypatch, "mens_cases")
+    moves = mbb_transfer_moves(list(range(2007, 2022)))
+    assert {pid: _into(moves.filter(pl.col("player_id") == pid)) for pid in ("4067017", "66768", "23570")} == {
+        "4067017": [(2020, "249", "2377", 2018)],  # North Texas to McNeese; South Carolina's Lawson never moved
+        "66768": [(2020, "152", "46", 2018)],  # Yurtseven, NC State to Georgetown; not from Tulane
+        "23570": [],  # Auburn's Larry Williams did not come from Arkansas-Pine Bluff
+    }
+
+
+def test_the_season_team_is_the_one_he_played_most_for(monkeypatch) -> None:
+    """A walk through the rules on the real slice, one player's rows rewritten at a time."""
+    murphy = pl.col("player_id") == "4683756"  # 344 in 2023-2025, 2 in 2026
+    value = _fixture("value")
+    last = value.filter(murphy & (pl.col("season") == 2025))
+
+    def arrivals(frame: pl.DataFrame) -> list[tuple]:
+        _install(monkeypatch, value=frame)
+        return _into(mbb_transfer_moves(2026).filter(murphy))
+
+    assert arrivals(value) == [(2026, "344", "2", 2025)]
+    fewer = last.with_columns(pl.lit("2").alias("team_id"), (pl.col("min") / 2).alias("min"))
+    more = last.with_columns(pl.lit("2").alias("team_id"), (pl.col("min") * 2).alias("min"))
+    assert arrivals(pl.concat([value, fewer])) == [(2026, "344", "2", 2025)]
+    assert arrivals(pl.concat([value, more])) == []  # he was already Auburn's
+
+
+def test_the_lookback_is_three_missed_seasons_and_no_more(monkeypatch) -> None:
+    """Josh Mballa, Texas Tech (2641) in 2018-19 and Ole Miss (145) in 2022-23 (Buffalo is not in the slice)."""
+    _install(monkeypatch)
+    mballa = pl.col("player_id") == "4397084"
+    assert _into(mbb_transfer_moves(2023).filter(mballa)) == [(2023, "2641", "145", 2019)]
+    value = _fixture("value")
+    earlier = pl.when(mballa & (pl.col("season") == 2019)).then(2018).otherwise(pl.col("season"))
+    _install(monkeypatch, value=value.with_columns(earlier.cast(pl.Int64).alias("season")))
+    assert mbb_transfer_moves(2023).filter(mballa).height == 0
+
+
+def test_only_division_i_teams_and_players_with_minutes_count(monkeypatch) -> None:
+    murphy = pl.col("player_id") == "4683756"
+    d1, value = _fixture("d1"), _fixture("value")
+    _install(monkeypatch, d1=d1.filter((pl.col("team_id") != "344") | (pl.col("season") != 2025)))
+    assert "344" not in mbb_transfer_moves(2026).filter(pl.col("prior_season") == 2025)["prior_team_id"].to_list()
+    assert _into(mbb_transfer_moves(2026).filter(murphy)) == [(2026, "344", "2", 2024)]  # his last D1 season
+    _install(monkeypatch, d1=d1.filter((pl.col("team_id") != "2") | (pl.col("season") != 2026)))
+    assert "2" not in mbb_transfer_impact(2026)["team_id"].to_list()
+
+    benched = pl.when(murphy & (pl.col("season") == 2026)).then(0.0).otherwise(pl.col("min")).alias("min")
+    _install(monkeypatch, value=value.with_columns(benched))
+    assert mbb_transfer_moves(2026).filter(murphy).height == 0
+
+
+def test_prior_margin_is_centered_on_teams_with_ten_games(monkeypatch) -> None:
+    ratings = _fixture("ratings")
+    short = (pl.col("season") == 2025) & (pl.col("team_id") == "344")
+    _install(
+        monkeypatch, ratings=ratings.with_columns(pl.when(short).then(9).otherwise(pl.col("games")).alias("games"))
+    )
+    impact = mbb_transfer_impact(2026)
+    rated = ratings.filter((pl.col("season") == 2025) & (pl.col("team_id") != "344"))
+    assert rated.height == 31
+    expected = rated.select("team_id", (pl.col("adj_em") - pl.col("adj_em").mean()).cast(pl.Float64).alias("want"))
+    got = impact.join(expected, on="team_id")
+    assert (got["prior_adj_em"] - got["want"]).abs().max() < 1e-4
+    assert abs(got["want"].mean()) < 1e-4 < abs(rated["adj_em"].mean())
+    missing = impact.filter(pl.col("team_id") == "344").row(0, named=True)
+    assert missing["prior_adj_em"] is None and missing["pred_em_delta"] is None
 
 
 def _scrambled(frame: pl.DataFrame, column: str, first: int, last: int) -> pl.DataFrame:
@@ -128,18 +219,24 @@ def _scrambled(frame: pl.DataFrame, column: str, first: int, last: int) -> pl.Da
 def test_the_target_season_never_enters_its_own_forecast(monkeypatch) -> None:
     """The as-of boundary: what 2025 and 2026 produced cannot change the 2025 forecast.
 
-    Mutation proof: with ``season <= target_season`` as the training filter, or with the target
-    season's own box BPM as the talent measure, the first comparison fails.
+    Box BPM, minutes and margins of both seasons are all rewritten. Mutation proof: with
+    ``season <= target_season`` as the training filter, or with the target season's own box BPM or
+    minutes in the talent measure, the first comparison fails.
     """
-    value = pl.read_parquet(_FIXTURES / "mbb_player_value_slice.parquet")
-    ratings = pl.read_parquet(_FIXTURES / "mbb_ratings_slice.parquet")
+    value = _fixture("value")
+    ratings = _fixture("ratings")
     _install(monkeypatch)
     real = mbb_transfer_impact(2025)
     assert real["pred_em_delta"].null_count() == 0 and real.height == 32
 
     _install(
         monkeypatch,
-        value=_scrambled(value, "box_bpm", 2025, 2026),
+        value=_scrambled(value, "box_bpm", 2025, 2026).with_columns(
+            pl.when(pl.col("season") >= 2025)
+            .then(1001 - pl.col("min").rank("ordinal").over("season", "team_id").cast(pl.Float32))
+            .otherwise(pl.col("min"))
+            .alias("min")
+        ),
         ratings=_scrambled(ratings, "adj_em", 2025, 2026),
     )
     assert_frame_equal(mbb_transfer_impact(2025), real)
@@ -148,9 +245,13 @@ def test_the_target_season_never_enters_its_own_forecast(monkeypatch) -> None:
     for kwargs in (
         {"value": _scrambled(value, "box_bpm", 2024, 2024)},
         {"ratings": _scrambled(ratings, "adj_em", 2024, 2024)},
+        # the fit reads exactly five seasons: 2020's change needs 2019's margin ...
+        {"ratings": _scrambled(ratings, "adj_em", 2019, 2019)},
     ):
         _install(monkeypatch, **kwargs)
         assert_frame_not_equal(mbb_transfer_impact(2025), real)
+    _install(monkeypatch, ratings=_scrambled(ratings, "adj_em", 2016, 2018))  # ... and nothing needs 2018's
+    assert_frame_equal(mbb_transfer_impact(2025), real)
 
 
 def test_a_season_scores_the_same_alone_or_in_a_list(monkeypatch) -> None:
@@ -205,3 +306,6 @@ def test_transfer_talent_beats_mean_reversion_out_of_sample(league: str, max_mae
     for cluster in ("season", "team_id"):
         diff, _lo, hi = evaluate.paired_ci(pred, "model", "revert", cluster)
         assert diff < hi < 0, cluster
+    assert evaluate.season_test(pred, "model", "revert")[1] < 0  # the upper end of the season t interval
+    counted = (pred["counted"] - pred["em_delta"]).abs().mean()
+    assert abs(counted - mae["model"]) < 0.01  # how many came adds nothing to how good they were

@@ -25,7 +25,9 @@ def wbb_transfer_moves(seasons: int | list[int], *, return_as_pandas: bool = Fal
     """Women's Division I transfer moves, read from who played for whom in the box score.
 
     Delegates to :func:`sportsdataverse.mbb.mbb_transfer_impact.mbb_transfer_moves` with
-    ``league="womens"``, which states the rule for a sat-out year and a first season.
+    ``league="womens"``, which states the rule for a sat-out year and a first season. The box BPM
+    weights behind ``talent_points`` were fitted on 2025-2026. LIU has its current team id, 112358,
+    in every season.
 
     Args:
         seasons: Destination season(s), 2018 or later, named by the year they end (``2026`` is
@@ -59,7 +61,9 @@ def wbb_transfer_impact(
     """Women's net transfer talent and the projected change in team strength per team-season.
 
     Delegates to :func:`sportsdataverse.mbb.mbb_transfer_impact.mbb_transfer_impact` with
-    ``league="womens"``; the method and its out-of-sample check are described there.
+    ``league="womens"``; the method and its out-of-sample check are described there. The check covers
+    only six women's seasons (2021-2026), and the box BPM weights behind the talent were fitted on
+    2025-2026, so an earlier season's forecast carries later information.
 
     Args:
         target_season: Season (or list) to score, 2018 or later. 2018 has no earlier season to fit

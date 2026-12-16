@@ -22,23 +22,47 @@ TEAMS = (
 ).split()
 SEASONS = list(range(2016, 2027))
 LABELED = {"mens": range(2007, 2027), "womens": range(2018, 2027)}
+#: Whole rosters of the teams behind the known box-score faults and one real mid-season transfer.
+CASES = {
+    "mens": ("2579 2377 249 152 2655 46 2 2029".split(), range(2006, 2022)),  # Lawson, Yurtseven, Larry Williams
+    "womens": ("305 2181 2341 112358 41 258".split(), range(2017, 2027)),  # DePaul-Drake, LIU, Mir McLean
+}
+
+
+def capture(name: str, league: str, teams: list[str], seasons: list[int]) -> None:
+    """Write one slice's player values, ratings and Division I team-seasons."""
+    mine = pl.col("team_id").is_in(teams)
+    frames = {
+        "value": impact._load_player_value(seasons, league)
+        .filter(mine)
+        .select("season", "team_id", "player_id", "player", pl.col("min", "box_bpm").cast(pl.Float32))
+        .sort("season", "team_id", "player_id"),
+        "ratings": impact._load_ratings(seasons, league)
+        .filter(mine)
+        .select("season", "team_id", pl.col("adj_em").cast(pl.Float32), "games")
+        .sort("season", "team_id"),
+        "d1": impact._conferences(seasons, league)
+        .filter(mine)
+        .select("season", "team_id")
+        .unique()
+        .sort("season", "team_id"),
+    }
+    for kind, frame in frames.items():
+        frame.write_parquet(OUT / f"{name}_{kind}.parquet", compression="zstd")
+        print(f"{name}_{kind}.parquet {frame.height}")
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    mine = pl.col("team_id").is_in(TEAMS)
-    impact._load_player_value(SEASONS, "mens").filter(mine).select(
-        "season", "team_id", "player_id", "player", pl.col("min", "box_bpm").cast(pl.Float32)
-    ).sort("season", "team_id", "player_id").write_parquet(OUT / "mbb_player_value_slice.parquet", compression="zstd")
-    impact._load_ratings(SEASONS, "mens").filter(mine).select(
-        "season", "team_id", pl.col("adj_em").cast(pl.Float32), "games"
-    ).sort("season", "team_id").write_parquet(OUT / "mbb_ratings_slice.parquet", compression="zstd")
-    impact._conferences(SEASONS, "mens").filter(mine).select("season", "team_id").unique().sort(
-        "season", "team_id"
-    ).write_parquet(OUT / "mbb_d1_slice.parquet", compression="zstd")
+    capture("mens_slice", "mens", TEAMS, SEASONS)
+    for league, (teams, years) in CASES.items():
+        capture(f"{league}_cases", league, teams, list(years))
     for league, seasons in LABELED.items():
         impact._labeled(list(seasons), league).select(
-            "season", "team_id", pl.col("net_transfer_talent", "prior_adj_em", "em_delta").cast(pl.Float32)
+            "season",
+            "team_id",
+            pl.col("transfers_in").cast(pl.Int16),
+            pl.col("net_transfer_talent", "prior_adj_em", "em_delta").cast(pl.Float32),
         ).sort("season", "team_id").write_parquet(OUT / f"{league}_labeled.parquet", compression="zstd")
 
 
