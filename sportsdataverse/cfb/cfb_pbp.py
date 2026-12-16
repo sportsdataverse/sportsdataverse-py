@@ -3791,8 +3791,8 @@ def _unmirror_kick_landings(play_df: pl.DataFrame) -> pl.DataFrame:
     (252602572). A punt's start is not knowable from the row -- 272862050's is the punter's own 39, 312530238's
     the opponent's 45 -- so that length is null. A kickoff never loses yards, so a loss no reading supports is no
     length either (262660248: "a loss of 102 yards returned ... for a loss of 134 yards" lands off the field).
-    Every other stated loss stands: a shanked punt is real ("punt for a loss of 1 yard downed at the SSQ 10",
-    252460251).
+    Every other stated loss stands: a shanked punt is real ("punt for a loss of 1 yard punt
+    out-of-bounds at the KentS 17", 263012309: Ohio's touchdown run from there was 17 yards).
 
     Args:
         play_df: one game's plays after the yardage step, carrying ``text``, the kick flags, the kick and return
@@ -3855,7 +3855,7 @@ def _unmirror_kick_landings(play_df: pl.DataFrame) -> pl.DataFrame:
 #: The vendor template's fumble return, whose two spots state its length: "recovered by MOST #7 D.Wesolak at LU36
 #: #7 D.Wesolak return for loss of 64 yards to the LU06".
 _FUMBLE_RETURN_SPOTS_RE = (
-    r"recovered by (\S+) [^()]*? at ([A-Z&.]+) ?(\d{2}) #\S+ [^()#]*?return (?:for loss of )?(\d+) yards? "
+    r"recovered by ([A-Z&.]+) +#\S+ [^()#]*?at ([A-Z&.]+) ?(\d{2}) #\S+ [^()#]*?return (for loss of )?(\d+) yards? "
     r"to the ([A-Z&.]+) ?(\d{2})"
 )
 
@@ -3863,16 +3863,23 @@ _FUMBLE_RETURN_SPOTS_RE = (
 def _fumble_return_by_spots() -> pl.Expr:
     """The fumble return between two spots on one side of the field, when the stated length contradicts them.
 
-    Three of the 78 vendor fumble returns on one side in the 2025-26 release do: "recovered by MOST ... at LU36
+    Three of the 77 vendor fumble returns on one side in the 2025-26 release do: "recovered by MOST ... at LU36
     ... return for loss of 64 yards to the LU06" (401757299) gained 30, "recovered by UTEP ... at NIU47 ... return
     for loss of 3 yards to the NIU31" (401864550) gained 16, and 401858264's GT 22 to GT 22 is no gain. Null on
-    every other text. Moving toward the goal line of the side's own team is a loss for that team only.
+    every other text. Moving toward the goal line of the side's own team is a loss for that team only, so the
+    recoverer must be named by an abbreviation; one that only extends the side's ("GSU" at "GS 09") names neither.
     """
     g = pl.col("text").str.extract_groups(_FUMBLE_RETURN_SPOTS_RE)
-    toward_goal = g.struct.field("3").cast(pl.Int32) - g.struct.field("6").cast(pl.Int32)
-    return pl.when(
-        (g.struct.field("2") == g.struct.field("5")) & (toward_goal.abs() != g.struct.field("4").cast(pl.Int32))
-    ).then(pl.when(g.struct.field("1") == g.struct.field("2")).then(-toward_goal).otherwise(toward_goal))
+    team, side = g.struct.field("1"), g.struct.field("2")
+    toward_goal = g.struct.field("3").cast(pl.Int32) - g.struct.field("7").cast(pl.Int32)
+    gain = (
+        pl.when(team == side)
+        .then(-toward_goal)
+        .when(~team.str.starts_with(side) & ~side.str.starts_with(team))
+        .then(toward_goal)
+    )
+    stated = g.struct.field("5").cast(pl.Int32) * pl.when(g.struct.field("4").is_null()).then(1).otherwise(-1)
+    return pl.when((side == g.struct.field("6")) & (gain != stated)).then(gain)
 
 
 def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataFrame:
@@ -7221,7 +7228,9 @@ class CFBPlayProcess(object):
                 .when(
                     (pl.col("type.text") == "Passing Touchdown")
                     & _ruling_text().str.contains(r"(?i)\bintercepted by\b")
-                    & ~_ruling_text().str.contains(r"(?i)\bpass complete")
+                    & ~_ruling_text().str.contains(
+                        r"(?i)\bpass complete|(?:pass from|touchdown|\btd\b).*\bintercepted by"
+                    )
                 )
                 .then(
                     pl.when(_espn_text.returned_for_touchdown("text"))
@@ -8592,14 +8601,15 @@ class CFBPlayProcess(object):
             # Losses first: the generic branches grab the first unsigned int,
             # so "returns for a loss of 9 yards" stored +9 (2,482 rows measured).
             # Read inside the return clause: in "punt for a loss of 8 yards, returned by Ryne Robinson
-            # for a loss of 56 yards" the first loss is the punt's (262522509).
+            # for a loss of 56 yards" the first loss is the punt's (262522509). 40 characters hold the name: 20
+            # left 116 losses null ("returned by Jerome Touchstone for a loss of 3 yards", 252532305).
             .when(
                 (pl.col("punt") == True).and_(
-                    pl.col("text").str.contains(r"(?i)return(?:s|ed)?[^,]{0,20}? for a loss of \d+")
+                    pl.col("text").str.contains(r"(?i)return(?:s|ed)?[^,]{0,40}? for a loss of \d+")
                 )
             )
             .then(
-                -1 * pl.col("text").str.extract(r"(?i)return(?:s|ed)?[^,]{0,20}? for a loss of (\d+)", 1).cast(pl.Int32)
+                -1 * pl.col("text").str.extract(r"(?i)return(?:s|ed)?[^,]{0,40}? for a loss of (\d+)", 1).cast(pl.Int32)
             )
             # Dominant 2005-2013 shape, previously never matched: 18,746 real
             # returns carried NULL yardage ("...punt for 39 yards, returned by

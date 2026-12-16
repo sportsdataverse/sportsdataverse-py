@@ -2,7 +2,7 @@
 
 ``kick_rows.parquet`` holds 643 rows of the ``espn_cfb_pbp`` release (2004-26, read 2026-12-15): every punt and
 kickoff whose text or yardage states a loss on the kick, every kickoff return for a loss and every punt return
-that lost 15 yards or more. The four summaries are ``trimmed`` captures (fixtures/README.md).
+that lost 15 yards or more. The six summaries are ``trimmed`` captures (fixtures/README.md).
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _unmirror_kick_landings
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _fumble_return_by_spots, _unmirror_kick_landings
 from tools.validation.checks import definitional
 
 FIX = Path(__file__).parent / "fixtures" / "pass_rule_leftovers"
@@ -41,9 +41,8 @@ def _one(df: pl.DataFrame, text: str) -> dict:
     return rows.row(0, named=True)
 
 
-def _violations(df: pl.DataFrame, col: str) -> int:
-    rule = next(r for r in definitional.RULES["cfb_pbp"] if r.name == f"{col}_range")
-    return df.filter(rule.violation).height
+def _violations(df: pl.DataFrame, rule: str) -> int:
+    return df.filter(next(r for r in definitional.RULES["cfb_pbp"] if r.name == rule).violation).height
 
 
 @pytest.mark.parametrize(
@@ -71,7 +70,7 @@ def test_kickoff_for_a_loss(text: str, kick: int | None, back: int | None) -> No
         ("Kenneth Olugbode punt for a loss of 48 yards for a touchback", 52, 20),
         ("Alex Nance punt for a loss of 46 yards", None, 42),  # the punter's own 39, filed as the opponent's
         ("Austin Monahan punt for a loss of 35 yards", None, 50),  # the opponent's 45
-        ("Chancellor Roberson punt for a loss of 1 yard downed at the SSQ 10", -1, 0),  # a shank is real
+        ("Jake Kilroy punt for a loss of 1 yard punt out-of-bounds at the KentS 17", -1, 0),  # a shank is real
         ("Keegan Peterson punt for a loss of 38 yards", -38, 0),
         ("returned by Javier Arenas for a loss of 54 yards to the Alab 21", 3, -54),  # ambiguous: untouched
     ],
@@ -95,15 +94,60 @@ def test_every_reread_return_ends_on_its_spot() -> None:
     assert after.filter(moved)["yds_kickoff_return"].drop_nulls().min() >= 0
 
 
-def test_field_rules_accept_real_losses_and_keep_ambiguous_ones() -> None:
+def test_pipeline_rereads_kicks_and_reads_the_returns_own_loss() -> None:
+    kick = _one(_plays(252600218), "Jason Robbins kickoff for a loss of 34 yards")
+    assert (kick["yds_kickoff"], kick["yds_kickoff_return"]) == (64, 19)
+    # "punt for a loss of 8 yards, returned by Ryne Robinson for a loss of 56 yards to the MiaOh 24"
+    punt = _one(_plays(262522509), "Jared Armstrong punt for a loss of 8 yards")
+    assert (punt["yds_punted"], punt["yds_punt_return"]) == (52, 4)
+
+
+def test_loss_rules_accept_real_losses_and_keep_ambiguous_ones() -> None:
     before, after = _kicks()
     counts = {
-        c: (before.filter(pl.col(c) < 0).height, _violations(after, c)) for c in ("yds_punted", "yds_kickoff_return")
+        c: (before.filter(pl.col(c) < 0).height, _violations(after, f"{c}_loss"))
+        for c in ("yds_punted", "yds_kickoff_return")
     }
-    assert counts == {"yds_punted": (111, 44), "yds_kickoff_return": (398, 10)}
-    still = after.filter(pl.col("text").str.contains("Javier Arenas|Deangelo Peterson at the LaLaf 8"))
-    assert _violations(still, "yds_punt_return") == 1  # a loss back across midfield
-    assert _violations(still, "yds_punted") == 1  # a fair catch behind the line of scrimmage
+    assert counts == {"yds_punted": (111, 51), "yds_kickoff_return": (398, 24)}
+    for text, rule in (
+        ("returned by Javier Arenas for a loss of 54 yards", "yds_punt_return_loss"),  # back across midfield
+        ("Jalen Moss returns for a loss of 16 yards to the FRES 42", "yds_punt_return_loss"),  # from the 43
+        ("fair catch by Deangelo Peterson at the LaLaf 8", "yds_punted_loss"),  # a catch behind the line
+        ("Michael Dickson punt for a loss of 20 yards", "yds_punted_loss"),  # filed at the opponent's 3
+    ):
+        assert _violations(after.filter(pl.col("text").str.contains(text, literal=True)), rule) == 1, text
+    # Troy's ball at Florida Atlantic's 4 next: the punt did come back 38 yards
+    real = after.filter(pl.col("text").str.contains("Keegan Peterson punt for a loss of 38 yards"))
+    assert (real.height, _violations(real, "yds_punted_loss")) == (1, 0)
+
+
+def test_fumble_loss_rule_and_fixed_bounds() -> None:
+    # 401015051 to the FlaIn 14, 401858221 "return for -55 yds" to the 3, and a length past the field
+    rows = pl.DataFrame({"yds_fumble_return": [-10, -55, 101], "end.yardsToEndzone": [86, 97, 50]})
+    assert _violations(rows, "yds_fumble_return_loss") == 1
+    assert _violations(rows, "yds_fumble_return_range") == 1
+    # the bounds need no other column
+    assert next(r for r in definitional.RULES["cfb_pbp"] if r.name == "yds_punted_range").columns == ("yds_punted",)
+
+
+@pytest.mark.parametrize(
+    ("text", "gain"),
+    [
+        ("recovered by UTEP #1 A.Bee at NIU47 #1 A.Bee return for loss of 16 yards to the NIU31", 16),
+        ("recovered by NIU #1 A.Bee at NIU47 #1 A.Bee return for loss of 16 yards to the NIU31", None),
+        # the school's nickname and an abbreviation that extends the side's name no team
+        ("recovered by Hokies #1 T.Flowers at VT36 #1 T.Flowers return 9 yards to the VT40", None),
+        ("recovered by GSU #1 A.Bee at GS 09 #1 A.Bee return 3 yards to the GS 15", None),
+        # two recoveries: the spots are the second one's
+        (
+            "recovered by UTEP #1 A.Bee at UTEP20. fumbled by #1 A.Bee recovered by NIU #3 C.Dee at NIU47 #3 C.Dee "
+            "return 5 yards to the NIU31",
+            -16,
+        ),
+    ],
+)
+def test_fumble_spots_need_a_named_team(text: str, gain: int | None) -> None:
+    assert pl.DataFrame({"text": [text]}).select(_fumble_return_by_spots()).item() == gain
 
 
 def test_fumble_return_between_two_spots() -> None:
