@@ -181,6 +181,65 @@ def test_the_scoreboard_is_read_under_every_producers_column_names(names, caplog
     assert not caplog.records
 
 
+def test_a_safety_typed_as_a_field_goal_scores_nothing_for_the_team_that_gave_it_up():
+    """Falcons-Raiders 2024 (401671697): "Team Safety" typed "Field Goal Good", drive labeled SF, Atlanta +2."""
+    rows = with_drive_points(pl.read_parquet(FIX / "nfl_safety_typed_fg.parquet"))
+    drive = rows.filter((pl.col("drive.id") == "4016716977") & (pl.col("pos_team") == "Las Vegas Raiders"))
+    assert drive["fg_made"].any() and drive["drive_pts"].unique().to_list() == [0.0]
+
+
+@pytest.mark.parametrize(
+    ("drive_id", "points"),
+    [
+        # the kick counted
+        ("40163410626", 3.0),  # labeled FG; the feed lists it after the opponent's next drive
+        ("40128793026", 3.0),  # labeled FG; the board beside it moves 2 for the offense and more for the opponent
+        ("31259264912", 3.0),  # labeled PUNT (two drives under one id); the opponent's 20 dips to 13 and returns
+        ("4013099124", 3.0),  # labeled END OF HALF; both scores rose, the offense's by this kick
+        # the team's score never rose by it
+        ("25260244011", 0.0),  # labeled FG MISSED; the opponent's score blips from 7 to 13 and back
+        ("29276263806", 0.0),  # labeled TURNOVER ON DOWNS; a second copy of the kick on drive 29276263804
+        ("32308211704", 0.0),  # labeled PUNT; the opponent's own 37-yarder, filed on this drive
+    ],
+)
+def test_a_flagged_kick_counts_unless_the_board_and_the_label_both_deny_it(drive_id, points):
+    """Each kick is typed "Field Goal Good" and flagged ``fg_made``; the final score settles which ones counted."""
+    rows = with_drive_points(pl.read_parquet(FIX / "fg_rule_cases.parquet"))
+    kick = rows.filter((pl.col("drive.id") == drive_id) & (pl.col("fg_made") == True))  # noqa: E712
+    assert kick.height and kick["drive_pts"].unique().to_list() == [points]
+
+
+def test_a_drive_whose_made_kick_is_filed_beside_it_is_not_credited_twice():
+    """Alabama 2021 overtime (401282146): the kick sits under drive 4012821460, so its "FG" drive adds nothing."""
+    rows = with_drive_points(pl.read_parquet(FIX / "fg_rule_cases.parquet"))
+    points = {d: rows.filter(pl.col("drive.id") == d)["drive_pts"].max() for d in ("40128214632", "4012821460")}
+    assert points == {"40128214632": 0.0, "4012821460": 3.0}
+
+
+@pytest.mark.parametrize("label", [None, "", "Not provided"])
+def test_a_kick_without_a_label_is_not_denied_by_the_board_alone(label):
+    rows = pl.read_parquet(FIX / "fg_rule_cases.parquet").filter(pl.col("drive.id") != "25260244011")
+    rows = with_drive_points(rows.with_columns(pl.lit(label, dtype=pl.Utf8).alias("drive.result")))
+    late = rows.filter((pl.col("drive.id") == "40128793026") & (pl.col("fg_made") == True))  # noqa: E712
+    assert late["drive_pts"].unique().to_list() == [3.0]
+
+
+@pytest.mark.parametrize("cut", ["scrimmage_play", "snaps"])
+def test_a_frame_cut_to_snaps_warns_and_a_whole_game_does_not(caplog, cut):
+    plays = pl.read_parquet(FIX / "fg_rule_cases.parquet")
+    with_drive_points(plays)
+    with_drive_points(plays.with_columns(sp=pl.lit(None, dtype=pl.Boolean)))
+    assert "no special-teams rows" not in caplog.text
+    keep = pl.col("scrimmage_play") == True if cut == "scrimmage_play" else pl.col("sp") == False  # noqa: E712
+    with_drive_points(plays.filter(keep))
+    assert "no special-teams rows" in caplog.text
+
+
+def test_a_scrimmage_only_frame_without_the_special_teams_flag_warns(cfb, caplog):
+    with_drive_points(cfb.drop("sp", strict=False).filter(pl.col("scrimmage_play") == True))  # noqa: E712
+    assert "no special-teams rows" in caplog.text
+
+
 def test_a_frame_without_a_scoreboard_says_so(caplog):
     blind = pl.read_parquet(FIX / "scoreboard_cases.parquet").drop("end.homeScore")
     pts = with_drive_points(blind).filter(pl.col("drive.id") == "4017616087")["drive_pts"]

@@ -2190,3 +2190,21 @@ def test_the_box_gives_a_kicking_team_touchdown_to_no_returner():
     marsh = [r for r in box["st_returners"] if "Marsh" in (r["player_name"] or "")]
     assert [(r["kick_returns"] > 0, r["kick_return_tds"]) for r in marsh] == [(True, 0)]
     assert sum(r["kick_return_tds"] + r["kickoff_return_tds_allowed"] for r in box["st_team"]) == 0
+
+
+def test_the_box_gives_a_punting_team_touchdown_to_no_returner():
+    """302820166: Forrest fumbles the punt return and New Mexico State's Clay recovers it in the end zone."""
+    from sportsdataverse.football.usage_box import create_usage_box
+
+    with gzip.open(FIX / "return_tds" / "summary_302820166_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    proc = CFBPlayProcess(gameId=302820166, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    plays = proc.plays_frame
+    assert plays.filter(pl.col("type.text") == "Punt Team Fumble Recovery Touchdown").height == 1
+    box = create_usage_box(plays, league="cfb")
+    forrest = [r for r in box["st_returners"] if r["player_name"] == "Bubba Forrest"]
+    assert [(r["punt_returns"] > 0, r["punt_return_tds"]) for r in forrest] == [(True, 0)]
+    assert sum(r["punt_return_tds"] + r["punt_return_tds_allowed"] for r in box["st_team"]) == 0
+    assert sum(r["punt_return_tds_allowed"] for r in box["st_punters"]) == 0
