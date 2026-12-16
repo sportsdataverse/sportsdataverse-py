@@ -98101,7 +98101,7 @@ decompose_college_baseball_plays:
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
     not described as one of those outs.'
-  inning: Inning number in which the play occurred.
+  inning: Inning the play occurred in, counting from 1.
   inning_top_bot: Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied.
   is_double_play: True when the description mentions a double play.
   is_hit: True when the batter got a hit (single, double, triple or home run).
@@ -101430,3 +101430,7 @@ yahoo_cfb_team_season_stats_legacy:
   rushing_first_downs: First downs the team gained on rushing plays over the season, stored as a text number (e.g., "139").
   rushing_yards_per_attempt: Team rushing yards divided by rushing attempts for the season, stored as a text decimal (e.g.,
     "5.1").
+wnba_predict_games:
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site.'
+  home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the WNBA''s margin standard deviation.'
+  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the league average).'

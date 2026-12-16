@@ -364,7 +364,7 @@ One row per input play with every text-derivable `PBP_SCHEMA` column populated (
 | col_name | type | description |
 |---|---|---|
 | `contest_id` | String | NCAA contest identifier of the game the play belongs to, stored as a string; null when the input row did not carry one. |
-| `inning` | Int64 | Inning number in which the play occurred. |
+| `inning` | Int64 | Inning the play occurred in, counting from 1. |
 | `inning_top_bot` | String | Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied. |
 | `batting` | String | Name of the team at bat on the play, as supplied with the input row. |
 | `fielding` | String | Name of the team in the field on the play, as supplied with the input row. |
