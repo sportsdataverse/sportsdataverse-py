@@ -225,6 +225,13 @@ into one entry (the test reads the top-level 272870068, Nevada @ Boise State 200
 401858496 (Indiana @ Michigan, 2026), 401752749 (Texas @ Mississippi State, 2025) and 401862694 (The Citadel @
 Charlotte, 2026, three overtimes), whose timeouts the wall clock places against their sequence numbers. They are
 not `summary_*` files at the top level, so the whole-game oracle does not pick them up.
+`player_ids/` holds 7 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw` `f52206ed6f`, 2026-12-15)
+for `tests/cfb/test_cfb_player_ids.py`: 252460251 (Louisiana @ Texas, 2005), where Selvin Young took Vince Young's id;
+292970150 (Maryland @ Duke, 2009), whose text calls Thaddeus Lewis "Justin Lewis"; 242692579 (Troy @ South Carolina,
+2004), whose box gives Cory Boyd the carries the text gives "Andy Boyd"; 401309839 (Montana @ Washington, 2021), one
+box passer a side and nearly every throw nameless; 401309548 (Robert Morris @ Central Michigan, 2021), one passer
+against four; 323360277 (Kansas @ West Virginia, 2012), whose kicker Corey Smith took Geno Smith's id; and 401282674
+(Miami @ Pittsburgh, 2021), whose text calls Andy Borregales "Andres". Kept out of the top level so the whole-game oracle does not pick them up.
 `punt_yards/` holds 1 trimmed capture (the `trimmed` form above, from `cfbfastR-cfb-raw` `6dd0d70f67`, 2026-12-13,
 ACC-2026-0222) for `tests/cfb/test_cfb_punt_for_yards.py`: 282992633 (Alabama @ Tennessee, 2008), whose "Team punt
 for no gain to the Alab 32" published 32. Kept out of the top level so the whole-game oracle does not pick it up.

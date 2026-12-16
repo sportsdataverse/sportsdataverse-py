@@ -3604,6 +3604,7 @@ from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
 from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
+from sportsdataverse.cfb.cfb_player_ids import _drop_contradicted_ids, _fill_sole_passer, _name_parts
 from sportsdataverse.cfb.cfb_player_slots import (
     _RECOVERED_BY_JERSEY_RE,
     _add_cfb_fumbler,
@@ -13150,9 +13151,9 @@ class CFBPlayProcess(object):
         parsed from the play text but no ids. This matches each name against the
         game roster (``self.game_roster`` if supplied, else read once from the two
         team-roster pages on the live path) to recover the ESPN ``athlete_id``. Matching is **team-aware**
-        -- each player type maps to the team that fielded it -- so identical names
-        on opposing rosters don't collide; a globally-unique name is the fallback.
-        Ids already populated (participants, 2014+) are preserved. No roster ->
+        (each player type maps to the team that fielded it), then a globally-unique name, an initial, a surname; a
+        first name that contradicts the athlete's needs the box counts behind it (``cfb_player_ids``). An athlete id
+        from participants (2014+) is preserved; a TEAM throw can take the box's only passer. No roster or box ->
         only the garbage-name cleanup is applied.
         """
         from collections import defaultdict
@@ -13267,12 +13268,9 @@ class CFBPlayProcess(object):
             aid = team_lu.get((nn, tid))
             if aid is not None:
                 return aid
-            parts = nn.split()
             # 2021+ text writes "#12 D.Haughton", which normalizes to one token ("dhaughton"); the
             # catcher on a lateral keeps that name (coalesce_participants), so read it as an initial
-            dotted = re.match(r"^\s*([A-Za-z])\.\s*([A-Za-z'\-]{2,})", str(name))  # not "A.J. Brown"
-            if dotted:
-                parts = [dotted[1].lower(), _norm_player_name(dotted[2])]
+            parts = _name_parts(name, _norm_player_name)
             local = initial_lu.get((f"{parts[0][0]} {parts[-1]}", tid)) if len(parts) >= 2 and parts[-1] else None
             aid = global_lu.get(nn)
             if aid is not None:
@@ -13317,7 +13315,8 @@ class CFBPlayProcess(object):
 
         # 4) attach {type}_player_id (fill nulls only; preserve participant ids)
         _RESOLVED = pl.Struct([pl.Field("name", pl.Utf8), pl.Field("id", pl.Int64)])
-        play_df, exprs = _with_fumbler_team(play_df), []
+        play_df = given = _with_fumbler_team(play_df)
+        exprs = []
         for name_col, id_col, team_col in self._PLAYER_ID_TEAM_MAP:
             if name_col not in play_df.columns or team_col not in play_df.columns:
                 continue
@@ -13341,10 +13340,12 @@ class CFBPlayProcess(object):
                 [c for c in play_df.columns if c.startswith("__res_")],
             )
 
-        return self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster)
+        box = (getattr(self, "json", None) or {}).get("boxscore")  # step 5: it settles a first name that contradicts
+        play_df = _drop_contradicted_ids(play_df, given, self._PLAYER_ID_TEAM_MAP, records, box, _norm_player_name)
+        return _fill_sole_passer(self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster), box)
 
     def __attach_jersey_ids(self, play_df, roster):
-        """Step 5 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
+        """Step 6 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
         defense's athlete with that jersey and surname, ahead of the name tiers of step 4 (which stay the
         fallback, and the only match for a pre-2014 full name)."""
         jersey_lu = self.__jersey_ids(roster)

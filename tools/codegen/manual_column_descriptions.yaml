@@ -10639,8 +10639,8 @@ load_cfb_pbp:
   kick_return_team: Team id of the kick-returning side.
   kicking_team: Team id of the kicking team on kickoff, punt, and field-goal plays.
   kickoff_player_id: ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"),
-    whom the participants feed omits, is matched by name first, then as the kicking team's athlete with that jersey
-    and surname.
+    whom the participants feed omits, is matched by name first (as rusher_player_id is), then as the kicking team's
+    athlete with that jersey and surname.
   kickoff_player_jersey: 'Jersey number of the kickoff kicker, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for kickoff_player_id; null when neither has one.'
   kickoff_player_position: 'ESPN position abbreviation of the kickoff kicker ("QB", "WR", "CB", ...): the play
@@ -10709,8 +10709,13 @@ load_cfb_pbp:
   pass_direction: Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it.
   pass_epa: EPA credited to the play when it is a pass.
   pass_weight: Weighting applied to the pass component of the play.
+  passer_player_id: 'ESPN athlete id of the passer, matched as rusher_player_id is and filled with passer_player_name.
+    A play filed as TEAM has a negative team id or null.'
   passer_player_jersey: 'Jersey number of the passer, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for passer_player_id; null when neither has one.'
+  passer_player_name: 'Name of the passer on a passing play: ESPN''s participant from 2014, else the play text. Text with
+    no passer ("pass incomplete to X", mostly 2021-24) is filled from the box score when the team has exactly one
+    passer there and the throws fit his official attempts. Else it reads TEAM, always so with two or more box passers.'
   passer_player_position: 'ESPN position abbreviation of the passer ("QB", "WR", "CB", ...): the play participant''s
     position, else the game roster''s for passer_player_id.'
   passing_down: True when the offense is behind schedule for the series -- second down needing 8 or more, or third/fourth
@@ -10947,6 +10952,10 @@ load_cfb_pbp:
   rush_direction: Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it.
   rush_epa: EPA credited to the play when it is a rush.
   rush_weight: Weighting applied to the rush component of the play.
+  rusher_player_id: 'ESPN athlete id of the ball carrier: ESPN''s participant from 2014, else the text''s name matched
+    on the game roster and box score. Null when unmatched, and when the first name is another player''s and the box
+    score''s counts do not bear the match out (Selvin Young is not Vince Young). Every matched player id follows this
+    rule.'
   rusher_player_jersey: 'Jersey number of the rusher, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for rusher_player_id; null when neither has one.'
   rusher_player_position: 'ESPN position abbreviation of the rusher ("QB", "WR", "CB", ...): the play participant''s
