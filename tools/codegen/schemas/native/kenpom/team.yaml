@@ -33,7 +33,7 @@ frames:
     type: character
     description: ''
   - name: '5'
-    type: integer
+    type: double
     description: ''
   - name: '6'
     type: character
@@ -157,6 +157,9 @@ frames:
     type: double
     description: ''
   - name: name
+    type: character
+    description: ''
+  - name: number
     type: character
     description: ''
   - name: pct_poss

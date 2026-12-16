@@ -70,6 +70,7 @@ __all__ = [
     "kenpom_login",
     "has_kenpom_login",
     "parse_kenpom_page",
+    "parse_kenpom_win_probability",
 ]
 
 KENPOM = SubscriptionSite(
@@ -85,6 +86,8 @@ KENPOM = SubscriptionSite(
     extra_form={"submit": "Login"},
     default_action="handlers/login_handler.php",
     signup_url="https://kenpom.com/register.php",
+    # the renewal page a logged-in, expired account gets for every member page (seen 2026-12-15)
+    lapsed_marker=r"available to active subscribers only",
 )
 
 
@@ -176,7 +179,10 @@ def _get(
         ValueError: kenpom.com answered 400 / 422 -- the request is wrong.
         AssetFetchError: Any other non-2xx or a connection failure after retries, or
             an empty 200 -- an error page is never returned as HTML to parse. Also the
-            login page a dead or replaced session gets (A-M19).
+            login page a dead or replaced session gets (A-M19; the cached session is dropped,
+            so the next call logs in again), and the subscribers-only notice a logged-in
+            account gets once its subscription has lapsed (the session is kept, since a fresh
+            login gets the same page: renew the subscription or use another account).
 
     Example:
         Fetch the 2025 ratings page (needs a live subscription)::
@@ -235,6 +241,10 @@ def _split_ncaa_seed(frame: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+#: Columns that hold a jersey, a label and never a number: an HTML table's, and the depth chart's.
+_JERSEY_COLUMNS = ("jersey", "number")
+
+
 def _jersey_column(table: Any) -> Dict[int, str]:
     """KenPom's jersey column in a ``<table>``, as ``{position: "jersey"}`` (R48b-7).
 
@@ -265,7 +275,8 @@ def _cast_numerics(frame: pl.DataFrame) -> pl.DataFrame:
     KenPom serves everything as text, and signed values carry a leading ``+``
     (``"+9.46"``) that a bare cast rejects. A column converts only when EVERY
     non-null value parses, so ``w_l`` (``"35-4"``), ``conf`` and ``team`` stay text,
-    and never when a value is zero-padded (jersey ``"00"`` would collide with ``"0"``).
+    and never when a value is zero-padded (jersey ``"00"`` would collide with ``"0"``)
+    or the column is a jersey (:data:`_JERSEY_COLUMNS`).
 
     Args:
         frame: A parsed KenPom table.
@@ -273,9 +284,10 @@ def _cast_numerics(frame: pl.DataFrame) -> pl.DataFrame:
     Returns:
         The frame with numeric-looking columns typed.
     """
-    out = frame
+    # box pages write a pair with a non-breaking hyphen ("4\u20112"), every other page with "-"
+    out = frame = frame.with_columns(pl.col(pl.Utf8).str.replace_all("\u2011", "-", literal=True))
     for col in frame.columns:
-        if frame.schema[col] != pl.Utf8 or col == "jersey" or _zero_padded(frame[col]):
+        if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS or _zero_padded(frame[col]):
             continue
         cleaned = frame[col].str.strip_chars().str.replace(r"^\+", "")
         parsed = cleaned.cast(pl.Float64, strict=False)
@@ -285,6 +297,207 @@ def _cast_numerics(frame: pl.DataFrame) -> pl.DataFrame:
         integral = parsed.drop_nulls().eq(parsed.drop_nulls().round(0)).all()
         out = out.with_columns((parsed.cast(pl.Int64) if integral else parsed).alias(col))
     return out
+
+
+_WP_VAR_RE = {name: re.compile(rf"var {name}\s*=\s*([\[{{].*?[\]}}])\s*;", re.DOTALL) for name in ("dataset", "runs")}
+_WP_DATA_RE = re.compile(r"var data\s*=\s*\{(.*?)\}\s*makeWP", re.DOTALL)
+# one ``key:value`` pair of a JS object literal: a bare or quoted key, then a single- or double-quoted
+# string (its own quote ``\``-escaped) or a bare token (number / identifier) value
+_JS_PAIR_RE = re.compile(r"""['"]?(\w+)['"]?\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^,}\s]+)""")
+_JS_MISSING = ("null", "undefined", "NaN")
+# hoopR kp_winprob() names, after its janitor::clean_names()
+_WP_DATASET_NAMES = {
+    "Pd": "period",
+    "WP": "wp",
+    "TL": "time_left",
+    "VS": "visitor_score",
+    "HS": "home_score",
+    "VSc": "visitor_scoring",
+    "HSc": "home_scoring",
+    "P": "possession_team",
+    "PN": "possession_number",
+}
+_WP_RUNS_NAMES = {"Start": "start", "End": "end", "V": "visitor", "H": "home"}
+_WP_GAME_NAMES = {
+    "gid": "game_id",
+    "year": "year",
+    "dateOfGame": "full_date",
+    "ymd": "date",
+    "gameTime": "game_time",
+    "venue": "venue",
+    "city": "city",
+    "team1": "team1",
+    "score1": "team1score",
+    "rank1": "team1_rk",
+    "team2": "team2",
+    "score2": "team2score",
+    "rank2": "team2_rk",
+    "srank_dominance": "dominance_season_rk",
+    "srank_tension": "tension_season_rk",
+    "srank_excitement": "excitement_season_rk",
+    "srank_favchg": "lead_changes_season_rk",
+    "srank_minWP": "minimum_wp_season_rk",
+    "rank_dominance": "dominance_rk",
+    "rank_tension": "tension_rk",
+    "rank_excitement": "excitement_rk",
+    "rank_favchg": "lead_changes_rk",
+    "rank_minWP": "minimum_wp_rk",
+    "dominance": "dominance",
+    "tension": "tension",
+    "excitement": "excitement",
+    "favchg": "favchg",
+    "minWP": "min_wp",
+}
+# The win-probability frames have fixed dtypes, the returns table's: typing each game by its own values made an
+# empty ``runs`` all text and a ``minWP`` of '0.0000' an integer. A column in neither set is Int64.
+_WP_TEXT = frozenset({"possession_team", "full_date", "date", "game_time", "venue", "city", "team1", "team2"})
+_WP_FLOAT = frozenset({"wp", "time_left", "dominance", "tension", "excitement", "min_wp", "start", "end"})
+
+
+def _js_object(body: str) -> Dict[str, Optional[str]]:
+    """The ``key -> value`` text of one JS object literal body (quotes stripped, ``\\'`` unescaped, null -> None)."""
+    out: Dict[str, Optional[str]] = {}
+    for key, value in _JS_PAIR_RE.findall(body):
+        if value[0] in "'\"":
+            out[key] = re.sub(r"\\(.)", r"\1", value[1:-1])
+        else:
+            out[key] = None if value in _JS_MISSING else value
+    return out
+
+
+def _js_records(literal: str, names: Dict[str, str]) -> pl.DataFrame:
+    """A JS array of flat object literals -> a text frame with hoopR's column names, in ``names`` order."""
+    rows = [_js_object(body) for body in re.findall(r"\{(.*?)\}", literal, re.DOTALL)]
+    return pl.DataFrame(
+        [{new: row.get(old) for old, new in names.items()} for row in rows],
+        schema={new: pl.Utf8 for new in names.values()},
+    )
+
+
+def _wp_typed(frame: pl.DataFrame) -> pl.DataFrame:
+    """Cast a text win-probability frame to its fixed dtypes; a value that does not parse is null."""
+    numbers = [c for c in frame.columns if c not in _WP_TEXT]
+    # via Float64 so "7.0" is 7, not null
+    parsed = frame.with_columns(
+        pl.col(numbers).cast(pl.Utf8).str.strip_chars().str.replace(r"^\+", "").cast(pl.Float64, strict=False)
+    )
+    return parsed.with_columns(pl.col([c for c in numbers if c not in _WP_FLOAT]).cast(pl.Int64, strict=False))
+
+
+def parse_kenpom_win_probability(
+    raw: str,
+    *,
+    return_as_pandas: bool = False,
+) -> Dict[str, pl.DataFrame | pd.DataFrame]:
+    """Parse KenPom's ``winprob.php`` page, which draws its chart from an embedded script.
+
+    The page has no data table: a ``<script>`` declares ``var dataset=[...]`` (one row per
+    possession change or score), ``var runs=[...]`` (the scoring runs) and ``var data={...}`` (the game
+    and its rankings). The port of hoopR's ``kp_winprob()``, with the same three keys and
+    column names; every frame also carries ``game_id`` and ``year`` so the three join.
+
+    Args:
+        raw: The page HTML from :func:`_get`.
+        return_as_pandas: Return ``pandas.DataFrame`` values instead of polars.
+
+    Returns:
+        ``{"winprob_dataset", "game_data", "runs"}``. The dtypes are fixed, so the frames of
+        one game join on ``game_id`` / ``year`` and the same frame of many games stacks, also
+        for a game with no scoring run (an empty ``runs``). Empty when the page carries no
+        win-probability script (a bad game id).
+
+        ``winprob_dataset``, one row per possession change or score:
+
+        | col_name          | type    | description                                                   |
+        |-------------------|---------|---------------------------------------------------------------|
+        | period            | Int64   | Period (1 and 2 are the halves).                              |
+        | wp                | Float64 | Visitor's win probability, 0 to 1.                            |
+        | time_left         | Float64 | Minutes left, counting down from 40 at the tip.               |
+        | visitor_score     | Int64   | Visitor's score.                                              |
+        | home_score        | Int64   | Home team's score.                                            |
+        | visitor_scoring   | Int64   | 1 when the visitor scored on this row, else 0.                |
+        | home_scoring      | Int64   | 1 when the home team scored on this row, else 0.              |
+        | possession_team   | Utf8    | Team of the possession: "V" visitor, "H" home, "" at the tip. |
+        | possession_number | Int64   | That team's possession count.                                 |
+        | game_id           | Int64   | KenPom game id.                                               |
+        | year              | Int64   | Season (4-digit ending year).                                 |
+
+        ``game_data``, one row:
+
+        | col_name               | type    | description                                         |
+        |------------------------|---------|-----------------------------------------------------|
+        | game_id                | Int64   | KenPom game id.                                     |
+        | year                   | Int64   | Season (4-digit ending year).                       |
+        | full_date              | Utf8    | Long date (Saturday, February 1, 2025).             |
+        | date                   | Utf8    | ISO date.                                           |
+        | game_time              | Utf8    | Tip time as shown on the page.                      |
+        | venue                  | Utf8    | Arena.                                              |
+        | city                   | Utf8    | City and state.                                     |
+        | team1                  | Utf8    | Visitor.                                            |
+        | team1score             | Int64   | Visitor's final score.                              |
+        | team1_rk               | Int64   | Visitor's KenPom rank on the page.                  |
+        | team2                  | Utf8    | Home team.                                          |
+        | team2score             | Int64   | Home team's final score.                            |
+        | team2_rk               | Int64   | Home team's KenPom rank on the page.                |
+        | dominance_season_rk    | Int64   | Season rank of the game's dominance.                |
+        | tension_season_rk      | Int64   | Season rank of the game's tension.                  |
+        | excitement_season_rk   | Int64   | Season rank of the game's excitement.               |
+        | lead_changes_season_rk | Int64   | Season rank of the game's lead changes.             |
+        | minimum_wp_season_rk   | Int64   | Season rank of the game's minimum WP.               |
+        | dominance_rk           | Int64   | Overall rank of the game's dominance, as served.    |
+        | tension_rk             | Int64   | Overall rank of the game's tension, as served.      |
+        | excitement_rk          | Int64   | Overall rank of the game's excitement, as served.   |
+        | lead_changes_rk        | Int64   | Overall rank of the game's lead changes, as served. |
+        | minimum_wp_rk          | Int64   | Overall rank of the game's minimum WP, as served.   |
+        | dominance              | Float64 | KenPom's dominance score.                           |
+        | tension                | Float64 | KenPom's tension score.                             |
+        | excitement             | Float64 | KenPom's excitement score.                          |
+        | favchg                 | Int64   | Times the win-probability favorite changed.         |
+        | min_wp                 | Float64 | The winner's lowest win probability.                |
+
+        ``runs``, one row per scoring run:
+
+        | col_name | type    | description                             |
+        |----------|---------|-----------------------------------------|
+        | start    | Float64 | Minutes left when the run started.      |
+        | end      | Float64 | Minutes left when the run ended.        |
+        | visitor  | Int64   | Points the visitor scored in the run.   |
+        | home     | Int64   | Points the home team scored in the run. |
+        | game_id  | Int64   | KenPom game id.                         |
+        | year     | Int64   | Season (4-digit ending year).           |
+
+    Example:
+        A completed game (needs a live subscription)::
+
+            from sportsdataverse.mbb import kenpom_win_probability
+
+            wp = kenpom_win_probability(game_id=3577, year=2025)
+            wp["winprob_dataset"].select("period", "time_left", "wp").tail()
+
+    See Also:
+        :func:`parse_kenpom_page`: the parser for every KenPom page that serves HTML tables.
+        hoopR's ``kp_winprob()``: https://hoopR.sportsdataverse.org
+    """
+    data = _WP_DATA_RE.search(raw or "")
+    dataset = _WP_VAR_RE["dataset"].search(raw or "")
+    if data is None or dataset is None:
+        return {}
+    game = _js_object(data.group(1))
+    game_data = pl.DataFrame(
+        [{new: game.get(old) for old, new in _WP_GAME_NAMES.items()}],
+        schema=dict.fromkeys(_WP_GAME_NAMES.values(), pl.Utf8),
+    )
+    keys = [pl.lit(game.get("gid")).alias("game_id"), pl.lit(game.get("year")).alias("year")]
+    runs = _WP_VAR_RE["runs"].search(raw)
+    tidied = {
+        "winprob_dataset": _js_records(dataset.group(1), _WP_DATASET_NAMES).with_columns(keys),
+        "game_data": game_data,
+        "runs": _js_records(runs.group(1) if runs else "[]", _WP_RUNS_NAMES).with_columns(keys),
+    }
+    tidied = {k: _wp_typed(v) for k, v in tidied.items()}
+    if return_as_pandas:
+        return {k: v.to_pandas() for k, v in tidied.items()}
+    return tidied
 
 
 _DEPTH_CHART_RE = re.compile(r"const players\s*=\s*(\[.*?\]);", re.DOTALL)
@@ -316,9 +529,13 @@ def _depth_chart_table(raw: str) -> Optional[pl.DataFrame]:
         return None
     if not records:
         return pl.DataFrame()
+    for record in records:  # the jersey is text ("00" is not 0), also if KenPom ever serves it unquoted
+        if record.get("Number") is not None:
+            record["Number"] = str(record["Number"])
     frame = pd.json_normalize(records)
     frame.columns = [underscore(c) for c in frame.columns]
-    return pl.from_pandas(frame)
+    out = pl.from_pandas(frame)
+    return out.with_columns(pl.col("number").cast(pl.Utf8)) if "number" in out.columns else out
 
 
 def parse_kenpom_page(

@@ -380,6 +380,8 @@ fox_api:
   scorechip.json: scorechip
   scoreboard.json: scoreboard
 kenpom:
+  # /winprob.php?g=3577&y=2025 (Kansas at Baylor, 2025-02-01; captured 2026-12-15)
+  win_probability.json: win_probability
   conference.json: conference
   team_stats.json: team_stats
   game_attributes.json: game_attributes

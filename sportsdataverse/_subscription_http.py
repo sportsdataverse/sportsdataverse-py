@@ -102,6 +102,9 @@ class SubscriptionSite:
             subscription, for a site whose free tier has no login form to detect (Her
             Hoop Stats serves a 5-row teaser table instead); ``None`` when the login
             form is the only marker.
+        lapsed_marker: Regex that matches only the page a LOGGED-IN account whose subscription
+            has lapsed gets instead of member data (KenPom's renewal notice). Logging in again
+            cannot help there, so it raises its own message; ``None`` when the site has none.
     """
 
     name: str
@@ -117,6 +120,7 @@ class SubscriptionSite:
     default_action: Optional[str] = None
     signup_url: str = ""
     free_tier_marker: Optional[str] = None
+    lapsed_marker: Optional[str] = None
 
 
 def _env_first(names: Tuple[str, ...]) -> Optional[str]:
@@ -444,8 +448,11 @@ def get_html(
         ValueError: The site answered 400 / 422 -- the request is wrong.
         AssetFetchError: Any other non-2xx or a connection failure after retries, or
             an empty 200 -- its error page is not data. Also a 200 that is the login page or
-            the free-tier teaser (the session expired, was replaced, or the subscription
-            lapsed): the cached session is dropped, so the next call logs in again.
+            the free-tier teaser (the session expired, was replaced, or, on a site with a free
+            tier, the subscription lapsed): the cached session is dropped, so the next call logs
+            in again. Also a 200 that matches ``site.lapsed_marker`` (the account is logged in but
+            its subscription has lapsed): the session is kept, because a fresh login gets the same
+            notice; renew the subscription or use another account.
 
     Example:
         One page, explicit proxy::
@@ -470,6 +477,14 @@ def get_html(
             **kwargs,
         )
     body = _text_body(resp, full)
+    if site.lapsed_marker and re.search(site.lapsed_marker, body):
+        # A live session on an account whose subscription ran out: the site serves a renewal page with HTTP 200,
+        # which parsed to an empty result before. Logging in again gets the same page, so keep the session.
+        raise AssetFetchError(
+            f"{site.name} answered {_where(full)} with its subscribers-only notice: the account is logged in but its "
+            f"subscription has lapsed. Renew it ({site.signup_url or site.base_url}) or use another account; no data "
+            "was parsed."
+        )
     if _looks_logged_out(body, site):
         # A-M19: the session died (server expiry, or KenPom's one-session-per-account rule let a
         # second login replace it). Drop it so the next call logs in afresh; never parse the page.
