@@ -7,6 +7,7 @@ the real ones over 0.5). Another row stays only where it's the sole filing of a 
 distance, kind of play and a clock within 45 seconds (two minutes if the gain is the same), the same gain first. Every
 other row is a second copy, listed under ``drop``.
 
+``quarter`` gives the league's quarter to a kept row ESPN filed under another one (its clock is right).
 ``order`` gives an id that sorts a row where nflverse lists its play: to a row filed under another number, and to a
 league number that isn't in game order (nflverse lists 298 before 115 in 301024024).
 
@@ -73,7 +74,7 @@ def _gap(row, league):
 
 
 def refiled(game_id, summary, league_rows):
-    """One game's second copies (``drop``) and the ids that sort its out-of-place rows (``order``)."""
+    """One game's second copies (``drop``), its out-of-place rows (``order``) and those in a wrong quarter (``quarter``)."""
     league_rows = list(league_rows)
     rows = {int(p["id"]): p for drive in summary["drives"]["previous"] for p in drive["plays"]}
     league = {int(r["play_id"]): r for r in league_rows}
@@ -93,7 +94,13 @@ def refiled(game_id, summary, league_rows):
             del spare[sole]
     order |= {str(i): place[n] for i, n in number.items() if n in filed and i not in spare and place[n] != n}
     pad = min(len(str(i)) for i, n in number.items() if n in filed) - len(game_id)  # 36 is filed as "0036" in two games
-    return {"drop": sorted(spare), "order": {i: int(f"{game_id}{n:0{pad}d}") for i, n in order.items()}}
+    quarter = {
+        str(i): int(league[n]["qtr"])
+        for i, n in number.items()
+        if n in filed and i not in spare and rows[i]["period"]["number"] != league[n]["qtr"]
+    }
+    order = {i: int(f"{game_id}{n:0{pad}d}") for i, n in order.items()}
+    return {"drop": sorted(spare), "order": order, "quarter": quarter}
 
 
 def main(folder):

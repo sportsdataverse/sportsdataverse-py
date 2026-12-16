@@ -91,6 +91,7 @@ def test_a_wiped_out_snap_keeps_its_penalty_and_epa():
     )
     assert wiped["penalty_flag"].all() and wiped["EPA"].is_not_null().all()
     assert wiped["EPA_penalty"].to_list() == wiped["EPA"].to_list()
+    assert (wiped["EPA"].abs() > 0.1).all()  # only a try or a kickoff gains nothing
 
 
 def test_a_safety_the_foul_gave_scores_but_is_no_snap():
@@ -113,6 +114,12 @@ def test_a_wiped_out_kick_ends_where_the_offense_snaps_next():
     again = {**spot, "type.text": "Field Goal Good", "text": "field goal is GOOD", "start.yardsToEndzone": 13}
     assert _ends(rows, wiped=True) == 5 and _ends(rows, wiped=False) == 95
     assert _ends([rows[0], again], wiped=True) == 5 and _ends([rows[0], again], wiped=False) == 95
+    # and so is the one after it, when ESPN typed that "Penalty" (3010240262412)
+    twice = {**again, "type.text": "Penalty", "text": "27 yard field goal is GOOD, NULLIFIED by Penalty", "foul": True}
+    assert _ends([rows[0], twice], wiped=True) == 5
+    # a kick the other team takes over after is its punt, not a kick to run again
+    punt = {**rows[0], "type.text": "Punt", "text": "punts 50 yards", "end.pos_team.id": 2}
+    assert _ends([punt, {**rows[1], "start.pos_team.id": 2}], wiped=True) == 95
     # ESPN types most of them "Penalty" (4008745092319)
     typed = {**rows[0], "type.text": "Penalty", "text": "27 yard field goal is GOOD, NULLIFIED by Penalty"}
     assert _ends([typed, again], wiped=True) == 5
@@ -128,7 +135,7 @@ def _ends(rows: list[dict], *, wiped: bool) -> int:
             "sequenceNumber": i,
             "statYardage": 0,
             "scoringPlay": False,
-            "penalty_no_play": wiped and i == 0,
+            "penalty_no_play": wiped and (i == 0 or row.get("foul", False)),
         }
         snaps.append({**row, **clock, **ids, "start.yard": 5, "end.yardsToEndzone": 95})
     return _end_spot_from_next_snap(pl.DataFrame(snaps))["end.yardsToEndzone"][0]
@@ -178,6 +185,17 @@ def test_a_wiped_out_kick_at_the_gun_is_kicked_again_from_its_spot():
     assert (row["end.down"], row["end.yardsToEndzone"]) == (1, 46)
 
 
+def test_a_wiped_out_play_at_the_gun_ends_its_half_only_when_no_snap_follows():
+    foul = " PENALTY on NYJ-X.Yz, Defensive Offside, 5 yards, enforced at NYJ 15 - No Play."
+    miss = {"type": {"text": "Pass Incompletion"}, "text": "J.Hurts pass incomplete short right." + foul}
+    out = {"clock": {"displayValue": "0:00"}}
+    more = _plays({"4013265171906": miss, **dict.fromkeys(("4013265171935", "4013265171954", "4013265171969"), out)})
+    assert more.filter(pl.col("id") == 4013265171906)["EP_end"].item() > 2  # from the 10
+    run = {"text": "M.Carter up the middle to PHI 10 for 5 yards." + foul, "start": {"yardsToEndzone": 15}}
+    last = _plays({"4013265171969": {**run, "end": {"yardsToEndzone": 10, "down": 1, "distance": 10}}})
+    assert last.filter(pl.col("id") == 4013265171969)["EP_end"].item() < 0  # the 2nd half's snaps don't count
+
+
 def test_a_wiped_out_punt_typed_penalty_starts_where_it_was_punted():
     """4016718372494: ESPN's start reads the punter's own 14 as 14 from the goal."""
     text = "A.Siposs punts 50 yards to NYJ 11. PENALTY on PHI-X.Yz, Player Out of Bounds on Kick, 5 yards, enforced at PHI 39 - No Play."
@@ -192,24 +210,57 @@ def test_a_wiped_out_kicks_length_gains_no_first_down():
     assert short["first_down_penalty"] is False and long["first_down_penalty"] is True
 
 
+_TRY = "J.Elliott extra point is GOOD. PENALTY on PHI-X.Yz, Offensive Holding, 10 yards, enforced at NYJ 15 - No Play."
+_KICKOFF = "J.Elliott kicks 65 yards from PHI 35 to NYJ 0. PENALTY on PHI, Offside on Free Kick, 5 yards - No Play."
+
+
 @pytest.mark.parametrize(
-    ("text", "espn_type"),
+    ("text", "espn_type", "down", "yards", "ep"),
     [
-        # 2510090141496, 4008745373031 and 4005542622402
+        (_TRY, "Extra Point Good", 0, 15, 0.92),  # 2510090141496
         (
-            "J.Elliott extra point is GOOD. PENALTY on PHI-X.Yz, Offensive Holding, 10 yards - No Play.",
-            "Extra Point Good",
-        ),
-        ("(Kick formation) PENALTY on PHI-X.Yz, Delay of Game, 5 yards, enforced at NYJ 15 - No Play.", "Penalty"),
+            "(Kick formation) PENALTY on PHI-X.Yz, False Start, 5 yards - No Play.",
+            "Penalty",
+            2,
+            15,
+            0.92,
+        ),  # 4008746013587
+        (_TRY, "Penalty", 3, 15, 0.92),  # 4017728511290
         (
-            "J.Elliott kicks 65 yards from PHI 35 to NYJ 0. PENALTY on PHI, Offside on Free Kick, 5 yards - No Play.",
-            "Kickoff",
-        ),
+            "PENALTY on PHI-X.Yz, False Start, 5 yards, enforced at NYJ 2 - No Play.",
+            "Penalty",
+            0,
+            2,
+            0.92,
+        ),  # 4018729943068
+        (_KICKOFF, "Kickoff", 0, 65, None),  # 4005542622402: EP_start_touchback
+        ("PENALTY on PHI-X.Yz, Delay of Game, 5 yards, enforced at PHI 35 - No Play.", "Penalty", 0, 65, -0.92),
+        ("PENALTY on PHI-X.Yz, Offside on Free Kick, 5 yards - No Play.", "Penalty", 1, 71, 0.92),  # 2811090341686
     ],
 )
-def test_a_wiped_out_try_or_kickoff_gains_nothing(text, espn_type):
-    row = _wiped(text, espn_type, start={"down": 0, "distance": 0})
+def test_a_wiped_out_try_or_kickoff_is_run_again(text, espn_type, down, yards, ep):
+    row = _wiped(text, espn_type, start={"down": down, "distance": 10, "yardsToEndzone": yards})
     assert row["type.text"] == "Penalty" and row["EPA"] == 0 and row["EPA_penalty"] == 0
+    assert row["EP_start"] == row["EP_end"] == (row["EP_start_touchback"] if ep is None else ep)
+
+
+def test_a_touchdown_whose_try_was_wiped_out_keeps_its_epa():
+    """4005542932688: ESPN tells the try in the touchdown's row."""
+    plays = _plays()
+    td = plays.filter(pl.col("type.text") == "Passing Touchdown").row(0, named=True)
+    foul = " PENALTY on PHI-X.Yz, False Start, 5 yards, enforced at NYJ 2 - No Play."
+    row = _plays({str(td["id"]): {"text": td["text"] + foul}}).filter(pl.col("id") == td["id"]).row(0, named=True)
+    assert row["type.text"] == "Passing Touchdown" and row["EPA"] == pytest.approx(td["EPA"], abs=0.5)
+
+
+def test_the_row_after_a_wiped_out_try_reads_its_value():
+    """3210140213726 went to EPA -4.52, and timeout 4018729943107 kept an EP of 5.64, from the wiped-out try before it."""
+    wiped = {"type": {"text": "Extra Point Good"}, "text": _TRY, "scoringPlay": False}
+    wiped["start"] = {"down": 0, "yardsToEndzone": 15}
+    timeout = {"type": {"text": "Timeout"}, "text": "Timeout #1 by NYJ at 06:38.", "scoringPlay": False}
+    plays = _plays({"4013265171298": wiped, "4013265171328": timeout})
+    row = plays.filter(pl.col("id") == 4013265171328).row(0, named=True)
+    assert row["EP_start"] == row["EP_end"] == 0.92 and row["EPA"] == 0
 
 
 def test_a_safety_the_foul_took_back_is_no_safety():

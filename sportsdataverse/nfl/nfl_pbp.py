@@ -507,22 +507,37 @@ def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
     """Drop the second copies from the drives of the three games ESPN filed twice, and say how to sort the rest.
 
     Returns the drives, less those made only of copies, and ``{play id: the id to sort it by}`` for the plays whose own
-    id isn't in game order. Every other game comes back untouched. Both lists are in ``nfl/data/refiled_plays.json``,
-    built by ``tools/build_nfl_refiled_plays.py``.
+    id isn't in game order. A kept play filed under another quarter than the league's gets the league's. Every other
+    game, one with no plays and one already cleaned come back untouched. The lists are in
+    ``nfl/data/refiled_plays.json``, built by ``tools/build_nfl_refiled_plays.py``.
 
     Raises:
         ValueError: a listed play isn't in the game, so ESPN changed the feed and the list must be rebuilt.
     """
     path = _resource_files("sportsdataverse").joinpath("nfl/data/refiled_plays.json")
     game = json.loads(path.read_text(encoding="utf-8"))["games"].get(str(game_id))
-    if game is None:
+    filed = {int(p["id"]) for drive in (drives or {}).get("previous") or [] for p in drive["plays"]}
+    if game is None or not filed:
         return drives, {}
     drop, order = set(game["drop"]), {int(i): n for i, n in game["order"].items()}
-    gone = {*drop, *order} - {int(p["id"]) for drive in drives["previous"] for p in drive["plays"]}
+    quarter = {int(i): q for i, q in game["quarter"].items()}
+    listed = {*order, *quarter} if drop.isdisjoint(filed) else {*drop, *order, *quarter}
+    gone = listed - filed
     if gone:
-        raise ValueError(f"{game_id}: {len(gone)} plays in {path.name} aren't in the game, e.g. {min(gone)}")
-    kept = [{**d, "plays": [p for p in d["plays"] if int(p["id"]) not in drop]} for d in drives["previous"]]
-    return {**drives, "previous": [d for d in kept if d["plays"]]}, order
+        raise ValueError(
+            f"{game_id}: {len(gone)} plays listed in {path.name} aren't in the game, e.g. {min(gone)}. ESPN filed this "
+            "game twice, and the list says which plays are copies; it no longer fits ESPN's feed. Update sportsdataverse, "
+            "or rebuild the list with tools/build_nfl_refiled_plays.py."
+        )
+    kept = []
+    for drive in drives["previous"]:
+        plays = [p for p in drive["plays"] if int(p["id"]) not in drop]
+        plays = [
+            {**p, "period": {**p["period"], "number": quarter.get(int(p["id"]), p["period"]["number"])}} for p in plays
+        ]
+        if plays:
+            kept.append({**drive, "plays": plays})
+    return {**drives, "previous": kept}, order
 
 
 def _nfl_parse_penalty_team_side(row):
@@ -569,6 +584,23 @@ def _nfl_no_play() -> pl.Expr:
         & pl.col("text").str.contains("(?i)false start|delay of game")
     )
     return marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)
+
+
+def _nfl_run_again_ep() -> pl.Expr:
+    """The expected points of a try or kickoff a penalty wiped out, null on every other row.
+
+    It is run again from where the foul puts it, so it starts and ends at the value of another one: a kickoff row's
+    ``EP_start_touchback``, else 0.92 for the team trying or receiving. On the rows ESPN typed "Penalty" the spot tells
+    the two apart (a try starts inside the 50), and the kicker has the ball. nflverse's ``epa`` is within 0.14 of 0 on
+    all 380 such plays of 2002-2026. Three of those rows carry a down (4008746013587, 4017728511290, 2811090341686).
+    """
+    down = pl.col("start.down").is_between(1, 4).fill_null(False)
+    kickoff = pl.col("orig_play_type").is_in(kickoff_vec).fill_null(False)
+    told = pl.col("text").str.contains(r"(?i)extra point|\(kick formation\)|free kick").fill_null(False)
+    again = kickoff | ~down | told
+    kicker = ~down & (pl.col("start.yardsToEndzone") >= 50)
+    value = pl.when(kickoff).then(pl.col("EP_start_touchback")).when(kicker).then(-0.92).otherwise(0.92)
+    return pl.when(pl.col("penalty_no_play") & (pl.col("type.text") == "Penalty") & again).then(value)
 
 
 def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
@@ -1275,7 +1307,10 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     score = (pl.col("scoringPlay").fill_null(False) | pl.col("type.text").is_in(scores_vec).fill_null(False)) & ~wiped
     kick = pl.col("type.text").is_in(kickoff_vec) | pl.col("type.text").str.contains(r"(?i)field goal")
     seq_rank = _snap_rank(stop)
-    field_goal = pl.col("type.text").str.contains("(?i)field goal").fill_null(False)
+    field_goal = (
+        pl.col("type.text").str.contains("(?i)field goal")
+        | (wiped & pl.col("text").str.contains(r"(?i)\d+ yard field goal is"))
+    ).fill_null(False)
     nxt = pl.struct(
         y2e=pl.when(field_goal & (pl.col("start.yard") > 0))
         .then(pl.col("start.yard"))
@@ -2698,7 +2733,7 @@ class NFLPlayProcess(object):
                 .alias("type.text"),
             )
             .with_columns(
-                # ESPN typed 99% of the wiped-out snaps "Penalty" in 2005-2013 but 46% in 2021-2024, so the rest counted
+                # ESPN typed 99% of the wiped-out snaps that were run "Penalty" in 2005-2013 but 12% in 2021-2024, so the rest counted
                 # as carries, attempts, sacks and plays. ``orig_play_type`` keeps ESPN's type. A safety the foul gave
                 # ("enforced in End Zone, SAFETY - No Play") keeps its type: it scored. One it took back doesn't.
                 pl.when(
@@ -6826,15 +6861,16 @@ class NFLPlayProcess(object):
         # calculate_epa also emits lowercase nflverse aliases (ep / epa / ep_start /
         # ep_end) the legacy __process_epa output never carried, so drop them to keep
         # the plays schema byte-identical; the EPA_* summary flags below stay inline.
-        play_df = calculate_epa(play_df).drop(
-            "ep", "epa", "ep_start", "ep_end", "_kicker_recovers", "_untyped_safety", "_next_in_order", strict=False
-        )
-        # a try or a kickoff a penalty wiped out is run again from where the foul puts it: nothing gained, as in nflverse
-        # (0 on 334 of the 335 such plays of 2002-2020 it has a value for; the model read a try as 1st and goal)
-        run_again = pl.col("penalty_no_play").fill_null(False) & ~pl.col("start.down").is_between(1, 4).fill_null(False)
-        play_df = play_df.with_columns(
-            EP_end=pl.when(run_again).then(pl.col("EP_start")).otherwise(pl.col("EP_end")),
-            EPA=pl.when(run_again).then(0.0).otherwise(pl.col("EPA")),
+        play_df = calculate_epa(play_df.with_columns(_run_again_ep=_nfl_run_again_ep())).drop(
+            "ep",
+            "epa",
+            "ep_start",
+            "ep_end",
+            "_kicker_recovers",
+            "_untyped_safety",
+            "_next_in_order",
+            "_run_again_ep",
+            strict=False,
         )
 
         play_df = play_df.with_columns(
@@ -7874,7 +7910,8 @@ class NFLPlayProcess(object):
         box. nflfastR keeps a run or pass a penalty wiped out in its pass and
         rush flags, so EPA per play over those flags counts it and ours
         doesn't. The penalty and its EPA still count, in the penalty columns
-        and the EPA totals.
+        and the EPA totals; a try or kickoff wiped out is run again, so its
+        EPA is 0.
 
         Args:
             play_df (pl.DataFrame): The plays frame produced after the full

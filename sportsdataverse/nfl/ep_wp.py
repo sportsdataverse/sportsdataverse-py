@@ -2253,6 +2253,9 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
     kicker_recovers = (
         (pl.col("_kicker_recovers") == True).fill_null(False) if "_kicker_recovers" in df.columns else pl.lit(False)
     )
+    # A try or kickoff a penalty wiped out (NFLPlayProcess's _run_again_ep) is run again: it starts and ends at the value
+    # of another one and gains nothing, and the next row and any timeout read that end.
+    again_ep = pl.col("_run_again_ep") if "_run_again_ep" in df.columns else pl.lit(None, dtype=pl.Float64)
     # EP_end is scored for the team that ends with the ball, so a turnover type flips it only when that
     # team is not the one that started (the guard pos_score_diff_end already has): a punt the kicking
     # team recovers is typed "Fumble Recovery (Opponent)" (401772890/4133, 401772776/2481), and an
@@ -2310,11 +2313,13 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
                 pl.col("type.text").is_in(_TRY_TYPES),
             )
             .then(0.92)
-            .otherwise(pl.col("EP_start")),
+            .otherwise(pl.coalesce(again_ep, "EP_start")),
         )
         .with_columns(
             # --- Scoring overlays + turnover sign flips on EP_end ---
-            EP_end=pl.when(
+            EP_end=pl.when(again_ep.is_not_null())
+            .then(again_ep)
+            .when(
                 (pl.col("type.text").str.to_lowercase().str.contains(r"end of game")).or_(
                     pl.col("type.text").str.to_lowercase().str.contains(r"end of half"),
                 ),
@@ -2485,7 +2490,7 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
             .otherwise(pl.col("EP_end")),
         )
         .with_columns(
-            EPA=pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
+            EPA=pl.when(pl.col("type.text").is_in(clock_stoppage_vec) | again_ep.is_not_null())
             .then(0)
             # nflfastR (helper_add_ep_wp.R:710-724) keeps a scoring play's epa (sp == 1), and a good
             # try is sp == 1 though scoring_play leaves the try types out: a try that ends a half

@@ -16034,16 +16034,166 @@
   expected: kill
   note: >-
     A wiped-out punt ESPN typed Penalty starts at its line of scrimmage.
-- id: nfl-no-play-run-again
+- id: nfl-no-play-run-again-start
   group: nfl-no-play
   finding: lane-B-nfl-no-play
-  file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'EPA=pl.when(run_again).then(0.0)'
-  mutant: 'EPA=pl.when(run_again).then(pl.col("EPA"))'
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.otherwise(pl.coalesce(again_ep, "EP_start")),'
+  mutant: '.otherwise(pl.col("EP_start")),'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
-    A wiped-out try or kickoff is run again, so it gains nothing.
+    A wiped-out try or kickoff starts at the value of another one.
+- id: nfl-no-play-run-again-end
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'EP_end=pl.when(again_ep.is_not_null())'
+  mutant: 'EP_end=pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    It ends there too, so the next row and any timeout read that value.
+- id: nfl-no-play-run-again-only-tries-and-kickoffs
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'again = kickoff | ~down |'
+  mutant: 'again = pl.lit(True) |'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out snap keeps its EPA.
+- id: nfl-no-play-run-again-told
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'again = kickoff | ~down | told'
+  mutant: 'again = kickoff | ~down'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    Two wiped-out tries and a free kick carry a down.
+- id: nfl-no-play-run-again-kicker-side
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'kicker = ~down & (pl.col("start.yardsToEndzone") >= 50)'
+  mutant: 'kicker = pl.lit(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A kickoff row ESPN typed "Penalty" is the kicker's.
+- id: nfl-no-play-run-again-receiver-side
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'kicker = ~down & ('
+  mutant: 'kicker = ('
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A free kick's row with a down is the receiver's.
+- id: nfl-no-play-run-again-kickoff
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'value = pl.when(kickoff).then(pl.col("EP_start_touchback"))'
+  mutant: 'value = pl.when(kickoff).then(0.92)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A kickoff row keeps its own touchback value.
+- id: nfl-no-play-gun-another-snap
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '~(pl.col("penalty_no_play").fill_null(False) & (snaps_left > 0))'
+  mutant: 'pl.lit(True)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out play at 0:00 doesn't end the half when another snap follows.
+- id: nfl-no-play-gun-last-snap
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(pl.col("penalty_no_play").fill_null(False) & (snaps_left > 0))'
+  mutant: 'pl.col("penalty_no_play").fill_null(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The last one does.
+- id: nfl-no-play-gun-per-half
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'cum_sum(reverse=True).over((pl.col("period") + 1) // 2) - snap'
+  mutant: 'cum_sum(reverse=True) - snap'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The second half's snaps don't count.
+- id: nfl-no-play-kick-same-team
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'wiped & told_kick & ~flipped.fill_null(True) &'
+  mutant: 'wiped & told_kick &'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The other team's next snap is no kick to run again.
+- id: nfl-no-play-kick-then-wiped-field-goal
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '| (wiped & pl.col("text").str.contains(r"(?i)\d+ yard field goal is"))'
+  mutant: '| pl.lit(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A field goal after a wiped-out one is read from its yard line whatever ESPN typed it.
+- id: nfl-no-play-refiled-quarter
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'quarter.get(int(p["id"]), p["period"]["number"])'
+  mutant: 'p["period"]["number"]'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    A kept play filed under another quarter gets the league's.
+- id: nfl-no-play-refiled-cleaned
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '{*order, *quarter} if drop.isdisjoint(filed) else {*drop, *order, *quarter}'
+  mutant: '{*drop, *order, *quarter}'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    Drives already cleaned come back as they are.
+- id: nfl-no-play-refiled-source
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/football/sources/dispatch.py
+  snippet: 'adapted.source = src'
+  mutant: 'pass'
+  test: tests/football/sources/test_dispatch.py
+  expected: kill
+  note: >-
+    The processor learns which feed served the game.
+- id: nfl-no-play-view-special
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/espn_nflverse_view.py
+  snippet: '"special": b("sp") | _penalized_kick(),'
+  mutant: '"special": b("sp"),'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py
+  expected: kill
+  note: >-
+    A wiped-out kickoff is a special-teams play.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
@@ -16068,8 +16218,8 @@
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '"previous": [d for d in kept if d["plays"]]}'
-  mutant: '"previous": kept}'
+  snippet: 'if plays:'
+  mutant: 'if True:'
   test: tests/nfl/test_nfl_games_filed_twice.py
   expected: kill
   note: >-
