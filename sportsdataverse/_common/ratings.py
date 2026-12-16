@@ -134,7 +134,8 @@ def season_pace(ratings: pl.DataFrame, column: str, fallback: float) -> float:
     """
     if "games" not in ratings.columns:
         return fallback
-    rated = ratings.filter(pl.col(column).cast(pl.Float64).is_finite() & (pl.col("games") > 0))
+    games = pl.col("games").cast(pl.Float64)
+    rated = ratings.filter(pl.col(column).cast(pl.Float64).is_finite() & games.is_finite() & (games > 0))
     if rated.height < _MIN_PACE_TEAMS:
         return fallback
     return float(np.average(rated.get_column(column).to_numpy(), weights=rated.get_column("games").to_numpy()))

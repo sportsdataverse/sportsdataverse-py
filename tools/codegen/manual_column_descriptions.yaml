@@ -41337,6 +41337,8 @@ nba_team_ratings:
     as FGA - OREB + TO + 0.44*FTA, averaged with the opponent''s estimate.'
   raw_pace: 'Unadjusted pace: the team''s estimated possessions per regulation game (48 minutes, overtime scaled out), with no adjustment for opponents.'
 wnba_team_ratings:
+  adj_pace: 'Opponent-adjusted pace: the team''s possessions per regulation game (40 minutes, overtime scaled out) after adjusting for the tempo of its opponents.'
+  raw_pace: 'Unadjusted pace: the team''s estimated possessions per regulation game (40 minutes, overtime scaled out), with no adjustment for opponents.'
   adj_def_rtg_n: 'Sample size of adj_def_rtg: the box-score possessions the rating is computed over, summed over the team''s
     games and rounded.'
   adj_def_rtg_pct: 'Percentile of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions),
@@ -94466,7 +94468,7 @@ wbb_predict_games:
   exp_total: 'Predicted combined points: each side''s adj_o averaged with the opponent''s defense, times the expected possessions
     (adj_tempo of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 nba_predict_games:
-  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times the two teams'' adj_pace multiplied over a fixed league divisor (99.5 NBA, 95 WNBA; not the average exp_total uses), per 100, plus
     the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected
@@ -101517,7 +101519,7 @@ yahoo_cfb_team_season_stats_legacy:
   rushing_yards_per_attempt: Team rushing yards divided by rushing attempts for the season, stored as a text decimal (e.g.,
     "5.1").
 wnba_predict_games:
-  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site.'
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times the two teams'' adj_pace multiplied over a fixed league divisor (99.5 NBA, 95 WNBA; not the average exp_total uses), per 100, plus the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the WNBA''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 efficiency:

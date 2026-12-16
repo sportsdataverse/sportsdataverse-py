@@ -293,7 +293,7 @@ Per-`league_id` fitted constants for the NBA prediction & market stack.
 | `hfa` | `float` |  | Home-court advantage in points (fitted on the as-of-date backtest for the league; see `tools/models/nba_prediction/fit_pregame.py`). |
 | `margin_sd` | `float` |  | Std. dev. of the game-margin residual (fitted jointly with `hfa`; the Brier-minimizing sigma agrees to within a documented tolerance). |
 | `avg_pace` | `float` |  | Mean possessions per team per regulation game, overtime scaled out, in the 2024 season. Totals and player lines use the season's own average (`~sportsdataverse._common.ratings.season_pace`); this stands in when no league's worth of ratings is given. |
-| `margin_pace` | `float` |  | What a matchup's `home_pace * away_pace` is divided by in the margin. Above the real average it shrinks the rating gap (the WNBA's 95 to about 85% of it), which suits as-of ratings. |
+| `margin_pace` | `float` |  | What a matchup's `home_pace * away_pace` is divided by in the margin. Above the real average it shrinks the rating gap (the WNBA's 95 to about 85% of it); margin_sd is set with it. |
 | `game_length` | `float` |  | Mean minutes played over regulation, overtime included (2015-2024): what takes expected possessions per regulation game to a real game's total. |
 | `avg_off_rtg` | `float` |  | League baseline points per 100 possessions. |
 | `game_minutes` | `int` |  | Regulation game length in minutes (NBA/G-League 48, WNBA 40) -- structurally different, not a fitted number. |

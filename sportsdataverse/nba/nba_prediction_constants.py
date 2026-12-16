@@ -66,7 +66,7 @@ class LeagueConstants:
             (:func:`~sportsdataverse._common.ratings.season_pace`); this stands in when no league's worth of
             ratings is given.
         margin_pace: What a matchup's ``home_pace * away_pace`` is divided by in the margin. Above the real
-            average it shrinks the rating gap (the WNBA's 95 to about 85% of it), which suits as-of ratings.
+            average it shrinks the rating gap (the WNBA's 95 to about 85% of it); margin_sd is set with it.
         game_length: Mean minutes played over regulation, overtime included (2015-2024): what takes
             expected possessions per regulation game to a real game's total.
         avg_off_rtg: League baseline points per 100 possessions.
@@ -122,10 +122,11 @@ class LeagueConstants:
 # source. avg_pace and game_length are measured on the ESPN releases (box-estimate possessions); the G-League's are
 # a league norm and the NBA's value. Until 2026-12-16 one avg_pace, 99.5 NBA / 95.0 WNBA, divided every matchup's
 # possessions, so WNBA totals (a league of about 80 possessions) came out 20-25 points low as of the game date.
-# margin_pace keeps those values for the margin: on weekly as-of WNBA ratings, 2021-2026, dividing by the season's own
-# average instead gave a worse Brier score in all six seasons: +.0018 over 1,348 games, week-clustered bootstrap 95%
-# interval +.0006 to +.0031. avg_off_rtg is a league-norm anchor; game_minutes is structural (WNBA
-# plays 40-minute games, NBA/G-League play 48), not fitted.
+# margin_pace keeps those values for the margin because the season's own average gains nothing there. On weekly as-of
+# WNBA ratings, 2021-2026 (1,348 games), it worsens the Brier score by .0020 at the shipped margin_sd and by .0003 with
+# margin_sd refitted on the other seasons; the NBA's improves by .0002. Switching is a refit of margin_sd and moves
+# every published margin. avg_off_rtg is a league-norm anchor; game_minutes is structural (WNBA plays 40-minute games,
+# NBA/G-League play 48), not fitted.
 #
 # pts_sd_a/pts_sd_b/count_dispersion (player props) are FITTED per league by
 # tools/models/nba_prediction/fit_player_props.py on that league's 2024 ESPN box logs, over

@@ -365,7 +365,7 @@ One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype
 | `game_id` | Int64 | Unique game identifier. |
 | `home_team_id` | String | Unique identifier for the home team. |
 | `away_team_id` | String | Unique identifier for the away team. |
-| `exp_margin` | Float64 | Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site. |
+| `exp_margin` | Float64 | Predicted home margin in points: the home-minus-away adj_net_rtg gap times the two teams' adj_pace multiplied over a fixed league divisor (99.5 NBA, 95 WNBA; not the average exp_total uses), per 100, plus the home edge unless the game is at a neutral site. |
 | `home_win_prob` | Float64 | Predicted chance the home team wins: the normal CDF of exp_margin over the WNBA's margin standard deviation. |
 | `exp_total` | Float64 | Predicted combined points: each side's adj_off_rtg averaged with the opponent's defense, times the expected possessions (adj_pace of the two teams multiplied, over the season's average as of the ratings, times the average game length). |
 
@@ -465,10 +465,10 @@ One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_n
 | `adj_off_rtg` | Float64 | Opponent-adjusted offensive rating: points scored per 100 possessions after adjusting for the strength of opposing defenses faced, solved by fixed-point iteration over the season's games. |
 | `adj_def_rtg` | Float64 | Opponent-adjusted defensive rating: points allowed per 100 possessions after adjusting for the strength of opposing offenses faced; lower is better. |
 | `adj_net_rtg` | Float64 |  |
-| `adj_pace` | Float64 |  |
+| `adj_pace` | Float64 | Opponent-adjusted pace: the team's possessions per regulation game (40 minutes, overtime scaled out) after adjusting for the tempo of its opponents. |
 | `raw_off_rtg` | Float64 | Unadjusted offensive rating: points scored per 100 possessions from the team box scores, with no opponent-strength adjustment. |
 | `raw_def_rtg` | Float64 | Unadjusted defensive rating: points allowed per 100 possessions from the team box scores, with no opponent-strength adjustment; lower is better. |
-| `raw_pace` | Float64 |  |
+| `raw_pace` | Float64 | Unadjusted pace: the team's estimated possessions per regulation game (40 minutes, overtime scaled out), with no adjustment for opponents. |
 | `games` | Int64 | Games played. |
 | `rank` | Int64 | Rank. |
 | `adj_net_z` | Float64 | Z-score of adj_net_rtg within the season: the team's adjusted net rating minus the season mean, divided by the season standard deviation. |
