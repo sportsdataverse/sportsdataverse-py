@@ -257,6 +257,69 @@ def test_player_season_table_and_player_page():
     assert set(single["competition"].unique()) == {"plg"}
 
 
+def test_stat_player_reads_the_bilingual_layout():
+    """The late-2026 stat-player table (real capture of /stat-player/2024-25/2 on 2026-12-15, cut to 3 rows): a rank
+    cell, the player link in a td, made-attempted combo cells. Same record keys, order and dtypes as the old layout."""
+    new = P.record_for("stat_player", _html("stat_player_2024-25_2.html"), season="2024-25", stage_sn=2)
+    old = P.record_for("stat_player", _html("stat_player_2022-23_2.html"), season="2022-23", stage_sn=2)
+    first = new["players"][0]
+    assert list(first) == list(old["players"][0])
+    assert (first["name_zh"], first["player_page_id"], first["jersey"], first["team_zh"]) == (
+        "威爾",
+        "00EyPr3Z",
+        "62",
+        "高雄鋼鐵人",
+    )
+    assert (first["games"], first["minutes_avg"], first["minutes_total"]) == (10, "25:47", "257:50")
+    assert (first["points_avg"], first["points_total"], first["fg2_made_total"], first["fg2_att_total"]) == (
+        7.2,
+        72,
+        25,
+        53,
+    )
+    assert (first["fg3_pct"], first["ft_made_total"], first["reb_off_total"], first["reb_def_total"]) == (
+        19.2,
+        7,
+        20,
+        32,
+    )
+    df_new, df_old = P.parse_pleague_stat_player(new), P.parse_pleague_stat_player(old)
+    assert df_new.schema == df_old.schema and df_new.height == 3
+
+
+def test_player_hero_page_matches_the_old_layout_on_every_completed_season():
+    """Parity on real captures: the late-2026 "player hero" page (2026-12-15) gives the same record as the old page
+    (captured 2026-10) for every season both carry; only the season in progress and the career row moved on."""
+    for pid, done in (
+        ("1JbPozLB", {"2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"}),
+        ("1P42uoZg", None),
+    ):
+        new = P.record_for("player", _html(f"player_{pid}_hero.html"), pid=pid)
+        old = P.record_for("player", _html(f"player_{pid}.html"), pid=pid)
+        assert list(new) == list(old)
+        same = ("player_page_id", "member_id", "name_zh", "name_en", "jersey", "position", "nickname", "tenure")
+        assert {k: new[k] for k in same} == {k: old[k] for k in same}
+        assert {k: new[k] for k in ("height_cm", "weight_kg", "birthplace_zh", "status_zh", "education")} == {
+            k: old[k] for k in ("height_cm", "weight_kg", "birthplace_zh", "status_zh", "education")
+        }
+        for table in ("season_totals", "season_averages", "easl_season_totals", "easl_season_averages"):
+            o = {r["season"]: r for r in old[table]}
+            n = {r["season"]: r for r in new[table]}
+            keep = done if done is not None else set(o)
+            assert {s: n[s] for s in keep & set(o)} == {s: o[s] for s in keep & set(o)}, (pid, table)
+    hero = P.record_for("player", _html("player_1JbPozLB_hero.html"), pid="1JbPozLB")
+    assert [r["season"] for r in hero["season_totals"]][-2:] == ["2026-27", "career"]
+    seasons = P.parse_pleague_player_seasons(hero)
+    old_seasons = P.parse_pleague_player_seasons(P.record_for("player", _html("player_1JbPozLB.html"), pid="1JbPozLB"))
+    assert seasons.schema == old_seasons.schema
+    assert (
+        P.parse_pleague_player(hero).schema
+        == P.parse_pleague_player(P.record_for("player", _html("player_1JbPozLB.html"), pid="1JbPozLB")).schema
+    )
+    single = P.record_for("player", _html("player_1P42uoZg_hero.html"), pid="1P42uoZg")
+    assert single["nickname"] is None and single["easl_season_totals"] == []  # no nickname chip, no EASL table
+
+
 def test_html_records_equal_the_refs_captures():
     cap = _json("captures/game__gid.json")
     rec = _game()
