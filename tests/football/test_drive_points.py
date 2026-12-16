@@ -236,6 +236,13 @@ def test_a_frame_cut_to_snaps_warns_and_a_whole_game_does_not(recwarn, cut):
     assert caught[0].filename == __file__  # it points at the caller's line
 
 
+@pytest.mark.parametrize("periods", [[5, 6], [1]])
+def test_overtime_or_a_first_quarter_without_a_kick_does_not_warn(cfb, recwarn, periods):
+    snaps = cfb.filter(pl.col("scrimmage_play") == True).with_row_index("i")  # noqa: E712
+    with_drive_points(snaps.with_columns(period=pl.lit(periods).list.get(pl.col("i") % len(periods))))
+    assert not recwarn.list
+
+
 def test_a_scrimmage_only_frame_without_the_special_teams_flag_warns(cfb):
     with pytest.warns(UserWarning, match="no special-teams rows"):
         with_drive_points(cfb.drop("sp", strict=False).filter(pl.col("scrimmage_play") == True))  # noqa: E712
