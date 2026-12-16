@@ -158,7 +158,9 @@ def main() -> None:
 
     for name, fn in LEADERBOARDS.items():
         print(f"Capturing {name}...")
-        df = fn(year=2024)
+        df = fn(type="catcher", year=2024) if name == "lb_catcher_framing_2024" else fn(year=2024)
+        stated = {y for c in ("year", "start_year", "end_year") if c in df.columns for y in df[c].drop_nulls()}
+        assert stated <= {2024}, f"{name} holds {stated}: Savant ignored the season"
         df = _cast_id_cols(df)
         print(f"  -> {df.height} rows; columns: {list(df.columns)}")
         df.write_parquet(FIXTURE_DIR / f"{name}.parquet")
