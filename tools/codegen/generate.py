@@ -1134,6 +1134,10 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
                 "passer_player_id",
                 "passer_player_name",
                 "rusher_player_id",
+                "receiver_player_id",
+                "sack_player_id",
+                "interception_player_id",
+                "punter_player_id",
             }
         ),
     ),

@@ -11438,8 +11438,10 @@ load_cfb_pbp:
     punter who holds counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or
     pass, a no-play, a kneel-down or a spike.'
   fg_attempt: True when the play was a field-goal attempt.
-  fg_block_player_id: ESPN athlete id of the player who blocked the field goal.
-  fg_kicker_player_id: ESPN athlete id of the field-goal kicker.
+  fg_block_player_id: 'ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with
+    the same two limits.'
+  fg_kicker_player_id: 'ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two
+    limits.'
   fg_kicker_player_jersey: 'Jersey number of the field-goal kicker, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for fg_kicker_player_id; null when neither has one.'
   fg_kicker_player_position: 'ESPN position abbreviation of the field-goal kicker ("QB", "WR", "CB", ...): the play
@@ -11462,17 +11464,23 @@ load_cfb_pbp:
   forced_fumble_team: Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team
     on returns).
   fourth_down_recommendation: Max-WP fourth-down choice among "go", "punt", and "field_goal".
+  fumble_forced_player_id: 'ESPN athlete id of the defender who forced the fumble. Matched as rusher_player_id is,
+    with the same two limits.'
   fumble_forced_player_jersey: 'Jersey number of the player who forced the fumble, as text: the play text''s ("#12
     K.Russell" -> "12"), else the game roster''s or box score''s for fumble_forced_player_id; null when neither has
     one.'
   fumble_forced_player_position: 'ESPN position abbreviation of the player who forced the fumble ("QB", "WR", "CB",
     ...): the play participant''s position, else the game roster''s for fumble_forced_player_id.'
   fumble_or_muff: Whether the play includes a fumble or a muffed kick or punt (widened beyond ESPN's fumble play types).
+  fumble_player_id: 'ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two
+    limits.'
   fumble_player_jersey: 'Jersey number of the fumbler, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for fumble_player_id; null when neither has one.'
   fumble_player_position: 'ESPN position abbreviation of the fumbler ("QB", "WR", "CB", ...): the play participant''s
     position, else the game roster''s for fumble_player_id.'
   fumble_recovered: True when a fumble on the play was recovered.
+  fumble_recovered_player_id: 'ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is,
+    with the same two limits.'
   fumble_recovered_player_jersey: 'Jersey number of the fumble recoverer, as text: the play text''s ("#12 K.Russell"
     -> "12"), else the game roster''s or box score''s for fumble_recovered_player_id; null when neither has one.'
   fumble_recovered_player_position: 'ESPN position abbreviation of the fumble recoverer ("QB", "WR", "CB", ...): the
@@ -11510,6 +11518,8 @@ load_cfb_pbp:
     on a game whose feed tags no no-huddle snap (CFB's is partial before 2025; the NFL feeds tag it stadium by
     stadium, e.g. seven 2010 home teams never).
   int_turnover: Whether the play is an interception giveaway.
+  interception_player_id: 'ESPN athlete id of the defender who made the interception. Matched as rusher_player_id is,
+    with the same two limits.'
   interception_player_jersey: 'Jersey number of the interceptor, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for interception_player_id; null when neither has one.'
   interception_player_position: 'ESPN position abbreviation of the interceptor ("QB", "WR", "CB", ...): the play
@@ -11533,15 +11543,16 @@ load_cfb_pbp:
     by the defense are carried by the blocked-kick fields instead.
   kick_return_team: Team id of the kick-returning side.
   kicking_team: Team id of the kicking team on kickoff, punt, and field-goal plays.
-  kickoff_player_id: ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"),
-    whom the participants feed omits, is matched by name first (as rusher_player_id is), then as the kicking team's
-    athlete with that jersey and surname.
+  kickoff_player_id: 'ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"),
+    whom the participants feed omits, is matched by name first (as rusher_player_id is, with the same two limits),
+    then as the kicking team''s athlete with that jersey and surname.'
   kickoff_player_jersey: 'Jersey number of the kickoff kicker, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for kickoff_player_id; null when neither has one.'
   kickoff_player_position: 'ESPN position abbreviation of the kickoff kicker ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for kickoff_player_id.'
-  kickoff_return_player_id: ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed
-    omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname.
+  kickoff_return_player_id: 'ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed
+    omits, is matched by name first, then as the receiving team''s athlete with the text''s jersey and surname. The
+    name match follows rusher_player_id, with the same two limits.'
   kickoff_return_player_jersey: 'Jersey number of the kickoff returner, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for kickoff_return_player_id; null when neither has one.'
   kickoff_return_player_name: Name of the player returning the kickoff, when the play was returned.
@@ -11593,6 +11604,8 @@ load_cfb_pbp:
     or a spread with no total); never null. An odds_override without the flag reads a market total of exactly 55.5 as
     False. Null in releases built before 2026-12-15, absent from releases built before the column existed.
   pass_breakup: True when a defender broke up the pass.
+  pass_breakup_player_id: 'ESPN athlete id of the defender credited with the pass breakup. Matched as rusher_player_id
+    is, with the same two limits.'
   pass_breakup_player_jersey: 'Jersey number of the defender who broke up the pass, as text: the play text''s ("#12
     K.Russell" -> "12"), else the game roster''s or box score''s for pass_breakup_player_id; null when neither has
     one.'
@@ -11604,8 +11617,8 @@ load_cfb_pbp:
   pass_direction: Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it.
   pass_epa: EPA credited to the play when it is a pass.
   pass_weight: Weighting applied to the pass component of the play.
-  passer_player_id: 'ESPN athlete id of the passer, matched as rusher_player_id is and filled with passer_player_name.
-    A play filed as TEAM has a negative team id or null.'
+  passer_player_id: 'ESPN athlete id of the passer, matched as rusher_player_id is, with the same two limits, and
+    filled with passer_player_name. A play filed as TEAM has a negative team id or null.'
   passer_player_jersey: 'Jersey number of the passer, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for passer_player_id; null when neither has one.'
   passer_player_name: 'Name of the passer on a passing play: ESPN''s participant from 2014, else the play text. Text with
@@ -11655,18 +11668,25 @@ load_cfb_pbp:
   prob_2pt: Two-point conversion probability from the bundled CFB two-point model.
   prog_drive_EPA: Cumulative EPA accrued by the drive up to and including this play.
   prog_drive_WPA: Cumulative win-probability added by the drive up to and including this play.
-  punt_block_player_id: ESPN athlete id of the player who blocked the punt.
+  punt_block_player_id: 'ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the
+    same two limits.'
   punt_block_return_player_id: ESPN athlete id of the player who returned the blocked punt.
-  punt_return_player_id: ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is
-    matched by name first, then as the receiving team's athlete with the text's jersey and surname.
+  punt_return_player_id: 'ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is
+    matched by name first, then as the receiving team''s athlete with the text''s jersey and surname. The name match
+    follows rusher_player_id, with the same two limits.'
   punt_return_player_jersey: 'Jersey number of the punt returner, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for punt_return_player_id; null when neither has one.'
   punt_return_player_name: Name of the player returning the punt, when the punt was returned.
   punt_return_player_position: 'ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for punt_return_player_id.'
+  punter_player_id: 'ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits.'
   qb_spike: 'Binary indicator (1/0) that the play text says the ball was spiked: the vendor''s "pass incomplete, Spike"
     (from 2023). No other text form marks a spike, so it reads 0 before 2023; null in a season whose release was built
     before this column (load_cfb_pbp adds it as null until the season is rebuilt).'
+  receiver_player_id: 'ESPN athlete id of the targeted receiver. Matched as rusher_player_id is, with the same two
+    limits.'
+  sack_player_id: 'ESPN athlete id of the sacker, the first of two on a split sack. Matched as rusher_player_id is,
+    with the same two limits.'
   secs_since_prev_snap: Wall-clock seconds since the drive's previous snap, from ESPN's wallclock. Null on a drive's
     first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
     in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
@@ -11783,9 +11803,9 @@ load_cfb_pbp:
     hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by
     conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games
     have none. A count of it is a floor, not a pressure rate.'
-  qb_hurry_player_id: ESPN athlete id of the hurrier, the defense's player with that jersey and surname in the game
+  qb_hurry_player_id: 'ESPN athlete id of the hurrier, the defense''s player with that jersey and surname in the game
     roster or box score (98.5% of 2026 FBS hurriers), else a name match on the defense; null when neither finds one.
-    Same coverage caveat as qb_hurry.
+    Same coverage caveat as qb_hurry. The name match follows rusher_player_id, with the same two limits.'
   qb_hurry_player_id2: ESPN athlete id of the second hurrier, matched as qb_hurry_player_id.
   qb_hurry_player_jersey: 'Jersey number the play text gives the hurrier ("#94 B.Mohr" -> "94"), as text, else the
     game roster''s or box score''s for qb_hurry_player_id; null when neither has one.'
@@ -11848,15 +11868,18 @@ load_cfb_pbp:
   rush_epa: EPA credited to the play when it is a rush.
   rush_weight: Weighting applied to the rush component of the play.
   rusher_player_id: 'ESPN athlete id of the ball carrier: ESPN''s participant from 2014, else the text''s name matched
-    on the game roster and box score. Null when unmatched, and when the text''s first name is neither his, a form of it
-    nor his initial, unless the box score''s counts put the plays in his line (Selvin Young is not Vince Young). Every
-    matched player id follows this rule.'
+    on the game roster and box score. Null when unmatched, and when the text''s first name is neither his, a form of
+    it nor his initial, unless the box score''s counts put the plays in his line (Selvin Young is not Vince Young).
+    Every matched player id follows this rule, with two limits, both nearly all 2004-13. Where the text names one
+    player and ESPN''s box score credits a teammate, the id follows the box score (about 64 matches, 261 ids). Where
+    nothing proves a nickname, the id stays null (about 178 correct ids, of the about 2,305 this rule leaves null).'
   rusher_player_jersey: 'Jersey number of the rusher, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for rusher_player_id; null when neither has one.'
   rusher_player_position: 'ESPN position abbreviation of the rusher ("QB", "WR", "CB", ...): the play participant''s
     position, else the game roster''s for rusher_player_id.'
   sack_epa: EPA credited to the play when it is a sack.
-  sack_player_id2: ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot).
+  sack_player_id2: 'ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind
+    spot). Matched as rusher_player_id is, with the same two limits.'
   sack_player_jersey: 'Jersey number of the sacker, as text: the play text''s ("#12 K.Russell" -> "12"), else the game
     roster''s or box score''s for sack_player_id; null when neither has one.'
   sack_player_jersey2: 'Jersey number of the second sacker on a split sack, as text: the play text''s ("#12 K.Russell"
@@ -12017,8 +12040,8 @@ load_cfb_pbp:
     2017-20 texts never name one.
   lateral_player_name: The first player to take a lateral on the play, as the text names the player (nflfastR's lateral_receiver); null
     when there is no lateral or no name was read.
-  lateral_player_id: ESPN athlete id of lateral_player_name, matched on the offense's roster (else the globally unique name);
-    null when unmatched.
+  lateral_player_id: 'ESPN athlete id of lateral_player_name, matched on the offense''s roster (else the globally
+    unique name); null when unmatched. Matched as rusher_player_id is, with the same two limits.'
   qb_epa: 'nflfastR''s qb_epa: EPA, except on a completion the receiver then fumbled away, where the play is re-spotted as if
     they were tackled at the catch''s gain (6 seconds run) and qb_epa is that state''s expected points (negated on a turnover
     on downs) minus EP_start. Null wherever EPA is.'
@@ -87195,7 +87218,9 @@ build_nfl_season:
     formation ("(Punt formation)"); in CFB the passer or rusher is the punter on 4th down, so a fake field goal by a
     punter who holds counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or
     pass, a no-play, a kneel-down or a spike.'
+  fg_block_player_id: ESPN athlete id of the player who blocked the field goal.
   fg_block_player_name: Name of the player who blocked the field goal, parsed from the play text; null when none.
+  fg_kicker_player_id: ESPN athlete id of the field-goal kicker.
   fg_kicker_player_name: Name of the field-goal kicker -- ESPN's per-play participant name, else parsed from the
     play text; null on other plays.
   fg_made: True when ESPN types the play "Field Goal Good".
@@ -87324,6 +87349,7 @@ build_nfl_season:
   prob_2pt: Touchdowns with a try only. Two-point conversion probability for the scoring team, from the bundled
     nfl4th two-point model; null on every other row.
   punt: True when ESPN's play type is a punt type (punt, punt return or touchdown, blocked punt, punt safety, ...).
+  punt_block_player_id: ESPN athlete id of the player who blocked the punt.
   punt_block_player_name: Name of the player who blocked the punt, parsed from the play text; null when none.
   punt_block_return_player_name: Name of the player returning a blocked punt, parsed from the play text.
   punt_oob: True on a punt whose text says it went out of bounds.
@@ -87369,6 +87395,7 @@ build_nfl_season:
   rush_td: True on the offense's rushing touchdown; False on a return touchdown and on a touchdown that did not
     stand.
   rz_play: True when the play starts 20 or fewer yards from the end zone.
+  sack_player_id2: ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot).
   sack_player_name2: Second defender on a split sack ("sack split by A and B") -- ESPN's second sackedBy
     participant, else parsed from the play text.
   sack_players: The play text after "sacked by" on a sack or fumbled pass (the college phrasing); null when the text
