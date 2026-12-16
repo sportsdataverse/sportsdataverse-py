@@ -89,7 +89,10 @@ def test_a_sit_out_year_is_one_move_in_the_season_he_plays_again(monkeypatch) ->
     baylor = impact.filter(pl.col("team_id") == "239").row(0, named=True)
     # Baylor gains him; Auburn had already lost him a season earlier, so its 2020 net does not move
     assert baylor["transfers_in"] >= 1
-    assert auburn["transfers_out"] == auburn_out.filter(pl.col("prior_season") == 2019).height < auburn_out.height
+    left_last_year = auburn_out.filter(pl.col("prior_season") == 2019)
+    assert auburn["transfers_out"] == left_last_year.height < auburn_out.height
+    assert auburn["talent_out"] == pytest.approx(left_last_year["talent_points"].sum())
+    assert auburn["talent_out"] != pytest.approx(auburn_out["talent_points"].sum())
 
 
 def test_a_first_season_or_a_stayer_is_not_a_move(monkeypatch) -> None:
@@ -125,6 +128,11 @@ def test_a_real_mid_season_transfer_moves_once(monkeypatch) -> None:
     moves = wbb_transfer_moves([2021, 2022, 2023, 2024]).filter(pl.col("player_id") == "4433737")
     assert _into(moves) == [(2022, "41", "258", 2021)]
     assert moves.height == 2
+    # the women's replacement level, -1.99, not the men's
+    team = _fixture("value", "womens_cases").filter((pl.col("season") == 2021) & (pl.col("team_id") == "41"))
+    her = team.filter(pl.col("player_id") == "4433737").row(0, named=True)
+    expected = (her["box_bpm"] + 1.99) * 5 * her["min"] / team["min"].sum()
+    assert moves["talent_points"].to_list() == pytest.approx([expected, expected], abs=1e-4)
 
 
 def test_a_new_team_id_is_not_a_new_team(monkeypatch) -> None:
@@ -138,6 +146,7 @@ def test_a_new_team_id_is_not_a_new_team(monkeypatch) -> None:
     assert not [m for m in _into(wbb_transfer_moves([2020, 2021, 2022])) if "2341" in m or m[1] == m[2]]
     liu = wbb_transfer_impact(2020).filter(pl.col("team_id") == "112358").row(0, named=True)
     assert liu["prior_adj_em"] is not None  # last season's rating is filed under the old id
+    assert "112358" in wbb_transfer_impact(2019)["team_id"].to_list()  # and so is its box score
 
 
 def test_two_players_under_one_id_are_kept_apart(monkeypatch) -> None:
@@ -149,6 +158,12 @@ def test_two_players_under_one_id_are_kept_apart(monkeypatch) -> None:
         "66768": [(2020, "152", "46", 2018)],  # Yurtseven, NC State to Georgetown; not from Tulane
         "23570": [],  # Auburn's Larry Williams did not come from Arkansas-Pine Bluff
     }
+    # South Carolina's Lawson is set aside, but his minutes still count in his teammates' shares
+    team = _fixture("value", "mens_cases").filter((pl.col("season") == 2020) & (pl.col("team_id") == "2579"))
+    mate = team.filter(pl.col("player_id") != "4067017").sort("min").row(-1, named=True)
+    got = _mod._player_seasons([2020], "mens").filter(pl.col("player_id") == mate["player_id"])
+    expected = (mate["box_bpm"] + 1.66) * 5 * mate["min"] / team["min"].sum()
+    assert got["talent_points"].item() == pytest.approx(expected, abs=1e-4)
 
 
 def test_the_season_team_is_the_one_he_played_most_for(monkeypatch) -> None:
@@ -260,6 +275,12 @@ def test_a_season_scores_the_same_alone_or_in_a_list(monkeypatch) -> None:
     assert both["season"].unique().sort().to_list() == [2024, 2026]
     alone = mbb_transfer_impact(2024)
     assert_frame_equal(both.filter(pl.col("season") == 2024), alone)
+
+
+def test_alpha_shrinks_the_slopes(monkeypatch) -> None:
+    _install(monkeypatch)
+    assert mbb_transfer_impact(2025)["pred_em_delta"].std() > 0.5
+    assert mbb_transfer_impact(2025, alpha=1e12)["pred_em_delta"].std() < 1e-3
 
 
 def test_impact_sums_the_moves_and_keeps_teams_with_none(monkeypatch) -> None:

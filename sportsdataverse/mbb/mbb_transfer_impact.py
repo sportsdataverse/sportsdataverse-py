@@ -126,6 +126,8 @@ def _player_seasons(seasons: list[int], league: str) -> pl.DataFrame:
     women's Drake-DePaul game of 2021-03-20 has 21 players on both sides), and one game must not make
     a move.
     A real mid-season transfer moves in whichever season the new team first has most of his minutes.
+    Misfiled rows stay in the team's minutes, which the shares divide by (DePaul's 2021 women +4.1%,
+    Drake's +3.3%).
     """
     keys = ["season", "team_id"]
     value = _current_team_ids(_load_player_value(seasons, league).filter(pl.col("min") > 0), league)
@@ -203,7 +205,7 @@ def mbb_transfer_moves(
         return_as_pandas: If True, return a pandas DataFrame; otherwise polars.
 
     Returns:
-        One row per move side: ``season`` (Int64, the season he first plays for the new team),
+        One row per move side: ``season`` (Int64, the season he first plays most for the new team),
         ``team_id`` (Utf8 ESPN team id), ``player_id`` (Utf8 ESPN athlete id), ``player``,
         ``direction`` (``"in"`` for the new team, ``"out"`` for the old one), ``prior_team_id``,
         ``prior_season`` (Int64, his last Division I season), ``prior_min``, ``prior_box_bpm`` and
@@ -313,7 +315,9 @@ def mbb_transfer_impact(
     ``pred_em_delta`` comes from a ridge of the realized change in adjusted margin on last season's
     margin and ``net_transfer_talent``, fitted per target season on the five seasons before it (fewer
     near the start of the data). Nothing a target season's games produce enters its own forecast except
-    who has played for whom: an in-season call counts only the transfers who have appeared so far.
+    who has played for whom, and for which team most: an in-season call counts only the transfers who
+    have appeared so far. The second part touches 59 player-seasons with minutes for two Division I
+    teams (7 men, 52 women, mostly box scores filed under the wrong team).
 
     Out of sample the transfer term helps, modestly. Mean absolute error in points per 100 possessions
     (``tools/models/cbb_transfer_impact/evaluate.py``; 95% t intervals on the season means):

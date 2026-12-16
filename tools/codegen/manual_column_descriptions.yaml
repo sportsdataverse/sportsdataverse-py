@@ -81285,7 +81285,7 @@ mbb_transfer_impact:
   pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
     over the five seasons before this one. Null without a prior_adj_em. The box BPM weights behind the talent were fitted on 2025-2026.'
 mbb_transfer_moves:
-  season: Season the player first plays for the new team, named by the year it ends (2026 is 2025-26).
+  season: Season the player first plays most for the new team, named by the year it ends (2026 is 2025-26).
   team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
   player_id: The player's ESPN athlete id, as text.
   player: Player name in the previous season's box scores.
@@ -81312,7 +81312,7 @@ wbb_transfer_impact:
   pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
     over the five seasons before this one. Null without a prior_adj_em. The box BPM weights behind the talent were fitted on 2025-2026.'
 wbb_transfer_moves:
-  season: Season the player first plays for the new team, named by the year it ends (2026 is 2025-26).
+  season: Season the player first plays most for the new team, named by the year it ends (2026 is 2025-26).
   team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
   player_id: The player's ESPN athlete id, as text.
   player: Player name in the previous season's box scores.
