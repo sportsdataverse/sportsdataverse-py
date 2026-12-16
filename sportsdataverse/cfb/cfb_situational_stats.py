@@ -224,6 +224,8 @@ def create_situational_stats(
     if not needed.issubset(set(frame.columns)):
         return None
 
+    # read before the window cut: the rule compares each penalty with the next row
+    frame = frame.with_columns(_penalty_accepted().alias("_pen_accepted"))
     if window_expr is not None:
         frame = frame.filter(window_expr)
         if frame.height == 0:
@@ -443,7 +445,7 @@ def create_situational_stats(
         t["score_state"] = states
 
         # --- penalties, situational -----------------------------------------
-        my_pens = frame.filter(_penalty_accepted() & (pl.col("penalty_team_id").cast(pl.Utf8) == tid))
+        my_pens = frame.filter(pl.col("_pen_accepted") & (pl.col("penalty_team_id").cast(pl.Utf8) == tid))
 
         def _pen_leaf(df):
             return {

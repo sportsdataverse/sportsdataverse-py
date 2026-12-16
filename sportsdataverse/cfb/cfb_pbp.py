@@ -652,13 +652,16 @@ def _penalty_accepted() -> pl.Expr:
 
     The feed can list the enforced foul again as the next row ("PENALTY WIS Offside declined ORE Personal Foul 15
     yards from WIS05 to WIS20", then "PENALTY ORE Personal Foul 15 yards from WIS05 to WIS20"): the plain row counts
-    it, the mixed one does not (3 rows of the 2004-2026 release). So filter a frame in play order, before any other cut.
+    it, the mixed one does not. The next row repeats it when it gives the same enforcement spots, or names the same
+    foul and player ("PENALTY WSU Personal Foul (#17 J.Smith)"). So apply this in play order, before any other cut.
     """
     disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
     spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
     plain = flagged & ~disposed
-    listed_again = (plain.shift(-1) & (spot == spot.shift(-1))).fill_null(False)
+    foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
+    same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
+    listed_again = (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)).fill_null(False)
     return plain | (flagged & disposed & _penalty_enforced() & ~listed_again)
 
 

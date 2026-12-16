@@ -458,6 +458,22 @@ def test_penalty_accepted_counts_each_team_penalty_once():
         # the feed lists the enforced foul again as the next row: counted there
         (True, True, False, mixed, False),
         (True, False, False, "PENALTY ORE Personal Foul (#72 I.Laloulu) 15 yards from WIS05 to WIS20", True),
+        # ... also without the spots (2025, 401778308855 and its next row)
+        (
+            True,
+            True,
+            False,
+            "PENALTY WSU Personal Foul (#17 J.Smith) USU Personal Foul (#72 G.Maile) WSU Holding declined 27 yards from "
+            "WSU23 to WSU26, 1ST DOWN. NO PLAY",
+            False,
+        ),
+        (
+            True,
+            False,
+            False,
+            "PENALTY WSU Personal Foul (#17 J.Smith) and USU Personal Foul (#72 G.Maile) 1ST DOWN USU",
+            True,
+        ),
         # the next row is another foul
         (True, True, False, mixed, True),
         (True, False, False, "PENALTY ORE Holding (#72 I.Laloulu) 10 yards from WIS20 to WIS30", True),
