@@ -675,17 +675,17 @@ One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. 
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
 | `sos` | Float64 | Strength of schedule. |
-| `sos_rank` | Int64 |  |
+| `sos_rank` | Int64 | Rank of sos within the season, 1 = the hardest schedule (ties share the better rank). |
 | `wab` | Float64 | Wins above bubble. |
-| `quad1_w` | Int64 |  |
-| `quad1_l` | Int64 |  |
-| `quad2_w` | Int64 |  |
-| `quad2_l` | Int64 |  |
-| `quad3_w` | Int64 |  |
-| `quad3_l` | Int64 |  |
-| `quad4_w` | Int64 |  |
-| `quad4_l` | Int64 |  |
-| `quality_wins` | Int64 |  |
+| `quad1_w` | Int64 | Wins against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad1_l` | Int64 | Losses against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad2_w` | Int64 | Wins against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad2_l` | Int64 | Losses against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad3_w` | Int64 | Wins against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad3_l` | Int64 | Losses against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad4_w` | Int64 | Wins against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quad4_l` | Int64 | Losses against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quality_wins` | Int64 | Quad 1 plus Quad 2 wins (quad1_w + quad2_w). |
 
 **Raises**
 
