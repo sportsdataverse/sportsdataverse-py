@@ -30,7 +30,7 @@ from sportsdataverse.nba.nba_team_season_rates import _LEAGUES, _check_args, _le
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["nba_team_strength"]
+__all__ = ["nba_team_strength", "nba_team_strength_from_frames"]
 
 
 def _schedule_games(schedule: pl.DataFrame, season_type: str) -> pl.DataFrame:
@@ -128,13 +128,81 @@ def nba_team_strength(
     seasons_list = [seasons] if isinstance(seasons, int) else list(seasons)
     load_possessions, load_schedule, offset = _league_loaders(league_id)
     loader_seasons = [s - offset for s in seasons_list]
-    schedule = load_schedule(loader_seasons)
-    rows = nba_possession_rate_rows(
-        load_possessions(loader_seasons), schedule, league_id=league_id, season_type=season_type
+    out = nba_team_strength_from_frames(
+        load_possessions(loader_seasons), load_schedule(loader_seasons), league_id=league_id, season_type=season_type
     )
-    out = team_strength(
+    return out.to_pandas() if return_as_pandas else out
+
+
+def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> None:
+    """Raise unless the two frames share a ``game_id`` dtype and the schedule covers every possession season."""
+    if possessions.schema["game_id"] != schedule.schema["game_id"]:
+        raise TypeError(
+            f"nba_team_strength_from_frames: game_id is {possessions.schema['game_id']} in possessions but "
+            f"{schedule.schema['game_id']} in schedule"
+        )
+    missing = set(possessions.get_column("season").unique().to_list()) - set(
+        schedule.get_column("season").unique().to_list()
+    )
+    if missing:
+        raise ValueError(f"nba_team_strength_from_frames: no schedule for possession season(s) {sorted(missing)}")
+
+
+def nba_team_strength_from_frames(
+    possessions: pl.DataFrame,
+    schedule: pl.DataFrame,
+    *,
+    league_id: str = "00",
+    season_type: str = "regular-season",
+) -> pl.DataFrame:
+    """:func:`nba_team_strength` on frames the caller already holds, with no download.
+
+    The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the
+    ``nba_team_strength`` / ``wnba_team_strength`` releases from their committed
+    possessions and schedules through this; :func:`nba_team_strength` loads the same two
+    frames from the releases and calls it.
+
+    Args:
+        possessions: ``nba_stats_possessions`` / ``wnba_stats_possessions`` rows for the seasons
+            (the release schema; a producer's committed ``{nba,wnba}_possessions_{season}.parquet``).
+        schedule: ``nba_stats_schedules`` / ``wnba_stats_schedules`` rows covering every season in
+            ``possessions`` (a producer's ``{nba,wnba}_schedule_{season}.parquet``).
+        league_id: ``"00"`` NBA or ``"10"`` WNBA. It must match the frames: it picks the ridge
+            penalty and the quarter length, and nothing checks it against the data.
+        season_type: ``"regular-season"`` (default), ``"preseason"``, ``"playoffs"`` or
+            ``"play-in"``.
+
+    Returns:
+        The :func:`nba_team_strength` frame: one row per ``(season, team_id)``; zero rows for empty
+        input. ``wins`` / ``losses`` come from the schedule's final scores and ``games`` from the
+        possessions, so a completed game missing from the possessions counts in the record only.
+
+    Raises:
+        ValueError: If ``league_id`` or ``season_type`` is unknown, a season in ``possessions`` is
+            not in ``schedule``, or non-empty possessions match no schedule game.
+        TypeError: If the two frames' ``game_id`` dtypes differ (an integer id loses its leading
+            zeros and would match nothing).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
+            from sportsdataverse.nba.nba_team_strength import nba_team_strength_from_frames
+
+            # the release loaders take the START year (2025 = 2025-26); the table's season is 2026
+            strength = nba_team_strength_from_frames(load_nba_stats_possessions(2025), load_nba_stats_schedules(2025))
+    """
+    _check_args(league_id, season_type)
+    if possessions.height and schedule.height:
+        _check_frames_agree(possessions, schedule)
+    rows = nba_possession_rate_rows(possessions, schedule, league_id=league_id, season_type=season_type)
+    if possessions.height and not rows.height:
+        raise ValueError(
+            f"nba_team_strength_from_frames: no possession matched a {season_type} schedule game "
+            "(check the season type and that both frames come from the same league)"
+        )
+    return team_strength(
         team_season_rates(rows, minutes_per_game=_LEAGUES[league_id][1], level=NBA_LEVEL[league_id]),
         possession_ridge_ratings(rows, lam=RIDGE_LAMBDA[league_id]),
         _schedule_games(schedule, season_type) if schedule.height else pl.DataFrame(schema=GAMES_SCHEMA),
     )
-    return out.to_pandas() if return_as_pandas else out
