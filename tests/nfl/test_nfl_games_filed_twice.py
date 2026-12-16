@@ -89,6 +89,10 @@ def test_a_listed_play_missing_from_the_game_raises():
     # drives already cleaned come back as they are, and a game with no plays yet has nothing to drop
     assert nfl_pbp._drop_refiled_plays(drives, 301024024) == (drives, order)
     assert nfl_pbp._drop_refiled_plays({}, 301024024) == ({}, {})
+    # more plays than the game keeps and no listed copy among them: the copies have new ids
+    renumbered = [*map(int, kept), *range(1, game["kept"] + 1)]
+    with pytest.raises(ValueError, match=f"{len(game['drop'])} plays listed"):
+        nfl_pbp._drop_refiled_plays(_drives(renumbered), 301024024)
     with pytest.raises(ValueError, match="1 plays listed in refiled_plays.json.*rebuild the list"):
         nfl_pbp._drop_refiled_plays(_drives(listed[1:]), 301024024)
     assert nfl_pbp._drop_refiled_plays(_drives(listed), 401326517) == (_drives(listed), {})

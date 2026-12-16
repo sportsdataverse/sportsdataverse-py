@@ -521,7 +521,9 @@ def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
         return drives, {}
     drop, order = set(game["drop"]), {int(i): n for i, n in game["order"].items()}
     quarter = {int(i): q for i, q in game["quarter"].items()}
-    listed = {*order, *quarter} if drop.isdisjoint(filed) else {*drop, *order, *quarter}
+    # more plays than the game keeps and no listed copy among them: the copies have new ids
+    cleaned = drop.isdisjoint(filed) and len(filed) <= game["kept"]
+    listed = {*order, *quarter} if cleaned else {*drop, *order, *quarter}
     gone = listed - filed
     if gone:
         raise ValueError(

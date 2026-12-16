@@ -16168,7 +16168,7 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '{*order, *quarter} if drop.isdisjoint(filed) else {*drop, *order, *quarter}'
+  snippet: '{*order, *quarter} if cleaned else {*drop, *order, *quarter}'
   mutant: '{*drop, *order, *quarter}'
   test: tests/nfl/test_nfl_games_filed_twice.py
   expected: kill
@@ -16224,3 +16224,33 @@
   expected: kill
   note: >-
     A drive made only of copies goes.
+- id: nfl-refiled-renumbered-copies
+  group: nfl-refiled-plays
+  finding: lane-A-pr3-r5
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'cleaned = drop.isdisjoint(filed) and len(filed) <= game["kept"]'
+  mutant: 'cleaned = drop.isdisjoint(filed)'
+  test: tests/nfl/test_nfl_games_filed_twice.py -k missing_from_the_game
+  expected: kill
+  note: >-
+    Copies under new ids would pass for a game already cleaned and count twice.
+- id: epa-two-point-try-attempt-fails
+  group: nfl-failed-two-point
+  finding: lane-A-pr3-r5
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_lower.str.contains(r"no good") | two_pt_failed,'
+  mutant: '_lower.str.contains(r"no good"),'
+  test: tests/nfl/test_ep_wp_epa.py -k failed_two_point
+  expected: kill
+  note: >-
+    The league's "ATTEMPT FAILS" on a try row scored two points.
+- id: epa-two-point-text-fails
+  group: nfl-failed-two-point
+  finding: lane-A-pr3-r5
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'told_fail = _lower.str.contains(r"fail(?:ed|s)\b")'
+  mutant: 'told_fail = _lower.str.contains(r"failed")'
+  test: tests/nfl/test_ep_wp_epa.py -k failed_two_point
+  expected: kill
+  note: >-
+    A touchdown with "Attempt Fails" and no result scored eight (4009517153397).

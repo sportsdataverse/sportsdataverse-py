@@ -74,7 +74,10 @@ def _gap(row, league):
 
 
 def refiled(game_id, summary, league_rows):
-    """One game's second copies (``drop``), its out-of-place rows (``order``) and those in a wrong quarter (``quarter``)."""
+    """One game's second copies (``drop``), its out-of-place rows (``order``) and those in a wrong quarter (``quarter``).
+
+    ``kept`` is how many plays the game has without the copies.
+    """
     league_rows = list(league_rows)
     rows = {int(p["id"]): p for drive in summary["drives"]["previous"] for p in drive["plays"]}
     league = {int(r["play_id"]): r for r in league_rows}
@@ -100,7 +103,7 @@ def refiled(game_id, summary, league_rows):
         if n in filed and i not in spare and rows[i]["period"]["number"] != league[n]["qtr"]
     }
     order = {i: int(f"{game_id}{n:0{pad}d}") for i, n in order.items()}
-    return {"drop": sorted(spare), "order": order, "quarter": quarter}
+    return {"drop": sorted(spare), "order": order, "quarter": quarter, "kept": len(rows) - len(spare)}
 
 
 def main(folder):
@@ -113,7 +116,7 @@ def main(folder):
             raise ValueError(f"nflverse has no plays for {nflverse_id}")
         games[espn_id] = refiled(espn_id, json.loads(gzip.decompress(raw)), league_rows.iter_rows(named=True))
     OUT.write_text(json.dumps({"how": HOW, "games": games}, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return {g: {k: len(v) for k, v in game.items()} for g, game in games.items()}
+    return {g: {k: v if k == "kept" else len(v) for k, v in game.items()} for g, game in games.items()}
 
 
 if __name__ == "__main__":
