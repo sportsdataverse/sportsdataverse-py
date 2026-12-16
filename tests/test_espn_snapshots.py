@@ -3,7 +3,7 @@
 Every offline assertion runs against a REAL captured payload from
 ``tests/fixtures/espn/`` (injuries: 32 NFL teams / 800 athlete records, 23 CFB
 teams / 27 records; depth charts: one team each for NFL 68 slots / MLB 76 /
-NBA 39, plus an NHL capture that carries no depth chart at all) — not a
+NBA 39 / NHL 45, plus a preseason NHL capture that carries no depth chart at all) — not a
 hand-written fixture. The bugs this module can plausibly
 ship (a lost athlete id, a float-stringified id, an empty payload counted as a
 row) are all invisible to a synthetic capture.
@@ -11,11 +11,34 @@ row) are all invisible to a synthetic capture.
 
 from __future__ import annotations
 
+import hashlib
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import polars as pl
 import pytest
 
+import sportsdataverse.espn_daily_snapshots as daily
+import sportsdataverse.espn_snapshots as mod
+import sportsdataverse.yahoo_snapshots as ysnap
+from sportsdataverse.errors import AssetFetchError, SchemaDriftWarning
+from sportsdataverse.espn_daily_snapshots import (
+    COACH_SNAPSHOT_SCHEMA,
+    EVENT_ODDS_SNAPSHOT_SCHEMA,
+    FUTURES_SNAPSHOT_SCHEMA,
+    TRANSACTION_SNAPSHOT_SCHEMA,
+    _american,
+    _line,
+    _ref_id,
+    espn_coaches_snapshot,
+    espn_event_odds_snapshot,
+    espn_futures_snapshot,
+    espn_transactions_snapshot,
+    parse_coaches_snapshot,
+    parse_event_odds_snapshot,
+    parse_futures_snapshot,
+    parse_transactions_snapshot,
+)
 from sportsdataverse.espn_snapshots import (
     DEPTHCHART_SNAPSHOT_SCHEMA,
     ESPN_DEPTHCHART_LEAGUES,
@@ -29,6 +52,18 @@ from sportsdataverse.espn_snapshots import (
     parse_injuries_snapshot,
     parse_probables_snapshot,
     pregame_state_as_of,
+)
+from sportsdataverse.yahoo_snapshots import (
+    YAHOO_INJURY_SNAPSHOT_SCHEMA,
+    YAHOO_ODDS_SNAPSHOT_SCHEMA,
+    YAHOO_TRANSACTION_SNAPSHOT_SCHEMA,
+    _yahoo_espn_team_id,
+    parse_yahoo_injuries_snapshot,
+    parse_yahoo_odds_snapshot,
+    parse_yahoo_transactions_snapshot,
+    yahoo_injuries_snapshot,
+    yahoo_odds_snapshot,
+    yahoo_transactions_snapshot,
 )
 from tests.conftest import load_fixture, skip_if_no_live
 
@@ -415,7 +450,7 @@ def test_the_slot_key_is_what_makes_the_grain_unique():
 
 
 def test_a_league_espn_publishes_no_depthchart_for_yields_no_rows():
-    """NHL answers 200 with the ``depthchart`` key absent entirely. That is an
+    """NHL answered 200 with the ``depthchart`` key absent entirely (preseason, 2026-09-02). That is an
     observation of nothing -- zero rows carrying the schema, never a placeholder
     row that a caller would count, persist, or publish as data."""
     df = _depthchart("nhl")
@@ -474,9 +509,14 @@ def test_depthchart_unknown_league_raises_rather_than_returning_empty():
 
 
 def test_depthchart_league_roster_is_documented():
-    """nhl/wnba/cfb are absent on purpose: ESPN publishes no depth chart for them
-    (probed live 2026-09-02, 3 teams each, key absent on every response)."""
-    assert ESPN_DEPTHCHART_LEAGUES == ("nfl", "nba", "mlb")
+    """wnba/cfb are absent on purpose: ESPN publishes no depth chart for them (probed live 2026-09-02,
+    3 teams each, and 2026-12-15, key absent on every response). NHL joined on 2026-12-15: 3 groups on
+    teams 1, 4, 10 and 25 (``team_depthcharts_nhl.json``)."""
+    assert ESPN_DEPTHCHART_LEAGUES == ("nfl", "nba", "mlb", "nhl")
+    nhl = parse_depthchart_snapshot(load_fixture("espn", "team_depthcharts_nhl"), league="nhl")
+    assert nhl.height == 45 and nhl["group_name"].unique().sort().to_list() == [
+        "Default", "Penalty Kill", "Power Play"
+    ]  # fmt: skip
 
 
 @skip_if_no_live
@@ -813,3 +853,687 @@ def test_as_of_refuses_a_naive_time_and_a_frame_without_intervals():
         pregame_state_as_of(_intervals(), _T.replace(tzinfo=None))
     with pytest.raises(ValueError, match="valid_to"):
         pregame_state_as_of(_intervals().drop("valid_to"), _T)
+
+
+# ---------------------------------------------------------------------------
+# Daily surfaces: transactions, coaches, futures, event odds (ESPN); injuries, odds, transactions
+# (Yahoo). Every payload below was captured live on 2026-12-15 and trimmed to a few rows; the
+# expected values are read off those captures.
+# ---------------------------------------------------------------------------
+
+DAILY_STAMP = date(2026, 12, 15)
+UTC = timezone.utc
+
+_PARSERS = [
+    (parse_transactions_snapshot, TRANSACTION_SNAPSHOT_SCHEMA),
+    (parse_futures_snapshot, FUTURES_SNAPSHOT_SCHEMA),
+    (parse_event_odds_snapshot, EVENT_ODDS_SNAPSHOT_SCHEMA),
+    (parse_yahoo_injuries_snapshot, YAHOO_INJURY_SNAPSHOT_SCHEMA),
+    (parse_yahoo_odds_snapshot, YAHOO_ODDS_SNAPSHOT_SCHEMA),
+    (parse_yahoo_transactions_snapshot, YAHOO_TRANSACTION_SNAPSHOT_SCHEMA),
+]
+
+
+# ---------------------------------------------------------------------------
+# Shared contract: empty / malformed input is zero rows on the declared schema
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("parse", "schema"), _PARSERS)
+@pytest.mark.parametrize(
+    "payload",
+    [None, {}, [], "x", {"transactions": "x", "items": 3, "events": {}, "data": {"leagues": "x", "teams": 5}}],
+)
+def test_malformed_payloads_degrade_to_zero_rows(parse, schema, payload):
+    df = parse(payload, league="nfl", as_of_date=DAILY_STAMP)
+    assert df.height == 0
+    assert dict(df.schema) == schema
+
+
+def test_coaches_parser_degrades_to_zero_rows():
+    for coaches in (None, [], ["x", 3, None]):
+        df = parse_coaches_snapshot(coaches, league="nfl", season=2026, as_of_date=DAILY_STAMP)
+        assert (df.height, dict(df.schema)) == (0, COACH_SNAPSHOT_SCHEMA)
+
+
+# ---------------------------------------------------------------------------
+# ESPN transactions
+# ---------------------------------------------------------------------------
+
+
+def test_transactions_flatten_one_row_per_transaction():
+    raw = load_fixture("espn", "transactions_nfl")
+    df = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    assert df.height == len(raw["transactions"]) == 6
+    assert dict(df.schema) == TRANSACTION_SNAPSHOT_SCHEMA
+    assert df["season"].unique().to_list() == [2026]
+    assert df["team_id"].to_list() == [int(t["team"]["id"]) for t in raw["transactions"]]
+    assert df["team_abbreviation"].head(3).to_list() == ["CHI", "DET", "GB"]
+    assert df["transaction_date"][0] == datetime(2026, 12, 14, 8, 0, tzinfo=UTC)
+    assert df["description"].to_list() == [t["description"] for t in raw["transactions"]]
+
+
+def test_transaction_key_is_stable_across_days_and_unique_within_one():
+    raw = load_fixture("espn", "transactions_nfl")
+    today = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    tomorrow = parse_transactions_snapshot(raw, league="nfl", as_of_date=date(2026, 12, 16))
+    assert today["transaction_key"].to_list() == tomorrow["transaction_key"].to_list()
+    assert today["transaction_key"].n_unique() == today.height
+    first = raw["transactions"][0]
+    expected = hashlib.sha1(f"{first['date']}|{first['team']['id']}".encode()).hexdigest()
+    assert today["transaction_key"][0] == expected
+
+
+def test_transaction_key_survives_espn_extending_a_days_entry():
+    """ESPN bundles a team's day into one entry; a move added later must not mint a new key."""
+    raw = load_fixture("espn", "transactions_nfl")
+    first = raw["transactions"][0]
+    assert first["description"].count(". ") >= 1  # the capture's CHI entry already bundles two moves
+    later = {**raw, "transactions": [{**first, "description": first["description"] + " Released LB X."}]}
+    before = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    after = parse_transactions_snapshot(later, league="nfl", as_of_date=date(2026, 12, 16))
+    assert after["transaction_key"][0] == before["transaction_key"][0]
+    assert after["description"][0] != before["description"][0]
+
+
+def test_a_league_espn_keeps_no_transactions_for_yields_no_rows():
+    raw = load_fixture("espn", "transactions_cfb")
+    assert raw["count"] == 0
+    assert parse_transactions_snapshot(raw, league="cfb", as_of_date=DAILY_STAMP).height == 0
+
+
+def test_transactions_fetch_calls_each_league_once_with_limit_500(monkeypatch):
+    calls = []
+
+    def fake_get(url, params=None):
+        calls.append((url, params))
+        return load_fixture("espn", "transactions_nfl" if "/nfl/" in url else "transactions_cfb")
+
+    monkeypatch.setattr(daily, "_get", fake_get)
+    # the trimmed capture holds only 2026-12-14 rows; stamped 12-16 its page already reaches past
+    # yesterday, as the untrimmed 40-day page 1 does every day (paging has its own test below)
+    stamp = date(2026, 12, 16)
+    df = espn_transactions_snapshot(["nfl", "cfb"], as_of_date=stamp, request_delay=0)
+    assert calls == [
+        ("https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions", {"limit": 500}),
+        ("https://site.api.espn.com/apis/site/v2/sports/football/college-football/transactions", {"limit": 500}),
+    ]
+    assert df.height == 6
+    assert df["as_of_date"].unique().to_list() == [stamp]
+
+
+def test_transactions_fetch_reads_further_pages_while_a_full_page_is_still_recent(monkeypatch):
+    """A full page whose oldest row is not yet before yesterday means more rows sit on page 2.
+
+    The page size is shrunk to the 6-row capture so the real rows exercise the loop: page 1 and
+    page 2 (the same capture, as overlapping pages are) are full and all from 2026-12-14, the
+    day before the snapshot, so page 3 is read; it is empty and ends the loop. The overlap
+    dedupes on ``transaction_key``.
+    """
+    calls = []
+
+    def page(index, count, stem="transactions_nfl"):
+        return {**load_fixture("espn", stem), "pageIndex": index, "pageCount": count}
+
+    pages = {1: page(1, 6), 2: page(2, 6), 3: page(3, 6, "transactions_cfb")}
+
+    def fake_get(url, params=None):
+        calls.append(params)
+        return pages[params.get("page", 1)]
+
+    monkeypatch.setattr(daily, "_get", fake_get)
+    monkeypatch.setattr(daily, "_TRANSACTION_PAGE", 6)
+    df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert calls == [{"limit": 6}, {"limit": 6, "page": 2}, {"limit": 6, "page": 3}]
+    assert df.height == 6
+    assert df["transaction_key"].n_unique() == 6
+    # a day later the same page already reaches past yesterday: one request
+    calls.clear()
+    espn_transactions_snapshot("nfl", as_of_date=date(2026, 12, 16), request_delay=0)
+    assert calls == [{"limit": 6}]
+    # the feed's last page ends the loop even when it is still recent
+    calls.clear()
+    pages[1] = page(1, 2)
+    pages[2] = page(2, 2)
+    espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert calls == [{"limit": 6}, {"limit": 6, "page": 2}]
+
+
+def test_transactions_fetch_keeps_page_one_when_a_later_page_fails(monkeypatch):
+    def fake_get(url, params=None):
+        if params.get("page"):
+            raise AssetFetchError("403")
+        return {**load_fixture("espn", "transactions_nfl"), "pageIndex": 1, "pageCount": 6}
+
+    monkeypatch.setattr(daily, "_get", fake_get)
+    with pytest.warns(UserWarning, match="page 2 of 6 failed"):
+        df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert df.height == 6
+
+
+def test_transactions_fetch_warns_when_a_recent_page_has_no_page_count(monkeypatch):
+    raw = {k: v for k, v in load_fixture("espn", "transactions_nfl").items() if k != "pageCount"}
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: raw)
+    with pytest.warns(UserWarning, match="cannot say whether page 2 exists"):
+        df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert df.height == 6
+
+
+def test_transactions_fetch_stops_when_the_page_index_does_not_advance(monkeypatch):
+    """ESPN ignoring ``page`` (answering page 1 again) must not loop forever."""
+    calls = []
+    raw = {**load_fixture("espn", "transactions_nfl"), "pageIndex": 1, "pageCount": 6}
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: calls.append(params) or raw)
+    with pytest.warns(UserWarning, match=r"\(1/6\) cannot say whether page 3 exists"):
+        df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert calls == [{"limit": 500}, {"limit": 500, "page": 2}]
+    assert df.height == 6
+
+
+# ---------------------------------------------------------------------------
+# ESPN coaches
+# ---------------------------------------------------------------------------
+
+
+def test_coach_row_reads_the_team_id_from_the_team_ref():
+    nfl = parse_coaches_snapshot([load_fixture("espn", "season_coach_nfl")], league="nfl", season=2026)
+    assert nfl.drop("as_of_date").to_dicts() == [
+        {
+            "league": "nfl",
+            "season": 2026,
+            "coach_id": 4872749,
+            "first_name": "Mike",
+            "last_name": "LaFleur",
+            "team_id": 22,
+            "experience": 0,
+        }
+    ]
+    as_tuple = parse_coaches_snapshot((load_fixture("espn", "season_coach_nfl"),), league="nfl", season=2026)
+    assert as_tuple.drop("as_of_date").to_dicts() == nfl.drop("as_of_date").to_dicts()
+    mbb = parse_coaches_snapshot([load_fixture("espn", "season_coach_mbb")], league="mbb", season=2027)
+    # a college coach object carries no experience key: null, not 0
+    assert (mbb["coach_id"][0], mbb["team_id"][0], mbb["experience"][0]) == (32116, 2, None)
+
+
+def test_coaches_fetch_derefs_each_ref_sequentially_over_https_and_keeps_the_rest(monkeypatch):
+    listing = load_fixture("espn", "season_coaches_nfl")
+    assert listing["count"] == 32
+    listing = {**listing, "count": 3, "items": listing["items"][:3]}
+    coach = load_fixture("espn", "season_coach_nfl")
+    calls, sleeps, list_params = [], [], []
+
+    def fake_get(url, params=None):
+        calls.append(url)
+        if url.endswith("/coaches"):
+            list_params.append(params)
+            return listing
+        if "/coaches/4408695" in url:
+            raise AssetFetchError("403")
+        return coach
+
+    monkeypatch.setattr(daily, "_get", fake_get)
+    monkeypatch.setattr(daily.time, "sleep", sleeps.append)
+    with pytest.warns(UserWarning, match="1 of 3 fetches failed"):
+        df = espn_coaches_snapshot("nfl", season=2026, as_of_date=DAILY_STAMP, request_delay=0.25)
+    assert calls[0] == "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches"
+    assert calls[1:] == [item["$ref"].replace("http://", "https://") for item in listing["items"]]
+    assert list_params == [{"limit": 500}]
+    assert sleeps == [0.25, 0.25, 0.25]  # after the list, then between the three derefs
+    assert df.height == 2
+    assert df["season"].unique().to_list() == [2026]
+
+
+def test_coaches_fetch_warns_when_the_list_is_short_of_its_count(monkeypatch):
+    listing = load_fixture("espn", "season_coaches_nfl")
+    short = {**listing, "items": listing["items"][:1]}  # count still says 32
+    coach = load_fixture("espn", "season_coach_nfl")
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: short if url.endswith("/coaches") else coach)
+    with pytest.warns(UserWarning, match="lists 32 items but returned 1"):
+        df = espn_coaches_snapshot("nfl", season=2026, as_of_date=DAILY_STAMP, request_delay=0)
+    assert df.height == 1
+
+
+def test_an_id_past_int64_is_null_with_a_warning_not_a_crash():
+    raw = load_fixture("espn", "transactions_nfl")
+    raw["transactions"][0]["team"]["id"] = "99999999999999999999"
+    with pytest.warns(SchemaDriftWarning, match="transaction.team.id"):
+        df = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    assert df["team_id"].to_list()[:2] == [None, 8]
+    assert mod._as_int("99999999999999999999") is None
+
+
+def test_core_delay_reads_the_environment(monkeypatch):
+    monkeypatch.setenv("SDV_PY_ESPN_CORE_DELAY", "2.5")
+    assert daily._core_delay(None) == 2.5
+    assert daily._core_delay(0) == 0
+    monkeypatch.setenv("SDV_PY_ESPN_CORE_DELAY", "fast")
+    assert daily._core_delay(None) == 0.5
+
+
+# ---------------------------------------------------------------------------
+# ESPN futures
+# ---------------------------------------------------------------------------
+
+
+def test_futures_split_athlete_and_team_markets():
+    raw = load_fixture("espn", "season_futures_nfl")
+    df = parse_futures_snapshot(raw, league="nfl", season=2026, as_of_date=DAILY_STAMP)
+    assert dict(df.schema) == FUTURES_SNAPSHOT_SCHEMA
+    assert df.height == 8
+    mvp = df.filter(pl.col("future_id") == 1208)
+    bowl = df.filter(pl.col("future_id") == 1561)
+    assert mvp["future_name"][0] == "Regular Season MVP"
+    assert mvp["athlete_id"].to_list() == [4361741, 3915511, 3918298, 4430878]
+    assert mvp["team_id"].null_count() == 4
+    assert bowl["athlete_id"].null_count() == 4 and bowl["team_id"].null_count() == 0
+    assert df["provider_id"].unique().to_list() == [100]
+    assert df["provider_name"].unique().to_list() == ["DraftKings"]
+    assert mvp["value"].head(2).to_list() == ["-400", "+450"]
+    assert mvp["odds_american"].head(2).to_list() == [-400, 450]
+    assert df["odds_american"].to_list() == [int(v) for v in df["value"]]
+
+
+def test_an_empty_futures_list_is_zero_rows():
+    raw = load_fixture("espn", "season_futures_wbb")
+    assert parse_futures_snapshot(raw, league="wbb", season=2027).height == 0
+
+
+def test_futures_fetch_reads_the_current_season_when_none_is_given(monkeypatch):
+    calls = []
+
+    def fake_get(url, params=None):
+        calls.append((url, params))
+        return (
+            {"season": {"year": 2026}} if url.endswith("/leagues/nfl") else load_fixture("espn", "season_futures_nfl")
+        )
+
+    monkeypatch.setattr(daily, "_get", fake_get)
+    # the committed capture keeps ESPN's count (21) over its 2 trimmed markets: the shortfall warns
+    with pytest.warns(UserWarning, match="lists 21 items but returned 2"):
+        df = espn_futures_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert calls == [
+        ("https://sports.core.api.espn.com/v2/sports/football/leagues/nfl", None),
+        ("https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/futures", {"limit": 500}),
+    ]
+    assert df["season"].unique().to_list() == [2026]
+
+
+@pytest.mark.parametrize(
+    ("ref", "kind", "expected"),
+    [
+        (
+            {"$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/22?lang=en"},
+            "teams",
+            22,
+        ),
+        ("http://x/v2/sports/football/leagues/nfl/seasons/2026/athletes/4361741", "athletes", 4361741),
+        ({"$ref": "http://x/seasons/2026/teams/22?lang=en"}, "athletes", None),
+        ({"$ref": "http://x/seasons/2026/teams/22x"}, "teams", None),
+        (None, "teams", None),
+        ({}, "teams", None),
+        ({"$ref": "http://x/seasons/2026/teams/99999999999999999999"}, "teams", None),  # past Int64
+    ],
+)
+def test_ref_id_reads_the_integer_after_the_kind(ref, kind, expected):
+    assert _ref_id(ref, kind) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("+450", 450),
+        ("-400", -400),
+        ("+100", 100),
+        (-115, -115),
+        (190, 190),
+        ("EVEN", 100),
+        ("even", 100),
+        ("+45", None),
+        ("0", None),
+        ("4.5", None),
+        ("+4.5", None),
+        ("OFF", None),
+        ("", None),
+        (True, None),
+        (None, None),
+        (-110.0, None),
+        (10**7, None),
+        ("+99999999999999999999999", None),
+    ],
+)
+def test_american_odds_parse_never_raises(raw, expected):
+    assert _american(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("+4.5", 4.5),
+        ("-4.5", -4.5),
+        ("o224.5", 224.5),
+        ("u227.5", 227.5),
+        (4.5, 4.5),
+        (224, 224.0),
+        ("PK", 0.0),
+        ("4.5x", None),
+        ("", None),
+        (None, None),
+        (False, None),
+        (10**400, None),
+        (float("nan"), None),
+    ],
+)
+def test_line_parse_never_raises(raw, expected):
+    assert _line(raw) == expected
+
+
+# ---------------------------------------------------------------------------
+# ESPN event odds
+# ---------------------------------------------------------------------------
+
+
+def test_event_odds_read_open_and_close_for_every_market():
+    raw = load_fixture("espn", "scoreboard_odds_nba")
+    df = parse_event_odds_snapshot(raw, league="nba", as_of_date=DAILY_STAMP)
+    assert dict(df.schema) == EVENT_ODDS_SNAPSHOT_SCHEMA
+    assert df.height == 2
+    row = df.row(0, named=True)
+    assert row == {
+        "as_of_date": DAILY_STAMP,
+        "league": "nba",
+        "event_id": 401910115,
+        "event_date": datetime(2026, 12, 16, 1, 0, tzinfo=UTC),
+        "status_state": "pre",
+        "provider_id": 100,
+        "provider_name": "DraftKings",
+        "details": "SA -4.5",
+        "spread": 4.5,
+        "over_under": 224.5,
+        "home_team_id": 5,
+        "away_team_id": 24,
+        "home_favorite": False,
+        "away_favorite": True,
+        "home_moneyline_open": 162,
+        "home_moneyline_close": 162,
+        "away_moneyline_open": -194,
+        "away_moneyline_close": -194,
+        "home_spread_open": 4.5,
+        "home_spread_close": 4.5,
+        "home_spread_odds_open": -111,
+        "home_spread_odds_close": -105,
+        "away_spread_odds_open": -109,
+        "away_spread_odds_close": -115,
+        "total_open": 227.5,
+        "total_close": 224.5,
+        "over_odds_open": -110,
+        "over_odds_close": -108,
+        "under_odds_open": -110,
+        "under_odds_close": -112,
+    }
+
+
+def test_nfl_event_odds_parse_the_upcoming_game():
+    df = parse_event_odds_snapshot(load_fixture("espn", "scoreboard_odds_nfl"), league="nfl", as_of_date=DAILY_STAMP)
+    assert df.height == 1
+    assert (df["event_id"][0], df["status_state"][0], df["provider_name"][0]) == (401873124, "pre", "DraftKings")
+    assert df.select(pl.all().is_null().sum()).sum_horizontal()[0] == 0
+
+
+def test_events_without_odds_contribute_no_rows():
+    raw = load_fixture("espn", "scoreboard_odds_nfl_final")
+    assert len(raw["events"]) == 2
+    assert all(not e["competitions"][0].get("odds") for e in raw["events"])
+    assert parse_event_odds_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP).height == 0
+
+
+def test_event_odds_fetch_asks_one_date_at_a_time_and_dedupes(monkeypatch):
+    calls = []
+
+    def fake_get(url, params=None):
+        calls.append((url, params))
+        return load_fixture("espn", "scoreboard_odds_nba")
+
+    monkeypatch.setattr(daily, "_get", fake_get)
+    df = espn_event_odds_snapshot("nba", start_date=date(2026, 12, 30), days=3, as_of_date=DAILY_STAMP, request_delay=0)
+    assert [p["dates"] for _, p in calls] == ["20261230", "20261231", "20270101", "20270102"]
+    assert {u for u, _ in calls} == {"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"}
+    assert df.height == 2  # the same two events on every date are kept once
+
+
+def test_event_odds_fetch_asks_college_scoreboards_for_every_division_i_game(monkeypatch):
+    calls = []
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: calls.append(params) or {})
+    espn_event_odds_snapshot(["mbb", "cfb", "nfl"], start_date=date(2026, 12, 15), days=0, request_delay=0)
+    assert calls == [
+        {"dates": "20261215", "groups": 50, "limit": 1000},
+        {"dates": "20261215", "groups": 80, "limit": 1000},
+        {"dates": "20261215"},
+    ]
+
+
+def test_event_odds_fetch_starts_on_todays_eastern_date_by_default(monkeypatch):
+    calls = []
+    monkeypatch.setattr(daily, "_get", lambda url, params=None: calls.append(params["dates"]) or {})
+    before = datetime.now(ZoneInfo("America/New_York")).date()
+    espn_event_odds_snapshot("nba", days=0, request_delay=0)
+    after = datetime.now(ZoneInfo("America/New_York")).date()
+    assert calls[0] in {before.strftime("%Y%m%d"), after.strftime("%Y%m%d")}
+
+
+def test_event_odds_fetch_refuses_a_negative_window():
+    with pytest.raises(ValueError, match="days must be >= 0"):
+        espn_event_odds_snapshot("nba", days=-1, request_delay=0)
+
+
+@pytest.mark.parametrize(
+    "fetch",
+    [
+        lambda: espn_transactions_snapshot("notaleague", request_delay=0),
+        lambda: espn_coaches_snapshot("notaleague", request_delay=0),
+        lambda: espn_futures_snapshot("notaleague", request_delay=0),
+        lambda: espn_event_odds_snapshot("notaleague", request_delay=0),
+        lambda: yahoo_injuries_snapshot("notaleague", request_delay=0),
+        lambda: yahoo_odds_snapshot("notaleague", request_delay=0),
+        lambda: yahoo_transactions_snapshot("notaleague", ["x"], request_delay=0),
+    ],
+)
+def test_unknown_league_raises_before_any_request(fetch, monkeypatch):
+    monkeypatch.setattr(daily, "_get", lambda *a, **k: pytest.fail("no request expected"))
+    monkeypatch.setattr(ysnap, "_yahoo_get", lambda *a, **k: pytest.fail("no request expected"))
+    with pytest.raises(ValueError, match="unknown league 'notaleague'"):
+        fetch()
+
+
+# ---------------------------------------------------------------------------
+# Yahoo
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("yahoo_id", "league", "expected"),
+    [
+        ("nfl.t.22", "nfl", 22),
+        ("nba.t.5", "nba", 5),
+        ("nba.t.5", "nfl", None),  # another league's id is never read as this league's
+        ("ncaaf.t.69", "cfb", None),  # no documented identity in college
+        ("nfl.t.0", "nfl", None),
+        ("nfl.t.31", "nfl", None),  # no ESPN NFL team 31
+        ("nfl.t.34", "nfl", 34),
+        ("nba.t.31", "nba", None),
+        ("nfl.t.\u00b2", "nfl", None),
+        ("nfl.t.x", "nfl", None),
+        (None, "nfl", None),
+    ],
+)
+def test_yahoo_team_ids_reach_espn_only_through_the_documented_identity(yahoo_id, league, expected):
+    assert _yahoo_espn_team_id(yahoo_id, league) == expected
+
+
+def test_yahoo_injuries_flatten_to_the_player_grain():
+    raw = load_fixture("yahoo", "shangrila_league_injuries_nfl")
+    df = parse_yahoo_injuries_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    assert dict(df.schema) == YAHOO_INJURY_SNAPSHOT_SCHEMA
+    assert df.height == 6
+    assert df["yahoo_team_id"].unique(maintain_order=True).to_list() == ["nfl.t.1", "nfl.t.2"]
+    assert df["espn_team_id"].unique(maintain_order=True).to_list() == [1, 2]
+    first = df.row(0, named=True)
+    assert (first["yahoo_player_id"], first["player_position"], first["injury_type_id"]) == ("nfl.p.33175", "DT", "Q")
+    assert first["injury_start_date"] == date(2026, 12, 11)
+    college = parse_yahoo_injuries_snapshot(raw, league="cfb", as_of_date=DAILY_STAMP)
+    assert college["espn_team_id"].null_count() == college.height
+
+
+def test_yahoo_odds_flatten_to_one_row_per_option():
+    raw = load_fixture("yahoo", "shangrila_playbook_league_odds_nba")
+    games = raw["data"]["leagues"][0]["nbaGames"]
+    df = parse_yahoo_odds_snapshot(raw, league="nba", as_of_date=DAILY_STAMP)
+    assert dict(df.schema) == YAHOO_ODDS_SNAPSHOT_SCHEMA
+    assert df.height == sum(len(b["options"]) for g in games for b in g["bets"]) == 12
+    spread = df.filter(pl.col("option_id") == 817509529).row(0, named=True)
+    assert spread["bet_type"] == "SPREAD" and spread["option_key"] == "points"
+    assert (spread["option_value"], spread["odds_american"], spread["odds_decimal"]) == (5.5, -111, 1.9)
+    assert (spread["yahoo_option_team_id"], spread["espn_option_team_id"]) == ("nba.t.5", 5)
+    assert (spread["espn_home_team_id"], spread["espn_away_team_id"]) == (5, 24)
+    assert spread["start_time"] == datetime(2026, 12, 16, 1, 0, tzinfo=UTC)
+    moneyline = df.filter(pl.col("bet_type") == "MONEY_LINE")
+    assert moneyline["option_value"].null_count() == moneyline.height
+    assert sorted(moneyline.head(2)["odds_american"].to_list()) == [-217, 177]
+
+
+def test_yahoo_final_nfl_odds_keep_the_pregame_and_live_bet_apart():
+    raw = load_fixture("yahoo", "shangrila_playbook_league_odds_nfl")
+    df = parse_yahoo_odds_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    # 2 games x 3 bet types x {PREGAME, LIVE} x 2 options
+    assert df.height == 24
+    assert df["game_status"].unique().to_list() == ["FINAL"]
+    per_game = df.group_by("yahoo_game_id", "bet_type", "bet_event_state").len()
+    assert per_game["len"].unique().to_list() == [2]
+    assert sorted(df["bet_event_state"].unique().to_list()) == ["LIVE", "PREGAME"]
+    pregame_ml = df.filter(
+        (pl.col("yahoo_game_id") == "nfl.g.20261210017")
+        & (pl.col("bet_type") == "MONEY_LINE")
+        & (pl.col("bet_event_state") == "PREGAME")
+    )
+    assert sorted(pregame_ml["odds_american"].to_list()) == [-233, 190]
+    assert df["odds_american"].null_count() == 0
+
+
+def test_yahoo_transactions_flatten_one_team_page():
+    raw = load_fixture("yahoo", "shangrila_team_transactions_nfl_22")
+    df = parse_yahoo_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    assert dict(df.schema) == YAHOO_TRANSACTION_SNAPSHOT_SCHEMA
+    assert df.height == 5
+    assert df["transaction_date"].unique().to_list() == [date(2026, 12, 7)]
+    assert df["espn_team_id"].unique().to_list() == [22]
+    first = df.row(0, named=True)
+    assert (first["type_short_name"], first["yahoo_player_id"], first["yahoo_team_to_id"]) == (
+        "REL",
+        "nfl.p.33644",
+        None,
+    )
+    assert df["transaction_key"].n_unique() == 5
+    tx = raw["data"]["teams"][0]["transactions"][0]
+    parts = [tx["transactionDate"], "nfl.t.22", tx["player"]["playerId"], tx["type"]["id"], tx["comment"]]
+    assert first["transaction_key"] == hashlib.sha1("|".join(parts).encode()).hexdigest()
+
+
+def test_yahoo_dates_that_are_not_real_dates_read_as_null():
+    raw = load_fixture("yahoo", "shangrila_team_transactions_nfl_22")
+    raw["data"]["teams"][0]["transactions"][0]["transactionDate"] = "2026-02-30-08:00"
+    df = parse_yahoo_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    assert df.height == 5
+    assert df["transaction_date"].to_list()[:2] == [None, date(2026, 12, 7)]
+    assert daily._utc("0001-01-01T00:00+01:00") is None
+
+
+def test_yahoo_transactions_take_one_team_id_as_one_request(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        ysnap,
+        "_yahoo_get",
+        lambda query, params: calls.append(params) or load_fixture("yahoo", "shangrila_team_transactions_nfl_22"),
+    )
+    df = yahoo_transactions_snapshot("nfl", "nfl.t.22", as_of_date=DAILY_STAMP, request_delay=0)
+    assert calls == [{"teamId": "nfl.t.22"}]
+    assert df.height == 5
+
+
+def test_yahoo_fetchers_send_yahoo_league_keys(monkeypatch):
+    calls = []
+
+    def fake(query, params):
+        calls.append((query, params))
+        return {
+            "leagueInjuries": load_fixture("yahoo", "shangrila_league_injuries_nfl"),
+            "playbookLeagueOdds": load_fixture("yahoo", "shangrila_playbook_league_odds_nba"),
+            "teamTransactions": load_fixture("yahoo", "shangrila_team_transactions_nfl_22"),
+        }[query]
+
+    monkeypatch.setattr(ysnap, "_yahoo_get", fake)
+    assert yahoo_injuries_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0).height == 6
+    assert yahoo_odds_snapshot("mbb", as_of_date=DAILY_STAMP, request_delay=0).height == 12
+    assert yahoo_transactions_snapshot("nfl", ["nfl.t.22"], as_of_date=DAILY_STAMP, request_delay=0).height == 5
+    assert calls == [
+        ("leagueInjuries", {"leagueId": "nfl"}),
+        ("playbookLeagueOdds", {"league": "ncaab"}),
+        ("teamTransactions", {"teamId": "nfl.t.22"}),
+    ]
+
+
+def test_pandas_output_keeps_ids_as_nullable_integers():
+    df = parse_futures_snapshot(
+        load_fixture("espn", "season_futures_nfl"),
+        league="nfl",
+        season=2026,
+        as_of_date=DAILY_STAMP,
+        return_as_pandas=True,
+    )
+    assert str(df["team_id"].dtype) == "Int64"
+    assert str(df["athlete_id"].dtype) == "Int64"
+
+
+# ---------------------------------------------------------------------------
+# Live
+# ---------------------------------------------------------------------------
+
+
+@skip_if_no_live
+def test_live_nfl_transactions_snapshot():
+    df = espn_transactions_snapshot("nfl", request_delay=0)
+    assert df.height > 0
+    assert df["team_id"].null_count() == 0
+    assert df["transaction_key"].n_unique() == df.height
+
+
+@skip_if_no_live
+def test_live_nfl_futures_snapshot():
+    df = espn_futures_snapshot("nfl", request_delay=0.5)
+    assert df.height > 0
+    assert (df["athlete_id"].is_null() != df["team_id"].is_null()).all()
+
+
+@skip_if_no_live
+def test_live_yahoo_nfl_injuries_snapshot():
+    df = yahoo_injuries_snapshot("nfl", request_delay=0)
+    assert df.height > 0
+    assert df["espn_team_id"].null_count() == 0
+
+
+def test_moved_public_names_still_import_from_espn_snapshots_and_the_top_level():
+    import sportsdataverse
+
+    for home, names in ((daily, daily.__all__), (ysnap, ysnap.__all__)):
+        for name in names:
+            assert getattr(mod, name) is getattr(home, name), name
+    for name in (
+        "espn_transactions_snapshot",
+        "espn_coaches_snapshot",
+        "espn_futures_snapshot",
+        "espn_event_odds_snapshot",
+        "yahoo_injuries_snapshot",
+        "yahoo_odds_snapshot",
+        "yahoo_transactions_snapshot",
+    ):
+        assert getattr(sportsdataverse, name) is getattr(mod, name), name
+    with pytest.raises(AttributeError, match="no attribute 'not_a_name'"):
+        mod.not_a_name  # noqa: B018

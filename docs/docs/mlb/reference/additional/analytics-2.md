@@ -1,10 +1,49 @@
 ---
-title: "MLB — additional Python functions — Analytics: siera_like–x_era"
-sidebar_label: "Analytics: siera_like–x_era"
+title: "MLB — additional Python functions — Analytics: sb_success–x_era"
+sidebar_label: "Analytics: sb_success–x_era"
 sidebar_position: 9
-description: "MLB — additional Python functions — Analytics: siera_like–x_era — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Analytics: sb_success–x_era — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Analytics: siera_like–x_era
+# MLB — additional Python functions — Analytics: sb_success–x_era
+
+### sb_success_surface {#sb_success_surface}
+
+`sb_success_surface(sb_attempts: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", poptime: "'pl.DataFrame'", *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0) -> "'pl.DataFrame'"`
+
+Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`.
+
+Rate per bin is Laplace-smoothed: `(successes + alpha) / (n + 2 * alpha)`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `sb_attempts` | `DataFrame` |  | One row per attempt (`runner_id`, `catcher_id`, `base`, `outcome`). |
+| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame with `runner_id` (Utf8) and `sprint_speed`. |
+| `poptime` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_poptime` frame with `catcher_id` (Utf8) and the pop-time column named by `pop_col`. |
+| `speed_bin` | `float` | `0.5` | Bin width (ft/sec) for sprint speed. Defaults to `0.5`. |
+| `pop_bin` | `float` | `0.05` | Bin width (seconds) for pop time. Defaults to `0.05`. |
+| `pop_col` | `str` | `'pop_2b_sba'` | Name of the pop-time column in `poptime`. Defaults to `"pop_2b_sba"`. |
+| `alpha` | `float` | `2.0` | Laplace smoothing strength. Defaults to `2.0`. |
+
+**Returns**
+
+one row per observed `(speed_b, pop_b, base)`. | Column | Type | Description | |---|---|---| | speed_b | Int64 | Sprint-speed bin index | | pop_b | Int64 | Pop-time bin index | | base | Utf8 | Attempted base | | p_success | Float64 | Laplace-smoothed empirical success probability | | n | Int64 | Attempts observed in this bin |
+
+| col_name | type | description |
+|---|---|---|
+| `speed_b` | Int64 |  |
+| `pop_b` | Int64 |  |
+| `base` | String |  |
+| `p_success` | Float64 |  |
+| `n` | Int64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_stolen_base import sb_success_surface
+surface = sb_success_surface(sb_attempts, sprint_speed, poptime)
+```
 
 ### siera_like {#siera_like}
 

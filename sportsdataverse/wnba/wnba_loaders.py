@@ -61,6 +61,7 @@ __all__ = [
     "load_wnba_team_group_seasons",
     "load_wnba_team_aliases",
     "load_wnba_player_aliases",
+    "load_wnba_stats_shot_quality",
 ]
 
 
@@ -3149,4 +3150,117 @@ def load_wnba_player_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wnba_player_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wnba_player_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_stats_shot_quality(seasons, return_as_pandas: bool = False):
+    """Load wnba_stats_shot_quality (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_shot_quality
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2025).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                         |type    |
+        |:--------------------------------|:-------|
+        |season                           |Int64   |
+        |season_type                      |String  |
+        |player_id                        |Int64   |
+        |first_name                       |String  |
+        |last_name                        |String  |
+        |player_name                      |String  |
+        |jersey_num                       |String  |
+        |position                         |String  |
+        |team_id                          |Int64   |
+        |team_city                        |String  |
+        |team_name                        |String  |
+        |team_abbreviation                |String  |
+        |avg_shot_quality                 |Float64 |
+        |avg_made_shot_quality            |Float64 |
+        |avg_missed_shot_quality          |Float64 |
+        |min_shot_quality_on_make         |Float64 |
+        |avg_shot_quality_2pt             |Float64 |
+        |avg_made_shot_quality_2pt        |Float64 |
+        |avg_missed_shot_quality_2pt      |Float64 |
+        |avg_shot_quality_3pt             |Float64 |
+        |avg_made_shot_quality_3pt        |Float64 |
+        |avg_missed_shot_quality_3pt      |Float64 |
+        |fg2m                             |Int64   |
+        |fg2m_rank                        |Int64   |
+        |fg2a                             |Int64   |
+        |fg2a_rank                        |Int64   |
+        |fg3m                             |Int64   |
+        |fg3m_rank                        |Int64   |
+        |fg3a                             |Int64   |
+        |fg3a_rank                        |Int64   |
+        |fgm                              |Int64   |
+        |fgm_rank                         |Int64   |
+        |fga                              |Int64   |
+        |fga_rank                         |Int64   |
+        |fg_pct                           |Float64 |
+        |fg_pct_above_expected            |Float64 |
+        |fg3_pct                          |Float64 |
+        |fg3_pct_above_expected           |Float64 |
+        |avg_defensive_hand_height        |Float64 |
+        |avg_defender_ball_distance       |Float64 |
+        |avg_shooter_speed                |Float64 |
+        |avg_rotation_degrees             |Float64 |
+        |avg_defender_pressure_score      |Float64 |
+        |avg_shot_quality_rank            |Int64   |
+        |avg_made_shot_quality_rank       |Int64   |
+        |avg_missed_shot_quality_rank     |Int64   |
+        |min_shot_quality_on_make_rank    |Int64   |
+        |avg_shot_quality_2pt_rank        |Int64   |
+        |avg_made_shot_quality_2pt_rank   |Int64   |
+        |avg_missed_shot_quality_2pt_rank |Int64   |
+        |avg_shot_quality_3pt_rank        |Int64   |
+        |avg_made_shot_quality_3pt_rank   |Int64   |
+        |avg_missed_shot_quality_3pt_rank |Int64   |
+        |fg_pct_rank                      |Int64   |
+        |fg_pct_above_expected_rank       |Int64   |
+        |fg3_pct_rank                     |Int64   |
+        |fg3_pct_above_expected_rank      |Int64   |
+        |avg_defensive_hand_height_rank   |Int64   |
+        |avg_defender_ball_distance_rank  |Int64   |
+        |avg_shooter_speed_rank           |Int64   |
+        |avg_rotation_degrees_rank        |Int64   |
+        |avg_defender_pressure_score_rank |Int64   |
+
+    Note:
+        One row per qualified shooter per season type from stats.wnba.com's shotqualityleaders endpoint (LeagueID 10, the WNBA twin of nba.com's shot difficulty page), built by wehoop-wnba-stats-data; columns and slugs match load_nba_stats_shot_quality. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is skipped. Unlike the NBA table, avg_rotation_degrees is filled (regular season) and fg2m_rank is unreliable; the tracking averages have no published unit and may change scale between seasons. Ids are returned as published (no casts).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2025.
+
+    Example:
+        Quick start::
+
+            load_wnba_stats_shot_quality(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2025:
+            raise SeasonNotFoundError("season cannot be less than 2025")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_shot_quality/shot_quality_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_stats_shot_quality: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_stats_shot_quality")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

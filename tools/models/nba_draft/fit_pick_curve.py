@@ -14,9 +14,15 @@ by a detectable margin either. A curve is monotone in the pick, so it ranks
 exactly as the pick does: it ties the pick baseline by construction and adds
 a value scale.
 
-Writes ``sportsdataverse/nba/models/nba_draft_value.json`` (``career_value``)
-and ``nba_rookie_projection.json`` (``rookie_value``, ``soph_value``,
+Writes ``sportsdataverse/nba/models/nba_draft_value.json`` (``career_value``,
+``value_4y``) and ``nba_rookie_projection.json`` (``rookie_value``, ``soph_value``,
 ``rookie_min``). Prints the holdout Spearman of each curve next to the pick's.
+
+``value_4y``, ``rookie_value`` and ``soph_value`` also carry an 80% interval and the
+level re-gate record, copied from ``regate_results.json`` (run
+``regate_pick_curves.py`` first). The re-gate FAILED its level gate (the curves sit
+low on 2016-2019); the owner shipped the intervals anyway (2026-12-15), so the
+artifacts record the override next to the failed gates.
 
 Run: ``uv run python tools/models/nba_draft/fit_pick_curve.py`` (offline).
 """
@@ -36,6 +42,19 @@ MODELS = Path("sportsdataverse/nba/models")
 TRAIN = (2003, 2015)
 HOLDOUT = (2016, 2019)
 BASIS = ["log_pick", "pick_over_60"]
+REGATE = Path("tools/models/nba_draft/regate_results.json")
+# labels that ship an 80% interval (value_4y also ships its curve); see REGATE_PREREGISTRATION.md
+INTERVAL_LABELS = {"draft_value": ["value_4y"], "rookie_projection": ["rookie_value", "soph_value"]}
+OVERRIDE = {
+    "decisions": [
+        {"date": "2026-12-15T20:56Z", "owner_words": "Ship the intervals anyway", "scope": "the 80% interval columns"},
+        {
+            "date": "2026-12-15T23:03Z",
+            "owner_words": "Accept both",
+            "scope": "the two point-level changes the intervals need: the proj_value_4y column and the proj_soph_value rescale",
+        },
+    ]
+}
 
 
 def basis(pick: np.ndarray, k: int = 2) -> np.ndarray:
@@ -59,24 +78,28 @@ def apply_curve(curve: dict, pick: np.ndarray) -> np.ndarray:
     return curve["intercept"] + basis(pick, len(coef)) @ coef
 
 
-def fit_all(corpus: pl.DataFrame, targets: list[str]) -> tuple[dict, dict]:
-    train = corpus.filter(pl.col("draft_year").is_between(*TRAIN))
+def holdout_metrics(corpus: pl.DataFrame, curves: dict) -> dict:
+    """Holdout Spearman of each curve next to the pick's."""
     hold = corpus.filter(pl.col("draft_year").is_between(*HOLDOUT))
-    curves, metrics = {}, {}
-    for t in targets:
-        c = fit_curve(train["overall_pick"].to_numpy(), train[t].to_numpy())
-        curves[t] = c
+    metrics = {}
+    for t, c in curves.items():
         pred = apply_curve(c, hold["overall_pick"].to_numpy())
         metrics[t] = {
             "holdout_spearman_curve": round(spearman_corr(pred, hold[t].to_numpy()), 4),
             "holdout_spearman_pick": round(spearman_corr(-hold["overall_pick"].to_numpy(), hold[t].to_numpy()), 4),
             "holdout_n": hold.height,
         }
-    return curves, metrics
+    return metrics
 
 
-def artifact(name: str, curves: dict, metrics: dict) -> dict:
-    return {
+def fit_all(corpus: pl.DataFrame, targets: list[str]) -> tuple[dict, dict]:
+    train = corpus.filter(pl.col("draft_year").is_between(*TRAIN))
+    curves = {t: fit_curve(train["overall_pick"].to_numpy(), train[t].to_numpy()) for t in targets}
+    return curves, holdout_metrics(corpus, curves)
+
+
+def artifact(name: str, curves: dict, metrics: dict, intervals: dict | None = None) -> dict:
+    out = {
         "league": "nba",
         "kind": "pick_curve",
         "model": name,
@@ -89,6 +112,87 @@ def artifact(name: str, curves: dict, metrics: dict) -> dict:
         "training_script": "tools/models/nba_draft/fit_pick_curve.py",
         "corpus": str(CORPUS).replace("\\", "/"),
     }
+    if intervals:
+        out["intervals"] = intervals
+        out["regate"] = {
+            "preregistration": "tools/models/nba_draft/REGATE_PREREGISTRATION.md",
+            "results": str(REGATE).replace("\\", "/"),
+            "verdict": "FAIL (level gate); shipped by owner override",
+            "override": {**OVERRIDE, "changes": override_changes(name, intervals)},
+        }
+    return out
+
+
+def override_changes(name: str, intervals: dict) -> list[str]:
+    """What the override ships for one model, every number formatted from the interval records (none typed)."""
+    out = []
+    for t, iv in intervals.items():
+        bias = iv["holdout_relative_bias"]
+        if t == "value_4y":
+            diag = iv["diagnostic_2020_2022_relative_bias"]
+            out.append(
+                f"new point column proj_value_4y: its level FAILED the gate (2016-2019 bias {bias:.3f} vs +/-0.15; "
+                f"2020-2022 diagnostic bias {diag:.3f}), shipped with its 80% interval"
+            )
+        elif iv["design"] == "recent":
+            old = iv["replaced_pooled_curve"]
+            out.append(
+                f"proj_{t} point curve rescaled by {old['scale']:.4f} (rank unchanged): the rescaled curve's 2016-2019 "
+                f"bias is {bias:.3f} (FAIL vs +/-0.15); the old curve's was {old['holdout_relative_bias']:.3f}, never "
+                "gated. Shipped with its 80% interval"
+            )
+        else:
+            out.append(f"proj_{t}: 80% interval added; the point curve is unchanged (2016-2019 bias {bias:.3f}, FAIL)")
+    return out
+
+
+def regate_intervals(corpus: pl.DataFrame, curves: dict, labels: list[str]) -> dict:
+    """Copy each re-gated label's curve and 80% interval from ``regate_results.json`` (``regate_pick_curves.py``).
+
+    The re-gate selected a level design per label on training classes only. ``pooled`` is the curve this script
+    fits (asserted equal); ``recent`` is that curve rescaled (asserted equal to the rescale recomputed here), which
+    replaces it so the shipped interval sits around the curve it was validated with. The replaced curve's scale
+    and holdout bias are recorded. Every number comes from the results file or is computed here, none is typed.
+    """
+    from tools.models.nba_draft.regate_pick_curves import RECENT_CLASSES, fit_design
+
+    res = json.loads(REGATE.read_text(encoding="utf-8"))["labels"]
+    train = corpus.filter(pl.col("draft_year").is_between(*TRAIN))
+    hold = corpus.filter(pl.col("draft_year").is_between(*HOLDOUT))
+    out = {}
+    for t in labels:
+        rec = res[t]
+        pooled = curves[t]
+        expected = fit_design(train, t, rec["selected"], (TRAIN[1] - RECENT_CLASSES + 1, TRAIN[1]))
+        assert np.allclose(rec["curve"]["coef"], expected["coef"], rtol=0, atol=1e-9), t
+        assert abs(rec["curve"]["intercept"] - expected["intercept"]) < 1e-9, t
+        curves[t] = rec["curve"]
+        m = rec["holdout"]
+        out[t] = {
+            "design": rec["selected"],
+            "bands": rec["interval_bands"],
+            "q": rec["interval_q"],
+            "q_se": rec["interval_q_se"],
+            "nominal": 0.8,
+            "holdout_coverage80": m["coverage80"],
+            "holdout_coverage80_ci95": m["coverage80_ci95"],
+            "holdout_relative_bias": m["relative_bias"],
+            "holdout_relative_bias_ci95": m["relative_bias_ci95"],
+            "holdout_mae_ratio": m["mae_ratio"],
+            "holdout_gates": rec["holdout_gates"],
+        }
+        if "diagnostic_2020_2022" in rec:
+            out[t]["diagnostic_2020_2022_relative_bias"] = rec["diagnostic_2020_2022"]["relative_bias"]
+        if rec["selected"] == "recent":
+            y = hold[t].to_numpy()
+            old = apply_curve(pooled, hold["overall_pick"].to_numpy())
+            out[t]["replaced_pooled_curve"] = {
+                "curve": pooled,
+                "scale": round(rec["curve"]["intercept"] / pooled["intercept"], 6),
+                "holdout_relative_bias": round(float((old - y).mean() / y.mean()), 4),
+                "gated": False,
+            }
+    return out
 
 
 def main() -> None:
@@ -96,12 +200,14 @@ def main() -> None:
     assert corpus["player_id"].n_unique() == corpus.height, "a player appears twice in the corpus"
     assert not corpus.select("draft_year", "overall_pick").is_duplicated().any(), "a draft slot appears twice"
     for name, file, targets in (
-        ("draft_value", "nba_draft_value.json", ["career_value"]),
+        ("draft_value", "nba_draft_value.json", ["career_value", "value_4y"]),
         ("rookie_projection", "nba_rookie_projection.json", ["rookie_value", "soph_value", "rookie_min"]),
     ):
-        curves, metrics = fit_all(corpus, targets)
+        curves, _ = fit_all(corpus, targets)
+        intervals = regate_intervals(corpus, curves, INTERVAL_LABELS[name])
+        metrics = holdout_metrics(corpus, curves)
         (MODELS / file).write_text(
-            json.dumps(artifact(name, curves, metrics), indent=2) + "\n", encoding="utf-8", newline="\n"
+            json.dumps(artifact(name, curves, metrics, intervals), indent=2) + "\n", encoding="utf-8", newline="\n"
         )
         for t, m in metrics.items():
             print(

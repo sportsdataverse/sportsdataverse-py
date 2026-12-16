@@ -1,10 +1,226 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_shot–win_prob"
-sidebar_label: "Models and calculators: mbb_shot–win_prob"
-sidebar_position: 14
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_shot–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob"
+sidebar_label: "Models and calculators: mbb_season–win_prob"
+sidebar_position: 15
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_shot–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob
+
+### mbb_season_projections {#mbb_season_projections}
+
+`mbb_season_projections(season: 'int', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+The daily `season_sim` table: projected W-L, conference standings, title and bid odds.
+
+Loads the released ESPN schedule and team box, rates every team on the games strictly
+before `as_of_date`, and runs
+`~sportsdataverse.mbb.mbb_college_season.simulate_season`: the remaining regular
+season, the regular-season conference titles, every unfinished conference tournament
+(the auto-bid), and the 68-team field and its seeds, `n_sims` times from
+`numpy.random.default_rng(seed)`. The same arguments give the same table.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to project (e.g. `2024`). |
+| `as_of_date` | `date \| None` | `None` | Only use games strictly before this date; `None` uses every completed game (today's table). |
+| `n_sims` | `int` | `10000` | Simulated seasons. |
+| `seed` | `int` | `0` | RNG seed. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (no bid; see `~sportsdataverse.mbb.mbb_bracketology.mbb_bracketology`). `None` (default) reads the bundled list. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays the First Four and the 64-team bracket, seeded on the S-curve).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
+| `as_of_date` | Date | The as-of date: only games strictly before it count as played. Null when every completed game is used. |
+| `team_id` | String | ESPN team id (Utf8). |
+| `team` | String | Team (ESPN location name). |
+| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
+| `conference` | String | Conference short name. Null for independents, which get no auto-bid. |
+| `wins` | Int64 | Wins as of the date (every opponent). |
+| `losses` | Int64 | Losses as of the date. |
+| `conf_wins` | Int64 | Regular-season conference wins as of the date. |
+| `conf_losses` | Int64 | Regular-season conference losses as of the date. |
+| `proj_wins` | Float64 | Projected wins: played wins plus the mean simulated wins in the remaining regular-season games (conference tournaments not counted). |
+| `proj_losses` | Float64 | Projected losses, on the same games. |
+| `proj_conf_wins` | Float64 | Projected regular-season conference wins. |
+| `proj_conf_losses` | Float64 | Projected regular-season conference losses. |
+| `proj_conf_win_pct` | Float64 | proj_conf_wins / (proj_conf_wins + proj_conf_losses). |
+| `proj_conf_win_pct_rank` | Float64 | Projected conference standing: rank of proj_conf_win_pct within the conference, 1 is best, average ties. Null for independents. |
+| `proj_conf_win_pct_pct` | Float64 | Percentile of proj_conf_win_pct within the conference. |
+| `reg_season_title_prob` | Float64 | Share of sims with the conference's best regular-season conference winning percentage; co-champions all count, so a conference can sum past 1. |
+| `conf_tourney_title_prob` | Float64 | Share of sims winning the conference tournament (a played final is certain). Ineligible teams play it too, so this can differ from auto_bid_prob. |
+| `auto_bid_prob` | Float64 | Share of sims holding the conference's auto-bid: the tournament champion, or the runner-up when the champion is ineligible. |
+| `at_large_prob` | Float64 | Share of sims with an at-large bid. |
+| `bid_prob` | Float64 | Share of sims in the 68-team field (auto_bid_prob + at_large_prob). |
+| `seed_mean` | Float64 | Mean seed line over the sims with a bid; null when never in the field. |
+| `seed_1_prob` | Float64 | Share of all sims with a 1 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_2_prob` | Float64 | Share of all sims with a 2 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_3_prob` | Float64 | Share of all sims with a 3 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_4_prob` | Float64 | Share of all sims with a 4 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_5_prob` | Float64 | Share of all sims with a 5 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_6_prob` | Float64 | Share of all sims with a 6 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_7_prob` | Float64 | Share of all sims with a 7 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_8_prob` | Float64 | Share of all sims with a 8 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_9_prob` | Float64 | Share of all sims with a 9 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_10_prob` | Float64 | Share of all sims with a 10 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_11_prob` | Float64 | Share of all sims with a 11 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_12_prob` | Float64 | Share of all sims with a 12 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_13_prob` | Float64 | Share of all sims with a 13 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_14_prob` | Float64 | Share of all sims with a 14 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_15_prob` | Float64 | Share of all sims with a 15 seed (unconditional; the 16 lines sum to bid_prob). |
+| `seed_16_prob` | Float64 | Share of all sims with a 16 seed (unconditional; the 16 lines sum to bid_prob). |
+| `reach_s16_prob` | Float64 | Share of all sims in which the team reaches the Sweet 16 (unconditional: a sim without a bid counts as not reaching it). Null once an NCAA tournament game has been played. |
+| `reach_e8_prob` | Float64 | Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
+| `reach_f4_prob` | Float64 | Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
+| `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
+| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
+| `n_sims` | Int64 | Simulated seasons. |
+
+**Example**
+
+```python
+import datetime
+from sportsdataverse.mbb import mbb_season_projections
+odds = mbb_season_projections(2024, as_of_date=datetime.date(2024, 2, 1), n_sims=2000)
+
+# Pipeline next step (one line)
+
+odds.sort("bid_prob", descending=True).head(68)
+```
+
+### mbb_season_sim {#mbb_season_sim}
+
+`mbb_season_sim(ratings: 'pl.DataFrame', remaining_schedule: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Monte Carlo the remaining schedule: expected wins + title odds.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ratings` | `DataFrame` |  | One row per team: `season, team_id, adj_em` and optionally `conference` (enables `conf_title_prob`) and `current_wins` (added to the simulated remaining wins). |
+| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site` (ESPN's `home_id` / `away_id` are accepted; the team ids are cast to the dtype of `ratings['team_id']`). |
+| `n_sims` | `int` | `10000` | Number of simulated seasons. |
+| `seed` | `int` | `0` | Seed for `numpy.random.default_rng` (deterministic output). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
+
+No returns table is published for this function: no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If a scheduled team is missing from `ratings` -- every `home_team_id` / `away_team_id` must have a ratings row. |
+| `ValueError` | If a team id is null, or has no safe cast to `ratings['team_id']`'s dtype. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_season_sim import mbb_season_sim
+odds = mbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
+```
+
+### mbb_shooter_talent {#mbb_shooter_talent}
+
+`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: "'float | None'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Per-shooter EB-regressed make% over expected + points over expected.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `scored` | `DataFrame` |  | `mbb_shot_quality` output (needs `shooter_id, made, point_value, xmake, xpoints`). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (default `k` source). |
+| `k` | `float \| None` | `None` | Shrinkage pseudo-shots; `None` uses `get_constants(league).shrink_k_talent` (fitted split-half). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per shooter: `shooter_id:Utf8, n_shots, make_rate, xmake_mean, oe_pct, oe_pct_regressed, points_over_expected, poe_per_100`. Empty input returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `shooter_id` | String | Unique identifier for shooter. |
+| `n_shots` | Int64 |  |
+| `make_rate` | Float64 |  |
+| `xmake_mean` | Float64 |  |
+| `oe_pct` | Float64 |  |
+| `oe_pct_regressed` | Float64 |  |
+| `points_over_expected` | Float64 |  |
+| `poe_per_100` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality, mbb_shooter_talent
+talent = mbb_shooter_talent(mbb_shot_quality(mbb_shot_data(2025)))
+
+# Pipeline next step (one line)
+
+talent.filter(pl.col("n_shots") >= 200).sort("oe_pct_regressed", descending=True).head(15)
+```
+
+### mbb_shot_quality {#mbb_shot_quality}
+
+`mbb_shot_quality(shots: 'pl.DataFrame', *, model: "'pl.DataFrame | None'" = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Score each shot with `xmake` / `xpoints` from the cell table.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shots` | `DataFrame` |  | Canonical shot frame. |
+| `model` | `DataFrame \| None` | `None` | A `mbb_shot_quality_model` table. When `None` it is built from `shots` itself -- convenient, but leakage-safe evaluation should pass a model fit on PRIOR data. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`shots`'s columns plus `xmake:Float64, xpoints:Float64` (null for cells absent from the model). Empty input returns the input schema plus the two columns, zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `shooter_id` | String | Unique identifier for shooter. |
+| `shot_x` | Float64 |  |
+| `shot_y` | Float64 |  |
+| `dist_ft` | Float64 |  |
+| `shot_zone` | String |  |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `made` | Boolean |  |
+| `point_value` | Int64 |  |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `sec_left` | Float64 |  |
+| `source` | String |  |
+| `xmake` | Float64 |  |
+| `xpoints` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality
+scored = mbb_shot_quality(mbb_shot_data(2025))
+
+# Pipeline next step (one line)
+
+scored.group_by("team_id").agg(pl.col("xpoints").sum()).sort("xpoints", descending=True)
+```
 
 ### mbb_shot_quality_model {#mbb_shot_quality_model}
 

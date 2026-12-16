@@ -111,47 +111,63 @@ def align_team_ids(
             dtypes.
     """
     if cols == ("home_team_id", "away_team_id"):
-        renames = {"home_id": "home_team_id", "away_id": "away_team_id"}
-        for old, new in renames.items():  # a concat can leave canonical nulls beside ESPN's ids, wholly or in part
-            if old in games.columns and new in games.columns:
-                gap = (games.get_column(new).is_null() & games.get_column(old).is_not_null()).sum()
-                if gap:
-                    raise ValueError(
-                        f"{label}: {new!r} is null on {gap} row(s) where {old!r} has an id (all null after a "
-                        "concat?): fill it from the other column or drop one of the two"
-                    )
-        games = games.rename({o: n for o, n in renames.items() if o in games.columns and n not in games.columns})
+        games = _espn_id_names(games, label)
     want = ratings.schema["team_id"]
     exprs = []
-    for col in cols:
+    for col in cols:  # column by column: a missing column and a bad cast raise in column order
         if col not in games.columns:
             hint = " (nor ESPN's home_id / away_id)" if col in ("home_team_id", "away_team_id") else ""
             raise ValueError(f"{label}: games has no {col!r} column{hint}")
-        have = games.schema[col]
-        if have == want:
-            continue
-        if have.is_float():  # an id is a whole number: a fractional one would join as a different team
-            vals = games.get_column(col).fill_nan(None).drop_nulls()
-            if not (vals == vals.floor()).all():
-                raise ValueError(f"{label}: games[{col!r}] has a fractional team id; ids are whole numbers")
-        if have == pl.Null:
-            exprs.append(pl.col(col).cast(want))
-        elif want == pl.String and (have.is_integer() or have.is_float()):
-            exprs.append(id_text(games, col))
-        elif want == pl.String and isinstance(have, (pl.Categorical, pl.Enum)):
-            exprs.append(pl.col(col).cast(pl.String))
-        elif want.is_integer() and (have == pl.String or have.is_integer()):
-            exprs.append(pl.col(col).cast(want, strict=True))
-        elif want.is_integer() and have.is_float():
-            exprs.append(pl.col(col).fill_nan(None).cast(want, strict=True))
-        else:
-            raise ValueError(
-                f"{label}: join-key dtype mismatch: games[{col!r}] is {have} but ratings['team_id'] is {want}"
-            )
+        expr = _id_cast(games, col, want, label)
+        if expr is not None:
+            exprs.append(expr)
     try:
         return games.with_columns(exprs) if exprs else games
     except pl.exceptions.InvalidOperationError as err:  # a text id that is not an integer
         raise ValueError(f"{label}: join-key dtype mismatch: a team id does not cast to {want}: {err}") from err
+
+
+def _espn_id_names(games: pl.DataFrame, label: str) -> pl.DataFrame:
+    """``games`` with ESPN's ``home_id`` / ``away_id`` under the canonical names, when those are absent."""
+    renames = {"home_id": "home_team_id", "away_id": "away_team_id"}
+    for old, new in renames.items():  # a concat can leave canonical nulls beside ESPN's ids, wholly or in part
+        if old in games.columns and new in games.columns:
+            gap = (games.get_column(new).is_null() & games.get_column(old).is_not_null()).sum()
+            if gap:
+                raise ValueError(
+                    f"{label}: {new!r} is null on {gap} row(s) where {old!r} has an id (all null after a "
+                    "concat?): fill it from the other column or drop one of the two"
+                )
+    return games.rename({o: n for o, n in renames.items() if o in games.columns and n not in games.columns})
+
+
+def _check_whole_ids(ids: pl.Series, col: str, label: str) -> None:
+    """Raise on a fractional float id: an id is a whole number, and a cut one would join as a different team."""
+    vals = ids.fill_nan(None).drop_nulls()
+    if not (vals == vals.floor()).all():
+        raise ValueError(f"{label}: games[{col!r}] has a fractional team id; ids are whole numbers")
+
+
+def _id_cast(games: pl.DataFrame, col: str, want: pl.DataType, label: str) -> pl.Expr | None:
+    """The expression that casts ``games[col]`` to ``want`` (see :func:`align_team_ids`); ``None`` if it already is."""
+    have = games.schema[col]
+    if have == want:
+        return None
+    if have.is_float():
+        _check_whole_ids(games.get_column(col), col, label)
+    if have == pl.Null:
+        return pl.col(col).cast(want)
+    if want == pl.String:
+        if have.is_integer() or have.is_float():
+            return id_text(games, col)
+        if isinstance(have, (pl.Categorical, pl.Enum)):
+            return pl.col(col).cast(pl.String)
+    elif want.is_integer():
+        if have == pl.String or have.is_integer():
+            return pl.col(col).cast(want, strict=True)
+        if have.is_float():
+            return pl.col(col).fill_nan(None).cast(want, strict=True)
+    raise ValueError(f"{label}: join-key dtype mismatch: games[{col!r}] is {have} but ratings['team_id'] is {want}")
 
 
 def drop_unusable_possession_rows(paired: pl.DataFrame) -> pl.DataFrame:

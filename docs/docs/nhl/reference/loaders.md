@@ -42,6 +42,27 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nhl_group_aliases` | [nhl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_groups) | — |
 | `load_nhl_team_group_seasons` | [nhl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_groups) | — |
 | `load_nhl_team_aliases` | [nhl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_groups) | — |
+| `load_ncaa_mhockey_groups` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_mhockey_group_seasons` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_mhockey_group_aliases` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_mhockey_team_group_seasons` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_whockey_groups` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+| `load_ncaa_whockey_group_seasons` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+| `load_ncaa_whockey_group_aliases` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+| `load_ncaa_whockey_team_group_seasons` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+
+## NCAA (stats.ncaa.org)
+
+| Function | Summary |
+|---|---|
+| [load_ncaa_mhockey_groups](loaders/ncaa.md#load_ncaa_mhockey_groups) | Release: ncaa_mhockey_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mhockey_groups/ncaa_mhockey_groups.parquet` |
+| [load_ncaa_mhockey_group_seasons](loaders/ncaa.md#load_ncaa_mhockey_group_seasons) | Release: ncaa_mhockey_groups · asset … |
+| [load_ncaa_mhockey_group_aliases](loaders/ncaa.md#load_ncaa_mhockey_group_aliases) | Release: ncaa_mhockey_groups · asset … |
+| [load_ncaa_mhockey_team_group_seasons](loaders/ncaa.md#load_ncaa_mhockey_team_group_seasons) | Release: ncaa_mhockey_groups · asset … |
+| [load_ncaa_whockey_groups](loaders/ncaa.md#load_ncaa_whockey_groups) | Release: ncaa_whockey_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_whockey_groups/ncaa_whockey_groups.parquet` |
+| [load_ncaa_whockey_group_seasons](loaders/ncaa.md#load_ncaa_whockey_group_seasons) | Release: ncaa_whockey_groups · asset … |
+| [load_ncaa_whockey_group_aliases](loaders/ncaa.md#load_ncaa_whockey_group_aliases) | Release: ncaa_whockey_groups · asset … |
+| [load_ncaa_whockey_team_group_seasons](loaders/ncaa.md#load_ncaa_whockey_team_group_seasons) | Release: ncaa_whockey_groups · asset … |
 
 ## Play-by-play
 

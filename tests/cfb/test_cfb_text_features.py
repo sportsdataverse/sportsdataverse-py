@@ -327,7 +327,7 @@ def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enfor
     got = _read(*keys, cols=[after_last.str.contains(_PENALTY_ENFORCED_RE).alias("enforced")])
     assert [r["enforced"] for r in got] == [True, False, False]
     # through the processor (2007 / 2008 / 2010 fixtures): a declined foul on a sack moves no yards (it read the
-    # sack's 10 / 6 before), and an accepted foul listed before a declined one keeps its 13
+    # sack's 10 / 6 before), and an accepted foul listed before a declined one keeps its 13 (the offense's: -13)
     got = {
         name: _gz_processed(name).filter(pl.col("id") == pid)["yds_penalty"].item()
         for name, pid in (
@@ -336,7 +336,7 @@ def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enfor
             ("summary_303102638_trimmed.json.gz", 303102638056),  # "SMU penalty 13 yard personal foul accepted, ..."
         )
     }
-    assert list(got.values()) == [0, 0, 13]
+    assert list(got.values()) == [0, 0, -13]
     # an integer like the other yardages (a String through 2026: the regex extract was never cast)
     assert _gz_processed("summary_303102638_trimmed.json.gz").schema["yds_penalty"] == pl.Int64
 
@@ -348,6 +348,38 @@ def _gz_processed(name: str) -> pl.DataFrame:
     proc.espn_cfb_pbp(summary=summary)
     proc.run_processing_pipeline()
     return proc.plays_frame
+
+
+def test_yds_penalty_is_signed_by_the_fouling_side():
+    """Enforced yards are positive when the defense fouled and negative when the offense did (owner 2026-12-15).
+
+    The text's own sign follows no rule: before 2014 it is always positive, and 2014-24's "(-10 Yards)" is not the
+    fouling side either. penalty_yards_signed is the same value, 0 when there is none.
+    """
+    frame = pl.concat(
+        [
+            _gz_processed(name).select(_SIGN_COLS)
+            for name in (
+                "summary_272650152_trimmed.json.gz",
+                "summary_282410024_trimmed.json.gz",
+                "summary_303102638_trimmed.json.gz",
+            )
+        ]
+        + [_processed("summary_401752746.json").select(_SIGN_COLS)]
+    )
+    moved = frame.filter((pl.col("penalty_flag") == True) & (pl.col("yds_penalty") != 0))  # noqa: E712
+    by_def = moved.filter(pl.col("penalized_team") == pl.col("def_pos_team"))
+    by_off = moved.filter(pl.col("penalized_team") == pl.col("pos_team"))
+    assert by_def.height + by_off.height == moved.height
+    assert by_def.height > 0 and by_off.height > 0
+    assert (by_def["yds_penalty"] > 0).all()
+    assert (by_off["yds_penalty"] < 0).all()
+    assert frame["penalty_yards_signed"].to_list() == frame["yds_penalty"].fill_null(0).to_list()
+    # "SMU penalty 13 yard personal foul accepted, ..." (2010): SMU had the ball
+    assert frame.filter(pl.col("id") == 303102638056)["yds_penalty"].item() == -13
+
+
+_SIGN_COLS = ["id", "penalty_flag", "yds_penalty", "penalty_yards_signed", "penalized_team", "pos_team", "def_pos_team"]
 
 
 # Real texts whose enforced foul a "text after the last marker" rule alone gets wrong (#1544 review), as

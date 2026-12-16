@@ -1,11 +1,55 @@
 ---
-title: "Soccer (all) — ESPN core API (v2) — Season: freeagents–awards"
-sidebar_label: "Season: freeagents–awards"
+title: "Soccer (all) — ESPN core API (v2) — Season: futures–awards"
+sidebar_label: "Season: futures–awards"
 sidebar_position: 5
-description: "Soccer (all) — ESPN core API (v2) — Season: freeagents–awards — function reference in sdv-py, the SportsDataverse Python package."
+description: "Soccer (all) — ESPN core API (v2) — Season: futures–awards — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Soccer (all) — ESPN core API (v2) — Season: freeagents–awards
+# Soccer (all) — ESPN core API (v2) — Season: futures–awards
+
+## espn_soccer_season_futures
+
+Season futures.
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/futures`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/futures](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/futures)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
+| `season` | `season` |  | `Y` |  | season path parameter. |
+
+### Returns {#espn_soccer_season_futures-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | URL of the ESPN Core API resource for this season futures market (e.g., the league championship winner market for a given season). |
+| `display_name` | String | Human-readable label for the futures market (e.g., "NBA Championship Winner"). |
+| `futures` | String | JSON-encoded list of futures entries for the market, each with the odds provider (id, name, priority, active flag) and the sportsbook lines pairing a team reference with its odds value (e.g., "+440"). |
+| `id` | Int64 | Numeric ESPN identifier for the futures market (e.g., 2564). |
+| `name` | String | Short name of the futures market (e.g., "NBA - Winner"). |
+| `type` | String | Machine-readable key for the kind of futures market (e.g., "winLeague"). |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_soccer_season_futures-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_soccer_season_futures-example}
+
+```python
+espn_soccer_season_futures(league='eng.1', season=2024)
+```
 
 ## espn_soccer_season_freeagents
 
