@@ -15612,3 +15612,15 @@
   expected: kill
   note: >-
     A passer who only took sacks threw nothing, so CPOE 0 reads as a measured average passer.
+
+- id: nfl-box-cpoe-no-miss
+  group: nfl-box-cpoe
+  finding: lane-G-2-nfl-cpoe
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(False)'
+  mutant: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(True)'
+  test: tests/nfl/test_nfl_adv_box_fixes.py
+  expected: kill
+  note: >-
+    A frame with no incompletion says nothing about the feed, and publishing there brings back a CPOE
+    that is never negative.

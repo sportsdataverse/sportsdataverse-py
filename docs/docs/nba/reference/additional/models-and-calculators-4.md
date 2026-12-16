@@ -671,7 +671,7 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | `poss` | Float64 | Poss. |
 | `off_rtg` | Float64 | Raw (unadjusted) offensive rating: the team's points scored per 100 possessions in the game, computed as 100 * points / poss. |
 | `def_rtg` | Float64 | Raw (unadjusted) defensive rating: the opponent's points per 100 possessions in the game, computed as 100 * opponent points / poss; lower is better. |
-| `ot_periods` | Int64 | Overtimes the game went to: ESPN's status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out. |
+| `ot_periods` | Int64 |  |
 
 **Example**
 

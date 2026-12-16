@@ -745,7 +745,7 @@ A polars (or pandas) DataFrame, one row per team-season-measure_type, stacked fr
 | `net_rating` | Float64 | Net rating (off rating - def rating). |
 | `ast_pct` | Float64 | Assist percentage. |
 | `ast_to` | Float64 | Assist-to-turnover ratio: team assists divided by team turnovers. |
-| `ast_ratio` | Float64 | Assist ratio: assists per 100 possessions the team used (roughly FGA + 0.44 * FTA + AST + TOV). |
+| `ast_ratio` | Float64 | Assist ratio: assists per 100 possessions the team used (FGA + 0.44 * FTA + AST + TOV). |
 | `oreb_pct` | Float64 | Offensive rebound percentage: share of available offensive rebounds the team grabbed. |
 | `dreb_pct` | Float64 | Defensive rebound percentage: share of available defensive rebounds the team grabbed. |
 | `reb_pct` | Float64 | Total rebound percentage: share of all available rebounds the team grabbed. |

@@ -236,6 +236,80 @@ def test_a_loss_on_a_fumble_typed_rush_is_a_stuff_and_a_short_rushing_td_a_stopp
     assert (team[21]["rushing_stuff"], team[21]["rushing_stopped"]) == (4, 9)  # PHI; 4 and 8 by play type
 
 
+@pytest.fixture(scope="module")
+def cle_bal() -> tuple[mod.NFLPlayProcess, dict]:
+    return _run(401772726, "summary_401772726_trimmed.json.gz")
+
+
+def _passers(box: dict) -> dict[str, dict]:
+    return {r["passer_player_name"]: r for r in box["pass"]}
+
+
+_ATTEMPT = pl.col("pass") & pl.col("pass_attempt") & pl.col("scrimmage_play")
+
+
+def test_a_perfect_passer_gets_no_cpoe_from_a_feed_that_scores_only_completions(cle_bal):
+    """2025 published Gabriel at CPOE +0.35 and nobody below zero: only passers without a miss had a value."""
+    proc, box = cle_bal
+    attempts = proc.plays_frame.filter(_ATTEMPT)
+    assert attempts.filter("completion")["cp"].count() > 40
+    assert attempts.filter(~pl.col("completion"))["cp"].count() == 0
+    passers = _passers(box)
+    assert (passers["D.Gabriel"]["Comp"], passers["D.Gabriel"]["Att"]) == (3, 3)
+    assert {r[c] for r in passers.values() for c in ("xComp", "xCompPct", "CPOE")} == {None}
+
+
+def test_cpoe_is_published_once_the_feed_scores_the_misses_too(cle_bal):
+    proc, _ = cle_bal
+    scored = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT).then(0.6))
+    passers = _passers(proc.create_box_score(scored))
+    assert passers["J.Flacco"]["xComp"] == pytest.approx(45 * 0.6)
+    assert passers["J.Flacco"]["CPOE"] == pytest.approx(25 / 45 - 0.6)
+    assert passers["D.Gabriel"]["CPOE"] == pytest.approx(1 - 0.6)
+
+    # one unscored attempt is still a partial sum for that passer alone
+    flacco_miss = _ATTEMPT & ~pl.col("completion") & (pl.col("passer_player_name") == "J.Flacco")
+    first = scored.filter(flacco_miss)["game_play_number"][0]
+    partial = _passers(
+        proc.create_box_score(scored.with_columns(cp=pl.when(pl.col("game_play_number") != first).then(pl.col("cp"))))
+    )
+    assert partial["J.Flacco"]["CPOE"] is None
+    assert partial["L.Jackson"]["CPOE"] == pytest.approx(19 / 29 - 0.6)
+
+
+@pytest.mark.parametrize(("share", "published"), [(0.0, False), (0.3, False), (0.7, True)])
+def test_cpoe_waits_until_most_of_the_misses_are_scored(cle_bal, share, published):
+    """Dillon Gabriel missed nobody, so only the game's other misses can say whether the feed scores them."""
+    proc, _ = cle_bal
+    miss = _ATTEMPT & ~pl.col("completion")
+    misses = proc.plays_frame.filter(miss)["game_play_number"].to_list()
+    scored = pl.col("game_play_number").is_in(misses[: round(share * len(misses))])
+    plays = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT & (~miss | scored)).then(0.6))
+    assert (_passers(proc.create_box_score(plays))["D.Gabriel"]["CPOE"] is not None) is published
+
+
+def test_a_frame_without_a_miss_publishes_no_cpoe(cle_bal):
+    """No miss is no evidence that the feed scores them (a short ``?span=`` box)."""
+    proc, _ = cle_bal
+    plays = proc.plays_frame.filter(~(_ATTEMPT & ~pl.col("completion")))
+    passers = _passers(proc.create_box_score(plays))
+    assert passers["D.Gabriel"]["Att"] == passers["D.Gabriel"]["Comp"] == 3
+    assert {r["CPOE"] for r in passers.values()} == {None}
+
+
+def test_a_passer_who_only_took_sacks_has_no_expected_rate(cle_bal):
+    proc, _ = cle_bal
+    gabriel = pl.col("passer_player_name") == "D.Gabriel"
+    scored = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT & ~gabriel.fill_null(False)).then(0.6))
+    only_sacks = scored.with_columns(
+        pass_attempt=pl.col("pass_attempt") & ~gabriel.fill_null(False),
+        completion=pl.col("completion") & ~gabriel.fill_null(False),
+    )
+    row = _passers(proc.create_box_score(only_sacks))["D.Gabriel"]
+    assert (row["Att"], row["CompPct"]) == (0, 0)
+    assert (row["xCompPct"], row["CPOE"]) == (None, None)
+
+
 @pytest.mark.parametrize(
     "name, kind, returner, yards",
     [
@@ -347,62 +421,3 @@ def test_a_fumbled_try_does_not_cancel_the_return_touchdown():
         "Jarvis Landry 69 Yrd Punt Return TWO-POINT CONVERSION ATTEMPT. FUMBLES (Aborted), RECOVERED by WAS-T.Robinson."
     )
     assert sum(r["punt_return_tds"] for r in box["st_returners"]) == 1
-
-
-@pytest.fixture(scope="module")
-def cle_bal() -> tuple[mod.NFLPlayProcess, dict]:
-    return _run(401772726, "summary_401772726_trimmed.json.gz")
-
-
-def _passers(box: dict) -> dict[str, dict]:
-    return {r["passer_player_name"]: r for r in box["pass"]}
-
-
-_ATTEMPT = pl.col("pass") & pl.col("pass_attempt") & pl.col("scrimmage_play")
-
-
-def test_a_perfect_passer_gets_no_cpoe_from_a_feed_that_scores_only_completions(cle_bal):
-    """2025 published Gabriel at CPOE +0.35 and nobody below zero: only passers without a miss had a value."""
-    proc, box = cle_bal
-    attempts = proc.plays_frame.filter(_ATTEMPT)
-    assert attempts.filter("completion")["cp"].count() > 40
-    assert attempts.filter(~pl.col("completion"))["cp"].count() == 0
-    passers = _passers(box)
-    assert (passers["D.Gabriel"]["Comp"], passers["D.Gabriel"]["Att"]) == (3, 3)
-    assert {r[c] for r in passers.values() for c in ("xComp", "xCompPct", "CPOE")} == {None}
-
-
-def test_cpoe_is_published_once_the_feed_scores_the_misses_too(cle_bal):
-    proc, _ = cle_bal
-    scored = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT).then(0.6))
-    passers = _passers(proc.create_box_score(scored))
-    assert passers["J.Flacco"]["xComp"] == pytest.approx(45 * 0.6)
-    assert passers["J.Flacco"]["CPOE"] == pytest.approx(25 / 45 - 0.6)
-    assert passers["D.Gabriel"]["CPOE"] == pytest.approx(1 - 0.6)
-
-    # one unscored attempt is still a partial sum for that passer alone
-    flacco_miss = _ATTEMPT & ~pl.col("completion") & (pl.col("passer_player_name") == "J.Flacco")
-    first = scored.filter(flacco_miss)["game_play_number"][0]
-    partial = _passers(
-        proc.create_box_score(scored.with_columns(cp=pl.when(pl.col("game_play_number") != first).then(pl.col("cp"))))
-    )
-    assert partial["J.Flacco"]["CPOE"] is None
-    assert partial["L.Jackson"]["CPOE"] == pytest.approx(19 / 29 - 0.6)
-
-    # a feed that scores one miss in the game has still not scored the misses
-    miss = _ATTEMPT & ~pl.col("completion")
-    one = scored.with_columns(cp=pl.when(~miss | (pl.col("game_play_number") == first)).then(pl.col("cp")))
-    assert {r["CPOE"] for r in _passers(proc.create_box_score(one)).values()} == {None}
-
-
-def test_a_passer_who_only_took_sacks_has_no_expected_rate(cle_bal):
-    proc, _ = cle_bal
-    gabriel = pl.col("passer_player_name") == "D.Gabriel"
-    scored = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT & ~gabriel.fill_null(False)).then(0.6))
-    only_sacks = scored.with_columns(
-        pass_attempt=pl.col("pass_attempt") & ~gabriel.fill_null(False),
-        completion=pl.col("completion") & ~gabriel.fill_null(False),
-    )
-    row = _passers(proc.create_box_score(only_sacks))["D.Gabriel"]
-    assert (row["Att"], row["CompPct"]) == (0, 0)
-    assert (row["xCompPct"], row["CPOE"]) == (None, None)
