@@ -365,6 +365,32 @@ def test_kicker_keyed_by_id_across_kickoffs_field_goals_and_extra_points():
     assert rows["Someone Else"]["player_id"] is None and rows["Someone Else"]["kickoffs"] == 1
 
 
+@pytest.mark.parametrize(
+    "game_id, kickers",
+    [
+        # each side returned one for a touchdown: a fumble (2619) and a punt (41)
+        (400547649, {(41, "Bobby Puyol"): (1, 2), (2619, "Przemyslaw Popek"): (1, 2)}),
+        # a fumble return (61) and a pick-six (93)
+        (401110776, {(61, "Rodrigo Blankenship"): (9, 9), (93, "Gabriel Vicente"): (2, 2)}),
+        (401628327, {(142, "Blake Craig"): (6, 6)}),
+        # the interception was fumbled back to the offense, which scored: defense_score_play, but its own try
+        (401013365, {(113, "Cooper Garcia"): (6, 6), (2335, "Alex Probert"): (6, 6)}),
+        # the defense returned Chun's blocked kick for two: still his attempt
+        (312530264, {(62, "Kenton Chun"): (2, 4), (264, "Erik Folk"): (5, 5)}),
+    ],
+)
+def test_an_extra_point_goes_to_the_team_that_scored_the_touchdown(game_id, kickers):
+    """Every kicker is on his team in ESPN's kicking box, with one row. The try after a return touchdown sits
+    on the opponent's play, and its kicker was filed under the opponent."""
+    plays = pl.read_parquet(Path(__file__).parent / "fixtures" / "cfb_st_kickers_xp_team.parquet").filter(
+        pl.col("game_id") == game_id
+    )
+    rows = create_usage_box(plays, None, league="cfb")["st_kickers"]
+    assert {
+        (r["pos_team"], r["player_name"]): (r["xp_made"], r["xp_attempts"]) for r in rows if r["xp_attempts"]
+    } == kickers
+
+
 def test_punter_and_returner_rows_key_by_id_when_only_some_plays_carry_it():
     punt_a = {"punt": True, "yds_punted": 45, "punter_player_id": "77", "punter_player_name": "Punter One"}
     punt_b = {"punt": True, "yds_punted": 40, "punter_player_id": None, "punter_player_name": "Punter One"}
