@@ -1,10 +1,80 @@
 ---
-title: "College football — additional Python functions — Models and calculators: calculate_xpass–cfb_ratings"
-sidebar_label: "Models and calculators: calculate_xpass–cfb_ratings"
+title: "College football — additional Python functions — Models and calculators: calculate_win–cfb_predict"
+sidebar_label: "Models and calculators: calculate_win–cfb_predict"
 sidebar_position: 9
-description: "College football — additional Python functions — Models and calculators: calculate_xpass–cfb_ratings — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: calculate_win–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: calculate_xpass–cfb_ratings
+# College football — additional Python functions — Models and calculators: calculate_win–cfb_predict
+
+### calculate_win_probability {#calculate_win_probability}
+
+`calculate_win_probability(df, *, season=None, return_as_pandas=False)`
+
+Win probability for each row.
+
+Selects the booster the way the pipeline does: `wp_spread` when the frame
+carries a `spread_time` column, `wp_naive` otherwise. The naive model is
+the spread model minus that single feature, so which one applies is decided
+by whether the caller has spread information at all.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `df` |  |  | Frame carrying the win-probability features. Include `spread_time` to use the spread model. |
+| `season` |  | `None` | Unused by these models; accepted for signature consistency. |
+| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`df` with a `wp` column appended.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a declared feature is missing; the message names the model actually selected, so a caller can tell which contract failed. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_win_probability
+calculate_win_probability(pbp)
+```
+
+### calculate_wpa {#calculate_wpa}
+
+`calculate_wpa(df, *, season=None, return_as_pandas=False)`
+
+Win probability added: the change in WP across a play.
+
+Recomputes `wp` when it is absent. Requires `wp_end` for the same reason
+`calculate_epa` requires `ep_end`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `df` |  |  | Frame with the WP features and a `wp_end` column. |
+| `season` |  | `None` | Unused by these models; accepted for signature consistency. |
+| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`df` with `wp` (if it was absent) and `wpa` appended.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When `wp_end` is missing, or a WP feature is. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_wpa
+calculate_wpa(pbp)
+```
 
 ### calculate_xpass {#calculate_xpass}
 
@@ -766,81 +836,4 @@ week13_games = load_cfb_schedule(2026).filter(
 )
 ratings_2026 = cfb_ratings(2026)  # still feeds exp_total
 preds = cfb_predict_games(week13_games, ratings_2026, model="hierarchical", hierarchical=hier)
-```
-
-### cfb_ratings {#cfb_ratings}
-
-`cfb_ratings(seasons: 'int | list[int]', *, as_of_date: 'datetime.date | None' = None, config: 'RatingsConfig | None' = None, fbs_only: 'bool' = True, drop_kneels: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-One row per team: the full CFB ratings spine (off/def/ST EPA + FEI).
-
-Public orchestrator over `efficiency_ratings`,
-`special_teams_ratings`, and `fei_ratings`. Loads play-by-play
-+ schedule via `sportsdataverse.cfb.cfb_loaders.load_cfb_pbp` /
-`sportsdataverse.cfb.cfb_loaders.load_cfb_schedule`, joins the
-schedule's per-game date onto the plays, optionally applies the
-as-of-date leakage boundary
-(`sportsdataverse.cfb.cfb_prediction_constants.as_of_ratings_split`),
-then fits all three component ratings on the (optionally filtered) plays
-and reshapes them into one wide per-team table with dense ranks and a
-net-rating z-score.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons to pool into one combined fit. |
-| `as_of_date` | `date \| None` | `None` | When given, the leakage boundary -- only plays from games with `date < as_of_date` are used to fit the ratings (mirrors what was knowable heading into that date). `None` (default) uses the full season(s), unfiltered. |
-| `config` | `RatingsConfig \| None` | `None` | Ratings tuning knobs forwarded to all three component functions. Defaults to `RatingsConfig` when omitted. |
-| `fbs_only` | `bool` | `True` | Keep only FBS-vs-FBS games (gameonpaper `cfb-team-summaries` parity) -- both of the schedule's `home_division` / `away_division` must be `"fbs"`. Default True. Skipped (all games kept) when the schedule lacks the division columns; pass False to rate FCS opponents as regular teams. |
-| `drop_kneels` | `bool` | `True` | Strip kneel-downs before fitting (gameonpaper parity). Default True. Uses a pipeline `kneel_down` flag when present, otherwise the play-text regex (`kneel` / `takes a knee`) plus the end-of-half anonymized-TEAM-run clock heuristic; skipped when neither a flag nor a play-text column exists. Pass False to let kneels with non-null EPA flow into the fit. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame; otherwise polars. |
-
-**Returns**
-
-A DataFrame with one row per `team_id`, columns in this order: `season` (Int64 -- the single passed season for the common single-season call; `null` for a pooled multi-season call, since no single season applies to every row), `team_id` (Utf8), `adj_off_epa`, `adj_def_epa` (Float64, from `efficiency_ratings`), `adj_st_epa` (Float64, from `special_teams_ratings`), `adj_net` (Float64 -- offense minus defense only; special teams is a separate column, not folded in), `fei_off`, `fei_def`, `fei_net` (Float64, from `fei_ratings`), `games` (Int64), `off_pace` (Float64 -- scrimmage plays per game, the tempo input the totals model uses), `off_rank` (Int64, dense rank on `adj_off_epa` descending), `def_rank` (Int64, dense rank on `adj_def_epa` **ascending** -- fewer EPA allowed ranks better), `net_rank` (Int64, dense rank on `adj_net` descending), `net_z` (Float64, z-score of `adj_net`), `fei_off_rank` (Int64, dense rank on `fei_off` descending), `fei_def_rank` (Int64, dense rank on `fei_def` **ascending** -- fewer drive EPA allowed ranks better), `fei_net_rank` (Int64, dense rank on `fei_net` descending). Zero-row (correctly-typed) when the requested season(s) have no published pbp/schedule asset, or when `as_of_date` filters out every play.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season (4-digit year). |
-| `team_id` | String | ESPN team id. |
-| `adj_off_epa` | Float64 | Adjusted offensive EPA rating fit by the efficiency-ratings model on the plays of the requested season(s); higher means a stronger offense. |
-| `adj_def_epa` | Float64 | Adjusted defensive EPA rating, the EPA the team's defense allows, fit by the efficiency-ratings model; lower means a stronger defense. |
-| `adj_st_epa` | Float64 | Adjusted special-teams EPA rating from the special-teams ratings fit; set to 0.0 when the team has no special-teams rating. |
-| `adj_net` | Float64 | Net efficiency rating, computed as adj_off_epa minus adj_def_epa; special teams is not folded in. |
-| `fei_off` | Float64 | Drive-based offensive FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
-| `fei_def` | Float64 | Drive-based defensive FEI rating, reflecting drive EPA allowed; lower is better, and it is 0.0 when the team has no FEI rating. |
-| `fei_net` | Float64 | Net drive-based FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
-| `games` | Int64 | Number of games included in the ATS summary. |
-| `off_pace` | Float64 | Offensive tempo, measured as scrimmage plays per game; this is the pace input the totals model uses. |
-| `off_rank` | Int64 | Dense rank of adj_off_epa among the rated teams, with 1 the highest offensive rating. |
-| `def_rank` | Int64 | Dense rank of adj_def_epa in ascending order, so 1 is the team allowing the least EPA. |
-| `net_rank` | Int64 | Dense rank of adj_net among the rated teams, with 1 the highest net rating. |
-| `net_z` | Float64 | Z-score of adj_net relative to the mean and standard deviation across all teams in the table; 0.0 when the spread is zero. |
-| `fei_off_rank` | Int64 | Dense rank of fei_off among the rated teams, with 1 the highest offensive FEI rating. |
-| `fei_def_rank` | Int64 | Dense rank of fei_def in ascending order, so 1 is the team allowing the least drive EPA. |
-| `fei_net_rank` | Int64 | Dense rank of fei_net among the rated teams, with 1 the highest net FEI rating. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If the loaded plays frame is missing a required column. |
-| `ImportError` | If `scikit-learn` is not installed. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_ratings import cfb_ratings
-ratings = cfb_ratings(2023)
-ratings.sort("net_rank").head()
-
-# As-of-date leakage boundary
-
-import datetime as dt
-week3 = cfb_ratings(2023, as_of_date=dt.date(2023, 9, 18))
-
-# Pandas round-trip
-
-ratings_pd = cfb_ratings(2023, return_as_pandas=True)
 ```

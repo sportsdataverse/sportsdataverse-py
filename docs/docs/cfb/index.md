@@ -87,8 +87,8 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`calculate_fourth_down`](reference/additional/models-and-calculators#calculate_fourth_down)
 - [`calculate_qbr`](reference/additional/models-and-calculators#calculate_qbr)
 - [`calculate_two_point_probability`](reference/additional/models-and-calculators#calculate_two_point_probability)
-- [`calculate_win_probability`](reference/additional/models-and-calculators#calculate_win_probability)
-- [`calculate_wpa`](reference/additional/models-and-calculators#calculate_wpa)
+- [`calculate_win_probability`](reference/additional/models-and-calculators-2#calculate_win_probability)
+- [`calculate_wpa`](reference/additional/models-and-calculators-2#calculate_wpa)
 - [`calculate_xpass`](reference/additional/models-and-calculators-2#calculate_xpass)
 - [`cfb_adjusted_breakdowns`](reference/additional/models-and-calculators-2#cfb_adjusted_breakdowns)
 - [`cfb_adjusted_epa`](reference/additional/models-and-calculators-2#cfb_adjusted_epa)
@@ -101,7 +101,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_kickoff_out_of_bounds_spot_expr`](reference/additional/models-and-calculators-2#cfb_kickoff_out_of_bounds_spot_expr)
 - [`cfb_player_war`](reference/additional/models-and-calculators-2#cfb_player_war)
 - [`cfb_predict_games`](reference/additional/models-and-calculators-2#cfb_predict_games)
-- [`cfb_ratings`](reference/additional/models-and-calculators-2#cfb_ratings)
+- [`cfb_ratings`](reference/additional/models-and-calculators-3#cfb_ratings)
 - [`cfb_ratings_compute_results`](reference/additional/models-and-calculators-3#cfb_ratings_compute_results)
 - [`cfb_recruiting_projection`](reference/additional/models-and-calculators-3#cfb_recruiting_projection)
 - [`cfb_roster_talent`](reference/additional/models-and-calculators-3#cfb_roster_talent)
@@ -192,8 +192,8 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`cf
 | [`calculate_fourth_down`](reference/additional/models-and-calculators#calculate_fourth_down) | [`calculate_fourth_down`](https://cfbfastR.sportsdataverse.org/reference/calculate_fourth_down.html) |
 | [`calculate_qbr`](reference/additional/models-and-calculators#calculate_qbr) | [`calculate_qbr`](https://cfbfastR.sportsdataverse.org/reference/calculate_qbr.html) |
 | [`calculate_two_point_probability`](reference/additional/models-and-calculators#calculate_two_point_probability) | [`calculate_two_point_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_two_point_probability.html) |
-| [`calculate_win_probability`](reference/additional/models-and-calculators#calculate_win_probability) | [`calculate_win_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_win_probability.html) |
-| [`calculate_wpa`](reference/additional/models-and-calculators#calculate_wpa) | [`calculate_wpa`](https://cfbfastR.sportsdataverse.org/reference/calculate_wpa.html) |
+| [`calculate_win_probability`](reference/additional/models-and-calculators-2#calculate_win_probability) | [`calculate_win_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_win_probability.html) |
+| [`calculate_wpa`](reference/additional/models-and-calculators-2#calculate_wpa) | [`calculate_wpa`](https://cfbfastR.sportsdataverse.org/reference/calculate_wpa.html) |
 | [`calculate_xpass`](reference/additional/models-and-calculators-2#calculate_xpass) | [`calculate_xpass`](https://cfbfastR.sportsdataverse.org/reference/calculate_xpass.html) |
 | [`cfb_game_story`](reference/additional/analytics-2#cfb_game_story) | [`cfb_game_story`](https://cfbfastR.sportsdataverse.org/reference/cfb_game_story.html) |
 | [`espn_cfb_award`](reference/core/other#espn_cfb_award) | [`espn_cfb_award`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_award.html) |
