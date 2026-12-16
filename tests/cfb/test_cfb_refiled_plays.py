@@ -39,7 +39,7 @@ import polars as pl
 import pytest
 
 import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
-from sportsdataverse.cfb._refiled_plays import drop_refiled_plays
+from sportsdataverse.cfb._refiled_plays import _wrong_quarter, drop_refiled_plays
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 from sportsdataverse.football.drive_points import with_drive_points
 
@@ -206,6 +206,8 @@ def test_overtime_filed_in_the_fourth_quarter_too_stays_in_overtime():
     assert sorted(plays.filter(late)["period.number"]) == [4, 5]
     assert drop_refiled_plays(plays).filter(late)["period.number"].to_list() == [5]
     assert _error(drop_refiled_plays(plays), 400944842) <= 1 < _error(plays, 400944842)
+    # even in a game whose other quarters were filed a quarter late
+    assert _wrong_quarter({"period": 4}, {"period": 5}, late_filing_wrong=True) == 4
 
 
 def test_the_gain_that_fits_the_spots_stays():
@@ -253,6 +255,9 @@ def test_a_made_field_goal_filed_for_both_teams_stays_with_the_kicker():
     assert plays.filter(kick)["start.team.id"].to_list() == ["2006", "2711"]
     kept = drop_refiled_plays(plays).filter(kick)
     assert kept.select("start.team.id", "drive.id").rows() == [("2006", "27279271102")]
+    # later feeds write "51 Yd Field Goal" (401635612)
+    words = plays.with_columns(pl.col("text").str.replace("51 yard field goal GOOD", "51 Yd Field Goal"))
+    assert drop_refiled_plays(words).filter(pl.col("text").str.contains("51 Yd Field Goal")).height == 1
 
 
 def test_two_field_goals_of_one_distance_stay_when_the_score_moved():

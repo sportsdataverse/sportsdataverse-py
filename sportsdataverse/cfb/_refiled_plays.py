@@ -90,13 +90,12 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
 
     Between two filings of one drive the first of these decides which stays:
 
-    1. its plays have a start spot, which some filings lost (0);
-    2. its drive id is listed under the team that has the ball;
-    3. its drive id shares plays with the fewest others, then holds the least else. The live feed can
+    1. its drive id is listed under the team that has the ball;
+    2. its drive id shares plays with the fewest others, then holds the least else. The live feed can
        run two drives together: 401636866 files a missed field goal and the next touchdown drive as
        drive 5, and the touchdown drive again as drive 8;
-    4. it fits its neighbors better (spot and clock);
-    5. it was filed later.
+    3. it fits its neighbors better (spot and clock; a spot some filings lost, 0, fits nothing);
+    4. it was filed later.
 
     A row that lost its players' names takes them from its copy. A re-filed drive's kickoffs, tries,
     timeouts and end-of-period rows go when the drive that stays has them too. A row with no twin
@@ -192,9 +191,10 @@ def _made_kicks(frame: pl.DataFrame) -> list[list[int]]:
     kick, whatever the words, the spot or the drive id. Of 41,170 made field goals in the 2004-2026
     releases 25 repeat like this, and ESPN's kicking line counts every one of them once.
     """
-    made = frame.filter((pl.col("type") == "Field Goal Good") & pl.col("yards").is_not_null())
+    made = frame.with_columns(long=pl.col("text").str.extract(r"(?i)(\d+)[ -]ya?r?ds?\b"))
+    made = made.filter((pl.col("type") == "Field Goal Good") & pl.col("long").is_not_null())
     made = made.drop_nulls(["home", "away"]).filter(pl.col("home") + pl.col("away") > 0)
-    groups = made.group_by("period", "clock", "home", "away", "yards", maintain_order=True).agg("i")
+    groups = made.group_by("period", "clock", "home", "away", "long", maintain_order=True).agg("i")
     return groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
 
 
@@ -495,7 +495,6 @@ class _Copies:
         else:
             sides = [
                 (
-                    sum(bool(self.rows[p[s]]["spot"]) for p in link.pairs),
                     sum(self.rows[p[s]]["own_drive"] for p in link.pairs),
                     -len(self.partners[side["drive"]]),
                     len(link.pairs) / max(self.snaps[side["drive"]], 1),
