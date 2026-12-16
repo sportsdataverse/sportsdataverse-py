@@ -623,7 +623,12 @@ jobs:
               return;
             }
 
-            // Build the body: group ERROR findings by dataset.
+            // Build the body: group gating findings by dataset, ERRORs first. GitHub
+            // rejects a body over 65,536 characters, and then no issue opens at all,
+            // so the datasets share a budget below that and each says what it left out.
+            const MAX_ROWS = 50;
+            const failing = Object.values(allFindings).filter(found => found.some(gating)).length;
+            const budget = Math.floor(60000 / failing);
             const lines = [
               `Validation drift detected on **${today}**.`,
               ``,
@@ -631,15 +636,28 @@ jobs:
               ``,
             ];
             for (const [ds, findings] of Object.entries(allFindings)) {
-              const errors = findings.filter(gating);
+              const errors = findings.filter(gating)
+                .sort((a, b) => (b.severity === 'error') - (a.severity === 'error'));
               if (errors.length === 0) continue;
               lines.push(`## \`${ds}\` — ${errors.length} gating finding(s) (ERROR, or a gated WARN)`);
               lines.push('');
               lines.push('| check | message |');
               lines.push('|---|---|');
+              let rows = 0;
+              let used = 400;  // the section's heading, table header and "not shown" line
               for (const f of errors) {
-                let msg = f.message.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>').replace(/`/g, '\\`');
-                lines.push(`| \`${f.check}\` | ${msg} |`);
+                const chars = [...String(f.message)];
+                const text = chars.length > 500 ? chars.slice(0, 500).join('') + '…' : chars.join('');
+                const msg = text.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>').replace(/`/g, '\\`');
+                const row = `| \`${f.check}\` | ${msg} |`;
+                used += row.length + 1;
+                if (rows === MAX_ROWS || used > budget) break;
+                lines.push(row);
+                rows += 1;
+              }
+              if (rows < errors.length) {
+                lines.push('');
+                lines.push(`${errors.length - rows} more not shown: see \`findings_${ds}.json\` in the [run's artifact](${runUrl}).`);
               }
               lines.push('');
             }
