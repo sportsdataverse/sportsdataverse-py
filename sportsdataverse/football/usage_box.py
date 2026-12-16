@@ -804,7 +804,7 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
             )
         )
     has_type = "type.text" in plays.columns
-    exprs.append((pl.col("type.text") if has_type else pl.lit(None, dtype=pl.Utf8)).alias("s_type.text"))
+    exprs.append((pl.col("type.text").cast(pl.Utf8) if has_type else pl.lit(None, dtype=pl.Utf8)).alias("s_type.text"))
     df = plays.with_columns(exprs).filter(pl.col("s_penalty_no_play") == False)  # noqa: E712
     return df.filter(
         pl.col("s_kickoff_play") | pl.col("s_punt") | pl.col("s_fg_attempt") | pl.col("s_xp_attempt")
@@ -923,7 +923,7 @@ def _fill_counts(df: pl.DataFrame, skip: tuple[str, ...]) -> pl.DataFrame:
 
 
 #: Rows whose extra point is ``pos_team``'s whatever the score did: its own run or pass, or the try's own row.
-_OFFENSE_TRY_TYPES = r"^(?:Rushing Touchdown|Passing Touchdown|Extra Point)"
+_OFFENSE_TRY_TYPES = r"^(?:Rushing Touchdown|Passing Touchdown|Extra Point|Blocked PAT|Defensive 2pt)"
 
 
 def xp_kick_team(prefix: str = "") -> pl.Expr:
@@ -949,7 +949,7 @@ def xp_kick_team(prefix: str = "") -> pl.Expr:
 
     pos_scored = (c("pos_score_pts") >= 6).fill_null(False)
     by_flag = c("touchdown") & c("defense_score_play") & ~pos_scored
-    by_score = (c("pos_score_pts") <= -6) & ~c("type.text").str.contains(_OFFENSE_TRY_TYPES)
+    by_score = (c("pos_score_pts") <= -6) & ~c("type.text").cast(pl.Utf8).str.contains(_OFFENSE_TRY_TYPES)
     return (
         pl.when(by_flag.fill_null(False) | by_score.fill_null(False)).then(c("def_pos_team")).otherwise(c("pos_team"))
     )

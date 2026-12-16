@@ -390,6 +390,8 @@ def _xp_rows(league, game_id, change=lambda plays: plays):
         (401532630, {(2751, "John Hoyland"): (6, 6)}),
         # ESPN gave UNC's own touchdown pass to the other side of the scoreboard
         (401112489, {(153, "Noah Ruggles"): (5, 5), (259, "Brian Johnson"): (5, 5)}),
+        # the same on a touchdown run, with the opponent's six points
+        (401301042, {(151, "Owen Daffer"): (3, 3), (235, "David Kemp"): (2, 3)}),
         # the defense returned Chun's blocked kick for two: still his attempt
         (312530264, {(62, "Kenton Chun"): (2, 4), (264, "Erik Folk"): (5, 5)}),
     ],
@@ -406,12 +408,17 @@ def test_an_extra_point_goes_to_the_team_that_scored_the_touchdown(game_id, kick
         (400554277, {(4, "M.Nugent"): (2, 2), (17, "S.Gostkowski"): (4, 4)}),
         (400981391, {(15, "C.Parkey"): (2, 2), (27, "P.Murray"): (3, 3)}),
         (401547621, {(7, "W.Lutz"): (1, 1), (17, "C.Ryland"): (2, 2)}),
+        # not a recovery: Hartley's try on its own row, where ESPN already posted GB's next seven points
+        (320930009, {(9, "M.Crosby"): (4, 4), (18, "G.Hartley"): (3, 3)}),
     ],
 )
 def test_the_score_decides_an_extra_point_the_flags_miss(game_id, kickers):
     """The kicking team recovered the returner's fumble for a touchdown: ESPN types the play a kickoff return
     touchdown, so defense_score_play is false, and only the score says the kicking team scored."""
     assert _xp_rows("nfl", game_id) == kickers
+    # a missed kick leaves the swing at six
+    six = pl.col("pos_score_pts").clip(lower_bound=-6)
+    assert _xp_rows("nfl", game_id, lambda plays: plays.with_columns(pos_score_pts=six)) == kickers
 
 
 @pytest.mark.parametrize("score", ["missing", "frozen"])
