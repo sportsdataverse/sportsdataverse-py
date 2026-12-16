@@ -463,7 +463,7 @@ A faithful polars port of nflfastR's deprecated
 `calculate_player_stats_kicking()` (`aggregate_game_stats_kicking.R`).
 Field goals (made-distance buckets, `fg_long`, `fg_pct`, `;`-joined
 distance lists), extra points, and game-winning-FG attempts (last drive of
-the game, trailing by 2 or fewer points) are each aggregated on the kicker
+the game, tied or trailing by 1 or 2 points) are each aggregated on the kicker
 and full-outer joined together, then player metadata is joined from
 `sportsdataverse.nfl.load_nfl_players`.
 
