@@ -58,6 +58,12 @@ columns:
 - name: precip_type
   type: character
   description: ''
+- name: qpf_6h_in
+  type: double
+  description: ''
+- name: qpf_12h_in
+  type: double
+  description: ''
 - name: weather_kind
   type: character
   description: ''

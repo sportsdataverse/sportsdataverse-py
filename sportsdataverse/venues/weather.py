@@ -198,6 +198,10 @@ _MOS_FIELDS: Final[dict[str, tuple[str, pl.DataType]]] = {
     "q12": ("qpf_12h_cat", pl.Float64()),
     "typ": ("precip_type", pl.String()),
 }
+#: The NBM bulletins print ``q06`` / ``q12`` in hundredths of an inch, MOS as a category, so the two go to
+#: different columns (NBM text card: Q06 = "6-hour QPF, 1/100 inches").
+_NBM_MODELS: Final = frozenset({"NBS", "NBE"})
+_QPF_HOURS: Final = ("6h", "12h")
 
 FORECAST_SCHEMA: Final[dict[str, pl.DataType]] = {
     "station": pl.String(),
@@ -208,6 +212,7 @@ FORECAST_SCHEMA: Final[dict[str, pl.DataType]] = {
     "valid_time": _UTC,
     "lead_hours": pl.Int64(),
     **dict(_MOS_FIELDS.values()),
+    **{f"qpf_{h}_in": pl.Float64() for h in _QPF_HOURS},
     "weather_kind": pl.String(),
     "source": pl.String(),
 }
@@ -334,8 +339,8 @@ def weather_stations_nearest(
         | ghcn_id | String | GHCNh station id, e.g. ``USW00014733`` |
         | icao | String | ICAO id, e.g. ``KBUF``; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata only) |
         | station_name | String | GHCNh station name |
-        | state | String | US state code where GHCNh has one, else null |
-        | country_iso | String | ISO 3166 alpha-2 country code; anything but ``US`` is non-US data (see the module notes on licenses) |
+        | state | String | two-letter code where GHCNh has one (a US state, or ``EN`` for England), else null |
+        | country_iso | String | ISO 3166 alpha-2 country code; US airports are coded ``US``, ``PR``, ``GU``, ``MP`` or ``VI``; any other code is non-US data (see the module notes on licenses) |
         | lat | Float64 | station latitude, degrees |
         | lon | Float64 | station longitude, degrees |
         | elevation_m | Float64 | station elevation, meters; null where GHCNh has none |
@@ -823,7 +828,7 @@ def weather_forecast_as_issued(
 
         | col_name | type | description |
         |---|---|---|
-        | station | String | ICAO id |
+        | station | String | ICAO id, upper case, as IEM returns it |
         | model | String | IEM model name |
         | runtime | Datetime(us, UTC) | model cycle the forecast came from |
         | available_at | Datetime(us, UTC) | ``runtime`` + publish lag: earliest time the run counts as issued (an estimate) |
@@ -839,9 +844,11 @@ def weather_forecast_as_issued(
         | wind_gust_kt | Float64 | NBM gust, knots |
         | pop_6h_pct | Float64 | probability of precipitation in the 6 h ending at valid_time, percent |
         | pop_12h_pct | Float64 | probability of precipitation in the 12 h ending at valid_time, percent |
-        | qpf_6h_cat | Float64 | MOS 6 h precipitation-amount category |
-        | qpf_12h_cat | Float64 | MOS 12 h precipitation-amount category |
+        | qpf_6h_cat | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE |
+        | qpf_12h_cat | Float64 | MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE |
         | precip_type | String | precipitation type (R rain, S snow, Z freezing) |
+        | qpf_6h_in | Float64 | NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for MOS |
+        | qpf_12h_in | Float64 | NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for MOS |
         | weather_kind | String | always ``forecast_as_issued`` |
         | source | String | always ``iem_mos`` |
 
@@ -877,8 +884,16 @@ def weather_forecast_as_issued(
     """
     station, model, cutoff, lookback = _forecast_args(station, issued_before, model, lookback_hours)
     frame = _mos_frame(station, model, cutoff, lookback)
+    nbm = pl.lit(model in _NBM_MODELS)
     out = (
         _as_issued(frame, model, cutoff, latest_only)
+        .with_columns(
+            *(
+                pl.when(nbm).then(pl.col(f"qpf_{h}_cat").cast(pl.Float64) / 100).alias(f"qpf_{h}_in")
+                for h in _QPF_HOURS
+            ),
+            *(pl.when(~nbm).then(pl.col(f"qpf_{h}_cat")).alias(f"qpf_{h}_cat") for h in _QPF_HOURS),
+        )
         .select(list(FORECAST_SCHEMA))
         .cast(FORECAST_SCHEMA)
         .sort("runtime", "valid_time")

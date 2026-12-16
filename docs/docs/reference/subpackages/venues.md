@@ -6,7 +6,7 @@ sidebar_position: 50
 ---
 # Venues and weather
 
-Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5 reanalysis abroad) and NWS Model Output Statistics forecasts as they were issued: a forecast row is kept only when its run was published before the `issued_before` cutoff, so a pregame model never sees a later run. Every row names its `source`; `ATTRIBUTION` holds the credit to ship with each.
+Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.
 
 ## Iowa Environmental Mesonet (NWS METAR and MOS)
 
@@ -39,17 +39,17 @@ before 2003-12-16 (the archive starts 2000-06-01).
 
 **Returns**
 
-One row per run and valid time; empty (same columns) when no run qualifies. | col_name | type | description | |---|---|---| | station | String | ICAO id | | model | String | IEM model name | | runtime | Datetime(us, UTC) | model cycle the forecast came from | | available_at | Datetime(us, UTC) | `runtime` + publish lag: earliest time the run counts as issued (an estimate) | | issued_before | Datetime(us, UTC) | the cutoff this frame was built for | | valid_time | Datetime(us, UTC) | time the forecast is for | | lead_hours | Int64 | `valid_time - runtime` in hours | | temp_f | Float64 | temperature, deg F | | dewpoint_f | Float64 | dew point, deg F | | cloud_cover | String | MOS cloud category (CL, FW, SC, BK, OV) | | sky_cover_pct | Float64 | NBM sky cover, percent | | wind_dir_deg | Float64 | wind direction, degrees | | wind_speed_kt | Float64 | wind speed, knots | | wind_gust_kt | Float64 | NBM gust, knots | | pop_6h_pct | Float64 | probability of precipitation in the 6 h ending at valid_time, percent | | pop_12h_pct | Float64 | probability of precipitation in the 12 h ending at valid_time, percent | | qpf_6h_cat | Float64 | MOS 6 h precipitation-amount category | | qpf_12h_cat | Float64 | MOS 12 h precipitation-amount category | | precip_type | String | precipitation type (R rain, S snow, Z freezing) | | weather_kind | String | always `forecast_as_issued` | | source | String | always `iem_mos` |
+One row per run and valid time; empty (same columns) when no run qualifies. | col_name | type | description | |---|---|---| | station | String | ICAO id, upper case, as IEM returns it | | model | String | IEM model name | | runtime | Datetime(us, UTC) | model cycle the forecast came from | | available_at | Datetime(us, UTC) | `runtime` + publish lag: earliest time the run counts as issued (an estimate) | | issued_before | Datetime(us, UTC) | the cutoff this frame was built for | | valid_time | Datetime(us, UTC) | time the forecast is for | | lead_hours | Int64 | `valid_time - runtime` in hours | | temp_f | Float64 | temperature, deg F | | dewpoint_f | Float64 | dew point, deg F | | cloud_cover | String | MOS cloud category (CL, FW, SC, BK, OV) | | sky_cover_pct | Float64 | NBM sky cover, percent | | wind_dir_deg | Float64 | wind direction, degrees | | wind_speed_kt | Float64 | wind speed, knots | | wind_gust_kt | Float64 | NBM gust, knots | | pop_6h_pct | Float64 | probability of precipitation in the 6 h ending at valid_time, percent | | pop_12h_pct | Float64 | probability of precipitation in the 12 h ending at valid_time, percent | | qpf_6h_cat | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE | | qpf_12h_cat | Float64 | MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE | | precip_type | String | precipitation type (R rain, S snow, Z freezing) | | qpf_6h_in | Float64 | NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for MOS | | qpf_12h_in | Float64 | NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for MOS | | weather_kind | String | always `forecast_as_issued` | | source | String | always `iem_mos` |
 
 | col_name | type | description |
 |---|---|---|
-| `station` | String | ICAO id of the airport the forecast is for, as passed in (e.g. KBUF). |
+| `station` | String | ICAO id, upper case, as IEM returns it. |
 | `model` | String | MOS model under its IEM name: GFS, MEX, NAM, ETA, AVN, LAV, NBS or NBE. |
 | `runtime` | Datetime | Model cycle the forecast came from. |
-| `available_at` | Datetime | Runtime + publish lag: earliest time the run counts as issued (an estimate). |
+| `available_at` | Datetime | Earliest time the run counts as issued: runtime plus the model's publish lag (an estimate). |
 | `issued_before` | Datetime | The cutoff this frame was built for. |
 | `valid_time` | Datetime | Time the forecast is for, UTC. |
-| `lead_hours` | Int64 | Valid_time - runtime in hours. |
+| `lead_hours` | Int64 | Hours from runtime to valid_time. |
 | `temp_f` | Float64 | Temperature, deg F. |
 | `dewpoint_f` | Float64 | Dew point, deg F. |
 | `cloud_cover` | String | MOS cloud category (CL, FW, SC, BK, OV). |
@@ -59,9 +59,11 @@ One row per run and valid time; empty (same columns) when no run qualifies. | co
 | `wind_gust_kt` | Float64 | NBM gust, knots. |
 | `pop_6h_pct` | Float64 | Probability of precipitation in the 6 h ending at valid_time, percent. |
 | `pop_12h_pct` | Float64 | Probability of precipitation in the 12 h ending at valid_time, percent. |
-| `qpf_6h_cat` | Float64 | MOS 6 h precipitation-amount category. |
-| `qpf_12h_cat` | Float64 | MOS 12 h precipitation-amount category. |
+| `qpf_6h_cat` | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE. |
+| `qpf_12h_cat` | Float64 | MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE. |
 | `precip_type` | String | Precipitation type (R rain, S snow, Z freezing). |
+| `qpf_6h_in` | Float64 | NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for MOS. |
+| `qpf_12h_in` | Float64 | NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for MOS. |
 | `weather_kind` | String | Always forecast_as_issued. |
 | `source` | String | Always iem_mos. |
 
@@ -130,7 +132,7 @@ One row per report, in time order; empty (same columns) when the station reporte
 | `rel_humidity_pct` | Float64 | Relative humidity, percent. |
 | `wind_dir_deg` | Float64 | Wind direction, degrees from north (0 when calm). |
 | `wind_speed_kt` | Float64 | Wind speed, knots. |
-| `wind_gust_kt` | Float64 | Gust, knots; null when the station reported none (ERA5 rows always carry one). |
+| `wind_gust_kt` | Float64 | Gust, knots; null when the station reported none. |
 | `precip_1h_in` | Float64 | Precipitation since the previous routine report, inches; 0.0001 = trace. |
 | `wx_codes` | String | Present-weather codes (-SN, RA BR). |
 | `weather_kind` | String | Always observed. |
@@ -204,12 +206,12 @@ The `weather_reanalysis` columns (`station` and `elevation_m` filled for METAR r
 | `rel_humidity_pct` | Float64 | Relative humidity, percent. |
 | `wind_dir_deg` | Float64 | Wind direction, degrees from north (0 when calm). |
 | `wind_speed_kt` | Float64 | Wind speed, knots. |
-| `wind_gust_kt` | Float64 | Gust, knots; null when a station reported none, always filled on ERA5 rows. |
+| `wind_gust_kt` | Float64 | Gust, knots; null when a station reported none, filled even in light wind on ERA5 rows. |
 | `precip_1h_in` | Float64 | Precipitation, inches: since the previous routine report at a station, the hour ending at valid_time on ERA5 rows. |
 | `wx_codes` | String | Present-weather codes a station reported (-SN, RA BR); null on ERA5 rows. |
 | `weather_kind` | String | Always observed. |
-| `source` | String | Metar_station or era5_reanalysis; venues.weather.ATTRIBUTION holds the credit each one needs. |
-| `source_kind` | String | Observed_station or reanalysis. |
+| `source` | String | Where the row came from: metar_station or era5_reanalysis; venues.weather.ATTRIBUTION holds the credit each one needs. |
+| `source_kind` | String | Kind of source: observed_station or reanalysis. |
 | `distance_km` | Float64 | Distance from the venue to the station or to the grid cell's center, km. |
 
 **Raises**
@@ -258,15 +260,15 @@ fall back to the next station. The list is downloaded once per process.
 
 **Returns**
 
-One row per station, nearest first. | col_name | type | description | |---|---|---| | ghcn_id | String | GHCNh station id, e.g. `USW00014733` | | icao | String | ICAO id, e.g. `KBUF`; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata only) | | station_name | String | GHCNh station name | | state | String | US state code where GHCNh has one, else null | | country_iso | String | ISO 3166 alpha-2 country code; anything but `US` is non-US data (see the module notes on licenses) | | lat | Float64 | station latitude, degrees | | lon | Float64 | station longitude, degrees | | elevation_m | Float64 | station elevation, meters; null where GHCNh has none | | distance_km | Float64 | great-circle distance from (lat, lon), km |
+One row per station, nearest first. | col_name | type | description | |---|---|---| | ghcn_id | String | GHCNh station id, e.g. `USW00014733` | | icao | String | ICAO id, e.g. `KBUF`; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata only) | | station_name | String | GHCNh station name | | state | String | two-letter code where GHCNh has one (a US state, or `EN` for England), else null | | country_iso | String | ISO 3166 alpha-2 country code; US airports are coded `US`, `PR`, `GU`, `MP` or `VI`; any other code is non-US data (see the module notes on licenses) | | lat | Float64 | station latitude, degrees | | lon | Float64 | station longitude, degrees | | elevation_m | Float64 | station elevation, meters; null where GHCNh has none | | distance_km | Float64 | great-circle distance from (lat, lon), km |
 
 | col_name | type | description |
 |---|---|---|
 | `ghcn_id` | String | GHCNh station id, e.g. USW00014733. |
 | `icao` | String | ICAO id, e.g. KBUF; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata only). |
 | `station_name` | String | Station name as GHCNh spells it, usually the airport's, in capitals. |
-| `state` | String | US state code where GHCNh has one, else null. |
-| `country_iso` | String | ISO 3166 alpha-2 country code; anything but US is non-US data (see the module notes on licenses). |
+| `state` | String | Two-letter code where GHCNh has one (a US state, or EN for England), else null. |
+| `country_iso` | String | ISO 3166 alpha-2 country code; US airports are coded US, PR, GU, MP or VI; any other code is non-US data (see the module notes on licenses). |
 | `lat` | Float64 | Station latitude, degrees. |
 | `lon` | Float64 | Station longitude, degrees. |
 | `elevation_m` | Float64 | Station elevation, meters; null where GHCNh has none. |
@@ -342,7 +344,7 @@ One row per hour, the `weather_observed` columns plus `distance_km`. | col_name 
 | `rel_humidity_pct` | Float64 | Relative humidity from those two (Magnus formula), percent. |
 | `wind_dir_deg` | Float64 | 10 m wind direction it blows from, degrees (0 when calm). |
 | `wind_speed_kt` | Float64 | 10 m wind speed, knots. |
-| `wind_gust_kt` | Float64 | Instantaneous 10 m gust, knots; always filled, unlike a METAR's. |
+| `wind_gust_kt` | Float64 | Instantaneous 10 m gust, knots; filled even in light wind, unlike a METAR's. |
 | `precip_1h_in` | Float64 | Total precipitation in the hour ending at valid_time, inches. |
 | `wx_codes` | String | Always null: ERA5 is a grid, not a station. |
 | `weather_kind` | String | Always observed. |

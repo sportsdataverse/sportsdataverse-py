@@ -363,6 +363,14 @@ def test_lamp_cutoff_equal_to_publication_time_leaves_nothing(served) -> None:
     assert df.height == 0
 
 
+def test_mos_precipitation_amounts_stay_categories(served) -> None:
+    serve, _, _ = served
+    serve("mos_KBUF_GFS_before_20230115T18Z.csv")
+    df = weather_forecast_as_issued("KBUF", issued_before=KICKOFF)
+    assert set(df["qpf_6h_cat"].drop_nulls()) <= set(range(7)) and df["qpf_6h_cat"].max() >= 1
+    assert df["qpf_6h_in"].null_count() == df["qpf_12h_in"].null_count() == df.height
+
+
 def test_nbm_forecast_carries_sky_and_gust(served) -> None:
     serve, _, _ = served
     serve("mos_KBUF_NBS_before_20230115T18Z.csv", "mos_KBUF_NBS_before_20230115T18Z.csv")
@@ -376,6 +384,11 @@ def test_nbm_forecast_carries_sky_and_gust(served) -> None:
         row["wind_dir_deg"],
     ) == (27.0, 51.0, 3.0, 10.0)
     assert row["cloud_cover"] is None and row["precip_type"] is None
+    # NBM amounts are hundredths of an inch (raw 0..3 here), not MOS categories
+    assert df["qpf_6h_cat"].null_count() == df["qpf_12h_cat"].null_count() == df.height
+    raw = pl.read_csv(FIXTURES / "mos_KBUF_NBS_before_20230115T18Z.csv", infer_schema_length=None)
+    raw = raw.filter(pl.col("runtime").cast(pl.String).str.contains("2023-01-15.13"))["q06"].drop_nulls().to_list()
+    assert raw and df["qpf_6h_in"].drop_nulls().to_list() == pytest.approx([v / 100 for v in raw])
     at_pub = weather_forecast_as_issued(
         "KBUF",
         issued_before=dt.datetime(2023, 1, 15, 16, tzinfo=UTC),
