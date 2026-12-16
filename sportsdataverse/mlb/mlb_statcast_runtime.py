@@ -38,7 +38,7 @@ _CAMEL_RANGE = ("seasonStart", "seasonEnd")
 #: Boards that do not read the wrappers' ``year`` / ``type`` but the names given here. Savant ignores
 #: a name it does not know and answers the CURRENT season (or its default group) with a 200, so the
 #: mismatch is silent. Measured 2026-12-15 against each board's page and its CSV, one file per season.
-_QUERY_NAMES: Dict[str, Dict[str, tuple]] = {
+_QUERY_NAMES: dict[str, dict[str, tuple]] = {
     "/leaderboard/baserunning": {"year": _RANGE},
     "/leaderboard/baserunning-run-value": {"year": _RANGE},
     "/leaderboard/basestealing-run-value": {"year": _RANGE},
@@ -60,7 +60,7 @@ _QUERY_NAMES: Dict[str, Dict[str, tuple]] = {
 }
 
 
-def _savant_params(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
+def _savant_params(path: str, params: dict[str, Any]) -> dict[str, Any]:
     """``params`` under the names the board at ``path`` reads; a name the caller sent itself wins."""
     out = dict(params)
     for ours, theirs in _QUERY_NAMES.get(path, {}).items():
