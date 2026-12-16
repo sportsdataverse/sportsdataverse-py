@@ -119,6 +119,8 @@ def test_season_pace_weights_by_games_and_needs_a_league():
     assert season_pace(ratings.head(4), "adj_pace", 99.9) == 99.9
     unplayed = ratings.with_columns(pl.when(pl.col("team_id") == "F").then(None).otherwise("games").alias("games"))
     assert season_pace(unplayed, "adj_pace", 1.0) == pytest.approx(80.0)
+    nan = pl.when(pl.col("team_id") == "F").then(float("nan")).otherwise("games").alias("games")
+    assert season_pace(ratings.with_columns(nan), "adj_pace", 1.0) == pytest.approx(80.0)
     assert season_pace(ratings.with_columns(games=pl.lit(0)), "adj_pace", 99.9) == 99.9
 
 

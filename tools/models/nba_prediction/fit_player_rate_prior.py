@@ -151,6 +151,7 @@ def season_rows(season: int) -> pl.DataFrame:
             .agg(pl.all().sum())
             .select("_tier", *[(pl.col(f"_{s}") / pl.col("_min")).alias(f"prior_{s}") for s in _STATS])
         )
+        # the shipped constants were fit when this average was a fixed 99.5 and paces held overtime; not refit since
         eff = raw_game_efficiency(as_of_ratings_split(sched, d), team_box)
         pace = adjust_pace(eff).join(eff.group_by("team_id").agg(pl.len().alias("games")), on="team_id")
         avg = season_pace(pace, "adj_pace", get_constants("00").avg_pace)
