@@ -11101,7 +11101,8 @@ load_cfb_pbp:
   yds_penalty: Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team
     is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...",
     Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is
-    declined or offsetting; null when no penalty or above 25 yards (50 before 2014).
+    declined or offsetting; null when no penalty or above 25 yards (50 before 2014). Releases built before
+    2026-12 carry the play text's own sign instead (always positive before 2014).
   yds_punt_return_source: 'Provenance of yds_punt_return: "text" when the value was present before the special-teams derivation
     step (parsed from the play text, or set by a flag convention such as a blocked punt''s 0), "derived" when that step filled
     it from field position, null when there is no value.'
