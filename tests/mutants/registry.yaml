@@ -16254,3 +16254,13 @@
   expected: kill
   note: >-
     A touchdown with "Attempt Fails" and no result scored eight (4009517153397).
+- id: cfb-team-codes-unknown
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'out.extend(_FEED_TEAM_CODES.get(_squash_team(name), ()))'
+  mutant: 'out.extend(())'
+  test: tests/cfb/test_cfb_team_codes.py -k "unknown"
+  expected: kill
+  note: >-
+    The feed's own codes are read in their school's games only.
