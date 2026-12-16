@@ -333,6 +333,7 @@ from sportsdataverse.mlb import load_mlb_pbp as load_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import load_mlb_pitches as load_mlb_pitches  # noqa: F401
 from sportsdataverse.mlb import load_mlb_re24_matrix as load_mlb_re24_matrix  # noqa: F401
 from sportsdataverse.mlb import load_mlb_runners as load_mlb_runners  # noqa: F401
+from sportsdataverse.mlb import load_mlb_savant_leaderboard as load_mlb_savant_leaderboard  # noqa: F401
 from sportsdataverse.mlb import load_mlb_schedule as load_mlb_schedule  # noqa: F401
 from sportsdataverse.mlb import load_mlb_statcast as load_mlb_statcast  # noqa: F401
 from sportsdataverse.mlb import load_mlb_stuff_plus as load_mlb_stuff_plus  # noqa: F401
@@ -619,6 +620,7 @@ __all__ = [
     "load_mlb_pitches",
     "load_mlb_re24_matrix",
     "load_mlb_runners",
+    "load_mlb_savant_leaderboard",
     "load_mlb_schedule",
     "load_mlb_statcast",
     "load_mlb_stuff_plus",
