@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # UFL — ESPN site API (v2)
 
-`sportsdataverse.football.ufl` — 24 endpoints.
+`sportsdataverse.football.ufl` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_ufl_scoreboard](site/other.md#espn_ufl_scoreboard) | Scoreboard. |
 | [espn_ufl_summary](site/other.md#espn_ufl_summary) | Summary. |
-| [espn_ufl_calendar](site/other.md#espn_ufl_calendar) | Calendar. |
+| [espn_ufl_calendar](site/other.md#espn_ufl_calendar) | Deprecated, removed in 0.4.0; use `espn_ufl_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_ufl_news](site/other.md#espn_ufl_news) | News. |
 | [espn_ufl_injuries](site/other.md#espn_ufl_injuries) | Injuries. |
 | [espn_ufl_transactions](site/other.md#espn_ufl_transactions) | Transactions. |
 | [espn_ufl_conferences](site/other.md#espn_ufl_conferences) | Conferences. |
 | [espn_ufl_statistics_league](site/other.md#espn_ufl_statistics_league) | Statistics league. |
 | [espn_ufl_draft](site/other.md#espn_ufl_draft) | Draft. |
-| [espn_ufl_player_info](site/other.md#espn_ufl_player_info) | Athlete info. |
-| [espn_ufl_player_bio](site/other.md#espn_ufl_player_bio) | Athlete bio. |
+| [espn_ufl_player_info](site/other.md#espn_ufl_player_info) | Deprecated, removed in 0.4.0; use `espn_ufl_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_ufl_player_news](site/other.md#espn_ufl_player_news) | Deprecated, removed in 0.4.0; use `espn_ufl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_ufl_standings](site/other.md#espn_ufl_standings) | Standings. |

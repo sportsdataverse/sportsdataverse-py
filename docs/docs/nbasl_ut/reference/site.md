@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # NBA Summer League (Utah) — ESPN site API (v2)
 
-`sportsdataverse.basketball.nbasl_ut` — 24 endpoints.
+`sportsdataverse.basketball.nbasl_ut` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_nbasl_ut_scoreboard](site/other.md#espn_nbasl_ut_scoreboard) | Scoreboard. |
 | [espn_nbasl_ut_summary](site/other.md#espn_nbasl_ut_summary) | Summary. |
-| [espn_nbasl_ut_calendar](site/other.md#espn_nbasl_ut_calendar) | Calendar. |
+| [espn_nbasl_ut_calendar](site/other.md#espn_nbasl_ut_calendar) | Deprecated, removed in 0.4.0; use `espn_nbasl_ut_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_nbasl_ut_news](site/other.md#espn_nbasl_ut_news) | News. |
 | [espn_nbasl_ut_injuries](site/other.md#espn_nbasl_ut_injuries) | Injuries. |
 | [espn_nbasl_ut_transactions](site/other.md#espn_nbasl_ut_transactions) | Transactions. |
 | [espn_nbasl_ut_conferences](site/other.md#espn_nbasl_ut_conferences) | Conferences. |
 | [espn_nbasl_ut_statistics_league](site/other.md#espn_nbasl_ut_statistics_league) | Statistics league. |
 | [espn_nbasl_ut_draft](site/other.md#espn_nbasl_ut_draft) | Draft. |
-| [espn_nbasl_ut_player_info](site/other.md#espn_nbasl_ut_player_info) | Athlete info. |
-| [espn_nbasl_ut_player_bio](site/other.md#espn_nbasl_ut_player_bio) | Athlete bio. |
+| [espn_nbasl_ut_player_info](site/other.md#espn_nbasl_ut_player_info) | Deprecated, removed in 0.4.0; use `espn_nbasl_ut_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_nbasl_ut_player_news](site/other.md#espn_nbasl_ut_player_news) | Deprecated, removed in 0.4.0; use `espn_nbasl_ut_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_nbasl_ut_standings](site/other.md#espn_nbasl_ut_standings) | Standings. |

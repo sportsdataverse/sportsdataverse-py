@@ -104,9 +104,61 @@ Deprecated, removed in 0.4.0. Season draft.
 espn_cricket_season_draft(league='8048', season=2024)
 ```
 
+## espn_cricket_season_draft_rounds
+
+Deprecated, removed in 0.4.0. Every pick of one season's draft, round by round: one row per pick.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_draft_rounds` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/draft/rounds`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/draft/rounds](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/draft/rounds)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
+| `season` | `season` |  | `Y` |  | season path parameter. |
+
+### Returns {#espn_cricket_season_draft_rounds-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `round_number` | Int64 | Round of the pick, read from the round it is listed under. |
+| `pick` | Int64 | Pick number within the round. |
+| `overall` | Int64 | Overall pick number in the draft. |
+| `traded` | Boolean | Whether the pick was traded. |
+| `trade_note` | String | ESPN's note on how the team got the pick (e.g., "via IND"); it can be set when traded is false. |
+| `status_id` | Int64 | ESPN status id of the pick (3 is selection made). |
+| `status_name` | String | Status key of the pick (e.g., "SELECTION_MADE"). |
+| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `athlete_$ref` | String | Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id. |
+| `team_$ref` | String | Core v2 URL of the team holding the pick. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_cricket_season_draft_rounds-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_cricket_season_draft_rounds-example}
+
+```python
+espn_cricket_season_draft_rounds(league='8048', season=2026)
+```
+
 ## espn_cricket_season_draft_round_picks
 
-Deprecated, removed in 0.4.0. Season draft round picks.
+Deprecated, removed in 0.4.0. ESPN answers this draft route with HTTP 404.
 
 :::warning[Deprecated]
 
@@ -128,7 +180,7 @@ Deprecated, removed in 0.4.0. Season draft round picks.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by season_draft_rounds): draft/rounds/1/picks answers HTTP 404 for the latest draft in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -198,7 +250,7 @@ espn_cricket_season_futures(league='8048', season=2024)
 
 ## espn_cricket_season_freeagents
 
-Deprecated, removed in 0.4.0. Season free agents.
+Deprecated, removed in 0.4.0; use `espn_cricket_transactions` instead. ESPN answers this season route with no free agents.
 
 :::warning[Deprecated]
 
@@ -219,7 +271,7 @@ Deprecated, removed in 0.4.0. Season free agents.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nfl, mlb, nhl, cfb; 400 in nba, wnba, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: zero items in nfl, cfb, mlb, nhl (seasons 2025-2027) and HTTP 400 FreeAgent not supported in nba, wnba, mbb, wbb (2026-12-15); no rows to capture.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -236,6 +288,10 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ```python
 espn_cricket_season_freeagents(league='8048', season=2024)
 ```
+
+### See Also {#espn_cricket_season_freeagents-see-also}
+
+- [`espn_cricket_transactions`](../site/other.md#espn_cricket_transactions) — its replacement; this wrapper is deprecated.
 
 ## espn_cricket_season_powerindex
 

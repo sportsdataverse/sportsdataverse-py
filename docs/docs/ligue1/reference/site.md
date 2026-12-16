@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Ligue 1 — ESPN site API (v2)
 
-`sportsdataverse.soccer.ligue1` — 24 endpoints.
+`sportsdataverse.soccer.ligue1` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_ligue1_scoreboard](site/other.md#espn_ligue1_scoreboard) | Scoreboard. |
 | [espn_ligue1_summary](site/other.md#espn_ligue1_summary) | Summary. |
-| [espn_ligue1_calendar](site/other.md#espn_ligue1_calendar) | Calendar. |
+| [espn_ligue1_calendar](site/other.md#espn_ligue1_calendar) | Deprecated, removed in 0.4.0; use `espn_ligue1_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_ligue1_news](site/other.md#espn_ligue1_news) | News. |
 | [espn_ligue1_injuries](site/other.md#espn_ligue1_injuries) | Injuries. |
 | [espn_ligue1_transactions](site/other.md#espn_ligue1_transactions) | Transactions. |
 | [espn_ligue1_conferences](site/other.md#espn_ligue1_conferences) | Conferences. |
 | [espn_ligue1_statistics_league](site/other.md#espn_ligue1_statistics_league) | Statistics league. |
 | [espn_ligue1_draft](site/other.md#espn_ligue1_draft) | Draft. |
-| [espn_ligue1_player_info](site/other.md#espn_ligue1_player_info) | Athlete info. |
-| [espn_ligue1_player_bio](site/other.md#espn_ligue1_player_bio) | Athlete bio. |
+| [espn_ligue1_player_info](site/other.md#espn_ligue1_player_info) | Deprecated, removed in 0.4.0; use `espn_ligue1_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_ligue1_player_news](site/other.md#espn_ligue1_player_news) | Deprecated, removed in 0.4.0; use `espn_ligue1_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_ligue1_standings](site/other.md#espn_ligue1_standings) | Standings. |

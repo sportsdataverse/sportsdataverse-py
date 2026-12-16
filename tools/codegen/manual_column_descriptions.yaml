@@ -78423,16 +78423,15 @@ season_powerindex_leaders:
     (such as a win-loss record), numeric value, and a team reference link.
   name: Short machine-readable identifier of the power-index category (e.g., "bpi").
 season_qbr_week:
-  count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
-  page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
-  athlete_$ref: URL of the ESPN Core API athlete resource for the quarterback this weekly QBR row belongs to.
-  season_$ref: URL of the ESPN Core API season resource (e.g., the 2024 NFL season) the QBR row applies to.
-  splits_abbreviation: Short label of the split the QBR stats cover (e.g., "Any" for all situations).
-  splits_categories: JSON-encoded list of QBR stat categories for the split (e.g., General), each holding its stats with name,
-    abbreviation, display name, description, value and display value.
-  splits_id: Identifier of the QBR split, as an integer (e.g., 0 for the overall total).
-  splits_name: Name of the QBR split the stats cover (e.g., "TOTAL" for the overall figures).
-  team_$ref: URL of the ESPN Core API team resource for the quarterback's team in that season.
+  athlete_id: ESPN athlete id of the quarterback, read from the item's athlete link.
+  team_id: ESPN team id of the quarterback's team, read from the item's team link.
+  split_name: Name of the QBR split ("TOTAL" for the week's figures).
+  category_name: ESPN stat category of the row ("general").
+  stat_name: ESPN QBR stat key (e.g., "qbr", "schedAdjQBR", "qbpaa", "cwepaPassesCondensed").
+  stat_abbreviation: Short label of the stat.
+  stat_value: Numeric value of the stat; null where ESPN sends no number.
+  stat_display_value: The value as ESPN displays it (a string).
+  stat_description: ESPN's one-sentence definition of the stat.
 season_recruits:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -92018,7 +92017,7 @@ event_competitor_leaders:
 team_depthcharts:
   season: Season the depth chart belongs to (payload season.year).
   season_type: Season type of the depth chart (payload season.type; 2 regular season, 4 off season).
-  team_id: ESPN team id.
+  team_id: ESPN team id (Int64), read from the payload's inline team object (team.id, sent as a string such as "4"); the same on every row.
   team_display_name: Full name of the team (e.g., "Cincinnati Bengals").
   team_abbreviation: Abbreviation of the team (e.g., "CIN").
   group_id: ESPN id of the depth-chart group (e.g., 16 for the NFL's "Base 4-3 D").
@@ -92030,7 +92029,7 @@ team_depthcharts:
   position_abbreviation: Abbreviation of the slot's position (e.g., "WR", "LDE").
   position_name: Full name of the slot's position (e.g., "Wide Receiver").
   depth_rank: The athlete's place in the slot's list, from 1 (1 = the starter).
-  athlete_id: ESPN athlete id.
+  athlete_id: ESPN athlete id (Int64), read from the athlete entry's own id in the slot's athletes list (inline, sent as a string, no $ref).
   athlete_display_name: Full name of the athlete.
   athlete_short_name: Short name of the athlete (e.g., "B. Cook").
   espn_timestamp: Time ESPN stamped on the payload (ISO-8601 UTC, e.g., "2026-12-15T16:55:43Z").
@@ -95072,6 +95071,129 @@ load_nfl_team_opponent_splits:
     no event.
   game_date: Kickoff's calendar day in US/Eastern, from the same crosswalk row; null where it has none.
   win: points_for > points_against; null for a tie.
+event_competitor_record:
+  $ref: Core v2 URL of this record.
+  abbreviation: Short label of the record ("Game" on the overall record); null on the other records.
+  description: ESPN's description of the record (e.g., "Overall Record").
+  display_name: Full name of the record (e.g., "Record Year To Date").
+  display_value: The record as ESPN displays it, wins-losses (e.g., "5-17").
+  id: ESPN record id (e.g., 900 for the overall record).
+  name: Name of the record (e.g., "overall", "Home", "Road", "vs. Conf."); the lower-case key is in type.
+  short_display_name: Short name of the record (e.g., "YTD").
+  stats: JSON-encoded list of the record's stats (wins, losses, overtime losses, win percent, ...).
+  summary: The record as a wins-losses string (e.g., "5-17").
+  type: ESPN record type (e.g., "total", "home", "road").
+  value: The record's win fraction (wins over games).
+  count: Number of records ESPN lists for the team in this game, across every page.
+  page_count: Number of pages at the requested page size.
+coach_season:
+  $ref: Core v2 URL of the coach's season.
+  experience: Years of head-coaching experience ESPN credits the coach with.
+  first_name: Coach's first name.
+  id: ESPN id of the coach, the same id the coach's person document (person_$ref) and other seasons use.
+  last_name: Coach's last name.
+  records: JSON-encoded list of links to the coach's records for the season.
+  uid: ESPN universal id of the coach (sport, league and coach ids).
+  college_$ref: Core v2 URL of the coach's college.
+  person_$ref: Core v2 URL of the coach's career document.
+  team_$ref: Core v2 URL of the team the coach led that season.
+athlete_awards:
+  $ref: Core v2 URL of one award the athlete won (season and award id in the path).
+  count: Number of awards ESPN lists for the athlete, across every page.
+  page_count: Number of pages at the requested page size.
+league_calendar:
+  date: One listed date, as ESPN's ISO timestamp (e.g., "2026-10-03T07:00Z").
+  calendar_type: The calendar the dates come from ("ondays", "offdays", "blacklist" or "whitelist").
+  start_date: First day of the calendar's window (the current season).
+  end_date: Last day of the calendar's window.
+  season: Season of the calendar, read from the payload's season link (/seasons/<year>).
+  season_type: ESPN season type of the section (1 preseason, 2 regular season, 3 postseason, 4 off season, 5 the NBA's play-in).
+  section_label: Name of the season type (e.g., "Regular Season").
+  section_detail: Date range of the season type as ESPN displays it (e.g., "Oct 20-Apr 11"); null where ESPN gives none.
+  section_start_date: First day of the season type, as ESPN's ISO timestamp.
+  section_end_date: Last day of the season type, as ESPN's ISO timestamp.
+  week: Week number within the season type; null for a season type without weeks.
+  week_label: Name of the week (e.g., "Week 1", "Preseason Week 1"); null for a season type without weeks.
+  week_alternate_label: ESPN's alternate name of the week; null for a season type without weeks.
+  week_detail: Date range of the week as ESPN displays it (e.g., "Sep 6-15").
+  week_start_date: First day of the week, as ESPN's ISO timestamp.
+  week_end_date: Last day of the week, as ESPN's ISO timestamp.
+season_draft_rounds:
+  overall: Overall pick number in the draft.
+  pick: Pick number within the round.
+  trade_note: ESPN's note on how the team got the pick (e.g., "via IND"); it can be set when traded is false.
+  traded: Whether the pick was traded.
+  round_number: Round of the pick, read from the round it is listed under.
+  athlete_$ref: Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id.
+  status_description: Status of the pick (e.g., "Selection Made").
+  status_id: ESPN status id of the pick (3 is selection made).
+  status_name: Status key of the pick (e.g., "SELECTION_MADE").
+  team_$ref: Core v2 URL of the team holding the pick.
+event_propbets:
+  last_updated: When the sportsbook last updated the prop, as ESPN's ISO timestamp.
+  competition_$ref: Core v2 URL of the game.
+  current_target_display_value: The prop's current line as displayed (e.g., "21.5").
+  current_target_value: The prop's current line.
+  open_target_display_value: The prop's opening line as displayed.
+  open_target_value: The prop's opening line.
+  provider_$ref: Core v2 URL of the sportsbook (casinos/<provider_id>).
+  type_id: ESPN id of the prop market.
+  type_name: Name of the prop market (e.g., "1st Half Total").
+  team_$ref: Core v2 URL of the team a team prop is on; null for a game prop.
+  count: Number of props the sportsbook lists for the game, across every page.
+  page_count: Number of pages at the requested page size.
+event_leaders:
+  season: Season of the leaderboard when the payload's $ref names one; null for a game's leaders.
+  season_type: Season type when the payload's $ref names one; null for a game's leaders.
+  event_id: ESPN event (game) id, read from the payload's $ref.
+  category_name: ESPN stat key of the category (e.g., "passingYards", "totalTackles").
+  category_display_name: Full name of the category (e.g., "Passing Yards").
+  category_short_display_name: Short name of the category (e.g., "PASS").
+  category_abbreviation: Abbreviation of the category's stat (e.g., "PYDS").
+  sort_order: Place of the leader in the category's list, from 1; a position, not a rank.
+  athlete_id: ESPN athlete id, read from the leader's athlete link.
+  team_id: ESPN team id, read from the leader's team link.
+  value: The leader's value of the category's stat in the game.
+  display_value: The leader's line as ESPN displays it (e.g., "19/29, 258 YDS, 1 TD").
+  short_display_value: Short form of the display value; null where ESPN gives none.
+  active: Null on a game's leaders (only the all-time leaders carry the flag).
+  athlete_ref: Core v2 URL of the athlete for that season.
+  team_ref: Core v2 URL of the athlete's team for that season.
+  statistics_ref: Core v2 URL of the athlete's box-score statistics for the game.
+season_qbr:
+  athlete_id: ESPN athlete id of the passer, read from the item's athlete link.
+  team_id: ESPN team id of the passer's team, read from the item's team link.
+  split_name: Name of the QBR split ("TOTAL" for the season).
+  category_name: ESPN stat category of the row ("general").
+  stat_name: ESPN QBR stat key (e.g., "qbr", "schedAdjQBR", "qbpaa", "cwepaPassesCondensed").
+  stat_abbreviation: Short label of the stat.
+  stat_value: Numeric value of the stat; null where ESPN sends no number.
+  stat_display_value: The value as ESPN displays it (a string).
+  stat_description: ESPN's one-sentence definition of the stat.
+athlete_vs_athlete:
+  athlete_id: ESPN athlete id of the batter, read from the payload's athlete link.
+  opposing_athlete_id: ESPN athlete id of the opposing pitcher, read from the payload's opposingAthlete link.
+  split_name: 'Name of the head-to-head split ("bvpCareer": the batter''s career against the pitcher).'
+  category_name: ESPN stat category of the row ("batting").
+  stat_name: ESPN stat key in camelCase.
+  stat_abbreviation: Short label of the stat.
+  stat_value: Numeric value of the stat; null where ESPN sends no number.
+  stat_display_value: The value as ESPN displays it (a string).
+  stat_description: ESPN's one-sentence definition of the stat.
+athlete_bio:
+  display_name: Team's full name (team_history).
+  id: ESPN id of the team (team_history) or of the award (awards).
+  is_active: Whether the athlete is on this team now (team_history).
+  links: JSON-encoded list of the team's espn.com links (team_history).
+  logo: URL of the team's logo (team_history).
+  logo_dark: URL of the team's logo for dark backgrounds (team_history).
+  season_count: Number of seasons the athlete spent with the team (team_history).
+  seasons: Every stint with the team as season spans (team_history, e.g., "2003-2010, 2014-2018"), or the list of seasons the award was won (awards).
+  slug: ESPN slug of the team (team_history).
+  uid: ESPN universal id of the team (team_history).
+  display_count: How many times the athlete won the award, as displayed (awards, e.g., "4x").
+  league: League of the award (awards).
+  name: Name of the award (awards, e.g., "All-NBA 2nd Team").
 nba_team_strength_from_frames:
   adj_def_rtg: 'Adjusted defensive rating: points allowed per 100 possessions against an average offense on a neutral court.
     The ridge intercept plus the team''s defense coefficient; lower is better.'

@@ -1,4 +1,5 @@
 columns: []
 kind: dataframe
 schema: event_scoringplays
-unverified: 'no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07)'
+unverified: 'deprecated (replaced by the summary scoring_plays frame): HTTP 404 for a played game in nba, wnba, mbb, wbb,
+  nfl, cfb, mlb and nhl (2026-12-15)'

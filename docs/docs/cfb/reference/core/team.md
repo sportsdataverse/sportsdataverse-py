@@ -1,7 +1,7 @@
 ---
 title: "College football — ESPN core API (v2) — Team"
 sidebar_label: "Team"
-sidebar_position: 5
+sidebar_position: 7
 description: "College football — ESPN core API (v2) — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

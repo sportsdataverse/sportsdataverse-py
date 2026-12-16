@@ -48,7 +48,7 @@ def test_table_follows_the_sidebar_order_and_names_an_espn_only_leagues_apis():
     assert prefixes.index("euroleague") + 1 == prefixes.index("fiba_hub")
     nbl = next(line for line in rows if "](nbl/)" in line)
     assert nbl.startswith("| Basketball (International (ESPN)) |")
-    assert "ESPN (112): site API (v2) 24" in nbl
+    assert "ESPN (114): site API (v2) 23" in nbl
 
 
 @pytest.mark.xdist_group("codegen_render")

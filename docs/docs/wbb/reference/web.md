@@ -7,7 +7,64 @@ toc_max_heading_level: 2
 ---
 # Women's college basketball — ESPN web API (v3)
 
-`sportsdataverse.wbb` — 5 endpoints.
+`sportsdataverse.wbb` — 6 endpoints.
+
+## espn_wbb_player_bio
+
+One athlete's team history and awards: a dict of two frames.
+
+**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-college-basketball/athletes/{athlete_id}/bio`
+
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-college-basketball/athletes/1966/bio](https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-college-basketball/athletes/1966/bio)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
+
+### Returns {#espn_wbb_player_bio-returns}
+
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s, `team_history` and `awards` (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**team_history**
+
+| col_name | type | description |
+|---|---|---|
+| `display_name` | String | Team's full name (team_history). |
+| `id` | Int64 | ESPN id of the team (team_history) or of the award (awards). |
+| `is_active` | Boolean | Whether the athlete is on this team now (team_history). |
+| `links` | String | JSON-encoded list of the team's espn.com links (team_history). |
+| `logo` | String | URL of the team's logo (team_history). |
+| `logo_dark` | String | URL of the team's logo for dark backgrounds (team_history). |
+| `season_count` | String | Number of seasons the athlete spent with the team (team_history). |
+| `seasons` | String | Every stint with the team as season spans (team_history, e.g., "2003-2010, 2014-2018"), or the list of seasons the award was won (awards). |
+| `slug` | String | ESPN slug of the team (team_history). |
+| `uid` | String | ESPN universal id of the team (team_history). |
+
+**awards**
+
+| col_name | type | description |
+|---|---|---|
+| `display_count` | String | How many times the athlete won the award, as displayed (awards, e.g., "4x"). |
+| `id` | Int64 | ESPN id of the team (team_history) or of the award (awards). |
+| `league` | String | League of the award (awards). |
+| `name` | String | Name of the award (awards, e.g., "All-NBA 2nd Team"). |
+| `seasons` | String | Every stint with the team as season spans (team_history, e.g., "2003-2010, 2014-2018"), or the list of seasons the award was won (awards). |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_wbb_player_bio-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_wbb_player_bio-example}
+
+```python
+espn_wbb_player_bio(athlete_id='1966')
+```
 
 ## espn_wbb_player_overview
 
