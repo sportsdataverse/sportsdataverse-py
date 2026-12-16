@@ -351,7 +351,7 @@ One row per (season, team_id) with columns `season, team_id, adj_o, adj_d, adj_e
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
 | `adj_em` | Float64 | Adj em. |
-| `adj_tempo` | Float64 | Opponent-adjusted tempo for the team-season, the pace in estimated possessions per game after adjusting for opponents' pace. |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo for the team-season, in estimated possessions per 40 minutes (overtime scaled out) after adjusting for opponents' pace. |
 | `raw_o` | Float64 | Raw o. |
 | `raw_d` | Float64 | Raw d. |
 | `games` | Int64 | Games played. |
@@ -657,12 +657,12 @@ predict_margin(20.0, 10.0)
 
 ### predict_total {#predict_total}
 
-`predict_total(home_adj_o: 'float', home_adj_d: 'float', away_adj_o: 'float', away_adj_d: 'float', home_tempo: 'float', away_tempo: 'float', *, league: 'str' = 'mens') -> 'float'`
+`predict_total(home_adj_o: 'float', home_adj_d: 'float', away_adj_o: 'float', away_adj_d: 'float', home_tempo: 'float', away_tempo: 'float', *, league: 'str' = 'mens', avg_tempo: 'float | None' = None) -> 'float'`
 
 Expected total points from adjusted efficiencies and tempos.
 
-Expected possessions are `home_tempo * away_tempo / avg_tempo`; each
-side's expected points per 100 possessions blend its offense with the
+Expected possessions are `home_tempo * away_tempo / avg_tempo` per 40 minutes, times the
+league's `game_length` (a real total includes overtime); each side's expected points per 100 possessions blend its offense with the
 opponent's defense (`0.5 * (off + opp_def)`).
 
 **Parameters**
@@ -673,9 +673,10 @@ opponent's defense (`0.5 * (off + opp_def)`).
 | `home_adj_d` | `float` |  | Home adjusted defensive efficiency. |
 | `away_adj_o` | `float` |  | Away adjusted offensive efficiency. |
 | `away_adj_d` | `float` |  | Away adjusted defensive efficiency. |
-| `home_tempo` | `float` |  | Home adjusted tempo (possessions / game). |
+| `home_tempo` | `float` |  | Home adjusted tempo (possessions per 40 minutes). |
 | `away_tempo` | `float` |  | Away adjusted tempo. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the tempo anchor). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the game length and the default average). |
+| `avg_tempo` | `float \| None` | `None` | The season's average tempo. `None` uses the league constant, the 2024 average. |
 
 **Returns**
 
@@ -782,13 +783,13 @@ Per-team, per-game possessions + raw offensive/defensive efficiency.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids as strings or ints; cast to `Utf8` here). |
+| `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids as strings or ints; cast to `Utf8` here), and ESPN's `status_period` and `format_regulation_periods` for the overtime count. |
 | `team_box` | `DataFrame` |  | Per-team boxscore with `game_id, team_id, field_goals_attempted, offensive_rebounds, turnovers, free_throws_attempted, team_score`. When it also carries `total_turnovers` / `team_turnovers` (the loaders do), a row whose `turnovers` and `total_turnovers` are both 0 takes its count from `team_turnovers` -- where ESPN's 2009-2012 women's box files it. |
 | `pace_prior_poss` | `float \| None` | `None` | The pace-prior fallback for a season whose box carries no turnovers (ESPN's women's box through 2008). When given, rows come from `schedule`'s `home_score`/`away_score` (every completed game, not only the boxed ones) and `team_box` is not read: each team-game counts this many possessions, so the ratings rank teams by scoring margin. `None` (default) keeps the box estimate. |
 
 **Returns**
 
-One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is_home, neutral_site, poss, off_eff, def_eff`. Empty input returns that schema with zero rows. Team-game rows whose possession estimate is non-positive (an all-zero ESPN boxscore shell) are dropped with a `UserWarning` -- their efficiency is undefined, and one of them poisons the whole season's fixed point. Games in which either team still has 0 turnovers are dropped the same way: the possession estimate would miss its turnover term.
+One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is_home, neutral_site, poss, off_eff, def_eff, ot_periods`. `poss` counts the whole game, overtime included, and `ot_periods` is 0 when the schedule does not say. Empty input returns that schema with zero rows. Team-game rows whose possession estimate is non-positive (an all-zero ESPN boxscore shell) are dropped with a `UserWarning` -- their efficiency is undefined, and one of them poisons the whole season's fixed point. Games in which either team still has 0 turnovers are dropped the same way: the possession estimate would miss its turnover term.
 
 | col_name | type | description |
 |---|---|---|
@@ -802,6 +803,7 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | `poss` | Float64 | Poss. |
 | `off_eff` | Float64 | Off eff. |
 | `def_eff` | Float64 | Def eff. |
+| `ot_periods` | Int64 | Overtimes the game went to: ESPN's status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out. |
 
 **Raises**
 

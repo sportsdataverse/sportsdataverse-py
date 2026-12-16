@@ -16,7 +16,7 @@ Women's mirror of [`tests/fixtures/mbb_prediction/`](../mbb_prediction/README.md
 
 | File | Rows | Notes |
 |---|---:|---|
-| `results_2024.parquet` | 5908 | `load_wbb_schedule([2024])`, completed games. |
+| `results_2024.parquet` | 5908 | `load_wbb_schedule([2024])`, completed games.  `status_period` and `format_regulation_periods` joined on 2026-12-16 (overtime count). |
 | `team_box_2024.parquet` | 11796 | `load_wbb_team_boxscore([2024])` possession inputs. |
 | `results_2007.parquet` | 5239 | `load_wbb_schedule([2007])` through `_normalize_schedule` (ESPN release, read 2026-12-11): `game_id, season, date, home_team_id, away_team_id, home_score, away_score, neutral_site`. Pace-prior WP test (NM-0217). |
 | `team_box_2007.parquet` | 928 | `load_wbb_team_boxscore([2007])` (read 2026-12-11): the possession inputs plus `turnovers, total_turnovers, team_turnovers`, all 0 on every row (ESPN's pre-2009 women's box), so `raw_game_efficiency` refuses the season. |

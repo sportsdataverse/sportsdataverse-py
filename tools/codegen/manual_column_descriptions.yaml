@@ -41288,11 +41288,11 @@ nba_team_ratings:
     the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams);
     null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   adj_pace_n: 'Sample size of adj_pace: the games the pace is computed over (equal to games).'
-  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per game), among the season''s qualified
+  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season''s qualified
     teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier
     or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at
+  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season's qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   raw_def_rtg_n: 'Sample size of raw_def_rtg: the box-score possessions the rating is computed over, summed over the team''s
@@ -41315,11 +41315,11 @@ nba_team_ratings:
     qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for
     a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   raw_pace_n: 'Sample size of raw_pace: the games the pace is computed over (equal to games).'
-  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per game), among the season''s qualified teams (at
+  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per regulation game), among the season''s qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least
+  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per regulation game), among the season's qualified teams (at least
     half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer
     than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   adj_def_rtg: 'Opponent-adjusted defensive rating: points the team allows per 100 possessions after adjusting for the strength
@@ -41330,12 +41330,12 @@ nba_team_ratings:
     season standard deviation.'
   adj_off_rtg: 'Opponent-adjusted offensive rating: points the team scores per 100 possessions after adjusting for the strength
     of the defenses it faced.'
-  adj_pace: 'Opponent-adjusted pace: the team''s possessions per game after adjusting for the tempo of its opponents.'
+  adj_pace: 'Opponent-adjusted pace: the team''s possessions per regulation game (48 minutes, overtime scaled out) after adjusting for the tempo of its opponents.'
   raw_def_rtg: 'Unadjusted defensive rating: points allowed per 100 possessions, with possessions estimated from the box score
     and averaged over both teams. Lower is better.'
   raw_off_rtg: 'Unadjusted offensive rating: points scored per 100 possessions. Possessions are estimated from the box score
     as FGA - OREB + TO + 0.44*FTA, averaged with the opponent''s estimate.'
-  raw_pace: 'Unadjusted pace: the team''s estimated possessions per game, with no adjustment for opponents.'
+  raw_pace: 'Unadjusted pace: the team''s estimated possessions per regulation game (48 minutes, overtime scaled out), with no adjustment for opponents.'
 wnba_team_ratings:
   adj_def_rtg_n: 'Sample size of adj_def_rtg: the box-score possessions the rating is computed over, summed over the team''s
     games and rounded.'
@@ -41366,11 +41366,11 @@ wnba_team_ratings:
     the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams);
     null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   adj_pace_n: 'Sample size of adj_pace: the games the pace is computed over (equal to games).'
-  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per game), among the season''s qualified
+  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season''s qualified
     teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier
     or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at
+  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season's qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   raw_def_rtg_n: 'Sample size of raw_def_rtg: the box-score possessions the rating is computed over, summed over the team''s
@@ -41393,11 +41393,11 @@ wnba_team_ratings:
     qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for
     a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   raw_pace_n: 'Sample size of raw_pace: the games the pace is computed over (equal to games).'
-  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per game), among the season''s qualified teams (at
+  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per regulation game), among the season''s qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least
+  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per regulation game), among the season's qualified teams (at least
     half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer
     than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   adj_def_rtg: 'Opponent-adjusted defensive rating: points allowed per 100 possessions after adjusting for the strength of opposing
@@ -45100,7 +45100,7 @@ load_mbb_ratings:
   adj_em_z: Within-season z-score of adj_em, computed as adj_em minus the season mean divided by the season standard deviation,
     so each season is centered at zero with unit spread.
   adj_tempo: Opponent-adjusted possessions per 40 minutes, solved by the same fixed point as the efficiency ratings under
-    the additive model that a game's pace is the two teams' tempos less the league baseline; it averages about 71 in 2025.
+    the additive model that a game's pace is the two teams' tempos less the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
 load_mbb_schedule:
   away_current_rank: Poll ranking ESPN listed for the away team at game time (unranked teams carry a sentinel value).
   away_linescores: Period-by-period scores for the away team as a delimited string from ESPN's schedule feed.
@@ -53486,7 +53486,7 @@ load_wbb_ratings:
   adj_em_z: Within-season z-score of adj_em, computed as adj_em minus the season mean divided by the season standard deviation
     over every team in the frame, so it is mean 0 and standard deviation 1 per season.
   adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies
-    applied to game possessions under the additive model poss = tempo_i + tempo_j minus the league baseline.
+    applied to game possessions under the additive model poss = tempo_i + tempo_j minus the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
 load_wbb_rosters:
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
@@ -86551,7 +86551,7 @@ nba_player_props:
   stat_fgm_exp: Expected made field goals if they play, on the same basis; null when the box logs carry none.
   stat_ftm_exp: Expected made free throws if they play, on the same basis; null when the box logs carry none.
   minutes_exp: 'Expected minutes: the player''s minutes for their current team over the summed minutes for that team of every player returned on it (minutes a player since traded away logged for it are left out), all before the as-of cut (a game sat counts as zero), x 240; a team''s rows sum to 240. The stat_*_exp lines assume the player plays; this does not.'
-  pace_proj: Projected game possessions from the two teams' adjusted paces; the league-norm pace stands in for a team with no ratings row yet.
+  pace_proj: Projected regulation possessions from the two teams' adjusted paces; the season's average pace stands in for a team with no ratings row yet.
   stat_pts_recent_exp: Expected points if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line.
   stat_reb_recent_exp: Expected rebounds if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line.
   stat_ast_recent_exp: Expected assists if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line.
@@ -86575,7 +86575,7 @@ wnba_player_props:
   stat_fgm_exp: Expected made field goals if they play, on the same basis; null when the box logs carry none.
   stat_ftm_exp: Expected made free throws if they play, on the same basis; null when the box logs carry none.
   minutes_exp: 'Expected minutes: the player''s minutes for their current team over the summed minutes for that team of every player returned on it (minutes a player since traded away logged for it are left out), all before the as-of cut (a game sat counts as zero), x 200; a team''s rows sum to 200. The stat_*_exp lines assume the player plays; this does not.'
-  pace_proj: Projected game possessions from the two teams' adjusted paces; the league-norm pace stands in for a team with no ratings row yet.
+  pace_proj: Projected regulation possessions from the two teams' adjusted paces; the season's average pace stands in for a team with no ratings row yet.
   stat_pts_recent_exp: Expected points if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture).
   stat_reb_recent_exp: Expected rebounds if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture).
   stat_ast_recent_exp: Expected assists if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture).
@@ -86648,8 +86648,8 @@ mbb_team_ratings:
   prior_games: 'The preseason prior''s weight in games (4 men, 3 women, fit by tools/fit_preseason_prior.py); 0 when the previous season is not released, and the blend then equals the raw rating. The five blend columns are in season assets built after 2026-11-13 (#1193); an asset published before then lacks them until the producer rebuilds it.'
   adj_em_z: 'Z-score of adj_em within the season: the team''s adjusted efficiency margin minus the season mean, divided by the
     season standard deviation.'
-  adj_tempo: Opponent-adjusted tempo for the team-season, the pace in estimated possessions per game after adjusting for opponents'
-    pace.
+  adj_tempo: Opponent-adjusted tempo for the team-season, in estimated possessions per 40 minutes (overtime scaled out)
+    after adjusting for opponents' pace.
 wbb_team_ratings:
   adj_o_blend: 'Adjusted offensive efficiency with the season sim''s preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season''s regressed rating as if it had played prior_games extra games at it.'
   adj_d_blend: 'Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better).'
@@ -86658,8 +86658,8 @@ wbb_team_ratings:
   prior_games: 'The preseason prior''s weight in games (4 men, 3 women, fit by tools/fit_preseason_prior.py); 0 when the previous season is not released, and the blend then equals the raw rating. The five blend columns are in season assets built after 2026-11-13 (#1193); an asset published before then lacks them until the producer rebuilds it.'
   adj_em_z: 'Z-score of adj_em within the season: the team''s adjusted efficiency margin minus the season mean, divided by the
     season''s standard deviation of adj_em.'
-  adj_tempo: Opponent-adjusted tempo (AdjTempo) for the team-season, estimated from possessions per game and adjusted for the
-    pace of its opponents.
+  adj_tempo: Opponent-adjusted tempo (AdjTempo) for the team-season, in estimated possessions per 40 minutes (overtime scaled out)
+    and adjusted for the pace of its opponents.
 wnba_current_impact_prior:
   player_id: 'WNBA stats person id.'
   prior_date: 'The date the prior is for: it reads only box lines of games dated before it (and within the window before it).'
@@ -94458,19 +94458,19 @@ mbb_predict_games:
     home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_o averaged with the opponent''s defense, times the expected possessions
-    (adj_tempo of the two teams multiplied, over the league average).'
+    (adj_tempo of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 wbb_predict_games:
   exp_margin: 'Predicted home margin in points: the home-minus-away adj_em gap times the league''s fitted scale, plus the
     home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_o averaged with the opponent''s defense, times the expected possessions
-    (adj_tempo of the two teams multiplied, over the league average).'
+    (adj_tempo of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 nba_predict_games:
   exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus
     the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected
-    possessions (adj_pace of the two teams multiplied, over the league average).'
+    possessions (adj_pace of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 strength_of_schedule:
   sos_rank: Rank of sos within the season, 1 = the hardest schedule (ties share the better rank).
   quality_wins: Quad 1 plus Quad 2 wins (quad1_w + quad2_w).
@@ -97784,11 +97784,11 @@ adjust_efficiency:
   raw_off_rtg: Unadjusted offensive rating for the team-season, in points scored per 100 possessions. Possessions are estimated
     as FGA - OREB + TO + 0.44 * FTA, averaged over both teams, with no opponent or home-court adjustment.
 adjust_pace:
-  adj_pace: Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under
-    the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed.
+  adj_pace: Opponent-adjusted pace for the team-season, in possessions per regulation game (overtime scaled out). It is solved by
+    fixed-point iteration under the additive model poss = pace_team + pace_opp - the season's mean pace, so each opponent's own adjusted pace is removed.
 adjust_tempo:
-  adj_tempo: Opponent-adjusted tempo in possessions per game for the team-season (overtime is not scaled out). It is solved iteratively from each game's
-    possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo.
+  adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from
+    each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean.
 advancement_opportunities:
   opp_type: 'Kind of advancement opportunity detected: "first_to_third" (runner on first when the batter singles), "second_to_home"
     (runner on second when the batter singles) or "tag_up" (runner on third on a field out or sac fly).'
@@ -100871,6 +100871,7 @@ pwhl_pbp:
   is_goal_twin: True on the duplicate shot row the feed emits alongside a goal row; twin shot rows count toward boxscore shots-on-goal
     totals, and dropping them gives a deduplicated event stream.
 raw_game_efficiency:
+  ot_periods: 'Overtimes the game went to: ESPN''s status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out.'
   def_rtg: 'Raw (unadjusted) defensive rating: the opponent''s points per 100 possessions in the game, computed as 100 * opponent
     points / poss; lower is better.'
   off_rtg: 'Raw (unadjusted) offensive rating: the team''s points scored per 100 possessions in the game, computed as 100 *
@@ -101518,7 +101519,7 @@ yahoo_cfb_team_season_stats_legacy:
 wnba_predict_games:
   exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the WNBA''s margin standard deviation.'
-  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the league average).'
+  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 efficiency:
   off_rating_adjusted_rk: 'Adjusted offensive rating minus the Division I average, in points per 100 possessions (e.g. 19.9). Not a rank: the rank is off_rating_adjusted_rk_rk.'
   off_rating_adjusted_rk_rk: 'National rank of the adjusted offensive rating (1 = best).'
