@@ -995,7 +995,7 @@ def _stat_player_record(html: str, season: str, stage_sn: int) -> Dict[str, Any]
         keys = _STAT_KEYS_BOARD if board else _STAT_KEYS
         if not pid or len(tds) != len(keys):
             raise _NotParsed("layout drift: stat-player row")
-        by_key = {k: td for k, td in zip(keys, tds) if k}
+        by_key = {k: td for k, td in zip(keys, tds, strict=True) if k}
         rec: Dict[str, Any] = {"name_zh": a.text(), "player_page_id": pid.group(1)}
         for key in _STAT_KEYS:  # the record keeps the original column order on either layout
             td = by_key[key]
@@ -1116,7 +1116,11 @@ def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict
                 raise _NotParsed("layout drift: season link")
             _check("player page id", lm.group(1), pid)
             season = lm.group(2)
-        c = {k: _data(td, attr, f"player {k}") for k, td in zip(_CAREER_KEYS_BOARD, tds) if k and k != "season"}
+        c = {
+            k: _data(td, attr, f"player {k}")
+            for k, td in zip(_CAREER_KEYS_BOARD, tds, strict=True)
+            if k and k != "season"
+        }
         row: Dict[str, Any] = {"season": season, "games": _int_text(c["games"]), "minutes": c["minutes"]}
         for k in ("points", "reb", "ast", "stl", "blk", "tov", "pf"):
             row[k] = _num_text(c[k])

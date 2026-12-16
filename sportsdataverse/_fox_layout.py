@@ -85,7 +85,7 @@ def frame(
         pdf = pd.DataFrame(rows, columns=list(columns) if columns and not rows else None)
         return pdf.astype({"rank_change": "Int64"}) if "rank_change" in pdf.columns else pdf
     if columns and not rows:
-        return pl.DataFrame(schema={c: pl.Utf8 for c in columns})
+        return pl.DataFrame(schema=dict.fromkeys(columns, pl.Utf8))
     return pl.DataFrame(rows, infer_schema_length=None, schema_overrides={"rank_change": pl.Int64})
 
 
