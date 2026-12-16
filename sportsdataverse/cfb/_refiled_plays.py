@@ -89,8 +89,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
       seconds. In the next quarter it takes the same drive, at the same clock or within 15 seconds of
       game time, or two plays that share their clocks. A down given back by a penalty and a second
       touchdown are plays of their own (``_Copies.both_real``).
-    * **A score again**: a field goal of the same distance, clock and score, or an overtime touchdown in
-      the same words at the same score (:func:`_same_scores`).
+    * **A score again**: a field goal of the same distance, clock and score, or a touchdown in the same
+      words at the same score (:func:`_same_scores`).
     * **A flagged play again** with its words corrected: the same foul on one down (:func:`_same_fouls`).
 
     Between two filings of one drive the first of these decides which stays:
@@ -196,18 +196,18 @@ def _own_drive(plays_df: pl.DataFrame) -> pl.Expr:
 
 
 def _same_scores(frame: pl.DataFrame) -> list[list[int]]:
-    """The rows of each field goal, and of each overtime touchdown, filed more than once.
+    """The rows of each field goal and touchdown filed more than once.
 
     A score moves the score, so two of one distance at one clock and one score are one kick, whatever
     the words, the spot or the drive id. Of 41,170 made field goals in the 2004-2026 releases 25 repeat
-    like this, and ESPN's kicking line counts every one of them once. Two overtime touchdowns in one
-    set of words at one score are one too (312812636, under drives 18 and 21). Their clock says
-    nothing: 332642247 files one at 15:00 and at 0:00.
+    like this, and ESPN's kicking line counts every one of them once. Two touchdowns in one set of
+    words at one score are one too (312812636, under drives 18 and 21). Their clock says nothing:
+    332642247 files one at 15:00 and at 0:00.
     """
     scored = frame.drop_nulls(["home", "away"]).filter(pl.col("home") + pl.col("away") > 0)
     scored = scored.with_columns(long=pl.col("text").str.extract(r"(?i)(\d+)[ -]ya?r?ds?\b"))
     kicks = scored.filter((pl.col("type") == "Field Goal Good") & pl.col("long").is_not_null())
-    touchdowns = scored.filter((pl.col("period") >= 5) & pl.col("touchdown"))
+    touchdowns = scored.filter(pl.col("touchdown"))
     found = [
         kicks.group_by("period", "clock", "home", "away", "long", maintain_order=True).agg("i"),
         touchdowns.group_by("period", "home", "away", "text", maintain_order=True).agg("i"),
@@ -338,9 +338,9 @@ def _links(pairs: pl.DataFrame) -> list[_Link]:
 def _next_quarter_links(pairs: pl.DataFrame) -> list[_Link]:
     """Single plays filed in two quarters: the same words at the same clock, or across the break.
 
-    Under another drive id it takes two plays that share their clocks. One alone is chance: the same
-    first down at 4:00 of two quarters (401551769), or the last play of a half and the first of the
-    next (401426343).
+    Under another drive id the clocks must be the same: the last play of a half and the first of the
+    next are two plays (401426343). So are two that each follow on from their own drive, like the first
+    down at 4:00 of two quarters in 401551769 (:meth:`_Copies.two_stretches`).
     """
     twins = pairs.filter(
         ~pl.col("same_period")
@@ -350,8 +350,7 @@ def _next_quarter_links(pairs: pl.DataFrame) -> list[_Link]:
         & ~pl.col("real")
         & (pl.col("same_clock") | (pl.col("gap") <= _NEAR))
     )
-    at_one_clock = pl.col("same_clock").sum().over("period", "period_b")
-    twins = twins.filter(pl.col("same_drive") | (pl.col("same_clock") & (at_one_clock >= 2)))
+    twins = twins.filter(pl.col("same_drive") | pl.col("same_clock"))
     by_quarters = defaultdict(list)
     for a, b, period, period_b in twins.select("i", "i_b", "period", "period_b").iter_rows():
         if period < period_b:
@@ -869,5 +868,8 @@ def _same_event(row: dict, other: dict, kind: str, whole: bool) -> bool:
     same_kick = row["kick"] and row["team"] == other["team"]
     if kind == "clockless":
         return not other["blank"] and (same_text or (same_kick and row["gain"] == other["gain"]))
+    # overtimes share a period and a clock, so only the score tells one try from the next
+    if row["kick"] and row["period"] >= 5 and (row["home"], row["away"]) != (other["home"], other["away"]):
+        return False
     near = abs(row["time"] - other["time"]) <= _NEAR
     return near and (same_text or (same_kick and whole))

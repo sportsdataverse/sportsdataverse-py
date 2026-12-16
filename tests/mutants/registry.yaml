@@ -15788,8 +15788,8 @@
   group: cfb-refiled-plays
   finding: lane-C-pr3-r3
   file: sportsdataverse/cfb/_refiled_plays.py
-  snippet: '(pl.col("period") >= 5) & pl.col("touchdown")'
-  mutant: '(pl.col("period") >= 99) & pl.col("touchdown")'
+  snippet: 'touchdowns = scored.filter(pl.col("touchdown"))'
+  mutant: 'touchdowns = scored.filter(pl.col("touchdown") & (pl.col("period") >= 99))'
   test: tests/cfb/test_cfb_refiled_plays.py -k an_overtime_touchdown_is_filed_once
   expected: kill
   note: >-

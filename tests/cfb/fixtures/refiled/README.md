@@ -8,7 +8,7 @@
 
 # Plays ESPN files twice
 
-56 ESPN college-football summaries for `tests/cfb/test_cfb_refiled_plays.py`, real captures from
+58 ESPN college-football summaries for `tests/cfb/test_cfb_refiled_plays.py`, real captures from
 `cfbfastR-cfb-raw` `f52206ed6f`, trimmed as `../README.md` describes (`boxscore`, `drives`, `gameInfo`,
 `header`, `pickcenter`, `scoringPlays`; ESPN's values untouched). They sit here and not one folder up
 because `test_cfb_whole_game_oracle.py` reads every capture there, and these feeds are out of order by
@@ -18,6 +18,7 @@ design. The test docstrings say what each game shows.
 |---|---|---|---|
 | 252452117 | 2005 | Indiana Hoosiers @ Central Michigan Chippewas | 4 |
 | 252530142 | 2005 | New Mexico Lobos @ Missouri Tigers | 4 |
+| 252812084 | 2005 | Akron Zips @ Buffalo Bulls | 4 |
 | 260020057 | 2005 | Iowa Hawkeyes @ Florida Gators | 4 |
 | 262430066 | 2006 | Toledo Rockets @ Iowa State Cyclones | 5 |
 | 262862116 | 2006 | Pittsburgh Panthers @ UCF Knights | 4 |
@@ -28,6 +29,7 @@ design. The test docstrings say what each game shows.
 | 282920096 | 2008 | Arkansas Razorbacks @ Kentucky Wildcats | 4 |
 | 292550142 | 2009 | Bowling Green Falcons @ Missouri Tigers | 4 |
 | 292552623 | 2009 | Tennessee-Martin Skyhawks @ Missouri State Bears | 4 |
+| 292970030 | 2009 | Oregon State Beavers @ USC Trojans | 4 |
 | 302750166 | 2010 | Boise State Broncos @ New Mexico State Aggies | 4 |
 | 302890150 | 2010 | Miami Hurricanes @ Duke Blue Devils | 4 |
 | 312600158 | 2011 | Washington Huskies @ Nebraska Cornhuskers | 4 |

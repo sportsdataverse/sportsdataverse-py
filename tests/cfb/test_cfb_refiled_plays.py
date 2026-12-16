@@ -532,6 +532,25 @@ def test_a_timeout_and_a_try_of_another_overtime_stay():
     assert kept.filter(pl.col("text").str.contains("Two-point conversion attempt, Bret Meyer rush GOOD")).height == 1
 
 
+def test_the_tries_of_two_overtimes_both_stay():
+    """262430066: the tries at 23-30 and 30-30 were dropped for those at 37-37 and 37-30, 15:00 like every row."""
+    kept = drop_refiled_plays(_plays_in(262430066)).filter(pl.col("period.number") == 5)
+    for kicker in ("Bret Culbertson", "Alex Steigerwald"):
+        assert kept.filter(pl.col("text") == f"{kicker} extra point GOOD.").height == 2
+
+
+def test_a_touchdown_before_overtime_is_filed_once():
+    """292970030 (Oregon State-USC 2009): one touchdown on 2nd and goal at the 7 and on 1st and goal at the 3."""
+    catch = pl.col("text") == "Sean Canfield pass complete to James Rodgers for 7 yards for a TOUCHDOWN."
+    assert drop_refiled_plays(_plays_in(292970030)).filter(catch).height == 1
+
+
+def test_one_play_at_one_clock_of_two_quarters_is_filed_once():
+    """252812084 (Akron-Buffalo 2005): Willy's first-down run at 14:36 of the 3rd quarter, and of the 2nd."""
+    run = (pl.col("text") == "Drew Willy rush for 1 yard to the Buff 21.") & (pl.col("clock.displayValue") == "14:36")
+    assert drop_refiled_plays(_plays_in(252812084)).filter(run)["period.number"].to_list() == [3]
+
+
 def test_a_pass_fourteen_seconds_off_and_a_row_without_its_passer_are_copies():
     """401287938 (Oklahoma-Baylor 2021): one pass at 0:52 and 0:38, and another whose copy names no passer."""
     gone = _dropped(401287938)
