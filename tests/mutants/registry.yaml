@@ -16034,6 +16034,16 @@
   expected: kill
   note: >-
     A wiped-out punt ESPN typed Penalty starts at its line of scrimmage.
+- id: nfl-no-play-run-again
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'EPA=pl.when(run_again).then(0.0)'
+  mutant: 'EPA=pl.when(run_again).then(pl.col("EPA"))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out try or kickoff is run again, so it gains nothing.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice

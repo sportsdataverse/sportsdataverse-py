@@ -192,6 +192,26 @@ def test_a_wiped_out_kicks_length_gains_no_first_down():
     assert short["first_down_penalty"] is False and long["first_down_penalty"] is True
 
 
+@pytest.mark.parametrize(
+    ("text", "espn_type"),
+    [
+        # 2510090141496, 4008745373031 and 4005542622402
+        (
+            "J.Elliott extra point is GOOD. PENALTY on PHI-X.Yz, Offensive Holding, 10 yards - No Play.",
+            "Extra Point Good",
+        ),
+        ("(Kick formation) PENALTY on PHI-X.Yz, Delay of Game, 5 yards, enforced at NYJ 15 - No Play.", "Penalty"),
+        (
+            "J.Elliott kicks 65 yards from PHI 35 to NYJ 0. PENALTY on PHI, Offside on Free Kick, 5 yards - No Play.",
+            "Kickoff",
+        ),
+    ],
+)
+def test_a_wiped_out_try_or_kickoff_gains_nothing(text, espn_type):
+    row = _wiped(text, espn_type, start={"down": 0, "distance": 0})
+    assert row["type.text"] == "Penalty" and row["EPA"] == 0 and row["EPA_penalty"] == 0
+
+
 def test_a_safety_the_foul_took_back_is_no_safety():
     """401872944609: "SAFETY NULLIFIED by Penalty ... - No Play", typed "Safety", with no score."""
     row = _wiped(
