@@ -270,18 +270,19 @@ def _order_series(rows: list[dict[str, Any]], home: str, away: str, final: tuple
     rebuilt, posted = _rebuilt_score(rows, home, away), _posted_score(rows, home, away)
     source = _p6_source(rows, rebuilt, final)
     score = rebuilt if source == "rebuilt" else posted
+    shown: list[tuple[int | None, int | None]] = [(None, None)] * len(rows)
+    flag: list[bool | None] = [None] * len(rows)
     if any(r["shot_value"] is not None for r in rows):
+        shown = list(rebuilt)
         flag = [rb != po for rb, po in zip(rebuilt, posted, strict=True)]
-    else:
-        rebuilt, flag = [(None, None)] * len(rows), [None] * len(rows)
     return [
         pl.Series("game_play_number", range(1, len(rows) + 1), dtype=pl.Int64),
         pl.Series("order_repair", [r.get("order_repair") for r in rows], dtype=pl.Utf8),
         pl.Series("home_running_score", [s[0] for s in score], dtype=pl.Int64),
         pl.Series("away_running_score", [s[1] for s in score], dtype=pl.Int64),
         pl.Series("score_source", [source] * len(rows), dtype=pl.Utf8),
-        pl.Series("home_score_rebuilt", [s[0] for s in rebuilt], dtype=pl.Int64),
-        pl.Series("away_score_rebuilt", [s[1] for s in rebuilt], dtype=pl.Int64),
+        pl.Series("home_score_rebuilt", [s[0] for s in shown], dtype=pl.Int64),
+        pl.Series("away_score_rebuilt", [s[1] for s in shown], dtype=pl.Int64),
         pl.Series("score_rebuilt_flag", flag, dtype=pl.Boolean),
     ]
 

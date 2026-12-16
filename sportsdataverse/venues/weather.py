@@ -546,8 +546,11 @@ def _era5_row(cell: tuple[int, int, float, float], when: dt.datetime, distance_k
     temp_c = None if t is None else t - 273.15
     dew_c = None if d is None else d - 273.15
     u, w = v["10m_u_component_of_wind"], v["10m_v_component_of_wind"]
-    speed = None if u is None or w is None else math.hypot(u, w)
-    direction = None if speed is None else (0.0 if speed == 0 else math.degrees(math.atan2(-u, -w)) % 360.0)
+    speed: float | None = None
+    direction: float | None = None
+    if u is not None and w is not None:
+        speed = math.hypot(u, w)
+        direction = 0.0 if speed == 0 else math.degrees(math.atan2(-u, -w)) % 360.0
     gust, precip = v["instantaneous_10m_wind_gust"], v["total_precipitation"]
     return {
         "station": None,
