@@ -9995,6 +9995,7 @@
   "load_ncaa_whockey_group_seasons": "ncaa",
   "load_ncaa_whockey_groups": "ncaa",
   "load_ncaa_whockey_team_group_seasons": "ncaa",
+  "load_nhl_depth_charts": "other",
   "load_nhl_game_info": "other",
   "load_nhl_game_rosters": "other",
   "load_nhl_goalie_boxscores": "other",
@@ -10019,10 +10020,10 @@
   "load_nhl_shootout": "other",
   "load_nhl_shots_by_period": "other",
   "load_nhl_skater_boxscores": "other",
-  "load_nhl_team_aliases": "other",
+  "load_nhl_team_aliases": "other-2",
   "load_nhl_team_boxscore": "other",
   "load_nhl_team_boxscores": "other",
-  "load_nhl_team_group_seasons": "other",
+  "load_nhl_team_group_seasons": "other-2",
   "load_nhl_three_stars": "other"
  },
  "/docs/nhl/reference/nhl_api_web": {

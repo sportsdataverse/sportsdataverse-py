@@ -43947,7 +43947,7 @@ load_nba_depth_charts:
   athlete_id: ESPN athlete id of the listed player.
   athlete_display_name: Player's full name as ESPN displays it.
   athlete_short_name: Player's abbreviated name as ESPN displays it (e.g. 'O. Okongwu').
-  espn_timestamp: ESPN's last-updated time of the team's depth chart at the snapshot, ISO 8601 UTC text.
+  espn_timestamp: ESPN's payload timestamp at capture, ISO 8601 UTC text; the time ESPN served the chart, not when the chart was last edited.
 load_nba_draft:
   college_abbreviation: Abbreviation of the drafted player's college taken from the pick's nested college block; the ESPN
     NBA draft feed omits that block entirely, so this and the other college columns are null throughout.
@@ -50965,6 +50965,25 @@ load_nfl_weekly_rosters:
   weight: Player's listed weight in pounds.
   yahoo_id: Yahoo Sports player identifier for cross-system joins.
   years_exp: Number of accrued NFL seasons of experience for the player.
+load_nhl_depth_charts:
+  as_of_date: Date of the daily snapshot the row belongs to; one ESPN depth chart per team per as_of_date, so filter to one date (the latest is the current chart).
+  league: League slug of the source ESPN depth chart, always 'nhl'.
+  season: ESPN season, the ENDING year (2027 = 2026-27).
+  season_type: ESPN season type at the snapshot (1 preseason, 2 regular season, 3 postseason, 4 offseason).
+  team_id: "ESPN team id (Int64, e.g. 1 for the Boston Bruins), not the NHL's own team id, which the load_nhl_* box score and roster loaders carry (there 1 is the New Jersey Devils). To map them, cast team_id to String and join load_nhl_team_aliases rows with source 'nhl' whose valid_from / valid_to cover the season; source_id is the NHL id."
+  team_display_name: Full team name as ESPN displays it (e.g. 'Boston Bruins').
+  team_abbreviation: ESPN team abbreviation (e.g. 'BOS').
+  group_id: ESPN depth-chart group id; NHL teams publish three, 1 Default (the lineup), 91 Power Play and 92 Penalty Kill.
+  group_name: Name of the ESPN depth-chart group, 'Default', 'Power Play' or 'Penalty Kill'.
+  position_slot: Lower-case position key of the slot within its group (c, lw, rw, ld, rd, g in Default; c, lw, rw, ld, rd on the Power Play; c, lw, rw, d on the Penalty Kill).
+  position_id: ESPN position id of the slot (1 C, 2 LW, 3 RW, 4 D, 5 G, 13 LD, 14 RD).
+  position_abbreviation: Upper-case position abbreviation of the slot (C, LW, RW, LD, RD, D, G).
+  position_name: Full position name of the slot (e.g. 'Center', 'Left Defense', 'Goaltender').
+  depth_rank: Order of the athlete within the slot, 1 = first on ESPN's chart. In the g slot that is ESPN's first-listed goalie, not a confirmed starter for a game.
+  athlete_id: ESPN athlete id of the listed player (e.g. 3899949 for Pavel Zacha), not the NHL player_id of the load_nhl_* box score and roster loaders (8478401 for Pavel Zacha).
+  athlete_display_name: Player's full name as ESPN displays it.
+  athlete_short_name: Player's abbreviated name as ESPN displays it (e.g. 'P. Zacha').
+  espn_timestamp: ESPN's payload timestamp at capture, ISO 8601 UTC text; the time ESPN served the chart, not when the chart was last edited.
 load_nhl_games:
   linescore: Logical flag indicating whether linescore data (period-by-period scoring breakdown) is available for this game
     in the NHL games loader output.
