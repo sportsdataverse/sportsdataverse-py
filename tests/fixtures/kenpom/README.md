@@ -33,8 +33,9 @@ and stored as the wrapper's raw HTML string. Same rule as above: each page is cu
 excerpt -- `<script>`/`<style>` removed and every table body capped at 3 rows (40 for `conference`, `efficiency`, `foul_trouble`, `four_factors`, `point_distribution`, whose
 header re-renders every ~40 rows; `team` keeps its scripts, which carry its depth chart) -- and
 the trim was kept only where the endpoint's parser returns exactly the columns it returns on the
-full page. Cloudflare's obfuscated account e-mail (`data-cfemail`, reversible) is replaced with
-`REDACTED` in every page (2026-12-15); no other account detail is kept.
+full page. The logged-in bar is blanked in every page (2026-12-15): `REDACTED` replaces Cloudflare's
+obfuscated account e-mail (`data-cfemail`, reversible), the favorite team and the subscription's expiry
+date. `tests/test_fixture_privacy.py` fails on a page whose bar is not blanked this way.
 
 | file | URL |
 |---|---|
@@ -96,4 +97,4 @@ these replies changed shape, so they were re-captured the same way. `efficiency`
 
 | file | source | notes |
 |---|---|---|
-| `subscription_lapsed_notice.html` | **Not a byte capture.** Built by hand from the page `kenpom.com/winprob.php?g=3577&y=2025` (and every other member page) served on 2026-12-15 to a logged-in account whose subscription had expired on 2026-12-13: HTTP 200, 23-34 KB, no `<title>` text, no data table, no `password` input. The raw page was not kept (it carried account details) | Keeps only the parts seen on that page: the `logged-in` bar with `( expired 12/13/26 )` (e-mail as `REDACTED`, favorite team dropped), the notice sentences "The page you are requesting is available to active subscribers only." and the renewal offer, and the `form-area` / `payment-form` / `card-element` / `card-errors` / `submit-button` ids of the renewal form. `get_html` must raise `AssetFetchError` on it (`KENPOM.lapsed_marker`) instead of letting it parse to `{}`. |
+| `subscription_lapsed_notice.html` | **Not a byte capture.** Built by hand from the page `kenpom.com/winprob.php?g=3577&y=2025` (and every other member page) served on 2026-12-15 to a logged-in account whose subscription had expired: HTTP 200, 23-34 KB, no `<title>` text, no data table, no `password` input. The raw page was not kept (it carried account details) | Keeps only the parts seen on that page: the `logged-in` bar (e-mail, favorite team and expiry date as `REDACTED`), the notice sentences "The page you are requesting is available to active subscribers only." and the renewal offer, and the `form-area` / `payment-form` / `card-element` / `card-errors` / `submit-button` ids of the renewal form. `get_html` must raise `AssetFetchError` on it (`KENPOM.lapsed_marker`) instead of letting it parse to `{}`. |

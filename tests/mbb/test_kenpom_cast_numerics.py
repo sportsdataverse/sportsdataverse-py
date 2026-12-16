@@ -84,6 +84,23 @@ def test_two_pages_stack_with_one_jersey_dtype(stem: str, cell: str, table: str,
     assert {"2", "00"} <= set(jerseys) and not [j for j in jerseys if "." in j]
 
 
+@pytest.mark.parametrize(
+    ("served", "text"),
+    [('"2"', "2"), ('"00"', "00"), ("2", "2"), ("null", None)],
+    ids=["as_served", "double_zero", "unquoted", "missing"],
+)
+def test_depth_chart_number_is_text(served: str, text: str | None) -> None:
+    """``number`` is the depth chart's jersey: the same rule as ``jersey``, so it joins the roster's column."""
+    raw = _page("team")
+    cell = '"Number":"2"'
+    assert cell in raw  # the page repeats the array; the parser reads the first one
+    before = kenpom_runtime.parse_kenpom_page(raw)["depth_chart"]
+    frame = kenpom_runtime.parse_kenpom_page(raw.replace(cell, f'"Number":{served}', 1))["depth_chart"]
+    assert frame.schema["number"] == pl.Utf8 and frame.schema == before.schema
+    assert frame.filter(pl.col("name") == "Cooper Flagg")["number"].to_list() == [text]
+    assert frame["number"].to_list().count("55") == 1 and frame.drop("number").equals(before.drop("number"))
+
+
 @pytest.mark.parametrize("path", sorted(FIXTURES.glob("*.json")), ids=lambda p: p.stem)
 def test_committed_pages_parse_the_same_with_the_zero_padded_guard(path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Reach: no committed KenPom page has a zero-padded text cell, so ``_cast_numerics``' guard changes none of

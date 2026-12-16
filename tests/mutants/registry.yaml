@@ -5061,8 +5061,8 @@
   group: provider-casts
   finding: A-M18
   file: sportsdataverse/mbb/kenpom_runtime.py
-  snippet: 'if frame.schema[col] != pl.Utf8 or col == "jersey" or _zero_padded(frame[col]):'
-  mutant: 'if frame.schema[col] != pl.Utf8 or col == "jersey":'
+  snippet: 'if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS or _zero_padded(frame[col]):'
+  mutant: 'if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS:'
   test: tests/mbb/test_kenpom_cast_numerics.py -k cast_numerics_jersey_00
   expected: kill
   note: KenPom's _cast_numerics cast any all-digit text column to Int64 ("00" -> 0)
@@ -5071,11 +5071,31 @@
   group: provider-casts
   finding: A-M18
   file: sportsdataverse/mbb/kenpom_runtime.py
-  snippet: 'if frame.schema[col] != pl.Utf8 or col == "jersey" or _zero_padded(frame[col]):'
+  snippet: 'if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS or _zero_padded(frame[col]):'
   mutant: 'if frame.schema[col] != pl.Utf8 or _zero_padded(frame[col]):'
   test: tests/mbb/test_kenpom_cast_numerics.py -k "unedited_pages_jersey"
   expected: kill
   note: R48b-7, a jersey column read as text was cast back to Int64 by _cast_numerics
+
+- id: kenpom-depth-chart-number-is-a-jersey
+  group: provider-casts
+  finding: ACC-2026-0336
+  file: sportsdataverse/mbb/kenpom_runtime.py
+  snippet: '_JERSEY_COLUMNS = ("jersey", "number")'
+  mutant: '_JERSEY_COLUMNS = ("jersey",)'
+  test: tests/mbb/test_kenpom_cast_numerics.py -k "depth_chart_number"
+  expected: kill
+  note: the depth chart's number is a jersey; _cast_numerics made it Int64, unlike the roster's jersey
+
+- id: kenpom-winprob-dtypes-are-fixed
+  group: provider-casts
+  finding: ACC-2026-0336
+  file: sportsdataverse/mbb/kenpom_runtime.py
+  snippet: 'tidied = {k: _wp_typed(v) for k, v in tidied.items()}'
+  mutant: 'tidied = {k: _cast_numerics(v) for k, v in tidied.items()}'
+  test: tests/mbb/test_kenpom.py -k "dtypes_do_not_depend"
+  expected: kill
+  note: typed by each game's values, an empty runs was all text and a '0.0000' min_wp an integer
 
 - id: kenpom-jersey-text-every-page
   group: provider-casts

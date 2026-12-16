@@ -11,12 +11,14 @@ kept failing for its whole 30-minute life.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import List
 
 import polars as pl
 import pytest
 import requests
+import yaml
 
 from sportsdataverse import _subscription_http as sh
 from sportsdataverse.errors import AssetFetchError
@@ -144,6 +146,67 @@ def test_win_probability_parses_the_embedded_script() -> None:
         assert frame.schema["game_id"] == pl.Int64 and frame["game_id"].unique().to_list() == [3577]
 
 
+_POLARS_OF = {"integer": pl.Int64, "double": pl.Float64, "character": pl.Utf8}
+
+
+def _returns_schema(short: str) -> dict:
+    """The committed returns schema of one KenPom wrapper as ``{table: {column: polars dtype}}``."""
+    path = Path(__file__).resolve().parents[2] / "tools/codegen/schemas/native/kenpom" / f"{short}.yaml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return {f["section"]: {c["name"]: _POLARS_OF[c["type"]] for c in f["columns"]} for f in doc["frames"]}
+
+
+def _edited(*pairs: tuple) -> str:
+    """The captured page with each ``(pattern, replacement)`` applied exactly once."""
+    page = _WINPROB
+    for pattern, new in pairs:
+        page, n = re.subn(pattern, lambda _m, new=new: new, page, count=1, flags=re.DOTALL)
+        assert n == 1, pattern
+    return page
+
+
+_NO_RUNS = (r"var runs=\[.*?\];", "var runs=[];")
+
+
+@pytest.mark.parametrize(
+    "edits",
+    [(), (_NO_RUNS,), ((r"minWP:'0\.0426'", "minWP:'0.0000'"),), ((r"rank1:'8'", "rank1:'NR'"),)],
+    ids=["as_captured", "no_runs", "integral_min_wp", "unranked"],
+)
+def test_win_probability_dtypes_do_not_depend_on_the_game(edits: tuple) -> None:
+    """Each game was typed by its own values: an empty ``runs`` came back all text, a '0.0000' min_wp Int64."""
+    wp = kenpom_runtime.parse_kenpom_win_probability(_edited(*edits))
+    assert {name: dict(frame.schema) for name, frame in wp.items()} == _returns_schema("win_probability")
+    as_captured = kenpom_runtime.parse_kenpom_win_probability(_WINPROB)
+    for name, frame in wp.items():  # so a season of games stacks, and a game's frames join
+        assert pl.concat([as_captured[name], frame]).height == as_captured[name].height + frame.height
+    joined = wp["runs"].join(wp["game_data"], on=["game_id", "year"], how="left")
+    assert joined.height == (0 if _NO_RUNS in edits else 5)
+
+
+def test_win_probability_reads_js_null_and_double_quoted_strings() -> None:
+    page = _edited(
+        (r"venue:'Foster Pavilion'", 'venue:"St. John\'s \\"Main\\" Arena, North"'),
+        (r"city:'Waco, TX'", "city:null"),
+        (r"gameTime:'4:00 PM'", "gameTime:'null'"),
+        (r"favchg:'7'", "favchg:null"),
+    )
+    game = kenpom_runtime.parse_kenpom_win_probability(page)["game_data"].row(0, named=True)
+    assert game["venue"] == 'St. John\'s "Main" Arena, North'  # was cut at the first space
+    assert game["city"] is None and game["favchg"] is None  # was the text "null"
+    assert game["game_time"] == "null"  # a quoted string stays text
+    assert (game["team1"], game["team1score"]) == ("Kansas", 70)
+
+
+def test_team_returns_schema_keeps_its_text_columns() -> None:
+    """The fixture's 8-row trim leaves these columns without a value, so a schema read off it said ``double``;
+    the full page has "113.4 43" (value and rank) in the scouting report."""
+    schema = _returns_schema("team")
+    assert schema["report_table"]["offense"] == schema["report_table"]["defense"] == pl.Utf8
+    assert schema["schedule_table"]["10"] == pl.Utf8
+    assert schema["depth_chart"]["number"] == pl.Utf8
+
+
 def test_win_probability_without_the_script_is_empty() -> None:
     assert kenpom_runtime.parse_kenpom_win_probability(_MEMBER_PAGE) == {}
     assert kenpom_runtime.parse_kenpom_page(_WINPROB) == {}  # why the generic parser could not serve this page
@@ -169,7 +232,5 @@ def test_lapsed_notice_raises_and_names_the_renewal(monkeypatch, logins) -> None
 
 
 def test_member_page_is_not_mistaken_for_lapsed() -> None:
-    import re
-
     assert not re.search(kenpom_runtime.KENPOM.lapsed_marker, _MEMBER_PAGE)
     assert not re.search(kenpom_runtime.KENPOM.lapsed_marker, _WINPROB)

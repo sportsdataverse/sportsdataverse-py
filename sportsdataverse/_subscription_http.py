@@ -448,8 +448,11 @@ def get_html(
         ValueError: The site answered 400 / 422 -- the request is wrong.
         AssetFetchError: Any other non-2xx or a connection failure after retries, or
             an empty 200 -- its error page is not data. Also a 200 that is the login page or
-            the free-tier teaser (the session expired, was replaced, or the subscription
-            lapsed): the cached session is dropped, so the next call logs in again.
+            the free-tier teaser (the session expired, was replaced, or, on a site with a free
+            tier, the subscription lapsed): the cached session is dropped, so the next call logs
+            in again. Also a 200 that matches ``site.lapsed_marker`` (the account is logged in but
+            its subscription has lapsed): the session is kept, because a fresh login gets the same
+            notice; renew the subscription or use another account.
 
     Example:
         One page, explicit proxy::
