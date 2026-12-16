@@ -87,7 +87,7 @@ Box score advanced v2.
 | `oreb_pct` | Float64 | Percentage of available offensive rebounds grabbed while on the floor. |
 | `dreb_pct` | Float64 | Percentage of available defensive rebounds grabbed while on the floor. |
 | `reb_pct` | Float64 | Percentage of all available rebounds grabbed while on the floor. |
-| `e_tm_tov_pct` | Float64 |  |
+| `e_tm_tov_pct` | Float64 | Estimated team turnover percentage, the share of possessions that end in a turnover. Values appear on a 0-100 scale (e.g., 11.765). |
 | `tm_tov_pct` | Float64 | Turnovers committed per 100 possessions. |
 | `efg_pct` | Float64 | Effective field goal percentage: (FGM + 0.5 * FG3M) / FGA. |
 | `ts_pct` | Float64 |  |
@@ -1088,15 +1088,15 @@ Box score summary v2.
 | `team_abbreviation` | String |  |
 | `team_city` | String |  |
 | `pts_paint` | Int64 | Points scored in the paint. |
-| `pts_2_nd_chance` | Int64 |  |
-| `pts_fb` | Int64 |  |
+| `pts_2_nd_chance` | Int64 | Second-chance points the team scored, i.e., points on possessions extended by an offensive rebound. |
+| `pts_fb` | Int64 | Fast-break points the team scored. |
 | `largest_lead` | Int64 |  |
 | `lead_changes` | Int64 |  |
 | `times_tied` | Int64 |  |
 | `team_turnovers` | Int64 |  |
 | `total_turnovers` | Int64 |  |
 | `team_rebounds` | Int64 | Team rebounds (rebounds credited to the team rather than a player). |
-| `pts_off_to` | Int64 |  |
+| `pts_off_to` | Int64 | Points the team scored off the opponent's turnovers. |
 
 **Officials**
 
@@ -1249,11 +1249,11 @@ Box score summary v3.
 | `attendance` | Int64 |  |
 | `sellout` | Int64 |  |
 | `series_game_number` | String |  |
-| `game_label` | String |  |
+| `game_label` | String | Label the stats API gives the game, such as a playoff round or special-event name; an empty string when the game has no label. |
 | `game_sub_label` | String |  |
 | `series_text` | String |  |
 | `if_necessary` | Boolean |  |
-| `is_neutral` | Boolean |  |
+| `is_neutral` | Boolean | True when the game is played at a neutral site rather than the home team's arena, otherwise false. |
 | `video_available_flag` | Int64 |  |
 | `pt_available` | Int64 |  |
 | `pt_xyz_available` | Int64 |  |
@@ -1297,11 +1297,11 @@ Box score summary v3.
 | `attendance` | Int64 |  |
 | `sellout` | Int64 |  |
 | `series_game_number` | String |  |
-| `game_label` | String |  |
+| `game_label` | String | Label the stats API gives the game, such as a playoff round or special-event name; an empty string when the game has no label. |
 | `game_sub_label` | String |  |
 | `series_text` | String |  |
 | `if_necessary` | Boolean |  |
-| `is_neutral` | Boolean |  |
+| `is_neutral` | Boolean | True when the game is played at a neutral site rather than the home team's arena, otherwise false. |
 | `video_available_flag` | Int64 |  |
 | `pt_available` | Int64 |  |
 | `pt_xyz_available` | Int64 |  |

@@ -7,7 +7,7 @@ description: "How sportsdataverse-py generates one ESPN wrapper per endpoint for
 
 # ESPN cross-league architecture
 
-`sportsdataverse-py` wraps **127 short names across 42 leagues** of ESPN endpoints
+`sportsdataverse-py` wraps **129 short names across 42 leagues** of ESPN endpoints
 (NBA, MBB, WNBA, WBB, CFB, NFL, MLB, NHL, plus college hockey, baseball and softball,
 spring football, soccer, cricket and international basketball — *NHL also has its own modern
 api-web.nhle.com path; see the [NHL section](../nhl/index.md)*) from a
@@ -30,12 +30,12 @@ https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{a
 
 | API surface | Base | Wrappers per league |
 |---|---|---|
-| Site v2 | `site.api.espn.com/apis/site/v2/...` | 23 |
+| Site v2 | `site.api.espn.com/apis/site/v2/...` | 22 |
 | Site v2 alt | `site.api.espn.com/apis/v2/...` | 1 (standings) |
-| Web v3 | `site.web.api.espn.com/apis/common/v3/...` | 5 (athlete deep dives + leaders) |
-| Core v2 | `sports.core.api.espn.com/v2/...` | 82 |
+| Web v3 | `site.web.api.espn.com/apis/common/v3/...` | 6 (athlete deep dives + leaders) |
+| Core v2 | `sports.core.api.espn.com/v2/...` | 84 |
 | FITT v3 | `site.web.api.espn.com/apis/fitt/v3/...` | 1 (`fpi`) |
-| **Total universal** | | **112** wrappers per league |
+| **Total universal** | | **114** wrappers per league |
 | NCAA-only extras | (6 wrappers — rankings + recruiting) | enabled for `mbb`, `wbb`, `cfb`, `mch`, `wch`, `college_baseball`, `college_softball` |
 | Football-only extras | (2 wrappers — QBR) | enabled for `nfl`, `cfb` |
 | MLB-only extras | (1 wrapper — `athlete_hotzones`) | enabled for `mlb` |
@@ -171,19 +171,19 @@ vocabulary, applied to **every** league:
 
 ## Per-league function counts
 
-127 ESPN short names, expanded across the 42 leagues. The eight major leagues,
+129 ESPN short names, expanded across the 42 leagues. The eight major leagues,
 as `generate._espn_league_views` resolves them today:
 
 | League | `espn_*` wrappers |
 |---|---:|
-| CFB  | 125 |
-| MBB  | 122 |
-| WBB  | 121 |
-| NFL  | 118 |
-| MLB  | 117 |
-| NBA  | 116 |
-| WNBA | 115 |
-| NHL  | 113 |
+| CFB  | 127 |
+| MBB  | 124 |
+| WBB  | 123 |
+| NFL  | 120 |
+| MLB  | 119 |
+| NBA  | 118 |
+| WNBA | 117 |
+| NHL  | 115 |
 
 Counts move whenever an endpoint YAML gains or loses a league, so treat the table
 as a snapshot and the per-league **Data sources** table on each league page as the

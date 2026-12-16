@@ -1,0 +1,173 @@
+{
+ "sectionList": [
+  {
+   "modules": [
+    {
+     "type": "six-pack",
+     "model": {
+      "title": "MATCHUP ODDS",
+      "odds": {
+       "columnHeaders": [
+        "SPREAD",
+        "TO WIN",
+        "TOTAL"
+       ],
+       "rows": [
+        {
+         "text": "BOS",
+         "fullText": "Boston Celtics",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/nba/team-logos/Celtics.vresize.200.200.medium.0.png",
+          "altUrl": "https://b.fssta.com/uploads/application/nba/team-logos/Celtics.vresize.200.200.medium.0.png",
+          "type": "image-logo",
+          "altText": "Boston Celtics"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/nba/team-logos/Celtics.vresize.200.200.medium.0.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/nba/team-logos/Celtics.vresize.200.200.medium.0.png",
+         "imageType": "image-logo",
+         "imageAltText": "Boston Celtics",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "-8.5",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "-368",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "O 215.5",
+           "success": false
+          }
+         ],
+         "template": "entity"
+        },
+        {
+         "text": "PHI",
+         "fullText": "Philadelphia 76ers",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/nba/team-logos/76ers.vresize.200.200.medium.2.png",
+          "altUrl": "https://b.fssta.com/uploads/application/nba/team-logos/76ers-alternate.vresize.200.200.medium.0.png",
+          "type": "image-logo",
+          "altText": "Philadelphia 76ers"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/nba/team-logos/76ers.vresize.200.200.medium.2.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/nba/team-logos/76ers-alternate.vresize.200.200.medium.0.png",
+         "imageType": "image-logo",
+         "imageAltText": "Philadelphia 76ers",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "+8.5",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "+289",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "U 215.5",
+           "success": true
+          }
+         ],
+         "template": "entity"
+        }
+       ],
+       "template": "default"
+      },
+      "eventStatus": 3,
+      "isTba": false,
+      "moduleLinkText": "ODDS INFO",
+      "betSection": {
+       "name": "CELTICS vs 76ERS",
+       "bets": [
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "SPREAD",
+          "mainText": "The Celtics needed to win by 9 points or more to cover the spread. They did not cover, so people who took the 76ers won.",
+          "odds": [
+           {
+            "text": "-8.5",
+            "subText": "BOS"
+           },
+           {
+            "text": "+8.5",
+            "subText": "PHI",
+            "success": true
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TEAM TO WIN",
+          "mainText": "The Celtics won at -368 odds so a bet of $368 won $468 total",
+          "odds": [
+           {
+            "text": "-368",
+            "subText": "BOS",
+            "success": true
+           },
+           {
+            "text": "+289",
+            "subText": "PHI"
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TOTAL",
+          "mainText": "The over/under was 215.5 and the teams scored 208 points, so people who bet the under won",
+          "odds": [
+           {
+            "text": "-110",
+            "subText": "OVER 215.5"
+           },
+           {
+            "text": "-110",
+            "subText": "UNDER 215.5",
+            "success": true
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "entityLink": {
+       "webUrl": "/nba/nba-playoffs-round-1-game-3-boston-celtics-vs-philadelphia-76ers-apr-24-2026-game-boxscore-106422?tab=odds",
+       "contentUri": "basketball/nba/events/106422",
+       "contentType": "event",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=nbaEventLayout",
+        "tokens": {
+         "id": "106422",
+         "eventUri": "basketball/nba/events/106422",
+         "homeUri": "basketball/nba/teams/6",
+         "awayUri": "basketball/nba/teams/1"
+        }
+       },
+       "analyticsSport": "nba",
+       "tab": "odds",
+       "type": "entity"
+      },
+      "contentUri": "basketball/nba/events/106422",
+      "fairPlayMetaData": {
+       "parameters": {
+        "homeTeam": "Philadelphia 76ers"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

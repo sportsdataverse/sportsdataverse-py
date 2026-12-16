@@ -56,7 +56,7 @@ def season_usage_shares(weekly: pl.DataFrame) -> pl.DataFrame:
 
             import sportsdataverse.nfl as nfl
             from sportsdataverse.nfl.nfl_usage_projection import season_usage_shares
-            shares = season_usage_shares(nfl.load_nfl_player_stats())
+            shares = season_usage_shares(nfl.load_nfl_player_stats([2023]))
 
     See Also:
         * `nflverse`_ -- full data ecosystem (R + Python)
@@ -173,9 +173,11 @@ def nfl_usage_projection(
 
     .. _nflverse: https://nflverse.nflverse.com
     """
-    weekly = load_nfl_player_stats()
-    if "season" in weekly.columns and seasons:
-        weekly = weekly.filter(pl.col("season").is_in(list(seasons)))
+    # each season once (a repeat would double every total), and none the leakage split would discard anyway
+    history = [s for s in dict.fromkeys(seasons) if s < target_season]
+    weekly = load_nfl_player_stats(seasons=history)
+    if "season" in weekly.columns:
+        weekly = weekly.filter(pl.col("season").is_in(history))
     shares = season_usage_shares(weekly)
     hist = as_of_season_split(shares, target_season)
     if hist.height == 0:

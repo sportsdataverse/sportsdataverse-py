@@ -69,7 +69,7 @@ Matches with audio commentary available, with their languages.
 | col_name | type | description |
 |---|---|---|
 | `id` | String | Provider identifier for the entity (Utf8 join key). |
-| `langs` | String |  |
+| `langs` | String | JSON-encoded list of language codes in which audio commentary is available for the match (e.g., "ENG"). |
 
 **`return_parsed=False`** — the decoded JSON body (a page object, a one-list envelope, an id-keyed map or a list; `{}` or `null` for an unknown id).
 
@@ -108,29 +108,29 @@ League page: details, tabs, current table, fixtures, stats, transfers (one wide 
 
 | col_name | type | description |
 |---|---|---|
-| `tabs` | String |  |
-| `all_available_seasons` | String |  |
-| `seostr` | String |  |
+| `tabs` | String | JSON-encoded list of page tabs available for the league (e.g., "overview"). |
+| `all_available_seasons` | String | JSON-encoded list of season labels the source offers for the league (e.g., "2026/2027"). |
+| `seostr` | String | URL slug for the league page (e.g., "premier-league"). |
 | `qa_data` | String |  |
 | `table` | String |  |
 | `playoff` | String | Whether the league entry is a playoff competition; null when Fotmob ships no flag. |
 | `seasons` | String | Nested list (stringified) of the seasons the source publishes for the league. |
-| `details_id` | String |  |
-| `details_type` | String |  |
-| `details_name` | String |  |
-| `details_selected_season` | String |  |
-| `details_latest_season` | String |  |
-| `details_short_name` | String |  |
-| `details_country` | String |  |
-| `details_gender` | String |  |
-| `details_national_team_id` | String |  |
-| `details_faq_jsonld` | String |  |
-| `details_breadcrumb_jsonld` | String |  |
-| `details_can_sync_calendar` | Boolean |  |
-| `details_has_fixture_difficulty` | Boolean |  |
-| `details_league_color` | String |  |
-| `details_data_provider` | String |  |
-| `details_seopath` | String |  |
+| `details_id` | String | Source league identifier (e.g., 47). |
+| `details_type` | String | Kind of competition entry (e.g., "league"). |
+| `details_name` | String | Full display name of the league (e.g., "Premier League"). |
+| `details_selected_season` | String | Season label the returned page data is for (e.g., "2026/2027"). |
+| `details_latest_season` | String | Most recent season label the source has for the league (e.g., "2026/2027"). |
+| `details_short_name` | String | Short display name of the league. |
+| `details_country` | String | Country code of the league (e.g., "ENG"). |
+| `details_gender` | String | Gender category of the competition (e.g., "male"). |
+| `details_national_team_id` | String | Source team id of the national team linked to the league's country. |
+| `details_faq_jsonld` | String | JSON-encoded schema.org FAQ structured data for the league page; null when the source provides none. |
+| `details_breadcrumb_jsonld` | String | JSON-encoded schema.org BreadcrumbList structured data for the league page's navigation trail. |
+| `details_can_sync_calendar` | Boolean | Whether the league's fixtures can be synced to a calendar. |
+| `details_has_fixture_difficulty` | Boolean | Whether the source provides fixture-difficulty ratings for the league. |
+| `details_league_color` | String | Brand color of the league as a hex RGB string with leading hash (e.g., "#3F1152"). |
+| `details_data_provider` | String | Upstream data vendor behind the league's data (e.g., "enet"). |
+| `details_seopath` | String | URL slug of the league page (e.g., "premier-league"). |
 | `transfers_type` | String |  |
 | `transfers_data` | String |  |
 | `overview_season` | String |  |
@@ -188,24 +188,24 @@ Match page: general info, header, lineups, events, stats (one wide row).
 | `nav` | String |  |
 | `ongoing` | Boolean | Whether the match was in progress when the payload was fetched. |
 | `has_pending_var` | Boolean |  |
-| `general_match_id` | String |  |
-| `general_match_name` | String |  |
-| `general_match_round` | String |  |
-| `general_team_colors` | String |  |
-| `general_league_id` | String |  |
-| `general_league_name` | String |  |
-| `general_league_round_name` | String |  |
-| `general_parent_league_id` | String |  |
-| `general_country_code` | String |  |
-| `general_home_team` | String |  |
-| `general_away_team` | String |  |
-| `general_coverage_level` | String |  |
-| `general_match_time_utc` | String |  |
-| `general_match_time_utc_date` | String |  |
-| `general_started` | Boolean |  |
-| `general_finished` | Boolean |  |
-| `general_gender` | String |  |
-| `header_teams` | String |  |
+| `general_match_id` | String | FotMob match identifier, stored as a string (e.g., "4813647"). |
+| `general_match_name` | String | FotMob match name joining the home and away team names with "-vs-" and appending the kickoff time, e.g. "Brighton & Hove Albion-vs-Nottingham Forest_Sun, Mar 1, 2026, 14:00 UTC". |
+| `general_match_round` | String | Round or matchweek of the competition the match belongs to, as a string (e.g., "28"). |
+| `general_team_colors` | String | JSON-encoded team color node giving home and away colors for dark and light modes as hex strings, plus font colors for each mode as rgba strings. |
+| `general_league_id` | String | FotMob identifier of the league or competition the match is played in (e.g., "47"). |
+| `general_league_name` | String | Name of the league or competition the match is played in (e.g., "Premier League"). |
+| `general_league_round_name` | String | Display label of the competition round for the match (e.g., "28"). |
+| `general_parent_league_id` | String | FotMob identifier of the parent league of the match's competition. It can equal general_league_id when the competition has no separate parent. |
+| `general_country_code` | String | Country code of the competition's nation (e.g., "ENG"). |
+| `general_home_team` | String | JSON-encoded home-team node holding the team's name and FotMob team id. |
+| `general_away_team` | String | JSON-encoded away-team node holding the team's name and FotMob team id. |
+| `general_coverage_level` | String | FotMob data coverage tier for the match (e.g., "xG"). |
+| `general_match_time_utc` | String | Human-readable kickoff time in UTC (e.g., "Sun, Mar 1, 2026, 14:00 UTC"). |
+| `general_match_time_utc_date` | String | Kickoff time as an ISO 8601 UTC timestamp string (e.g., "2026-03-01T14:00:00.000Z"). |
+| `general_started` | Boolean | Whether the match had kicked off when the payload was fetched. |
+| `general_finished` | Boolean | Whether the match had finished when the payload was fetched. |
+| `general_gender` | String | Gender category of the competition (e.g., "male"). |
+| `header_teams` | String | JSON-encoded list of the two team header nodes. Each node carries the team name, FotMob id, score, logo image URL and team page path. |
 | `header_status` | String |  |
 | `header_events` | String |  |
 | `content_match_facts` | String |  |
@@ -308,49 +308,49 @@ Player page: bio, primary team, career history, recent matches, stats (one wide 
 |---|---|---|
 | `id` | String | Provider identifier for the entity (Utf8 join key). |
 | `name` | String | Display name. |
-| `is_coach` | Boolean |  |
-| `is_captain` | Boolean |  |
+| `is_coach` | Boolean | Whether the profile belongs to a coach rather than a player; false for players. |
+| `is_captain` | Boolean | Whether the player is flagged as a team captain. |
 | `gender` | String | Player's gender as Fotmob ships it (e.g. 'male'). |
-| `injury_information` | String |  |
-| `international_duty` | String |  |
+| `injury_information` | String | JSON-encoded injury details for the player; null when no injury is reported. |
+| `international_duty` | String | JSON-encoded international-duty notice for the player; null when none is reported. |
 | `player_information` | String |  |
 | `recent_matches` | String |  |
-| `matches_url` | String |  |
-| `coach_stats` | String |  |
+| `matches_url` | String | API URL template for paging the player's match list, with placeholders such as {leagueId}. |
+| `coach_stats` | String | JSON-encoded coaching statistics block for coach profiles; null for players. |
 | `stat_seasons` | String |  |
 | `status` | String | Player's status as Fotmob ships it (e.g. 'active'). |
 | `data_provider` | String |  |
-| `birth_date_utc_time` | String |  |
-| `birth_date_timezone` | String |  |
-| `contract_end_utc_time` | String |  |
-| `contract_end_timezone` | String |  |
-| `primary_team_team_id` | String |  |
-| `primary_team_team_name` | String |  |
-| `primary_team_on_loan` | Boolean |  |
-| `primary_team_team_colors` | String |  |
-| `position_description_positions` | String |  |
-| `position_description_primary_position` | String |  |
-| `position_description_non_primary_positions` | String |  |
-| `main_league_league_id` | String |  |
-| `main_league_league_name` | String |  |
-| `main_league_season` | String |  |
+| `birth_date_utc_time` | String | Player's date of birth as an ISO-8601 UTC timestamp (e.g., "2003-06-29T00:00:00.000Z"). |
+| `birth_date_timezone` | String | Time zone label attached to the birth date (e.g., "UTC"). |
+| `contract_end_utc_time` | String | Date the player's current contract expires, as an ISO-8601 UTC timestamp (e.g., "2029-06-30T00:00:00.000Z"). |
+| `contract_end_timezone` | String | Time zone label attached to the contract end date (e.g., "UTC"). |
+| `primary_team_team_id` | String | Provider identifier of the player's primary club (e.g., "8633"). |
+| `primary_team_team_name` | String | Name of the player's primary club (e.g., "Real Madrid"). |
+| `primary_team_on_loan` | Boolean | Whether the player is at the primary team on loan. |
+| `primary_team_team_colors` | String | JSON-encoded primary-team color set with home, alternate, away and away-alternate hex colors (e.g., "#085098"). |
+| `position_description_positions` | String | JSON-encoded list of positions the player has played. Each entry gives long and short labels (e.g., "DM"), a position code, occurrence count, main-position flag and pitch coordinates. |
+| `position_description_primary_position` | String | JSON-encoded label/key node for the player's primary position (e.g., "Attacking Midfielder"). |
+| `position_description_non_primary_positions` | String | JSON-encoded list of label/key nodes for the player's secondary positions (e.g., "Central Midfielder"). |
+| `main_league_league_id` | String | Provider identifier of the player's main league (e.g., "87"). |
+| `main_league_league_name` | String | Name of the player's main league (e.g., "LaLiga"). |
+| `main_league_season` | String | Season label for the main-league stats (e.g., "2026/2027"). |
 | `main_league_stats` | String |  |
 | `trophies_player_trophies` | String |  |
 | `trophies_coach_trophies` | String |  |
 | `match_filters_teams` | String |  |
 | `match_filters_leagues` | String |  |
-| `career_history_show_footnote` | Boolean |  |
+| `career_history_show_footnote` | Boolean | Whether the career-history section shows its footnote. |
 | `career_history_career_items` | String |  |
-| `career_history_full_career` | Boolean |  |
-| `traits_key` | String |  |
-| `traits_title` | String |  |
+| `career_history_full_career` | Boolean | Whether the career history covers the player's full career. |
+| `traits_key` | String | Key of the comparison group used for the player's trait stats (e.g., "stats_comparison_att_mid_wingers"). |
+| `traits_title` | String | Display title of the trait comparison (e.g., "Stats compared to other attacking midfielders/wingers"). |
 | `traits_items` | String |  |
-| `meta_seopath` | String |  |
-| `meta_pageurl` | String |  |
+| `meta_seopath` | String | URL slug for the player page (e.g., "jude-bellingham"). |
+| `meta_pageurl` | String | Relative URL path of the player's page (e.g., "/players/1077894/jude-bellingham"). |
 | `meta_faq_jsonld` | String |  |
 | `meta_person_jsonld` | String |  |
 | `meta_breadcrumb_jsonld` | String |  |
-| `first_season_stats_section_order` | String |  |
+| `first_season_stats_section_order` | String | JSON-encoded list giving the display order of the first season's stat sections (e.g., "top-stat-card"). |
 | `first_season_stats_shotmap` | String |  |
 | `first_season_stats_stats_section` | String |  |
 | `first_season_stats_top_stat_card` | String |  |
@@ -412,9 +412,9 @@ Search suggestions for a term, one row per result group (players, teams, leagues
 
 | col_name | type | description |
 |---|---|---|
-| `suggestions` | String |  |
-| `title_key` | String |  |
-| `title_value` | String |  |
+| `suggestions` | String | JSON-encoded list of suggestion entries in this result group, each carrying a type (e.g., "player"), id, relevance score, name, coach flag, and team id and name. |
+| `title_key` | String | Machine key of the suggestion group's heading (e.g., "all"). |
+| `title_value` | String | Display label of the suggestion group's heading (e.g., "All"). |
 
 **`return_parsed=False`** — the decoded JSON body (a page object, a one-list envelope, an id-keyed map or a list; `{}` or `null` for an unknown id).
 
@@ -500,28 +500,28 @@ Team page: details, squad, table, fixtures, stats, transfers, history (one wide 
 
 | col_name | type | description |
 |---|---|---|
-| `tabs` | String |  |
+| `tabs` | String | JSON-encoded list of the page tabs available for the team (e.g., "overview"). |
 | `all_available_seasons` | String |  |
-| `seostr` | String |  |
+| `seostr` | String | URL-friendly slug for the team used in page links (e.g., "liverpool"). |
 | `qa_data` | String |  |
-| `table` | String |  |
-| `details_id` | String |  |
-| `details_type` | String |  |
-| `details_name` | String |  |
-| `details_latest_season` | String |  |
-| `details_short_name` | String |  |
-| `details_country` | String |  |
-| `details_gender` | String |  |
+| `table` | String | JSON-encoded league-table block for the team's competition. It holds the all, home, away, form and expected-goals standings views, the qualification legend and each team's recent form. |
+| `details_id` | String | Provider team identifier (e.g., "8650"). |
+| `details_type` | String | Entity type of the page subject (e.g., "team"). |
+| `details_name` | String | Display name of the team (e.g., "Liverpool"). |
+| `details_latest_season` | String | Label of the most recent season on record for the team (e.g., "2026/2027"). |
+| `details_short_name` | String | Shortened display name of the team. |
+| `details_country` | String | Country code of the team as given by the provider (e.g., "ENG"). |
+| `details_gender` | String | Gender category of the team (e.g., "male"). |
 | `details_national_team_id` | String |  |
-| `details_faq_jsonld` | String |  |
-| `details_sports_team_jsonld` | String |  |
+| `details_faq_jsonld` | String | JSON-encoded schema.org FAQPage object with frequently asked questions and answers about the team. |
+| `details_sports_team_jsonld` | String | JSON-encoded schema.org SportsTeam object with the team's name, logo, page URL, venue location and league membership. |
 | `details_breadcrumb_jsonld` | String |  |
-| `details_can_sync_calendar` | Boolean |  |
-| `details_has_fixture_difficulty` | Boolean |  |
-| `details_primary_league_id` | String |  |
-| `details_primary_league_name` | String |  |
-| `details_team_color` | String |  |
-| `details_seopath` | String |  |
+| `details_can_sync_calendar` | Boolean | Whether the team's fixtures can be synced to a calendar. |
+| `details_has_fixture_difficulty` | Boolean | Whether fixture-difficulty ratings are available for the team. |
+| `details_primary_league_id` | String | Provider identifier of the team's primary league (e.g., "47"). |
+| `details_primary_league_name` | String | Name of the team's primary league (e.g., "Premier League"). |
+| `details_team_color` | String | Team's brand color as a hex RGB string with the leading hash (e.g., "#911712"). |
+| `details_seopath` | String | URL slug used in the team's page path (e.g., "liverpool"). |
 | `transfers_type` | String |  |
 | `transfers_data` | String |  |
 | `transfers_all_transfers` | String |  |
@@ -606,11 +606,11 @@ News timeline for a league or team, one row per story.
 | `id` | String | Provider identifier for the entity (Utf8 join key). |
 | `image_url` | String | URL of the article's lead image. |
 | `title` | String | Display title. |
-| `gmt_time` | String |  |
-| `source_str` | String |  |
-| `source_icon_url` | String |  |
+| `gmt_time` | String | Publication timestamp of the article in UTC, as an ISO 8601 string (e.g., "2026-10-05T23:05:00.000Z"). |
+| `source_str` | String | Display name of the outlet that published the article (e.g., "SI"). |
+| `source_icon_url` | String | URL of the publishing outlet's icon image. |
 | `language` | String | Language code of the article (e.g. 'en'). |
-| `page_url` | String |  |
+| `page_url` | String | Site-relative path of the provider's embedded news page for the article (e.g., "/embed/news/01m464nkk8qz/..."). |
 
 **`return_parsed=False`** — the decoded JSON body (a page object, a one-list envelope, an id-keyed map or a list; `{}` or `null` for an unknown id).
 
@@ -649,28 +649,28 @@ Top transfers across FotMob, one row per transfer.
 | `player_id` | String | Fotmob player id of the transferred player, as a string. |
 | `transfer_date` | String | Timestamp the transfer was recorded (ISO-8601 UTC). |
 | `transfer_text` | String |  |
-| `from_club` | String |  |
-| `from_club_full_name` | String |  |
-| `from_club_id` | String |  |
-| `to_club` | String |  |
-| `to_club_full_name` | String |  |
-| `to_club_id` | String |  |
-| `amount_euro_estimated` | Int64 |  |
-| `contract_extension` | Boolean |  |
-| `on_loan` | Boolean |  |
+| `from_club` | String | Short display name of the club the player left (e.g., "Leicester"). |
+| `from_club_full_name` | String | Full name of the club the player left (e.g., "Leicester City"). |
+| `from_club_id` | String | Fotmob team id of the club the player left, as a string. |
+| `to_club` | String | Short display name of the club the player joined. |
+| `to_club_full_name` | String | Full name of the club the player joined. |
+| `to_club_id` | String | Fotmob team id of the club the player joined, as a string. |
+| `amount_euro_estimated` | Int64 | Estimated transfer amount in euros, as a whole number (e.g., 13000000). |
+| `contract_extension` | Boolean | True when the entry is a contract extension with the same club rather than a move. |
+| `on_loan` | Boolean | True when the transfer is a loan rather than a permanent move. |
 | `from_date` | String |  |
 | `to_date` | String |  |
 | `market_value` | Int64 |  |
-| `position_label` | String |  |
-| `position_key` | String |  |
-| `from_club_colors_light_mode` | String |  |
-| `from_club_colors_dark_mode` | String |  |
-| `to_club_colors_light_mode` | String |  |
-| `to_club_colors_dark_mode` | String |  |
-| `fee_fee_text` | String |  |
-| `fee_localized_fee_text` | String |  |
-| `transfer_type_text` | String |  |
-| `transfer_type_localization_key` | String |  |
+| `position_label` | String | Short position abbreviation of the player (e.g., "CB"). |
+| `position_key` | String | Localization key for the player's position label (e.g., "centerback_short"). |
+| `from_club_colors_light_mode` | String | Brand color of the departing club for light-mode display, as a hex RGB string with leading hash (e.g., "#0d47a1"). |
+| `from_club_colors_dark_mode` | String | Brand color of the departing club for dark-mode display, as a hex RGB string with leading hash. |
+| `to_club_colors_light_mode` | String | Brand color of the destination club for light-mode display, as a hex RGB string with leading hash. |
+| `to_club_colors_dark_mode` | String | Brand color of the destination club for dark-mode display, as a hex RGB string with leading hash. |
+| `fee_fee_text` | String | Text label for the transfer fee as shown by the provider (e.g., "undisclosed"). |
+| `fee_localized_fee_text` | String | Localized display text for the transfer fee (e.g., "undisclosed"). |
+| `transfer_type_text` | String | Type of transfer as display text (e.g., "contract"). |
+| `transfer_type_localization_key` | String | Localization key for the transfer type (e.g., "contract"). |
 | `fee_value` | Int64 |  |
 
 **`return_parsed=False`** — the decoded JSON body (a page object, a one-list envelope, an id-keyed map or a list; `{}` or `null` for an unknown id).
@@ -711,7 +711,7 @@ Team-of-the-week rounds for a league season, one row per round.
 | `localized_key` | String |  |
 | `round_id` | String | Composite id of the round. |
 | `link` | String | Fotmob API URL of the round's team-of-the-week payload. |
-| `is_completed` | Boolean |  |
+| `is_completed` | Boolean | Whether the round is marked as completed by the provider. |
 
 **`return_parsed=False`** — the decoded JSON body (a page object, a one-list envelope, an id-keyed map or a list; `{}` or `null` for an unknown id).
 
@@ -750,10 +750,10 @@ Trending news stories (host-root route), one row per story.
 | `id` | String | Provider identifier for the entity (Utf8 join key). |
 | `image_url` | String | URL of the article's lead image. |
 | `title` | String | Display title. |
-| `gmt_time` | String |  |
-| `source_str` | String |  |
-| `source_icon_url` | String |  |
-| `page_url` | String |  |
+| `gmt_time` | String | Publication timestamp of the article in UTC, as an ISO 8601 string (e.g., "2026-10-05T23:05:00.000Z"). |
+| `source_str` | String | Short display name of the outlet that published the article (e.g., "SI"). |
+| `source_icon_url` | String | URL of the publishing outlet's icon image as hosted by the provider. |
+| `page_url` | String | Site-relative path to the provider's embedded article page (e.g., "/embed/news/01m464nkk8qz/..."). |
 
 **`return_parsed=False`** — the decoded JSON body (a page object, a one-list envelope, an id-keyed map or a list; `{}` or `null` for an unknown id).
 
@@ -793,22 +793,22 @@ TV listings for a country, one row per broadcast with the match id in `id`.
 | `start_time` | String | Broadcast start as an ASP.NET-style '/Date(<ms>)/' string (milliseconds since the Unix epoch). |
 | `end_time` | String | Broadcast end as an ASP.NET-style '/Date(<ms>)/' string; a large negative value is Fotmob's 'unset' sentinel. |
 | `qualifiers` | String | Stringified list of listing qualifiers (e.g. ['Live']). |
-| `station_id` | String |  |
-| `match_id` | String |  |
+| `station_id` | String | Fotmob identifier of the broadcasting station or stream (e.g., "rn_1728"); the same value as station_station_id. |
+| `match_id` | String | Fotmob match id the TV listing belongs to, as a string. |
 | `league_id` | String | Fotmob league id of the listing's competition, as a string. |
-| `parent_league_id` | String |  |
-| `bet365_match_id` | String |  |
+| `parent_league_id` | String | Fotmob id of the parent league of the listing's competition, as a string; -1 appears when no parent league is given. |
+| `bet365_match_id` | String | Bet365 match identifier linked to the listing, as a string; 0 when no bet365 match is linked. |
 | `external_id` | String | Provider-side identifier for the media item, matching the play id it accompanies. |
 | `affiliates` | String |  |
 | `tags` | String | Content tags, JSON-encoded. |
-| `station_call_sign` | String |  |
-| `station_station_id` | String |  |
+| `station_call_sign` | String | Call sign or short label of the broadcasting station (e.g., "BBC iPlayer"). |
+| `station_station_id` | String | Station identifier carried on the nested station node (e.g., "rn_1728" or "fotmob_englandapp"). |
 | `station_affiliate_id` | String |  |
 | `station_affiliate_call_sign` | String |  |
-| `station_name` | String |  |
-| `station_type` | String |  |
+| `station_name` | String | Display name of the broadcasting station or streaming service (e.g., "Youtube UK"). |
+| `station_type` | String | Kind of broadcast outlet (e.g., "Stream"); may be an empty string when the provider leaves it unset. |
 | `station_blocked_country_codes` | String |  |
-| `program_root_id` | String |  |
+| `program_root_id` | String | Root identifier of the broadcast program, which carries the Fotmob match id as a string. |
 | `program_teams` | String |  |
 
 **`return_parsed=False`** — the decoded JSON body (a page object, a one-list envelope, an id-keyed map or a list; `{}` or `null` for an unknown id).

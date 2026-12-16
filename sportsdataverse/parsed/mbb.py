@@ -622,6 +622,7 @@ from sportsdataverse.mbb import parse_html as parse_html  # noqa: F401
 from sportsdataverse.mbb import parse_jumpball_won as parse_jumpball_won  # noqa: F401
 from sportsdataverse.mbb import parse_jumpball_won_or_lost as parse_jumpball_won_or_lost  # noqa: F401
 from sportsdataverse.mbb import parse_kenpom_page as parse_kenpom_page  # noqa: F401
+from sportsdataverse.mbb import parse_kenpom_win_probability as parse_kenpom_win_probability  # noqa: F401
 from sportsdataverse.mbb import parse_live_offensive_rebound as parse_live_offensive_rebound  # noqa: F401
 from sportsdataverse.mbb import parse_ncaa_bb_box as parse_ncaa_bb_box  # noqa: F401
 from sportsdataverse.mbb import parse_ncaa_bb_game_pbp as parse_ncaa_bb_game_pbp  # noqa: F401
@@ -1326,6 +1327,7 @@ __all__ = [
     "parse_jumpball_won",
     "parse_jumpball_won_or_lost",
     "parse_kenpom_page",
+    "parse_kenpom_win_probability",
     "parse_live_offensive_rebound",
     "parse_ncaa_bb_box",
     "parse_ncaa_bb_game_pbp",

@@ -1,10 +1,10 @@
 ---
-title: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–validate_lineup"
-sidebar_label: "stats.ncaa.org: ncaa_wbb–validate_lineup"
+title: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–start_time"
+sidebar_label: "stats.ncaa.org: ncaa_wbb–start_time"
 sidebar_position: 5
-description: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–start_time — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–validate_lineup
+# Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–start_time
 
 ### ncaa_wbb_join_pbp_shots {#ncaa_wbb_join_pbp_shots}
 
@@ -37,7 +37,7 @@ The pbp frame with shot columns attached (unmatched rows NA-filled).
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `clock` | String | Game clock value. |
 | `game_time` | String | Game start time. |
-| `game_seconds` | Int64 |  |
+| `game_seconds` | Int64 | Elapsed game seconds at the event, counted from the opening tip through all earlier periods, including overtime. It is one of the keys that matches field-goal rows to chart shots. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away_score` | Int64 | Away team score at the time of the play. |
 | `event_team` | String |  |
@@ -45,7 +45,7 @@ The pbp frame with shot columns attached (unmatched rows NA-filled).
 | `player_1` | String |  |
 | `player_2` | String |  |
 | `event_type` | String | Event / play type code (V2 PBP). |
-| `event_result` | String |  |
+| `event_result` | String | Outcome of a shot attempt, 'made' or 'missed'. It is null on non-shot rows and is one of the keys matched to the chart's shot result. |
 | `shot_value` | Int64 | Point value of the shot (2 or 3). |
 | `event_length` | Int64 |  |
 | `poss_num` | Int64 |  |
@@ -142,7 +142,7 @@ The pbp frame with shot columns attached (unmatched rows NA-filled).
 | `player` | String | Player name. |
 | `x` | Float64 | X. |
 | `y` | Float64 | Y. |
-| `shot_dist` | Float64 |  |
+| `shot_dist` | Float64 | Distance in feet from the charted shot location to the basket the team attacks in that period. The basket is the right one when at least 3 of the team's shots in the period have x > 50. Null on free throws, non-shot rows and field goals with no matching chart shot. |
 
 **Example**
 
@@ -184,115 +184,115 @@ One row per player+team (+game when `multi_games=False`).
 | `away` | String | Away record. |
 | `team` | String | Team-side label or team identifier. |
 | `player` | String | Player name. |
-| `mins` | Float64 |  |
+| `mins` | Float64 | Minutes the player was on the court, derived from the play-by-play's ten on-court lineup columns. |
 | `o_poss` | Float64 |  |
 | `pts` | Float64 | Points scored. |
-| `orb` | Float64 |  |
-| `drb` | Float64 |  |
+| `orb` | Float64 | Offensive rebounds credited to the player (count of "Offensive Rebound" events). |
+| `drb` | Float64 | Defensive rebounds credited to the player (count of "Defensive Rebound" events). |
 | `ast` | Float64 | Assists. |
 | `stl` | Float64 | Steals. |
 | `blk` | Float64 | Blocks. |
 | `tov` | Float64 | Turnovers. |
 | `pf` | Float64 | Personal fouls. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `efg_pct` | Float64 |  |
+| `efg_pct` | Float64 | Effective field-goal percentage as a 0-1 ratio, (fgm + 0.5 * tpm) / fga, rounded to 3 decimals. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `tpm` | Float64 |  |
-| `tpa` | Float64 |  |
-| `tp_pct` | Float64 |  |
+| `tpm` | Float64 | Three-point field goals made by the player. |
+| `tpa` | Float64 | Three-point field goals attempted by the player. |
+| `tp_pct` | Float64 | Three-point percentage as a 0-1 ratio, tpm / tpa, rounded to 3 decimals. |
 | `ftm` | Float64 | Free throws made. |
 | `fta` | Float64 | Free throw attempts. |
 | `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `rimm` | Float64 |  |
-| `rima` | Float64 |  |
-| `rim_pct` | Float64 |  |
-| `midm` | Float64 |  |
-| `mida` | Float64 |  |
-| `mid_pct` | Float64 |  |
-| `pbackm` | Float64 |  |
-| `pbacka` | Float64 |  |
-| `pback_pct` | Float64 |  |
-| `blk_rim` | Float64 |  |
-| `blk_mid` | Float64 |  |
-| `blk_three` | Float64 |  |
-| `pct_fga_trans` | Float64 |  |
-| `pct_tpa_trans` | Float64 |  |
-| `pct_rima_trans` | Float64 |  |
-| `pct_fgm_trans` | Float64 |  |
-| `pct_tpm_trans` | Float64 |  |
-| `pct_rimm_trans` | Float64 |  |
-| `pct_fgm_ast` | Float64 |  |
-| `pct_tpm_ast` | Float64 |  |
-| `pct_rimm_ast` | Float64 |  |
-| `pts_trans` | Float64 |  |
-| `orb_trans` | Float64 |  |
-| `drb_trans` | Float64 |  |
-| `ast_trans` | Float64 |  |
-| `stl_trans` | Float64 |  |
-| `blk_trans` | Float64 |  |
-| `tov_trans` | Float64 |  |
-| `ts_pct_trans` | Float64 |  |
-| `efg_pct_trans` | Float64 |  |
-| `fgm_trans` | Float64 |  |
-| `fga_trans` | Float64 |  |
-| `fg_pct_trans` | Float64 |  |
-| `tpm_trans` | Float64 |  |
-| `tpa_trans` | Float64 |  |
-| `tp_pct_trans` | Float64 |  |
-| `ftm_trans` | Float64 |  |
-| `fta_trans` | Float64 |  |
-| `ft_pct_trans` | Float64 |  |
-| `rimm_trans` | Float64 |  |
-| `rima_trans` | Float64 |  |
-| `rim_pct_trans` | Float64 |  |
-| `midm_trans` | Float64 |  |
-| `mida_trans` | Float64 |  |
-| `mid_pct_trans` | Float64 |  |
-| `pts_half` | Float64 |  |
-| `orb_half` | Float64 |  |
-| `drb_half` | Float64 |  |
-| `ast_half` | Float64 |  |
-| `stl_half` | Float64 |  |
-| `blk_half` | Float64 |  |
-| `tov_half` | Float64 |  |
-| `ts_pct_half` | Float64 |  |
-| `efg_pct_half` | Float64 |  |
-| `fgm_half` | Float64 |  |
-| `fga_half` | Float64 |  |
-| `fg_pct_half` | Float64 |  |
-| `tpm_half` | Float64 |  |
-| `tpa_half` | Float64 |  |
-| `tp_pct_half` | Float64 |  |
-| `ftm_half` | Float64 |  |
-| `fta_half` | Float64 |  |
-| `ft_pct_half` | Float64 |  |
-| `rimm_half` | Float64 |  |
-| `rima_half` | Float64 |  |
-| `rim_pct_half` | Float64 |  |
-| `midm_half` | Float64 |  |
-| `mida_half` | Float64 |  |
-| `mid_pct_half` | Float64 |  |
-| `pts_ast` | Float64 |  |
-| `fgm_ast` | Float64 |  |
-| `tpm_ast` | Float64 |  |
-| `rimm_ast` | Float64 |  |
-| `midm_ast` | Float64 |  |
-| `pts_unast` | Float64 |  |
-| `efg_pct_unast` | Float64 |  |
-| `fgm_unast` | Float64 |  |
-| `fga_unast` | Float64 |  |
-| `fg_pct_unast` | Float64 |  |
-| `tpm_unast` | Float64 |  |
-| `tpa_unast` | Float64 |  |
-| `tp_pct_unast` | Float64 |  |
-| `rimm_unast` | Float64 |  |
-| `rima_unast` | Float64 |  |
-| `rim_pct_unast` | Float64 |  |
-| `midm_unast` | Float64 |  |
-| `mida_unast` | Float64 |  |
-| `mid_pct_unast` | Float64 |  |
+| `rimm` | Float64 | Made field goals at the rim, i.e. made shots whose event type is a rim-shot type such as a tip-in. |
+| `rima` | Float64 | Field-goal attempts at the rim, i.e. shots whose event type is a rim-shot type such as a tip-in. |
+| `rim_pct` | Float64 | Rim field-goal percentage as a 0-1 ratio, rimm / rima, rounded to 3 decimals. |
+| `midm` | Float64 | Made mid-range field goals, computed as fgm - tpm - rimm. |
+| `mida` | Float64 | Mid-range field-goal attempts, computed as fga - tpa - rima. |
+| `mid_pct` | Float64 | Mid-range field-goal percentage as a 0-1 ratio, midm / mida, rounded to 3 decimals. |
+| `pbackm` | Float64 | Made putbacks: made rim shots whose preceding event in the player's own event sequence was an offensive rebound. |
+| `pbacka` | Float64 | Putback attempts: rim shots whose preceding event in the player's own event sequence was an offensive rebound. |
+| `pback_pct` | Float64 | Putback percentage as a 0-1 ratio, pbackm / pbacka, rounded to 3 decimals. |
+| `blk_rim` | Float64 | Blocks by the player where the immediately preceding play-by-play row was a rim-type shot. |
+| `blk_mid` | Float64 | Blocks by the player where the immediately preceding row in the play-by-play frame was a "Two Point Jumper". |
+| `blk_three` | Float64 | Blocks by the player where the immediately preceding play-by-play row was a "Three Point Jumper". |
+| `pct_fga_trans` | Float64 | Share of the player's field-goal attempts that came in transition, as a 0-1 ratio (fga_trans / fga). |
+| `pct_tpa_trans` | Float64 | Share of all the player's field-goal attempts that were transition three-point attempts, as a 0-1 ratio (tpa_trans / fga). |
+| `pct_rima_trans` | Float64 | Share of all the player's field-goal attempts that were transition rim attempts, as a 0-1 ratio (rima_trans / fga). |
+| `pct_fgm_trans` | Float64 | Share of the player's made field goals that came in transition, as a 0-1 ratio (fgm_trans / fgm). |
+| `pct_tpm_trans` | Float64 | Share of all the player's made field goals that were transition three-pointers, as a 0-1 ratio (tpm_trans / fgm). |
+| `pct_rimm_trans` | Float64 | Share of all the player's made field goals that were transition rim makes, as a 0-1 ratio (rimm_trans / fgm). |
+| `pct_fgm_ast` | Float64 | Share of the player's made field goals that were assisted, as a 0-1 ratio (fgm_ast / fgm). |
+| `pct_tpm_ast` | Float64 | Share of the player's made threes that were assisted, as a 0-1 ratio (tpm_ast / tpm). |
+| `pct_rimm_ast` | Float64 | Share of the player's made rim shots that were assisted, as a 0-1 ratio (rimm_ast / rimm). |
+| `pts_trans` | Float64 | Points scored by the player on plays flagged as transition. |
+| `orb_trans` | Float64 | Offensive rebounds by the player on plays flagged as transition. |
+| `drb_trans` | Float64 | Defensive rebounds by the player on plays flagged as transition. |
+| `ast_trans` | Float64 | Assists credited to the player (as the play's second player) on plays flagged as transition. |
+| `stl_trans` | Float64 | Steals by the player on plays flagged as transition. |
+| `blk_trans` | Float64 | Blocks by the player on plays flagged as transition. |
+| `tov_trans` | Float64 | Turnovers by the player on plays flagged as transition. |
+| `ts_pct_trans` | Float64 | True-shooting percentage on transition plays as a 0-1 ratio, (pts_trans / 2) / (fga_trans + 0.475 * fta_trans). |
+| `efg_pct_trans` | Float64 | Effective field-goal percentage on transition plays as a 0-1 ratio, (fgm_trans + 0.5 * tpm_trans) / fga_trans. |
+| `fgm_trans` | Float64 | Field goals made by the player on plays flagged as transition. |
+| `fga_trans` | Float64 | Field goals attempted by the player on plays flagged as transition. |
+| `fg_pct_trans` | Float64 | Field-goal percentage on transition plays as a 0-1 ratio, fgm_trans / fga_trans. |
+| `tpm_trans` | Float64 | Three-pointers made by the player on plays flagged as transition. |
+| `tpa_trans` | Float64 | Three-pointers attempted by the player on plays flagged as transition. |
+| `tp_pct_trans` | Float64 | Three-point percentage on transition plays as a 0-1 ratio, tpm_trans / tpa_trans. |
+| `ftm_trans` | Float64 | Free throws made by the player on plays flagged as transition. |
+| `fta_trans` | Float64 | Free throws attempted by the player on plays flagged as transition. |
+| `ft_pct_trans` | Float64 | Free-throw percentage on transition plays as a 0-1 ratio, ftm_trans / fta_trans. |
+| `rimm_trans` | Float64 | Rim field goals made by the player on plays flagged as transition. |
+| `rima_trans` | Float64 | Rim field-goal attempts by the player on plays flagged as transition. |
+| `rim_pct_trans` | Float64 | Rim field-goal percentage on transition plays as a 0-1 ratio, rimm_trans / rima_trans. |
+| `midm_trans` | Float64 | Mid-range field goals made in transition, computed as fgm_trans - tpm_trans - rimm_trans. |
+| `mida_trans` | Float64 | Mid-range field-goal attempts in transition, computed as fga_trans - tpa_trans - rima_trans. |
+| `mid_pct_trans` | Float64 | Mid-range field-goal percentage in transition as a 0-1 ratio, midm_trans / mida_trans. |
+| `pts_half` | Float64 | Points scored by the player on half-court (non-transition) plays. |
+| `orb_half` | Float64 | Offensive rebounds by the player on half-court (non-transition) plays. |
+| `drb_half` | Float64 | Defensive rebounds by the player on half-court (non-transition) plays. |
+| `ast_half` | Float64 | Assists credited to the player (as the play's second player) on half-court (non-transition) plays. |
+| `stl_half` | Float64 | Steals by the player on half-court (non-transition) plays. |
+| `blk_half` | Float64 | Blocks by the player on half-court (non-transition) plays. |
+| `tov_half` | Float64 | Turnovers by the player on half-court (non-transition) plays. |
+| `ts_pct_half` | Float64 | True-shooting percentage on half-court plays as a 0-1 ratio, (pts_half / 2) / (fga_half + 0.475 * fta_half). |
+| `efg_pct_half` | Float64 | Effective field-goal percentage on half-court plays as a 0-1 ratio, (fgm_half + 0.5 * tpm_half) / fga_half. |
+| `fgm_half` | Float64 | Field goals made by the player on half-court (non-transition) plays. |
+| `fga_half` | Float64 | Field goals attempted by the player on half-court (non-transition) plays. |
+| `fg_pct_half` | Float64 | Field-goal percentage on half-court plays as a 0-1 ratio, fgm_half / fga_half. |
+| `tpm_half` | Float64 | Three-pointers made by the player on half-court (non-transition) plays. |
+| `tpa_half` | Float64 | Three-pointers attempted by the player on half-court (non-transition) plays. |
+| `tp_pct_half` | Float64 | Three-point percentage on half-court plays as a 0-1 ratio, tpm_half / tpa_half. |
+| `ftm_half` | Float64 | Free throws made by the player on half-court (non-transition) plays. |
+| `fta_half` | Float64 | Free throws attempted by the player on half-court (non-transition) plays. |
+| `ft_pct_half` | Float64 | Free-throw percentage on half-court plays as a 0-1 ratio, ftm_half / fta_half. |
+| `rimm_half` | Float64 | Rim field goals made by the player on half-court (non-transition) plays. |
+| `rima_half` | Float64 | Rim field-goal attempts by the player on half-court (non-transition) plays. |
+| `rim_pct_half` | Float64 | Rim field-goal percentage on half-court plays as a 0-1 ratio, rimm_half / rima_half. |
+| `midm_half` | Float64 | Mid-range field goals made in the half court, computed as fgm_half - tpm_half - rimm_half. |
+| `mida_half` | Float64 | Mid-range field-goal attempts in the half court, computed as fga_half - tpa_half - rima_half. |
+| `mid_pct_half` | Float64 | Mid-range field-goal percentage in the half court as a 0-1 ratio, midm_half / mida_half. |
+| `pts_ast` | Float64 | Points the player scored on made shots that carried an assisting second player. |
+| `fgm_ast` | Float64 | Assisted field goals made by the player, i.e. made shots with an assisting second player. |
+| `tpm_ast` | Float64 | Assisted three-pointers made by the player. |
+| `rimm_ast` | Float64 | Assisted rim field goals made by the player. |
+| `midm_ast` | Float64 | Assisted mid-range field goals made, computed as fgm_ast - tpm_ast - rimm_ast. |
+| `pts_unast` | Float64 | Points the player scored with no assisting second player recorded, including made free throws. |
+| `efg_pct_unast` | Float64 | Effective field-goal percentage on shots with no assisting player as a 0-1 ratio, (fgm_unast + 0.5 * tpm_unast) / fga_unast. |
+| `fgm_unast` | Float64 | Unassisted field goals made by the player, i.e. made shots with no assisting second player. |
+| `fga_unast` | Float64 | Field-goal attempts with no assisting second player recorded; this includes every missed shot. |
+| `fg_pct_unast` | Float64 | Field-goal percentage on shots with no assisting player as a 0-1 ratio, fgm_unast / fga_unast. |
+| `tpm_unast` | Float64 | Unassisted three-pointers made by the player. |
+| `tpa_unast` | Float64 | Three-point attempts with no assisting second player recorded; this includes every missed three. |
+| `tp_pct_unast` | Float64 | Three-point percentage on attempts with no assisting player as a 0-1 ratio, tpm_unast / tpa_unast. |
+| `rimm_unast` | Float64 | Unassisted rim field goals made by the player. |
+| `rima_unast` | Float64 | Rim attempts with no assisting second player recorded; this includes every missed rim shot. |
+| `rim_pct_unast` | Float64 | Rim field-goal percentage on attempts with no assisting player as a 0-1 ratio, rimm_unast / rima_unast. |
+| `midm_unast` | Float64 | Unassisted mid-range field goals made, computed as fgm_unast - tpm_unast - rimm_unast. |
+| `mida_unast` | Float64 | Mid-range attempts with no assisting player recorded, computed as fga_unast - tpa_unast - rima_unast. |
+| `mid_pct_unast` | Float64 | Mid-range field-goal percentage on attempts with no assisting player as a 0-1 ratio, midm_unast / mida_unast. |
 
 **Example**
 
@@ -455,9 +455,9 @@ One row per player — see `~sportsdataverse.mbb.mbb_ncaa_schedule.parse_ncaa_bb
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `height` | String | Player height (string e.g. '6-2' or inches). |
 | `hometown` | String | Player hometown. |
-| `high_school` | String |  |
+| `high_school` | String | High school the player attended, taken as text from the roster page's High School column. |
 | `player` | String | Player name. |
-| `clean_name` | String |  |
+| `clean_name` | String | Player's display name exactly as shown on the stats.ncaa.org roster page. It duplicates `name` and is kept alongside the normalized `player` join key. |
 | `ht_inches` | Int64 |  |
 | `player_id` | String | Unique player identifier. |
 
@@ -558,11 +558,11 @@ One row per team per game.
 | `mins` | Float64 |  |
 | `o_mins` | Float64 |  |
 | `d_mins` | Float64 |  |
-| `o_poss` | Float64 |  |
-| `d_poss` | Float64 |  |
-| `ortg` | Float64 |  |
-| `drtg` | Float64 |  |
-| `netrtg` | Float64 |  |
+| `o_poss` | Float64 | Count of the team's offensive possessions in the game, counted from distinct play-by-play possession numbers. |
+| `d_poss` | Float64 | Count of the opponent's offensive possessions (the team's defensive possessions) in the game. |
+| `ortg` | Float64 | Offensive rating: points scored per 100 offensive possessions (pts / o_poss * 100), rounded to 3 decimals; 0 when undefined. |
+| `drtg` | Float64 | Defensive rating: points allowed per 100 defensive possessions (d_pts / d_poss * 100), rounded to 3 decimals; 0 when undefined. |
+| `netrtg` | Float64 | Net rating: offensive rating minus defensive rating, computed from the unrounded ratings and then rounded to 3 decimals. |
 | `pts` | Float64 | Points scored. |
 | `d_pts` | Float64 |  |
 | `fga` | Float64 | Field goal attempts. |
@@ -577,8 +577,8 @@ One row per team per game.
 | `d_fta` | Float64 |  |
 | `ftm` | Float64 | Free throws made. |
 | `d_ftm` | Float64 |  |
-| `rima` | Float64 |  |
-| `d_rima` | Float64 |  |
+| `rima` | Float64 | Shots attempted at the rim by the team, counted from rim-type shot events such as layups, dunks and tip-ins. |
+| `d_rima` | Float64 | Shots attempted at the rim by the opponent, counted from rim-type shot events such as layups, dunks and tip-ins. |
 | `rimm` | Float64 |  |
 | `d_rimm` | Float64 |  |
 | `orb` | Float64 |  |
@@ -591,39 +591,39 @@ One row per team per game.
 | `d_to` | Float64 |  |
 | `ast` | Float64 | Assists. |
 | `d_ast` | Float64 |  |
-| `e_poss` | Float64 |  |
+| `e_poss` | Float64 | Estimated possessions: the average of the team's and the opponent's rounded FGA + weighted FTA - ORB + TO possession estimates. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `d_fg_pct` | Float64 |  |
-| `tpp` | Float64 |  |
-| `d_tpp` | Float64 |  |
-| `ftp` | Float64 |  |
-| `d_ftp` | Float64 |  |
-| `efg_pct` | Float64 |  |
-| `d_efg_pct` | Float64 |  |
+| `d_fg_pct` | Float64 | Opponent field-goal percentage as a fraction (d_fgm / d_fga), rounded to 3 decimals; 0 when undefined. |
+| `tpp` | Float64 | Team three-point percentage as a fraction (tpm / tpa), rounded to 3 decimals; 0 when undefined. |
+| `d_tpp` | Float64 | Opponent three-point percentage as a fraction (d_tpm / d_tpa), rounded to 3 decimals; 0 when undefined. |
+| `ftp` | Float64 | Team free-throw percentage as a fraction (ftm / fta), rounded to 3 decimals; 0 when undefined. |
+| `d_ftp` | Float64 | Opponent free-throw percentage as a fraction (d_ftm / d_fta), rounded to 3 decimals; 0 when undefined. |
+| `efg_pct` | Float64 | Team effective field-goal percentage, (fgm + 0.5 * tpm) / fga, rounded to 3 decimals; 0 when undefined. |
+| `d_efg_pct` | Float64 | Opponent effective field-goal percentage, (d_fgm + 0.5 * d_tpm) / d_fga, rounded to 3 decimals; 0 when undefined. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `d_ts_pct` | Float64 |  |
-| `rim_pct` | Float64 |  |
-| `d_rim_pct` | Float64 |  |
-| `mid_pct` | Float64 |  |
-| `d_mid_pct` | Float64 |  |
-| `tp_rate` | Float64 |  |
-| `d_tp_rate` | Float64 |  |
-| `rim_rate` | Float64 |  |
-| `d_rim_rate` | Float64 |  |
-| `mid_rate` | Float64 |  |
-| `d_mid_rate` | Float64 |  |
+| `d_ts_pct` | Float64 | Opponent true-shooting percentage, (d_pts / 2) / (d_fga + 0.475 * d_fta), rounded to 3 decimals; 0 when undefined. |
+| `rim_pct` | Float64 | Team field-goal percentage on rim attempts as a fraction (rimm / rima), rounded to 3 decimals; 0 when undefined. |
+| `d_rim_pct` | Float64 | Opponent field-goal percentage on rim attempts as a fraction (d_rimm / d_rima), rounded to 3 decimals; 0 when undefined. |
+| `mid_pct` | Float64 | Team mid-range field-goal percentage: (fgm - rimm - tpm) / (fga - rima - tpa), rounded to 3 decimals; 0 when undefined. |
+| `d_mid_pct` | Float64 | Opponent mid-range field-goal percentage: (d_fgm - d_rimm - d_tpm) / (d_fga - d_rima - d_tpa), rounded to 3 decimals; 0 when undefined. |
+| `tp_rate` | Float64 | Share of the team's field-goal attempts that were threes (tpa / fga), rounded to 3 decimals. |
+| `d_tp_rate` | Float64 | Share of the opponent's field-goal attempts that were threes (d_tpa / d_fga), rounded to 3 decimals. |
+| `rim_rate` | Float64 | Share of the team's field-goal attempts taken at the rim (rima / fga), rounded to 3 decimals. |
+| `d_rim_rate` | Float64 | Share of the opponent's field-goal attempts taken at the rim (d_rima / d_fga), rounded to 3 decimals. |
+| `mid_rate` | Float64 | Share of the team's field-goal attempts that were mid-range, (fga - rima - tpa) / fga, rounded to 3 decimals. |
+| `d_mid_rate` | Float64 | Share of the opponent's field-goal attempts that were mid-range, (d_fga - d_rima - d_tpa) / d_fga, rounded to 3 decimals. |
 | `ft_rate` | Float64 | Ft rate. |
-| `d_ft_rate` | Float64 |  |
-| `ast_rate` | Float64 |  |
-| `d_ast_rate` | Float64 |  |
+| `d_ft_rate` | Float64 | Opponent free-throw rate: free throws attempted per field-goal attempt (d_fta / d_fga), rounded to 3 decimals. |
+| `ast_rate` | Float64 | Share of the team's made field goals that were assisted (ast / fgm), rounded to 3 decimals. |
+| `d_ast_rate` | Float64 | Share of the opponent's made field goals that were assisted (d_ast / d_fgm), rounded to 3 decimals. |
 | `to_rate` | Float64 | To rate. |
-| `d_to_rate` | Float64 |  |
-| `blk_rate` | Float64 |  |
-| `o_blk_rate` | Float64 |  |
+| `d_to_rate` | Float64 | Opponent turnovers per defensive possession (d_to / d_poss), rounded to 3 decimals; 0 when undefined. |
+| `blk_rate` | Float64 | Team blocks per opponent field-goal attempt (blk / d_fga), rounded to 3 decimals. |
+| `o_blk_rate` | Float64 | Share of the team's field-goal attempts blocked by the opponent (d_blk / fga), rounded to 3 decimals. |
 | `orb_pct` | Float64 | Offensive rebound percentage. |
 | `drb_pct` | Float64 | Defensive rebound percentage. |
-| `time_per_poss` | Float64 |  |
-| `d_time_per_poss` | Float64 |  |
+| `time_per_poss` | Float64 | Average length of the team's offensive possessions in seconds (o_mins / o_poss * 60), rounded to 3 decimals. |
+| `d_time_per_poss` | Float64 | Average length of the opponent's possessions in seconds (d_mins / d_poss * 60), rounded to 3 decimals. |
 
 **Example**
 
@@ -1086,203 +1086,4 @@ from sportsdataverse.mbb.mbb_ncaa_stints import start_time_from_period
 start_time_from_period(2, is_women_game=False)  # 20.0 (men's 2nd half)
 start_time_from_period(1, is_women_game=True)  # 0.0 (women's 1st quarter)
 start_time_from_period(6, is_women_game=False)  # 45.0 (men's 2nd OT)
-```
-
-### sum_event_stats {#sum_event_stats}
-
-`sum_event_stats(lhs: 'LineupEventStats', rhs: 'LineupEventStats') -> 'LineupEventStats'`
-
-Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models
-
-.LineupEventStats` (`protected def sum_event_stats`, debug-only -- the Scala's own docstring says "just used for
-debug"). The Scala builds this via `shapeless.Generic` field-zipping;
-this port is an explicit field-by-field call since Python has no
-equivalent generic-programming machinery.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `lhs` | `LineupEventStats` |  | The left-hand stat tree. |
-| `rhs` | `LineupEventStats` |  | The right-hand stat tree. |
-
-**Returns**
-
-A new `~sportsdataverse.mbb.mbb_ncaa_models.LineupEventStats` with every field summed (see the module's private `_sum_*` helpers for the `Optional`/nested-field summing rules).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import sum_event_stats
-from sportsdataverse.mbb.mbb_ncaa_models import LineupEventStats
-
-sum_event_stats(LineupEventStats.empty(), LineupEventStats.empty()).num_events
-```
-
-### sum_shot_infos {#sum_shot_infos}
-
-`sum_shot_infos(shot_infos: 'list[PlayerShotInfo]') -> 'Optional[PlayerShotInfo]'`
-
-Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models
-
-.PlayerShotInfo`\ s (`sum_shot_infos`,
-debug-only).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shot_infos` | `list[PlayerShotInfo]` |  | The list to combine, in order. |
-
-**Returns**
-
-`None` if `shot_infos` is empty; the single element if there's exactly one; otherwise a left-fold of pairwise field-wise sums (`reduceOption`).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import sum_shot_infos
-from sportsdataverse.mbb.mbb_ncaa_models import PlayerShotInfo
-
-sum_shot_infos([PlayerShotInfo(ast_3pm=(1, 0, 0, 0, 0)), PlayerShotInfo(ast_3pm=(0, 1, 0, 0, 0))])
-```
-
-### td_at {#td_at}
-
-`td_at(row: 'Tag', n: 'int') -> 'Optional[Tag]'`
-
-JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child.
-
-Soupsieve has no `:eq()` positional pseudo-class (unlike JSoup), so
-this is a plain 0-indexed lookup into `row.find_all("td")`, guarded
-against an out-of-range index (JSoup's `>?>` returns `None` rather
-than raising when the selector matches nothing).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `row` | `Tag` |  | The row (or other container) element to search. |
-| `n` | `int` |  | The 0-indexed `<td>` position. |
-
-**Returns**
-
-The `n`-th `<td>` descendant, or `None` if `row` has fewer than `n + 1` of them.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_html import parse_html, td_at
-soup = parse_html("<tr><td>A</td><td>B</td></tr>")
-row = soup.find("tr")
-td_at(row, 1).get_text()  # "B"
-td_at(row, 5)  # None
-```
-
-### transform_shot_location {#transform_shot_location}
-
-`transform_shot_location(x: 'float', y: 'float', second_half_switch: 'bool', team_shooting_left_in_first_period: 'bool', is_offensive: 'bool') -> 'tuple[float, float, float, float]'`
-
-Transforms a raw SVG pixel location into feet from the basket, always
-
-oriented as if shooting towards the left goal (`ShotEventParser
-.transform_shot_location`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `x` | `float` |  | Raw SVG `cx` pixel coordinate. |
-| `y` | `float` |  | Raw SVG `cy` pixel coordinate. |
-| `second_half_switch` | `bool` |  | Whether this shot is in the "other" half of the game from `team_shooting_left_in_first_period` (each `False` factor below flips which side is treated as "left"). |
-| `team_shooting_left_in_first_period` | `bool` |  | Whether the team under analysis shot towards the left goal in the first period (see `is_team_shooting_left_to_start`). |
-| `is_offensive` | `bool` |  | Whether the team under analysis is shooting (an opponent shot flips the expected side again). |
-
-**Returns**
-
-`(x, y, alt_x, alt_y)` in feet -- the believed-correct location, then the alternative (mirror-image) location, both relative to the goal the shot is (believed to be) attacking.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_shot_parser import transform_shot_location
-transform_shot_location(310.2, 235, False, False, True)
-```
-
-### update_config {#update_config}
-
-`update_config(**kwargs: 'object') -> 'NcaaFetchConfig'`
-
-Update the active config in place.
-
-**Returns**
-
-The (mutated) global config object.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a passed key does not correspond to a field. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_fetch import update_config
-update_config(proxy_url="http://user:pass@1.2.3.4:8080")
-```
-
-### validate_box_score {#validate_box_score}
-
-`validate_box_score(team: 'TeamId', lineup: 'list[str]') -> 'Union[list[PlayerCodeId], ParseError]'`
-
-Checks there are no duplicates in the lineup (``BoxscoreParser
-
-.validate_box_score``).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `team` | `TeamId` |  | The team the lineup belongs to (feeds `~sportsdataverse.mbb.mbb_ncaa_stints.build_player_code`'s team-scoped misspelling corrections). |
-| `lineup` | `list[str]` |  | The raw player-name strings, in whatever order they were assembled by `inject_validated_players`. |
-
-**Returns**
-
-`lineup`, mapped to `~sportsdataverse.mbb.mbb_ncaa_models.PlayerCodeId` (same order, no sort -- see the module docstring's "not sorted" note). When two teammates collide on the `{first-two-letters}{Surname}` scheme -- siblings, in practice -- **only the colliding players** are re-coded to `{First}{Last}` by `_disambiguate_sibling_codes`; every other player keeps the Scala-faithful code. This is a DELIBERATE divergence from `ExtractorUtils.scala`, which rejects the game: since a team's roster is the same all season, one sibling pair cost the team its ENTIRE season of lineups. A `~sportsdataverse.mbb.mbb_ncaa_data_quality.ParseError` is returned only when widening cannot separate them, i.e. two players with the SAME full name -- genuinely ambiguous, so still an error. Callers must not re-derive a code from a name after this point: `build_player_code` would undo the widening and silently drop one twin. Use `~sportsdataverse.mbb.mbb_ncaa_names.code_from_box`, which resolves against this roster.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import validate_box_score
-from sportsdataverse.mbb.mbb_ncaa_models import TeamId
-validate_box_score(TeamId("Team"), ["Player One", "Player Two"])
-```
-
-### validate_lineup {#validate_lineup}
-
-`validate_lineup(lineup_event: 'LineupEvent', box_lineup: 'LineupEvent', valid_player_codes: 'set[str]') -> 'list[ValidationError]'`
-
-Flags a lineup stint as internally inconsistent, via 3 independent
-
-checks (`LineupErrorAnalysisUtils.validate_lineup`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `lineup_event` | `LineupEvent` |  | The lineup stint to validate. |
-| `box_lineup` | `LineupEvent` |  | The team's box-score lineup event (`players` is the full roster) -- used both to build the name-resolution context (see `~sportsdataverse.mbb.mbb_ncaa_names.build_tidy_player_context`) and, indirectly, as the source of `players_out` for jersey-number resolution inside `~sportsdataverse.mbb .mbb_ncaa_names.tidy_player`. |
-| `valid_player_codes` | `set[str]` |  | Every player code that's actually on the box score / roster for this team-season. |
-
-**Returns**
-
-The failing `ValidationError`\ s, in declaration order (see the module docstring's "Return shape" note) -- empty if `lineup_event` is clean. * `ValidationError.WRONG_NUMBER_OF_PLAYERS` -- `lineup_event` doesn't have exactly 5 players on the floor. * `ValidationError.UNKNOWN_PLAYERS` -- some player on the floor isn't in `valid_player_codes`. * `ValidationError.INACTIVE_PLAYERS` -- some player mentioned in `lineup_event`'s own (team-side) raw game events resolves to a code not in `valid_player_codes` (i.e. isn't on the floor, per the lineup being validated).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stint_validation import validate_lineup
-errors = validate_lineup(lineup_event, box_lineup, {"MiMitchell", "BbBob"})
-assert not errors  # a clean lineup returns []
 ```

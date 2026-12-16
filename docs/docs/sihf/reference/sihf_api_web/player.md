@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 ## sihf_player_stats
 
-Skater season totals: games, goals, assists, points, penalty minutes, plus-minus.
+Deprecated, removed in 0.4.0. Skater season totals: games, goals, assists, points, penalty minutes, plus-minus.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -67,7 +67,7 @@ sihf_player_stats(season=2026, league_id=1)
 
 ## sihf_player_goals_assists
 
-Skater goals and assists by situation: even strength, power play, short-handed, game-winning and overtime goals, hat tricks.
+Deprecated, removed in 0.4.0. Skater goals and assists by situation: even strength, power play, short-handed, game-winning and overtime goals, hat tricks.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -128,7 +128,7 @@ sihf_player_goals_assists(season=2026, league_id=1)
 
 ## sihf_player_shots
 
-Skater shots: on goal (total, slot, shooting percentage), missed, post and blocked, with per-game rates.
+Deprecated, removed in 0.4.0. Skater shots: on goal (total, slot, shooting percentage), missed, post and blocked, with per-game rates.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -187,7 +187,7 @@ sihf_player_shots(season=2026, league_id=1)
 
 ## sihf_player_penalties
 
-Skater penalties: penalty minutes, 2-, 5- and 10-minute penalties, game misconducts and match penalties.
+Deprecated, removed in 0.4.0. Skater penalties: penalty minutes, 2-, 5- and 10-minute penalties, game misconducts and match penalties.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -241,7 +241,7 @@ sihf_player_penalties(season=2026, league_id=1)
 
 ## sihf_player_shootouts
 
-Skater shootouts: attempts, goals, misses, percentage and shootout-winning goals.
+Deprecated, removed in 0.4.0. Skater shootouts: attempts, goals, misses, percentage and shootout-winning goals.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -294,7 +294,7 @@ sihf_player_shootouts(season=2026, league_id=1)
 
 ## sihf_player_faceoffs
 
-Skater faceoffs: taken, won, lost, per game, and win percentage overall and by zone.
+Deprecated, removed in 0.4.0. Skater faceoffs: taken, won, lost, per game, and win percentage overall and by zone.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -352,7 +352,7 @@ sihf_player_faceoffs(season=2026, league_id=1)
 
 ## sihf_player_faceoffs_by_zone
 
-Skater faceoffs by zone (offensive, neutral, defensive): taken, won, lost and win percentage.
+Deprecated, removed in 0.4.0. Skater faceoffs by zone (offensive, neutral, defensive): taken, won, lost and win percentage.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -412,7 +412,7 @@ sihf_player_faceoffs_by_zone(season=2026, league_id=1)
 
 ## sihf_player_faceoffs_by_zone_per_game
 
-Skater faceoffs by zone (offensive, neutral, defensive) per game: taken, won and lost.
+Deprecated, removed in 0.4.0. Skater faceoffs by zone (offensive, neutral, defensive) per game: taken, won and lost.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -469,7 +469,7 @@ sihf_player_faceoffs_by_zone_per_game(season=2026, league_id=1)
 
 ## sihf_player_time_on_ice
 
-Skater ice time by situation (even strength, power play, penalty kill), totals and per game, plus shifts.
+Deprecated, removed in 0.4.0. Skater ice time by situation (even strength, power play, penalty kill), totals and per game, plus shifts.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 

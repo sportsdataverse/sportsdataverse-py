@@ -393,19 +393,19 @@ DataFrame with the original columns plus: `td_prob`, `opp_td_prob`, `fg_prob`, `
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
 | `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
 | `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
-| `era0` | Int64 |  |
-| `era1` | Int64 |  |
-| `era2` | Int64 |  |
-| `era3` | Int64 |  |
-| `era4` | Int64 |  |
-| `down1` | Int64 |  |
-| `down2` | Int64 |  |
-| `down3` | Int64 |  |
-| `down4` | Int64 |  |
-| `home` | Int64 |  |
-| `retractable` | Int64 |  |
-| `dome` | Int64 |  |
-| `outdoors` | Int64 |  |
+| `era0` | Int64 | Era one-hot flag for the expected-points model: 1 when the play's season falls in the earliest era bin (season at or before the first era cut), otherwise 0. |
+| `era1` | Int64 | Era one-hot flag for the expected-points model: 1 when the play's season falls in the second era bin (after the first era cut, up to the second), otherwise 0. |
+| `era2` | Int64 | Era one-hot flag for the expected-points model: 1 when the play's season falls in the third era bin (after the second era cut, up to the third), otherwise 0. |
+| `era3` | Int64 | Era one-hot flag for the expected-points model: 1 when the play's season falls in the fourth era bin (after the third era cut, up to and including 2017), otherwise 0. |
+| `era4` | Int64 | Era one-hot flag for the expected-points model: 1 when the play's season is after 2017 (the open-ended last era bin), otherwise 0. |
+| `down1` | Int64 | Down dummy for the expected-points model: 1 when the play is on first down, otherwise 0. |
+| `down2` | Int64 | Down dummy for the expected-points model: 1 when the play is on second down, otherwise 0. |
+| `down3` | Int64 | Down dummy for the expected-points model: 1 when the play is on third down, otherwise 0. |
+| `down4` | Int64 | Down dummy for the expected-points model: 1 when the play is on fourth down, otherwise 0. |
+| `home` | Int64 | Home indicator for the expected-points model: 1 when the possession team is the home team, otherwise 0. |
+| `retractable` | Int64 | Roof one-hot for the expected-points model (nflfastR mapping): 1 when the stadium roof is open, closed, retractable or missing, otherwise 0. |
+| `dome` | Int64 | Roof one-hot for the expected-points model (nflfastR mapping): 1 when the stadium roof is a dome, otherwise 0. |
+| `outdoors` | Int64 | Roof one-hot for the expected-points model (nflfastR mapping): 1 when the roof is any value other than dome, open, closed or retractable (e.g., outdoors), else 0; a null roof counts as retractable, and a frame with no roof column is treated as outdoors. |
 | `td_prob` | Float64 | Predicted probability of the posteam scoring a TD next. 'Next' in this context means the next score in the same game half. |
 | `opp_td_prob` | Float64 | Predicted probability of the defteam scoring a TD next. 'Next' in this context means the next score in the same game half. |
 | `fg_prob` | Float64 | Predicted probability of the posteam scoring a FG next. 'Next' in this context means the next score in the same game half. |

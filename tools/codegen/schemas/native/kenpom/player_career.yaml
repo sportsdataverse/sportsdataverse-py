@@ -93,7 +93,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: integer
+    type: double
     description: ''
   - name: opponent
     type: character
@@ -117,16 +117,16 @@ frames:
     type: double
     description: ''
   - name: mp
-    type: integer
+    type: double
     description: ''
   - name: o_rtg
-    type: character
+    type: integer
     description: ''
   - name: pct_ps
-    type: character
+    type: integer
     description: ''
   - name: pts
-    type: integer
+    type: double
     description: ''
   - name: 2_pt
     type: character
@@ -138,27 +138,30 @@ frames:
     type: character
     description: ''
   - name: or
-    type: integer
+    type: double
     description: ''
   - name: dr
-    type: integer
+    type: double
     description: ''
   - name: a
-    type: integer
+    type: double
     description: ''
   - name: to
-    type: integer
+    type: double
     description: ''
   - name: blk
-    type: integer
+    type: double
     description: ''
   - name: stl
-    type: integer
+    type: double
     description: ''
   - name: pf
-    type: integer
+    type: double
     description: ''
-  - name: pf_rk
+  - name: fd_s
+    type: character
+    description: ''
+  - name: fd_s_rk
     type: double
     description: ''
 - section: schedule_table_3
@@ -170,7 +173,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: integer
+    type: double
     description: ''
   - name: opponent
     type: character
@@ -188,13 +191,13 @@ frames:
     type: character
     description: ''
   - name: site_rk_rk
-    type: double
+    type: character
     description: ''
   - name: st
     type: character
     description: ''
   - name: mp
-    type: integer
+    type: double
     description: ''
   - name: o_rtg
     type: integer
@@ -203,7 +206,7 @@ frames:
     type: integer
     description: ''
   - name: pts
-    type: integer
+    type: double
     description: ''
   - name: 2_pt
     type: character
@@ -215,27 +218,30 @@ frames:
     type: character
     description: ''
   - name: or
-    type: integer
+    type: double
     description: ''
   - name: dr
-    type: integer
+    type: double
     description: ''
   - name: a
-    type: integer
+    type: double
     description: ''
   - name: to
-    type: integer
+    type: double
     description: ''
   - name: blk
-    type: integer
+    type: double
     description: ''
   - name: stl
-    type: integer
+    type: double
     description: ''
   - name: pf
-    type: integer
+    type: double
     description: ''
-  - name: pf_rk
+  - name: fd_s
+    type: character
+    description: ''
+  - name: fd_s_rk
     type: double
     description: ''
 - section: schedule_table_4
@@ -247,7 +253,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: integer
+    type: double
     description: ''
   - name: opponent
     type: character
@@ -271,16 +277,16 @@ frames:
     type: character
     description: ''
   - name: mp
-    type: integer
+    type: double
     description: ''
   - name: o_rtg
-    type: integer
+    type: double
     description: ''
   - name: pct_ps
-    type: integer
+    type: double
     description: ''
   - name: pts
-    type: integer
+    type: double
     description: ''
   - name: 2_pt
     type: character
@@ -292,27 +298,30 @@ frames:
     type: character
     description: ''
   - name: or
-    type: integer
+    type: double
     description: ''
   - name: dr
-    type: integer
+    type: double
     description: ''
   - name: a
-    type: integer
+    type: double
     description: ''
   - name: to
-    type: integer
+    type: double
     description: ''
   - name: blk
-    type: integer
+    type: double
     description: ''
   - name: stl
-    type: integer
+    type: double
     description: ''
   - name: pf
-    type: integer
+    type: double
     description: ''
-  - name: pf_rk
+  - name: fd_s
+    type: character
+    description: ''
+  - name: fd_s_rk
     type: double
     description: ''
 - section: schedule_table_5
@@ -324,7 +333,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: integer
+    type: double
     description: ''
   - name: opponent
     type: character
@@ -333,7 +342,7 @@ frames:
     type: character
     description: ''
   - name: result_rk
-    type: double
+    type: character
     description: ''
   - name: site
     type: character
@@ -348,16 +357,16 @@ frames:
     type: character
     description: ''
   - name: mp
-    type: integer
+    type: double
     description: ''
   - name: o_rtg
-    type: integer
+    type: double
     description: ''
   - name: pct_ps
-    type: integer
+    type: double
     description: ''
   - name: pts
-    type: integer
+    type: double
     description: ''
   - name: 2_pt
     type: character
@@ -369,26 +378,29 @@ frames:
     type: character
     description: ''
   - name: or
-    type: integer
+    type: double
     description: ''
   - name: dr
-    type: integer
+    type: double
     description: ''
   - name: a
-    type: integer
+    type: double
     description: ''
   - name: to
-    type: integer
+    type: double
     description: ''
   - name: blk
-    type: integer
+    type: double
     description: ''
   - name: stl
-    type: integer
+    type: double
     description: ''
   - name: pf
-    type: integer
+    type: double
     description: ''
-  - name: pf_rk
+  - name: fd_s
+    type: character
+    description: ''
+  - name: fd_s_rk
     type: double
     description: ''

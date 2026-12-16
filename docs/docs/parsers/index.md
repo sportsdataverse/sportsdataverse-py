@@ -113,7 +113,7 @@ Every parser obeys these rules:
 
 ## ENDPOINT_PARSERS registry
 
-The registry maps each wrapper *short name* to its parser. **All 132 entries are
+The registry maps each wrapper *short name* to its parser. **All 134 entries are
 registered**, so every generated wrapper accepts `return_parsed=` without any
 per-league wiring. (The wrapper factory this page once described is retired: the
 `*_espn_ext.py` modules are codegen output — see
@@ -138,7 +138,7 @@ failed, and `ValueError` on a 400 / 422.
 >>> parser_for("venue").__name__
 'parse_single_entity'
 >>> len(ENDPOINT_PARSERS)
-132
+134
 ```
 
 The registry uses three generic parsers as fall-throughs for

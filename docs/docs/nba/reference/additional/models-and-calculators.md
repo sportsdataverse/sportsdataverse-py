@@ -612,11 +612,11 @@ One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_n
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_off_rtg` | Float64 |  |
-| `adj_def_rtg` | Float64 |  |
+| `adj_off_rtg` | Float64 | Opponent- and home-court-adjusted offensive rating for the team-season, in points scored per 100 possessions. It comes from an iterative fixed point that removes each opponent's current adjusted defensive rating relative to the league baseline, and the home-court adjustment (plus half the home-court advantage at home, minus half away). |
+| `adj_def_rtg` | Float64 | Opponent- and home-court-adjusted defensive rating for the team-season, in points allowed per 100 possessions; lower is better. It comes from the same iterative fixed point as adj_off_rtg, removing each opponent's current adjusted offensive rating relative to the league baseline and a home-court term of the opposite sign (half the home-court advantage added back at home, taken off away, none at neutral sites). |
 | `adj_net_rtg` | Float64 |  |
-| `raw_off_rtg` | Float64 |  |
-| `raw_def_rtg` | Float64 |  |
+| `raw_off_rtg` | Float64 | Unadjusted offensive rating for the team-season, in points scored per 100 possessions. Possessions are estimated as FGA - OREB + TO + 0.44 * FTA, averaged over both teams, with no opponent or home-court adjustment. |
+| `raw_def_rtg` | Float64 | Unadjusted defensive rating for the team-season, in opponent points per 100 possessions, with possessions averaged over the two teams' estimates and no opponent or home-court adjustment. |
 | `games` | Int64 | Games played. |
 
 **Example**
@@ -655,7 +655,7 @@ One row per (season, team_id): `season, team_id, adj_pace, raw_pace`. Empty inpu
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_pace` | Float64 |  |
+| `adj_pace` | Float64 | Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed. |
 | `raw_pace` | Float64 |  |
 
 **Example**

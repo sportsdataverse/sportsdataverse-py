@@ -349,17 +349,13 @@ EXTRA |= {
     "havoc_margin_rank": "National rank of havoc_margin, 1 = largest margin.",
 }
 
-# Drive efficiency (CFBE-1d). Whole-team only. Same owner rule and drive.result scoring as pts_per_opp.
+# Drive efficiency (CFBE-1d). Whole-team only. Same owner rule and points from the plays as pts_per_opp.
 _PPD = (
-    "Points per drive, attributed to the drive's owner: 7 for a touchdown (whatever the try), 3 for a field "
-    "goal. A drive is one with at least one run or pass snap (kneel-downs excluded) in an "
-    "FBS-vs-FBS game, charged only to its owner: ESPN's drive team, or the team with the most snaps in it "
-    "when that label fits none of its snaps. It scores its ESPN drive result, 7 for a touchdown, 3 for a "
-    "field goal and 0 otherwise, except where the label misleads and the plays decide: a drive ESPN labels "
-    'with the clock or nothing ("END OF HALF", "END OF GAME", "Not provided") scores the owner\'s own '
-    'touchdown or field goal, and a drive labeled "TD" whose touchdown was the defense\'s (a pick-six, a '
-    'fumble or punt return) scores 0. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") '
-    "scores 0"
+    "Points per drive: 7 for a touchdown (whatever the try), 3 for a field goal and 0 otherwise, read from the "
+    "drive's plays and not from ESPN's drive result, so a defensive or return touchdown scores 0 for the offense "
+    "that gave it up. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS "
+    "game, charged only to its owner: ESPN's drive team, or the team with the most snaps in it when that label "
+    "fits none of its snaps"
 )
 for _s, _who, _null, _best, _dir in (
     ("off", "the team's own drives", "the team owned", "most points per drive", "Higher"),
@@ -378,14 +374,15 @@ for _s, _who, _null, _best, _dir in (
             f"Null when pts_per_drive_{_s} is null: unranked, not last."
         ),
         f"pts_per_drive_{_s}_n": (
-            f"Sample size behind pts_per_drive_{_s}: the number of {_who} it is computed over. 0 when there were "
-            f"none, and pts_per_drive_{_s} is then null. Can sit slightly below drives_{_s}, which also counts "
+            f"Sample size behind pts_per_drive_{_s}: the number of {_who} it is computed over. "
+            f"0 when there were none, and "
+            f"pts_per_drive_{_s} is then null. Can sit slightly below drives_{_s}, which also counts "
             "drive ids holding only a stray snap."
         ),
     }
 EXTRA |= {
     "pts_per_drive_margin": (
-        "pts_per_drive_off minus pts_per_drive_def: attributed drive-result points per owned drive minus those per opponents' owned drive. "
+        "pts_per_drive_off minus pts_per_drive_def: the team's points per drive minus its opponents'. "
         "Null when either side is null. Higher is better."
     ),
     "pts_per_drive_margin_rank": (

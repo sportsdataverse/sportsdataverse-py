@@ -360,26 +360,26 @@ one row per (entity, unit, metric, window size), `OUTPUT_SCHEMA`. Null / NaN eve
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 |  |
+| `season` | Int64 | Season the rolling-window rows describe; events from later seasons are ignored, while earlier seasons supply the history the baselines read. |
 | `entity_type` | String | Kind of entity the alias record points at (e.g., "team", "player", "league"). |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
-| `entity_name` | String |  |
-| `team_id` | String |  |
-| `metric` | String |  |
-| `window_unit` | String |  |
-| `window_n` | Int64 |  |
-| `cur` | Float64 |  |
-| `prev` | Float64 |  |
-| `season_start` | Float64 |  |
-| `career_baseline` | Float64 |  |
-| `delta_prev` | Float64 |  |
-| `delta_season` | Float64 |  |
-| `delta_career` | Float64 |  |
-| `delta_prev_rank` | Int64 |  |
-| `n` | Int64 |  |
-| `qualified` | Boolean |  |
-| `last_event_date` | Date |  |
-| `as_of_date` | Date |  |
+| `entity_name` | String | Display name of the entity, taken from its single latest event through the season. |
+| `team_id` | String | Team id as text, taken from the entity's single latest event through the season. A player who changed teams mid-season carries their current team; in the football adapter this is the possessing team. |
+| `metric` | String | Per-event measure being averaged (e.g., "epa" or "success_rate"). |
+| `window_unit` | String | Kind of event the window counts (e.g., "dropback", "target", "carry"). Window sizes are measured in events of this unit. |
+| `window_n` | Int64 | Window size: the number of the entity's events of this unit that each mean is meant to cover. |
+| `cur` | Float64 | Mean metric value over the entity's last window_n events through the season. It covers fewer events when the entity's history is shorter; see n. |
+| `prev` | Float64 | Mean metric value over the window_n events immediately before cur's window. Null unless a full window of earlier history exists. |
+| `season_start` | Float64 | Mean metric value over the window_n events immediately before the season began, i.e. the entity's form entering the season. Null unless a full window of pre-season history exists. |
+| `career_baseline` | Float64 | Mean metric value over every event before cur's window, including earlier events within the season itself. Null unless at least window_n such events exist. |
+| `delta_prev` | Float64 | Change from the previous window: cur minus prev, rounded to 12 decimal places; null when prev is null. |
+| `delta_season` | Float64 | Change from the entering-season form: cur minus season_start, rounded to 12 decimal places; null when season_start is null. |
+| `delta_career` | Float64 | Change from the career baseline: cur minus career_baseline, rounded to 12 decimal places; null when career_baseline is null. |
+| `delta_prev_rank` | Int64 | Rank of delta_prev in descending order within the row's ranking group (1 = biggest riser); ties share the lowest rank. Null unless the window is fully populated and prev exists. |
+| `n` | Int64 | Number of events actually in cur's window; it is at most window_n. |
+| `qualified` | Boolean | True when n equals window_n, meaning the current window is fully populated rather than shortened by a short history. |
+| `last_event_date` | Date | Date of the entity's latest event of this unit through the season, taken from the entity's single latest event. |
+| `as_of_date` | Date | Latest event date across all entities in the season, i.e. the date the whole table is current through. |
 
 **Example**
 
@@ -496,17 +496,17 @@ one row per attempt x unit, `EVENT_SCHEMA`. `entity_id` is the stats.nba / stats
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 |  |
+| `season` | Int64 | Season key of the released shot data: the ending year of the season for the NBA, the calendar year for the WNBA. |
 | `entity_type` | String | Kind of entity the alias record points at (e.g., "team", "player", "league"). |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
-| `entity_name` | String |  |
-| `team_id` | String |  |
-| `window_unit` | String |  |
-| `metric` | String |  |
-| `game_id` | String |  |
-| `event_date` | Date |  |
-| `seq` | Int64 |  |
-| `value` | Float64 |  |
+| `entity_name` | String | Shooter's name as the stats provider gives it, which is the family name only (e.g., "Curry"). |
+| `team_id` | String | Stats-provider team id of the shooter's team for this attempt, stored as text. |
+| `window_unit` | String | Event unit the row counts toward: "fga" for every field-goal attempt, "fg3a" for a three-point attempt. A three-point attempt appears once under each unit. |
+| `metric` | String | Rate metric the event feeds: "fg_pct" for "fga" rows, "fg3_pct" for "fg3a" rows. |
+| `game_id` | String | Stats-provider game id as text (e.g., "0022400007"). Covers regular-season and playoff games only. |
+| `event_date` | Date | Calendar date of the game the shot was taken in, joined from the game-dates table. |
+| `seq` | Int64 | Zero-based order of the shot within its game: sorted by period, then by time left on the game clock counting down, then by the provider's row order. |
+| `value` | Float64 | Shot outcome as a number: 1.0 for a made attempt, 0.0 for a miss. |
 
 **Raises**
 

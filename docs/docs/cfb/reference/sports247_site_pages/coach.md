@@ -36,8 +36,8 @@ Coach alma-mater Institution.
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
 | `abbreviation` | String | Metric abbreviation. |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
+| `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
 | `site` | Int64 | FK -> team Site (network site key). |
 | `default_asset` | Float64 | Nested 247Sports image asset for the institution's primary logo (stringified). |
@@ -83,7 +83,7 @@ Coach hometown Location.
 | col_name | type | description |
 |---|---|---|
 | `key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `postal_code` | String |  |
+| `postal_code` | String | Postal (ZIP) code of the location, stored as a string. It also appears in parentheses in the default display name. |
 | `city` | String | Venue city. |
 | `state` | Int64 | U.S. state of the location record, per 247Sports. |
 | `latitude` | Float64 | Venue latitude in decimal degrees. |
@@ -127,7 +127,7 @@ Single CoachRanking row.
 | col_name | type | description |
 |---|---|---|
 | `key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `coach` | Int64 |  |
+| `coach` | Int64 | Integer 247Sports identifier of the coach this ranking row credits. |
 | `institution` | Int64 | Nested 247Sports institution the coach recruited for during the ranking cycle (stringified). |
 | `conference` | Int64 | Conference of the team. |
 | `ranking` | Int64 | FK -> the Ranking snapshot this row belongs to. |
@@ -201,7 +201,7 @@ Coach's recruiting-ranking history (one row per Ranking snapshot).
 | col_name | type | description |
 |---|---|---|
 | `key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `coach` | Int64 |  |
+| `coach` | Int64 | Integer 247Sports identifier of the coach this ranking row credits. |
 | `institution` | Int64 | Nested 247Sports institution the coach recruited for during the ranking cycle (stringified). |
 | `conference` | Int64 | Conference of the team. |
 | `ranking` | Int64 | FK -> the Ranking snapshot this row belongs to. |

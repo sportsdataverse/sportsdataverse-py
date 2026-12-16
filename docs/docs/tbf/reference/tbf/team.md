@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 ## tbf_team_box
 
-Team totals of a finished game with the team-credited rebounds, turnovers and fouls.
+Deprecated, removed in 0.4.0. Team totals of a finished game with the team-credited rebounds, turnovers and fouls.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-istatistik`
 
@@ -83,7 +83,7 @@ tbf_team_box(match_id=346279)
 
 ## tbf_teams
 
-Every team registered in one league-season with its team-season id (team_process_id) and club id.
+Deprecated, removed in 0.4.0. Every team registered in one league-season with its team-season id (team_process_id) and club id.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-teams-by-leauge`
 
@@ -128,7 +128,7 @@ tbf_teams(competition='bsl', season=2027)
 
 ## tbf_team_player_stats
 
-Season player statistics of one team-season: totals, percentages and per-game averages.
+Deprecated, removed in 0.4.0. Season player statistics of one team-season: totals, percentages and per-game averages.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-statistic`
 
@@ -205,7 +205,7 @@ tbf_team_player_stats(season=2027, team_process_id=265995)
 
 ## tbf_team_games
 
-Games and results of one team-season, scheduled games included.
+Deprecated, removed in 0.4.0. Games and results of one team-season, scheduled games included.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-matches-by-season-and-league`
 
@@ -263,7 +263,7 @@ tbf_team_games(season=2027, team_process_id=265995)
 
 ## tbf_team_roster
 
-Roster of one team-season with games, minutes and per-game points and efficiency (birth dates dropped).
+Deprecated, removed in 0.4.0. Roster of one team-season with games, minutes and per-game points and efficiency (birth dates dropped).
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-active-player-list-by-season-and-league`
 
@@ -313,7 +313,7 @@ tbf_team_roster(season=2027, team_process_id=265995)
 
 ## tbf_team_staff
 
-Coaching and club staff of one team-season.
+Deprecated, removed in 0.4.0. Coaching and club staff of one team-season.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-team-staff-by-season-and-league`
 
