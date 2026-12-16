@@ -278,6 +278,7 @@ Captured live from a residential IP on 2026-12-15 for the daily surfaces of `spo
 | file | endpoint | notes |
 |---|---|---|
 | `transactions_nfl.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions?limit=500> | first 6 of the 500 on page 1 (`count` 2565, `pageCount` 6), every top-level key kept |
+| `transactions_nfl_p1.json` / `transactions_nfl_p2.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions?limit=500> and `&page=2` | pages 1 and 2 of 6 (`pageIndex` 1 / 2, `count` 2565), each trimmed to its first 2 and last 2 rows (page 1: 2026-12-14 .. 11-04, page 2: 11-04 .. 09-22) with `team` cut to `id` / `abbreviation` / `displayName`; the pager's `since_date` test |
 | `transactions_cfb.json` | <https://site.api.espn.com/apis/site/v2/sports/football/college-football/transactions?limit=500> | as captured: HTTP 200 with `count: 0` and no `transactions` key (MBB and WBB answer the same) |
 | `season_coaches_nfl.json` | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches?limit=500> | as captured: 32 `$ref`-only items |
 | `season_coach_nfl.json` | the first item's `$ref` (coach 4872749) | as captured: `experience: 0`, `team.$ref` .../teams/22 |

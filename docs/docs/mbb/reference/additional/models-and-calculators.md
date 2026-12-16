@@ -878,7 +878,7 @@ One row per (season, game_id, team_id) in `LEDGER_SCHEMA`. `home_term` is the ho
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
 | `game_id` | String | ESPN game id (text). |
-| `date` | Date | Game date. |
+| `date` | Date | Calendar day the game was played (the schedule frame's game_date), the key an as-of cutoff compares against. |
 | `team_id` | String | ESPN team id (text) of the team this row describes. |
 | `opp_team_id` | String | ESPN team id (text) of its opponent. |
 | `is_home` | Boolean | True when the team is the home side. |

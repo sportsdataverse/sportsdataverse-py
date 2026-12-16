@@ -333,7 +333,8 @@ def _gather(
     A current-state snapshot cannot be re-taken, so one failed league or team must not
     discard the frames already fetched: the failures are named in one warning and the rest
     are kept. Only when every key failed is the last error raised -- an all-failed day is an
-    outage, and returning zero rows for it would read as "nothing to report".
+    outage, and returning zero rows for it would read as "nothing to report". An HTTP
+    400 / 422 (``ValueError``) counts as a failed key: callers check their slugs first.
     """
     frames: list[pl.DataFrame] = []
     failed: list[str] = []
@@ -343,7 +344,7 @@ def _gather(
             time.sleep(request_delay)
         try:
             frames.append(fetch_one(key))
-        except (AssetFetchError, NoDataError) as exc:
+        except (AssetFetchError, NoDataError, ValueError) as exc:
             failed.append(str(key))
             last = exc
     if last is not None:
@@ -386,7 +387,7 @@ def espn_injuries_snapshot(
         One frame with :data:`INJURY_SNAPSHOT_SCHEMA`'s columns, long over league.
 
     Raises:
-        ValueError: If a league slug has no ``espn_{league}_injuries`` wrapper.
+        ValueError: If a league slug has no ``espn_{league}_injuries`` wrapper (before any request).
 
     Example:
         Today's NFL report::
@@ -400,19 +401,24 @@ def espn_injuries_snapshot(
     slugs = [leagues] if isinstance(leagues, str) else list(leagues)
     stamp = as_of_date or datetime.now(timezone.utc).date()
 
-    def _one(slug: str) -> pl.DataFrame:
+    def _wrapper(slug: str) -> Callable[..., Any]:
         try:
             from sportsdataverse import _MOVED  # a moved league (nbl -> basketball.nbl) imports from its home
 
             module = importlib.import_module(f"sportsdataverse.{_MOVED.get(slug, slug)}")
-            fetch = getattr(module, f"espn_{slug}_injuries")
+            return getattr(module, f"espn_{slug}_injuries")
         except (ImportError, AttributeError) as exc:
             raise ValueError(
                 f"no espn_{slug}_injuries wrapper -- known leagues: {', '.join(ESPN_INJURY_LEAGUES)}"
             ) from exc
-        return parse_injuries_snapshot(fetch(return_parsed=False), league=slug, as_of_date=stamp)
 
-    frames = _gather(slugs, _one, request_delay=request_delay, label="espn_injuries_snapshot")
+    fetchers = {slug: _wrapper(slug) for slug in slugs}  # a bad slug raises here, not as a failed fetch
+    frames = _gather(
+        slugs,
+        lambda slug: parse_injuries_snapshot(fetchers[slug](return_parsed=False), league=slug, as_of_date=stamp),
+        request_delay=request_delay,
+        label="espn_injuries_snapshot",
+    )
     df = pl.concat(frames, how="vertical") if frames else pl.DataFrame(schema=INJURY_SNAPSHOT_SCHEMA)
     return _pandas_ids(df) if return_as_pandas else df
 
@@ -814,6 +820,7 @@ _REHOMED: dict[str, str] = {
     **dict.fromkeys(
         (
             "COACH_SNAPSHOT_SCHEMA",
+            "CoachesSkippedWarning",
             "ESPN_COACH_LEAGUES",
             "ESPN_EVENT_ODDS_LEAGUES",
             "ESPN_FUTURES_LEAGUES",

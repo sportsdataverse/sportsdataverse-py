@@ -113,14 +113,17 @@ def test_missing_oracle_or_floors_skips(tmp_path, monkeypatch):
     assert boxscore_parity.run("toy", frame, _ctx()) == []
 
 
-def test_missing_required_columns_skips(wired):
+def test_missing_required_columns_warn_instead_of_reading_clean(wired):
+    """``--checks`` runs this without schema_contract: a dropped column must not read as a clean run."""
     wired(_oracle(1), {"completions": {"2024": 100.0}})
-    assert boxscore_parity.run("toy", pl.DataFrame({"game_id": [1]}), _ctx()) == []
+    (f,) = boxscore_parity.run("toy", pl.DataFrame({"game_id": [1]}), _ctx())
+    assert f.severity is Severity.WARN and f.check == "boxscore_parity"
+    assert f.locator["metric"] == "missing" and "pos_team_id" in f.locator["columns"]
 
 
 def test_stat_absent_from_floors_is_not_invented(wired):
-    """A stat with no recorded floor must be ignored, not treated as floor 0."""
-    wired(_oracle(2), {"interceptions": {"2024": 100.0}})
+    """A stat with no recorded floor must be ignored, not held to an invented one: completions sits at 50%."""
+    wired(_oracle(2).with_columns(espn_interceptions=pl.lit(0)), {"interceptions": {"2024": 100.0}})
     frame = _plays([{"pass": True, "completion": True}, {"pass": True, "completion": False}])
     assert boxscore_parity.run("toy", frame, _ctx()) == []
 
@@ -146,6 +149,117 @@ def test_committed_cfb_pbp_floors_are_real():
     assert len(floors) >= 8, "expected a floor per tracked stat"
     assert len(floors["completions"]) >= 20, "expected ~22 seasons of completion floors"
     assert boxscore_parity.oracle_path("cfb_pbp").exists(), "ESPN team-box oracle missing"
+    # every season the oracle boxes has a games floor, so a dropped season or game fires
+    oracle_seasons = pl.read_parquet(boxscore_parity.oracle_path("cfb_pbp"))["season"].unique().to_list()
+    games = payload[boxscore_parity.GAMES_KEY]
+    assert sorted(int(s) for s in games) == sorted(oracle_seasons)
+    assert 60.0 < min(games.values()) <= max(games.values()) <= 100.0  # 2004 is 66%: ESPN boxed games its feed lacks
+
+
+def _two_game_oracle(season: int = 2024):
+    return pl.DataFrame([{"game_id": g, "team_id": 10, "season": season, "espn_completions": 1} for g in (1, 2)])
+
+
+def _write_floors(payload: dict):
+    boxscore_parity.floor_path("toy").write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_dropped_games_fire_the_games_floor(wired):
+    """The rates are graded only over team-games that join, so losing one is invisible to them."""
+    wired(_two_game_oracle(), {})
+    _write_floors({"floors": {"completions": {"2024": 100.0}}, "floors_games": {"2024": 100.0}})
+    both = _plays([{"game_id": g, "pass": True, "completion": True} for g in (1, 2)])
+    assert boxscore_parity.run("toy", both, _ctx()) == []
+    (f,) = boxscore_parity.run("toy", both.filter(pl.col("game_id") == 1), _ctx())
+    assert f.locator == {"season": 2024, "metric": "games"}
+    assert (f.expected, f.actual) == (100.0, 50.0)
+    # the tolerance is its own knob
+    ctx = _ctx(thresholds={"boxscore_parity_games_tolerance_pp": 60.0})
+    assert boxscore_parity.run("toy", both.filter(pl.col("game_id") == 1), ctx) == []
+
+
+def test_a_dropped_season_fires_once(wired):
+    """A season gone from the pbp is short of its games floor; it is not reported twice."""
+    oracle = pl.concat([_two_game_oracle(2023).with_columns(game_id=pl.col("game_id") + 10), _two_game_oracle()])
+    wired(oracle, {})
+    _write_floors(
+        {
+            "floors": {"completions": {"2023": 100.0, "2024": 100.0}},
+            "floors_games": {"2023": 100.0, "2024": 100.0},
+        }
+    )
+    frame = _plays([{"game_id": g, "pass": True, "completion": True} for g in (1, 2)])
+    (f,) = boxscore_parity.run("toy", frame, _ctx())
+    assert f.locator == {"season": 2023, "metric": "games"} and f.actual == 0.0
+
+
+def test_a_floored_season_with_no_measured_row_fires_without_games_floors(wired):
+    """Older snapshots carry no games floors: the season-level guard still catches a missing season."""
+    oracle = pl.concat([_two_game_oracle(2023).with_columns(game_id=pl.col("game_id") + 10), _two_game_oracle()])
+    wired(oracle, {"completions": {"2023": 100.0, "2024": 100.0}})
+    frame = _plays([{"game_id": g, "pass": True, "completion": True} for g in (1, 2)])
+    (f,) = boxscore_parity.run("toy", frame, _ctx())
+    assert f.locator == {"season": 2023, "metric": "missing"}
+
+
+@pytest.mark.parametrize("key", ["pos_team_id", "game_id", "season"])
+def test_null_keys_fire_instead_of_reading_clean(wired, key):
+    """Nulled join keys empty the measurement; that is a WARN, never an empty (clean) result."""
+    wired(_two_game_oracle(), {"completions": {"2024": 100.0}})
+    frame = _plays([{"game_id": g, "pass": True, "completion": True} for g in (1, 2)])
+    nulled = frame.with_columns(pl.lit(None, frame.schema[key]).alias(key))
+    (f,) = boxscore_parity.run("toy", nulled, _ctx())
+    assert f.locator == {"season": 2024, "metric": "missing"}
+
+
+@pytest.mark.parametrize("season", [None, 2023])
+def test_one_game_under_a_null_or_wrong_season_fires(wired, season):
+    """A game filed under a null season is graded nowhere, under the wrong one against another floor:
+    either way it is not the oracle's team-game, so the games floor fires (a January bowl filed a season late)."""
+    wired(_two_game_oracle(), {})
+    _write_floors({"floors": {"completions": {"2024": 100.0}}, "floors_games": {"2024": 100.0}})
+    frame = _plays([{"game_id": g, "pass": True, "completion": g == 1} for g in (1, 2)])  # game 2 regressed
+    (exact,) = boxscore_parity.run("toy", frame, _ctx())  # filed right, game 2's regression shows
+    assert exact.locator == {"stat": "completions", "season": 2024, "metric": "exact"}
+    moved = frame.with_columns(season=pl.when(pl.col("game_id") == 2).then(season).otherwise(pl.col("season")))
+    (f,) = boxscore_parity.run("toy", moved, _ctx())
+    assert f.locator == {"season": 2024, "metric": "games"} and f.actual == 50.0
+
+
+def test_a_season_with_no_games_floor_is_held_to_the_lowest(wired):
+    """A new season the floors predate is graded, not skipped: held to the lowest committed games floor."""
+    oracle = pl.concat([_two_game_oracle(), _two_game_oracle(2027).with_columns(game_id=pl.col("game_id") + 10)])
+    wired(oracle, {})
+    _write_floors({"floors": {"completions": {"2024": 100.0}}, "floors_games": {"2024": 80.0}})
+    frame = _plays([{"game_id": g, "pass": True, "completion": True} for g in (1, 2)])
+    (f,) = boxscore_parity.run("toy", frame, _ctx())
+    assert f.locator == {"season": 2027, "metric": "games"} and f.expected == 80.0
+    assert "no floor of its own yet" in f.message
+    both = pl.concat([frame, frame.with_columns(game_id=pl.col("game_id") + 10, season=pl.lit(2027, pl.Int64))])
+    assert boxscore_parity.run("toy", both, _ctx()) == []
+
+
+def test_null_keys_fire_the_games_floor(wired):
+    wired(_two_game_oracle(), {})
+    _write_floors({"floors": {"completions": {"2024": 100.0}}, "floors_games": {"2024": 100.0}})
+    frame = _plays([{"game_id": g, "pass": True, "completion": True} for g in (1, 2)])
+    (f,) = boxscore_parity.run("toy", frame.with_columns(pos_team_id=pl.lit(None, pl.Int64)), _ctx())
+    assert f.locator == {"season": 2024, "metric": "games"} and f.actual == 0.0
+
+
+def test_a_floored_rate_that_measures_nothing_fires(wired):
+    """No complete-feed team-game left (every carry lost) leaves complete_pct null: report it, don't skip it."""
+    oracle = pl.DataFrame(
+        [{"game_id": 1, "team_id": 10, "season": 2024, "espn_rushing_attempts": 1, "espn_pass_attempts": 0}]
+    )
+    wired(oracle, {})
+    _write_floors(
+        {"floors": {"rushing_attempts": {"2024": 0.0}}, "floors_complete": {"rushing_attempts": {"2024": 100.0}}}
+    )
+    assert boxscore_parity.run("toy", _plays([{"rush": True}]), _ctx()) == []
+    (f,) = boxscore_parity.run("toy", _plays([{"pass": True}]), _ctx())
+    assert f.locator == {"stat": "rushing_attempts", "season": 2024, "metric": "complete_feed"}
+    assert f.actual is None and "not measured" in f.message
 
 
 def test_uncastable_team_key_raises_instead_of_measuring_a_subset(wired):

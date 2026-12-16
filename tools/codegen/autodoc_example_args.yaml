@@ -163,6 +163,10 @@ nfl:
   build_nfl_player_stats_kicking: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 280 rows x 42 cols
   calculate_nfl_standings: {games: {$call: nfl.load_nfl_schedule, args: {seasons: [2023]}}}  # 32 rows x 13 cols
   player_usage_efficiency: {player_stats: {$call: nfl.load_nfl_player_stats, args: {seasons: [2023]}}, as_of_week: 10}  # 480 rows x 13 cols
+  # fourth-down / two-point decision surfaces, captured on a real nflverse season (lane H, 2026-12-15)
+  get_2pt_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 3 cols (31s)
+  get_go_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 376 cols (~7 min: past the 120s refresh timeout, kept as captured)
+  get_punt_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 373 cols (~7 min, likewise)
 
 nba:
   nba_predict_games: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}, ratings: {$call: nba.nba_team_ratings, args: {seasons: 2025}}}
@@ -509,6 +513,7 @@ mbb:
   adjust_tempo: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 3 cols
   adjustment_ledger: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2025}}}}}  # 12570 rows x 27 cols  [private: _normalize_schedule]
   mbb_adjustment_ledger: {seasons: 2025}  # 12570 rows x 27 cols
+  torvik_ratings_daily: {year: 2025}  # 58604 rows x 46 cols
   build_mbb_season_wp: {season: 2024}  # 2004997 rows x 61 cols (full pbp season, 29 s)
   aggregate_player_seasons: {seasons: [2025, 2026]}  # 19785 rows x 22 cols
   player_per100_features: {season_stats: {$call: mbb.aggregate_player_seasons, args: {seasons: [2025, 2026]}}}  # 19785 rows x 20 cols

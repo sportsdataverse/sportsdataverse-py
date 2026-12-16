@@ -8,6 +8,7 @@
   - [Checks (Tier 1, deterministic; `tools/validation/checks/raw_capture.py`)](#checks-tier-1-deterministic-toolsvalidationchecksraw_capturepy)
   - [Cost bounds](#cost-bounds)
   - [Baselines and the refresh guard](#baselines-and-the-refresh-guard)
+    - [nhl_raw, 2026-12-16: the first 2026-27 sample](#nhl_raw-2026-12-16-the-first-2026-27-sample)
   - [CLI and cron](#cli-and-cron)
   - [Out of scope / follow-ups](#out-of-scope--follow-ups)
 
@@ -179,6 +180,35 @@ every completed game of the scanned seasons (cfb raw 1,876 captures, nfl espn
 The four shares that fell from 1.0 are real game variance in completed games
 and were accepted: cfb raw `scoringPlays[].scoringType` (0.9933); nfl espn
 `pickcenter[].overOdds` / `overUnder` / `underOdds` (0.9908).
+
+### nhl_raw, 2026-12-16: the first 2026-27 sample
+
+Once the schedule master listed 2026-27 again (fastRhockey-nhl-raw #17), the check
+read that season for the first time and raised three ERRORs. The NHL API had not
+changed; the capture writer had. 2025-26 was captured by the R scraper, which padded
+`details` and `pptReplayUrl` onto every play and turned the team stats into strings.
+The Python scraper has written 2026-27 from its first game and stores the payload as
+served. Evidence: the API today serves 2025021200 (an R capture) in the 2026-27 shape,
+and so did `tests/fixtures/nhl_api_web/` on 2026-05-24.
+
+The refresh from `1620dc7c` was refused for 8 values, each accepted by path:
+
+| family | change | evidence | decision |
+|---|---|---|---|
+| final, raw | `team_box[].awayValue` / `homeValue` gain `number` | all 535 2026-27 raw captures; 0 of 200 sampled 2025-26 | accepted: as served |
+| raw | `all_plays[].details` in every play: 1.0 -> 0.6467 | absent only on `period-start`, `period-end`, `shootout-complete`, `game-end`, which carry no details | accepted: as served |
+| raw | `all_plays[].pptReplayUrl` in every play: 1.0 -> 0.6467 | served only on plays with a replay; null on 98% of 2025-26 plays | accepted: as served |
+| final | `all_plays[].home_on_7` gains `string`, `home_on_7_id` gains `number` | 14 of 465 sampled 2025-26 finals, 13 of 535 2026-27 | accepted: rare in both seasons, missed by the first sample |
+
+The two lowered `always` shares would have stopped the check noticing either key vanish from
+raw plays altogether, because a list section gated only on `always`. It now also requires a
+key with `present` 1.0 (some element carried it in every baseline file) somewhere in the list.
+
+No consumer breaks on the new shape. sdv-py's play-by-play, boxscore, landing and
+right-rail parsers read 100 captures (40 of 2025-26, 60 of 2026-27) without an error, a
+lost play or a nulled stat. fastRhockey-nhl-raw's parser rebuilds the committed final of
+2026020535 exactly. The 2027 datasets published by fastRhockey-nhl-data have the 2026
+column types, and no column lost values to the change.
 
 ## CLI and cron
 

@@ -26,6 +26,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
+from sportsdataverse._common.ratings import align_team_ids
 from sportsdataverse.cfb.cfb_prediction_constants import PredictConfig, get_constants
 
 __all__ = [
@@ -380,8 +381,10 @@ def cfb_predict_games(
 
     Args:
         games: Schedule frame with ``game_id``, ``home_team_id``, ``away_team_id``,
-            and ``neutral_site`` columns. The two team-id columns must share the
-            dtype of ``ratings["team_id"]`` (asserted before the join).
+            and ``neutral_site`` columns. ESPN's ``home_id`` / ``away_id`` (what
+            :func:`~sportsdataverse.cfb.cfb_loaders.load_cfb_schedule` ships) are accepted, and
+            both team ids are cast to the dtype of ``ratings["team_id"]`` before the join (an
+            integer id becomes text, never through a float).
         ratings: A :func:`cfb_ratings.cfb_ratings`-style frame with ``team_id``,
             ``adj_net``, ``adj_off_epa``, ``adj_def_epa``, and ``off_pace``.
         era: Era key into :data:`cfb_prediction_constants.CFB_CONSTANTS`.
@@ -400,28 +403,44 @@ def cfb_predict_games(
 
     Returns:
         One row per game with ``game_id``, ``home_team_id``, ``away_team_id``,
-        ``neutral_site``, ``exp_margin``, ``home_win_prob``, ``exp_total``.
+        ``neutral_site``, ``exp_margin``, ``home_win_prob``, ``exp_total``. The team ids
+        are in the dtype of ``ratings["team_id"]`` (also when the input named them
+        ``home_id`` / ``away_id``). A game with a team missing from ``ratings`` has a null
+        ``exp_total``, and on the closed-form path a null ``exp_margin`` and ``home_win_prob``.
 
     Raises:
-        AssertionError: If either team-id join key's dtype disagrees with
-            ``ratings["team_id"]`` (or ``hierarchical["team_id"]``).
-        ValueError: If ``model`` is unknown, ``model="hierarchical"`` has no ``hierarchical``
-            frame, a team in ``games`` has no hierarchical strength, or a game is before the
-            fit's slot (or has a null slot). It never falls back to the closed form.
+        AssertionError: If, after the cast, a team-id join key's dtype still disagrees with
+            ``ratings["team_id"]`` (an internal guard on the cast; not expected to fire).
+        ValueError: If ``games`` has neither ``home_team_id`` / ``away_team_id`` nor
+            ``home_id`` / ``away_id``, or has both and a null ``home_team_id`` /
+            ``away_team_id`` where ESPN's column has an id (a mixed concat); a team id has no
+            safe cast to ``ratings["team_id"]``'s dtype (a non-numeric text id against integer
+            ratings, a fractional id); ``model`` is unknown; a ``hierarchical`` frame is passed
+            without ``model="hierarchical"``, or ``model="hierarchical"`` has no
+            ``hierarchical`` frame; that frame holds more than one as-of fit; a team in
+            ``games`` has no hierarchical strength; or a game is before the fit's slot (or has
+            a null slot).
+            It never falls back to the closed form.
+        polars.exceptions.InvalidOperationError: With ``model="hierarchical"``, if a
+            ``hierarchical`` team id is not integer text while ``ratings["team_id"]`` is an
+            integer.
 
     Example:
         Quick start::
 
             from sportsdataverse.cfb.cfb_game_predict import cfb_predict_games
-            from sportsdataverse.cfb import cfb_ratings
-            from sportsdataverse.cfb.cfb_schedule import cfb_schedule  # schedule loader
+            from sportsdataverse.cfb import cfb_ratings, load_cfb_schedule
             ratings = cfb_ratings(2023)
-            preds = cfb_predict_games(schedule_2023, ratings)
+            preds = cfb_predict_games(load_cfb_schedule(2023), ratings)
 
         Opt-in hierarchical margins (as of week 13, from completed games before it)::
 
-            from sportsdataverse.cfb import load_cfb_schedule, cfb_hierarchical_ratings
+            import polars as pl
+            from sportsdataverse.cfb import cfb_hierarchical_ratings, cfb_ratings, load_cfb_schedule
             hier = cfb_hierarchical_ratings(load_cfb_schedule(list(range(2014, 2027))), 2026, 13)
+            week13_games = load_cfb_schedule(2026).filter(
+                (pl.col("season_type") == "regular") & (pl.col("week") == 13)
+            )
             ratings_2026 = cfb_ratings(2026)  # still feeds exp_total
             preds = cfb_predict_games(week13_games, ratings_2026, model="hierarchical", hierarchical=hier)
 
@@ -430,6 +449,9 @@ def cfb_predict_games(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
+    # One dtype per id at the boundary: the package schedule ships ESPN's integer home_id /
+    # away_id while cfb_ratings emits text ids (load_cfb_ratings: Int64), so cast to the ratings'.
+    games = align_team_ids(games, ratings, label="cfb_predict_games")
     key_dtype = ratings.schema["team_id"]
     assert games.schema["home_team_id"] == key_dtype, (
         f"home_team_id dtype {games.schema['home_team_id']} != ratings team_id {key_dtype}"
@@ -529,10 +551,11 @@ def cfb_predict_games(
         with_margin, margin_sd = _hierarchical_margin(with_margin, hierarchical)
     elif model != "closed_form":
         raise ValueError(f"cfb_predict_games: model must be 'closed_form' or 'hierarchical', got {model!r}")
-    win_prob = norm.cdf(with_margin["exp_margin"].to_numpy() / margin_sd)
-    out = with_margin.with_columns(home_win_prob=pl.Series("home_win_prob", win_prob, dtype=pl.Float64)).select(
-        _PREDICT_COLUMNS
-    )
+    win_prob = pl.Series("home_win_prob", norm.cdf(with_margin["exp_margin"].to_numpy() / margin_sd), dtype=pl.Float64)
+    # an unrated team's null margin comes back from numpy as NaN: keep it null, like exp_margin
+    out = with_margin.with_columns(
+        home_win_prob=pl.when(pl.col("exp_margin").is_null()).then(None).otherwise(pl.lit(win_prob))
+    ).select(_PREDICT_COLUMNS)
     return out.to_pandas() if return_as_pandas else out
 
 

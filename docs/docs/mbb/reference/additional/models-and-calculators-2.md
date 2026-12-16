@@ -1029,7 +1029,7 @@ One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
 | `game_id` | String | ESPN game id (text). |
-| `date` | Date | Game date. |
+| `date` | Date | Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against. |
 | `team_id` | String | ESPN team id (text) of the team this row describes. |
 | `opp_team_id` | String | ESPN team id (text) of its opponent. |
 | `is_home` | Boolean | True when the team is the home side. |
@@ -1284,9 +1284,9 @@ One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype
 | `game_id` | Int64 | Unique game identifier. |
 | `home_team_id` | String | Unique identifier for the home team. |
 | `away_team_id` | String | Unique identifier for the away team. |
-| `exp_margin` | Float64 |  |
-| `home_win_prob` | Float64 |  |
-| `exp_total` | Float64 |  |
+| `exp_margin` | Float64 | Predicted home margin in points: the home-minus-away adj_em gap times the league's fitted scale, plus the home edge unless the game is at a neutral site. |
+| `home_win_prob` | Float64 | Predicted chance the home team wins: the normal CDF of exp_margin over the league's margin standard deviation. |
+| `exp_total` | Float64 | Predicted combined points: each side's adj_o averaged with the opponent's defense, times the expected possessions (adj_tempo of the two teams multiplied, over the league average). |
 
 **Raises**
 

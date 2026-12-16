@@ -95,20 +95,20 @@ GET /summary.php - efficiency and tempo summary (adjusted and raw O/D/T, average
 | `team` | String | Team-side label or team identifier. |
 | `conf` | String | character. |
 | `off_rating_adjusted` | Float64 |  |
-| `off_rating_adjusted_rk` | Float64 |  |
-| `off_rating_adjusted_rk_rk` | Int64 |  |
+| `off_rating_adjusted_rk` | Float64 | Adjusted offensive rating minus the Division I average, in points per 100 possessions (e.g. 19.9). Not a rank: the rank is off_rating_adjusted_rk_rk. |
+| `off_rating_adjusted_rk_rk` | Int64 | National rank of the adjusted offensive rating (1 = best). |
 | `off_rating_raw` | Float64 |  |
 | `off_rating_raw_rk` | Int64 |  |
 | `def_rating_adjusted` | Float64 |  |
-| `def_rating_adjusted_rk` | Float64 |  |
-| `def_rating_adjusted_rk_rk` | Int64 |  |
+| `def_rating_adjusted_rk` | Float64 | Adjusted defensive rating minus the Division I average, in points per 100 possessions (e.g. -10.4; negative is better). Not a rank: the rank is def_rating_adjusted_rk_rk. |
+| `def_rating_adjusted_rk_rk` | Int64 | National rank of the adjusted defensive rating (1 = best). |
 | `def_rating_raw` | Float64 |  |
 | `def_rating_raw_rk` | Int64 |  |
 | `tempo_adjusted` | Float64 |  |
-| `tempo_adjusted_rk` | Float64 |  |
-| `tempo_adjusted_rk_rk` | Int64 |  |
-| `tempo_raw` | Float64 |  |
-| `tempo_raw_rk` | Int64 |  |
+| `tempo_adjusted_rk` | Float64 | Adjusted tempo minus the Division I average, in possessions per 40 minutes (e.g. 7.8). Not a rank: the rank is tempo_adjusted_rk_rk. |
+| `tempo_adjusted_rk_rk` | Int64 | National rank of the adjusted tempo (1 = fastest). |
+| `tempo_raw` | Float64 | Raw tempo: possessions per 40 minutes, not adjusted for the opponents' pace. |
+| `tempo_raw_rk` | Int64 | National rank of the raw tempo (1 = fastest). |
 | `avg_poss_length_off` | Float64 | Avg poss length off. |
 | `avg_poss_length_off_rk` | Int64 | Avg poss length off rk. |
 | `avg_poss_length_def` | Float64 | Avg poss length def. |
@@ -698,8 +698,8 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `blk` | Float64 | Blocks. |
 | `stl` | Float64 | Steals. |
 | `pf` | Float64 | Personal fouls. |
-| `fd_s` | String |  |
-| `fd_s_rk` | Float64 |  |
+| `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
+| `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
 **schedule_table_3**
 
@@ -729,8 +729,8 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `blk` | Float64 | Blocks. |
 | `stl` | Float64 | Steals. |
 | `pf` | Float64 | Personal fouls. |
-| `fd_s` | String |  |
-| `fd_s_rk` | Float64 |  |
+| `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
+| `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
 **schedule_table_4**
 
@@ -760,8 +760,8 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `blk` | Float64 | Blocks. |
 | `stl` | Float64 | Steals. |
 | `pf` | Float64 | Personal fouls. |
-| `fd_s` | String |  |
-| `fd_s_rk` | Float64 |  |
+| `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
+| `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
 **schedule_table_5**
 
@@ -791,8 +791,8 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `blk` | Float64 | Blocks. |
 | `stl` | Float64 | Steals. |
 | `pf` | Float64 | Personal fouls. |
-| `fd_s` | String |  |
-| `fd_s_rk` | Float64 |  |
+| `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
+| `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 
@@ -860,7 +860,7 @@ GET /box.php - box-score detail for one game (per-team four factors, player line
 | `blk` | Int64 | Blocks. |
 | `stl` | Int64 | Steals. |
 | `pf` | Int64 | Personal fouls. |
-| `fd_s` | String |  |
+| `fd_s` | String | Fouls the player drew and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 
 **table_2**
 
@@ -883,7 +883,7 @@ GET /box.php - box-score detail for one game (per-team four factors, player line
 | `blk` | Int64 | Blocks. |
 | `stl` | Int64 | Steals. |
 | `pf` | Int64 | Personal fouls. |
-| `fd_s` | String |  |
+| `fd_s` | String | Fouls the player drew and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 
@@ -1079,7 +1079,7 @@ GET /history.php?c= - a coach's season-by-season history. Port of hoopR kp_coach
 | `offense_3_pa_pct` | Float64 |  |
 | `offense_a_pct` | Float64 |  |
 | `offense_apl` | Float64 |  |
-| `offense_2_pad` | Float64 |  |
+| `offense_2_pad` | Float64 | Average distance of the two-point attempts by the coach's team that season (KenPom's 2PAD, available since 2021). |
 | `defense_e_fg_pct` | Float64 |  |
 | `defense_to_pct` | Float64 |  |
 | `defense_or_pct` | Float64 |  |
@@ -1090,7 +1090,7 @@ GET /history.php?c= - a coach's season-by-season history. Port of hoopR kp_coach
 | `defense_3_pa_pct` | Float64 |  |
 | `defense_a_pct` | Float64 |  |
 | `defense_apl` | Float64 |  |
-| `defense_2_pad` | Float64 |  |
+| `defense_2_pad` | Float64 | Average distance of the opponents' two-point attempts that season (KenPom's 2PAD, available since 2021). |
 | `2_fp_pct` | Float64 |  |
 | `ncaa_seed` | Int64 | Ncaa seed. |
 

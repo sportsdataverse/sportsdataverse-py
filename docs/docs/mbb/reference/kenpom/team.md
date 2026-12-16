@@ -343,7 +343,7 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | `offense_3_pa_pct` | Float64 |  |
 | `offense_a_pct` | Float64 |  |
 | `offense_apl` | Float64 |  |
-| `offense_2_pad` | Float64 |  |
+| `offense_2_pad` | Float64 | Average distance of the team's two-point attempts (KenPom's 2PAD, available since the 2021 season). |
 | `defense_e_fg_pct` | Float64 |  |
 | `defense_to_pct` | Float64 |  |
 | `defense_or_pct` | Float64 |  |
@@ -354,7 +354,7 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | `defense_3_pa_pct` | Float64 |  |
 | `defense_a_pct` | Float64 |  |
 | `defense_apl` | Float64 |  |
-| `defense_2_pad` | Float64 |  |
+| `defense_2_pad` | Float64 | Average distance of the opponents' two-point attempts (KenPom's 2PAD, available since the 2021 season). |
 | `2_fp_pct` | Float64 |  |
 
 **`return_parsed=False`** — the raw page HTML (`str`).

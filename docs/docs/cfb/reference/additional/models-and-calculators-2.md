@@ -719,7 +719,7 @@ league average is the mean `off_pace` of the passed ratings frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `DataFrame` |  | Schedule frame with `game_id`, `home_team_id`, `away_team_id`, and `neutral_site` columns. The two team-id columns must share the dtype of `ratings["team_id"]` (asserted before the join). |
+| `games` | `DataFrame` |  | Schedule frame with `game_id`, `home_team_id`, `away_team_id`, and `neutral_site` columns. ESPN's `home_id` / `away_id` (what `~sportsdataverse.cfb.cfb_loaders.load_cfb_schedule` ships) are accepted, and both team ids are cast to the dtype of `ratings["team_id"]` before the join (an integer id becomes text, never through a float). |
 | `ratings` | `DataFrame` |  | A `cfb_ratings.cfb_ratings`-style frame with `team_id`, `adj_net`, `adj_off_epa`, `adj_def_epa`, and `off_pace`. |
 | `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
 | `model` | `Literal['closed_form', 'hierarchical']` | `'closed_form'` | `"closed_form"` (the default and the served path) or `"hierarchical"` (opt-in). With `"hierarchical"`, `exp_margin` is `theta_home - theta_away + hfa` off neutral sites from `hierarchical`, and `home_win_prob` is `Phi(exp_margin / HIER_MARGIN_SD)`. `exp_total` stays closed-form, since the hierarchical model has no totals. |
@@ -728,13 +728,13 @@ league average is the mean `off_pace` of the passed ratings frame.
 
 **Returns**
 
-One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`, `exp_margin`, `home_win_prob`, `exp_total`.
+One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`, `exp_margin`, `home_win_prob`, `exp_total`. The team ids are in the dtype of `ratings["team_id"]` (also when the input named them `home_id` / `away_id`). A game with a team missing from `ratings` has a null `exp_total`, and on the closed-form path a null `exp_margin` and `home_win_prob`.
 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | Game identifier carried through from the input schedule. |
-| `home_team_id` | String | Home team ESPN id (character; the ratings `team_id` join key). |
-| `away_team_id` | String | Away team ESPN id (character; the ratings `team_id` join key). |
+| `home_team_id` | String | Home team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings). |
+| `away_team_id` | String | Away team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings). |
 | `neutral_site` | Boolean | Whether the game is at a neutral site (home-field advantage is dropped when true). |
 | `exp_margin` | Float64 | Expected home scoring margin in points (net_points_scale * net rating differential + the ridge-native home-field advantage on non-neutral fields). |
 | `home_win_prob` | Float64 | Home win probability, Phi(exp_margin / margin_sd) under a Gaussian margin model. |
@@ -744,22 +744,26 @@ One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`,
 
 | Exception | Description |
 |---|---|
-| `AssertionError` | If either team-id join key's dtype disagrees with `ratings["team_id"]` (or `hierarchical["team_id"]`). |
-| `ValueError` | If `model` is unknown, `model="hierarchical"` has no `hierarchical` frame, a team in `games` has no hierarchical strength, or a game is before the fit's slot (or has a null slot). It never falls back to the closed form. |
+| `AssertionError` | If, after the cast, a team-id join key's dtype still disagrees with `ratings["team_id"]` (an internal guard on the cast; not expected to fire). |
+| `ValueError` | If `games` has neither `home_team_id` / `away_team_id` nor `home_id` / `away_id`, or has both and a null `home_team_id` / `away_team_id` where ESPN's column has an id (a mixed concat); a team id has no safe cast to `ratings["team_id"]`'s dtype (a non-numeric text id against integer ratings, a fractional id); `model` is unknown; a `hierarchical` frame is passed without `model="hierarchical"`, or `model="hierarchical"` has no `hierarchical` frame; that frame holds more than one as-of fit; a team in `games` has no hierarchical strength; or a game is before the fit's slot (or has a null slot). It never falls back to the closed form. |
+| `polars.exceptions.InvalidOperationError` | With `model="hierarchical"`, if a `hierarchical` team id is not integer text while `ratings["team_id"]` is an integer. |
 
 **Example**
 
 ```python
 from sportsdataverse.cfb.cfb_game_predict import cfb_predict_games
-from sportsdataverse.cfb import cfb_ratings
-from sportsdataverse.cfb.cfb_schedule import cfb_schedule  # schedule loader
+from sportsdataverse.cfb import cfb_ratings, load_cfb_schedule
 ratings = cfb_ratings(2023)
-preds = cfb_predict_games(schedule_2023, ratings)
+preds = cfb_predict_games(load_cfb_schedule(2023), ratings)
 
 # Opt-in hierarchical margins (as of week 13, from completed games before it)
 
-from sportsdataverse.cfb import load_cfb_schedule, cfb_hierarchical_ratings
+import polars as pl
+from sportsdataverse.cfb import cfb_hierarchical_ratings, cfb_ratings, load_cfb_schedule
 hier = cfb_hierarchical_ratings(load_cfb_schedule(list(range(2014, 2027))), 2026, 13)
+week13_games = load_cfb_schedule(2026).filter(
+    (pl.col("season_type") == "regular") & (pl.col("week") == 13)
+)
 ratings_2026 = cfb_ratings(2026)  # still feeds exp_total
 preds = cfb_predict_games(week13_games, ratings_2026, model="hierarchical", hierarchical=hier)
 ```

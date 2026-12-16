@@ -25,7 +25,13 @@ from sportsdataverse._common.team_strength import (
     possession_ridge_ratings,
     team_strength,
 )
-from sportsdataverse.nba.nba_team_season_rates import _LEAGUES, _check_args, _league_loaders, nba_possession_rate_rows
+from sportsdataverse.nba.nba_team_season_rates import (
+    _LEAGUES,
+    _check_args,
+    _league_loaders,
+    _played_games,
+    nba_possession_rate_rows,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -35,9 +41,7 @@ __all__ = ["nba_team_strength", "nba_team_strength_from_frames"]
 
 def _schedule_games(schedule: pl.DataFrame, season_type: str) -> pl.DataFrame:
     """Two rows per completed game of ``season_type``: each side, its opponent and the result."""
-    done = schedule.filter(
-        (pl.col("season_type") == season_type) & pl.col("home_pts").is_not_null() & pl.col("away_pts").is_not_null()
-    )
+    done = _played_games(schedule, season_type)
     sides = [("home_team_id", "away_team_id", pl.col("home_pts") > pl.col("away_pts"))]
     sides.append(("away_team_id", "home_team_id", pl.col("away_pts") > pl.col("home_pts")))
     return pl.concat(
@@ -97,7 +101,8 @@ def nba_team_strength(
     Returns:
         One row per ``(season, team_id)``; ``team_id`` is the stats.nba.com team id (Int64).
         ``games``, ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts`` are the season totals from the
-        possessions; ``wins`` / ``losses`` come from the schedule's final scores. The rated
+        possessions; ``wins`` / ``losses`` come from the schedule's final scores (a game never played, scored
+        0-0, counts for neither side). The rated
         metrics are ``adj_off_rtg``, ``adj_def_rtg``, ``adj_net_rtg``, ``sos``, ``sov`` and the
         BB-D3 rates (``off_rtg``, ``def_rtg``, ``net_rtg``, ``pace``, the four factors and the
         four against). Each has ``<m>_rank`` (1 = best; ``adj_def_rtg``, ``def_rtg``,
@@ -128,14 +133,31 @@ def nba_team_strength(
     seasons_list = [seasons] if isinstance(seasons, int) else list(seasons)
     load_possessions, load_schedule, offset = _league_loaders(league_id)
     loader_seasons = [s - offset for s in seasons_list]
-    out = nba_team_strength_from_frames(
-        load_possessions(loader_seasons), load_schedule(loader_seasons), league_id=league_id, season_type=season_type
+    schedule = load_schedule(loader_seasons)
+    rows = nba_possession_rate_rows(
+        load_possessions(loader_seasons), schedule, league_id=league_id, season_type=season_type
     )
+    out = _strength(rows, schedule, league_id, season_type)  # no game of season_type: zero rows
     return out.to_pandas() if return_as_pandas else out
 
 
+def _strength(rows: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season_type: str) -> pl.DataFrame:
+    """The team-strength table from possession rate rows and the schedule behind them."""
+    return team_strength(
+        team_season_rates(rows, minutes_per_game=_LEAGUES[league_id][1], level=NBA_LEVEL[league_id]),
+        possession_ridge_ratings(rows, lam=RIDGE_LAMBDA[league_id]),
+        _schedule_games(schedule, season_type) if schedule.height else pl.DataFrame(schema=GAMES_SCHEMA),
+    )
+
+
 def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> None:
-    """Raise unless the two frames share a ``game_id`` dtype and the schedule covers every possession season."""
+    """Raise unless the frames share a ``game_id`` dtype and seasons, and the shot counts add up to the points.
+
+    ``points`` is a score delta and the rates are built from the made-shot counts. Over the 61 released NBA and
+    WNBA seasons they differ in one game, by one point (0020900216). Possessions built before the 2026-11-08
+    missed-free-throw fix (sportsdataverse-py #1123) count some misses as makes and run up to 9% over. The limit
+    is 0.1% of the points and never under 5, so a handful of games is not rejected over a point.
+    """
     if possessions.schema["game_id"] != schedule.schema["game_id"]:
         raise TypeError(
             f"nba_team_strength_from_frames: game_id is {possessions.schema['game_id']} in possessions but "
@@ -146,6 +168,16 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
     )
     if missing:
         raise ValueError(f"nba_team_strength_from_frames: no schedule for possession season(s) {sorted(missing)}")
+    made = (2 * pl.col("fg2m") + 3 * pl.col("fg3m") + pl.col("ftm")).sum()
+    off = possessions.group_by("season").agg(made.alias("made"), pl.col("points").sum())
+    off = off.filter((pl.col("made") - pl.col("points")).abs() > pl.max_horizontal(0.001 * pl.col("points"), 5)).sort(
+        "season"
+    )
+    if off.height:
+        raise ValueError(
+            "nba_team_strength_from_frames: made shots do not add up to the points scored (season, made, points): "
+            f"{off.rows()}; rebuild these possessions"
+        )
 
 
 def nba_team_strength_from_frames(
@@ -160,7 +192,7 @@ def nba_team_strength_from_frames(
     The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the
     ``nba_team_strength`` / ``wnba_team_strength`` releases from their committed
     possessions and schedules through this; :func:`nba_team_strength` loads the same two
-    frames from the releases and calls it.
+    frames from the releases and runs the same math without these checks.
 
     Args:
         possessions: ``nba_stats_possessions`` / ``wnba_stats_possessions`` rows for the seasons
@@ -179,7 +211,8 @@ def nba_team_strength_from_frames(
 
     Raises:
         ValueError: If ``league_id`` or ``season_type`` is unknown, a season in ``possessions`` is
-            not in ``schedule``, or non-empty possessions match no schedule game.
+            not in ``schedule``, a season's made shots and points disagree by more than 0.1% (at least 5 points), or
+            non-empty possessions match no schedule game.
         TypeError: If the two frames' ``game_id`` dtypes differ (an integer id loses its leading
             zeros and would match nothing).
 
@@ -201,8 +234,4 @@ def nba_team_strength_from_frames(
             f"nba_team_strength_from_frames: no possession matched a {season_type} schedule game "
             "(check the season type and that both frames come from the same league)"
         )
-    return team_strength(
-        team_season_rates(rows, minutes_per_game=_LEAGUES[league_id][1], level=NBA_LEVEL[league_id]),
-        possession_ridge_ratings(rows, lam=RIDGE_LAMBDA[league_id]),
-        _schedule_games(schedule, season_type) if schedule.height else pl.DataFrame(schema=GAMES_SCHEMA),
-    )
+    return _strength(rows, schedule, league_id, season_type)

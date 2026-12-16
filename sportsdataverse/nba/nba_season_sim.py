@@ -1247,8 +1247,8 @@ def nba_season_sim(
 
 
 def _records(games: pl.DataFrame) -> pl.DataFrame:
-    """``team_id``, ``wins``, ``losses`` over the completed games of ``games``."""
-    done = games.filter(pl.col("home_pts").is_not_null() & pl.col("away_pts").is_not_null())
+    """``team_id``, ``wins``, ``losses`` over the completed games of ``games`` (a never-played 0-0 is nobody's)."""
+    done = games.filter(pl.col("home_pts") != pl.col("away_pts"))
     home_won = pl.col("home_pts") > pl.col("away_pts")
     sides = pl.concat(
         [
