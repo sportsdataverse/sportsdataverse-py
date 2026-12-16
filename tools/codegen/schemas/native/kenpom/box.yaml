@@ -74,6 +74,9 @@ frames:
   - name: pf
     type: integer
     description: ''
+  - name: fd_s
+    type: character
+    description: ''
 - section: table_2
   columns:
   - name: column_0
@@ -126,4 +129,7 @@ frames:
     description: ''
   - name: pf
     type: integer
+    description: ''
+  - name: fd_s
+    type: character
     description: ''

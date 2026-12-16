@@ -1,11 +1,11 @@
 ---
-title: "Men's college basketball — KenPom (kenpom.com, subscription) — Other"
-sidebar_label: "Other"
+title: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–trends"
+sidebar_label: "Other: ratings–trends"
 sidebar_position: 2
-description: "Men's college basketball — KenPom (kenpom.com, subscription) — Other — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–trends — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Men's college basketball — KenPom (kenpom.com, subscription) — Other
+# Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–trends
 
 **See also** (this API family):
 
@@ -62,9 +62,9 @@ GET /index.php - Pomeroy season ratings (AdjEM/AdjO/AdjD/AdjT plus SOS, one row 
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_ratings-example}
 
@@ -106,13 +106,13 @@ GET /summary.php - efficiency and tempo summary (adjusted and raw O/D/T, average
 | `def_rating_raw_rk` | Int64 |  |
 | `tempo_adjusted` | Float64 |  |
 | `tempo_adjusted_rk` | Float64 |  |
-| `tempo_raw` | Int64 |  |
-| `tempo_raw_rk` | Float64 |  |
-| `tempo_off` | Int64 |  |
+| `tempo_adjusted_rk_rk` | Int64 |  |
+| `tempo_raw` | Float64 |  |
+| `tempo_raw_rk` | Int64 |  |
 | `avg_poss_length_off` | Float64 | Avg poss length off. |
-| `avg_poss_length_def` | Int64 | Avg poss length def. |
-| `avg_poss_length_def_rk` | Float64 | Avg poss length def rk. |
-| `avg_poss_length_def_rk_rk` | Int64 |  |
+| `avg_poss_length_off_rk` | Int64 | Avg poss length off rk. |
+| `avg_poss_length_def` | Float64 | Avg poss length def. |
+| `avg_poss_length_def_rk` | Int64 | Avg poss length def rk. |
 | `ncaa_seed` | Int64 | Ncaa seed. |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
@@ -122,9 +122,9 @@ GET /summary.php - efficiency and tempo summary (adjusted and raw O/D/T, average
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_efficiency-example}
 
@@ -185,9 +185,9 @@ GET /stats.php - four-factors rankings (eFG%, TO%, OR%, FTRate on offense and de
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_four_factors-example}
 
@@ -238,9 +238,9 @@ GET /pointdist.php - share of points scored from 2s, 3s and free throws, offense
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_point_distribution-example}
 
@@ -299,9 +299,9 @@ GET /height.php - team height, effective height, experience, bench minutes and c
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_height-example}
 
@@ -350,9 +350,9 @@ GET /foul_trouble.php - team foul-trouble splits (minutes and efficiency with st
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_foul_trouble-example}
 
@@ -399,9 +399,9 @@ GET /playerstats.php - national player leaderboard for one metric. Port of hoopR
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_player_stats-example}
 
@@ -448,9 +448,9 @@ GET /kpoy.php - KenPom Player of the Year standings and the game-MVP table. Port
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_kpoy-example}
 
@@ -548,9 +548,9 @@ GET /gameplan.php - a team's game-plan page (per-game four factors and personnel
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_game_plan-example}
 
@@ -612,9 +612,9 @@ GET /opptracker.php - opponent tracker; side='o' for offense, 'd' for defense. P
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_opponent_tracker-example}
 
@@ -676,7 +676,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String |  |
-| `column_0_rk_rk` | Int64 |  |
+| `column_0_rk_rk` | Float64 |  |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 |  |
@@ -684,21 +684,22 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String |  |
 | `site_rk_rk` | Float64 |  |
 | `st` | Float64 |  |
-| `mp` | Int64 | Minutes played. |
-| `o_rtg` | String | O rtg. |
-| `pct_ps` | String |  |
-| `pts` | Int64 | Points scored. |
+| `mp` | Float64 | Minutes played. |
+| `o_rtg` | Int64 | O rtg. |
+| `pct_ps` | Int64 |  |
+| `pts` | Float64 | Points scored. |
 | `2_pt` | String |  |
 | `3_pt` | String |  |
 | `ft` | String |  |
-| `or` | Int64 | Or. |
-| `dr` | Int64 | Dr. |
-| `a` | Int64 | A. |
-| `to` | Int64 | To. |
-| `blk` | Int64 | Blocks. |
-| `stl` | Int64 | Steals. |
-| `pf` | Int64 | Personal fouls. |
-| `pf_rk` | Float64 | Pf rk. |
+| `or` | Float64 | Or. |
+| `dr` | Float64 | Dr. |
+| `a` | Float64 | A. |
+| `to` | Float64 | To. |
+| `blk` | Float64 | Blocks. |
+| `stl` | Float64 | Steals. |
+| `pf` | Float64 | Personal fouls. |
+| `fd_s` | String |  |
+| `fd_s_rk` | Float64 |  |
 
 **schedule_table_3**
 
@@ -706,37 +707,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String |  |
-| `column_0_rk_rk` | Int64 |  |
-| `opponent` | String | Opponent. |
-| `result` | String | Result. |
-| `result_rk` | Float64 |  |
-| `site` | String |  |
-| `site_rk` | String |  |
-| `site_rk_rk` | Float64 |  |
-| `st` | String |  |
-| `mp` | Int64 | Minutes played. |
-| `o_rtg` | Int64 | O rtg. |
-| `pct_ps` | Int64 |  |
-| `pts` | Int64 | Points scored. |
-| `2_pt` | String |  |
-| `3_pt` | String |  |
-| `ft` | String |  |
-| `or` | Int64 | Or. |
-| `dr` | Int64 | Dr. |
-| `a` | Int64 | A. |
-| `to` | Int64 | To. |
-| `blk` | Int64 | Blocks. |
-| `stl` | Int64 | Steals. |
-| `pf` | Int64 | Personal fouls. |
-| `pf_rk` | Float64 | Pf rk. |
-
-**schedule_table_4**
-
-| col_name | type | description |
-|---|---|---|
-| `column_0` | Float64 |  |
-| `column_0_rk` | String |  |
-| `column_0_rk_rk` | Int64 |  |
+| `column_0_rk_rk` | Float64 |  |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 |  |
@@ -744,21 +715,53 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String |  |
 | `site_rk_rk` | String |  |
 | `st` | String |  |
-| `mp` | Int64 | Minutes played. |
+| `mp` | Float64 | Minutes played. |
 | `o_rtg` | Int64 | O rtg. |
 | `pct_ps` | Int64 |  |
-| `pts` | Int64 | Points scored. |
+| `pts` | Float64 | Points scored. |
 | `2_pt` | String |  |
 | `3_pt` | String |  |
 | `ft` | String |  |
-| `or` | Int64 | Or. |
-| `dr` | Int64 | Dr. |
-| `a` | Int64 | A. |
-| `to` | Int64 | To. |
-| `blk` | Int64 | Blocks. |
-| `stl` | Int64 | Steals. |
-| `pf` | Int64 | Personal fouls. |
-| `pf_rk` | Float64 | Pf rk. |
+| `or` | Float64 | Or. |
+| `dr` | Float64 | Dr. |
+| `a` | Float64 | A. |
+| `to` | Float64 | To. |
+| `blk` | Float64 | Blocks. |
+| `stl` | Float64 | Steals. |
+| `pf` | Float64 | Personal fouls. |
+| `fd_s` | String |  |
+| `fd_s_rk` | Float64 |  |
+
+**schedule_table_4**
+
+| col_name | type | description |
+|---|---|---|
+| `column_0` | Float64 |  |
+| `column_0_rk` | String |  |
+| `column_0_rk_rk` | Float64 |  |
+| `opponent` | String | Opponent. |
+| `result` | String | Result. |
+| `result_rk` | Float64 |  |
+| `site` | String |  |
+| `site_rk` | String |  |
+| `site_rk_rk` | String |  |
+| `st` | String |  |
+| `mp` | Float64 | Minutes played. |
+| `o_rtg` | Float64 | O rtg. |
+| `pct_ps` | Float64 |  |
+| `pts` | Float64 | Points scored. |
+| `2_pt` | String |  |
+| `3_pt` | String |  |
+| `ft` | String |  |
+| `or` | Float64 | Or. |
+| `dr` | Float64 | Dr. |
+| `a` | Float64 | A. |
+| `to` | Float64 | To. |
+| `blk` | Float64 | Blocks. |
+| `stl` | Float64 | Steals. |
+| `pf` | Float64 | Personal fouls. |
+| `fd_s` | String |  |
+| `fd_s_rk` | Float64 |  |
 
 **schedule_table_5**
 
@@ -766,29 +769,30 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String |  |
-| `column_0_rk_rk` | Int64 |  |
+| `column_0_rk_rk` | Float64 |  |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
-| `result_rk` | Float64 |  |
+| `result_rk` | String |  |
 | `site` | String |  |
 | `site_rk` | String |  |
 | `site_rk_rk` | Float64 |  |
 | `st` | String |  |
-| `mp` | Int64 | Minutes played. |
-| `o_rtg` | Int64 | O rtg. |
-| `pct_ps` | Int64 |  |
-| `pts` | Int64 | Points scored. |
+| `mp` | Float64 | Minutes played. |
+| `o_rtg` | Float64 | O rtg. |
+| `pct_ps` | Float64 |  |
+| `pts` | Float64 | Points scored. |
 | `2_pt` | String |  |
 | `3_pt` | String |  |
 | `ft` | String |  |
-| `or` | Int64 | Or. |
-| `dr` | Int64 | Dr. |
-| `a` | Int64 | A. |
-| `to` | Int64 | To. |
-| `blk` | Int64 | Blocks. |
-| `stl` | Int64 | Steals. |
-| `pf` | Int64 | Personal fouls. |
-| `pf_rk` | Float64 | Pf rk. |
+| `or` | Float64 | Or. |
+| `dr` | Float64 | Dr. |
+| `a` | Float64 | A. |
+| `to` | Float64 | To. |
+| `blk` | Float64 | Blocks. |
+| `stl` | Float64 | Steals. |
+| `pf` | Float64 | Personal fouls. |
+| `fd_s` | String |  |
+| `fd_s_rk` | Float64 |  |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 
@@ -797,9 +801,9 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_player_career-example}
 
@@ -856,6 +860,7 @@ GET /box.php - box-score detail for one game (per-team four factors, player line
 | `blk` | Int64 | Blocks. |
 | `stl` | Int64 | Steals. |
 | `pf` | Int64 | Personal fouls. |
+| `fd_s` | String |  |
 
 **table_2**
 
@@ -878,6 +883,7 @@ GET /box.php - box-score detail for one game (per-team four factors, player line
 | `blk` | Int64 | Blocks. |
 | `stl` | Int64 | Steals. |
 | `pf` | Int64 | Personal fouls. |
+| `fd_s` | String |  |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 
@@ -886,9 +892,9 @@ GET /box.php - box-score detail for one game (per-team four factors, player line
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_box-example}
 
@@ -911,9 +917,67 @@ GET /winprob.php - in-game win-probability table for one game. Port of hoopR kp_
 
 ### Returns {#kenpom_win_probability-returns}
 
-**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+**`return_parsed=True`** (default) — A `dict` of three polars DataFrames that join on `game_id` and `year`: `winprob_dataset` (one row per possession change or score), `game_data` (one row: teams, score, venue and KenPom's game attributes with their ranks) and `runs` (one row per scoring run) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
 
-No returns table is published for this endpoint: parser: KenPom draws this page from an embedded script, and parse_kenpom_page reads HTML tables only, so the captured page parses to no frames.
+**winprob_dataset**
+
+| col_name | type | description |
+|---|---|---|
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `wp` | Float64 | Wp. |
+| `time_left` | Float64 | Time left. |
+| `visitor_score` | Int64 | Visitor score. |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `visitor_scoring` | Int64 | Visitor scoring. |
+| `home_scoring` | Int64 | Home team's scoring. |
+| `possession_team` | String | Possession team. |
+| `possession_number` | Int64 | Possession number. |
+| `game_id` | Int64 | Unique game identifier. |
+| `year` | Int64 | 4-digit year. |
+
+**game_data**
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `year` | Int64 | 4-digit year. |
+| `full_date` | String | Date in YYYY-MM-DD format. |
+| `date` | String | Date in YYYY-MM-DD format. |
+| `game_time` | String | Game start time. |
+| `venue` | String | Venue name. |
+| `city` | String | Venue city. |
+| `team1` | String | Team 1 name. |
+| `team1score` | Int64 | Team1score. |
+| `team1_rk` | Int64 | Team1 rk. |
+| `team2` | String | Team 2 name. |
+| `team2score` | Int64 | Team2score. |
+| `team2_rk` | Int64 | Team2 rk. |
+| `dominance_season_rk` | Int64 | Dominance season rk. |
+| `tension_season_rk` | Int64 | Tension season rk. |
+| `excitement_season_rk` | Int64 | Excitement season rk. |
+| `lead_changes_season_rk` | Int64 | Lead changes season rk. |
+| `minimum_wp_season_rk` | Int64 | Minimum wp season rk. |
+| `dominance_rk` | Int64 | Dominance rk. |
+| `tension_rk` | Int64 | Tension rk. |
+| `excitement_rk` | Int64 | Excitement rk. |
+| `lead_changes_rk` | Int64 | Lead changes rk. |
+| `minimum_wp_rk` | Int64 | Minimum wp rk. |
+| `dominance` | Float64 | Dominance. |
+| `tension` | Float64 | Tension. |
+| `excitement` | Float64 | Excitement. |
+| `favchg` | Int64 | Favchg. |
+| `min_wp` | Float64 | Min wp. |
+
+**runs**
+
+| col_name | type | description |
+|---|---|---|
+| `start` | Float64 | Start. |
+| `end` | Float64 | End. |
+| `visitor` | Int64 | Visitor. |
+| `home` | Int64 | Home. |
+| `game_id` | Int64 | Unique game identifier. |
+| `year` | Int64 | 4-digit year. |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 
@@ -922,9 +986,9 @@ No returns table is published for this endpoint: parser: KenPom draws this page 
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_win_probability-example}
 
@@ -967,9 +1031,9 @@ GET /fanmatch.php - the FanMatch slate for one date (predictions, thrill score, 
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_fan_match-example}
 
@@ -1015,6 +1079,7 @@ GET /history.php?c= - a coach's season-by-season history. Port of hoopR kp_coach
 | `offense_3_pa_pct` | Float64 |  |
 | `offense_a_pct` | Float64 |  |
 | `offense_apl` | Float64 |  |
+| `offense_2_pad` | Float64 |  |
 | `defense_e_fg_pct` | Float64 |  |
 | `defense_to_pct` | Float64 |  |
 | `defense_or_pct` | Float64 |  |
@@ -1025,6 +1090,7 @@ GET /history.php?c= - a coach's season-by-season history. Port of hoopR kp_coach
 | `defense_3_pa_pct` | Float64 |  |
 | `defense_a_pct` | Float64 |  |
 | `defense_apl` | Float64 |  |
+| `defense_2_pad` | Float64 |  |
 | `2_fp_pct` | Float64 |  |
 | `ncaa_seed` | Int64 | Ncaa seed. |
 
@@ -1035,9 +1101,9 @@ GET /history.php?c= - a coach's season-by-season history. Port of hoopR kp_coach
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_coach_history-example}
 
@@ -1090,9 +1156,9 @@ GET /programs.php - program-level ratings across the full KenPom era. Port of ho
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_program_ratings-example}
 
@@ -1150,9 +1216,9 @@ GET /archive.php - the Pomeroy ratings as they stood on a past date. Port of hoo
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_archive_ratings-example}
 
@@ -1291,9 +1357,9 @@ GET /conf.php - one conference's season page (standings, efficiency, per-team sp
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_conference-example}
 
@@ -1363,9 +1429,9 @@ GET /confstats.php - league-wide conference comparison for one season. Port of h
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_conference_stats-example}
 
@@ -1424,9 +1490,9 @@ GET /confhistory.php - one conference's season-by-season history. Port of hoopR 
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_conference_history-example}
 
@@ -1480,246 +1546,12 @@ GET /trends.php - national Division I trends by season (tempo, efficiency, shoot
 | Exception | Description |
 |---|---|
 | `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#kenpom_trends-example}
 
 ```python
 kenpom_trends()
-```
-
-## kenpom_home_court_advantage
-
-GET /hca.php - per-team home-court advantage estimates. Port of hoopR kp_hca().
-
-**Endpoint URL:** `GET https://kenpom.com/hca.php`
-
-**Valid URL:** [https://kenpom.com/hca.php](https://kenpom.com/hca.php)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-
-### Returns {#kenpom_home_court_advantage-returns}
-
-**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**ratings_table**
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `conf` | String | character. |
-| `hca` | String | Hca. |
-| `hca_rk` | String | Hca rk. |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_pf` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_pf_rk` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_pts` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_pts_rk` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_nst` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_nst_rk` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_blk` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_blk_rk` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_elev` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_elev_rk` | String |  |
-| `ncaa_seed` | Int64 | Ncaa seed. |
-
-**`return_parsed=False`** — the raw page HTML (`str`).
-
-### Raises {#kenpom_home_court_advantage-raises}
-
-| Exception | Description |
-|---|---|
-| `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#kenpom_home_court_advantage-example}
-
-```python
-kenpom_home_court_advantage()
-```
-
-## kenpom_arenas
-
-GET /arenas.php - arena reference (name, capacity, average attendance) by team. Port of hoopR kp_arenas().
-
-**Endpoint URL:** `GET https://kenpom.com/arenas.php`
-
-**Valid URL:** [https://kenpom.com/arenas.php?y=2025](https://kenpom.com/arenas.php?y=2025)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `y` | `year` |  | `Y` |  | Season as a 4-digit ENDING year. |
-
-### Returns {#kenpom_arenas-returns}
-
-**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**ratings_table**
-
-| col_name | type | description |
-|---|---|---|
-| `column_0` | Int64 |  |
-| `team` | String | Team-side label or team identifier. |
-| `conf` | String | character. |
-| `arena` | String | Arena. |
-| `alternate` | Float64 | Alternate. |
-| `ncaa_seed` | Int64 | Ncaa seed. |
-
-**`return_parsed=False`** — the raw page HTML (`str`).
-
-### Raises {#kenpom_arenas-raises}
-
-| Exception | Description |
-|---|---|
-| `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#kenpom_arenas-example}
-
-```python
-kenpom_arenas(year=2025)
-```
-
-## kenpom_officials
-
-GET /officials.php - referee ratings for one season. Port of hoopR kp_officials().
-
-**Endpoint URL:** `GET https://kenpom.com/officials.php`
-
-**Valid URL:** [https://kenpom.com/officials.php?y=2025](https://kenpom.com/officials.php?y=2025)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `y` | `year` |  | `Y` |  | Season as a 4-digit ENDING year. |
-
-### Returns {#kenpom_officials-returns}
-
-**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**ratings_table**
-
-| col_name | type | description |
-|---|---|---|
-| `column_0` | Int64 |  |
-| `name_faa` | String |  |
-| `rating` | Float64 | Simple Rating System (SRS) value. |
-| `gms` | Int64 | Gms. |
-| `last_game` | String | Last game date or score string. |
-| `last_game_rk` | String |  |
-| `last_game_rk_rk` | String |  |
-
-**`return_parsed=False`** — the raw page HTML (`str`).
-
-### Raises {#kenpom_officials-raises}
-
-| Exception | Description |
-|---|---|
-| `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#kenpom_officials-example}
-
-```python
-kenpom_officials(year=2025)
-```
-
-## kenpom_referee
-
-GET /referee.php - one referee's game log and splits for a season. Port of hoopR kp_referee().
-
-**Endpoint URL:** `GET https://kenpom.com/referee.php`
-
-**Valid URL:** [https://kenpom.com/referee.php?r=714294&y=2025](https://kenpom.com/referee.php?r=714294&y=2025)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `r` | `referee` |  | `Y` |  | KenPom referee id - the `r=` value on an officials-table link. |
-| `y` | `year` |  | `Y` |  | Season as a 4-digit ENDING year. |
-
-### Returns {#kenpom_referee-returns}
-
-**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**ratings_table**
-
-| col_name | type | description |
-|---|---|---|
-| `column_0` | Int64 |  |
-| `date` | String | Date in YYYY-MM-DD format. |
-| `time_et` | String | Time et. |
-| `game` | String | Game. |
-| `location` | String | Location. |
-| `venue` | String | Venue name. |
-| `venue_rk` | String |  |
-| `thrill_score` | Float64 | Thrill score. |
-
-**`return_parsed=False`** — the raw page HTML (`str`).
-
-### Raises {#kenpom_referee-raises}
-
-| Exception | Description |
-|---|---|
-| `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#kenpom_referee-example}
-
-```python
-kenpom_referee(referee=714294, year=2025)
-```
-
-## kenpom_game_attributes
-
-GET /game_attrs.php - season game leaderboards by attribute (thrill score, comebacks, upsets, ...). Port of hoopR kp_game_attrs().
-
-**Endpoint URL:** `GET https://kenpom.com/game_attrs.php`
-
-**Valid URL:** [https://kenpom.com/game_attrs.php?y=2025&s=ThrillScore](https://kenpom.com/game_attrs.php?y=2025&s=ThrillScore)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `y` | `year` |  | `Y` |  | Season as a 4-digit ENDING year. |
-| `s` | `attribute` |  |  | `Y` | Attribute slug, e.g. ThrillScore, Comeback, FanMatch, Upsets, Busts, MinutesPlayed, PossessionLength, LeadChanges. |
-
-### Returns {#kenpom_game_attributes-returns}
-
-**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**ratings_table**
-
-| col_name | type | description |
-|---|---|---|
-| `column_0` | Int64 |  |
-| `date` | String | Date in YYYY-MM-DD format. |
-| `game` | String | Game. |
-| `game_rk` | String |  |
-| `location` | String | Location. |
-| `location_rk` | String |  |
-| `value` | Float64 | Numeric or string value field. |
-
-**`return_parsed=False`** — the raw page HTML (`str`).
-
-### Raises {#kenpom_game_attributes-raises}
-
-| Exception | Description |
-|---|---|
-| `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#kenpom_game_attributes-example}
-
-```python
-kenpom_game_attributes(year=2025, attribute='ThrillScore')
 ```
