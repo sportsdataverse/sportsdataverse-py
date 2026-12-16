@@ -7878,10 +7878,10 @@ class CFBPlayProcess(object):
                 # Int64 like the other yardages (it was a String through 2026: the extract was never cast)
                 # Fox states yards on every foul, declined ones too, and the nominal "(15 Yards)" before a
                 # half-distance face mask's "4 yards, accepted": its accepted foul's yards first (no ESPN season writes
-                # ", accepted")
+                # ", accepted"). CBS writes it without the comma.
                 .then(
                     pl.coalesce(
-                        pl.col("penalty_text").str.extract(r"(?i)\b(\d{1,3}) yards?, accepted\b", 1),
+                        pl.col("penalty_text").str.extract(r"(?i)\b(\d{1,3}) yards?,? accepted\b", 1),
                         pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1),
                     ).cast(pl.Int64)
                 )

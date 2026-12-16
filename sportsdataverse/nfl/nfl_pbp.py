@@ -8295,7 +8295,7 @@ class NFLPlayProcess(object):
             .group_by(["penalized_team"])
             .agg(
                 penalties=pl.len(),
-                penalty_yards=pl.col("penalty_yards_signed").sum(),
+                penalty_yards=pl.col("penalty_yards_signed").abs().sum(),  # the 2002-2004 signs are arbitrary
             )
             .rename({"penalized_team": "pos_team"})
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))

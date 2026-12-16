@@ -234,13 +234,30 @@ def test_the_2002_to_2004_texts_name_the_team(text, home, away, side):
     assert _nfl_parse_penalty_team_side({"text": text, "homeTeamAbbrev": home, "awayTeamAbbrev": away}) == side
 
 
+@pytest.mark.parametrize(
+    "named",
+    (
+        "ARI Arizona,ATL Atlanta,BAL Baltimore,BUF Buffalo,CAR Carolina,CHI Chicago,CIN Cincinnati,CLE Cleveland,"
+        "DAL Dallas,DEN Denver,DET Detroit,NYG Giants,GB Green Bay,HOU Houston,IND Indy,NYJ Jets,MIA Miami,"
+        "MIN Minnesota,OAK Oakland,PHI Philly,PIT Pittsburgh,SD San Diego,SEA Seattle,TB Tampa Bay,TEN Tennessee,"
+        "WSH Washington"
+    ).split(","),
+)
+def test_every_team_name_of_those_texts_is_its_own_team(named):
+    abbr, name = named.split(" ", 1)
+    row = {"text": f"5 yard penalty on {name}.", "homeTeamAbbrev": "KC", "awayTeamAbbrev": abbr}
+    assert _nfl_parse_penalty_team_side(row) == "away"
+
+
 def test_a_2002_game_charges_each_foul_to_the_team_its_text_names():
     """221013007, MIA @ DEN: "5 yard penalty on Miami." went to Denver."""
     plays, box = _process(221013007)
     named = plays.filter(pl.col("penalty_flag").fill_null(False)).select(
-        "penalized_team", team=pl.col("text").str.extract(r"penalty on (\w+)")
+        "penalized_team",
+        team=pl.col("text").str.extract(r"penalty on (\w+)"),
+        yards=pl.col("text").str.extract(r"(\d+) yard penalty").cast(pl.Int64),
     )
     assert named.height > 5
-    assert set(named.rows()) == {(15, "Miami"), (7, "Denver")}
-    ours = {r["pos_team"]: r["penalties"] for r in box["team"]}
-    assert ours == dict(named.group_by("penalized_team").len().rows())
+    assert set(named.select("penalized_team", "team").rows()) == {(15, "Miami"), (7, "Denver")}
+    ours = {(r["pos_team"], r["penalties"], r["penalty_yards"]) for r in box["team"]}
+    assert ours == set(named.group_by("penalized_team").agg(pl.len(), pl.col("yards").sum()).rows())

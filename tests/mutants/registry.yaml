@@ -15738,9 +15738,29 @@
   group: nfl-penalty-team-by-name
   finding: lane-A-pr3-r3
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'yards?,? accepted\b"'
-  mutant: 'yards?, accepted\b"'
+  snippet: ' r"|\b\d{1,3} yards?,? accepted\b"'
+  mutant: ' r"|\b\d{1,3} yards?, accepted\b"'
   test: tests/cfb/test_cfb_text_features.py
   expected: kill
   note: >-
     CBS's "2 yards accepted" beside a declined foul is not counted.
+- id: cfb-penalty-yards-cbs-accepted
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'yards?,? accepted\b", 1)'
+  mutant: 'yards?, accepted\b", 1)'
+  test: tests/cfb/fox_pbp/test_fox_cfb_adapter.py -k enforced_distance
+  expected: kill
+  note: >-
+    A CBS foul listed beside a declined one takes the declined foul's yards.
+- id: nfl-team-box-penalty-yards-size
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'penalty_yards=pl.col("penalty_yards_signed").abs().sum()'
+  mutant: 'penalty_yards=pl.col("penalty_yards_signed").sum()'
+  test: tests/nfl/test_nfl_enforced_fouls.py -k a_2002_game
+  expected: kill
+  note: >-
+    The 2002-2004 team boxes sum signed fouls to negative yards.
