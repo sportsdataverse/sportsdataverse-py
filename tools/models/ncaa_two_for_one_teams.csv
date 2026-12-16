@@ -1,0 +1,718 @@
+league,team,n,go_rate,hurry,z
+mens,St. Thomas (MN),58,0.67241,0.36107,5.69343
+mens,Bellarmine,53,0.56604,0.28871,4.39969
+mens,UNI,59,0.50847,0.22820,3.59249
+mens,Fla. Atlantic,73,0.53425,0.20976,3.47943
+mens,Richmond,66,0.43939,0.19069,3.23602
+mens,Niagara,57,0.42105,0.19929,3.22302
+mens,Siena,55,0.40000,0.19207,3.15086
+mens,Milwaukee,55,0.54545,0.21583,3.08979
+mens,George Washington,69,0.49275,0.18166,2.87187
+mens,Villanova,55,0.45455,0.18392,2.72806
+mens,UC Irvine,71,0.47887,0.17032,2.71876
+mens,Northern Ky.,61,0.50820,0.17962,2.62282
+mens,San Francisco,70,0.48571,0.16487,2.59169
+mens,Wisconsin,55,0.45455,0.17379,2.54194
+mens,Wyoming,55,0.43636,0.16876,2.48394
+mens,Michigan,75,0.48000,0.15608,2.48356
+mens,Hampton,53,0.43396,0.17109,2.46493
+mens,Florida,74,0.50000,0.14551,2.23910
+mens,Massachusetts,72,0.47222,0.14378,2.19873
+mens,East Carolina,72,0.41667,0.13721,2.18509
+mens,Kansas St.,68,0.47059,0.14210,2.11698
+mens,Green Bay,70,0.34286,0.12647,2.11245
+mens,Auburn,65,0.46154,0.14081,2.05923
+mens,Portland,63,0.41270,0.13664,2.04242
+mens,Providence,63,0.41270,0.13736,2.03067
+mens,Akron,54,0.50000,0.15192,2.02107
+mens,New Mexico,70,0.47143,0.13411,1.99358
+mens,Northern Colo.,53,0.45283,0.14740,1.99164
+mens,Liberty,56,0.39286,0.13413,1.93759
+mens,Stanford,69,0.40580,0.12443,1.89060
+mens,Central Ark.,70,0.48571,0.12815,1.85665
+mens,Iowa St.,78,0.41026,0.11789,1.85616
+mens,Oregon St.,68,0.35294,0.11760,1.83163
+mens,BYU,57,0.49123,0.13537,1.79616
+mens,Butler,59,0.40678,0.12481,1.74318
+mens,Navy,55,0.41818,0.12891,1.73961
+mens,Merrimack,47,0.42553,0.13586,1.70498
+mens,UIC,66,0.42424,0.11818,1.69817
+mens,Oregon,69,0.43478,0.11757,1.69705
+mens,Creighton,69,0.47826,0.11980,1.67993
+mens,SMU,54,0.46296,0.12818,1.65303
+mens,Minnesota,60,0.31667,0.10701,1.60168
+mens,Seattle U,60,0.43333,0.11677,1.57622
+mens,Fordham,55,0.40000,0.11764,1.55654
+mens,Notre Dame,51,0.39216,0.11758,1.53682
+mens,Charleston So.,45,0.42222,0.12559,1.51912
+mens,Coastal Carolina,50,0.44000,0.12337,1.51873
+mens,Denver,48,0.35417,0.11269,1.47871
+mens,Presbyterian,65,0.36923,0.10490,1.47737
+mens,Lipscomb,54,0.46296,0.11420,1.42528
+mens,Oklahoma,62,0.41935,0.10506,1.39338
+mens,UNLV,66,0.37879,0.09878,1.37527
+mens,Army West Point,56,0.41071,0.10644,1.37098
+mens,Wake Forest,64,0.37500,0.09960,1.36732
+mens,Baylor,61,0.40984,0.10332,1.35857
+mens,LIU,44,0.40909,0.11566,1.34803
+mens,Mississippi St.,74,0.37838,0.09385,1.34691
+mens,South Carolina,57,0.38596,0.10295,1.33922
+mens,TCU,73,0.39726,0.09425,1.30708
+mens,Colgate,59,0.40678,0.09924,1.28431
+mens,Alabama,70,0.48571,0.09624,1.26923
+mens,LSU,63,0.39683,0.09428,1.23007
+mens,Jacksonville,59,0.32203,0.09108,1.22386
+mens,Brown,52,0.42308,0.10053,1.19936
+mens,Nebraska,72,0.41667,0.08734,1.16468
+mens,The Citadel,49,0.34694,0.09438,1.13961
+mens,Ball St.,51,0.35294,0.09302,1.13236
+mens,Gardner-Webb,60,0.38333,0.08684,1.08015
+mens,Boston College,56,0.37500,0.08757,1.05722
+mens,UC San Diego,58,0.43103,0.08652,1.01849
+mens,North Florida,59,0.40678,0.08480,1.01778
+mens,Quinnipiac,62,0.41935,0.08139,0.98377
+mens,Louisville,57,0.38596,0.08373,0.98267
+mens,Saint Louis,66,0.37879,0.07789,0.95918
+mens,Murray St.,57,0.38596,0.08116,0.93407
+mens,Illinois St.,55,0.36364,0.07903,0.91156
+mens,Utah,72,0.37500,0.07313,0.91123
+mens,Mount St. Mary's,67,0.37313,0.07436,0.90917
+mens,South Carolina St.,67,0.38806,0.07340,0.86527
+mens,Drake,67,0.37313,0.07196,0.86201
+mens,Northwestern,63,0.33333,0.07084,0.84624
+mens,New Mexico St.,57,0.36842,0.07504,0.84373
+mens,NIU,60,0.36667,0.07310,0.83455
+mens,Samford,63,0.42857,0.07405,0.83386
+mens,Tarleton St.,51,0.31373,0.07313,0.81502
+mens,Syracuse,53,0.41509,0.07614,0.80420
+mens,Binghamton,46,0.30435,0.07244,0.78112
+mens,Belmont,65,0.41538,0.06986,0.77955
+mens,Texas,65,0.36923,0.06840,0.77439
+mens,Iowa,68,0.41176,0.06824,0.76747
+mens,Loyola Maryland,58,0.32759,0.06773,0.76283
+mens,Furman,66,0.36364,0.06599,0.74793
+mens,Long Beach St.,68,0.39706,0.06601,0.72972
+mens,Indiana,63,0.38095,0.06565,0.72039
+mens,Santa Clara,62,0.43548,0.06692,0.70437
+mens,Maine,46,0.34783,0.06987,0.69532
+mens,Bethune-Cookman,59,0.33898,0.06493,0.69204
+mens,Missouri,65,0.38462,0.06365,0.67748
+mens,CSUN,70,0.37143,0.06097,0.66944
+mens,Central Conn. St.,47,0.36170,0.06805,0.66074
+mens,UTSA,57,0.35088,0.06102,0.61116
+mens,Kansas,65,0.40000,0.05985,0.61029
+mens,Cleveland St.,49,0.36735,0.06362,0.59468
+mens,SIUE,56,0.33929,0.05983,0.59139
+mens,UIW,64,0.28125,0.05515,0.58388
+mens,Arizona St.,65,0.35385,0.05751,0.58297
+mens,Fairfield,55,0.34545,0.05964,0.57979
+mens,Bryant,57,0.40351,0.05992,0.56819
+mens,Stony Brook,63,0.33333,0.05593,0.56207
+mens,North Dakota,60,0.35000,0.05709,0.55802
+mens,Utah Valley,62,0.32258,0.05212,0.48826
+mens,FGCU,70,0.34286,0.05093,0.48382
+mens,Harvard,48,0.33333,0.05540,0.47829
+mens,Tennessee St.,48,0.33333,0.05541,0.47702
+mens,George Mason,65,0.30769,0.04977,0.45981
+mens,Fresno St.,59,0.35593,0.05211,0.45820
+mens,West Virginia,68,0.33824,0.04916,0.44240
+mens,Columbia,56,0.35714,0.05126,0.43700
+mens,Evansville,50,0.34000,0.05186,0.42812
+mens,Georgia,71,0.35211,0.04721,0.41198
+mens,Queens (NC),50,0.42000,0.05219,0.40847
+mens,Howard,54,0.35185,0.04902,0.38553
+mens,Pittsburgh,60,0.31667,0.04607,0.37003
+mens,Tennessee,82,0.36585,0.04339,0.35994
+mens,Tennessee Tech,68,0.35294,0.04462,0.35347
+mens,Hawaii,65,0.27692,0.04182,0.32416
+mens,Purdue,54,0.33333,0.04408,0.31172
+mens,Texas St.,64,0.32812,0.04237,0.30758
+mens,American,54,0.24074,0.03851,0.24670
+mens,Manhattan,58,0.31034,0.03910,0.24158
+mens,Penn,52,0.32692,0.03992,0.24116
+mens,App State,55,0.29091,0.03918,0.24085
+mens,Princeton,58,0.31034,0.03871,0.23864
+mens,Miami (OH),67,0.32836,0.03801,0.23554
+mens,Northeastern,53,0.28302,0.03879,0.23384
+mens,Bucknell,49,0.32653,0.03983,0.23204
+mens,Rice,59,0.33898,0.03838,0.22635
+mens,Marquette,63,0.47619,0.03820,0.21403
+mens,Washington St.,67,0.34328,0.03691,0.21203
+mens,San Jose St.,61,0.27869,0.03604,0.20031
+mens,Buffalo,54,0.35185,0.03732,0.19676
+mens,Seton Hall,50,0.34000,0.03753,0.19183
+mens,Indiana St.,68,0.33824,0.03510,0.18127
+mens,Lafayette,52,0.28846,0.03543,0.17184
+mens,Southern Utah,60,0.31667,0.03495,0.16942
+mens,Duke,79,0.35443,0.03354,0.16132
+mens,Cincinnati,65,0.36923,0.03429,0.15811
+mens,Cornell,45,0.42222,0.03558,0.14589
+mens,Coppin St.,48,0.31250,0.03400,0.13773
+mens,South Fla.,59,0.37288,0.03345,0.13475
+mens,Western Mich.,48,0.31250,0.03322,0.12377
+mens,Maryland,58,0.34483,0.03263,0.12314
+mens,South Dakota,66,0.34848,0.03197,0.11947
+mens,Holy Cross,69,0.28986,0.03093,0.10904
+mens,North Carolina,62,0.38710,0.03144,0.10446
+mens,Toledo,57,0.40351,0.03159,0.10004
+mens,Pepperdine,65,0.35385,0.03073,0.09561
+mens,Illinois,70,0.37143,0.03042,0.09187
+mens,Ole Miss,57,0.31579,0.03063,0.09038
+mens,Detroit Mercy,64,0.32812,0.02973,0.07819
+mens,Miami (FL),73,0.34247,0.02919,0.07302
+mens,Air Force,54,0.20370,0.02864,0.06552
+mens,Dayton,57,0.29825,0.02884,0.05995
+mens,DePaul,60,0.30000,0.02859,0.05736
+mens,Valparaiso,55,0.32727,0.02842,0.05138
+mens,Bowling Green,50,0.34000,0.02761,0.03497
+mens,Oklahoma St.,66,0.34848,0.02615,0.01388
+mens,Wagner,41,0.29268,0.02609,0.01064
+mens,High Point,65,0.33846,0.02592,0.00970
+mens,Alcorn,66,0.31818,0.02542,0.00095
+mens,Virginia,63,0.25397,0.02453,-0.01647
+mens,Vanderbilt,74,0.32432,0.02380,-0.03043
+mens,Le Moyne,36,0.30556,0.02296,-0.03304
+mens,New Hampshire,68,0.33824,0.02329,-0.03804
+mens,Texas Tech,78,0.32051,0.02281,-0.05085
+mens,Sacred Heart,53,0.35849,0.02217,-0.05102
+mens,Colorado,63,0.33333,0.02224,-0.05545
+mens,Radford,58,0.31034,0.02200,-0.05807
+mens,Grand Canyon,62,0.33871,0.02193,-0.05956
+mens,UTEP,56,0.26786,0.01739,-0.14104
+mens,Western Ill.,50,0.30000,0.01645,-0.14492
+mens,UCF,77,0.35065,0.01759,-0.14931
+mens,Nicholls,61,0.34426,0.01649,-0.15103
+mens,Central Mich.,54,0.29630,0.01521,-0.17012
+mens,Dartmouth,43,0.27907,0.01420,-0.17101
+mens,Xavier,73,0.32877,0.01626,-0.17466
+mens,Duquesne,66,0.28788,0.01592,-0.17705
+mens,Tulane,53,0.32075,0.01445,-0.18062
+mens,North Dakota St.,65,0.29231,0.01514,-0.19016
+mens,Sacramento St.,61,0.26230,0.01518,-0.19307
+mens,Old Dominion,69,0.30435,0.01437,-0.20737
+mens,FIU,56,0.35714,0.01190,-0.21841
+mens,Prairie View,61,0.31148,0.01260,-0.22301
+mens,Drexel,53,0.28302,0.01142,-0.23518
+mens,Louisiana,50,0.32000,0.00975,-0.24427
+mens,Wright St.,61,0.34426,0.01127,-0.24508
+mens,Eastern Wash.,59,0.32203,0.01067,-0.25244
+mens,Robert Morris,62,0.27419,0.01131,-0.25987
+mens,Oakland,54,0.27778,0.00927,-0.27391
+mens,Penn St.,70,0.30000,0.00983,-0.29731
+mens,Rhode Island,67,0.31343,0.00867,-0.30464
+mens,Cal Poly,74,0.31081,0.00909,-0.31314
+mens,Charlotte,61,0.24590,0.00799,-0.32648
+mens,Eastern Ky.,67,0.35821,0.00498,-0.36134
+mens,Houston,66,0.28788,0.00587,-0.36189
+mens,Texas A&M,60,0.38333,0.00307,-0.36656
+mens,Ohio St.,67,0.28358,0.00584,-0.36785
+mens,Florida St.,58,0.32759,0.00313,-0.37151
+mens,Saint Peter's,52,0.25000,0.00356,-0.37240
+mens,Monmouth,60,0.30000,0.00330,-0.38512
+mens,UCLA,68,0.29412,0.00501,-0.38569
+mens,Abilene Christian,70,0.28571,0.00503,-0.39525
+mens,Austin Peay,57,0.28070,0.00237,-0.39907
+mens,Northwestern St.,52,0.26923,0.00084,-0.41198
+mens,Youngstown St.,51,0.31373,-0.00128,-0.41992
+mens,N.C. A&T,56,0.26786,0.00051,-0.43242
+mens,Loyola Chicago,59,0.27119,0.00077,-0.43786
+mens,South Alabama,51,0.31373,-0.00368,-0.45782
+mens,Sam Houston,57,0.28070,-0.00186,-0.46839
+mens,CSU Bakersfield,57,0.22807,-0.00020,-0.47323
+mens,VMI,65,0.32308,-0.00167,-0.48145
+mens,UAlbany,55,0.29091,-0.00423,-0.49206
+mens,Norfolk St.,56,0.28571,-0.00455,-0.50121
+mens,Lamar University,49,0.26531,-0.00570,-0.50148
+mens,UAB,76,0.34211,-0.00248,-0.52519
+mens,Kennesaw St.,57,0.35088,-0.00694,-0.53222
+mens,Houston Christian,50,0.24000,-0.00635,-0.53232
+mens,Davidson,62,0.27419,-0.00355,-0.53796
+mens,Jackson St.,56,0.26786,-0.00622,-0.54601
+mens,Hofstra,50,0.28000,-0.00910,-0.55406
+mens,Chattanooga,51,0.31373,-0.01037,-0.55921
+mens,Saint Mary's (CA),66,0.24242,-0.00325,-0.56583
+mens,Yale,64,0.26562,-0.00499,-0.56703
+mens,Nevada,55,0.25455,-0.00831,-0.58246
+mens,James Madison,53,0.33962,-0.01187,-0.58501
+mens,UC Riverside,51,0.25490,-0.00974,-0.59266
+mens,Colorado St.,58,0.27586,-0.00877,-0.59279
+mens,Ark.-Pine Bluff,45,0.33333,-0.01587,-0.59570
+mens,La Salle,74,0.25676,-0.00433,-0.59827
+mens,Utah St.,62,0.30645,-0.00952,-0.61282
+mens,Arizona,73,0.32877,-0.00803,-0.62585
+mens,Kansas City,67,0.25373,-0.00812,-0.63808
+mens,Boise St.,65,0.27692,-0.00994,-0.64739
+mens,Jacksonville St.,56,0.23214,-0.01275,-0.67918
+mens,California,70,0.22857,-0.00820,-0.68077
+mens,Northern Ariz.,51,0.25490,-0.01543,-0.68088
+mens,Alabama A&M,56,0.26786,-0.01598,-0.69840
+mens,Little Rock,57,0.29825,-0.01849,-0.72625
+mens,William & Mary,57,0.31579,-0.01876,-0.72680
+mens,UT Martin,55,0.30909,-0.01979,-0.73602
+mens,Weber St.,46,0.28261,-0.02334,-0.73628
+mens,Washington,67,0.31343,-0.01555,-0.73762
+mens,Lehigh,51,0.27451,-0.02002,-0.73946
+mens,Eastern Ill.,51,0.23529,-0.01900,-0.74623
+mens,Idaho St.,52,0.21154,-0.01726,-0.75102
+mens,Troy,49,0.30612,-0.02485,-0.76086
+mens,Mercer,61,0.27869,-0.01861,-0.77389
+mens,UNC Asheville,61,0.26230,-0.01809,-0.77576
+mens,UNC Greensboro,40,0.27500,-0.02991,-0.77736
+mens,NJIT,48,0.25000,-0.02337,-0.77869
+mens,Ohio,66,0.31818,-0.01898,-0.78968
+mens,St. Bonaventure,59,0.27119,-0.02016,-0.79021
+mens,UConn,70,0.30000,-0.01859,-0.80723
+mens,VCU,62,0.27419,-0.02090,-0.81713
+mens,Oral Roberts,53,0.28302,-0.02481,-0.82485
+mens,Louisiana Tech,52,0.26923,-0.02540,-0.82586
+mens,Georgetown,55,0.27273,-0.02452,-0.83286
+mens,Morehead St.,47,0.19149,-0.02347,-0.84039
+mens,ULM,66,0.27273,-0.02089,-0.85676
+mens,Georgia Tech,67,0.29851,-0.02309,-0.87156
+mens,Florida A&M,49,0.24490,-0.03208,-0.92106
+mens,Montana St.,59,0.27119,-0.02923,-0.94384
+mens,Towson,60,0.23333,-0.02696,-0.94628
+mens,Clemson,66,0.28788,-0.02703,-0.94716
+mens,Canisius,64,0.25000,-0.02606,-0.95143
+mens,Southern Miss.,59,0.30508,-0.03240,-0.96829
+mens,Idaho,52,0.25000,-0.03343,-0.98276
+mens,UTRGV,53,0.24528,-0.03374,-0.98659
+mens,Tulsa,62,0.27419,-0.03095,-0.99235
+mens,Marist,59,0.27119,-0.03266,-1.00112
+mens,USC Upstate,52,0.28846,-0.03862,-1.01541
+mens,Saint Joseph's,72,0.29167,-0.03086,-1.05001
+mens,Kent St.,60,0.26667,-0.03631,-1.07541
+mens,North Ala.,54,0.25926,-0.04122,-1.10333
+mens,Temple,54,0.22222,-0.03867,-1.10593
+mens,Western Caro.,57,0.26316,-0.04043,-1.10950
+mens,UT Arlington,56,0.23214,-0.04124,-1.14215
+mens,Texas Southern,61,0.26230,-0.04019,-1.14697
+mens,South Dakota St.,82,0.30488,-0.03188,-1.15633
+mens,Longwood,60,0.23333,-0.04021,-1.17188
+mens,Campbell,58,0.22414,-0.04204,-1.18835
+mens,Southern U.,59,0.27119,-0.04485,-1.19098
+mens,Kentucky,61,0.34426,-0.04811,-1.20966
+mens,Alabama St.,52,0.26923,-0.05170,-1.21598
+mens,Chicago St.,42,0.21429,-0.05591,-1.21612
+mens,Morgan St.,57,0.26316,-0.04684,-1.21643
+mens,Delaware St.,48,0.22917,-0.05227,-1.22184
+mens,N.C. Central,50,0.20000,-0.04767,-1.22733
+mens,Missouri St.,68,0.23529,-0.03937,-1.23180
+mens,Western Ky.,54,0.29630,-0.05317,-1.24927
+mens,Marshall,64,0.31250,-0.04806,-1.26479
+mens,Purdue Fort Wayne,53,0.26415,-0.05440,-1.28685
+mens,Stetson,57,0.21053,-0.04795,-1.30304
+mens,Wofford,66,0.22727,-0.04532,-1.32009
+mens,New Orleans,59,0.22034,-0.04938,-1.33156
+mens,California Baptist,64,0.28125,-0.05035,-1.33596
+mens,San Diego St.,72,0.25000,-0.04620,-1.36615
+mens,SFA,51,0.23529,-0.05963,-1.37549
+mens,Cal St. Fullerton,62,0.20968,-0.05013,-1.39455
+mens,Grambling,58,0.20690,-0.05392,-1.40757
+mens,UC Santa Barbara,55,0.21818,-0.05680,-1.40958
+mens,UC Davis,60,0.25000,-0.05676,-1.42636
+mens,Montana,62,0.19355,-0.05112,-1.45073
+mens,North Texas,63,0.17460,-0.05024,-1.47075
+mens,UMBC,50,0.28000,-0.07269,-1.51165
+mens,Memphis,64,0.28125,-0.06307,-1.52593
+mens,Middle Tenn.,64,0.21875,-0.05711,-1.53059
+mens,Utah Tech,58,0.24138,-0.06472,-1.53713
+mens,Delaware,76,0.23684,-0.05163,-1.53855
+mens,Rider,62,0.22581,-0.06141,-1.54159
+mens,Pacific,61,0.22951,-0.06192,-1.54880
+mens,Southern Ill.,55,0.20000,-0.06556,-1.55725
+mens,NC State,72,0.27778,-0.05863,-1.55753
+mens,UMass Lowell,60,0.25000,-0.06591,-1.58079
+mens,Mississippi Val.,61,0.18033,-0.06027,-1.59084
+mens,Lindenwood,40,0.20000,-0.09233,-1.68102
+mens,Gonzaga,63,0.36508,-0.07685,-1.69674
+mens,Elon,59,0.20339,-0.07414,-1.75449
+mens,McNeese,49,0.22449,-0.08918,-1.77194
+mens,Bradley,63,0.23810,-0.07429,-1.77322
+mens,Ga. Southern,62,0.24194,-0.07837,-1.80803
+mens,San Diego,64,0.21875,-0.07553,-1.83089
+mens,Stonehill,54,0.16667,-0.08106,-1.87152
+mens,Winthrop,66,0.21212,-0.07729,-1.89437
+mens,Wichita St.,55,0.21818,-0.09437,-1.97797
+mens,Portland St.,53,0.20755,-0.09658,-1.98750
+mens,Eastern Mich.,64,0.20312,-0.08514,-2.00907
+mens,Boston U.,52,0.17308,-0.09605,-2.02293
+mens,Michigan St.,65,0.24615,-0.09022,-2.02646
+mens,Virginia Tech,56,0.19643,-0.09399,-2.02949
+mens,Vermont,60,0.16667,-0.08868,-2.09257
+mens,Iona,49,0.22449,-0.11240,-2.10946
+mens,Georgia St.,60,0.23333,-0.10561,-2.18742
+mens,Rutgers,48,0.18750,-0.11715,-2.22152
+mens,Southern California,63,0.19048,-0.09857,-2.23768
+mens,ETSU,57,0.17544,-0.10554,-2.24661
+mens,Omaha,60,0.18333,-0.10145,-2.25699
+mens,LMU (CA),61,0.19672,-0.10906,-2.33735
+mens,Arkansas St.,59,0.22034,-0.11727,-2.39540
+mens,Col. of Charleston,62,0.25806,-0.12211,-2.46102
+mens,A&M-Corpus Christi,65,0.20000,-0.11450,-2.48781
+mens,UMES,51,0.11765,-0.11972,-2.49242
+mens,UNCW,59,0.16949,-0.11786,-2.50114
+mens,St. John's (NY),63,0.26984,-0.12737,-2.56291
+mens,Southeastern La.,61,0.18033,-0.12166,-2.57304
+mens,Southeast Mo. St.,64,0.17188,-0.12439,-2.70883
+mens,Arkansas,61,0.21311,-0.13767,-2.75617
+womens,Creighton,175,0.49143,0.15970,5.08011
+womens,Gonzaga,204,0.38725,0.09480,3.53817
+womens,NIU,143,0.41259,0.09939,3.01396
+womens,Eastern Wash.,183,0.39891,0.08276,2.94894
+womens,Wofford,155,0.41290,0.09086,2.90437
+womens,Holy Cross,181,0.38674,0.07952,2.85003
+womens,Le Moyne,93,0.33333,0.10615,2.83560
+womens,Saint Francis,52,0.42308,0.14121,2.55382
+womens,Buffalo,196,0.41327,0.06908,2.52050
+womens,Detroit Mercy,174,0.36207,0.06755,2.43867
+womens,Green Bay,154,0.37662,0.07096,2.40531
+womens,Hampton,174,0.34483,0.06435,2.37082
+womens,Arizona,194,0.38660,0.06043,2.26962
+womens,Yale,165,0.34545,0.06257,2.24730
+womens,Iowa St.,223,0.39910,0.05324,2.22256
+womens,Towson,173,0.38728,0.06152,2.17035
+womens,Wake Forest,159,0.35220,0.06158,2.15897
+womens,Hawaii,172,0.34302,0.05797,2.14418
+womens,Lipscomb,165,0.36970,0.05708,2.03751
+womens,Western Mich.,147,0.34694,0.05907,2.00465
+womens,UC Santa Barbara,167,0.33533,0.05322,1.97390
+womens,Portland,198,0.37374,0.04907,1.93564
+womens,San Jose St.,167,0.34132,0.05140,1.92410
+womens,Notre Dame,194,0.45361,0.05124,1.89891
+womens,Utah,198,0.38384,0.04618,1.85802
+womens,Wyoming,167,0.27545,0.04343,1.82511
+womens,UNLV,197,0.42640,0.04431,1.75667
+womens,Columbia,169,0.44379,0.05007,1.75123
+womens,BYU,195,0.41026,0.04365,1.71679
+womens,FIU,216,0.33796,0.03805,1.70401
+womens,Utah Valley,173,0.29480,0.04075,1.70191
+womens,Elon,167,0.34731,0.04304,1.65818
+womens,Northeastern,166,0.30723,0.04133,1.64975
+womens,UNCW,170,0.30588,0.04026,1.64838
+womens,San Diego St.,196,0.35204,0.03813,1.62633
+womens,Boston U.,180,0.31111,0.03849,1.61958
+womens,La Salle,173,0.35260,0.04077,1.60123
+womens,Dayton,175,0.34286,0.03993,1.59907
+womens,USC Upstate,174,0.31034,0.03854,1.58679
+womens,Delaware St.,125,0.27200,0.04423,1.58420
+womens,Purdue Fort Wayne,178,0.36517,0.03964,1.58159
+womens,Fairfield,196,0.39796,0.03822,1.58154
+womens,St. Thomas (MN),178,0.33146,0.03852,1.57959
+womens,Belmont,211,0.36967,0.03476,1.55922
+womens,Michigan St.,169,0.43195,0.04208,1.54340
+womens,Loyola Chicago,164,0.29878,0.03694,1.52150
+womens,Georgia,196,0.37245,0.03536,1.49285
+womens,Arizona St.,187,0.35294,0.03509,1.48525
+womens,Brown,142,0.36620,0.04240,1.48235
+womens,Florida A&M,175,0.33143,0.03471,1.44589
+womens,Richmond,186,0.36559,0.03316,1.41357
+womens,Akron,155,0.33548,0.03538,1.37402
+womens,SFA,176,0.38636,0.03286,1.34160
+womens,Col. of Charleston,183,0.43169,0.03251,1.33561
+womens,West Ga.,71,0.39437,0.05836,1.32996
+womens,Butler,167,0.28144,0.02975,1.32989
+womens,Nicholls,134,0.31343,0.03350,1.25253
+womens,Saint Louis,206,0.34466,0.02576,1.25178
+womens,St. John's (NY),176,0.28409,0.02590,1.22690
+womens,Portland St.,174,0.27586,0.02447,1.20666
+womens,Rice,210,0.36190,0.02303,1.17323
+womens,Gardner-Webb,201,0.35821,0.02366,1.17040
+womens,Ball St.,216,0.39815,0.02312,1.15774
+womens,California,193,0.33679,0.02304,1.14141
+womens,Samford,169,0.30178,0.02414,1.13663
+womens,Maine,167,0.28743,0.02273,1.11545
+womens,Army West Point,176,0.32386,0.02242,1.08745
+womens,Idaho,177,0.40678,0.02424,1.08603
+womens,Kansas St.,229,0.41048,0.01997,1.08428
+womens,Lindenwood,132,0.31061,0.02567,1.03924
+womens,Troy,213,0.49296,0.02022,1.03635
+womens,Vanderbilt,203,0.38424,0.01961,1.01935
+womens,Coppin St.,170,0.34118,0.02185,1.01808
+womens,N.C. Central,187,0.37433,0.02042,1.00376
+womens,Alabama,191,0.37173,0.01957,0.99498
+womens,Louisiana Tech,179,0.31844,0.01880,0.97463
+womens,Washington,158,0.32911,0.02072,0.96163
+womens,Montana,169,0.34320,0.01917,0.96049
+womens,Presbyterian,170,0.30000,0.01846,0.95656
+womens,Navy,151,0.33113,0.01976,0.92683
+womens,UNI,197,0.35533,0.01550,0.90036
+womens,UIW,101,0.28713,0.02468,0.89816
+womens,Washington St.,202,0.33168,0.01424,0.89725
+womens,Penn,154,0.31818,0.01804,0.88808
+womens,Oakland,169,0.33136,0.01705,0.88486
+womens,Air Force,189,0.32275,0.01486,0.88021
+womens,Memphis,170,0.36471,0.01628,0.84761
+womens,Oregon,190,0.37895,0.01473,0.84596
+womens,Jackson St.,168,0.35714,0.01463,0.80168
+womens,Furman,174,0.33333,0.01358,0.79805
+womens,UTRGV,169,0.31953,0.01331,0.79750
+womens,Ohio,169,0.36095,0.01392,0.78934
+womens,New Mexico,199,0.40201,0.01099,0.74339
+womens,Grand Canyon,168,0.33333,0.01223,0.74141
+womens,Stonehill,112,0.31250,0.01639,0.72791
+womens,Ga. Southern,176,0.37500,0.01160,0.71916
+womens,Campbell,175,0.25714,0.00887,0.70832
+womens,Eastern Ill.,182,0.32418,0.00955,0.69720
+womens,UC Davis,156,0.33333,0.01016,0.65862
+womens,Georgia Tech,186,0.33871,0.00710,0.62455
+womens,Toledo,178,0.33708,0.00731,0.61495
+womens,Idaho St.,168,0.32143,0.00739,0.61213
+womens,Utah St.,178,0.32022,0.00663,0.60205
+womens,Northwestern,173,0.32370,0.00668,0.59635
+womens,St. Bonaventure,175,0.25143,0.00505,0.59493
+womens,McNeese,149,0.32215,0.00784,0.59039
+womens,Southern Miss.,161,0.32298,0.00690,0.57696
+womens,Texas St.,150,0.29333,0.00666,0.56921
+womens,North Dakota St.,163,0.32515,0.00567,0.55033
+womens,George Washington,178,0.26404,0.00329,0.53310
+womens,Cincinnati,176,0.30682,0.00425,0.53289
+womens,Old Dominion,198,0.36364,0.00352,0.51970
+womens,TCU,189,0.33333,0.00316,0.51327
+womens,Villanova,211,0.34597,0.00249,0.50905
+womens,Wagner,141,0.28369,0.00479,0.50547
+womens,Murray St.,217,0.37788,0.00215,0.49973
+womens,Stony Brook,183,0.36066,0.00314,0.49176
+womens,Morehead St.,181,0.28729,0.00226,0.48897
+womens,Oregon St.,192,0.28125,0.00084,0.47216
+womens,UT Martin,153,0.24837,0.00156,0.45398
+womens,Tulane,176,0.32386,0.00137,0.44044
+womens,Chicago St.,64,0.34375,0.01096,0.42991
+womens,Santa Clara,174,0.33333,0.00020,0.40726
+womens,Seattle U,170,0.27059,-0.00101,0.38584
+womens,Houston Christian,109,0.24771,0.00144,0.37799
+womens,San Diego,179,0.30168,-0.00120,0.37400
+womens,North Florida,158,0.30380,-0.00061,0.36919
+womens,Chattanooga,156,0.26282,-0.00108,0.36884
+womens,Canisius,175,0.26286,-0.00244,0.34494
+womens,Northwestern St.,129,0.32558,-0.00005,0.34305
+womens,North Dakota,168,0.31548,-0.00233,0.32945
+womens,Oklahoma,243,0.47325,-0.00351,0.32853
+womens,Texas Southern,197,0.32487,-0.00345,0.31540
+womens,Marquette,183,0.34973,-0.00326,0.30435
+womens,Montana St.,208,0.37981,-0.00408,0.29957
+womens,Eastern Mich.,169,0.31953,-0.00353,0.29082
+womens,Monmouth,186,0.31183,-0.00455,0.27566
+womens,Stanford,191,0.39267,-0.00442,0.27362
+womens,VCU,154,0.29221,-0.00418,0.26520
+womens,Charleston So.,166,0.27711,-0.00475,0.26328
+womens,UC Riverside,158,0.28481,-0.00473,0.25753
+womens,Delaware,190,0.34737,-0.00523,0.25433
+womens,Alcorn,153,0.25490,-0.00527,0.24244
+womens,Central Ark.,173,0.27746,-0.00671,0.21299
+womens,Harvard,185,0.35135,-0.00648,0.21092
+womens,Louisville,209,0.37321,-0.00694,0.20732
+womens,Boise St.,193,0.34197,-0.00758,0.18735
+womens,Lehigh,173,0.36994,-0.00710,0.18596
+womens,Southeast Mo. St.,183,0.31694,-0.00803,0.16874
+womens,Queens (NC),117,0.29060,-0.00684,0.16743
+womens,Baylor,210,0.39048,-0.00827,0.16723
+womens,Duke,205,0.36098,-0.00858,0.15564
+womens,Rider,169,0.24852,-0.00904,0.14285
+womens,Louisiana,156,0.25641,-0.00899,0.13660
+womens,Quinnipiac,170,0.28824,-0.00918,0.13312
+womens,Bethune-Cookman,171,0.29240,-0.00982,0.11266
+womens,SIUE,170,0.29412,-0.01001,0.10687
+womens,Drake,200,0.39500,-0.01098,0.08071
+womens,New Mexico St.,171,0.27485,-0.01109,0.07766
+womens,Prairie View,163,0.31288,-0.01097,0.07569
+womens,Fla. Atlantic,165,0.28485,-0.01111,0.07402
+womens,Texas,227,0.34802,-0.01180,0.06105
+womens,UT Arlington,189,0.31746,-0.01185,0.05544
+womens,Michigan,204,0.36275,-0.01192,0.05342
+womens,Loyola Maryland,164,0.17683,-0.01261,0.03607
+womens,Colorado St.,185,0.34054,-0.01256,0.03327
+womens,Penn St.,208,0.33654,-0.01281,0.02694
+womens,Bucknell,168,0.23214,-0.01289,0.02477
+womens,NC State,207,0.37198,-0.01323,0.01376
+womens,UTSA,172,0.31395,-0.01351,0.00473
+womens,Pittsburgh,171,0.30994,-0.01353,0.00426
+womens,LIU,125,0.26400,-0.01367,0.00027
+womens,Miami (OH),170,0.31765,-0.01373,-0.00134
+womens,Miami (FL),178,0.32584,-0.01433,-0.01890
+womens,Tennessee,218,0.39908,-0.01501,-0.04157
+womens,Iowa,228,0.38596,-0.01504,-0.04364
+womens,South Dakota St.,200,0.34000,-0.01530,-0.05037
+womens,Ole Miss,191,0.36126,-0.01547,-0.05297
+womens,American,176,0.30114,-0.01581,-0.06303
+womens,Bowling Green,159,0.32075,-0.01596,-0.06312
+womens,William & Mary,184,0.30978,-0.01586,-0.06567
+womens,Oral Roberts,180,0.38889,-0.01670,-0.08669
+womens,Southern Ind.,136,0.32353,-0.01856,-0.12653
+womens,LMU (CA),165,0.27273,-0.01805,-0.12771
+womens,Bellarmine,185,0.28108,-0.01800,-0.13330
+womens,Northern Ky.,185,0.29730,-0.01823,-0.13776
+womens,Arkansas St.,194,0.36082,-0.01864,-0.14736
+womens,Nebraska,216,0.34259,-0.01847,-0.15309
+womens,Alabama St.,186,0.26344,-0.01887,-0.16062
+womens,Missouri,181,0.28729,-0.01917,-0.16481
+womens,Western Ill.,159,0.35220,-0.01994,-0.16964
+womens,UIC,175,0.26286,-0.01945,-0.17544
+womens,Florida St.,204,0.41176,-0.01963,-0.17852
+womens,James Madison,209,0.35407,-0.01967,-0.18537
+womens,Fordham,158,0.28481,-0.02068,-0.19647
+womens,Southern Ill.,188,0.26596,-0.02032,-0.20778
+womens,Central Mich.,177,0.30508,-0.02082,-0.20995
+womens,Auburn,168,0.26190,-0.02084,-0.21133
+womens,Eastern Ky.,182,0.33516,-0.02146,-0.22776
+womens,Mount St. Mary's,164,0.29268,-0.02170,-0.22958
+womens,Merrimack,159,0.30818,-0.02221,-0.23524
+womens,Duquesne,190,0.33158,-0.02172,-0.23941
+womens,Jacksonville St.,165,0.29697,-0.02257,-0.25372
+womens,Valparaiso,200,0.24000,-0.02181,-0.26961
+womens,UMES,156,0.28205,-0.02345,-0.27291
+womens,San Francisco,185,0.35135,-0.02312,-0.27574
+womens,Siena,185,0.35135,-0.02323,-0.27810
+womens,UMass Lowell,124,0.21774,-0.02459,-0.29142
+womens,Youngstown St.,172,0.27326,-0.02347,-0.29245
+womens,Charlotte,164,0.27439,-0.02378,-0.29256
+womens,Abilene Christian,147,0.29252,-0.02492,-0.30441
+womens,Indiana St.,199,0.31156,-0.02378,-0.31303
+womens,Saint Joseph's,161,0.26087,-0.02509,-0.33171
+womens,Western Ky.,170,0.32353,-0.02575,-0.34093
+womens,Kent St.,157,0.30573,-0.02662,-0.35608
+womens,Winthrop,172,0.23837,-0.02652,-0.39272
+womens,ULM,184,0.30435,-0.02690,-0.39420
+womens,Colgate,158,0.24051,-0.02740,-0.40109
+womens,Tennessee St.,167,0.28743,-0.02781,-0.40336
+womens,Bradley,163,0.26380,-0.02778,-0.40942
+womens,App State,178,0.32584,-0.02826,-0.42069
+womens,Coastal Carolina,183,0.33333,-0.02832,-0.42718
+womens,Rhode Island,191,0.31937,-0.02811,-0.43051
+womens,Southern California,188,0.35638,-0.02883,-0.44076
+womens,Arkansas,217,0.36866,-0.02764,-0.44253
+womens,Virginia Tech,191,0.28272,-0.02808,-0.44943
+womens,Howard,172,0.33721,-0.02986,-0.45439
+womens,UTEP,172,0.26744,-0.02928,-0.45995
+womens,Tarleton St.,164,0.23780,-0.02898,-0.46170
+womens,Maryland,204,0.38725,-0.02924,-0.46713
+womens,Drexel,177,0.25989,-0.02942,-0.47526
+womens,DePaul,183,0.37705,-0.03075,-0.48873
+womens,Lafayette,144,0.24306,-0.03176,-0.50047
+womens,Pepperdine,176,0.25568,-0.03037,-0.50659
+womens,Saint Mary's (CA),190,0.26842,-0.03016,-0.51579
+womens,Colorado,174,0.30460,-0.03199,-0.52663
+womens,Marist,181,0.25967,-0.03107,-0.53445
+womens,Indiana,204,0.30882,-0.03125,-0.55180
+womens,Liberty,169,0.21302,-0.03154,-0.56190
+womens,Cornell,143,0.20979,-0.03349,-0.56736
+womens,Western Caro.,164,0.21341,-0.03285,-0.58187
+womens,Boston College,226,0.32301,-0.03205,-0.59263
+womens,Saint Peter's,173,0.23121,-0.03299,-0.59411
+womens,Texas A&M,181,0.29834,-0.03469,-0.61782
+womens,Northern Ariz.,220,0.40455,-0.03349,-0.61916
+womens,Norfolk St.,186,0.31183,-0.03506,-0.63070
+womens,South Alabama,160,0.28125,-0.03633,-0.63345
+womens,Marshall,198,0.30808,-0.03428,-0.63573
+womens,Ark.-Pine Bluff,190,0.29474,-0.03542,-0.65191
+womens,Syracuse,221,0.34389,-0.03427,-0.65306
+womens,UCF,178,0.25843,-0.03653,-0.68782
+womens,Binghamton,140,0.25714,-0.03975,-0.69783
+womens,Kansas,218,0.27982,-0.03482,-0.69876
+womens,Kansas City,164,0.25000,-0.03766,-0.70034
+womens,Hartford,61,0.22951,-0.05368,-0.71466
+womens,Utah Tech,137,0.32117,-0.04213,-0.71591
+womens,Wright St.,189,0.27513,-0.03696,-0.71956
+womens,Rutgers,164,0.26220,-0.03881,-0.72012
+womens,Iona,188,0.21809,-0.03593,-0.72613
+womens,Florida,213,0.35211,-0.03740,-0.73730
+womens,Wichita St.,183,0.25683,-0.03796,-0.74258
+womens,Fresno St.,173,0.24277,-0.03853,-0.75010
+womens,Oklahoma St.,190,0.34211,-0.03956,-0.76125
+womens,Middle Tenn.,182,0.23626,-0.03811,-0.76267
+womens,South Carolina St.,157,0.17197,-0.03817,-0.76887
+womens,Davidson,158,0.25949,-0.04058,-0.77130
+womens,Southeastern La.,138,0.24638,-0.04262,-0.77351
+womens,North Texas,177,0.28249,-0.04011,-0.77645
+womens,Illinois,192,0.29167,-0.03972,-0.79110
+womens,Minnesota,202,0.32178,-0.03967,-0.79899
+womens,Houston,185,0.26486,-0.04091,-0.82433
+womens,Georgia St.,176,0.27273,-0.04171,-0.82692
+womens,South Dakota,196,0.26531,-0.03958,-0.82881
+womens,Lamar University,153,0.21569,-0.04236,-0.83157
+womens,St. Francis Brooklyn,57,0.24561,-0.06410,-0.85250
+womens,South Carolina,222,0.36036,-0.04205,-0.89316
+womens,Virginia,192,0.31250,-0.04364,-0.89568
+womens,Alabama A&M,192,0.26042,-0.04328,-0.91158
+womens,Denver,168,0.23810,-0.04536,-0.93606
+womens,Radford,200,0.26000,-0.04383,-0.95130
+womens,Weber St.,185,0.23243,-0.04506,-0.98736
+womens,FGCU,197,0.31472,-0.04656,-0.98939
+womens,Milwaukee,164,0.21951,-0.04656,-0.99006
+womens,Clemson,179,0.25698,-0.04757,-1.01411
+womens,Sam Houston,179,0.25698,-0.04798,-1.02792
+womens,Kentucky,202,0.30693,-0.04706,-1.02964
+womens,Mississippi Val.,195,0.29231,-0.04767,-1.03073
+womens,N.C. A&T,166,0.24096,-0.04922,-1.03371
+womens,Mercer,157,0.26752,-0.05093,-1.03977
+womens,ETSU,143,0.23776,-0.05232,-1.05275
+womens,North Carolina,199,0.34673,-0.04961,-1.07442
+womens,Manhattan,175,0.25714,-0.05016,-1.08282
+womens,UNC Asheville,161,0.24845,-0.05159,-1.08398
+womens,Southern U.,197,0.22843,-0.04725,-1.08522
+womens,George Mason,170,0.31765,-0.05250,-1.08532
+womens,Xavier,153,0.21569,-0.05146,-1.08865
+womens,Bryant,163,0.24540,-0.05183,-1.10674
+womens,Longwood,200,0.29500,-0.05052,-1.12832
+womens,Dartmouth,148,0.20946,-0.05339,-1.13063
+womens,Sacred Heart,159,0.26415,-0.05512,-1.15257
+womens,UAB,159,0.27673,-0.05579,-1.17467
+womens,Cleveland St.,178,0.28090,-0.05460,-1.20129
+womens,UAlbany,117,0.19658,-0.06178,-1.22223
+womens,Purdue,192,0.27604,-0.05429,-1.22846
+womens,New Hampshire,142,0.17606,-0.05646,-1.24142
+womens,CSU Bakersfield,165,0.23030,-0.05732,-1.28435
+womens,Temple,182,0.30769,-0.05822,-1.28600
+womens,North Ala.,162,0.26543,-0.05961,-1.28992
+womens,Missouri St.,206,0.26699,-0.05502,-1.32736
+womens,East Carolina,208,0.25962,-0.05537,-1.32982
+womens,Illinois St.,199,0.25126,-0.05561,-1.33475
+womens,Ohio St.,206,0.34466,-0.05774,-1.34199
+womens,High Point,189,0.28571,-0.05866,-1.35138
+womens,South Fla.,174,0.27011,-0.06096,-1.35583
+womens,NJIT,169,0.23077,-0.05898,-1.35751
+womens,Evansville,206,0.27670,-0.05657,-1.35811
+womens,Long Beach St.,164,0.28659,-0.06277,-1.36559
+womens,Texas Tech,182,0.21978,-0.05792,-1.37762
+womens,Stetson,176,0.25568,-0.06084,-1.38239
+womens,Morgan St.,176,0.21023,-0.05894,-1.38722
+womens,Seton Hall,193,0.30052,-0.06089,-1.41786
+womens,UNC Greensboro,154,0.22078,-0.06405,-1.42813
+womens,Southern Utah,163,0.21472,-0.06177,-1.42963
+womens,Central Conn. St.,148,0.20946,-0.06449,-1.43489
+womens,Grambling,184,0.28261,-0.06380,-1.46605
+womens,Sacramento St.,161,0.19876,-0.06297,-1.46606
+womens,Robert Morris,151,0.21192,-0.06593,-1.48529
+womens,Wisconsin,185,0.23243,-0.06201,-1.48574
+womens,Jacksonville,176,0.25568,-0.06431,-1.48578
+womens,SMU,181,0.23757,-0.06265,-1.48975
+womens,IU Indy,64,0.21875,-0.09779,-1.49993
+womens,Vermont,167,0.23353,-0.06591,-1.52262
+womens,UCLA,192,0.30729,-0.06680,-1.57268
+womens,Georgetown,146,0.21918,-0.07113,-1.57378
+womens,Nevada,192,0.26042,-0.06592,-1.58808
+womens,Tennessee Tech,168,0.24405,-0.06900,-1.59995
+womens,Kennesaw St.,151,0.23841,-0.07368,-1.63927
+womens,Hofstra,164,0.21341,-0.07116,-1.67692
+womens,A&M-Corpus Christi,129,0.16279,-0.07528,-1.67712
+womens,Massachusetts,177,0.28249,-0.07192,-1.68079
+womens,Omaha,170,0.20588,-0.07049,-1.71615
+womens,CSUN,168,0.22619,-0.07839,-1.87830
+womens,Providence,189,0.20106,-0.07289,-1.88493
+womens,LSU,216,0.33333,-0.07470,-1.89865
+womens,Cal St. Fullerton,157,0.22293,-0.08140,-1.91060
+womens,UC San Diego,174,0.25287,-0.08420,-2.04823
+womens,California Baptist,203,0.34483,-0.08293,-2.06724
+womens,Princeton,167,0.23353,-0.08573,-2.07405
+womens,UC Irvine,185,0.24324,-0.08298,-2.09620
+womens,Tulsa,187,0.31016,-0.08699,-2.11177
+womens,Cal Poly,164,0.14634,-0.08193,-2.14674
+womens,UMBC,151,0.17881,-0.09075,-2.19364
+womens,West Virginia,211,0.29384,-0.08546,-2.21759
+womens,Little Rock,163,0.20859,-0.09095,-2.22956
+womens,Niagara,190,0.23684,-0.08788,-2.24720
+womens,Northern Colo.,170,0.18824,-0.09250,-2.37102
+womens,Pacific,174,0.25287,-0.09630,-2.37677
+womens,Austin Peay,154,0.17532,-0.09953,-2.44475
+womens,UConn,242,0.32645,-0.09480,-2.66258
+womens,Mississippi St.,208,0.26442,-0.11124,-3.00144
