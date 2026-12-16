@@ -34,14 +34,13 @@ malformed payload, snake_cased columns.
 
 from __future__ import annotations
 
-import json
 import re
 from typing import Any, Dict, List, Union
 
 import pandas as pd
 import polars as pl
 
-from sportsdataverse.dl_utils import underscore
+from sportsdataverse._parser_common import _normalize_rows
 from sportsdataverse.errors import _data_only
 
 __all__ = ["parse_kalshi"]
@@ -89,40 +88,8 @@ def _as_rows(raw: Any) -> List[Dict[str, Any]]:
     return []
 
 
-def _encode(value: Any) -> Any:
-    return json.dumps(value) if isinstance(value, (list, dict)) else value
-
-
 def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
-    if not rows:
-        return pl.DataFrame()
-    pdf = pd.json_normalize(rows, sep="_")
-    pdf.columns = [underscore(str(c)) for c in pdf.columns]
-    # Two source shapes make ``pl.from_pandas`` raise, and this parser promises a frame:
-    # two keys that snake_case to one name (``pdf[name]`` would be a DataFrame), and one key
-    # the source typed inconsistently across records. A missing key is NOT a second type --
-    # json_normalize fills it with NaN, and counting that would restringify every boolean
-    # column absent from one record.
-    if pdf.columns.duplicated().any():
-        pdf = pdf.loc[:, ~pdf.columns.duplicated()]
-    for name in pdf.columns:
-        col = pdf[name]
-        if col.dtype == object:
-            col = col.map(_encode)
-            present = col[col.notna()]
-            if present.map(type).nunique() > 1:
-                col = col.map(lambda v: v if v is None or (isinstance(v, float) and v != v) else str(v))
-            pdf[name] = col
-    df = pl.from_pandas(pdf)
-    ids = []
-    for name, dtype in df.schema.items():
-        if not _ID.search(name) or dtype == pl.String:
-            continue
-        expr = pl.col(name)
-        if dtype.is_float():
-            expr = expr.cast(pl.Int64, strict=False)
-        ids.append(expr.cast(pl.String).alias(name))
-    return df.with_columns(ids) if ids else df
+    return _normalize_rows(rows, text_ids=_ID)
 
 
 @_data_only
