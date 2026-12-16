@@ -18,6 +18,7 @@ import polars as pl
 import pytest
 
 import sportsdataverse.nfl.nfl_pbp as mod
+from sportsdataverse.football.usage_box import create_usage_box
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -227,3 +228,25 @@ def test_a_loss_on_a_fumble_typed_rush_is_a_stuff_and_a_short_rushing_td_a_stopp
     team = _rows(box, "team")
     assert (team[27]["rushing_stuff"], team[27]["rushing_stopped"]) == (6, 10)  # TB; 5 and 7 by play type
     assert (team[21]["rushing_stuff"], team[21]["rushing_stopped"]) == (4, 9)  # PHI; 4 and 8 by play type
+
+
+@pytest.mark.parametrize(
+    "name, kind, returner, yards",
+    [
+        # "Jamal Agnew 102 Yrd KO Return TWO-POINT CONVERSION ATTEMPT. ..."
+        ("summary_401326132_trimmed.json.gz", "kick", "J.Agnew", 102),
+        # "Steven Sims Jr. 91 Yrd KO Return D.Hopkins extra point is GOOD, ..."
+        ("era_play_order/summary_401127996_trimmed.json.gz", "kick", "S.Sims", 91),
+        # "Jarvis Landry 69 Yrd Punt Return A.Franks extra point is GOOD, ..."
+        ("era_play_order/summary_400791544_trimmed.json.gz", "punt", "J.Landry", 69),
+    ],
+)
+def test_a_return_touchdown_in_the_short_text_reaches_the_special_teams_box(name, kind, returner, yards):
+    """ESPN rewrites most return touchdowns from 2014 to the scoring-summary text, which named no returner, so the box
+    dropped the return: the published seasons 2015-2022 kept 7 of the 117 nflverse counts."""
+    plays, _ = _process(int(name.split("_")[-2]), name)
+    box = create_usage_box(plays, league="nfl")
+    (mine,) = [r for r in box["st_returners"] if r["player_name"] == returner]
+    assert mine[f"{kind}_return_tds"] == 1 and mine[f"{kind}_return_long"] == yards
+    team, allowed = f"{kind}_return_tds", "kickoff_return_tds_allowed" if kind == "kick" else "punt_return_tds_allowed"
+    assert sum(r[team] for r in box["st_team"]) == sum(r[allowed] for r in box["st_team"]) == 1

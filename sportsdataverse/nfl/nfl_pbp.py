@@ -247,12 +247,24 @@ _NFL_LEGACY_XP_KICKER_RE = r"\(" + _NFL_LONG_NAME + r" Kick(?: [A-Za-z]+)?\)"
 _NFL_LEGACY_RUSHER_RE2 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" [Rr]un for "
 # ...and the 2015-19 scoring-summary shape "Jordan Reed Pass From Kirk Cousins for 12 Yrds".
 # A generational suffix can sit between the surname and "for" ("Pass From Gardner Minshew II for 36 Yrds").
-_NFL_LEGACY_PASSER_RE3 = r"Pass From " + _NFL_LONG_NAME + r"(?: (?:Jr|Sr)\.?| I{2,3}| IV| V)? for \d+ Yrds?"
+_NFL_NAME_SUFFIX = r"(?: (?:Jr|Sr)\.?| I{2,3}| IV| V)?"
+_NFL_LEGACY_PASSER_RE3 = r"Pass From " + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" for \d+ Yrds?"
 _NFL_LEGACY_RECEIVER_RE3 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" Pass From "
 # ...and its kicker / interceptor forms ("Caleb Sturgis 34 Yd Field Goal", "Malcolm
 # Jenkins 34 Yrd Interception Return").
 _NFL_LEGACY_FG_KICKER_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} (?:Yd|Yrd)s? (?:Field Goal|FG)"
 _NFL_LEGACY_INTERCEPTOR_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} (?:Yd|Yrd)s? Interception Return"
+# ...and its return touchdowns, the only text ESPN gives most of them from 2014 ("Tony Pollard 100 Yd Kickoff
+# Return (Two-Point Run Conversion Failed)", "Kene Nwangwu 98 Yrd KO Return G.Joseph extra point is GOOD", "Jakeem
+# Grant Sr. 97 Yd Punt Return (Cairo Santos Kick)"). A "Yd Return of Blocked Punt" is not a punt return.
+_NFL_LEGACY_KICK_RETURN_YDS_RE = r" (\d{1,3}) (?i:yr?ds?) (?:Kickoff|KO) Return"
+_NFL_LEGACY_PUNT_RETURN_YDS_RE = r" (\d{1,3}) (?i:yr?ds?) Punt Return"
+_NFL_LEGACY_KICK_RETURNER_RE = (
+    r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" \d{1,3} (?i:yr?ds?) (?:Kickoff|KO) Return"
+)
+_NFL_LEGACY_PUNT_RETURNER_RE = (
+    r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" \d{1,3} (?i:yr?ds?) Punt Return"
+)
 # The 2002-09 feed spells names out and tags the team -- "Clinton Portis (DEN)
 # rushed left side for 1 yard", "Brian Griese (DEN) pass left side complete to
 # Clinton Portis (DEN) for 9 yards", "Punt by Mark Royals (MIA) returned 15 yards
@@ -4597,12 +4609,20 @@ class NFLPlayProcess(object):
                 pl.col("text").str.extract(r"(\d{1,2}) yard field goal", 1).cast(pl.Int32, strict=False),
                 pl.col("yds_fg"),
             ),
-            yds_punt_return=pl.when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"for -?\d+ yards?")))
+            yds_punt_return=pl.when(
+                (pl.col("punt") == True).and_(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))
+            )
+            .then(pl.col("text").str.extract(_NFL_LEGACY_PUNT_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False))
+            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"for -?\d+ yards?")))
             .then(_first_gain)
             .when((pl.col("punt") == True).and_(_no_gain_or_dead))
             .then(0)
             .otherwise(pl.col("yds_punt_return")),
             yds_kickoff_return=pl.when(
+                (pl.col("kickoff_play") == True).and_(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))
+            )
+            .then(pl.col("text").str.extract(_NFL_LEGACY_KICK_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False))
+            .when(
                 (pl.col("kickoff_play") == True)
                 .and_(pl.col("kickoff_tb") == False)
                 .and_(pl.col("text").str.contains(r"for -?\d+ yards?")),
@@ -5267,6 +5287,7 @@ class NFLPlayProcess(object):
                         pl.col("text").str.extract(_NFL_PUNT_RETURNER_RE, 1),
                         pl.col("text").str.extract(_NFL_FAIR_CATCH_RE, 1),
                         _abbreviated_name(_NFL_TAGGED_PUNT_RETURNER_RE),
+                        _abbreviated_name(_NFL_LEGACY_PUNT_RETURNER_RE),
                         pl.col("punt_return_player"),
                     ),
                 )
@@ -5277,6 +5298,7 @@ class NFLPlayProcess(object):
                     pl.coalesce(
                         pl.col("text").str.extract(_NFL_KICK_RETURNER_RE, 1),
                         _abbreviated_name(_NFL_TAGGED_KICK_RETURNER_RE),
+                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),
                         pl.col("kickoff_return_player"),
                     ),
                 )

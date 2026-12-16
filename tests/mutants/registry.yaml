@@ -15408,3 +15408,23 @@
   expected: kill
   note: >-
     A key-format drift joins nothing; without the finding every column skips silently.
+- id: nfl-short-text-kick-returner
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
+  mutant: '                        pl.lit(None, dtype=pl.Utf8),'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
+  expected: kill
+  note: >-
+    Without the returner's name the special teams box drops the return and its touchdown.
+- id: nfl-short-text-punt-return-yards
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '            .then(pl.col("text").str.extract(_NFL_LEGACY_PUNT_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False))'
+  mutant: '            .then(pl.lit(None, dtype=pl.Int32))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
+  expected: kill
+  note: >-
+    The short text has no "for N yards", so the return length comes from "55 Yd Punt Return".
