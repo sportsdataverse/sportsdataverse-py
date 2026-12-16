@@ -370,7 +370,7 @@ def _js_records(literal: str, names: Dict[str, str]) -> pl.DataFrame:
     rows = [_js_object(body) for body in re.findall(r"\{(.*?)\}", literal, re.DOTALL)]
     return pl.DataFrame(
         [{new: row.get(old) for old, new in names.items()} for row in rows],
-        schema={new: pl.Utf8 for new in names.values()},
+        schema=dict.fromkeys(names.values(), pl.Utf8),
     )
 
 
@@ -382,6 +382,28 @@ def _wp_typed(frame: pl.DataFrame) -> pl.DataFrame:
         pl.col(numbers).cast(pl.Utf8).str.strip_chars().str.replace(r"^\+", "").cast(pl.Float64, strict=False)
     )
     return parsed.with_columns(pl.col([c for c in numbers if c not in _WP_FLOAT]).cast(pl.Int64, strict=False))
+
+
+def _wp_frames(raw: str) -> Dict[str, pl.DataFrame]:
+    """The three typed win-probability frames of a ``winprob.php`` page; empty when its script is missing."""
+    data = _WP_DATA_RE.search(raw)
+    dataset = _WP_VAR_RE["dataset"].search(raw)
+    if data is None or dataset is None:
+        return {}
+    game = _js_object(data.group(1))
+    game_data = pl.DataFrame(
+        [{new: game.get(old) for old, new in _WP_GAME_NAMES.items()}],
+        schema=dict.fromkeys(_WP_GAME_NAMES.values(), pl.Utf8),
+    )
+    keys = [pl.lit(game.get("gid")).alias("game_id"), pl.lit(game.get("year")).alias("year")]
+    runs = _WP_VAR_RE["runs"].search(raw)
+    tidied = {
+        "winprob_dataset": _js_records(dataset.group(1), _WP_DATASET_NAMES).with_columns(keys),
+        "game_data": game_data,
+        "runs": _js_records(runs.group(1) if runs else "[]", _WP_RUNS_NAMES).with_columns(keys),
+    }
+    tidied = {k: _wp_typed(v) for k, v in tidied.items()}
+    return tidied
 
 
 def parse_kenpom_win_probability(
@@ -478,23 +500,7 @@ def parse_kenpom_win_probability(
         :func:`parse_kenpom_page`: the parser for every KenPom page that serves HTML tables.
         hoopR's ``kp_winprob()``: https://hoopR.sportsdataverse.org
     """
-    data = _WP_DATA_RE.search(raw or "")
-    dataset = _WP_VAR_RE["dataset"].search(raw or "")
-    if data is None or dataset is None:
-        return {}
-    game = _js_object(data.group(1))
-    game_data = pl.DataFrame(
-        [{new: game.get(old) for old, new in _WP_GAME_NAMES.items()}],
-        schema=dict.fromkeys(_WP_GAME_NAMES.values(), pl.Utf8),
-    )
-    keys = [pl.lit(game.get("gid")).alias("game_id"), pl.lit(game.get("year")).alias("year")]
-    runs = _WP_VAR_RE["runs"].search(raw)
-    tidied = {
-        "winprob_dataset": _js_records(dataset.group(1), _WP_DATASET_NAMES).with_columns(keys),
-        "game_data": game_data,
-        "runs": _js_records(runs.group(1) if runs else "[]", _WP_RUNS_NAMES).with_columns(keys),
-    }
-    tidied = {k: _wp_typed(v) for k, v in tidied.items()}
+    tidied = _wp_frames(raw or "")
     if return_as_pandas:
         return {k: v.to_pandas() for k, v in tidied.items()}
     return tidied
