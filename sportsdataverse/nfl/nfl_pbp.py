@@ -405,7 +405,7 @@ _NFL_RECOVERY_RE = re.compile(r"(?i)recovered by\s+([A-Z]{2,3})-")
 _NFL_PENALTY_ON_RE = re.compile(r"(?i)penalty on\s+([A-Z]{2,3})\b")
 # one foul's clause, up to the next ("Penalty on WAS-M.Sellers, Ineligible Downfield Kick, declined. ")
 _NFL_FOUL_CLAUSE_RE = re.compile(r"(?is)penalty on\s+([A-Z]{2,3})\b(.*?)(?=penalty on\s|\Z)")
-_NFL_WALKED_OFF_RE = re.compile(r"(?i)(\d{1,3}) yards?, enforced")
+_NFL_WALKED_OFF_RE = re.compile(r"(?i)(\d{1,3}) yards?\)?, enforced")  # or "Face Mask (11 Yards), enforced"
 _NFL_ENFORCED_AT_RE = re.compile(r"(?i)enforced at\s+(?:([A-Z]{2,3})\s+)?(\d{1,2})\b")
 
 
@@ -500,7 +500,14 @@ def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
     rows = []
     for i, row in enumerate(
         flagged.select(
-            "text", "homeTeamAbbrev", "awayTeamAbbrev", "homeTeamId", "awayTeamId", "def_pos_team", n=negated
+            "text",
+            "homeTeamAbbrev",
+            "awayTeamAbbrev",
+            # an id of another type (Float64, "34.0") still compares; one that isn't a number is null
+            pl.col("homeTeamId", "awayTeamId", "def_pos_team")
+            .cast(pl.Float64, strict=False)
+            .cast(pl.Int64, strict=False),
+            n=negated,
         ).iter_rows(named=True)
     ):
         fouls = _nfl_fouls_in_text(row["text"])
@@ -509,10 +516,10 @@ def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
             continue
         converted = False
         for k, (code, yards) in enumerate(fouls):
-            code = "JAX" if code.upper() == "JAC" else code  # the 2005-2012 texts; the shared alias table lacks it
+            code = "JAX" if code.upper() == "JAC" else code  # the 2005-2008 texts; the shared alias table lacks it
             side = _nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
             team = row[f"{side}TeamId"] if side else None
-            on_defense = None not in (team, row["def_pos_team"]) and int(team) == int(row["def_pos_team"])
+            on_defense = team is not None and team == row["def_pos_team"]
             rows.append((i, team, yards, k == 0, on_defense and not converted))
             converted |= on_defense
     schema = {"i": pl.UInt32, "_team": pl.Int64, "_yards": pl.Int64, "_first": pl.Boolean, "_converts": pl.Boolean}

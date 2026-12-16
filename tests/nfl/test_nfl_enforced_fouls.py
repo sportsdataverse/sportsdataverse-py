@@ -80,6 +80,15 @@ def test_a_play_with_one_foul_keeps_its_row():
             "S.Toure (T.Flowers). Penalty on GB-S.Toure, Illegal Shift, declined.",
             [],
         ),
+        # a clause broken over lines, one yard, and yards given only in the foul's name (4011280544057)
+        (
+            "PENALTY on CAR-R.Manning, Holding,\r\n1 yard, enforced at CAR 1.\r\nPenalty on CAR-B, declined.",
+            [("CAR", 1)],
+        ),
+        (
+            "PENALTY on SEA-A, Face Mask (11 Yards), enforced at SEA 22. Penalty on SEA-B, Offside, declined.",
+            [("SEA", 11)],
+        ),
         ("PENALTY on NO-A.Prentice, Offensive Holding, offsetting, enforced at NO 24 - No Play.", []),
         (None, []),
     ],
@@ -134,6 +143,12 @@ def test_two_fouls_by_the_defense_give_one_first_down():
     )
     rows = _nfl_enforced_fouls(_play(text, penalty_declined=False, def_pos_team=34.0))
     assert rows.select("penalized_team", "penalty_1st_conv").rows() == [(34, True), (34, None)]
+
+
+@pytest.mark.parametrize("ids", [{"def_pos_team": None}, {"homeTeamId": "34.0"}, {"homeTeamId": ""}])
+def test_odd_ids_do_not_raise(ids):
+    text = "PENALTY on HST-B, Interference, 20 yards, enforced at HST 40. Penalty on HST-C, Roughing, declined."
+    assert _nfl_enforced_fouls(_play(text, **ids)).height == 1
 
 
 def test_situational_windows_add_up_and_a_trimmed_frame_gives_none():
