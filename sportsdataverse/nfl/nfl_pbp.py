@@ -889,12 +889,14 @@ def _nfl_penalty_first_down() -> pl.Expr:
     ``penalized_team`` names the play's first foul. The foul that gives the first down may be a later one, so its
     side is read from its own clause: a clause naming the first foul's team shares its side, one naming the other team
     is on the other side ("PENALTY on SEA-..., Defensive Offside, declined. PENALTY on ARI-..., Unnecessary
-    Roughness, 15 yards, accepted" is the offense's foul, no first down).
+    Roughness, 15 yards, accepted" is the offense's foul, no first down). A foul told only before "the play was
+    REVERSED" gives none.
     """
-    text = pl.col("text").fill_null("")
+    told = pl.col("text").fill_null("")
+    text = told.str.replace(r"(?s)^.*REVERSED", "")
     first_on_defense = pl.col("penalized_team") == pl.col("def_pos_team")
     # the same read as penalized_team's (``_NFL_PENALTY_ON_RE``), so the two always name one clause
-    first_team = text.str.extract(_NFL_PENALTY_ON_RE.pattern, 1)
+    first_team = told.str.extract(_NFL_PENALTY_ON_RE.pattern, 1)
 
     def by_defense(pattern: str) -> pl.Expr:
         # the clause's team in penalized_team's own read (2-3 letters, ``_NFL_PENALTY_ON_RE``)

@@ -11,7 +11,7 @@ import pytest
 
 from sportsdataverse.cfb.cfb_situational_stats import create_situational_stats
 from sportsdataverse.nfl import NFLPlayProcess
-from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls, _nfl_fouls_in_text
+from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls, _nfl_fouls_in_text, _nfl_penalty_first_down
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -142,6 +142,7 @@ def test_a_play_that_enforces_nothing_gives_no_row():
     [
         ("B.Favre pass incomplete.", []),  # 251113011: the 25-yard interference told before the reversal never stood
         ("PENALTY on JAC-A, Holding, 10 yards, enforced at HST 40.", [(30, 10)]),
+        ("PENALTY on JAC-A, Holding, 5 yards, enforced at HST 40.", [(30, 5)]),
         ("PENALTY on HST-B, Offside, 5 yards, enforced at HST 40.", [(34, 5)]),
     ],
 )
@@ -178,3 +179,24 @@ def test_situational_windows_add_up_and_a_trimmed_frame_gives_none():
     assert create_situational_stats(plays, home, away, window_expr=pl.col("period") == 99) is None
     for column in ("homeTeamAbbrev", "homeTeamId", "def_pos_team"):
         assert create_situational_stats(plays.drop(column), home, away) is None
+
+
+def test_a_play_without_text_keeps_its_row():
+    play = _play("x", penalty_declined=False).with_columns(text=pl.lit(None, pl.Utf8))
+    assert _nfl_enforced_fouls(play).equals(play)
+
+
+@pytest.mark.parametrize("after, first_down", [("B.Favre pass incomplete.", False), (None, True)])
+def test_a_reversed_foul_gives_no_first_down(after, first_down):
+    """251113011: the box must not credit a first down to a foul it no longer counts."""
+    foul = "PENALTY on HST-B, Defensive Pass Interference, 25 yards, enforced at HST 40 - No Play."
+    text = f"{foul} The play was REVERSED. {after or foul}"
+    play = _play(text, penalty_declined=False, penalized_team=34).with_columns(
+        pl.lit(25).alias("statYardage"),
+        pl.lit(10).alias("start.distance"),
+        pl.lit(1).alias("start.down"),
+        pl.lit("Penalty").alias("type.text"),
+        *(pl.lit(False).alias(c) for c in ("kickoff_play", "punt", "touchdown", "change_of_pos_team")),
+        penalty_no_play=pl.lit(True),
+    )
+    assert play.select(_nfl_penalty_first_down()).item() is first_down

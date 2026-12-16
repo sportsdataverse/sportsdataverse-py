@@ -15640,3 +15640,23 @@
   expected: kill
   note: >-
     Jacksonville's 2005-2008 fouls go to the opponent.
+- id: nfl-enforced-fouls-restated-yards
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'reversed_first in ([], fouls):'
+  mutant: '[t for t, _ in reversed_first] in ([], [t for t, _ in fouls]):'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul retold with other yards after a reversal keeps the yards that did not stand.
+- id: nfl-penalty-first-down-reversed
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '    text = told.str.replace(r"(?s)^.*REVERSED", "")'
+  mutant: '    text = told'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul a reversal wiped out still gives a first down.
