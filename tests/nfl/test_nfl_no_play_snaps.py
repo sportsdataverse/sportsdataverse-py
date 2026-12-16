@@ -178,6 +178,12 @@ def test_a_wiped_out_kick_at_the_gun_is_kicked_again_from_its_spot():
     assert (row["end.down"], row["end.yardsToEndzone"]) == (1, 46)
 
 
+def test_a_wiped_out_punt_typed_penalty_starts_where_it_was_punted():
+    """4016718372494: ESPN's start reads the punter's own 14 as 14 from the goal."""
+    text = "A.Siposs punts 50 yards to NYJ 11. PENALTY on PHI-X.Yz, Player Out of Bounds on Kick, 5 yards, enforced at PHI 39 - No Play."
+    assert _wiped(text, "Penalty", start={"yardsToEndzone": 39})["start.yardsToEndzone"] == 61
+
+
 def test_a_wiped_out_kicks_length_gains_no_first_down():
     """4017729422789: a 5-yard foul on a 32-yard kick, 4th and 14."""
     text = "J.Elliott 32 yard field goal is GOOD, NULLIFIED by Penalty. "

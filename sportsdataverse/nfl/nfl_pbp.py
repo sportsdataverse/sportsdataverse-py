@@ -2356,8 +2356,10 @@ class NFLPlayProcess(object):
             lambda t: _nfl_timeout_side(t, home_names, away_names),
             return_dtype=pl.Utf8,
         )
+        # a punt a penalty wiped out is one whatever ESPN typed it (4016718372494, its own 14 read as 14 from the goal)
+        wiped_punt = pl.col("penalty_no_play") & pl.col("text").str.contains(r"(?i)\bpunts -?\d+ yards?")
         punt_los = (
-            pl.when(pl.col("type.text").is_in(punt_vec))
+            pl.when(pl.col("type.text").is_in(punt_vec) | wiped_punt.fill_null(False))
             .then(
                 pl.struct("text", "start.team.id").map_elements(
                     lambda r: _nfl_punt_los(

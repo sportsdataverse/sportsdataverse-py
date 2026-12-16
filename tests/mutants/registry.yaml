@@ -15954,6 +15954,16 @@
   expected: kill
   note: >-
     The length of a wiped-out kick gains no first down.
+- id: nfl-no-play-punt-start
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(pl.col("type.text").is_in(punt_vec) | wiped_punt.fill_null(False))'
+  mutant: 'pl.when(pl.col("type.text").is_in(punt_vec))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out punt ESPN typed Penalty starts at its line of scrimmage.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
