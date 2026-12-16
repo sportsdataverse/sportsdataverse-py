@@ -8,6 +8,7 @@
   - [Fourth-down and offline-model fixtures (task 1.5)](#fourth-down-and-offline-model-fixtures-task-15)
     - [Booster replay (`nfl4th_booster_replay.parquet`)](#booster-replay-nfl4th_booster_replayparquet)
     - [Overtime fourth downs (`overtime_fourth_downs.parquet`)](#overtime-fourth-downs-overtime_fourth_downsparquet)
+    - [Overtime tries (`overtime_tries.parquet`, `overtime_tries/`)](#overtime-tries-overtime_triesparquet-overtime_tries)
   - [ESPN Total QBR slice (`espn_qbr_2023_slice.parquet`, task 2.7)](#espn-total-qbr-slice-espn_qbr_2023_sliceparquet-task-27)
   - [Other files](#other-files)
   - [Overtime rule sets (C-M6)](#overtime-rule-sets-c-m6)
@@ -288,6 +289,22 @@ String and `play_id` a Float64, as in nflverse.
 - **Recorded** 2026-12-15 from the nflverse `play_by_play_{season}` releases (`nflverse/nflverse-data`
   tag `pbp`, read through `load_nfl_pbp`) with `uv run python tests/nfl/fixtures/record_overtime_fourth_downs.py`
   (a capture, not a regenerator: a rerun after nflverse republishes may pick up changed values).
+
+### Overtime tries (`overtime_tries.parquet`, `overtime_tries/`)
+
+Read by `tests/nfl/test_nfl_fourth_down.py` (the overtime try tests): every overtime row (`qtr > 4`) of the 4
+games of 2019-2025 with an overtime try, 98 rows, 7 tries (2025_09_JAX_LV, 2025_12_NYG_DET, 2025_13_DEN_WAS,
+2025_16_LA_SEA). A try follows an overtime touchdown only when the touchdown does not end the game, under the
+both-possess rule: the postseason from 2022 (no postseason overtime touchdown has had a try yet) and the regular
+season from 2025. `vegas_wp` on a try row is nflverse's own, from nflfastR's overtime model (#644); the tests
+reproduce it on all 7 tries to 1e-9.
+
+- **Recorded** 2026-12-15 from the nflverse `play_by_play_{season}` releases (read through `load_nfl_pbp`) with
+  `uv run python tests/nfl/fixtures/record_overtime_tries.py` (a capture, not a regenerator).
+- `overtime_tries/summary_401772931.json.gz`: ESPN's game summary of 2025_13_DEN_WAS (both teams scored an
+  overtime touchdown), fetched 2026-12-15 from `site.api.espn.com/.../nfl/summary?event=401772931` without the
+  news, article, video, broadcast, standings and injury keys. It sits in a subfolder so the whole-game oracle
+  suite (`tests/nfl/_whole_game.py`, which globs `summary_*`) does not pick it up.
 
 ## ESPN Total QBR slice (`espn_qbr_2023_slice.parquet`, task 2.7)
 

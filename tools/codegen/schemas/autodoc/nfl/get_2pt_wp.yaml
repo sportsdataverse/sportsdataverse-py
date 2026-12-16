@@ -1,4 +1,12 @@
 schema: get_2pt_wp
 kind: dataframe
-columns: []
-unverified: 'no capture: it never prepares its input, so it raises KeyError (era3) on real play-by-play'
+columns:
+- name: go_index
+  type: integer
+  description: ''
+- name: yardline_100
+  type: integer
+  description: ''
+- name: wp_td
+  type: double
+  description: ''

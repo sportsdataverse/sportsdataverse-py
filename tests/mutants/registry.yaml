@@ -15260,12 +15260,43 @@
   group: nfl-4th-ot
   finding: ACC-2026-0112
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'extra.append(pl.col("_ot_possession").alias("ot_possession"))'
-  mutant: 'extra.append(pl.lit(1.0).alias("ot_possession"))'
+  snippet: 'exprs.append(pl.col("_ot_possession").alias("ot_possession"))'
+  mutant: 'exprs.append(pl.lit(1.0).alias("ot_possession"))'
   test: tests/nfl/test_nfl_pbp_game_state.py -k overtime_fourth_downs_carry
   expected: kill
   note: >-
-    The ESPN path numbers overtime possessions from the whole game's drives.
+    The ESPN path numbers overtime possessions from the whole game's drives (_espn_ot_context, shared with the
+    two-point path).
+- id: nfl-2pt-ot-outcome-values
+  group: nfl-2pt-ot
+  finding: ACC-2026-0238
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '            res[f"wp{k}"] = np.where(ot, res[f"_ot_wp{k}"].to_numpy(), res[f"wp{k}"].to_numpy())'
+  mutant: '            res[f"wp{k}"] = res[f"wp{k}"].to_numpy()'
+  test: tests/nfl/test_nfl_fourth_down.py -k "get_2pt_probs_values or ends_the_game"
+  expected: kill
+  note: >-
+    An overtime try's outcomes are the overtime model's values, not the regulation next-drive WP.
+- id: nfl-2pt-ot-espn-context
+  group: nfl-2pt-ot
+  finding: ACC-2026-0238
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        src, ot_exprs = _espn_ot_context(play_df, self.gameId)'
+  mutant: '        src, ot_exprs = play_df, []'
+  test: tests/nfl/test_nfl_fourth_down.py -k espn_pipeline_values_overtime_tries
+  expected: kill
+  note: >-
+    espn_nfl_pbp's try rows carry the whole game's overtime possession number and season type.
+- id: nfl-2pt-ot-game-ending-td
+  group: nfl-2pt-ot
+  finding: ACC-2026-0238
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '    rec[np.isnan(out["two_pt_wp_diff"].to_numpy()) | over] = None'
+  mutant: '    rec[np.isnan(out["two_pt_wp_diff"].to_numpy())] = None'
+  test: tests/nfl/test_nfl_fourth_down.py -k ends_the_game
+  expected: kill
+  note: >-
+    A touchdown that ends an overtime game has no try, so no try recommendation.
 - id: nfl-4th-ot-enrich-whole-game-possession
   group: nfl-4th-ot
   finding: ACC-2026-0112

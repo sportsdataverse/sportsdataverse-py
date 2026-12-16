@@ -1,5 +1,10 @@
 schema: fit_nfl_field_position_ep
 kind: dataframe
-columns: []
-unverified: 'no capture: it raises DuplicateError (''down'') on real play-by-play, because it renames start.down to down even
-  when down already exists'
+hand_authored: true
+columns:
+- name: yardline_own
+  type: integer
+  description: ''
+- name: ep
+  type: double
+  description: ''

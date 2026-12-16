@@ -1617,6 +1617,41 @@ def _espn_ot_possession_frame(play_df: pl.DataFrame, game_id: int | str) -> pl.D
     )
 
 
+def _espn_ot_context(play_df: pl.DataFrame, game_id: int | str) -> tuple[pl.DataFrame, list[pl.Expr]]:
+    """``(frame, exprs)``: the plays with an ``_ot_possession`` column when the game has overtime, and the
+    expressions that give a decision view its ``ot_possession`` and ``season_type``.
+
+    The overtime model values a state by its possession number, which only the full game gives: drives in the
+    order they appear, possession changes inside a drive, and kickoffs that don't change it
+    (:func:`sportsdataverse.nfl._ot_wp.ot_possession_number`). Without ESPN's season type every game reads as
+    regular season (a null ``season_type`` is REG), never as a week parsed out of the numeric ESPN id.
+    """
+    from sportsdataverse.nfl import _ot_wp
+
+    exprs: list[pl.Expr] = []
+    src = play_df
+    has_ot = "drive.id" in play_df.columns and bool(
+        play_df.select((pl.col("period") > 4).fill_null(False).any()).item()
+    )
+    if has_ot:
+        src = play_df.with_columns(
+            pl.Series(
+                "_ot_possession",
+                _ot_wp.ot_possession_number(_espn_ot_possession_frame(play_df, game_id)),
+                dtype=pl.Float64,
+            )
+        )
+        exprs.append(pl.col("_ot_possession").alias("ot_possession"))
+    exprs.append(
+        (
+            pl.when(pl.col("seasonType").cast(pl.Int64) == 3).then(pl.lit("POST")).otherwise(pl.lit("REG"))
+            if "seasonType" in play_df.columns
+            else pl.lit(None, dtype=pl.Utf8)
+        ).alias("season_type")
+    )
+    return src, exprs
+
+
 class NFLPlayProcess(object):
     """Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
@@ -5394,7 +5429,9 @@ class NFLPlayProcess(object):
         for c in ("xp_attempt", "two_point_attempt"):
             if c in play_df.columns:
                 tried = tried | (pl.col(c) == True)  # noqa: E712
-        tds = play_df.filter((pl.col("td_play") == True).and_(tried))  # noqa: E712
+        # an overtime try is valued by its possession number and the game's season type, like a fourth down
+        src, ot_exprs = _espn_ot_context(play_df, self.gameId)
+        tds = src.filter((pl.col("td_play") == True).and_(tried))  # noqa: E712
         if tds.height == 0:
             return _with_null_decisions(play_df)
         # the scoring team: the offense on an offensive touchdown, else the defense
@@ -5436,6 +5473,7 @@ class NFLPlayProcess(object):
             home_opening_kickoff.cast(pl.Int64).alias("home_opening_kickoff"),
             pl.col("homeTeamSpread").cast(pl.Float64).alias("spread_line"),
             pl.col("overUnder").cast(pl.Float64).alias("total_line"),
+            *ot_exprs,
         ).with_row_index("go_index")
         try:
             scored = _fd.get_2pt_probs(view)
@@ -6986,7 +7024,6 @@ class NFLPlayProcess(object):
         ``RuntimeWarning`` rather than failing the pipeline.
         """
         import sportsdataverse.nfl.nfl_fourth_down as _fd
-        from sportsdataverse.nfl import _ot_wp
 
         decision_cols = [
             "go_wp",
@@ -7022,32 +7059,8 @@ class NFLPlayProcess(object):
         if any(c not in play_df.columns for c in required):
             return _with_null_decisions(play_df)
 
-        # an overtime fourth down is valued by its possession number (the overtime model's), which only
-        # the full game gives: drives in the order they appear, possession changes inside a drive, and
-        # kickoffs that don't change it (sportsdataverse.nfl._ot_wp.ot_possession_number)
-        extra = []
-        src = play_df
-        has_ot = "drive.id" in play_df.columns and bool(
-            play_df.select((pl.col("period") > 4).fill_null(False).any()).item()
-        )
-        if has_ot:
-            src = play_df.with_columns(
-                pl.Series(
-                    "_ot_possession",
-                    _ot_wp.ot_possession_number(_espn_ot_possession_frame(play_df, self.gameId)),
-                    dtype=pl.Float64,
-                )
-            )
-            extra.append(pl.col("_ot_possession").alias("ot_possession"))
-        # without ESPN's season type every game reads as regular season (a null season_type is REG), never
-        # as a week parsed out of the numeric ESPN id
-        extra.append(
-            (
-                pl.when(pl.col("seasonType").cast(pl.Int64) == 3).then(pl.lit("POST")).otherwise(pl.lit("REG"))
-                if "seasonType" in play_df.columns
-                else pl.lit(None, dtype=pl.Utf8)
-            ).alias("season_type")
-        )
+        # an overtime fourth down is valued by its possession number and the game's season type
+        src, extra = _espn_ot_context(play_df, self.gameId)
 
         # a 4th-down decision is a snap: timeouts, two-minute warnings and period ends
         # carry the down but are not plays (nflverse has no such rows to score)
