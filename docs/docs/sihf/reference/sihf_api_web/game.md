@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 ## sihf_game_info
 
-Header of one game: league, phase, teams, final and per-period score and shots, venue, attendance, officials.
+Deprecated, removed in 0.4.0. Header of one game: league, phase, teams, final and per-period score and shots, venue, attendance, officials.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/gameoverview`
 
@@ -90,7 +90,7 @@ sihf_game_info(game_id=20261105000325)
 
 ## sihf_game_player_stats
 
-Skater box score of one game, both sides, with ice time and faceoffs.
+Deprecated, removed in 0.4.0. Skater box score of one game, both sides, with ice time and faceoffs.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/gameoverview`
 
@@ -152,7 +152,7 @@ sihf_game_player_stats(game_id=20261105000325)
 
 ## sihf_game_goalie_stats
 
-Goaltender box score of one game, both sides.
+Deprecated, removed in 0.4.0. Goaltender box score of one game, both sides.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/gameoverview`
 
@@ -203,7 +203,7 @@ sihf_game_goalie_stats(game_id=20261105000325)
 
 ## sihf_game_team_stats
 
-Team stats of one game: shots by period, faceoffs by zone, penalty minutes, power play and penalty kill.
+Deprecated, removed in 0.4.0. Team stats of one game: shots by period, faceoffs by zone, penalty minutes, power play and penalty kill.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/gameoverview`
 
@@ -243,7 +243,7 @@ sihf_game_team_stats(game_id=20261105000325)
 
 ## sihf_game_lineups
 
-Lineups of one game by unit and slot, plus the absentees.
+Deprecated, removed in 0.4.0. Lineups of one game by unit and slot, plus the absentees.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/gameoverview`
 

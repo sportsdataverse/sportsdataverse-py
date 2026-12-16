@@ -9,7 +9,7 @@ description: "sdv-py College baseball: endpoint references, dataset loaders and 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 123 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 125 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 3 | none (Terms gate + rate rotation) |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 6 | — |
 
@@ -17,9 +17,9 @@ description: "sdv-py College baseball: endpoint references, dataset loaders and 
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 25 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 86 |
+| [ESPN site API (v2)](reference/site) | 24 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 88 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional) | 2 |
@@ -62,7 +62,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`espn_college_baseball_game_official_detail`](reference/core/game-2#espn_college_baseball_game_official_detail) | [`espn_college_baseball_game_official_detail`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_official_detail.html) |
 | [`espn_college_baseball_game_officials`](reference/core/game-2#espn_college_baseball_game_officials) | [`espn_college_baseball_game_officials`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_officials.html) |
 | [`espn_college_baseball_game_play`](reference/core/game#espn_college_baseball_game_play) | [`espn_college_baseball_game_play`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_play.html) |
-| [`espn_college_baseball_game_play_personnel`](reference/core/game#espn_college_baseball_game_play_personnel) | [`espn_college_baseball_game_play_personnel`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_play_personnel.html) |
+| [`espn_college_baseball_game_play_personnel`](reference/core/game-2#espn_college_baseball_game_play_personnel) | [`espn_college_baseball_game_play_personnel`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_play_personnel.html) |
 | [`espn_college_baseball_game_situation`](reference/core/game-2#espn_college_baseball_game_situation) | [`espn_college_baseball_game_situation`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_situation.html) |
 | [`espn_college_baseball_game_team_leaders`](reference/core/game#espn_college_baseball_game_team_leaders) | [`espn_college_baseball_game_team_leaders`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_team_leaders.html) |
 | [`espn_college_baseball_game_team_linescores`](reference/core/game#espn_college_baseball_game_team_linescores) | [`espn_college_baseball_game_team_linescores`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_team_linescores.html) |

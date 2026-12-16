@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Play-by-play: pbp"
 sidebar_label: "Play-by-play: pbp"
-sidebar_position: 5
+sidebar_position: 6
 description: "CFB dataset loaders — Play-by-play: pbp — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -39,7 +39,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...", Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is declined or offsetting; null when no penalty or above 25 yards (50 before 2014). Releases built before 2026-12 carry the play text's own sign instead (always positive before 2014). |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |
@@ -482,7 +482,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
 | `punt_team` | Int64 | Team id punting the ball (the kicking team). |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
-| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
+| `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |

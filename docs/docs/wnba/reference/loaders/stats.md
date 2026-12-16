@@ -1,7 +1,7 @@
 ---
 title: "WNBA dataset loaders — Stats"
 sidebar_label: "Stats"
-sidebar_position: 2
+sidebar_position: 3
 description: "WNBA dataset loaders — Stats — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -170,7 +170,7 @@ Release: [wnba_stats_pbp](https://github.com/sportsdataverse/sportsdataverse-dat
 | `is_missed_shot` | Boolean | True when the event is a missed field goal. |
 | `is_free_throw` | Boolean | True when the event is a free throw attempt. |
 | `is_rebound` | Boolean | True when the event is a rebound (player or team). |
-| `is_turnover` | Boolean |  |
+| `is_turnover` | Boolean | True when the event is a turnover. |
 | `is_foul` | Boolean | True when the event is a foul. |
 | `is_substitution` | Boolean | True when the event is a substitution. |
 | `is_jump_ball` | Boolean | True when the event is a jump ball. |
@@ -429,12 +429,12 @@ Release: [wnba_stats_schedules](https://github.com/sportsdataverse/sportsdataver
 | `game_date` | String | Game date (YYYY-MM-DD). |
 | `matchup` | String | Matchup. |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
-| `home_team_abbreviation` | String |  |
+| `home_team_abbreviation` | String | Three-letter abbreviation of the home team (e.g., "WAS"). |
 | `home_team_name` | String | Home team name. |
 | `home_pts` | Int64 | Final points scored by the home team. |
 | `home_wl` | String | Result for the home team ('W' or 'L'); null before the game is final. |
 | `away_team_id` | Int64 | Unique identifier for the away team. |
-| `away_team_abbreviation` | String |  |
+| `away_team_abbreviation` | String | Three-letter abbreviation of the away team (e.g., "ATL"). |
 | `away_team_name` | String | Away team name. |
 | `away_pts` | Int64 | Final points scored by the away team. |
 | `away_wl` | String | Result for the away team ('W' or 'L'); null before the game is final. |
@@ -513,4 +513,83 @@ Release: [wnba_stats_team_boxscores](https://github.com/sportsdataverse/sportsda
 
 ```python
 load_wnba_stats_team_boxscores(seasons=2026)
+```
+
+## load_wnba_stats_shot_quality
+
+Release: [wnba_stats_shot_quality](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_shot_quality) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_shot_quality/shot_quality_{season}.parquet`
+
+:::caution[Coverage]
+One row per qualified shooter per season type from stats.wnba.com's shotqualityleaders endpoint (LeagueID 10, the WNBA twin of nba.com's shot difficulty page), built by wehoop-wnba-stats-data; columns and slugs match load_nba_stats_shot_quality. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is skipped. Unlike the NBA table, avg_rotation_degrees is filled (regular season) and fg2m_rank is unreliable; the tracking averages have no published unit and may change scale between seasons. Ids are returned as published (no casts).
+:::
+
+### Returns {#load_wnba_stats_shot_quality-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its calendar year (2026 = the 2026 WNBA season), equal to the loader's seasons argument and the asset filename (Int64). |
+| `season_type` | String | Season type of the capture as the raw store's slug: regular-season or playoffs. |
+| `player_id` | Int64 | stats.wnba.com person id of the shooter (Int64); joins player_id / person_id in the other wnba_stats_* loaders. |
+| `first_name` | String | Player's first name, as the wnba.com feed spells it. |
+| `last_name` | String | Player's last name, as the wnba.com feed spells it. |
+| `player_name` | String | Player's display name; first_name + " " + last_name on every row. |
+| `jersey_num` | String | Player's jersey number as text. |
+| `position` | String | Player's listed position ("G", "F-C"). |
+| `team_id` | Int64 | stats.wnba.com team id of the player's team (Int64, e.g. 1611661313 = New York Liberty). |
+| `team_city` | String | City or region of the player's team. |
+| `team_name` | String | Nickname of the player's team. |
+| `team_abbreviation` | String | Three-letter abbreviation of the player's team ("NYL"). |
+| `avg_shot_quality` | Float64 | Mean shot quality (wnba.com's modeled make probability of each shot, 0-1) over the player's field-goal attempts: the expected FG%. |
+| `avg_made_shot_quality` | Float64 | Mean shot quality (wnba.com's modeled make probability, 0-1) of the player's made field goals. |
+| `avg_missed_shot_quality` | Float64 | Mean shot quality (wnba.com's modeled make probability, 0-1) of the player's missed field goals. |
+| `min_shot_quality_on_make` | Float64 | Lowest shot quality (modeled make probability, 0-1) among the player's made field goals: the hardest make. |
+| `avg_shot_quality_2pt` | Float64 | Mean shot quality (modeled make probability, 0-1) of the player's two-point attempts. |
+| `avg_made_shot_quality_2pt` | Float64 | Mean shot quality (modeled make probability, 0-1) of the player's made two-point field goals. |
+| `avg_missed_shot_quality_2pt` | Float64 | Mean shot quality (modeled make probability, 0-1) of the player's missed two-point field goals. |
+| `avg_shot_quality_3pt` | Float64 | Mean shot quality (modeled make probability, 0-1) of the player's three-point attempts. 0 for a player with no three-point attempts. |
+| `avg_made_shot_quality_3pt` | Float64 | Mean shot quality (modeled make probability, 0-1) of the player's made three-point field goals. |
+| `avg_missed_shot_quality_3pt` | Float64 | Mean shot quality (modeled make probability, 0-1) of the player's missed three-point field goals. |
+| `fg2m` | Int64 | Two-point field goals made in the season type. |
+| `fg2m_rank` | Int64 | Meant as the rank of fg2m (1 = the most), but wnba.com fills it with the fg2a rank (equal to fg2a_rank) on every 2025 row (per the producer docs) and every 2026 regular-season row; only the 2026 playoff rows rank fg2m. Rank fg2m yourself. |
+| `fg2a` | Int64 | Two-point field goals attempted in the season type. |
+| `fg2a_rank` | Int64 | Rank of fg2a among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fg3m` | Int64 | Three-point field goals made in the season type. |
+| `fg3m_rank` | Int64 | Rank of fg3m among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fg3a` | Int64 | Three-point field goals attempted in the season type (0 for a few players). |
+| `fg3a_rank` | Int64 | Rank of fg3a among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fgm` | Int64 | Field goals made in the season type (fg2m + fg3m). |
+| `fgm_rank` | Int64 | Rank of fgm among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fga` | Int64 | Field goals attempted in the season type (fg2a + fg3a); the endpoint lists only players above a server-side volume bar (the 2026 playoff rows go as low as 7). |
+| `fga_rank` | Int64 | Rank of fga among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fg_pct` | Float64 | Field-goal percentage, fgm / fga, as a decimal (0-1). |
+| `fg_pct_above_expected` | Float64 | fg_pct minus avg_shot_quality (to within 0.001): positive = the player made more than the shots' difficulty predicts. |
+| `fg3_pct` | Float64 | Three-point percentage, fg3m / fg3a, as a decimal (0-1); 0 when fg3a is 0. |
+| `fg3_pct_above_expected` | Float64 | fg3_pct minus avg_shot_quality_3pt (to within 0.001): three-point shooting above the threes' expected rate. |
+| `avg_defensive_hand_height` | Float64 | wnba.com's AVGDEFENSIVEHANDHEIGHT, passed through: mean height of the closest defender's hand at the player's shots; unit not published (35.6-83.0 in 2026, well below the NBA table's range; sdv-py's endpoint docs saw WNBA values near 6.5 in an earlier capture, so check the scale per season). |
+| `avg_defender_ball_distance` | Float64 | wnba.com's AVGDEFENDERBALLDISTANCE, passed through: mean distance from the closest defender to the ball at the player's shots; unit not published (22.6-59.1 in 2026; sdv-py's endpoint docs saw WNBA values near 3 in an earlier capture). |
+| `avg_shooter_speed` | Float64 | wnba.com's AVGSHOOTERSPEED, passed through: the shooter's mean speed at the shot; unit not published (2.1-9.1 in 2026). |
+| `avg_rotation_degrees` | Float64 | Mean shooter body rotation at the shot, in degrees (-7.5 to 57.7 on the 2026 regular-season rows); 0.0 on every 2026 playoff row, where avg_rotation_degrees_rank is 1 for everyone. |
+| `avg_defender_pressure_score` | Float64 | Mean defender pressure score on the player's attempts, wnba.com's own composite (unpublished formula; 0.76-0.90 in 2026). |
+| `avg_shot_quality_rank` | Int64 | Rank of avg_shot_quality among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_made_shot_quality_rank` | Int64 | Rank of avg_made_shot_quality among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_missed_shot_quality_rank` | Int64 | Rank of avg_missed_shot_quality among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `min_shot_quality_on_make_rank` | Int64 | Rank of min_shot_quality_on_make among the season type's rows (1 = the lowest value; tied values share a rank), as nba.com ranks it. |
+| `avg_shot_quality_2pt_rank` | Int64 | Rank of avg_shot_quality_2pt among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_made_shot_quality_2pt_rank` | Int64 | Rank of avg_made_shot_quality_2pt among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_missed_shot_quality_2pt_rank` | Int64 | Rank of avg_missed_shot_quality_2pt among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_shot_quality_3pt_rank` | Int64 | Rank of avg_shot_quality_3pt among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_made_shot_quality_3pt_rank` | Int64 | Rank of avg_made_shot_quality_3pt among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_missed_shot_quality_3pt_rank` | Int64 | Rank of avg_missed_shot_quality_3pt among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fg_pct_rank` | Int64 | Rank of fg_pct among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fg_pct_above_expected_rank` | Int64 | Rank of fg_pct_above_expected among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fg3_pct_rank` | Int64 | Rank of fg3_pct among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `fg3_pct_above_expected_rank` | Int64 | Rank of fg3_pct_above_expected among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_defensive_hand_height_rank` | Int64 | Rank of avg_defensive_hand_height among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_defender_ball_distance_rank` | Int64 | Rank of avg_defender_ball_distance among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_shooter_speed_rank` | Int64 | Rank of avg_shooter_speed among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+| `avg_rotation_degrees_rank` | Int64 | Rank of avg_rotation_degrees among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. 1 on every 2026 playoff row (all 0.0 there). |
+| `avg_defender_pressure_score_rank` | Int64 | Rank of avg_defender_pressure_score among the season type's rows (1 = the highest value; tied values share a rank), as nba.com ranks it. |
+
+```python
+load_wnba_stats_shot_quality(seasons=2026)
 ```

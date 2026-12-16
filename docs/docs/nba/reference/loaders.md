@@ -71,6 +71,13 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nba_team_group_seasons` | [nba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_groups) | — |
 | `load_nba_team_aliases` | [nba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_groups) | — |
 | `load_nba_player_aliases` | [nba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_groups) | — |
+| `load_nba_stats_dunk_scores` | [nba_stats_dunk_scores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_dunk_scores) | — |
+| `load_nba_stats_game_report_moments` | [nba_stats_game_report_moments](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_report_moments) | — |
+| `load_nba_stats_game_report_shots` | [nba_stats_game_report_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_report_shots) | — |
+| `load_nba_stats_game_report_spotlights` | [nba_stats_game_report_spotlights](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_report_spotlights) | — |
+| `load_nba_stats_handle_scores` | [nba_stats_handle_scores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_handle_scores) | — |
+| `load_nba_stats_shot_quality` | [nba_stats_shot_quality](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_shot_quality) | — |
+| `load_nba_stats_zone_defense` | [nba_stats_zone_defense](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_zone_defense) | — |
 
 ## Play
 
@@ -121,6 +128,13 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_stats_standings](loaders/stats-2.md#load_nba_stats_standings) | Release: nba_stats_standings · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_standings/standings_{season + …` |
 | [load_nba_stats_team_boxscores](loaders/stats-2.md#load_nba_stats_team_boxscores) | Release: nba_stats_team_boxscores · asset … |
 | [load_nba_stats_team_season_stats](loaders/stats-2.md#load_nba_stats_team_season_stats) | Release: nba_stats_team_season_stats · asset … |
+| [load_nba_stats_dunk_scores](loaders/stats-2.md#load_nba_stats_dunk_scores) | Release: nba_stats_dunk_scores · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_dunk_scores/dunk_scores_{season + …` |
+| [load_nba_stats_game_report_moments](loaders/stats-3.md#load_nba_stats_game_report_moments) | Release: nba_stats_game_report_moments · asset … |
+| [load_nba_stats_game_report_shots](loaders/stats-3.md#load_nba_stats_game_report_shots) | Release: nba_stats_game_report_shots · asset … |
+| [load_nba_stats_game_report_spotlights](loaders/stats-3.md#load_nba_stats_game_report_spotlights) | Release: nba_stats_game_report_spotlights · asset … |
+| [load_nba_stats_handle_scores](loaders/stats-3.md#load_nba_stats_handle_scores) | Release: nba_stats_handle_scores · asset … |
+| [load_nba_stats_shot_quality](loaders/stats-3.md#load_nba_stats_shot_quality) | Release: nba_stats_shot_quality · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_shot_quality/shot_quality_{season …` |
+| [load_nba_stats_zone_defense](loaders/stats-3.md#load_nba_stats_zone_defense) | Release: nba_stats_zone_defense · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_zone_defense/zone_defense_{season …` |
 
 ## Team
 

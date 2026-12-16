@@ -372,6 +372,134 @@ def test_football_partial_games_are_dropped(fn) -> None:
     assert told == [(282920005, 23, 21), (283272509, 62, 10)]
 
 
+#: real partial play-by-plays (espn_cfb_pbp_partial_games / _2008_short_games) -> their cfb_schedules final
+_PARTIAL_TOLD = {
+    272580024: (37, 0),  # Stanford-San Jose State 2007: plays end in the 2nd at 9-0
+    273210164: (20, 16),  # Rutgers-Pittsburgh 2007: the 3rd at 17-13
+    282432572: (51, 21),  # Southern Miss-Louisiana 2008: the 3rd at 44-14
+    302450005: (31, 32),  # UAB-Florida Atlantic 2010: the 3rd at 28-26, the home side ahead; the away side won
+    401634301: (31, 13),  # California-UC Davis 2024: the 3rd at 14-13
+}
+#: the old feed's stubs: unprocessed rows with no offense or EPA (two with no team ids either)
+_PARTIAL_STUBS = [262590059, 282432440, 313230077]
+
+
+def _partial_games() -> tuple[pl.DataFrame, pl.DataFrame]:
+    pbp = pl.concat(
+        [
+            pl.read_parquet(FB / "espn_cfb_pbp_partial_games.parquet"),
+            pl.read_parquet(FB / "espn_cfb_pbp_2008_short_games.parquet"),
+        ],
+        how="vertical_relaxed",
+    )
+    return pbp, pl.read_parquet(FB / "cfb_schedules_partial_games.parquet")
+
+
+def test_football_cfb_partial_games_told_on_the_schedule_final() -> None:
+    """ACC-2026-0304, real games: with the schedule, a partial play-by-play with an offense to price is told on
+    the schedule's final and flagged ``pbp_partial``; the old feed's stubs stay dropped; whole games are as
+    without it."""
+    pbp, sched = _partial_games()
+    with pytest.warns(UserWarning, match=r"dropped 3 game\(s\) whose plays end before the fourth quarter") as rec:
+        story = cfb_game_story(pbp, schedule=sched)
+    assert str(_PARTIAL_STUBS) in str(rec[0].message)
+    assert rec[0].filename == __file__
+    _assert_schemas(story)
+    s = story["summary"].sort("game_id")
+    told = {r["game_id"]: r for r in s.iter_rows(named=True)}
+    assert set(told) == {*_PARTIAL_TOLD, 282920005, 283272509}
+    for gid, final in _PARTIAL_TOLD.items():
+        r = told[gid]
+        assert (r["home_score"], r["away_score"]) == final, gid
+        assert r["pbp_partial"] and not r["periods_agree"] and r["n_periods"] < 4, gid
+        assert story["edges"].filter(pl.col("game_id") == gid).height == 9, gid  # every edge, priced on the plays
+    # the winner is the schedule's, not the side ahead where the plays stop (28-26 to UAB)
+    assert (told[302450005]["winner_team_id"], told[302450005]["loser_team_id"]) == (2226, 5)
+    # a whole game keeps the release's final, unflagged, and every frame as without the schedule
+    for gid in (282920005, 283272509):
+        assert not told[gid]["pbp_partial"], gid
+    with pytest.warns(UserWarning):
+        plain = cfb_game_story(pbp)
+    for name, frame in plain.items():
+        mine = story[name].filter(pl.col("game_id").is_in([282920005, 283272509]))
+        assert frame.equals(mine), name
+    # the NFL adapter takes no schedule: the same plays give whole games only, unflagged
+    with pytest.warns(UserWarning):
+        assert nfl_game_story(pbp)["summary"]["pbp_partial"].to_list() == [False, False]
+    # a partial game has no deciding_score moment; these all have win probability, so each has its biggest swing
+    m = story["moment"].filter(pl.col("game_id").is_in(list(_PARTIAL_TOLD)))
+    assert m.height == len(_PARTIAL_TOLD) and set(m["rule"]) == {"max_abs_wpa"}
+
+
+def test_football_cfb_partial_game_reads_the_schedule_by_team_id() -> None:
+    """A schedule row with the sides the other way round is turned to the plays' home side; one naming another
+    team, one not completed, or one without a score is not used (the game stays dropped)."""
+    pbp, sched = _partial_games()
+    gid = 272580024
+    one = pbp.filter(pl.col("game_id") == gid)
+    row = sched.filter(pl.col("game_id") == gid)
+    turned = row.select(
+        "game_id",
+        "completed",
+        pl.col("away_id").alias("home_id"),
+        pl.col("home_id").alias("away_id"),
+        pl.col("away_points").alias("home_points"),
+        pl.col("home_points").alias("away_points"),
+    )
+    s = cfb_game_story(one, schedule=turned)["summary"].row(0, named=True)
+    assert (s["home_team_id"], s["home_score"], s["away_score"], s["pbp_partial"]) == (24, 37, 0, True)
+    for bad in (
+        row.with_columns(pl.lit(999).alias("away_id")),
+        row.with_columns(pl.lit(False).alias("completed")),
+        row.with_columns(pl.lit(None, dtype=pl.Int64).alias("home_points")),
+        row.with_columns(pl.lit(7).alias("home_points")),  # below the 9 the plays reach
+    ):
+        with pytest.warns(UserWarning, match=r"dropped 1 game\(s\)"):
+            assert cfb_game_story(one, schedule=bad)["summary"].height == 0
+    # a malformed row of another game (text scores, as a CSV read can leave them) costs nothing; duplicates keep the first
+    junk = pl.DataFrame({"game_id": [1], "completed": [True], "home_id": ["x"], "away_id": ["y"]}).with_columns(
+        pl.lit("n/a").alias("home_points"), pl.lit("").alias("away_points")
+    )
+    text = {c: pl.Utf8 for c in junk.columns if c != "completed"}
+    mixed = pl.concat([row.select(junk.columns).cast(text), junk.cast(text), turned.select(junk.columns).cast(text)])
+    s = cfb_game_story(one, schedule=mixed)["summary"].row(0, named=True)
+    assert (s["home_score"], s["away_score"], s["pbp_partial"]) == (37, 0, True)
+    # plays that reach the schedule's final (no release final; ruled final where the plays stop) are a whole game
+    called = one.with_columns(pl.lit(None, dtype=one.schema[c]).alias(c) for c in ("homeFinalScore", "awayFinalScore"))
+    s = cfb_game_story(called, schedule=row.with_columns(pl.lit(9).alias("home_points")))["summary"].row(0, named=True)
+    assert (s["home_score"], s["away_score"], s["pbp_partial"], s["periods_agree"]) == (9, 0, False, True)
+    # a schedule frame without its completed column is read as final where it has both scores
+    assert cfb_game_story(one, schedule=row.drop("completed"))["summary"]["pbp_partial"].to_list() == [True]
+    with pytest.raises(pl.exceptions.ColumnNotFoundError, match="away_points"):
+        cfb_game_story(one, schedule=row.drop("away_points"))
+
+
+def test_football_cfb_partial_game_without_win_probability_has_no_deciding_score() -> None:
+    """Without ``wpa`` a whole game falls back to the deciding score; a partial one cannot show the score that put
+    the winner ahead for good, so it has no moment."""
+    pbp, sched = _partial_games()
+    no_wp = pbp.filter(pl.col("game_id").is_in([272580024, 283272509])).with_columns(
+        pl.lit(None, dtype=pl.Float64).alias("wpa")
+    )
+    m = cfb_game_story(no_wp, schedule=sched)["moment"]
+    assert m.select("game_id", "rule").rows() == [(283272509, "deciding_score")]
+
+
+def test_core_games_without_the_partial_flag_are_whole() -> None:
+    """``pbp_partial`` is optional on the games frame: left out (or null) the summary reads false."""
+    g = pl.DataFrame(
+        {"game_id": [1, 2], "home_team_id": [10, 10], "away_team_id": [20, 20], "home_score": [7, 3]}
+        | {"away_score": [3, 7], "regulation_periods": [4, 4]}
+    )
+    none = pl.DataFrame(schema=EDGE_ROWS_SCHEMA), pl.DataFrame(schema=PLAY_ROWS_SCHEMA)
+    out = game_story(g, none[0], none[1], pl.DataFrame(schema=PLAYER_ROWS_SCHEMA))
+    _assert_schemas(out)
+    assert out["summary"]["pbp_partial"].to_list() == [False, False]
+    flagged = g.with_columns(pl.Series("pbp_partial", [True, None], dtype=pl.Boolean))
+    out = game_story(flagged, none[0], none[1], pl.DataFrame(schema=PLAYER_ROWS_SCHEMA))
+    assert out["summary"]["pbp_partial"].to_list() == [True, False]
+
+
 def test_football_game_without_periods_is_dropped() -> None:
     """A game whose plays carry no ``period.number`` is dropped, named as such."""
     short = pl.read_parquet(FB / "espn_cfb_pbp_2008_short_games.parquet").filter(pl.col("game_id") == 283272509)

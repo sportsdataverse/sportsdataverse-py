@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Usage"
 sidebar_label: "Usage"
-sidebar_position: 16
+sidebar_position: 17
 description: "CFB dataset loaders — Usage — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -242,7 +242,7 @@ Release: [espn_cfb_usage_teams](https://github.com/sportsdataverse/sportsdataver
 | `rz_rushes` | Int64 | Red-zone rushing plays. |
 | `rz_touches` | Int64 | Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the team's total over the season's games; a player's team_rz_touches is the same total over the player's games with an attributed rush or target. Null on a season row whose games include one built before the column was added. |
 | `rz_trips` | Int64 | Drives with at least one red-zone play. |
-| `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the red zone. |
+| `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the red zone. |
 | `so_plays` | Int64 | Scrimmage plays snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_successes` | Int64 | Scoring-opportunity plays flagged EPA_success. |
 | `so_epa` | Float64 | Play EPA summed over the scoring-opportunity plays. |
@@ -251,7 +251,7 @@ Release: [espn_cfb_usage_teams](https://github.com/sportsdataverse/sportsdataver
 | `so_rushes` | Int64 | Scoring-opportunity rushing plays. |
 | `so_touches` | Int64 | Scoring-opportunity rushes plus completions (scoring_opp: 40 or fewer yards to the end zone at the snap). Null on a season row whose games include one built before the column was added. |
 | `so_trips` | Int64 | Drives with at least one play snapped in scoring-opportunity territory (the opponent's 40). |
-| `so_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the opponent's 40. |
+| `so_points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the opponent's 40. |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |
 | `success_rate` | Float64 | successful_plays / plays; null with no plays. |
 | `explosive_rate` | Float64 | explosive_plays / plays; null with no plays. |
@@ -287,7 +287,7 @@ Release: [espn_cfb_usage_drive_scripting](https://github.com/sportsdataverse/spo
 | `epa` | Float64 | Play EPA summed over those drives. |
 | `successes` | Int64 | Plays flagged EPA_success on those drives. |
 | `yards` | Float64 | statYardage summed over the plays on those drives. |
-| `points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over those drives. |
+| `points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over those drives. |
 | `touchdowns` | Int64 | Drives that included an offensive touchdown play. |
 | `scoring_opps` | Int64 | Drives that reached scoring-opportunity territory (a play snapped 40 or fewer yards from the end zone). |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |

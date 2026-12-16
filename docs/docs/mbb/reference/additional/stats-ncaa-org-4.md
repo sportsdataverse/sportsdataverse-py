@@ -1,10 +1,185 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains"
-sidebar_label: "stats.ncaa.org: ncaa_pbp–select_contains"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–possession_deciles"
+sidebar_label: "stats.ncaa.org: ncaa_pbp–possession_deciles"
 sidebar_position: 7
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–possession_deciles — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–possession_deciles
+
+### ncaa_pbp_canonical {#ncaa_pbp_canonical}
+
+`ncaa_pbp_canonical(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add the canonical cross-league columns to `ncaa_{mbb,wbb}_pbp` rows.
+
+The returns table describes each column; the module docstring
+(`sportsdataverse.mbb.mbb_ncaa_pbp_canonical`) gives the rules behind them. Existing columns
+are kept; a column of the same name is replaced, so the function can run twice.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows, whole contests in the release's row order (`order_index` numbers the rows as given). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`pbp` with the canonical columns appended. Empty input gives zero rows with them.
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Game date as stats.ncaa.org prints it (MM/DD/YYYY). |
+| `home` | String | Home team name as stats.ncaa.org prints it. |
+| `away` | String | Away team name as stats.ncaa.org prints it. |
+| `period` | Int64 | Period of the game: halves (1-2) in men's games, quarters (1-4) in women's since 2016; overtimes follow. |
+| `clock` | String | Clock remaining in the period, MM:SS. |
+| `game_time` | String | Game time elapsed at the event, MM:SS (past 40:00 in overtime). |
+| `game_seconds` | Int64 | Game seconds elapsed at the event, counted across periods (5-minute overtimes). |
+| `home_score` | Int64 | Home team score after the event. |
+| `away_score` | Int64 | Away team score after the event. |
+| `event_team` | String | Team name of the event's player or team (home or away). |
+| `event_description` | String | Play text as stats.ncaa.org prints it; the newer pages carry tags such as fastbreak or 2ndchance. |
+| `player_1` | String | Name of the primary player credited on the event (shooter, fouler, rebounder, etc.), as scraped from stats.ncaa.org. |
+| `player_2` | String | Name of the secondary player on the event (e.g., the assister or the player subbed for), when present. |
+| `event_type` | String | Event type parsed from the play text (Two Point Jumper, Draw Foul, Commits Foul, Enters Game, ...); empty on the few shots the parse leaves untyped. |
+| `event_result` | String | Outcome of the event, e.g. made or missed for shot attempts. |
+| `shot_value` | Int64 | Point value of a field goal (2 or 3); null for other events and for an untyped shot. |
+| `event_length` | Int64 | Seconds elapsed between this event and the previous event in the game. |
+| `poss_num` | Int64 | Sequential possession number within the game that the event belongs to. |
+| `poss_team` | String | Name of the team in possession when the event occurred. |
+| `poss_length` | Int64 | Duration of the enclosing possession in seconds. |
+| `is_transition` | Boolean | Flag marking events that occurred in transition, within the opening seconds of the possession. |
+| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward. |
+| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward. |
+| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward. |
+| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward. |
+| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward. |
+| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward. |
+| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward. |
+| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward. |
+| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward. |
+| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward. |
+| `status` | String | Parse status of the contest (bigballR's): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER when the page has no usable player names or substitutions (no lineups). |
+| `is_garbage_time` | Boolean | Flag marking events in garbage time under the score-margin and clock rule of the pbp builder. |
+| `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
+| `contest_id` | String | stats.ncaa.org contest identifier. |
+| `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
+| `home_espn_team_id` | Int32 | ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
+| `away_espn_team_id` | Int32 | ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `event_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team credited with the event. |
+| `event_team_espn_team_id` | Int32 | ESPN team identifier of the team credited with the event, via the NCAA-to-ESPN crosswalk. |
+| `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
+| `poss_team_espn_team_id` | Int32 | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
+| `player_1_id` | String | stats.ncaa.org player identifier for player_1, resolved through the roster name matcher. |
+| `player_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name for player_1. |
+| `player_2_id` | String | stats.ncaa.org player identifier for player_2, resolved through the roster name matcher. |
+| `player_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name for player_2. |
+| `home_1_player_id` | String | stats.ncaa.org player identifier for the home slot-1 on-floor player. |
+| `home_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player. |
+| `home_2_player_id` | String | stats.ncaa.org player identifier for the home slot-2 on-floor player. |
+| `home_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player. |
+| `home_3_player_id` | String | stats.ncaa.org player identifier for the home slot-3 on-floor player. |
+| `home_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player. |
+| `home_4_player_id` | String | stats.ncaa.org player identifier for the home slot-4 on-floor player. |
+| `home_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player. |
+| `home_5_player_id` | String | stats.ncaa.org player identifier for the home slot-5 on-floor player. |
+| `home_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player. |
+| `away_1_player_id` | String | stats.ncaa.org player identifier for the away slot-1 on-floor player. |
+| `away_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player. |
+| `away_2_player_id` | String | stats.ncaa.org player identifier for the away slot-2 on-floor player. |
+| `away_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player. |
+| `away_3_player_id` | String | stats.ncaa.org player identifier for the away slot-3 on-floor player. |
+| `away_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player. |
+| `away_4_player_id` | String | stats.ncaa.org player identifier for the away slot-4 on-floor player. |
+| `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
+| `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
+| `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
+| `espn_game_id` | Int32 | ESPN game identifier of the contest, via the crosswalk; null when unmatched. |
+| `is_fastbreak` | Boolean | Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text. |
+| `is_from_turnover` | Boolean | Flag marking an attempt generated off an opponent turnover. |
+| `is_paint` | Boolean | Flag marking the shot as attempted in the paint. |
+| `is_second_chance` | Boolean | Flag marking a second-chance attempt following an offensive rebound. |
+| `assist_player` | String | Name of the player credited with the assist on a made shot, when present. |
+| `ft_number` | Int64 | Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.). |
+| `ft_attempts` | Int64 | Total free throws in the trip this attempt belongs to. |
+| `foul_class` | String | Parsed category of the foul event (e.g. personal, offensive). |
+| `is_shooting_foul` | Boolean | Flag marking the foul as a shooting foul. |
+| `is_looseball_foul` | Boolean | Flag marking the foul as a loose-ball foul. |
+| `is_one_and_one` | Boolean | Flag marking a bonus one-and-one free-throw trip. |
+| `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
+| `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
+| `possession_start_type` | String | How the row's possession began: period_start, or the last hand-over before its first row (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss a player's rebound won, after_other_dead_ball when only a team rebound won it (out of bounds, an inbound); a technical or flagrant free throw hands nothing over, unless the other team's shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous possession began. A held ball opening the possession at a team rebound's clock (a tie-up on the rebound), or after no hand-over, is after_jump_ball. Null on a row in no possession, and on every row of an unsplit 2009-10 page. |
+| `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page. |
+| `seconds_into_possession` | Float64 | Period-clock seconds since the possession began: since the hand-over (the period's start for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the possession's first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page. |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first). Null on every row of an unsplit 2009-10 page. |
+| `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team shoots the next free throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_id` | Int32 | The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team's free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_kind` | String | The trip's kind: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. Null on every row of an unsplit 2009-10 page. |
+| `is_end_period_heave` | Boolean | Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `is_clutch` | Boolean | True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page. |
+| `team_fouls_period` | Int64 | On a foul row, the fouling team's team fouls in the half so far, this one included (the quarter in a women's quarters game; an overtime continues the second half's or fourth quarter's count). Every foul counts but a technical that is not a player's (Class A and contact dead-ball technicals count). Null on other rows and on every row of an unsplit 2009-10 page. |
+| `is_foul_to_give` | Boolean | True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition take or a clear path, which give free throws and the ball at any count) that leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game from 1993-94 through 2014-15 when the page was parsed as men's, mens=True as the men's scrapers set it, and has a game_date; the 2015 NIT, CBI and CIT read 35 though they tried 30) or less left in the period; a release built before December 2026 keeps 30 until rebuilt. Null on every row of an unsplit 2009-10 page. |
+| `is_intentional_foul` | Boolean | True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials' intentional foul is foul_class 'intentional'). Null on every row of an unsplit 2009-10 page. |
+| `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
+| `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
+| `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
+| `timeout_type` | String | Timeout kind from the play text (short or full on the LiveStats pages); null otherwise. |
+| `challenge_outcome` | String | Outcome of a coach's challenge or video-review event, when present. |
+| `season` | Int64 | Season, the year in which it ends. |
+| `points_in_paint` | Int64 | 1 when the play text marks the shot in the paint (the token is_paint reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `from_turnover` | Int64 | 1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `second_chance` | Int64 | 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `fast_break` | Int64 | 1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `in_penalty` | String | On a foul row, 1 when the fouling team's team_fouls_period has reached the bonus (the 7th team foul of a half, the one-and-one; the 5th of a quarter), else 0; null on other rows and on every row of an unsplit 2009-10 page. stats.ncaa.org prints no penalty token, so this is counted, not read; an Int8 like the NBA / WNBA CDN qualifier. |
+| `foul_subtype` | String | Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `foul_descriptor` | String | Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `turnover_subtype` | String | Turnover kind, the same value as turnover_type where both are set (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `free_throws_awarded` | Int64 | Free throws the foul awards (the count ft_awarded reads); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
+| `order_index` | Int64 | Event order within the contest, 1..n, from the release's row order (game order). |
+| `possession_number` | Int64 | Possession number within the contest (poss_num as Int64). |
+| `seconds_remaining` | Float64 | Seconds remaining in the period, read from clock; null when clock is not MM:SS (blank or garbled). |
+| `home_team_id` | Int64 | ESPN team identifier of the home team (home_espn_team_id as Int64); null for a non-Division I team. |
+| `away_team_id` | Int64 | ESPN team identifier of the away team (away_espn_team_id as Int64); null for a non-Division I team. |
+| `offense_team_id` | Int64 | ESPN team identifier of the team in possession (poss_team); null for a non-Division I team. |
+| `defense_team_id` | Int64 | ESPN team identifier of the team not in possession; null for a non-Division I team. |
+| `is_home_offense` | Boolean | True when the home team has the ball (poss_team is home). |
+| `off_player_1_id` | String | stats.ncaa.org player identifier of offensive player 1: the home_1 or away_1 slot of the team in possession. |
+| `off_player_2_id` | String | stats.ncaa.org player identifier of offensive player 2: the home_2 or away_2 slot of the team in possession. |
+| `off_player_3_id` | String | stats.ncaa.org player identifier of offensive player 3: the home_3 or away_3 slot of the team in possession. |
+| `off_player_4_id` | String | stats.ncaa.org player identifier of offensive player 4: the home_4 or away_4 slot of the team in possession. |
+| `off_player_5_id` | String | stats.ncaa.org player identifier of offensive player 5: the home_5 or away_5 slot of the team in possession. |
+| `def_player_1_id` | String | stats.ncaa.org player identifier of defensive player 1: the home_1 or away_1 slot of the team not in possession. |
+| `def_player_2_id` | String | stats.ncaa.org player identifier of defensive player 2: the home_2 or away_2 slot of the team not in possession. |
+| `def_player_3_id` | String | stats.ncaa.org player identifier of defensive player 3: the home_3 or away_3 slot of the team not in possession. |
+| `def_player_4_id` | String | stats.ncaa.org player identifier of defensive player 4: the home_4 or away_4 slot of the team not in possession. |
+| `def_player_5_id` | String | stats.ncaa.org player identifier of defensive player 5: the home_5 or away_5 slot of the team not in possession. |
+| `is_field_goal` | Boolean | True for a field-goal attempt: a made or missed event that is not a free throw, untyped shots included. |
+| `is_made_shot` | Boolean | True for a made field goal. |
+| `is_missed_shot` | Boolean | True for a missed field goal. |
+| `is_free_throw` | Boolean | True for a free-throw attempt. |
+| `is_rebound` | Boolean | True for an offensive, defensive or deadball rebound. |
+| `is_turnover` | Boolean | True for a turnover. |
+| `is_foul` | Boolean | True on the fouler's row (Commits Foul), not the fouled player's Draw Foul row, so a foul counts once. |
+| `is_substitution` | Boolean | True for a player entering or leaving the game. |
+| `is_jump_ball` | Boolean | True for a jump-ball row (won, lost, held, lodged or out of bounds). |
+| `is_timeout` | Boolean | True for a timeout. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a column the function reads is missing. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mbb import load_ncaa_mbb_pbp, ncaa_pbp_canonical
+pbp = ncaa_pbp_canonical(load_ncaa_mbb_pbp(2025))
+pbp.filter(pl.col("is_field_goal") == True).group_by("offense_team_id").len()
+```
 
 ### ncaa_pbp_shot_locations {#ncaa_pbp_shot_locations}
 
@@ -537,425 +712,4 @@ One row per bin, sorted: `decile` (0 = fewest possessions), `n`, `poss_min`, `po
 ```python
 d = possession_deciles(players)
 assert d["median_rapm_net_se"][0] > d["median_rapm_net_se"][-1]
-```
-
-### remove_diacritics {#remove_diacritics}
-
-`remove_diacritics(fragment: 'str') -> 'str'`
-
-Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"`
-
-(NFD normalization then removal of the
-combining-diacritical-marks block).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `fragment` | `str` |  | Any string (a full player name or a name fragment). |
-
-**Returns**
-
-The string with combining marks removed.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stints import remove_diacritics
-print(remove_diacritics("Dorka Juhász"))  # "Dorka Juhasz"
-```
-
-### remove_html_encoding {#remove_html_encoding}
-
-`remove_html_encoding(html_str: 'str') -> 'str'`
-
-Undo a handful of literal HTML entity escapes (``ExtractorUtils
-
-.remove_html_encoding`). **Scope
-addition** -- the first consumer is
-`mbb_ncaa_shot_parser.parse_shot_html` (the `player` name / shooting
-team name extracted from an SVG shot's `<title>` text).
-
-In practice bs4/lxml already decode standard HTML entities (`&#39;`,
-`&quot;`, `&amp;``) while parsing text nodes, so this is usually a
-no-op by the time it runs on already-parsed text -- ported anyway for
-exact behavioral parity with any double-escaped input the upstream
-Scala guards against (JSoup has the same auto-decoding behavior, so the
-Scala original is equally a defensive no-op in the common case).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `html_str` | `str` |  | Any string, typically already-parsed element text. |
-
-**Returns**
-
-`html_str` with `&#39;`/`&quot;`/`&amp;` replaced by their literal characters, only if `"&"` appears at all (short-circuit matching the Scala's `if (html_str.indexOf("&") >= 0)` guard).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stints import remove_html_encoding
-remove_html_encoding("De&#39;Shayne")  # "De'Shayne"
-remove_html_encoding("Plain Name")  # "Plain Name" (unchanged)
-```
-
-### reorder_and_reverse {#reorder_and_reverse}
-
-`reorder_and_reverse(reversed_partial_events: 'Iterable[PlayByPlayEvent]') -> 'list[PlayByPlayEvent]'`
-
-Orders same-minute play-by-play events so subs never enclose the plays
-
-they logically precede/follow.
-
-Groups consecutive events sharing the same `min` into a block (the
-input arrives in descending/reverse-chronological order, so blocks are
-discovered and internally accumulated in reverse too), then -- for any
-block containing a sub -- reorders it via `inner_sort`: events
-referencing a subbed-OUT player (or scoring no higher than the sub) land
-in a pre-sub group, the subs themselves come next (in ascending-score
-order), and events referencing a subbed-IN player (or scoring higher
-than the sub) land in a trailing post-sub group. Free-throw attempts
-sharing the sub's inferred "direction" (team vs. opponent, inferred from
-the nearest preceding shot/FT/foul) are pulled into the pre-sub group
-unless the shooter is one of the players being subbed in. Blocks with no
-sub are returned unchanged apart from the initial score-based sort.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `reversed_partial_events` | `Iterable[PlayByPlayEvent]` |  | Events for one lineup event, in reverse-chronological (descending-time) order -- the natural order encountered walking play-by-play text bottom-up. |
-
-**Returns**
-
-The same events, forward-chronological (ascending time), with each same-minute block internally reordered so no sub encloses a play it logically shouldn't.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_models import Score
-from sportsdataverse.mbb.mbb_ncaa_stints import (
-    OtherTeamEvent,
-    SubInEvent,
-    reorder_and_reverse,
-)
-events = [
-    SubInEvent(0.4, Score(0, 0), "player1"),
-    OtherTeamEvent(0.4, Score(0, 0), "rebound"),
-]
-reorder_and_reverse(events)
-# [OtherTeamEvent(...), SubInEvent(...)]
-```
-
-### reset_config {#reset_config}
-
-`reset_config() -> 'NcaaFetchConfig'`
-
-Reset the active config to its env-var-derived defaults.
-
-**Returns**
-
-The live singleton, now holding the env-var-derived defaults again.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_fetch import update_config, reset_config
-update_config(timeout=5)
-reset_config()
-```
-
-### resolve_possessions {#resolve_possessions}
-
-`resolve_possessions(possessions: 'pl.DataFrame', xwalk: 'pl.DataFrame', *, non_di: "Literal['drop', 'pool']" = 'drop') -> 'pl.DataFrame'`
-
-Attach a `player_id` to each of the ten on-floor slots.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Published `ncaa_{lg}_possessions` frame, carrying `home`/`away` and `home_1..5`/`away_1..5`. |
-| `xwalk` | `DataFrame` |  | Output of `build_player_xwalk`. |
-| `non_di` | `Literal['drop', 'pool']` | `'drop'` | How to treat possessions involving a team with no roster. `"drop"` (default, conservative) discards them; `"pool"` rewrites the team to `NON_DI_TEAM` so the D-I side keeps its minutes. |
-
-**Returns**
-
-`possessions` plus ten `{slot}_id` columns. `TEAM` slots and unresolved players carry a null id -- an explicit "not a rated player" that the design-matrix build must skip, never impute.
-
-| col_name | type | description |
-|---|---|---|
-| `game_date` | String | Game date (YYYY-MM-DD). |
-| `home` | String | Home. |
-| `away` | String | Away record. |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `poss_num` | Int64 | Sequential possession number within the game. |
-| `poss_team` | String | Name of the team in possession. |
-| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
-| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
-| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
-| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
-| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
-| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
-| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
-| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
-| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
-| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
-| `home_score` | Int64 | Home team score at the time of the play. |
-| `away_score` | Int64 | Away team score at the time of the play. |
-| `pts` | Int64 | Points scored. |
-| `is_assisted` | Int64 | Count of the possession's events that carry an assisting second player (0, 1, rarely 2) -- a count, not a flag, kept from the R source for parity. |
-| `is_transition` | Int64 | 1 for transition possessions, else 0. |
-| `is_garbage_time` | Int64 | 1 for possessions in garbage time under the score-margin and clock rule, else 0. |
-| `start_event_type` | String | Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket), not the possession's own first event. |
-| `first_shot_time` | Int64 | Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot. |
-| `first_shot_type` | String | stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot. |
-| `last_event_time` | Int64 | Seconds into the possession (poss_length) at its final event. |
-| `last_event_type` | String | Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound). |
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
-| `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
-| `home_espn_team_id` | String | ESPN home team id (NA for bart-only rows). |
-| `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
-| `away_espn_team_id` | String | ESPN away team id (NA for bart-only rows). |
-| `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
-| `poss_team_espn_team_id` | String | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
-| `home_1_player_id` | String | stats.ncaa.org player identifier for the home slot-1 on-floor player. |
-| `home_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player. |
-| `home_2_player_id` | String | stats.ncaa.org player identifier for the home slot-2 on-floor player. |
-| `home_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player. |
-| `home_3_player_id` | String | stats.ncaa.org player identifier for the home slot-3 on-floor player. |
-| `home_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player. |
-| `home_4_player_id` | String | stats.ncaa.org player identifier for the home slot-4 on-floor player. |
-| `home_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player. |
-| `home_5_player_id` | String | stats.ncaa.org player identifier for the home slot-5 on-floor player. |
-| `home_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player. |
-| `away_1_player_id` | String | stats.ncaa.org player identifier for the away slot-1 on-floor player. |
-| `away_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player. |
-| `away_2_player_id` | String | stats.ncaa.org player identifier for the away slot-2 on-floor player. |
-| `away_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player. |
-| `away_3_player_id` | String | stats.ncaa.org player identifier for the away slot-3 on-floor player. |
-| `away_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player. |
-| `away_4_player_id` | String | stats.ncaa.org player identifier for the away slot-4 on-floor player. |
-| `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
-| `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
-| `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
-| `espn_game_id` | String | ESPN game id (NA for bart-only rows). |
-| `season` | Int64 | Season year. |
-| `home_1_id` | String | Resolved player_id of the home slot-1 player; null for a TEAM slot or an unresolved name. |
-| `home_2_id` | String | Resolved player_id of the home slot-2 player; null for a TEAM slot or an unresolved name. |
-| `home_3_id` | String | Resolved player_id of the home slot-3 player; null for a TEAM slot or an unresolved name. |
-| `home_4_id` | String | Resolved player_id of the home slot-4 player; null for a TEAM slot or an unresolved name. |
-| `home_5_id` | String | Resolved player_id of the home slot-5 player; null for a TEAM slot or an unresolved name. |
-| `away_1_id` | String | Resolved player_id of the away slot-1 player; null for a TEAM slot or an unresolved name. |
-| `away_2_id` | String | Resolved player_id of the away slot-2 player; null for a TEAM slot or an unresolved name. |
-| `away_3_id` | String | Resolved player_id of the away slot-3 player; null for a TEAM slot or an unresolved name. |
-| `away_4_id` | String | Resolved player_id of the away slot-4 player; null for a TEAM slot or an unresolved name. |
-| `away_5_id` | String | Resolved player_id of the away slot-5 player; null for a TEAM slot or an unresolved name. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `non_di` is not `"drop"` or `"pool"`. |
-
-### right_kind_of_shot {#right_kind_of_shot}
-
-`right_kind_of_shot(shot: 'ShotEvent', pbp_event: 'MiscGameEvent', strict: 'bool') -> 'bool'`
-
-Whether `pbp_event`'s shot type is compatible with `shot`'s
-
-distance and make/miss (`ShotEnrichmentUtils.right_kind_of_shot`).
-
-The distance-in-the-data is approximate, so exact 2-vs-3 discrimination is
-impossible; this only rules out the *obvious* mismatches (a clearly-short
-shot matched to a 3, or vice versa) and always requires make/miss
-agreement.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shot` | `ShotEvent` |  | The shot being enriched (`pts`/`dist` read). |
-| `pbp_event` | `MiscGameEvent` |  | The candidate play-by-play event. |
-| `strict` | `bool` |  | If `True`, also apply the distance gate; if `False`, only the make/miss agreement is required. |
-
-**Returns**
-
-`True` if the event could plausibly be this shot.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_pbp_glue import right_kind_of_shot
-right_kind_of_shot(shot, pbp_event, strict=True)
-```
-
-### run_iterative_adjustment_with_hca {#run_iterative_adjustment_with_hca}
-
-`run_iterative_adjustment_with_hca(teams: 'Sequence[TeamDetail]', team_by_name: 'dict[str, TeamDetail]', fields: 'Sequence[str]', league_averages: 'LeagueAverages', poss_splits: 'dict[str, PossessionSplits]', *, max_iterations: 'int' = 100, tolerance: 'float' = 1e-06) -> 'IterationResult'`
-
-Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`).
-
-Each iteration (Jacobi -- all teams read the *previous* iteration's
-adjustments, then commit together):
-
-1. Per team/field, adjust every game
-   `adj_game = raw_game * (league / (opp_adj +/- hca))` and take the
-   weighted mean; a field with no valid games keeps its current value.
-2. Re-estimate per-field HCA from home/away possession-imbalance residuals
-   `hca = sum((raw - pred) * |imbalance|) / sum(|imbalance|)` over teams
-   with `|imbalance| >= IMBALANCE_MIN`.
-
-Stops when the max per-team/field change drops below `tolerance` or after
-`max_iterations` sweeps (the HCA re-estimate still runs on the final
-sweep). The cross-guard on the per-game branch, the asymmetric residual
-prediction, and the cross-named opponent strengths are all preserved -- see
-the module docstring's landmine list.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `teams` | `Sequence[TeamDetail]` |  | The teams to solve over. |
-| `team_by_name` | `dict[str, TeamDetail]` |  | `{team_name: team_detail}` for opponent lookup. |
-| `fields` | `Sequence[str]` |  | The stat fields to solve. |
-| `league_averages` | `LeagueAverages` |  | Output of `compute_league_averages_from_per_game`. |
-| `poss_splits` | `dict[str, PossessionSplits]` |  | `{team_name:` `PossessionSplits` `}`. |
-| `max_iterations` | `int` | `100` | Iteration cap (default `MAX_ITERATIONS`; pin to `1` to inspect a single sweep). |
-| `tolerance` | `float` | `1e-06` | Convergence tolerance (default `TOLERANCE`). |
-
-**Returns**
-
-An `IterationResult` (`adj_values`, `hca_per_field`).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_strength import (
-    STRENGTH_ADJUSTED_FIELDS,
-    compute_league_averages_from_per_game,
-    compute_possession_splits,
-    run_iterative_adjustment_with_hca,
-)
-
-by_name = {t["team_name"]: t for t in teams}
-league = compute_league_averages_from_per_game(teams)
-splits = {t["team_name"]: compute_possession_splits(t) for t in teams}
-result = run_iterative_adjustment_with_hca(
-    teams, by_name, STRENGTH_ADJUSTED_FIELDS, league, splits,
-)
-print(result.hca_per_field["3p"]["hca_off"])
-```
-
-### same_school {#same_school}
-
-`same_school(a: 'str', b: 'str') -> 'bool'`
-
-Whether two team-name spellings denote the same school.
-
-Exact match, or both names inside one `team_name_equivalents` class.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `str` |  | One team-name spelling. |
-| `b` | `str` |  | The other team-name spelling. |
-
-**Returns**
-
-`True` if the two names refer to the same school.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_data_quality import same_school
-same_school("New Orleans", "LSU New Orleans")  # True
-same_school("Miami (FL)", "Miami (OH)")        # False
-```
-
-### season_slice {#season_slice}
-
-`season_slice(players: 'pl.DataFrame', stints: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Cut a POOLED fit's players back to ONE season's participants and exposure.
-
-A fit pooled over seasons `t-2 .. t` rates everyone who played in any of
-them, and its `off_poss` / `def_poss` are three-season sums. A per-season
-published asset must be neither: this inner-joins the players to the
-exposure of `stints` (the TARGET season alone), which in one step drops
-everyone who did not play that season and restores the season's own
-possession counts. Every other column -- coefficients and standard errors,
-which are properties of the pooled fit -- is carried through untouched.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `players` | `DataFrame` |  | First element of a `solve_rapm_league` return. |
-| `stints` | `DataFrame` |  | The TARGET season's stints only (`aggregate_stints` output), NOT the pooled design. |
-
-**Returns**
-
-`players` restricted to the season's participants, with `off_poss` / `def_poss` recomputed from `stints`.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | Unique player identifier. |
-| `orapm` | Float64 | Offensive regularized adjusted plus-minus: points contributed per 100 possessions on offense, adjusted for the other 9 players on the floor. |
-| `drapm` | Float64 | Defensive regularized adjusted plus-minus: points prevented per 100 possessions on defense (higher is better defense), adjusted for the other 9 players on the floor. |
-| `rapm_net` | Float64 | Net RAPM (orapm plus drapm): overall point contribution per 100 possessions. Verified against live data: rapm_net == orapm + drapm exactly. |
-| `off_poss` | Int64 | Offensive possessions the player was on court for; the regression weight behind orapm. |
-| `def_poss` | Int64 | Defensive possessions the player was on court for; the regression weight behind drapm. |
-| `orapm_se` | Float64 | Posterior standard error of orapm (per 100 possessions) from the ridge fit. |
-| `drapm_se` | Float64 | Posterior standard error of drapm (per 100 possessions) from the ridge fit. |
-| `rapm_net_se` | Float64 | Posterior standard error of rapm_net (per 100 possessions) from the ridge fit. |
-| `orapm_se_sampling` | Float64 | Frequentist (sandwich) standard error of the shrunk orapm estimate -- its refit-to-refit repeatability, not an interval for the true effect (see orapm_se); near 0 for a player the ridge holds at zero. |
-| `drapm_se_sampling` | Float64 | Frequentist (sandwich) standard error of the shrunk drapm estimate -- its refit-to-refit repeatability, not an interval for the true effect (see drapm_se); near 0 for a player the ridge holds at zero. |
-| `rapm_net_se_sampling` | Float64 | Frequentist (sandwich) standard error of the shrunk rapm_net estimate -- its refit-to-refit repeatability, not an interval for the true effect (see rapm_net_se); near 0 for a player the ridge holds at zero. |
-
-**Example**
-
-```python
-pooled = stack_seasons({2023: s23, 2024: s24}, 2024, 0.5)
-players, info = solve_rapm_league(pooled)
-season_2024 = season_slice(players, s24)
-```
-
-### select_contains {#select_contains}
-
-`select_contains(root: 'Tag', selector: 'str', text: 'str') -> 'list[Tag]'`
-
-JSoup `root.select(sel + ":contains(text)")`: candidates whose full
-
-text (own + every descendant's) case-insensitively CONTAINS `text` as
-a plain substring -- **not** a regex (see the module
-docstring's "Critical divergence" note).
-
-JSoup's `:contains()` is documented case-insensitive substring
-containment; soupsieve's `:-soup-contains()` (the non-deprecated
-spelling of its `:contains()`) is case-SENSITIVE, with no
-case-insensitive variant of its own. Reproducing JSoup's actual
-semantics therefore needs this helper rather than `:-soup-contains()`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `root` | `Tag` |  | The element to search within. |
-| `selector` | `str` |  | A plain (soupsieve-legal) CSS selector for the structural part of the match (everything before `:contains`). |
-| `text` | `str` |  | The plain substring each candidate's collapsed text must case-insensitively contain. |
-
-**Returns**
-
-Every `selector` match whose `jsoup_text` case-insensitively contains `text`, in document order.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_html import parse_html, select_contains
-soup = parse_html("<td>game date:</td><td>Location:</td>")
-select_contains(soup, "td", "Game Date:")  # [<td>game date:</td>]
 ```

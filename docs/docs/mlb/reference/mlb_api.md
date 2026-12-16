@@ -32,10 +32,10 @@ toc_max_heading_level: 2
 | [mlb_game_content](mlb_api/game.md#mlb_game_content) | GET /api/v1/game/{gamePk}/content — articles, highlights, editorial content. |
 | [mlb_game_timestamps](mlb_api/game.md#mlb_game_timestamps) | Retrieve all of the play timecodes for a game in GUMBO feed. |
 | [mlb_game_changes](mlb_api/game.md#mlb_game_changes) | View corrected non Statcast information for games |
-| [mlb_game_guids](mlb_api/game.md#mlb_game_guids) | View Statcast data for a specific game. |
-| [mlb_game_color](mlb_api/game.md#mlb_game_color) | View game color commentary info. |
-| [mlb_game_color_diff](mlb_api/game.md#mlb_game_color_diff) | View game color feed. |
-| [mlb_game_color_timestamps](mlb_api/game.md#mlb_game_color_timestamps) | View all of the color timecodes for a game. |
+| [mlb_game_guids](mlb_api/game.md#mlb_game_guids) | Deprecated, removed in 0.4.0; use `mlb_pbp` instead. View Statcast data for a specific game. |
+| [mlb_game_color](mlb_api/game.md#mlb_game_color) | Deprecated, removed in 0.4.0; use `mlb_pbp` instead. View game color commentary info. |
+| [mlb_game_color_diff](mlb_api/game.md#mlb_game_color_diff) | Deprecated, removed in 0.4.0; use `mlb_pbp` instead. View game color feed. |
+| [mlb_game_color_timestamps](mlb_api/game.md#mlb_game_color_timestamps) | Deprecated, removed in 0.4.0; use `mlb_game_timestamps` instead. View all of the color timecodes for a game. |
 | [mlb_game_pace](mlb_api/game.md#mlb_game_pace) | View time of game info. |
 
 ## Home
@@ -51,8 +51,8 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [mlb_play_by_play](mlb_api/play.md#mlb_play_by_play) | GET /api/v1/game/{gamePk}/playByPlay — play-by-play with at-bat detail. |
-| [mlb_play_analytics](mlb_api/play.md#mlb_play_analytics) | View Statcast data for a specific play. |
-| [mlb_play_context_metrics_averages](mlb_api/play.md#mlb_play_context_metrics_averages) | View Statcast contextMetrics data for a specific play. |
+| [mlb_play_analytics](mlb_api/play.md#mlb_play_analytics) | Deprecated, removed in 0.4.0; use `mlb_pbp` instead. View Statcast data for a specific play. |
+| [mlb_play_context_metrics_averages](mlb_api/play.md#mlb_play_context_metrics_averages) | Deprecated, removed in 0.4.0; use `mlb_game_context_metrics` instead. View Statcast contextMetrics data for a specific play. |
 
 ## Schedule
 
@@ -101,14 +101,14 @@ toc_max_heading_level: 2
 | [mlb_umpires](mlb_api/other-2.md#mlb_umpires) | GET /api/v1/jobs/umpires — current umpire crew assignments. |
 | [mlb_conferences](mlb_api/other-2.md#mlb_conferences) | View all PCL conferences. |
 | [mlb_conference](mlb_api/other-2.md#mlb_conference) | View PCL conferences by conferenceId. |
-| [mlb_analytics_games](mlb_api/other-2.md#mlb_analytics_games) | View timestamps of most recent data corrections made to games. |
-| [mlb_analytics_guids](mlb_api/other-2.md#mlb_analytics_guids) | View timestamps of most recent data corrections made to GUIDs. |
+| [mlb_analytics_games](mlb_api/other-2.md#mlb_analytics_games) | Deprecated, removed in 0.4.0. View timestamps of most recent data corrections made to games. |
+| [mlb_analytics_guids](mlb_api/other-2.md#mlb_analytics_guids) | Deprecated, removed in 0.4.0. View timestamps of most recent data corrections made to GUIDs. |
 | [mlb_high_low](mlb_api/other-2.md#mlb_high_low) | View high/low stats by player or team. |
 | [mlb_free_agents](mlb_api/other-2.md#mlb_free_agents) | View biographical information and stats for Free Agents. |
 | [mlb_jobs](mlb_api/other-2.md#mlb_jobs) | View directory by jobType. |
 | [mlb_datacasters](mlb_api/other-2.md#mlb_datacasters) | View datacasters directory. |
 | [mlb_official_scorers](mlb_api/other-2.md#mlb_official_scorers) | View official scorer directory. |
-| [mlb_umpire_games](mlb_api/other-2.md#mlb_umpire_games) | Get umpires and associated game for umpireId. |
+| [mlb_umpire_games](mlb_api/other-2.md#mlb_umpire_games) | Deprecated, removed in 0.4.0. Get umpires and associated game for umpireId. |
 | [mlb_seasons_all](mlb_api/other-2.md#mlb_seasons_all) | View information for all seasons based on id. |
 | [mlb_sport](mlb_api/other-2.md#mlb_sport) | View information for any given sportId. |
-| [mlb_stats_metrics](mlb_api/other-2.md#mlb_stats_metrics) | View Statcast stats. |
+| [mlb_stats_metrics](mlb_api/other-2.md#mlb_stats_metrics) | Deprecated, removed in 0.4.0. View Statcast stats. |

@@ -286,6 +286,8 @@ def add_attribution_cols(
     parse_recovery_sides=None,
     trust_text_side: bool = False,
     max_penalty_yards: int | None = None,
+    penalty_team_text: pl.Expr | None = None,
+    sign_penalty_yards: bool = False,
 ) -> pl.DataFrame:
     """Resolve the credited team per play (spec section 5).
 
@@ -293,6 +295,13 @@ def add_attribution_cols(
     text, writes kicking_team/return_team, fumble_or_muff, fumbling_team,
     recovery_team, turnover_team, is_turnover, is_st_turnover,
     penalized_team, penalty_yards_signed, and event-team columns.
+
+    ``penalty_team_text`` (college) is the text ``parse_penalty_team_side`` reads for the penalized team, in place of
+    ``text``: there, the enforced foul's clause on a play that also declines one.
+
+    ``sign_penalty_yards`` (college) signs ``yds_penalty`` by the fouling side in the offense's frame: the
+    enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
+    when it is ``pos_team``. ``penalty_yards_signed`` follows ``yds_penalty``. The NFL processor leaves it off.
     """
     # The enforcement-spot resolver reads two columns the full pipeline always
     # has but the synthetic frames in tests/cfb/test_cfb_attribution.py do not --
@@ -420,7 +429,7 @@ def add_attribution_cols(
             # and resolves 98.6% of the 2025 season's 11,844 penalty rows.
             _penalty_side=pl.struct(
                 [
-                    "text",
+                    (pl.col("text") if penalty_team_text is None else penalty_team_text).alias("text"),
                     "homeTeamAbbrev",
                     "awayTeamAbbrev",
                     "homeTeamName",
@@ -751,6 +760,14 @@ def add_attribution_cols(
             .otherwise(pl.col("yds_penalty")),
         )
         .with_columns(
+            # The text's own sign ("(-10 Yards)") follows no rule: the fouling side gives it (owner, 2026-12-15).
+            yds_penalty=pl.when(pl.lit(sign_penalty_yards) & (pl.col("penalized_team") == pl.col("def_pos_team")))
+            .then(pl.col("yds_penalty").abs())
+            .when(pl.lit(sign_penalty_yards) & (pl.col("penalized_team") == pl.col("pos_team")))
+            .then(-pl.col("yds_penalty").abs())
+            .otherwise(pl.col("yds_penalty")),
+        )
+        .with_columns(
             penalty_yards_signed=pl.col("yds_penalty")
             .cast(pl.Utf8)
             .str.extract(r"(-?\d+)")
@@ -761,10 +778,11 @@ def add_attribution_cols(
             # B10: which side the flag was on, resolved only when two INDEPENDENT
             # signals agree. penalty_yards_signed has a reliable magnitude
             # (96.8-97.2% against the observed no-play movement) but not a reliable
-            # sign -- its raw sign agrees with the enforcement direction on 45% of
-            # rows, and any single substitute is not much better: penalized_team
-            # alone runs 91.2%, and a 9% sign error MIRRORS the yardage, the exact
-            # defect class parts (c) through (e) repair.
+            # sign -- the text's raw sign agreed with the enforcement direction on 45%
+            # of rows, and any single substitute is not much better: penalized_team
+            # alone (the sign sign_penalty_yards gives college rows) runs 91.2%, and
+            # a 9% sign error MIRRORS the yardage, the exact defect class parts (c)
+            # through (e) repair.
             #
             # Three signals, each independent of the others' failure modes:
             #   L1  penalty_1st_conv       an automatic first down means the DEFENSE
@@ -829,7 +847,8 @@ def add_attribution_cols(
             # The signed yardage in the OFFENSE's perspective: positive when the
             # flag was on the defense (the offense gains ground), negative when on
             # the offense. This is the input the accepted-penalty counterfactual
-            # needs; penalty_yards_signed keeps its historical semantics untouched.
+            # needs. It is null unless two signals agree; penalty_yards_signed is
+            # never null and (college) signed by penalized_team alone.
             penalty_yards_net=pl.when(pl.col("penalty_side") == "def")
             .then(pl.col("penalty_yards_signed").abs())
             .when(pl.col("penalty_side") == "off")

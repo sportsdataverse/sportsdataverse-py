@@ -9,7 +9,8 @@ column that holds a value. A parser crash on a committed capture fails the sweep
 Stems are discovered from ``tools/codegen/schemas/native/``, captures from the conventions
 the capture tooling writes (``native_fixture_map.yaml``, ``tests/fixtures/<stem>/<short>.json``,
 ``.../endpoints/<short>.json`` and the nba_stats overrides), so a new stem or a new capture
-is swept without a test edit. That is more than ``--schemas`` reads (only
+is swept without a test edit. The enumeration lives in ``tools/codegen/native_captures.py``,
+which the PR data diff (``tools/pr_data_diff.py``) shares. That is more than ``--schemas`` reads (only
 ``native_fixture_map.yaml``), which is why the sweep finds schemas ``--schemas`` never re-derives.
 ``_doc_type`` is one more copy of the polars-to-docs type map task 3.9 unifies (A-L44); import that
 one when it lands. A stem whose captures live only in the private reference checkout is listed
@@ -18,7 +19,6 @@ in ``_NO_COMMITTED_CAPTURE`` and must stay capture-free, or the sweep asks for i
 
 from __future__ import annotations
 
-import functools
 import importlib
 import json
 from pathlib import Path
@@ -27,50 +27,23 @@ from typing import Any, Dict, List, Tuple
 import pytest
 import yaml
 
-from tools.codegen import gen_nba_stats, generate, spec
+from tools.codegen import generate, native_captures
 
-ROOT = Path(__file__).resolve().parents[2]
-NATIVE = ROOT / "tools/codegen/schemas/native"
-FIX = ROOT / "tests/fixtures"
-_NAT_MAP: Dict[str, Dict[str, str]] = (
-    yaml.safe_load((ROOT / "tools/codegen/native_fixture_map.yaml").read_text(encoding="utf-8")) or {}
-)
-_PARAMS = spec.load_parameters(generate.ENDPOINTS / "parameters.yaml")
-
-
-@functools.lru_cache(maxsize=None)
-def _api(stem: str) -> spec.FlatApi:
-    return spec.load_flat_api(generate.ENDPOINTS / f"{stem}.yaml", _PARAMS)
-
-
-def _captures(stem: str, short: str) -> List[Path]:
-    """Every committed capture of ``stem``/``short``, by the conventions the capture tooling writes."""
-    found = [FIX / stem / f for f, s in (_NAT_MAP.get(stem) or {}).items() if s == short]
-    found += [FIX / stem / f"{short}.json", FIX / stem / "endpoints" / f"{short}.json"]
-    if stem in gen_nba_stats.STEMS:
-        found.append(gen_nba_stats.capture_path(stem, short))
-    return sorted({p for p in found if p.exists()})
+NATIVE = native_captures.NATIVE
+FIX = native_captures.FIX
+_api = native_captures.api
 
 
 def _cases() -> Tuple[List[Any], Dict[str, int]]:
-    cases, per_stem = [], {}
-    for d in sorted(p for p in NATIVE.iterdir() if p.is_dir()):
-        api = _api(d.name)
-        by_short = {e.short: e for e in api.endpoints}
-        per_stem[d.name] = 0
-        for f in sorted(d.glob("*.yaml")):
-            ep = by_short.get(f.stem)
-            if ep is None or not ep.parser:
-                continue
-            for cap in _captures(d.name, f.stem):
-                per_stem[d.name] += 1
-                stale = _STALE.get((d.name, f.stem))
-                marks = (
-                    [pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"A-N14: {stale}; {_OWNER}")]
-                    if stale
-                    else []
-                )
-                cases.append(pytest.param(d.name, f.stem, cap, id=f"{d.name}/{f.stem}/{cap.name}", marks=marks))
+    cases: List[Any] = []
+    per_stem = dict.fromkeys(native_captures.stems(), 0)
+    for stem, short, cap in native_captures.cases():  # shared with tools/pr_data_diff.py
+        per_stem[stem] += 1
+        stale = _STALE.get((stem, short))
+        marks = (
+            [pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"A-N14: {stale}; {_OWNER}")] if stale else []
+        )
+        cases.append(pytest.param(stem, short, cap, id=f"{stem}/{short}/{cap.name}", marks=marks))
     return cases, per_stem
 
 

@@ -116,7 +116,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [calculate_two_point_probability](additional/models-and-calculators.md#calculate_two_point_probability) | Two-point conversion success probability. |
 | [calculate_win_probability](additional/models-and-calculators.md#calculate_win_probability) | Win probability for each row. |
 | [calculate_wpa](additional/models-and-calculators.md#calculate_wpa) | Win probability added: the change in WP across a play. |
-| [calculate_xpass](additional/models-and-calculators.md#calculate_xpass) | Expected pass probability for each row. |
+| [calculate_xpass](additional/models-and-calculators-2.md#calculate_xpass) | Expected pass probability for each row. |
 | [cfb_adjusted_breakdowns](additional/models-and-calculators-2.md#cfb_adjusted_breakdowns) | Season opponent-adjusted team breakdowns, shrunk toward the league mean for display. |
 | [cfb_adjusted_epa](additional/models-and-calculators-2.md#cfb_adjusted_epa) | Season opponent-adjusted per-team EPA from a season's play-by-play. |
 | [cfb_adjusted_epa_by_game](additional/models-and-calculators-2.md#cfb_adjusted_epa_by_game) | Walk-forward (point-in-time) opponent-adjusted EPA, one row per team-game. |
@@ -129,7 +129,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [cfb_player_war](additional/models-and-calculators-2.md#cfb_player_war) | Offensive player wins above replacement per season for FBS players, by the nflWAR method (naive WPA). |
 | [cfb_predict_games](additional/models-and-calculators-2.md#cfb_predict_games) | Predict a whole schedule of games from a ratings frame (vectorized). |
 | [cfb_ratings](additional/models-and-calculators-2.md#cfb_ratings) | One row per team: the full CFB ratings spine (off/def/ST EPA + FEI). |
-| [cfb_ratings_compute_results](additional/models-and-calculators-2.md#cfb_ratings_compute_results) | Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA). |
+| [cfb_ratings_compute_results](additional/models-and-calculators-3.md#cfb_ratings_compute_results) | Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA). |
 | [cfb_recruiting_projection](additional/models-and-calculators-3.md#cfb_recruiting_projection) | Project team wins / scoring margin for a season from preseason roster features. |
 | [cfb_roster_talent](additional/models-and-calculators-3.md#cfb_roster_talent) | Team-talent composite per team-season (247 Team Talent Composite style). |
 | [cfb_simulations](additional/models-and-calculators-3.md#cfb_simulations) | Simulate college football seasons (nflseedR-style week loop). |
@@ -162,7 +162,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [canonical_play_type_expr](additional/analytics.md#canonical_play_type_expr) | Build the polars expression mapping raw `type.text` to a canonical type. |
 | [cfb_adjusted_tempo](additional/analytics.md#cfb_adjusted_tempo) | Team-season situation-neutral, opponent-adjusted tempo / pace. |
 | [cfb_game_excitement](additional/analytics.md#cfb_game_excitement) | Every college football game's excitement index, lead changes and biggest swing, ranked within its season. |
-| [cfb_game_story](additional/analytics.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
+| [cfb_game_story](additional/analytics-2.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
 | [cfb_games_from_schedule](additional/analytics-2.md#cfb_games_from_schedule) | Map a `load_cfb_schedule()` frame into the seedr engine `games` schema. |
 | [cfb_player_havoc](additional/analytics-2.md#cfb_player_havoc) | CFB player havoc per season: tackles for loss, sacks, pass breakups, interceptions and forced fumbles, per game. |
 | [cfb_playoff_seeds](additional/analytics-2.md#cfb_playoff_seeds) | Assign College Football Playoff seeds (12-team straight seeding, by season). |

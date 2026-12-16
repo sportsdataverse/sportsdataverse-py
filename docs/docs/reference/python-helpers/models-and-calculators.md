@@ -1,7 +1,7 @@
 ---
 title: "Package — additional Python functions — Models and calculators"
 sidebar_label: "Models and calculators"
-sidebar_position: 11
+sidebar_position: 12
 description: "Package — additional Python functions — Models and calculators — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Package — additional Python functions — Models and calculators
@@ -40,8 +40,8 @@ The input rows plus `exp_runs_remaining:Float64` (`proj_final - runs`, floored a
 | `proj_final` | Float64 |  |
 | `win_prob_raw` | Float64 |  |
 | `win_prob` | Float64 |  |
-| `exp_runs_remaining` | Float64 |  |
-| `exp_run_rate` | Float64 |  |
+| `exp_runs_remaining` | Float64 | Expected runs still to come in the innings, computed as the projected final total minus current runs and floored at 0. |
+| `exp_run_rate` | Float64 | Expected runs per remaining over, i.e. expected runs remaining divided by overs left; null when no overs remain. |
 
 **Example**
 
@@ -80,15 +80,15 @@ A `polars.DataFrame` (or pandas) with the documented state schema; a zero-row fr
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `innings_number` | Int64 |  |
-| `batting_team_id` | String |  |
-| `runs` | Int64 |  |
-| `wickets` | Int64 |  |
-| `balls_bowled` | Int64 |  |
-| `balls_total` | Int64 |  |
-| `target` | Int64 |  |
-| `fmt` | String |  |
+| `event_id` | String | ESPN event identifier of the match, stored as a string; taken from the competition id, falling back to the payload or header id. |
+| `innings_number` | Int64 | Innings index: 2 when the side's score string carries a target (the chasing side), otherwise 1 (the side setting the total). |
+| `batting_team_id` | String | ESPN team identifier of the side batting in this innings, stored as a string. |
+| `runs` | Int64 | Runs scored by the batting side in this innings, parsed from the competitor's score string (e.g., 161 in "161/5 (18/20 ov, target 156)"). |
+| `wickets` | Int64 | Wickets lost by the batting side, parsed from the score string; 0 when the string shows no wicket count. |
+| `balls_bowled` | Int64 | Legal balls bowled so far in the innings, computed as completed overs times six plus the balls of any partial over (e.g., 18 overs -> 108). |
+| `balls_total` | Int64 | Ball allocation for the innings: the over limit shown in the score string times six, so a DLS-reduced innings keeps its revised allocation. Falls back to the format default (e.g., 120 for T20, 300 for ODI) when the string shows no limit. |
+| `target` | Int64 | Runs target the chasing side must reach, parsed from the score string; null for the first innings. |
+| `fmt` | String | Canonical format slug the state was built for, "t20" or "odi" (Test is not supported). |
 
 **Raises**
 
@@ -124,21 +124,21 @@ The input rows plus `regime:Utf8` (the match's regime id, `~sportsdataverse.cric
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `innings_number` | Int64 |  |
-| `batting_team_id` | String |  |
-| `runs` | Int64 |  |
-| `wickets` | Int64 |  |
-| `balls_bowled` | Int64 |  |
-| `balls_total` | Int64 |  |
-| `target` | Int64 |  |
-| `fmt` | String |  |
-| `overs_left` | Int64 |  |
-| `wickets_left` | Int64 |  |
-| `resources_left` | Float64 |  |
-| `proj_final` | Float64 |  |
-| `win_prob_raw` | Float64 |  |
-| `win_prob` | Float64 |  |
+| `event_id` | String | Match identifier carried through from the input state, shared by every over-level row of the same match. |
+| `innings_number` | Int64 | Innings the state belongs to; innings 2 with a non-null target is treated as the chase, any other innings as setting a total. |
+| `batting_team_id` | String | Identifier of the team batting in this state, the team whose win probability is estimated. |
+| `runs` | Int64 | Runs the batting team has scored so far in the innings at this state. |
+| `wickets` | Int64 | Wickets the batting team has lost so far in the innings, from 0 to 10. |
+| `balls_bowled` | Int64 | Legal balls bowled so far in the innings at this state. |
+| `balls_total` | Int64 | Total balls available to the innings (e.g., 120 for a T20). |
+| `target` | Int64 | Runs the chasing team needs to win, carried through from the input state. Null when no target applies, such as the first innings, and those rows are scored against the format's par score. |
+| `fmt` | String | Lower-case match format slug, "t20" or "odi"; Test cricket is not supported and raises an error. |
+| `overs_left` | Int64 | Whole overs remaining in the innings, computed as (balls_total - balls_bowled) integer-divided by 6. |
+| `wickets_left` | Int64 | Wickets in hand for the batting team, computed as 10 minus wickets. |
+| `resources_left` | Float64 | Share of batting resources remaining, looked up from the bundled resource surface by format, regime, overs left and wickets left; 0.0 when no surface cell matches. |
+| `proj_final` | Float64 | Projected final innings total in runs, computed as runs plus resources_left times the format's par score. |
+| `win_prob_raw` | Float64 | Uncalibrated parametric win probability (0–1) for the batting team. It is the normal CDF of the projected total's margin over the target (chase) or par score, divided by the phase's sigma, and is pinned to 1.0 or 0.0 once a chase has been won or lost. |
+| `win_prob` | Float64 | Calibrated win probability (0–1) for the batting team, the shipped estimate. It is win_prob_raw passed through isotonic recalibration per format and phase, and is pinned to 1.0 or 0.0 once a chase has been won or lost. |
 
 **Raises**
 
@@ -182,24 +182,24 @@ The input rows (sorted by `event_id, innings_number, balls_bowled`) plus `win_pr
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `innings_number` | Int64 |  |
-| `batting_team_id` | String |  |
-| `runs` | Int64 |  |
-| `wickets` | Int64 |  |
-| `balls_bowled` | Int64 |  |
+| `event_id` | String | Match identifier. Together with innings_number it groups the states, so win-probability changes never carry across matches. |
+| `innings_number` | Int64 | Innings number within the match. Win-probability changes are computed separately for each innings. |
+| `batting_team_id` | String | Identifier of the team batting in this innings. |
+| `runs` | Int64 | Runs the batting team has scored in the innings as of this state. |
+| `wickets` | Int64 | Wickets the batting team has lost in the innings as of this state. |
+| `balls_bowled` | Int64 | Balls bowled in the innings as of this state. Rows are ordered by this value within each match and innings. |
 | `balls_total` | Int64 |  |
 | `target` | Int64 |  |
 | `fmt` | String |  |
 | `overs_left` | Int64 |  |
-| `wickets_left` | Int64 |  |
+| `wickets_left` | Int64 | Wickets the batting side still has in hand at this state. |
 | `resources_left` | Float64 |  |
 | `proj_final` | Float64 |  |
 | `win_prob_raw` | Float64 |  |
 | `win_prob` | Float64 |  |
-| `win_prob_before` | Float64 |  |
-| `wpa_batting` | Float64 |  |
-| `wpa_bowling` | Float64 |  |
+| `win_prob_before` | Float64 | Batting team's win probability at the previous state in the same match and innings. Null for the first state of each innings. |
+| `wpa_batting` | Float64 | Win probability added for the batting team: change in win_prob since the previous state in the same innings. It is 0 for the first state of each innings. |
+| `wpa_bowling` | Float64 | Win probability added for the bowling team. It is the negation of wpa_batting, so the bowling side gains exactly what the batting side loses. |
 
 **Example**
 
@@ -400,13 +400,13 @@ One row per team: `team_id, adj_off, adj_def, adj_net, raw_off, raw_def, games`.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `adj_off` | Float64 |  |
-| `adj_def` | Float64 |  |
-| `adj_net` | Float64 |  |
-| `raw_off` | Float64 |  |
-| `raw_def` | Float64 |  |
-| `games` | Int64 |  |
+| `team_id` | String | ESPN team identifier taken from the scoreboard events, one row per team that appears in the fetched games. |
+| `adj_off` | Float64 | Opponent-adjusted offensive rating in goals per game: the team's goals for, corrected for the strength of the defenses it faced and for home-ice edge. |
+| `adj_def` | Float64 | Opponent-adjusted defensive rating in goals per game: the team's goals against, corrected for the strength of the offenses it faced and for home-ice edge. Lower is better. |
+| `adj_net` | Float64 | Opponent-adjusted goal-margin rating in goals per game, combining the adjusted offense and defense. Higher is better, so sort on it to rank teams. |
+| `raw_off` | Float64 | Average goals scored per game across the team's fetched games, with no correction for opponent strength or home ice. |
+| `raw_def` | Float64 | Average goals allowed per game across the team's fetched games, with no correction for opponent strength or home ice. |
+| `games` | Int64 | Number of the team's games among the fetched scoreboard dates that fed its rating. |
 
 **Example**
 

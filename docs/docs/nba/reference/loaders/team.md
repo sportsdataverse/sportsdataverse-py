@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Team"
 sidebar_label: "Team"
-sidebar_position: 5
+sidebar_position: 6
 description: "NBA dataset loaders — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -95,7 +95,7 @@ Release: [espn_nba_team_season_stats](https://github.com/sportsdataverse/sportsd
 | `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
 | `team_logo` | String | Team logo image URL. |
 | `category` | String | Category label. |
-| `stat_label` | String |  |
+| `stat_label` | String | Short abbreviated label for the team statistic on this row, as ESPN displays it in stat tables (e.g., "RPG", "AST/TO", "GP"). |
 | `stat_name` | String | Stat key. |
 | `stat_display_name` | String | Stat display name. |
 | `stat_description` | String | ESPN's prose definition of the team statistic on this row, for example the average number of assists a team records per turnover. |

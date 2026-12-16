@@ -7,6 +7,70 @@ toc_max_heading_level: 2
 ---
 # Soccer (all) — ESPN core API (v2) — Game: play–official
 
+## espn_soccer_game_play
+
+Event play.
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/plays/{play_id}`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/plays/1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/plays/1)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
+| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
+| `play_id` | `play_id` |  | `Y` |  | play_id path parameter. |
+| `cid` | `cid` |  |  | `Y` | cid path parameter. |
+
+### Returns {#espn_soccer_game_play-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | URL of the ESPN Core API resource for this play within its event. |
+| `alternative_text` | String | Alternate play-by-play description of the play, often with extra context such as who gains possession (e.g., "Jalen Duren vs. Brook Lopez (Cade Cunningham gains possession)"). |
+| `away_score` | Int64 | Away team's score immediately after this play. |
+| `home_score` | Int64 | Home team's score immediately after this play. |
+| `id` | Int64 | Unique ESPN identifier for the play, built from the event id plus a play suffix (e.g., 4015847934). |
+| `modified` | String | UTC timestamp, to the minute, of the last modification to the play record (e.g., "2023-11-09T01:10Z"). |
+| `participants` | String | JSON-encoded list of players involved in the play, each with an order and ESPN Core API links to the athlete, position and statistics resources. |
+| `points_attempted` | Int64 | Number of points the play attempted (e.g., 2 or 3 for a field goal attempt, 1 for a free throw), 0 for non-shot plays. |
+| `priority` | Boolean | Whether ESPN flags the play as a priority (highlighted) play. |
+| `score_value` | Int64 | Points scored on the play (0 if no points were scored). |
+| `scoring_play` | Boolean | Whether the play resulted in points being scored. |
+| `sequence_number` | String | Ordering number of the play within the game, stored as text; sorts plays chronologically. |
+| `shooting_play` | Boolean | Whether the play is a shot attempt (made or missed). |
+| `text` | String | Play-by-play description of the play (e.g., "Jalen Duren vs. Brook Lopez (Cade Cunningham gains possession)"). |
+| `valid` | Boolean | Whether the play record is valid (not voided or removed). |
+| `wallclock` | String | UTC timestamp of when the play happened in real time (e.g., "2023-11-09T01:10:45Z"). |
+| `clock_display_value` | String | Game clock remaining in the period when the play occurred, as displayed (e.g., "12:00"). |
+| `clock_value` | Float64 | Game clock remaining in the period when the play occurred, in seconds (e.g., 720.0). |
+| `coordinate_x` | Int64 | X coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748340) appears when no location is recorded. |
+| `coordinate_y` | Int64 | Y coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748365) appears when no location is recorded. |
+| `period_display_value` | String | Label of the period in which the play occurred (e.g., "1st Quarter"). |
+| `period_number` | Int64 | Number of the period (quarter, half or period, by sport) in which the play occurred; overtime periods continue the count. |
+| `probability_$ref` | String | URL of the ESPN Core API win probability resource tied to this play within the event. |
+| `team_$ref` | String | URL of the ESPN Core API team resource (for the season) for the team the play is credited to. |
+| `type_id` | Int64 | ESPN identifier for the play type (e.g., 615 for a jump ball). |
+| `type_text` | String | Name of the play type (e.g., "Jumpball"). |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_soccer_game_play-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_soccer_game_play-example}
+
+```python
+espn_soccer_game_play(league='eng.1', event_id='401584793', play_id='1')
+```
+
 ## espn_soccer_game_play_personnel
 
 Event play personnel.
@@ -24,9 +88,21 @@ Event play personnel.
 
 ### Returns {#espn_soccer_game_play_personnel-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does not read (top level: $ref, playPersonnel).
+| col_name | type | description |
+|---|---|---|
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `competition_id` | Int64 | ESPN competition id, read from the payload's $ref (the event id for a single-competition game). |
+| `play_id` | Int64 | ESPN play id, read from the payload's $ref. |
+| `team_id` | Int64 | ESPN team id of the athlete's side, read from the competitor link. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the entry's athlete link. |
+| `position_id` | Int64 | ESPN position id the athlete is listed at, read from the entry's position link. |
+| `whereabouts_id` | Int64 | ESPN id of the athlete's whereabouts on the play (1 = in play). |
+| `whereabouts_name` | String | ESPN key of the athlete's whereabouts (e.g., "ROSTER_WHEREABOUTS_IN_PLAY"). |
+| `whereabouts_description` | String | The whereabouts as ESPN describes it (e.g., "In Play"). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -340,23 +416,38 @@ espn_soccer_game_powerindex(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_propbets
 
-Event prop bets.
+One sportsbook's team and game prop bets for one game: one row per prop.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/propbets`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/odds/{provider_id}/propBets`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/propbets](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/propbets)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401873133/competitions/401873133/odds/100/propBets?limit=500](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401873133/competitions/401873133/odds/100/propBets?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
+| `provider_id` | `provider_id` |  | `Y` |  | ESPN odds provider id (``100`` is DraftKings); the ``provider_id`` column of the ``event_odds`` wrapper lists the books quoting the game. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
+| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
 ### Returns {#espn_soccer_game_propbets-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `last_updated` | String | When the sportsbook last updated the prop, as ESPN's ISO timestamp. |
+| `competition_$ref` | String | Core v2 URL of the game. |
+| `current_target_display_value` | String | The prop's current line as displayed (e.g., "21.5"). |
+| `current_target_value` | Float64 | The prop's current line. |
+| `open_target_display_value` | String | The prop's opening line as displayed. |
+| `open_target_value` | Float64 | The prop's opening line. |
+| `provider_$ref` | String | Core v2 URL of the sportsbook (casinos/<provider_id>). |
+| `type_id` | Int64 | ESPN id of the prop market. |
+| `type_name` | String | Name of the prop market (e.g., "1st Half Total"). |
+| `team_$ref` | String | Core v2 URL of the team a team prop is on; null for a game prop. |
+| `count` | Int64 | Number of props the sportsbook lists for the game, across every page. |
+| `page_count` | Int64 | Number of pages at the requested page size. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -371,16 +462,16 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_soccer_game_propbets-example}
 
 ```python
-espn_soccer_game_propbets(league='eng.1', event_id='401584793')
+espn_soccer_game_propbets(league='eng.1', event_id='401873133', provider_id='100')
 ```
 
 ## espn_soccer_game_leaders
 
-Event leaders.
+One game's statistical leaders by category (passing, rushing, ...): one row per category and leader.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/leaders`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/leaders](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/leaders)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401873098/competitions/401873098/leaders](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401873098/competitions/401873098/leaders)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -390,9 +481,27 @@ Event leaders.
 
 ### Returns {#espn_soccer_game_leaders-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nfl, mlb, nhl, wnba, cfb, mbb, wbb; 400 in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the leaderboard when the payload's $ref names one; null for a game's leaders. |
+| `season_type` | Int64 | Season type when the payload's $ref names one; null for a game's leaders. |
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `category_name` | String | ESPN stat key of the category (e.g., "passingYards", "totalTackles"). |
+| `category_display_name` | String | Full name of the category (e.g., "Passing Yards"). |
+| `category_short_display_name` | String | Short name of the category (e.g., "PASS"). |
+| `category_abbreviation` | String | Abbreviation of the category's stat (e.g., "PYDS"). |
+| `sort_order` | Int64 | Place of the leader in the category's list, from 1; a position, not a rank. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link. |
+| `value` | Float64 | The leader's value of the category's stat in the game. |
+| `display_value` | String | The leader's line as ESPN displays it (e.g., "19/29, 258 YDS, 1 TD"). |
+| `short_display_value` | String | Short form of the display value; null where ESPN gives none. |
+| `active` | Boolean | Null on a game's leaders (only the all-time leaders carry the flag). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `team_ref` | String | Core v2 URL of the athlete's team for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's box-score statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -407,12 +516,12 @@ No returns table is published for this endpoint: no capture: 404 in nfl, mlb, nh
 ### Example {#espn_soccer_game_leaders-example}
 
 ```python
-espn_soccer_game_leaders(league='eng.1', event_id='401584793')
+espn_soccer_game_leaders(league='eng.1', event_id='401873098')
 ```
 
 ## espn_soccer_game_scoringplays
 
-Event scoring plays.
+Deprecated, removed in 0.4.0; use `espn_soccer_summary` instead. ESPN answers this event route with HTTP 404.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/scoringplays`
 
@@ -428,7 +537,7 @@ Event scoring plays.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by the summary scoring_plays frame): HTTP 404 for a played game in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -445,6 +554,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_soccer_game_scoringplays(league='eng.1', event_id='401584793')
 ```
+
+### See Also {#espn_soccer_game_scoringplays-see-also}
+
+- [`espn_soccer_summary`](../site/other.md#espn_soccer_summary) — its replacement; this wrapper is deprecated.
 
 ## espn_soccer_game_official_detail
 

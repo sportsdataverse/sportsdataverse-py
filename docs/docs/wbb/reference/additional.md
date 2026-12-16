@@ -19,7 +19,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_wbb_pbp](additional/espn.md#espn_wbb_pbp) | espn_wbb_pbp() - Pull one game's play-by-play from ESPN's `womens-college-basketball/summary` endpoint. |
 | [espn_wbb_player_stats](additional/espn.md#espn_wbb_player_stats) | Pull a women's-college-basketball athlete's ESPN **season** stat line. |
 | [espn_wbb_schedule](additional/espn.md#espn_wbb_schedule) | espn_wbb_schedule - look up the women's college basketball schedule for a given season |
-| [espn_wbb_standings](additional/espn.md#espn_wbb_standings) | Pull ESPN women's-college-basketball standings for a season. |
+| [espn_wbb_standings](additional/espn-2.md#espn_wbb_standings) | Pull ESPN women's-college-basketball standings for a season. |
 | [espn_wbb_team_roster](additional/espn-2.md#espn_wbb_team_roster) | Pull the current ESPN team roster for a women's-college-basketball team. |
 | [espn_wbb_team_stats](additional/espn-2.md#espn_wbb_team_stats) | Pull ESPN team season stats for a women's-college-basketball team. |
 | [espn_wbb_teams](additional/espn-2.md#espn_wbb_teams) | espn_wbb_teams - look up the women's college basketball teams |
@@ -136,13 +136,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [shot_js_to_html](additional/stats-ncaa-org-3.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
 | [shot_value](additional/stats-ncaa-org-3.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
 | [start_time_from_period](additional/stats-ncaa-org-3.md#start_time_from_period) | The game-clock time (minutes elapsed) a period starts at. |
-| [sum_event_stats](additional/stats-ncaa-org-3.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
-| [sum_shot_infos](additional/stats-ncaa-org-3.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
-| [td_at](additional/stats-ncaa-org-3.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
-| [transform_shot_location](additional/stats-ncaa-org-3.md#transform_shot_location) | Transforms a raw SVG pixel location into feet from the basket, always |
-| [update_config](additional/stats-ncaa-org-3.md#update_config) | Update the active config in place. |
-| [validate_box_score](additional/stats-ncaa-org-3.md#validate_box_score) | Checks there are no duplicates in the lineup (``BoxscoreParser |
-| [validate_lineup](additional/stats-ncaa-org-3.md#validate_lineup) | Flags a lineup stint as internally inconsistent, via 3 independent |
+| [sum_event_stats](additional/stats-ncaa-org-4.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
+| [sum_shot_infos](additional/stats-ncaa-org-4.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
+| [td_at](additional/stats-ncaa-org-4.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
+| [transform_shot_location](additional/stats-ncaa-org-4.md#transform_shot_location) | Transforms a raw SVG pixel location into feet from the basket, always |
+| [update_config](additional/stats-ncaa-org-4.md#update_config) | Update the active config in place. |
+| [validate_box_score](additional/stats-ncaa-org-4.md#validate_box_score) | Checks there are no duplicates in the lineup (``BoxscoreParser |
+| [validate_lineup](additional/stats-ncaa-org-4.md#validate_lineup) | Flags a lineup stint as internally inconsistent, via 3 independent |
 
 ## Fox Sports API
 
@@ -244,7 +244,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [Year](additional/models-and-calculators.md#Year) | CBB season, named by the year it ends (`Year`, `Year.scala`). |
 | [adjust_efficiency](additional/models-and-calculators.md#adjust_efficiency) | Iterative opponent-adjusted efficiency -> AdjO / AdjD / AdjEM per team-season. |
 | [adjust_off_rating_stats](additional/models-and-calculators.md#adjust_off_rating_stats) | Apply a missing-possession correction factor to an `ORtgDiagnostics` dict in place. |
-| [adjust_tempo](additional/models-and-calculators.md#adjust_tempo) | Opponent-adjusted tempo (possessions/40) per team-season. |
+| [adjust_tempo](additional/models-and-calculators.md#adjust_tempo) | Opponent-adjusted tempo (possessions per game, overtime not scaled out) per team-season. |
 | [aggregate_player_seasons](additional/models-and-calculators.md#aggregate_player_seasons) | Canonical per-player-season counting frame from the boxscore release. |
 | [apply_weak_priors](additional/models-and-calculators.md#apply_weak_priors) | Build a closure that nudges ridge-regressed RAPM back towards its weak prior. |
 | [as_of_ratings_split](additional/models-and-calculators.md#as_of_ratings_split) | Filter a results frame to games strictly before a cutoff date (leakage boundary). |
@@ -295,9 +295,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [talent_split_mse](additional/models-and-calculators-2.md#talent_split_mse) | Weighted MSE of the k-regressed first half predicting the raw second half. |
 | [three_point_radius](additional/models-and-calculators-2.md#three_point_radius) | Three-point arc radius (feet) for a league x season. |
 | [transfer_cohort](additional/models-and-calculators-2.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
+| [wbb_adjustment_ledger](additional/models-and-calculators-2.md#wbb_adjustment_ledger) | Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM. |
 | [wbb_bracket_sim](additional/models-and-calculators-2.md#wbb_bracket_sim) | Women's single-elimination bracket Monte Carlo. |
-| [wbb_in_game_win_prob](additional/models-and-calculators-2.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
-| [wbb_predict_games](additional/models-and-calculators-2.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |
+| [wbb_in_game_win_prob](additional/models-and-calculators-3.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
+| [wbb_predict_games](additional/models-and-calculators-3.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |
 | [wbb_season_projections](additional/models-and-calculators-3.md#wbb_season_projections) | Women's daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
 | [wbb_season_sim](additional/models-and-calculators-3.md#wbb_season_sim) | Women's remaining-schedule Monte Carlo. |
 | [wbb_team_ratings](additional/models-and-calculators-3.md#wbb_team_ratings) | Women's opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo). |
@@ -338,15 +339,15 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [lineup_to_team_report](additional/analytics.md#lineup_to_team_report) | Build per-player on/off splits out of a team's lineups. |
 | [ncaa_wbb_lineups](additional/analytics.md#ncaa_wbb_lineups) | Aggregate WBB play-by-play into per-lineup stats (wbigballR `get_lineups`). |
 | [ncaa_wbb_on_off](additional/analytics.md#ncaa_wbb_on_off) | Team stats for every on/off combination of the given WBB players. |
-| [ncaa_wbb_player_combos](additional/analytics.md#ncaa_wbb_player_combos) | Team stats for every n-player WBB combination on the court together. |
-| [ncaa_wbb_player_lineups](additional/analytics.md#ncaa_wbb_player_lineups) | Filter a WBB lineups frame by on-court player membership. |
-| [order_lineup](additional/analytics.md#order_lineup) | Order a 5-man lineup `X1_X2_X3_X4_X5` into PG/SG/SF/PF/C slot order. |
-| [pos_class_to_score](additional/analytics.md#pos_class_to_score) | Ordinal "positional weight" for a position class, PG=1000..C=8000. |
-| [project_bracket](additional/analytics.md#project_bracket) | Select and seed a tournament field from a per-team résumé frame. |
-| [regress_shot_quality](additional/analytics.md#regress_shot_quality) | Shrink a small-sample shot-quality stat toward its positional average. |
-| [strength_of_schedule](additional/analytics.md#strength_of_schedule) | Per-team SoS + Quad 1-4 record + WAB from completed games and ratings. |
-| [test_positional_aware_filter](additional/analytics.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
-| [using_roster_pos](additional/analytics.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
+| [ncaa_wbb_player_combos](additional/analytics-2.md#ncaa_wbb_player_combos) | Team stats for every n-player WBB combination on the court together. |
+| [ncaa_wbb_player_lineups](additional/analytics-2.md#ncaa_wbb_player_lineups) | Filter a WBB lineups frame by on-court player membership. |
+| [order_lineup](additional/analytics-2.md#order_lineup) | Order a 5-man lineup `X1_X2_X3_X4_X5` into PG/SG/SF/PF/C slot order. |
+| [pos_class_to_score](additional/analytics-2.md#pos_class_to_score) | Ordinal "positional weight" for a position class, PG=1000..C=8000. |
+| [project_bracket](additional/analytics-2.md#project_bracket) | Select and seed a tournament field from a per-team résumé frame. |
+| [regress_shot_quality](additional/analytics-2.md#regress_shot_quality) | Shrink a small-sample shot-quality stat toward its positional average. |
+| [strength_of_schedule](additional/analytics-2.md#strength_of_schedule) | Per-team SoS + Quad 1-4 record + WAB from completed games and ratings. |
+| [test_positional_aware_filter](additional/analytics-2.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
+| [using_roster_pos](additional/analytics-2.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
 | [wbb_bracketology](additional/analytics-2.md#wbb_bracketology) | Women's daily `bracketology` table: the projected field, seeds and bubble. |
 | [wbb_coach_careers](additional/analytics-2.md#wbb_coach_careers) | Women's college head-coach careers over `seasons`. |
 | [wbb_coach_seasons](additional/analytics-2.md#wbb_coach_seasons) | Women's college head-coach seasons: W-L, ratings and four factors of each coach's team-seasons. |
@@ -355,20 +356,20 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_epv_plays](additional/analytics-2.md#wbb_epv_plays) | EPV and EPV added on every women's college play-by-play event inside a possession. |
 | [wbb_epv_team_games](additional/analytics-2.md#wbb_epv_team_games) | Per women's college team and game: EPV added on offense and allowed on defense. |
 | [wbb_game_flow](additional/analytics-2.md#wbb_game_flow) | Women's college game flow per team and game: runs, droughts, kills, lead changes, time leading, game control. |
-| [wbb_game_lineups_used](additional/analytics-2.md#wbb_game_lineups_used) | Women's college lineups used: per five-man unit and game, minutes, possessions, +/- and ratings. |
-| [wbb_game_on_off](additional/analytics-2.md#wbb_game_on_off) | Women's college in-game on/off: per player and game, the team with her on the floor and without her. |
-| [wbb_game_player_box_splits](additional/analytics-2.md#wbb_game_player_box_splits) | Women's college player box by game, period and garbage time. |
-| [wbb_game_player_impact](additional/analytics-2.md#wbb_game_player_impact) | Women's college game impact box: per player and game, minutes, possessions, +/- and ratings. |
-| [wbb_game_stints](additional/analytics-2.md#wbb_game_stints) | Women's college game stints: per player and game, every stretch on the floor. |
-| [wbb_game_units](additional/analytics-2.md#wbb_game_units) | Women's college in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
+| [wbb_game_lineups_used](additional/analytics-3.md#wbb_game_lineups_used) | Women's college lineups used: per five-man unit and game, minutes, possessions, +/- and ratings. |
+| [wbb_game_on_off](additional/analytics-3.md#wbb_game_on_off) | Women's college in-game on/off: per player and game, the team with her on the floor and without her. |
+| [wbb_game_player_box_splits](additional/analytics-3.md#wbb_game_player_box_splits) | Women's college player box by game, period and garbage time. |
+| [wbb_game_player_impact](additional/analytics-3.md#wbb_game_player_impact) | Women's college game impact box: per player and game, minutes, possessions, +/- and ratings. |
+| [wbb_game_stints](additional/analytics-3.md#wbb_game_stints) | Women's college game stints: per player and game, every stretch on the floor. |
+| [wbb_game_units](additional/analytics-3.md#wbb_game_units) | Women's college in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
 | [wbb_lineup_seasons](additional/analytics-3.md#wbb_lineup_seasons) | Women's college lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones. |
 | [wbb_matchup_stints](additional/analytics-3.md#wbb_matchup_stints) | Women's college matchup stints: per game, each stretch with the same ten players on the floor. |
 | [wbb_official_seasons](additional/analytics-3.md#wbb_official_seasons) | Women's college official season profiles: games, fouls and FTA per game, pace and home splits. |
 | [wbb_play_styles](additional/analytics-3.md#wbb_play_styles) | Women's college player play-style archetypes: box, shot and lineup-role features (BB-D20). |
 | [wbb_player_game_expected_box](additional/analytics-3.md#wbb_player_game_expected_box) | Women's college points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
-| [wbb_player_on_off](additional/analytics-3.md#wbb_player_on_off) | Women's college player on/off: each player's team with her on the floor and without her. |
-| [wbb_player_season_box_rates](additional/analytics-3.md#wbb_player_season_box_rates) | Women's college per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
-| [wbb_player_shot_zones](additional/analytics-3.md#wbb_player_shot_zones) | Women's college season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
+| [wbb_player_on_off](additional/analytics-4.md#wbb_player_on_off) | Women's college player on/off: each player's team with her on the floor and without her. |
+| [wbb_player_season_box_rates](additional/analytics-4.md#wbb_player_season_box_rates) | Women's college per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
+| [wbb_player_shot_zones](additional/analytics-4.md#wbb_player_shot_zones) | Women's college season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
 | [wbb_player_war](additional/analytics-4.md#wbb_player_war) | Women's college WAR and VORP per player-season, from our box BPM. |
 | [wbb_player_wowy](additional/analytics-4.md#wbb_player_wowy) | Women's college WOWY pairs: a team's season with two teammates together, apart and both off. |
 | [wbb_situational_lineup](additional/analytics-4.md#wbb_situational_lineup) | Women's college five-man unit splits by situation. |
@@ -379,10 +380,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_team_game_four_factors](additional/analytics-4.md#wbb_team_game_four_factors) | Women's college per team and game: the four factors in points against the season's league average. |
 | [wbb_team_game_possessions](additional/analytics-4.md#wbb_team_game_possessions) | Women's college per team and game: the possession counts behind `wbb_team_season_rates`. |
 | [wbb_team_luck](additional/analytics-4.md#wbb_team_luck) | Women's college luck and close-game record: Pythagorean expected wins vs actual, close-game W-L. |
-| [wbb_team_season_flow](additional/analytics-4.md#wbb_team_season_flow) | Women's college game flow per team and season, with ranks, percentiles and `_n`. |
+| [wbb_team_season_flow](additional/analytics-5.md#wbb_team_season_flow) | Women's college game flow per team and season, with ranks, percentiles and `_n`. |
 | [wbb_team_season_rates](additional/analytics-5.md#wbb_team_season_rates) | Women's college season team rates from possessions, with home/away/close/clutch splits. |
 | [wbb_team_shot_zones](additional/analytics-5.md#wbb_team_shot_zones) | Women's college season shot profile by zone per team, for and allowed. |
-| [wbb_team_strength](additional/analytics-5.md#wbb_team_strength) | Women's college team strength: adjusted ratings, SOS, SOV, tempo and the four factors. |
+| [wbb_team_strength](additional/analytics-6.md#wbb_team_strength) | Women's college team strength: adjusted ratings, SOS, SOV, tempo and the four factors. |
 | [wbb_tournament_run_players](additional/analytics-6.md#wbb_tournament_run_players) | Each women's player's run line against the regular season. Delegates to `mbb_tournament_run_players`. |
 | [wbb_tournament_run_teams](additional/analytics-6.md#wbb_tournament_run_teams) | Each women's run's record and box totals. Delegates to `mbb_tournament_run_teams(league="womens")`. |
 | [wbb_tournament_runs](additional/analytics-6.md#wbb_tournament_runs) | Women's tournament games, once per side, keyed to each team's run (NCAA, WNIT, WBIT, conference ...). |

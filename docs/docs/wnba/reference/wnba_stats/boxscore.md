@@ -87,7 +87,7 @@ Box score advanced v2.
 | `oreb_pct` | Float64 | Percentage of available offensive rebounds grabbed while on the floor. |
 | `dreb_pct` | Float64 | Percentage of available defensive rebounds grabbed while on the floor. |
 | `reb_pct` | Float64 | Percentage of all available rebounds grabbed while on the floor. |
-| `e_tm_tov_pct` | Float64 |  |
+| `e_tm_tov_pct` | Float64 | Estimated team turnover percentage, the share of possessions that end in a turnover. Values appear on a 0-100 scale (e.g., 11.765). |
 | `tm_tov_pct` | Float64 | Turnovers committed per 100 possessions. |
 | `efg_pct` | Float64 | Effective field goal percentage: (FGM + 0.5 * FG3M) / FGA. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
@@ -516,7 +516,7 @@ Box score hustle v2.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
-| `statistics` | String |  |
+| `statistics` | String | Team hustle-stat block, present as a column only when the API sends that block as null, so its value is null; a populated block is spread into the per-stat columns (points, contested_shots, deflections, box_outs, ...) instead. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

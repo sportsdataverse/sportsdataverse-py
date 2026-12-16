@@ -92,7 +92,7 @@ Scoreboard v2.
 | `game_date_est` | String | Game date est. |
 | `home_team_wins` | Int64 | Home team's team wins. |
 | `home_team_losses` | Int64 | Home team's team losses. |
-| `series_leader` | String |  |
+| `series_leader` | String | Name of the team leading the series between the two teams, given as a team city (e.g., "Phoenix"). |
 
 **LastMeeting**
 
@@ -162,14 +162,14 @@ Scoreboard v2.
 | `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
 | `team_nickname` | String | Team nickname. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `pts_player_id` | Int64 |  |
-| `pts_player_name` | String |  |
+| `pts_player_id` | Int64 | Player ID of the team's leading scorer in the game. |
+| `pts_player_name` | String | Name of the team's leading scorer in the game. |
 | `pts` | Int64 | Points scored. |
-| `reb_player_id` | Int64 |  |
-| `reb_player_name` | String |  |
+| `reb_player_id` | Int64 | Player ID of the team's leading rebounder in the game. |
+| `reb_player_name` | String | Name of the team's leading rebounder in the game. |
 | `reb` | Int64 | Rebounds per game. |
-| `ast_player_id` | Int64 |  |
-| `ast_player_name` | String |  |
+| `ast_player_id` | Int64 | Player ID of the team's assists leader in the game. |
+| `ast_player_name` | String | Name of the team's assists leader in the game. |
 | `ast` | Int64 | Assists. |
 
 **TicketLinks**

@@ -17,7 +17,12 @@ from typing import TYPE_CHECKING, Literal, overload
 import polars as pl
 
 from sportsdataverse._common.team_luck import GAME_RESULTS_SCHEMA, PYTHAG_EXPONENT, close_game_flags, team_luck
-from sportsdataverse.nba.nba_team_season_rates import _check_args, _league_loaders, nba_possession_rate_rows
+from sportsdataverse.nba.nba_team_season_rates import (
+    _check_args,
+    _league_loaders,
+    _played_games,
+    nba_possession_rate_rows,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -41,9 +46,7 @@ def nba_game_results(schedule: pl.DataFrame, *, season_type: str = "regular-seas
     """
     if schedule.height == 0:
         return pl.DataFrame(schema=GAME_RESULTS_SCHEMA)
-    done = schedule.filter(
-        (pl.col("season_type") == season_type) & pl.col("home_pts").is_not_null() & pl.col("away_pts").is_not_null()
-    )
+    done = _played_games(schedule, season_type)
     sides = (("home", "away"), ("away", "home"))
     return pl.concat(
         [

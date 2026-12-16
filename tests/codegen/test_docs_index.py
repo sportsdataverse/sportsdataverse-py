@@ -395,3 +395,14 @@ def test_an_enum_gets_one_signature_in_the_index_on_every_python(monkeypatch):
     rows = B.Rows()
     B._add_python(rows, "Direction", Direction, "mbb", {}, {}, {})
     assert any("Direction(*values)" in str(r) for r in rows.functions)
+
+
+def test_venue_weather_functions_are_indexed_with_their_columns():
+    """Not exported at the top level, so only the package's own ``__all__`` finds them."""
+    from sportsdataverse import venues
+
+    rows = B.Rows()
+    funcs = B.python_functions({}, {}, {}, rows)
+    assert set(venues.__all__) <= set(funcs)
+    B.python_columns({n: funcs[n] for n in venues.__all__}, {}, {}, rows)
+    assert {row[0] for row in rows.columns} == set(venues.__all__)

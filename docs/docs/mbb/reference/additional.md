@@ -138,7 +138,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_mbb_possessions](additional/stats-ncaa-org-3.md#ncaa_mbb_possessions) | Aggregate bigballR-contract play-by-play into one row per possession. |
 | [ncaa_mbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_mbb_shot_locations) | Scrape MBB shot locations for one or more games (bigballR |
 | [ncaa_mbb_team_stats](additional/stats-ncaa-org-3.md#ncaa_mbb_team_stats) | Aggregate bigballR-contract play-by-play into per-team game stats. |
-| [ncaa_pbp_canonical](additional/stats-ncaa-org-3.md#ncaa_pbp_canonical) | Add the canonical cross-league columns to `ncaa_{mbb,wbb}_pbp` rows. |
+| [ncaa_pbp_canonical](additional/stats-ncaa-org-4.md#ncaa_pbp_canonical) | Add the canonical cross-league columns to `ncaa_{mbb,wbb}_pbp` rows. |
 | [ncaa_pbp_shot_locations](additional/stats-ncaa-org-4.md#ncaa_pbp_shot_locations) | Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release. |
 | [ncaa_possessions_canonical](additional/stats-ncaa-org-4.md#ncaa_possessions_canonical) | Add the NBA possessions release's columns to `ncaa_{mbb,wbb}_possessions` rows. |
 | [normalize_player_key](additional/stats-ncaa-org-4.md#normalize_player_key) | Normalize a player name-code so possessions and rosters agree. |
@@ -146,16 +146,16 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [phase1_shot_event_enrichment](additional/stats-ncaa-org-4.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
 | [playwright_transport](additional/stats-ncaa-org-4.md#playwright_transport) | Build the **suggested** stats.ncaa.org game-detail scraping transport. |
 | [possession_deciles](additional/stats-ncaa-org-4.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
-| [remove_diacritics](additional/stats-ncaa-org-4.md#remove_diacritics) | Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"` |
-| [remove_html_encoding](additional/stats-ncaa-org-4.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
-| [reorder_and_reverse](additional/stats-ncaa-org-4.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
-| [reset_config](additional/stats-ncaa-org-4.md#reset_config) | Reset the active config to its env-var-derived defaults. |
-| [resolve_possessions](additional/stats-ncaa-org-4.md#resolve_possessions) | Attach a `player_id` to each of the ten on-floor slots. |
-| [right_kind_of_shot](additional/stats-ncaa-org-4.md#right_kind_of_shot) | Whether `pbp_event`'s shot type is compatible with `shot`'s |
-| [run_iterative_adjustment_with_hca](additional/stats-ncaa-org-4.md#run_iterative_adjustment_with_hca) | Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`). |
-| [same_school](additional/stats-ncaa-org-4.md#same_school) | Whether two team-name spellings denote the same school. |
-| [season_slice](additional/stats-ncaa-org-4.md#season_slice) | Cut a POOLED fit's players back to ONE season's participants and exposure. |
-| [select_contains](additional/stats-ncaa-org-4.md#select_contains) | JSoup `root.select(sel + ":contains(text)")`: candidates whose full |
+| [remove_diacritics](additional/stats-ncaa-org-5.md#remove_diacritics) | Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"` |
+| [remove_html_encoding](additional/stats-ncaa-org-5.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
+| [reorder_and_reverse](additional/stats-ncaa-org-5.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
+| [reset_config](additional/stats-ncaa-org-5.md#reset_config) | Reset the active config to its env-var-derived defaults. |
+| [resolve_possessions](additional/stats-ncaa-org-5.md#resolve_possessions) | Attach a `player_id` to each of the ten on-floor slots. |
+| [right_kind_of_shot](additional/stats-ncaa-org-5.md#right_kind_of_shot) | Whether `pbp_event`'s shot type is compatible with `shot`'s |
+| [run_iterative_adjustment_with_hca](additional/stats-ncaa-org-5.md#run_iterative_adjustment_with_hca) | Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`). |
+| [same_school](additional/stats-ncaa-org-5.md#same_school) | Whether two team-name spellings denote the same school. |
+| [season_slice](additional/stats-ncaa-org-5.md#season_slice) | Cut a POOLED fit's players back to ONE season's participants and exposure. |
+| [select_contains](additional/stats-ncaa-org-5.md#select_contains) | JSoup `root.select(sel + ":contains(text)")`: candidates whose full |
 | [select_matching](additional/stats-ncaa-org-5.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
 | [select_matching_own](additional/stats-ncaa-org-5.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
 | [shot_js_to_html](additional/stats-ncaa-org-5.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
@@ -181,6 +181,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [has_kenpom_login](additional/kenpom.md#has_kenpom_login) | Whether KenPom credentials are set in the environment. |
 | [kenpom_login](additional/kenpom.md#kenpom_login) | Log into kenpom.com and return the authenticated session. |
+
+## Bart Torvik T-Rank
+
+| Function | Summary |
+|---|---|
+| [torvik_ratings_daily](additional/bart-torvik-t-rank.md#torvik_ratings_daily) | Bart Torvik's men's T-Rank ratings for each day the host archived, or as they stood on one date. |
 
 ## Fox Sports API
 
@@ -271,7 +277,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [Year](additional/models-and-calculators.md#Year) | CBB season, named by the year it ends (`Year`, `Year.scala`). |
 | [adjust_efficiency](additional/models-and-calculators.md#adjust_efficiency) | Iterative opponent-adjusted efficiency -> AdjO / AdjD / AdjEM per team-season. |
 | [adjust_off_rating_stats](additional/models-and-calculators.md#adjust_off_rating_stats) | Apply a missing-possession correction factor to an `ORtgDiagnostics` dict in place. |
-| [adjust_tempo](additional/models-and-calculators.md#adjust_tempo) | Opponent-adjusted tempo (possessions/40) per team-season. |
+| [adjust_tempo](additional/models-and-calculators.md#adjust_tempo) | Opponent-adjusted tempo (possessions per game, overtime not scaled out) per team-season. |
+| [adjustment_ledger](additional/models-and-calculators.md#adjustment_ledger) | Per (game, team): the game's term in the team's season AdjO / AdjD / AdjEM. |
 | [aggregate_player_seasons](additional/models-and-calculators.md#aggregate_player_seasons) | Canonical per-player-season counting frame from the boxscore release. |
 | [apply_weak_priors](additional/models-and-calculators.md#apply_weak_priors) | Build a closure that nudges ridge-regressed RAPM back towards its weak prior. |
 | [as_of_ratings_split](additional/models-and-calculators.md#as_of_ratings_split) | Filter a results frame to games strictly before a cutoff date (leakage boundary). |
@@ -280,8 +287,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [brier_score](additional/models-and-calculators.md#brier_score) | Mean squared error between predicted probabilities and binary outcomes. |
 | [build_d_rtg](additional/models-and-calculators.md#build_d_rtg) | Individual defensive rating (Dean-Oliver DRtg) + diagnostics. |
 | [build_mbb_season_wp](additional/models-and-calculators.md#build_mbb_season_wp) | A season's play-by-play with win-probability columns joined in. |
-| [build_net_points](additional/models-and-calculators.md#build_net_points) | Decompose ORtg/DRtg + RAPM into a Net-Points-like breakdown. |
-| [build_o_rtg](additional/models-and-calculators.md#build_o_rtg) | Individual offensive rating (Dean-Oliver ORtg) + diagnostics. |
+| [build_net_points](additional/models-and-calculators-2.md#build_net_points) | Decompose ORtg/DRtg + RAPM into a Net-Points-like breakdown. |
+| [build_o_rtg](additional/models-and-calculators-2.md#build_o_rtg) | Individual offensive rating (Dean-Oliver ORtg) + diagnostics. |
 | [build_player_context](additional/models-and-calculators-2.md#build_player_context) | Build the context object the RAPM matrix-solve layer consumes. |
 | [build_priors](additional/models-and-calculators-2.md#build_priors) | Build strong/weak per-player RAPM priors for every column. |
 | [build_productivity](additional/models-and-calculators-2.md#build_productivity) | Public port of `RatingUtils.buildProductivity` (`RatingUtils.ts:963-990`). |
@@ -301,23 +308,25 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [in_game_features](additional/models-and-calculators-2.md#in_game_features) | Per-play in-game win-probability features from a `load_mbb_pbp` frame. |
 | [inject_rapm_into_players](additional/models-and-calculators-2.md#inject_rapm_into_players) | Write `pick_ridge_regression`'s RAPM predictions back onto each player. |
 | [kmeans_fit](additional/models-and-calculators-2.md#kmeans_fit) | Seeded Lloyd's KMeans, best-of-`n_init` by inertia. |
+| [laplacian_adj_em](additional/models-and-calculators-2.md#laplacian_adj_em) | AdjEM of every team from the graph-Laplacian form of the fixed point. |
 | [load_artifact](additional/models-and-calculators-2.md#load_artifact) | Read a bundled player-value artifact (`mbb/models/<name>.json`). |
 | [load_preseason_prior](additional/models-and-calculators-2.md#load_preseason_prior) | The preseason prior for `season` from the previous season's released schedule and team box. |
 | [log_loss_score](additional/models-and-calculators-2.md#log_loss_score) | Binary cross-entropy loss between predicted probabilities and outcomes. |
 | [logistic_fit](additional/models-and-calculators-2.md#logistic_fit) | L2-penalized logistic regression via L-BFGS (intercept unpenalized). |
 | [mae](additional/models-and-calculators-2.md#mae) | Mean absolute error between two arrays. |
+| [mbb_adjustment_ledger](additional/models-and-calculators-2.md#mbb_adjustment_ledger) | Load a season's schedule and team box and build its `adjustment_ledger`. |
 | [mbb_box_bpm](additional/models-and-calculators-2.md#mbb_box_bpm) | Per-player-season box Plus/Minus (offense, defense, total). |
 | [mbb_bracket_sim](additional/models-and-calculators-2.md#mbb_bracket_sim) | Single-elimination Monte Carlo over a bracket-ordered field. |
 | [mbb_draft_projection](additional/models-and-calculators-2.md#mbb_draft_projection) | Draft probability, projected pick, and pro tier per player-season. |
 | [mbb_in_game_win_prob](additional/models-and-calculators-2.md#mbb_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
 | [mbb_predict_games](additional/models-and-calculators-2.md#mbb_predict_games) | Vectorized pregame predictions for a schedule of games. |
 | [mbb_pregame_projections](additional/models-and-calculators-2.md#mbb_pregame_projections) | Rated pregame projection for every ESPN game of a college season, as of each game's date. |
-| [mbb_recruiting_projection](additional/models-and-calculators-2.md#mbb_recruiting_projection) | Expected freshman box-BPM per recruit + over/under-performance residual. |
-| [mbb_season_projections](additional/models-and-calculators-2.md#mbb_season_projections) | The daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
-| [mbb_season_sim](additional/models-and-calculators-2.md#mbb_season_sim) | Monte Carlo the remaining schedule: expected wins + title odds. |
-| [mbb_shooter_talent](additional/models-and-calculators-2.md#mbb_shooter_talent) | Per-shooter EB-regressed make% over expected + points over expected. |
-| [mbb_shot_quality](additional/models-and-calculators-2.md#mbb_shot_quality) | Score each shot with `xmake` / `xpoints` from the cell table. |
-| [mbb_shot_quality_model](additional/models-and-calculators-2.md#mbb_shot_quality_model) | Empirical-Bayes `zone x type` make-rate / xPoints table. |
+| [mbb_recruiting_projection](additional/models-and-calculators-3.md#mbb_recruiting_projection) | Expected freshman box-BPM per recruit + over/under-performance residual. |
+| [mbb_season_projections](additional/models-and-calculators-3.md#mbb_season_projections) | The daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
+| [mbb_season_sim](additional/models-and-calculators-3.md#mbb_season_sim) | Monte Carlo the remaining schedule: expected wins + title odds. |
+| [mbb_shooter_talent](additional/models-and-calculators-3.md#mbb_shooter_talent) | Per-shooter EB-regressed make% over expected + points over expected. |
+| [mbb_shot_quality](additional/models-and-calculators-3.md#mbb_shot_quality) | Score each shot with `xmake` / `xpoints` from the cell table. |
+| [mbb_shot_quality_model](additional/models-and-calculators-3.md#mbb_shot_quality_model) | Empirical-Bayes `zone x type` make-rate / xPoints table. |
 | [mbb_team_ratings](additional/models-and-calculators-3.md#mbb_team_ratings) | Opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo) per team-season. |
 | [mbb_transfer_projection](additional/models-and-calculators-3.md#mbb_transfer_projection) | Projected post-transfer box-BPM for each transfer arriving in `seasons`. |
 | [pick_ridge_regression](additional/models-and-calculators-3.md#pick_ridge_regression) | Adaptively pick a ridge-regression lambda and blend in the RAPM priors. |
@@ -421,8 +430,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_impact_rows](additional/analytics-6.md#ncaa_impact_rows) | Map the stats.ncaa.org pbp and possessions onto the game-impact row frame. |
 | [ncaa_lineup_count_rows](additional/analytics-6.md#ncaa_lineup_count_rows) | Map the stats.ncaa.org pbp onto the lineup-seasons count frame. |
 | [ncaa_mbb_lineups](additional/analytics-6.md#ncaa_mbb_lineups) | Aggregate bigballR-contract play-by-play into per-lineup stats. |
-| [ncaa_mbb_on_off](additional/analytics-6.md#ncaa_mbb_on_off) | Team stats for every on/off combination of the given players. |
-| [ncaa_mbb_player_combos](additional/analytics-6.md#ncaa_mbb_player_combos) | Team stats for every n-player combination on the court together. |
+| [ncaa_mbb_on_off](additional/analytics-7.md#ncaa_mbb_on_off) | Team stats for every on/off combination of the given players. |
+| [ncaa_mbb_player_combos](additional/analytics-7.md#ncaa_mbb_player_combos) | Team stats for every n-player combination on the court together. |
 | [ncaa_mbb_player_lineups](additional/analytics-7.md#ncaa_mbb_player_lineups) | Filter a lineups frame by on-court player membership. |
 | [ncaa_possession_rate_rows](additional/analytics-7.md#ncaa_possession_rate_rows) | Map `ncaa_{mbb,wbb}_possessions` rows onto the team-season-rates possession frame. |
 | [ncaa_score_rows](additional/analytics-7.md#ncaa_score_rows) | Map the stats.ncaa.org play-by-play onto the game-flow score rows. |

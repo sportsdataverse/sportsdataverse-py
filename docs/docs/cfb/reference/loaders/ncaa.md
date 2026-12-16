@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — NCAA (stats.ncaa.org)"
 sidebar_label: "NCAA (stats.ncaa.org)"
-sidebar_position: 4
+sidebar_position: 5
 description: "CFB dataset loaders — NCAA (stats.ncaa.org) — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -14,7 +14,7 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | NCAA contest identifier for the game, as a numeric string (e.g., "5336664"). |
 | `drive_number` | Int64 | Sequential drive number within the game (1-indexed). |
 | `play_number` | Int64 | Sequential play number within the game (1-indexed). |
 | `offense` | String | Full name of the offense (team in possession) on the play. |
@@ -29,14 +29,14 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `clock` | String | Game clock display value at the play (`MM:SS`). |
 | `yards_gained` | Int64 | Net yards gained by the offense on the play. |
 | `formation` | String | Offensive formation or personnel grouping reported for the play (e.g. 'Shotgun', 'I-Formation'), when the source narrative names it. |
-| `passer` | String |  |
-| `rusher` | String |  |
-| `receiver` | String |  |
+| `passer` | String | Name of the player who threw the pass on the play, usually in "Last,First" form (e.g., "Rourke,Kurtis"). |
+| `rusher` | String | Name of the ball carrier on a rushing play, usually in "Last,First" form (e.g., "Joseph,Lexington"). |
+| `receiver` | String | Name of the targeted or receiving player on a pass play, usually in "Last,First" form (e.g., "Sarratt,Elijah"). |
 | `kicker` | String | Name of the player who kicked off, punted, or attempted the field goal/PAT on this play. |
 | `punter` | String | Name of the player who punted on this play. |
 | `returner` | String | Name of the player who fielded or returned the kickoff or punt on this play. |
 | `run_direction` | String | Hole or side the ball carrier ran through on a rush play (e.g. 'left end', 'right guard'), when the narrative reports it. |
-| `qb_scramble` | Boolean |  |
+| `qb_scramble` | Boolean | Whether the play was a quarterback scramble; null on plays where it does not apply. |
 | `pass_complete` | Boolean | Whether a pass attempt on this play was completed. |
 | `pass_depth` | String | Depth classification of a pass attempt (e.g. 'short', 'deep'), when the narrative reports it. |
 | `pass_direction` | String | Side of the field the pass was thrown to (e.g. 'left', 'middle', 'right'), when the narrative reports it. |
@@ -49,7 +49,7 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `holder` | String | Name of the holder on a kick try or field goal, from the text's "(H: Last,First, LS: ...)" note. |
 | `long_snapper` | String | Name of the long snapper on a kick try or field goal, from the text's "(H: ..., LS: Last,First)" note. |
 | `kick_yards` | Int64 | Yards traveled on a kickoff. |
-| `return_yards` | Int64 |  |
+| `return_yards` | Int64 | Return yards on a kickoff or punt, parsed from the play text's "return N yards"; null on all other plays (interception and fumble returns are not captured) and on kicks with no return. |
 | `punt_yards` | Int64 | Gross yards traveled on a punt, before any return. |
 | `fg_distance` | Int64 | Distance in yards of a field goal attempt. |
 | `fg_made` | Boolean | TRUE when the field goal attempt was successful. |
@@ -59,14 +59,14 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `is_fumble` | Boolean | Whether a fumble occurred on the play, regardless of which team recovered it. |
 | `is_turnover` | Boolean | `TRUE` if the play was a turnover. |
 | `turnover_type` | String | Kind of turnover on the play, if any (e.g. 'interception', 'fumble lost'); null when no turnover occurred. |
-| `out_of_bounds` | Boolean |  |
+| `out_of_bounds` | Boolean | True when the play text mentions "out of bounds", false otherwise; null on non-play rows (drive starts, period markers, timeouts, coin tosses). |
 | `no_play` | Boolean | Whether the play was negated (e.g. by a penalty on the preceding down) and is excluded from drive/stat totals. |
 | `fair_catch` | Boolean | Whether the returner called a fair catch on a kickoff or punt. |
 | `penalty_flag` | Boolean | TRUE when a penalty was flagged on the play. |
-| `penalty_team` | String |  |
-| `penalty_type` | String |  |
+| `penalty_team` | String | Abbreviation of the penalized team (e.g., "IND"); null when no penalty was recorded. |
+| `penalty_type` | String | Name of the penalty called on the play (e.g., "False Start", "Personal Foul"); null when no penalty occurred. |
 | `penalty_player` | String | Name of the player penalized on the play, when a penalty occurred. |
-| `penalty_yards` | Int64 |  |
+| `penalty_yards` | Int64 | Yards assessed for the penalty on the play; null when no penalty occurred. |
 | `end_yard_line` | String | Yard line at the end of the play. |
 | `play_text` | String | Free-form text description of the play from the CFBD feed. |
 | `espn_game_id` | String |  |
@@ -215,7 +215,7 @@ Release: [ncaa_mfb_drives](https://github.com/sportsdataverse/sportsdataverse-da
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | NCAA contest identifier of the game the drive belongs to, stored as a string (e.g., "5336664"). |
 | `drive_number` | Int64 | Sequential drive number within the game (1-indexed). |
 | `quarter` | Int64 | Quarter in which the drive started (1-4 for regulation, 5+ for overtime periods). |
 | `period` | Int64 | Period (quarter) number. |
@@ -253,7 +253,7 @@ Release: [ncaa_mfb_schedule](https://github.com/sportsdataverse/sportsdataverse-
 | `outcome` | String | Result of the game from the home team's perspective (e.g. 'W', 'L', 'T'). |
 | `team_score` | Int64 | Offense team score at the time of the play. |
 | `opponent_score` | Int64 | Defense / opponent team score at the time of the play. |
-| `contest_id` | String |  |
+| `contest_id` | String | NCAA stats-site contest identifier for the game, stored as a numeric string (e.g., "5361965"); null for a few games. |
 | `attendance` | Int64 | Reported attendance at the game. |
 | `academic_year` | Int32 | Academic year the game was played in (the ENDING year of the fall/spring split, e.g. 2025 for the 2024 fall season) -- distinct from `season`, which is the STARTING year. |
 | `espn_game_id` | String |  |
@@ -281,9 +281,9 @@ Release: [ncaa_mfb_rosters](https://github.com/sportsdataverse/sportsdataverse-d
 | `height` | String | Listed height (inches). |
 | `weight` | Int64 | Listed weight (lbs). |
 | `hometown` | String |  |
-| `high_school` | String |  |
+| `high_school` | String | Name of the high school the player attended, as listed on the NCAA roster (e.g., "Quince Orchard HS"); null when the roster omits it. |
 | `games_played` | Int64 |  |
-| `games_started` | Int64 |  |
+| `games_started` | Int64 | Number of games the player started during the season, as recorded on the NCAA roster (e.g., 12). |
 | `academic_year` | Int32 | Academic year the roster snapshot covers (the ENDING year of the fall/spring split) -- distinct from `season`, which is the STARTING year. |
 | `season` | Int64 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
 
@@ -320,7 +320,7 @@ Release: [ncaa_mfb_team_stats](https://github.com/sportsdataverse/sportsdatavers
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | stats.ncaa.org contest identifier for the game, stored as a numeric string (e.g., "5336664"); it repeats on every row of the game, one row per category, stat and period. |
 | `category` | String | stats.ncaa.org box-score section the stat belongs to (Passing, Rushing, First Downs, Total Offense, Kicking, Punt Returns, Kickoffs and KO Returns, Sacks, Passes Defended); not a CFBD category. |
 | `stat` | String |  |
 | `period` | String | Period (quarter) number. |
@@ -342,12 +342,12 @@ Release: [ncaa_mfb_player_stats](https://github.com/sportsdataverse/sportsdatave
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | NCAA stats contest identifier for the game (e.g., "5336664"). |
 | `team_id` | String | ESPN team id. |
 | `number` | String |  |
 | `name` | String | Position name (e.g. `Quarterback`). |
 | `position` | String | Athlete position. |
-| `rush_attempts` | String |  |
+| `rush_attempts` | String | Rushing attempts (carries) for the game. Populated only on this player-game's 'rushing' category row and null otherwise. |
 | `rush_yds_gained` | String | Total positive rushing yards gained on carries, before subtracting yards lost to tackles for loss. |
 | `rush_yds_lost` | String | Total rushing yards lost to tackles for loss on carries. |
 | `yds_rush` | String | Net rushing yards (rush_yds_gained minus rush_yds_lost). |
@@ -356,8 +356,8 @@ Release: [ncaa_mfb_player_stats](https://github.com/sportsdataverse/sportsdatave
 | `category` | String | CFBD stats category name (e.g. passing, rushing, defensive). |
 | `espn_game_id` | String |  |
 | `pass_attempts` | String | Pass attempts for the game. Populated only on this player-game's 'passing' category row (null on the 'rushing'/'receiving' rows for the same player-game) -- the loader returns one row per player-game-category. |
-| `completions` | String |  |
-| `pass_yards` | String |  |
+| `completions` | String | Pass completions for the game. Populated only on this player-game's 'passing' category row and null otherwise. |
+| `pass_yards` | String | Passing yards for the game. Populated only on this player-game's 'passing' category row and null otherwise. |
 | `interceptions` | String | Passing interceptions. |
 | `pass_tds` | String | Passing touchdowns thrown for the game. Populated only on this player-game's 'passing' category row (null on the 'rushing'/'receiving' rows for the same player-game) -- the loader returns one row per player-game-category. |
 | `pass_eff` | String | Passer efficiency rating for the game, per the NCAA passer-rating formula. |
@@ -365,7 +365,7 @@ Release: [ncaa_mfb_player_stats](https://github.com/sportsdataverse/sportsdatave
 | `pct` | String |  |
 | `long_pass` | String | Longest completed pass of the game. |
 | `rec` | String | Total receptions for the game. |
-| `receiving_yards` | String |  |
+| `receiving_yards` | String | Player's receiving yards in the game, stored as a string (e.g., "18"); populated only on rows whose category is "receiving" and null on the rushing and passing rows. |
 | `yards_per_reception` | String | Receiving yards divided by receptions. |
 | `rec_td` | String | Receiving touchdowns. |
 | `long_rec` | String | Longest reception of the game. |
@@ -404,7 +404,7 @@ Release: [ncaa_mfb_officials](https://github.com/sportsdataverse/sportsdataverse
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | stats.ncaa.org contest (game) identifier for the game the official worked, stored as a numeric string (e.g., "5336664"). |
 | `role` | String |  |
 | `official` | String | Flag indicating that the media item comes from the official league feed rather than an editorial source. |
 | `espn_game_id` | String |  |
@@ -421,12 +421,12 @@ Release: [ncaa_mfb_linescore](https://github.com/sportsdataverse/sportsdataverse
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | NCAA stats contest identifier for the game, stored as a string (e.g., "5336664"). |
 | `team` | String | Team name. |
 | `home_away` | String | `home` or `away`. |
 | `period` | String | Period (quarter) number. |
 | `points` | Int64 | Total points accumulated by the school in the poll's weighted voting. |
-| `final` | Int64 |  |
+| `final` | Int64 | Team's final score for the game, repeated on each period row of that team's linescore. |
 | `game_date` | String | Kickoff date-time (ISO 8601, UTC). |
 | `venue` | String | Venue name. |
 | `attendance` | Int64 | Reported attendance at the game. |

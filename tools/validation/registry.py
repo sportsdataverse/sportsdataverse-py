@@ -318,6 +318,31 @@ DATASETS["nfl_espn_adv_team"] = DatasetSpec(
     expected_constant_columns=("season",),
 )
 
+
+# Game on Paper's basketball splits (the situational box), counted from each league's ESPN pbp
+# and graded against ESPN's team and player box by ``boxscore_parity_bball``. The check reads
+# team_box and player_box from <root>/<league>/; the frame is only the columns the splits read.
+def _bball_pbp(dataset: str, league: str) -> DatasetSpec:
+    from tools.validation.checks.boxscore_parity_bball import pbp_columns
+
+    return DatasetSpec(
+        name=dataset,
+        domain=league,
+        parquet_glob=f"${{SDV_VALIDATION_BBALL_DATA_ROOT}}/{league}/pbp/play_by_play_*.parquet",
+        schema=load_schema(dataset),
+        required_columns=("game_id", "game_play_number"),
+        read_columns=pbp_columns(league),
+    )
+
+
+for _dataset, _league in (
+    ("nba_espn_pbp", "nba"),
+    ("wnba_espn_pbp", "wnba"),
+    ("mbb_espn_pbp", "mbb"),
+    ("wbb_espn_pbp", "wbb"),
+):
+    DATASETS[_dataset] = _bball_pbp(_dataset, _league)
+
 _CFB_SEASON_STAT_CONST = ("season", "division")
 
 DATASETS["cfb_passing"] = DatasetSpec(

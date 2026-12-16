@@ -50,6 +50,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_baseball_team_group_seasons` | [ncaa_baseball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_groups) | — |
 | `load_mlb_team_aliases` | [mlb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_groups) | — |
 | `load_mlb_park_dimensions` | [mlb_parks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks) | — |
+| `load_mlb_depth_charts` | [espn_mlb_depthcharts](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_depthcharts) | — |
+| `load_ncaa_softball_espn_team_crosswalk` | [ncaa_softball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk) | — |
+| `load_ncaa_softball_espn_schools` | [ncaa_softball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk) | — |
 
 ## NCAA (stats.ncaa.org)
 
@@ -68,6 +71,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_baseball_group_seasons](loaders/ncaa.md#load_ncaa_baseball_group_seasons) | Release: ncaa_baseball_groups · asset … |
 | [load_ncaa_baseball_group_aliases](loaders/ncaa.md#load_ncaa_baseball_group_aliases) | Release: ncaa_baseball_groups · asset … |
 | [load_ncaa_baseball_team_group_seasons](loaders/ncaa.md#load_ncaa_baseball_team_group_seasons) | Release: ncaa_baseball_groups · asset … |
+| [load_ncaa_softball_espn_team_crosswalk](loaders/ncaa.md#load_ncaa_softball_espn_team_crosswalk) | Release: ncaa_softball_crosswalk · asset … |
+| [load_ncaa_softball_espn_schools](loaders/ncaa.md#load_ncaa_softball_espn_schools) | Release: ncaa_softball_crosswalk · asset … |
 
 ## Other
 
@@ -97,3 +102,4 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mlb_team_group_seasons](loaders/other.md#load_mlb_team_group_seasons) | Release: mlb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_groups/mlb_team_group_seasons_{season}.parquet` |
 | [load_mlb_team_aliases](loaders/other.md#load_mlb_team_aliases) | Release: mlb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_groups/mlb_team_aliases.parquet` |
 | [load_mlb_park_dimensions](loaders/other.md#load_mlb_park_dimensions) | Release: mlb_parks · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_dimensions.parquet` |
+| [load_mlb_depth_charts](loaders/other.md#load_mlb_depth_charts) | Release: espn_mlb_depthcharts · asset … |

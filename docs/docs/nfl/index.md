@@ -9,14 +9,14 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 125 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
 | [NFL.com Shield API](#nfl-com-shield-api) | `api.nfl.com` | 22 | WEB_DESKTOP bearer token |
 | [NFL Pro](#nfl-pro) | `pro.nfl.com` | 32 | none |
 | [Sleeper fantasy API](#sleeper-fantasy-api) | `api.sleeper.app` | 15 | none |
 | [PFF Developer API](#pff-developer-api) | `api.pff.com` | 68 | API key (SDV_PY_PFF_API_KEY) |
 | [PFF Premium Stats (LEGACY)](#pff-premium-stats-legacy) | `premium.pff.com` | 46 | cookie (legacy) |
 | [nflverse data releases](#nflverse-data-releases) | `github.com` | 48 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 24 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 56 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 187 | — |
 
@@ -24,9 +24,9 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 24 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 84 |
+| [ESPN site API (v2)](reference/site) | 23 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 86 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional/espn) | 7 |
@@ -74,7 +74,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 24 |
+| [sportsdataverse-data releases](reference/loaders) | 56 |
 
 ## Fox Sports API {#fox-sports-api}
 
@@ -120,29 +120,29 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 - [`get_2pt_wp`](reference/additional/models-and-calculators-8#get_2pt_wp)
 - [`get_4th_down_probs`](reference/additional/models-and-calculators-9#get_4th_down_probs)
 - [`get_fg_wp`](reference/additional/models-and-calculators-10#get_fg_wp)
-- [`get_go_wp`](reference/additional/models-and-calculators-10#get_go_wp)
-- [`get_punt_wp`](reference/additional/models-and-calculators-10#get_punt_wp)
-- [`home_team_roof`](reference/additional/models-and-calculators-10#home_team_roof)
-- [`load_nfl_fp_curve`](reference/additional/models-and-calculators-10#load_nfl_fp_curve)
-- [`nfl_adjusted_breakdowns`](reference/additional/models-and-calculators-10#nfl_adjusted_breakdowns)
-- [`nfl_adjusted_epa_ledger`](reference/additional/models-and-calculators-11#nfl_adjusted_epa_ledger)
-- [`nfl_compute_results`](reference/additional/models-and-calculators-11#nfl_compute_results)
-- [`nfl_draft_projection`](reference/additional/models-and-calculators-11#nfl_draft_projection)
-- [`nfl_fantasy_projection`](reference/additional/models-and-calculators-11#nfl_fantasy_projection)
-- [`nfl_kicker_rating`](reference/additional/models-and-calculators-11#nfl_kicker_rating)
-- [`nfl_line_grades`](reference/additional/models-and-calculators-11#nfl_line_grades)
-- [`nfl_player_projection`](reference/additional/models-and-calculators-11#nfl_player_projection)
-- [`nfl_player_war`](reference/additional/models-and-calculators-11#nfl_player_war)
-- [`nfl_ratings`](reference/additional/models-and-calculators-11#nfl_ratings)
-- [`nfl_simulations`](reference/additional/models-and-calculators-11#nfl_simulations)
-- [`nfl_special_teams_phase`](reference/additional/models-and-calculators-11#nfl_special_teams_phase)
-- [`nfl_team_week_profile`](reference/additional/models-and-calculators-11#nfl_team_week_profile)
-- [`nfl_usage_projection`](reference/additional/models-and-calculators-11#nfl_usage_projection)
-- [`opponent_adjusted_ridge`](reference/additional/models-and-calculators-12#opponent_adjusted_ridge)
-- [`pressure_pairs`](reference/additional/models-and-calculators-12#pressure_pairs)
-- [`special_teams_ratings`](reference/additional/models-and-calculators-12#special_teams_ratings)
-- [`team_pressure_rates`](reference/additional/models-and-calculators-12#team_pressure_rates)
-- [`touchback_yardline_expr`](reference/additional/models-and-calculators-12#touchback_yardline_expr)
+- [`get_go_wp`](reference/additional/models-and-calculators-11#get_go_wp)
+- [`get_punt_wp`](reference/additional/models-and-calculators-12#get_punt_wp)
+- [`home_team_roof`](reference/additional/models-and-calculators-12#home_team_roof)
+- [`load_nfl_fp_curve`](reference/additional/models-and-calculators-12#load_nfl_fp_curve)
+- [`nfl_adjusted_breakdowns`](reference/additional/models-and-calculators-12#nfl_adjusted_breakdowns)
+- [`nfl_adjusted_epa_ledger`](reference/additional/models-and-calculators-12#nfl_adjusted_epa_ledger)
+- [`nfl_compute_results`](reference/additional/models-and-calculators-13#nfl_compute_results)
+- [`nfl_draft_projection`](reference/additional/models-and-calculators-13#nfl_draft_projection)
+- [`nfl_fantasy_projection`](reference/additional/models-and-calculators-13#nfl_fantasy_projection)
+- [`nfl_kicker_rating`](reference/additional/models-and-calculators-13#nfl_kicker_rating)
+- [`nfl_line_grades`](reference/additional/models-and-calculators-13#nfl_line_grades)
+- [`nfl_player_projection`](reference/additional/models-and-calculators-13#nfl_player_projection)
+- [`nfl_player_war`](reference/additional/models-and-calculators-13#nfl_player_war)
+- [`nfl_ratings`](reference/additional/models-and-calculators-13#nfl_ratings)
+- [`nfl_simulations`](reference/additional/models-and-calculators-13#nfl_simulations)
+- [`nfl_special_teams_phase`](reference/additional/models-and-calculators-13#nfl_special_teams_phase)
+- [`nfl_team_week_profile`](reference/additional/models-and-calculators-13#nfl_team_week_profile)
+- [`nfl_usage_projection`](reference/additional/models-and-calculators-13#nfl_usage_projection)
+- [`opponent_adjusted_ridge`](reference/additional/models-and-calculators-13#opponent_adjusted_ridge)
+- [`pressure_pairs`](reference/additional/models-and-calculators-13#pressure_pairs)
+- [`special_teams_ratings`](reference/additional/models-and-calculators-13#special_teams_ratings)
+- [`team_pressure_rates`](reference/additional/models-and-calculators-13#team_pressure_rates)
+- [`touchback_yardline_expr`](reference/additional/models-and-calculators-13#touchback_yardline_expr)
 
 ### Analytics {#analytics}
 

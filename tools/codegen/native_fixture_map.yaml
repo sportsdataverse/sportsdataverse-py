@@ -163,6 +163,10 @@ nhl_api_web:
   playoff_series_20232024_a.json: playoff_series
 
 nhl_edge:
+  goalie_edge_save_pctg_top_10.json: goalie_edge_save_pctg_top_10
+  goalie_shot_location_top_10.json: goalie_shot_location_top_10
+  team_shot_location_top_10.json: team_shot_location_top_10
+  skater_shot_location_top_10.json: skater_shot_location_top_10
   team_zone_time_top_10.json: team_zone_time_top_10
   team_skating_distance_top_10.json: team_skating_distance_top_10
   skater_zone_time_top_10.json: skater_zone_time_top_10
@@ -216,6 +220,8 @@ nhl_edge:
 
 
 nhl_records:
+  # /skater-career-scoring-regular-season?limit=5&sort=[points DESC] -> /skater-career-scoring-regular-season (2026-12-15)
+  records_skater_career_stats.json: skater_career_stats
   # /franchise                            -> /franchise
   records_franchise.json: franchises
   # /franchise-team-totals?limit=10       -> /franchise-team-totals
@@ -374,6 +380,8 @@ fox_api:
   scorechip.json: scorechip
   scoreboard.json: scoreboard
 kenpom:
+  # /winprob.php?g=3577&y=2025 (Kansas at Baylor, 2025-02-01; captured 2026-12-15)
+  win_probability.json: win_probability
   conference.json: conference
   team_stats.json: team_stats
   game_attributes.json: game_attributes

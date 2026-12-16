@@ -12,6 +12,7 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse._codegen_runtime import _get, format_nhl_season
+from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.nhl.nhl_api_web_parsers import (
     parse_nhl_web_boxscore,
     parse_nhl_web_club_schedule,
@@ -1671,7 +1672,7 @@ def nhl_where_to_watch(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
+    """Deprecated, removed in 0.4.0; use ``nhl_postal_lookup`` instead. Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
 
     Endpoint: ``GET https://api-web.nhle.com/v1/where-to-watch``
     Example URL: https://api-web.nhle.com/v1/where-to-watch
@@ -1693,7 +1694,16 @@ def nhl_where_to_watch(
         Quick start::
 
             nhl_where_to_watch()
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``nhl_postal_lookup`` instead. api-web.nhle.com answers HTTP 404 for /v1/where-to-watch with and without arguments (2026-11-30, again 2026-12-15, also /v1/where-to-watch/US and /now), and nhl.com no longer calls it. Broadcast rights by area come from the postal lookup; the NHL Network listings from the TV schedule.
     """
+    warn_deprecated(
+        "nhl_where_to_watch",
+        replacement="nhl_postal_lookup",
+        removed_in="0.4.0",
+        extra="api-web.nhle.com answers HTTP 404 for /v1/where-to-watch with and without arguments (2026-11-30, again 2026-12-15, also /v1/where-to-watch/US and /now), and nhl.com no longer calls it. Broadcast rights by area come from the postal lookup; the NHL Network listings from the TV schedule.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
     _params.update(_caller_params)

@@ -2,6 +2,27 @@ api: espn_web_v3
 host: web_v3
 name_pattern: espn_{prefix}_{short}
 endpoints:
+# athlete_bio moved here from Site v2: site.api.espn.com/.../athletes/{id}/bio answers HTTP 404 in
+# nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl, while the same path on site.web.api.espn.com/apis/common/v3
+# answers 200 in all eight (2026-12-15).
+- short: athlete_bio
+  returns_schema: athlete_bio
+  scope: universal
+  summary: >-
+    One athlete's team history and awards: a dict of two frames.
+  path: /{sport}/{league}/athletes/{athlete_id}/bio
+  path_params:
+  - name: athlete_id
+    type: int|str
+    required: true
+  parser: parse_athlete_bio
+  docstring:
+    parsed_doc: a dict of ``polars.DataFrame``s, ``team_history`` and ``awards``
+  example_args:
+    athlete_id: '1966'
+  league_example_args:
+    nfl:
+      athlete_id: '3139477'
 - short: athlete_overview
   returns_schema: athlete_overview
   scope: universal
@@ -39,6 +60,10 @@ endpoints:
       athlete_id: '3139477'
     mlb:
       athlete_id: '39832'
+    nhl:  # live-checked 2026-12-15
+      athlete_id: '3735'
+    cfb:
+      athlete_id: '4427238'
 - short: athlete_gamelog
   returns_schema: athlete_gamelog
   scope: universal

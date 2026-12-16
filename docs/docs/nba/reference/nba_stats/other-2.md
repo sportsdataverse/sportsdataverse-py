@@ -1,11 +1,108 @@
 ---
-title: "NBA — NBA Stats API (stats.nba.com) — Other: infographicfanduelplayer–zonedefenseteamleaders"
-sidebar_label: "Other: infographicfanduelplayer–zonedefenseteamleaders"
+title: "NBA — NBA Stats API (stats.nba.com) — Other: hustlestatsboxscore–zonedefenseteamleaders"
+sidebar_label: "Other: hustlestatsboxscore–zonedefenseteamleaders"
 sidebar_position: 31
-description: "NBA — NBA Stats API (stats.nba.com) — Other: infographicfanduelplayer–zonedefenseteamleaders — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — NBA Stats API (stats.nba.com) — Other: hustlestatsboxscore–zonedefenseteamleaders — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA — NBA Stats API (stats.nba.com) — Other: infographicfanduelplayer–zonedefenseteamleaders
+# NBA — NBA Stats API (stats.nba.com) — Other: hustlestatsboxscore–zonedefenseteamleaders
+
+## nba_stats_hustlestatsboxscore
+
+Hustle stats box score.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/hustlestatsboxscore`
+
+**Valid URL:** [https://stats.nba.com/stats/hustlestatsboxscore?GameID=0022200021](https://stats.nba.com/stats/hustlestatsboxscore?GameID=0022200021)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `GameID` | `game_id` |  |  | `Y` |  |
+
+### Returns {#nba_stats_hustlestatsboxscore-returns}
+
+**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`HustleStatsAvailable`, `PlayerStats`, `TeamStats`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**HustleStatsAvailable**
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `hustle_status` | Int64 | Hustle status. |
+
+**PlayerStats**
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
+| `player_id` | Int64 | Unique player identifier. |
+| `player_name` | String | Player name. |
+| `start_position` | String | Position the player started the game at (F, C, or G); empty for reserves. |
+| `comment` | String | Player status / inactive reason (e.g. 'DNP - Coach's Decision', 'Inactive'). |
+| `minutes` | String | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
+| `pts` | Int64 | Points scored. |
+| `contested_shots` | Float64 | Defensively contested shots. |
+| `contested_shots_2_pt` | Float64 | Opponent two-point attempts contested. |
+| `contested_shots_3_pt` | Float64 | Opponent three-point attempts contested. |
+| `deflections` | Float64 | Defensive deflections. |
+| `charges_drawn` | Float64 | Charges drawn. |
+| `screen_assists` | Float64 | Screen assists (resulting in a basket). |
+| `screen_ast_pts` | Float64 | Points teammates scored directly off the row's screen assists. |
+| `off_loose_balls_recovered` | Float64 | Loose balls recovered while on offense. |
+| `def_loose_balls_recovered` | Float64 | Loose balls recovered while on defense. |
+| `loose_balls_recovered` | Float64 | Total loose balls recovered. |
+| `off_boxouts` | Float64 | Box-outs recorded on the offensive glass. |
+| `def_boxouts` | Float64 | Box-outs recorded on the defensive glass. |
+| `box_out_player_team_rebs` | Float64 | Team rebounds secured following the row's box-outs. |
+| `box_out_player_rebs` | Float64 | Rebounds the player secured directly off their own box-outs. |
+| `box_outs` | Float64 | Box-outs executed. |
+
+**TeamStats**
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
+| `minutes` | String | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
+| `pts` | Int64 | Points scored. |
+| `contested_shots` | Float64 | Defensively contested shots. |
+| `contested_shots_2_pt` | Float64 | Opponent two-point attempts contested. |
+| `contested_shots_3_pt` | Float64 | Opponent three-point attempts contested. |
+| `deflections` | Float64 | Defensive deflections. |
+| `charges_drawn` | Float64 | Charges drawn. |
+| `screen_assists` | Float64 | Screen assists (resulting in a basket). |
+| `screen_ast_pts` | Float64 | Points teammates scored directly off the row's screen assists. |
+| `off_loose_balls_recovered` | Float64 | Loose balls recovered while on offense. |
+| `def_loose_balls_recovered` | Float64 | Loose balls recovered while on defense. |
+| `loose_balls_recovered` | Float64 | Total loose balls recovered. |
+| `off_boxouts` | Float64 | Box-outs recorded on the offensive glass. |
+| `def_boxouts` | Float64 | Box-outs recorded on the defensive glass. |
+| `box_out_player_team_rebs` | Float64 | Team rebounds secured following the row's box-outs. |
+| `box_out_player_rebs` | Float64 | Rebounds the player secured directly off their own box-outs. |
+| `box_outs` | Float64 | Box-outs executed. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nba_stats_hustlestatsboxscore-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nba_stats_hustlestatsboxscore-example}
+
+```python
+nba_stats_hustlestatsboxscore()
+```
 
 ## nba_stats_infographicfanduelplayer
 
@@ -371,34 +468,34 @@ Playoff picture.
 | col_name | type | description |
 |---|---|---|
 | `conference` | String | Conference name. |
-| `high_seed_rank` | Int64 |  |
-| `high_seed_team` | String |  |
-| `high_seed_team_id` | Int64 |  |
-| `low_seed_rank` | Int64 |  |
-| `low_seed_team` | String |  |
-| `low_seed_team_id` | Int64 |  |
-| `high_seed_series_w` | Int64 |  |
-| `high_seed_series_l` | Int64 |  |
-| `high_seed_series_remaining_g` | Int64 |  |
-| `high_seed_series_remaining_home_g` | Int64 |  |
-| `high_seed_series_remaining_away_g` | Int64 |  |
+| `high_seed_rank` | Int64 | Conference seed of the higher-seeded team in the playoff matchup (e.g., 1). |
+| `high_seed_team` | String | City or location name of the higher-seeded team in the matchup (e.g., "Boston"). |
+| `high_seed_team_id` | Int64 | NBA Stats team id of the higher-seeded team in the matchup (e.g., 1610612738). |
+| `low_seed_rank` | Int64 | Conference seed of the lower-seeded team in the playoff matchup (e.g., 8). |
+| `low_seed_team` | String | City or location name of the lower-seeded team in the matchup (e.g., "Miami"). |
+| `low_seed_team_id` | Int64 | NBA Stats team id of the lower-seeded team in the matchup (e.g., 1610612748). |
+| `high_seed_series_w` | Int64 | Games the higher-seeded team has won in the series against the lower seed. |
+| `high_seed_series_l` | Int64 | Games the higher-seeded team has lost in the series against the lower seed. |
+| `high_seed_series_remaining_g` | Int64 | Number of games still to be played between the two teams in the matchup. |
+| `high_seed_series_remaining_home_g` | Int64 | Remaining games in the matchup that the higher-seeded team plays at home. |
+| `high_seed_series_remaining_away_g` | Int64 | Remaining games in the matchup that the higher-seeded team plays on the road. |
 
 **WestConfPlayoffPicture**
 
 | col_name | type | description |
 |---|---|---|
 | `conference` | String | Conference name. |
-| `high_seed_rank` | Int64 |  |
-| `high_seed_team` | String |  |
-| `high_seed_team_id` | Int64 |  |
-| `low_seed_rank` | Int64 |  |
-| `low_seed_team` | String |  |
-| `low_seed_team_id` | Int64 |  |
-| `high_seed_series_w` | Int64 |  |
-| `high_seed_series_l` | Int64 |  |
-| `high_seed_series_remaining_g` | Int64 |  |
-| `high_seed_series_remaining_home_g` | Int64 |  |
-| `high_seed_series_remaining_away_g` | Int64 |  |
+| `high_seed_rank` | Int64 | Conference seed of the higher-seeded team in the playoff matchup (e.g., 1). |
+| `high_seed_team` | String | City or location name of the higher-seeded team in the matchup (e.g., "Boston"). |
+| `high_seed_team_id` | Int64 | NBA Stats team id of the higher-seeded team in the matchup (e.g., 1610612738). |
+| `low_seed_rank` | Int64 | Conference seed of the lower-seeded team in the playoff matchup (e.g., 8). |
+| `low_seed_team` | String | City or location name of the lower-seeded team in the matchup (e.g., "Miami"). |
+| `low_seed_team_id` | Int64 | NBA Stats team id of the lower-seeded team in the matchup (e.g., 1610612748). |
+| `high_seed_series_w` | Int64 | Games the higher-seeded team has won in the series against the lower seed. |
+| `high_seed_series_l` | Int64 | Games the higher-seeded team has lost in the series against the lower seed. |
+| `high_seed_series_remaining_g` | Int64 | Number of games still to be played between the two teams in the matchup. |
+| `high_seed_series_remaining_home_g` | Int64 | Remaining games in the matchup that the higher-seeded team plays at home. |
+| `high_seed_series_remaining_away_g` | Int64 | Remaining games in the matchup that the higher-seeded team plays on the road. |
 
 **EastConfStandings**
 

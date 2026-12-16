@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Other"
 sidebar_label: "Other"
-sidebar_position: 6
+sidebar_position: 7
 description: "NBA dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -107,11 +107,11 @@ type_abbreviation and type_id differ from the release for the regular-season exh
 | `time_valid` | Boolean | Time valid. |
 | `neutral_site` | Boolean | Neutral site. |
 | `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean |  |
+| `play_by_play_available` | Boolean | ESPN's flag for whether play-by-play data is available for the game. |
 | `recent` | Boolean | Recent. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
 | `broadcast` | String | Broadcast information string. |
-| `highlights` | String |  |
+| `highlights` | String | Stringified list of ESPN highlight-video entries for the game (each with ad bundle, title, links and similar metadata); "[]" when the game has no highlights. |
 | `notes_type` | String | Notes type. |
 | `notes_headline` | String | Notes headline. |
 | `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
@@ -171,7 +171,7 @@ type_abbreviation and type_id differ from the release for the regular-season exh
 | `venue_address_state` | String | Venue address state / region. |
 | `status_type_alt_detail` | String | Status type alt detail. |
 | `game_json` | Boolean |  |
-| `game_json_url` | String |  |
+| `game_json_url` | String | URL of the game's processed JSON file in the sportsdataverse hoopR-nba raw data repository on GitHub. |
 | `game_date_time` | Datetime(time_unit='us', time_zone='America/New_York') | Game start date/time (ISO 8601). |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `PBP` | Boolean |  |
@@ -201,8 +201,8 @@ Release: [espn_nba_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `athlete_guid` | String | ESPN athlete GUID. |
 | `athlete_display_name` | String | Athlete display name (full). |
 | `athlete_short_name` | String | Athlete short display name. |
-| `athlete_first_name` | String |  |
-| `athlete_last_name` | String |  |
+| `athlete_first_name` | String | Player's given (first) name as listed on the game roster. It can be null, and in the 2002 season release it is null on every row. |
+| `athlete_last_name` | String | Player's family (last) name as listed on the game roster. It can be null, and in the 2002 season release it is null on every row. |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `athlete_position` | String | Athlete position. |
 | `athlete_headshot` | String | URL of the player's headshot image. |
@@ -276,8 +276,8 @@ Release: [espn_nba_standings](https://github.com/sportsdataverse/sportsdataverse
 |---|---|---|
 | `season` | Int32 | Season year. |
 | `group_id` | String | ESPN group id. |
-| `group_name` | String |  |
-| `group_abbreviation` | String |  |
+| `group_name` | String | Full name of the standings grouping (conference) the team sits in (e.g., "Eastern Conference"). |
+| `group_abbreviation` | String | ESPN's abbreviated label for the standings grouping the team sits in (e.g., "East"). |
 | `group_short_name` | String | ESPN's short name for the standings grouping the team sits in, read from the group node's shortName; the NBA standings payload supplies only the group name and abbreviation, so this is null throughout. |
 | `team_id` | Int32 | Unique team identifier. |
 | `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
@@ -292,7 +292,7 @@ Release: [espn_nba_standings](https://github.com/sportsdataverse/sportsdataverse
 | `team_logo` | String | Team logo image URL. |
 | `stat_name` | String | Stat key. |
 | `stat_display_name` | String | Stat display name. |
-| `stat_short_display_name` | String |  |
+| `stat_short_display_name` | String | Compact display label for the standings statistic on this row (e.g., "OPP PPG", "CLINCH"). |
 | `stat_description` | String | ESPN's prose gloss for the standings statistic on this row; for the clincher stat it is not a fixed label but the team's actual status text, such as Clinched Playoff Berth or Eliminated From Playoff. |
 | `stat_abbreviation` | String | ESPN's short code for the standings statistic, such as PCT, GB or OPP PPG; it is null for the four record-style splits (Home, Road, vs. Conf., vs. Div.), which ship no abbreviation. |
 | `stat_type` | String | Stat type code (e.g. "win", "loss"). |
@@ -320,13 +320,13 @@ Release: [espn_nba_draft](https://github.com/sportsdataverse/sportsdataverse-dat
 | `athlete_id` | Int32 | Unique athlete identifier (ESPN). |
 | `athlete_uid` | String | ESPN athlete UID (universal identifier). |
 | `athlete_guid` | String | ESPN athlete GUID. |
-| `athlete_first_name` | String |  |
-| `athlete_last_name` | String |  |
-| `athlete_full_name` | String |  |
+| `athlete_first_name` | String | First name of the drafted player (e.g., "Cooper"). |
+| `athlete_last_name` | String | Last name of the drafted player (e.g., "Flagg"). |
+| `athlete_full_name` | String | Full name of the drafted player, first and last name joined (e.g., "Cooper Flagg"). |
 | `athlete_display_name` | String | Athlete display name (full). |
 | `athlete_short_name` | String | Athlete short display name. |
-| `athlete_height` | String |  |
-| `athlete_weight` | String |  |
+| `athlete_height` | String | Listed height of the drafted player as a feet-and-inches display string (e.g., "6' 8\""). |
+| `athlete_weight` | String | Listed weight of the drafted player as a display string in pounds (e.g., "221 lbs"). |
 | `athlete_position_abbreviation` | String | Athlete position abbreviation (G / F / C). |
 | `athlete_position_name` | String | Athlete position ('Guard', 'Forward', 'Center'). |
 | `athlete_headshot_href` | String | Athlete headshot image URL. |
@@ -427,7 +427,7 @@ ESPN team depth charts, snapshotted daily: one row per (as_of_date, team, positi
 | `athlete_id` | Int64 | ESPN athlete id of the listed player. |
 | `athlete_display_name` | String | Player's full name as ESPN displays it. |
 | `athlete_short_name` | String | Player's abbreviated name as ESPN displays it (e.g. 'O. Okongwu'). |
-| `espn_timestamp` | String | ESPN's last-updated time of the team's depth chart at the snapshot, ISO 8601 UTC text. |
+| `espn_timestamp` | String | ESPN's payload timestamp at capture, ISO 8601 UTC text; the time ESPN served the chart, not when the chart was last edited. |
 
 ```python
 load_nba_depth_charts(seasons=2027)

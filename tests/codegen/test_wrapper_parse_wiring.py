@@ -53,24 +53,48 @@ _PER_LEAGUE = {
     "parse_rankings": "rankings",
     "parse_athlete_stats": "athlete_stats",
 }
+# Endpoints served their OWN capture whatever parser they declare (ACC-0336): ``parse_items`` reads these payloads
+# to no rows, so routing one back to it fails the rows > 0 check below instead of matching the parser it names.
+_ENDPOINT = {
+    "statistics_league": "statistics_league_nfl",
+    "draft": "draft_nba",
+    "team_depthcharts": "team_depthcharts_nfl",
+    "leaders_core": "leaders_core_nba",
+    "event_competitor_leaders": "event_competitor_leaders_nba",
+    "event_play_personnel": "event_play_personnel_nhl",
+    # the dead-route re-probe (2026-12-15): each fixed route replays its own capture
+    "event_competitor_record": "event_competitor_record_nba",
+    "event_propbets": "event_propbets_nfl",
+    "event_leaders": "event_leaders_nfl",
+    "athlete_awards": "athlete_awards_nba",
+    "coach_season": "coach_season_nba",
+}
 # One recorded capture per parser, for every league without its own recording.
 _DEFAULT = {
+    "parse_athlete_bio": "athlete_bio_nba",
     "parse_athlete_career_stats": "athlete_career_stats_nba",
     "parse_athlete_eventlog": "athlete_eventlog_nba",
     "parse_athlete_gamelog": "athlete_gamelog_nba",
     "parse_athlete_overview": "athlete_overview_nba",
     "parse_athlete_splits": "athlete_splits_nba",
     "parse_athlete_stats": "athlete_stats_nba",
+    "parse_athlete_vs_athlete": "athlete_vs_athlete_mlb",
     "parse_coaches": "season_coaches_nba",
     "parse_core_leaders": "season_type_leaders_nba",
     "parse_draft": "season_draft_nba",
+    "parse_draft_rounds": "season_draft_rounds_nba",
     "parse_event_competitor_linescores": "event_competitor_linescores_nba",
     "parse_event_competitor_roster": "event_competitor_roster_nba",
     "parse_event_competitor_statistics": "event_competitor_statistics_nba",
     "parse_event_plays": "event_plays_nba",
+    "parse_event_play_personnel": "event_play_personnel_nhl",
+    "parse_site_draft": "draft_nba",
+    "parse_statistics_league": "statistics_league_nfl",
+    "parse_team_depthcharts": "team_depthcharts_nfl",
     "parse_fpi": "fpi_nba",
     "parse_groups": "conferences_nba",
     "parse_items": "seasons_nba",
+    "parse_league_calendar": "league_calendar_nba",
     "parse_single_entity": "team_core_nba",
     "parse_transactions": "transactions_nba",
     "parse_weekly_powerindex": "season_week_powerindex_nfl",
@@ -78,6 +102,7 @@ _DEFAULT = {
     "parse_leaders": "leaders_nba",
     "parse_news": "news_nba",
     "parse_rankings": "rankings_cfb",
+    "parse_season_qbr": "season_qbr_nfl",
     "parse_scoreboard": "scoreboard_nba",
     "parse_standings": "standings_nba",
     "parse_summary": "summary_nba",
@@ -173,7 +198,8 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
         parser = _parser_home(v.parser, lg.sport)
         # the generator's value, not the wrapper's: checked on an empty payload below
         documented = {"documented_table": v.documented_table} if v.documented_table else {}
-        for stem in _stems(v.parser, prefix):  # a league's recording can hold no rows (NCAA injuries)
+        stems = [_ENDPOINT[v.short]] if v.short in _ENDPOINT else _stems(v.parser, prefix)
+        for stem in stems:  # a league's recording can hold no rows (NCAA injuries)
             key = (v.parser, stem, documented.get("documented_table"))
             if key not in expected:
                 expected[key] = parser(json.loads(_capture(stem)), **documented)
@@ -201,5 +227,5 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
 def test_every_wrapper_parser_has_a_recorded_capture():
     used = {v.parser for lg in _CFG.leagues for v in generate._espn_league_views(lg, _apis(), _CFG.hosts) if v.parser}
     assert used <= set(_DEFAULT), f"add a recorded capture to _DEFAULT for {sorted(used - set(_DEFAULT))}"
-    missing = [stem for stem in _DEFAULT.values() if not (_FX / f"{stem}.json").exists()]
+    missing = [stem for stem in [*_DEFAULT.values(), *_ENDPOINT.values()] if not (_FX / f"{stem}.json").exists()]
     assert not missing, missing

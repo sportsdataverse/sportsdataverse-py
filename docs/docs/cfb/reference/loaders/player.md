@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Player"
 sidebar_label: "Player"
-sidebar_position: 7
+sidebar_position: 8
 description: "CFB dataset loaders — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -101,7 +101,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `yardsPerRushAttempt` | String | Yards gained per rushing attempt. |
 | `rushingTouchdowns` | String | Rushing touchdowns. |
 | `longRushing` | String | Longest rush of the game, in yards. |
-| `receptions` | String |  |
+| `receptions` | String | Passes the player caught in the game (ESPN box score), stored as a numeric string (e.g., "4"); null on rows from non-receiving stat categories. |
 | `receivingYards` | String | Receiving yards gained. |
 | `yardsPerReception` | String | Yards gained per reception. |
 | `receivingTouchdowns` | String | Receiving touchdowns. |

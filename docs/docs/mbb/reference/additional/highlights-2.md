@@ -194,10 +194,10 @@ One row per player -- see `parse_ncaa_bb_team_roster` for the column contract.
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `height` | String | Player height (string e.g. '6-2' or inches). |
 | `hometown` | String | Player hometown. |
-| `high_school` | String |  |
+| `high_school` | String | High school the player attended, as listed in the High School column of the stats.ncaa.org roster page (whitespace-collapsed cell text). |
 | `player` | String | Player name. |
-| `clean_name` | String |  |
-| `ht_inches` | Int64 |  |
+| `clean_name` | String | Raw player display name copied unchanged from the roster's Name column, kept alongside the normalized FIRST.LAST player key. |
+| `ht_inches` | Int64 | Player height converted to total inches, derived from the roster's height text. |
 | `player_id` | String | Unique player identifier. |
 
 **Raises**

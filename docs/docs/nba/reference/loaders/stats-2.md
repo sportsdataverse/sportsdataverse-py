@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Stats: player–team"
-sidebar_label: "Stats: player–team"
+title: "NBA dataset loaders — Stats: player–dunk"
+sidebar_label: "Stats: player–dunk"
 sidebar_position: 4
-description: "NBA dataset loaders — Stats: player–team — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Stats: player–dunk — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Stats: player–team
+# NBA dataset loaders — Stats: player–dunk
 
 ## load_nba_stats_player_season_stats
 
@@ -714,4 +714,78 @@ Release: [nba_stats_team_season_stats](https://github.com/sportsdataverse/sports
 
 ```python
 load_nba_stats_team_season_stats(seasons=2025)
+```
+
+## load_nba_stats_dunk_scores
+
+Release: [nba_stats_dunk_scores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_dunk_scores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_dunk_scores/dunk_scores_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per dunk that stats.nba.com's dunkscoreleaders endpoint (nba.com Inside the Game) lists, every dunk rather than a leaderboard, built by hoopR-nba-stats-data stage 26 with columns renamed to snake_case. Assets exist for END years 2025-2027, so seasons 2024-2026 (2024-25 through 2026-27); nba.com serves no earlier season, and a season with no asset is skipped. event_num is not a unique key: in 2026-27, 21 (game_id, event_num) pairs carry two different dunks by the same player, and one dunk appears twice as identical rows. Ids are returned as published (no casts).
+:::
+
+### Returns {#load_nba_stats_dunk_scores-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is the START year, so seasons=2026 returns season 2027 (Int64). |
+| `season_type` | String | Season type of the capture as the raw store's slug: regular-season or playoffs (playin / ist if ever captured); the 2026-27 asset holds regular-season rows only so far. |
+| `game_id` | String | stats.nba.com game id as the zero-padded 10-character String ("0022600001"); its third character is the season type (2 = regular season). |
+| `game_date` | Date | Game date (calendar date, US Eastern), parsed from nba.com's M/D/YYYY string to a Date. |
+| `matchup` | String | Game matchup as "AWAY @ HOME" ("ORL @ CLE"), the same string on both teams' dunks; one 2026-27 game (0022600189) reads "DEN vs. IND" instead. |
+| `period` | Int64 | Period of the dunk (1-4; 5 and up are overtimes). |
+| `game_clock_time` | String | Game clock (time left in the period) at the dunk: "M:SS", or "SS.s" inside the last minute ("30.4"). |
+| `event_num` | Int64 | stats.nba.com play-by-play event number of the dunk within the game. Not unique: 21 (game_id, event_num) pairs in 2026-27 carry two different dunks by the same player. |
+| `player_id` | Int64 | stats.nba.com person id of the dunker (Int64); joins player_id / person_id in the other nba_stats_* loaders. |
+| `player_name` | String | Dunker's display name ("P.J. Washington"); first_name + " " + last_name on every 2026-27 row. |
+| `first_name` | String | Dunker's first name as nba.com ships it. |
+| `last_name` | String | Dunker's last name as nba.com ships it. |
+| `team_id` | Int64 | stats.nba.com team id of the dunker's team (Int64, e.g. 1610612737 = Atlanta Hawks). |
+| `team_name` | String | Nickname of the dunker's team ("Hawks"). |
+| `team_city` | String | City or region of the dunker's team ("Atlanta", "LA"). |
+| `team_abbreviation` | String | Three-letter abbreviation of the dunker's team ("ATL"). |
+| `dunk_score` | Float64 | nba.com's dunk score (unpublished formula), built from the jump, power, style and defensive-contest subscores; not capped at 100 (11.9-120.1 in 2026-27). |
+| `jump_subscore` | Float64 | Jump component of dunk_score, on nba.com's 0-100 scale (4.8-92.7 in 2026-27). |
+| `power_subscore` | Float64 | Power component of dunk_score, on nba.com's 0-100 scale (4.4-99.9 in 2026-27). |
+| `style_subscore` | Float64 | Style component of dunk_score, on nba.com's 0-100 scale (20.3-94.4 in 2026-27). |
+| `defensive_contest_subscore` | Float64 | Defensive-contest component of dunk_score, 0-100; 0 on 1,404 of 3,226 2026-27 dunks (no contest). |
+| `max_ball_height` | Float64 | nba.com's maxBallHeight, passed through: highest point the ball reached on the dunk; unit not published (10.3-11.9 in 2026-27, consistent with feet above a 10-ft rim). |
+| `ball_speed_through_rim` | Float64 | nba.com's ballSpeedThroughRim, passed through: speed of the ball through the rim; unit not published (2.4-39.3 in 2026-27). |
+| `player_vertical` | Float64 | nba.com's playerVertical, passed through: the dunker's vertical leap; unit not published (9.5-41.5 in 2026-27, consistent with inches). |
+| `hang_time` | Float64 | nba.com's hangTime, passed through: time the dunker was in the air (0.18-0.70 in 2026-27, consistent with seconds). |
+| `takeoff_distance` | Float64 | nba.com's takeoffDistance, passed through: the dunker's distance from the basket at takeoff; unit not published (0.3-10.4 in 2026-27, consistent with feet). |
+| `reverse_dunk` | Boolean | True when nba.com flags the dunk as a reverse (33 of 3,226 in 2026-27). |
+| `dunk360` | Boolean | True when nba.com flags a 360 dunk; false on every 2026-27 row. |
+| `through_the_legs` | Boolean | True when nba.com flags a through-the-legs dunk; false on every 2026-27 row. |
+| `alley_oop` | Boolean | True when the dunk finished an alley-oop pass; passer_id is set on exactly these rows. |
+| `tip_in` | Boolean | True when the dunk put back a missed shot; shooter_id is set on exactly these rows. |
+| `self_oop` | Boolean | True when the dunker threw the lob to himself; false on every 2026-27 row. |
+| `player_rotation` | Float64 | nba.com's playerRotation, passed through: the dunker's body rotation in the air, in degrees per sdv-py's dunkscoreleaders docs (1.1-169.2 in 2026-27). |
+| `player_lateral_speed` | Float64 | nba.com's playerLateralSpeed, passed through: the dunker's sideways speed; unit not published (0.09-11.4 in 2026-27). |
+| `ball_distance_traveled` | Float64 | nba.com's ballDistanceTraveled, passed through: distance the ball moved during the dunk motion; unit not published (0-6.7 in 2026-27). |
+| `ball_reach_back` | Float64 | nba.com's ballReachBack, passed through: how far the dunker drew the ball back; unit not published (0-2.8; 0 on 2,320 of 3,226 2026-27 dunks). |
+| `total_ball_acceleration` | Float64 | nba.com's totalBallAcceleration, passed through: the ball's acceleration through the dunk; unit not published (0-2.3 in 2026-27). |
+| `dunking_hand` | String | Hand that dunked: left, right or both. |
+| `jumping_foot` | String | Takeoff foot: left, right or both. |
+| `pass_length` | Float64 | nba.com's passLength, passed through: length of the alley-oop pass (0-55.5 in 2026-27, consistent with feet); 0 on every dunk without a passer. |
+| `catching_hand` | String | Hand that caught the pass or tip: left, right or both on alley-oop and tip-in dunks; an empty string on every other dunk. |
+| `catch_distance` | Float64 | nba.com's catchDistance, passed through: the dunker's distance at the catch (0-6.2 in 2026-27, consistent with feet); 0 unless alley_oop or tip_in. |
+| `lateral_catch_distance` | Float64 | nba.com's lateralCatchDistance, passed through: the sideways part of catch_distance (never larger than it); 0 unless alley_oop or tip_in. |
+| `passer_id` | Int64 | stats.nba.com person id of the alley-oop passer (Int64); null on every other dunk (nba.com's 0 is published as null). |
+| `passer_name` | String | Alley-oop passer's display name; null when passer_id is null. |
+| `passer_first_name` | String | Alley-oop passer's first name; null when passer_id is null. |
+| `passer_last_name` | String | Alley-oop passer's last name; null when passer_id is null. |
+| `pass_release_point` | String | Where the alley-oop pass left the passer's hand, as one "x,y,z" string ("354.306,-119.176,100.444"); unit not published; an empty string (not null) when there is no passer. |
+| `shooter_id` | Int64 | stats.nba.com person id of the player whose missed shot the dunk tipped in (Int64); null unless tip_in (nba.com's 0 is published as null). |
+| `shooter_name` | String | Display name of the player whose miss was tipped in; null when shooter_id is null. |
+| `shooter_first_name` | String | First name of the player whose miss was tipped in; null when shooter_id is null. |
+| `shooter_last_name` | String | Last name of the player whose miss was tipped in; null when shooter_id is null. |
+| `shot_release_point` | String | Where the tipped shot left the shooter's hand, as one "x,y,z" string; unit not published; an empty string (not null) unless tip_in. |
+| `shot_length` | Float64 | nba.com's shotLength, passed through: distance of the missed shot that was tipped in (up to 30.8 in 2026-27, consistent with feet); 0 unless tip_in. |
+| `defensive_contest_level` | Float64 | nba.com's defensiveContestLevel, passed through: how hard the dunk was contested (0-91.6 in 2026-27); it tracks defensive_contest_subscore closely (correlation 0.995). |
+| `possible_attempted_charge` | Boolean | True when nba.com flags that a defender may have tried to draw a charge (2 of 3,226 in 2026-27). |
+| `video_available` | Boolean | True when nba.com has a video clip of the dunk (3,218 of 3,226 in 2026-27). |
+
+```python
+load_nba_stats_dunk_scores(seasons=2026)
 ```

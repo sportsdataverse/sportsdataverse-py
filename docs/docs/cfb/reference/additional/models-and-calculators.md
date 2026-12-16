@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Models and calculators: add_era–calculate_xpass"
-sidebar_label: "Models and calculators: add_era–calculate_xpass"
+title: "College football — additional Python functions — Models and calculators: add_era–calculate_wpa"
+sidebar_label: "Models and calculators: add_era–calculate_wpa"
 sidebar_position: 8
-description: "College football — additional Python functions — Models and calculators: add_era–calculate_xpass — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: add_era–calculate_wpa — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: add_era–calculate_xpass
+# College football — additional Python functions — Models and calculators: add_era–calculate_wpa
 
 ### add_era_columns {#add_era_columns}
 
@@ -51,7 +51,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...", Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is declined or offsetting; null when no penalty or above 25 yards (50 before 2014). Releases built before 2026-12 carry the play text's own sign instead (always positive before 2014). |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |
@@ -368,7 +368,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
 | `punt_team` | Int64 | Team id punting the ball (the kicking team). |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
-| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
+| `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
@@ -475,7 +475,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `cp_game_state` | Float64 | Completion probability from the 8-feature game-state booster, scored on every pass play regardless of which model produced cp. On one scale across seasons, so use it (not cp) for anything summed or averaged; null on non-pass plays. |
 | `cp_model` | String | Which completion-probability booster scored cp on the play: "air_yards" (the 11-feature model, used where ESPN's play text gives a catch/target spot -- essentially 2025 onward) or "game_state" (the 8-feature model used everywhere else). The two are not on one scale, so group any cpoe aggregate by this column; null on non-pass plays. |
 | `cpoe` | Float64 |  |
-| `era` | Int64 |  |
+| `era` | Int64 | Ordinal rule-era bucket from 0 to 3, derived from the row's season using the cut points published in the consuming model's card. Seasons up to the first cut are 0, up to the second cut are 1, up to the third cut are 2, and later seasons are 3. |
 | `xpass` | Float64 |  |
 | `pass_oe` | Float64 |  |
 | `drive_start` | Float64 | Yard line at which the drive began. |
@@ -949,40 +949,4 @@ Recomputes `wp` when it is absent. Requires `wp_end` for the same reason
 ```python
 from sportsdataverse.cfb import calculate_wpa
 calculate_wpa(pbp)
-```
-
-### calculate_xpass {#calculate_xpass}
-
-`calculate_xpass(df, *, season=None, return_as_pandas=False)`
-
-Expected pass probability for each row.
-
-Mirrors the shape of `sportsdataverse.nfl`'s calculators. Rows may come
-from a play-by-play frame or be typed by hand to ask a hypothetical; only
-the model card's declared columns are required, and extra columns pass
-through untouched.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `df` |  |  | Frame carrying `down`, `distance`, `yards_to_goal`, `pos_score_diff`, `TimeSecsRem`, `period`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`df` with an `xpass` column (probability the play is a pass) appended. Input columns are preserved, so chaining two calculators is lossless.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | When a declared feature is missing; the message names each absent column and the model that wanted it. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import calculate_xpass
-calculate_xpass(df, season=2024)
 ```

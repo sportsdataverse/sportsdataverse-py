@@ -356,104 +356,104 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 |---|---|---|
 | `team` | String | Team name. |
 | `team_abbreviation` | String | Team abbreviation. |
-| `receiving_yards_rank` | String |  |
-| `passing_touchdowns` | String |  |
+| `receiving_yards_rank` | String | Yahoo's rank of the team among teams in total receiving yards, stored as a numeric string; lower is better. |
+| `passing_touchdowns` | String | Touchdown passes thrown by the team over the season, stored as a numeric string. |
 | `rushing_attempts` | String | Team rushing attempts. |
-| `rushing_yards_allowed_per_attempt` | String |  |
-| `points_per_game` | String |  |
-| `receiving_first_downs_allowed` | String |  |
-| `receiving_yards_allowed_per_game` | String |  |
-| `passing_yards_per_game` | String |  |
-| `total_offensive_yards_per_game` | String |  |
-| `interceptions_forced_rank` | String |  |
-| `rushing_yards_allowed_per_game` | String |  |
-| `total_offensive_yards_per_game_rank` | String |  |
-| `receiving_yards` | String |  |
-| `points_per_game_rank` | String |  |
-| `rushing_yards_rank` | String |  |
-| `receiving_yards_allowed` | String |  |
-| `rushing_touchdowns` | String |  |
-| `points_allowed_per_game_rank` | String |  |
-| `third_down_attempts` | String |  |
-| `sacks_taken` | String |  |
-| `total_yards_allowed_per_game_rank` | String |  |
-| `rushing_yards_per_attempt` | String |  |
-| `rushing_touchdowns_allowed_per_game` | String |  |
-| `longest_pass` | String |  |
-| `completion_percentage` | String |  |
-| `receptions` | String |  |
-| `receiving_yards_per_reception` | String |  |
-| `interceptions_forced` | String |  |
-| `passing_completions_per_game` | String |  |
-| `team_penalties` | String |  |
-| `rushing_first_downs_allowed` | String |  |
-| `receiving_yards_per_game` | String |  |
+| `rushing_yards_allowed_per_attempt` | String | Rushing yards the defense allowed per opponent rushing attempt, stored as a decimal string (e.g., "4.7"). |
+| `points_per_game` | String | Average points the team scored per game, stored as a decimal string (e.g., "34.7"). |
+| `receiving_first_downs_allowed` | String | First downs the defense allowed on opponent receptions over the season, stored as a numeric string. |
+| `receiving_yards_allowed_per_game` | String | Average receiving yards the defense allowed per game, stored as a decimal string (e.g., "213.5"). |
+| `passing_yards_per_game` | String | Average passing yards the team gained per game, stored as a decimal string (e.g., "278.5"). |
+| `total_offensive_yards_per_game` | String | Average total offensive yards (passing plus rushing) the team gained per game, stored as a decimal string. |
+| `interceptions_forced_rank` | String | Yahoo's rank of the team's defense among teams in interceptions forced, stored as a numeric string. |
+| `rushing_yards_allowed_per_game` | String | Average rushing yards the defense allowed per game, stored as a decimal string (e.g., "160.6"). |
+| `total_offensive_yards_per_game_rank` | String | Yahoo's rank of the team among teams in total offensive yards per game, stored as a numeric string; lower is better. |
+| `receiving_yards` | String | Total receiving yards gained by the team's pass catchers over the season, stored as a numeric string. |
+| `points_per_game_rank` | String | Yahoo's rank of the team among teams in points scored per game, stored as a numeric string; lower is better. |
+| `rushing_yards_rank` | String | Yahoo's rank of the team among teams in total rushing yards, stored as a numeric string; lower is better. |
+| `receiving_yards_allowed` | String | Total receiving yards the defense allowed over the season, stored as a numeric string. |
+| `rushing_touchdowns` | String | Rushing touchdowns scored by the team over the season, stored as a numeric string. |
+| `points_allowed_per_game_rank` | String | Yahoo's rank of the team's defense among teams in points allowed per game, stored as a numeric string; lower is better. |
+| `third_down_attempts` | String | Third-down plays the offense ran over the season, stored as a numeric string. |
+| `sacks_taken` | String | Number of times the team's quarterbacks were sacked over the season, stored as a numeric string. |
+| `total_yards_allowed_per_game_rank` | String | Yahoo's rank of the team's defense among teams in total yards allowed per game, stored as a numeric string; lower is better. |
+| `rushing_yards_per_attempt` | String | Average rushing yards the team gained per rushing attempt, stored as a decimal string (e.g., "5.1"). |
+| `rushing_touchdowns_allowed_per_game` | String | Average rushing touchdowns the defense allowed per game, stored as a decimal string. |
+| `longest_pass` | String | Yards on the team's longest completed pass of the season, stored as a numeric string. |
+| `completion_percentage` | String | Percentage of the team's pass attempts that were completed, stored as a decimal string on a 0-100 scale (e.g., "62.1"). |
+| `receptions` | String | Total passes caught by the team's receivers over the season, stored as a numeric string. |
+| `receiving_yards_per_reception` | String | Average receiving yards per catch for the team, stored as a decimal string (e.g., "11.8"). |
+| `interceptions_forced` | String | Interceptions made by the team's defense over the season, stored as a numeric string. |
+| `passing_completions_per_game` | String | Average pass completions by the team per game, stored as a decimal string (e.g., "23.6"). |
+| `team_penalties` | String | Total penalties called against the team over the season, stored as a numeric string. |
+| `rushing_first_downs_allowed` | String | First downs the defense allowed on opponent rushing plays over the season, stored as a numeric string. |
+| `receiving_yards_per_game` | String | Average receiving yards the team gained per game, stored as a decimal string. |
 | `points_allowed` | String | Points for the opponent. |
-| `points_allowed_rank` | String |  |
-| `total_yards_allowed_per_game` | String |  |
+| `points_allowed_rank` | String | Yahoo's rank of the team's defense among teams in total points allowed, stored as a numeric string; lower is better. |
+| `total_yards_allowed_per_game` | String | Average total yards the defense allowed per game, stored as a decimal string (e.g., "374.1"). |
 | `rushing_attempts_allowed` | String | Opponent rushing attempts. |
-| `games_kicking` | String |  |
-| `completion_percentage_allowed` | String |  |
-| `rushing_yards_allowed_per_game_rank` | String |  |
-| `receiving_touchdowns` | String |  |
-| `games_punting` | String |  |
-| `total_offensive_yards` | String |  |
+| `games_kicking` | String | Games counted for the team's kicking stat group, stored as a numeric string. |
+| `completion_percentage_allowed` | String | Percentage of opponent pass attempts completed against the defense, stored as a decimal string on a 0-100 scale (e.g., "56.3"). |
+| `rushing_yards_allowed_per_game_rank` | String | Yahoo's rank of the team's defense among teams in rushing yards allowed per game, stored as a numeric string; lower is better. |
+| `receiving_touchdowns` | String | Touchdown receptions by the team over the season, stored as a numeric string. |
+| `games_punting` | String | Games counted for the team's punting stat group, stored as a numeric string. |
+| `total_offensive_yards` | String | Total offensive yards (passing plus rushing) the team gained over the season, stored as a numeric string (e.g., "6326"). |
 | `points` | String | Total points accumulated by the school in the poll's weighted voting. |
-| `rushing_yards_per_game_rank` | String |  |
-| `passing_yards_per_attempt` | String |  |
-| `receptions_per_game` | String |  |
-| `rushing_first_downs` | String |  |
-| `receiving_first_downs` | String |  |
-| `passing_first_downs` | String |  |
-| `points_rank` | String |  |
-| `passing_yards_allowed_per_game` | String |  |
-| `fourth_down_conversions` | String |  |
-| `receptions_allowed` | String |  |
-| `passing_attempts_per_game` | String |  |
-| `passing_yards` | String |  |
-| `rushing_touchdowns_allowed` | String |  |
-| `receiving_touchdowns_allowed` | String |  |
-| `receptions_allowed_per_game` | String |  |
+| `rushing_yards_per_game_rank` | String | Yahoo's rank of the team among teams in rushing yards per game, stored as a numeric string; lower is better. |
+| `passing_yards_per_attempt` | String | Average passing yards the team gained per pass attempt, stored as a decimal string (e.g., "7.3"). |
+| `receptions_per_game` | String | Average passes caught by the team per game, stored as a decimal string. |
+| `rushing_first_downs` | String | First downs the team gained by rushing over the season, stored as a numeric string. |
+| `receiving_first_downs` | String | First downs the team gained on receptions over the season, stored as a numeric string. |
+| `passing_first_downs` | String | First downs the team gained by passing over the season, stored as a numeric string. |
+| `points_rank` | String | Yahoo's rank of the team among teams in total points scored, stored as a numeric string; lower is better. |
+| `passing_yards_allowed_per_game` | String | Average passing yards the defense allowed per game, stored as a decimal string. |
+| `fourth_down_conversions` | String | Fourth-down attempts the offense converted over the season, stored as a numeric string. |
+| `receptions_allowed` | String | Opponent receptions the defense allowed over the season, stored as a numeric string. |
+| `passing_attempts_per_game` | String | Average pass attempts by the team per game, stored as a decimal string. |
+| `passing_yards` | String | Total passing yards the team gained over the season, stored as a numeric string (e.g., "3899"). |
+| `rushing_touchdowns_allowed` | String | Rushing touchdowns the defense allowed over the season, stored as a numeric string. |
+| `receiving_touchdowns_allowed` | String | Receiving touchdowns the defense allowed over the season, stored as a numeric string. |
+| `receptions_allowed_per_game` | String | Average opponent receptions the defense allowed per game, stored as a decimal string. |
 | `rushing_yards_allowed` | String | Opponent rushing yards. |
-| `games_receiving` | String |  |
-| `sacks_rank` | String |  |
-| `points_allowed_per_game` | String |  |
+| `games_receiving` | String | Games counted for the team's receiving stat group, stored as a numeric string. |
+| `sacks_rank` | String | Yahoo's rank of the team's defense among teams in sacks, stored as a numeric string. |
+| `points_allowed_per_game` | String | Average points the defense allowed per game, stored as a decimal string (e.g., "23.4"). |
 | `rushing_yards` | String | Team rushing yards. |
-| `games_rushing` | String |  |
-| `longest_rush` | String |  |
-| `games_offense` | String |  |
-| `fourth_down_conversion_percentage` | String |  |
-| `receiving_touchdowns_allowed_per_game` | String |  |
-| `passing_attempts_allowed_per_game` | String |  |
-| `passing_first_downs_allowed` | String |  |
+| `games_rushing` | String | Games counted for the team's rushing stat group, stored as a numeric string. |
+| `longest_rush` | String | Yards on the team's longest rushing play of the season, stored as a numeric string. |
+| `games_offense` | String | Games counted for the team's offense stat group, stored as a numeric string. |
+| `fourth_down_conversion_percentage` | String | Percentage of fourth-down attempts the offense converted, stored as a decimal string on a 0-100 scale (e.g., "57.1"). |
+| `receiving_touchdowns_allowed_per_game` | String | Average receiving touchdowns the defense allowed per game, stored as a decimal string. |
+| `passing_attempts_allowed_per_game` | String | Average opponent pass attempts against the defense per game, stored as a decimal string. |
+| `passing_first_downs_allowed` | String | First downs the defense allowed on opponent passing plays over the season, stored as a numeric string. |
 | `passing_completions` | String | Pass completions (split from CFBD's `C/ATT` field). |
-| `total_offensive_yards_rank` | String |  |
-| `time_of_possession_per_game_rank` | String |  |
-| `offensive_penalty_yards_lost` | String |  |
-| `team_penalty_yards_lost` | String |  |
-| `passing_yards_per_game_rank` | String |  |
-| `interception_return_touchdowns` | String |  |
-| `passing_yards_allowed_per_game_rank` | String |  |
-| `sacks_yards_lost` | String |  |
-| `games_defense` | String |  |
-| `passing_yards_allowed` | String |  |
-| `passing_touchdowns_allowed` | String |  |
-| `games_passing` | String |  |
-| `passing_completions_allowed_per_game` | String |  |
-| `passing_touchdowns_allowed_per_game` | String |  |
-| `rushing_yards_per_game` | String |  |
-| `fourth_down_attempts` | String |  |
-| `passing_yards_rank` | String |  |
-| `rushing_attempts_per_game` | String |  |
-| `third_down_conversion_percentage` | String |  |
+| `total_offensive_yards_rank` | String | Yahoo's rank of the team among teams in total offensive yards, stored as a numeric string; lower is better. |
+| `time_of_possession_per_game_rank` | String | Yahoo's rank of the team among teams in average time of possession per game, stored as a numeric string. |
+| `offensive_penalty_yards_lost` | String | Yards the team lost to penalties over the season, stored as a numeric string (e.g., "667"). Despite the name it is not an offense-only total: it carries the same value as team_penalty_yards_lost. |
+| `team_penalty_yards_lost` | String | Total yards the team lost to penalties over the season, stored as a numeric string. |
+| `passing_yards_per_game_rank` | String | Yahoo's rank of the team among teams in passing yards per game, stored as a numeric string; lower is better. |
+| `interception_return_touchdowns` | String | Touchdowns the defense scored on interception returns over the season, stored as a numeric string. |
+| `passing_yards_allowed_per_game_rank` | String | Yahoo's rank of the team's defense among teams in passing yards allowed per game, stored as a numeric string; lower is better. |
+| `sacks_yards_lost` | String | Yards lost on sacks over the season, stored as a negative numeric string (e.g., "-170"). |
+| `games_defense` | String | Games counted for the team's defense stat group, stored as a numeric string. |
+| `passing_yards_allowed` | String | Total passing yards the defense allowed over the season, stored as a numeric string. |
+| `passing_touchdowns_allowed` | String | Passing touchdowns the defense allowed over the season, stored as a numeric string. |
+| `games_passing` | String | Games counted for the team's passing stat group, stored as a numeric string. |
+| `passing_completions_allowed_per_game` | String | Average opponent completions the defense allowed per game, stored as a decimal string (e.g., "18.8"). |
+| `passing_touchdowns_allowed_per_game` | String | Average passing touchdowns the defense allowed per game, stored as a decimal string. |
+| `rushing_yards_per_game` | String | Average rushing yards the team gained per game, stored as a decimal string. |
+| `fourth_down_attempts` | String | Fourth-down plays the offense ran over the season, stored as a numeric string. |
+| `passing_yards_rank` | String | Yahoo's rank of the team among teams in total passing yards, stored as a numeric string; lower is better. |
+| `rushing_attempts_per_game` | String | Average rushing attempts by the team per game, stored as a decimal string (e.g., "33.8"). |
+| `third_down_conversion_percentage` | String | Percentage of third-down attempts the offense converted, stored as a decimal string on a 0-100 scale. |
 | `passing_attempts` | String | Pass attempts (split from CFBD's `C/ATT` field). |
-| `passing_interceptions` | String |  |
+| `passing_interceptions` | String | Interceptions thrown by the team's passers over the season, stored as a numeric string. |
 | `first_downs` | String | First downs earned by the team. |
-| `first_downs_per_game` | String |  |
-| `rushing_attempts_allowed_per_game` | String |  |
-| `third_down_conversions` | String |  |
-| `time_of_possession_per_game` | String |  |
-| `offensive_penalties` | String |  |
+| `first_downs_per_game` | String | Average first downs the team gained per game, stored as a decimal string (e.g., "24.1"). |
+| `rushing_attempts_allowed_per_game` | String | Average opponent rushing attempts against the defense per game, stored as a decimal string (e.g., "34.1"). |
+| `third_down_conversions` | String | Third-down attempts the offense converted over the season, stored as a numeric string. |
+| `time_of_possession_per_game` | String | Average time of possession per game for the team, as a minutes:seconds string (e.g., "30:31"). |
+| `offensive_penalties` | String | Penalties called against the team over the season, stored as a numeric string (e.g., "69"). Despite the name it is not an offense-only count: it carries the same value as team_penalties. |
 | `season` | Int64 | Season (4-digit year). |
 
 **Raises**
@@ -498,15 +498,15 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 |---|---|---|
 | `team` | String | Team name. |
 | `team_abbreviation` | String | Team abbreviation. |
-| `games_rushing` | String |  |
+| `games_rushing` | String | Games played counted toward the team's rushing totals for the season, stored as a text number (e.g., "14"). |
 | `rushing_attempts` | String | Team rushing attempts. |
 | `rushing_yards` | String | Team rushing yards. |
-| `rushing_yards_per_attempt` | String |  |
-| `rushing_attempts_per_game` | String |  |
+| `rushing_yards_per_attempt` | String | Team rushing yards divided by rushing attempts for the season, stored as a text decimal (e.g., "5.1"). |
+| `rushing_attempts_per_game` | String | Average rushing attempts per game for the team over the season, stored as a text decimal (e.g., "33.8"). |
 | `rushing_yards_per_game` | String |  |
 | `rushing_touchdowns` | String |  |
-| `rushing_first_downs` | String |  |
-| `longest_rush` | String |  |
+| `rushing_first_downs` | String | First downs the team gained on rushing plays over the season, stored as a text number (e.g., "139"). |
+| `longest_rush` | String | Yardage of the team's longest single rushing play of the season, stored as a text number (e.g., "83"). |
 | `rushing_fumbles` | String |  |
 | `rushing_fumbles_lost` | String |  |
 | `season` | Int64 | Season (4-digit year). |

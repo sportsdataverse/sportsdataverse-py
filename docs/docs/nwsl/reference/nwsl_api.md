@@ -76,9 +76,9 @@ Team lineups (starting XI + bench + staff) for a match.
 | col_name | type | description |
 |---|---|---|
 | `match_id` | String | Composite Match id (Utf8 join key). |
-| `side` | String |  |
+| `side` | String | Whether the row belongs to the home or away block of the match lineup (e.g., "home"). |
 | `team_id` | String | Composite Team id (Utf8 join key). |
-| `selection` | String |  |
+| `selection` | String | Lineup group the player was listed in, from the payload's fielded (starting) or benched (substitute) list (e.g., "fielded"). |
 | `provider_id` | String | Underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
 | `player_id` | String | Composite Player id (Utf8 join key). |
 | `bib_number` | String | Shirt/bib number. |
@@ -88,7 +88,7 @@ Team lineups (starting XI + bench + staff) for a match.
 | `media_last_name` | String | Media-style last name. |
 | `shirt_name` | String | Name printed on the shirt. |
 | `short_name` | String | Short team name. |
-| `display_name` | String |  |
+| `display_name` | String | Display-name string for the player as supplied by the provider; frequently an empty string, so fall back to short_name or the media first and last names. |
 | `nationality` | String | Nationality name. |
 | `nationality_iso_code` | String | ISO country code. |
 | `is_captain` | Boolean | Whether the player wears the captain's armband. |

@@ -769,7 +769,9 @@ def simulate_pro_season(
 
     Args:
         games: One season's regular-season games: ``season``, ``game_id``, ``home_team_id``,
-            ``away_team_id`` (Int64), ``home_pts`` / ``away_pts`` (null for a game to simulate), and
+            ``away_team_id`` (stats.nba ids, Int64, the dtype of ``model``'s team ids; ESPN-keyed
+            schedules are not aligned here, :func:`nba_season_sim` builds this input),
+            ``home_pts`` / ``away_pts`` (null for a game to simulate), and
             optionally ``neutral_site`` (no home term; :mod:`sportsdataverse.nba.nba_neutral_site`)
             and ``margin_adj`` (points added to the game's expected home margin: rest and travel,
             :func:`_with_rest_travel`).
@@ -1245,8 +1247,8 @@ def nba_season_sim(
 
 
 def _records(games: pl.DataFrame) -> pl.DataFrame:
-    """``team_id``, ``wins``, ``losses`` over the completed games of ``games``."""
-    done = games.filter(pl.col("home_pts").is_not_null() & pl.col("away_pts").is_not_null())
+    """``team_id``, ``wins``, ``losses`` over the completed games of ``games`` (a never-played 0-0 is nobody's)."""
+    done = games.filter(pl.col("home_pts") != pl.col("away_pts"))
     home_won = pl.col("home_pts") > pl.col("away_pts")
     sides = pl.concat(
         [

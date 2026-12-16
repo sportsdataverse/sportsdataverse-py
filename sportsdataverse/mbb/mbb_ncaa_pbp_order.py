@@ -2,8 +2,8 @@
 
 The basketball pbp event-order policy's stats.ncaa.org rules, kept apart from the bigballR
 port they adjust: a carried sort score for rows the page posts without one, the named
-in-tick repair R3 ``oreb_after_missed_last_ft``, and the P6 running score rebuilt along the
-published order. All run on the parser's row dicts.
+in-tick repair R3 ``oreb_after_missed_last_ft``, the P6 running score, and the always-rebuilt
+score with its flag, both summed along the published order. All run on the parser's row dicts.
 """
 
 from __future__ import annotations
@@ -22,6 +22,9 @@ _ORDER_COLUMNS: dict[str, type[pl.DataType]] = {
     "home_running_score": pl.Int64,
     "away_running_score": pl.Int64,
     "score_source": pl.Utf8,
+    "home_score_rebuilt": pl.Int64,
+    "away_score_rebuilt": pl.Int64,
+    "score_rebuilt_flag": pl.Boolean,
 }
 
 #: The field-goal event types (bigballR priority 4).
@@ -185,21 +188,9 @@ def _line_score_final(meta_rows: list[list[str]]) -> tuple[int, int] | None:
         return None
 
 
-def _running_score(
-    rows: list[dict[str, Any]], home: str, away: str, final: tuple[int, int] | None
-) -> tuple[list[tuple[int, int]], str]:
-    """Policy P6: the running ``(home, away)`` score per row of the published order, and its source.
-
-    The made shots' points are summed along the published order; that rebuilt score is kept
-    (``"rebuilt"``) only when its last row reproduces ``final``, the line score's totals. Otherwise
-    each row carries the page's own posted score, the last one posted on a row without one
-    (``"ncaa"``), 0-0 before the first. The posted pair is oriented by the made shots: some pages
-    write the score home-first while the parser reads it away-first (as bigballR does; in the
-    fixtures, neutral-site games such as 1613299 and 6639989), so when more made shots raise the
-    other team's posted number than their own the pair is swapped; a tie (no evidence) keeps it. A line score
-    that cannot be read (``final`` None) always gives ``"ncaa"``. Either way the posted
-    ``home_score``/``away_score`` stay as the page has them.
-    """
+def _rebuilt_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tuple[int, int]]:
+    """The made shots' points summed per team along the published order: a running ``(home, away)``
+    score that never falls, whatever the page posts."""
     hs = aw = 0
     rebuilt = []
     for r in rows:
@@ -209,8 +200,17 @@ def _running_score(
             elif r["event_team"] == away:
                 aw += r["shot_value"]
         rebuilt.append((hs, aw))
-    if rebuilt and rebuilt[-1] == final:
-        return rebuilt, "rebuilt"
+    return rebuilt
+
+
+def _posted_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tuple[int, int]]:
+    """The page's own posted ``(home, away)`` score per row, the last one posted carried onto a row
+    without one, 0-0 before the first, and oriented by the made shots.
+
+    Some pages write the score home-first while the parser reads it away-first (as bigballR does; in
+    the fixtures, neutral-site games such as 1613299 and 6639989), so when more made shots raise the
+    other team's posted number than their own the pair is swapped; a tie (no evidence) keeps it.
+    """
     hs = aw = agree = swapped = 0
     posted = []
     for r in rows:
@@ -224,18 +224,66 @@ def _running_score(
         posted.append((hs, aw))
     if swapped > agree:
         posted = [(a, h) for h, a in posted]
-    return posted, "ncaa"
+    return posted
+
+
+def _running_score(
+    rows: list[dict[str, Any]], home: str, away: str, final: tuple[int, int] | None
+) -> tuple[list[tuple[int, int]], str]:
+    """Policy P6: the running ``(home, away)`` score per row of the published order, and its source.
+
+    The rebuilt score (``_rebuilt_score``) is kept (``"rebuilt"``) only when its last row reproduces
+    ``final``, the line score's totals; otherwise each row carries the posted score
+    (``_posted_score``, ``"ncaa"``). A line score that cannot be read (``final`` None) always gives
+    ``"ncaa"``. Either way the posted ``home_score``/``away_score`` stay as the page has them.
+    """
+    rebuilt = _rebuilt_score(rows, home, away)
+    if _p6_source(rows, rebuilt, final) == "rebuilt":
+        return rebuilt, "rebuilt"
+    return _posted_score(rows, home, away), "ncaa"
+
+
+def _p6_source(rows: list[dict[str, Any]], rebuilt: list[tuple[int, int]], final: tuple[int, int] | None) -> str:
+    """``"rebuilt"`` when the rebuild reaches ``final`` on a page that parses a shot, else ``"ncaa"``
+    (a page with no parsed shot and a 0-0 line score would otherwise "reach" it at 0-0)."""
+    shots = any(r["shot_value"] is not None for r in rows)
+    return "rebuilt" if shots and rebuilt and rebuilt[-1] == final else "ncaa"
 
 
 def _order_series(rows: list[dict[str, Any]], home: str, away: str, final: tuple[int, int] | None) -> list[pl.Series]:
-    """The ``game_play_number`` (1..n in final order), ``order_repair`` and P6 running-score columns."""
-    score, source = _running_score(rows, home, away, final)
+    """The ``game_play_number`` (1..n in final order), ``order_repair``, P6 running-score and
+    rebuilt-score columns.
+
+    ``home_score_rebuilt``/``away_score_rebuilt`` are the rebuilt score on every game, whether or not it
+    reproduces the line score, so they never dip (ACC-2026-0129: the 3,486 released games whose posted score
+    dips). They are not reconciled to the line score: a made shot whose event type has no
+    ``_SHOT_VALUES`` entry is not counted, and an extra or missing scoring row carries through (239546
+    rebuilds to 107-73 against a 103-71 line score). ``score_source`` is the game-level signal:
+    ``"rebuilt"`` exactly when the rebuilt final equals the line score. ``score_rebuilt_flag`` marks the
+    rows where the rebuilt pair differs from the posted score as ``_posted_score`` reads it; that is a
+    score error on the page or a same-second ordering difference (a row sorted ahead of the basket its
+    posted score already counts; 3 of 239656's 7 flagged rows). All three are null on a page that
+    parses no shot (no row carries a ``shot_value``), where a rebuild would be 0-0 throughout, and
+    ``score_source`` is then ``"ncaa"``. A page where only some shots parse gets a small non-null
+    rebuilt score that misses the line score: ``score_source`` ``"ncaa"`` and flags on most rows.
+    """
+    rebuilt, posted = _rebuilt_score(rows, home, away), _posted_score(rows, home, away)
+    source = _p6_source(rows, rebuilt, final)
+    score = rebuilt if source == "rebuilt" else posted
+    shown: list[tuple[int | None, int | None]] = [(None, None)] * len(rows)
+    flag: list[bool | None] = [None] * len(rows)
+    if any(r["shot_value"] is not None for r in rows):
+        shown = list(rebuilt)
+        flag = [rb != po for rb, po in zip(rebuilt, posted, strict=True)]
     return [
         pl.Series("game_play_number", range(1, len(rows) + 1), dtype=pl.Int64),
         pl.Series("order_repair", [r.get("order_repair") for r in rows], dtype=pl.Utf8),
         pl.Series("home_running_score", [s[0] for s in score], dtype=pl.Int64),
         pl.Series("away_running_score", [s[1] for s in score], dtype=pl.Int64),
         pl.Series("score_source", [source] * len(rows), dtype=pl.Utf8),
+        pl.Series("home_score_rebuilt", [s[0] for s in shown], dtype=pl.Int64),
+        pl.Series("away_score_rebuilt", [s[1] for s in shown], dtype=pl.Int64),
+        pl.Series("score_rebuilt_flag", flag, dtype=pl.Boolean),
     ]
 
 
