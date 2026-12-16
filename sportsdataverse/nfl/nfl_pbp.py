@@ -7766,7 +7766,7 @@ class NFLPlayProcess(object):
 
         play_df = _one_name_per_player(play_df)
 
-        _missed = (pl.col("pass_attempt") == True) & (pl.col("completion") == False)  # noqa: E712
+        _missed = pl.col("pass_attempt").eq(True) & pl.col("completion").eq(False)
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True)).with_columns(
             # a sack is not a pass attempt: it carries no cp and must not veto the passer's CPOE
             _cp_scored=(
