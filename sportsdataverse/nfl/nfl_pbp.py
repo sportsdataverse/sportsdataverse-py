@@ -548,6 +548,29 @@ def _nfl_standing_text() -> pl.Expr:
     return pl.when(cut_off.fill_null(False)).then(text).otherwise(standing)
 
 
+def _nfl_no_play() -> pl.Expr:
+    """Whether a penalty wiped the play out (needs ``season``, ``scoringPlay``, ``orig_play_type``, ``end.down``).
+
+    The league writes "No Play" on a snap that didn't count, and ESPN's box leaves it out. "TOUCHDOWN NULLIFIED by
+    Penalty" alone takes back only the touchdown: the run counts up to the foul (3010170253543, "credited with 9-yard
+    rush"); a kick that "is GOOD, NULLIFIED by Penalty" doesn't (2902010222447). "No player announced" isn't the marker.
+    On a touchdown ESPN scored, the marker is the try's
+    (4005542932688). Ten texts from September 2012 tell a false start and the snap before or after it on one row, typed
+    as the snap, which counts (3209100132744).
+    """
+    standing = _nfl_standing_text()
+    marked = standing.str.contains("(?i)penalty") & standing.str.contains(
+        r"(?i)\bno play\b|is good, nullified by penalty"
+    )
+    scored = (pl.col("scoringPlay") == True) & pl.col("orig_play_type").str.contains("Touchdown")  # noqa: E712
+    two_snaps = (
+        (pl.col("season") == 2012)
+        & (pl.col("orig_play_type") != "Penalty")
+        & pl.col("text").str.contains("(?i)false start|delay of game")
+    )
+    return marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)
+
+
 def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
     """``[(team code, yards), ...]`` of the fouls a play's text enforces, in order.
 
@@ -978,9 +1001,13 @@ def _nfl_penalty_first_down() -> pl.Expr:
         same_side = (team == first_team).fill_null(True)
         return (same_side == first_on_defense).fill_null(False)
 
+    # ESPN's yards on a wiped-out kick are the kick's (4017729422789, a 5-yard foul on 4th and 14)
+    kicked = pl.col("penalty_no_play").fill_null(False) & text.str.contains(_NFL_TOLD_KICK)
+    foul_yards = text.str.extract(_NFL_WALKED_OFF_RE.pattern, 1).cast(pl.Float64, strict=False)
+    gain = pl.when(kicked).then(foul_yards).otherwise(pl.col("statYardage"))
     gains_line = (
         text.str.contains(_NFL_ACCEPTED_FOUL)
-        & (pl.col("statYardage") >= pl.col("start.distance")).fill_null(False)
+        & (gain >= pl.col("start.distance")).fill_null(False)
         & (pl.col("penalty_no_play").fill_null(False) | (pl.col("type.text") == "Penalty").fill_null(False))
         & by_defense(_NFL_ACCEPTED_FOUL)
     )
@@ -1178,6 +1205,7 @@ def _end_state_from_next_play(plays: pl.DataFrame) -> pl.DataFrame:
     gain = pl.when(pl.col("type.text") == "Pass Incompletion").then(0).otherwise(_to_go("start") - _to_go("end"))
     gained = gain >= pl.col("start.distance")
     score = pl.col("scoringPlay").fill_null(False) | pl.col("type.text").is_in(scores_vec).fill_null(False)
+    score &= ~pl.col("penalty_no_play")  # a good kick a penalty wiped out scored nothing (4010309311632)
     use = ~stop & ~score & pl.col("_nxt").is_not_null() & (n.field("kick") == False)
     held = (
         ~stop
@@ -1212,6 +1240,10 @@ def _end_state_from_next_play(plays: pl.DataFrame) -> pl.DataFrame:
     ).drop("_nxt", "_turnover")
 
 
+#: A kick a play's text tells, good or not.
+_NFL_TOLD_KICK = r"(?i)\d+ yard field goal is|\bpunts -?\d+ yards?"
+
+
 def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     """A play ends where the next snap of its game and half starts, when the evidence says ESPN's end is wrong.
 
@@ -1230,8 +1262,8 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     receiver's next snap and clocks, as the punt branch does (400951721/3623). An incompletion keeps the end
     ``_nfl_incompletion_end_y2e`` corrected: its 0 yards is no evidence against it (400791493/4472). On 154 games
     the summed play-level gap to nflfastR's EPA fell from 3,296 to 2,881 (r 0.964 to 0.978).
-    Both read the next snap on the same terms: no score, no kick next, and the
-    clock stoppages in between skipped. ``start.yardsToEndzone`` is final here, so it is the spot read,
+    Both read the next snap on the same terms: no score, no kick next (except after a kick a penalty wiped out, which is
+    often kicked again), and the clock stoppages in between skipped. ``start.yardsToEndzone`` is final here, so it is the spot read,
     except before a field goal, which ESPN starts at the kick spot, not the line of scrimmage (331124022/1541:
     a sack fumble the offense keeps at the IND 30, then a field goal "starting" at the 38). The next play by id
     must also be the next by sequenceNumber and not start later on the clock, the guards of
@@ -1239,12 +1271,17 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     whose next play by id is the passer's own at 2:37), and that play's spot is not where this one ended.
     """
     stop = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
-    score = pl.col("scoringPlay").fill_null(False) | pl.col("type.text").is_in(scores_vec).fill_null(False)
+    wiped = pl.col("penalty_no_play")
+    score = (pl.col("scoringPlay").fill_null(False) | pl.col("type.text").is_in(scores_vec).fill_null(False)) & ~wiped
     kick = pl.col("type.text").is_in(kickoff_vec) | pl.col("type.text").str.contains(r"(?i)field goal")
     seq_rank = _snap_rank(stop)
+    field_goal = pl.col("type.text").str.contains("(?i)field goal").fill_null(False)
     nxt = pl.struct(
-        y2e=pl.col("start.yardsToEndzone"),
+        y2e=pl.when(field_goal & (pl.col("start.yard") > 0))
+        .then(pl.col("start.yard"))
+        .otherwise(pl.col("start.yardsToEndzone")),
         kick=kick.fill_null(False),
+        field_goal=field_goal,
         r=seq_rank,
         clock=pl.col("start.TimeSecsRem"),
         adj=pl.col("start.adj_TimeSecsRem"),
@@ -1264,12 +1301,16 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     # the punter's frame): like the punt branch, the receiver's next snap ends it
     flagged_punt = ~pl.col("type.text").is_in(punt_vec) & pl.col("text").str.contains(r"(?i)\bpunts -?\d+ yards?")
     own_kick = (kick | pl.col("type.text").is_in(punt_vec) | flagged_punt).fill_null(False)
+    told_kick = own_kick | pl.col("text").str.contains(_NFL_TOLD_KICK).fill_null(False)  # most are typed "Penalty"
     # an incompletion's end is already corrected (_nfl_incompletion_end_y2e moves it by an enforced penalty), and its
     # statYardage is the pass's 0, so the yardage is no evidence against that end
     incompletion = (pl.col("type.text") == "Pass Incompletion").fill_null(False)
-    guards = ~stop & ~score & n.field("y2e").is_between(1, 99) & (n.field("kick") == False) & in_order  # noqa: E712
+    ready = ~stop & ~score & n.field("y2e").is_between(1, 99) & in_order
+    guards = ready & (n.field("kick") == False)  # noqa: E712
     takes_punt_snap = ((flagged_punt & flipped).fill_null(False) & guards).fill_null(False)
-    use = (turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards
+    # a kick a penalty wiped out ends where the same offense snaps next; ESPN's end is the kick's (400951576716)
+    wiped_kick = wiped & told_kick & ~flipped.fill_null(True) & (guards | (ready & n.field("field_goal")))
+    use = wiped_kick | ((turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards)
     return plays.with_columns(
         pl.when(use.fill_null(False))
         .then(n.field("y2e"))
@@ -2281,6 +2322,9 @@ class NFLPlayProcess(object):
             )
             .with_columns(
                 orig_play_type=pl.col("type.text"),
+            )
+            .with_columns(
+                penalty_no_play=_nfl_no_play(),
                 lead_text=pl.col("text").shift(-1),
                 lead_start_team=pl.col("start.team.id").shift(-1),
                 lead_start_yardsToEndzone=pl.col("start.yardsToEndzone").shift(-1),
@@ -2312,8 +2356,10 @@ class NFLPlayProcess(object):
             lambda t: _nfl_timeout_side(t, home_names, away_names),
             return_dtype=pl.Utf8,
         )
+        # a punt a penalty wiped out is one whatever ESPN typed it (4016718372494, its own 14 read as 14 from the goal)
+        wiped_punt = pl.col("penalty_no_play") & pl.col("text").str.contains(r"(?i)\bpunts -?\d+ yards?")
         punt_los = (
-            pl.when(pl.col("type.text").is_in(punt_vec))
+            pl.when(pl.col("type.text").is_in(punt_vec) | wiped_punt.fill_null(False))
             .then(
                 pl.struct("text", "start.team.id").map_elements(
                     lambda r: _nfl_punt_los(
@@ -2648,6 +2694,19 @@ class NFLPlayProcess(object):
                     .then(pl.lit("Fumble Return Touchdown"))
                     .otherwise(pl.lit("Fumble Recovery (Opponent)")),
                 )
+                .otherwise(pl.col("type.text"))
+                .alias("type.text"),
+            )
+            .with_columns(
+                # ESPN typed 99% of the wiped-out snaps "Penalty" in 2005-2013 but 46% in 2021-2024, so the rest counted
+                # as carries, attempts, sacks and plays. ``orig_play_type`` keeps ESPN's type. A safety the foul gave
+                # ("enforced in End Zone, SAFETY - No Play") keeps its type: it scored. One it took back doesn't.
+                pl.when(
+                    pl.col("penalty_no_play")
+                    & ~pl.col("type.text").is_in(clock_stoppage_vec)
+                    & ~((pl.col("type.text") == "Safety") & pl.col("scoringPlay").fill_null(False))
+                )
+                .then(pl.lit("Penalty"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
             )
@@ -3038,7 +3097,8 @@ class NFLPlayProcess(object):
                 td_check=pl.col("text").str.contains("(?i)touchdown"),
                 # before 2009 a scored "Safety" row's text is often blank; ESPN also types a free kick
                 # "Safety" (271223008/764, unscored), so the type counts only where ESPN scored it (task 2.28)
-                safety=pl.col("text").str.contains("(?i)safety")
+                # "SAFETY NULLIFIED by Penalty" is none, unless the foul gave one too (401872944609, 4011278942532)
+                safety=pl.col("text").str.replace_all("(?i)safety nullified", "").str.contains("(?i)safety")
                 | ((pl.col("type.text") == "Safety") & (pl.col("scoringPlay") == True))
                 | pl.col("_untyped_safety"),
                 # the ruling that stands: a fumble the replay reversed is no fumble (14 of 100 fumble texts, 2025-26)
@@ -3806,7 +3866,6 @@ class NFLPlayProcess(object):
         Creates the following columns in play_df:
             * Penalty flag
             * Penalty declined
-            * Penalty no play
             * Penalty off-set
             * Penalty 1st down conversion
             * Penalty in text
@@ -3830,21 +3889,6 @@ class NFLPlayProcess(object):
                 )
                 .then(True)
                 .when((pl.col("text").str.contains("(?i)penalty")).and_(pl.col("text").str.contains("(?i)declined")))
-                .then(True)
-                .otherwise(False),
-                # -- T/F flag conditions penalty_no_play
-                # "nullified by penalty" is the vendor's own wiped-play verdict
-                penalty_no_play=pl.when(
-                    (pl.col("type.text") == "Penalty").and_(
-                        pl.col("text").str.contains("(?i)no play|nullified by penalty"),
-                    ),
-                )
-                .then(True)
-                .when(
-                    (pl.col("text").str.contains("(?i)penalty")).and_(
-                        pl.col("text").str.contains("(?i)no play|nullified by penalty"),
-                    ),
-                )
                 .then(True)
                 .otherwise(False),
                 # -- T/F flag conditions penalty_offset
@@ -3872,7 +3916,7 @@ class NFLPlayProcess(object):
                         pl.col("type.text") != "Penalty",
                         pl.col("text").str.contains("(?i)declined") == False,
                         pl.col("text").str.contains("(?i)off-?set") == False,
-                        pl.col("text").str.contains("(?i)no play") == False,
+                        pl.col("text").str.contains(r"(?i)\bno play\b") == False,
                     ),
                 )
                 .then(True)
@@ -4081,6 +4125,10 @@ class NFLPlayProcess(object):
         return play_df
 
     def __add_play_category_flags(self, play_df):
+        # a field goal, kicked or wiped out by a penalty
+        kicked_fg = (pl.col("fg_attempt") == True) | (  # noqa: E712
+            pl.col("penalty_no_play") & pl.col("text").str.contains(r"(?i)\d+ yard field goal is").fill_null(False)
+        )
         play_df = (
             play_df.with_columns(
                 # --- Sacks -----
@@ -4309,9 +4357,9 @@ class NFLPlayProcess(object):
                 # line of scrimmage (7-8 yards to the hold plus the 10-yard end zone):
                 # ESPN's yard line sits at yds_fg - 18 on 525 of 582 sampled kicks
                 # 2002-2026, at yds_fg - 17 on 22.
-                pl.when((pl.col("fg_attempt") == True).and_(pl.col("start.yard") > 0))
+                pl.when(kicked_fg.and_(pl.col("start.yard") > 0))
                 .then(pl.col("start.yard"))
-                .when(pl.col("fg_attempt") == True)
+                .when(kicked_fg)
                 .then(pl.col("yds_fg") - 18)
                 .otherwise(pl.col("start.yardsToEndzone"))
                 .alias("start.yardsToEndzone"),
@@ -4396,14 +4444,8 @@ class NFLPlayProcess(object):
                         )
                         == False,
                     )
-                    # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
-                    .and_(
-                        (
-                            (pl.col("penalty_no_play") == True)
-                            & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)
-                        )
-                        == False
-                    ),
+                    # a play a penalty wiped out (No Play) is no snap, even one typed "Safety"
+                    .and_(pl.col("penalty_no_play") == False),
                 )
                 .then(True)
                 .otherwise(False),
@@ -5951,7 +5993,7 @@ class NFLPlayProcess(object):
         module's CFB bucket drops those and only knows the NCAA automatic fouls (C-H3).
         """
         return (
-            _add_series_data(play_df, penalty=penalty, normalplay=normalplay)
+            _add_series_data(play_df, penalty=penalty, normalplay=normalplay, wiped_can_convert=False)
             .with_columns(first_down_penalty=pl.col("penalty_1st_conv").fill_null(False))
             .with_columns(first_down_earned=pl.col("first_down_yards") | pl.col("first_down_penalty"))
         )
@@ -6019,7 +6061,9 @@ class NFLPlayProcess(object):
             .and_(pl.col("penalty_side") == "off")
             .and_(pl.col("penalty_declined") == False)  # noqa: E712
             .and_(pl.col("penalty_offset") == False)  # noqa: E712
-            .and_(pl.col("penalty_no_play") == False)  # noqa: E712
+            # the text, not penalty_no_play: a play that stands can tell another snap's foul, the try's or an overturned
+            # one, and the spot is that foul's (3209160194017, 4005542932688, 4011280791968)
+            .and_(~pl.col("text").str.contains(r"(?i)\bno play\b"))
             .and_(enf_y100.is_not_null())
         )
         credited = (pl.col("start.yardsToEndzone") - enf_y100).cast(pl.Int32)
@@ -6553,6 +6597,14 @@ class NFLPlayProcess(object):
         EP_start = np.clip(_probs_start @ _EP_POINT_VALUES, -10.0, 10.0)
 
         tb_fallback = (pl.col("kickoff_tb") == True) & ~pl.col("_kick_spot")  # R831-1: next snap wins
+        # a play that ends at :00 ends its half, unless a penalty wiped it out and another snap follows (4013261274615)
+        snap = ~pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+        snaps_left = snap.cast(pl.Int32).cum_sum(reverse=True).over((pl.col("period") + 1) // 2) - snap
+        half_over = (
+            (pl.col("end.TimeSecsRem") <= 0)
+            & (pl.col("period") < 5)
+            & ~(pl.col("penalty_no_play").fill_null(False) & (snaps_left > 0))
+        )
         play_df = (
             play_df.with_columns(
                 pl.when(pl.col("end.TimeSecsRem") <= 0)
@@ -6561,26 +6613,11 @@ class NFLPlayProcess(object):
                 .alias("end.TimeSecsRem"),
             )
             .with_columns(
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(99)
-                .otherwise(pl.col("end.yardsToEndzone"))
-                .alias("end.yardsToEndzone"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(True)
-                .otherwise(pl.col("down_1_end"))
-                .alias("down_1_end"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(False)
-                .otherwise(pl.col("down_2_end"))
-                .alias("down_2_end"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(False)
-                .otherwise(pl.col("down_3_end"))
-                .alias("down_3_end"),
-                pl.when((pl.col("end.TimeSecsRem") <= 0).and_(pl.col("period") < 5))
-                .then(False)
-                .otherwise(pl.col("down_4_end"))
-                .alias("down_4_end"),
+                pl.when(half_over).then(99).otherwise(pl.col("end.yardsToEndzone")).alias("end.yardsToEndzone"),
+                pl.when(half_over).then(True).otherwise(pl.col("down_1_end")).alias("down_1_end"),
+                pl.when(half_over).then(False).otherwise(pl.col("down_2_end")).alias("down_2_end"),
+                pl.when(half_over).then(False).otherwise(pl.col("down_3_end")).alias("down_3_end"),
+                pl.when(half_over).then(False).otherwise(pl.col("down_4_end")).alias("down_4_end"),
             )
             .with_columns(
                 pl.when(pl.col("end.yardsToEndzone") >= 100)
@@ -7824,6 +7861,13 @@ class NFLPlayProcess(object):
         auto-runs the pipeline first if it hasn't been triggered yet, so
         callers can also invoke it directly on a freshly-instantiated
         processor.
+
+        A play a penalty wiped out ("No Play") isn't a snap: it counts in no
+        carries, attempts, sacks, play totals or per-play rates, as in ESPN's
+        box. nflfastR keeps a run or pass a penalty wiped out in its pass and
+        rush flags, so EPA per play over those flags counts it and ours
+        doesn't. The penalty and its EPA still count, in the penalty columns
+        and the EPA totals.
 
         Args:
             play_df (pl.DataFrame): The plays frame produced after the full
