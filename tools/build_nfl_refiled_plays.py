@@ -4,8 +4,11 @@ A normal ESPN play id is the game id followed by the league's own play number (n
 ESPN filed the plays again under numbers of its own, or only under those. A row stays if it has a league number and tells
 that league play (four of ESPN's own numbers in 300103016 are another play's by chance; their texts share under 0.3,
 the real ones over 0.5). Another row stays only where it's the sole filing of a league play, matched on quarter, down,
-distance, kind of play and a clock within 45 seconds, the same gain first. Its league number is listed under ``order``,
-because its own id sorts it out of place. Every other row is a second copy, listed under ``drop``.
+distance, kind of play and a clock within 45 seconds (two minutes if the gain is the same), the same gain first. Every
+other row is a second copy, listed under ``drop``.
+
+A kept row's own id sorts it out of place, so ``order`` gives it a number that sorts it where nflverse lists the play.
+That's the league's number, unless a later play has a lower one.
 
     python tools/build_nfl_refiled_plays.py <folder holding the raw {season}/{game id}.json.gz ESPN summaries>
 """
@@ -26,6 +29,7 @@ HOW = (
     "from ESPN's summaries and nflverse play-by-play; its docstring states the rule."
 )
 KIND = {
+    "timeout": "timeout",
     "kickoff": r"kick(?:s|off)",
     "extra_point": "extra point",
     "field_goal": r"field goal|\bFG\b",
@@ -54,32 +58,38 @@ def _tells(row, league):
 def _gap(row, league):
     """How far the row is from the league play, or None if it's another play."""
     ours, theirs = _seconds(row["clock"]["displayValue"]), _seconds(league["time"])
-    if row["period"]["number"] != league["qtr"] or ours is None or theirs is None or abs(ours - theirs) > 45:
+    same_gain = row.get("statYardage") == league["yards_gained"]
+    if row["period"]["number"] != league["qtr"] or ours is None or theirs is None:
         return None
-    if not re.search(KIND.get(league["play_type"], "$^"), row["text"] or "", re.IGNORECASE):
+    kind = "timeout" if league["desc"].startswith("Timeout") else league["play_type"]
+    told = f"{row['type'].get('text')}: {row['text']}"  # "Kickoff Return (Offense): Domenik Hixon 23 yard return"
+    if abs(ours - theirs) > (120 if same_gain else 45) or not re.search(KIND.get(kind, "$^"), told, re.IGNORECASE):
         return None
     down, distance = row["start"].get("down"), row["start"].get("distance") or "goal"  # goal to go is filed as 0
     to_go = "goal" if distance == "goal" and league["goal_to_go"] else league["ydstogo"]
-    if league["down"] is not None and (down, distance) != (league["down"], to_go):
+    if league["down"] is not None and kind != "timeout" and (down, distance) != (league["down"], to_go):
         return None
-    return row.get("statYardage") != league["yards_gained"], abs(ours - theirs)
+    return not same_gain, abs(ours - theirs)
 
 
 def refiled(game_id, summary, league_rows):
-    """One game's second copies (``drop``) and the league numbers of its rows filed under another one (``order``)."""
+    """One game's second copies (``drop``) and the sort numbers of its rows filed under another one (``order``)."""
+    league_rows = list(league_rows)
     rows = {int(p["id"]): p for drive in summary["drives"]["previous"] for p in drive["plays"]}
     league = {int(r["play_id"]): r for r in league_rows}
     number = {i: int(str(i)[len(game_id) :]) for i in rows}
     filed = {n for i, n in number.items() if n in league and _tells(rows[i], league[n])}
     spare = {i: r for i, r in rows.items() if number[i] not in filed}
-    order = {}
-    for play_id, play in sorted(league.items()):
+    order, place, later = {}, {}, float("inf")
+    for play_id in reversed([int(r["play_id"]) for r in league_rows]):
+        place[play_id] = later = min(play_id, later - 1)
+    for play_id, play in league.items():
         if play_id in filed:
             continue
         gaps = {i: gap for i, r in spare.items() if (gap := _gap(r, play)) is not None}
         if gaps:
             sole = min(gaps, key=gaps.get)
-            order[str(sole)] = play_id
+            order[str(sole)] = place[play_id]
             del spare[sole]
     return {"drop": sorted(spare), "order": order}
 

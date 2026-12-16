@@ -44,11 +44,6 @@ def atl_ind_2025() -> pl.DataFrame:
 
 
 @pytest.fixture(scope="module")
-def cle_pit_2025() -> pl.DataFrame:
-    return _process(401772748)
-
-
-@pytest.fixture(scope="module")
 def cle_bal_2025() -> pl.DataFrame:
     return _process(401772726)
 

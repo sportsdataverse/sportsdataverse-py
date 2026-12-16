@@ -9,7 +9,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess, _nfl_no_play
+from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess, _end_spot_from_next_snap, _nfl_no_play
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 _HOLD = "PENALTY on SF-J.Staley, Offensive Holding, 10 yards, enforced at OAK 7"
@@ -29,6 +29,8 @@ _HOLD = "PENALTY on SF-J.Staley, Offensive Holding, 10 yards, enforced at OAK 7"
             2010,
             False,
         ),
+        # a kick is taken back whole, marker or not (2902010222447)
+        (f"J.Reed 27 yard field goal is GOOD, NULLIFIED by Penalty. {_HOLD}.", "Field Goal Good", False, 2008, True),
         # the foul told before the reversal isn't told again after it
         (
             f"Pass for 9. {_HOLD} - No Play. The play was REVERSED. Pass for 4 yards.",
@@ -58,11 +60,19 @@ def test_no_play(text, espn_type, scoring, season, wiped):
     assert frame.select(_nfl_no_play()).item() is wiped
 
 
-def test_a_wiped_out_snap_keeps_its_penalty_and_epa():
+def _plays(changes: dict | None = None) -> pl.DataFrame:
+    """NYJ-PHI 2021, with ``{play id: {field: value}}`` written over ESPN's plays."""
     raw = (_FIXTURES / "kickoff_misfiled_401326517_trimmed.json.gz").read_bytes()
+    summary = json.loads(gzip.decompress(raw))
+    for play in (p for drive in summary["drives"]["previous"] for p in drive["plays"]):
+        play.update((changes or {}).get(play["id"], {}))
     proc = NFLPlayProcess(gameId=401326517)
-    proc.espn_nfl_pbp(summary=json.loads(gzip.decompress(raw)))
-    plays = pl.DataFrame(proc.run_processing_pipeline()["plays"], infer_schema_length=None)
+    proc.espn_nfl_pbp(summary=summary)
+    return pl.DataFrame(proc.run_processing_pipeline()["plays"], infer_schema_length=None)
+
+
+def test_a_wiped_out_snap_keeps_its_penalty_and_epa():
+    plays = _plays()
     wiped = plays.filter(pl.col("penalty_no_play"))
     assert wiped["orig_play_type"].to_list() == [
         "Penalty",
@@ -79,3 +89,46 @@ def test_a_wiped_out_snap_keeps_its_penalty_and_epa():
     )
     assert wiped["penalty_flag"].all() and wiped["EPA"].is_not_null().all()
     assert wiped["EPA_penalty"].to_list() == wiped["EPA"].to_list()
+
+
+def test_a_safety_the_foul_gave_scores_but_is_no_snap():
+    """3311100103300: "... Offensive Holding, 1 yard, enforced in End Zone, SAFETY - No Play."."""
+    text = "R.Fitzpatrick pass short right. PENALTY on PHI, Offensive Holding, 1 yard, enforced in End Zone, SAFETY - No Play."
+    plays = _plays({"4013265171298": {"type": {"id": "20", "text": "Safety"}, "text": text, "scoringPlay": True}})
+    row = plays.filter(pl.col("id") == 4013265171298).row(0, named=True)
+    assert row["type.text"] == "Safety" and row["safety"] is True and row["penalty_no_play"] is True
+    assert row["scrimmage_play"] is False
+
+
+def test_a_wiped_out_kick_ends_where_the_offense_snaps_next():
+    """400951576716: ESPN ends a nullified good kick 95 from the goal; the next snap is from the 5."""
+    spot = {"start.team.id": 1, "end.pos_team.id": 1, "start.pos_team.id": 1, "game_id": 1, "half": 1}
+    rows = [
+        {**spot, "type.text": "Field Goal Good", "text": "field goal is GOOD", "start.yardsToEndzone": 10},
+        {**spot, "type.text": "Rush", "text": "runs", "start.yardsToEndzone": 5},
+    ]
+    for i, row in enumerate(rows):
+        row |= {"id": i, "sequenceNumber": i, "start.TimeSecsRem": 900 - i, "start.adj_TimeSecsRem": 900 - i}
+        row |= {"statYardage": 0, "scoringPlay": False, "end.yardsToEndzone": 95, "penalty_no_play": i == 0}
+        row |= {"end.TimeSecsRem": 900 - i, "end.adj_TimeSecsRem": 900 - i}
+    ends = _end_spot_from_next_snap(pl.DataFrame(rows))["end.yardsToEndzone"]
+    assert ends[0] == 5
+    rows[0]["penalty_no_play"] = False
+    assert _end_spot_from_next_snap(pl.DataFrame(rows))["end.yardsToEndzone"][0] == 95
+
+
+def test_a_play_that_stands_is_not_cut_at_another_snaps_foul():
+    """3209160194017: Nicks caught 50 yards; the false start told after it belongs to the next snap."""
+    plays = _plays()
+    catch = plays.filter((pl.col("type.text") == "Pass Reception") & (pl.col("penalty_flag") == False)).row(
+        0, named=True
+    )  # noqa: E712
+    side = catch["homeTeamAbbrev"] if catch["pos_team"] == catch["homeTeamId"] else catch["awayTeamAbbrev"]
+    spot = 100 - catch["start.yardsToEndzone"]
+    foul = f" PENALTY on {side}-X.Yz, Offensive Holding, 5 yards, enforced at {side} {spot}"
+    cut = _plays({str(catch["id"]): {"text": catch["text"] + foul + "."}})
+    told = _plays(
+        {str(catch["id"]): {"text": catch["text"] + foul + " - No Play. The play was REVERSED. " + catch["text"]}}
+    )
+    yards = [p.filter(pl.col("id") == catch["id"])["yds_receiving"].item() for p in (plays, cut, told)]
+    assert yards == [catch["yds_receiving"], 0, catch["yds_receiving"]]

@@ -1778,8 +1778,8 @@
   group: nfl-end-state
   finding: PR1026
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '    use = (turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards'
-  mutant: '    use = (turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick)) & guards'
+  snippet: '    use = (turnover | takes_punt_snap | wiped_kick | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards'
+  mutant: '    use = (turnover | takes_punt_snap | wiped_kick | (nearer.fill_null(False) & ~own_kick)) & guards'
   test: tests/nfl/test_nfl_turnover_end_state.py -k "keeps_its_corrected_end"
   expected: kill
   note: An incompletion's 0 yards overrides the corrected end (400791493/4472 takes a kneel 8 minutes later, EPA +0.96).
@@ -15768,8 +15768,8 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'standing.str.contains(r"(?i)\bno play\b")'
-  mutant: 'standing.str.contains("(?i)no play")'
+  snippet: 'r"(?i)\bno play\b|is good, nullified by penalty"'
+  mutant: 'r"(?i)no play|is good, nullified by penalty"'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
@@ -15778,8 +15778,8 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'standing.str.contains(r"(?i)\bno play\b")'
-  mutant: 'standing.str.contains(r"(?i)\bno play\b|nullified by penalty")'
+  snippet: 'r"(?i)\bno play\b|is good, nullified by penalty"'
+  mutant: 'r"(?i)\bno play\b|nullified by penalty"'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
@@ -15814,6 +15814,56 @@
   expected: kill
   note: >-
     A wiped-out sack, run or pass that ESPN typed as one is no snap.
+- id: nfl-no-play-kick
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'r"(?i)\bno play\b|is good, nullified by penalty"'
+  mutant: 'r"(?i)\bno play\b"'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A good kick nullified by a penalty has no marker in two texts and is no kick.
+- id: nfl-no-play-safety
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.is_in([*clock_stoppage_vec, "Safety"]))'
+  mutant: '.is_in(clock_stoppage_vec))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A safety the foul gave keeps its type, because it scored.
+- id: nfl-no-play-scrimmage
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.and_(pl.col("penalty_no_play") == False),'
+  mutant: '.and_(pl.lit(True)),'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out play typed Safety is no scrimmage play.
+- id: nfl-no-play-kick-end
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'turnover | takes_punt_snap | wiped_kick |'
+  mutant: 'turnover | takes_punt_snap |'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out kick ends where the same offense snaps next.
+- id: nfl-no-play-credit
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.and_(~pl.col("text").str.contains(r"(?i)\bno play\b"))'
+  mutant: '.and_(pl.lit(True))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    Another snap's foul is not the spot a catch is cut at.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice

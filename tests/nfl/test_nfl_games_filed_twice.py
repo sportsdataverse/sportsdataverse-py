@@ -42,10 +42,10 @@ def _box(final: dict) -> dict:
 @pytest.mark.parametrize(
     ("game_id", "rows", "box"),
     [
-        # two league passes by the Vikings are nowhere in the feed
-        (300103016, 146, {"NYG": (12, 12, 28, 28), "MIN": (32, 32, 35, 37)}),
+        # one of the Vikings' league passes is nowhere in the feed
+        (300103016, 151, {"NYG": (12, 12, 28, 28), "MIN": (32, 32, 36, 37)}),
         (301024024, 168, {"NE": (22, 22, 32, 32), "SD": (19, 19, 50, 50)}),
-        (400554385, 182, {"OAK": (18, 18, 41, 41), "SEA": (38, 38, 35, 35)}),
+        (400554385, 183, {"OAK": (18, 18, 41, 41), "SEA": (38, 38, 35, 35)}),
     ],
 )
 def test_games_filed_twice_count_once(game_id, rows, box):
