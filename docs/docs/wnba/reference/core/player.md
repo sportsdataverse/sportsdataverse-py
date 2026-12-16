@@ -142,7 +142,7 @@ Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/athletes/{athlete_id}/statistics[/{stat_type}]`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/athletes/4239/statistics](https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/athletes/4239/statistics)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/athletes/3142055/statistics](https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/athletes/3142055/statistics)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -177,7 +177,7 @@ Athlete career stats.
 ### Example {#espn_wnba_player_career_stats-example}
 
 ```python
-espn_wnba_player_career_stats(athlete_id='4239')
+espn_wnba_player_career_stats(athlete_id='3142055')
 ```
 
 ## espn_wnba_player_statisticslog
@@ -471,7 +471,7 @@ espn_wnba_player_injuries(athlete_id='5209602', season=2026)
 
 ### See Also {#espn_wnba_player_injuries-see-also}
 
-- [`espn_wnba_injuries`](../site.md#espn_wnba_injuries) — the league-wide injury feed, every team in one request (Site v2).
+- [`espn_wnba_injuries`](../site/other.md#espn_wnba_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_wnba_player_notes
 

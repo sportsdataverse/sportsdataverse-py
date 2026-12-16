@@ -25,7 +25,7 @@ toc_max_heading_level: 2
 | [espn_college_baseball_game_probabilities](core/game.md#espn_college_baseball_game_probabilities) | Event probabilities. |
 | [espn_college_baseball_game_plays](core/game.md#espn_college_baseball_game_plays) | Event plays. |
 | [espn_college_baseball_game_play](core/game.md#espn_college_baseball_game_play) | Event play. |
-| [espn_college_baseball_game_play_personnel](core/game.md#espn_college_baseball_game_play_personnel) | Event play personnel. |
+| [espn_college_baseball_game_play_personnel](core/game-2.md#espn_college_baseball_game_play_personnel) | Event play personnel. |
 | [espn_college_baseball_game_situation](core/game-2.md#espn_college_baseball_game_situation) | Event situation. |
 | [espn_college_baseball_game_status](core/game-2.md#espn_college_baseball_game_status) | Event status. |
 | [espn_college_baseball_game_officials](core/game-2.md#espn_college_baseball_game_officials) | Event officials. |

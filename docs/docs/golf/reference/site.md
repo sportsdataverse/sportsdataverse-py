@@ -254,9 +254,28 @@ Statistics league.
 
 ### Returns {#espn_golf_statistics_league-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb, 2026-10-07); its rows sit under keys it does not read (top level: league, season, status, timestamp).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the leaderboard (payload season.year; the NBA 2026-27 season is 2027). |
+| `season_type` | Int64 | Season type of the leaderboard (payload season.type; 2 regular season, 3 postseason, 4 off season; soccer gives its competition-season id instead, e.g., 14308 for the 2026-27 Premier League). |
+| `split_name` | String | Name of the stats split the leaderboard covers (e.g., "TOTAL", "Season"); null for soccer, which sends no split. |
+| `category_name` | String | ESPN stat key of the leaderboard (e.g., "passingYards", "goals"). |
+| `category_display_name` | String | Full name of the leaderboard (e.g., "Passing Yards"). |
+| `category_short_display_name` | String | Short name of the leaderboard (e.g., "PYDS"). |
+| `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "YDS"). |
+| `sort_order` | Int64 | Place of the leader in the category's list, from 1 (up to 50 a category); a position, not a rank, so tied values still count up. |
+| `athlete_id` | Int64 | ESPN athlete id of the leader. |
+| `athlete_display_name` | String | Full name of the leader (e.g., "Lamar Jackson"). |
+| `athlete_short_name` | String | Short name of the leader (e.g., "L. Jackson"). |
+| `athlete_jersey` | String | Jersey number of the leader as text; null where ESPN gives none. |
+| `team_id` | Int64 | ESPN team id of the leader's team; null where ESPN lists no team on the leader or the athlete (WNBA free agents in the off season). |
+| `team_abbreviation` | String | Abbreviation of the leader's team (e.g., "BAL"). |
+| `team_display_name` | String | Full name of the leader's team (e.g., "Baltimore Ravens"). |
+| `value` | Float64 | The leader's value of the category's stat. |
+| `display_value` | String | The value as ESPN displays it (e.g., "509"; MLB batting lines read like "2-2, HR, 3 RBI, R"). |
+| `short_display_value` | String | Short form of the soccer summary (e.g., "M: 15, G: 13: A: 0"); soccer only, null elsewhere. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

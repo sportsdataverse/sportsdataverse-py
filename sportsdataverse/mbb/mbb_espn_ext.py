@@ -29,6 +29,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
     parse_event_competitor_statistics,
+    parse_event_play_personnel,
     parse_event_plays,
     parse_fpi,
     parse_groups,
@@ -39,8 +40,11 @@ from sportsdataverse._common_espn_parsers import (
     parse_rankings,
     parse_scoreboard,
     parse_single_entity,
+    parse_site_draft,
     parse_standings,
+    parse_statistics_league,
     parse_summary,
+    parse_team_depthcharts,
     parse_team_roster,
     parse_team_schedule,
     parse_teams,
@@ -546,7 +550,7 @@ def espn_mbb_statistics_league(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/statistics
 
     Args:
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_statistics_league -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -573,11 +577,12 @@ def espn_mbb_statistics_league(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_statistics_league(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
 def espn_mbb_draft(
+    season: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -588,10 +593,11 @@ def espn_mbb_draft(
     Bound to sport='basketball', league='mens-college-basketball'.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
-    Example URL: https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/draft
+    Example URL: https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/draft?season=2024
 
     Args:
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: Season year (e.g. 2024).
+        return_parsed: parse the payload through parse_site_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -606,11 +612,13 @@ def espn_mbb_draft(
     Example:
         Quick start::
 
-            espn_mbb_draft()
+            espn_mbb_draft(season=2024)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mbb_draft", kwargs)
-    _params = {}
+    _params = {
+        "season": season,
+    }
     _params.update(_caller_params)
     raw = _get(
         "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/draft",
@@ -618,7 +626,7 @@ def espn_mbb_draft(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_site_draft(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -902,7 +910,7 @@ def espn_mbb_team_depthcharts(
 
     Args:
         team_id: team_id path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_team_depthcharts -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -929,7 +937,7 @@ def espn_mbb_team_depthcharts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_team_depthcharts(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3229,7 +3237,7 @@ def espn_mbb_player_career_stats(
     Bound to sport='basketball', league='mens-college-basketball'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/statistics[/{stat_type}]``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/4239/statistics
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/4611413/statistics
 
     Args:
         athlete_id: athlete_id path parameter.
@@ -3249,7 +3257,7 @@ def espn_mbb_player_career_stats(
     Example:
         Quick start::
 
-            espn_mbb_player_career_stats(athlete_id='4239')
+            espn_mbb_player_career_stats(athlete_id='4611413')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mbb_player_career_stats", kwargs)
@@ -4083,7 +4091,7 @@ def espn_mbb_game_team_statistics(
     Bound to sport='basketball', league='mens-college-basketball'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401584793/competitions/401584793/competitors/4/statistics
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401599524/competitions/401599524/competitors/46/statistics
 
     Args:
         event_id: event_id path parameter.
@@ -4104,7 +4112,7 @@ def espn_mbb_game_team_statistics(
     Example:
         Quick start::
 
-            espn_mbb_game_team_statistics(event_id='401584793', team_id='4')
+            espn_mbb_game_team_statistics(event_id='401599524', team_id='46')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mbb_game_team_statistics", kwargs)
@@ -4191,13 +4199,13 @@ def espn_mbb_game_team_leaders(
     Bound to sport='basketball', league='mens-college-basketball'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401584793/competitions/401584793/competitors/4/leaders
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401599524/competitions/401599524/competitors/46/leaders
 
     Args:
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -4212,7 +4220,7 @@ def espn_mbb_game_team_leaders(
     Example:
         Quick start::
 
-            espn_mbb_game_team_leaders(event_id='401584793', team_id='4')
+            espn_mbb_game_team_leaders(event_id='401599524', team_id='46')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mbb_game_team_leaders", kwargs)
@@ -4226,7 +4234,7 @@ def espn_mbb_game_team_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4462,13 +4470,13 @@ def espn_mbb_game_play_personnel(
     Bound to sport='basketball', league='mens-college-basketball'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401584793/competitions/401584793/plays/1/personnel
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/401599524/competitions/401599524/plays/401599524101815001/personnel
 
     Args:
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_event_play_personnel -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -4483,7 +4491,7 @@ def espn_mbb_game_play_personnel(
     Example:
         Quick start::
 
-            espn_mbb_game_play_personnel(event_id='401584793', play_id='1')
+            espn_mbb_game_play_personnel(event_id='401599524', play_id='401599524101815001')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mbb_game_play_personnel", kwargs)
@@ -4497,7 +4505,7 @@ def espn_mbb_game_play_personnel(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_event_play_personnel(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -5758,7 +5766,7 @@ def espn_mbb_leaders_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/leaders
 
     Args:
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -5789,7 +5797,7 @@ def espn_mbb_leaders_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

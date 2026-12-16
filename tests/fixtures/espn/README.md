@@ -12,6 +12,7 @@
   - [Core v2 teams, standings and injuries captures (2026-12-03)](#core-v2-teams-standings-and-injuries-captures-2026-12-03)
   - [Core v2 athlete and leaders parser captures (2026-12-05, #1520)](#core-v2-athlete-and-leaders-parser-captures-2026-12-05-1520)
   - [Daily snapshot captures (2026-12-15)](#daily-snapshot-captures-2026-12-15)
+  - [Site v2 and Core v2 parser captures (2026-12-15, ACC-0336)](#site-v2-and-core-v2-parser-captures-2026-12-15-acc-0336)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -48,7 +49,7 @@ against the NBA league. Used by `tests/test_espn_universal_parsers.py`.
 | `news_{mlb,nfl,nhl,wnba}.json` | Site v2 `news?limit=5` | Cross-league captures for `parse_news` |
 | `injuries_{mlb,nfl,nhl,wnba}.json` | Site v2 `injuries` | Cross-league captures for `parse_injuries`; NFL is the largest (~15 MB) |
 | `depthcharts_{nfl,nba,mlb}.json` | Site v2 `teams/{id}/depthcharts` (captured 2026-09-02) | One team each for `parse_depthchart_snapshot`: NFL=ARI id 22 (3 groups / 68 slots, incl. the wr1/wr2/wr3 slots that share one position id), NBA=ATL id 1 (1 / 39), MLB=SEA id 29 (1 / 76) |
-| `depthcharts_nhl.json` | Site v2 `teams/25/depthcharts` (captured 2026-09-02) | The empty case, and the reason NHL/WNBA/CFB are excluded: HTTP 200 with the `depthchart` key **absent entirely** (558 bytes) |
+| `depthcharts_nhl.json` | Site v2 `teams/25/depthcharts` (captured 2026-09-02) | The empty case: HTTP 200 with the `depthchart` key **absent entirely** (558 bytes), as WNBA and CFB still answer. NHL itself publishes depth charts in season (`team_depthcharts_nhl.json`, 2026-12-15) |
 | `standings_nbagl.json` | Site v2 alt `apis/v2/sports/basketball/nba-development/standings?season=2026` (captured 2026-10-05) | NBA G League 2025-26: 2 conferences, 31 teams. Used by `tests/nbagl/test_nbagl_espn.py` |
 | `teams_nbagl.json` | Site v2 `basketball/nba-development/teams` (captured 2026-10-05) | NBA G League, 34 teams |
 | `scoreboard_nbagl.json` | Site v2 `basketball/nba-development/scoreboard?dates=20260115&limit=500` (captured 2026-10-05) | NBA G League, 7 completed games on 2026-01-15 |
@@ -286,3 +287,30 @@ Captured live from a residential IP on 2026-12-15 for the daily surfaces of `spo
 | `scoreboard_odds_nba.json` | <https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard> | 2 pregame events, each with one DraftKings `odds` entry (moneyline / pointSpread / total, open and close); `footer`, broadcasts, leaders, venue and competitor stats dropped |
 | `scoreboard_odds_nfl.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261217> | the one pregame event that day (401873124), same trim |
 | `scoreboard_odds_nfl_final.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard> | 2 of 15 week-15 events, all final and carrying no `odds` |
+
+## Site v2 and Core v2 parser captures (2026-12-15, ACC-0336)
+
+Five wrappers whose `parse_items` read none of the live payload (0x0); each now has its own parser
+(`parse_statistics_league`, `parse_site_draft`, `parse_team_depthcharts`, `parse_event_play_personnel`) or reuses
+`parse_core_leaders`. Captured by `tools/codegen/capture_fixtures.py --endpoints <short> --league <league>` with the
+wrapper's documented example (raw, `return_parsed=False`). The `statistics_league_*` (nfl 20.9 MB raw) and
+`team_depthcharts_*` captures are trimmed of every `links`, `logos` and `headshot` key, which no parser reads (the cfb,
+mbb, nhl, wnba and epl statistics also of each leader's unread `statistics` block, 32 MB raw for cfb); the rest are
+untrimmed. The soccer leagues (epl, laliga, bundesliga, seriea, ligue1, mls, ligamx, ucl, uel, nwsl, wc) answered the
+same list shape on 2026-12-15; `statistics_league_epl.json` stands for them.
+
+| file | endpoint | league | URL |
+|---|---|---|---|
+| `statistics_league_nfl.json` | espn_site_v2 `statistics_league` | nfl | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/statistics>; 2026 regular season, 16 categories, 785 leaders |
+| `draft_nba.json` | espn_site_v2 `draft` | nba | <https://site.api.espn.com/apis/site/v2/sports/basketball/nba/draft?season=2024>; 58 picks, 22 traded |
+| `draft_wnba.json` | espn_site_v2 `draft` | wnba | <https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/draft?season=2024>; 36 picks, pick 30 has no `alternativeId` |
+| `team_depthcharts_nfl.json` | espn_site_v2 `team_depthcharts` | nfl | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/4/depthcharts>; 3 groups, 67 slots |
+| `team_depthcharts_nhl.json` | espn_site_v2 `team_depthcharts` | nhl | <https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/4/depthcharts>; 3 groups (Default, Power Play, Penalty Kill), 45 slots |
+| `statistics_league_nhl.json` | espn_site_v2 `statistics_league` | nhl | <https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/statistics>; 9 categories, 394 leaders |
+| `statistics_league_cfb.json` | espn_site_v2 `statistics_league` | cfb | <https://site.api.espn.com/apis/site/v2/sports/football/college-football/statistics>; 13 categories, 650 leaders |
+| `statistics_league_mbb.json` | espn_site_v2 `statistics_league` | mbb | <https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/statistics>; 14 categories, 700 leaders |
+| `statistics_league_wnba.json` | espn_site_v2 `statistics_league` | wnba | <https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/statistics>; 2026 off season, 15 categories, 750 leaders, 7 without a team (free agents); 404 on an earlier probe the same day |
+| `statistics_league_epl.json` | espn_site_v2 `statistics_league` | epl | <https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics>; soccer's shape: `stats` is the category list (goals, assists), 100 leaders |
+| `leaders_core_nba.json` | espn_core_v2 `leaders_core` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/leaders>; all-time, 5 categories of 25 |
+| `event_competitor_leaders_nba.json` | espn_core_v2 `event_competitor_leaders` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/leaders>; 6 categories, 42 rows |
+| `event_play_personnel_nhl.json` | espn_core_v2 `event_play_personnel` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/plays/401560286000000530/personnel>; 6 skaters a side |

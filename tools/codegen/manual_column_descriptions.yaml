@@ -20774,6 +20774,32 @@ draft:
   league_id: Sleeper league id the draft belongs to, as a string.
   status: Draft status (e.g. 'pre_draft', 'drafting', 'complete').
   type: Draft type (e.g. 'snake', 'linear', 'auction').
+  year: Year of the draft (e.g., 2024).
+  round: Round of the pick.
+  pick: Pick number within the round.
+  overall: Overall pick number across every round.
+  team_id: ESPN team id of the team holding the pick.
+  team_abbreviation: Abbreviation of the team holding the pick (e.g., "ATL"), looked up from the payload's teams list.
+  team_display_name: Full name of the team holding the pick (e.g., "Atlanta Hawks").
+  traded: Whether the pick changed hands before it was made.
+  trade_note: ESPN's note on a traded pick (e.g., "From CAR"); null when the pick was not traded.
+  pick_status: State of the pick (e.g., "SELECTION_MADE", "ON_THE_CLOCK").
+  athlete_id: ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other
+    ESPN route takes; null before the pick is made, and on every NHL pick (ESPN lists NHL picks without the athlete).
+  prospect_id: ESPN's id for the draft-prospect record, which differs from athlete_id.
+  athlete_display_name: Full name of the drafted player.
+  position_id: ESPN position id of the drafted player.
+  position_abbreviation: Abbreviation of the drafted player's position (e.g., "PG", "QB"), looked up from the payload's
+    positions list.
+  athlete_height: Height of the drafted player as ESPN displays it (e.g., 6'9").
+  athlete_weight: Weight of the drafted player as ESPN displays it (e.g., "195 lbs"); null where ESPN gives none.
+  prior_team_abbreviation: Abbreviation of the player's team before the draft (a college, club or country, e.g., "USC").
+  prior_team_location: Location name of the player's pre-draft team (e.g., "Iowa").
+  prior_team_name: Name of the player's pre-draft team (e.g., "Hawkeyes").
+  league_affiliation: League or country the player came from when not a US college (e.g., "France", "G League Ignite").
+  position_rank: ESPN's pre-draft rank of the player among prospects at the position.
+  overall_rank: ESPN's pre-draft overall rank of the player among prospects.
+  grade: ESPN's pre-draft scouting grade of the player (NFL; rare elsewhere).
 livescore:
   status: UEFA match status (e.g. 'UPCOMING', 'LIVE', 'FINISHED').
 match_details:
@@ -78418,6 +78444,8 @@ season_type_corrections:
   team_$ref: URL of the ESPN Core API team resource (for the season in question) for the team of the athlete whose stats were
     corrected.
 season_type_leaders:
+  event_id: Null on a season leaderboard (only the per-game leaders' $ref names an event).
+  active: Null on a season leaderboard (only the all-time leaders carry the flag).
   season: Season of the leaderboard, read from the payload's $ref (/seasons/<year>/).
   season_type: Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's
     $ref (/types/<type>/).
@@ -91904,3 +91932,95 @@ mlb_baserunning_value:
   opportunities: 'Number of advancement chances the runner had in the input pitches: on first or second when the batter singled, or on third on a field_out or sac_fly.'
   extra_bases_above_expected: Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate for that opportunity type and sprint-speed bin, fitted on the same pitches; a runner not on the sprint-speed board is scored against 0.5.
   baserunning_runs: Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"], 0.22 runs), in runs; higher is better.
+statistics_league:
+  season: Season of the leaderboard (payload season.year; the NBA 2026-27 season is 2027).
+  season_type: Season type of the leaderboard (payload season.type; 2 regular season, 3 postseason, 4 off season; soccer
+    gives its competition-season id instead, e.g., 14308 for the 2026-27 Premier League).
+  split_name: Name of the stats split the leaderboard covers (e.g., "TOTAL", "Season"); null for soccer, which sends no
+    split.
+  category_name: ESPN stat key of the leaderboard (e.g., "passingYards", "goals").
+  category_display_name: Full name of the leaderboard (e.g., "Passing Yards").
+  category_short_display_name: Short name of the leaderboard (e.g., "PYDS").
+  category_abbreviation: Abbreviation of the leaderboard's stat (e.g., "YDS").
+  sort_order: Place of the leader in the category's list, from 1 (up to 50 a category); a position, not a rank, so tied
+    values still count up.
+  athlete_id: ESPN athlete id of the leader.
+  athlete_display_name: Full name of the leader (e.g., "Lamar Jackson").
+  athlete_short_name: Short name of the leader (e.g., "L. Jackson").
+  athlete_jersey: Jersey number of the leader as text; null where ESPN gives none.
+  team_id: ESPN team id of the leader's team; null where ESPN lists no team on the leader or the athlete (WNBA free
+    agents in the off season).
+  team_abbreviation: Abbreviation of the leader's team (e.g., "BAL").
+  team_display_name: Full name of the leader's team (e.g., "Baltimore Ravens").
+  value: The leader's value of the category's stat.
+  display_value: The value as ESPN displays it (e.g., "509"; MLB batting lines read like "2-2, HR, 3 RBI, R").
+  short_display_value: 'Short form of the soccer summary (e.g., "M: 15, G: 13: A: 0"); soccer only, null elsewhere.'
+leaders_core:
+  event_id: Null on this all-time leaderboard (only the per-game leaders' $ref names an event).
+  active: Whether the leader is still an active player, as ESPN flags it on the all-time leaderboard.
+  season: Null on this all-time leaderboard (its $ref names no season).
+  season_type: Null on this all-time leaderboard (its $ref names no season type).
+  category_name: ESPN stat key of the leaderboard (e.g., "points", "passingYards").
+  category_display_name: Full name of the leaderboard (e.g., "Points").
+  category_short_display_name: Short name of the leaderboard (e.g., "PTS").
+  category_abbreviation: Abbreviation of the leaderboard's stat (e.g., "PTS").
+  sort_order: Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values
+    still count up.
+  athlete_id: ESPN athlete id, read from the leader's athlete link.
+  team_id: ESPN team id, read from the leader's team link (the athlete's team in the season the link names); null in the
+    NFL, MLB and NHL, whose all-time leaders carry no team link (only the NBA's do).
+  value: The leader's career value of the category's stat.
+  display_value: The value as ESPN displays it (e.g., "38387").
+  short_display_value: Short form of the value; soccer only, null in these leagues.
+  athlete_ref: Core v2 URL of the athlete.
+  team_ref: Core v2 URL of the athlete's team for the season the link names.
+  statistics_ref: Core v2 URL of the athlete's career statistics.
+event_competitor_leaders:
+  event_id: ESPN event (game) id, read from the payload's $ref.
+  active: Null on a game's leaders (only the all-time leaders carry the flag).
+  season: Null on a game's leaders (its $ref names no season).
+  season_type: Null on a game's leaders (its $ref names no season type).
+  category_name: ESPN stat key of the game leaderboard (e.g., "points", "passingYards").
+  category_display_name: Full name of the game leaderboard (e.g., "Points").
+  category_short_display_name: Short name of the game leaderboard (e.g., "PTS").
+  category_abbreviation: Abbreviation of the leaderboard's stat (e.g., "PTS").
+  sort_order: Place of the athlete in the category's list for the team in that game, from 1; a position, not a rank.
+  athlete_id: ESPN athlete id, read from the leader's athlete link.
+  team_id: ESPN team id, read from the leader's team link.
+  value: The athlete's value of the category's stat in the game.
+  display_value: The value as ESPN displays it.
+  short_display_value: Short form of the value; soccer only, null in these leagues.
+  athlete_ref: Core v2 URL of the athlete for that season.
+  team_ref: Core v2 URL of the team for that season.
+  statistics_ref: Core v2 URL of the athlete's box-score statistics for the game.
+team_depthcharts:
+  season: Season the depth chart belongs to (payload season.year).
+  season_type: Season type of the depth chart (payload season.type; 2 regular season, 4 off season).
+  team_id: ESPN team id.
+  team_display_name: Full name of the team (e.g., "Cincinnati Bengals").
+  team_abbreviation: Abbreviation of the team (e.g., "CIN").
+  group_id: ESPN id of the depth-chart group (e.g., 16 for the NFL's "Base 4-3 D").
+  group_name: Name of the depth-chart group (e.g., "3WR 1TE", "Special Teams", "Power Play"; "Depth Chart" where a league
+    has one group).
+  position_slot: ESPN's key for the slot (e.g., "wr1", "lde", "c"); it tells apart slots that share a position, such as
+    NFL's three wide-receiver spots.
+  position_id: ESPN position id of the slot.
+  position_abbreviation: Abbreviation of the slot's position (e.g., "WR", "LDE").
+  position_name: Full name of the slot's position (e.g., "Wide Receiver").
+  depth_rank: The athlete's place in the slot's list, from 1 (1 = the starter).
+  athlete_id: ESPN athlete id.
+  athlete_display_name: Full name of the athlete.
+  athlete_short_name: Short name of the athlete (e.g., "B. Cook").
+  espn_timestamp: Time ESPN stamped on the payload (ISO-8601 UTC, e.g., "2026-12-15T16:55:43Z").
+event_play_personnel:
+  event_id: ESPN event (game) id, read from the payload's $ref.
+  competition_id: ESPN competition id, read from the payload's $ref (the event id for a single-competition game).
+  play_id: ESPN play id, read from the payload's $ref.
+  team_id: ESPN team id of the athlete's side, read from the competitor link.
+  athlete_id: ESPN athlete id, read from the entry's athlete link.
+  position_id: ESPN position id the athlete is listed at, read from the entry's position link.
+  whereabouts_id: ESPN id of the athlete's whereabouts on the play (1 = in play).
+  whereabouts_name: ESPN key of the athlete's whereabouts (e.g., "ROSTER_WHEREABOUTS_IN_PLAY").
+  whereabouts_description: The whereabouts as ESPN describes it (e.g., "In Play").
+  athlete_ref: Core v2 URL of the athlete for that season.
+  statistics_ref: Core v2 URL of the athlete's statistics for the game.

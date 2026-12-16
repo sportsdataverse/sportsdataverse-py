@@ -464,9 +464,27 @@ Deprecated, removed in 0.4.0. Event competitor leaders.
 
 ### Returns {#espn_cricket_game_team_leaders-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does not read (top level: $ref, abbreviation, categories, id, name, type).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Null on a game's leaders (its $ref names no season). |
+| `season_type` | Int64 | Null on a game's leaders (its $ref names no season type). |
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `category_name` | String | ESPN stat key of the game leaderboard (e.g., "points", "passingYards"). |
+| `category_display_name` | String | Full name of the game leaderboard (e.g., "Points"). |
+| `category_short_display_name` | String | Short name of the game leaderboard (e.g., "PTS"). |
+| `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "PTS"). |
+| `sort_order` | Int64 | Place of the athlete in the category's list for the team in that game, from 1; a position, not a rank. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link. |
+| `value` | Float64 | The athlete's value of the category's stat in the game. |
+| `display_value` | String | The value as ESPN displays it. |
+| `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Null on a game's leaders (only the all-time leaders carry the flag). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `team_ref` | String | Core v2 URL of the team for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's box-score statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

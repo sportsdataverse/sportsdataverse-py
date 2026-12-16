@@ -52,7 +52,7 @@ df = espn_coaches_snapshot("nfl")
 Fetch today's depth chart for every team in a league, stamped with the date.
 
 Unlike `injuries`, this endpoint is **per team**, so a league costs one
-request per team -- NFL 32, NBA 30, MLB 30. Requests are issued
+request per team -- NFL 32, NBA 30, MLB 30, NHL 32. Requests are issued
 **sequentially** with `request_delay` seconds between them because ESPN
 answers aggressive polling with 403.
 

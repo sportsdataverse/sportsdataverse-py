@@ -23,6 +23,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_news,
     parse_single_entity,
     parse_standings,
+    parse_statistics_league,
     parse_team_schedule,
     parse_teams,
 )
@@ -310,7 +311,7 @@ def espn_golf_statistics_league(
 
     Args:
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_statistics_league -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -337,7 +338,7 @@ def espn_golf_statistics_league(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_statistics_league(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

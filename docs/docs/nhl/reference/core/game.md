@@ -1,11 +1,11 @@
 ---
-title: "NHL — ESPN core API (v2) — Game: competition–situation"
-sidebar_label: "Game: competition–situation"
+title: "NHL — ESPN core API (v2) — Game: competition–play"
+sidebar_label: "Game: competition–play"
 sidebar_position: 1
-description: "NHL — ESPN core API (v2) — Game: competition–situation — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — ESPN core API (v2) — Game: competition–play — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NHL — ESPN core API (v2) — Game: competition–situation
+# NHL — ESPN core API (v2) — Game: competition–play
 
 ## espn_nhl_game_competition
 
@@ -318,7 +318,7 @@ Event competitor statistics.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/competitors/4/statistics](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/competitors/4/statistics)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/statistics](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/statistics)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -353,7 +353,7 @@ Event competitor statistics.
 ### Example {#espn_nhl_game_team_statistics-example}
 
 ```python
-espn_nhl_game_team_statistics(event_id='401584793', team_id='4')
+espn_nhl_game_team_statistics(event_id='401560286', team_id='5')
 ```
 
 ## espn_nhl_game_team_record
@@ -398,7 +398,7 @@ Event competitor leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/competitors/4/leaders](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/competitors/4/leaders)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/leaders](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/competitors/5/leaders)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -408,9 +408,27 @@ Event competitor leaders.
 
 ### Returns {#espn_nhl_game_team_leaders-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does not read (top level: $ref, abbreviation, categories, id, name, type).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Null on a game's leaders (its $ref names no season). |
+| `season_type` | Int64 | Null on a game's leaders (its $ref names no season type). |
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `category_name` | String | ESPN stat key of the game leaderboard (e.g., "points", "passingYards"). |
+| `category_display_name` | String | Full name of the game leaderboard (e.g., "Points"). |
+| `category_short_display_name` | String | Short name of the game leaderboard (e.g., "PTS"). |
+| `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "PTS"). |
+| `sort_order` | Int64 | Place of the athlete in the category's list for the team in that game, from 1; a position, not a rank. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link. |
+| `value` | Float64 | The athlete's value of the category's stat in the game. |
+| `display_value` | String | The value as ESPN displays it. |
+| `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Null on a game's leaders (only the all-time leaders carry the flag). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `team_ref` | String | Core v2 URL of the team for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's box-score statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -425,7 +443,7 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_nhl_game_team_leaders-example}
 
 ```python
-espn_nhl_game_team_leaders(event_id='401584793', team_id='4')
+espn_nhl_game_team_leaders(event_id='401560286', team_id='5')
 ```
 
 ## espn_nhl_game_odds
@@ -829,7 +847,7 @@ Event play personnel.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/plays/1/personnel](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/plays/1/personnel)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/plays/401560286000000530/personnel](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/plays/401560286000000530/personnel)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -839,9 +857,21 @@ Event play personnel.
 
 ### Returns {#espn_nhl_game_play_personnel-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does not read (top level: $ref, playPersonnel).
+| col_name | type | description |
+|---|---|---|
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `competition_id` | Int64 | ESPN competition id, read from the payload's $ref (the event id for a single-competition game). |
+| `play_id` | Int64 | ESPN play id, read from the payload's $ref. |
+| `team_id` | Int64 | ESPN team id of the athlete's side, read from the competitor link. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the entry's athlete link. |
+| `position_id` | Int64 | ESPN position id the athlete is listed at, read from the entry's position link. |
+| `whereabouts_id` | Int64 | ESPN id of the athlete's whereabouts on the play (1 = in play). |
+| `whereabouts_name` | String | ESPN key of the athlete's whereabouts (e.g., "ROSTER_WHEREABOUTS_IN_PLAY"). |
+| `whereabouts_description` | String | The whereabouts as ESPN describes it (e.g., "In Play"). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -856,55 +886,5 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_nhl_game_play_personnel-example}
 
 ```python
-espn_nhl_game_play_personnel(event_id='401584793', play_id='1')
-```
-
-## espn_nhl_game_situation
-
-Event situation.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/situation`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/situation](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/situation)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_nhl_game_situation-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String | URL of the ESPN Core API event situation resource for this game, which holds the live foul, timeout and last-play state. |
-| `away_fouls_bonus_state` | String | Foul bonus status of the away team in the current period (e.g., "DOUBLE"). |
-| `away_fouls_fouls_to_give` | Int64 | Number of team fouls the away team can still commit in the current period before the opponent is awarded bonus free throws. |
-| `away_fouls_team_fouls` | Int64 | Total team fouls committed by the away team over the game so far. |
-| `away_fouls_team_fouls_current` | Int64 | Team fouls committed by the away team in the current period. |
-| `away_timeouts_timeouts_current` | Int64 | Away team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
-| `away_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the away team has remaining in the current period. |
-| `home_fouls_bonus_state` | String | Foul bonus status of the home team in the current period (e.g., "DOUBLE"). |
-| `home_fouls_fouls_to_give` | Int64 | Number of team fouls the home team can still commit in the current period before the opponent is awarded bonus free throws. |
-| `home_fouls_team_fouls` | Int64 | Total team fouls committed by the home team over the game so far. |
-| `home_fouls_team_fouls_current` | Int64 | Team fouls committed by the home team in the current period. |
-| `home_timeouts_timeouts_current` | Int64 | Home team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
-| `home_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the home team has remaining in the current period. |
-| `last_play_$ref` | String | URL of the ESPN Core API play resource for the most recent play in the game. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_nhl_game_situation-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_nhl_game_situation-example}
-
-```python
-espn_nhl_game_situation(event_id='401584793')
+espn_nhl_game_play_personnel(event_id='401560286', play_id='401560286000000530')
 ```

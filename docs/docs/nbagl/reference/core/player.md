@@ -471,7 +471,7 @@ espn_nbagl_player_injuries(athlete_id='4701259', season=2027)
 
 ### See Also {#espn_nbagl_player_injuries-see-also}
 
-- [`espn_nbagl_injuries`](../site.md#espn_nbagl_injuries) — the league-wide injury feed, every team in one request (Site v2).
+- [`espn_nbagl_injuries`](../site/other.md#espn_nbagl_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_nbagl_player_notes
 

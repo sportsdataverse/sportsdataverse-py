@@ -171,9 +171,21 @@ Deprecated, removed in 0.4.0. Event play personnel.
 
 ### Returns {#espn_cricket_game_play_personnel-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does not read (top level: $ref, playPersonnel).
+| col_name | type | description |
+|---|---|---|
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `competition_id` | Int64 | ESPN competition id, read from the payload's $ref (the event id for a single-competition game). |
+| `play_id` | Int64 | ESPN play id, read from the payload's $ref. |
+| `team_id` | Int64 | ESPN team id of the athlete's side, read from the competitor link. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the entry's athlete link. |
+| `position_id` | Int64 | ESPN position id the athlete is listed at, read from the entry's position link. |
+| `whereabouts_id` | Int64 | ESPN id of the athlete's whereabouts on the play (1 = in play). |
+| `whereabouts_name` | String | ESPN key of the athlete's whereabouts (e.g., "ROSTER_WHEREABOUTS_IN_PLAY"). |
+| `whereabouts_description` | String | The whereabouts as ESPN describes it (e.g., "In Play"). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

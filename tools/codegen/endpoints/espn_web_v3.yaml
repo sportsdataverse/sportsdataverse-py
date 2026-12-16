@@ -39,6 +39,10 @@ endpoints:
       athlete_id: '3139477'
     mlb:
       athlete_id: '39832'
+    nhl:  # live-checked 2026-12-15
+      athlete_id: '3735'
+    cfb:
+      athlete_id: '4427238'
 - short: athlete_gamelog
   returns_schema: athlete_gamelog
   scope: universal
