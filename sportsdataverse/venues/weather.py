@@ -340,7 +340,7 @@ def weather_stations_nearest(
         | icao | String | ICAO id, e.g. ``KBUF``; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata only) |
         | station_name | String | GHCNh station name |
         | state | String | two-letter code where GHCNh has one (a US state, or ``EN`` for England), else null |
-        | country_iso | String | ISO 3166 alpha-2 country code; US airports are coded ``US``, ``PR``, ``GU``, ``MP`` or ``VI``; any other code is non-US data (see the module notes on licenses) |
+        | country_iso | String | ISO 3166 alpha-2 country code; US airports are coded ``US``, ``PR``, ``GU``, ``MP`` or ``VI``; no other code is accepted by ``weather_observed`` (see the module notes on licenses) |
         | lat | Float64 | station latitude, degrees |
         | lon | Float64 | station longitude, degrees |
         | elevation_m | Float64 | station elevation, meters; null where GHCNh has none |
@@ -439,7 +439,7 @@ def weather_observed(
 
         | col_name | type | description |
         |---|---|---|
-        | station | String | IEM station id (3-letter for US ASOS, ICAO elsewhere) |
+        | station | String | IEM station id (3 letters in the contiguous US, e.g. ``BUF``) |
         | valid_time | Datetime(us, UTC) | observation time |
         | lat | Float64 | station latitude, degrees |
         | lon | Float64 | station longitude, degrees |
@@ -449,7 +449,7 @@ def weather_observed(
         | rel_humidity_pct | Float64 | relative humidity, percent |
         | wind_dir_deg | Float64 | wind direction, degrees from north (0 when calm) |
         | wind_speed_kt | Float64 | wind speed, knots |
-        | wind_gust_kt | Float64 | gust, knots; null when the station reported none (ERA5 rows always carry one) |
+        | wind_gust_kt | Float64 | gust, knots; null when the station reported none (ERA5 rows carry one even in light wind) |
         | precip_1h_in | Float64 | precipitation since the previous routine report, inches; 0.0001 = trace |
         | wx_codes | String | present-weather codes (``-SN``, ``RA BR``) |
         | weather_kind | String | always ``observed`` |
@@ -637,7 +637,7 @@ def weather_reanalysis(
         | rel_humidity_pct | Float64 | relative humidity from those two (Magnus formula), percent |
         | wind_dir_deg | Float64 | 10 m wind direction it blows from, degrees (0 when calm) |
         | wind_speed_kt | Float64 | 10 m wind speed, knots |
-        | wind_gust_kt | Float64 | instantaneous 10 m gust, knots; always filled, unlike a METAR's |
+        | wind_gust_kt | Float64 | instantaneous 10 m gust, knots; filled even in light wind, unlike a METAR's |
         | precip_1h_in | Float64 | total precipitation in the hour ending at valid_time, inches |
         | wx_codes | String | always null |
         | weather_kind | String | always ``observed`` |
@@ -848,18 +848,18 @@ def weather_forecast_as_issued(
         | lead_hours | Int64 | ``valid_time - runtime`` in hours |
         | temp_f | Float64 | temperature, deg F |
         | dewpoint_f | Float64 | dew point, deg F |
-        | cloud_cover | String | MOS cloud category (CL, FW, SC, BK, OV) |
+        | cloud_cover | String | cloud category as the bulletin prints it (GFS: CL, FW, SC, BK, OV) |
         | sky_cover_pct | Float64 | NBM sky cover, percent |
         | wind_dir_deg | Float64 | wind direction, degrees |
         | wind_speed_kt | Float64 | wind speed, knots |
         | wind_gust_kt | Float64 | NBM gust, knots |
         | pop_6h_pct | Float64 | probability of precipitation in the 6 h ending at valid_time, percent |
         | pop_12h_pct | Float64 | probability of precipitation in the 12 h ending at valid_time, percent |
-        | qpf_6h_cat | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE |
-        | qpf_12h_cat | Float64 | MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE |
+        | qpf_6h_cat | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV |
+        | qpf_12h_cat | Float64 | MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE / LAV |
         | precip_type | String | precipitation type (R rain, S snow, Z freezing) |
-        | qpf_6h_in | Float64 | NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for MOS |
-        | qpf_12h_in | Float64 | NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for MOS |
+        | qpf_6h_in | Float64 | NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for every other model |
+        | qpf_12h_in | Float64 | NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model |
         | weather_kind | String | always ``forecast_as_issued`` |
         | source | String | always ``iem_mos`` |
 

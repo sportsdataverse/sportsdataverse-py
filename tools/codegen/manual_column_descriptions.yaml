@@ -95350,14 +95350,14 @@ weather_stations_nearest:
     only).
   station_name: Station name as GHCNh spells it, usually the airport's, in capitals.
   state: Two-letter code where GHCNh has one (a US state, or EN for England), else null.
-  country_iso: ISO 3166 alpha-2 country code; US airports are coded US, PR, GU, MP or VI; any other code is non-US data (see
-    the module notes on licenses).
+  country_iso: ISO 3166 alpha-2 country code; US airports are coded US, PR, GU, MP or VI; no other code is accepted by weather_observed
+    (see the module notes on licenses).
   lat: Station latitude, degrees.
   lon: Station longitude, degrees.
   elevation_m: Station elevation, meters; null where GHCNh has none.
   distance_km: Great-circle distance from (lat, lon), km.
 weather_observed:
-  station: IEM station id (3-letter for US ASOS, ICAO elsewhere).
+  station: IEM station id (3 letters in the contiguous US, e.g. BUF).
   valid_time: Time of the observation, UTC.
   lat: Station latitude, degrees.
   lon: Station longitude, degrees.
@@ -95421,17 +95421,17 @@ weather_forecast_as_issued:
   lead_hours: Hours from runtime to valid_time.
   temp_f: Temperature, deg F.
   dewpoint_f: Dew point, deg F.
-  cloud_cover: MOS cloud category (CL, FW, SC, BK, OV).
+  cloud_cover: 'Cloud category as the bulletin prints it (GFS: CL, FW, SC, BK, OV).'
   sky_cover_pct: NBM sky cover, percent.
   wind_dir_deg: Wind direction, degrees.
   wind_speed_kt: Wind speed, knots.
   wind_gust_kt: NBM gust, knots.
   pop_6h_pct: Probability of precipitation in the 6 h ending at valid_time, percent.
   pop_12h_pct: Probability of precipitation in the 12 h ending at valid_time, percent.
-  qpf_6h_cat: MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE.
-  qpf_12h_cat: MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE.
+  qpf_6h_cat: MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV.
+  qpf_12h_cat: MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE / LAV.
   precip_type: Precipitation type (R rain, S snow, Z freezing).
-  qpf_6h_in: NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for MOS.
-  qpf_12h_in: NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for MOS.
+  qpf_6h_in: NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for every other model.
+  qpf_12h_in: NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model.
   weather_kind: Always forecast_as_issued.
   source: Always iem_mos.
