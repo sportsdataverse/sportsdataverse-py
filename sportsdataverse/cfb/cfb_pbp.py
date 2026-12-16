@@ -653,10 +653,8 @@ def _penalty_accepted() -> pl.Expr:
     A flagged row whose foul was neither declined nor offsetting, or one that declines / offsets a foul and enforces
     another (:func:`_penalty_enforced`), charged to ``penalized_team``. The team box's ``penalties`` and
     ``penalty_yards``, the situational penalties and ``tools/validation/checks/boxscore_parity.py`` all read this, so
-    the published count is the one the check grades. On an NFL frame (the situational stats take one) it counts only
-    the plays with no declined or offsetting foul. That leaves out the 1,447 plays of 2002-2026 that
-    enforce a foul beside one ("Penalty on WAS-M.Sellers, ..., declined. PENALTY on ARI-A.Francisco, ..., 10 yards,
-    enforced at WAS 49"), so NFL counts run low: ``penalized_team`` is the first foul's team there, the wrong one on 39.
+    the published count is the one the check grades. It reads college text only: on an NFL frame the situational stats
+    count with ``nfl_pbp._nfl_enforced_fouls`` instead.
 
     The feed can list the enforced foul again as the next row ("PENALTY WIS Offside declined ORE Personal Foul 15
     yards from WIS05 to WIS20", then "PENALTY ORE Personal Foul 15 yards from WIS05 to WIS20"): the plain row counts
@@ -687,8 +685,7 @@ def _penalty_accepted() -> pl.Expr:
     repeated = plain.shift(-1) & (clause == clause.shift(-1)) & (one & one.shift(-1)) & (bare | bare.shift(-1))
     foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
     same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
-    nfl = pl.col("text").str.contains(r"\b(?:Penalty|PENALTY) on [A-Z]{2,3}(?:-|, [A-Z])").fill_null(False)
-    mixed = flagged & disposed & _penalty_enforced() & ~nfl
+    mixed = flagged & disposed & _penalty_enforced()
     both = r"PENALTY ([A-Z][^()#,;]* declined [A-Z][^()#,;\d]*(?:\([^)]*\))?)"
     lead = text.str.extract(both, 1).str.strip_chars()
     listed_again = (

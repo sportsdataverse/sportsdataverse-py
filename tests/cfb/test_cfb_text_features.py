@@ -511,27 +511,8 @@ def test_penalty_accepted_counts_a_foul_listed_on_three_rows_once():
     assert _accepted([(True, True, False, named), (True, True, False, other)]) == [True, True]
 
 
-def test_penalty_accepted_counts_no_nfl_play_that_also_declines_or_offsets_a_foul():
-    """Real NFL rows (espn_nfl_pbp): the situational stats read the rule on an NFL frame, where ``penalized_team`` is
-    the first foul's team."""
-    catch = (  # 2005, 251023034: the play's only foul is declined, "6 yards after catch" enforces nothing
-        "(12:58) P.Manning pass to R.Wayne to HOU 30 for 18 yards (J.Simmons).\r\nPenalty on "
-        "HOU-R.Smith, Defensive Offside, declined. (6 yards after catch.)"
-    )
-    face_mask = (  # 2018, 4010307772602
-        "(10:11) T.Morstead punts 49 yards to ATL 26, Center-Z.Wood. J.Hardy to ATL 32 for 6 yards "
-        "(C.Robertson). PENALTY on NO-J.Hardee, Face Mask (15 Yards), 15 yards, enforced at ATL 32. "
-        "Penalty on NO-Z.Wood, Offensive Holding, declined."
-    )
-    holding = (  # 2005, 2509180293525
-        "(7:02) J.Miller punts 53 yards to CAR 23, Center-L.Paxton. S.Smith for 77 yards, TOUCHDOWN "
-        "NULLIFIED by Penalty.\r\nPENALTY on CAR-R.Smart, Offensive Holding, 10 yards, enforced at CAR "
-        "25.\r\nPenalty on CAR-R.Manning, Offensive Holding, declined."
-    )
-    assert _accepted([(True, True, False, t) for t in (catch, face_mask, holding)]) == [False, False, False]
-    plain = "PENALTY on HOU-R.Smith, Defensive Offside, 5 yards, enforced at HOU 30 - No Play."
-    assert _accepted([(True, False, False, plain)]) == [True]
-    # the catch yardage is no enforcement wherever the sentence stands
+def test_yards_after_catch_enforce_no_penalty():
+    """NFL wording (251023034), kept out of the college rule's "10 yards after the change of possession"."""
     assert (
         pl.DataFrame({"text": ["Defensive Offside, declined. (6 yards after catch.)"]})
         .select(_penalty_enforced())
