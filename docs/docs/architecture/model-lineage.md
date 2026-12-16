@@ -249,7 +249,7 @@ A CFB model publish ends in an sdv-py PR that changes the bundle. Before that PR
    1). It also refuses any card whose shape differs from the card the release serves, or from the
    pinned release card: its key sets at every level, every array's dimensions (a 3 x 7 matrix becoming
    3 x 8) and every value's type. Numeric and text values are not shape, nor are the few
-   documentation-only paths no cfbfastR code reads (`DOC_ONLY_PATHS`: `caveats`, `holdout_metrics`,
+   documentation-only paths no card reader uses (`DOC_ONLY_PATHS`: `caveats`, `holdout_metrics`,
    the overtime live-bound logloss grid and the impossible-states note).
    Every cfbfastR that downloads cards parses the release's shape, so a shape change can break them
    (2026-12-15: the `wp_ot_reach` drive-model refit, "non-conformable arguments" on overtime games).
@@ -258,8 +258,9 @@ A CFB model publish ends in an sdv-py PR that changes the bundle. Before that PR
    changed card and that cfbfastR version, and it goes into the MANIFEST note. A card on neither the
    release nor the pin passes; any other card whose old shape cannot be read refuses. `check` flags a
    card whose shape differs from the release's, and `snapshot` prints the cards whose shape moved on
-   (or that left) the release since the last pin. The guard covers this tool only: the trainer's card
-   that step 1's `cfb_model_publish` uploads is not checked.
+   (or that left) the release since the last pin. Step 1's `cfb_model_publish` refuses a trainer's card the
+   same way, with the same `--allow-card-shape-change`; it vendors this tool's shape code, and a test in
+   each repo pins that code's hash.
    The owner then runs `uv run python tools/cfb_release_cards.py upload --publish`, which refuses a
    bundle with uncommitted changes. It replaces those files with the bundle's, uploads MANIFEST.json
    last, stamps the timestamp sidecars, re-checks the release and rewrites the pin. If the MANIFEST

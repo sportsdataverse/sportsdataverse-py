@@ -48,7 +48,7 @@ cfbfastR (2026-12-15: a ``wp_ot_reach`` card whose drive-model ``coef`` went fro
 every card-downloading cfbfastR fail on overtime games with "non-conformable arguments"). A card's
 shape is its key sets at every level, every array's dimensions and every value's type (``number``,
 ``string``, ``bool``, ``null``); numeric and string values are not part of it, nor are the few
-documentation-only paths in :data:`DOC_ONLY_PATHS` that no cfbfastR code reads. ``upload`` downloads
+documentation-only paths in :data:`DOC_ONLY_PATHS` that no card reader uses. ``upload`` downloads
 the card the release serves for every card it would replace and refuses (exit 1, dry run included)
 any shape change, naming the card, the changed paths and the old and new shape. Each card is also
 compared with the pinned release card, so a publish that died after its card upload still refuses
@@ -59,8 +59,9 @@ through, with a loud warning, only when REASON names every changed card and the 
 version that reads the new shape ("wp_ot_reach: cfbfastR X.Y.Z reads ..."); the reason is recorded
 in the MANIFEST note. ``check`` (and ``check --live``) flags a card whose shape differs from the
 release's, and ``snapshot`` reports cards whose shape moved on (or that left) the release since the
-last pin. The guard covers this tool only: cfbfastR-cfb-data's ``cfb_model_publish`` uploads a
-trainer's card without it.
+last pin. cfbfastR-cfb-data's ``cfb_model_publish``, which uploads a trainer's card, vendors the shape
+functions below (``card_shape.py``) and refuses the same way; a test in each repo pins the shared code's
+hash, so change both together.
 """
 
 from __future__ import annotations
@@ -114,9 +115,12 @@ _KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 #: Changed paths printed per card before the rest are counted.
 _SHAPE_LINES = 20
 #: Documentation-only card paths, left out of a card's shape (with everything under them): no
-#: cfbfastR R code reads them (checked with ``git grep`` over cfbfastR's ``R/`` on 2026-12-16), and
-#: they change on routine refits. Keep this short; every other path must keep its shape. A path
-#: added here must first be checked against cfbfastR's ``R/`` again.
+#: reader of a served card uses them, and they change on routine refits. Checked on 2026-12-16 with
+#: ``git grep`` over cfbfastR's ``R/`` (it reads ``features``, ``era_contract`` and, under ``overtime``,
+#: ``spread_slope``, ``p_extra_point``, ``p_two_point``, ``live_bound`` and ``drive_model``'s ``coef`` and
+#: ``intercept``) and over the ``sportsdataverse`` package (the same keys). Only sdv-py's own fit, gate
+#: and tests read the skipped ones, from the bundled card they ship with. Keep this short; every other
+#: path must keep its shape, and a path added here must first be checked against both again.
 DOC_ONLY_PATHS = frozenset(
     {
         "$.caveats",  # prose list (wp_ot_reach)

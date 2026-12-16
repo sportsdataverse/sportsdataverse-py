@@ -13,7 +13,9 @@ it claims.
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
+import inspect
 import json
 import shutil
 import sys
@@ -607,6 +609,36 @@ def test_the_doc_only_list_is_short_and_current(monkeypatch):
     for path in sorted(cards.BUNDLE_DIR.glob("*.card.json")):
         seen |= set(cards.card_shape(json.loads(path.read_text(encoding="utf-8"))))
     assert set(DOC_ONLY) <= seen, set(DOC_ONLY) - seen
+
+
+#: cfbfastR-cfb-data tests/cfb_model_publish/test_card_shape.py pins the same value over its vendored card_shape.py.
+SHARED_SHAPE_SHA256 = "9773685ac9d2c8209d4cd5bb752a144b1e157c4939ed8293f91f4cc559c6bd82"
+
+
+def test_the_shape_code_matches_cfbfastr_cfb_datas_copy():
+    """Change the shape rules in both repos, then both pins: one side alone goes red."""
+    funcs = (
+        cards._kind,
+        cards._dims,
+        cards._child,
+        cards.card_shape,
+        cards._describe,
+        cards._parent,
+        cards.shape_changes,
+        cards._capped,
+        cards.format_shape_changes,
+    )
+    text = "\n".join(
+        [
+            cards._KEY.pattern,
+            str(cards._SHAPE_LINES),
+            *sorted(cards.DOC_ONLY_PATHS),
+            *map(inspect.getsource, funcs),
+        ]
+    )
+    assert hashlib.sha256(text.encode()).hexdigest() == SHARED_SHAPE_SHA256, (
+        "tools/cfb_release_cards.py and cfbfastR-cfb-data card_shape.py must hold the same shape code"
+    )
 
 
 def test_values_alone_are_not_a_shape_change():
