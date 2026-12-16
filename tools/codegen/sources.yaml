@@ -647,6 +647,8 @@ providers:
     home: https://barttorvik.com
     auth: none
     flat_apis: [torvik]
+    modules:
+      - sportsdataverse.mbb.torvik_timemachine
 
   bart_wbb:
     label: Bart Torvik Women's T-Rank

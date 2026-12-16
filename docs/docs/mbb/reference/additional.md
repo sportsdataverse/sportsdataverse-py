@@ -182,6 +182,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [has_kenpom_login](additional/kenpom.md#has_kenpom_login) | Whether KenPom credentials are set in the environment. |
 | [kenpom_login](additional/kenpom.md#kenpom_login) | Log into kenpom.com and return the authenticated session. |
 
+## Bart Torvik T-Rank
+
+| Function | Summary |
+|---|---|
+| [torvik_ratings_daily](additional/bart-torvik-t-rank.md#torvik_ratings_daily) | Bart Torvik's men's T-Rank ratings for each day the host archived, or as they stood on one date. |
+
 ## Fox Sports API
 
 | Function | Summary |

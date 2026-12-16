@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_net"
 sidebar_label: "Models and calculators: AssistEvent–build_net"
-sidebar_position: 12
+sidebar_position: 13
 description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_net — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_net

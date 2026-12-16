@@ -14,9 +14,9 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 36 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 139 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
-| [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 5 | none |
+| [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 409 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 410 | — |
 
 ## ESPN {#espn}
 
@@ -53,6 +53,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | Reference | Functions |
 |---|---:|
 | [Bart Torvik T-Rank (barttorvik.com)](reference/torvik) | 5 |
+| [Hand-written wrappers](reference/additional/bart-torvik-t-rank) | 1 |
 
 ## Fox Sports API {#fox-sports-api}
 

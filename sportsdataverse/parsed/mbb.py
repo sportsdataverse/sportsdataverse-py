@@ -718,6 +718,7 @@ from sportsdataverse.mbb import td_at as td_at  # noqa: F401
 from sportsdataverse.mbb import team_aggregate as team_aggregate  # noqa: F401
 from sportsdataverse.mbb import test_positional_aware_filter as test_positional_aware_filter  # noqa: F401
 from sportsdataverse.mbb import tidy_player as tidy_player  # noqa: F401
+from sportsdataverse.mbb import torvik_ratings_daily as torvik_ratings_daily  # noqa: F401
 from sportsdataverse.mbb import transfer_cohort as transfer_cohort  # noqa: F401
 from sportsdataverse.mbb import transform_shot_location as transform_shot_location  # noqa: F401
 from sportsdataverse.mbb import underscore as underscore  # noqa: F401
@@ -1423,6 +1424,7 @@ __all__ = [
     "torvik_game_stats",
     "torvik_player_stats",
     "torvik_ratings",
+    "torvik_ratings_daily",
     "torvik_team_factors",
     "transfer_cohort",
     "transform_shot_location",
