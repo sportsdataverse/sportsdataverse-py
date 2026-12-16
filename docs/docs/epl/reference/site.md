@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # EPL — ESPN site API (v2)
 
-`sportsdataverse.soccer.epl` — 24 endpoints.
+`sportsdataverse.soccer.epl` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_epl_scoreboard](site/other.md#espn_epl_scoreboard) | Scoreboard. |
 | [espn_epl_summary](site/other.md#espn_epl_summary) | Summary. |
-| [espn_epl_calendar](site/other.md#espn_epl_calendar) | Calendar. |
+| [espn_epl_calendar](site/other.md#espn_epl_calendar) | Deprecated, removed in 0.4.0; use `espn_epl_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_epl_news](site/other.md#espn_epl_news) | News. |
 | [espn_epl_injuries](site/other.md#espn_epl_injuries) | Injuries. |
 | [espn_epl_transactions](site/other.md#espn_epl_transactions) | Transactions. |
 | [espn_epl_conferences](site/other.md#espn_epl_conferences) | Conferences. |
 | [espn_epl_statistics_league](site/other.md#espn_epl_statistics_league) | Statistics league. |
 | [espn_epl_draft](site/other.md#espn_epl_draft) | Draft. |
-| [espn_epl_player_info](site/other.md#espn_epl_player_info) | Athlete info. |
-| [espn_epl_player_bio](site/other.md#espn_epl_player_bio) | Athlete bio. |
+| [espn_epl_player_info](site/other.md#espn_epl_player_info) | Deprecated, removed in 0.4.0; use `espn_epl_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_epl_player_news](site/other.md#espn_epl_player_news) | Deprecated, removed in 0.4.0; use `espn_epl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_epl_standings](site/other.md#espn_epl_standings) | Standings. |

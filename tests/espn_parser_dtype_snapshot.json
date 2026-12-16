@@ -1,4 +1,32 @@
 {
+ "athlete_awards_nba": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "athlete_bio_nba": {
+  "team_history": {
+   "display_name": "String",
+   "id": "Int64",
+   "is_active": "Boolean",
+   "links": "String",
+   "logo": "String",
+   "logo_dark": "String",
+   "season_count": "String",
+   "seasons": "String",
+   "slug": "String",
+   "uid": "String"
+  },
+  "awards": {
+   "display_count": "String",
+   "id": "Int64",
+   "league": "String",
+   "name": "String",
+   "seasons": "String"
+  }
+ },
  "athlete_career_stats_nba": {
   "": {
    "athlete_id": "Int64",
@@ -627,6 +655,19 @@
    "ejections": "String"
   }
  },
+ "athlete_vs_athlete_mlb": {
+  "": {
+   "athlete_id": "Int64",
+   "opposing_athlete_id": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "stat_name": "String",
+   "stat_abbreviation": "String",
+   "stat_value": "Float64",
+   "stat_display_value": "String",
+   "stat_description": "String"
+  }
+ },
  "athletes_index_nba": {
   "": {
    "$ref": "String",
@@ -674,6 +715,20 @@
    "summary": "String",
    "type": "String",
    "value": "Float64"
+  }
+ },
+ "coach_season_nba": {
+  "": {
+   "$ref": "String",
+   "experience": "Int64",
+   "first_name": "String",
+   "id": "Int64",
+   "last_name": "String",
+   "records": "String",
+   "uid": "String",
+   "college_$ref": "String",
+   "person_$ref": "String",
+   "team_$ref": "String"
   }
  },
  "conferences_nba": {
@@ -905,6 +960,24 @@
    "team_$ref": "String"
   }
  },
+ "event_competitor_record_nba": {
+  "": {
+   "$ref": "String",
+   "abbreviation": "String",
+   "description": "String",
+   "display_name": "String",
+   "display_value": "String",
+   "id": "Int64",
+   "name": "String",
+   "short_display_name": "String",
+   "stats": "String",
+   "summary": "String",
+   "type": "String",
+   "value": "Float64",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
  "event_competitor_roster_nba": {
   "": {
    "$ref": "String",
@@ -943,6 +1016,27 @@
    "team_$ref": "String",
    "count": "Int64",
    "page_count": "Int64"
+  }
+ },
+ "event_leaders_nfl": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "event_id": "Int64",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String",
+   "active": "Boolean",
+   "athlete_ref": "String",
+   "team_ref": "String",
+   "statistics_ref": "String"
   }
  },
  "event_nba": {
@@ -1287,6 +1381,22 @@
    "source_description": "String",
    "source_id": "Int64",
    "source_state": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "event_propbets_nfl": {
+  "": {
+   "last_updated": "String",
+   "competition_$ref": "String",
+   "current_target_display_value": "String",
+   "current_target_value": "Float64",
+   "open_target_display_value": "String",
+   "open_target_value": "Float64",
+   "provider_$ref": "String",
+   "type_id": "Int64",
+   "type_name": "String",
+   "team_$ref": "String",
    "count": "Int64",
    "page_count": "Int64"
   }
@@ -2199,6 +2309,50 @@
    "offensive_avg_turnovers": "Float64",
    "defensive_avg_steals": "Float64",
    "defensive_avg_blocks": "Float64"
+  }
+ },
+ "league_calendar_nba": {
+  "dates": {
+   "date": "String",
+   "calendar_type": "String",
+   "start_date": "String",
+   "end_date": "String"
+  },
+  "sections": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "section_label": "String",
+   "section_detail": "String",
+   "section_start_date": "String",
+   "section_end_date": "String",
+   "week": "Int64",
+   "week_label": "String",
+   "week_alternate_label": "String",
+   "week_detail": "String",
+   "week_start_date": "String",
+   "week_end_date": "String"
+  }
+ },
+ "league_calendar_nfl": {
+  "dates": {
+   "date": "String",
+   "calendar_type": "String",
+   "start_date": "String",
+   "end_date": "String"
+  },
+  "sections": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "section_label": "String",
+   "section_detail": "String",
+   "section_start_date": "String",
+   "section_end_date": "String",
+   "week": "Int64",
+   "week_label": "String",
+   "week_alternate_label": "String",
+   "week_detail": "String",
+   "week_start_date": "String",
+   "week_end_date": "String"
   }
  },
  "league_root_nba": {
@@ -3582,6 +3736,34 @@
    "status_$ref": "String"
   }
  },
+ "season_draft_rounds_mlb": {
+  "": {
+   "round_number": "Int64",
+   "pick": "Int64",
+   "overall": "Int64",
+   "traded": "Boolean",
+   "trade_note": "String",
+   "status_id": "Int64",
+   "status_name": "String",
+   "status_description": "String",
+   "athlete_$ref": "String",
+   "team_$ref": "String"
+  }
+ },
+ "season_draft_rounds_nba": {
+  "": {
+   "round_number": "Int64",
+   "pick": "Int64",
+   "overall": "Int64",
+   "traded": "Boolean",
+   "trade_note": "String",
+   "status_id": "Int64",
+   "status_name": "String",
+   "status_description": "String",
+   "athlete_$ref": "String",
+   "team_$ref": "String"
+  }
+ },
  "season_futures_nba": {
   "": {
    "$ref": "String",
@@ -3745,17 +3927,30 @@
    "page_count": "Int64"
   }
  },
+ "season_qbr_nfl": {
+  "": {
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "stat_name": "String",
+   "stat_abbreviation": "String",
+   "stat_value": "Float64",
+   "stat_display_value": "String",
+   "stat_description": "String"
+  }
+ },
  "season_qbr_week_nfl": {
   "": {
-   "athlete_$ref": "String",
-   "season_$ref": "String",
-   "splits_abbreviation": "String",
-   "splits_categories": "String",
-   "splits_id": "Int64",
-   "splits_name": "String",
-   "team_$ref": "String",
-   "count": "Int64",
-   "page_count": "Int64"
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "stat_name": "String",
+   "stat_abbreviation": "String",
+   "stat_value": "Float64",
+   "stat_display_value": "String",
+   "stat_description": "String"
   }
  },
  "season_recruits_cfb": {

@@ -101,3 +101,29 @@ def test_validate_league_keys_rejects_typos_in_each_field():
     for bad in ("mls", "usa1"):
         with pytest.raises(spec.SpecError, match="unknown league slug"):
             spec.validate_league_keys([_api_with(exclude_leagues=[bad])], cfg)
+
+
+def test_validate_league_keys_checks_path_param_defaults():
+    """A path default never puts ``None`` in a URL: a required param takes none, an optional one needs a value, a
+    default_from or an optional segment, and a league default may null only an optional segment (season_qbr's
+    nfl / cfb ``group_id``)."""
+    import pytest
+
+    cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
+
+    def p(**kw):
+        return spec.Param(python_name="g", api="g", is_query=False, **kw)
+
+    def check(pp, league_defaults=None):
+        spec.validate_league_keys([_api_with(path_params=[pp], league_defaults=league_defaults or {})], cfg)
+
+    check(p(required=False, optional_segment=True), {"nfl": {"g": 9}, "cfb": {"g": None}})
+    check(p(required=False, default=2), {"nfl": {"g": 3}})
+    with pytest.raises(spec.SpecError, match="required path param g takes no default"):
+        check(p(required=True, default=2))
+    with pytest.raises(spec.SpecError, match="needs a default"):
+        check(p(required=False))
+    with pytest.raises(spec.SpecError, match="sets required path param g"):
+        check(p(required=True), {"nfl": {"g": 9}})
+    with pytest.raises(spec.SpecError, match="only an optional segment"):
+        check(p(required=False, default=2), {"nfl": {"g": None}})

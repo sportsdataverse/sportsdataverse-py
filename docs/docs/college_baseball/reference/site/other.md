@@ -384,7 +384,7 @@ espn_college_baseball_summary()
 
 ## espn_college_baseball_calendar
 
-Calendar.
+Deprecated, removed in 0.4.0; use `espn_college_baseball_league_calendar` instead. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/calendar`
 
@@ -397,7 +397,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -414,6 +414,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_college_baseball_calendar()
 ```
+
+### See Also {#espn_college_baseball_calendar-see-also}
+
+- [`espn_college_baseball_league_calendar`](../core/league.md#espn_college_baseball_league_calendar) — its replacement; this wrapper is deprecated.
 
 ## espn_college_baseball_news
 
@@ -706,7 +710,7 @@ espn_college_baseball_draft(season=2024)
 
 ## espn_college_baseball_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0; use `espn_college_baseball_player_core` instead. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/athletes/{athlete_id}`
 
@@ -720,7 +724,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -738,39 +742,9 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 espn_college_baseball_player_info(athlete_id='4239')
 ```
 
-## espn_college_baseball_player_bio
+### See Also {#espn_college_baseball_player_info-see-also}
 
-Athlete bio.
-
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_college_baseball_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_college_baseball_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_college_baseball_player_bio-example}
-
-```python
-espn_college_baseball_player_bio(athlete_id='4239')
-```
+- [`espn_college_baseball_player_core`](../core/player.md#espn_college_baseball_player_core) — its replacement; this wrapper is deprecated.
 
 ## espn_college_baseball_player_news
 

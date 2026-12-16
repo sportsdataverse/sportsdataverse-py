@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Cricket — ESPN core API (v2)
 
-`sportsdataverse.cricket` — 82 endpoints.
+`sportsdataverse.cricket` — 84 endpoints.
 
 ## Game
 
@@ -19,7 +19,7 @@ toc_max_heading_level: 2
 | [espn_cricket_game_team_roster](core/game.md#espn_cricket_game_team_roster) | Deprecated, removed in 0.4.0. Event competitor roster. |
 | [espn_cricket_game_team_linescores](core/game.md#espn_cricket_game_team_linescores) | Deprecated, removed in 0.4.0. Event competitor linescores. |
 | [espn_cricket_game_team_statistics](core/game.md#espn_cricket_game_team_statistics) | Deprecated, removed in 0.4.0. Event competitor statistics. |
-| [espn_cricket_game_team_record](core/game.md#espn_cricket_game_team_record) | Deprecated, removed in 0.4.0. Event competitor record. |
+| [espn_cricket_game_team_record](core/game.md#espn_cricket_game_team_record) | Deprecated, removed in 0.4.0. A team's records going into one game (overall, home, road, ...): one row per record. |
 | [espn_cricket_game_team_leaders](core/game.md#espn_cricket_game_team_leaders) | Deprecated, removed in 0.4.0. Event competitor leaders. |
 | [espn_cricket_game_odds](core/game.md#espn_cricket_game_odds) | Deprecated, removed in 0.4.0. Event odds. |
 | [espn_cricket_game_probabilities](core/game.md#espn_cricket_game_probabilities) | Deprecated, removed in 0.4.0. Event probabilities. |
@@ -32,9 +32,9 @@ toc_max_heading_level: 2
 | [espn_cricket_game_broadcasts](core/game-2.md#espn_cricket_game_broadcasts) | Deprecated, removed in 0.4.0. Event broadcasts. |
 | [espn_cricket_game_predictor](core/game-2.md#espn_cricket_game_predictor) | Deprecated, removed in 0.4.0. Event predictor. |
 | [espn_cricket_game_powerindex](core/game-2.md#espn_cricket_game_powerindex) | Deprecated, removed in 0.4.0. Event power index. |
-| [espn_cricket_game_propbets](core/game-2.md#espn_cricket_game_propbets) | Deprecated, removed in 0.4.0. Event prop bets. |
-| [espn_cricket_game_leaders](core/game-2.md#espn_cricket_game_leaders) | Deprecated, removed in 0.4.0. Event leaders. |
-| [espn_cricket_game_scoringplays](core/game-2.md#espn_cricket_game_scoringplays) | Deprecated, removed in 0.4.0. Event scoring plays. |
+| [espn_cricket_game_propbets](core/game-2.md#espn_cricket_game_propbets) | Deprecated, removed in 0.4.0. One sportsbook's team and game prop bets for one game: one row per prop. |
+| [espn_cricket_game_leaders](core/game-2.md#espn_cricket_game_leaders) | Deprecated, removed in 0.4.0. One game's statistical leaders by category (passing, rushing, ...): one row per category and leader. |
+| [espn_cricket_game_scoringplays](core/game-2.md#espn_cricket_game_scoringplays) | Deprecated, removed in 0.4.0; use `espn_cricket_summary` instead. ESPN answers this event route with HTTP 404. |
 | [espn_cricket_game_official_detail](core/game-2.md#espn_cricket_game_official_detail) | Deprecated, removed in 0.4.0. Event official detail. |
 
 ## League
@@ -42,7 +42,8 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [espn_cricket_league_root](core/league.md#espn_cricket_league_root) | Deprecated, removed in 0.4.0. League root. |
-| [espn_cricket_league_notes](core/league.md#espn_cricket_league_notes) | Deprecated, removed in 0.4.0. League notes. |
+| [espn_cricket_league_calendar](core/league.md#espn_cricket_league_calendar) | Deprecated, removed in 0.4.0. The league's current-season calendar: the dates ESPN lists (game days by default) and its season types and weeks. |
+| [espn_cricket_league_notes](core/league.md#espn_cricket_league_notes) | Deprecated, removed in 0.4.0. ESPN answers this league route with no notes. |
 
 ## Player
 
@@ -56,9 +57,9 @@ toc_max_heading_level: 2
 | [espn_cricket_player_contracts](core/player.md#espn_cricket_player_contracts) | Deprecated, removed in 0.4.0. Athlete contracts. |
 | [espn_cricket_player_awards](core/player.md#espn_cricket_player_awards) | Deprecated, removed in 0.4.0. Athlete awards. |
 | [espn_cricket_player_seasons](core/player.md#espn_cricket_player_seasons) | Deprecated, removed in 0.4.0. Athlete seasons. |
-| [espn_cricket_player_records](core/player.md#espn_cricket_player_records) | Deprecated, removed in 0.4.0. Athlete records. |
+| [espn_cricket_player_records](core/player.md#espn_cricket_player_records) | Deprecated, removed in 0.4.0. ESPN answers this athlete route with no records. |
 | [espn_cricket_player_injuries](core/player.md#espn_cricket_player_injuries) | Deprecated, removed in 0.4.0. The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally … |
-| [espn_cricket_player_notes](core/player.md#espn_cricket_player_notes) | Deprecated, removed in 0.4.0. Athlete notes. |
+| [espn_cricket_player_notes](core/player.md#espn_cricket_player_notes) | Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404. |
 | [espn_cricket_player_vs_player](core/player.md#espn_cricket_player_vs_player) | Deprecated, removed in 0.4.0. Athlete vs athlete. |
 
 ## Season
@@ -84,9 +85,10 @@ toc_max_heading_level: 2
 | [espn_cricket_season_players](core/season.md#espn_cricket_season_players) | Deprecated, removed in 0.4.0. Season athletes. |
 | [espn_cricket_season_coaches](core/season-2.md#espn_cricket_season_coaches) | Deprecated, removed in 0.4.0. Season coaches. |
 | [espn_cricket_season_draft](core/season-2.md#espn_cricket_season_draft) | Deprecated, removed in 0.4.0. Season draft. |
-| [espn_cricket_season_draft_round_picks](core/season-2.md#espn_cricket_season_draft_round_picks) | Deprecated, removed in 0.4.0. Season draft round picks. |
+| [espn_cricket_season_draft_rounds](core/season-2.md#espn_cricket_season_draft_rounds) | Deprecated, removed in 0.4.0. Every pick of one season's draft, round by round: one row per pick. |
+| [espn_cricket_season_draft_round_picks](core/season-2.md#espn_cricket_season_draft_round_picks) | Deprecated, removed in 0.4.0. ESPN answers this draft route with HTTP 404. |
 | [espn_cricket_season_futures](core/season-2.md#espn_cricket_season_futures) | Deprecated, removed in 0.4.0. Season futures. |
-| [espn_cricket_season_freeagents](core/season-2.md#espn_cricket_season_freeagents) | Deprecated, removed in 0.4.0. Season free agents. |
+| [espn_cricket_season_freeagents](core/season-2.md#espn_cricket_season_freeagents) | Deprecated, removed in 0.4.0; use `espn_cricket_transactions` instead. ESPN answers this season route with no free agents. |
 | [espn_cricket_season_powerindex](core/season-2.md#espn_cricket_season_powerindex) | Deprecated, removed in 0.4.0. Season power index. |
 | [espn_cricket_season_powerindex_leaders](core/season-2.md#espn_cricket_season_powerindex_leaders) | Deprecated, removed in 0.4.0. Season power index leaders. |
 | [espn_cricket_season_awards](core/season-2.md#espn_cricket_season_awards) | Deprecated, removed in 0.4.0. Season awards. |
@@ -106,7 +108,7 @@ toc_max_heading_level: 2
 | [espn_cricket_franchise](core/other.md#espn_cricket_franchise) | Deprecated, removed in 0.4.0. Franchise. |
 | [espn_cricket_coach](core/other.md#espn_cricket_coach) | Deprecated, removed in 0.4.0. Coach. |
 | [espn_cricket_coach_record](core/other.md#espn_cricket_coach_record) | Deprecated, removed in 0.4.0. Coach record. |
-| [espn_cricket_coach_season](core/other.md#espn_cricket_coach_season) | Deprecated, removed in 0.4.0. Coach season. |
+| [espn_cricket_coach_season](core/other.md#espn_cricket_coach_season) | Deprecated, removed in 0.4.0. One coach's season with one team: team, experience and record links, one row. |
 | [espn_cricket_positions](core/other.md#espn_cricket_positions) | Deprecated, removed in 0.4.0. Positions. |
 | [espn_cricket_position](core/other.md#espn_cricket_position) | Deprecated, removed in 0.4.0. Position. |
 | [espn_cricket_tournaments](core/other.md#espn_cricket_tournaments) | Deprecated, removed in 0.4.0. Tournaments. |
