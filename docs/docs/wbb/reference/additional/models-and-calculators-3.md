@@ -72,7 +72,7 @@ One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_w
 | `away_team_id` | String | Unique identifier for the away team. |
 | `exp_margin` | Float64 | Predicted home margin in points: the home-minus-away adj_em gap times the league's fitted scale, plus the home edge unless the game is at a neutral site. |
 | `home_win_prob` | Float64 | Predicted chance the home team wins: the normal CDF of exp_margin over the league's margin standard deviation. |
-| `exp_total` | Float64 | Predicted combined points: each side's adj_o averaged with the opponent's defense, times the expected possessions (adj_tempo of the two teams multiplied, over the league average). |
+| `exp_total` | Float64 | Predicted combined points: each side's adj_o averaged with the opponent's defense, times the expected possessions (adj_tempo of the two teams multiplied, over the season's average as of the ratings, times the average game length). |
 
 **Example**
 
@@ -217,7 +217,7 @@ One row per (season, team_id) -- see the mbb core for the schema.
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
 | `adj_em` | Float64 | Adj em. |
-| `adj_tempo` | Float64 | Opponent-adjusted tempo (AdjTempo) for the team-season, estimated from possessions per game and adjusted for the pace of its opponents. |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo (AdjTempo) for the team-season, in estimated possessions per 40 minutes (overtime scaled out) and adjusted for the pace of its opponents. |
 | `raw_o` | Float64 | Raw o. |
 | `raw_d` | Float64 | Raw d. |
 | `games` | Int64 | Games played. |

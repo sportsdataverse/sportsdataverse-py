@@ -186,7 +186,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ValidationReport](additional/models-and-calculators.md#ValidationReport) | Holds all oracle results for a single model evaluation run. |
 | [WalkForwardResult](additional/models-and-calculators.md#WalkForwardResult) | Oracle 6: walk-forward ("predict tomorrow") retrodiction over a season timeline. |
 | [adjust_efficiency](additional/models-and-calculators.md#adjust_efficiency) | Iterative opponent-adjusted rating -> AdjOffRtg / AdjDefRtg / AdjNet per team-season. |
-| [adjust_pace](additional/models-and-calculators.md#adjust_pace) | Opponent-adjusted pace (possessions/game) per team-season. |
+| [adjust_pace](additional/models-and-calculators.md#adjust_pace) | Opponent-adjusted pace (possessions per regulation game, overtime scaled out) per team-season. |
 | [advanced_min_poss](additional/models-and-calculators.md#advanced_min_poss) | The possessions (one side) a player needs to be ranked: half the on-court net gate. |
 | [apply_box_prior](additional/models-and-calculators.md#apply_box_prior) | Score box-prior features with each player's out-of-fold rule. |
 | [as_of_ratings_split](additional/models-and-calculators.md#as_of_ratings_split) | Filter a results frame to games strictly before a cutoff date (leakage boundary). |
@@ -198,7 +198,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [current_impact_prior](additional/models-and-calculators.md#current_impact_prior) | The box prior v2 as of a date: features from the box lines of the `window_days` before it. |
 | [darko_forecast_accuracy](additional/models-and-calculators.md#darko_forecast_accuracy) | Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual. |
 | [decay_weights](additional/models-and-calculators.md#decay_weights) | Exponential time-decay sample weights `w = 0.5 ** (days_ago / half_life)`. |
-| [expected_possessions](additional/models-and-calculators.md#expected_possessions) | Expected possessions for a matchup (Pythagorean-tempo blend). |
+| [expected_possessions](additional/models-and-calculators.md#expected_possessions) | Expected regulation possessions for a matchup: `home_pace * away_pace / avg_pace`. |
 | [external_validity](additional/models-and-calculators.md#external_validity) | Oracle 5: correlate a model's ratings against a published external metric. |
 | [fit_aging_curve](additional/models-and-calculators.md#fit_aging_curve) | Fit the aging curve by the delta method: avg YoY rating change grouped by starting age. |
 | [fit_reml_prior_ridge](additional/models-and-calculators.md#fit_reml_prior_ridge) | Ridge toward `prior_mean` with one penalty for offense and one for defense, chosen by REML. |

@@ -75,6 +75,65 @@ def id_text(df: pl.DataFrame, name: str) -> pl.Expr:
     return (col.fill_nan(None).cast(pl.Int64) if df.schema[name].is_float() else col).cast(pl.Utf8)
 
 
+#: Fewer rated teams than this and :func:`season_pace` gives the league constant: a frame of one
+#: matchup is not a league, and its two teams' own mean says nothing about the season's pace.
+_MIN_PACE_TEAMS = 5
+
+
+def overtime_periods(schedule: pl.DataFrame) -> pl.Expr:
+    """Overtimes each scheduled game played, from ESPN's ``status_period`` and ``format_regulation_periods``.
+
+    Args:
+        schedule: ESPN schedule rows.
+
+    Returns:
+        An ``Int64`` expression aliased to ``ot_periods``: 0 where either column is missing or null, and
+        for a final ESPN filed with period 0.
+    """
+    if not {"status_period", "format_regulation_periods"} <= set(schedule.columns):
+        return pl.lit(0, dtype=pl.Int64).alias("ot_periods")
+    extra = pl.col("status_period").cast(pl.Int64) - pl.col("format_regulation_periods").cast(pl.Int64)
+    return extra.clip(lower_bound=0).fill_null(0).alias("ot_periods")
+
+
+def regulation_possessions(game_eff: pl.DataFrame, minutes: int) -> pl.DataFrame:
+    """``game_eff`` with ``poss`` scaled from the minutes played to a ``minutes``-long regulation game.
+
+    Args:
+        game_eff: ``raw_game_efficiency`` rows; without ``ot_periods`` every game counts as regulation.
+        minutes: Regulation minutes (40 college and WNBA, 48 NBA). Every overtime is 5 more.
+
+    Returns:
+        The same rows with ``poss`` per ``minutes``.
+    """
+    if "ot_periods" not in game_eff.columns:
+        return game_eff
+    return game_eff.with_columns(pl.col("poss") * minutes / (minutes + 5 * pl.col("ot_periods")))
+
+
+def season_pace(ratings: pl.DataFrame, column: str, fallback: float) -> float:
+    """The season's average pace over the games behind ``ratings``.
+
+    The mean of ``column`` weighted by ``games``, which is the mean possessions of the rated games themselves:
+    an exhibition team's one game counts as one game, and so do the few games of each of college's ~300 rated
+    teams outside Division I (a plain mean over teams is 2-3 possessions high there). As-of ratings therefore give
+    the average as of their cut: no later game enters.
+
+    Args:
+        ratings: One row per team, the whole league as of one date.
+        column: The pace column (``adj_tempo`` or ``adj_pace``).
+        fallback: The league constant, returned when the frame has no ``games`` or fewer than five teams
+            have a finite pace.
+
+    Returns:
+        The average pace.
+    """
+    rated = ratings.filter(pl.col(column).cast(pl.Float64).is_finite())
+    if rated.height < _MIN_PACE_TEAMS or "games" not in rated.columns:
+        return fallback
+    return float(np.average(rated.get_column(column).to_numpy(), weights=rated.get_column("games").to_numpy()))
+
+
 def align_team_ids(
     games: pl.DataFrame,
     ratings: pl.DataFrame,

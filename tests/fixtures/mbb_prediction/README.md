@@ -23,7 +23,7 @@ fixtures and against the ratings engine never hit a dtype mismatch. The two `she
 
 | File | Rows | Source | Notes |
 |---|---:|---|---|
-| `results_2024.parquet` | 6243 | `load_mbb_schedule([2024])` (ESPN, via sportsdataverse-data) | Completed games only (`status_type_completed`), deduped on `game_id`. Cols: `game_id, season, date, home_team_id, away_team_id, home_score, away_score, neutral_site`. |
+| `results_2024.parquet` | 6243 | `load_mbb_schedule([2024])` (ESPN, via sportsdataverse-data) | Completed games only (`status_type_completed`), deduped on `game_id`. Cols: `game_id, season, date, home_team_id, away_team_id, home_score, away_score, neutral_site`. `status_period` and `format_regulation_periods` were joined on from the same release on 2026-12-16 (overtime count). |
 | `team_box_2024.parquet` | 12480 | `load_mbb_team_boxscore([2024])` (ESPN) | Per-team possession inputs for the ratings engine. Cols: `game_id, season, game_date, team_id, opp_team_id, team_home_away, team_score, opp_score, field_goals_attempted, offensive_rebounds, turnovers, free_throws_attempted`. |
 | `shell_game_schedule_2011.parquet` | 21 | `load_mbb_schedule([2011])` (ESPN), captured 2026-09-29 | Every 2011 game of New Orleans (`2443`) and Victory (`3129`), raw ESPN columns and dtypes (`game_id, season, date, game_date, home_id, away_id, neutral_site`). Regression slice for the zero-possession shell game `310573129`. |
 | `shell_game_team_box_2011.parquet` | 42 | `load_mbb_team_boxscore([2011])` (ESPN), captured 2026-09-29 | Both team rows of those 21 games (16 teams): `game_id, team_id, team_display_name, team_score, field_goals_attempted, offensive_rebounds, turnovers, free_throws_attempted`. Game `310573129` ships a real score with FGA/OREB/TO/FTA all `0`. |

@@ -2,7 +2,7 @@
 
 The game page's pregame card prints the producer's closed-form projection
 (:func:`~sportsdataverse.nba.nba_game_predict.nba_predict_games`:
-``margin = (home adj_net_rtg - away adj_net_rtg) * home_pace * away_pace / avg_pace / 100 + hfa``,
+``margin = (home adj_net_rtg - away adj_net_rtg) * home_pace * away_pace / margin_pace / 100 + hfa``,
 no home term at a neutral site, and ``P(home) = Phi(margin / margin_sd)``, with the fitted
 :data:`~sportsdataverse.nba.nba_prediction_constants.LEAGUE_CONSTANTS`) on BB-D19's team strength
 (:func:`~sportsdataverse.nba.nba_team_strength.nba_team_strength`). This module publishes that

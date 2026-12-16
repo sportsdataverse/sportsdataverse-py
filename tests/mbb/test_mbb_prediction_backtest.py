@@ -123,7 +123,7 @@ def weekly_backtest() -> pl.DataFrame:
         ratings = (
             adjust_efficiency(eff)
             .join(adjust_tempo(eff), on=["season", "team_id"])
-            .select("team_id", "adj_o", "adj_d", "adj_em", "adj_tempo")
+            .select("team_id", "adj_o", "adj_d", "adj_em", "adj_tempo", "games")
         )
         preds = mbb_predict_games(week.select("game_id", "home_team_id", "away_team_id", "neutral_site"), ratings)
         frames.append(
@@ -263,7 +263,8 @@ def test_bracketology_seed_order_vs_committee(oracle_corpus):
 def test_pregame_total_mae_vs_closing_line(weekly_backtest, oracle_corpus):
     """Task 2.3 gate: exp_total within 3.5 points MAE of the closing total.
 
-    Observed at fit time (weekly walk, fitted avg_tempo anchor): 2.90 (n=218).
+    Observed (weekly walk): 2.54 (n=218) on the season's own as-of average tempo with overtime scaled
+    out; 2.90 on the fitted avg_tempo anchor it replaced.
     Also pins the calibration: mean(exp_total) within 2 points of the mean
     closing total (the seeded anchor was +6.4 biased before the fit).
     """

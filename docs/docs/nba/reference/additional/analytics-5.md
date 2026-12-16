@@ -325,7 +325,7 @@ One row per player on either team: `player_id, team_id`, `stat_<stat>_exp` and `
 | `stat_ast_exp` | Float64 | Expected assists if they play, on the same basis. |
 | `stat_fg3m_exp` | Float64 | Expected made threes if they play, on the same basis. |
 | `minutes_exp` | Float64 | Expected minutes: the player's minutes for their current team over the summed minutes for that team of every player returned on it (minutes a player since traded away logged for it are left out), all before the as-of cut (a game sat counts as zero), x 240; a team's rows sum to 240. The stat_*_exp lines assume the player plays; this does not. |
-| `pace_proj` | Float64 | Projected game possessions from the two teams' adjusted paces; the league-norm pace stands in for a team with no ratings row yet. |
+| `pace_proj` | Float64 | Projected regulation possessions from the two teams' adjusted paces; the season's average pace stands in for a team with no ratings row yet. |
 | `stat_stl_exp` | Float64 | Expected steals if they play, on the same basis; null when the box logs carry no steals. |
 | `stat_blk_exp` | Float64 | Expected blocks if they play, on the same basis; null when the box logs carry no blocks. |
 | `stat_tov_exp` | Float64 | Expected turnovers if they play, on the same basis; null when the box logs carry no turnovers. |

@@ -22,7 +22,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
-from sportsdataverse._common.ratings import align_team_ids
+from sportsdataverse._common.ratings import align_team_ids, season_pace
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 from sportsdataverse.nba.nba_game_predict import in_game_features as nba_in_game_features
 
@@ -343,11 +343,12 @@ def predict_total(
     away_tempo: float,
     *,
     league: str = "mens",
+    avg_tempo: float | None = None,
 ) -> float:
     """Expected total points from adjusted efficiencies and tempos.
 
-    Expected possessions are ``home_tempo * away_tempo / avg_tempo``; each
-    side's expected points per 100 possessions blend its offense with the
+    Expected possessions are ``home_tempo * away_tempo / avg_tempo`` per 40 minutes, times the
+    league's ``game_length`` (a real total includes overtime); each side's expected points per 100 possessions blend its offense with the
     opponent's defense (``0.5 * (off + opp_def)``).
 
     Args:
@@ -355,9 +356,10 @@ def predict_total(
         home_adj_d: Home adjusted defensive efficiency.
         away_adj_o: Away adjusted offensive efficiency.
         away_adj_d: Away adjusted defensive efficiency.
-        home_tempo: Home adjusted tempo (possessions / game).
+        home_tempo: Home adjusted tempo (possessions per 40 minutes).
         away_tempo: Away adjusted tempo.
-        league: ``"mens"`` or ``"womens"`` (selects the tempo anchor).
+        league: ``"mens"`` or ``"womens"`` (selects the game length and the default average).
+        avg_tempo: The season's average tempo. ``None`` uses the league constant, the 2024 average.
 
     Returns:
         Expected combined points scored by both teams.
@@ -369,7 +371,7 @@ def predict_total(
             predict_total(110.0, 95.0, 105.0, 100.0, 68.0, 66.0)
     """
     c = get_constants(league)
-    poss = home_tempo * away_tempo / c.avg_tempo
+    poss = home_tempo * away_tempo / (c.avg_tempo if avg_tempo is None else avg_tempo) * c.game_length
     home_pts = 0.5 * (home_adj_o + away_adj_d) * poss / 100.0
     away_pts = 0.5 * (away_adj_o + home_adj_d) * poss / 100.0
     return float(home_pts + away_pts)
@@ -416,7 +418,9 @@ def mbb_predict_games(
             the dtype of ``ratings['team_id']`` (an integer id becomes text, never through a float).
         ratings: One row per team with ``team_id, adj_o, adj_d, adj_em,
             adj_tempo`` (the :func:`mbb_team_ratings` output for one season /
-            as-of date).
+            as-of date). Pass the whole league: the season's average tempo in ``exp_total`` is the mean of
+            these ratings, weighted by ``games`` (without that column, or with
+            fewer than five teams, the league constant).
         league: ``"mens"`` or ``"womens"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
@@ -455,7 +459,8 @@ def mbb_predict_games(
         out = out.join(rat, on=f"{side}_team_id", how="left")
 
     hfa = pl.when(pl.col("neutral_site") == True).then(0.0).otherwise(c.hfa)  # noqa: E712
-    poss = pl.col("home_adj_tempo") * pl.col("away_adj_tempo") / c.avg_tempo
+    avg_tempo = season_pace(ratings, "adj_tempo", c.avg_tempo)
+    poss = pl.col("home_adj_tempo") * pl.col("away_adj_tempo") / avg_tempo * c.game_length
     out = out.with_columns(
         (c.em_scale * (pl.col("home_adj_em") - pl.col("away_adj_em")) + hfa).alias("exp_margin"),
         (

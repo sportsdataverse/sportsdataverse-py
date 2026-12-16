@@ -61,8 +61,14 @@ class LeagueConstants:
         margin_sd: Std. dev. of the game-margin residual (fitted jointly
             with ``hfa``; the Brier-minimizing sigma agrees to within a
             documented tolerance).
-        avg_pace: League baseline possessions per team per game (adjusted-
-            pace anchor for :func:`~sportsdataverse.nba.nba_team_ratings.adjust_pace`).
+        avg_pace: Mean possessions per team per regulation game, overtime scaled out, in the 2024 season.
+            Totals and player lines use the season's own average
+            (:func:`~sportsdataverse._common.ratings.season_pace`); this stands in when no league's worth of
+            ratings is given.
+        margin_pace: What a matchup's ``home_pace * away_pace`` is divided by in the margin. Above the real
+            average it shrinks the rating gap (the WNBA's 95 to about 85% of it), which suits as-of ratings.
+        game_length: Mean minutes played over regulation, overtime included (2015-2024): what takes
+            expected possessions per regulation game to a real game's total.
         avg_off_rtg: League baseline points per 100 possessions.
         game_minutes: Regulation game length in minutes (NBA/G-League 48,
             WNBA 40) -- structurally different, not a fitted number.
@@ -90,6 +96,8 @@ class LeagueConstants:
     hfa: float
     margin_sd: float
     avg_pace: float
+    margin_pace: float
+    game_length: float
     avg_off_rtg: float
     game_minutes: int
     pts_sd_a: float
@@ -111,7 +119,12 @@ class LeagueConstants:
 # G-League ("20") has no committed fixture (ESPN has no G-League schedule/box loader and
 # there is no gleague loader surface); its hfa/margin_sd remain seed values from league
 # norms -- the algorithms accept league_id="20" and would fit identically given a data
-# source. avg_pace/avg_off_rtg are league-norm anchors; game_minutes is structural (WNBA
+# source. avg_pace and game_length are measured on the ESPN releases (box-estimate possessions); the G-League's are
+# a league norm and the NBA's value. Until 2026-12-16 one avg_pace, 99.5 NBA / 95.0 WNBA, divided every matchup's
+# possessions, so WNBA totals (a league of about 80 possessions) came out 20-25 points low as of the game date.
+# margin_pace keeps those values for the margin: on weekly as-of WNBA ratings, 2021-2026, dividing by the season's own
+# average instead gave a worse Brier score in all six seasons: +.0018 over 1,348 games, week-clustered bootstrap 95%
+# interval +.0006 to +.0031. avg_off_rtg is a league-norm anchor; game_minutes is structural (WNBA
 # plays 40-minute games, NBA/G-League play 48), not fitted.
 #
 # pts_sd_a/pts_sd_b/count_dispersion (player props) are FITTED per league by
@@ -152,7 +165,9 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     "00": LeagueConstants(
         hfa=2.184,
         margin_sd=14.504,
-        avg_pace=99.5,
+        avg_pace=99.9,
+        margin_pace=99.5,
+        game_length=1.0067,
         avg_off_rtg=114.0,
         game_minutes=48,
         pts_sd_a=1.406,
@@ -184,7 +199,9 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     "10": LeagueConstants(
         hfa=1.184,
         margin_sd=10.944,
-        avg_pace=95.0,
+        avg_pace=80.7,
+        margin_pace=95.0,
+        game_length=1.007,
         avg_off_rtg=101.0,
         game_minutes=40,
         pts_sd_a=1.19,
@@ -196,6 +213,8 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
         hfa=2.5,
         margin_sd=14.0,
         avg_pace=101.0,
+        margin_pace=101.0,
+        game_length=1.0067,
         avg_off_rtg=110.0,
         game_minutes=48,
         pts_sd_a=1.406,
