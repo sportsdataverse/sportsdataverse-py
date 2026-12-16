@@ -393,6 +393,7 @@ _NFL_TEXT_TEAM_ALIASES = {
     "BLT": "BAL",
     "CLV": "CLE",
     "HST": "HOU",
+    "JAC": "JAX",  # 2005-2008
     "WAS": "WSH",
     "LA": "LAR",
     "SL": "STL",
@@ -519,7 +520,6 @@ def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
             continue
         converted = False
         for k, (code, yards) in enumerate(fouls):
-            code = "JAX" if code.upper() == "JAC" else code  # the 2005-2008 texts; the shared alias table lacks it
             side = _nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
             team = row[f"{side}TeamId"] if side else None
             on_defense = team is not None and team == row["def_pos_team"]

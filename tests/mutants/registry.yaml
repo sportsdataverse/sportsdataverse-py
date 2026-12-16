@@ -15630,3 +15630,13 @@
   expected: kill
   note: >-
     A play's only foul counts although the reversal wiped it out.
+- id: nfl-jac-team-code
+  group: nfl-jac-team-code
+  finding: lane-B-jac
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '    "JAC": "JAX",  # 2005-2008'
+  mutant: '    "JAC": "JAC",'
+  test: tests/nfl/test_nfl_jac_team_code.py
+  expected: kill
+  note: >-
+    Jacksonville's 2005-2008 fouls go to the opponent.
