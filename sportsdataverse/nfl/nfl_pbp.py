@@ -83,6 +83,7 @@ from sportsdataverse.nfl.nfl_text_flags import (
 from sportsdataverse.nfl.shield_pbp.description import _add_desc_flags
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
+from sportsdataverse.football.usage_box import xp_kick_team as _xp_kick_team
 from sportsdataverse.football.series import add_series_data as _add_series_data
 from sportsdataverse.football.fixed_drives import add_fixed_drives_series as _add_fixed_drives_series
 from sportsdataverse.nfl.ep_wp import (
@@ -5532,7 +5533,7 @@ class NFLPlayProcess(object):
         ("fg_kicker_player_name", "kicking_team"),
         ("fg_block_player_name", "return_team"),
         ("fg_return_player_name", "return_team"),
-        ("xp_kicker_player_name", "pos_team"),
+        ("xp_kicker_player_name", "__xp_kick_team"),
     )
 
     def __join_participants(self, play_df):
@@ -5624,6 +5625,7 @@ class NFLPlayProcess(object):
         mapping = {k: v for k, v in mapping.items() if v is not None}
         if not mapping:
             return play_df
+        play_df = play_df.with_columns(__xp_kick_team=_xp_kick_team())
         exprs = []
         for name_col, team_col in self._PLAYER_ID_TEAM_MAP:
             if name_col not in play_df.columns or team_col not in play_df.columns:
@@ -5645,7 +5647,7 @@ class NFLPlayProcess(object):
             if id_col in play_df.columns:
                 resolved = pl.coalesce(pl.col(id_col).cast(pl.Utf8), resolved)
             exprs.append(resolved.alias(id_col))
-        out = play_df.with_columns(exprs) if exprs else play_df
+        out = (play_df.with_columns(exprs) if exprs else play_df).drop("__xp_kick_team")
         full_names = {str(r["athlete_id"]): str(r["athlete"]) for r in rows if r.get("athlete_id") and r.get("athlete")}
         if not getattr(self, "_participant_names_joined", False):
             # without the participants join every play keeps the text name: a lateral must too, or one id

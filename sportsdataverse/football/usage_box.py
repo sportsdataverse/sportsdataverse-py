@@ -920,18 +920,28 @@ def _fill_counts(df: pl.DataFrame, skip: tuple[str, ...]) -> pl.DataFrame:
     )
 
 
-def _xp_kick_team() -> pl.Expr:
+def xp_kick_team(prefix: str = "") -> pl.Expr:
     """The team trying the extra point: the one that scored the touchdown the try is written on.
 
     ``pos_team`` on its own-row try and after its own touchdown; ``def_pos_team`` after a pick-six, a fumble
     or punt return or a blocked kick (``defense_score_play``), unless the score says ``pos_team`` scored (an
     interception fumbled back for a touchdown). A kick the defense returned for two is no touchdown, so
     it stays with ``pos_team``, which kicked it.
+
+    Args:
+        prefix: Prefix of the play columns read (``"s_"`` in the special-teams frame).
+
+    Returns:
+        The team id expression.
     """
-    other_side = (
-        pl.col("s_touchdown") & pl.col("s_defense_score_play") & ~(pl.col("s_pos_score_pts") > 0).fill_null(False)
+
+    def c(name: str) -> pl.Expr:
+        return pl.col(prefix + name)
+
+    pos_scored = (c("pos_score_pts") >= 6).fill_null(False)
+    return (
+        pl.when(c("touchdown") & c("defense_score_play") & ~pos_scored).then(c("def_pos_team")).otherwise(c("pos_team"))
     )
-    return pl.when(other_side).then(pl.col("s_def_pos_team")).otherwise(pl.col("s_pos_team"))
 
 
 def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
@@ -941,7 +951,7 @@ def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
         pos_team=pl.col("fg_kick_team"),
         blocked=pl.col("s_fg_blocked"),
     )
-    xp = st.filter(pl.col("s_xp_attempt")).with_columns(pos_team=_xp_kick_team())
+    xp = st.filter(pl.col("s_xp_attempt")).with_columns(pos_team=xp_kick_team("s_"))
     # one key per kicker across the three sources: the kickoffs may carry his id
     # where the field goals carry only his name (or the other way round)
     ko, fg, xp = _key_players(

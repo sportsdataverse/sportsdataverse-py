@@ -373,6 +373,10 @@ def test_kicker_keyed_by_id_across_kickoffs_field_goals_and_extra_points():
         # a fumble return (61) and a pick-six (93)
         (401110776, {(61, "Rodrigo Blankenship"): (9, 9), (93, "Gabriel Vicente"): (2, 2)}),
         (401628327, {(142, "Blake Craig"): (6, 6)}),
+        # the offense scored but the feed's score did not move on the play (pos_score_pts 0)
+        (400547647, {(202, "Carl Salazar"): (3, 3), (2655, "Andrew DiRocco"): (4, 4)}),
+        # the score jumped for both sides on the pick-six (pos_score_pts 1)
+        (400945298, {(23, "Bryce Crawford"): (2, 2), (2440, "Spencer Pettit"): (8, 8)}),
         # the interception was fumbled back to the offense, which scored: defense_score_play, but its own try
         (401013365, {(113, "Cooper Garcia"): (6, 6), (2335, "Alex Probert"): (6, 6)}),
         # the defense returned Chun's blocked kick for two: still his attempt
@@ -389,6 +393,18 @@ def test_an_extra_point_goes_to_the_team_that_scored_the_touchdown(game_id, kick
     assert {
         (r["pos_team"], r["player_name"]): (r["xp_made"], r["xp_attempts"]) for r in rows if r["xp_attempts"]
     } == kickers
+
+
+def test_an_nfl_pick_six_extra_point_gets_its_kickers_id_and_row():
+    """Bullock (TEN) kicked the try after a pick-six on IND's play: looked up on IND he had no id, and the
+    try sat in a second, name-only row under IND."""
+    with gzip.open(FIX / "box_convention" / "summary_401326443_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    proc = NFLPlayProcess(gameId=401326443)
+    proc.espn_nfl_pbp(summary=summary)
+    box = proc.run_processing_pipeline()["advBoxScore"]
+    rows = [(r["pos_team"], r["player_id"], r["xp_made"], r["xp_attempts"], r["kickoffs"]) for r in box["st_kickers"]]
+    assert sorted(rows) == [(10, "15091", 4, 4, 7), (11, "3123052", 4, 4, 0), (11, "3914922", 0, 0, 5)]
 
 
 def test_punter_and_returner_rows_key_by_id_when_only_some_plays_carry_it():
