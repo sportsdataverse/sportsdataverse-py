@@ -641,6 +641,18 @@ def _penalty_enforced() -> pl.Expr:
     return after_last | penalty_clause | accepted
 
 
+def _penalty_accepted() -> pl.Expr:
+    """Whether a penalty row counts as one of its team's penalties, as ESPN's box counts them (owner, 2026-12-16).
+
+    A flagged row whose foul was neither declined nor offsetting, or one that declines / offsets a foul and enforces
+    another (:func:`_penalty_enforced`), charged to ``penalized_team``. The team box, the situational stats and
+    ``tools/validation/checks/boxscore_parity.py`` all read this, so the published count is the one the check grades.
+    """
+    disposed = (pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)  # noqa: E712
+    flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
+    return flagged & (~disposed.fill_null(False) | _penalty_enforced())
+
+
 def _penalty_team_text() -> pl.Expr:
     """The text the penalized-team resolver reads: on a declined / offsetting play that enforces another foul
     (:func:`_penalty_enforced`), that foul's clause, so the team whose foul was enforced is penalized (owner,
@@ -11949,28 +11961,15 @@ class CFBPlayProcess(object):
                 # Only ACCEPTED penalties award a first down; a declined/offsetting penalty
                 # whose text mentions "1st down" earned it from the play (counted as a
                 # passing/rushing first down), so excluding them avoids double-counting.
-                penalty_first_downs_created=(
-                    (pl.col("penalty_1st_conv") == True)
-                    & (pl.col("penalty_declined") == False)
-                    & (pl.col("penalty_offset") == False)
-                ).sum(),
-                penalty_first_downs_created_rate=(
-                    (pl.col("penalty_1st_conv") == True)
-                    & (pl.col("penalty_declined") == False)
-                    & (pl.col("penalty_offset") == False)
-                ).mean(),
+                penalty_first_downs_created=((pl.col("penalty_1st_conv") == True) & _penalty_accepted()).sum(),
+                penalty_first_downs_created_rate=((pl.col("penalty_1st_conv") == True) & _penalty_accepted()).mean(),
             )
             .with_columns(pl.col(pl.Float32).round(2))
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
         )
 
         team_penalized_box = (
-            play_df.filter(
-                (pl.col("penalty_flag") == True)
-                & (pl.col("penalty_declined") == False)
-                & (pl.col("penalty_offset") == False)
-                & (pl.col("penalized_team").is_not_null()),
-            )
+            play_df.filter(_penalty_accepted() & pl.col("penalized_team").is_not_null())
             .group_by(["penalized_team"])
             .agg(
                 penalties=pl.len(),

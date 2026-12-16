@@ -20,7 +20,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess, _penalty_enforced
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess, _penalty_accepted, _penalty_enforced
 from sportsdataverse.cfb.cfb_text_features import (
     _INT_SPOT_RE,
     _PENALTY_FROM_RE,
@@ -441,6 +441,24 @@ _ENFORCEMENT_FORMS = [
 def test_penalty_enforcement_reads_each_penalty_clause_and_the_ruling():
     frame = pl.DataFrame({"text": [t for t, _ in _ENFORCEMENT_FORMS]})
     assert frame.select(_penalty_enforced())[:, 0].to_list() == [e for _, e in _ENFORCEMENT_FORMS]
+
+
+def test_penalty_accepted_counts_each_team_penalty_once():
+    """The one rule the team box, the situational stats and the box parity check count by."""
+    mixed = "PENALTY WIS Offside declined ORE Personal Foul (#72 I.Laloulu) 15 yards from WIS05 to WIS20"
+    rows = [  # flag, declined, offset, text, counts
+        (True, False, False, "PENALTY BYU False Start 5 yards to the BYU20", True),
+        (True, None, None, "PENALTY BYU False Start 5 yards to the BYU20", True),
+        (True, True, False, mixed, True),
+        (True, True, False, "PENALTY WIS Offside declined", False),
+        (True, False, True, "TROY penalty 0 yard personal foul off-setting accepted", False),
+        (True, True, False, None, False),
+        (False, False, False, "run for 3 yards", False),
+        (None, False, False, "run for 3 yards", False),
+    ]
+    names = ["penalty_flag", "penalty_declined", "penalty_offset", "text", "counts"]
+    frame = pl.DataFrame(rows, schema=names, orient="row")
+    assert frame.select(_penalty_accepted())[:, 0].to_list() == frame["counts"].to_list()
 
 
 def test_load_cfb_pbp_hook_publishes_yds_penalty_int64(monkeypatch):

@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_pbp import _penalty_accepted
+
 __all__ = ["create_situational_stats"]
 
 _TRUE = lambda c: pl.col(c) == True  # noqa: E712, E731
@@ -189,6 +191,7 @@ def create_situational_stats(
         "penalty_1st_conv",
         "penalty_declined",
         "penalty_flag",
+        "penalty_offset",
         "penalty_team_id",
         "period",
         "pos_score_diff",
@@ -209,6 +212,7 @@ def create_situational_stats(
         "start.yardsToEndzone.touchback",
         "statYardage",
         "stuffed_run",
+        "text",
         "touchdown",
         "turnover_team",
         "under_2",
@@ -439,11 +443,7 @@ def create_situational_stats(
         t["score_state"] = states
 
         # --- penalties, situational -----------------------------------------
-        my_pens = frame.filter(
-            _TRUE("penalty_flag")
-            & (_TRUE("penalty_declined") == False)  # noqa: E712
-            & (pl.col("penalty_team_id").cast(pl.Utf8) == tid)
-        )
+        my_pens = frame.filter(_penalty_accepted() & (pl.col("penalty_team_id").cast(pl.Utf8) == tid))
 
         def _pen_leaf(df):
             return {

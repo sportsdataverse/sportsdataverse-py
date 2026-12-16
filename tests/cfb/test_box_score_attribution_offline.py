@@ -10,12 +10,14 @@ empty and falls back). See spec section 8.
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_situational_stats import create_situational_stats
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
@@ -284,6 +286,30 @@ def test_penalty_box_sums_the_magnitude_of_the_signed_yards(monkeypatch):
     }
     have = {r["pos_team"]: r.get("penalty_yards") for r in box["team"]}
     assert {t: have[t] for t in want} == want
+
+
+@pytest.mark.parametrize(
+    ("fixture", "first_downs"),
+    [("fair_catch/401856875_trimmed.json.gz", {}), ("nm0293/summary_401856787_trimmed.json.gz", {2582: 2})],
+)
+def test_team_box_and_situational_stats_count_the_enforced_foul_of_a_mixed_play(fixture, first_downs):
+    """A play that declines one foul and enforces another is one penalty of the enforced foul's team: both published
+    counts equal ESPN's own box (401856875 holds four such plays: 10-85 / 9-88 without them, 12-112 / 11-99 in ESPN's)."""
+    summary = json.loads(gzip.decompress((FIX / fixture).read_bytes()))
+    proc = CFBPlayProcess(gameId=int(summary["header"]["id"]), join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    box = {r["pos_team"]: r for r in proc.run_processing_pipeline()["advBoxScore"]["team"]}
+    espn = {
+        int(t["team"]["id"]): next(s["displayValue"] for s in t["statistics"] if s["name"] == "totalPenaltiesYards")
+        for t in summary["boxscore"]["teams"]
+    }
+    assert {t: f"{r['penalties']}-{r['penalty_yards']}" for t, r in box.items()} == espn
+    teams = create_situational_stats(proc.plays_frame, *espn)["teams"]
+    sit = {int(t): v["penalties_situational"] for t, v in teams.items()}
+    yards = {t: sum(u["yards"] for u in v["by_unit"].values()) for t, v in sit.items()}
+    assert {t: f"{v['accepted']}-{yards[t]}" for t, v in sit.items()} == espn
+    # 401856787236: Houston's enforced roughing the kicker gives team 2582 its second penalty first down
+    assert {t: box[t]["penalty_first_downs_created"] for t in first_downs} == first_downs
 
 
 def test_mirrored_end_yardline_is_repaired(monkeypatch):
