@@ -278,7 +278,8 @@ def prepare_cup(
     Args:
         games: One season's :func:`cup_games` rows.
         ot_points: :func:`overtime_points` of the Group Play games (None: no game went to
-            overtime).
+            overtime). Keyed like ``games``: stats.nba ``game_id`` text and ``team_id`` Int64;
+            ESPN-keyed input is not aligned here.
         prior_records: ``team_id``, ``wins``, ``losses`` of the previous regular season.
 
     Returns:

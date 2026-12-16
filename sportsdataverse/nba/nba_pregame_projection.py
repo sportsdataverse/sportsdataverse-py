@@ -104,7 +104,9 @@ def pro_pregame_projections(rows: pl.DataFrame, games: pl.DataFrame, *, league_i
             (:data:`~sportsdataverse._common.team_season_rates.RATE_ROWS_SCHEMA`) plus
             ``game_date``.
         games: One row per game: ``game_id``, ``game_date`` (Date), ``home_team_id`` /
-            ``away_team_id`` (stats ids, Int64) and ``neutral_site``; other columns pass through.
+            ``away_team_id`` (stats.nba ids, Int64; ESPN-keyed schedules are not aligned here,
+            :func:`nba_pregame_projections` builds this input) and ``neutral_site``; other columns
+            pass through.
         league_id: ``"00"`` NBA or ``"10"`` WNBA (the constants).
 
     Returns:
