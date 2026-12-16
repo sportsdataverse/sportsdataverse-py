@@ -15844,3 +15844,13 @@
   expected: kill
   note: >-
     The feed's own codes are read in their school's games only.
+- id: cfb-team-codes-timeout
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/_team_codes.py
+  snippet: '"NORTHTEXAS": ("EAGLES",),'
+  mutant: '"NORTHTEXAS": (),'
+  test: tests/cfb/test_cfb_team_codes.py -k "timeout"
+  expected: kill
+  note: >-
+    2004 names North Texas by an old nickname in its timeouts.
