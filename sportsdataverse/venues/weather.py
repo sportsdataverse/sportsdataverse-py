@@ -676,7 +676,7 @@ def _nearest_us_stations(lat: float, lon: float, max_station_km: float, n: int =
         .sort("distance_km", "icao")
         .head(n)
     )
-    return list(zip(near["icao"].to_list(), near["distance_km"].to_list()))
+    return list(zip(near["icao"].to_list(), near["distance_km"].to_list(), strict=True))
 
 
 def _venue_frame(
