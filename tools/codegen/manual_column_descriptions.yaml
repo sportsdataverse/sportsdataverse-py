@@ -95988,13 +95988,13 @@ load_nfl_adv_passing:
   WPA: Win probability added (0-to-1 scale) summed over the passer's scrimmage pass plays, rounded to 2 decimals.
   SR: 'Success rate: share of the passer''s scrimmage pass plays with positive EPA.'
   Sck: Times the passer was sacked.
-  xComp: 'Expected completions: sdv-py''s nflfastR-style completion probability (cp) summed over the attempts, published only
-    when every attempt has a cp. cp needs air yards, which the NFL feed gives only on completions from 2025, so it is non-null
-    only for passers who completed every attempt (before 2025, only sack-only passers, at 0).'
+  xComp: 'Expected completions: sdv-py''s nflfastR-style completion probability (cp) summed over the attempts. Not available
+    from ESPN: cp needs air yards, which its NFL text gives only on completions (from 2025), so the box leaves it null. Rows
+    built before that rule hold 0 for sack-only passers and, from 2025, a value for passers who completed every attempt.'
   CompPct: Comp / Att as a 0-to-1 fraction; 0 when Att is 0.
-  xCompPct: xComp / Att as a 0-to-1 fraction; 0 when Att is 0 and null when xComp is null.
-  CPOE: CompPct minus xCompPct (0-to-1 scale). Because xComp exists only when every attempt was scored, in practice for passers
-    who completed every attempt, the published value is never negative and is not a usable completion-over-expected.
+  xCompPct: xComp / Att as a 0-to-1 fraction; null when xComp is null or Att is 0. Not available from ESPN (see xComp).
+  CPOE: CompPct minus xCompPct (0-to-1 scale). Not available from ESPN (see xComp). Ignore the few values in rows built before
+    that rule; they exist only for passers with no incompletion, so they are never negative.
   AirYds: Air yards summed over the passer's passes that carry them; null on every row before 2025 (ESPN's NFL text carries
     catch spots only on completions, and only from 2025). Equal to CompAirYds wherever both are present.
   aDOT: 'Mean air yards over the passer''s passes that carry air yards, rounded to 2 decimals: air yards per charted completion,

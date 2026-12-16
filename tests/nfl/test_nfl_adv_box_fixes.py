@@ -6,6 +6,8 @@ Fixtures (processed offline, no network):
   JAX kneels, sacks, late downs and drives from both offenses.
 * ``summary_401128075_trimmed.json.gz`` -- JAX @ IND, 2019 week 11: a returner's muffed punt
   recovered by the punting team (a special-teams fumble whose pos_team is the kicking team).
+* ``summary_401772726_trimmed.json.gz`` -- CLE @ BAL, 2025 week 2: Dillon Gabriel threw three passes
+  and completed all three; ESPN's text gives air yards on completions only.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import sportsdataverse.nfl.nfl_pbp as mod
 FIX = Path(__file__).parent / "fixtures"
 
 
-def _process(game_id: int, name: str) -> tuple[pl.DataFrame, dict]:
+def _run(game_id: int, name: str) -> tuple[mod.NFLPlayProcess, dict]:
     path = FIX / name
     if name.endswith(".gz"):
         with gzip.open(path, "rt", encoding="utf-8") as fh:
@@ -31,8 +33,12 @@ def _process(game_id: int, name: str) -> tuple[pl.DataFrame, dict]:
         summary = json.loads(path.read_text())
     proc = mod.NFLPlayProcess(gameId=game_id, join_participants=False)
     proc.espn_nfl_pbp(summary=summary)
-    game = proc.run_processing_pipeline()
-    return proc.plays_frame, game["advBoxScore"]
+    return proc, proc.run_processing_pipeline()["advBoxScore"]
+
+
+def _process(game_id: int, name: str) -> tuple[pl.DataFrame, dict]:
+    proc, box = _run(game_id, name)
+    return proc.plays_frame, box
 
 
 @pytest.fixture(scope="module")
@@ -227,3 +233,57 @@ def test_a_loss_on_a_fumble_typed_rush_is_a_stuff_and_a_short_rushing_td_a_stopp
     team = _rows(box, "team")
     assert (team[27]["rushing_stuff"], team[27]["rushing_stopped"]) == (6, 10)  # TB; 5 and 7 by play type
     assert (team[21]["rushing_stuff"], team[21]["rushing_stopped"]) == (4, 9)  # PHI; 4 and 8 by play type
+
+
+@pytest.fixture(scope="module")
+def cle_bal() -> tuple[mod.NFLPlayProcess, dict]:
+    return _run(401772726, "summary_401772726_trimmed.json.gz")
+
+
+def _passers(box: dict) -> dict[str, dict]:
+    return {r["passer_player_name"]: r for r in box["pass"]}
+
+
+_ATTEMPT = pl.col("pass") & pl.col("pass_attempt") & pl.col("scrimmage_play")
+
+
+def test_a_perfect_passer_gets_no_cpoe_from_a_feed_that_scores_only_completions(cle_bal):
+    """2025 published Gabriel at CPOE +0.35 and nobody below zero: only passers without a miss had a value."""
+    proc, box = cle_bal
+    attempts = proc.plays_frame.filter(_ATTEMPT)
+    assert attempts.filter("completion")["cp"].count() > 40
+    assert attempts.filter(~pl.col("completion"))["cp"].count() == 0
+    passers = _passers(box)
+    assert (passers["D.Gabriel"]["Comp"], passers["D.Gabriel"]["Att"]) == (3, 3)
+    assert {r[c] for r in passers.values() for c in ("xComp", "xCompPct", "CPOE")} == {None}
+
+
+def test_cpoe_is_published_once_the_feed_scores_the_misses_too(cle_bal):
+    proc, _ = cle_bal
+    scored = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT).then(0.6))
+    passers = _passers(proc.create_box_score(scored))
+    assert passers["J.Flacco"]["xComp"] == pytest.approx(45 * 0.6)
+    assert passers["J.Flacco"]["CPOE"] == pytest.approx(25 / 45 - 0.6)
+    assert passers["D.Gabriel"]["CPOE"] == pytest.approx(1 - 0.6)
+
+    # one unscored attempt is still a partial sum for that passer alone
+    flacco_miss = _ATTEMPT & ~pl.col("completion") & (pl.col("passer_player_name") == "J.Flacco")
+    first = scored.filter(flacco_miss)["game_play_number"][0]
+    partial = _passers(
+        proc.create_box_score(scored.with_columns(cp=pl.when(pl.col("game_play_number") != first).then(pl.col("cp"))))
+    )
+    assert partial["J.Flacco"]["CPOE"] is None
+    assert partial["L.Jackson"]["CPOE"] == pytest.approx(19 / 29 - 0.6)
+
+
+def test_a_passer_who_only_took_sacks_has_no_expected_rate(cle_bal):
+    proc, _ = cle_bal
+    gabriel = pl.col("passer_player_name") == "D.Gabriel"
+    scored = proc.plays_frame.with_columns(cp=pl.when(_ATTEMPT & ~gabriel.fill_null(False)).then(0.6))
+    only_sacks = scored.with_columns(
+        pass_attempt=pl.col("pass_attempt") & ~gabriel.fill_null(False),
+        completion=pl.col("completion") & ~gabriel.fill_null(False),
+    )
+    row = _passers(proc.create_box_score(only_sacks))["D.Gabriel"]
+    assert (row["Att"], row["CompPct"]) == (0, 0)
+    assert (row["xCompPct"], row["CPOE"]) == (None, None)
