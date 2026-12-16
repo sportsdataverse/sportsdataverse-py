@@ -34,6 +34,11 @@ from sportsdataverse.hockey.sihf.sihf_api_web_parsers import (
 )
 from tests.conftest import skip_if_no_live
 
+
+# Every sihf_* wrapper is deprecated (data.sihf.ch refuses public requests, 2026-12-15) and warns on each call; these offline tests
+# keep exercising the parsers, so the deprecation warning is expected here (tests/test_flat_api_deprecations.py pins it).
+pytestmark = pytest.mark.filterwarnings(r"ignore:sihf_\w+ is deprecated:DeprecationWarning")
+
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "sihf_api_web"
 SCHEMA_DIR = Path(__file__).parents[3] / "tools" / "codegen" / "schemas" / "native" / "sihf_api_web"
 GAME = "gameoverview__20261105000325.json"  # goaltender change + revoked goal

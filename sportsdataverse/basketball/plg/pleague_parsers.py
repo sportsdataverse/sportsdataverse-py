@@ -799,8 +799,26 @@ _STANDINGS_HEADER = [
     "連勝連敗",
     "近10場比賽",
 ]
+# The bilingual board layout the site serves since late 2026 (probed 2026-12-15): each header cell carries an English
+# and a Chinese span, and the table class is ``plg-board-table``. Same 14 columns, same order, same row cells.
+_STANDINGS_HEADER_BOARD = [
+    "RK排行",
+    "TEAM球隊",
+    "GP已賽",
+    "W勝",
+    "L敗",
+    "PCT勝率",
+    "GB勝差",
+    "PPG得分",
+    "OPP失分",
+    "DIFF分差",
+    "HOME主場",
+    "AWAY客場",
+    "STRK連勝敗",
+    "L10近10場",
+]
 _STANDINGS_TITLE = re.compile(r"^(\d{4}-\d{2}) 戰績")
-_LAST_N = re.compile(r"近(\d+)場比賽")
+_LAST_N = re.compile(r"近(\d+)場")
 
 
 def _standings_record(html: str, season: str) -> Dict[str, Any]:
@@ -809,9 +827,9 @@ def _standings_record(html: str, season: str) -> Dict[str, Any]:
     if not m:
         raise _NotParsed("layout drift: standings title")
     _check("season", m.group(1), season)
-    table = _need(root.find("table", "team_ranking"), "standings table")
+    table = _need(root.find("table", "team_ranking") or root.find("table", "plg-board-table"), "standings table")
     head = [th.text() for th in _need(table.find("thead"), "thead").findall("th")]
-    if head != _STANDINGS_HEADER:
+    if head not in (_STANDINGS_HEADER, _STANDINGS_HEADER_BOARD):
         raise _NotParsed(f"layout drift: standings header {head}")
     rows = []
     for tr in _need(table.find("tbody"), "tbody").findall("tr"):
@@ -853,6 +871,13 @@ def _standings_record(html: str, season: str) -> Dict[str, Any]:
         "team_count": len(rows),
         "teams": rows,
     }
+
+
+def _data(td: _Node, attr: str, what: str) -> Optional[str]:
+    """A stat cell's ``data-total`` / ``data-avg``. A blank or a dash is the site's null; no attribute is drift."""
+    if attr not in td.attrs:
+        raise _NotParsed(f"layout drift: the {what} cell has no {attr}")
+    return td.attrs[attr]
 
 
 # --------------------------------------------------------------------------------------- player season table
@@ -905,6 +930,41 @@ _STAT_KEYS = [
     "tov",
     "pf",
 ]
+# The bilingual layout the site serves since late 2026 (probed 2026-12-15): a rank cell first, the player link in a
+# ``td``, points moved up, each shot type led by a "made-attempted" cell (skipped: its parts follow it), and rebounds
+# before the offensive / defensive split. ``None`` marks a cell the record does not keep.
+_STAT_HEADER_BOARD = [
+    "#排名",
+    "PLAYER球員",
+    "NO背號",
+    "TEAM球隊",
+    "GP出賽",
+    "MIN時間",
+    "PTS得分",
+    "2PT二分",
+    "2PM二分命中",
+    "2PA二分出手",
+    "2PT%二分%",
+    "3PT三分",
+    "3PM三分命中",
+    "3PA三分出手",
+    "3PT%三分%",
+    "FT罰球",
+    "FTM罰球命中",
+    "FTA罰球出手",
+    "FT%罰球%",
+    "REB籃板",
+    "OREB攻板",
+    "DREB防板",
+    "AST助攻",
+    "STL抄截",
+    "BLK阻攻",
+    "TO失誤",
+    "PF犯規",
+]
+_STAT_KEYS_BOARD: List[Optional[str]] = [None, None, "jersey", "team_zh", "games", "minutes", "points", None]
+_STAT_KEYS_BOARD += ["fg2_made", "fg2_att", "fg2_pct", None, "fg3_made", "fg3_att", "fg3_pct", None]
+_STAT_KEYS_BOARD += ["ft_made", "ft_att", "ft_pct", "reb", "reb_off", "reb_def", "ast", "stl", "blk", "tov", "pf"]
 _SINGLE = frozenset({"games", "fg2_pct", "fg3_pct", "ft_pct"})
 _STAT_TITLE = re.compile(r"^(\d{4}-\d{2}) 球員數據")
 
@@ -923,22 +983,27 @@ def _stat_player_record(html: str, season: str, stage_sn: int) -> Dict[str, Any]
     _check("stage select", sel.get("stage_sn"), [str(stage_sn)])
     table = _need(root.find("table", id="main-table"), "main-table")
     head = [re.sub(r"\s+", "", th.text()) for th in _need(table.find("thead"), "thead").findall("th")]
-    if head != _STAT_HEADER:
+    if head not in (_STAT_HEADER, _STAT_HEADER_BOARD):
         raise _NotParsed(f"layout drift: stat-player header {head}")
+    board = head == _STAT_HEADER_BOARD
     players = []
     for tr in _need(table.find("tbody"), "tbody").findall("tr"):
-        th = _need(tr.find("th"), "player cell")
-        a = _need(th.find("a"), "player link")
-        pid = re.fullmatch(r"/player/([A-Za-z0-9]+)", a.attrs.get("href", ""))
         tds = tr.kids("td")
-        if not pid or len(tds) != len(_STAT_KEYS):
+        cell = tds[1] if board and len(tds) > 1 else _need(tr.find("th"), "player cell")
+        a = _need(cell.find("a"), "player link")
+        pid = re.fullmatch(r"/player/([A-Za-z0-9]+)", a.attrs.get("href", ""))
+        keys = _STAT_KEYS_BOARD if board else _STAT_KEYS
+        if not pid or len(tds) != len(keys):
             raise _NotParsed("layout drift: stat-player row")
+        by_key = {k: td for k, td in zip(keys, tds) if k}
         rec: Dict[str, Any] = {"name_zh": a.text(), "player_page_id": pid.group(1)}
-        for key, td in zip(_STAT_KEYS, tds):
-            avg, tot = td.attrs.get("data-avg"), td.attrs.get("data-total")
+        for key in _STAT_KEYS:  # the record keeps the original column order on either layout
+            td = by_key[key]
             if key in ("jersey", "team_zh"):
                 rec[key] = td.text()
-            elif key in _SINGLE:  # a count of games or a percentage: avg and total are the same cell
+                continue
+            avg, tot = _data(td, "data-avg", key), _data(td, "data-total", key)
+            if key in _SINGLE:  # a count of games or a percentage: avg and total are the same cell
                 rec[key] = _int_text(avg) if key == "games" else _num_text(avg)
                 if avg != tot:
                     raise _NotParsed(f"layout drift: {key} avg {avg!r} != total {tot!r}")
@@ -1012,8 +1077,122 @@ def _season_rows(table: _Node, pid: str) -> List[Dict[str, Any]]:
     return out
 
 
+# The "player hero" page the site serves since late 2026 (probed 2026-12-15): the bio sits in ``k`` / ``v`` chips,
+# and each competition's season table (``plg-career-table``, ``easl-career-table``) is one table whose cells carry
+# both the season total (``data-total``) and the per-game average (``data-avg``).
+_CAREER_HEAD_BOARD = ["SEASON賽季", "GP出賽", "MIN上場時間", "PTS得分", "2PT二分", "2PM二分命中", "2PA二分出手"]
+_CAREER_HEAD_BOARD += ["2PT%二分%", "3PT三分", "3PM三分命中", "3PA三分出手", "3PT%三分%", "FT罰球", "FTM罰球命中"]
+_CAREER_HEAD_BOARD += ["FTA罰球出手", "FT%罰球%", "REB籃板", "AST助攻", "STL抄截", "BLK阻攻", "TO失誤", "PF犯規"]
+_CAREER_KEYS_BOARD: List[Optional[str]] = ["season", "games", "minutes", "points", None, "fg2_made", "fg2_att"]
+_CAREER_KEYS_BOARD += ["fg2_pct", None, "fg3_made", "fg3_att", "fg3_pct", None, "ft_made", "ft_att", "ft_pct"]
+_CAREER_KEYS_BOARD += ["reb", "ast", "stl", "blk", "tov", "pf"]
+_BIO_BOARD = {"身高": "height", "體重": "weight", "生日": "birthday", "出生地": "birthplace", "身份": "status_zh"}
+_BIO_BOARD["綽號"] = "nickname"
+_PAGE_RID = re.compile(r'playerStatPage\s*=\s*\{"rid":"([A-Za-z0-9]+)"')
+
+
+def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict[str, Any]]:
+    """One competition's season rows from a hero-page career table: ``attr`` is ``data-total`` or ``data-avg``."""
+    if table is None:
+        return []
+    head = [th.text() for th in _need(table.find("thead"), "thead").findall("th")]
+    if head != _CAREER_HEAD_BOARD:
+        raise _NotParsed(f"layout drift: player career header {head}")
+    out = []
+    for tr in _need(table.find("tbody"), "tbody").findall("tr"):
+        tds = tr.kids("td")
+        # A one-cell row is refused too: the only one ever captured is "loading..." (the page's game-log tables), and
+        # skipping it would read an unfinished page as a player with no seasons.
+        if len(tds) != len(_CAREER_KEYS_BOARD):
+            raise _NotParsed(f"layout drift: player career row {tr.text()[:80]!r}")
+        a = tds[0].find("a")
+        if a is None:  # the closing career row carries no season link
+            season = tds[0].text().strip()
+            if season.lower() != "career":
+                raise _NotParsed(f"layout drift: player career row {season!r}")
+        else:
+            lm = _SEASON_LINK.fullmatch(a.attrs.get("href", ""))
+            if not lm:
+                raise _NotParsed("layout drift: season link")
+            _check("player page id", lm.group(1), pid)
+            season = lm.group(2)
+        c = {k: _data(td, attr, f"player {k}") for k, td in zip(_CAREER_KEYS_BOARD, tds) if k and k != "season"}
+        row: Dict[str, Any] = {"season": season, "games": _int_text(c["games"]), "minutes": c["minutes"]}
+        for k in ("points", "reb", "ast", "stl", "blk", "tov", "pf"):
+            row[k] = _num_text(c[k])
+        for k in ("fg2", "fg3", "ft"):
+            row[k + "_made"], row[k + "_att"], row[k + "_pct"] = (
+                _num_text(c[k + "_made"]),
+                _num_text(c[k + "_att"]),
+                _num_text(c[k + "_pct"]),
+            )
+        out.append(row)
+    return out
+
+
+def _player_record_board(root: _Node, html: str, pid: str) -> Dict[str, Any]:
+    sec = _need(root.find("section", id="section_player"), "player section")
+    track = re.search(r"trackPlayer\('(\d+)'", html)
+    if not track:
+        raise _NotParsed("layout drift: player member id")
+    bio: Dict[str, Optional[str]] = {}
+    for chip in [*sec.findall("div", "player-hero-chip"), *sec.findall("div", "player-hero-spec")]:
+        k, v = chip.find("span", "k"), chip.find("span", "v")
+        if k is None or v is None:
+            continue
+        label = k.text().rpartition("/")[2].strip()
+        if label in _BIO_BOARD:
+            bio[_BIO_BOARD[label]] = v.text().strip() or None
+    # The tenure line and the position tag look optional in the site's template: a missing one reads as null.
+    pos, tenure_p = sec.find("span", "player-hero-pos"), sec.find("p", "player-hero-tenure")
+    tenure_label = tenure_p.find("span") if tenure_p is not None else None
+    tenure = tenure_p.text() if tenure_p is not None else ""
+    tenure = tenure.replace(tenure_label.text() if tenure_label is not None else "", "", 1).strip()
+    if set(_BIO_BOARD.values()) - set(bio) - {"nickname"}:  # the hero page drops the nickname chip when it is empty
+        raise _NotParsed(f"layout drift: bio fields {sorted(bio)}")
+    bio.setdefault("nickname", None)
+    exp = sec.find("div", id="player_experience")
+    bio_box = exp.find("div", "player-hero-bio") if exp is not None else None
+    edu = [s.text() for s in bio_box.findall("span")] if bio_box is not None else []
+    plg, easl = root.find("table", id="plg-career-table"), root.find("table", id="easl-career-table")
+    if plg is None:
+        raise _NotParsed("layout drift: no plg-career-table")
+    tables = {
+        "season_totals": _career_rows_board(plg, pid, "data-total"),
+        "season_averages": _career_rows_board(plg, pid, "data-avg"),
+        "easl_season_totals": _career_rows_board(easl, pid, "data-total"),
+        "easl_season_averages": _career_rows_board(easl, pid, "data-avg"),
+    }
+    # Whose page it is: the season links, plus the page's own record id, the only echo when there are no season rows.
+    links = {m.group(1) for m in _SEASON_LINK.finditer(html)}
+    ids = links | set(_PAGE_RID.findall(html))
+    if ids != {pid} or (any(tables.values()) and not links):
+        raise _NotParsed(f"out of scope: the page names player ids {sorted(ids)}, asked for {pid!r}")
+    return {
+        "player_page_id": pid,
+        "member_id": int(track.group(1)),
+        "name_zh": _need(sec.find("span", "player-hero-name-live"), "player name").text(),
+        "name_en": _need(sec.find("p", "player-hero-name-en"), "player English name").text(),
+        "team_zh": _need(sec.find("span", "player-hero-team"), "team").text(),
+        "team_en": _need(sec.find("span", "player-hero-team-en"), "team English name").text(),
+        "jersey": _need(sec.find("span", "player-hero-no"), "jersey").text().lstrip("#"),
+        "position": (pos.text() or None) if pos is not None else None,
+        "nickname": bio["nickname"],
+        "tenure": tenure or None,
+        "height_cm": _num_text((bio["height"] or "").replace("cm", "")),
+        "weight_kg": _num_text((bio["weight"] or "").replace("kg", "")),
+        "birthday": bio["birthday"],
+        "birthplace_zh": bio["birthplace"],
+        "status_zh": bio["status_zh"],
+        "education": [e for e in edu if e],
+        **tables,
+    }
+
+
 def _player_record(html: str, pid: str) -> Dict[str, Any]:
     root = _dom(html)
+    if root.find("h1", "player-hero-name") is not None:  # the late-2026 hero layout
+        return _player_record_board(root, html, pid)
     sec = _need(root.find("section", id="section_player"), "player section")
     track = re.search(r"trackPlayer\('(\d+)'", html)
     name = _need(sec.find("h1", "player_name_ch"), "player name")

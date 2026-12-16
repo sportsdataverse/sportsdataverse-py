@@ -37,6 +37,11 @@ YAML_PATH = ROOT / "tools" / "codegen" / "endpoints" / "tbf.yaml"
 sys.path.insert(0, str(ROOT / "tools" / "codegen"))
 import gen_tbf  # noqa: E402
 
+
+# Every tbf_* wrapper is deprecated (miniappapi.tbf.org.tr is behind a Cloudflare bot challenge, 2026-12-15) and warns on each call; these offline tests
+# keep exercising the parsers, so the deprecation warning is expected here (tests/test_flat_api_deprecations.py pins it).
+pytestmark = pytest.mark.filterwarnings(r"ignore:tbf_\w+ is deprecated:DeprecationWarning")
+
 SNAKE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 GAME = 346279
 JSON = {"content-type": "application/json"}

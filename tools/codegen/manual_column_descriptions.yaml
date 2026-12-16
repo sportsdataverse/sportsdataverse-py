@@ -581,6 +581,91 @@ add_two_for_one_flags:
   sequence_net: sequence_points minus sequence_points_allowed; null outside the window.
   margin_at_change: The offense's score minus the defense's at the change of possession, from the play-by-play running
     score. Set on every possession, except null for a game whose home side the score cannot tell.
+fox_mbb_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '262052').
+  spread: Team's point spread as a signed string (e.g., '+7.5', '-7.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'North Carolina Tar Heels').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+275', '-361').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 149.5').
+fox_nba_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '106422').
+  spread: Team's point spread as a signed string (e.g., '-8.5', '+8.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'Boston Celtics').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '-368', '+289').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 215.5').
+fox_nhl_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '44398').
+  puck_line: Team's puck line (the hockey spread) as a signed string, almost always '+1.5' or '-1.5'.
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'Boston Bruins').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+140', '-166').
+  total: Game total in goals with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the
+    second's (e.g., 'O 6.5').
+fox_wbb_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '389046').
+  spread: Team's point spread as a signed string (e.g., '+7.5', '-7.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'UConn Huskies').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+221', '-271').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 136.5').
+fox_wnba_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '2278').
+  spread: Team's point spread as a signed string (e.g., '+11.5', '-11.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'Dallas Wings').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+443', '-641').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 173.5').
+goalie_edge_save_pctg_top_10:
+  games_over900: Games in which the goalie posted a save percentage above .900.
+  pctg_games_over900: Share of the goalie's games with a save percentage above .900, as a fraction (e.g., 0.6429).
+  player_first_name_cs: Player's first name in Czech, when it differs from the default.
+  player_first_name_default: Player's first name (default locale).
+  player_first_name_fi: Player's first name in Finnish, when it differs from the default.
+  player_first_name_sk: Player's first name in Slovak, when it differs from the default.
+  player_headshot: URL of the player's headshot image for the season.
+  player_last_name_cs: Player's last name in Czech, when it differs from the default.
+  player_last_name_default: Player's last name (default locale).
+  player_last_name_fi: Player's last name in Finnish, when it differs from the default.
+  player_last_name_sk: Player's last name in Slovak, when it differs from the default.
+  player_position: 'Position code: C, L, R, D or G.'
+  player_slug: URL slug of the player's NHL.com page (name plus player id, e.g. 'kyle-connor-8478398').
+  player_sweater_number: Player's sweater (jersey) number.
+  player_team_abbrev: Three-letter abbreviation of the player's team (e.g., 'WPG').
+  player_team_common_name_default: Team nickname (default locale), e.g. 'Jets'.
+  player_team_common_name_fr: Team nickname in French, when it differs from the default.
+  player_team_place_name_with_preposition_default: Team's place name (default locale), e.g. 'Winnipeg'.
+  player_team_place_name_with_preposition_fr: Team's place name with its French preposition (e.g., 'de Winnipeg').
+  player_team_slug: URL slug of the team's NHL.com page (e.g., 'winnipeg-jets-52').
+  player_team_team_logo_dark: URL of the team's logo for dark backgrounds.
+  player_team_team_logo_light: URL of the team's logo for light backgrounds.
+goalie_shot_location_top_10:
+  all: 'The ranked stat over every shot location; the list is sorted by it. The stat is the call''s ``category``: saves, save percentage
+    (a fraction) or goals against.'
+  high_danger: 'The ranked stat on high-danger shots only. The stat is the call''s ``category``: saves, save percentage (a fraction)
+    or goals against.'
+  long_range: 'The ranked stat on long-range shots only. The stat is the call''s ``category``: saves, save percentage (a fraction)
+    or goals against.'
+  mid_range: 'The ranked stat on mid-range shots only. The stat is the call''s ``category``: saves, save percentage (a fraction) or
+    goals against.'
+  player_first_name_cs: Player's first name in Czech, when it differs from the default.
+  player_first_name_default: Player's first name (default locale).
+  player_first_name_fi: Player's first name in Finnish, when it differs from the default.
+  player_first_name_sk: Player's first name in Slovak, when it differs from the default.
+  player_headshot: URL of the player's headshot image for the season.
+  player_id: NHL player id of the goalie (e.g., 8476999 for Linus Ullmark).
+  player_last_name_default: Player's last name (default locale).
+  player_last_name_fi: Player's last name in Finnish, when it differs from the default.
+  player_position: 'Position code: C, L, R, D or G.'
+  player_slug: URL slug of the player's NHL.com page (name plus player id, e.g. 'kyle-connor-8478398').
+  player_sweater_number: Player's sweater (jersey) number.
+  player_team_abbrev: Three-letter abbreviation of the player's team (e.g., 'WPG').
+  player_team_common_name_default: Team nickname (default locale), e.g. 'Jets'.
+  player_team_common_name_fr: Team nickname in French, when it differs from the default.
+  player_team_place_name_with_preposition_default: Team's place name (default locale), e.g. 'Winnipeg'.
+  player_team_place_name_with_preposition_fr: Team's place name with its French preposition (e.g., 'de Winnipeg').
+  player_team_team_logo_dark: URL of the team's logo for dark backgrounds.
+  player_team_team_logo_light: URL of the team's logo for light backgrounds.
 net_vintages_view:
   season: Season of the vintage (Int32).
   as_of_week: The input table's as_of_week, passed through; the view does not check which games it was built from.
@@ -627,6 +712,48 @@ postgame_we:
   perf_margin: Sum of the home team's drive deltas minus the away team's.
   n_drives_home: Home team's drives.
   n_drives_away: Away team's drives.
+realgm_draft_prospects:
+  3_p_pct: Three-point field goal percentage as a fraction (e.g., 0.25).
+  3_pa: Three-point field goal attempts per game.
+  3_pm: Three-point field goals made per game.
+  apg: Assists per game.
+  bpg: Blocks per game.
+  drb: Defensive rebounds per game.
+  fg_pct: Field goal percentage as a fraction (e.g., 0.478).
+  fga: Field goal attempts per game.
+  fgm: Field goals made per game.
+  ft_pct: Free throw percentage as a fraction (e.g., 0.839).
+  fta: Free throw attempts per game.
+  ftm: Free throws made per game.
+  gp: Games played this season.
+  mpg: Minutes per game.
+  orb: Offensive rebounds per game.
+  player: Prospect's name.
+  ppg: Points per game; RealGM sorts the table by it, highest first.
+  rpg: Rebounds per game.
+  spg: Steals per game.
+  team: Abbreviation of the prospect's current school or club (e.g., 'ASU').
+realgm_individual_games:
+  3_pa: Three-point field goal attempts in the game.
+  3_pm: Three-point field goals made in the game.
+  ast: Assists in the game.
+  blk: Blocks in the game.
+  date: Game date as RealGM prints it (e.g., 'Dec 7, 2026').
+  drb: Defensive rebounds in the game.
+  fga: Field goal attempts in the game.
+  fgm: Field goals made in the game.
+  fta: Free throw attempts in the game.
+  ftm: Free throws made in the game.
+  min: Minutes played as 'MM:SS' text (e.g., '39:07').
+  number: Rank on the leaderboard (1 = most points), as RealGM numbers the rows.
+  orb: Offensive rebounds in the game.
+  pf: Personal fouls in the game.
+  player: Name of the player who had the game (e.g., 'Scottie Barnes').
+  pts: Points scored in the game; the leaderboard is sorted by it, highest first.
+  reb: Total rebounds in the game.
+  stl: Steals in the game.
+  team: Team abbreviation the player played for (e.g., 'TOR').
+  tov: Turnovers in the game.
 response_ridge_vintages:
   team_id: ESPN team id as text.
   off_coef: Team's offensive coefficient in the response's units (mean expected points added per drive for "resp", share
@@ -666,6 +793,56 @@ ridge_margin_vintages:
   lam: Ridge penalty the vintage was fit with.
   cap: Response cap applied before the fit (|response| clipped to it); null when no cap was set.
   close_filter: Games with |response| beyond this were left out of the fit; null when no filter was set.
+skater_career_stats:
+  active_player: Whether the skater is still active.
+  assists: Career regular-season assists.
+  assists_per_game: Career assists per game played (null for the early players the records site leaves blank).
+  first_name: Skater's first name.
+  first_season_for_game_type: First regular season played, as an 8-digit season id (e.g., 19791980).
+  franchise_id: NHL franchise id; null on the all-franchise career rows this route serves.
+  game_winning_goals: Career regular-season game-winning goals.
+  games_played: Career regular-season games played.
+  goals: Career regular-season goals.
+  goals_per_game: Career goals per game played.
+  id: Row id in the records site's career table (not a player id).
+  last_name: Skater's last name.
+  last_season_for_game_type: Last regular season played, as an 8-digit season id (e.g., 19981999).
+  overtime_assists: Career regular-season overtime assists.
+  overtime_goals: Career regular-season overtime goals.
+  overtime_points: Career regular-season overtime points.
+  penalties: Career regular-season penalties taken.
+  penalty_minutes: Career regular-season penalty minutes.
+  player_id: NHL player id (e.g., 8447400 for Wayne Gretzky).
+  points: Career regular-season points (goals plus assists).
+  points_per_game: Career points per game played.
+  position_code: Position code (C, L, R or D).
+  power_play_goals: Career regular-season power-play goals.
+  seasons_played: Number of regular seasons played.
+  shorthanded_goals: Career regular-season shorthanded goals.
+  team_abbrevs: Comma-separated abbreviations of every team played for, in order (e.g., 'EDM,LAK,STL,NYR').
+  team_names: Comma-separated full names of every team played for, in the same order as team_abbrevs.
+skater_shot_location_top_10:
+  all: 'The ranked stat over every shot location; the list is sorted by it. The stat is the call''s ``category``: shots on goal, goals,
+    or shooting percentage (a fraction).'
+  high_danger: 'The ranked stat on high-danger shots only. The stat is the call''s ``category``: shots on goal, goals, or shooting
+    percentage (a fraction).'
+  long_range: 'The ranked stat on long-range shots only. The stat is the call''s ``category``: shots on goal, goals, or shooting percentage
+    (a fraction).'
+  mid_range: 'The ranked stat on mid-range shots only. The stat is the call''s ``category``: shots on goal, goals, or shooting percentage
+    (a fraction).'
+  player_first_name_default: Player's first name (default locale).
+  player_headshot: URL of the player's headshot image for the season.
+  player_last_name_default: Player's last name (default locale).
+  player_position: 'Position code: C, L, R, D or G.'
+  player_slug: URL slug of the player's NHL.com page (name plus player id, e.g. 'kyle-connor-8478398').
+  player_sweater_number: Player's sweater (jersey) number.
+  player_team_abbrev: Three-letter abbreviation of the player's team (e.g., 'WPG').
+  player_team_common_name_default: Team nickname (default locale), e.g. 'Jets'.
+  player_team_place_name_with_preposition_default: Team's place name (default locale), e.g. 'Winnipeg'.
+  player_team_place_name_with_preposition_fr: Team's place name with its French preposition (e.g., 'de Winnipeg').
+  player_team_slug: URL slug of the team's NHL.com page (e.g., 'winnipeg-jets-52').
+  player_team_team_logo_dark: URL of the team's logo for dark backgrounds.
+  player_team_team_logo_light: URL of the team's logo for light backgrounds.
 sos_sor_vintages:
   season: Season of the vintage.
   as_of_week: Week the vintage is for; only games from weeks strictly before it count.
@@ -676,6 +853,23 @@ sos_sor_vintages:
     qualifying.
   sor: Strength of record, wins taken minus the wins a league-average team would expect from the same games.
   games_played: Completed games against opponents that have a rating in this vintage.
+team_shot_location_top_10:
+  all: 'The ranked stat over every shot location; the list is sorted by it. The stat is the call''s ``category``: shots on goal, goals,
+    or shooting percentage (a fraction).'
+  high_danger: 'The ranked stat on high-danger shots only. The stat is the call''s ``category``: shots on goal, goals, or shooting
+    percentage (a fraction).'
+  long_range: 'The ranked stat on long-range shots only. The stat is the call''s ``category``: shots on goal, goals, or shooting percentage
+    (a fraction).'
+  mid_range: 'The ranked stat on mid-range shots only. The stat is the call''s ``category``: shots on goal, goals, or shooting percentage
+    (a fraction).'
+  team_abbrev: Three-letter team abbreviation (e.g., 'CAR').
+  team_common_name_default: Team nickname (default locale), e.g. 'Jets'.
+  team_id: NHL team id (e.g., 12 for the Carolina Hurricanes).
+  team_place_name_with_preposition_default: Team's place name (default locale), e.g. 'Winnipeg'.
+  team_place_name_with_preposition_fr: Team's place name with its French preposition (e.g., 'de Winnipeg').
+  team_slug: URL slug of the team's NHL.com page (e.g., 'winnipeg-jets-52').
+  team_team_logo_dark: URL of the team's logo for dark backgrounds.
+  team_team_logo_light: URL of the team's logo for light backgrounds.
 two_for_one_summary:
   offense_team_id: NBA Stats team id of the offense (the default by group).
   games: Games with at least one kept 2-for-1-window possession for the group.
@@ -43948,7 +44142,7 @@ load_nba_depth_charts:
   athlete_id: ESPN athlete id of the listed player.
   athlete_display_name: Player's full name as ESPN displays it.
   athlete_short_name: Player's abbreviated name as ESPN displays it (e.g. 'O. Okongwu').
-  espn_timestamp: ESPN's last-updated time of the team's depth chart at the snapshot, ISO 8601 UTC text.
+  espn_timestamp: ESPN's payload timestamp at capture, ISO 8601 UTC text; the time ESPN served the chart, not when the chart was last edited.
 load_nba_draft:
   college_abbreviation: Abbreviation of the drafted player's college taken from the pick's nested college block; the ESPN
     NBA draft feed omits that block entirely, so this and the other college columns are null throughout.
@@ -50966,6 +51160,25 @@ load_nfl_weekly_rosters:
   weight: Player's listed weight in pounds.
   yahoo_id: Yahoo Sports player identifier for cross-system joins.
   years_exp: Number of accrued NFL seasons of experience for the player.
+load_nhl_depth_charts:
+  as_of_date: Date of the daily snapshot the row belongs to; one ESPN depth chart per team per as_of_date, so filter to one date (the latest is the current chart).
+  league: League slug of the source ESPN depth chart, always 'nhl'.
+  season: ESPN season, the ENDING year (2027 = 2026-27).
+  season_type: ESPN season type at the snapshot (1 preseason, 2 regular season, 3 postseason, 4 offseason).
+  team_id: "ESPN team id (Int64, e.g. 1 for the Boston Bruins), not the NHL's own team id, which the load_nhl_* box score and roster loaders carry (there 1 is the New Jersey Devils). To map them, cast team_id to String and join load_nhl_team_aliases rows with source 'nhl' whose valid_from / valid_to cover the season; source_id is the NHL id."
+  team_display_name: Full team name as ESPN displays it (e.g. 'Boston Bruins').
+  team_abbreviation: ESPN team abbreviation (e.g. 'BOS').
+  group_id: ESPN depth-chart group id; NHL teams publish three, 1 Default (the lineup), 91 Power Play and 92 Penalty Kill.
+  group_name: Name of the ESPN depth-chart group, 'Default', 'Power Play' or 'Penalty Kill'.
+  position_slot: Lower-case position key of the slot within its group (c, lw, rw, ld, rd, g in Default; c, lw, rw, ld, rd on the Power Play; c, lw, rw, d on the Penalty Kill).
+  position_id: ESPN position id of the slot (1 C, 2 LW, 3 RW, 4 D, 5 G, 13 LD, 14 RD).
+  position_abbreviation: Upper-case position abbreviation of the slot (C, LW, RW, LD, RD, D, G).
+  position_name: Full position name of the slot (e.g. 'Center', 'Left Defense', 'Goaltender').
+  depth_rank: Order of the athlete within the slot, 1 = first on ESPN's chart. In the g slot that is ESPN's first-listed goalie, not a confirmed starter for a game.
+  athlete_id: ESPN athlete id of the listed player (e.g. 3899949 for Pavel Zacha), not the NHL player_id of the load_nhl_* box score and roster loaders (8478401 for Pavel Zacha).
+  athlete_display_name: Player's full name as ESPN displays it.
+  athlete_short_name: Player's abbreviated name as ESPN displays it (e.g. 'P. Zacha').
+  espn_timestamp: ESPN's payload timestamp at capture, ISO 8601 UTC text; the time ESPN served the chart, not when the chart was last edited.
 load_nhl_games:
   linescore: Logical flag indicating whether linescore data (period-by-period scoring breakdown) is available for this game
     in the NHL games loader output.

@@ -228,7 +228,9 @@ def _fox_odds_override(odds: Any, home_full_name: Optional[str]) -> Optional[Dic
     """
     if not isinstance(odds, Mapping) or not home_full_name:
         return None
-    rows = ((odds.get("sixPack") or {}).get("odds") or {}).get("rows") or []
+    from sportsdataverse._fox_layout import six_pack_odds
+
+    rows = (six_pack_odds(odds) or {}).get("rows") or []
     spread: Optional[float] = None
     total: Optional[float] = None
     home_favourite: Optional[bool] = None

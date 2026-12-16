@@ -100,9 +100,10 @@ def test_a_flat_family_takes_string_notes_only():
         spec._docstring({"notes": [note]}, "x.yaml", scoped_notes=False)
 
 
-def test_the_yaml_cannot_set_the_summary_lead():
-    with pytest.raises(spec.SpecError, match="summary_lead"):
-        spec._docstring({"summary_lead": "Deprecated."}, "x.yaml y", scoped_notes=True)
+@pytest.mark.parametrize("key", ["summary_lead", "_family_opted_in"])
+def test_the_yaml_cannot_set_a_key_of_the_generators_own(key):
+    with pytest.raises(spec.SpecError, match=f"docstring.{key} is set by the generator"):
+        spec._docstring({key: "Deprecated."}, "x.yaml y", scoped_notes=True)
 
 
 def test_a_note_for_a_sport_no_league_has_is_refused():
