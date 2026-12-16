@@ -638,6 +638,59 @@ def _penalty_enforced() -> pl.Expr:
     return after_last | penalty_clause | accepted
 
 
+def _penalty_team_text() -> pl.Expr:
+    """The text the penalized-team resolver reads: on a declined / offsetting play that enforces another foul
+    (:func:`_penalty_enforced`), that foul's clause, so the team whose foul was enforced is penalized (owner,
+    2026-12-15); else the whole text.
+
+    The clause is the first "PENALTY" clause that states enforcement yards and is not declined or offsetting
+    ("PENALTY NIU offside defense declined, PENALTY NIU pass interference 15 yards to the PC43"), else the text after
+    the last "declined" / "offsetting" when it does ("PENALTY TECH Holding declined LSU Personal Foul ... 25 yards
+    from TECH34 to TECH39", "... declined, Ohio St penalty 15 yard unsportsmanlike conduct ... accepted"), else
+    2005-13's comma clause "TEAM penalty N yard ... accepted". The first two are read as "PENALTY <clause>".
+    """
+    text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
+    clause = pl.element()
+    penalty_clause = (
+        text.str.replace_all(r"(?i)\bpenalty\b", "\x1f")
+        .str.split("\x1f")
+        .list.slice(1)
+        .list.filter(clause.str.contains(_PENALTY_ENFORCED_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
+        .list.first()
+    )
+    after_last = (
+        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
+        .str.strip_chars_start(" ,.;")
+        # 2023-24: "... declined Before the snap, HOU Illegal Substitution enforced 5 yards from ..."
+        .str.replace(r"(?i)^before the snap,?\s*", "")
+    )
+    # the ruling itself names no marker when its declined foul sits in a stripped review note: no clause then
+    has_marker = text.str.contains(_NOT_ENFORCED_RE)
+    accepted = (
+        text.str.split(",")
+        .list.filter(clause.str.contains(_PENALTY_ACCEPTED_CLAUSE_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
+        .list.first()
+    )
+    # a clause that does not open with a team ("RIC Offside declined 15 yards from UL 09") names no team: the whole
+    # text is read then, as before
+    penalty_clause = penalty_clause.str.strip_chars_start()
+    team_first = r"^[A-Z]"
+    enforced_clause = pl.coalesce(
+        pl.when(penalty_clause.str.contains(team_first)).then(pl.lit("PENALTY ") + penalty_clause),
+        pl.when(has_marker & after_last.str.contains(_PENALTY_ENFORCED_RE) & after_last.str.contains(team_first)).then(
+            pl.lit("PENALTY ") + after_last
+        ),
+        accepted,
+    )
+    two_dispositions = (pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)  # noqa: E712
+    return (
+        pl.when(two_dispositions.fill_null(False) & _penalty_enforced())
+        .then(pl.coalesce(enforced_clause, pl.col("text")))
+        .otherwise(pl.col("text"))
+    )
+
+
 def _strip_presentational_tokens(name_expr: pl.Expr) -> pl.Expr:
     """Remove formation tags and the jersey number from an extracted name.
 
@@ -9476,6 +9529,7 @@ class CFBPlayProcess(object):
             parse_recovery_sides=_recovery_sides_by_recoverer(self.__box_sides(play_df)),
             parse_penalty_team_side=_parse_penalty_team_side,
             parse_penalty_spot=_parse_penalty_spot,
+            penalty_team_text=_penalty_team_text(),
         )
         if {"pos_fumble_lost", "def_fumble_lost"} <= set(play_df.columns):
             # fumble_lost was "a fumble and the ball changed hands", which calls a punt returner who

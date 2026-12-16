@@ -64,6 +64,7 @@ from pathlib import Path
 import polars as pl
 
 from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
+from sportsdataverse.cfb.cfb_pbp import _penalty_enforced
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _HERE = Path(__file__).parent
@@ -332,11 +333,16 @@ def aggregate(frame: pl.DataFrame) -> pl.DataFrame:
         .with_columns(total_yds=c("rush_yds") + c("pass_yds"))
         .rename({"pos_team_id": "team_key"})
     )
-    # Accepted fouls only. Text yardage before 2014 is always positive, so the
-    # sign rule alone would put every foul on the defense: prefer the parser's
-    # resolved team. Intentional grounding is a 0-yard penalty in ESPN's box
-    # (its loss is the play result).
-    accepted = (_b("penalty_flag") == 1) & (_b("penalty_declined") == 0) & (_b("penalty_offset") == 0)
+    # Accepted fouls only, as ESPN's box counts them: a play that declines or
+    # offsets one foul and enforces another counts the enforced one
+    # (_penalty_enforced), charged to penalized_team, which names the enforced
+    # foul's team there. Releases built before the signed yds_penalty (2026-12)
+    # carry the text's own sign, always positive before 2014, so the sign rule
+    # alone would put every foul on the defense: prefer the parser's resolved
+    # team. Intentional grounding is a 0-yard penalty in ESPN's box (its loss is
+    # the play result).
+    disposed = (_b("penalty_declined") == 1) | (_b("penalty_offset") == 1)
+    accepted = (_b("penalty_flag") == 1) & (~disposed | _penalty_enforced().fill_null(False))
     sign_team = pl.when(c("penalty_yards_signed") > 0).then(c("def_pos_team_id")).otherwise(c("pos_team_id"))
     grounding = c("text").str.contains("(?i)intentional grounding").fill_null(False)
     pen = (
