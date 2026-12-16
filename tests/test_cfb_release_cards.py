@@ -714,6 +714,20 @@ def test_an_unreadable_release_card_fails_closed(tmp_path, capsys, override):
     assert f"REFUSED {_OT}: could not read the card the release serves" in capsys.readouterr().out
 
 
+def test_a_card_r_cannot_parse_is_refused(tmp_path):
+    """Python reads NaN; jsonlite fails on the whole card, even when the key is a skipped one."""
+    card = _read_card(cards.BUNDLE_DIR, "wp_ot_reach")
+    card["holdout_metrics"] = {"logloss": float("nan")}
+    path = tmp_path / _OT
+    path.write_text(json.dumps(card), encoding="utf-8")
+    for pinned in ({_OT: card}, None):  # a known card, then a new one
+        check = cards.card_shape_problems([path], set(), set(), lambda args: "", pinned)
+        assert check.unreadable == [
+            f"{_OT}: the card to upload is not valid JSON: NaN is not JSON (cfbfastR cannot parse the card)"
+        ]
+        assert not (check.new or check.changed)
+
+
 @pytest.mark.parametrize("reason", ["", "   ", "wp_ot_reach: cfbfastR#248 reads it", "wp_ot_reach: sdv-py 1.0.0"])
 def test_the_override_must_name_a_cfbfastr_version(tmp_path, capsys, reason):
     *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes())

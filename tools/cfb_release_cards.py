@@ -760,9 +760,18 @@ class ShapeCheck:
     changed_cards: list[str] = field(default_factory=list)
     """The asset names behind :attr:`changed`."""
     unreadable: list[str] = field(default_factory=list)
-    """One refusal per card the release carries but that could not be read (fail closed)."""
+    """One refusal per card whose old shape could not be read, or that is not valid JSON itself (fail closed)."""
     new: list[str] = field(default_factory=list)
     """Cards neither the release nor the pin carries yet: no shape to keep."""
+
+
+def _read_outgoing(path: Path) -> Any:
+    """The card about to be uploaded, as strict JSON: Python reads ``NaN`` / ``Infinity``, R's jsonlite fails on them."""
+
+    def refuse(token: str) -> Any:
+        raise ValueError(f"{token} is not JSON (cfbfastR cannot parse the card)")
+
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=refuse)
 
 
 def card_shape_problems(
@@ -799,7 +808,6 @@ def card_shape_problems(
 
     Raises:
         OSError: A planned bundle card cannot be read.
-        ValueError: A planned bundle card is not JSON.
     """
     pinned = pinned or {}
     planned = [p for p in files if p.name.endswith(".card.json")]
@@ -811,6 +819,11 @@ def card_shape_problems(
     out = ShapeCheck()
     for path in planned:
         name = path.name
+        try:
+            card = _read_outgoing(path)
+        except ValueError as exc:
+            out.unreadable.append(f"{name}: the card to upload is not valid JSON: {exc}")
+            continue
         if isinstance(live.get(name), Exception):
             exc = live[name]
             out.unreadable.append(
@@ -827,7 +840,6 @@ def card_shape_problems(
         if name not in live and name not in pinned:
             out.new.append(name)
             continue
-        card = json.loads(path.read_text(encoding="utf-8"))
         baselines = [
             (live, "the release"),
             (pinned, f"the pinned release card ({PIN_PATH.name})"),
@@ -941,7 +953,7 @@ def _upload(args: argparse.Namespace, runner: Runner) -> int:
         return 1
     manifest, digests = _read_manifest(runner), _release_digests(runner)
     plan = plan_upload(manifest, digests)
-    pinned = _pin_cards(load_pin()) if PIN_PATH.exists() else {}
+    pinned = _pin_cards(load_pin())  # no pin file raises: without it a half-finished publish looks clean
     shapes = card_shape_problems(plan.files, set(manifest["assets"]), set(digests), runner, pinned)
     _apply_shape_verdict(plan, shapes, reason, publishing=args.publish)
     for line in plan.refused:
