@@ -219,6 +219,43 @@ def test_the_gain_that_fits_the_spots_stays():
     assert "loss of 4" in kept["text"][0]
 
 
+def test_a_made_field_goal_filed_under_two_drives_counts_once():
+    """252452117 (Central Michigan-Indiana 2005): the row that follows its drive's snaps stays."""
+    kick = pl.col("text").str.contains("Rick Albreski 31 yard field goal GOOD")
+    plays = _plays_in(252452117)
+    assert plays.filter(kick)["start.yardsToEndzone"].to_list() == [13, 82]
+    kept = drop_refiled_plays(plays).filter(kick)
+    assert kept.select("drive.id", "start.yardsToEndzone").rows() == [("25245211712", 13)]
+    drives = with_drive_points(_parsed(252452117)).filter(pl.col("pos_team").cast(pl.Utf8) == "2117")
+    assert drives.group_by("drive.id").agg(pl.col("drive_pts").max())["drive_pts"].sum() == 13  # 16 with both
+
+
+def test_a_made_field_goal_filed_for_both_teams_stays_with_the_kicker():
+    """272792711 (Akron-Western Michigan 2007): Akron's 51-yarder is also filed, in other words, on Western's drive."""
+    kick = pl.col("text").str.contains("51 yard field goal GOOD")
+    plays = _plays_in(272792711)
+    assert plays.filter(kick)["start.team.id"].to_list() == ["2006", "2711"]
+    kept = drop_refiled_plays(plays).filter(kick)
+    assert kept.select("start.team.id", "drive.id").rows() == [("2006", "27279271102")]
+
+
+def test_two_field_goals_of_one_distance_stay_when_the_score_moved():
+    """Two 31-yarders at one blank clock are two kicks if the score between them moved."""
+    plays = _plays_in(252452117)
+    kick = pl.col("text").str.contains("Rick Albreski 31 yard field goal GOOD")
+    second = kick & (pl.col("start.yardsToEndzone") == 82)
+    moved = plays.with_columns(homeScore=pl.col("homeScore") + pl.when(second).then(3).otherwise(0))
+    assert drop_refiled_plays(moved).filter(kick).height == 2
+
+
+def test_a_touchdown_filed_with_and_without_its_try_is_one_touchdown():
+    """333270278 (New Mexico-Fresno State 2013): Burse's 26-yard touchdown, once with the extra point in its words."""
+    runs = pl.col("text").str.contains("Isaiah Burse rush for 26 yards for a TOUCHDOWN")
+    plays = _plays_in(333270278)
+    assert plays.filter(runs)["clock.displayValue"].to_list() == ["10:19", "10:19"]
+    assert drop_refiled_plays(plays).filter(runs).height == 1
+
+
 def test_a_misfiled_quarter_keeps_its_own_period_and_the_running_score():
     """Florida's 24-7 lead opens the third quarter; the filing there carried the final 31-7 throughout."""
     kept = drop_refiled_plays(_plays_in(260020057))
@@ -302,9 +339,10 @@ def test_one_play_alike_in_two_quarters_is_chance():
 
 
 def test_a_nullified_run_is_not_a_copy_of_the_down_played_again():
-    """292550142: Geter's run came back for a hold; the drive's other plays really are filed twice."""
+    """292550142: Geter's run came back for a hold; two other plays and a field goal really are filed twice."""
     gone = [text for _, text in _dropped(292550142)]
-    assert len(gone) == 2
+    assert len(gone) == 3
+    assert "Jerry Phillips 32 yard field goal GOOD." in gone
     assert not any("Willie Geter" in text for text in gone)
 
 

@@ -35,8 +35,6 @@ _COLUMNS = {
 _STATE = ["team", "down", "distance", "spot"]
 _ADMIN = r"(?i)^(?:timeout|end\b|two-minute|official|coin)"
 _KICK = r"(?i)kickoff|extra point|two.?point|2pt|\bpat\b|conversion"
-# an extra point ESPN typed as the touchdown before it: "Andrew Haldeman extra point GOOD."
-_KICK_TEXT = r"(?i)^[^,(]*\b(?:extra point (?:good|missed|blocked)|kickoff for)\b"
 # a filing that kept its names: not "pass incomplete to Kobe Hudson", "- 15 pass complete to - 25",
 # "N/A rush for 6 yards" or "pass complete to  for 9 yds"
 _NAMED = r"^(?:\(\d+:\d+\)\s*)?(?:[A-Z#]|No Huddle|Shotgun)"
@@ -85,6 +83,7 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
       seconds. In the next quarter it takes the same drive, at the same clock or within 15 seconds of
       game time, or two plays that share their clocks. A down given back by a penalty and a second
       touchdown are plays of their own (``_Copies.both_real``).
+    * **A made field goal again**: the same distance, clock and score (:func:`_made_kicks`).
 
     Between two filings of one drive the first of these decides which stays:
 
@@ -111,7 +110,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
         return plays_df
     frame = _working_frame(plays_df)
     pairs = _twin_pairs(frame)
-    if pairs.height == 0:
+    kicks = _made_kicks(frame)
+    if pairs.height == 0 and not kicks:
         return plays_df
     copies = _Copies(frame.to_dicts())
     pairs = copies.mark_real_repeats(pairs)
@@ -123,6 +123,7 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     copies.drop_rest_of_quarters(pairs, late_filing_wrong)
     copies.drop_single_plays(pairs, any(link.run for link in links))
     copies.drop_rest_of_drives()
+    copies.drop_made_kicks(kicks)
     if not copies.witness:
         return plays_df
     moved = copies.rows_to_move()
@@ -145,6 +146,9 @@ def _working_frame(plays_df: pl.DataFrame) -> pl.DataFrame:
         text=pl.col("text").cast(pl.Utf8).fill_null("").str.strip_chars(),
         type=pl.col("type.text").cast(pl.Utf8).fill_null(""),
         own_drive=_own_drive(plays_df),
+        fg_drive=pl.col("drive.result").cast(pl.Utf8).str.contains(r"(?i)^(?:FG|FG GOOD|field goal)$").fill_null(False)
+        if "drive.result" in plays_df.columns
+        else pl.lit(False),
     ).with_row_index("i")
     # a row with no clock takes the one before it, so every clock compares
     df = df.with_columns(pl.col("time").cast(pl.Float64).forward_fill().fill_null(3600.0))
@@ -157,7 +161,7 @@ def _working_frame(plays_df: pl.DataFrame) -> pl.DataFrame:
     df = df.with_columns(edge=edge, blank=edge & (pl.len().over("period", "clock") * 4 >= pl.len().over("period")))
     return df.with_columns(
         admin=pl.col("type").str.contains(_ADMIN) | pl.col("text").str.contains(r"(?i)^end of"),
-        kick=pl.col("type").str.contains(_KICK) | pl.col("text").str.contains(_KICK_TEXT),
+        kick=pl.col("type").str.contains(_KICK),
         touchdown=pl.col("text").str.contains(r"(?i)touchdown|for a TD|\d yd (?:run|pass)"),
         # a filing is one drive id in one quarter, with or without a clock
         filing=pl.col("i").min().over("drive", "period", "blank"),
@@ -176,6 +180,19 @@ def _own_drive(plays_df: pl.DataFrame) -> pl.Expr:
     home = pl.col("start.team.id").cast(pl.Utf8) == pl.col("homeTeamId").cast(pl.Utf8)
     team = pl.when(home).then("homeTeamAbbrev").otherwise("awayTeamAbbrev")
     return (pl.col("drive.team.abbreviation") == team).fill_null(True)
+
+
+def _made_kicks(frame: pl.DataFrame) -> list[list[int]]:
+    """The rows of each field goal filed more than once.
+
+    A made field goal moves the score, so two of one distance at one clock and one score are one
+    kick, whatever the words, the spot or the drive id. Of 41,170 made field goals in the 2004-2026
+    releases 25 repeat like this, and ESPN's kicking line counts every one of them once.
+    """
+    made = frame.filter((pl.col("type") == "Field Goal Good") & pl.col("yards").is_not_null())
+    made = made.drop_nulls(["home", "away"]).filter(pl.col("home") + pl.col("away") > 0)
+    groups = made.group_by("period", "clock", "home", "away", "yards", maintain_order=True).agg("i")
+    return groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
 
 
 def _twin_pairs(frame: pl.DataFrame) -> pl.DataFrame:
@@ -554,6 +571,20 @@ class _Copies:
                     ):
                         self.drop(row["i"], other["i"])
                         break
+
+    def drop_made_kicks(self, kicks: list[list[int]]) -> None:
+        """Keep one row of each field goal: the one that follows its drive, then the one on a field-goal drive.
+
+        252452117 files one kick on 4th and 8 at the 13, after the snaps that led to it, and again
+        alone at the 82 under another drive id. The points belong with the snaps.
+        """
+        for kick in kicks:
+            rows = [self.rows[i] for i in kick if i not in self.witness]
+            if len(rows) < 2:
+                continue
+            best = max(rows, key=lambda r: (self.follows(r["i"], -1), r["own_drive"], r["fg_drive"], r["i"]))
+            for row in rows:
+                self.drop(row["i"], best["i"])
 
     def rows_to_move(self) -> dict[int, int]:
         """The plays only a dropped filing has, each with a row of the drive it belongs in.

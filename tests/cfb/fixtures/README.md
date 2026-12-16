@@ -258,6 +258,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 243042579 | 2004 | Tennessee Volunteers @ South Carolina Gamecocks | 4 | raw allowlist | `summary_243042579.json` | `7c30c24442` 2026-09-17 #506 |
 | 243110264 | 2004 | Arizona Wildcats @ Washington Huskies | 4 | trimmed | `summary_243110264_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 243392572 | 2004 | California Golden Bears @ Southern Miss Golden Eagles | 4 | trimmed | `summary_243392572_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 252452117 | 2005 | Indiana Hoosiers @ Central Michigan Chippewas | 4 | trimmed | `summary_252452117_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 252460252 | 2005 | Boston College Eagles @ BYU Cougars | 4 | raw allowlist | `summary_252460252.json` | `7c30c24442` 2026-09-17 #506 |
 | 252532751 | 2005 | Louisiana Monroe Warhawks @ Wyoming Cowboys | 4 | raw allowlist | `summary_252532751.json` | `7c30c24442` 2026-09-17 #506 |
 | 252600087 | 2005 | Michigan State Spartans @ Notre Dame Fighting Irish | 5 | raw allowlist | `summary_252600087.json` | `e9c3ca7c48` 2026-09-18 #538 |
@@ -269,6 +270,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 263080052 | 2006 | Virginia Cavaliers @ Florida State Seminoles | 4 | trimmed | `summary_263080052_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 272650152 | 2007 | Clemson Tigers @ NC State Wolfpack | 4 | trimmed | `summary_272650152_trimmed.json.gz` | `edd88af3b2` 2026-09-26 #580 |
 | 272650194 | 2007 | Northwestern Wildcats @ Ohio State Buckeyes | 4 | trimmed | `summary_272650194_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
+| 272792711 | 2007 | Akron Zips @ Western Michigan Broncos | 4 | trimmed | `summary_272792711_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 272870068 | 2007 | Nevada Wolf Pack @ Boise State Broncos | 5 | trimmed | `summary_272870068_trimmed.json.gz` | task 3.2 (#792), 2026-10-11, from `cfbfastR-cfb-raw` `5c7cc45df3` |
 | 282410024 | 2008 | Oregon State Beavers @ Stanford Cardinal | 4 | trimmed | `summary_282410024_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 282430151 | 2008 | Virginia Tech Hokies @ East Carolina Pirates | 4 | trimmed | `summary_282430151_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
@@ -297,6 +299,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 332852449 | 2013 | Missouri State Bears @ North Dakota State Bison | 4 | trimmed | `summary_332852449_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 332990030 | 2013 | Utah Utes @ USC Trojans | 4 | raw allowlist | `summary_332990030.json` | `c578431ac2` 2026-09-17 #517 |
 | 333130023 | 2013 | San Diego State Aztecs @ San Jose State Spartans | 4 | raw allowlist | `summary_333130023.json` | `c578431ac2` 2026-09-17 #517 |
+| 333270278 | 2013 | New Mexico Lobos @ Fresno State Bulldogs | 4 | trimmed | `summary_333270278_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 400547673 | 2014 | Tulane Green Wave @ Duke Blue Devils | 4 | trimmed | `summary_400547673_trimmed.json.gz` | `01d3c1ad62` 2026-09-30 #636 |
 | 400547699 | 2014 | Memphis Tigers @ SMU Mustangs | 4 | trimmed | `summary_400547699_trimmed.json.gz` | `c7a7803182` 2026-10-01 #649 |
 | 400547865 | 2014 | Baylor Bears @ Texas Longhorns | 4 | trimmed | `summary_400547865_trimmed.json.gz` | `190438a6b2` 2026-09-30 #641 |
