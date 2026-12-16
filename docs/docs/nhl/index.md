@@ -10,7 +10,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 119 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 34 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 42 | none |
 | [NHL Web API](#nhl-web-api) | `api-web.nhle.com` | 39 | none |
 | [NHL EDGE](#nhl-edge) | `api-web.nhle.com` | 35 | none |
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
@@ -33,7 +33,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 29 |
+| [sportsdataverse-data releases](reference/loaders) | 37 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 5 |
 
 ## NHL Web API {#nhl-web-api}
@@ -178,7 +178,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_nhl_game_probabilities`](reference/core/game#espn_nhl_game_probabilities) | [`espn_nhl_game_probabilities`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_probabilities.html) |
 | [`espn_nhl_game_propbets`](reference/core/game-2#espn_nhl_game_propbets) | [`espn_nhl_game_propbets`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_propbets.html) |
 | [`espn_nhl_game_scoringplays`](reference/core/game-2#espn_nhl_game_scoringplays) | [`espn_nhl_game_scoringplays`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_scoringplays.html) |
-| [`espn_nhl_game_situation`](reference/core/game#espn_nhl_game_situation) | [`espn_nhl_game_situation`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_situation.html) |
+| [`espn_nhl_game_situation`](reference/core/game-2#espn_nhl_game_situation) | [`espn_nhl_game_situation`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_situation.html) |
 | [`espn_nhl_game_status`](reference/core/game-2#espn_nhl_game_status) | [`espn_nhl_game_status`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_status.html) |
 | [`espn_nhl_game_team`](reference/core/game#espn_nhl_game_team) | [`espn_nhl_game_team`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_team.html) |
 | [`espn_nhl_game_team_leaders`](reference/core/game#espn_nhl_game_team_leaders) | [`espn_nhl_game_team_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_game_team_leaders.html) |

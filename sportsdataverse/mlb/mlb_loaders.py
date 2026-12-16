@@ -56,6 +56,9 @@ __all__ = [
     "load_ncaa_baseball_team_group_seasons",
     "load_mlb_team_aliases",
     "load_mlb_park_dimensions",
+    "load_mlb_depth_charts",
+    "load_ncaa_softball_espn_team_crosswalk",
+    "load_ncaa_softball_espn_schools",
 ]
 
 
@@ -2492,4 +2495,163 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_park_dimensions: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_park_dimensions")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_depth_charts(seasons, return_as_pandas: bool = False):
+    """Load espn_mlb_depthcharts (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_depthcharts
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |season_type           |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |team_abbreviation     |String |
+        |group_id              |Int64  |
+        |group_name            |String |
+        |position_slot         |String |
+        |position_id           |Int64  |
+        |position_abbreviation |String |
+        |position_name         |String |
+        |depth_rank            |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |espn_timestamp        |String |
+
+    Note:
+        ESPN MLB team depth charts, snapshotted daily by cfbfastR-cfb-data's espn_depthcharts_daily_snapshot (parser: sportsdataverse.espn_snapshots.parse_depthchart_snapshot): one row per (as_of_date, team, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players; one player can hold several slots. Only season 2026 is published: first snapshot 2026-09-08, 94 snapshot dates through 2026-12-15 (2026-10-05, 11-23, 11-30, 12-07 and 12-09 have no snapshot), so it covers the end of the regular season, the postseason and the offseason. A season with no asset is skipped.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_mlb_depth_charts(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_depthcharts/depthcharts_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mlb_depth_charts: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mlb_depth_charts")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_softball_espn_team_crosswalk(return_as_pandas: bool = False):
+    """Load ncaa_softball_crosswalk (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name            |type   |
+        |:-------------------|:------|
+        |season              |Int64  |
+        |ncaa_team_id        |Int64  |
+        |ncaa_season_team_id |Int64  |
+        |ncaa_team           |String |
+        |ncaa_conference     |String |
+        |conference_id       |String |
+        |espn_team_id        |Int64  |
+        |espn_display_name   |String |
+        |espn_location       |String |
+        |espn_mascot         |String |
+        |espn_abbreviation   |String |
+        |match_method        |String |
+
+    Note:
+        One season-less file: one row per stats.ncaa.org D-I softball team-season (unique season, ncaa_team_id), 1982-2025 (the source, a Feb 2025 stats.ncaa.org scrape, ends at 2025), each mapped to ESPN's college-softball team id, a third ESPN id system (Alabama: 560 in softball, 148 in baseball, 333 in football and basketball). espn_team_id is published as a numeric string and cast to Int64; it is null for the 41 unmatched team-seasons, whose 9 schools are listed in the release's csv-only ncaa_softball_espn_unmatched table (no loader). Conference labels are sparse: '-' on nearly every row before 1997 and on 232 of 233 rows in 1998, so conference_id is null there.
+
+    Example:
+        Quick start::
+
+            load_ncaa_softball_espn_team_crosswalk()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_crosswalk/ncaa_softball_espn_team_crosswalk.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_softball_espn_team_crosswalk: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_espn_team_crosswalk")
+    out = _cast_ids_int64(out, ["espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_softball_espn_schools(return_as_pandas: bool = False):
+    """Load ncaa_softball_crosswalk (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name          |type   |
+        |:-----------------|:------|
+        |ncaa_team_id      |Int64  |
+        |ncaa_team         |String |
+        |first_season      |Int64  |
+        |last_season       |Int64  |
+        |espn_team_id      |Int64  |
+        |espn_display_name |String |
+
+    Note:
+        One row per NCAA school (ncaa_team_id) that played D-I softball in 1982-2025 (343 schools): its latest stats.ncaa.org name, first and last D-I season, and its one ESPN college-softball team id, the school-level roll-up of load_ncaa_softball_espn_team_crosswalk. espn_team_id is published as a numeric string and cast to Int64; it is null for the 9 unmatched schools (the rows of the release's csv-only ncaa_softball_espn_unmatched table; none played D-I softball after 2014).
+
+    Example:
+        Quick start::
+
+            load_ncaa_softball_espn_schools()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_crosswalk/ncaa_softball_espn_schools.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_softball_espn_schools: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_espn_schools")
+    out = _cast_ids_int64(out, ["espn_team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

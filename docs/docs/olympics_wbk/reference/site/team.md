@@ -345,9 +345,26 @@ Team depth charts.
 
 ### Returns {#espn_olympics_wbk_team_depthcharts-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb, 2026-10-07); its rows sit under keys it does not read (top level: depthchart, season, status, team, timestamp).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the depth chart belongs to (payload season.year). |
+| `season_type` | Int64 | Season type of the depth chart (payload season.type; 2 regular season, 4 off season). |
+| `team_id` | Int64 | ESPN team id. |
+| `team_display_name` | String | Full name of the team (e.g., "Cincinnati Bengals"). |
+| `team_abbreviation` | String | Abbreviation of the team (e.g., "CIN"). |
+| `group_id` | Int64 | ESPN id of the depth-chart group (e.g., 16 for the NFL's "Base 4-3 D"). |
+| `group_name` | String | Name of the depth-chart group (e.g., "3WR 1TE", "Special Teams", "Power Play"; "Depth Chart" where a league has one group). |
+| `position_slot` | String | ESPN's key for the slot (e.g., "wr1", "lde", "c"); it tells apart slots that share a position, such as NFL's three wide-receiver spots. |
+| `position_id` | Int64 | ESPN position id of the slot. |
+| `position_abbreviation` | String | Abbreviation of the slot's position (e.g., "WR", "LDE"). |
+| `position_name` | String | Full name of the slot's position (e.g., "Wide Receiver"). |
+| `depth_rank` | Int64 | The athlete's place in the slot's list, from 1 (1 = the starter). |
+| `athlete_id` | Int64 | ESPN athlete id. |
+| `athlete_display_name` | String | Full name of the athlete. |
+| `athlete_short_name` | String | Short name of the athlete (e.g., "B. Cook"). |
+| `espn_timestamp` | String | Time ESPN stamped on the payload (ISO-8601 UTC, e.g., "2026-12-15T16:55:43Z"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

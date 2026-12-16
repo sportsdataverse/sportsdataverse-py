@@ -1,4 +1,4 @@
 schema: wbb_season_sim
 kind: dataframe
 columns: []
-unverified: 'no capture: it raises KeyError on a real schedule (the schedule''s team ids are integers, the ratings'' are strings)'
+unverified: 'no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first'

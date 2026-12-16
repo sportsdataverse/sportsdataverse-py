@@ -1,0 +1,1152 @@
+{
+ "depthchart": [
+  {
+   "id": "16",
+   "name": "Base 4-3 D",
+   "positions": {
+    "fs": {
+     "athletes": [
+      {
+       "displayName": "Bryan Cook",
+       "guid": "62f61d0e-06f5-7c9a-a8cf-5d927ee039bb",
+       "id": "4247726",
+       "injuries": [],
+       "shortName": "B. Cook",
+       "uid": "s:20~l:28~a:4247726"
+      },
+      {
+       "displayName": "PJ Jules",
+       "guid": "c01e95ba-8f36-1c2e-653b-634f79713a53",
+       "id": "4429946",
+       "injuries": [],
+       "shortName": "P. Jules",
+       "uid": "s:20~l:28~a:4429946"
+      }
+     ],
+     "position": {
+      "abbreviation": "FS",
+      "displayName": "Free Safety",
+      "id": "21",
+      "leaf": true,
+      "name": "Free Safety",
+      "parent": {
+       "abbreviation": "S",
+       "displayName": "Safety",
+       "id": "36",
+       "leaf": true,
+       "name": "Safety"
+      }
+     }
+    },
+    "lcb": {
+     "athletes": [
+      {
+       "displayName": "Dax Hill",
+       "guid": "0f5bc4b1-28cb-150d-001f-170110292d1a",
+       "id": "4426422",
+       "injuries": [],
+       "shortName": "D. Hill",
+       "uid": "s:20~l:28~a:4426422"
+      },
+      {
+       "displayName": "Tacario Davis",
+       "guid": "3bcf5c42-a310-32b1-9af8-c0eb9a5f2da6",
+       "id": "4726127",
+       "injuries": [],
+       "shortName": "T. Davis",
+       "uid": "s:20~l:28~a:4726127"
+      }
+     ],
+     "position": {
+      "abbreviation": "LCB",
+      "displayName": "Left Cornerback",
+      "id": "18",
+      "leaf": true,
+      "name": "Left Cornerback",
+      "parent": {
+       "abbreviation": "CB",
+       "displayName": "Cornerback",
+       "id": "29",
+       "leaf": true,
+       "name": "Cornerback"
+      }
+     }
+    },
+    "lde": {
+     "athletes": [
+      {
+       "displayName": "Boye Mafe",
+       "guid": "ef3adbfc-5e42-09ef-1cd0-962697392941",
+       "id": "4240754",
+       "injuries": [],
+       "shortName": "B. Mafe",
+       "uid": "s:20~l:28~a:4240754"
+      },
+      {
+       "displayName": "Cedric Johnson",
+       "guid": "dc16214a-c672-34f1-a61a-b8d27c9fd560",
+       "id": "4430065",
+       "injuries": [],
+       "shortName": "C. Johnson",
+       "uid": "s:20~l:28~a:4430065"
+      },
+      {
+       "displayName": "Cashius Howell",
+       "guid": "4dee0065-e389-3779-a058-ddbefdc8fda1",
+       "id": "4710752",
+       "injuries": [
+        {
+         "date": "2026-11-04T01:35Z",
+         "longComment": "Howell suffered a right wrist injury during Sunday's overtime win against the Titans, and he will now be forced to miss at least four contests as a result. The defensive lineman has already undergone surgery, per Mike Petraglia of CLNSCincy.com, and in Howell's absence, Shemar Stewart will stand to see an increase in workload at defensive end.",
+         "shortComment": "Howell (wrist) was placed on injured reserve by the Bengals on Tuesday.",
+         "status": "Injured Reserve",
+         "type": {
+          "abbreviation": "IR",
+          "description": "Injured Reserve",
+          "id": "5",
+          "name": "INJURY_STATUS_IR"
+         }
+        }
+       ],
+       "shortName": "C. Howell",
+       "uid": "s:20~l:28~a:4710752"
+      }
+     ],
+     "position": {
+      "abbreviation": "LDE",
+      "displayName": "Left Defensive End",
+      "id": "11",
+      "leaf": true,
+      "name": "Left Defensive End",
+      "parent": {
+       "abbreviation": "DE",
+       "displayName": "Defensive End",
+       "id": "31",
+       "leaf": true,
+       "name": "Defensive End"
+      }
+     }
+    },
+    "ldt": {
+     "athletes": [
+      {
+       "displayName": "Dexter Lawrence II",
+       "guid": "ac126158-4522-b807-e3bc-bc4256320611",
+       "id": "4035483",
+       "injuries": [],
+       "shortName": "D. Lawrence II",
+       "uid": "s:20~l:28~a:4035483"
+      },
+      {
+       "displayName": "T.J. Slaton Jr.",
+       "guid": "37fef844-1a58-d7ae-ced1-917123fb0c03",
+       "id": "4240612",
+       "injuries": [],
+       "shortName": "T.J. Slaton Jr.",
+       "uid": "s:20~l:28~a:4240612"
+      },
+      {
+       "displayName": "Landon Robinson",
+       "guid": "3bef4e8e-0c19-371f-a5e5-88040e1b94ab",
+       "id": "5081542",
+       "injuries": [],
+       "shortName": "L. Robinson",
+       "uid": "s:20~l:28~a:5081542"
+      }
+     ],
+     "position": {
+      "abbreviation": "LDT",
+      "displayName": "Left Defensive Tackle",
+      "id": "24",
+      "leaf": true,
+      "name": "Left Defensive Tackle  ",
+      "parent": {
+       "abbreviation": "DT",
+       "displayName": "Defensive Tackle",
+       "id": "32",
+       "leaf": true,
+       "name": "Defensive Tackle"
+      }
+     }
+    },
+    "mlb": {
+     "athletes": [
+      {
+       "displayName": "Barrett Carter",
+       "guid": "cb8bdc1f-b7cd-396b-9675-ea08924284f0",
+       "id": "4431519",
+       "injuries": [],
+       "shortName": "B. Carter",
+       "uid": "s:20~l:28~a:4431519"
+      },
+      {
+       "displayName": "Joe Giles-Harris",
+       "guid": "00ce3c34-c43d-4d1f-072a-173b58b35417",
+       "id": "3917797",
+       "injuries": [],
+       "shortName": "J. Giles-Harris",
+       "uid": "s:20~l:28~a:3917797"
+      }
+     ],
+     "position": {
+      "abbreviation": "MLB",
+      "displayName": "Middle Linebacker",
+      "id": "27",
+      "leaf": true,
+      "name": "Middle Linebacker",
+      "parent": {
+       "abbreviation": "LB",
+       "displayName": "Linebacker",
+       "id": "30",
+       "leaf": true,
+       "name": "Linebacker"
+      }
+     }
+    },
+    "nb": {
+     "athletes": [
+      {
+       "displayName": "Josh Newton",
+       "guid": "4214da95-c661-c4b9-17ee-c0c91b5c9e58",
+       "id": "4365319",
+       "injuries": [],
+       "shortName": "J. Newton",
+       "uid": "s:20~l:28~a:4365319"
+      },
+      {
+       "displayName": "Jalen Davis",
+       "guid": "596d272b-21a0-e588-a59a-53e4ee6f84ae",
+       "id": "3125356",
+       "injuries": [],
+       "shortName": "J. Davis",
+       "uid": "s:20~l:28~a:3125356"
+      },
+      {
+       "displayName": "Ja'Sir Taylor",
+       "guid": "df16ffd6-b606-5cf1-1f91-5170cd300265",
+       "id": "4240434",
+       "injuries": [],
+       "shortName": "J. Taylor",
+       "uid": "s:20~l:28~a:4240434"
+      }
+     ],
+     "position": {
+      "abbreviation": "NB",
+      "displayName": "Nickel Back",
+      "id": "34",
+      "leaf": true,
+      "name": "Nickel Back",
+      "parent": {
+       "abbreviation": "DB",
+       "displayName": "Defensive Back",
+       "id": "35",
+       "leaf": true,
+       "name": "Defensive Back"
+      }
+     }
+    },
+    "rcb": {
+     "athletes": [
+      {
+       "displayName": "DJ Turner II",
+       "guid": "f77c0a0a-ca7e-b0e1-b14a-2e342c71ea67",
+       "id": "4572036",
+       "injuries": [],
+       "shortName": "D. Turner II",
+       "uid": "s:20~l:28~a:4572036"
+      },
+      {
+       "displayName": "DJ Ivey",
+       "guid": "8eff4fb0-ac74-eea3-3a84-4e90109d5a0d",
+       "id": "4362502",
+       "injuries": [],
+       "shortName": "D. Ivey",
+       "uid": "s:20~l:28~a:4362502"
+      }
+     ],
+     "position": {
+      "abbreviation": "RCB",
+      "displayName": "Right Cornerback",
+      "id": "19",
+      "leaf": true,
+      "name": "Right Cornerback",
+      "parent": {
+       "abbreviation": "CB",
+       "displayName": "Cornerback",
+       "id": "29",
+       "leaf": true,
+       "name": "Cornerback"
+      }
+     }
+    },
+    "rde": {
+     "athletes": [
+      {
+       "displayName": "Myles Murphy",
+       "guid": "cfd391f6-93c2-3e9f-bfeb-723c48112e9c",
+       "id": "4428985",
+       "injuries": [],
+       "shortName": "M. Murphy",
+       "uid": "s:20~l:28~a:4428985"
+      },
+      {
+       "displayName": "Shemar Stewart",
+       "guid": "ee8dca16-7ec4-3fa6-8c10-6cc028cd1802",
+       "id": "4685562",
+       "injuries": [],
+       "shortName": "S. Stewart",
+       "uid": "s:20~l:28~a:4685562"
+      }
+     ],
+     "position": {
+      "abbreviation": "RDE",
+      "displayName": "Right Defensive End",
+      "id": "13",
+      "leaf": true,
+      "name": "Right Defensive End",
+      "parent": {
+       "abbreviation": "DE",
+       "displayName": "Defensive End",
+       "id": "31",
+       "leaf": true,
+       "name": "Defensive End"
+      }
+     }
+    },
+    "rdt": {
+     "athletes": [
+      {
+       "displayName": "Jonathan Allen",
+       "guid": "2ae24478-555a-120e-32f7-8408a43a24d6",
+       "id": "3054840",
+       "injuries": [],
+       "shortName": "J. Allen",
+       "uid": "s:20~l:28~a:3054840"
+      },
+      {
+       "displayName": "B.J. Hill",
+       "guid": "43fd48bf-9bd1-a089-d966-b060abe6a9e4",
+       "id": "3116748",
+       "injuries": [],
+       "shortName": "B.J. Hill",
+       "uid": "s:20~l:28~a:3116748"
+      },
+      {
+       "displayName": "Kris Jenkins Jr.",
+       "guid": "80cf7090-a712-32c9-ab5b-44fdd8f0f563",
+       "id": "4432301",
+       "injuries": [],
+       "shortName": "K. Jenkins Jr.",
+       "uid": "s:20~l:28~a:4432301"
+      }
+     ],
+     "position": {
+      "abbreviation": "RDT",
+      "displayName": "Right Defensive Tackle",
+      "id": "25",
+      "leaf": true,
+      "name": "Right Defensive Tackle",
+      "parent": {
+       "abbreviation": "DT",
+       "displayName": "Defensive Tackle",
+       "id": "32",
+       "leaf": true,
+       "name": "Defensive Tackle"
+      }
+     }
+    },
+    "slb": {
+     "athletes": [
+      {
+       "displayName": "Swayze Bozeman",
+       "guid": "4813caee-2425-baef-eb06-1426008ed6d4",
+       "id": "4570546",
+       "injuries": [],
+       "shortName": "S. Bozeman",
+       "uid": "s:20~l:28~a:4570546"
+      },
+      {
+       "displayName": "Oren Burks",
+       "guid": "1c609219-3fa9-8d64-ee51-38b71cea7a0f",
+       "id": "3051746",
+       "injuries": [
+        {
+         "date": "2026-11-21T19:53Z",
+         "longComment": "Burks has been working through a groin issue for the past couple of weeks, and he aggravated the injury during the Bengals' 38-18 win over the Steelers on Sunday. His placement on IR means he'll be required to miss at least the next four games, so his next opportunity to play is Week 15 against the Panthers on Sunday, Dec. 20.",
+         "shortComment": "The Bengals placed Burks (groin) on injured reserve Saturday.",
+         "status": "Injured Reserve",
+         "type": {
+          "abbreviation": "IR",
+          "description": "Injured Reserve",
+          "id": "5",
+          "name": "INJURY_STATUS_IR"
+         }
+        }
+       ],
+       "shortName": "O. Burks",
+       "uid": "s:20~l:28~a:3051746"
+      }
+     ],
+     "position": {
+      "abbreviation": "SLB",
+      "displayName": "Strongside Linebacker",
+      "id": "28",
+      "leaf": true,
+      "name": "Strongside Linebacker  ",
+      "parent": {
+       "abbreviation": "LB",
+       "displayName": "Linebacker",
+       "id": "30",
+       "leaf": true,
+       "name": "Linebacker"
+      }
+     }
+    },
+    "ss": {
+     "athletes": [
+      {
+       "displayName": "Jordan Battle",
+       "guid": "b3c68b74-63a6-6c6b-fb9e-f506249fb609",
+       "id": "4567098",
+       "injuries": [],
+       "shortName": "J. Battle",
+       "uid": "s:20~l:28~a:4567098"
+      },
+      {
+       "displayName": "Kyle Dugger",
+       "guid": "43c92111-cea3-95ca-e8dd-e53a8904a622",
+       "id": "4401811",
+       "injuries": [],
+       "shortName": "K. Dugger",
+       "uid": "s:20~l:28~a:4401811"
+      }
+     ],
+     "position": {
+      "abbreviation": "SS",
+      "displayName": "Strong Safety",
+      "id": "20",
+      "leaf": true,
+      "name": "Strong Safety",
+      "parent": {
+       "abbreviation": "S",
+       "displayName": "Safety",
+       "id": "36",
+       "leaf": true,
+       "name": "Safety"
+      }
+     }
+    },
+    "wlb": {
+     "athletes": [
+      {
+       "displayName": "Demetrius Knight Jr.",
+       "guid": "ed5a6d48-2cd5-62cb-2ccd-ba89cce77e36",
+       "id": "4427729",
+       "injuries": [],
+       "shortName": "D. Knight Jr.",
+       "uid": "s:20~l:28~a:4427729"
+      },
+      {
+       "displayName": "Jack Kiser",
+       "guid": "47a530b6-947d-aa2a-6a22-5a9149505f0e",
+       "id": "4427716",
+       "injuries": [],
+       "shortName": "J. Kiser",
+       "uid": "s:20~l:28~a:4427716"
+      }
+     ],
+     "position": {
+      "abbreviation": "WLB",
+      "displayName": "Weakside Linebacker",
+      "id": "26",
+      "leaf": true,
+      "name": "Weakside Linebacker  ",
+      "parent": {
+       "abbreviation": "LB",
+       "displayName": "Linebacker",
+       "id": "30",
+       "leaf": true,
+       "name": "Linebacker"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "18",
+   "name": "Special Teams",
+   "positions": {
+    "h": {
+     "athletes": [
+      {
+       "displayName": "Ryan Rehkow",
+       "guid": "1cef9567-3f8f-3fc8-a4f6-657cd7e6112b",
+       "id": "4608820",
+       "injuries": [],
+       "shortName": "R. Rehkow",
+       "uid": "s:20~l:28~a:4608820"
+      }
+     ],
+     "position": {
+      "abbreviation": "H",
+      "displayName": "Holder",
+      "id": "79",
+      "leaf": true,
+      "name": "Holder",
+      "parent": {
+       "abbreviation": "ST",
+       "displayName": "Special Teams",
+       "id": "72",
+       "leaf": false,
+       "name": "Special Teams"
+      }
+     }
+    },
+    "kr": {
+     "athletes": [
+      {
+       "displayName": "Dohnte Meyers",
+       "guid": "9b277341-dfd6-aadc-f101-3aca6cf65cd5",
+       "id": "4384852",
+       "injuries": [],
+       "shortName": "D. Meyers",
+       "uid": "s:20~l:28~a:4384852"
+      },
+      {
+       "displayName": "Tahj Brooks",
+       "guid": "783ed1bc-d92b-3ce9-bfc8-b375d158776b",
+       "id": "4429299",
+       "injuries": [],
+       "shortName": "T. Brooks",
+       "uid": "s:20~l:28~a:4429299"
+      },
+      {
+       "displayName": "Samaje Perine",
+       "guid": "41728606-98bf-ee0d-fcb7-539c733041fb",
+       "id": "3116389",
+       "injuries": [],
+       "shortName": "S. Perine",
+       "uid": "s:20~l:28~a:3116389"
+      }
+     ],
+     "position": {
+      "abbreviation": "KR",
+      "displayName": "Kick Returner",
+      "id": "77",
+      "leaf": true,
+      "name": "Kick Returner",
+      "parent": {
+       "abbreviation": "ST",
+       "displayName": "Special Teams",
+       "id": "72",
+       "leaf": false,
+       "name": "Special Teams"
+      }
+     }
+    },
+    "ls": {
+     "athletes": [
+      {
+       "displayName": "William Wagner",
+       "guid": "340b9b2a-bd19-cb06-0e1d-f40fc1614726",
+       "id": "4572051",
+       "injuries": [],
+       "shortName": "W. Wagner",
+       "uid": "s:20~l:28~a:4572051"
+      }
+     ],
+     "position": {
+      "abbreviation": "LS",
+      "displayName": "Long Snapper",
+      "id": "39",
+      "leaf": true,
+      "name": "Long Snapper",
+      "parent": {
+       "abbreviation": "ST",
+       "displayName": "Special Teams",
+       "id": "72",
+       "leaf": false,
+       "name": "Special Teams"
+      }
+     }
+    },
+    "p": {
+     "athletes": [
+      {
+       "displayName": "Ryan Rehkow",
+       "guid": "1cef9567-3f8f-3fc8-a4f6-657cd7e6112b",
+       "id": "4608820",
+       "injuries": [],
+       "shortName": "R. Rehkow",
+       "uid": "s:20~l:28~a:4608820"
+      }
+     ],
+     "position": {
+      "abbreviation": "P",
+      "displayName": "Punter",
+      "id": "23",
+      "leaf": true,
+      "name": "Punter",
+      "parent": {
+       "abbreviation": "ST",
+       "displayName": "Special Teams",
+       "id": "72",
+       "leaf": false,
+       "name": "Special Teams"
+      }
+     }
+    },
+    "pk": {
+     "athletes": [
+      {
+       "displayName": "Evan McPherson",
+       "guid": "9e956ba3-1a18-c026-647f-79e699d0256f",
+       "id": "4360234",
+       "injuries": [],
+       "shortName": "E. McPherson",
+       "uid": "s:20~l:28~a:4360234"
+      }
+     ],
+     "position": {
+      "abbreviation": "PK",
+      "displayName": "Place Kicker",
+      "id": "22",
+      "leaf": true,
+      "name": "Place kicker",
+      "parent": {
+       "abbreviation": "ST",
+       "displayName": "Special Teams",
+       "id": "72",
+       "leaf": false,
+       "name": "Special Teams"
+      }
+     }
+    },
+    "pr": {
+     "athletes": [
+      {
+       "displayName": "Dohnte Meyers",
+       "guid": "9b277341-dfd6-aadc-f101-3aca6cf65cd5",
+       "id": "4384852",
+       "injuries": [],
+       "shortName": "D. Meyers",
+       "uid": "s:20~l:28~a:4384852"
+      }
+     ],
+     "position": {
+      "abbreviation": "PR",
+      "displayName": "Punt Returner",
+      "id": "76",
+      "leaf": true,
+      "name": "Punt Returner",
+      "parent": {
+       "abbreviation": "ST",
+       "displayName": "Special Teams",
+       "id": "72",
+       "leaf": false,
+       "name": "Special Teams"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "21",
+   "name": "3WR 1TE",
+   "positions": {
+    "c": {
+     "athletes": [
+      {
+       "displayName": "Ted Karras",
+       "guid": "5b274af3-adb9-608a-412c-0301edf7745c",
+       "id": "2576188",
+       "injuries": [],
+       "shortName": "T. Karras",
+       "uid": "s:20~l:28~a:2576188"
+      },
+      {
+       "displayName": "Connor Lew",
+       "guid": "db1e3c78-3009-3f6c-8efd-1d7c023769ae",
+       "id": "4870866",
+       "injuries": [],
+       "shortName": "C. Lew",
+       "uid": "s:20~l:28~a:4870866"
+      },
+      {
+       "displayName": "Jacob Bayer",
+       "guid": "5d0413cd-7363-33b6-8e14-dcbdd98b0199",
+       "id": "4879478",
+       "injuries": [],
+       "shortName": "J. Bayer",
+       "uid": "s:20~l:28~a:4879478"
+      }
+     ],
+     "position": {
+      "abbreviation": "C",
+      "displayName": "Center",
+      "id": "4",
+      "leaf": true,
+      "name": "Center",
+      "parent": {
+       "abbreviation": "OFF",
+       "displayName": "Offense",
+       "id": "70",
+       "leaf": false,
+       "name": "Offense"
+      }
+     }
+    },
+    "lg": {
+     "athletes": [
+      {
+       "displayName": "Dylan Fairchild",
+       "guid": "bbf33233-d90b-33ae-b016-133643508224",
+       "id": "4646773",
+       "injuries": [],
+       "shortName": "D. Fairchild",
+       "uid": "s:20~l:28~a:4646773"
+      },
+      {
+       "displayName": "Jacob Bayer",
+       "guid": "5d0413cd-7363-33b6-8e14-dcbdd98b0199",
+       "id": "4879478",
+       "injuries": [],
+       "shortName": "J. Bayer",
+       "uid": "s:20~l:28~a:4879478"
+      },
+      {
+       "displayName": "Brian Parker II",
+       "guid": "b1de4276-e392-34ce-9271-b3312eaeebe0",
+       "id": "4689117",
+       "injuries": [],
+       "shortName": "B. Parker II",
+       "uid": "s:20~l:28~a:4689117"
+      },
+      {
+       "displayName": "Jalen Rivers",
+       "guid": "af1a926f-f88f-350d-a3e1-3d1f1380d406",
+       "id": "4429010",
+       "injuries": [],
+       "shortName": "J. Rivers",
+       "uid": "s:20~l:28~a:4429010"
+      }
+     ],
+     "position": {
+      "abbreviation": "LG",
+      "displayName": "Left Guard",
+      "id": "3",
+      "leaf": true,
+      "name": "Left Guard  ",
+      "parent": {
+       "abbreviation": "OG",
+       "displayName": "Offensive Guard",
+       "id": "47",
+       "leaf": true,
+       "name": "Offensive Guard"
+      }
+     }
+    },
+    "lt": {
+     "athletes": [
+      {
+       "displayName": "Orlando Brown Jr.",
+       "guid": "7f437aca-e5ab-43fc-4386-59e808027d9d",
+       "id": "3116370",
+       "injuries": [],
+       "shortName": "O. Brown Jr.",
+       "uid": "s:20~l:28~a:3116370"
+      },
+      {
+       "displayName": "Javon Foster",
+       "guid": "1454a18f-5c23-068b-36e9-dc235dd9cd33",
+       "id": "4362769",
+       "injuries": [],
+       "shortName": "J. Foster",
+       "uid": "s:20~l:28~a:4362769"
+      }
+     ],
+     "position": {
+      "abbreviation": "LT",
+      "displayName": "Left Tackle",
+      "id": "2",
+      "leaf": true,
+      "name": "Left Tackle  ",
+      "parent": {
+       "abbreviation": "OT",
+       "displayName": "Offensive Tackle",
+       "id": "46",
+       "leaf": true,
+       "name": "Offensive Tackle"
+      }
+     }
+    },
+    "qb": {
+     "athletes": [
+      {
+       "displayName": "Joe Burrow",
+       "guid": "e6957db5-5b2e-a82d-c788-d889115d9772",
+       "id": "3915511",
+       "injuries": [],
+       "shortName": "J. Burrow",
+       "uid": "s:20~l:28~a:3915511"
+      },
+      {
+       "displayName": "Joe Flacco",
+       "guid": "cfd567df-191e-29cf-0dc6-0bcf84085135",
+       "id": "11252",
+       "injuries": [],
+       "shortName": "J. Flacco",
+       "uid": "s:20~l:28~a:11252"
+      }
+     ],
+     "position": {
+      "abbreviation": "QB",
+      "displayName": "Quarterback",
+      "id": "8",
+      "leaf": true,
+      "name": "Quarterback",
+      "parent": {
+       "abbreviation": "OFF",
+       "displayName": "Offense",
+       "id": "70",
+       "leaf": false,
+       "name": "Offense"
+      }
+     }
+    },
+    "rb": {
+     "athletes": [
+      {
+       "displayName": "Chase Brown",
+       "guid": "07049770-8e6a-c054-e9f3-0a204d623b57",
+       "id": "4362238",
+       "injuries": [],
+       "shortName": "C. Brown",
+       "uid": "s:20~l:28~a:4362238"
+      },
+      {
+       "displayName": "Samaje Perine",
+       "guid": "41728606-98bf-ee0d-fcb7-539c733041fb",
+       "id": "3116389",
+       "injuries": [],
+       "shortName": "S. Perine",
+       "uid": "s:20~l:28~a:3116389"
+      },
+      {
+       "displayName": "Tahj Brooks",
+       "guid": "783ed1bc-d92b-3ce9-bfc8-b375d158776b",
+       "id": "4429299",
+       "injuries": [],
+       "shortName": "T. Brooks",
+       "uid": "s:20~l:28~a:4429299"
+      }
+     ],
+     "position": {
+      "abbreviation": "RB",
+      "displayName": "Running Back",
+      "id": "9",
+      "leaf": true,
+      "name": "Running Back",
+      "parent": {
+       "abbreviation": "OFF",
+       "displayName": "Offense",
+       "id": "70",
+       "leaf": false,
+       "name": "Offense"
+      }
+     }
+    },
+    "rg": {
+     "athletes": [
+      {
+       "displayName": "Dalton Risner",
+       "guid": "99c0b88a-957b-9e14-e477-2b74f332d8ea",
+       "id": "3125082",
+       "injuries": [],
+       "shortName": "D. Risner",
+       "uid": "s:20~l:28~a:3125082"
+      },
+      {
+       "displayName": "Jalen Rivers",
+       "guid": "af1a926f-f88f-350d-a3e1-3d1f1380d406",
+       "id": "4429010",
+       "injuries": [],
+       "shortName": "J. Rivers",
+       "uid": "s:20~l:28~a:4429010"
+      },
+      {
+       "displayName": "Jacob Bayer",
+       "guid": "5d0413cd-7363-33b6-8e14-dcbdd98b0199",
+       "id": "4879478",
+       "injuries": [],
+       "shortName": "J. Bayer",
+       "uid": "s:20~l:28~a:4879478"
+      }
+     ],
+     "position": {
+      "abbreviation": "RG",
+      "displayName": "Right Guard",
+      "id": "5",
+      "leaf": true,
+      "name": "Right Guard",
+      "parent": {
+       "abbreviation": "OT",
+       "displayName": "Offensive Tackle",
+       "id": "46",
+       "leaf": true,
+       "name": "Offensive Tackle"
+      }
+     }
+    },
+    "rt": {
+     "athletes": [
+      {
+       "displayName": "Amarius Mims",
+       "guid": "d050000f-d5a7-3585-a7b6-10de86052161",
+       "id": "4431571",
+       "injuries": [],
+       "shortName": "A. Mims",
+       "uid": "s:20~l:28~a:4431571"
+      },
+      {
+       "displayName": "Javon Foster",
+       "guid": "1454a18f-5c23-068b-36e9-dc235dd9cd33",
+       "id": "4362769",
+       "injuries": [],
+       "shortName": "J. Foster",
+       "uid": "s:20~l:28~a:4362769"
+      }
+     ],
+     "position": {
+      "abbreviation": "RT",
+      "displayName": "Right Tackle",
+      "id": "6",
+      "leaf": true,
+      "name": "Right Tackle",
+      "parent": {
+       "abbreviation": "OG",
+       "displayName": "Offensive Guard",
+       "id": "47",
+       "leaf": true,
+       "name": "Offensive Guard"
+      }
+     }
+    },
+    "te": {
+     "athletes": [
+      {
+       "displayName": "Mike Gesicki",
+       "guid": "f3cc6528-0247-52b4-23c4-4c54da4e1571",
+       "id": "3116164",
+       "injuries": [],
+       "shortName": "M. Gesicki",
+       "uid": "s:20~l:28~a:3116164"
+      },
+      {
+       "displayName": "Drew Sample",
+       "guid": "12728d97-cd25-a05d-e301-79560d9efce9",
+       "id": "3127310",
+       "injuries": [],
+       "shortName": "D. Sample",
+       "uid": "s:20~l:28~a:3127310"
+      },
+      {
+       "displayName": "Jack Endries",
+       "guid": "dae4b42e-405a-31bb-95b3-73256f0cfaae",
+       "id": "5085189",
+       "injuries": [],
+       "shortName": "J. Endries",
+       "uid": "s:20~l:28~a:5085189"
+      },
+      {
+       "displayName": "Cam Grandy",
+       "guid": "51a2546b-3a2e-39f5-8bf2-899a79f6019f",
+       "id": "4700712",
+       "injuries": [],
+       "shortName": "C. Grandy",
+       "uid": "s:20~l:28~a:4700712"
+      },
+      {
+       "displayName": "Erick All Jr.",
+       "guid": "6d15a357-5fc2-f85d-8a9f-15f67ed3347a",
+       "id": "4427834",
+       "injuries": [
+        {
+         "date": "2026-10-28T19:05Z",
+         "longComment": "All, who sustained the injury in Sunday's win over the Ravens, has now torn the ACL in his right knee three times during his career. He first tore the ACL during his final collegiate season at Iowa in 2023, then had his 2024 rookie campaign with the Bengals cut short after damaging the ligament again. Given the timing of the injury along with the fact that he'll be working his way back from a third surgery of the same knee, All is far from guaranteed to be ready to play when the 2027 season gets underway.",
+         "shortComment": "Bengals head coach Zac Taylor confirmed Wednesday that All has been diagnosed with a torn ACL in his right knee and will require season-ending surgery, Jay Morrison of SI.com reports.",
+         "status": "Injured Reserve",
+         "type": {
+          "abbreviation": "IR",
+          "description": "Injured Reserve",
+          "id": "5",
+          "name": "INJURY_STATUS_IR"
+         }
+        }
+       ],
+       "shortName": "E. All Jr.",
+       "uid": "s:20~l:28~a:4427834"
+      },
+      {
+       "displayName": "Tanner Hudson",
+       "guid": "3bb10039-c82b-22c2-5c8a-b74b249fa944",
+       "id": "3050481",
+       "injuries": [
+        {
+         "date": "2026-10-19T23:18Z",
+         "longComment": "Hudson suffered a torn pectoral muscle during the team's 31-24 win over Miami in Week 5, so his transition to IR comes as no surprise. In his absence, Mike Gesicki, Drew Sample and Erick All will continue to operate as the team's primary options at tight end.",
+         "shortComment": "Hudson (pectoral) was placed on injured reserve by the Bengals on Monday.",
+         "status": "Injured Reserve",
+         "type": {
+          "abbreviation": "IR",
+          "description": "Injured Reserve",
+          "id": "5",
+          "name": "INJURY_STATUS_IR"
+         }
+        }
+       ],
+       "shortName": "T. Hudson",
+       "uid": "s:20~l:28~a:3050481"
+      }
+     ],
+     "position": {
+      "abbreviation": "TE",
+      "displayName": "Tight End",
+      "id": "7",
+      "leaf": true,
+      "name": "Tight End",
+      "parent": {
+       "abbreviation": "OFF",
+       "displayName": "Offense",
+       "id": "70",
+       "leaf": false,
+       "name": "Offense"
+      }
+     }
+    },
+    "wr1": {
+     "athletes": [
+      {
+       "displayName": "Ja'Marr Chase",
+       "guid": "f9be91fa-7d8d-811b-6452-b14d1a1feb2c",
+       "id": "4362628",
+       "injuries": [],
+       "shortName": "J. Chase",
+       "uid": "s:20~l:28~a:4362628"
+      },
+      {
+       "displayName": "Andrei Iosivas",
+       "guid": "48765517-fcf0-4b46-9666-f01d11d95ce1",
+       "id": "4368003",
+       "injuries": [],
+       "shortName": "A. Iosivas",
+       "uid": "s:20~l:28~a:4368003"
+      }
+     ],
+     "position": {
+      "abbreviation": "WR",
+      "displayName": "Wide Receiver",
+      "id": "1",
+      "leaf": true,
+      "name": "Wide Receiver",
+      "parent": {
+       "abbreviation": "OFF",
+       "displayName": "Offense",
+       "id": "70",
+       "leaf": false,
+       "name": "Offense"
+      }
+     }
+    },
+    "wr2": {
+     "athletes": [
+      {
+       "displayName": "Tee Higgins",
+       "guid": "f6207352-946a-a75a-aff5-28f316536d4d",
+       "id": "4239993",
+       "injuries": [],
+       "shortName": "T. Higgins",
+       "uid": "s:20~l:28~a:4239993"
+      },
+      {
+       "displayName": "Dohnte Meyers",
+       "guid": "9b277341-dfd6-aadc-f101-3aca6cf65cd5",
+       "id": "4384852",
+       "injuries": [],
+       "shortName": "D. Meyers",
+       "uid": "s:20~l:28~a:4384852"
+      }
+     ],
+     "position": {
+      "abbreviation": "WR",
+      "displayName": "Wide Receiver",
+      "id": "1",
+      "leaf": true,
+      "name": "Wide Receiver",
+      "parent": {
+       "abbreviation": "OFF",
+       "displayName": "Offense",
+       "id": "70",
+       "leaf": false,
+       "name": "Offense"
+      }
+     }
+    },
+    "wr3": {
+     "athletes": [
+      {
+       "displayName": "Colbie Young",
+       "guid": "ea96916d-6301-3726-b4d3-b09db46f55f6",
+       "id": "5092508",
+       "injuries": [],
+       "shortName": "C. Young",
+       "uid": "s:20~l:28~a:5092508"
+      },
+      {
+       "displayName": "Mitchell Tinsley",
+       "guid": "e2a17a8b-4c5e-3523-bdaa-a6004a0a2df6",
+       "id": "4690070",
+       "injuries": [],
+       "shortName": "M. Tinsley",
+       "uid": "s:20~l:28~a:4690070"
+      }
+     ],
+     "position": {
+      "abbreviation": "WR",
+      "displayName": "Wide Receiver",
+      "id": "1",
+      "leaf": true,
+      "name": "Wide Receiver",
+      "parent": {
+       "abbreviation": "OFF",
+       "displayName": "Offense",
+       "id": "70",
+       "leaf": false,
+       "name": "Offense"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "season": {
+  "name": "Regular Season",
+  "type": 2,
+  "year": 2026
+ },
+ "status": "success",
+ "team": {
+  "abbreviation": "CIN",
+  "clubhouse": "https://www.espn.com/nfl/team/_/name/cin/cincinnati-bengals",
+  "color": "fb4f14",
+  "displayName": "Cincinnati Bengals",
+  "id": "4",
+  "location": "Cincinnati",
+  "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+  "name": "Bengals",
+  "recordSummary": "9-4",
+  "seasonSummary": "2026",
+  "standingSummary": "1st in AFC North"
+ },
+ "timestamp": "2026-12-15T17:39:23Z"
+}

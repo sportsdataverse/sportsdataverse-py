@@ -1,0 +1,2174 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/leaders/0?lang=en&region=us",
+ "abbreviation": "Total",
+ "categories": [
+  {
+   "abbreviation": "PTS",
+   "displayName": "Points",
+   "leaders": [
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4145?lang=en&region=us"
+     },
+     "displayValue": "38387",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4145/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1989/teams/13?lang=en&region=us"
+     },
+     "value": 38387.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/501?lang=en&region=us"
+     },
+     "displayValue": "36928",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/501/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2004/teams/13?lang=en&region=us"
+     },
+     "value": 36928.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/110?lang=en&region=us"
+     },
+     "displayValue": "33643",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/110/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/13?lang=en&region=us"
+     },
+     "value": 33643.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1035?lang=en&region=us"
+     },
+     "displayValue": "32292",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1035/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2003/teams/27?lang=en&region=us"
+     },
+     "value": 32292.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4142?lang=en&region=us"
+     },
+     "displayValue": "31419",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4142/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1973/teams/13?lang=en&region=us"
+     },
+     "value": 31419.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4130?lang=en&region=us"
+     },
+     "displayValue": "30026",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4130/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1987/teams/20?lang=en&region=us"
+     },
+     "value": 30026.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3992?lang=en&region=us"
+     },
+     "displayValue": "29769",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3992/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/5?lang=en&region=us"
+     },
+     "value": 29769.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/614?lang=en&region=us"
+     },
+     "displayValue": "28596",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/614/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2011/teams/2?lang=en&region=us"
+     },
+     "value": 28596.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1975?lang=en&region=us"
+     },
+     "displayValue": "28289",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1975/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2022/teams/13?lang=en&region=us"
+     },
+     "value": 28289.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3776?lang=en&region=us"
+     },
+     "displayValue": "27409",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3776/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1995/teams/24?lang=en&region=us"
+     },
+     "value": 27409.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4134?lang=en&region=us"
+     },
+     "displayValue": "27313",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4134/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1984/teams/10?lang=en&region=us"
+     },
+     "value": 27313.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3468?lang=en&region=us"
+     },
+     "displayValue": "27176",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3468/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/23?lang=en&region=us"
+     },
+     "value": 27176.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619?lang=en&region=us"
+     },
+     "displayValue": "26946",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/28?lang=en&region=us"
+     },
+     "value": 26946.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3978?lang=en&region=us"
+     },
+     "displayValue": "26923",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3978/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/23?lang=en&region=us"
+     },
+     "value": 26923.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4119?lang=en&region=us"
+     },
+     "displayValue": "26710",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4119/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1974/teams/15?lang=en&region=us"
+     },
+     "value": 26710.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3532?lang=en&region=us"
+     },
+     "displayValue": "26668",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3532/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1999/teams/19?lang=en&region=us"
+     },
+     "value": 26668.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4131?lang=en&region=us"
+     },
+     "displayValue": "26595",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4131/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1986/teams/4?lang=en&region=us"
+     },
+     "value": 26595.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/215?lang=en&region=us"
+     },
+     "displayValue": "26496",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/215/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/24?lang=en&region=us"
+     },
+     "value": 26496.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/662?lang=en&region=us"
+     },
+     "displayValue": "26397",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/662/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2017/teams/12?lang=en&region=us"
+     },
+     "value": 26397.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4120?lang=en&region=us"
+     },
+     "displayValue": "26395",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4120/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1978/teams/2?lang=en&region=us"
+     },
+     "value": 26395.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261?lang=en&region=us"
+     },
+     "displayValue": "26071",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/16?lang=en&region=us"
+     },
+     "value": 26071.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/136?lang=en&region=us"
+     },
+     "displayValue": "25728",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/136/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2020/teams/1?lang=en&region=us"
+     },
+     "value": 25728.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/552?lang=en&region=us"
+     },
+     "displayValue": "25279",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/552/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2005/teams/11?lang=en&region=us"
+     },
+     "value": 25279.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4122?lang=en&region=us"
+     },
+     "displayValue": "25279",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4122/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1980/teams/10?lang=en&region=us"
+     },
+     "value": 25279.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4151?lang=en&region=us"
+     },
+     "displayValue": "25192",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4151/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1974/teams/13?lang=en&region=us"
+     },
+     "value": 25192.0
+    }
+   ],
+   "name": "points",
+   "shortDisplayName": "PTS"
+  },
+  {
+   "abbreviation": "REB",
+   "displayName": "Rebounds",
+   "leaders": [
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3776?lang=en&region=us"
+     },
+     "displayValue": "16212",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3776/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1995/teams/24?lang=en&region=us"
+     },
+     "value": 16212.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/215?lang=en&region=us"
+     },
+     "displayValue": "15091",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/215/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/24?lang=en&region=us"
+     },
+     "value": 15091.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/501?lang=en&region=us"
+     },
+     "displayValue": "14968",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/501/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2004/teams/13?lang=en&region=us"
+     },
+     "value": 14968.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3814?lang=en&region=us"
+     },
+     "displayValue": "14715",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3814/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1997/teams/4?lang=en&region=us"
+     },
+     "value": 14715.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261?lang=en&region=us"
+     },
+     "displayValue": "14662",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/16?lang=en&region=us"
+     },
+     "value": 14662.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2384?lang=en&region=us"
+     },
+     "displayValue": "14627",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2384/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2022/teams/13?lang=en&region=us"
+     },
+     "value": 14627.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619?lang=en&region=us"
+     },
+     "displayValue": "13748",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/28?lang=en&region=us"
+     },
+     "value": 13748.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/614?lang=en&region=us"
+     },
+     "displayValue": "13099",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/614/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2011/teams/2?lang=en&region=us"
+     },
+     "value": 13099.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3534?lang=en&region=us"
+     },
+     "displayValue": "13017",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3534/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1998/teams/18?lang=en&region=us"
+     },
+     "value": 13017.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/37?lang=en&region=us"
+     },
+     "displayValue": "12546",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/37/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2000/teams/10?lang=en&region=us"
+     },
+     "value": 12546.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4145?lang=en&region=us"
+     },
+     "displayValue": "12369",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4145/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1989/teams/13?lang=en&region=us"
+     },
+     "value": 12369.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/588?lang=en&region=us"
+     },
+     "displayValue": "12359",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/588/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2009/teams/10?lang=en&region=us"
+     },
+     "value": 12359.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/616?lang=en&region=us"
+     },
+     "displayValue": "12205",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/616/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2004/teams/10?lang=en&region=us"
+     },
+     "value": 12205.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/726?lang=en&region=us"
+     },
+     "displayValue": "11954",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/726/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2000/teams/6?lang=en&region=us"
+     },
+     "value": 11954.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/937?lang=en&region=us"
+     },
+     "displayValue": "11901",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/937/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2007/teams/6?lang=en&region=us"
+     },
+     "value": 11901.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/6585?lang=en&region=us"
+     },
+     "displayValue": "11658",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/6585/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/20?lang=en&region=us"
+     },
+     "value": 11658.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/237?lang=en&region=us"
+     },
+     "displayValue": "11607",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/237/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/19?lang=en&region=us"
+     },
+     "value": 11607.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/996?lang=en&region=us"
+     },
+     "displayValue": "11305",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/996/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2020/teams/22?lang=en&region=us"
+     },
+     "value": 11305.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3442?lang=en&region=us"
+     },
+     "displayValue": "10898",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3442/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/3?lang=en&region=us"
+     },
+     "value": 10898.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3032976?lang=en&region=us"
+     },
+     "displayValue": "10828",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3032976/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/16?lang=en&region=us"
+     },
+     "value": 10828.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/6478?lang=en&region=us"
+     },
+     "displayValue": "10782",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/6478/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/2?lang=en&region=us"
+     },
+     "value": 10782.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/715?lang=en&region=us"
+     },
+     "displayValue": "10497",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/715/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2003/teams/24?lang=en&region=us"
+     },
+     "value": 10497.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/885?lang=en&region=us"
+     },
+     "displayValue": "10482",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/885/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2012/teams/8?lang=en&region=us"
+     },
+     "value": 10482.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/984?lang=en&region=us"
+     },
+     "displayValue": "10467",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/984/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/teams/6?lang=en&region=us"
+     },
+     "value": 10467.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3759?lang=en&region=us"
+     },
+     "displayValue": "10400",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3759/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1994/teams/8?lang=en&region=us"
+     },
+     "value": 10400.0
+    }
+   ],
+   "name": "rebounds",
+   "shortDisplayName": "REB"
+  },
+  {
+   "abbreviation": "AST",
+   "displayName": "Assists",
+   "leaders": [
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/812?lang=en&region=us"
+     },
+     "displayValue": "15806",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/812/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2003/teams/26?lang=en&region=us"
+     },
+     "value": 15806.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2779?lang=en&region=us"
+     },
+     "displayValue": "12552",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2779/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/28?lang=en&region=us"
+     },
+     "value": 12552.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/429?lang=en&region=us"
+     },
+     "displayValue": "12091",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/429/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2013/teams/18?lang=en&region=us"
+     },
+     "value": 12091.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3468?lang=en&region=us"
+     },
+     "displayValue": "10351",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3468/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/23?lang=en&region=us"
+     },
+     "value": 10351.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/592?lang=en&region=us"
+     },
+     "displayValue": "10335",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/592/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2015/teams/13?lang=en&region=us"
+     },
+     "value": 10335.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/370?lang=en&region=us"
+     },
+     "displayValue": "10334",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/370/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2004/teams/10?lang=en&region=us"
+     },
+     "value": 10334.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2334?lang=en&region=us"
+     },
+     "displayValue": "10141",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2334/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1996/teams/13?lang=en&region=us"
+     },
+     "value": 10141.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4119?lang=en&region=us"
+     },
+     "displayValue": "9887",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4119/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1974/teams/15?lang=en&region=us"
+     },
+     "value": 9887.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3507?lang=en&region=us"
+     },
+     "displayValue": "9061",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3507/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1994/teams/8?lang=en&region=us"
+     },
+     "value": 9061.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3992?lang=en&region=us"
+     },
+     "displayValue": "9019",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3992/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/5?lang=en&region=us"
+     },
+     "value": 9019.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/640?lang=en&region=us"
+     },
+     "displayValue": "8966",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/640/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2007/teams/14?lang=en&region=us"
+     },
+     "value": 8966.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/557?lang=en&region=us"
+     },
+     "displayValue": "8524",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/557/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/24?lang=en&region=us"
+     },
+     "value": 8524.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/818?lang=en&region=us"
+     },
+     "displayValue": "7987",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/818/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2005/teams/10?lang=en&region=us"
+     },
+     "value": 7987.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3026?lang=en&region=us"
+     },
+     "displayValue": "7584",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3026/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2022/teams/5?lang=en&region=us"
+     },
+     "value": 7584.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4121?lang=en&region=us"
+     },
+     "displayValue": "7211",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4121/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1975/teams/22?lang=en&region=us"
+     },
+     "value": 7211.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/668?lang=en&region=us"
+     },
+     "displayValue": "7160",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/668/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/24?lang=en&region=us"
+     },
+     "value": 7160.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3012?lang=en&region=us"
+     },
+     "displayValue": "7110",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3012/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/20?lang=en&region=us"
+     },
+     "value": 7110.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/301?lang=en&region=us"
+     },
+     "displayValue": "7095",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/301/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2003/teams/11?lang=en&region=us"
+     },
+     "value": 7095.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1015?lang=en&region=us"
+     },
+     "displayValue": "7036",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1015/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2019/teams/30?lang=en&region=us"
+     },
+     "value": 7036.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4133?lang=en&region=us"
+     },
+     "displayValue": "6955",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4133/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1970/teams/23?lang=en&region=us"
+     },
+     "value": 6955.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3995?lang=en&region=us"
+     },
+     "displayValue": "6862",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3995/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/22?lang=en&region=us"
+     },
+     "value": 6862.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2798?lang=en&region=us"
+     },
+     "displayValue": "6819",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2798/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2017/teams/5?lang=en&region=us"
+     },
+     "value": 6819.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3195?lang=en&region=us"
+     },
+     "displayValue": "6806",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3195/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/16?lang=en&region=us"
+     },
+     "value": 6806.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/73?lang=en&region=us"
+     },
+     "displayValue": "6726",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/73/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2001/teams/18?lang=en&region=us"
+     },
+     "value": 6726.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/391?lang=en&region=us"
+     },
+     "displayValue": "6711",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/391/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2000/teams/21?lang=en&region=us"
+     },
+     "value": 6711.0
+    }
+   ],
+   "name": "assists",
+   "shortDisplayName": "AST"
+  },
+  {
+   "abbreviation": "STL",
+   "displayName": "Steals",
+   "leaders": [
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/812?lang=en&region=us"
+     },
+     "displayValue": "3265",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/812/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2003/teams/26?lang=en&region=us"
+     },
+     "value": 3265.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2779?lang=en&region=us"
+     },
+     "displayValue": "2728",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2779/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/28?lang=en&region=us"
+     },
+     "value": 2728.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/429?lang=en&region=us"
+     },
+     "displayValue": "2684",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/429/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2013/teams/18?lang=en&region=us"
+     },
+     "value": 2684.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1035?lang=en&region=us"
+     },
+     "displayValue": "2514",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1035/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2003/teams/27?lang=en&region=us"
+     },
+     "value": 2514.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/640?lang=en&region=us"
+     },
+     "displayValue": "2445",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/640/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2007/teams/14?lang=en&region=us"
+     },
+     "value": 2445.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/663?lang=en&region=us"
+     },
+     "displayValue": "2307",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/663/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2004/teams/4?lang=en&region=us"
+     },
+     "value": 2307.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3686?lang=en&region=us"
+     },
+     "displayValue": "2207",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3686/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1998/teams/10?lang=en&region=us"
+     },
+     "value": 2207.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619?lang=en&region=us"
+     },
+     "displayValue": "2162",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/28?lang=en&region=us"
+     },
+     "value": 2162.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3829?lang=en&region=us"
+     },
+     "displayValue": "2112",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3829/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1996/teams/28?lang=en&region=us"
+     },
+     "value": 2112.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4130?lang=en&region=us"
+     },
+     "displayValue": "2091",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4130/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1987/teams/20?lang=en&region=us"
+     },
+     "value": 2091.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/501?lang=en&region=us"
+     },
+     "displayValue": "2085",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/501/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2004/teams/13?lang=en&region=us"
+     },
+     "value": 2085.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/68?lang=en&region=us"
+     },
+     "displayValue": "2075",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/68/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/9?lang=en&region=us"
+     },
+     "value": 2075.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3468?lang=en&region=us"
+     },
+     "displayValue": "2038",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3468/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/23?lang=en&region=us"
+     },
+     "value": 2038.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/366?lang=en&region=us"
+     },
+     "displayValue": "1983",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/366/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2010/teams/20?lang=en&region=us"
+     },
+     "value": 1983.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3609?lang=en&region=us"
+     },
+     "displayValue": "1957",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3609/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1999/teams/13?lang=en&region=us"
+     },
+     "value": 1957.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/110?lang=en&region=us"
+     },
+     "displayValue": "1944",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/110/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/13?lang=en&region=us"
+     },
+     "value": 1944.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3507?lang=en&region=us"
+     },
+     "displayValue": "1861",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3507/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1994/teams/8?lang=en&region=us"
+     },
+     "value": 1861.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261?lang=en&region=us"
+     },
+     "displayValue": "1859",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/16?lang=en&region=us"
+     },
+     "value": 1859.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3992?lang=en&region=us"
+     },
+     "displayValue": "1814",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3992/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/5?lang=en&region=us"
+     },
+     "value": 1814.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2386?lang=en&region=us"
+     },
+     "displayValue": "1765",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2386/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2023/teams/9?lang=en&region=us"
+     },
+     "value": 1765.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/510?lang=en&region=us"
+     },
+     "displayValue": "1759",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/510/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2015/teams/5?lang=en&region=us"
+     },
+     "value": 1759.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/662?lang=en&region=us"
+     },
+     "displayValue": "1752",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/662/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2017/teams/12?lang=en&region=us"
+     },
+     "value": 1752.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2334?lang=en&region=us"
+     },
+     "displayValue": "1724",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2334/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1996/teams/13?lang=en&region=us"
+     },
+     "value": 1724.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/25?lang=en&region=us"
+     },
+     "displayValue": "1721",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/25/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2017/teams/13?lang=en&region=us"
+     },
+     "value": 1721.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/305?lang=en&region=us"
+     },
+     "displayValue": "1716",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/305/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2001/teams/13?lang=en&region=us"
+     },
+     "value": 1716.0
+    }
+   ],
+   "name": "steals",
+   "shortDisplayName": "STL"
+  },
+  {
+   "abbreviation": "BLK",
+   "displayName": "Blocks",
+   "leaders": [
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619?lang=en&region=us"
+     },
+     "displayValue": "3830",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/619/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/28?lang=en&region=us"
+     },
+     "value": 3830.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/588?lang=en&region=us"
+     },
+     "displayValue": "3289",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/588/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2009/teams/10?lang=en&region=us"
+     },
+     "value": 3289.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4145?lang=en&region=us"
+     },
+     "displayValue": "3189",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4145/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1989/teams/13?lang=en&region=us"
+     },
+     "value": 3189.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3693?lang=en&region=us"
+     },
+     "displayValue": "3064",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3693/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1993/teams/26?lang=en&region=us"
+     },
+     "value": 3064.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/215?lang=en&region=us"
+     },
+     "displayValue": "3020",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/215/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/24?lang=en&region=us"
+     },
+     "value": 3020.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/715?lang=en&region=us"
+     },
+     "displayValue": "2954",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/715/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2003/teams/24?lang=en&region=us"
+     },
+     "value": 2954.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/237?lang=en&region=us"
+     },
+     "displayValue": "2894",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/237/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2002/teams/19?lang=en&region=us"
+     },
+     "value": 2894.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/614?lang=en&region=us"
+     },
+     "displayValue": "2732",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/614/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2011/teams/2?lang=en&region=us"
+     },
+     "value": 2732.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3832?lang=en&region=us"
+     },
+     "displayValue": "2542",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3832/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1995/teams/19?lang=en&region=us"
+     },
+     "value": 2542.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3814?lang=en&region=us"
+     },
+     "displayValue": "2361",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3814/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1997/teams/4?lang=en&region=us"
+     },
+     "value": 2361.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/580?lang=en&region=us"
+     },
+     "displayValue": "2356",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/580/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2013/teams/3?lang=en&region=us"
+     },
+     "value": 2356.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/125?lang=en&region=us"
+     },
+     "displayValue": "2331",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/125/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2014/teams/10?lang=en&region=us"
+     },
+     "value": 2331.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2384?lang=en&region=us"
+     },
+     "displayValue": "2228",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/2384/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2022/teams/13?lang=en&region=us"
+     },
+     "value": 2228.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3448?lang=en&region=us"
+     },
+     "displayValue": "2167",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3448/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/12?lang=en&region=us"
+     },
+     "value": 2167.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/885?lang=en&region=us"
+     },
+     "displayValue": "2137",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/885/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2012/teams/8?lang=en&region=us"
+     },
+     "value": 2137.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/88?lang=en&region=us"
+     },
+     "displayValue": "2119",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/88/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2005/teams/6?lang=en&region=us"
+     },
+     "value": 2119.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3642?lang=en&region=us"
+     },
+     "displayValue": "2086",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3642/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1995/teams/9?lang=en&region=us"
+     },
+     "value": 2086.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261?lang=en&region=us"
+     },
+     "displayValue": "2037",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/261/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/16?lang=en&region=us"
+     },
+     "value": 2037.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3801?lang=en&region=us"
+     },
+     "displayValue": "2027",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3801/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/1994/teams/5?lang=en&region=us"
+     },
+     "value": 2027.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/687?lang=en&region=us"
+     },
+     "displayValue": "1968",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/687/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2011/teams/13?lang=en&region=us"
+     },
+     "value": 1968.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/996?lang=en&region=us"
+     },
+     "displayValue": "1941",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/996/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2020/teams/22?lang=en&region=us"
+     },
+     "value": 1941.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/6583?lang=en&region=us"
+     },
+     "displayValue": "1882",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/6583/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/27?lang=en&region=us"
+     },
+     "value": 1882.0
+    },
+    {
+     "active": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3032976?lang=en&region=us"
+     },
+     "displayValue": "1870",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3032976/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/teams/16?lang=en&region=us"
+     },
+     "value": 1870.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/91?lang=en&region=us"
+     },
+     "displayValue": "1828",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/91/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2016/teams/20?lang=en&region=us"
+     },
+     "value": 1828.0
+    },
+    {
+     "active": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/615?lang=en&region=us"
+     },
+     "displayValue": "1820",
+     "rel": [
+      "athlete"
+     ],
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/615/statistics/0?lang=en&region=us"
+     },
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2014/teams/9?lang=en&region=us"
+     },
+     "value": 1820.0
+    }
+   ],
+   "name": "assists",
+   "shortDisplayName": "BLK"
+  }
+ ],
+ "id": "0",
+ "name": "Total",
+ "type": "total"
+}

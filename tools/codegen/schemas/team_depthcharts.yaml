@@ -1,5 +1,51 @@
-columns: []
-kind: dataframe
 schema: team_depthcharts
-unverified: 'parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb, 2026-10-07);
-  its rows sit under keys it does not read (top level: depthchart, season, status, team, timestamp)'
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: season_type
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team_display_name
+  type: character
+  description: ''
+- name: team_abbreviation
+  type: character
+  description: ''
+- name: group_id
+  type: integer
+  description: ''
+- name: group_name
+  type: character
+  description: ''
+- name: position_slot
+  type: character
+  description: ''
+- name: position_id
+  type: integer
+  description: ''
+- name: position_abbreviation
+  type: character
+  description: ''
+- name: position_name
+  type: character
+  description: ''
+- name: depth_rank
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: athlete_display_name
+  type: character
+  description: ''
+- name: athlete_short_name
+  type: character
+  description: ''
+- name: espn_timestamp
+  type: character
+  description: ''

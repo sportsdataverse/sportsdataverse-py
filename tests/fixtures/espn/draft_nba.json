@@ -1,0 +1,3225 @@
+{
+ "displayName": "2024 National Basketball Association Draft",
+ "picks": [
+  {
+   "athlete": {
+    "alternativeId": "5211175",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "1",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'9\"",
+    "displayName": "Zaccharie Risacher",
+    "displayWeight": "195 lbs",
+    "guid": "d9a14bbd-d184-3703-86ba-f0c17b732ab4",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5211175.png"
+    },
+    "id": "108206",
+    "leagueAffiliation": "France",
+    "link": "https://www.espn.com/nba/player/_/id/5211175/zaccharie-risacher",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5211175/zaccharie-risacher",
+    "team": {
+     "abbreviation": "France",
+     "location": "France",
+     "name": "France",
+     "shortDisplayName": "France"
+    },
+    "uid": "s:40~l:46~a:5211175"
+   },
+   "overall": 1,
+   "pick": 1,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "1",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5160992",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "2",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "7'0\"",
+    "displayName": "Alex Sarr",
+    "displayWeight": "224 lbs",
+    "guid": "46b27b43-11f4-3a63-809d-892890fa2a96",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5160992.png"
+    },
+    "id": "108204",
+    "leagueAffiliation": "France",
+    "link": "https://www.espn.com/nba/player/_/id/5160992/alex-sarr",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5160992/alex-sarr",
+    "team": {
+     "abbreviation": "France",
+     "location": "France",
+     "name": "France",
+     "shortDisplayName": "France"
+    },
+    "uid": "s:40~l:46~a:5160992"
+   },
+   "overall": 2,
+   "pick": 2,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "27",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4711272",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "4",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Reed  Sheppard",
+    "displayWeight": "182 lbs",
+    "guid": "b2e3effa-a7ab-3837-8d7e-da8b05577441",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4711272.png"
+    },
+    "id": "108231",
+    "link": "https://www.espn.com/nba/player/_/id/4711272/reed-sheppard",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4711272/reed-sheppard",
+    "team": {
+     "abbreviation": "UK",
+     "location": "Kentucky",
+     "name": "Wildcats",
+     "shortDisplayName": "Kentucky"
+    },
+    "uid": "s:40~l:46~a:4711272"
+   },
+   "overall": 3,
+   "pick": 3,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "10",
+   "tradeNote": "From BKN",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4845367",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "6",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Stephon Castle",
+    "displayWeight": "210 lbs",
+    "guid": "26c7892b-12d0-3b1d-9645-f881921a1a20",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4845367.png"
+    },
+    "id": "108107",
+    "link": "https://www.espn.com/nba/player/_/id/4845367/stephon-castle",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4845367/stephon-castle",
+    "team": {
+     "abbreviation": "CONN",
+     "location": "UConn",
+     "name": "Huskies",
+     "shortDisplayName": "UConn"
+    },
+    "uid": "s:40~l:46~a:4845367"
+   },
+   "overall": 4,
+   "pick": 4,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "24",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4683771",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "6",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "13",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Ron Holland II",
+    "displayWeight": "197 lbs",
+    "guid": "f11fa539-584d-300b-a5a0-df151de6141a",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/4683771.png"
+    },
+    "id": "108202",
+    "leagueAffiliation": "G League Ignite",
+    "link": "https://www.espn.com/nba/player/_/id/4683771/ronald-holland-ii",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4683771/ronald-holland-ii",
+    "team": {
+     "abbreviation": "G League Ignite",
+     "location": "G League Ignite",
+     "name": "G League Ignite",
+     "shortDisplayName": "G League Ignite"
+    },
+    "uid": "s:40~l:46~a:4683771"
+   },
+   "overall": 5,
+   "pick": 5,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "8",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5211176",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "5",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "9",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'9\"",
+    "displayName": "Tidjane Salaün",
+    "displayWeight": "217 lbs",
+    "guid": "1dc72382-093a-337b-9b04-4ad051171560",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5211176.png"
+    },
+    "id": "108207",
+    "leagueAffiliation": "France",
+    "link": "https://www.espn.com/nba/player/_/id/5211176/tidjane-salaun",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5211176/tidjane-salaun",
+    "team": {
+     "abbreviation": "France",
+     "location": "France",
+     "name": "France",
+     "shortDisplayName": "France"
+    },
+    "uid": "s:40~l:46~a:5211176"
+   },
+   "overall": 6,
+   "pick": 6,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "30",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5105565",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "3",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "7'2\"",
+    "displayName": "Donovan Clingan",
+    "displayWeight": "282 lbs",
+    "guid": "069d1202-d59b-31e4-9f66-db1e56f009f4",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5105565.png"
+    },
+    "id": "108106",
+    "link": "https://www.espn.com/nba/player/_/id/5105565/donovan-clingan",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5105565/donovan-clingan",
+    "team": {
+     "abbreviation": "CONN",
+     "location": "UConn",
+     "name": "Huskies",
+     "shortDisplayName": "UConn"
+    },
+    "uid": "s:40~l:46~a:5105565"
+   },
+   "overall": 7,
+   "pick": 7,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "22",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4684275",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "8",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'1\"",
+    "displayName": "Rob Dillingham",
+    "displayWeight": "164 lbs",
+    "guid": "4e93da74-51b3-3476-9c3c-6262426a4a86",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4684275.png"
+    },
+    "id": "108142",
+    "link": "https://www.espn.com/nba/player/_/id/4684275/rob-dillingham",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4684275/rob-dillingham",
+    "team": {
+     "abbreviation": "UK",
+     "location": "Kentucky",
+     "name": "Wildcats",
+     "shortDisplayName": "Kentucky"
+    },
+    "uid": "s:40~l:46~a:4684275"
+   },
+   "overall": 8,
+   "pick": 8,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "24",
+   "tradeNote": "From TOR",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4600663",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "16",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "7'4\"",
+    "displayName": "Zach Edey",
+    "displayWeight": "299 lbs",
+    "guid": "159a15e0-7565-3b64-8101-3ac93104fcc6",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4600663.png"
+    },
+    "id": "108147",
+    "link": "https://www.espn.com/nba/player/_/id/4600663/zach-edey",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4600663/zach-edey",
+    "team": {
+     "abbreviation": "PUR",
+     "location": "Purdue",
+     "name": "Boilermakers",
+     "shortDisplayName": "Purdue"
+    },
+    "uid": "s:40~l:46~a:4600663"
+   },
+   "overall": 9,
+   "pick": 9,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "29",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4895758",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "5",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "11",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Cody Williams",
+    "displayWeight": "178 lbs",
+    "guid": "3f3f299c-bb1d-3893-80a8-0e0a52981ee0",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4895758.png"
+    },
+    "id": "108119",
+    "link": "https://www.espn.com/nba/player/_/id/4895758/cody-williams",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4895758/cody-williams",
+    "team": {
+     "abbreviation": "COLO",
+     "location": "Colorado",
+     "name": "Buffaloes",
+     "shortDisplayName": "Colorado"
+    },
+    "uid": "s:40~l:46~a:4895758"
+   },
+   "overall": 10,
+   "pick": 10,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "26",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4711294",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "5",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'9\"",
+    "displayName": "Matas Buzelis",
+    "displayWeight": "197 lbs",
+    "guid": "383a14a9-1113-3728-8e79-ca9d653735fc",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/4711294.png"
+    },
+    "id": "108203",
+    "leagueAffiliation": "G League Ignite",
+    "link": "https://www.espn.com/nba/player/_/id/4711294/matas-buzelis",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4711294/matas-buzelis",
+    "team": {
+     "abbreviation": "G League Ignite",
+     "location": "G League Ignite",
+     "name": "G League Ignite",
+     "shortDisplayName": "G League Ignite"
+    },
+    "uid": "s:40~l:46~a:4711294"
+   },
+   "overall": 11,
+   "pick": 11,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "4",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5159925",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "10",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Nikola Topi&#263;",
+    "displayWeight": "203 lbs",
+    "guid": "d4609779-e07b-36a5-910e-bc4a44a46013",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5159925.png"
+    },
+    "id": "108210",
+    "leagueAffiliation": "Serbia",
+    "link": "https://www.espn.com/nba/player/_/id/5159925/nikola-topic",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5159925/nikola-topic",
+    "team": {
+     "abbreviation": "Serbia",
+     "location": "Serbia",
+     "name": "Serbia",
+     "shortDisplayName": "Serbia"
+    },
+    "uid": "s:40~l:46~a:5159925"
+   },
+   "overall": 12,
+   "pick": 12,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "25",
+   "tradeNote": "From HOU",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433188",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "6",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "12",
+      "name": "overall"
+     },
+     {
+      "abbreviation": "GRADE",
+      "displayName": "Grade",
+      "displayValue": "75",
+      "name": "grade"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Devin Carter",
+    "displayWeight": "193 lbs",
+    "guid": "f13fe8cd-9f53-3743-b447-34a9c6b80c86",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4433188.png"
+    },
+    "id": "108327",
+    "link": "https://www.espn.com/nba/player/_/id/4433188/devin-carter",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4433188/devin-carter",
+    "team": {
+     "abbreviation": "PROV",
+     "location": "Providence",
+     "name": "Friars",
+     "shortDisplayName": "Providence"
+    },
+    "uid": "s:40~l:46~a:4433188"
+   },
+   "overall": 13,
+   "pick": 13,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "23",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4845374",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "10",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "19",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'4\"",
+    "displayName": "Bub Carrington",
+    "displayWeight": "195 lbs",
+    "guid": "23e6f7dc-f64e-39d9-ac45-c1422efd6458",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4845374.png"
+    },
+    "id": "108385",
+    "link": "https://www.espn.com/nba/player/_/id/4845374/bub-carrington",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4845374/bub-carrington",
+    "team": {
+     "abbreviation": "PITT",
+     "location": "Pittsburgh",
+     "name": "Panthers",
+     "shortDisplayName": "Pitt"
+    },
+    "uid": "s:40~l:46~a:4845374"
+   },
+   "overall": 14,
+   "pick": 14,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "22",
+   "tradeNote": "From GSW",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5105623",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "24",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'11\"",
+    "displayName": "Kel'el Ware",
+    "displayWeight": "210 lbs",
+    "guid": "dc372056-928d-3810-9e5e-588199c66bfb",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5105623.png"
+    },
+    "id": "108113",
+    "link": "https://www.espn.com/nba/player/_/id/5105623/kelel-ware",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5105623/kelel-ware",
+    "team": {
+     "abbreviation": "IU",
+     "location": "Indiana",
+     "name": "Hoosiers",
+     "shortDisplayName": "Indiana"
+    },
+    "uid": "s:40~l:46~a:5105623"
+   },
+   "overall": 15,
+   "pick": 15,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "14",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4683778",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "8",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "15",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Jared McCain",
+    "displayWeight": "203 lbs",
+    "guid": "8c566cd5-1e08-353e-8490-f62a71496016",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4683778.png"
+    },
+    "id": "108339",
+    "link": "https://www.espn.com/nba/player/_/id/4683778/jared-mccain",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4683778/jared-mccain",
+    "team": {
+     "abbreviation": "DUKE",
+     "location": "Duke",
+     "name": "Blue Devils",
+     "shortDisplayName": "Duke"
+    },
+    "uid": "s:40~l:46~a:4683778"
+   },
+   "overall": 16,
+   "pick": 16,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "20",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4897943",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "7",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Dalton Knecht",
+    "displayWeight": "212 lbs",
+    "guid": "11d78ed1-9289-39e6-9718-53544707277d",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4897943.png"
+    },
+    "id": "108228",
+    "link": "https://www.espn.com/nba/player/_/id/4897943/dalton-knecht",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4897943/dalton-knecht",
+    "team": {
+     "abbreviation": "TENN",
+     "location": "Tennessee",
+     "name": "Volunteers",
+     "shortDisplayName": "Tennessee"
+    },
+    "uid": "s:40~l:46~a:4897943"
+   },
+   "overall": 17,
+   "pick": 17,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "13",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4702382",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "7",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "17",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'8\"",
+    "displayName": "Tristan da Silva",
+    "displayWeight": "217 lbs",
+    "guid": "6d67f9b8-3a96-3d9d-a8be-b85566d5103b",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4702382.png"
+    },
+    "id": "108143",
+    "link": "https://www.espn.com/nba/player/_/id/4702382/tristan-da-silva",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4702382/tristan-da-silva",
+    "team": {
+     "abbreviation": "COLO",
+     "location": "Colorado",
+     "name": "Buffaloes",
+     "shortDisplayName": "Colorado"
+    },
+    "uid": "s:40~l:46~a:4702382"
+   },
+   "overall": 18,
+   "pick": 18,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "19",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4684272",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "7",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "14",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'4\"",
+    "displayName": "Ja'Kobe Walter",
+    "displayWeight": "198 lbs",
+    "guid": "9dcb431c-2da6-3502-8a64-7812cfbe69ec",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4684272.png"
+    },
+    "id": "109153",
+    "link": "https://www.espn.com/nba/player/_/id/4684272/jakobe-walter",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4684272/jakobe-walter",
+    "team": {
+     "abbreviation": "BAY",
+     "location": "Baylor",
+     "name": "Bears",
+     "shortDisplayName": "Baylor"
+    },
+    "uid": "s:40~l:46~a:4684272"
+   },
+   "overall": 19,
+   "pick": 19,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "28",
+   "tradeNote": "From IND",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4683747",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "17",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "31",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Jaylon Tyson",
+    "displayWeight": "218 lbs",
+    "guid": "87a434d3-6801-3fa7-975f-e4731e3739be",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4683747.png"
+    },
+    "id": "108386",
+    "link": "https://www.espn.com/nba/player/_/id/4683747/jaylon-tyson",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4683747/jaylon-tyson",
+    "team": {
+     "abbreviation": "CAL",
+     "location": "California",
+     "name": "Golden Bears",
+     "shortDisplayName": "California"
+    },
+    "uid": "s:40~l:46~a:4683747"
+   },
+   "overall": 20,
+   "pick": 20,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "5",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5061589",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "22",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'11\"",
+    "displayName": "Yves Missi",
+    "displayWeight": "229 lbs",
+    "guid": "7fc094e9-59a0-3026-bbd8-6208f3ae1826",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5061589.png"
+    },
+    "id": "108225",
+    "link": "https://www.espn.com/nba/player/_/id/5061589/yves-missi",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5061589/yves-missi",
+    "team": {
+     "abbreviation": "BAY",
+     "location": "Baylor",
+     "name": "Bears",
+     "shortDisplayName": "Baylor"
+    },
+    "uid": "s:40~l:46~a:5061589"
+   },
+   "overall": 21,
+   "pick": 21,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "3",
+   "tradeNote": "From MIL",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433607",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "13",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "38",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'9\"",
+    "displayName": "DaRon Holmes II",
+    "displayWeight": "236 lbs",
+    "guid": "921fc6ee-e024-358d-8177-2c528dbfabb7",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4433607.png"
+    },
+    "id": "108166",
+    "link": "https://www.espn.com/nba/player/_/id/4433607/daron-holmes-ii",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4433607/daron-holmes-ii",
+    "team": {
+     "abbreviation": "DAY",
+     "location": "Dayton",
+     "name": "Flyers",
+     "shortDisplayName": "Dayton"
+    },
+    "uid": "s:40~l:46~a:4433607"
+   },
+   "overall": 22,
+   "pick": 22,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "21",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5170947",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "19",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "35",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'4\"",
+    "displayName": "AJ Johnson",
+    "displayWeight": "167 lbs",
+    "guid": "eba5546f-b9a2-3da8-8de7-4052398259d4",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5170947.png"
+    },
+    "id": "108212",
+    "leagueAffiliation": "USA",
+    "link": "https://www.espn.com/nba/player/_/id/5170947/aj-johnson",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5170947/aj-johnson",
+    "team": {
+     "abbreviation": "USA",
+     "location": "USA",
+     "name": "USA",
+     "shortDisplayName": "USA"
+    },
+    "uid": "s:40~l:46~a:5170947"
+   },
+   "overall": 23,
+   "pick": 23,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "15",
+   "tradeNote": "From NOP",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5174563",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "11",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "20",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Kyshawn George",
+    "displayWeight": "209 lbs",
+    "guid": "0d8280e4-996e-3ea7-89e4-58e89b9a9d48",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5174563.png"
+    },
+    "id": "108388",
+    "link": "https://www.espn.com/nba/player/_/id/5174563/kyshawn-george",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5174563/kyshawn-george",
+    "team": {
+     "abbreviation": "MIA",
+     "location": "Miami",
+     "name": "Hurricanes",
+     "shortDisplayName": "Miami"
+    },
+    "uid": "s:40~l:46~a:5174563"
+   },
+   "overall": 24,
+   "pick": 24,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "tradeNote": "From DAL",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5211983",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "16",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "30",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'8\"",
+    "displayName": "Pacôme Dadiet",
+    "displayWeight": "217 lbs",
+    "guid": "a00e377d-9445-3ae2-8842-24810673d951",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5211983.png"
+    },
+    "id": "108140",
+    "leagueAffiliation": "France",
+    "link": "https://www.espn.com/nba/player/_/id/5211983/pacome-dadiet",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5211983/pacome-dadiet",
+    "team": {
+     "abbreviation": "France",
+     "location": "France",
+     "name": "France",
+     "shortDisplayName": "France"
+    },
+    "uid": "s:40~l:46~a:5211983"
+   },
+   "overall": 25,
+   "pick": 25,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4702159",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "17",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "51",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'4\"",
+    "displayName": "Dillon Jones",
+    "displayWeight": "237 lbs",
+    "guid": "ca90bc5d-8b03-3a93-bae3-87ccf76c89f5",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4702159.png"
+    },
+    "id": "108174",
+    "link": "https://www.espn.com/nba/player/_/id/4702159/dillon-jones",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4702159/dillon-jones",
+    "team": {
+     "abbreviation": "WEB",
+     "location": "Weber State",
+     "name": "Wildcats",
+     "shortDisplayName": "Weber St"
+    },
+    "uid": "s:40~l:46~a:4702159"
+   },
+   "overall": 26,
+   "pick": 26,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "27",
+   "tradeNote": "From LAC via DAL and OKC",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4432847",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "14",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "26",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Terrence Shannon Jr.",
+    "displayWeight": "219 lbs",
+    "guid": "37335dcf-ed28-c8e9-e8d8-1a6c7ff9dad6",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4432847.png"
+    },
+    "id": "108387",
+    "link": "https://www.espn.com/nba/player/_/id/4432847/terrence-shannon-jr",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4432847/terrence-shannon-jr",
+    "team": {
+     "abbreviation": "ILL",
+     "location": "Illinois",
+     "name": "Fighting Illini",
+     "shortDisplayName": "Illinois"
+    },
+    "uid": "s:40~l:46~a:4432847"
+   },
+   "overall": 27,
+   "pick": 27,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "16",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4888725",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "9",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "28",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Ryan Dunn",
+    "displayWeight": "214 lbs",
+    "guid": "ca1ecfe6-1c97-3912-899f-f4f0c3cf596e",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4888725.png"
+    },
+    "id": "108121",
+    "link": "https://www.espn.com/nba/player/_/id/4888725/ryan-dunn",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4888725/ryan-dunn",
+    "team": {
+     "abbreviation": "UVA",
+     "location": "Virginia",
+     "name": "Cavaliers",
+     "shortDisplayName": "Virginia"
+    },
+    "uid": "s:40~l:46~a:4888725"
+   },
+   "overall": 28,
+   "pick": 28,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "7",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4683766",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "12",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "23",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'3\"",
+    "displayName": "Isaiah Collier",
+    "displayWeight": "205 lbs",
+    "guid": "1040b44f-061d-35d5-b510-59a28ef89f55",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4683766.png"
+    },
+    "id": "108102",
+    "link": "https://www.espn.com/nba/player/_/id/4683766/isaiah-collier",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4683766/isaiah-collier",
+    "team": {
+     "abbreviation": "USC",
+     "location": "USC",
+     "name": "Trojans",
+     "shortDisplayName": "USC"
+    },
+    "uid": "s:40~l:46~a:4683766"
+   },
+   "overall": 29,
+   "pick": 29,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "26",
+   "tradeNote": "From OKC via TOR and IND",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4593841",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "15",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "27",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Baylor Scheierman",
+    "displayWeight": "202 lbs",
+    "guid": "98335afa-2ed6-325b-8317-63f2140f8ac5",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4593841.png"
+    },
+    "id": "108152",
+    "link": "https://www.espn.com/nba/player/_/id/4593841/baylor-scheierman",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4593841/baylor-scheierman",
+    "team": {
+     "abbreviation": "CREI",
+     "location": "Creighton",
+     "name": "Bluejays",
+     "shortDisplayName": "Creighton"
+    },
+    "uid": "s:40~l:46~a:4593841"
+   },
+   "overall": 30,
+   "pick": 30,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "2",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5107897",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "6",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "40",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Jonathan Mogbo",
+    "displayWeight": "217 lbs",
+    "guid": "6c480e2e-1fcf-32b6-be64-f0cf43c4f2c5",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5107897.png"
+    },
+    "id": "108389",
+    "link": "https://www.espn.com/nba/player/_/id/5107897/jonathan-mogbo",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5107897/jonathan-mogbo",
+    "team": {
+     "abbreviation": "SF",
+     "location": "San Francisco",
+     "name": "Dons",
+     "shortDisplayName": "San Francisco"
+    },
+    "uid": "s:40~l:46~a:5107897"
+   },
+   "overall": 31,
+   "pick": 1,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "28",
+   "tradeNote": "From DET via NYK and LAC",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4684793",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "8",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "21",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'11\"",
+    "displayName": "Kyle Filipowski",
+    "displayWeight": "230 lbs",
+    "guid": "023d339f-b36c-3cdc-9a20-9e148fdefa63",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4684793.png"
+    },
+    "id": "108109",
+    "link": "https://www.espn.com/nba/player/_/id/4684793/kyle-filipowski",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4684793/kyle-filipowski",
+    "team": {
+     "abbreviation": "DUKE",
+     "location": "Duke",
+     "name": "Blue Devils",
+     "shortDisplayName": "Duke"
+    },
+    "uid": "s:40~l:46~a:4684793"
+   },
+   "overall": 32,
+   "pick": 2,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "26",
+   "tradeNote": "From WAS via DET and BKN",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5167876",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "11",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "34",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'9\"",
+    "displayName": "Tyler Smith",
+    "displayWeight": "224 lbs",
+    "guid": "c576261e-e8e7-3b5d-b93b-50d6fb63e30f",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5167876.png"
+    },
+    "id": "108213",
+    "leagueAffiliation": "G League Ignite",
+    "link": "https://www.espn.com/nba/player/_/id/5167876/tyler-smith",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5167876/tyler-smith",
+    "team": {
+     "abbreviation": "G League Ignite",
+     "location": "G League Ignite",
+     "name": "G League Ignite",
+     "shortDisplayName": "G League Ignite"
+    },
+    "uid": "s:40~l:46~a:5167876"
+   },
+   "overall": 33,
+   "pick": 3,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "15",
+   "tradeNote": "From POR via SAC",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433225",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "13",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "25",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'1\"",
+    "displayName": "Tyler Kolek",
+    "displayWeight": "197 lbs",
+    "guid": "fa027354-73ff-3dd5-b322-151eb6346a1e",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4433225.png"
+    },
+    "id": "108165",
+    "link": "https://www.espn.com/nba/player/_/id/4433225/tyler-kolek",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4433225/tyler-kolek",
+    "team": {
+     "abbreviation": "MARQ",
+     "location": "Marquette",
+     "name": "Golden Eagles",
+     "shortDisplayName": "Marquette"
+    },
+    "uid": "s:40~l:46~a:4433225"
+   },
+   "overall": 34,
+   "pick": 4,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "22",
+   "tradeNote": "From CHA via LAL, WAS, and OKC",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5157066",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "9",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "18",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'8\"",
+    "displayName": "Johnny  Furphy",
+    "displayWeight": "189 lbs",
+    "guid": "0d594fa3-7e6f-3179-bafc-a240052c78e2",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5157066.png"
+    },
+    "id": "108384",
+    "link": "https://www.espn.com/nba/player/_/id/5157066/johnny-furphy",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5157066/johnny-furphy",
+    "team": {
+     "abbreviation": "KU",
+     "location": "Kansas",
+     "name": "Jayhawks",
+     "shortDisplayName": "Kansas"
+    },
+    "uid": "s:40~l:46~a:5157066"
+   },
+   "overall": 35,
+   "pick": 5,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "24",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5144070",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "20",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "36",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'4\"",
+    "displayName": "Juan Núñez",
+    "displayWeight": "206 lbs",
+    "guid": "3bdc02b6-b6b8-36b0-94a0-5fda99f0ca7d",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5144070.png"
+    },
+    "id": "108209",
+    "leagueAffiliation": "Spain",
+    "link": "https://www.espn.com/nba/player/_/id/5144070/juan-nunez",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5144070/juan-nunez",
+    "team": {
+     "abbreviation": "Spain",
+     "location": "Spain",
+     "name": "Spain",
+     "shortDisplayName": "Spain"
+    },
+    "uid": "s:40~l:46~a:5144070"
+   },
+   "overall": 36,
+   "pick": 6,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "11",
+   "tradeNote": "From TOR via PHI, LAC, and MEM",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4906923",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "10",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "29",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'9\"",
+    "displayName": "Bobi Klintman",
+    "displayWeight": "212 lbs",
+    "guid": "dc35a322-5444-35af-942e-ac49e3c601d2",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/4906923.png"
+    },
+    "id": "108208",
+    "leagueAffiliation": "Sweden",
+    "link": "https://www.espn.com/nba/player/_/id/4906923/bobi-klintman",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4906923/bobi-klintman",
+    "team": {
+     "abbreviation": "Sweden",
+     "location": "Sweden",
+     "name": "Sweden",
+     "shortDisplayName": "Sweden"
+    },
+    "uid": "s:40~l:46~a:4906923"
+   },
+   "overall": 37,
+   "pick": 7,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "16",
+   "tradeNote": "From MEM via LAL, WAS, and OKC",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4900671",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "22",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "41",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'3\"",
+    "displayName": "Ajay Mitchell",
+    "displayWeight": "197 lbs",
+    "guid": "285f12aa-a4c8-3166-8e04-02cf7cb09e49",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4900671.png"
+    },
+    "id": "108153",
+    "link": "https://www.espn.com/nba/player/_/id/4900671/ajay-mitchell",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4900671/ajay-mitchell",
+    "team": {
+     "abbreviation": "UCSB",
+     "location": "UC Santa Barbara",
+     "name": "Gauchos",
+     "shortDisplayName": "Santa Barbara"
+    },
+    "uid": "s:40~l:46~a:4900671"
+   },
+   "overall": 38,
+   "pick": 8,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "tradeNote": "From UTA",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5112087",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "26",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "47",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Jaylen Wells",
+    "displayWeight": "206 lbs",
+    "guid": "1850ff23-8c8a-3775-a0b0-92d723a33197",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5112087.png"
+    },
+    "id": "109076",
+    "link": "https://www.espn.com/nba/player/_/id/5112087/jaylen-wells",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5112087/jaylen-wells",
+    "team": {
+     "abbreviation": "WSU",
+     "location": "Washington State",
+     "name": "Cougars",
+     "shortDisplayName": "Washington St"
+    },
+    "uid": "s:40~l:46~a:5112087"
+   },
+   "overall": 39,
+   "pick": 9,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "29",
+   "tradeNote": "From BKN via HOU",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4601023",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "20",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "58",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'10\"",
+    "displayName": "Osasere Ighodaro",
+    "displayWeight": "222 lbs",
+    "guid": "b093a530-f703-32ff-94a5-5b1f3ee08ebc",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4601023.png"
+    },
+    "id": "108169",
+    "link": "https://www.espn.com/nba/player/_/id/4601023/oso-ighodaro",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4601023/oso-ighodaro",
+    "team": {
+     "abbreviation": "MARQ",
+     "location": "Marquette",
+     "name": "Golden Eagles",
+     "shortDisplayName": "Marquette"
+    },
+    "uid": "s:40~l:46~a:4601023"
+   },
+   "overall": 40,
+   "pick": 10,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "22",
+   "tradeNote": "From ATL",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5105637",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "5",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "33",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'8\"",
+    "displayName": "Adem Bona",
+    "displayWeight": "243 lbs",
+    "guid": "edd470bb-ce90-30b4-9a2e-2cd43662b19a",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5105637.png"
+    },
+    "id": "108132",
+    "link": "https://www.espn.com/nba/player/_/id/5105637/adem-bona",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5105637/adem-bona",
+    "team": {
+     "abbreviation": "UCLA",
+     "location": "UCLA",
+     "name": "Bruins",
+     "shortDisplayName": "UCLA"
+    },
+    "uid": "s:40~l:46~a:5105637"
+   },
+   "overall": 41,
+   "pick": 11,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "20",
+   "tradeNote": "From CHI via BOS, SAS, and NOP",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4683834",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "29",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "52",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "KJ Simpson",
+    "displayWeight": "187 lbs",
+    "guid": "744d8315-594a-3eed-a75f-6f5808bb5b22",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4683834.png"
+    },
+    "id": "108328",
+    "link": "https://www.espn.com/nba/player/_/id/4683834/kj-simpson",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4683834/kj-simpson",
+    "team": {
+     "abbreviation": "COLO",
+     "location": "Colorado",
+     "name": "Buffaloes",
+     "shortDisplayName": "Colorado"
+    },
+    "uid": "s:40~l:46~a:4683834"
+   },
+   "overall": 42,
+   "pick": 12,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "30",
+   "tradeNote": "From HOU via OKC",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5144067",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "28",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "50",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Nikola Djurisi&#263;",
+    "displayWeight": "209 lbs",
+    "guid": "15d2df5c-10d8-36a2-98b5-faa3ccda8749",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5144067.png"
+    },
+    "id": "109077",
+    "leagueAffiliation": "Serbia",
+    "link": "https://www.espn.com/nba/player/_/id/5144067/nikola-durisic",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5144067/nikola-durisic",
+    "team": {
+     "abbreviation": "Serbia",
+     "location": "Serbia",
+     "name": "Serbia",
+     "shortDisplayName": "Serbia"
+    },
+    "uid": "s:40~l:46~a:5144067"
+   },
+   "overall": 43,
+   "pick": 13,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "14",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4601025",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "24",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "45",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'5\"",
+    "displayName": "Pelle Larsson",
+    "displayWeight": "212 lbs",
+    "guid": "c35211bd-c7b0-308a-abd9-9f140b078137",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4601025.png"
+    },
+    "id": "108241",
+    "link": "https://www.espn.com/nba/player/_/id/4601025/pelle-larsson",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4601025/pelle-larsson",
+    "team": {
+     "abbreviation": "ARIZ",
+     "location": "Arizona",
+     "name": "Wildcats",
+     "shortDisplayName": "Arizona"
+    },
+    "uid": "s:40~l:46~a:4601025"
+   },
+   "overall": 44,
+   "pick": 14,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "10",
+   "tradeNote": "From GSW via ATL",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4432241",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "25",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "46",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Jamal Shead",
+    "displayWeight": "201 lbs",
+    "guid": "f5cf0cda-37c2-3a0c-b9c9-6c00e2b17c0d",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4432241.png"
+    },
+    "id": "108186",
+    "link": "https://www.espn.com/nba/player/_/id/4432241/jamal-shead",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4432241/jamal-shead",
+    "team": {
+     "abbreviation": "HOU",
+     "location": "Houston",
+     "name": "Cougars",
+     "shortDisplayName": "Houston"
+    },
+    "uid": "s:40~l:46~a:4432241"
+   },
+   "overall": 45,
+   "pick": 15,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "23",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4845363",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "18",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "32",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'5\"",
+    "displayName": "Cameron  Christie",
+    "displayWeight": "190 lbs",
+    "guid": "d4763269-4b3d-3355-996f-19dbc792d1f3",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4845363.png"
+    },
+    "id": "109075",
+    "link": "https://www.espn.com/nba/player/_/id/4845363/cam-christie",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4845363/cam-christie",
+    "team": {
+     "abbreviation": "MINN",
+     "location": "Minnesota",
+     "name": "Golden Gophers",
+     "shortDisplayName": "Minnesota"
+    },
+    "uid": "s:40~l:46~a:4845363"
+   },
+   "overall": 46,
+   "pick": 16,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "12",
+   "tradeNote": "From IND via MEM and MIL",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4592686",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "30",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "54",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'5\"",
+    "displayName": "Antonio  Reeves",
+    "displayWeight": "187 lbs",
+    "guid": "2fead49d-8d10-34ca-8514-371d2cba222f",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4592686.png"
+    },
+    "id": "108432",
+    "link": "https://www.espn.com/nba/player/_/id/4592686/antonio-reeves",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4592686/antonio-reeves",
+    "team": {
+     "abbreviation": "UK",
+     "location": "Kentucky",
+     "name": "Wildcats",
+     "shortDisplayName": "Kentucky"
+    },
+    "uid": "s:40~l:46~a:4592686"
+   },
+   "overall": 47,
+   "pick": 17,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "19",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433618",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "15",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "44",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'5\"",
+    "displayName": "Harrison Ingram",
+    "displayWeight": "234 lbs",
+    "guid": "b7005add-ef20-301c-bff8-4501d3443370",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4433618.png"
+    },
+    "id": "108191",
+    "link": "https://www.espn.com/nba/player/_/id/4433618/harrison-ingram",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4433618/harrison-ingram",
+    "team": {
+     "abbreviation": "UNC",
+     "location": "North Carolina",
+     "name": "Tar Heels",
+     "shortDisplayName": "North Carolina"
+    },
+    "uid": "s:40~l:46~a:4433618"
+   },
+   "overall": 48,
+   "pick": 18,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "24",
+   "tradeNote": "From LAL via MEM",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4592965",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "34",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "66",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'3\"",
+    "displayName": "Tristen Newton",
+    "displayWeight": "192 lbs",
+    "guid": "9b01520c-acd4-3c0d-9640-90864ddb6010",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4592965.png"
+    },
+    "id": "108476",
+    "link": "https://www.espn.com/nba/player/_/id/4592965/tristen-newton",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4592965/tristen-newton",
+    "team": {
+     "abbreviation": "CONN",
+     "location": "UConn",
+     "name": "Huskies",
+     "shortDisplayName": "UConn"
+    },
+    "uid": "s:40~l:46~a:4592965"
+   },
+   "overall": 49,
+   "pick": 19,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "11",
+   "tradeNote": "From CLE",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4592699",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "19",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "57",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Enrique Freeman",
+    "displayWeight": "212 lbs",
+    "guid": "5c6fe91b-a254-3ce6-a18c-56e32aa4717f",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4592699.png"
+    },
+    "id": "109098",
+    "link": "https://www.espn.com/nba/player/_/id/4592699/enrique-freeman",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4592699/enrique-freeman",
+    "team": {
+     "abbreviation": "AKR",
+     "location": "Akron",
+     "name": "Zips",
+     "shortDisplayName": "Akron"
+    },
+    "uid": "s:40~l:46~a:4592699"
+   },
+   "overall": 50,
+   "pick": 20,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "11",
+   "tradeNote": "From NOP",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5211981",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "27",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "48",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Melvin Ajinça",
+    "displayWeight": "214 lbs",
+    "guid": "12147995-4c23-3dbf-8079-25eb976624b6",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5211981.png"
+    },
+    "id": "108211",
+    "leagueAffiliation": "France",
+    "link": "https://www.espn.com/nba/player/_/id/5211981/melvin-ajinca",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5211981/melvin-ajinca",
+    "team": {
+     "abbreviation": "France",
+     "location": "France",
+     "name": "France",
+     "shortDisplayName": "France"
+    },
+    "uid": "s:40~l:46~a:5211981"
+   },
+   "overall": 51,
+   "pick": 21,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "tradeNote": "From WSH",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4593016",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "7",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "60",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "7'0\"",
+    "displayName": "Quinten Post",
+    "displayWeight": "244 lbs",
+    "guid": "772002c6-48f2-3b9a-9a86-ad4f28e9620a",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4593016.png"
+    },
+    "id": "108473",
+    "link": "https://www.espn.com/nba/player/_/id/4593016/quinten-post",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4593016/quinten-post",
+    "team": {
+     "abbreviation": "BC",
+     "location": "Boston College",
+     "name": "Eagles",
+     "shortDisplayName": "Boston College"
+    },
+    "uid": "s:40~l:46~a:4593016"
+   },
+   "overall": 52,
+   "pick": 22,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "9",
+   "tradeNote": "From MIL via IND",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433083",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "23",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "42",
+      "name": "overall"
+     },
+     {
+      "abbreviation": "GRADE",
+      "displayName": "Grade",
+      "displayValue": "76",
+      "name": "grade"
+     }
+    ],
+    "displayHeight": "6'3\"",
+    "displayName": "Cam  Spencer",
+    "displayWeight": "202 lbs",
+    "guid": "adb1658e-da77-38eb-8a8f-0e4b44a7b0ad",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4433083.png"
+    },
+    "id": "108390",
+    "link": "https://www.espn.com/nba/player/_/id/4433083/cam-spencer",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4433083/cam-spencer",
+    "team": {
+     "abbreviation": "CONN",
+     "location": "UConn",
+     "name": "Huskies",
+     "shortDisplayName": "UConn"
+    },
+    "uid": "s:40~l:46~a:4433083"
+   },
+   "overall": 53,
+   "pick": 23,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "8",
+   "tradeNote": "From NYK via PHI and CHA",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4431705",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "29",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "75",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'8\"",
+    "displayName": "Anton Watson",
+    "displayWeight": "233 lbs",
+    "guid": "89c48329-b166-307b-9515-56eabb52e393",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4431705.png"
+    },
+    "id": "108475",
+    "link": "https://www.espn.com/nba/player/_/id/4431705/anton-watson",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4431705/anton-watson",
+    "team": {
+     "abbreviation": "GONZ",
+     "location": "Gonzaga",
+     "name": "Bulldogs",
+     "shortDisplayName": "Gonzaga"
+    },
+    "uid": "s:40~l:46~a:4431705"
+   },
+   "overall": 54,
+   "pick": 24,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "2",
+   "tradeNote": "From DAL via SAC",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4683774",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "31",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "55",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Bronny James",
+    "displayWeight": "210 lbs",
+    "guid": "456f71fd-2ce5-3f50-8d0d-f30c0159789d",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4683774.png"
+    },
+    "id": "109096",
+    "link": "https://www.espn.com/nba/player/_/id/4683774/bronny-james",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4683774/bronny-james",
+    "team": {
+     "abbreviation": "USC",
+     "location": "USC",
+     "name": "Trojans",
+     "shortDisplayName": "USC"
+    },
+    "uid": "s:40~l:46~a:4683774"
+   },
+   "overall": 55,
+   "pick": 25,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "13",
+   "tradeNote": "From LAC",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4411057",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "12",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "37",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Kevin McCullar Jr.",
+    "displayWeight": "206 lbs",
+    "guid": "289b118f-f486-664c-451e-77fe52b6181e",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4411057.png"
+    },
+    "id": "108195",
+    "link": "https://www.espn.com/nba/player/_/id/4411057/kevin-mccullar-jr",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4411057/kevin-mccullar-jr",
+    "team": {
+     "abbreviation": "KU",
+     "location": "Kansas",
+     "name": "Jayhawks",
+     "shortDisplayName": "Kansas"
+    },
+    "uid": "s:40~l:46~a:4411057"
+   },
+   "overall": 56,
+   "pick": 26,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "21",
+   "tradeNote": "From DEN",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5211984",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "14",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "43",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'10\"",
+    "displayName": "Ulrich Chomche",
+    "displayWeight": "232 lbs",
+    "guid": "578bb62f-eb78-3dc6-b0e9-aededc12d5ea",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/5211984.png"
+    },
+    "id": "108340",
+    "leagueAffiliation": "Cameroon",
+    "link": "https://www.espn.com/nba/player/_/id/5211984/ulrich-chomche",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/5211984/ulrich-chomche",
+    "team": {
+     "abbreviation": "Cameroon",
+     "location": "Cameroon",
+     "name": "Cameroon",
+     "shortDisplayName": "Cameroon"
+    },
+    "uid": "s:40~l:46~a:5211984"
+   },
+   "overall": 57,
+   "pick": 27,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "29",
+   "tradeNote": "From OKC via HOU and ATL",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4871141",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "9",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "63",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'11\"",
+    "displayName": "Ariel Hukporti",
+    "displayWeight": "246 lbs",
+    "guid": "a6049cfa-a67e-3f3b-b609-5dba889ec7a6",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/nba/players/full/4871141.png"
+    },
+    "id": "108156",
+    "leagueAffiliation": "Germany",
+    "link": "https://www.espn.com/nba/player/_/id/4871141/ariel-hukporti",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/nba/player/_/id/4871141/ariel-hukporti",
+    "team": {
+     "abbreviation": "Germany",
+     "location": "Germany",
+     "name": "Germany",
+     "shortDisplayName": "Germany"
+    },
+    "uid": "s:40~l:46~a:4871141"
+   },
+   "overall": 58,
+   "pick": 28,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "6",
+   "tradeNote": "From BOS via CHA",
+   "traded": true
+  }
+ ],
+ "positions": [
+  {
+   "abbreviation": "PG",
+   "displayName": "Point Guard",
+   "id": "1"
+  },
+  {
+   "abbreviation": "SG",
+   "displayName": "Shooting Guard",
+   "id": "2"
+  },
+  {
+   "abbreviation": "SF",
+   "displayName": "Small Forward",
+   "id": "5"
+  },
+  {
+   "abbreviation": "PF",
+   "displayName": "Power Forward",
+   "id": "6"
+  },
+  {
+   "abbreviation": "C",
+   "displayName": "Center",
+   "id": "9"
+  }
+ ],
+ "rounds": 2,
+ "shortDisplayName": "2024 NBA Draft",
+ "status": {
+  "description": "Completed",
+  "name": "COMPLETED",
+  "round": 2,
+  "state": "post"
+ },
+ "teams": [
+  {
+   "abbreviation": "ATL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/atl.png",
+   "displayName": "Atlanta Hawks",
+   "id": "1",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/atl/atlanta-hawks",
+   "location": "Atlanta",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/atl.png",
+   "name": "Hawks",
+   "record": {
+    "season": 2024,
+    "standing": "10th in Eastern Conference",
+    "summary": "36-46"
+   },
+   "shortDisplayName": "Hawks",
+   "uid": "s:40~l:46~t:1"
+  },
+  {
+   "abbreviation": "BKN",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/bkn.png",
+   "displayName": "Brooklyn Nets",
+   "id": "17",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/bkn/brooklyn-nets",
+   "location": "Brooklyn",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bkn.png",
+   "name": "Nets",
+   "record": {
+    "season": 2024,
+    "standing": "11th in Eastern Conference",
+    "summary": "32-50"
+   },
+   "shortDisplayName": "Nets",
+   "uid": "s:40~l:46~t:17"
+  },
+  {
+   "abbreviation": "BOS",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/bos.png",
+   "displayName": "Boston Celtics",
+   "id": "2",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/bos/boston-celtics",
+   "location": "Boston",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png",
+   "name": "Celtics",
+   "record": {
+    "season": 2024,
+    "standing": "1st in Eastern Conference",
+    "summary": "64-18"
+   },
+   "shortDisplayName": "Celtics",
+   "uid": "s:40~l:46~t:2"
+  },
+  {
+   "abbreviation": "CHA",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/cha.png",
+   "displayName": "Charlotte Hornets",
+   "id": "30",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/cha/charlotte-hornets",
+   "location": "Charlotte",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/cha.png",
+   "name": "Hornets",
+   "record": {
+    "season": 2024,
+    "standing": "13th in Eastern Conference",
+    "summary": "21-61"
+   },
+   "shortDisplayName": "Hornets",
+   "uid": "s:40~l:46~t:30"
+  },
+  {
+   "abbreviation": "CHI",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/chi.png",
+   "displayName": "Chicago Bulls",
+   "id": "4",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/chi/chicago-bulls",
+   "location": "Chicago",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/chi.png",
+   "name": "Bulls",
+   "record": {
+    "season": 2024,
+    "standing": "9th in Eastern Conference",
+    "summary": "39-43"
+   },
+   "shortDisplayName": "Bulls",
+   "uid": "s:40~l:46~t:4"
+  },
+  {
+   "abbreviation": "CLE",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/cle.png",
+   "displayName": "Cleveland Cavaliers",
+   "id": "5",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/cle/cleveland-cavaliers",
+   "location": "Cleveland",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/cle.png",
+   "name": "Cavaliers",
+   "record": {
+    "season": 2024,
+    "standing": "4th in Eastern Conference",
+    "summary": "48-34"
+   },
+   "shortDisplayName": "Cavaliers",
+   "uid": "s:40~l:46~t:5"
+  },
+  {
+   "abbreviation": "DAL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/dal.png",
+   "displayName": "Dallas Mavericks",
+   "id": "6",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/dal/dallas-mavericks",
+   "location": "Dallas",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/dal.png",
+   "name": "Mavericks",
+   "record": {
+    "season": 2024,
+    "standing": "5th in Western Conference",
+    "summary": "50-32"
+   },
+   "shortDisplayName": "Mavericks",
+   "uid": "s:40~l:46~t:6"
+  },
+  {
+   "abbreviation": "DEN",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/den.png",
+   "displayName": "Denver Nuggets",
+   "id": "7",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/den/denver-nuggets",
+   "location": "Denver",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/den.png",
+   "name": "Nuggets",
+   "record": {
+    "season": 2024,
+    "standing": "1st in Western Conference",
+    "summary": "57-25"
+   },
+   "shortDisplayName": "Nuggets",
+   "uid": "s:40~l:46~t:7"
+  },
+  {
+   "abbreviation": "DET",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/det.png",
+   "displayName": "Detroit Pistons",
+   "id": "8",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/det/detroit-pistons",
+   "location": "Detroit",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/det.png",
+   "name": "Pistons",
+   "record": {
+    "season": 2024,
+    "standing": "15th in Eastern Conference",
+    "summary": "14-68"
+   },
+   "shortDisplayName": "Pistons",
+   "uid": "s:40~l:46~t:8"
+  },
+  {
+   "abbreviation": "GS",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/gs.png",
+   "displayName": "Golden State Warriors",
+   "id": "9",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/gs/golden-state-warriors",
+   "location": "Golden State",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/gs.png",
+   "name": "Warriors",
+   "record": {
+    "season": 2024,
+    "standing": "9th in Western Conference",
+    "summary": "46-36"
+   },
+   "shortDisplayName": "Warriors",
+   "uid": "s:40~l:46~t:9"
+  },
+  {
+   "abbreviation": "HOU",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/hou.png",
+   "displayName": "Houston Rockets",
+   "id": "10",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/hou/houston-rockets",
+   "location": "Houston",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/hou.png",
+   "name": "Rockets",
+   "record": {
+    "season": 2024,
+    "standing": "11th in Western Conference",
+    "summary": "41-41"
+   },
+   "shortDisplayName": "Rockets",
+   "uid": "s:40~l:46~t:10"
+  },
+  {
+   "abbreviation": "IND",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ind.png",
+   "displayName": "Indiana Pacers",
+   "id": "11",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/ind/indiana-pacers",
+   "location": "Indiana",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ind.png",
+   "name": "Pacers",
+   "record": {
+    "season": 2024,
+    "standing": "5th in Eastern Conference",
+    "summary": "47-35"
+   },
+   "shortDisplayName": "Pacers",
+   "uid": "s:40~l:46~t:11"
+  },
+  {
+   "abbreviation": "LAC",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/lac.png",
+   "displayName": "LA Clippers",
+   "id": "12",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/lac/la-clippers",
+   "location": "LA",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lac.png",
+   "name": "Clippers",
+   "record": {
+    "season": 2024,
+    "standing": "4th in Western Conference",
+    "summary": "51-31"
+   },
+   "shortDisplayName": "Clippers",
+   "uid": "s:40~l:46~t:12"
+  },
+  {
+   "abbreviation": "LAL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/lal.png",
+   "displayName": "Los Angeles Lakers",
+   "id": "13",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/lal/los-angeles-lakers",
+   "location": "Los Angeles",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lal.png",
+   "name": "Lakers",
+   "record": {
+    "season": 2024,
+    "standing": "8th in Western Conference",
+    "summary": "47-35"
+   },
+   "shortDisplayName": "Lakers",
+   "uid": "s:40~l:46~t:13"
+  },
+  {
+   "abbreviation": "MEM",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/mem.png",
+   "displayName": "Memphis Grizzlies",
+   "id": "29",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/mem/memphis-grizzlies",
+   "location": "Memphis",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mem.png",
+   "name": "Grizzlies",
+   "record": {
+    "season": 2024,
+    "standing": "13th in Western Conference",
+    "summary": "27-55"
+   },
+   "shortDisplayName": "Grizzlies",
+   "uid": "s:40~l:46~t:29"
+  },
+  {
+   "abbreviation": "MIA",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/mia.png",
+   "displayName": "Miami Heat",
+   "id": "14",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/mia/miami-heat",
+   "location": "Miami",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mia.png",
+   "name": "Heat",
+   "record": {
+    "season": 2024,
+    "standing": "8th in Eastern Conference",
+    "summary": "46-36"
+   },
+   "shortDisplayName": "Heat",
+   "uid": "s:40~l:46~t:14"
+  },
+  {
+   "abbreviation": "MIL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/mil.png",
+   "displayName": "Milwaukee Bucks",
+   "id": "15",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/mil/milwaukee-bucks",
+   "location": "Milwaukee",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mil.png",
+   "name": "Bucks",
+   "record": {
+    "season": 2024,
+    "standing": "3rd in Eastern Conference",
+    "summary": "49-33"
+   },
+   "shortDisplayName": "Bucks",
+   "uid": "s:40~l:46~t:15"
+  },
+  {
+   "abbreviation": "MIN",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/min.png",
+   "displayName": "Minnesota Timberwolves",
+   "id": "16",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/min/minnesota-timberwolves",
+   "location": "Minnesota",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/min.png",
+   "name": "Timberwolves",
+   "record": {
+    "season": 2024,
+    "standing": "3rd in Western Conference",
+    "summary": "56-26"
+   },
+   "shortDisplayName": "Timberwolves",
+   "uid": "s:40~l:46~t:16"
+  },
+  {
+   "abbreviation": "NO",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/no.png",
+   "displayName": "New Orleans Pelicans",
+   "id": "3",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/no/new-orleans-pelicans",
+   "location": "New Orleans",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/no.png",
+   "name": "Pelicans",
+   "record": {
+    "season": 2024,
+    "standing": "6th in Western Conference",
+    "summary": "49-33"
+   },
+   "shortDisplayName": "Pelicans",
+   "uid": "s:40~l:46~t:3"
+  },
+  {
+   "abbreviation": "NY",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ny.png",
+   "displayName": "New York Knicks",
+   "id": "18",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/ny/new-york-knicks",
+   "location": "New York",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ny.png",
+   "name": "Knicks",
+   "record": {
+    "season": 2024,
+    "standing": "2nd in Eastern Conference",
+    "summary": "50-32"
+   },
+   "shortDisplayName": "Knicks",
+   "uid": "s:40~l:46~t:18"
+  },
+  {
+   "abbreviation": "OKC",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/okc.png",
+   "displayName": "Oklahoma City Thunder",
+   "id": "25",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/okc/oklahoma-city-thunder",
+   "location": "Oklahoma City",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/okc.png",
+   "name": "Thunder",
+   "record": {
+    "season": 2024,
+    "standing": "2nd in Western Conference",
+    "summary": "57-25"
+   },
+   "shortDisplayName": "Thunder",
+   "uid": "s:40~l:46~t:25"
+  },
+  {
+   "abbreviation": "ORL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/orl.png",
+   "displayName": "Orlando Magic",
+   "id": "19",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/orl/orlando-magic",
+   "location": "Orlando",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/orl.png",
+   "name": "Magic",
+   "record": {
+    "season": 2024,
+    "standing": "6th in Eastern Conference",
+    "summary": "47-35"
+   },
+   "shortDisplayName": "Magic",
+   "uid": "s:40~l:46~t:19"
+  },
+  {
+   "abbreviation": "PHI",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phi.png",
+   "displayName": "Philadelphia 76ers",
+   "id": "20",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/phi/philadelphia-76ers",
+   "location": "Philadelphia",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phi.png",
+   "name": "76ers",
+   "record": {
+    "season": 2024,
+    "standing": "7th in Eastern Conference",
+    "summary": "47-35"
+   },
+   "shortDisplayName": "76ers",
+   "uid": "s:40~l:46~t:20"
+  },
+  {
+   "abbreviation": "PHX",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phx.png",
+   "displayName": "Phoenix Suns",
+   "id": "21",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/phx/phoenix-suns",
+   "location": "Phoenix",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phx.png",
+   "name": "Suns",
+   "record": {
+    "season": 2024,
+    "standing": "7th in Western Conference",
+    "summary": "49-33"
+   },
+   "shortDisplayName": "Suns",
+   "uid": "s:40~l:46~t:21"
+  },
+  {
+   "abbreviation": "POR",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/por.png",
+   "displayName": "Portland Trail Blazers",
+   "id": "22",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/por/portland-trail-blazers",
+   "location": "Portland",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/por.png",
+   "name": "Trail Blazers",
+   "record": {
+    "season": 2024,
+    "standing": "15th in Western Conference",
+    "summary": "21-61"
+   },
+   "shortDisplayName": "Trail Blazers",
+   "uid": "s:40~l:46~t:22"
+  },
+  {
+   "abbreviation": "SA",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/sa.png",
+   "displayName": "San Antonio Spurs",
+   "id": "24",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/sa/san-antonio-spurs",
+   "location": "San Antonio",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/sa.png",
+   "name": "Spurs",
+   "record": {
+    "season": 2024,
+    "standing": "14th in Western Conference",
+    "summary": "22-60"
+   },
+   "shortDisplayName": "Spurs",
+   "uid": "s:40~l:46~t:24"
+  },
+  {
+   "abbreviation": "SAC",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/sac.png",
+   "displayName": "Sacramento Kings",
+   "id": "23",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/sac/sacramento-kings",
+   "location": "Sacramento",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/sac.png",
+   "name": "Kings",
+   "record": {
+    "season": 2024,
+    "standing": "10th in Western Conference",
+    "summary": "46-36"
+   },
+   "shortDisplayName": "Kings",
+   "uid": "s:40~l:46~t:23"
+  },
+  {
+   "abbreviation": "TOR",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/tor.png",
+   "displayName": "Toronto Raptors",
+   "id": "28",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/tor/toronto-raptors",
+   "location": "Toronto",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/tor.png",
+   "name": "Raptors",
+   "record": {
+    "season": 2024,
+    "standing": "12th in Eastern Conference",
+    "summary": "25-57"
+   },
+   "shortDisplayName": "Raptors",
+   "uid": "s:40~l:46~t:28"
+  },
+  {
+   "abbreviation": "UTAH",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/utah.png",
+   "displayName": "Utah Jazz",
+   "id": "26",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/utah/utah-jazz",
+   "location": "Utah",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/utah.png",
+   "name": "Jazz",
+   "record": {
+    "season": 2024,
+    "standing": "12th in Western Conference",
+    "summary": "31-51"
+   },
+   "shortDisplayName": "Jazz",
+   "uid": "s:40~l:46~t:26"
+  },
+  {
+   "abbreviation": "WSH",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/wsh.png",
+   "displayName": "Washington Wizards",
+   "id": "27",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/wsh/washington-wizards",
+   "location": "Washington",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/wsh.png",
+   "name": "Wizards",
+   "record": {
+    "season": 2024,
+    "standing": "14th in Eastern Conference",
+    "summary": "15-67"
+   },
+   "shortDisplayName": "Wizards",
+   "uid": "s:40~l:46~t:27"
+  }
+ ],
+ "uid": "s:40~l:46~e:draft~y:2024",
+ "year": 2024
+}

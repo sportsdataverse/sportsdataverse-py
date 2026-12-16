@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Schedule"
 sidebar_label: "Schedule"
-sidebar_position: 9
+sidebar_position: 10
 description: "CFB dataset loaders — Schedule — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

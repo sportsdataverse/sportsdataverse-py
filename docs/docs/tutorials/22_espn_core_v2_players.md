@@ -24,7 +24,7 @@ In this tutorial you will look an athlete up, read their career stats and event 
 | [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) | Career totals by stat category, one row per stat |
 | [`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) | The games of a season, and whether the athlete played, one row per game |
 | [`espn_nba_player_injuries`](../nba/reference/core/player.md#espn_nba_player_injuries) | The injury reports ESPN lists for the athlete under one `season` |
-| [`espn_nba_injuries`](../nba/reference/site.md#espn_nba_injuries) | The league's whole injuries feed (Site v2), every team |
+| [`espn_nba_injuries`](../nba/reference/site/other.md#espn_nba_injuries) | The league's whole injuries feed (Site v2), every team |
 
 Swap `nba` for another league prefix: `espn_nfl_player_core`, `espn_nhl_player_injuries`, and so on.
 
