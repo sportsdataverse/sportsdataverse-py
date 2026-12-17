@@ -254,10 +254,13 @@ def sb_attempts_from_statsapi(feeds: Iterable[tuple[int, Mapping[str, Any]]], pi
         | catcher_throw | Boolean | Whether the attempt counts toward the catcher's throwing value |
 
     Example:
-        Throwing value for a set of stored games::
+        Throwing value for one game::
 
             from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_throwing
+            from sportsdataverse.mlb import mlb_pbp_live, mlb_statcast_search
             from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_statsapi
+            feeds = {746856: mlb_pbp_live(746856)}
+            pitches = mlb_statcast_search(start_dt="2024-07-06", end_dt="2024-07-06")
             attempts = sb_attempts_from_statsapi(feeds.items(), pitches)
             throwing = mlb_catcher_throwing(attempts.filter("catcher_throw"))
     """

@@ -100983,7 +100983,7 @@ sb_attempts_from_statsapi:
   catcher_id: "MLBAM id of the catcher on the pitch (Savant `fielder_2`)."
   base: "Base attempted: `2B`, `3B` or `HOME`."
   outcome: "`success` or `caught`."
-  game_pk: "MLB game id."
+  game_pk: "MLB game identifier, as given with the feed; the join key to Savant's pitches and the other MLB releases."
   at_bat_number: "Plate appearance number within the game, starting at 1."
   pitch_number: "Pitch of the plate appearance the attempt happened on."
   pitcher_id: "MLBAM id of the pitcher."

@@ -23,6 +23,12 @@ so ``blocking_runs``/``throwing_runs`` use the documented
 rather than :func:`sportsdataverse.mlb.mlb_run_values.event_run_value` on
 these bundled rows.
 
+**Throwing, against Savant:** on the ``catcher_throw`` attempts of
+:func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi` the season
+values correlate with Savant's at 0.86 to 0.93 in every season 2016-2026, and year
+to year at 0.29, against 0.38 for Savant's own
+(``tools/models/mlb_fielding/score_catcher_throwing.py``).
+
 See Also:
     * `baseballr`_ -- R sibling package for MLB sabermetrics.
     * Baseball Savant catcher blocking / catcher throwing leaderboards --
@@ -188,12 +194,6 @@ def mlb_catcher_throwing(
     the catcher's own binned pop time, which canceled exactly the signal
     Savant measures** (it correlated ~0 / slightly negative with the
     leaderboard -- the fixed model correlates positively).
-
-    On the ``catcher_throw`` attempts of
-    :func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi` the
-    season values correlate with Savant's at 0.86 to 0.93 in every season 2016-2026
-    and year to year at 0.29, against 0.38 for Savant's own
-    (``tools/models/mlb_fielding/score_catcher_throwing.py``).
 
     Run value uses the documented :data:`RUN_VALUES` fallback constants (see
     :mod:`sportsdataverse.mlb.mlb_stolen_base` for why a real-capture

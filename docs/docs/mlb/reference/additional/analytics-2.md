@@ -158,7 +158,7 @@ one row per attempt, in feed order. | Column | Type | Description | |---|---|---
 | `catcher_id` | String | MLBAM id of the catcher on the pitch (Savant `fielder_2`). |
 | `base` | String | Base attempted: `2B`, `3B` or `HOME`. |
 | `outcome` | String | `success` or `caught`. |
-| `game_pk` | Int64 | MLB game id. |
+| `game_pk` | Int64 | MLB game identifier, as given with the feed; the join key to Savant's pitches and the other MLB releases. |
 | `at_bat_number` | Int64 | Plate appearance number within the game, starting at 1. |
 | `pitch_number` | Int64 | Pitch of the plate appearance the attempt happened on. |
 | `pitcher_id` | String | MLBAM id of the pitcher. |
@@ -168,7 +168,10 @@ one row per attempt, in feed order. | Column | Type | Description | |---|---|---
 
 ```python
 from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_throwing
+from sportsdataverse.mlb import mlb_pbp_live, mlb_statcast_search
 from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_statsapi
+feeds = {746856: mlb_pbp_live(746856)}
+pitches = mlb_statcast_search(start_dt="2024-07-06", end_dt="2024-07-06")
 attempts = sb_attempts_from_statsapi(feeds.items(), pitches)
 throwing = mlb_catcher_throwing(attempts.filter("catcher_throw"))
 ```
