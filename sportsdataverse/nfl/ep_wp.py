@@ -2771,7 +2771,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     if "td_play" in df.columns:
         is_score = is_score | (pl.col("td_play") == True)  # noqa: E712
     if "pos_score_diff_start" in df.columns:
-        # The board must move for the scorer between the two rows. On about 430 scores, most of them field goals of
+        # The board must move for the scorer between the two rows. On 363 scores of 2002-2026, most of them field goals of
         # 2005-2013, ESPN booked the points earlier or not at all, and the kickoff's board made a good kick a loss
         # (2510310233804). Only a safety or the other team's return lowers the play's own team.
         margin = pl.col("pos_score_diff_start")
