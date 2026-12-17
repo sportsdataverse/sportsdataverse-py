@@ -329,13 +329,11 @@ def mbb_transfer_impact(
     (``tools/models/cbb_transfer_impact/evaluate.py``; 95% t intervals on the season means; the moves are
     those of the whole target season, more than a preseason forecast would know):
 
-    ================== ======= ========= ============== ===== ==============================
-    Targets            Seasons No change Mean reversion Model Model minus mean reversion
-    ================== ======= ========= ============== ===== ==============================
-    Men 2012-2026      15      6.23      6.02           5.86  -0.16 [-0.26, -0.05]
-    Men 2022-2026      5       6.48      6.31           5.98  -0.33 [-0.62, -0.04]
-    Women 2021-2026    6       7.59      7.54           7.29  -0.26 [-0.45, -0.06]
-    ================== ======= ========= ============== ===== ==============================
+    | Targets | Seasons | No change | Mean reversion | Model | Model minus mean reversion |
+    |---|---|---|---|---|---|
+    | Men 2012-2026 | 15 | 6.23 | 6.02 | 5.86 | -0.16 [-0.26, -0.05] |
+    | Men 2022-2026 | 5 | 6.48 | 6.31 | 5.98 | -0.33 [-0.62, -0.04] |
+    | Women 2021-2026 | 6 | 7.59 | 7.54 | 7.29 | -0.26 [-0.45, -0.06] |
 
     Only the 15-season row is firm. The other two rest on five and six seasons, and an exact sign-flip
     test over those seasons gives p = 0.06 for each. How many transfers came in adds nothing once
