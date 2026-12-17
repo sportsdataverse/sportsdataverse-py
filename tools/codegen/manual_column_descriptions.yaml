@@ -100987,7 +100987,7 @@ sb_attempts_from_statsapi:
   at_bat_number: "Plate appearance number within the game, starting at 1."
   pitch_number: "Pitch of the plate appearance the attempt happened on."
   pitcher_id: "MLBAM id of the pitcher."
-  catcher_throw: "True when the attempt counts toward the catcher's throwing value: a steal of second with nobody on third, successful or caught with the catcher credited."
+  catcher_throw: "True when the attempt counts toward the catcher's throwing value: the lead runner's steal of second or third with nobody on third, successful or caught with the catcher credited."
 sb_success_surface:
   base: Base the runner attempted to steal, carried through from the attempts input.
   n: Number of stolen-base attempts observed in this sprint-speed, pop-time and base bin.

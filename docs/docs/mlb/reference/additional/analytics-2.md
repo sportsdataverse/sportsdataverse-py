@@ -129,27 +129,27 @@ sb_attempts = sb_attempts_from_pitches(pitches)
 Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds.
 
 StatsAPI records each attempt as a runner event but does not name the catcher, so
-the catcher, the date and the bases come from the Savant pitch the attempt happened
-on: the last pitch before the steal's own entry, or the pitch itself when the attempt
-ended the plate appearance. An attempt whose pitch is missing takes the catcher of the
-plate appearance's last pitch.
+the catcher, the pitcher, the date and the bases come from the Savant pitch the attempt
+happened on. An attempt that went on no pitch (a pickoff throw) has a null
+`pitch_number` and the catcher of the plate appearance's last pitch.
 
-`catcher_throw` marks the attempts a catcher is judged on: a steal of second, with
-nobody on third, that either succeeded or was caught with the catcher credited. With a
-runner on third the catcher often holds the ball, and Savant leaves those out of its
-throwing leaderboard. An attempt with no pitch to read the catcher from is not marked. Over 2016-2022 these attempts match that board's `sb_attempts`
-per catcher at r 0.965 to 0.986.
+`catcher_throw` marks the attempts a catcher is judged on, as Savant's throwing
+leaderboard counts them: the lead runner's steal of second or third on a pitch, with
+nobody on third, that either succeeded or was caught with the catcher credited. The
+trailing runner of a double steal is not marked, nor is a steal behind a runner on
+third, where the catcher often holds the ball. Over 2016-2022 the marked attempts match
+that board's `sb_attempts` per catcher at r 0.995 to 0.999.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `feeds` | `Iterable[tuple[int, Mapping[str, Any]]]` |  | `(game_pk, feed)` pairs, such as `{game_pk: feed}.items()`. A feed is a StatsAPI live feed (`liveData.plays.allPlays`) or play-by-play payload (`allPlays`). Games with no row in `pitches` are skipped. |
-| `pitches` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` frame with `game_pk`, `at_bat_number`, `pitch_number`, `fielder_2`, `on_3b` and `game_date`. Filter it to the game types wanted: the attempts follow it. |
+| `pitches` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` frame with `game_pk`, `at_bat_number`, `pitch_number`, `fielder_2`, `pitcher`, `on_3b` and `game_date`. Filter it to the game types wanted: the attempts follow it. |
 
 **Returns**
 
-one row per attempt, in feed order. | Column | Type | Description | |---|---|---| | game_date | Date | Game date | | runner_id | Utf8 | Attempting runner's MLBAM id | | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | base | Utf8 | `2B` \| `3B` \| `HOME` | | outcome | Utf8 | `success` \| `caught` | | game_pk | Int64 | MLB game id | | at_bat_number | Int64 | Plate appearance number in the game, from 1 | | pitch_number | Int64 | Pitch of the plate appearance the attempt happened on | | pitcher_id | Utf8 | Pitcher MLBAM id | | catcher_throw | Boolean | Whether the attempt counts toward the catcher's throwing value |
+one row per attempt, in feed order. | Column | Type | Description | |---|---|---| | game_date | Date | Game date | | runner_id | Utf8 | Attempting runner's MLBAM id | | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | base | Utf8 | `2B` \| `3B` \| `HOME` | | outcome | Utf8 | `success` \| `caught` | | game_pk | Int64 | MLB game id | | at_bat_number | Int64 | Plate appearance number in the game, from 1 | | pitch_number | Int64 | Pitch of the plate appearance the attempt happened on; null when it went on none | | pitcher_id | Utf8 | Pitcher MLBAM id | | catcher_throw | Boolean | Whether the attempt counts toward the catcher's throwing value |
 
 | col_name | type | description |
 |---|---|---|
@@ -162,7 +162,7 @@ one row per attempt, in feed order. | Column | Type | Description | |---|---|---
 | `at_bat_number` | Int64 | Plate appearance number within the game, starting at 1. |
 | `pitch_number` | Int64 | Pitch of the plate appearance the attempt happened on. |
 | `pitcher_id` | String | MLBAM id of the pitcher. |
-| `catcher_throw` | Boolean | True when the attempt counts toward the catcher's throwing value: a steal of second with nobody on third, successful or caught with the catcher credited. |
+| `catcher_throw` | Boolean | True when the attempt counts toward the catcher's throwing value: the lead runner's steal of second or third with nobody on third, successful or caught with the catcher credited. |
 
 **Example**
 

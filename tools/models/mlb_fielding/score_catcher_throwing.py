@@ -8,7 +8,9 @@ input (2026-12-16) and is not to be moved:
 * year-over-year r of ``throwing_runs`` over Savant's own catcher-season pairs: at least 0.25;
 * SD of ``throwing_runs`` over Savant's: 0.60 to 1.25 (2020 exempt).
 
-Regular season, every catcher on Savant's board.
+Regular season, every catcher on Savant's board; one this model has no attempt for counts
+as 0. All four must pass over all of 2016-2026 (457 catcher-season pairs), or the exit code
+is 1. A run on fewer seasons prints the numbers and gives no verdict.
 
 Usage::
 
@@ -16,30 +18,46 @@ Usage::
         --feeds <baseballr-mlb-raw>/mlb/raw/statsapi \\
         --pitches <baseballr-data>/mlb/statcast_raw \\
         --boards <baseballr-data>/mlb/savant_leaderboards/catcher_throwing \\
-        --cache <dir for the extracted attempts> --seasons 2016 2017
+        --cache <dir for the extracted attempts>
 """
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
+import math
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import polars as pl
 
+from sportsdataverse.mlb import mlb_stolen_base
 from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_throwing
 from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_statsapi
 
+SEASONS = tuple(range(2016, 2027))
 SHORT_SEASON = 2020
-PITCH_COLUMNS = ["game_pk", "at_bat_number", "pitch_number", "fielder_2", "on_3b", "game_date", "game_type"]
+SAVANT_PAIRS = 457
+MIN_YEAR_OVER_YEAR = 0.25
+PITCH_COLUMNS = [
+    "game_pk",
+    "at_bat_number",
+    "pitch_number",
+    "pitcher",
+    "fielder_2",
+    "on_3b",
+    "game_date",
+    "game_type",
+]
 
 
 def season_attempts(season: int, feeds: Path, pitches: Path, cache: Path) -> pl.DataFrame:
-    """Every regular-season attempt, extracted once and kept in ``cache``."""
-    out = cache / f"attempts_{season}.parquet"
+    """Every regular-season attempt, extracted once per version of the extractor."""
+    version = hashlib.sha256(Path(mlb_stolen_base.__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:10]
+    out = cache / f"attempts_{season}_{version}.parquet"
     if not out.exists():
         files = sorted((pitches / str(season)).glob("*.parquet"))
         months = [pl.read_parquet(f, columns=PITCH_COLUMNS) for f in files]
@@ -65,8 +83,7 @@ def season_table(season: int, attempts: pl.DataFrame, board: Path) -> pl.DataFra
     mine = mlb_catcher_throwing(attempts.filter("catcher_throw")).select("catcher_id", "attempts", "throwing_runs")
     assert savant.schema["catcher_id"] == mine.schema["catcher_id"], "catcher_id dtype mismatch"
     assert savant["catcher_id"].is_unique().all() and savant.height >= 55, f"{season}: short or repeated board"
-    joined = savant.join(mine, on="catcher_id", how="left")
-    assert joined["attempts"].null_count() <= 1, f"{season}: catchers on the board with no attempt here"
+    joined = savant.join(mine, on="catcher_id", how="left").with_columns(pl.col("attempts").is_null().alias("absent"))
     return joined.with_columns(pl.col("attempts", "throwing_runs").fill_null(0))
 
 
@@ -76,6 +93,7 @@ def score(table: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, float]]:
         table.group_by("season")
         .agg(
             pl.len().alias("catchers"),
+            pl.col("absent").sum(),
             pl.corr("attempts", "sb_attempts").alias("attempts_r"),
             (pl.col("attempts").sum() / pl.col("sb_attempts").sum()).alias("attempts_total"),
             pl.corr("throwing_runs", "catcher_stealing_runs").alias("runs_r"),
@@ -84,7 +102,9 @@ def score(table: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, float]]:
         .sort("season")
         .with_columns(
             (
-                (pl.col("attempts_r") >= 0.95)
+                # NaN, the r of a constant column, compares as larger than any number
+                pl.all_horizontal(pl.col("attempts_r", "attempts_total", "runs_r", "sd_ratio").is_finite())
+                & (pl.col("attempts_r") >= 0.95)
                 & pl.col("attempts_total").is_between(0.90, 1.10)
                 & (pl.col("runs_r") >= pl.when(pl.col("season") == SHORT_SEASON).then(0.60).otherwise(0.70))
                 & (pl.col("sd_ratio").is_between(0.60, 1.25) | (pl.col("season") == SHORT_SEASON))
@@ -101,21 +121,39 @@ def score(table: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, float]]:
     return seasons, yoy
 
 
-def main() -> None:
+def verdict(seasons: pl.DataFrame, yoy: dict[str, float]) -> bool:
+    """Whether every season and the year-over-year check pass. Needs all of :data:`SEASONS`."""
+    assert seasons["season"].to_list() == list(SEASONS), "the pass mark covers every season 2016-2026"
+    assert yoy["pairs"] == SAVANT_PAIRS, f"{yoy['pairs']:.0f} pairs, the pass mark was set on {SAVANT_PAIRS}"
+    steady = math.isfinite(yoy["model"]) and yoy["model"] >= MIN_YEAR_OVER_YEAR
+    return bool(seasons["passes"].fill_null(False).all()) and steady
+
+
+def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     for name in ("feeds", "pitches", "boards", "cache"):
         ap.add_argument(f"--{name}", type=Path, required=True)
-    ap.add_argument("--seasons", type=int, nargs="+", required=True)
+    ap.add_argument("--seasons", type=int, nargs="+", default=list(SEASONS))
     args = ap.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     table = pl.concat(
-        season_table(s, season_attempts(s, args.feeds, args.pitches, args.cache), args.boards) for s in args.seasons
+        season_table(s, season_attempts(s, args.feeds, args.pitches, args.cache), args.boards)
+        for s in sorted(args.seasons)
     )
     seasons, yoy = score(table)
-    with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=3, ascii_tables=True):
+    with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=3, ascii_tables=True, tbl_width_chars=160):
         print(seasons)
+    if yoy["pairs"] < 2:
+        print("year over year: no pairs")
+        return 0
     print(f"year over year: model {yoy['model']:.3f}, Savant {yoy['savant']:.3f}, {yoy['pairs']:.0f} pairs")
+    if set(args.seasons) != set(SEASONS):
+        print("no verdict: the pass mark covers every season 2016-2026")
+        return 0
+    passed = verdict(seasons, yoy)
+    print("PASS" if passed else "MISS")
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
