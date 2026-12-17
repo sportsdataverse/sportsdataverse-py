@@ -82,38 +82,26 @@ DESCS: dict[str, str] = {
     "EPA_penalty": "Total EPA attributed to penalties.",
     # --- first downs created ------------------------------------------------
     "first_downs": (
-        "First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts "
-        "once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. Not the "
-        "`first_downs` of the usage tables, which leaves out touchdowns."
+        "First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood."
     ),
     "first_downs_created": (
-        "Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; "
-        "`first_downs` is the box-score count."
+        "Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap."
     ),
-    "first_downs_created_rate": (
-        "Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns "
-        "except in 2004."
-    ),
+    "first_downs_created_rate": ("Share of the team's scrimmage plays counted in `first_downs_created`."),
     "passing_first_downs": (
         "Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go."
     ),
     "passing_first_downs_created": (
-        "Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see "
-        "`passing_first_downs`."
+        "Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards."
     ),
-    "passing_first_downs_created_rate": (
-        "Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns except in 2004."
-    ),
+    "passing_first_downs_created_rate": ("Share of pass plays counted in `passing_first_downs_created`."),
     "rushing_first_downs": (
         "Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go."
     ),
     "rushing_first_downs_created": (
-        "Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see "
-        "`rushing_first_downs`."
+        "Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards."
     ),
-    "rushing_first_downs_created_rate": (
-        "Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns except in 2004."
-    ),
+    "rushing_first_downs_created_rate": ("Share of rush plays counted in `rushing_first_downs_created`."),
     "penalty_first_downs": "Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.",
     "penalty_first_downs_created": (
         "Accepted penalties that awarded the team a first down. The same play can also count in "

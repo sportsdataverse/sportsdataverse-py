@@ -29,7 +29,7 @@ One row per (offense, position group) per game: the position_group_usage section
 | `opportunities` | Int64 | Rushes plus targets in this game -- the denominator of the per-opportunity rates (at least 1 on every row). |
 | `rush_yards` | Float64 | Yards on the group's rushes in this game (yds_rushed, falling back to the play's statYardage); can be negative. |
 | `receiving_yards` | Float64 | Yards on the group's receptions in this game (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | The group's rushes and targets in this game that created a first down (first_down_created). |
+| `first_downs` | Int64 | The group's rushes and targets in this game that created a first down (first_down_created); a touchdown is one only past the line to gain. |
 | `touchdowns` | Int64 | The group's rushes and targets in this game that scored an offensive touchdown (a defensive return score is excluded). |
 | `fd_or_td` | Int64 | The group's rushes and targets in this game that produced a first down or an offensive touchdown, each play counted once. |
 | `explosive_plays` | Int64 | The group's rushes and targets in this game flagged EPA_explosive on the play-by-play. |
@@ -336,7 +336,7 @@ One row per offense per game: the team_usage section, built per game by cfbfastR
 | `rushes` | Int64 | Of those plays, the rushes (rush flag). |
 | `targets` | Int64 | Of those plays, the pass targets (target flag), whether or not a receiver was named. |
 | `completions` | Int64 | Of those plays, the completed passes (completion flag). |
-| `first_downs` | Int64 | Of those plays, the ones that created a first down (first_down_created). |
+| `first_downs` | Int64 | Of those plays, the ones that created a first down (first_down_created); a touchdown is one only past the line to gain. |
 | `touchdowns` | Int64 | Offensive touchdowns scored on those plays (a defensive return score is excluded). |
 | `explosive_plays` | Int64 | Of those plays, the ones flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Of those plays, the ones flagged EPA_success on the play-by-play. |

@@ -11898,8 +11898,8 @@ class CFBPlayProcess(object):
             pass and receiver lines carry ``AirYds`` / ``aDOT`` / ``CompAirYds``
             / ``YAC`` / ``AirYdsPct``, null when ESPN's text has no catch spot),
             ``"team"`` (per-team; ``first_downs`` and its ``passing_`` / ``rushing_`` / ``penalty_`` parts count
-            touchdowns unless goal-to-go; ``first_downs_created``, its parts and the usage sections' ``first_downs``
-            count none (2004 aside): the next play must be 1st down), ``"situational"`` (per-team), ``"defensive"`` and
+            touchdowns unless goal-to-go, over every play; ``first_downs_created`` and the usage sections'
+            ``first_downs`` count the same plays on scrimmage plays only), ``"situational"`` (per-team), ``"defensive"`` and
             ``"defensive_players"`` (team- and player-level havoc),
             ``"specialists"`` (kicking / punting / return players),
             ``"turnover"``, ``"drives"``, and the ESPN-sourced ``"espn_team"`` /

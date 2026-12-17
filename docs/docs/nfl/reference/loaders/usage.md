@@ -32,7 +32,7 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `opportunities` | Int64 | Rushes plus targets -- the denominator of the per-opportunity rates. |
 | `rush_yards` | Float64 | Yards gained on the player's rushes (yds_rushed, falling back to the play's statYardage). |
 | `receiving_yards` | Float64 | Yards gained on the player's receptions (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | Rushes and targets of the player that created a first down (first_down_created). |
+| `first_downs` | Int64 | Rushes and targets of the player that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Rushes and targets of the player that scored an offensive touchdown. |
 | `fd_or_td` | Int64 | Rushes and targets of the player that produced a first down or an offensive touchdown (a play counts once even when both flags are set). |
 | `explosive_plays` | Int64 | Rushes and targets of the player flagged EPA_explosive on the play-by-play. |
@@ -96,7 +96,7 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `opportunities` | Int64 | Rushes plus targets -- the denominator of the per-opportunity rates. |
 | `rush_yards` | Float64 | Yards gained on the position group's rushes (yds_rushed, falling back to the play's statYardage). |
 | `receiving_yards` | Float64 | Yards gained on the position group's receptions (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | Rushes and targets of the position group that created a first down (first_down_created). |
+| `first_downs` | Int64 | Rushes and targets of the position group that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Rushes and targets of the position group that scored an offensive touchdown. |
 | `fd_or_td` | Int64 | Rushes and targets of the position group that produced a first down or an offensive touchdown (a play counts once even when both flags are set). |
 | `explosive_plays` | Int64 | Rushes and targets of the position group flagged EPA_explosive on the play-by-play. |
@@ -216,7 +216,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `rushes` | Int64 | Rushing plays among the standing scrimmage plays. |
 | `targets` | Int64 | Pass plays with a targeted receiver (the target flag). |
 | `completions` | Int64 | Completed passes among the standing scrimmage plays. |
-| `first_downs` | Int64 | Scrimmage plays that created a first down (first_down_created). |
+| `first_downs` | Int64 | Scrimmage plays that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Scrimmage plays that scored an offensive touchdown. |
 | `explosive_plays` | Int64 | Scrimmage plays flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Scrimmage plays flagged EPA_success (positive EPA) on the play-by-play. |

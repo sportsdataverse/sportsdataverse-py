@@ -225,7 +225,7 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `opportunities` | Int64 | Rushes plus targets; the denominator of the per-opportunity rates. |
 | `rush_yards` | Float64 | Yards gained on the player's rushes (yds_rushed, falling back to the play's statYardage). |
 | `receiving_yards` | Float64 | Yards gained on the player's receptions (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | Rushes and targets of the player that created a first down (first_down_created). |
+| `first_downs` | Int64 | Rushes and targets of the player that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Rushes and targets of the player that scored an offensive touchdown (defensive return scores excluded). |
 | `fd_or_td` | Int64 | Rushes and targets of the player that produced a first down or an offensive touchdown, a play counting once when both apply. |
 | `explosive_plays` | Int64 | Rushes and targets of the player flagged EPA_explosive (a pass with EPA of 2.4 or more, a rush with 1.8 or more). |
@@ -327,7 +327,7 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `opportunities` | Int64 | Rushes plus targets; the denominator of the per-opportunity rates. |
 | `rush_yards` | Float64 | Yards gained on the position group's rushes (yds_rushed, falling back to the play's statYardage). |
 | `receiving_yards` | Float64 | Yards gained on the position group's receptions (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | Rushes and targets of the position group that created a first down (first_down_created). |
+| `first_downs` | Int64 | Rushes and targets of the position group that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Rushes and targets of the position group that scored an offensive touchdown (defensive return scores excluded). |
 | `fd_or_td` | Int64 | Rushes and targets of the position group that produced a first down or an offensive touchdown, a play counting once when both apply. |
 | `explosive_plays` | Int64 | Rushes and targets of the position group flagged EPA_explosive (a pass with EPA of 2.4 or more, a rush with 1.8 or more). |

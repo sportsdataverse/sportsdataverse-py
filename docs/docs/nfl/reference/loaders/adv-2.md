@@ -254,7 +254,7 @@ One row per (game, offense): the team_usage section of sdv-py's football.usage_b
 | `rushes` | Int64 | Rush plays among the standing scrimmage plays. |
 | `targets` | Int64 | Pass plays with a targeted receiver (the target flag), named or not. |
 | `completions` | Int64 | Completed passes among the standing scrimmage plays. |
-| `first_downs` | Int64 | Standing scrimmage plays that created a first down (first_down_created). |
+| `first_downs` | Int64 | Standing scrimmage plays that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Standing scrimmage plays that scored an offensive touchdown (defensive return scores excluded). |
 | `explosive_plays` | Int64 | Plays flagged EPA_explosive: a pass with EPA of 2.4 or more, a rush with 1.8 or more. |
 | `successful_plays` | Int64 | Plays with positive EPA (EPA_success). |

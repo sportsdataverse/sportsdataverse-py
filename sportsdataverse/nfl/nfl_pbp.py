@@ -7947,6 +7947,15 @@ class NFLPlayProcess(object):
         and the EPA totals; a try or kickoff wiped out is run again, so its
         EPA is 0.
 
+        The team's ``first_downs`` and its ``passing_`` / ``rushing_`` /
+        ``penalty_`` parts count as ESPN's NFL box does: every rushing or
+        passing touchdown is a first down, goal to go included (ESPN's college
+        box leaves those out, and so does the college processor), and a play
+        that gained the line and also drew a penalty first down counts in both
+        parts. They equal ESPN's total in 66-80% of team-games of 2005-2024 and
+        about 90% since. ESPN's 2002-2004 text doesn't say which fouls gave a
+        first down, so those are inferred from the next snap (56-64%).
+
         Args:
             play_df (pl.DataFrame): The plays frame produced after the full
                 feature-engineering chain (downs, play-type flags, EPA,
