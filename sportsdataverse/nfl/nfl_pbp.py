@@ -602,7 +602,7 @@ def _nfl_run_again_ep() -> pl.Expr:
     again = kickoff | ~down | told
     kicker = ~down & (pl.col("start.yardsToEndzone") >= 50)
     value = pl.when(kickoff).then(pl.col("EP_start_touchback")).when(kicker).then(-0.92).otherwise(0.92)
-    return pl.when(pl.col("penalty_no_play") & (pl.col("type.text") == "Penalty") & again).then(value)
+    return pl.when(pl.col("penalty_no_play") & again).then(value)
 
 
 def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
@@ -7594,7 +7594,8 @@ class NFLPlayProcess(object):
         # kick was not already expected to bring, the 92% a miss gives back. The frame is
         # the scorer's whether the row kept it or ESPN flipped it (_end_team_score_diff).
         _t = pl.col("type.text")
-        _stop = _t.is_in(clock_stoppage_vec)
+        play_df = play_df.with_columns(_run_again_ep=_nfl_run_again_ep())
+        _stop = _t.is_in(clock_stoppage_vec) | pl.col("_run_again_ep").is_not_null()  # read past a wiped-out try too
 
         def _nxt(col: pl.Expr) -> pl.Expr:
             return pl.when(_stop).then(None).otherwise(col).backward_fill().shift(-1)
@@ -7692,7 +7693,7 @@ class NFLPlayProcess(object):
             pl.Series("wp_touchback", WP_start_touchback, dtype=pl.Float32),
             pl.Series("wp_after", WP_end, dtype=pl.Float32),
         )
-        play_df = calculate_wpa(play_df).drop("wp", "def_wp", "home_wp", "away_wp")
+        play_df = calculate_wpa(play_df).drop("wp", "def_wp", "home_wp", "away_wp", "_run_again_ep")
         return play_df
 
     def __add_description_features(self, play_df):

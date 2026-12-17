@@ -2696,16 +2696,15 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         .otherwise(None)
     )
 
+    # A clock stoppage has no state of its own, nor has a try or kickoff a penalty wiped out (NFLPlayProcess's
+    # _run_again_ep): it is run again, so it carries the board across and the plays around it read past it.
+    _stoppage = pl.col("type.text").is_in(clock_stoppage_vec)
+    if "_run_again_ep" in df.columns:
+        _stoppage = _stoppage | pl.col("_run_again_ep").is_not_null()
+
     def _last_play(col: str) -> pl.Expr:
-        # ``col`` on the last row before this one that is not a clock stoppage
-        return (
-            pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
-            .then(None)
-            .otherwise(pl.col(col))
-            .forward_fill()
-            .shift(1)
-            .over("game_id")
-        )
+        # ``col`` on the last row before this one that is not a stoppage
+        return pl.when(_stoppage).then(None).otherwise(pl.col(col)).forward_fill().shift(1).over("game_id")
 
     # The touchdown before a try row is the last play before it that is not a clock
     # stoppage. Its (model) wp_after is its end state scored for its END team: the try
@@ -2723,18 +2722,14 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         | _td_row.fill_null(False)
         | _last_play("type.text").str.contains("(?i)touchdown").fill_null(False)
     )
-    # The row takes it when it is a try of the touchdown's end team, or a clock stoppage
-    # just before one. ESPN credits a stoppage to either team (the scorer's timeout after a
+    # The row takes it when it is a try of the touchdown's end team, or a stoppage
+    # before one. ESPN credits a stoppage to either team (the scorer's timeout after a
     # pick-six sits in the scorer's frame, not the frame of the touchdown row, which started
     # with the other team), so the value is restated for this row's own team.
     is_try = pl.col("type.text").is_in(_TRY_TYPES)
-    before_try = pl.col("type.text").is_in(clock_stoppage_vec) & pl.col("type.text").shift(-1).over("game_id").is_in(
-        _TRY_TYPES
-    )
+    before_try = _stoppage & _next_play(is_try, _stoppage)
     try_team = (
-        pl.when(is_try)
-        .then(pl.col("start.pos_team.id"))
-        .otherwise(pl.col("start.pos_team.id").shift(-1).over("game_id"))
+        pl.when(is_try).then(pl.col("start.pos_team.id")).otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))
     )
     td_wp_after = _last_play("wp_after")
 
@@ -2743,7 +2738,6 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # receiver's touchback view; a try that ends a half hands to the second-half kickoff.
     # The model's own end state scored ESPN's placeholder for the try's end.
     team = pl.col("start.pos_team.id")
-    _stoppage = pl.col("type.text").is_in(clock_stoppage_vec)
     # A penalty walked off on the kickoff spot after the try is dead-ball the same way: the
     # try hands to the kickoff through it, and the penalty row sits on that board. Every
     # penalty in a run before the kickoff counts (261022011 walks off two).
@@ -2827,7 +2821,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             # like every other wp_after branch: pos_score_diff_end is the END team's,
             # and ESPN flips end.team on ~5% of final incompletions (the loser's
             # last throw published home_wp_after 1.0 in 9 of 148 swept games).
-            wp_after=pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
+            wp_after=pl.when(_stoppage)
             .then(pl.col("wp_before"))
             .when(
                 (pl.col("status_type_completed") == True)
