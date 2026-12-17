@@ -2755,12 +2755,13 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         else pl.col("wp_before")
     )
     kick_team, kick_wb = _next_live(team), _next_live(_kick_wb_col)
-    try_to_kickoff = (
-        (is_try | _pen_before_kick)
-        & _next_live(pl.col("type.text").is_in(kickoff_vec))
-        & team.is_not_null()
-        & kick_team.is_not_null()
+    # So does every other play before a kickoff: a field goal, a touchdown whose row tells its try, a safety. The model
+    # scored those from ESPN's end state, the scorer on the ball at the 15 or the 65, and put a touchdown's WPA at 0.15
+    # where nflverse has 0.055. A score whose kickoff the feed lacks hands to the play it has, unless that is its try.
+    hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec)) | (
+        (pl.col("scoringPlay") == True) & ~_next_live(is_try)  # noqa: E712
     )
+    hands_over = hands_over.fill_null(False) & team.is_not_null() & kick_team.is_not_null()
     kick_board = pl.when(kick_team == team).then(kick_wb).otherwise(1 - kick_wb)
     # the next real play after a half-ending play; wp_before is read after the overlay below
     half_next_team, half_next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)
@@ -2845,7 +2846,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
                 .and_(_start_pos_score_diff_end < 0),
             )
             .then(0.0)
-            .when(try_to_kickoff)
+            .when(hands_over)
             .then(kick_board)
             # The play that ends a half hands over to the next real play, past any clock-stoppage
             # row (on the captures, only ever a Timeout: ESPN's end-of-period marker rows do not

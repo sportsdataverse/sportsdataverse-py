@@ -386,6 +386,41 @@ def test_change_of_possession_scoring_branches() -> None:
     assert out_score["wpa"].to_list()[0] == pytest.approx(0.30 - 0.50)
 
 
+_KICKOFF = {"type.text": "Kickoff", "wp_before": 0.9, "wp_touchback": 0.4, "start.pos_team.id": "A"}
+_TD = {"type.text": "Passing Touchdown", "scoringPlay": True, "wp_before": 0.5, "wp_after": 0.8}
+
+
+@pytest.mark.parametrize(
+    ("score", "between"),
+    [
+        (_TD, []),
+        ({**_TD, "type.text": "Field Goal Good"}, []),
+        (_TD, [{"type.text": "Timeout", "wp_before": 0.7}]),
+        ({**_TD, "type.text": "Safety", "start.pos_team.id": "A", "end.pos_team.id": "A"}, []),
+        ({**_TD, "type.text": "Interception Return Touchdown", "end.pos_team.id": "A"}, []),
+    ],
+)
+def test_a_score_ends_on_the_kickoffs_board(score, between) -> None:
+    """4008745011764, a touchdown: WPA 0.228 on ESPN's end state, the scorer still on the ball; 0.056 on the kickoff's."""
+    out = calculate_wpa(_frame("g", [score, *between, _KICKOFF, {"wp_before": 0.3}]))
+    assert out["home_wp_after"][0] == pytest.approx(0.6)  # the receiver's touchback 0.4
+
+
+def test_a_score_whose_kickoff_is_missing_hands_to_the_next_play() -> None:
+    out = calculate_wpa(_frame("g", [_TD, {"type.text": "Rush", "wp_before": 0.35, "start.pos_team.id": "A"}]))
+    assert out["wp_after"][0] == pytest.approx(0.65)
+    # a play that is no score keeps the model's end state
+    out = calculate_wpa(_frame("g", [{"wp_after": 0.8}, {"type.text": "Rush", "wp_before": 0.35}]))
+    assert out["wp_after"][0] == pytest.approx(0.8)
+
+
+def test_a_touchdown_with_its_own_try_row_keeps_its_end() -> None:
+    """__process_wpa scores that end from the try's odds; the try carries it to the kickoff."""
+    tried = {"type.text": "Extra Point Good", "scoringPlay": True, "wp_before": 0.2}
+    out = calculate_wpa(_frame("g", [{**_TD, "wp_after": 0.58}, tried, _KICKOFF]))
+    assert out["wp_after"][:2].to_list() == pytest.approx([0.58, 0.6]) and out["wp_before"][1] == pytest.approx(0.58)
+
+
 def test_missing_wp_columns_raises_keyerror() -> None:
     """Absent WP point estimates -> KeyError (mirrors calculate_epa contract)."""
     df = pl.DataFrame({"game_id": ["G1"], "type.text": ["Pass Reception"]})
