@@ -14,13 +14,14 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
-from sportsdataverse.football.box import _first_down_created
+from sportsdataverse.football.box import _first_down_by_yards, _first_down_created
 from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.nfl.nfl_pbp import _nfl_first_down_created
 
 PLAYS = json.loads((Path(__file__).parent / "fixtures" / "first_down_plays.json").read_text(encoding="utf-8"))
 BOOLS = ("pass", "rush", "td_play", "offense_score_play", "change_of_pos_team", "kickoff_play", "punt", "turnover_vec")
 BOOLS += ("downs_turnover", "scoring_play", "penalty_1st_conv", "penalty_declined", "penalty_offset")
-BOOLS += ("penalty_no_play", "penalty_negated_play")
+BOOLS += ("penalty_no_play", "penalty_negated_play", "penalty_flag")
 
 
 def _series(play: dict) -> pl.DataFrame:
@@ -34,14 +35,21 @@ def _series(play: dict) -> pl.DataFrame:
     )
     if play["league"] == "cfb":
         out = CFBPlayProcess(gameId=1)._CFBPlayProcess__add_series_data(frame)
-    else:
-        out = NFLPlayProcess(gameId=1)._NFLPlayProcess__add_series_data(frame)
-    return out.with_columns(first_down_created=_first_down_created(nfl=play["league"] == "nfl"))
+        return out.with_columns(first_down_created=_first_down_created())
+    out = NFLPlayProcess(gameId=1)._NFLPlayProcess__add_series_data(frame)
+    return out.with_columns(first_down_created=_nfl_first_down_created())
 
 
 @pytest.mark.parametrize("play", PLAYS, ids=lambda p: f"{p['league']}: {p['case']}")
 def test_a_play_counts_as_espn_counts_it(play):
     assert _series(play)["first_down_created"].to_list() == [play["want"]["first_down_created"]]
+
+
+@pytest.mark.parametrize("play", [p for p in PLAYS if "by_yards" in p["want"]], ids=lambda p: p["case"])
+def test_the_plays_own_yards_decide_where_a_foul_was_added(play):
+    """``statYardage`` holds the foul's yards too, so ``first_down_yards`` alone can't tell."""
+    frame = _series(play)
+    assert frame.select(_first_down_by_yards(nfl=True)).item() is play["want"]["by_yards"]
 
 
 def test_a_distance_of_0_leaves_the_series_rule_alone():
@@ -56,5 +64,5 @@ def test_the_leagues_differ_only_on_touchdowns():
     """The same goal-to-go touchdown is a first down in ESPN's NFL box and none in its college box."""
     play = next(p for p in PLAYS if p["case"] == "goal-to-go touchdown" and p["league"] == "cfb")
     frame = _series(play)
-    assert frame.select(_first_down_created(nfl=True)).item() is True
-    assert frame.select(_first_down_created()).item() is False
+    assert frame.select(_first_down_by_yards(nfl=True)).item() is True
+    assert frame.select(_first_down_by_yards()).item() is False

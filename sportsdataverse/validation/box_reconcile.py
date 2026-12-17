@@ -47,7 +47,7 @@ from typing import Any, Callable
 
 import polars as pl
 
-from sportsdataverse.football.box import _first_down_counts
+from sportsdataverse.football.box import _first_down_by_yards, _first_down_counts
 from sportsdataverse.validation.findings import Severity
 
 _SAMPLE_N = 5
@@ -190,9 +190,7 @@ def _first_downs() -> pl.Expr:
 
 def _nfl_first_downs() -> pl.Expr:
     """NFL ``first_downs``: every play with one, and once more where it came by yards and by penalty."""
-    score = _t("td_play") & _t("offense_score_play") & (_t("rush") | _t("pass"))
-    both = (_t("first_down_yards") | score) & _t("penalty_1st_conv")
-    return _t("first_down_created").sum() + both.sum()
+    return _t("first_down_created").sum() + (_first_down_by_yards(nfl=True) & _t("penalty_1st_conv")).sum()
 
 
 def _first_down_part(name: str, nfl: bool) -> Callable[[], pl.Expr]:
@@ -201,9 +199,10 @@ def _first_down_part(name: str, nfl: bool) -> Callable[[], pl.Expr]:
 
 def _first_down_checks(nfl: bool) -> tuple[_Check, ...]:
     """``_first_down_box`` (whole frame): the total restated here, the parts through the builder's own rule."""
-    league = (
-        ("first_down_created", "penalty_1st_conv", "td_play", "offense_score_play") if nfl else ("first_down_penalty",)
-    )
+    league: tuple[str, ...] = ("first_down_penalty",)
+    if nfl:
+        league = ("first_down_created", "penalty_1st_conv", "td_play", "offense_score_play", "penalty_flag")
+        league += ("penalty_no_play", "start.distance", "yds_receiving", "yds_rushed")
     needs = ("first_down_yards", "pass", "rush", "text", *league)
     total = _nfl_first_downs if nfl else _first_downs
     return (

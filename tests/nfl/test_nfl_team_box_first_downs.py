@@ -43,7 +43,7 @@ def _game(game_id: int) -> tuple[pl.DataFrame, dict, dict[int, dict], dict[int, 
     ("game_id", "team"),
     [
         (401873055, 18),  # 2026, one play gained the line and drew a penalty first down
-        (401873055, 29),
+        (401671712, 16),  # 2024, a foul's yards on a play short of the line
         (321230025, 25),  # 2012
         (271216005, 2),  # 2007
         (221013007, 15),  # 2002, its penalty first down inferred from the next snap

@@ -119,24 +119,35 @@ def _first_down_flag(name: str) -> pl.Expr:
 
 
 def _first_down_by_yards(nfl: bool = False) -> pl.Expr:
-    """Whether a play gained a first down by yards, as ESPN's box counts it: every NFL rushing or passing touchdown
-    is one, a college one only where it reached the line to gain (goal to go has none)."""
+    """Whether a play gained a first down by yards, as ESPN's box counts it.
+
+    Every NFL rushing or passing touchdown is one, a college one only where it reached the line to gain (goal to go
+    has none). On an NFL play that stood and drew a foul, the pass's or run's own yards decide: ``statYardage``, which
+    ``first_down_yards`` reads, holds the foul's yards too (4015472312401: a 2-yard catch on 2nd and 9 and a 15-yard
+    roughing foul is a first down by penalty only).
+    """
     yards = _first_down_flag("first_down_yards")
     if not nfl:
         return yards
-    offense = _first_down_flag("rush") | _first_down_flag("pass")
-    return yards | (_first_down_flag("td_play") & _first_down_flag("offense_score_play") & offense)
+    thrown = _first_down_flag("pass")
+    offense = _first_down_flag("rush") | thrown
+    own = pl.when(thrown).then(pl.col("yds_receiving")).otherwise(pl.col("yds_rushed")).cast(pl.Float64, strict=False)
+    to_go = pl.col("start.distance").cast(pl.Float64, strict=False)
+    fouled = _first_down_flag("penalty_flag") & ~_first_down_flag("penalty_no_play") & offense
+    by_own_yards = fouled & own.is_not_null() & (to_go > 0).fill_null(False)
+    touchdown = _first_down_flag("td_play") & _first_down_flag("offense_score_play") & offense
+    return pl.when(by_own_yards).then((own >= to_go).fill_null(False)).otherwise(yards) | touchdown
 
 
-def _first_down_created(nfl: bool = False) -> pl.Expr:
-    """``first_down_created``: the play gave its offense a first down, by yards or by penalty.
+def _first_down_created() -> pl.Expr:
+    """College ``first_down_created``: the play gave its offense a first down, by yards or by penalty.
 
     It counts as ESPN's box does, so the leagues differ on touchdowns (:func:`_first_down_by_yards`): with goal-to-go
     touchdowns counted, college 2014-2020 falls from 74.0% of team-games equal to ESPN's total to 25.9%, and without
-    them the NFL falls from 66.0% to 21.4%. A play a penalty wiped out gives one only if the foul did.
+    them the NFL falls from 94.9% to 27.6%. A play a penalty wiped out gives one only if the foul did. The NFL's is
+    ``nfl_pbp._nfl_first_down_created``.
     """
-    penalty = "penalty_1st_conv" if nfl else "first_down_penalty"
-    return _first_down_by_yards(nfl) | _first_down_flag(penalty)
+    return _first_down_by_yards() | _first_down_flag("first_down_penalty")
 
 
 def _first_down_counts(nfl: bool = False) -> dict[str, pl.Expr]:
@@ -154,6 +165,8 @@ def _first_down_counts(nfl: bool = False) -> dict[str, pl.Expr]:
       down in both, and so does this one: the total can be higher than the number of plays.
     """
     yards = _first_down_by_yards(nfl)
+    if nfl:  # first_down_created knows the ones a foul by the offense took back
+        yards &= _first_down_flag("first_down_created")
     pass_text = pl.col("text").str.contains(r"(?i)\bpass (?:complete|incomplete|to|from)\b").fill_null(False)
     passing = yards & (_first_down_flag("pass") | (~_first_down_flag("rush") & pass_text))
     if nfl:  # first_down_created without yards holds the 2002-2004 ones inferred from the next snap

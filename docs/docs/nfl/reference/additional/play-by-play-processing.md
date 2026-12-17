@@ -105,11 +105,14 @@ EPA is 0.
 The team's `first_downs` and its `passing_` / `rushing_` /
 `penalty_` parts count as ESPN's NFL box does: every rushing or
 passing touchdown is a first down, goal to go included (ESPN's college
-box leaves those out, and so does the college processor), and a play
-that gained the line and also drew a penalty first down counts in both
-parts. They equal ESPN's total in 66-80% of team-games of 2005-2024 and
-about 90% since. ESPN's 2002-2004 text doesn't say which fouls gave a
-first down, so those are inferred from the next snap (56-64%).
+box leaves those out, and so does the college processor). Where a foul
+was added to a play that stood, the play's own yards decide, and the
+next snap tells whether a foul by the offense took the first down back.
+A play whose own yards gained the line and that also drew a penalty
+first down counts in both parts, so the total can exceed the sum of
+`first_down_created`. It equals ESPN's in 83-97% of team-games since
+2005. ESPN's 2002-2004 text doesn't say which fouls gave a first down,
+so those are inferred from the next snap (56-64%).
 
 **Parameters**
 

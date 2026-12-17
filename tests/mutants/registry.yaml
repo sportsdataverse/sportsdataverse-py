@@ -16270,8 +16270,8 @@
   group: first-down-created
   finding: FD-CREATED
   file: sportsdataverse/football/box.py
-  snippet: '    return yards | (_first_down_flag("td_play") & _first_down_flag("offense_score_play") & offense)'
-  mutant: '    return yards'
+  snippet: '.otherwise(yards) | touchdown'
+  mutant: '.otherwise(yards)'
   test: tests/football/test_first_down_created.py
   expected: kill
   note: every NFL rushing or passing touchdown is a first down in ESPN's box, goal to go included.
@@ -16310,8 +16310,8 @@
   group: first-down-next-snap
   finding: FD-CREATED
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '        & ((nxt.field("distance") == 10) | (nxt.field("distance") == nxt.field("y2e")))'
-  mutant: '        & pl.lit(True)'
+  snippet: '        & _nfl_new_series(following)'
+  mutant: '        & (nxt.field("down") == 1)'
   test: tests/nfl/test_nfl_old_penalty_wording.py
   expected: kill
   note: a foul on 2nd and 9 followed by 1st and 5 wiped out the run; 1st down was replayed.
@@ -16357,3 +16357,63 @@
   note: >-
     "PENALTY WIL Holding declined WIL Holding 10 yards. NO PLAY" on 3rd and 2 is no first down: the foul's 10 yards
     were read as the play's gain.
+
+- id: fd-own-yards-with-a-foul
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/football/box.py
+  snippet: 'pl.when(by_own_yards).then((own >= to_go)'
+  mutant: 'pl.when(pl.lit(False)).then((own >= to_go)'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: statYardage holds an added foul's yards, so a 2-yard catch and a roughing foul counted in both parts.
+
+- id: fd-own-yards-pass-or-run
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/football/box.py
+  snippet: 'pl.when(thrown).then(pl.col("yds_receiving"))'
+  mutant: 'pl.when(thrown).then(pl.col("yds_rushed"))'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: a pass's own yards are the catch's.
+
+- id: fd-taken-back-by-the-offense
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ' & ~_nfl_first_down_taken_back()'
+  mutant: ' & ~pl.lit(False)'
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: holding on a 12-yard run leaves 2nd down; ESPN and nflverse count no first down.
+
+- id: fd-taken-back-same-series
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ' | same_series)'
+  mutant: ')'
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: 1st and 10 to 1st and 8 after holding is the same series.
+
+- id: fd-taken-back-same-team
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(nxt.field("team") == pl.col("pos_team")) & ((nxt.field("down") != 1)'
+  mutant: 'pl.lit(True) & ((nxt.field("down") != 1)'
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: the other team's next snap says nothing about the first down.
+
+- id: fd-taken-back-in-the-half
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ".over(\"half\")\n    nxt = following.struct\n    same_series"
+  mutant: "\n    nxt = following.struct\n    same_series"
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: the next half's first snap is another drive.

@@ -23,6 +23,7 @@
   - [Non-play rows with a stale `posteam` (`nfl_model_pbp/`)](#non-play-rows-with-a-stale-posteam-nfl_model_pbp)
   - [Schedules for `nfl_predict_games` (`market_schedules/`)](#schedules-for-nfl_predict_games-market_schedules)
   - [`old_penalty_wording.json`](#old_penalty_wordingjson)
+  - [`same_series_after_holding.json`](#same_series_after_holdingjson)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -523,3 +524,8 @@ Int64 ids and its `LAR` / `WSH`; `ratings_2024.parquet` is the `nfl_ratings(2024
 
 Five real 2002-2004 fouls in ESPN's old wording ("5 yard penalty on Carolina."), each with the rows from the play before
 it to the next snap, from games parsed at sdv-py abd28b43.
+
+## `same_series_after_holding.json`
+
+Play 4011280842578 (2019, "for 14 yards ... Offensive Holding") on 1st and 10 and the next two plays, from the game parsed at
+sdv-py abd28b43.
