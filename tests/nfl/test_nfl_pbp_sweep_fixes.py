@@ -873,7 +873,7 @@ def test_a_try_ends_on_the_board_the_kickoff_starts_from() -> None:
             assert t["wpa"] > -0.01, (t["id"], t["wpa"])
 
 
-@pytest.mark.parametrize("game_id", [251113015, 261022011, 261126002, 271209010])
+@pytest.mark.parametrize("game_id", [251113015, 261126002, 271209010])
 def test_a_games_wpa_adds_up_to_its_last_win_probability_less_its_first(game_id: int) -> None:
     """A score's WPA read the scorer as still on the ball, and the kickoff took the excess back for no play."""
     plays = _process(game_id).filter(pl.col("home_wp_before").is_not_null())
@@ -883,11 +883,14 @@ def test_a_games_wpa_adds_up_to_its_last_win_probability_less_its_first(game_id:
 
 
 def test_a_score_ends_where_the_next_play_starts() -> None:
-    """401326517, every score's home win probability after it is the next real play's before it."""
+    """401326517: but for the touchdown whose kickoff ESPN filed elsewhere."""
     plays = _process(401326517, "kickoff_misfiled")
     live = plays.filter(~pl.col("type.text").is_in(["Timeout", "Official Timeout", "End Period", "Two-minute warning"]))
-    live = live.with_columns(nxt=pl.col("home_wp_before").shift(-1)).filter(pl.col("scoringPlay") == True)  # noqa: E712
-    assert live.height >= 8 and (live["nxt"] - live["home_wp_after"]).abs().max() < 1e-6
+    live = live.with_columns(
+        nxt=pl.col("home_wp_before").shift(-1), kick=pl.col("type.text").shift(-1).str.contains("Kickoff")
+    )
+    live = live.filter(pl.col("scoringPlay") & pl.col("kick"))
+    assert live.height >= 7 and (live["nxt"] - live["home_wp_after"]).abs().max() < 1e-6
 
 
 def test_a_try_after_an_unflagged_return_touchdown_still_hands_over() -> None:

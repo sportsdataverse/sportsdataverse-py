@@ -2594,6 +2594,11 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
       touchdown (a ``scoringPlay`` whose end team is the scorer, not its start
       team) hands over only a ``wp_after`` scored for the scorer, as
       ``NFLPlayProcess`` scores it.
+    * **Scores before a kickoff:** a try, field goal, safety or touchdown whose
+      next real play is a kickoff ends at that kickoff's ``wp_before``, stated
+      for the play's own team.
+    * A try or kickoff a penalty wiped out (``_run_again_ep``, set by
+      ``NFLPlayProcess``) is skipped wherever a clock stoppage is.
     * ``def_wp_before = 1 - wp_before``; ``home_wp_before`` / ``away_wp_before``
       are the posteam->home perspective columns (the offense's ``wp_before``
       flows to home when the start possession team is the home team, otherwise
@@ -2756,12 +2761,21 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         else pl.col("wp_before")
     )
     kick_team, kick_wb = _next_live(team), _next_live(_kick_wb_col)
-    # So does every other play before a kickoff: a field goal, a touchdown whose row tells its try, a safety. The model
+    # So does any other score before a kickoff: a field goal, a touchdown whose row tells its try, a safety. The model
     # scored those from ESPN's end state, the scorer on the ball at the 15 or the 65, and put a touchdown's WPA at 0.15
-    # where nflverse has 0.055. A score with no kickoff row after it hands to the row it has; a try row starts where its
-    # touchdown ends, so that one changes nothing.
-    hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec)) | (pl.col("scoringPlay") == True)  # noqa: E712
-    hands_over = hands_over.fill_null(False) & team.is_not_null() & kick_team.is_not_null()
+    # where nflverse has 0.055. A play that is no score keeps the model's end: ESPN left out the score between
+    # (4007916623683, a spike). So does a score with no kickoff row after it, where the next row is often a placeholder.
+    is_score = (pl.col("scoringPlay") == True) | pl.col("type.text").str.contains(  # noqa: E712
+        "(?i)touchdown|field goal good|safety"
+    )
+    if "td_play" in df.columns:
+        is_score = is_score | (pl.col("td_play") == True)  # noqa: E712
+    hands_over = (
+        (is_try | _pen_before_kick | is_score.fill_null(False))
+        & _next_live(pl.col("type.text").is_in(kickoff_vec))
+        & team.is_not_null()
+        & kick_team.is_not_null()
+    )
     kick_board = pl.when(kick_team == team).then(kick_wb).otherwise(1 - kick_wb)
     # the next real play after a half-ending play; wp_before is read after the overlay below
     half_next_team, half_next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)

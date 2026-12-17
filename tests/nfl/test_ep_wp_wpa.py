@@ -407,12 +407,17 @@ def test_a_score_ends_on_the_kickoffs_board(score, between) -> None:
     assert out["home_wp_after"][0] == pytest.approx(0.6)  # the receiver's touchback 0.4
 
 
-def test_a_score_whose_kickoff_is_missing_hands_to_the_next_play() -> None:
-    out = calculate_wpa(_frame("g", [_TD, {"type.text": "Rush", "wp_before": 0.35, "start.pos_team.id": "A"}]))
-    assert out["wp_after"][0] == pytest.approx(0.65)
-    # a play that is no score keeps the model's end state
-    out = calculate_wpa(_frame("g", [{"wp_after": 0.8}, {"type.text": "Rush", "wp_before": 0.35}]))
-    assert out["wp_after"][0] == pytest.approx(0.8)
+@pytest.mark.parametrize(
+    "rows",
+    [
+        # 3310200233616: an "Unknown" row ("Extra point ... is no good") follows, and its win probability means nothing
+        [_TD, {"type.text": "Unknown", "wp_before": 0.1}, _KICKOFF],
+        # 4007916623683: ESPN left out the field goal between a spike and the kickoff
+        [{"type.text": "Pass Incompletion", "wp_after": 0.8}, _KICKOFF],
+    ],
+)
+def test_a_row_that_is_no_score_before_a_kickoff_keeps_the_models_end(rows) -> None:
+    assert calculate_wpa(_frame("g", rows))["wp_after"][0] == pytest.approx(0.8)
 
 
 def test_a_touchdown_with_its_own_try_row_keeps_its_end() -> None:

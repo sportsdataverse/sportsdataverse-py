@@ -40,6 +40,11 @@ Derivation rules (mirror the original `__process_wpa`):
   touchdown (a `scoringPlay` whose end team is the scorer, not its start
   team) hands over only a `wp_after` scored for the scorer, as
   `NFLPlayProcess` scores it.
+* **Scores before a kickoff:** a try, field goal, safety or touchdown whose
+  next real play is a kickoff ends at that kickoff's `wp_before`, stated
+  for the play's own team.
+* A try or kickoff a penalty wiped out (`_run_again_ep`, set by
+  `NFLPlayProcess`) is skipped wherever a clock stoppage is.
 * `def_wp_before = 1 - wp_before`; `home_wp_before` / `away_wp_before`
   are the posteam->home perspective columns (the offense's `wp_before`
   flows to home when the start possession team is the home team, otherwise

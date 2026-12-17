@@ -16244,26 +16244,6 @@
   expected: kill
   note: >-
     A delay of kickoff has no special_teams_play.
-- id: nfl-wpa-score-next-play
-  group: nfl-wpa-scores
-  finding: lane-B-nfl-wpa-scores
-  file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec)) | (pl.col("scoringPlay") == True)'
-  mutant: 'hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec))'
-  test: tests/nfl/test_ep_wp_wpa.py
-  expected: kill
-  note: >-
-    A score whose kickoff the feed lacks hands to the play it has.
-- id: nfl-wpa-score-kickoff
-  group: nfl-wpa-scores
-  finding: lane-B-nfl-wpa-scores
-  file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec)) |'
-  mutant: 'hands_over = (is_try & _next_live(pl.col("type.text").is_in(kickoff_vec))) |'
-  test: tests/nfl/test_ep_wp_wpa.py
-  expected: kill
-  note: >-
-    Any play before a kickoff ends on its board.
 - id: nfl-two-point-last-ruling
   group: nfl-two-point-ruling
   finding: lane-B-nfl-two-point
@@ -16284,6 +16264,36 @@
   expected: kill
   note: >-
     A note about the holder is no two-point try.
+- id: nfl-wpa-score
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '(is_try | _pen_before_kick | is_score.fill_null(False))'
+  mutant: '(is_try | _pen_before_kick)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    A score ends on the next kickoff's board.
+- id: nfl-wpa-score-only
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '(is_try | _pen_before_kick | is_score.fill_null(False))'
+  mutant: 'pl.lit(True)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    An ordinary play before a kickoff doesn't: ESPN left out the score between.
+- id: nfl-wpa-score-unflagged
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '"(?i)touchdown|field goal good|safety"'
+  mutant: '"(?i)field goal good|safety"'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    ESPN flags no score on a few return touchdowns.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
