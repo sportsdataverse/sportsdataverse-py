@@ -1,0 +1,57 @@
+{
+ "league": "nfl",
+ "label": "third-down scrimmage plays that stood, regular season and playoffs; converted = first_down_created, or a touchdown by the offense",
+ "seasons": [
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014
+ ],
+ "n": 92377,
+ "n_by_season": {
+  "2002": 7360,
+  "2003": 7060,
+  "2004": 7074,
+  "2005": 7062,
+  "2006": 7147,
+  "2007": 7091,
+  "2008": 6973,
+  "2009": 7111,
+  "2010": 7089,
+  "2011": 7060,
+  "2012": 7065,
+  "2013": 7223,
+  "2014": 7062
+ },
+ "data": "espn_nfl_pbp season tables built with sdv-py abd28b43, before the republish",
+ "sha256": {
+  "play_by_play_2002.parquet": "2217adb484078b47b1a558b570c9358a5f7deda11f888a7366249b93dfcf24ed",
+  "play_by_play_2003.parquet": "885a8d3ea8ce9b92e4023e6f3ad5f08c6f3b2f07e97a45434b995203c1938949",
+  "play_by_play_2004.parquet": "9f9d03ee41b892e870496be16afcfd5df2a7d65dcfd15282508ce2d532999f8d",
+  "play_by_play_2005.parquet": "9265dd75d8aa94d82ad5027bd70b048ca00cdc31d5053731b27455fe27e8fcb9",
+  "play_by_play_2006.parquet": "1c36600d1cf8d521b4bd6facc67261118d5ec9481b8d5a369dceaa955d277df4",
+  "play_by_play_2007.parquet": "3d985f7a78c889123302b3fcd2985426e362a2768d9a2d3b9015e77f11e4f26f",
+  "play_by_play_2008.parquet": "bbe4d7aa54756b27e4fb9538fd8d343a4d7a3a3b57eba5eb65d5135ecad99ce1",
+  "play_by_play_2009.parquet": "c6a6a309e034fe43c35492f8ffb7e0ca9db981cea5d0d7e67aff90b0e278a885",
+  "play_by_play_2010.parquet": "5af15290a1423ebac2d086dd19926712635646a6b49d7192f7644851a5a1a0af",
+  "play_by_play_2011.parquet": "9e3adedbe557747d5a120de09797b456b5f14be6ebf33fc177827b546c86e435",
+  "play_by_play_2012.parquet": "08a10e4e76884d41d2c7e8da3a6e856c4ff7e5d4b3b94c917a0af50240e28cda",
+  "play_by_play_2013.parquet": "46207c5948bc9f5c3ad8810f7a894189c06fbf99341c2143e1d79ebba51ebda3",
+  "play_by_play_2014.parquet": "e7ff2727bc727f6072d32be13c28ead4353f96e56623ba8c498c2e4a79fc7aa7"
+ },
+ "code_commit": "96fdb73bf88b251d4b97bc9b12df5c51b2f5bf94",
+ "versions": {
+  "polars": "2.2.0",
+  "scipy": "1.18.0"
+ },
+ "accepted": "2010-2014 convert 1.07 points more often than this curve expects at 8+ yards to go, seasons left out of their own fit (standard error 0.4); accepted 2026-12-16"
+}

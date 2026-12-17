@@ -200,11 +200,24 @@ def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     return pl.DataFrame({"distance": grid, "rate": rate, "n": n}, schema=schema)
 
 
-def load_third_down_curve(league: str) -> pl.DataFrame:
-    """Load the bundled third-down conversion curve for ``league`` (``"cfb"`` / ``"nfl"``).
+#: curves for older seasons: league -> ((last season, file stem), ...), oldest first; later seasons read the league's own
+_OLDER_CURVES = {"nfl": ((2014, "nfl_third_down_conversion_2002_2014"),)}
+
+
+def load_third_down_curve(league: str, season: Optional[int] = None) -> pl.DataFrame:
+    """Load the bundled third-down conversion curve for ``league`` and ``season``.
+
+    The NFL has two, because short third downs convert more often since 2015: one fitted on 2002-2014, which earlier
+    seasons read too, and one on 2015-2025, which later seasons and a season that isn't known read. College has one,
+    fitted on 2022-2025, and it is too high for short third downs (1-3 yards) of older seasons, by 3.6 points in
+    2004-2013 and 1.4 in 2014-2021, and by 1.2 for long ones (8 or more) in 2026 so far. Part of the 2004-2013 gap is
+    goal to go from the 10 or farther, which ESPN stored as a distance of 0 and which reads the 1-yard rate.
+
+    ``tools/fit_third_down_curves.py`` rebuilds the files, and the ``.meta.json`` beside each names its data.
 
     Args:
         league: ``"cfb"`` or ``"nfl"``.
+        season: The plays' season; ``None`` reads the newest curve.
 
     Returns:
         ``distance: Int64 (1..25), rate: Float64, n: Int64``.
@@ -213,9 +226,11 @@ def load_third_down_curve(league: str) -> pl.DataFrame:
         Quick start::
 
             from sportsdataverse.football.usage_box import load_third_down_curve
-            load_third_down_curve("nfl").filter(pl.col("distance") == 3)
+            load_third_down_curve("nfl", 2010).filter(pl.col("distance") == 3)
     """
-    path = files(f"sportsdataverse.{league}") / "models" / f"{league}_third_down_conversion.parquet"
+    older = [stem for last, stem in _OLDER_CURVES.get(league, ()) if season is not None and int(season) <= last]
+    stem = older[0] if older else f"{league}_third_down_conversion"
+    path = files(f"sportsdataverse.{league}") / "models" / f"{stem}.parquet"
     with path.open("rb") as f:
         return pl.read_parquet(f)
 
@@ -1469,7 +1484,7 @@ def create_usage_box(
     curve = third_down_curve
     if curve is None:
         try:
-            curve = load_third_down_curve(league)
+            curve = load_third_down_curve(league, plays["season"].min() if "season" in plays.columns else None)
         except (FileNotFoundError, OSError, ValueError):
             curve = None
     df = _standing_scrimmage(plays)

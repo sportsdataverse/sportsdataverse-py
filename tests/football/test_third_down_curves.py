@@ -1,0 +1,99 @@
+"""Which third-down curve a season reads, and what each bundled file says it was fitted on (offline)."""
+
+from __future__ import annotations
+
+import functools
+import gzip
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+from polars.testing import assert_frame_equal
+
+import sportsdataverse
+from sportsdataverse.football.tendencies import tendencies
+from sportsdataverse.football.usage_box import create_usage_box, load_third_down_curve
+from sportsdataverse.nfl import NFLPlayProcess
+
+PKG = Path(sportsdataverse.__file__).parent
+FIX = Path(__file__).parent.parent / "nfl" / "fixtures"
+CURVES = {
+    "nfl/models/nfl_third_down_conversion_2002_2014": (2002, 2014),
+    "nfl/models/nfl_third_down_conversion": (2015, 2025),
+    "cfb/models/cfb_third_down_conversion": (2022, 2025),
+}
+
+
+@functools.cache
+def _game(game_id: int) -> tuple[pl.DataFrame, dict]:
+    with gzip.open(next(FIX.rglob(f"summary_{game_id}*.json.gz")), "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    proc = NFLPlayProcess(gameId=game_id, join_participants=False)
+    proc.espn_nfl_pbp(summary=summary)
+    box = proc.run_processing_pipeline()["advBoxScore"]
+    return proc.plays_frame, box
+
+
+def test_each_nfl_season_reads_its_own_curve():
+    old, new = (pl.read_parquet(PKG / f"{stem}.parquet") for stem in list(CURVES)[:2])
+    assert not old.equals(new)
+    for season in (1999, 2002, 2014):
+        assert_frame_equal(load_third_down_curve("nfl", season), old)
+    for season in (2015, 2025, 2030, None):
+        assert_frame_equal(load_third_down_curve("nfl", season), new)
+    for season in (2004, 2014, 2026, None):
+        assert_frame_equal(load_third_down_curve("cfb", season), load_third_down_curve("cfb"))
+
+
+@pytest.mark.parametrize("stem", CURVES)
+def test_each_file_names_its_data(stem):
+    curve = pl.read_parquet(PKG / f"{stem}.parquet")
+    meta = json.loads((PKG / f"{stem}.meta.json").read_text(encoding="utf-8"))
+    first, last = CURVES[stem]
+    assert curve["distance"].to_list() == list(range(1, 26))
+    assert (curve["rate"].diff().drop_nulls() <= 1e-12).all()
+    assert meta["seasons"] == list(range(first, last + 1)) == [int(s) for s in meta["n_by_season"]]
+    assert meta["n"] == sum(meta["n_by_season"].values())
+    assert len(meta["sha256"]) == len(meta["seasons"]) and all(len(h) == 64 for h in meta["sha256"].values())
+    assert meta["data"] and len(meta["code_commit"]) == 40 and set(meta["versions"]) == {"polars", "scipy"}
+    assert ("accepted" in meta) == stem.endswith("2002_2014")
+
+
+@pytest.mark.parametrize("game_id", [231221029, 401873055])  # 2003 and 2026
+def test_the_box_reads_the_curve_of_its_season(game_id):
+    plays, box = _game(game_id)
+    season = plays["season"][0]
+    with_its_own = create_usage_box(plays, None, league="nfl", third_down_curve=load_third_down_curve("nfl", season))
+    expected = [r["third_down_expected"] for r in with_its_own["team_usage"]]
+    assert [r["third_down_expected"] for r in box["team_usage"]] == pytest.approx(expected) and min(expected) > 1
+    other = load_third_down_curve("nfl", 2026 if season < 2015 else 2003)
+    wrong = create_usage_box(plays, None, league="nfl", third_down_curve=other)["team_usage"]
+    assert [r["third_down_expected"] for r in wrong] != pytest.approx(expected)
+
+
+def test_seasons_side_by_side_equal_the_seasons_alone():
+    frames = [_game(g)[0] for g in (231221029, 401873055)]
+    both = pl.concat(frames, how="diagonal_relaxed")
+    alone = pl.concat([tendencies(f, league="nfl") for f in frames], how="diagonal_relaxed")
+    key = ["season", "pos_team"]
+    cols = [*key, "third_down_opportunities", "third_down_expected"]
+    assert_frame_equal(tendencies(both, league="nfl").select(cols).sort(key), alone.select(cols).sort(key))
+
+
+def test_an_unknown_season_reads_the_newest_curve_and_loses_no_play():
+    plays = _game(401873055)[0]
+    known = tendencies(plays, league="nfl", group_cols=("pos_team",), def_group_cols=("def_pos_team",))
+    for unknown in (plays.with_columns(season=pl.lit(None, dtype=pl.Int64)), plays.drop("season")):
+        got = tendencies(unknown, league="nfl", group_cols=("pos_team",), def_group_cols=("def_pos_team",))
+        for col in ("plays", "third_down_expected"):
+            assert got.sort("pos_team")[col].to_list() == known.sort("pos_team")[col].to_list()
+
+
+def test_a_curve_the_caller_passes_is_read_for_every_season():
+    both = pl.concat([_game(g)[0] for g in (231221029, 401873055)], how="diagonal_relaxed")
+    flat = pl.DataFrame({"distance": range(1, 26), "rate": [0.5] * 25})
+    t = tendencies(both, league="nfl", third_down_curve=flat)
+    assert t.height == 4 and t["third_down_expected"].to_list() == [
+        n * 0.5 for n in t["third_down_opportunities"].to_list()
+    ]

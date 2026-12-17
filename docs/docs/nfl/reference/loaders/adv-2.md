@@ -261,7 +261,7 @@ One row per (game, offense): the team_usage section of sdv-py's football.usage_b
 | `epa` | Float64 | Play EPA summed over the standing scrimmage plays. |
 | `third_down_opportunities` | Int64 | Third-down standing scrimmage plays with a known distance. |
 | `third_down_conversions` | Int64 | Third-down plays that produced a first down or an offensive touchdown. |
-| `third_down_expected` | Float64 | Expected third-down conversions: sdv-py's bundled NFL third-down conversion curve (rate by yards to go, 1 to 25+) summed over the third-down plays. |
+| `third_down_expected` | Float64 | Expected third-down conversions: sdv-py's bundled NFL third-down conversion curve (rate by yards to go, 1 to 25+) summed over the third-down plays. One curve for seasons up to 2014, another from 2015. |
 | `rz_plays` | Int64 | Standing scrimmage plays snapped in the red zone (20 or fewer yards to the end zone). Null when the offense ran no red-zone play in the game. |
 | `rz_successes` | Int64 | Red-zone plays with positive EPA. Null when the offense ran no red-zone play in the game. |
 | `rz_epa` | Float64 | Play EPA summed over the red-zone plays. Null when the offense ran no red-zone play in the game. |

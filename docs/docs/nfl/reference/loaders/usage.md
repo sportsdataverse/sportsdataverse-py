@@ -50,7 +50,7 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `so_touchdowns` | Int64 | Scoring-opportunity rushes and targets of the player that scored an offensive touchdown. |
 | `third_down_opportunities` | Int64 | Rushes and targets of the player that came on third down. |
 | `third_down_conversions` | Int64 | Third-down rushes and targets of the player that converted (a first down or an offensive touchdown). |
-| `third_down_expected` | Float64 | Expected third-down conversions for the player: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions for the player: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `team_targets` | Int64 | The team's targets over the same games, counting every standing scrimmage target whether or not a receiver was attributed -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The team's rushes plus completions over the same games -- the denominator of touch_share. |
@@ -114,7 +114,7 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `so_touchdowns` | Int64 | Scoring-opportunity rushes and targets of the position group that scored an offensive touchdown. |
 | `third_down_opportunities` | Int64 | Rushes and targets of the position group that came on third down. |
 | `third_down_conversions` | Int64 | Third-down rushes and targets of the position group that converted (a first down or an offensive touchdown). |
-| `third_down_expected` | Float64 | Expected third-down conversions for the position group: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions for the position group: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `team_targets` | Int64 | The team's targets over the same games, counting every standing scrimmage target whether or not a receiver was attributed -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The team's rushes plus completions over the same games -- the denominator of touch_share. |
@@ -223,7 +223,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `epa` | Float64 | Play EPA summed over the standing scrimmage plays. |
 | `third_down_opportunities` | Int64 | Third-down scrimmage plays with a known distance. |
 | `third_down_conversions` | Int64 | Third-down plays that produced a first down or an offensive touchdown. |
-| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `rz_plays` | Int64 | Scrimmage plays snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_successes` | Int64 | Red-zone plays flagged EPA_success. |
 | `rz_epa` | Float64 | Play EPA summed over the red-zone plays. |

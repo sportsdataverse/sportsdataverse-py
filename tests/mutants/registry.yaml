@@ -16417,3 +16417,33 @@
   test: tests/nfl/test_nfl_first_down_taken_back.py
   expected: kill
   note: the next half's first snap is another drive.
+
+- id: third-down-curve-older-seasons
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/usage_box.py
+  snippet: 'if season is not None and int(season) <= last]'
+  mutant: 'if False]'
+  test: tests/football/test_third_down_curves.py
+  expected: kill
+  note: an NFL season up to 2014 reads the 2002-2014 curve.
+
+- id: third-down-curve-box-season
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/usage_box.py
+  snippet: 'load_third_down_curve(league, plays["season"].min() if "season" in plays.columns else None)'
+  mutant: 'load_third_down_curve(league)'
+  test: tests/football/test_third_down_curves.py
+  expected: kill
+  note: the box reads its own season.
+
+- id: third-down-curve-tendencies-season
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/tendencies.py
+  snippet: 'load_third_down_curve(league, s)'
+  mutant: 'load_third_down_curve(league)'
+  test: tests/football/test_third_down_curves.py
+  expected: kill
+  note: each season of a frame reads its own curve.
