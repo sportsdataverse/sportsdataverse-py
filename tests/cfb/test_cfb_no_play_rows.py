@@ -77,9 +77,10 @@ def test_a_snap_espn_ruled_no_play_gains_nothing(play_id, flag, yards):
     row = _row(play_id)
     assert row["type.text"] != "Penalty" and row["penalty_no_play"] is True
     assert row[flag] is False and row[yards] is None
-    # the Penalty-typed convention: no attempt, target, pass or scrimmage play (so no first down created either)
-    for col in ("pass_attempt", "target", "pass", "scrimmage_play", "first_down_created"):
+    # the Penalty-typed convention: no attempt, target, pass or scrimmage play; a first down only if the foul gave it
+    for col in ("pass_attempt", "target", "pass", "scrimmage_play", "first_down_yards"):
         assert row[col] is False, col
+    assert row["first_down_created"] is row["first_down_penalty"]
 
 
 def test_a_no_play_in_a_reversed_call_does_not_erase_the_ruling():

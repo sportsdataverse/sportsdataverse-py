@@ -79,6 +79,9 @@ def add_series_data(
     Returns:
         ``play_df`` with the first-down and series-start columns described below.
 
+    A distance of 0 is goal to go from the 10 or farther in ESPN's 2005-2013 college data, with no line to gain: the
+    play earns no first down by yards unless its text says "1st down".
+
     Known divergence from R (documented, benign): R leaves ``firstD_by_yards``
     ``NA`` on rows 1-2 of a half (unfilled lag2/lag3); we emit ``False``.
     """
@@ -183,9 +186,8 @@ def add_series_data(
                     (pl.col("type.text").is_in(normalplay)).or_(
                         # offensive scrimmage TDs reach the line to gain but
                         # sit outside normalplay (own play-type strings) --
-                        # the structural miss of both first_down_created
-                        # (end.down != 1 after a TD) and the series ladder
-                        # (next row is a kickoff / new possession).
+                        # which the series ladder misses (next row is a
+                        # kickoff / new possession).
                         pl.col("type.text").is_in(
                             [
                                 "Passing Touchdown",
@@ -197,6 +199,7 @@ def add_series_data(
                     )
                 )
                 .and_(pl.col("statYardage") >= pl.col("start.distance"))
+                .and_(pl.col("start.distance") > 0)
                 # goal-to-go has NO line to gain, so nothing can earn a
                 # first down there (a goal-to-go TD scores without one) --
                 # verified vs the ESPN box: e.g. 401032062/BYU is exact
@@ -221,6 +224,7 @@ def add_series_data(
                 .and_(can_convert)
                 .and_(pl.col("penalty_declined") == True)
                 .and_(pl.col("penalty_1st_conv") == False)
+                .and_(pl.col("start.distance") > 0)
                 .and_(
                     ((pl.col("penalty_offset") == True).and_(pl.col("statYardage") > pl.col("start.distance"))).or_(
                         (pl.col("penalty_offset") == False).and_(

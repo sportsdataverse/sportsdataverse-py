@@ -3707,7 +3707,7 @@ from sportsdataverse.football.attribution import (  # noqa: E402
 )
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
-from sportsdataverse.football.box import _avg_start_ep, _first_down_box  # noqa: E402
+from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_created  # noqa: E402
 from sportsdataverse.football.box import _one_name_per_player  # noqa: E402
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box  # noqa: E402
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box  # noqa: E402
@@ -11111,13 +11111,7 @@ class CFBPlayProcess(object):
                 EPA_explosive_rush=pl.when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8))
                 .then(True)
                 .otherwise(False),
-                first_down_created=pl.when(
-                    (pl.col("scrimmage_play") == True)
-                    .and_(pl.col("end.down") == 1)
-                    .and_(pl.col("start.pos_team.id") == pl.col("end.pos_team.id")),
-                )
-                .then(True)
-                .otherwise(False),
+                first_down_created=_first_down_created(),
                 EPA_success=pl.when(pl.col("EPA") > 0).then(True).otherwise(False),
                 EPA_success_early_down=pl.when((pl.col("EPA") > 0).and_(pl.col("early_down") == True))
                 .then(True)

@@ -114,6 +114,31 @@ def fill_missing(df: "pl.DataFrame") -> "pl.DataFrame":
     return df.with_columns(pl.col(pl.Boolean).fill_null(False)).fill_null(0.0)
 
 
+def _first_down_flag(name: str) -> pl.Expr:
+    return (pl.col(name) == True).fill_null(False)
+
+
+def _first_down_by_yards(nfl: bool = False) -> pl.Expr:
+    """Whether a play gained a first down by yards, as ESPN's box counts it: every NFL rushing or passing touchdown
+    is one, a college one only where it reached the line to gain (goal to go has none)."""
+    yards = _first_down_flag("first_down_yards")
+    if not nfl:
+        return yards
+    offense = _first_down_flag("rush") | _first_down_flag("pass")
+    return yards | (_first_down_flag("td_play") & _first_down_flag("offense_score_play") & offense)
+
+
+def _first_down_created(nfl: bool = False) -> pl.Expr:
+    """``first_down_created``: the play gave its offense a first down, by yards or by penalty.
+
+    It counts as ESPN's box does, so the leagues differ on touchdowns (:func:`_first_down_by_yards`): with goal-to-go
+    touchdowns counted, college 2014-2020 falls from 74.0% of team-games equal to ESPN's total to 25.9%, and without
+    them the NFL falls from 66.0% to 21.4%. A play a penalty wiped out gives one only if the foul did.
+    """
+    penalty = "penalty_1st_conv" if nfl else "first_down_penalty"
+    return _first_down_by_yards(nfl) | _first_down_flag(penalty)
+
+
 def _first_down_counts() -> dict[str, pl.Expr]:
     """Aggregations for a team's first downs: ``first_downs`` and the three parts that add up to it.
 

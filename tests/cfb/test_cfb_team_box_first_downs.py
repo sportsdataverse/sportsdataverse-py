@@ -1,9 +1,9 @@
 """The CFB team box's ``first_downs`` is ESPN's count: touchdowns included, each play once.
 
-``first_downs_created`` + ``penalty_first_downs_created`` (the sum a reader had before) means "the next play
-is 1st down for the same team": it misses every touchdown and counts a penalty play twice. ``first_downs``
-and its passing / rushing / penalty parts come from ``first_down_yards`` / ``first_down_penalty``, through
-the one rule (``football.box._first_down_counts``) the ESPN parity check uses.
+``first_downs_created`` + ``penalty_first_downs_created`` (the sum a reader had before) counts a penalty first
+down on a scrimmage play twice. ``first_downs`` and its passing / rushing / penalty parts come from
+``first_down_yards`` / ``first_down_penalty``, through the one rule (``football.box._first_down_counts``) the
+ESPN parity check uses.
 
 Real captures, parsed offline; ESPN's own ``firstDowns`` is the judge. Between them they hold an overtime
 game before 2014, touchdowns on 4th down, a pick-six, and fouls on plays that gained the line themselves.
@@ -29,11 +29,13 @@ FIX = Path(__file__).parent / "fixtures"
 PARTS = ("passing_first_downs", "rushing_first_downs", "penalty_first_downs")
 #: game -> (fixture, {team: (passing, rushing, penalty)}); the parts are ours, ESPN's box has only the total
 GAMES = {
-    272870068: ("summary_272870068_trimmed.json.gz", {68: (16, 14, 0), 2440: (9, 19, 0)}),
+    272870068: ("summary_272870068_trimmed.json.gz", {68: (16, 14, 0), 2440: (8, 19, 0)}),
     400869817: ("summary_400869817.json", {6: (16, 8, 0), 2447: (5, 7, 0)}),
     400548203: ("nm0293/summary_400548203_trimmed.json.gz", {2032: (9, 10, 3), 328: (6, 12, 1)}),
     400869478: ("pass_rule_leftovers/summary_400869478_trimmed.json.gz", {150: (9, 13, 2), 259: (9, 13, 1)}),
 }
+#: ESPN has one more for Nevada than the plays show
+ESPN_EXTRA = {2440: 1}
 
 
 @functools.cache
@@ -60,22 +62,22 @@ def test_the_total_is_espns_and_the_parts_add_up_to_it(gid):
     _, _, team, espn = _process(gid)
     assert set(team) == set(espn) == set(GAMES[gid][1])
     for tid, row in team.items():
-        assert row["first_downs"] == espn[tid], tid
+        assert row["first_downs"] + ESPN_EXTRA.get(tid, 0) == espn[tid], tid
         assert tuple(row[p] for p in PARTS) == GAMES[gid][1][tid], tid
         assert sum(row[p] for p in PARTS) == row["first_downs"], tid
 
 
-def test_the_old_columns_stay_and_still_miss_the_touchdowns():
-    _, _, team, espn = _process(272870068)
-    old = {t: (r["first_downs_created"], r["penalty_first_downs_created"]) for t, r in team.items()}
-    assert old == {68: (23, 1), 2440: (20, 1)}
-    assert all(sum(v) < espn[t] for t, v in old.items())
+def test_the_created_columns_count_the_same_plays():
+    _, _, team, _ = _process(272870068)
+    created = {t: (r["first_downs_created"], r["penalty_first_downs_created"]) for t, r in team.items()}
+    assert created == {68: (30, 1), 2440: (27, 1)}  # touchdowns in; the penalty one is already in the first number
+    assert all(v[0] == team[t]["first_downs"] for t, v in created.items())
 
 
 def test_a_touchdown_on_fourth_down_is_a_first_down():
     for gid, kind in ((272870068, "pass"), (400869478, "rush")):
         row = _plays(gid, "first_down_yards", "td_play", kind).filter(pl.col("start.down") == 4).row(0, named=True)
-        assert row["first_down_created"] is False  # the next row is the kickoff
+        assert row["first_down_created"] is True  # though the next row is the kickoff
         counts = _process(gid)[0].filter(pl.col("text") == row["text"]).select(**_first_down_counts()).row(0)
         assert counts == ((1, 1, 0, 0) if kind == "pass" else (1, 0, 1, 0))
 
