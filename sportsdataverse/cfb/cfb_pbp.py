@@ -9901,7 +9901,9 @@ class CFBPlayProcess(object):
 
     def __add_series_data(self, play_df, series_start=None):
         """cfbfastR's series / first-down decomposition (shared football series module)."""
-        return _add_series_data(play_df, penalty=penalty, normalplay=normalplay, series_start=series_start)
+        return _add_series_data(
+            play_df, penalty=penalty, normalplay=normalplay, series_start=series_start, wiped_can_convert=False
+        )
 
     def __after_cols(self, play_df):
         play_df = (

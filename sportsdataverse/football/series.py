@@ -85,7 +85,7 @@ def add_series_data(
     Known divergence from R (documented, benign): R leaves ``firstD_by_yards``
     ``NA`` on rows 1-2 of a half (unfilled lag2/lag3); we emit ``False``.
     """
-    # a declined foul converts nothing on a play another foul wiped out; college still reads it as it did
+    # a declined foul converts nothing on a play another foul wiped out (both leagues pass False; R has no such rule)
     can_convert = pl.lit(wiped_can_convert) | ~pl.col("penalty_no_play").fill_null(False)
     stands = (
         (pl.col("penalty_enforcement") != "play_stands").fill_null(True)

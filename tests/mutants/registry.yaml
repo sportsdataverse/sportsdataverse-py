@@ -16335,3 +16335,15 @@
   test: tests/nfl/test_nfl_old_penalty_wording.py
   expected: kill
   note: later texts say what the foul gave, and penalty_1st_conv reads them.
+
+- id: fd-college-wiped-out-play
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'series_start=series_start, wiped_can_convert=False'
+  mutant: 'series_start=series_start, wiped_can_convert=True'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: >-
+    "PENALTY WIL Holding declined WIL Holding 10 yards. NO PLAY" on 3rd and 2 is no first down: the foul's 10 yards
+    were read as the play's gain.

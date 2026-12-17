@@ -39,9 +39,7 @@ def _series(play: dict) -> pl.DataFrame:
     return out.with_columns(first_down_created=_first_down_created(nfl=play["league"] == "nfl"))
 
 
-@pytest.mark.parametrize(
-    "play", [p for p in PLAYS if "wiped" not in p["want"]], ids=lambda p: f"{p['league']}: {p['case']}"
-)
+@pytest.mark.parametrize("play", PLAYS, ids=lambda p: f"{p['league']}: {p['case']}")
 def test_a_play_counts_as_espn_counts_it(play):
     assert _series(play)["first_down_created"].to_list() == [play["want"]["first_down_created"]]
 
