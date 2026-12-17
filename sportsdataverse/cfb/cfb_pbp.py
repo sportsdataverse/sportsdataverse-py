@@ -2854,7 +2854,8 @@ def _standing_recoveries(sides, row):
     text = row["_clean_text"]
     if not text or not _CATCH_INTERFERENCE_RE.search(text):
         return sides
-    penalized = _parse_penalty_team_side({**row, "text": text})
+    # "recovered by LSU ARKANSAS Penalty": without the recoverer, or the two names read as one
+    penalized = _parse_penalty_team_side({**row, "text": _RECOVERY_TOKEN_RE.sub("", text)})
     return [None if side == penalized else side for side in sides]
 
 

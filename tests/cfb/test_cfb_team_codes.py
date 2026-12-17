@@ -85,6 +85,16 @@ def test_a_code_the_opponent_could_derive_is_not_exact(opponent, side):
     assert _read({"kind": "spot", "text": "rush for 4 yards to the UT20", "home": home, "away": opponent}) == side
 
 
+def test_a_listed_recoverer_does_not_undo_the_interference():
+    """400934561104849904: the box score lists the recoverer for Tulane, the penalized kicking team."""
+    text = "fumbled, recovered by Tulan Donnie Lewis Jr. TULANE Penalty, kick catching interference (Devin Glenn)"
+    home, away = ["TULN", "Tulane", "Tulane", "Green Wave"], ["ARMY", "Army", "Army", "Black Knights"]
+    names = {f"{side}Team{k}": v for side, t in (("home", home), ("away", away)) for k, v in zip(_NAMES, t)}
+    parse = m._recovery_sides_by_recoverer({m._norm_player_name("Donnie Lewis Jr."): "home"})
+    assert parse({**names, "_clean_text": text}) == [None]
+    assert parse({**names, "_clean_text": text.split(" TULANE")[0]}) == ["home"]
+
+
 def test_a_run_that_spells_a_school_is_not_a_shorter_code():
     """Made up: no published row writes "PENALTY NC State", and "NC" alone is North Carolina."""
     home, away = ["UNC", "North Carolina", "North Carolina", "Tar Heels"], ["NCST", "NC State", "NC State", "Wolfpack"]

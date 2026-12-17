@@ -16434,3 +16434,23 @@
   expected: kill
   note: >-
     UT is also the initials of Texas.
+- id: cfb-team-codes-recoverer-standing
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '        return _standing_recoveries(sides, row)'
+  mutant: '        return sides'
+  test: tests/cfb/test_cfb_team_codes.py -k "listed_recoverer"
+  expected: kill
+  note: >-
+    A listed recoverer does not undo the interference.
+- id: cfb-team-codes-interference-team
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_RECOVERY_TOKEN_RE.sub("", text)'
+  mutant: 'text'
+  test: tests/cfb/test_cfb_team_codes.py -k "401110859103944301"
+  expected: kill
+  note: >-
+    LSU ARKANSAS Penalty is Arkansas's foul.

@@ -155,5 +155,5 @@ SETTLED_OPPONENTS: dict[str, tuple[str, ...]] = {
     "MU": ("MARSHALL", "MASSACHUSETTS"),
     "NC": ("NCSTATE", "NORTHCAROLINAAT"),
     "NM": ("NEWMEXICOSTATE",),
-    "UT": ("UTEP",),
+    "UT": ("CHATTANOOGA", "UTEP"),
 }
