@@ -532,6 +532,12 @@ the catcher's own binned pop time, which canceled exactly the signal
 Savant measures** (it correlated ~0 / slightly negative with the
 leaderboard -- the fixed model correlates positively).
 
+On the `catcher_throw` attempts of
+`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi` the
+season values correlate with Savant's at 0.86 to 0.93 in every season 2016-2026
+and year to year at 0.29, against 0.38 for Savant's own
+(`tools/models/mlb_fielding/score_catcher_throwing.py`).
+
 Run value uses the documented `RUN_VALUES` fallback constants (see
 `sportsdataverse.mlb.mlb_stolen_base` for why a real-capture
 attempt's `delta_run_exp` cannot isolate the steal's own run value from
