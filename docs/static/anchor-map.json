@@ -5375,6 +5375,7 @@
   "prop_over_prob": "models-and-calculators",
   "run_value": "models-and-calculators-2",
   "sb_attempts_from_pitches": "analytics-2",
+  "sb_attempts_from_statsapi": "analytics-2",
   "sb_success_surface": "analytics-2",
   "siera_like": "analytics-2",
   "spearman_corr": "models-and-calculators-2",

@@ -19,6 +19,8 @@ the raw integer (never a float) at capture time.
 |---|---|---|
 | `pitches_2024-06.parquet` | `mlb_statcast_search("2024-06-01","2024-06-30", season=2024)` | 116,355 pitches; `delta_run_exp` non-null on 99.7% -- RE288 is the primary path (no `RUN_VALUES` fallback needed for the count table). |
 | `bip_2024.parquet` | Derived from the same month capture, filtered `type == "X"` (ball in play) -- no separate live pull | 20,623 balls in play |
+| `statsapi_steals_2019.json` | StatsAPI live feeds of games 565709, 566807, 565027, 564934 and 565032 (stored in `baseballr-mlb-raw`), cut 2026-12-16 | Only the plate appearances with a steal, caught stealing or pickoff, and only the keys `sb_attempts_from_statsapi` reads |
+| `statsapi_steals_2019_pitches.parquet` | Savant pitches of those plate appearances (stored in `baseballr-data`) | `game_date` is text, as stored |
 | `lb_catcher_framing_2024.parquet` | `mlb_statcast_leaderboard_catcher_framing(type="catcher", year=2024)` | 58 rows; id column is `id`, NOT `player_id`; the framing-runs column is `rv_tot` (there is no `runs_extra_strikes` column in the real payload -- the plan's assumed column name was wrong) |
 | `lb_catcher_blocking_2024.parquet` | `mlb_statcast_leaderboard_catcher_blocking(year=2024)` | 66 rows; `catcher_blocking_runs` is the oracle target |
 | `lb_catcher_throwing_2024.parquet` | `mlb_statcast_leaderboard_catcher_throwing(year=2024)` | 66 rows; `catcher_stealing_runs` is the oracle target |
