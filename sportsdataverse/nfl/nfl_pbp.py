@@ -1061,6 +1061,44 @@ def _nfl_penalty_first_down() -> pl.Expr:
     )
 
 
+# ESPN's 2002-2004 wording: "10 yard penalty on Miami.", no foul and no word of a first down
+_NFL_OLD_PENALTY_RE = r"(?i)^\s*\d+ yard penalty on "
+
+
+def _nfl_first_down_from_next_snap() -> pl.Expr:
+    """A 2002-2004 penalty first down, inferred from the next snap because the text doesn't say (one game's frame).
+
+    A foul by the defense that moves the ball forward gave one when the same team's next snap starts a new series: 1st
+    down with 10 to go or goal to go, and not 1st and 15 becoming 1st and 10. A row right after a kickoff has the foul on
+    the kick or its return, which is no offensive first down. With it, 56-64% of team-games equal ESPN's total, 18-23%
+    without. A foul on a punt or turnover return can still count here where ESPN doesn't count it. Other wordings are
+    left alone, and so is ``penalty_1st_conv``, which the series, play types, drives and attribution read.
+    """
+    kind = pl.col("type.text").str.to_lowercase().fill_null("")
+    snap = pl.col("pass").fill_null(False) | pl.col("rush").fill_null(False)
+    snap = snap | kind.str.contains("penalty|punt|field goal")
+    here = pl.struct(
+        team="pos_team",
+        down="start.down",
+        distance="start.distance",
+        y2e=pl.col("start.yardsToEndzone").cast(pl.Float64),
+    )
+    nxt = pl.when(snap).then(here).backward_fill().shift(-1).struct
+    gain = pl.col("start.yardsToEndzone") - nxt.field("y2e")
+    replayed = (pl.col("start.down").fill_null(0) <= 1) & (nxt.field("distance") == pl.col("start.distance") - gain)
+    return (
+        pl.col("text").str.contains(_NFL_OLD_PENALTY_RE)
+        & kind.str.contains("penalty")
+        & (pl.col("penalized_team") == pl.col("def_pos_team"))
+        & (nxt.field("team") == pl.col("pos_team"))
+        & (gain > 0)
+        & (nxt.field("down") == 1)
+        & ((nxt.field("distance") == 10) | (nxt.field("distance") == nxt.field("y2e")))
+        & ~replayed
+        & ~kind.shift(1).fill_null("").str.contains("kickoff")
+    ).fill_null(False)
+
+
 def _end_of_game_row() -> pl.Expr:
     """ESPN's "End of the game." admin row by its text: the 2002-05 feeds ship it untyped (C-M2)."""
     return pl.col("text").str.contains(r"(?i)^\s*end of (the )?game").fill_null(False)
@@ -6894,7 +6932,7 @@ class NFLPlayProcess(object):
             EPA_non_explosive=pl.when(pl.col("EPA_explosive") == False).then(pl.col("EPA")).otherwise(None),
             EPA_explosive_pass=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4)).then(True).otherwise(False),
             EPA_explosive_rush=pl.when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)).then(True).otherwise(False),
-            first_down_created=_first_down_created(nfl=True),
+            first_down_created=_first_down_created(nfl=True) | _nfl_first_down_from_next_snap(),
             EPA_success=pl.when(pl.col("EPA") > 0).then(True).otherwise(False),
             EPA_success_early_down=pl.when((pl.col("EPA") > 0).and_(pl.col("early_down") == True))
             .then(True)

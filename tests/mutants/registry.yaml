@@ -16295,3 +16295,43 @@
   test: tests/football/test_first_down_created.py
   expected: kill
   note: a declined foul on a play with no gain is no first down because its stored distance is 0.
+
+- id: fd-next-snap-starts-a-series
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        & ((nxt.field("distance") == 10) | (nxt.field("distance") == nxt.field("y2e")))'
+  mutant: '        & pl.lit(True)'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: a foul on 2nd and 9 followed by 1st and 5 wiped out the run; 1st down was replayed.
+
+- id: fd-next-snap-first-down-replayed
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        & ~replayed'
+  mutant: '        & pl.lit(True)'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: 1st and 15 becoming 1st and 10 is the same series.
+
+- id: fd-next-snap-skips-kickoff-fouls
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        & ~kind.shift(1).fill_null("").str.contains("kickoff")'
+  mutant: '        & ~(kind.shift(1).fill_null("").str.contains("kickoff") & (pl.col("start.down") == 1))'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: a foul on a kickoff return is no offensive first down, also where ESPN stored its row with down 0.
+
+- id: fd-next-snap-old-wording-only
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        pl.col("text").str.contains(_NFL_OLD_PENALTY_RE)'
+  mutant: '        pl.col("text").is_not_null()'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: later texts say what the foul gave, and penalty_1st_conv reads them.
