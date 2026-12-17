@@ -2757,10 +2757,9 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     kick_team, kick_wb = _next_live(team), _next_live(_kick_wb_col)
     # So does every other play before a kickoff: a field goal, a touchdown whose row tells its try, a safety. The model
     # scored those from ESPN's end state, the scorer on the ball at the 15 or the 65, and put a touchdown's WPA at 0.15
-    # where nflverse has 0.055. A score whose kickoff the feed lacks hands to the play it has, unless that is its try.
-    hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec)) | (
-        (pl.col("scoringPlay") == True) & ~_next_live(is_try)  # noqa: E712
-    )
+    # where nflverse has 0.055. A score with no kickoff row after it hands to the row it has; a try row starts where its
+    # touchdown ends, so that one changes nothing.
+    hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec)) | (pl.col("scoringPlay") == True)  # noqa: E712
     hands_over = hands_over.fill_null(False) & team.is_not_null() & kick_team.is_not_null()
     kick_board = pl.when(kick_team == team).then(kick_wb).otherwise(1 - kick_wb)
     # the next real play after a half-ending play; wp_before is read after the overlay below
