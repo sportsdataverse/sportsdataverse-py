@@ -463,10 +463,9 @@ def add_two_for_one_flags(
     **two_for_one** (Utf8, null outside the window): with ``rules="sdv"`` the window is
     ``window[0] < change_clock <= window[1]``; ``"went"`` when ``first_shot_clock >= go_floor``,
     ``"held"`` when not went and the possession ends with 24 or fewer seconds left (the
-    opponent can hold for the last shot), ``"other"`` otherwise (an early turnover or foul
-    trip, or an end between 24 and ``go_floor``). Early turnovers and foul trips stay ``"other"``
-    because whether the team was going cannot be read from them
-    (``tools/models/nba_two_for_one_early_ends.py``). ``rules="strict_window"`` is a narrower,
+    opponent can hold for the last shot), ``"other"`` otherwise: an end between 24 and
+    ``go_floor``, or an early turnover or foul trip, which does not show whether the team was
+    going (``tools/models/nba_two_for_one_early_ends.py``). ``rules="strict_window"`` is a narrower,
     fixed-rule variant for comparison with tables built that way: the change clock rounded
     half-to-even (as numpy does) in 34-40 s, ``"went"`` for a first shot within 7 s, ``"held"``
     for a later first shot and a rounded end clock of 24 or less, and in the 4th quarter only
