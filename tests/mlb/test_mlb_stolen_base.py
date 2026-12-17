@@ -227,8 +227,8 @@ def test_statsapi_attempts_follow_the_pitches_given():
         .alias("fielder_2")
     )
     assert sb_attempts_from_statsapi(feeds.items(), changed).filter(at_bat_number=55)["catcher_id"].item() == "543877"
-    # and nothing says a runner was on third
-    assert sb_attempts_from_statsapi(feeds.items(), short).filter(at_bat_number=55)["catcher_throw"].item()
+    # but it does not count: nothing says third was empty
+    assert not sb_attempts_from_statsapi(feeds.items(), short).filter(at_bat_number=55)["catcher_throw"].item()
     # a pitch listed twice does not list its steal twice
     assert sb_attempts_from_statsapi(feeds.items(), pl.concat([pitches, pitches])).equals(
         sb_attempts_from_statsapi(feeds.items(), pitches)

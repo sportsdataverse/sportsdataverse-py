@@ -2,7 +2,7 @@ schema: sb_attempts_from_statsapi
 kind: dataframe
 columns:
 - name: game_date
-  type: character
+  type: date
   description: ''
 - name: runner_id
   type: character

@@ -220,7 +220,8 @@ def sb_attempts_from_statsapi(feeds: Iterable[tuple[int, Mapping[str, Any]]], pi
     StatsAPI records each attempt as a runner event but does not name the catcher, so
     the catcher, the pitcher, the date and the bases come from the Savant pitch the attempt
     happened on. An attempt that went on no pitch (a pickoff throw) has a null
-    ``pitch_number`` and the catcher of the plate appearance's last pitch.
+    ``pitch_number``; that one, or one whose pitch is not in ``pitches``, takes the catcher
+    of the plate appearance's last pitch and is not marked ``catcher_throw``.
 
     ``catcher_throw`` marks the attempts a catcher is judged on, as Savant's throwing
     leaderboard counts them: the lead runner's steal of second or third on a pitch, with
@@ -244,7 +245,7 @@ def sb_attempts_from_statsapi(feeds: Iterable[tuple[int, Mapping[str, Any]]], pi
         |---|---|---|
         | game_date | Date | Game date |
         | runner_id | Utf8 | Attempting runner's MLBAM id |
-        | catcher_id | Utf8 | Catcher MLBAM id (Savant ``fielder_2``) |
+        | catcher_id | Utf8 | Catcher MLBAM id (Savant ``fielder_2``); null if no pitch names one |
         | base | Utf8 | ``2B`` \\| ``3B`` \\| ``HOME`` |
         | outcome | Utf8 | ``success`` \\| ``caught`` |
         | game_pk | Int64 | MLB game id |
@@ -303,7 +304,7 @@ def sb_attempts_from_statsapi(feeds: Iterable[tuple[int, Mapping[str, Any]]], pi
             (
                 pl.col("leads")
                 & caught_by_catcher
-                & ~pl.col("runner_on_third").fill_null(False)
+                & ~pl.col("runner_on_third").fill_null(True)  # unknown is not empty
                 & pl.col("pitch_number").is_not_null()
                 & pl.col("catcher_id").is_not_null()
             ).alias("catcher_throw")
