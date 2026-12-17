@@ -204,6 +204,22 @@ def test_expected_counts_restate(
         assert got[f"{kind}_expected"].to_list() == pytest.approx(want)
 
 
+def test_rate_ratios_read_quarters_1_to_3_only(
+    scripts: tuple[ModuleType, ModuleType], season: pl.DataFrame, window: pl.DataFrame
+) -> None:
+    """Late fouls would lift the trip ratio."""
+    frame = scripts[0].natural(season, scripts[0].expected(season, window))
+    got = {name: (n, value) for name, n, value, _lo, _hi in scripts[0].measures(season, frame)}
+    rows = [r for r in frame.to_dicts() if r["period"] < 4]
+    assert len(rows) < frame.height
+    for kind in ("tov", "trip"):
+        want = sum(r["group"] == f"early_{kind}" for r in rows) / sum(r[f"{kind}_expected"] for r in rows)
+        assert got[f"{kind}_rate_ratio"][1] == pytest.approx(want)
+    groups = window["group"].to_list()
+    went = sum(g in ("went", "early_tov", "early_trip") for g in groups)
+    assert got["go_rate_early"] == (went + groups.count("held"), pytest.approx(went / (went + groups.count("held"))))
+
+
 def test_game_boot_does_not_depend_on_row_order(scripts: tuple[ModuleType, ModuleType], window: pl.DataFrame) -> None:
     """The interval is a function of the games, not of the order a group_by returns them in."""
     num, den = pl.col("group") == "went", pl.col("group").is_in(["went", "held"])

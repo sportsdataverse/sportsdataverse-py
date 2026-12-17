@@ -367,5 +367,7 @@ def test_transfer_talent_beats_mean_reversion_out_of_sample(league: str, max_mae
         diff, _lo, hi = evaluate.paired_ci(pred, "model", "revert", cluster)
         assert diff < hi < 0, cluster
     assert evaluate.season_test(pred, "model", "revert")[1] < 0  # the upper end of the season t interval
+    recent = pred.filter(pl.col("season") >= 2022) if league == "mens" else pred
+    assert evaluate.season_test(recent, "model", "revert")[2] == 0.0625  # the docstring's 0.06
     counted = (pred["counted"] - pred["em_delta"]).abs().mean()
     assert abs(counted - mae["model"]) < 0.01  # how many came adds nothing to how good they were

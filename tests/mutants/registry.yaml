@@ -16490,8 +16490,8 @@
   group: cbb-transfer-and-odds-names
   finding: lane-A-pr4-r1
   file: sportsdataverse/mbb/mbb_ncaa_espn_crosswalk.py
-  snippet: 'n if isinstance(n, str) else None for n in given'
-  mutant: 'n for n in given'
+  snippet: '_odds_name(n) for n in ([names] if isinstance(names, str) else names)'
+  mutant: 'n for n in ([names] if isinstance(names, str) else names)'
   test: tests/mbb/test_odds_espn_team_crosswalk.py -k missing_name_in_pandas
   expected: kill
   note: >-

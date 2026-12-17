@@ -24,8 +24,8 @@ from __future__ import annotations
 import io
 from collections import defaultdict
 from collections.abc import Iterable
-from typing import TYPE_CHECKING
 
+import pandas as pd
 import polars as pl
 import pyarrow as pa
 
@@ -34,9 +34,6 @@ from sportsdataverse._common_crosswalk_basketball import normalize_college_team
 from sportsdataverse.config import SDVRELEASES
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mbb.mbb_ncaa_team_ids import _LEAGUE_PKG, _league_data_bytes
-
-if TYPE_CHECKING:  # pragma: no cover
-    import pandas as pd
 
 _CROSSWALK_CACHE: dict[str, pl.DataFrame] = {}
 
@@ -217,6 +214,15 @@ _ODDS_TEAM_ALIASES: dict[str, int] = {
 }
 
 
+def _odds_name(name: object) -> str | None:
+    """A team name, or None where pandas left a missing value."""
+    if name is None or isinstance(name, str):
+        return name
+    if pd.api.types.is_scalar(name) and pd.isna(name):
+        return None
+    raise TypeError(f"names must hold team names (str), got {type(name).__name__}")
+
+
 def odds_espn_team_crosswalk(
     names: Iterable[str | None], league: str = "mbb", *, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -243,6 +249,7 @@ def odds_espn_team_crosswalk(
 
     Raises:
         ValueError: If *league* is not ``"mbb"`` or ``"wbb"``.
+        TypeError: If *names* holds anything but names and missing values.
 
     Example:
         Quick start::
@@ -269,8 +276,7 @@ def odds_espn_team_crosswalk(
         display[team_id] = name
         ids_of[normalize_college_team(name)].add(team_id)
     rows = []
-    given = [names] if isinstance(names, str) else names
-    for name in dict.fromkeys(n if isinstance(n, str) else None for n in given):  # pandas writes a missing name as NaN
+    for name in dict.fromkeys(_odds_name(n) for n in ([names] if isinstance(names, str) else names)):
         key = normalize_college_team(name)
         exact = ids_of.get(key, set())
         ids = exact | ({_ODDS_TEAM_ALIASES[key]} if key in _ODDS_TEAM_ALIASES else set())

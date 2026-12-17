@@ -146,6 +146,8 @@ def test_womens_names() -> None:
         "Wyoming Cowgirls": 2751,
         "UConn Huskies": 41,
     }
+    with pytest.warns(UserWarning, match="no ESPN wbb team id"):  # VMI has no women's team
+        assert _ids("VMI Keydets", league="wbb") == {"VMI Keydets": None}
 
 
 def test_an_unknown_name_is_kept_and_warned_about() -> None:
@@ -181,3 +183,10 @@ def test_inputs() -> None:
         assert odds_espn_team_crosswalk([]).schema == xw._ODDS_SCHEMA
     with pytest.raises(ValueError, match="league must be one of"):
         odds_espn_team_crosswalk(["Duke Blue Devils"], "nba")
+    for bad in (
+        [b"Duke Blue Devils"],
+        [("Duke Blue Devils", "UConn Huskies")],
+        pl.DataFrame({"t": ["Duke Blue Devils"]}),
+    ):
+        with pytest.raises(TypeError, match="must hold team names"):
+            odds_espn_team_crosswalk(bad)

@@ -633,6 +633,7 @@ One row per distinct name, in input order: `odds_team` (str, as given; null for 
 | Exception | Description |
 |---|---|
 | `ValueError` | If *league* is not `"mbb"` or `"wbb"`. |
+| `TypeError` | If *names* holds anything but names and missing values. |
 
 **Example**
 

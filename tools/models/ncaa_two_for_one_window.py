@@ -25,7 +25,7 @@ at 2020, the first season both reset the clock to 20 after an offensive rebound,
   nothing is rounded), the ``floor`` (a season row gives that season's own; every ``hurry`` uses the
   regime's pooled one), and ``hurry`` with its 90% interval from 1,000 resamples of whole
   games: the excess pooled over the window the NBA's would scale to, ``(floor + 6, floor + 19]``.
-  The ordinary rate is held fixed, so the interval is about a tenth too narrow.
+  The ordinary rate is held fixed, which on pro seasons made the interval about 1% too narrow (``hurry_near`` 5%).
   ``hurry_near`` uses possessions starting 60-120 s before the period's end as the ordinary ones.
   ``window_lo`` / ``window_hi`` are the NBA rule's window on the pooled curve, null when there is none.
 
@@ -33,14 +33,15 @@ at 2020, the first season both reset the clock to 20 after an offensive rebound,
   possessions (so a fast team does not count as hurrying), with ``z``, its distance from the league mean in
   binomial standard errors. Teams with at least ``TEAM_MIN`` window possessions over the five seasons.
 
-Result: the NBA rule does not transfer to college. The clocks are good enough and the floor is there (36 s for the
-men's 30-second clock, 34-35 for the women's, 41 for the men's 35; the 20-second reset did not move it), but no
-1-second bin of any regime reaches ``EXCESS_MIN``, where the NBA's peaks above 0.25, so the rule gives no window and
-the library has no college flag. That is not "college teams never do it": against the nearer baseline the men's
-hurry since 2019-20 is 0.039, with every second from 45 to 52 between 0.040 and 0.054 (``excess_near``), it is
-growing, and one team a league stands out (St. Thomas's men, Creighton's women) after correcting for about 360 teams
-and for ``z`` spreading wider than chance (standard deviations 1.3 and 1.2). Nor is the rule a clean line between leagues: on its own data the WNBA, which uses the NBA's window, gets only (41, 42], so its flag
-rests on weaker evidence.
+Result: the NBA rule does not transfer to college. The clocks are good enough and the floor is there (36 s for
+the men's 30-second clock, 34-35 for the women's, 41 for the men's 35; the 20-second reset did not move it),
+but no 1-second bin of any regime reaches ``EXCESS_MIN``, where the NBA's peaks above 0.25, so the rule gives
+no window and the library has no college flag. That is not "college teams never do it": against the nearer
+baseline the men's hurry since 2019-20 is 0.039, with every second from 45 to 52 between 0.040 and 0.054
+(``excess_near``), it has grown since 2011, and one team a league stands out (St. Thomas's men, Creighton's
+women) after correcting for about 360 teams and for ``z`` spreading wider than chance (standard deviations 1.3
+and 1.2). Nor is the rule a clean line between leagues: on its own data the WNBA, which uses the NBA's window,
+gets only (41, 42], so its flag rests on weaker evidence.
 """
 
 from __future__ import annotations
