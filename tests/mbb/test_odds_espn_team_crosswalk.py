@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import warnings
 
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -159,6 +160,17 @@ def test_a_name_two_teams_share_is_ambiguous(monkeypatch) -> None:
     with pytest.warns(UserWarning, match="ambiguous"):
         df = odds_espn_team_crosswalk(["Duke Blue Devils"])
     assert df.rows() == [("Duke Blue Devils", None, None, "ambiguous")]
+
+
+@pytest.mark.parametrize("dtype", ["object", "string"])
+def test_a_missing_name_in_pandas_stays_missing(dtype) -> None:
+    names = pd.Series(["Duke Blue Devils", None, float("nan")], dtype=dtype)
+    with pytest.warns(UserWarning, match="1 name"):
+        df = odds_espn_team_crosswalk(names)
+    assert df.rows() == [("Duke Blue Devils", 150, "Duke Blue Devils", "exact"), (None, None, None, "unmatched")]
+    with pytest.warns(UserWarning, match="1 name"):
+        ids = odds_espn_team_crosswalk(names, return_as_pandas=True)["espn_team_id"]
+    assert str(ids.dtype) == "Int32"  # a missing id must not turn the others into floats
 
 
 def test_inputs() -> None:

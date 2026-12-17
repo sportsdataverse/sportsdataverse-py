@@ -162,8 +162,8 @@ _ODDS_SCHEMA: dict[str, pl.DataType] = {
 }
 
 #: The Odds API's college team names that do not normalize to the ESPN display name, as
-#: ``normalize_college_team(odds name) -> ESPN team id``. ESPN keeps one id through a rename, so an old name
-#: (Dixie State, IUPUI, Houston Baptist) and the new one share an id and no season key is needed. Each entry was
+#: ``normalize_college_team(odds name) -> ESPN team id``. ESPN kept the id through each rename here, so an old
+#: name (Dixie State, IUPUI, Houston Baptist) and the new one share it and no season key is needed. Each entry was
 #: checked against the games the team played (opponent and date), not only by its name.
 _ODDS_TEAM_ALIASES: dict[str, int] = {
     "albany great danes": 399,  # UAlbany
@@ -235,8 +235,9 @@ def odds_espn_team_crosswalk(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per distinct name, in input order: ``odds_team`` (str, as given),
-        ``espn_team_id`` (Int32, nullable), ``espn_display_name`` (str, nullable --
+        One row per distinct name, in input order: ``odds_team`` (str, as given; null for a
+        missing name), ``espn_team_id`` (Int32, nullable; cast it to join a table whose ESPN
+        ``team_id`` is text, like ``mbb_transfer_impact``'s), ``espn_display_name`` (str, nullable --
         ESPN's latest name for that id) and ``match_method`` (str -- ``"exact"``,
         ``"alias"``, ``"ambiguous"`` or ``"unmatched"``).
 
@@ -268,7 +269,8 @@ def odds_espn_team_crosswalk(
         display[team_id] = name
         ids_of[normalize_college_team(name)].add(team_id)
     rows = []
-    for name in dict.fromkeys([names] if isinstance(names, str) else names):
+    given = [names] if isinstance(names, str) else names
+    for name in dict.fromkeys(n if isinstance(n, str) else None for n in given):  # pandas writes a missing name as NaN
         key = normalize_college_team(name)
         exact = ids_of.get(key, set())
         ids = exact | ({_ODDS_TEAM_ALIASES[key]} if key in _ODDS_TEAM_ALIASES else set())

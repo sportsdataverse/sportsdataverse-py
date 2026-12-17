@@ -16436,3 +16436,63 @@
   test: tests/mbb/test_mbb_two_for_one_window.py::test_a_shot_by_the_team_without_the_ball_raises
   expected: kill
   note: A shot filed under the other team would misdate the first shot.
+- id: cbb-transfer-five-season-fit
+  group: cbb-transfer-and-odds-names
+  finding: lane-A-pr4-r1
+  file: sportsdataverse/mbb/mbb_transfer_impact.py
+  snippet: 'pl.col("season") >= season - _TRAIN_SEASONS'
+  mutant: 'pl.lit(True)'
+  test: tests/mbb/test_mbb_transfer_impact.py -k alone_or_in_a_list
+  expected: kill
+  note: >-
+    A longer list of targets would lengthen the later target's fit.
+- id: cbb-transfer-target-season-leak
+  group: cbb-transfer-and-odds-names
+  finding: lane-A-pr4-r1
+  file: sportsdataverse/mbb/mbb_transfer_impact.py
+  snippet: 'train = as_of_season_split(labeled, season).filter('
+  mutant: 'train = labeled.filter(pl.col("season") <= season).filter('
+  test: tests/mbb/test_mbb_transfer_impact.py -k never_enters_its_own_forecast
+  expected: kill
+  note: >-
+    The target season's own result would enter its fit.
+- id: cbb-transfer-unrated-in-fit
+  group: cbb-transfer-and-odds-names
+  finding: lane-A-pr4-r1
+  file: sportsdataverse/mbb/mbb_transfer_impact.py
+  snippet: 'train.drop_nulls([*features, "em_delta"])'
+  mutant: 'train.fill_null(0.0)'
+  test: tests/mbb/test_mbb_transfer_impact.py -k skips_unrated_teams
+  expected: kill
+  note: >-
+    An unrated team would count as an average one that did not change.
+- id: cbb-transfer-no-earlier-season
+  group: cbb-transfer-and-odds-names
+  finding: lane-A-pr4-r1
+  file: sportsdataverse/mbb/mbb_transfer_impact.py
+  snippet: 'if train.height == 0:'
+  mutant: 'if train.height < 0:'
+  test: tests/mbb/test_mbb_transfer_impact.py -k needs_an_earlier_season
+  expected: kill
+  note: >-
+    The first covered season would raise instead of returning nulls.
+- id: cbb-transfer-equal-minutes
+  group: cbb-transfer-and-odds-names
+  finding: lane-A-pr4-r1
+  file: sportsdataverse/mbb/mbb_transfer_impact.py
+  snippet: '.sort("min", "team_id", descending=[True, False])'
+  mutant: '.sort("min", descending=True)'
+  test: tests/mbb/test_mbb_transfer_impact.py -k played_most_for
+  expected: kill
+  note: >-
+    A tie in minutes would follow the row order.
+- id: cbb-odds-names-missing
+  group: cbb-transfer-and-odds-names
+  finding: lane-A-pr4-r1
+  file: sportsdataverse/mbb/mbb_ncaa_espn_crosswalk.py
+  snippet: 'n if isinstance(n, str) else None for n in given'
+  mutant: 'n for n in given'
+  test: tests/mbb/test_odds_espn_team_crosswalk.py -k missing_name_in_pandas
+  expected: kill
+  note: >-
+    A missing pandas name would become the text NaN or raise.

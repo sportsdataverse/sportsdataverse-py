@@ -406,8 +406,9 @@ TWO_FOR_ONE_GO_FLOOR: Final[float] = 27.0
 #: The one shot clock the window and floor are calibrated for (NBA, WNBA, G League). College was tried
 #: (``tools/models/ncaa_two_for_one_window.py``, 2010-11 to 2025-26): the floor is there (36 s for the men's
 #: 30-second clock, 34-35 for the women's), but the rule behind :data:`TWO_FOR_ONE_WINDOW` does not transfer: no
-#: change-clock bin has its 5-point excess in any rule era (the men's best is 3.8, the NBA's above 25), so it gives
-#: no window. The men's excess is growing (about 0 through 2018-19, 2.9 in 2025-26): rerun it each season. The WNBA
+#: change-clock bin has its 5-point excess over mid-period possessions in any rule era (the men's best is 3.8, the
+#: NBA's above 25), so it gives no window. The men's excess over the whole window is growing (about 0 through
+#: 2018-19, 2.9 in 2025-26): rerun it each season. The WNBA
 #: uses the NBA's window on weaker evidence: on its own data the same rule gives only (41, 42].
 TWO_FOR_ONE_SHOT_CLOCK: Final[float] = 24.0
 
@@ -805,7 +806,7 @@ def two_for_one_summary(
     leaves no bin holding both choices is dropped, so the interval is conditional on the
     comparison existing. ``"other"`` stays out of the comparison, so ``net_went`` holds no possession
     that lost the ball before a shot, while ``net_held`` has those that lost it late. How much that
-    moves ``net_diff`` depends on which early ends were tries to go, which the data cannot show. The pooled
+    moves ``net_diff`` depends on which early ends were tries to go, which a row cannot show. The pooled
     2015-16 to 2025-26 value is 0.52 (WNBA 0.56); with early turnovers and foul trips both as went it is
     0.42 (0.44), with turnovers as went and trips as held -0.01 (-0.06), and the other way round 0.90
     (0.95): scenarios, not bounds (``tools/models/nba_two_for_one_early_ends.py``).

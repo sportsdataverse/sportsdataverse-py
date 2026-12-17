@@ -619,7 +619,7 @@ one, keeps its row with a null `espn_team_id`, and a warning lists it.
 
 **Returns**
 
-One row per distinct name, in input order: `odds_team` (str, as given), `espn_team_id` (Int32, nullable), `espn_display_name` (str, nullable -- ESPN's latest name for that id) and `match_method` (str -- `"exact"`, `"alias"`, `"ambiguous"` or `"unmatched"`).
+One row per distinct name, in input order: `odds_team` (str, as given; null for a missing name), `espn_team_id` (Int32, nullable; cast it to join a table whose ESPN `team_id` is text, like `mbb_transfer_impact`'s), `espn_display_name` (str, nullable -- ESPN's latest name for that id) and `match_method` (str -- `"exact"`, `"alias"`, `"ambiguous"` or `"unmatched"`).
 
 | col_name | type | description |
 |---|---|---|

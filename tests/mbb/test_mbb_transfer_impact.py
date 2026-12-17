@@ -11,6 +11,7 @@ import importlib
 import importlib.util
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import polars as pl
 import pytest
@@ -20,6 +21,8 @@ from sportsdataverse.errors import SeasonNotFoundError
 from sportsdataverse.mbb.mbb_transfer_impact import (
     _IMPACT_SCHEMA,
     _MOVES_SCHEMA,
+    _score_season,
+    _season_list,
     mbb_transfer_impact,
     mbb_transfer_moves,
 )
@@ -181,6 +184,8 @@ def test_the_season_team_is_the_one_he_played_most_for(monkeypatch) -> None:
     more = last.with_columns(pl.lit("2").alias("team_id"), (pl.col("min") * 2).alias("min"))
     assert arrivals(pl.concat([value, fewer])) == [(2026, "344", "2", 2025)]
     assert arrivals(pl.concat([value, more])) == []  # he was already Auburn's
+    equal = last.with_columns(pl.lit("2").alias("team_id"))  # a tie goes to the first team id, whatever the row order
+    assert arrivals(pl.concat([value, equal])) == arrivals(pl.concat([equal, value])) == []
 
 
 def test_the_lookback_is_three_missed_seasons_and_no_more(monkeypatch) -> None:
@@ -273,8 +278,41 @@ def test_a_season_scores_the_same_alone_or_in_a_list(monkeypatch) -> None:
     _install(monkeypatch)
     both = mbb_transfer_impact([2026, 2024])
     assert both["season"].unique().sort().to_list() == [2024, 2026]
-    alone = mbb_transfer_impact(2024)
-    assert_frame_equal(both.filter(pl.col("season") == 2024), alone)
+    for season in (2024, 2026):  # 2026 too: the longer list must not lengthen its five-season fit
+        assert_frame_equal(both.filter(pl.col("season") == season), mbb_transfer_impact(season))
+
+
+def test_the_fit_skips_unrated_teams_and_needs_an_earlier_season() -> None:
+    rows = [
+        (2024, "1", 4.0, 1.0, 2.0),
+        (2024, "2", -3.0, 0.5, -1.0),
+        (2024, "3", 1.0, -2.0, 0.5),
+        (2025, "1", 2.0, 1.5, None),
+    ]
+    frame = pl.DataFrame(
+        rows, schema=["season", "team_id", "prior_adj_em", "net_transfer_talent", "em_delta"], orient="row"
+    )
+    features = ["prior_adj_em", "net_transfer_talent"]
+    unrated = pl.DataFrame([(2024, "4", None, 9.0, None)], schema=frame.schema, orient="row")
+    fit = _score_season(frame, 2025, features, 1.0)
+    assert fit["pred_em_delta"].is_not_null().all()
+    assert_frame_equal(_score_season(pl.concat([frame, unrated]), 2025, features, 1.0), fit)
+    assert _score_season(frame, 2024, features, 1.0)["pred_em_delta"].null_count() == 3
+
+
+def test_the_womens_functions_pass_their_arguments_on(monkeypatch) -> None:
+    seen = {}
+
+    def record(seasons, **kwargs):
+        seen.update(kwargs)
+
+    womens = importlib.import_module("sportsdataverse.wbb.wbb_transfer_impact")
+    monkeypatch.setattr(womens, "mbb_transfer_moves", record)
+    monkeypatch.setattr(womens, "mbb_transfer_impact", record)
+    wbb_transfer_moves(2026, return_as_pandas=True)
+    assert seen == {"league": "womens", "return_as_pandas": True}
+    wbb_transfer_impact(2026, alpha=3.0, return_as_pandas=True)
+    assert seen == {"league": "womens", "alpha": 3.0, "return_as_pandas": True}
 
 
 def test_alpha_shrinks_the_slopes(monkeypatch) -> None:
@@ -305,6 +343,7 @@ def test_arguments() -> None:
     for fn in (wbb_transfer_moves, wbb_transfer_impact):  # the women's box is complete from 2017
         with pytest.raises(SeasonNotFoundError):
             fn(2017)
+    assert _season_list(np.int64(2018), "womens") == [2018]
     with pytest.raises(ValueError, match="unknown league"):
         mbb_transfer_impact(2025, league="nba")
     assert mbb_transfer_moves([]).schema == _MOVES_SCHEMA

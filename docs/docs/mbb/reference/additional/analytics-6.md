@@ -420,7 +420,8 @@ have appeared so far. The second part touches 59 player-seasons with minutes for
 teams (7 men, 52 women, mostly box scores filed under the wrong team).
 
 Out of sample the transfer term helps, modestly. Mean absolute error in points per 100 possessions
-(`tools/models/cbb_transfer_impact/evaluate.py`; 95% t intervals on the season means):
+(`tools/models/cbb_transfer_impact/evaluate.py`; 95% t intervals on the season means; the moves are
+those of the whole target season, more than a preseason forecast would know):
 
 ================== ======= ========= ============== ===== ==============================
 Targets            Seasons No change Mean reversion Model Model minus mean reversion
@@ -507,7 +508,7 @@ mid-season transfer moves once. LIU's women carry their current team id, 112358,
 
 **Returns**
 
-One row per move side: `season` (Int64, the season he first plays most for the new team), `team_id` (Utf8 ESPN team id), `player_id` (Utf8 ESPN athlete id), `player`, `direction` (`"in"` for the new team, `"out"` for the old one), `prior_team_id`, `prior_season` (Int64, his last Division I season), `prior_min`, `prior_box_bpm` and `talent_points` (Float64: that season's box BPM above replacement times his share of the team's minutes, in points per 100 possessions of team margin; negative below replacement). An `"out"` row carries the season he plays elsewhere, which is later than the season his old team lost him when `prior_season` is not `season - 1`.
+One row per move side: `season` (Int64, the season he first plays most for the new team), `team_id` (Utf8 ESPN team id), `player_id` (Utf8 ESPN athlete id), `player`, `direction` (`"in"` for the new team, `"out"` for the old one), `prior_team_id`, `prior_season` (Int64, his last Division I season), `prior_min`, `prior_box_bpm` and `talent_points` (Float64: that season's box BPM above replacement times his share of the team's minutes, in points per 100 possessions of team margin; negative below replacement). An `"out"` row carries the season he plays elsewhere, which is later than the season his old team lost him when `prior_season` is not `season - 1`. In a program's first Division I season, a player it already had counts as in from his last Division I team.
 
 | col_name | type | description |
 |---|---|---|

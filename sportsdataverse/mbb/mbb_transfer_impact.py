@@ -27,6 +27,8 @@ Where it differs from football:
 
 from __future__ import annotations
 
+from numbers import Integral
+
 import pandas as pd
 import polars as pl
 
@@ -106,7 +108,7 @@ def _load_ratings(seasons: list[int], league: str) -> pl.DataFrame:
 def _season_list(seasons: int | list[int], league: str) -> list[int]:
     """The requested seasons, each with at least one covered season before it."""
     get_player_value_constants(league)  # raises on an unknown league
-    out = [seasons] if isinstance(seasons, int) else sorted(set(seasons))
+    out = [int(seasons)] if isinstance(seasons, Integral) else sorted(set(seasons))
     if out and min(out) <= _FIRST_SEASON[league]:
         raise SeasonNotFoundError(
             f"a {league} transfer needs an earlier covered season: season must be > {_FIRST_SEASON[league]}"
@@ -212,7 +214,8 @@ def mbb_transfer_moves(
         ``talent_points`` (Float64: that season's box BPM above replacement times his share of the
         team's minutes, in points per 100 possessions of team margin; negative below replacement).
         An ``"out"`` row carries the season he plays elsewhere, which is later than the season his old
-        team lost him when ``prior_season`` is not ``season - 1``.
+        team lost him when ``prior_season`` is not ``season - 1``. In a program's first Division I season,
+        a player it already had counts as in from his last Division I team.
 
     Raises:
         SeasonNotFoundError: If a season has no covered season before it (men 2006, women 2017 and
@@ -320,7 +323,8 @@ def mbb_transfer_impact(
     teams (7 men, 52 women, mostly box scores filed under the wrong team).
 
     Out of sample the transfer term helps, modestly. Mean absolute error in points per 100 possessions
-    (``tools/models/cbb_transfer_impact/evaluate.py``; 95% t intervals on the season means):
+    (``tools/models/cbb_transfer_impact/evaluate.py``; 95% t intervals on the season means; the moves are
+    those of the whole target season, more than a preseason forecast would know):
 
     ================== ======= ========= ============== ===== ==============================
     Targets            Seasons No change Mean reversion Model Model minus mean reversion

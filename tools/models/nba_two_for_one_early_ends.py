@@ -39,15 +39,16 @@ team-level correlations resample teams' whole seasons).
 * ``used_tov`` / ``used_went``: mean seconds used by an early turnover, and before a went's first shot.
 * ``team_corr_*``: across team-seasons, the go rate against the rate of all early ends, and of early turnovers.
 
-Result: they stay ``other``, because whether the team was going cannot be read from the row. (A turnover at the
-ordinary rate says nothing about it: two thirds of the NBA's ``went`` are what ordinary possessions do too.)
+Result: they stay ``other``, because whether the team was going cannot be read from the row. Together they do show
+hurry: early turnovers come at 1.51 times the ordinary rate (WNBA 1.21) and early trips at 1.72 (1.48), so some
+probably were tries to go. But most match the ordinary rate, and no row says which kind it is.
 Early ends are 18% of NBA window possessions (19% WNBA). Counting them as ``went`` would lift every go rate (NBA
 0.68 to 0.74, WNBA 0.51 to 0.61) and move a team 1.3 places on average, against 3.7 from luck; the WNBA's margin
 is thinner, 1.2 against 1.9. Leaving them out matters for ``net_diff``, 0.52 today (WNBA
-0.56), and how much depends on which of them were going. If turnovers and trips are split alike it is 0.42 (0.44);
-with no-shot possessions out of both sides, 0.48 (0.51). Those are scenarios, not bounds: a turnover averages -0.64
+0.56), and how much depends on which of them were going. With all of them as ``went``, or split by each second's go rate, it is 0.42 (0.44);
+with all as ``held``, 0.48 (0.49); with no-shot possessions out of both sides, 0.48 (0.51). Those are scenarios, not bounds: a turnover averages -0.64
 net and a trip +1.16, so treating the two differently takes it from -0.01 (-0.06), turnovers went and trips held, to
-0.90 (0.95), the reverse. Nothing in the data picks one.
+0.90 (0.95), the reverse. The rates above don't settle which one is right.
 """
 
 from __future__ import annotations
