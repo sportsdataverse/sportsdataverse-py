@@ -507,7 +507,7 @@ math column-wise.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `games` | `DataFrame` |  | One row per game with `game_id`, `home_team_id`, `away_team_id` and optionally `neutral_site` (missing column means every game is a true home game). ESPN's `home_id` / `away_id` (what the package schedules ship) are accepted, and the team ids are cast to the dtype of `ratings['team_id']` (an integer id becomes text, never through a float). |
-| `ratings` | `DataFrame` |  | One row per team with `team_id, adj_off_rtg, adj_def_rtg, adj_net_rtg, adj_pace` (the `~sportsdataverse.nba.nba_team_ratings.nba_team_ratings` output for one season/as-of date). |
+| `ratings` | `DataFrame` |  | One row per team with `team_id, adj_off_rtg, adj_def_rtg, adj_net_rtg, adj_pace` (the `~sportsdataverse.nba.nba_team_ratings.nba_team_ratings` output for one season/as-of date). Pass the whole league: the season's average pace in `exp_total` is the mean of these ratings, weighted by `games` (without that column, or with fewer than five teams, the league constant). |
 | `league_id` | `str` | `'00'` | `"00"`/`"10"`/`"20"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -520,9 +520,9 @@ One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype
 | `game_id` | Int64 | Unique game identifier. |
 | `home_team_id` | String | Unique identifier for the home team. |
 | `away_team_id` | String | Unique identifier for the away team. |
-| `exp_margin` | Float64 | Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site. |
+| `exp_margin` | Float64 | Predicted home margin in points: the home-minus-away adj_net_rtg gap times the two teams' adj_pace multiplied over a fixed league divisor (99.5 NBA, 95 WNBA; not the average exp_total uses), per 100, plus the home edge unless the game is at a neutral site. |
 | `home_win_prob` | Float64 | Predicted chance the home team wins: the normal CDF of exp_margin over the league's margin standard deviation. |
-| `exp_total` | Float64 | Predicted combined points: each side's adj_off_rtg averaged with the opponent's defense, times the expected possessions (adj_pace of the two teams multiplied, over the league average). |
+| `exp_total` | Float64 | Predicted combined points: each side's adj_off_rtg averaged with the opponent's defense, times the expected possessions (adj_pace of the two teams multiplied, over the season's average as of the ratings, times the average game length). |
 
 **Raises**
 

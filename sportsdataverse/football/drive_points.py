@@ -21,6 +21,7 @@ where the label credited every offense in the id with the scoring segment's resu
 from __future__ import annotations
 
 import logging
+import warnings
 
 import polars as pl
 
@@ -62,6 +63,7 @@ def _with_home_offense(plays: pl.DataFrame, drive: str) -> pl.DataFrame:
     home = next((c for c in _HOME_ID if c in have), None)
     offense = next((c for c in _OFFENSE_ID if c in have), None)
     if not {*_BOARD, drive} <= have or home is None or offense is None:
+        # a log line, not a warning: small frames without a scoreboard are common and still score from the flags
         logger.warning("drive points: no scoreboard or team id columns, so the play flags are not checked")
         return plays.with_columns(_home=pl.lit(None, dtype=pl.Boolean))
     # both as integers: the same id is text, integer or float depending on the frame
@@ -139,7 +141,14 @@ def _not_a_field_goal(label: pl.Expr) -> pl.Expr:
 
 
 def _warn_if_cut_to_snaps(plays: pl.DataFrame) -> None:
-    """Warn when every row is a scrimmage play or none is a special-teams one: a whole game has kickoffs."""
+    """Warn when every row is a scrimmage play or none is a special-teams one: a whole game has kickoffs.
+
+    Overtime and a live game's first drive can rightly have none, so a frame needs rows from two regulation quarters.
+    """
+    if "period" in plays.columns:
+        quarters = plays["period"].cast(pl.Int64, strict=False)
+        if quarters.filter(quarters <= 4).n_unique() < 2:
+            return
 
     def rows(c: str) -> pl.Series:
         return plays[c].cast(pl.Boolean, strict=False).fill_null(False)
@@ -148,8 +157,9 @@ def _warn_if_cut_to_snaps(plays: pl.DataFrame) -> None:
         ("scrimmage_play" in plays.columns and rows("scrimmage_play").all())
         or ("sp" in plays.columns and plays["sp"].null_count() < plays.height and not rows("sp").any())
     ):
-        logger.warning(
-            "drive points: no special-teams rows, so field goals and late scores are missed; pass every play"
+        warnings.warn(
+            "drive points: no special-teams rows, so field goals and late scores are missed; pass every play",
+            stacklevel=3,
         )
 
 

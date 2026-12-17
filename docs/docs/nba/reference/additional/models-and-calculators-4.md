@@ -174,27 +174,27 @@ One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_n
 | `adj_off_rtg` | Float64 | Opponent-adjusted offensive rating: points the team scores per 100 possessions after adjusting for the strength of the defenses it faced. |
 | `adj_def_rtg` | Float64 | Opponent-adjusted defensive rating: points the team allows per 100 possessions after adjusting for the strength of the offenses it faced. Lower is better. |
 | `adj_net_rtg` | Float64 | Opponent-adjusted net rating, the team's adjusted offensive rating minus its adjusted defensive rating, in points per 100 possessions. The season rank and adj_net_z are built from it. |
-| `adj_pace` | Float64 | Opponent-adjusted pace: the team's possessions per game after adjusting for the tempo of its opponents. |
+| `adj_pace` | Float64 | Opponent-adjusted pace: the team's possessions per regulation game (48 minutes, overtime scaled out) after adjusting for the tempo of its opponents. |
 | `raw_off_rtg` | Float64 | Unadjusted offensive rating: points scored per 100 possessions. Possessions are estimated from the box score as FGA - OREB + TO + 0.44*FTA, averaged with the opponent's estimate. |
 | `raw_def_rtg` | Float64 | Unadjusted defensive rating: points allowed per 100 possessions, with possessions estimated from the box score and averaged over both teams. Lower is better. |
-| `raw_pace` | Float64 | Unadjusted pace: the team's estimated possessions per game, with no adjustment for opponents. |
+| `raw_pace` | Float64 | Unadjusted pace: the team's estimated possessions per regulation game (48 minutes, overtime scaled out), with no adjustment for opponents. |
 | `games` | Int64 | Games played. |
 | `rank` | Int64 | Rank. |
 | `adj_net_z` | Float64 | Z-score of adj_net_rtg within the season: the team's adjusted net rating minus the season mean, divided by the season standard deviation. |
 | `adj_off_rtg_rank` | Float64 | Rank of adj_off_rtg, the opponent-adjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
 | `adj_def_rtg_rank` | Float64 | Rank of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the lowest value ranks 1 (fewer points allowed is better), average ties. |
 | `adj_net_rtg_rank` | Float64 | Rank of adj_net_rtg, the opponent-adjusted net rating (adj_off_rtg minus adj_def_rtg), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
-| `adj_pace_rank` | Float64 | Rank of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
+| `adj_pace_rank` | Float64 | Rank of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
 | `raw_off_rtg_rank` | Float64 | Rank of raw_off_rtg, the unadjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
 | `raw_def_rtg_rank` | Float64 | Rank of raw_def_rtg, the unadjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the lowest value ranks 1 (fewer points allowed is better), average ties. |
-| `raw_pace_rank` | Float64 | Rank of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
+| `raw_pace_rank` | Float64 | Rank of raw_pace, the unadjusted pace (possessions per regulation game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
 | `adj_off_rtg_pct` | Float64 | Percentile of adj_off_rtg, the opponent-adjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
 | `adj_def_rtg_pct` | Float64 | Percentile of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
 | `adj_net_rtg_pct` | Float64 | Percentile of adj_net_rtg, the opponent-adjusted net rating (adj_off_rtg minus adj_def_rtg), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `adj_pace_pct` | Float64 | Percentile of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `adj_pace_pct` | Float64 | Percentile of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
 | `raw_off_rtg_pct` | Float64 | Percentile of raw_off_rtg, the unadjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
 | `raw_def_rtg_pct` | Float64 | Percentile of raw_def_rtg, the unadjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `raw_pace_pct` | Float64 | Percentile of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `raw_pace_pct` | Float64 | Percentile of raw_pace, the unadjusted pace (possessions per regulation game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
 | `adj_off_rtg_n` | Int64 | Sample size of adj_off_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
 | `adj_def_rtg_n` | Int64 | Sample size of adj_def_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
 | `adj_net_rtg_n` | Int64 | Sample size of adj_net_rtg: the box-score possessions the rating is computed over on both ends (offense plus defense, twice the possession estimate), summed over the team's games and rounded. |
@@ -580,9 +580,10 @@ player_second_chance_season(games).sort("sc_pts", descending=True)
 
 Expected home-minus-away margin from two adjusted net ratings.
 
-The AdjNet difference (points/100 possessions) is scaled by the
-matchup's `expected_possessions` before the home-court advantage
-is added.
+The AdjNet difference (points/100 possessions) is scaled by
+`home_pace * away_pace / margin_pace` before the home-court advantage
+is added. `margin_pace` is the league's fixed margin divisor, not the season's
+average pace `predict_total` uses.
 
 **Parameters**
 
@@ -593,7 +594,7 @@ is added.
 | `home_pace` | `float` |  | Home team's adjusted pace. |
 | `away_pace` | `float` |  | Away team's adjusted pace. |
 | `neutral` | `bool` | `False` | True for a neutral-site game (no home-court advantage). |
-| `league_id` | `str` | `'00'` | `"00"`/`"10"`/`"20"` -- selects the fitted HFA. |
+| `league_id` | `str` | `'00'` | `"00"`/`"10"`/`"20"` -- selects the fitted HFA and `margin_pace`. |
 
 **Returns**
 
@@ -608,11 +609,12 @@ predict_margin(10.0, -2.0, home_pace=100.0, away_pace=98.0, neutral=False)
 
 ### predict_total {#predict_total}
 
-`predict_total(home_off: 'float', home_def: 'float', away_off: 'float', away_def: 'float', home_pace: 'float', away_pace: 'float', *, league_id: 'str' = '00') -> 'float'`
+`predict_total(home_off: 'float', home_def: 'float', away_off: 'float', away_def: 'float', home_pace: 'float', away_pace: 'float', *, league_id: 'str' = '00', avg_pace: 'float | None' = None) -> 'float'`
 
 Expected total points from adjusted ratings and paces.
 
-Expected possessions come from `expected_possessions`; each side's
+Expected possessions are `expected_possessions` times the league's
+`game_length` (a real total includes overtime); each side's
 expected points per 100 possessions blend its offense with the
 opponent's defense (`0.5 * (off + opp_def)`).
 
@@ -626,7 +628,8 @@ opponent's defense (`0.5 * (off + opp_def)`).
 | `away_def` | `float` |  | Away adjusted defensive rating. |
 | `home_pace` | `float` |  | Home team's adjusted pace. |
 | `away_pace` | `float` |  | Away team's adjusted pace. |
-| `league_id` | `str` | `'00'` | `"00"`/`"10"`/`"20"` -- selects the pace anchor. |
+| `league_id` | `str` | `'00'` | `"00"`/`"10"`/`"20"` -- selects the game length and the default average pace. |
+| `avg_pace` | `float \| None` | `None` | The season's average pace. `None` uses the league constant, the 2024 average. |
 
 **Returns**
 
@@ -649,12 +652,12 @@ Per-team, per-game possessions + raw offensive/defensive rating.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids cast to `Utf8` here). |
+| `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids cast to `Utf8` here), and ESPN's `status_period` and `format_regulation_periods` for the overtime count. |
 | `team_box` | `DataFrame` |  | Per-team box score with `game_id, team_id, field_goals_attempted, offensive_rebounds, turnovers, free_throws_attempted, team_score`. |
 
 **Returns**
 
-One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is_home, neutral_site, poss, off_rtg, def_rtg`. Empty input returns that schema with zero rows.
+One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is_home, neutral_site, poss, off_rtg, def_rtg, ot_periods`. `poss` counts the whole game, overtime included, and `ot_periods` is 0 when the schedule does not say. Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -668,6 +671,7 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | `poss` | Float64 | Poss. |
 | `off_rtg` | Float64 | Raw (unadjusted) offensive rating: the team's points scored per 100 possessions in the game, computed as 100 * points / poss. |
 | `def_rtg` | Float64 | Raw (unadjusted) defensive rating: the opponent's points per 100 possessions in the game, computed as 100 * opponent points / poss; lower is better. |
+| `ot_periods` | Int64 | Overtimes the game went to: ESPN's status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out. |
 
 **Example**
 

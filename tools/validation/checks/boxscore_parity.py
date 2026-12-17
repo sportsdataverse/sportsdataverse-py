@@ -77,6 +77,7 @@ import polars as pl
 
 from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
 from sportsdataverse.cfb.cfb_pbp import _penalty_accepted, _penalty_team_text
+from sportsdataverse.football.box import _first_down_counts
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _HERE = Path(__file__).parent
@@ -349,7 +350,7 @@ def aggregate(frame: pl.DataFrame) -> pl.DataFrame:
             pass_att=(_b("pass") - _b("sack")).sum(),
             rush_yds=(_y("yds_rushed", is_rush) + _y("yds_sacked", is_sack)).sum(),
             pass_yds=_y("yds_receiving", is_pass).sum(),
-            first_downs=(_b("first_down_yards") | _b("first_down_penalty")).sum(),
+            first_downs=_first_down_counts()["first_downs"],
         )
         .with_columns(total_yds=c("rush_yds") + c("pass_yds"))
         .rename({"pos_team_id": "team_key"})

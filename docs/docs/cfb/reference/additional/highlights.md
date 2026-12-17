@@ -222,7 +222,7 @@ so the input `play_df` is expected to be the post-pipeline plays frame.
 
 **Returns**
 
-Box-score sections, each a list of records — `"pass"` / `"rush"` / `"receiver"` (per-player advanced + EPA lines; the pass and receiver lines carry `AirYds` / `aDOT` / `CompAirYds` / `YAC` / `AirYdsPct`, null when ESPN's text has no catch spot), `"team"` and `"situational"` (per-team), `"defensive"` and `"defensive_players"` (team- and player-level havoc), `"specialists"` (kicking / punting / return players), `"turnover"`, `"drives"`, and the ESPN-sourced `"espn_team"` / `"espn_players"` totals.
+Box-score sections, each a list of records — `"pass"` / `"rush"` / `"receiver"` (per-player advanced + EPA lines; the pass and receiver lines carry `AirYds` / `aDOT` / `CompAirYds` / `YAC` / `AirYdsPct`, null when ESPN's text has no catch spot), `"team"` (per-team; `first_downs` and its `passing_` / `rushing_` / `penalty_` parts count touchdowns unless goal-to-go; `first_downs_created`, its parts and the usage sections' `first_downs` count none (2004 aside): the next play must be 1st down), `"situational"` (per-team), `"defensive"` and `"defensive_players"` (team- and player-level havoc), `"specialists"` (kicking / punting / return players), `"turnover"`, `"drives"`, and the ESPN-sourced `"espn_team"` / `"espn_players"` totals.
 
 **Example**
 

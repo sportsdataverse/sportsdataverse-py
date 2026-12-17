@@ -114,8 +114,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [calculate_fourth_down](additional/models-and-calculators.md#calculate_fourth_down) | Fourth-down conversion model output for each row. |
 | [calculate_qbr](additional/models-and-calculators.md#calculate_qbr) | Model QBR for each row. |
 | [calculate_two_point_probability](additional/models-and-calculators.md#calculate_two_point_probability) | Two-point conversion success probability. |
-| [calculate_win_probability](additional/models-and-calculators.md#calculate_win_probability) | Win probability for each row. |
-| [calculate_wpa](additional/models-and-calculators.md#calculate_wpa) | Win probability added: the change in WP across a play. |
+| [calculate_win_probability](additional/models-and-calculators-2.md#calculate_win_probability) | Win probability for each row. |
+| [calculate_wpa](additional/models-and-calculators-2.md#calculate_wpa) | Win probability added: the change in WP across a play. |
 | [calculate_xpass](additional/models-and-calculators-2.md#calculate_xpass) | Expected pass probability for each row. |
 | [cfb_adjusted_breakdowns](additional/models-and-calculators-2.md#cfb_adjusted_breakdowns) | Season opponent-adjusted team breakdowns, shrunk toward the league mean for display. |
 | [cfb_adjusted_epa](additional/models-and-calculators-2.md#cfb_adjusted_epa) | Season opponent-adjusted per-team EPA from a season's play-by-play. |
@@ -128,7 +128,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [cfb_kickoff_out_of_bounds_spot_expr](additional/models-and-calculators-2.md#cfb_kickoff_out_of_bounds_spot_expr) | The receiving team's yardline after a kickoff out of bounds: the 40 through 2011, the 35 from 2012. |
 | [cfb_player_war](additional/models-and-calculators-2.md#cfb_player_war) | Offensive player wins above replacement per season for FBS players, by the nflWAR method (naive WPA). |
 | [cfb_predict_games](additional/models-and-calculators-2.md#cfb_predict_games) | Predict a whole schedule of games from a ratings frame (vectorized). |
-| [cfb_ratings](additional/models-and-calculators-2.md#cfb_ratings) | One row per team: the full CFB ratings spine (off/def/ST EPA + FEI). |
+| [cfb_ratings](additional/models-and-calculators-3.md#cfb_ratings) | One row per team: the full CFB ratings spine (off/def/ST EPA + FEI). |
 | [cfb_ratings_compute_results](additional/models-and-calculators-3.md#cfb_ratings_compute_results) | Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA). |
 | [cfb_recruiting_projection](additional/models-and-calculators-3.md#cfb_recruiting_projection) | Project team wins / scoring margin for a season from preseason roster features. |
 | [cfb_roster_talent](additional/models-and-calculators-3.md#cfb_roster_talent) | Team-talent composite per team-season (247 Team Talent Composite style). |

@@ -129,7 +129,9 @@ def create_situational_stats(
 
     Args:
         frame (pl.DataFrame): the enriched plays frame from
-            :meth:`CFBPlayProcess.run_processing_pipeline` (``plays_frame``).
+            :meth:`CFBPlayProcess.run_processing_pipeline` (``plays_frame``), or the
+            NFL processor's. An NFL frame must keep its ``play_type_nfl`` column:
+            without it the penalties are counted by the college rule.
         home_id: ESPN home team id.
         away_id: ESPN away team id.
         window_expr: optional polars filter expression windowing the
@@ -230,6 +232,15 @@ def create_situational_stats(
         frame = frame.filter(window_expr)
         if frame.height == 0:
             return None
+    # the NFL's own rule, for the frames its processor builds: Fox and CBS write college fouls the NFL's way too
+    if "play_type_nfl" in frame.columns:
+        from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls  # nfl_pbp imports this package
+
+        if not {"homeTeamAbbrev", "awayTeamAbbrev", "homeTeamId", "awayTeamId", "def_pos_team"} <= set(frame.columns):
+            return None
+        pens = _nfl_enforced_fouls(frame)
+    else:
+        pens = frame.filter(pl.col("_pen_accepted"))
     # the offense's margin at the snap (C17); the after-play value only when the
     # frame does not carry the start one, the fallback football.tendencies uses
     snap = "pos_score_diff_start" if "pos_score_diff_start" in frame.columns else "pos_score_diff"
@@ -445,7 +456,7 @@ def create_situational_stats(
         t["score_state"] = states
 
         # --- penalties, situational -----------------------------------------
-        my_pens = frame.filter(pl.col("_pen_accepted") & (pl.col("penalty_team_id").cast(pl.Utf8) == tid))
+        my_pens = pens.filter(pl.col("penalty_team_id").cast(pl.Utf8) == tid)
 
         def _pen_leaf(df):
             return {

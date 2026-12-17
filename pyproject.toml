@@ -269,7 +269,7 @@ include = ["sportsdataverse*", "sdv_docs*", "sdv_cli*"]
 [tool.setuptools.package-data]
 # ``py.typed`` is the PEP 561 marker that tells downstream type checkers this
 # package ships inline type information.
-sportsdataverse = ["cfb/models/*", "cfb/ncaa_pbp/data/*", "cricket/models/*", "golf/pgatour_queries/*.graphql", "mbb/data/*", "mbb/models/*", "mlb/models/*", "nba/data/*", "nba/models/*", "nfl/models/*", "nfl/shield_pbp/data/*", "nhl/models/*", "soccer/data/*", "soccer/models/*", "wbb/data/*", "registry/*.yaml", "schemas/raw/*.yaml", "scrape/ncaa/data/*", "validation/*.yaml", "py.typed"]
+sportsdataverse = ["cfb/models/*", "cfb/ncaa_pbp/data/*", "cricket/models/*", "golf/pgatour_queries/*.graphql", "mbb/data/*", "mbb/models/*", "mlb/models/*", "nba/data/*", "nba/models/*", "nfl/data/*.json", "nfl/models/*", "nfl/shield_pbp/data/*", "nhl/models/*", "soccer/data/*", "soccer/models/*", "wbb/data/*", "registry/*.yaml", "schemas/raw/*.yaml", "scrape/ncaa/data/*", "validation/*.yaml", "py.typed"]
 
 
 
@@ -561,6 +561,7 @@ files = [
     "sportsdataverse/football/espn_text.py",
     "sportsdataverse/football/tendencies.py",
     "sportsdataverse/football/player_slots.py",
+    "sportsdataverse/cfb/cfb_player_ids.py",
     "sportsdataverse/cfb/cfb_player_slots.py",
     "sportsdataverse/cfb/cfb_ncaa_pbp.py",
     "sportsdataverse/cfb/cfb_text_features.py",
@@ -618,6 +619,7 @@ files = [
     "sportsdataverse/nfl/nfl_text_flags.py",
     "sportsdataverse/nfl/nfl_tag_loaders.py",
     "sportsdataverse/nfl/nfl_adv_loaders.py",
+    "sportsdataverse/mlb/mlb_loaders_extra.py",
     "sportsdataverse/football/possession_flags.py",
     "sportsdataverse/football/play_flags.py",
     "sportsdataverse/cfb/cfb_alt_scramble_labels.py",

@@ -43,10 +43,10 @@ def test_a_feed_score_that_drops_to_zero_and_returns_scores_nothing():
     df = _plays(401628374)
     assert _pts(df, 28) == 0  # the kickoff after the drop
     assert _pts(df, 35) == 7  # the touchdown that made it 21-0
-    assert _pts(df, 80) == -2  # a safety: the possessing team gives up two
+    assert _pts(df, 79) == -2  # a safety: the possessing team gives up two
 
 
 def test_a_defensive_touchdown_is_negative_for_the_offence():
     df = _plays(401628455)
     assert _pts(df, 113) == -7  # Fumble Return Touchdown
-    assert _pts(df, 165) == -7  # Interception Return Touchdown
+    assert _pts(df, 164) == -7  # Interception Return Touchdown

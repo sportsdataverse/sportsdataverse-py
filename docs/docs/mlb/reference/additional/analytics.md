@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Analytics: add_sequence–pitch_features"
 sidebar_label: "Analytics: add_sequence–pitch_features"
-sidebar_position: 8
+sidebar_position: 9
 description: "MLB — additional Python functions — Analytics: add_sequence–pitch_features — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Analytics: add_sequence–pitch_features

@@ -596,10 +596,10 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `fumble_recovered_player_id` | Int64 | ESPN athlete id of the player who recovered the fumble (the play's participants, else matched by name in the game's box score). |
 | `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled, or muffed a punt (nflverse's fumble) -- ESPN's fumbler participant, else matched by name and team in the game's box score. |
 | `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
-| `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. |
+| `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
 | `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
-| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. |
+| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
 | `xp_kicker_player_id` | Int64 | ESPN athlete id of the extra-point kicker, matched by name and team in the game's box score. |
 | `ep` | Float64 | Using the scoring event probabilities, the estimated expected points with respect to the possession team for the given play. |
 | `epa` | Float64 | Expected points added (EPA) by the posteam for the given play. |

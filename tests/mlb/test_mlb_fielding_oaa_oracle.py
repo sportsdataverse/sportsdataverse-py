@@ -11,7 +11,7 @@ Gate (never lower to pass -- debug the model instead): Pearson >= 0.30
 fits a **per-position smooth logistic** P(out | distance, launch angle, exit
 velocity, spray) instead of the old coarse empirical bin surface; that raised
 the month-fixture correlation from 0.289 to 0.304 and, measured like-for-like
-on the FULL 2024 season, from **0.404 to 0.605** (n=272 -- see the live gate).
+on the FULL 2024 season, from **0.404 to 0.607** (n=272 -- see the live gate).
 The remaining gap to a perfect match is feature poverty, not a model defect:
 the public Statcast feed has no fielder *start* coordinates, so range is
 inferred from landing location + a launch-parameter hang-time proxy rather

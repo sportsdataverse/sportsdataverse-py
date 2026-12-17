@@ -46,6 +46,7 @@ import pandas as pd
 import polars as pl
 import scipy.stats as st
 
+from sportsdataverse._common.ratings import season_pace
 from sportsdataverse._temporal import as_date
 from sportsdataverse.errors import AsOfCutWarning
 from sportsdataverse.nba.nba_game_predict import expected_possessions
@@ -397,16 +398,18 @@ def team_pace_projection(
 
     A team with no row in ``ratings`` (no game before the cut yet: opening night,
     or an expansion team's first game) or with a null or non-finite ``adj_pace``
-    is given the league's ``avg_pace``, so the projection stays finite.
+    is given the season's average pace, so the projection stays finite. That average, which also divides the
+    matchup, is :func:`~sportsdataverse._common.ratings.season_pace` of ``ratings``.
 
     Args:
         home_team_id: Home team id (matched against ``ratings['team_id']``).
         away_team_id: Away team id.
-        ratings: One row per team with ``team_id, adj_pace``.
+        ratings: One row per team with ``team_id, adj_pace`` and ``games``, the whole league (without
+            ``games``, or with fewer than five teams, the league constant is the average).
         league_id: ``"00"``/``"10"``/``"20"``.
 
     Returns:
-        Expected possessions for the game.
+        Expected possessions for the game in regulation.
 
     Example:
         Quick start::
@@ -414,14 +417,14 @@ def team_pace_projection(
             from sportsdataverse.nba.nba_player_props import team_pace_projection
             poss = team_pace_projection("1", "2", ratings)
     """
-    avg = get_constants(league_id).avg_pace
+    avg = season_pace(ratings, "adj_pace", get_constants(league_id).avg_pace)
     pace = dict(zip(ratings["team_id"].to_list(), ratings["adj_pace"].to_list()))
 
     def _pace(team_id: str) -> float:
         p = pace.get(team_id)
         return float(p) if p is not None and math.isfinite(p) else avg
 
-    return expected_possessions(_pace(home_team_id), _pace(away_team_id), league_id=league_id)
+    return expected_possessions(_pace(home_team_id), _pace(away_team_id), league_id=league_id, avg_pace=avg)
 
 
 _OPTIONAL_BOX = {
@@ -637,7 +640,7 @@ def nba_player_props(
         assume he plays (rate x mean minutes when playing x pace); the recent line and weight feed
         the :func:`prob_over` mixture (weight 0 with <= 10 earlier games, null outside the NBA).
         ``minutes_exp`` is his share of his team's logged minutes x ``5 * game_minutes``. A team with
-        no game before the cut has no rows and the league pace; empty input gives that schema.
+        no game before the cut has no rows and the season's average pace; empty input gives that schema.
 
     Raises:
         ValueError: The box logs carry no ``game_date`` (the as-of cut cannot be applied), or
@@ -688,7 +691,7 @@ def nba_player_props(
         return out.to_pandas() if return_as_pandas else out
 
     pace_proj = team_pace_projection(home_team_id, away_team_id, ratings, league_id=league_id)
-    pace_factor = pace_proj / get_constants(league_id).avg_pace
+    pace_factor = pace_proj / season_pace(ratings, "adj_pace", get_constants(league_id).avg_pace)
     rates = rates.filter(pl.col("team_id").is_in([home_team_id, away_team_id]))
     out = (
         _expected_minutes(rates, logs, league_id)

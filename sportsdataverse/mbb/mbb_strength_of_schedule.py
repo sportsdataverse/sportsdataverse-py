@@ -43,8 +43,14 @@ _SOS_SCHEMA = {
 
 
 def _team_game_long(results: pl.DataFrame) -> pl.DataFrame:
-    """Two rows per game: each side's (team, opp, venue, won)."""
-    base = results.select(
+    """Two rows per game with a result: each side's (team, opp, venue, won).
+
+    ESPN scores a future, canceled or postponed game 0-0, and a suspended one keeps the score it stopped at:
+    only ``status_type_completed``, when the schedule has it, tells the last apart.
+    """
+    if "status_type_completed" in results.columns:
+        results = results.filter(pl.col("status_type_completed").cast(pl.Boolean))
+    base = results.filter(pl.col("home_score") != pl.col("away_score")).select(
         "game_id",
         pl.col("season").cast(pl.Int64),
         pl.col("home_team_id"),
@@ -80,8 +86,10 @@ def strength_of_schedule(
     """Per-team SoS + Quad 1-4 record + WAB from completed games and ratings.
 
     Args:
-        results: Completed games with ``game_id, season, home_team_id,
-            away_team_id, home_score, away_score, neutral_site``.
+        results: Games with ``game_id, season, home_team_id,
+            away_team_id, home_score, away_score, neutral_site``. Games without a result
+            (null or equal scores, which is how ESPN ships one not played) are ignored, and so are
+            games ``status_type_completed`` marks unfinished, when that column is there.
         ratings: One row per team with ``season, team_id, adj_em, rank``
             (the :func:`mbb_team_ratings` output). ``results``' team ids (or ESPN's
             ``home_id`` / ``away_id``) are cast to the dtype of ``ratings['team_id']``.
@@ -159,7 +167,7 @@ def strength_of_schedule(
             (pl.col("quad1_w") + pl.col("quad2_w")).alias("quality_wins"),
         )
         .select(*_SOS_SCHEMA)
-        .sort("season", "sos_rank")
+        .sort("season", "sos_rank", "team_id")
     )
     return out
 

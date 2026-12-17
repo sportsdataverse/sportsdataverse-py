@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Analytics: pitcher_appearance–x_era"
 sidebar_label: "Analytics: pitcher_appearance–x_era"
-sidebar_position: 9
+sidebar_position: 10
 description: "MLB — additional Python functions — Analytics: pitcher_appearance–x_era — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Analytics: pitcher_appearance–x_era

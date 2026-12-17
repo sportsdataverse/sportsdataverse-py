@@ -1130,6 +1130,14 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
                 "text_tackler_1_player_name",
                 "text_tackler_2_player_name",
                 "text_penalty_player_name",
+                # the college matcher's rules (cfb_player_ids)
+                "passer_player_id",
+                "passer_player_name",
+                "rusher_player_id",
+                "receiver_player_id",
+                "sack_player_id",
+                "interception_player_id",
+                "punter_player_id",
             }
         ),
     ),
@@ -2822,7 +2830,7 @@ def _is_loader_tag(tag: str) -> bool:
     return " " not in tag and not tag.startswith("ESPN ")
 
 
-def gh_release_tags(repo: str = "sportsdataverse/sportsdataverse-data", limit: int = 400) -> list[str]:
+def gh_release_tags(repo: str = "sportsdataverse/sportsdataverse-data", limit: int = 10000) -> list[str]:
     """Live release tags for ``repo`` via the ``gh`` CLI (network).
 
     Defined here so the audit has no dependency outside this module.

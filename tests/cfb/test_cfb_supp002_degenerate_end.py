@@ -46,6 +46,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.cfb import cfb_pbp
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
 FIX = Path(__file__).parent / "fixtures"
@@ -135,6 +136,9 @@ MOVED = {
     401856674165: (401856674175, 4, 1, 24),  # Fumble -> its own companion record ("4th & 1 at ALA 24")
 }
 GAMES = sorted({v[0] for v in BASE.values()})
+#: 401778310647 and 401862703606 are the first filings of plays ESPN filed again, so ``_refiled_plays`` drops
+#: them. They stay the cases for this rule with that one off.
+FILED_TWICE = {401778310, 401862703}
 assert {pid for pid, v in BASE.items() if v[-1] == "MOVED"} == set(MOVED)
 
 # 401752886 and 401864443 warn PlayOrderWarning (a period label steps back along the feed's play
@@ -157,7 +161,10 @@ def _summary(game_id: int) -> dict:
 def _frame(game_id: int) -> pl.DataFrame:
     proc = CFBPlayProcess(gameId=game_id, join_participants=False, odds_override=ODDS)
     proc.espn_cfb_pbp(summary=_summary(game_id))
-    proc.run_processing_pipeline()
+    with pytest.MonkeyPatch.context() as patch:
+        if game_id in FILED_TWICE:
+            patch.setattr(cfb_pbp, "_drop_refiled_plays", lambda plays: plays)
+        proc.run_processing_pipeline()
     return proc.plays_frame.with_columns(pl.col("id").cast(pl.Int64))
 
 

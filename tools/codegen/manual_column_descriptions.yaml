@@ -8248,8 +8248,13 @@ load_cfb_adv_team:
   EPA_sp: Total special-teams EPA, ESPN's abbreviated field for the same phase.
   EPA_special_teams: Total EPA generated on special-teams plays.
   field_goals: Number of field-goal attempts.
-  first_downs_created: Number of first downs the team created.
-  first_downs_created_rate: Share of the team's plays that created a first down.
+  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown
+    that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which
+    leaves out touchdowns.
+  first_downs_created: Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs`
+    is the box-score count.
+  first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns
+    except in 2004.
   kickoff_plays: Number of kickoff plays.
   line_yards: Line yards -- the portion of rushing yardage credited to the offensive line under the standard rushing decomposition.
     ESPN applies its own qualifying threshold for the yardage split.
@@ -8259,11 +8264,17 @@ load_cfb_adv_team:
   pass_yards: Total yards the team gained on pass plays.
   passes: Number of pass plays the team ran.
   passes_rate: Share of the team's plays from scrimmage that were pass plays.
-  passing_first_downs_created: Number of first downs created on pass plays.
-  passing_first_downs_created_rate: Share of pass plays that created a first down.
+  passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go.
+  passing_first_downs_created: Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
+    see `passing_first_downs`.
+  passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns
+    except in 2004.
   penalties: Number of penalties assessed against the team.
-  penalty_first_downs_created: Number of first downs the team gained via opponent penalty.
-  penalty_first_downs_created_rate: Share of the team's first downs that came via opponent penalty.
+  penalty_first_downs: Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.
+  penalty_first_downs_created: Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`;
+    see `penalty_first_downs`.
+  penalty_first_downs_created_rate: Share of the flagged plays with the team in possession, special teams included, on which
+    an accepted penalty awarded a first down.
   penalty_yards: Net penalty yardage assessed against the team; can be negative when enforcement moved the team forward on
     balance.
   pos_team_id: ESPN team id of the team on offense. Present for every season 2004+.
@@ -8272,8 +8283,12 @@ load_cfb_adv_team:
   rushes: Number of designed rushing attempts (sacks and kneel-downs excluded); the per-rush rates (`yards_per_rush`,
     `EPA_rushing_per_play`, `rushing_first_downs_created_rate`) divide by it.
   rushes_rate: Share of the team's plays from scrimmage that were rush plays.
-  rushing_first_downs_created: Number of first downs created on rush plays.
-  rushing_first_downs_created_rate: Share of rush plays that created a first down.
+  rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless
+    goal-to-go.
+  rushing_first_downs_created: Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
+    see `rushing_first_downs`.
+  rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns
+    except in 2004.
   rushing_highlight: Highlight yards -- rushing yardage credited to the back rather than the offensive line.
   rushing_highlight_rate: Share of rushing yardage that was highlight (back-credited) yardage.
   rushing_highlight_yards: Total highlight yards the team accumulated -- the yardage credited to ball carriers rather than
@@ -8332,8 +8347,13 @@ load_cfb_adv_team_gamelog:
   EPA_sp: Total special-teams EPA, ESPN's abbreviated field for the same phase.
   EPA_special_teams: Total EPA generated on special-teams plays.
   field_goals: Number of field-goal attempts.
-  first_downs_created: Number of first downs the team created.
-  first_downs_created_rate: Share of the team's plays that created a first down.
+  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown
+    that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which
+    leaves out touchdowns.
+  first_downs_created: Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs`
+    is the box-score count.
+  first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns
+    except in 2004.
   kickoff_plays: Number of kickoff plays.
   line_yards: Line yards -- the portion of rushing yardage credited to the offensive line under the standard rushing decomposition.
     ESPN applies its own qualifying threshold for the yardage split.
@@ -8344,11 +8364,17 @@ load_cfb_adv_team_gamelog:
   pass_yards: Total yards the team gained on pass plays.
   passes: Number of pass plays the team ran.
   passes_rate: Share of the team's plays from scrimmage that were pass plays.
-  passing_first_downs_created: Number of first downs created on pass plays.
-  passing_first_downs_created_rate: Share of pass plays that created a first down.
+  passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go.
+  passing_first_downs_created: Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
+    see `passing_first_downs`.
+  passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns
+    except in 2004.
   penalties: Number of penalties assessed against the team.
-  penalty_first_downs_created: Number of first downs the team gained via opponent penalty.
-  penalty_first_downs_created_rate: Share of the team's first downs that came via opponent penalty.
+  penalty_first_downs: Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.
+  penalty_first_downs_created: Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`;
+    see `penalty_first_downs`.
+  penalty_first_downs_created_rate: Share of the flagged plays with the team in possession, special teams included, on which
+    an accepted penalty awarded a first down.
   penalty_yards: Net penalty yardage assessed against the team; can be negative when enforcement moved the team forward on
     balance.
   punt_plays: Number of punt plays.
@@ -8356,8 +8382,12 @@ load_cfb_adv_team_gamelog:
   rushes: Number of designed rushing attempts (sacks and kneel-downs excluded); the per-rush rates (`yards_per_rush`,
     `EPA_rushing_per_play`, `rushing_first_downs_created_rate`) divide by it.
   rushes_rate: Share of the team's plays from scrimmage that were rush plays.
-  rushing_first_downs_created: Number of first downs created on rush plays.
-  rushing_first_downs_created_rate: Share of rush plays that created a first down.
+  rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless
+    goal-to-go.
+  rushing_first_downs_created: Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
+    see `rushing_first_downs`.
+  rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns
+    except in 2004.
   rushing_highlight: Highlight yards -- rushing yardage credited to the back rather than the offensive line.
   rushing_highlight_rate: Share of rushing yardage that was highlight (back-credited) yardage.
   rushing_highlight_yards: Total highlight yards the team accumulated -- the yardage credited to ball carriers rather than
@@ -11408,13 +11438,16 @@ load_cfb_pbp:
     punter who holds counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or
     pass, a no-play, a kneel-down or a spike.'
   fg_attempt: True when the play was a field-goal attempt.
-  fg_block_player_id: ESPN athlete id of the player who blocked the field goal.
-  fg_kicker_player_id: ESPN athlete id of the field-goal kicker.
+  fg_block_player_id: 'ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with
+    the same two limits.'
+  fg_kicker_player_id: 'ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two
+    limits.'
   fg_kicker_player_jersey: 'Jersey number of the field-goal kicker, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for fg_kicker_player_id; null when neither has one.'
   fg_kicker_player_position: 'ESPN position abbreviation of the field-goal kicker ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for fg_kicker_player_id.'
-  fg_return_player_id: ESPN athlete id of the player who returned the blocked or missed field goal.
+  fg_return_player_id: ESPN athlete id of the player who returned the blocked or missed field goal. Matched as
+    rusher_player_id is, with the same two limits.
   fg_team: Team id attempting the field goal (the kicking team).
   fg_wp: Make-probability-weighted win probability of attempting the field goal.
   fg_wp_diff: fg_wp minus the recommended option's WP (0 when the field goal is the recommendation, otherwise <= 0).
@@ -11432,17 +11465,23 @@ load_cfb_pbp:
   forced_fumble_team: Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team
     on returns).
   fourth_down_recommendation: Max-WP fourth-down choice among "go", "punt", and "field_goal".
+  fumble_forced_player_id: 'ESPN athlete id of the defender who forced the fumble. Matched as rusher_player_id is,
+    with the same two limits.'
   fumble_forced_player_jersey: 'Jersey number of the player who forced the fumble, as text: the play text''s ("#12
     K.Russell" -> "12"), else the game roster''s or box score''s for fumble_forced_player_id; null when neither has
     one.'
   fumble_forced_player_position: 'ESPN position abbreviation of the player who forced the fumble ("QB", "WR", "CB",
     ...): the play participant''s position, else the game roster''s for fumble_forced_player_id.'
   fumble_or_muff: Whether the play includes a fumble or a muffed kick or punt (widened beyond ESPN's fumble play types).
+  fumble_player_id: 'ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two
+    limits.'
   fumble_player_jersey: 'Jersey number of the fumbler, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for fumble_player_id; null when neither has one.'
   fumble_player_position: 'ESPN position abbreviation of the fumbler ("QB", "WR", "CB", ...): the play participant''s
     position, else the game roster''s for fumble_player_id.'
   fumble_recovered: True when a fumble on the play was recovered.
+  fumble_recovered_player_id: 'ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is,
+    with the same two limits.'
   fumble_recovered_player_jersey: 'Jersey number of the fumble recoverer, as text: the play text''s ("#12 K.Russell"
     -> "12"), else the game roster''s or box score''s for fumble_recovered_player_id; null when neither has one.'
   fumble_recovered_player_position: 'ESPN position abbreviation of the fumble recoverer ("QB", "WR", "CB", ...): the
@@ -11480,6 +11519,8 @@ load_cfb_pbp:
     on a game whose feed tags no no-huddle snap (CFB's is partial before 2025; the NFL feeds tag it stadium by
     stadium, e.g. seven 2010 home teams never).
   int_turnover: Whether the play is an interception giveaway.
+  interception_player_id: 'ESPN athlete id of the defender who made the interception. Matched as rusher_player_id is,
+    with the same two limits.'
   interception_player_jersey: 'Jersey number of the interceptor, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for interception_player_id; null when neither has one.'
   interception_player_position: 'ESPN position abbreviation of the interceptor ("QB", "WR", "CB", ...): the play
@@ -11503,15 +11544,16 @@ load_cfb_pbp:
     by the defense are carried by the blocked-kick fields instead.
   kick_return_team: Team id of the kick-returning side.
   kicking_team: Team id of the kicking team on kickoff, punt, and field-goal plays.
-  kickoff_player_id: ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"),
-    whom the participants feed omits, is matched by name first, then as the kicking team's athlete with that jersey
-    and surname.
+  kickoff_player_id: 'ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"),
+    whom the participants feed omits, is matched by name first (as rusher_player_id is, with the same two limits),
+    then as the kicking team''s athlete with that jersey and surname.'
   kickoff_player_jersey: 'Jersey number of the kickoff kicker, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for kickoff_player_id; null when neither has one.'
   kickoff_player_position: 'ESPN position abbreviation of the kickoff kicker ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for kickoff_player_id.'
-  kickoff_return_player_id: ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed
-    omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname.
+  kickoff_return_player_id: 'ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed
+    omits, is matched by name first, then as the receiving team''s athlete with the text''s jersey and surname. The
+    name match follows rusher_player_id, with the same two limits.'
   kickoff_return_player_jersey: 'Jersey number of the kickoff returner, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for kickoff_return_player_id; null when neither has one.'
   kickoff_return_player_name: Name of the player returning the kickoff, when the play was returned.
@@ -11563,6 +11605,8 @@ load_cfb_pbp:
     or a spread with no total); never null. An odds_override without the flag reads a market total of exactly 55.5 as
     False. Null in releases built before 2026-12-15, absent from releases built before the column existed.
   pass_breakup: True when a defender broke up the pass.
+  pass_breakup_player_id: 'ESPN athlete id of the defender credited with the pass breakup. Matched as rusher_player_id
+    is, with the same two limits.'
   pass_breakup_player_jersey: 'Jersey number of the defender who broke up the pass, as text: the play text''s ("#12
     K.Russell" -> "12"), else the game roster''s or box score''s for pass_breakup_player_id; null when neither has
     one.'
@@ -11574,8 +11618,13 @@ load_cfb_pbp:
   pass_direction: Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it.
   pass_epa: EPA credited to the play when it is a pass.
   pass_weight: Weighting applied to the pass component of the play.
+  passer_player_id: 'ESPN athlete id of the passer, matched as rusher_player_id is, with the same two limits, and
+    filled with passer_player_name. A play filed as TEAM has a negative team id or null.'
   passer_player_jersey: 'Jersey number of the passer, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for passer_player_id; null when neither has one.'
+  passer_player_name: 'Name of the passer on a passing play: ESPN''s participant from 2014, else the play text. Text with
+    no passer ("pass incomplete to X", mostly 2021-24) is filled from the box score when the team has exactly one
+    passer there and the throws fit his official attempts. Else it reads TEAM, always so with two or more box passers.'
   passer_player_position: 'ESPN position abbreviation of the passer ("QB", "WR", "CB", ...): the play participant''s
     position, else the game roster''s for passer_player_id.'
   passing_down: True when the offense is behind schedule for the series -- second down needing 8 or more, or third/fourth
@@ -11620,18 +11669,26 @@ load_cfb_pbp:
   prob_2pt: Two-point conversion probability from the bundled CFB two-point model.
   prog_drive_EPA: Cumulative EPA accrued by the drive up to and including this play.
   prog_drive_WPA: Cumulative win-probability added by the drive up to and including this play.
-  punt_block_player_id: ESPN athlete id of the player who blocked the punt.
-  punt_block_return_player_id: ESPN athlete id of the player who returned the blocked punt.
-  punt_return_player_id: ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is
-    matched by name first, then as the receiving team's athlete with the text's jersey and surname.
+  punt_block_player_id: 'ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the
+    same two limits.'
+  punt_block_return_player_id: ESPN athlete id of the player who returned the blocked punt. Matched as
+    rusher_player_id is, with the same two limits.
+  punt_return_player_id: 'ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is
+    matched by name first, then as the receiving team''s athlete with the text''s jersey and surname. The name match
+    follows rusher_player_id, with the same two limits.'
   punt_return_player_jersey: 'Jersey number of the punt returner, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for punt_return_player_id; null when neither has one.'
   punt_return_player_name: Name of the player returning the punt, when the punt was returned.
   punt_return_player_position: 'ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for punt_return_player_id.'
+  punter_player_id: 'ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits.'
   qb_spike: 'Binary indicator (1/0) that the play text says the ball was spiked: the vendor''s "pass incomplete, Spike"
     (from 2023). No other text form marks a spike, so it reads 0 before 2023; null in a season whose release was built
     before this column (load_cfb_pbp adds it as null until the season is rebuilt).'
+  receiver_player_id: 'ESPN athlete id of the targeted receiver. Matched as rusher_player_id is, with the same two
+    limits.'
+  sack_player_id: 'ESPN athlete id of the sacker, the first of two on a split sack. Matched as rusher_player_id is,
+    with the same two limits.'
   secs_since_prev_snap: Wall-clock seconds since the drive's previous snap, from ESPN's wallclock. Null on a drive's
     first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
     in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
@@ -11748,9 +11805,9 @@ load_cfb_pbp:
     hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by
     conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games
     have none. A count of it is a floor, not a pressure rate.'
-  qb_hurry_player_id: ESPN athlete id of the hurrier, the defense's player with that jersey and surname in the game
+  qb_hurry_player_id: 'ESPN athlete id of the hurrier, the defense''s player with that jersey and surname in the game
     roster or box score (98.5% of 2026 FBS hurriers), else a name match on the defense; null when neither finds one.
-    Same coverage caveat as qb_hurry.
+    Same coverage caveat as qb_hurry. The name match follows rusher_player_id, with the same two limits.'
   qb_hurry_player_id2: ESPN athlete id of the second hurrier, matched as qb_hurry_player_id.
   qb_hurry_player_jersey: 'Jersey number the play text gives the hurrier ("#94 B.Mohr" -> "94"), as text, else the
     game roster''s or box score''s for qb_hurry_player_id; null when neither has one.'
@@ -11812,12 +11869,19 @@ load_cfb_pbp:
   rush_direction: Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it.
   rush_epa: EPA credited to the play when it is a rush.
   rush_weight: Weighting applied to the rush component of the play.
+  rusher_player_id: 'ESPN athlete id of the ball carrier: ESPN''s participant from 2014, else the text''s name matched
+    on the game roster and box score. Null when unmatched, and when the text''s first name is neither his, a form of
+    it nor his initial, unless the box score''s counts put the plays in his line (Selvin Young is not Vince Young).
+    Every matched player id follows this rule, with two limits, both nearly all 2004-13. Where the text names one
+    player and ESPN''s box score credits a teammate, the id follows the box score (about 64 matches, 261 ids). Where
+    nothing proves a nickname, the id stays null (about 178 correct ids, of the about 2,305 this rule leaves null).'
   rusher_player_jersey: 'Jersey number of the rusher, as text: the play text''s ("#12 K.Russell" -> "12"), else the
     game roster''s or box score''s for rusher_player_id; null when neither has one.'
   rusher_player_position: 'ESPN position abbreviation of the rusher ("QB", "WR", "CB", ...): the play participant''s
     position, else the game roster''s for rusher_player_id.'
   sack_epa: EPA credited to the play when it is a sack.
-  sack_player_id2: ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot).
+  sack_player_id2: 'ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind
+    spot). Matched as rusher_player_id is, with the same two limits.'
   sack_player_jersey: 'Jersey number of the sacker, as text: the play text''s ("#12 K.Russell" -> "12"), else the game
     roster''s or box score''s for sack_player_id; null when neither has one.'
   sack_player_jersey2: 'Jersey number of the second sacker on a split sack, as text: the play text''s ("#12 K.Russell"
@@ -11978,8 +12042,8 @@ load_cfb_pbp:
     2017-20 texts never name one.
   lateral_player_name: The first player to take a lateral on the play, as the text names the player (nflfastR's lateral_receiver); null
     when there is no lateral or no name was read.
-  lateral_player_id: ESPN athlete id of lateral_player_name, matched on the offense's roster (else the globally unique name);
-    null when unmatched.
+  lateral_player_id: 'ESPN athlete id of lateral_player_name, matched on the offense''s roster (else the globally
+    unique name); null when unmatched. Matched as rusher_player_id is, with the same two limits.'
   qb_epa: 'nflfastR''s qb_epa: EPA, except on a completion the receiver then fumbled away, where the play is re-spotted as if
     they were tackled at the catch''s gain (6 seconds run) and qb_epa is that state''s expected points (negated on a turnover
     on downs) minus EP_start. Null wherever EPA is.'
@@ -41279,11 +41343,11 @@ nba_team_ratings:
     the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams);
     null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   adj_pace_n: 'Sample size of adj_pace: the games the pace is computed over (equal to games).'
-  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per game), among the season''s qualified
+  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season''s qualified
     teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier
     or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at
+  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season's qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   raw_def_rtg_n: 'Sample size of raw_def_rtg: the box-score possessions the rating is computed over, summed over the team''s
@@ -41306,11 +41370,11 @@ nba_team_ratings:
     qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for
     a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   raw_pace_n: 'Sample size of raw_pace: the games the pace is computed over (equal to games).'
-  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per game), among the season''s qualified teams (at
+  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per regulation game), among the season''s qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least
+  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per regulation game), among the season's qualified teams (at least
     half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer
     than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   adj_def_rtg: 'Opponent-adjusted defensive rating: points the team allows per 100 possessions after adjusting for the strength
@@ -41321,13 +41385,15 @@ nba_team_ratings:
     season standard deviation.'
   adj_off_rtg: 'Opponent-adjusted offensive rating: points the team scores per 100 possessions after adjusting for the strength
     of the defenses it faced.'
-  adj_pace: 'Opponent-adjusted pace: the team''s possessions per game after adjusting for the tempo of its opponents.'
+  adj_pace: 'Opponent-adjusted pace: the team''s possessions per regulation game (48 minutes, overtime scaled out) after adjusting for the tempo of its opponents.'
   raw_def_rtg: 'Unadjusted defensive rating: points allowed per 100 possessions, with possessions estimated from the box score
     and averaged over both teams. Lower is better.'
   raw_off_rtg: 'Unadjusted offensive rating: points scored per 100 possessions. Possessions are estimated from the box score
     as FGA - OREB + TO + 0.44*FTA, averaged with the opponent''s estimate.'
-  raw_pace: 'Unadjusted pace: the team''s estimated possessions per game, with no adjustment for opponents.'
+  raw_pace: 'Unadjusted pace: the team''s estimated possessions per regulation game (48 minutes, overtime scaled out), with no adjustment for opponents.'
 wnba_team_ratings:
+  adj_pace: 'Opponent-adjusted pace: the team''s possessions per regulation game (40 minutes, overtime scaled out) after adjusting for the tempo of its opponents.'
+  raw_pace: 'Unadjusted pace: the team''s estimated possessions per regulation game (40 minutes, overtime scaled out), with no adjustment for opponents.'
   adj_def_rtg_n: 'Sample size of adj_def_rtg: the box-score possessions the rating is computed over, summed over the team''s
     games and rounded.'
   adj_def_rtg_pct: 'Percentile of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions),
@@ -41357,11 +41423,11 @@ wnba_team_ratings:
     the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams);
     null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   adj_pace_n: 'Sample size of adj_pace: the games the pace is computed over (equal to games).'
-  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per game), among the season''s qualified
+  adj_pace_pct: 'Percentile of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season''s qualified
     teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier
     or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at
+  adj_pace_rank: Rank of adj_pace, the opponent-adjusted pace (possessions per regulation game), among the season's qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   raw_def_rtg_n: 'Sample size of raw_def_rtg: the box-score possessions the rating is computed over, summed over the team''s
@@ -41384,11 +41450,11 @@ wnba_team_ratings:
     qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for
     a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties.
   raw_pace_n: 'Sample size of raw_pace: the games the pace is computed over (equal to games).'
-  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per game), among the season''s qualified teams (at
+  raw_pace_pct: 'Percentile of raw_pace, the unadjusted pace (possessions per regulation game), among the season''s qualified teams (at
     least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or
     when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near
     100 and none is exactly 0 or 100.'
-  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least
+  raw_pace_rank: Rank of raw_pace, the unadjusted pace (possessions per regulation game), among the season's qualified teams (at least
     half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer
     than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
   adj_def_rtg: 'Opponent-adjusted defensive rating: points allowed per 100 possessions after adjusting for the strength of opposing
@@ -45091,7 +45157,7 @@ load_mbb_ratings:
   adj_em_z: Within-season z-score of adj_em, computed as adj_em minus the season mean divided by the season standard deviation,
     so each season is centered at zero with unit spread.
   adj_tempo: Opponent-adjusted possessions per 40 minutes, solved by the same fixed point as the efficiency ratings under
-    the additive model that a game's pace is the two teams' tempos less the league baseline; it averages about 71 in 2025.
+    the additive model that a game's pace is the two teams' tempos less the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
 load_mbb_schedule:
   away_current_rank: Poll ranking ESPN listed for the away team at game time (unranked teams carry a sentinel value).
   away_linescores: Period-by-period scores for the away team as a delimited string from ESPN's schedule feed.
@@ -53477,7 +53543,7 @@ load_wbb_ratings:
   adj_em_z: Within-season z-score of adj_em, computed as adj_em minus the season mean divided by the season standard deviation
     over every team in the frame, so it is mean 0 and standard deviation 1 per season.
   adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies
-    applied to game possessions under the additive model poss = tempo_i + tempo_j minus the league baseline.
+    applied to game possessions under the additive model poss = tempo_i + tempo_j minus the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
 load_wbb_rosters:
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
@@ -86542,7 +86608,7 @@ nba_player_props:
   stat_fgm_exp: Expected made field goals if they play, on the same basis; null when the box logs carry none.
   stat_ftm_exp: Expected made free throws if they play, on the same basis; null when the box logs carry none.
   minutes_exp: 'Expected minutes: the player''s minutes for their current team over the summed minutes for that team of every player returned on it (minutes a player since traded away logged for it are left out), all before the as-of cut (a game sat counts as zero), x 240; a team''s rows sum to 240. The stat_*_exp lines assume the player plays; this does not.'
-  pace_proj: Projected game possessions from the two teams' adjusted paces; the league-norm pace stands in for a team with no ratings row yet.
+  pace_proj: Projected regulation possessions from the two teams' adjusted paces; the season's average pace stands in for a team with no ratings row yet.
   stat_pts_recent_exp: Expected points if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line.
   stat_reb_recent_exp: Expected rebounds if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line.
   stat_ast_recent_exp: Expected assists if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line.
@@ -86566,7 +86632,7 @@ wnba_player_props:
   stat_fgm_exp: Expected made field goals if they play, on the same basis; null when the box logs carry none.
   stat_ftm_exp: Expected made free throws if they play, on the same basis; null when the box logs carry none.
   minutes_exp: 'Expected minutes: the player''s minutes for their current team over the summed minutes for that team of every player returned on it (minutes a player since traded away logged for it are left out), all before the as-of cut (a game sat counts as zero), x 200; a team''s rows sum to 200. The stat_*_exp lines assume the player plays; this does not.'
-  pace_proj: Projected game possessions from the two teams' adjusted paces; the league-norm pace stands in for a team with no ratings row yet.
+  pace_proj: Projected regulation possessions from the two teams' adjusted paces; the season's average pace stands in for a team with no ratings row yet.
   stat_pts_recent_exp: Expected points if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture).
   stat_reb_recent_exp: Expected rebounds if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture).
   stat_ast_recent_exp: Expected assists if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture).
@@ -86639,8 +86705,8 @@ mbb_team_ratings:
   prior_games: 'The preseason prior''s weight in games (4 men, 3 women, fit by tools/fit_preseason_prior.py); 0 when the previous season is not released, and the blend then equals the raw rating. The five blend columns are in season assets built after 2026-11-13 (#1193); an asset published before then lacks them until the producer rebuilds it.'
   adj_em_z: 'Z-score of adj_em within the season: the team''s adjusted efficiency margin minus the season mean, divided by the
     season standard deviation.'
-  adj_tempo: Opponent-adjusted tempo for the team-season, the pace in estimated possessions per game after adjusting for opponents'
-    pace.
+  adj_tempo: Opponent-adjusted tempo for the team-season, in estimated possessions per 40 minutes (overtime scaled out)
+    after adjusting for opponents' pace.
 wbb_team_ratings:
   adj_o_blend: 'Adjusted offensive efficiency with the season sim''s preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season''s regressed rating as if it had played prior_games extra games at it.'
   adj_d_blend: 'Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better).'
@@ -86649,8 +86715,8 @@ wbb_team_ratings:
   prior_games: 'The preseason prior''s weight in games (4 men, 3 women, fit by tools/fit_preseason_prior.py); 0 when the previous season is not released, and the blend then equals the raw rating. The five blend columns are in season assets built after 2026-11-13 (#1193); an asset published before then lacks them until the producer rebuilds it.'
   adj_em_z: 'Z-score of adj_em within the season: the team''s adjusted efficiency margin minus the season mean, divided by the
     season''s standard deviation of adj_em.'
-  adj_tempo: Opponent-adjusted tempo (AdjTempo) for the team-season, estimated from possessions per game and adjusted for the
-    pace of its opponents.
+  adj_tempo: Opponent-adjusted tempo (AdjTempo) for the team-season, in estimated possessions per 40 minutes (overtime scaled out)
+    and adjusted for the pace of its opponents.
 wnba_current_impact_prior:
   player_id: 'WNBA stats person id.'
   prior_date: 'The date the prior is for: it reads only box lines of games dated before it (and within the window before it).'
@@ -87154,7 +87220,9 @@ build_nfl_season:
     formation ("(Punt formation)"); in CFB the passer or rusher is the punter on 4th down, so a fake field goal by a
     punter who holds counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or
     pass, a no-play, a kneel-down or a spike.'
+  fg_block_player_id: ESPN athlete id of the player who blocked the field goal.
   fg_block_player_name: Name of the player who blocked the field goal, parsed from the play text; null when none.
+  fg_kicker_player_id: ESPN athlete id of the field-goal kicker.
   fg_kicker_player_name: Name of the field-goal kicker -- ESPN's per-play participant name, else parsed from the
     play text; null on other plays.
   fg_made: True when ESPN types the play "Field Goal Good".
@@ -87283,6 +87351,7 @@ build_nfl_season:
   prob_2pt: Touchdowns with a try only. Two-point conversion probability for the scoring team, from the bundled
     nfl4th two-point model; null on every other row.
   punt: True when ESPN's play type is a punt type (punt, punt return or touchdown, blocked punt, punt safety, ...).
+  punt_block_player_id: ESPN athlete id of the player who blocked the punt.
   punt_block_player_name: Name of the player who blocked the punt, parsed from the play text; null when none.
   punt_block_return_player_name: Name of the player returning a blocked punt, parsed from the play text.
   punt_oob: True on a punt whose text says it went out of bounds.
@@ -87328,6 +87397,7 @@ build_nfl_season:
   rush_td: True on the offense's rushing touchdown; False on a return touchdown and on a touchdown that did not
     stand.
   rz_play: True when the play starts 20 or fewer yards from the end zone.
+  sack_player_id2: ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot).
   sack_player_name2: Second defender on a split sack ("sack split by A and B") -- ESPN's second sackedBy
     participant, else parsed from the play text.
   sack_players: The play text after "sacked by" on a sack or fumbled pass (the college phrasing); null when the text
@@ -94449,19 +94519,19 @@ mbb_predict_games:
     home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_o averaged with the opponent''s defense, times the expected possessions
-    (adj_tempo of the two teams multiplied, over the league average).'
+    (adj_tempo of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 wbb_predict_games:
   exp_margin: 'Predicted home margin in points: the home-minus-away adj_em gap times the league''s fitted scale, plus the
     home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_o averaged with the opponent''s defense, times the expected possessions
-    (adj_tempo of the two teams multiplied, over the league average).'
+    (adj_tempo of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 nba_predict_games:
-  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times the two teams'' adj_pace multiplied over a fixed league divisor (99.5 NBA, 95 WNBA; not the average exp_total uses), per 100, plus
     the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the league''s margin standard deviation.'
   exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected
-    possessions (adj_pace of the two teams multiplied, over the league average).'
+    possessions (adj_pace of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 strength_of_schedule:
   sos_rank: Rank of sos within the season, 1 = the hardest schedule (ties share the better rank).
   quality_wins: Quad 1 plus Quad 2 wins (quad1_w + quad2_w).
@@ -95988,25 +96058,28 @@ load_nfl_adv_passing:
   WPA: Win probability added (0-to-1 scale) summed over the passer's scrimmage pass plays, rounded to 2 decimals.
   SR: 'Success rate: share of the passer''s scrimmage pass plays with positive EPA.'
   Sck: Times the passer was sacked.
-  xComp: 'Expected completions: sdv-py''s nflfastR-style completion probability (cp) summed over the attempts, published only
-    when every attempt has a cp. cp needs air yards, which the NFL feed gives only on completions from 2025, so it is non-null
-    only for passers who completed every attempt (before 2025, only sack-only passers, at 0).'
+  xComp: 'Expected completions: sdv-py''s nflfastR-style completion probability (cp) summed over the attempts. Not
+    available from ESPN: cp needs air yards, which come from its yardsAfterCatch field (published from 2025) and are known
+    only for completions, so the box leaves it null. Rows built before that rule hold 0 for sack-only passers and, from
+    2025, a value for most passers who completed every attempt.'
   CompPct: Comp / Att as a 0-to-1 fraction; 0 when Att is 0.
-  xCompPct: xComp / Att as a 0-to-1 fraction; 0 when Att is 0 and null when xComp is null.
-  CPOE: CompPct minus xCompPct (0-to-1 scale). Because xComp exists only when every attempt was scored, in practice for passers
-    who completed every attempt, the published value is never negative and is not a usable completion-over-expected.
-  AirYds: Air yards summed over the passer's passes that carry them; null on every row before 2025 (ESPN's NFL text carries
-    catch spots only on completions, and only from 2025). Equal to CompAirYds wherever both are present.
-  aDOT: 'Mean air yards over the passer''s passes that carry air yards, rounded to 2 decimals: air yards per charted completion,
-    not per attempt; null on every row before 2025 (ESPN''s NFL text carries catch spots only on completions, and only from
-    2025).'
-  CompAirYds: Air yards on completed passes only; identical to AirYds, since only completions carry air yards; null on every
-    row before 2025 (ESPN's NFL text carries catch spots only on completions, and only from 2025).
-  YAC: Yards after catch summed over the passer's charted completions; null on every row before 2025 (ESPN's NFL text carries
-    catch spots only on completions, and only from 2025).
+  xCompPct: xComp / Att as a 0-to-1 fraction; null when xComp is null or Att is 0 (0, not null, in older rows with Att 0).
+    Not available from ESPN (see xComp).
+  CPOE: CompPct minus xCompPct (0-to-1 scale). Not available from ESPN (see xComp). Ignore the few values in rows built before
+    that rule; they exist only for passers with no incompletion, so they are never negative.
+  AirYds: Air yards summed over the passer's passes that carry them; null on every row before 2025 (from ESPN's
+    yardsAfterCatch field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are
+    present.
+  aDOT: 'Mean air yards over the passer''s passes that carry air yards, rounded to 2 decimals: air yards per charted
+    completion, not per attempt; null on every row before 2025 (from ESPN''s yardsAfterCatch field, published from 2025
+    and used here only on completions).'
+  CompAirYds: Air yards on completed passes only; identical to AirYds, since only completions carry air yards; null on
+    every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions).
+  YAC: Yards after catch summed over the passer's charted completions; null on every row before 2025 (from ESPN's
+    yardsAfterCatch field, published from 2025 and used here only on completions).
   AirYdsPct: 'CompAirYds divided by the summed yds_receiving of the passer''s pass plays, rounded to 2 decimals: a share,
-    not a 0-100 percentage, that can be negative or above 1 on small yardage (-3 to 1.33 in 2026); null on every row before
-    2025 (ESPN''s NFL text carries catch spots only on completions, and only from 2025).'
+    not a 0-100 percentage, that can be negative or above 1 on small yardage (-3 to 1.33 in 2026); null on every row
+    before 2025 (from ESPN''s yardsAfterCatch field, published from 2025 and used here only on completions).'
   qbr_epa: 'Weighted mean of capped EPA over the QB''s scrimmage plays as passer or rusher: EPA floored at -5, a fumble set
     to -3.5, plays weighted 0.6 or 0.9 when the home win probability is lopsided. An input to exp_qbr.'
   sack_epa: The qbr_epa weighted mean over the QB's non-fumble sacks; 0 when he took none.
@@ -96222,17 +96295,18 @@ load_nfl_adv_receiving:
     to him. 0 on every 2002-2004 row (ESPN's terse early feed lacks it).
   Fum_Lost: His pass plays with a fumble and a change of possession, interceptions excluded. 0 on every 2002-2004 row (ESPN's
     terse early feed lacks it).
-  AirYds: Air yards summed over his targets that carry them; null on every row before 2025 (ESPN's NFL text carries catch
-    spots only on completions, and only from 2025). Equal to CompAirYds wherever both are present.
-  aDOT: 'Mean air yards over his targets that carry air yards, rounded to 2 decimals: per charted reception, not per target;
-    null on every row before 2025 (ESPN''s NFL text carries catch spots only on completions, and only from 2025).'
-  CompAirYds: Air yards on his completed targets only; identical to AirYds, since only completions carry air yards; null on
-    every row before 2025 (ESPN's NFL text carries catch spots only on completions, and only from 2025).
-  YAC: Yards after catch summed over his charted receptions; null on every row before 2025 (ESPN's NFL text carries catch
-    spots only on completions, and only from 2025).
+  AirYds: Air yards summed over his targets that carry them; null on every row before 2025 (from ESPN's yardsAfterCatch
+    field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are present.
+  aDOT: 'Mean air yards over his targets that carry air yards, rounded to 2 decimals: per charted reception, not per
+    target; null on every row before 2025 (from ESPN''s yardsAfterCatch field, published from 2025 and used here only on
+    completions).'
+  CompAirYds: Air yards on his completed targets only; identical to AirYds, since only completions carry air yards; null
+    on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions).
+  YAC: Yards after catch summed over his charted receptions; null on every row before 2025 (from ESPN's yardsAfterCatch
+    field, published from 2025 and used here only on completions).
   AirYdsPct: 'CompAirYds divided by his summed yds_receiving, rounded to 2 decimals: a share, not a 0-100 percentage, that
-    can be negative or far above 1 on small yardage (-24 to 19 in 2026); null on every row before 2025 (ESPN''s NFL text carries
-    catch spots only on completions, and only from 2025).'
+    can be negative or far above 1 on small yardage (-24 to 19 in 2026); null on every row before 2025 (from ESPN''s
+    yardsAfterCatch field, published from 2025 and used here only on completions).'
   game_id: ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to
     the ESPN NFL schedule and play-by-play.
   season: Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game
@@ -97772,11 +97846,11 @@ adjust_efficiency:
   raw_off_rtg: Unadjusted offensive rating for the team-season, in points scored per 100 possessions. Possessions are estimated
     as FGA - OREB + TO + 0.44 * FTA, averaged over both teams, with no opponent or home-court adjustment.
 adjust_pace:
-  adj_pace: Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under
-    the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed.
+  adj_pace: Opponent-adjusted pace for the team-season, in possessions per regulation game (overtime scaled out). It is solved by
+    fixed-point iteration under the additive model poss = pace_team + pace_opp - the season's mean pace, so each opponent's own adjusted pace is removed.
 adjust_tempo:
-  adj_tempo: Opponent-adjusted tempo in possessions per game for the team-season (overtime is not scaled out). It is solved iteratively from each game's
-    possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo.
+  adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from
+    each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean.
 advancement_opportunities:
   opp_type: 'Kind of advancement opportunity detected: "first_to_third" (runner on first when the batter singles), "second_to_home"
     (runner on second when the batter singles) or "tag_up" (runner on third on a field out or sac fly).'
@@ -100865,6 +100939,7 @@ raw_game_efficiency:
     points / poss.'
   opp_team_id: Identifier of the opposing team in the game, stored as text and taken from the other team row of the same game
     in the team box score.
+  ot_periods: 'Overtimes the game went to: ESPN''s status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out.'
 rolling_windows:
   as_of_date: Latest event date across all entities in the season, i.e. the date the whole table is current through.
   career_baseline: Mean metric value over every event before cur's window, including earlier events within the season itself.
@@ -101504,9 +101579,9 @@ yahoo_cfb_team_season_stats_legacy:
   rushing_yards_per_attempt: Team rushing yards divided by rushing attempts for the season, stored as a text decimal (e.g.,
     "5.1").
 wnba_predict_games:
-  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site.'
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times the two teams'' adj_pace multiplied over a fixed league divisor (99.5 NBA, 95 WNBA; not the average exp_total uses), per 100, plus the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the WNBA''s margin standard deviation.'
-  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the league average).'
+  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 efficiency:
   off_rating_adjusted_rk: 'Adjusted offensive rating minus the Division I average, in points per 100 possessions (e.g. 19.9). Not a rank: the rank is off_rating_adjusted_rk_rk.'
   off_rating_adjusted_rk_rk: 'National rank of the adjusted offensive rating (1 = best).'

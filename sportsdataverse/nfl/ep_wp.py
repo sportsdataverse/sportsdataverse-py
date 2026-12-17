@@ -2236,11 +2236,15 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
     # upper-case "PAT" against lower-cased text and never fired, so every failed
     # try scored as made and every "extra point is GOOD" stayed at the 6.92 unknown.
     _lower = pl.col("text").str.to_lowercase()
-    two_pt_good = _lower.str.contains(r"conversion").and_(_lower.str.contains(r"failed") == False)  # noqa: E712
-    two_pt_failed = _lower.str.contains(r"conversion").and_(_lower.str.contains(r"failed"))
+    # The league's text says "ATTEMPT FAILS", ESPN's "failed".
+    told_two = _lower.str.contains(r"conversion|two.point attempt")
+    told_fail = _lower.str.contains(r"fail(?:ed|s)\b")
     if "two_point_conv_result" in df.columns:
-        two_pt_good = (pl.col("two_point_conv_result") == "success").or_(two_pt_good)
-        two_pt_failed = (pl.col("two_point_conv_result") == "failure").or_(two_pt_failed)
+        told = pl.col("two_point_conv_result").is_null() & told_two
+        two_pt_good = (pl.col("two_point_conv_result") == "success").fill_null(False) | (told & ~told_fail)
+        two_pt_failed = (pl.col("two_point_conv_result") == "failure").fill_null(False) | (told & told_fail)
+    else:
+        two_pt_good, two_pt_failed = told_two & ~told_fail, told_two & told_fail
     # The defense returned the try for two (``defensive_two_point_conv``, NFLPlayProcess).
     # Where ESPN folds that into the touchdown row instead of emitting a standalone
     # "Defensive 2pt Conversion" row, the touchdown row realizes 6 - 2 (401671740).
@@ -2253,6 +2257,9 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
     kicker_recovers = (
         (pl.col("_kicker_recovers") == True).fill_null(False) if "_kicker_recovers" in df.columns else pl.lit(False)
     )
+    # A try or kickoff a penalty wiped out (NFLPlayProcess's _run_again_ep) is run again: it starts and ends at the value
+    # of another one and gains nothing, and the next row and any timeout read that end.
+    again_ep = pl.col("_run_again_ep") if "_run_again_ep" in df.columns else pl.lit(None)
     # EP_end is scored for the team that ends with the ball, so a turnover type flips it only when that
     # team is not the one that started (the guard pos_score_diff_end already has): a punt the kicking
     # team recovers is typed "Fumble Recovery (Opponent)" (401772890/4133, 401772776/2481), and an
@@ -2310,11 +2317,13 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
                 pl.col("type.text").is_in(_TRY_TYPES),
             )
             .then(0.92)
-            .otherwise(pl.col("EP_start")),
+            .otherwise(pl.coalesce(again_ep, "EP_start")),
         )
         .with_columns(
             # --- Scoring overlays + turnover sign flips on EP_end ---
-            EP_end=pl.when(
+            EP_end=pl.when(again_ep.is_not_null())
+            .then(again_ep)
+            .when(
                 (pl.col("type.text").str.to_lowercase().str.contains(r"end of game")).or_(
                     pl.col("type.text").str.to_lowercase().str.contains(r"end of half"),
                 ),
@@ -2378,19 +2387,15 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
             # Two-Point Conversion Missed
             .when(pl.col("type.text").is_in(["Two-Point Conversion Missed"]))
             .then(0)
-            # Two Point Pass/Rush Missed (Pre-2014 Data)
+            # Two Point Pass/Rush Missed
             .when(
                 (pl.col("type.text").is_in(["Two Point Pass", "Two Point Rush"])).and_(
-                    pl.col("text").str.to_lowercase().str.contains(r"(?i)no good"),
+                    _lower.str.contains(r"no good") | two_pt_failed,
                 ),
             )
             .then(0)
-            # Two Point Pass/Rush Good (Pre-2014 Data)
-            .when(
-                (pl.col("type.text").is_in(["Two Point Pass", "Two Point Rush"])).and_(
-                    pl.col("text").str.to_lowercase().str.contains(r"(?i)no good") == False,
-                ),
-            )
+            # Two Point Pass/Rush Good
+            .when(pl.col("type.text").is_in(["Two Point Pass", "Two Point Rush"]))
             .then(2)
             # Blocked PAT
             .when(pl.col("type.text").is_in(["Blocked PAT"]))
@@ -2485,7 +2490,7 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
             .otherwise(pl.col("EP_end")),
         )
         .with_columns(
-            EPA=pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
+            EPA=pl.when(pl.col("type.text").is_in(clock_stoppage_vec) | again_ep.is_not_null())
             .then(0)
             # nflfastR (helper_add_ep_wp.R:710-724) keeps a scoring play's epa (sp == 1), and a good
             # try is sp == 1 though scoring_play leaves the try types out: a try that ends a half

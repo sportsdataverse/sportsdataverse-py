@@ -22,6 +22,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_mlb_team_box](additional/espn.md#espn_mlb_team_box) | Pull one MLB game's team box score from ESPN's `summary` endpoint. |
 | [espn_mlb_teams](additional/espn.md#espn_mlb_teams) | espn_mlb_teams - look up MLB teams from ESPN's Site v2 API. |
 
+## sportsdataverse-data releases
+
+| Function | Summary |
+|---|---|
+| [load_mlb_savant_leaderboard](additional/sportsdataverse-data-releases.md#load_mlb_savant_leaderboard) | Load one Baseball Savant leaderboard from its `mlb_savant_<board>` release, one file per season. |
+
 ## MLB Stats API
 
 | Function | Summary |

@@ -31,3 +31,6 @@ columns:
 - name: def_eff
   type: double
   description: ''
+- name: ot_periods
+  type: integer
+  description: ''

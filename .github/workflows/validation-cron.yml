@@ -341,10 +341,11 @@ jobs:
       - name: Download cfb_pbp parquet
         id: dl_cfb_pbp
         run: |
-          # The pbp, plus ESPN's player box that boxscore_parity_player grades it against: without
-          # the box that check finds nothing to compare and would read as a clean run.
+          # The pbp, plus ESPN's player box that boxscore_parity_player grades it against (without
+          # the box that check finds nothing to compare and would read as a clean run), plus our own
+          # released team box, whose first_downs boxscore_parity_team_box grades.
           available=true
-          for spec in "espn_cfb_pbp:pbp:play_by_play" "espn_cfb_player_box:player_box:player_box"; do
+          for spec in "espn_cfb_pbp:pbp:play_by_play" "espn_cfb_player_box:player_box:player_box" "espn_cfb_adv_team:adv_team:adv_team"; do
             IFS=: read -r tag dir stem <<< "$spec"
             dest="${SDV_VALIDATION_DATA_ROOT}/cfb/${dir}/parquet"
             mkdir -p "$dest"
@@ -366,7 +367,7 @@ jobs:
           set +e
           uv run --frozen python -m tools.validation.cli run \
             --dataset cfb_pbp \
-            --checks boxscore_parity,boxscore_parity_player \
+            --checks boxscore_parity,boxscore_parity_player,boxscore_parity_team_box \
             --json > findings_cfb_pbp.json 2>validate_cfb_pbp.log
           exit_code=$?
           set -e
@@ -385,7 +386,7 @@ jobs:
         run: |
           jq -n '[{check: "run_skipped", severity: "warn", domain: "cfb",
                    dataset: "cfb_pbp", needs_judgment: true,
-                   message: "cfb_pbp not validated: the espn_cfb_pbp or espn_cfb_player_box release download failed"}]' \
+                   message: "cfb_pbp not validated: an espn_cfb_pbp, espn_cfb_player_box or espn_cfb_adv_team release download failed"}]' \
             > findings_cfb_pbp.json
 
       # -----------------------------------------------------------------------
@@ -559,7 +560,7 @@ jobs:
             // The -raw ERRORs (missing captures, persisting drift, stale schedules)
             // gate like any other.
             const GATED_WARN = new Set(['boxscore_parity_nfl', 'boxscore_parity', 'boxscore_parity_player',
-                                        'boxscore_parity_bball', 'run_skipped']);
+                                        'boxscore_parity_team_box', 'boxscore_parity_bball', 'run_skipped']);
             const gating = f => f && (f.severity === 'error' || (f.severity === 'warn' && GATED_WARN.has(f.check)));
             const notRun = (ds, why) => {
               core.warning(`findings_${ds}.json ${why} — reporting ${ds} as not validated.`);

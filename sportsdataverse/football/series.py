@@ -30,7 +30,9 @@ def _series_start(skip: list[str]) -> pl.Expr:
     )
 
 
-def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start: str | None = None) -> pl.DataFrame:
+def add_series_data(
+    play_df: pl.DataFrame, *, penalty, normalplay, series_start: str | None = None, wiped_can_convert: bool = True
+) -> pl.DataFrame:
     """Port of cfbfastR's series / first-down decomposition.
 
     Provenance (verbatim port, bug-for-bug):
@@ -80,6 +82,8 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
     Known divergence from R (documented, benign): R leaves ``firstD_by_yards``
     ``NA`` on rows 1-2 of a half (unfilled lag2/lag3); we emit ``False``.
     """
+    # a declined foul converts nothing on a play another foul wiped out; college still reads it as it did
+    can_convert = pl.lit(wiped_can_convert) | ~pl.col("penalty_no_play").fill_null(False)
     stands = (
         (pl.col("penalty_enforcement") != "play_stands").fill_null(True)
         if "penalty_enforcement" in play_df.columns
@@ -100,6 +104,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
             .then(True)
             .when(
                 (pl.col("type.text").is_in(penalty))
+                .and_(can_convert)
                 .and_(pl.col("penalty_declined") == True)
                 .and_(pl.col("penalty_offset") == True)
                 .and_(pl.col("penalty_1st_conv") == False)
@@ -108,6 +113,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
             .then(True)
             .when(
                 (pl.col("type.text").is_in(penalty))
+                .and_(can_convert)
                 .and_(pl.col("penalty_declined") == True)
                 .and_(pl.col("penalty_offset") == False)
                 .and_(pl.col("penalty_1st_conv") == False)
@@ -212,6 +218,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
                 # converted (cfbfastR first_by_penalty branches 2-3; officially
                 # these are first downs by yards, so they bucket here)
                 (pl.col("type.text").is_in(penalty))
+                .and_(can_convert)
                 .and_(pl.col("penalty_declined") == True)
                 .and_(pl.col("penalty_1st_conv") == False)
                 .and_(

@@ -81,3 +81,6 @@ docs/superpowers/
 
 # local-only reference tables for parity scripts (never committed)
 tools/models/local/
+
+# full-season pitch cache beside tools/models/mlb_fullseason/measure_deferred_gates.py (115 MB)
+tools/models/mlb_fullseason/_pitches_*.parquet

@@ -1026,7 +1026,8 @@ Expected possessions for a matchup (Phase-3 `expected_possessions`).
 
 A team with no row in `ratings` (no game before the cut yet: opening night,
 or an expansion team's first game) or with a null or non-finite `adj_pace`
-is given the league's `avg_pace`, so the projection stays finite.
+is given the season's average pace, so the projection stays finite. That average, which also divides the
+matchup, is `~sportsdataverse._common.ratings.season_pace` of `ratings`.
 
 **Parameters**
 
@@ -1034,12 +1035,12 @@ is given the league's `avg_pace`, so the projection stays finite.
 |---|---|---|---|
 | `home_team_id` | `str` |  | Home team id (matched against `ratings['team_id']`). |
 | `away_team_id` | `str` |  | Away team id. |
-| `ratings` | `DataFrame` |  | One row per team with `team_id, adj_pace`. |
+| `ratings` | `DataFrame` |  | One row per team with `team_id, adj_pace` and `games`, the whole league (without `games`, or with fewer than five teams, the league constant is the average). |
 | `league_id` | `str` | `'00'` | `"00"`/`"10"`/`"20"`. |
 
 **Returns**
 
-Expected possessions for the game.
+Expected possessions for the game in regulation.
 
 **Example**
 

@@ -85,7 +85,7 @@ def test_predict_total_average_teams_average_tempo():
         c.avg_tempo,
         c.avg_tempo,
     )
-    assert abs(total - 2 * c.avg_efficiency * c.avg_tempo / 100.0) < 1e-9
+    assert abs(total - 2 * c.avg_efficiency * c.avg_tempo * c.game_length / 100.0) < 1e-9
 
 
 def test_predict_total_higher_tempo_larger_total():

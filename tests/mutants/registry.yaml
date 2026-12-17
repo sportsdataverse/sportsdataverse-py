@@ -1778,8 +1778,8 @@
   group: nfl-end-state
   finding: PR1026
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '    use = (turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards'
-  mutant: '    use = (turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick)) & guards'
+  snippet: '    use = wiped_kick | ((turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards)'
+  mutant: '    use = wiped_kick | ((turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick)) & guards)'
   test: tests/nfl/test_nfl_turnover_end_state.py -k "keeps_its_corrected_end"
   expected: kill
   note: An incompletion's 0 yards overrides the corrected end (400791493/4472 takes a kneel 8 minutes later, EPA +0.96).
@@ -12793,7 +12793,7 @@
   group: nfl-espn-view
   finding: nfl-espn-view-wpa
   file: sportsdataverse/nfl/espn_nflverse_view.py
-  snippet: '    is_home = pl.when(pen_kick).then(away_ball).otherwise(home_ball)'
+  snippet: '    is_home = pl.when(flip).then(away_ball).otherwise(home_ball)'
   mutant: '    is_home = home_ball'
   test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_penalized_kickoff_is_the_receivers_kickoff
   expected: kill
@@ -15590,3 +15590,667 @@
   expected: kill
   note: >-
     The NFL processor gives the punt type to clean returns too; 250911025 and 250918003 lose their touchdown.
+
+- id: nfl-box-cpoe-completions-only
+  group: nfl-box-cpoe
+  finding: lane-G-2-nfl-cpoe
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '            pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
+  mutant: '            pl.when(pl.col("_cp_scored").all())'
+  test: tests/nfl/test_nfl_adv_box_fixes.py
+  expected: kill
+  note: >-
+    ESPN scores completions only, so "every attempt scored" picks the passers without a miss and
+    publishes a CPOE that is never negative.
+- id: nfl-box-cpoe-sack-only
+  group: nfl-box-cpoe
+  finding: lane-G-2-nfl-cpoe
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")),'
+  mutant: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")).otherwise(0),'
+  test: tests/nfl/test_nfl_adv_box_fixes.py
+  expected: kill
+  note: >-
+    A passer who only took sacks threw nothing, so CPOE 0 reads as a measured average passer.
+
+- id: nfl-box-cpoe-no-miss
+  group: nfl-box-cpoe
+  finding: lane-G-2-nfl-cpoe
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(False)'
+  mutant: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(True)'
+  test: tests/nfl/test_nfl_adv_box_fixes.py
+  expected: kill
+  note: >-
+    A frame with no incompletion says nothing about the feed, and publishing there brings back a CPOE
+    that is never negative.
+- id: nfl-enforced-fouls-negated-plays
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        if len(fouls) < 2 and not row["n"] and'
+  mutant: '        if len(fouls) < 2 and'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A play that declines one foul and enforces another keeps the first foul's team.
+- id: nfl-enforced-fouls-reversed
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'standing = text.str.replace(r"(?s)^.*REVERSED", "")'
+  mutant: 'standing = text'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul told before a reversal that wiped it out still counts.
+- id: nfl-enforced-fouls-one-first-down
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'on_defense and not converted))'
+  mutant: 'on_defense))'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    Two fouls by the defense on one play count its first down twice.
+- id: nfl-enforced-fouls-lone-reversed
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ' and reversed_first in ([], fouls):'
+  mutant: ':'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A play's only foul counts although the reversal wiped it out.
+- id: nfl-jac-team-code
+  group: nfl-jac-team-code
+  finding: lane-B-jac
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '    "JAC": "JAX",  # 2005-2008'
+  mutant: '    "JAC": "JAC",'
+  test: tests/nfl/test_nfl_jac_team_code.py
+  expected: kill
+  note: >-
+    Jacksonville's 2005-2008 fouls go to the opponent.
+- id: nfl-enforced-fouls-restated-yards
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'reversed_first in ([], fouls):'
+  mutant: '[t for t, _ in reversed_first] in ([], [t for t, _ in fouls]):'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul retold with other yards after a reversal keeps the yards that did not stand.
+- id: nfl-penalty-first-down-reversed
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '    text = _nfl_standing_text()'
+  mutant: '    text = told'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul a reversal wiped out still gives a first down.
+- id: nfl-enforced-fouls-cut-off-text
+  group: nfl-enforced-fouls
+  finding: lane-B-replay
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.when(cut_off.fill_null(False))'
+  mutant: '.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A 2012-2013 text that stops before its second telling drops a foul that stood.
+- id: nfl-enforced-fouls-fox-accepted
+  group: nfl-enforced-fouls-fox
+  finding: lane-A-pr3-r2
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'yards?\)?, (?:enforced|accepted)")'
+  mutant: 'yards?\)?, enforced")'
+  test: tests/nfl/fox_pbp/test_fox_nfl_adapter.py -k espns_box
+  expected: kill
+  note: >-
+    Fox's "10 yards, accepted" beside a declined foul is not counted.
+- id: nfl-situational-rule-by-league
+  group: nfl-enforced-fouls-fox
+  finding: lane-A-pr3-r2
+  file: sportsdataverse/cfb/cfb_situational_stats.py
+  snippet: '    if "play_type_nfl" in frame.columns:'
+  mutant: '    if "text" in frame.columns:'
+  test: tests/cfb/fox_pbp/test_fox_cfb_adapter.py -k college_penalty_rule
+  expected: kill
+  note: >-
+    A college game served by Fox gets the NFL's penalty rule.
+- id: nfl-penalty-team-by-name
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '_NFL_PENALTY_ON_NAME_RE.search(text) or _NFL_PENALTY_ON_RE.search(text)'
+  mutant: '_NFL_PENALTY_ON_RE.search(text)'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    The 2002-2004 fouls, which name the team, go to the other side.
+- id: cfb-penalty-enforced-cbs-accepted
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: ' r"|\b\d{1,3} yards?,? accepted\b"'
+  mutant: ' r"|\b\d{1,3} yards?, accepted\b"'
+  test: tests/cfb/test_cfb_text_features.py
+  expected: kill
+  note: >-
+    CBS's "2 yards accepted" beside a declined foul is not counted.
+- id: cfb-penalty-yards-cbs-accepted
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'yards?,? accepted\b", 1)'
+  mutant: 'yards?, accepted\b", 1)'
+  test: tests/cfb/fox_pbp/test_fox_cfb_adapter.py -k enforced_distance
+  expected: kill
+  note: >-
+    A CBS foul listed beside a declined one takes the declined foul's yards.
+- id: nfl-team-box-penalty-yards-size
+  group: nfl-penalty-team-by-name
+  finding: lane-A-pr3-r3
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'penalty_yards=pl.col("penalty_yards_signed").abs().sum()'
+  mutant: 'penalty_yards=pl.col("penalty_yards_signed").sum()'
+  test: tests/nfl/test_nfl_enforced_fouls.py -k a_2002_game
+  expected: kill
+  note: >-
+    The 2002-2004 team boxes sum signed fouls to negative yards.
+- id: cfb-refiled-plays-whole-filing
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'all(r["i"] in paired for r in snaps)'
+  mutant: 'any(r["i"] in paired for r in snaps)'
+  test: tests/cfb/test_cfb_refiled_plays.py -k two_short_overtime
+  expected: kill
+  note: >-
+    Two snaps alike would make a short overtime possession a copy of the next one (401013365).
+- id: cfb-refiled-plays-overtime-score
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'return blank and (first["home"], first["away"]) != (second["home"], second["away"])'
+  mutant: 'return blank'
+  test: tests/cfb/test_cfb_refiled_plays.py -k overtime_twins_at_one_score
+  expected: kill
+  note: >-
+    Overtime twins at one score are copies (333200259).
+- id: cfb-refiled-plays-overtime-touchdown
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'touchdowns = scored.filter(pl.col("touchdown"))'
+  mutant: 'touchdowns = scored.filter(pl.col("touchdown") & (pl.col("period") >= 99))'
+  test: tests/cfb/test_cfb_refiled_plays.py -k an_overtime_touchdown_is_filed_once
+  expected: kill
+  note: >-
+    A lone overtime touchdown under two drive ids counted twice (312812636).
+- id: cfb-refiled-plays-near-run
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: '_NEAR_RUN = 90'
+  mutant: '_NEAR_RUN = 300'
+  test: tests/cfb/test_cfb_refiled_plays.py -k two_possessions_over_the_same_spots
+  expected: kill
+  note: >-
+    Two drives over the same four spots four minutes apart are two drives (400933894).
+- id: cfb-refiled-plays-offsetting-penalties
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'str.contains("(?i)penalt")'
+  mutant: 'str.contains("(?i)penalty")'
+  test: tests/cfb/test_cfb_refiled_plays.py -k offsetting_penalties
+  expected: kill
+  note: >-
+    Offsetting penalties give a down back too.
+- id: cfb-refiled-plays-touchdown-clock
+  group: cfb-refiled-plays
+  finding: lane-A-pr3-r4
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: '.filter("one")'
+  mutant: '.filter(pl.lit(True))'
+  test: tests/cfb/test_cfb_refiled_plays.py -k a_touchdown_again
+  expected: kill
+  note: >-
+    Two touchdowns in the same words under one unchanged score would be one.
+- id: cfb-refiled-plays-touchdown-quarter
+  group: cfb-refiled-plays
+  finding: lane-A-pr3-r4
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'touchdowns.group_by("period", "home", "away", "text", maintain_order=True)'
+  mutant: 'touchdowns.group_by("home", "away", "text", maintain_order=True)'
+  test: tests/cfb/test_cfb_refiled_plays.py -k a_touchdown_again
+  expected: kill
+  note: >-
+    A touchdown in the next quarter under an unchanged score is another touchdown.
+- id: nfl-no-play-word
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'r"(?i)\bno play\b|is good, nullified by penalty"'
+  mutant: 'r"(?i)no play|is good, nullified by penalty"'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    "No player announced" is not the no-play marker.
+- id: nfl-no-play-nullified
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'r"(?i)\bno play\b|is good, nullified by penalty"'
+  mutant: 'r"(?i)\bno play\b|nullified by penalty"'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A nullified touchdown is taken back, the run up to the foul is not.
+- id: nfl-no-play-try
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'return marked & ~scored.fill_null(False) &'
+  mutant: 'return marked &'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    On a scored touchdown the marker belongs to the try.
+- id: nfl-no-play-two-snaps
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '~scored.fill_null(False) & ~two_snaps.fill_null(False)'
+  mutant: '~scored.fill_null(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A 2012 row that tells a false start and the next snap is the snap.
+- id: nfl-no-play-retype
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '& ~pl.col("type.text").is_in(clock_stoppage_vec)'
+  mutant: '& pl.lit(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out sack, run or pass that ESPN typed as one is no snap.
+- id: nfl-no-play-kick
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'r"(?i)\bno play\b|is good, nullified by penalty"'
+  mutant: 'r"(?i)\bno play\b"'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A good kick nullified by a penalty has no marker in two texts and is no kick.
+- id: nfl-no-play-safety
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '& ~((pl.col("type.text") == "Safety") & pl.col("scoringPlay").fill_null(False))'
+  mutant: '& pl.lit(True)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A safety the foul gave keeps its type, because it scored.
+- id: nfl-no-play-scrimmage
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.and_(pl.col("penalty_no_play") == False),'
+  mutant: '.and_(pl.lit(True)),'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out play typed Safety is no scrimmage play.
+- id: nfl-no-play-kick-end
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'use = wiped_kick | (('
+  mutant: 'use = (('
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out kick ends where the same offense snaps next.
+- id: nfl-no-play-credit
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.and_(~pl.col("text").str.contains(r"(?i)\bno play\b"))'
+  mutant: '.and_(pl.lit(True))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    Another snap's foul is not the spot a catch is cut at.
+- id: nfl-no-play-end-state
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'score &= ~pl.col("penalty_no_play")'
+  mutant: 'score &= pl.lit(True)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A good kick a penalty wiped out scored nothing, so the next snap ends it.
+- id: nfl-no-play-kicked-again
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(guards | (ready & n.field("field_goal")))'
+  mutant: 'guards'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out kick kicked again ends at the next kick's line of scrimmage.
+- id: nfl-no-play-safety-nullified
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.str.replace_all("(?i)safety nullified", "")'
+  mutant: '.str.replace_all("(?i)safety safety", "")'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A safety the foul took back is no safety.
+- id: nfl-no-play-first-down
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'normalplay=normalplay, wiped_can_convert=False'
+  mutant: 'normalplay=normalplay'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A declined foul converts nothing on a play another foul wiped out.
+- id: nfl-no-play-view-kickoff
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/espn_nflverse_view.py
+  snippet: 'return _penalized_kick() & ~pl.col("orig_play_type").is_in(kickoff_vec).fill_null(False)'
+  mutant: 'return _penalized_kick()'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out kickoff row already starts with the receiver.
+- id: nfl-no-play-kick-start
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(kicked_fg.and_(pl.col("start.yard") > 0))'
+  mutant: 'pl.when((pl.col("fg_attempt") == True).and_(pl.col("start.yard") > 0))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out field goal starts at the line of scrimmage, not the kick spot.
+- id: nfl-no-play-told-kick
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'wiped_kick = wiped & told_kick &'
+  mutant: 'wiped_kick = wiped & own_kick &'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out kick ESPN typed Penalty ends at the next snap too.
+- id: nfl-no-play-at-the-gun
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '& (snaps_left > 0))'
+  mutant: '& (snaps_left > 99))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out play at 0:00 with another snap left does not end the half.
+- id: nfl-no-play-kick-first-down
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'gain = pl.when(kicked).then(foul_yards)'
+  mutant: 'gain = pl.when(kicked).then(pl.col("statYardage"))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The length of a wiped-out kick gains no first down.
+- id: nfl-no-play-punt-start
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(pl.col("type.text").is_in(punt_vec) | wiped_punt.fill_null(False))'
+  mutant: 'pl.when(pl.col("type.text").is_in(punt_vec))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out punt ESPN typed Penalty starts at its line of scrimmage.
+- id: nfl-no-play-run-again-start
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.otherwise(pl.coalesce(again_ep, "EP_start")),'
+  mutant: '.otherwise(pl.col("EP_start")),'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out try or kickoff starts at the value of another one.
+- id: nfl-no-play-run-again-end
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'EP_end=pl.when(again_ep.is_not_null())'
+  mutant: 'EP_end=pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    It ends there too, so the next row and any timeout read that value.
+- id: nfl-no-play-run-again-only-tries-and-kickoffs
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'again = kickoff | ~down |'
+  mutant: 'again = pl.lit(True) |'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out snap keeps its EPA.
+- id: nfl-no-play-run-again-told
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'again = kickoff | ~down | told'
+  mutant: 'again = kickoff | ~down'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    Two wiped-out tries and a free kick carry a down.
+- id: nfl-no-play-run-again-kicker-side
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'kicker = ~down & (pl.col("start.yardsToEndzone") >= 50)'
+  mutant: 'kicker = pl.lit(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A kickoff row ESPN typed "Penalty" is the kicker's.
+- id: nfl-no-play-run-again-receiver-side
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'kicker = ~down & ('
+  mutant: 'kicker = ('
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A free kick's row with a down is the receiver's.
+- id: nfl-no-play-run-again-kickoff
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'value = pl.when(kickoff).then(pl.col("EP_start_touchback"))'
+  mutant: 'value = pl.when(kickoff).then(0.92)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A kickoff row keeps its own touchback value.
+- id: nfl-no-play-gun-another-snap
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '~(pl.col("penalty_no_play").fill_null(False) & (snaps_left > 0))'
+  mutant: 'pl.lit(True)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A wiped-out play at 0:00 doesn't end the half when another snap follows.
+- id: nfl-no-play-gun-last-snap
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(pl.col("penalty_no_play").fill_null(False) & (snaps_left > 0))'
+  mutant: 'pl.col("penalty_no_play").fill_null(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The last one does.
+- id: nfl-no-play-gun-per-half
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'cum_sum(reverse=True).over((pl.col("period") + 1) // 2) - snap'
+  mutant: 'cum_sum(reverse=True) - snap'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The second half's snaps don't count.
+- id: nfl-no-play-kick-same-team
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'wiped & told_kick & ~flipped.fill_null(True) &'
+  mutant: 'wiped & told_kick &'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The other team's next snap is no kick to run again.
+- id: nfl-no-play-kick-then-wiped-field-goal
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '| (wiped & pl.col("text").str.contains(r"(?i)\d+ yard field goal is"))'
+  mutant: '| pl.lit(False)'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A field goal after a wiped-out one is read from its yard line whatever ESPN typed it.
+- id: nfl-no-play-refiled-quarter
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'quarter.get(int(p["id"]), p["period"]["number"])'
+  mutant: 'p["period"]["number"]'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    A kept play filed under another quarter gets the league's.
+- id: nfl-no-play-refiled-cleaned
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '{*order, *quarter} if cleaned else {*drop, *order, *quarter}'
+  mutant: '{*drop, *order, *quarter}'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    Drives already cleaned come back as they are.
+- id: nfl-no-play-refiled-source
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/football/sources/dispatch.py
+  snippet: 'adapted.source = src'
+  mutant: 'pass'
+  test: tests/football/sources/test_dispatch.py
+  expected: kill
+  note: >-
+    The processor learns which feed served the game.
+- id: nfl-no-play-view-special
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/espn_nflverse_view.py
+  snippet: '"special": b("sp") | _penalized_kick(),'
+  mutant: '"special": b("sp"),'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py
+  expected: kill
+  note: >-
+    A wiped-out kickoff is a special-teams play.
+- id: nfl-refiled-order
+  group: nfl-refiled-plays
+  finding: lane-B-nfl-filed-twice
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.cast(pl.Int64).replace(order))'
+  mutant: '.cast(pl.Int64))'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    A play filed only under an ESPN number sorts by its league number.
+- id: nfl-refiled-espn-only
+  group: nfl-refiled-plays
+  finding: lane-B-nfl-filed-twice
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'if getattr(self, "source", "espn") == "espn":'
+  mutant: 'if True:'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    Another feed's play numbers aren't in the list.
+- id: nfl-refiled-drives
+  group: nfl-refiled-plays
+  finding: lane-B-nfl-filed-twice
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'if plays:'
+  mutant: 'if True:'
+  test: tests/nfl/test_nfl_games_filed_twice.py
+  expected: kill
+  note: >-
+    A drive made only of copies goes.
+- id: nfl-refiled-renumbered-copies
+  group: nfl-refiled-plays
+  finding: lane-A-pr3-r5
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'cleaned = drop.isdisjoint(filed) and len(filed) <= game["kept"]'
+  mutant: 'cleaned = drop.isdisjoint(filed)'
+  test: tests/nfl/test_nfl_games_filed_twice.py -k missing_from_the_game
+  expected: kill
+  note: >-
+    Copies under new ids would pass for a game already cleaned and count twice.
+- id: epa-two-point-try-attempt-fails
+  group: nfl-failed-two-point
+  finding: lane-A-pr3-r5
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_lower.str.contains(r"no good") | two_pt_failed,'
+  mutant: '_lower.str.contains(r"no good"),'
+  test: tests/nfl/test_ep_wp_epa.py -k failed_two_point
+  expected: kill
+  note: >-
+    The league's "ATTEMPT FAILS" on a try row scored two points.
+- id: epa-two-point-text-fails
+  group: nfl-failed-two-point
+  finding: lane-A-pr3-r5
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'told_fail = _lower.str.contains(r"fail(?:ed|s)\b")'
+  mutant: 'told_fail = _lower.str.contains(r"failed")'
+  test: tests/nfl/test_ep_wp_epa.py -k failed_two_point
+  expected: kill
+  note: >-
+    A touchdown with "Attempt Fails" and no result scored eight (4009517153397).

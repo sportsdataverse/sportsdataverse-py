@@ -588,10 +588,10 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `fumble_recovered_player_id` | Int64 | ESPN athlete id of the player who recovered the fumble (the play's participants, else matched by name in the game's box score). |
 | `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled, or muffed a punt (nflverse's fumble) -- ESPN's fumbler participant, else matched by name and team in the game's box score. |
 | `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
-| `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. |
+| `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
 | `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
-| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. |
+| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
 | `xp_kicker_player_id` | Int64 | ESPN athlete id of the extra-point kicker, matched by name and team in the game's box score. |
 | `pat_of_id` | Int64 | On a split PAT / two-point try row, the id of the touchdown it was folded into (the row's own id is that id + 1); null on every other row. |
 | `nflverse_game_id` | String | nflverse game_id (YYYY_WW_AWAY_HOME) built from the ESPN header -- nflverse's week count and team abbreviations for the season; null for a game between non-NFL sides (the Pro Bowl). |

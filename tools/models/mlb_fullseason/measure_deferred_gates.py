@@ -18,8 +18,10 @@ Run (from repo root; network required -- pulls one full MLB season, ~55 min):
 
     SDV_PY_LIVE_TESTS=1 PYTHONIOENCODING=utf-8 uv run python tools/models/mlb_fullseason/measure_deferred_gates.py
 
-The full-season pull is cached to ``dev/mlb_fullseason/_pitches_2024_full.parquet``
-so re-runs (or a crash mid-measurement) don't re-hit Savant.
+The full-season pull is cached beside this script as ``_pitches_2024_full.parquet`` so re-runs
+(or a crash mid-measurement) don't re-hit Savant. To skip the pull altogether, put the regular
+season there from baseballr-data's ``mlb/statcast_raw/2024`` or the ``mlb_statcast`` release
+(``game_type == "R"``, the dates below).
 """
 
 from __future__ import annotations

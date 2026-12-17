@@ -59,7 +59,11 @@ class LeagueConstants:
             ~tempo/100 (~0.67); the fitted value is lower still because the
             as-of AdjEM estimate is noisy and the optimal predictive slope is
             attenuated (regression dilution). Fitted jointly with ``hfa``.
-        avg_tempo: League baseline possessions per game (adjusted-tempo anchor).
+        avg_tempo: Mean possessions per 40 minutes of the 2024 season. The predictions use the season's own
+            average (:func:`~sportsdataverse._common.ratings.season_pace`); this stands in when no league's
+            worth of ratings is given.
+        game_length: Mean minutes played over 40, overtime included (2015-2024): what takes expected
+            possessions per 40 minutes to a real game's total.
         avg_efficiency: League baseline points per 100 possessions.
         quad_thresholds: NET-style quadrant opponent-rank upper bounds, keyed by
             venue (``home`` / ``neutral`` / ``away``) then ``q1`` / ``q2`` / ``q3``
@@ -74,6 +78,7 @@ class LeagueConstants:
     margin_sd: float
     em_scale: float
     avg_tempo: float
+    game_length: float
     avg_efficiency: float
     quad_thresholds: dict[str, dict[str, int]]
     bubble_adj_em: float
@@ -95,20 +100,26 @@ _NET_QUAD_THRESHOLDS_WOMENS: dict[str, dict[str, int]] = {
     "away": {"q1": 45, "q2": 80, "q3": 130},
 }
 
-# Both leagues' hfa / margin_sd / em_scale / avg_tempo / bubble_adj_em were
+#: Regulation minutes, men and women.
+GAME_MINUTES = 40
+
+# Both leagues' hfa / margin_sd / em_scale / bubble_adj_em were
 # fitted on their 2024 as-of-date backtests (``tools/models/mbb_prediction/fit_pregame.py``,
 # joint least squares of actual margin on em_diff + non-neutral indicator;
 # mens: 4,359 eligible games, womens: 4,133 with ``--league womens``; each
-# iterated to a fixed point because the ratings engine reads hfa/avg_tempo). On today's engine the script
+# iterated to a fixed point because the ratings engine reads hfa). On today's engine the script
 # gives the women's values to 2e-4; the men's need the engine as it was at the fit (no zero-turnover game
-# drop): today's men's fixed point is hfa 2.929, em_scale 0.5763, margin_sd 11.22, avg_tempo 69.6269.
+# drop): today's men's fixed point is hfa 2.929, em_scale 0.5763, margin_sd 11.22.
+# avg_tempo is the 2024 release's mean possessions per 40 minutes, overtime scaled out. Until 2026-12-16 it was
+# 69.6255 / 71.8212, fit to make the mean expected total right on 2024 with overtime left in every tempo.
 # Quad thresholds are the NCAA's published NET ranges, per league.
 LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     "mens": LeagueConstants(
         hfa=2.9281,
         margin_sd=11.2196,
         em_scale=0.5766,
-        avg_tempo=69.6255,
+        avg_tempo=68.368,
+        game_length=1.0085,
         avg_efficiency=104.0,
         quad_thresholds=_NET_QUAD_THRESHOLDS,
         bubble_adj_em=20.394,
@@ -118,7 +129,8 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
         hfa=2.6432,
         margin_sd=12.1716,
         em_scale=0.6230,
-        avg_tempo=71.8212,
+        avg_tempo=70.131,
+        game_length=1.0062,
         avg_efficiency=95.0,
         quad_thresholds=_NET_QUAD_THRESHOLDS_WOMENS,
         bubble_adj_em=27.472,

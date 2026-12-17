@@ -210,8 +210,9 @@ def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_panda
 
     One row per (game, offense, passer name): the passer section of sdv-py's NFLPlayProcess.create_box_score over
     scrimmage pass plays, sacks included (a passer with only sacks has a row with Att 0). Unlike the CFB twin there
-    are no era columns; the air-yards columns are null before 2025, and xComp / xCompPct / CPOE exist only for
-    passers whose every attempt was completed, so CPOE is not usable as completion over expected. Published
+    are no era columns; the air-yards columns are null before 2025, and xComp / xCompPct / CPOE are not
+    available from ESPN, whose feed gives air yards only on completions (the xComp column says what older rows hold).
+    Published
     2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays from the NFL's GSIS feed (266
     games in 2005); pen_epa is 0 in 2002-2004); a season with no asset raises NoDataError.
 

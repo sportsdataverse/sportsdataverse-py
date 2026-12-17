@@ -6,13 +6,12 @@ every game and fits, on the games where both teams have at least ``MIN_PRIOR_GAM
 * ``em_scale`` and ``hfa``: joint least squares of the actual margin on the raw AdjEM difference and a
   non-neutral indicator.
 * ``margin_sd``: the residual standard deviation of that fit.
-* ``avg_tempo``: one multiplicative step that makes the mean expected total equal the mean actual total
-  (an expected total is proportional to ``1 / avg_tempo``).
+* ``avg_tempo``: the fit season's mean possessions per 40 minutes, overtime scaled out. No prediction below
+  reads it (they use the season's own as-of average); it is the default of ``predict_total``.
 * ``bubble_adj_em``: the mean AdjEM of engine ranks 40-50 on the full fit season (the WAB baseline).
 
-The ratings engine reads ``hfa`` and ``avg_tempo``, so the fit is iterated to a fixed point: each pass
-writes its ``hfa`` / ``avg_tempo`` into the constants and walks again, until neither moves by more than
-``TOL``. Reads only the committed ``tests/fixtures/{m,w}bb_prediction`` fixtures (offline).
+The ratings engine reads ``hfa``, so the fit is iterated to a fixed point: each pass writes its ``hfa``
+into the constants and walks again, until it moves by no more than ``TOL``. Reads only the committed ``tests/fixtures/{m,w}bb_prediction`` fixtures (offline).
 
 ``--score SEASON ...`` instead writes the weekly as-of predictions of those seasons (games before the
 Monday of the game's week, both teams with ``MIN_PRIOR_GAMES`` earlier games, as the 2024 backtest tests
@@ -21,7 +20,7 @@ files against each other, paired, with SEs clustered by (season, week).
 
 ``--ft-weight`` overrides the engine's free-throw possession weight (0.44 today). The 2026-11-26 refit at
 the college 0.475 (``--ft-weight 0.475``) gave hfa 2.9291 / 2.6427, em_scale 0.5816 / 0.6278, margin_sd
-11.2203 / 12.1722, avg_tempo 70.3014 / 72.4083, bubble_adj_em 20.191 / 27.265 (men / women); it passed its
+11.2203 / 12.1722, bubble_adj_em 20.191 / 27.265 (men / women); it passed its
 2025-2026 pregame gate, and the engine stays at 0.44 by the owner's decision
 (``mbb_team_ratings.raw_game_efficiency``). Its paired score was ``--score 2025 2026`` once as shipped and
 once with ``--ft-weight 0.475 --constants '{...}'`` (the refit values), then ``--compare``.
@@ -49,7 +48,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from sportsdataverse._common.ratings import id_text
+from sportsdataverse._common.ratings import id_text, season_pace
 from sportsdataverse.mbb.mbb_game_predict import mbb_predict_games
 from sportsdataverse.mbb.mbb_prediction_constants import as_of_ratings_split, get_constants
 
@@ -59,7 +58,7 @@ tr = importlib.import_module("sportsdataverse.mbb.mbb_team_ratings")
 REPO = Path(__file__).resolve().parents[3]
 #: A game enters the fit only when both teams have this many earlier games at the as-of date.
 MIN_PRIOR_GAMES = 8
-#: Fixed-point tolerance on ``hfa`` and ``avg_tempo``.
+#: Fixed-point tolerance on ``hfa``.
 TOL = 1e-4
 BUBBLE_RANKS = (40, 50)
 
@@ -75,7 +74,7 @@ def _ratings(results: pl.DataFrame, box: pl.DataFrame, league: str) -> tuple[pl.
     ratings = (
         tr.adjust_efficiency(eff, league=league)
         .join(tr.adjust_tempo(eff, league=league), on=["season", "team_id"])
-        .select("team_id", "adj_o", "adj_d", "adj_em", "adj_tempo")
+        .select("team_id", "adj_o", "adj_d", "adj_em", "adj_tempo", "games")
     )
     return ratings, counts
 
@@ -147,7 +146,6 @@ def fit_once(results: pl.DataFrame, box: pl.DataFrame, league: str) -> dict[str,
     actual = e["actual_margin"].to_numpy()
     (em_scale, hfa), *_ = np.linalg.lstsq(np.column_stack([em, non_neutral]), actual, rcond=None)
     resid = actual - (em_scale * em + hfa * non_neutral)
-    t_cur = get_constants(league).avg_tempo
     full, _ = _ratings(results, box, league)
     lo, hi = BUBBLE_RANKS
     bubble = full.sort("adj_em", descending=True).slice(lo - 1, hi - lo + 1)["adj_em"].mean()
@@ -156,7 +154,7 @@ def fit_once(results: pl.DataFrame, box: pl.DataFrame, league: str) -> dict[str,
         "hfa": float(hfa),
         "em_scale": float(em_scale),
         "margin_sd": float(np.std(resid)),
-        "avg_tempo": t_cur * float(e["exp_total"].mean()) / float(e["actual_total"].mean()),
+        "avg_tempo": season_pace(full, "adj_tempo", float("nan")),
         "bubble_adj_em": float(bubble),
     }
 
@@ -166,15 +164,15 @@ def _set(league: str, **values: float) -> None:
 
 
 def fit(league: str, max_iter: int = 20) -> dict[str, float]:
-    """The fixed point in ``hfa`` / ``avg_tempo``, then every constant at it."""
+    """The fixed point in ``hfa``, then every constant at it."""
     results, box = _fixtures(league)
     for i in range(max_iter):
         c = get_constants(league)
         f = fit_once(results, box, league)
         print(f"pass {i}: " + json.dumps({k: round(v, 4) for k, v in f.items()}), flush=True)
-        if abs(f["hfa"] - c.hfa) < TOL and abs(f["avg_tempo"] - c.avg_tempo) < TOL:
+        if abs(f["hfa"] - c.hfa) < TOL:
             return f
-        _set(league, hfa=f["hfa"], avg_tempo=f["avg_tempo"], em_scale=f["em_scale"])
+        _set(league, hfa=f["hfa"], em_scale=f["em_scale"])
     raise RuntimeError(f"no fixed point in {max_iter} passes")
 
 
@@ -193,6 +191,8 @@ def _season_frames(seasons: list[int], league: str) -> tuple[pl.DataFrame, pl.Da
             pl.col("home_score").cast(pl.Int64),
             pl.col("away_score").cast(pl.Int64),
             pl.col("neutral_site").cast(pl.Boolean),
+            "status_period",
+            "format_regulation_periods",
         )
         .drop_nulls(["home_score", "away_score"])
         .unique(subset=["game_id"])

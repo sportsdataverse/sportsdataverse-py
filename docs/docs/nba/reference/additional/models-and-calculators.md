@@ -282,7 +282,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### LeagueConstants {#LeagueConstants}
 
-`LeagueConstants(hfa: 'float', margin_sd: 'float', avg_pace: 'float', avg_off_rtg: 'float', game_minutes: 'int', pts_sd_a: 'float', pts_sd_b: 'float', count_dispersion: 'float', in_game_wp_artifact: 'str' = 'nba_in_game_wp.ubj', stat_dispersion: 'Mapping[str, float]' = <factory>, rate_prior_minutes: 'Mapping[str, float]' = <factory>, recent_mixture: 'Mapping[str, float]' = <factory>) -> None`
+`LeagueConstants(hfa: 'float', margin_sd: 'float', avg_pace: 'float', margin_pace: 'float', game_length: 'float', avg_off_rtg: 'float', game_minutes: 'int', pts_sd_a: 'float', pts_sd_b: 'float', count_dispersion: 'float', in_game_wp_artifact: 'str' = 'nba_in_game_wp.ubj', stat_dispersion: 'Mapping[str, float]' = <factory>, rate_prior_minutes: 'Mapping[str, float]' = <factory>, recent_mixture: 'Mapping[str, float]' = <factory>) -> None`
 
 Per-`league_id` fitted constants for the NBA prediction & market stack.
 
@@ -292,7 +292,9 @@ Per-`league_id` fitted constants for the NBA prediction & market stack.
 |---|---|---|---|
 | `hfa` | `float` |  | Home-court advantage in points (fitted on the as-of-date backtest for the league; see `tools/models/nba_prediction/fit_pregame.py`). |
 | `margin_sd` | `float` |  | Std. dev. of the game-margin residual (fitted jointly with `hfa`; the Brier-minimizing sigma agrees to within a documented tolerance). |
-| `avg_pace` | `float` |  | League baseline possessions per team per game (adjusted- pace anchor for `~sportsdataverse.nba.nba_team_ratings.adjust_pace`). |
+| `avg_pace` | `float` |  | Mean possessions per team per regulation game, overtime scaled out, in the 2024 season. Totals and player lines use the season's own average (`~sportsdataverse._common.ratings.season_pace`); this stands in when no league's worth of ratings is given. |
+| `margin_pace` | `float` |  | What a matchup's `home_pace * away_pace` is divided by in the margin. Above the real average it shrinks the rating gap (the WNBA's 95 to about 85% of it); margin_sd is set with it. |
+| `game_length` | `float` |  | Mean minutes played over regulation, overtime included (2015-2024): what takes expected possessions per regulation game to a real game's total. |
 | `avg_off_rtg` | `float` |  | League baseline points per 100 possessions. |
 | `game_minutes` | `int` |  | Regulation game length in minutes (NBA/G-League 48, WNBA 40) -- structurally different, not a fitted number. |
 | `pts_sd_a` | `float` |  | Intercept of the player-prop points SD law `sd = pts_sd_a + pts_sd_b * sqrt(mu)`. |
@@ -630,32 +632,32 @@ ratings = adjust_efficiency(raw_game_efficiency(sched, box))
 
 `adjust_pace(game_eff: 'pl.DataFrame', *, league_id: 'str' = '00', max_iter: 'int' = 100, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
 
-Opponent-adjusted pace (possessions/game) per team-season.
+Opponent-adjusted pace (possessions per regulation game, overtime scaled out) per team-season.
 
-Same fixed point as `adjust_efficiency`, applied to game
-possessions under the additive model `poss = pace_i + pace_j - avg`: a
+Each game's possessions are scaled to 48 minutes (WNBA 40), then go through the same fixed point as
+`adjust_efficiency` under the additive model `poss = pace_i + pace_j - avg`: a
 team's pace is recovered by removing its opponents' current adjusted
-pace. `avg` is the league baseline pace from
-`~sportsdataverse.nba.nba_prediction_constants.get_constants`.
+pace. `avg` is the season's own mean over the games given, so the games-weighted mean of the result is
+that mean.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_eff` | `DataFrame` |  | Output of `raw_game_efficiency`. |
-| `league_id` | `str` | `'00'` | `"00"` / `"10"` / `"20"` -- selects the pace baseline. |
+| `game_eff` | `DataFrame` |  | Output of `raw_game_efficiency`. Without `ot_periods` every game counts as regulation. |
+| `league_id` | `str` | `'00'` | `"00"` / `"10"` / `"20"` -- selects the regulation minutes. |
 | `max_iter` | `int` | `100` | Maximum fixed-point iterations. |
 | `tol` | `float` | `0.0001` | Convergence tolerance on the largest pace change. |
 
 **Returns**
 
-One row per (season, team_id): `season, team_id, adj_pace, raw_pace`. Empty input returns that schema with zero rows.
+One row per (season, team_id): `season, team_id, adj_pace, raw_pace` (the mean before the opponent adjustment, also overtime-scaled). Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_pace` | Float64 | Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed. |
+| `adj_pace` | Float64 | Opponent-adjusted pace for the team-season, in possessions per regulation game (overtime scaled out). It is solved by fixed-point iteration under the additive model poss = pace_team + pace_opp - the season's mean pace, so each opponent's own adjusted pace is removed. |
 | `raw_pace` | Float64 |  |
 
 **Example**
@@ -1100,21 +1102,22 @@ print(round(float(w[0]), 3))  # 0.5
 
 ### expected_possessions {#expected_possessions}
 
-`expected_possessions(home_pace: 'float', away_pace: 'float', *, league_id: 'str' = '00') -> 'float'`
+`expected_possessions(home_pace: 'float', away_pace: 'float', *, league_id: 'str' = '00', avg_pace: 'float | None' = None) -> 'float'`
 
-Expected possessions for a matchup (Pythagorean-tempo blend).
+Expected regulation possessions for a matchup: `home_pace * away_pace / avg_pace`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `home_pace` | `float` |  | Home team's adjusted pace (possessions/game). |
+| `home_pace` | `float` |  | Home team's adjusted pace (possessions per regulation game). |
 | `away_pace` | `float` |  | Away team's adjusted pace. |
-| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League -- selects the league's baseline pace. |
+| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League -- selects the default average pace. |
+| `avg_pace` | `float \| None` | `None` | The season's average pace. `None` uses the league constant, the 2024 average. |
 
 **Returns**
 
-Expected possessions for the matchup.
+Expected possessions for the matchup in regulation.
 
 **Example**
 

@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
+import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _drop_espn_play_copies, _drop_feed_snapshot_copies
 from sportsdataverse.errors import AssetFetchError, DefaultOddsWarning, PlayOrderWarning
 
@@ -645,9 +646,11 @@ def test_only_a_copy_stranded_outside_its_drive_goes(order, home, copy, kept):
         "blank-clock-3",
     ],
 )
-def test_a_stranded_copy_needs_every_key_of_its_twin(game_id, play_id, kept):
+def test_a_stranded_copy_needs_every_key_of_its_twin(monkeypatch, game_id, play_id, kept):
     """R312-1, R312-2: one real row per match key (and per frame-edge or blank-clock rule) from the
-    stranded_copies/ trimmed captures."""
+    stranded_copies/ trimmed captures. ``_refiled_plays`` is out of the way: its drive-level match
+    takes the "drive" row (401636866, a drive filed again), which this rule must leave alone."""
+    monkeypatch.setattr(cfb_pbp_mod, "_drop_refiled_plays", lambda plays_df: plays_df)
     with gzip.open(FIX / "stranded_copies" / f"{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         summary = json.load(fh)
     proc = CFBPlayProcess(gameId=game_id, join_participants=False)
@@ -1002,11 +1005,13 @@ def test_real_plays_repeating_text_and_start_state_all_survive():
     Southern Miss drives in Q3 (6:58 and 1:14). 401752854: Atticus Sappington's "kickoff for 65
     yds for a touchback" from the 35 follows a Q2 touchdown, opens Q3 at 15:00, and follows the
     touchdowns at 3:16 of Q3 and 12:25 of Q4.
+
+    401761622 also files one punt twice (Q1 11:16, to the GASO 42 and to the USM 48): 211 rows, not 212.
     """
     plays = _offline_plays(401761622, _ODDS_401761622)
     pittman = plays.filter(pl.col("text") == "Jeffery Pittman run for 4 yds to the USM 29")
     assert pittman["clock.displayValue"].to_list() == ["6:58", "1:14"]
-    assert plays.height == 212
+    assert plays.height == 211
 
     plays = _offline_plays(401752854, _ODDS_401752854)
     kicks = plays.filter(
@@ -2049,15 +2054,20 @@ def _feed_frame(summary: dict) -> pl.DataFrame:
 
 @pytest.mark.parametrize(
     ("game_id", "rows", "plays", "left_twice"),
-    [(292620166, 1417, 209, 0), (312602572, 889, 162, 0), (400756912, 1493, 195, 2)],
+    [(292620166, 1417, 172, 0), (312602572, 889, 156, 0), (400756912, 1493, 193, 2)],
 )
 def test_a_feeds_repeated_snapshots_collapse_and_the_game_is_enriched(game_id, rows, plays, left_twice):
     """Over 500 rows of live-feed snapshots read as a corrupt game and published unenriched.
 
     The snapshot copies go before the size guard, so each game is processed: every play has a
-    period. 400756912 keeps one pair, "Brad Kaaya pass complete to Joseph Yearby for 11 yds"
+    period. 400756912 also files Badgley's 23-yard field goal twice; ESPN's kicking line has five, not
+    six. It keeps one pair, "Brad Kaaya pass complete to Joseph Yearby for 11 yds"
     at 2:50, because ESPN's later copy corrected the start distance (7 to 6), and a different
     start state is a different play to every copy rule.
+
+    The counts are after ``_refiled_plays``, which drops the drives these feeds also hold under a
+    second drive id or clock: 292620166 went from 209 plays to 172, and from 28 rushes and passes off
+    ESPN's team box to 2.
     """
     assert len(_feed_plays(_snapshot_capture(game_id))) == rows
     frame = _snapshot_plays(game_id)

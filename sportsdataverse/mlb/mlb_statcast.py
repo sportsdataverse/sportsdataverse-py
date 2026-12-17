@@ -882,7 +882,7 @@ def mlb_statcast_leaderboard_active_spin(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """GET /leaderboard/active-spin — active-spin leaderboard.
+    """GET /leaderboard/active-spin — active-spin leaderboard. A bare year is Savant's spin-based method (2020 on); year='2018_observed' picks the observed one.
 
     Endpoint: ``GET https://baseballsavant.mlb.com/leaderboard/active-spin``
     Example URL: https://baseballsavant.mlb.com/leaderboard/active-spin?csv=true

@@ -30,7 +30,13 @@ from sportsdataverse._temporal import as_date
 
 from sportsdataverse._common.league_context import MIN_COHORT_TEAMS, attach_ranks, attach_sample_sizes
 from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT
-from sportsdataverse._common.ratings import drop_unusable_possession_rows, id_text, iterative_opponent_adjust
+from sportsdataverse._common.ratings import (
+    drop_unusable_possession_rows,
+    id_text,
+    iterative_opponent_adjust,
+    overtime_periods,
+    regulation_possessions,
+)
 from sportsdataverse.nba.nba_loaders import load_nba_schedule, load_nba_team_boxscore
 from sportsdataverse.nba.nba_prediction_constants import as_of_ratings_split, get_constants
 
@@ -55,6 +61,7 @@ _EFF_SCHEMA = {
     "poss": pl.Float64,
     "off_rtg": pl.Float64,
     "def_rtg": pl.Float64,
+    "ot_periods": pl.Int64,
 }
 
 
@@ -74,15 +81,17 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
 
     Args:
         schedule: Frame with ``game_id, season, date, home_team_id,
-            away_team_id, neutral_site`` (ids cast to ``Utf8`` here).
+            away_team_id, neutral_site`` (ids cast to ``Utf8`` here), and ESPN's
+            ``status_period`` and ``format_regulation_periods`` for the overtime count.
         team_box: Per-team box score with ``game_id, team_id,
             field_goals_attempted, offensive_rebounds, turnovers,
             free_throws_attempted, team_score``.
 
     Returns:
         One row per (game_id, team_id): ``game_id, season, date, team_id,
-        opp_team_id, is_home, neutral_site, poss, off_rtg, def_rtg``. Empty
-        input returns that schema with zero rows.
+        opp_team_id, is_home, neutral_site, poss, off_rtg, def_rtg, ot_periods``.
+        ``poss`` counts the whole game, overtime included, and ``ot_periods`` is 0
+        when the schedule does not say. Empty input returns that schema with zero rows.
 
     Example:
         Quick start::
@@ -133,6 +142,7 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
         id_text(schedule, "home_team_id"),
         id_text(schedule, "away_team_id"),
         pl.col("neutral_site").cast(pl.Boolean),
+        overtime_periods(schedule),
     )
 
     return (
@@ -149,6 +159,7 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
             "poss",
             "off_rtg",
             "def_rtg",
+            "ot_periods",
         )
         .sort("game_id", "team_id")
     )
@@ -261,7 +272,7 @@ def adjust_efficiency(
 _PACE_SCHEMA = {"season": pl.Int64, "team_id": pl.Utf8, "adj_pace": pl.Float64, "raw_pace": pl.Float64}
 
 
-def _adjust_pace_one_season(sub: pl.DataFrame, season: int, avg: float, max_iter: int, tol: float) -> pl.DataFrame:
+def _adjust_pace_one_season(sub: pl.DataFrame, season: int, max_iter: int, tol: float) -> pl.DataFrame:
     """Fixed-point opponent-adjusted pace for one season's game rows."""
     teams = sub["team_id"].unique(maintain_order=True).to_list()
     index = {t: i for i, t in enumerate(teams)}
@@ -273,6 +284,9 @@ def _adjust_pace_one_season(sub: pl.DataFrame, season: int, avg: float, max_iter
     counts: np.ndarray = np.bincount(ti, minlength=n).astype(float)
     raw = np.bincount(ti, weights=poss, minlength=n) / counts
 
+    # the rows' own mean: any other anchor makes the level alternate between it and the mean on every pass,
+    # and the answer depend on whether max_iter is odd
+    avg = float(poss.mean())
     adj = raw.copy()
     for _ in range(max_iter):
         contrib = poss - (adj[oi] - avg)
@@ -290,23 +304,23 @@ def _adjust_pace_one_season(sub: pl.DataFrame, season: int, avg: float, max_iter
 def adjust_pace(
     game_eff: pl.DataFrame, *, league_id: str = "00", max_iter: int = 100, tol: float = 1e-4
 ) -> pl.DataFrame:
-    """Opponent-adjusted pace (possessions/game) per team-season.
+    """Opponent-adjusted pace (possessions per regulation game, overtime scaled out) per team-season.
 
-    Same fixed point as :func:`adjust_efficiency`, applied to game
-    possessions under the additive model ``poss = pace_i + pace_j - avg``: a
+    Each game's possessions are scaled to 48 minutes (WNBA 40), then go through the same fixed point as
+    :func:`adjust_efficiency` under the additive model ``poss = pace_i + pace_j - avg``: a
     team's pace is recovered by removing its opponents' current adjusted
-    pace. ``avg`` is the league baseline pace from
-    :func:`~sportsdataverse.nba.nba_prediction_constants.get_constants`.
+    pace. ``avg`` is the season's own mean over the games given, so the games-weighted mean of the result is
+    that mean.
 
     Args:
-        game_eff: Output of :func:`raw_game_efficiency`.
-        league_id: ``"00"`` / ``"10"`` / ``"20"`` -- selects the pace baseline.
+        game_eff: Output of :func:`raw_game_efficiency`. Without ``ot_periods`` every game counts as regulation.
+        league_id: ``"00"`` / ``"10"`` / ``"20"`` -- selects the regulation minutes.
         max_iter: Maximum fixed-point iterations.
         tol: Convergence tolerance on the largest pace change.
 
     Returns:
         One row per (season, team_id): ``season, team_id, adj_pace,
-        raw_pace``. Empty input returns that schema with zero rows.
+        raw_pace`` (the mean before the opponent adjustment, also overtime-scaled). Empty input returns that schema with zero rows.
 
     Example:
         Quick start::
@@ -316,9 +330,9 @@ def adjust_pace(
     """
     if game_eff.height == 0:
         return pl.DataFrame(schema=_PACE_SCHEMA)
-    avg = get_constants(league_id).avg_pace
+    game_eff = regulation_possessions(game_eff, get_constants(league_id).game_minutes)
     frames = [
-        _adjust_pace_one_season(sub, int(sub["season"][0]), avg, max_iter, tol)
+        _adjust_pace_one_season(sub, int(sub["season"][0]), max_iter, tol)
         for _key, sub in game_eff.group_by("season", maintain_order=True)
     ]
     return pl.concat(frames)

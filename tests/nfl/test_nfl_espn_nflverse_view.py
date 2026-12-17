@@ -510,6 +510,27 @@ def test_a_penalized_kickoff_is_the_receivers_kickoff():
     assert (ko["posteam"] == ko["posteam__nv"]).all() and (ko["play_type"] == "kickoff").all()
 
 
+def test_a_wiped_out_kickoff_row_stays_the_receivers():
+    """4016716351207: the processor types the wiped-out kickoff "Penalty"; its row already starts with the receiver."""
+    plays = pl.read_parquet(FIX / "espn_nflverse_view" / "espn_pbp_kickoffs_2024.parquet")
+    nv = pl.read_parquet(FIX / "nflverse" / "espn_nflverse_view_kickoffs_2024.parquet")
+    wiped = pl.col("id") == 4016716351207
+    plays = plays.with_columns(
+        pl.when(wiped).then(pl.lit("Penalty")).otherwise(pl.col("type.text")).alias("type.text"),
+        kickoff_play=pl.col("kickoff_play") & ~wiped,
+        sp=pl.col("sp") & ~wiped,
+    )
+    row = (
+        espn_nfl_pbp_nflverse(plays)
+        .join(nv, on=["game_id", "play_id"], suffix="__nv")
+        .filter(pl.col("play_id") == 1207)
+    )
+    assert row["play_type"].item() == "kickoff"
+    assert row["posteam"].item() == row["posteam__nv"].item() == "JAX"
+    assert row["score_differential"].item() == -10  # Jacksonville trailed by 10
+    assert row.select("special", "special_teams_play", "kickoff_attempt").row(0) == (1, 1, 0)
+
+
 def test_kickoff_attempt_and_play_type_follow_nflverse_on_kickoffs():
     """A kickoff a penalty wipes out ("No Play", re-kicked) is nflverse's kickoff with ``kickoff_attempt`` 0, however
     ESPN types it; a penalty after the kick (a nullified return touchdown) keeps the attempt (four 2024 games)."""

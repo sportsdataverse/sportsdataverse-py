@@ -593,16 +593,17 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
 
 #: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
 #: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding", and
-#: the Fox adapter's "10 yards, accepted" (no ESPN season writes it). A "penalty 0 yard" foul counts only when the
-#: text says "accepted": without it, it is half of an offsetting pair whose "off-setting" the feed cut off.
+#: Fox's "10 yards, accepted" and CBS's "2 yards accepted" (ESPN writes neither beside a declined foul). A
+#: "penalty 0 yard" foul counts only when the text says "accepted": without it, it is half of an offsetting pair whose
+#: "off-setting" the feed cut off.
 _PENALTY_ENFORCED_RE = (
     r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after the)\b|\(-?\d{1,3} yards?\)"
     r"|\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b|\bpenalty 0 (?:yards?|yds?)\b[^,]*\baccepted\b"
-    r"|\b\d{1,3} yards?, accepted\b"
+    r"|\b\d{1,3} yards?,? accepted\b"
 )
 #: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
 _PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty \d{1,3} (?:yards?|yds?)\b[^,]*\baccepted\b"
-_NOT_ENFORCED_RE = r"(?i)declined|off-?setting"
+_NOT_ENFORCED_RE = r"(?i)declined|off-?set"  # "offsetting"; Fox and CBS write "offset"
 
 
 def _penalty_enforced() -> pl.Expr:
@@ -619,7 +620,7 @@ def _penalty_enforced() -> pl.Expr:
     """
     text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
     after_last = text.str.contains(_NOT_ENFORCED_RE) & (
-        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        text.str.replace(r"(?is)^.*(?:declined|off-?set(?:ting)?)", "")
         .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
         .str.contains(_PENALTY_ENFORCED_RE)
     )
@@ -641,16 +642,20 @@ def _penalty_enforced() -> pl.Expr:
     return after_last | penalty_clause | accepted
 
 
+#: An overturned call's note, to its own closing parenthesis: "(Original Play: (02:14) ... (#22 ...) PENALTY ...)".
+#: Not the older "(OVERTURNED PLAY: ...)": ESPN's box keeps the yards of one of its two 2021 fouls, and is over us on
+#: the other.
+_OVERTURNED_NOTE_RE = r"(?i)\(Original Play:(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)?"
+
+
 def _penalty_accepted() -> pl.Expr:
     """Whether a penalty row counts as one of its team's penalties, as ESPN's box counts them (owner, 2026-12-16).
 
     A flagged row whose foul was neither declined nor offsetting, or one that declines / offsets a foul and enforces
     another (:func:`_penalty_enforced`), charged to ``penalized_team``. The team box's ``penalties`` and
     ``penalty_yards``, the situational penalties and ``tools/validation/checks/boxscore_parity.py`` all read this, so
-    the published count is the one the check grades. On an NFL frame (the situational stats take one) it counts only
-    the plays with no declined or offsetting foul. That leaves out the 1,447 plays of 2002-2026 that
-    enforce a foul beside one ("Penalty on WAS-M.Sellers, ..., declined. PENALTY on ARI-A.Francisco, ..., 10 yards,
-    enforced at WAS 49"), so NFL counts run low: ``penalized_team`` is the first foul's team there, the wrong one on 39.
+    the published count is the one the check grades. It reads college text only: on an NFL frame the situational stats
+    count with ``nfl_pbp._nfl_enforced_fouls`` instead.
 
     The feed can list the enforced foul again as the next row ("PENALTY WIS Offside declined ORE Personal Foul 15
     yards from WIS05 to WIS20", then "PENALTY ORE Personal Foul 15 yards from WIS05 to WIS20"): the plain row counts
@@ -658,22 +663,36 @@ def _penalty_accepted() -> pl.Expr:
     foul and player ("PENALTY WSU Personal Foul (#17 J.Smith)"). When the next row is a mixed one too, it repeats it
     when both open with the same two fouls, whatever the yards: 401858252 gives "PENALTY Syr Offside declined Syr Face
     Mask" at 2 yards, then at 15, then the face mask alone, and only that last row counts (the one such run of
-    2004-2026). A foul repeated on two plain rows still counts twice. So apply this in play order, before any other cut.
+    2004-2026). A plain row is listed again when the next one gives the same clause (team, foul, player, yards and spots),
+    each names one foul, and either is the bare "PENALTY ..." line; a whole play filed twice is not this rule's to drop,
+    nor is a repeat with other words, no yards or a row between. The last row of a run always counts. So apply this in
+    play order, before any other cut.
+
+    A foul named only in an overturned call's note (:data:`_OVERTURNED_NOTE_RE`) went with the call, and a review's own
+    label, "Penalty enforcement", is no foul.
     """
     disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
     spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
-    plain = flagged & ~disposed
+    text = pl.col("text").fill_null("").str.replace_all(r"\s+", " ").str.strip_chars()
+    ruling = text.str.replace_all(_OVERTURNED_NOTE_RE, "").str.replace_all(r' - "[^"]*"', "")
+    note_only = text.str.contains("(?i)penalty") & ~ruling.str.contains("(?i)penalty")
+    plain = flagged & ~disposed & ~note_only
+    one = ruling.str.count_matches("PENALTY") == 1
+    clause = ruling.str.extract(r".*PENALTY (.*)$", 1).str.extract(
+        r"^(.*?\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1
+    )
+    bare = text.str.contains(r"^(?:\(\d{1,2}:\d\d\) )?PENALTY\b")
+    repeated = plain.shift(-1) & (clause == clause.shift(-1)) & (one & one.shift(-1)) & (bare | bare.shift(-1))
     foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
     same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
-    nfl = pl.col("text").str.contains(r"\b(?:Penalty|PENALTY) on [A-Z]{2,3}(?:-|, [A-Z])").fill_null(False)
-    mixed = flagged & disposed & _penalty_enforced() & ~nfl
+    mixed = flagged & disposed & _penalty_enforced()
     both = r"PENALTY ([A-Z][^()#,;]* declined [A-Z][^()#,;\d]*(?:\([^)]*\))?)"
-    lead = pl.col("text").str.replace_all(r"\s+", " ").str.extract(both, 1).str.strip_chars()
+    lead = text.str.extract(both, 1).str.strip_chars()
     listed_again = (
         (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)) | (mixed.shift(-1) & (lead == lead.shift(-1)))
     ).fill_null(False)
-    return plain | (mixed & ~listed_again)
+    return (plain & ~repeated.fill_null(False)) | (mixed & ~listed_again)
 
 
 def _penalty_team_text() -> pl.Expr:
@@ -697,7 +716,7 @@ def _penalty_team_text() -> pl.Expr:
         .list.first()
     )
     after_last = (
-        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        text.str.replace(r"(?is)^.*(?:declined|off-?set(?:ting)?)", "")
         .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
         .str.strip_chars_start(" ,.;")
         # 2023-24: "... declined Before the snap, HOU Illegal Substitution enforced 5 yards from ..."
@@ -897,6 +916,7 @@ xpass_model = Booster({"nthread": _xgb_threads()})  # init model
 xpass_model.load_model(xpass_model_file)
 
 from sportsdataverse.cfb.model_cards import card_features as _card_features
+from sportsdataverse.cfb._refiled_plays import drop_refiled_plays as _drop_refiled_plays
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
     infer_second_possession as _infer_second,
@@ -2178,6 +2198,11 @@ def _score_team_match(tok: str, cands: list) -> int:
     return best
 
 
+#: The feed's own short names that no payload spelling gives: 2012-16 cuts "TEXAS-SAN ANTONIO" to "TEXASSAN" (fouls,
+#: timeouts), and Merrimack College, MRMK in the payload, is "MC".
+_FEED_TEAM_ALIASES = {"UTSANANTONIO": "TEXASSAN", "UTSA": "TEXASSAN", "MERRIMACK": "MC"}
+
+
 def _team_alias_initialisms(name):
     """Derived initialism aliases for a school name (weak-tier candidates).
 
@@ -2201,9 +2226,8 @@ def _team_alias_initialisms(name):
     else:
         initials = "".join(w[0] for w in words if w).upper()
         out.extend([initials, initials + "U", "U" + initials])
-    if _squash_team(name) in ("UTSANANTONIO", "UTSA"):
-        # the 2012-16 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN" (fouls, timeouts)
-        out.append("TEXASSAN")
+    if alias := _FEED_TEAM_ALIASES.get(_squash_team(name)):
+        out.append(alias)
     return out
 
 
@@ -3683,7 +3707,7 @@ from sportsdataverse.football.attribution import (  # noqa: E402
 )
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
-from sportsdataverse.football.box import _avg_start_ep  # noqa: E402
+from sportsdataverse.football.box import _avg_start_ep, _first_down_box  # noqa: E402
 from sportsdataverse.football.box import _one_name_per_player  # noqa: E402
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box  # noqa: E402
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box  # noqa: E402
@@ -3699,6 +3723,7 @@ from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
 from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
+from sportsdataverse.cfb.cfb_player_ids import _drop_contradicted_ids, _fill_sole_passer, _name_parts
 from sportsdataverse.cfb.cfb_player_slots import (
     _RECOVERED_BY_JERSEY_RE,
     _add_cfb_fumbler,
@@ -4905,6 +4930,7 @@ class CFBPlayProcess(object):
         # reordering (401752914's "(Sean O'Haire Kick)" sits inside its touchdown's drive)
         untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
         pbp_txt["plays"] = _drop_espn_play_copies(_sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin)))
+        pbp_txt["plays"] = _drop_refiled_plays(pbp_txt["plays"])
 
         # Drop true duplicates only: the next row carries the same play id (a live
         # feed repeating the drive in progress) or is an identical copy -- same text,
@@ -7623,7 +7649,8 @@ class CFBPlayProcess(object):
         # What a foul did to THIS play (NO PLAY, a first down, the enforcement class) reads the play's own ruling
         # (_ruling_head): a try's foul after a touchdown's clock tail, or a reversed call's in a review tail, did
         # nothing to it. What the row's fouls were (penalty_flag / penalty_detail / declined / offsetting, the
-        # counts) keeps the whole text: those fouls happened, and the team penalty box counts them.
+        # counts) keeps the whole text: those fouls happened, and the team penalty box counts them, except one that only
+        # an overturned call's note or a review's label names (_penalty_accepted).
         head = _ruling_head("scoringPlay" in play_df.columns)
         on_play = (pl.col("type.text") == "Penalty") | head.str.contains("(?i)penalty")
         play_df = (
@@ -7662,7 +7689,7 @@ class CFBPlayProcess(object):
                 # the hyphen-only pattern matched exactly one.
                 penalty_offset=(
                     ((pl.col("type.text") == "Penalty") | pl.col("text").str.contains("(?i)penalty"))
-                    & pl.col("text").str.contains("(?i)off-?setting")
+                    & pl.col("text").str.contains("(?i)off-?set")
                 ).fill_null(False),
                 # -- T/F flag conditions penalty_1st_conv
                 penalty_1st_conv=(on_play & head.str.contains("(?i)1st down")).fill_null(False),
@@ -7671,7 +7698,7 @@ class CFBPlayProcess(object):
                     (pl.col("text").str.contains("(?i)penalty")).and_(
                         pl.col("type.text") != "Penalty",
                         pl.col("text").str.contains("(?i)declined") == False,
-                        pl.col("text").str.contains("(?i)off-?setting") == False,
+                        pl.col("text").str.contains("(?i)off-?set") == False,
                         pl.col("text").str.contains(_PENALTY_NEGATED_TEXT) == False,
                     ),
                 )
@@ -7851,10 +7878,10 @@ class CFBPlayProcess(object):
                 # Int64 like the other yardages (it was a String through 2026: the extract was never cast)
                 # Fox states yards on every foul, declined ones too, and the nominal "(15 Yards)" before a
                 # half-distance face mask's "4 yards, accepted": its accepted foul's yards first (no ESPN season writes
-                # ", accepted")
+                # ", accepted"). CBS writes it without the comma.
                 .then(
                     pl.coalesce(
-                        pl.col("penalty_text").str.extract(r"(?i)\b(\d{1,3}) yards?, accepted\b", 1),
+                        pl.col("penalty_text").str.extract(r"(?i)\b(\d{1,3}) yards?,? accepted\b", 1),
                         pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1),
                     ).cast(pl.Int64)
                 )
@@ -11874,7 +11901,9 @@ class CFBPlayProcess(object):
             ``"rush"`` / ``"receiver"`` (per-player advanced + EPA lines; the
             pass and receiver lines carry ``AirYds`` / ``aDOT`` / ``CompAirYds``
             / ``YAC`` / ``AirYdsPct``, null when ESPN's text has no catch spot),
-            ``"team"`` and ``"situational"`` (per-team), ``"defensive"`` and
+            ``"team"`` (per-team; ``first_downs`` and its ``passing_`` / ``rushing_`` / ``penalty_`` parts count
+            touchdowns unless goal-to-go; ``first_downs_created``, its parts and the usage sections' ``first_downs``
+            count none (2004 aside): the next play must be 1st down), ``"situational"`` (per-team), ``"defensive"`` and
             ``"defensive_players"`` (team- and player-level havoc),
             ``"specialists"`` (kicking / punting / return players),
             ``"turnover"``, ``"drives"``, and the ESPN-sourced ``"espn_team"`` /
@@ -11970,7 +11999,6 @@ class CFBPlayProcess(object):
         # credited yds_rushed): the rusher box only, never the team's plays / yards / first downs
         _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
         rush_box = play_df.filter(_ran)
-        # pass_box.yds_receiving.fillna(0.0, inplace=True)
         passer_box = (
             _fill_missing(pass_box)
             .group_by(["pos_team", "passer_player_name"])
@@ -12002,7 +12030,6 @@ class CFBPlayProcess(object):
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
             .join(_air_yards_box(pass_box, "passer_player_name"), on=["pos_team", "passer_player_name"], how="left")
         )
-        # passer_box = passer_box.replace(pl.all(), pl.Null)
         qbs_list = passer_box["passer_player_name"].to_list()
 
         # Recompute athlete_name here rather than trusting the copy made during
@@ -12044,7 +12071,6 @@ class CFBPlayProcess(object):
             era2=pl.lit(1 if _era_mid < _qbr_season <= _era_hi else 0, dtype=pl.Int32),
             era3=pl.lit(1 if _qbr_season > _era_hi else 0, dtype=pl.Int32),
         )
-        # # self.logger.info(pass_qbr)
 
         dtest_qbr = DMatrix(pass_qbr[qbr_vars])
         # No passers yet (a live game's opening drive): score the empty frame without XGBoost's
@@ -12127,7 +12153,6 @@ class CFBPlayProcess(object):
             .with_columns(pl.col("Car", "Yds", "Rush_TD", "EPA", "WPA", "Fum", "Fum_Lost").fill_null(0))
             .sort("Car", descending=True)  # 0.36-live: box tables sorted by volume
         )
-        # rusher_box = rusher_box.replace({np.nan: None})
 
         receiver_box = (
             _fill_missing(pass_box)
@@ -12390,6 +12415,7 @@ class CFBPlayProcess(object):
             team_rush_base_box,
             team_rush_power_box,
             team_rush_box,
+            _first_down_box(play_df),
         ]
         team_box = reduce(
             lambda left, right: left.join(right, on=["pos_team"], how="full", coalesce=True),
@@ -13241,9 +13267,9 @@ class CFBPlayProcess(object):
         parsed from the play text but no ids. This matches each name against the
         game roster (``self.game_roster`` if supplied, else read once from the two
         team-roster pages on the live path) to recover the ESPN ``athlete_id``. Matching is **team-aware**
-        -- each player type maps to the team that fielded it -- so identical names
-        on opposing rosters don't collide; a globally-unique name is the fallback.
-        Ids already populated (participants, 2014+) are preserved. No roster ->
+        (each player type maps to the team that fielded it), then a globally-unique name, an initial, a surname; a
+        first name that contradicts the athlete's needs the box counts behind it (``cfb_player_ids``). An athlete id
+        from participants (2014+) is preserved; a TEAM throw can take the box's only passer. No roster or box ->
         only the garbage-name cleanup is applied.
         """
         from collections import defaultdict
@@ -13358,12 +13384,9 @@ class CFBPlayProcess(object):
             aid = team_lu.get((nn, tid))
             if aid is not None:
                 return aid
-            parts = nn.split()
             # 2021+ text writes "#12 D.Haughton", which normalizes to one token ("dhaughton"); the
             # catcher on a lateral keeps that name (coalesce_participants), so read it as an initial
-            dotted = re.match(r"^\s*([A-Za-z])\.\s*([A-Za-z'\-]{2,})", str(name))  # not "A.J. Brown"
-            if dotted:
-                parts = [dotted[1].lower(), _norm_player_name(dotted[2])]
+            parts = _name_parts(name, _norm_player_name)
             local = initial_lu.get((f"{parts[0][0]} {parts[-1]}", tid)) if len(parts) >= 2 and parts[-1] else None
             aid = global_lu.get(nn)
             if aid is not None:
@@ -13408,7 +13431,8 @@ class CFBPlayProcess(object):
 
         # 4) attach {type}_player_id (fill nulls only; preserve participant ids)
         _RESOLVED = pl.Struct([pl.Field("name", pl.Utf8), pl.Field("id", pl.Int64)])
-        play_df, exprs = _with_fumbler_team(play_df), []
+        play_df = given = _with_fumbler_team(play_df)
+        exprs = []
         for name_col, id_col, team_col in self._PLAYER_ID_TEAM_MAP:
             if name_col not in play_df.columns or team_col not in play_df.columns:
                 continue
@@ -13432,10 +13456,12 @@ class CFBPlayProcess(object):
                 [c for c in play_df.columns if c.startswith("__res_")],
             )
 
-        return self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster)
+        box = (getattr(self, "json", None) or {}).get("boxscore")  # step 5: it settles a first name that contradicts
+        play_df = _drop_contradicted_ids(play_df, given, self._PLAYER_ID_TEAM_MAP, records, box, _norm_player_name)
+        return _fill_sole_passer(self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster), box)
 
     def __attach_jersey_ids(self, play_df, roster):
-        """Step 5 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
+        """Step 6 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
         defense's athlete with that jersey and surname, ahead of the name tiers of step 4 (which stay the
         fallback, and the only match for a pre-2014 full name)."""
         jersey_lu = self.__jersey_ids(roster)

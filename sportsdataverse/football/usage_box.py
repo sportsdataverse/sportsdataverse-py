@@ -58,7 +58,8 @@ TD rate, scoring-opportunity rate.
 ``st_kickers`` -- one row per (kicking team, kicker): kickoffs (yards,
 touchbacks, onside, out of bounds), the coverage allowed on them (returns,
 return yards, return TDs, EPA from the kicking side), field goals by range
-(0-39, 40-49, 50+), long, blocked, and extra points.
+(0-39, 40-49, 50+), long, blocked, and extra points (on the team that scored the
+touchdown, the defense's included).
 
 ``st_punters`` -- one row per (punting team, punter): punts, gross and net
 average (net = gross - return yards - 20 per touchback), long, inside the 20,
@@ -182,7 +183,8 @@ def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     schema = {"distance": pl.Int64(), "rate": pl.Float64(), "n": pl.Int64()}
     if plays.height == 0:
         return pl.DataFrame(schema=schema)
-    third = _third_downs(_standing_scrimmage(plays))
+    # without fg_made no drive points are read, so a scrimmage-only corpus is fine here
+    third = _third_downs(_standing_scrimmage(plays.drop("fg_made", strict=False)))
     if third.height == 0:
         return pl.DataFrame(schema=schema)
     g = (
@@ -744,6 +746,7 @@ _ST_FLAGS = (
     "xp_attempt",
     "xp_made",
     "touchdown",
+    "defense_score_play",
     "penalty_no_play",
 )
 _ST_NUMS = (
@@ -753,6 +756,7 @@ _ST_NUMS = (
     "yds_punt_return",
     "yds_fg",
     "EPA",
+    "pos_score_pts",
     "start.yardsToEndzone",
 )
 _ST_IDS = (
@@ -808,6 +812,8 @@ def _st_frame(plays: pl.DataFrame, league: str) -> pl.DataFrame:
                 f"s_{c}"
             )
         )
+    has_type = "type.text" in plays.columns
+    exprs.append((pl.col("type.text").cast(pl.Utf8) if has_type else pl.lit(None, dtype=pl.Utf8)).alias("s_type.text"))
     df = plays.with_columns(exprs).filter(pl.col("s_penalty_no_play") == False)  # noqa: E712
     return df.filter(
         pl.col("s_kickoff_play") | pl.col("s_punt") | pl.col("s_fg_attempt") | pl.col("s_xp_attempt")
@@ -939,6 +945,39 @@ def _fill_counts(df: pl.DataFrame, skip: tuple[str, ...]) -> pl.DataFrame:
     )
 
 
+#: Rows whose extra point is ``pos_team``'s whatever the score did: its own run or pass, or the try's own row.
+_OFFENSE_TRY_TYPES = r"^(?:Rushing Touchdown|Passing Touchdown|Extra Point|Blocked PAT|Defensive 2pt)"
+
+
+def xp_kick_team(prefix: str = "") -> pl.Expr:
+    """The team trying the extra point: the one that scored the touchdown the try is written on.
+
+    ``pos_team`` on its own-row try and after its own touchdown; ``def_pos_team`` after a pick-six, a fumble
+    or punt return or a blocked kick (``defense_score_play``), unless the score says ``pos_team`` scored (an
+    interception fumbled back for a touchdown). The flags miss some scores by the other side (a kickoff the
+    kicking team recovered for a touchdown), so a swing of six or more to it decides too, except where the
+    play itself says who scored: a run or a pass, or a try on its own row, whose score ESPN posted late or
+    to the wrong side. A kick the defense returned for two is no touchdown, so it stays with ``pos_team``,
+    which kicked it. A score that is missing or did not move decides nothing.
+
+    Args:
+        prefix: Prefix of the play columns read (``"s_"`` in the special-teams frame).
+
+    Returns:
+        The team id expression.
+    """
+
+    def c(name: str) -> pl.Expr:
+        return pl.col(prefix + name)
+
+    pos_scored = (c("pos_score_pts") >= 6).fill_null(False)
+    by_flag = c("touchdown") & c("defense_score_play") & ~pos_scored
+    by_score = (c("pos_score_pts") <= -6) & ~c("type.text").cast(pl.Utf8).str.contains(_OFFENSE_TRY_TYPES)
+    return (
+        pl.when(by_flag.fill_null(False) | by_score.fill_null(False)).then(c("def_pos_team")).otherwise(c("pos_team"))
+    )
+
+
 def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
     """Per (kicking team, kicker): kickoffs + coverage allowed, field goals by range, extra points."""
     ko = st.filter(pl.col("s_kickoff_play")).with_columns(pos_team=pl.col("kick_team"))
@@ -946,7 +985,7 @@ def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
         pos_team=pl.col("fg_kick_team"),
         blocked=pl.col("s_fg_blocked"),
     )
-    xp = st.filter(pl.col("s_xp_attempt")).with_columns(pos_team=pl.col("s_pos_team"))
+    xp = st.filter(pl.col("s_xp_attempt")).with_columns(pos_team=xp_kick_team("s_"))
     # one key per kicker across the three sources: the kickoffs may carry his id
     # where the field goals carry only his name (or the other way round)
     ko, fg, xp = _key_players(
@@ -1398,7 +1437,7 @@ def create_usage_box(
         plays: the processed plays frame (``NFLPlayProcess`` / ``CFBPlayProcess``):
             every play of the game in feed order, special teams included. Points per
             drive read the field goals and the score after each play, so a frame cut
-            to scrimmage plays misses points (and logs a warning).
+            to scrimmage plays misses points (and warns).
         participants: the wide per-play participants frame (tackles and
             position ids come from it); ``None`` yields empty tackle
             sections, and position groups only where ``rosters`` supplies

@@ -166,6 +166,13 @@ def test_alternate_requested_falls_through_to_espn(nfl_summary, fast_processor, 
     assert fast_processor[0].summary is nfl_summary  # ESPN consumed its injected payload
 
 
+def test_the_processor_learns_which_feed_served_the_game(nfl_summary, fast_processor, monkeypatch):
+    served = dispatch.AdaptedGame(summary=nfl_summary)
+    monkeypatch.setitem(dispatch._ADAPTERS, ("nfl", "shield"), lambda league, espn_id, ctx: served)
+    out = _process_game("nfl", NFL_GAME_ID, source="shield")
+    assert out.provenance["served"] == "shield" and fast_processor[0].source == "shield"
+
+
 def test_contract_failure_is_a_fall_through_reason(nfl_summary, fast_processor, monkeypatch):
     gutted = copy.deepcopy(nfl_summary)
     for d in gutted["drives"]["previous"]:

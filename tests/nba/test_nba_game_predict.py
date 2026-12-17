@@ -44,7 +44,7 @@ def test_predict_total_league_average_matchup() -> None:
     total = predict_total(
         c.avg_off_rtg, c.avg_off_rtg, c.avg_off_rtg, c.avg_off_rtg, c.avg_pace, c.avg_pace, league_id="00"
     )
-    expected = 2.0 * c.avg_off_rtg * c.avg_pace / 100.0
+    expected = 2.0 * c.avg_off_rtg * c.avg_pace * c.game_length / 100.0
     assert abs(total - expected) < 1e-6
 
 

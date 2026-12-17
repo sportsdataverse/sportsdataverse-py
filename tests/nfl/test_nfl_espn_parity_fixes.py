@@ -103,7 +103,8 @@ def test_nullified_pass_is_no_attempt_and_scoring_summary_passer() -> None:
     "Dallas Goedert Pass From Gardner Minshew II for 36 Yrds" credited the receiver (the "II" broke the match).
     """
     plays, box = _process("kickoff_misfiled_401326517_trimmed.json.gz", 401326517)
-    nullified = plays.filter((pl.col("pass") == True) & (pl.col("penalty_no_play") == True))  # noqa: E712
+    told_pass = pl.col("orig_play_type").is_in(["Pass Incompletion", "Pass Reception"])
+    nullified = plays.filter(told_pass & (pl.col("penalty_no_play") == True))  # noqa: E712
     assert nullified.height > 0
     assert not nullified["pass_attempt"].any() and not nullified["completion"].any() and not nullified["target"].any()
     assert nullified["yds_receiving"].sum() == 0
