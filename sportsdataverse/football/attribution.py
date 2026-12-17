@@ -526,7 +526,10 @@ def add_attribution_cols(
     # fumbling team (the team that HAD the ball when the fumble/muff occurred):
     #  - interception return: the intercepting team == def_pos_team (an INT that is
     #    returned and then fumbled is a SECOND, opposite-direction turnover)
-    #  - kickoff return: receiving team == pos_team (kickoff pos_team=receiving)
+    #  - kickoff return: receiving team == pos_team where the row is typed as a kickoff. Where ESPN types it
+    #    as a fumble or a penalty, pos_team is still the kicker and the receiving team is def_pos_team
+    #    (401756940: Kansas kicks, Oklahoma State's returner recovers his own fumble). Such a kick wiped out
+    #    by a flag has no fumble (401531379), and a run ESPN glued a kickoff onto is the run (401869966)
     #  - punt return:    receiving team == def_pos_team (punt pos_team=kicking team)
     #  - other sp (e.g. blocked-FG return): return_team
     #  - scrimmage:      the offense == pos_team
@@ -539,7 +542,13 @@ def add_attribution_cols(
         .when(pl.col("int") == True)
         .then(pl.col("def_pos_team"))
         .when(pl.col("_is_kick_return") == True)
-        .then(pl.col("pos_team"))
+        .then(
+            pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))
+            .then(pl.col("pos_team"))
+            .when(pl.col("penalty_no_play") == True)
+            .then(None)
+            .otherwise(pl.col("def_pos_team")),
+        )
         .when(pl.col("_is_punt_return") == True)
         .then(pl.col("def_pos_team"))
         .when(pl.col("sp") == True)

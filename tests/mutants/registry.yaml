@@ -16454,3 +16454,33 @@
   expected: kill
   note: >-
     LSU ARKANSAS Penalty is Arkansas's foul.
+- id: cfb-fumble-teams-kicker
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: 'pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))'
+  mutant: 'pl.when((pl.col("_is_kick_return") == True))'
+  test: tests/cfb/test_cfb_fumble_teams.py -k "returner or kicking_team"
+  expected: kill
+  note: >-
+    An untyped kickoff has the kicker as pos_team; the returner fumbled.
+- id: cfb-fumble-teams-glued-run
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: 'pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))'
+  mutant: 'pl.when((pl.col("kickoff_play") == True))'
+  test: tests/cfb/test_cfb_fumble_teams.py -k glued
+  expected: kill
+  note: >-
+    A run with a kickoff in its text is not a return.
+- id: cfb-fumble-teams-no-play
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: ".then(None)\n            .otherwise(pl.col(\"def_pos_team\"))"
+  mutant: ".then(pl.col(\"def_pos_team\"))\n            .otherwise(pl.col(\"def_pos_team\"))"
+  test: tests/cfb/test_cfb_fumble_teams.py -k wiped
+  expected: kill
+  note: >-
+    A kick wiped out by a flag has no fumble.
