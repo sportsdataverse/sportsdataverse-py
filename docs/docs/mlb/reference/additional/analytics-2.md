@@ -124,7 +124,7 @@ sb_attempts = sb_attempts_from_pitches(pitches)
 
 ### sb_attempts_from_statsapi {#sb_attempts_from_statsapi}
 
-`sb_attempts_from_statsapi(feeds: "'Iterable[tuple[int, Mapping[str, Any]]]'", pitches: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+`sb_attempts_from_statsapi(feeds: 'Iterable[tuple[int, Mapping[str, Any]]]', pitches: 'pl.DataFrame') -> 'pl.DataFrame'`
 
 Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds.
 

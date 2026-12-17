@@ -170,7 +170,7 @@ def sb_attempts_from_pitches(pitches: "pl.DataFrame") -> "pl.DataFrame":
     return out
 
 
-def _steal_pitch(events: "list[Mapping[str, Any]]", at: "int | None") -> "int | None":
+def _steal_pitch(events: list[Mapping[str, Any]], at: int | None) -> int | None:
     """Number of the pitch a steal happened on, or ``None`` if it went on no pitch.
 
     A steal that ended the plate appearance points at its pitch. Any other has an ``action``
@@ -184,7 +184,7 @@ def _steal_pitch(events: "list[Mapping[str, Any]]", at: "int | None") -> "int | 
     return None
 
 
-def _statsapi_attempt_rows(feeds: "Iterable[tuple[int, Mapping[str, Any]]]") -> "list[dict[str, Any]]":
+def _statsapi_attempt_rows(feeds: Iterable[tuple[int, Mapping[str, Any]]]) -> list[dict[str, Any]]:
     """One record per steal attempt in the feeds, before the pitches are joined."""
     rows: list[dict[str, Any]] = []
     for game_pk, feed in feeds:
@@ -214,9 +214,7 @@ def _statsapi_attempt_rows(feeds: "Iterable[tuple[int, Mapping[str, Any]]]") -> 
     return rows
 
 
-def sb_attempts_from_statsapi(
-    feeds: "Iterable[tuple[int, Mapping[str, Any]]]", pitches: "pl.DataFrame"
-) -> "pl.DataFrame":
+def sb_attempts_from_statsapi(feeds: Iterable[tuple[int, Mapping[str, Any]]], pitches: pl.DataFrame) -> pl.DataFrame:
     """Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds.
 
     StatsAPI records each attempt as a runner event but does not name the catcher, so
