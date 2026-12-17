@@ -1,0 +1,33 @@
+schema: sb_attempts_from_statsapi
+kind: dataframe
+columns:
+- name: game_date
+  type: character
+  description: ''
+- name: runner_id
+  type: character
+  description: ''
+- name: catcher_id
+  type: character
+  description: ''
+- name: base
+  type: character
+  description: ''
+- name: outcome
+  type: character
+  description: ''
+- name: game_pk
+  type: integer
+  description: ''
+- name: at_bat_number
+  type: integer
+  description: ''
+- name: pitch_number
+  type: integer
+  description: ''
+- name: pitcher_id
+  type: character
+  description: ''
+- name: catcher_throw
+  type: logical
+  description: ''

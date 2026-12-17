@@ -74,6 +74,7 @@ from sportsdataverse.mlb.mlb_stolen_base import (
     mlb_stolen_base_value,
     predict_sb_success,
     sb_attempts_from_pitches,
+    sb_attempts_from_statsapi,
     sb_success_surface,
 )
 from sportsdataverse.mlb.mlb_stuff_plus import mlb_stuff_plus

@@ -122,6 +122,57 @@ from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_pitches
 sb_attempts = sb_attempts_from_pitches(pitches)
 ```
 
+### sb_attempts_from_statsapi {#sb_attempts_from_statsapi}
+
+`sb_attempts_from_statsapi(feeds: "'Iterable[tuple[int, Mapping[str, Any]]]'", pitches: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+
+Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds.
+
+StatsAPI records each attempt as a runner event but does not name the catcher, so
+the catcher, the date and the bases come from the Savant pitch the attempt happened
+on: the last pitch before the steal's own entry, or the pitch itself when the attempt
+ended the plate appearance. An attempt whose pitch is missing takes the catcher of the
+plate appearance's last pitch.
+
+`catcher_throw` marks the attempts a catcher is judged on: a steal of second, with
+nobody on third, that either succeeded or was caught with the catcher credited. With a
+runner on third the catcher often holds the ball, and Savant leaves those out of its
+throwing leaderboard. An attempt with no pitch to read the catcher from is not marked. Over 2016-2022 these attempts match that board's `sb_attempts`
+per catcher at r 0.965 to 0.986.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `feeds` | `Iterable[tuple[int, Mapping[str, Any]]]` |  | `(game_pk, feed)` pairs, such as `{game_pk: feed}.items()`. A feed is a StatsAPI live feed (`liveData.plays.allPlays`) or play-by-play payload (`allPlays`). Games with no row in `pitches` are skipped. |
+| `pitches` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` frame with `game_pk`, `at_bat_number`, `pitch_number`, `fielder_2`, `on_3b` and `game_date`. Filter it to the game types wanted: the attempts follow it. |
+
+**Returns**
+
+one row per attempt, in feed order. | Column | Type | Description | |---|---|---| | game_date | Date | Game date | | runner_id | Utf8 | Attempting runner's MLBAM id | | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | base | Utf8 | `2B` \| `3B` \| `HOME` | | outcome | Utf8 | `success` \| `caught` | | game_pk | Int64 | MLB game id | | at_bat_number | Int64 | Plate appearance number in the game, from 1 | | pitch_number | Int64 | Pitch of the plate appearance the attempt happened on | | pitcher_id | Utf8 | Pitcher MLBAM id | | catcher_throw | Boolean | Whether the attempt counts toward the catcher's throwing value |
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Game date, from the Savant pitches. |
+| `runner_id` | String | MLBAM id of the runner who tried to steal. |
+| `catcher_id` | String | MLBAM id of the catcher on the pitch (Savant `fielder_2`). |
+| `base` | String | Base attempted: `2B`, `3B` or `HOME`. |
+| `outcome` | String | `success` or `caught`. |
+| `game_pk` | Int64 | MLB game id. |
+| `at_bat_number` | Int64 | Plate appearance number within the game, starting at 1. |
+| `pitch_number` | Int64 | Pitch of the plate appearance the attempt happened on. |
+| `pitcher_id` | String | MLBAM id of the pitcher. |
+| `catcher_throw` | Boolean | True when the attempt counts toward the catcher's throwing value: a steal of second with nobody on third, successful or caught with the catcher credited. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_throwing
+from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_statsapi
+attempts = sb_attempts_from_statsapi(feeds.items(), pitches)
+throwing = mlb_catcher_throwing(attempts.filter("catcher_throw"))
+```
+
 ### sb_success_surface {#sb_success_surface}
 
 `sb_success_surface(sb_attempts: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", poptime: "'pl.DataFrame'", *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0) -> "'pl.DataFrame'"`

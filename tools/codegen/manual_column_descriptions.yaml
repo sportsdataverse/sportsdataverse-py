@@ -100977,6 +100977,17 @@ sb_attempts_from_pitches:
     base.'
   runner_id: MLBAM player id of the attempting runner as a string, read from the pre-play occupancy of the base the runner started
     from (first base for a 2B attempt, second for 3B, third for home).
+sb_attempts_from_statsapi:
+  game_date: "Game date, from the Savant pitches."
+  runner_id: "MLBAM id of the runner who tried to steal."
+  catcher_id: "MLBAM id of the catcher on the pitch (Savant `fielder_2`)."
+  base: "Base attempted: `2B`, `3B` or `HOME`."
+  outcome: "`success` or `caught`."
+  game_pk: "MLB game id."
+  at_bat_number: "Plate appearance number within the game, starting at 1."
+  pitch_number: "Pitch of the plate appearance the attempt happened on."
+  pitcher_id: "MLBAM id of the pitcher."
+  catcher_throw: "True when the attempt counts toward the catcher's throwing value: a steal of second with nobody on third, successful or caught with the catcher credited."
 sb_success_surface:
   base: Base the runner attempted to steal, carried through from the attempts input.
   n: Number of stolen-base attempts observed in this sprint-speed, pop-time and base bin.

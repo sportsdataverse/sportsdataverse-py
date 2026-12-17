@@ -195,8 +195,11 @@ def mlb_catcher_throwing(
     the bundled primary batter outcome it is narrated alongside).
 
     Args:
-        sb_attempts: One row per stolen-base attempt (see
-            :func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches`),
+        sb_attempts: One row per stolen-base attempt: for a season, the
+            ``catcher_throw`` rows of
+            :func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi`
+            (:func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches`
+            sees only about 1 attempt in 10),
             with ``catcher_id`` (Utf8), ``outcome`` (``"success"`` \\|
             ``"caught"``) and (for the difficulty baseline) ``base``. MiLB
             feeds run through the same function -- there is no Savant throwing
