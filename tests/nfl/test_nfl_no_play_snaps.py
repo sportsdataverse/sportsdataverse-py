@@ -263,6 +263,55 @@ def test_the_row_after_a_wiped_out_try_reads_its_value():
     assert row["EP_start"] == row["EP_end"] == 0.92 and row["EPA"] == 0
 
 
+@pytest.mark.parametrize("stoppage", [False, True])
+@pytest.mark.parametrize(
+    ("before", "espn_type", "text", "yards"),
+    [
+        (2312210290207, "Extra Point Good", _TRY, 15),
+        (2312210290207, "Penalty", "PENALTY on DET-X.Yz, False Start, 5 yards, enforced at CAR 2 - No Play.", 2),
+        (2312210290301, "Kickoff", _KICKOFF, 65),
+    ],
+)
+def test_a_wiped_out_try_or_kickoff_moves_no_other_plays_win_probability(before, espn_type, text, yards, stoppage):
+    """231221029 with one more try or kickoff before the first: 3010100063960, the good extra point after, had WPA -0.258."""
+
+    def run(added: bool) -> pl.DataFrame:
+        summary = json.loads(gzip.decompress((_FIXTURES / "summary_231221029_trimmed.json.gz").read_bytes()))
+        drives = summary["drives"]["previous"]
+        plays, i = next((d["plays"], i) for d in drives for i, p in enumerate(d["plays"]) if p["id"] == str(before))
+        play = plays[i] = {**plays[i], "id": str(max(before, 2312210290299))}
+        new = {**play, "id": str(int(play["id"]) - 3), "type": {"text": espn_type}, "text": text, "scoringPlay": False}
+        new["start"] = {**play["start"], "down": 0, "yardsToEndzone": yards}
+        new.pop("scoringType", None)
+        timeout = {
+            **new,
+            "id": str(int(play["id"]) - 2),
+            "type": {"text": "Official Timeout"},
+            "text": "Official Timeout.",
+        }
+        plays[i:i] = [new, timeout][: 1 + stoppage] if added else []
+        proc = NFLPlayProcess(gameId=231221029)
+        proc.espn_nfl_pbp(summary=summary)
+        proc.run_processing_pipeline()
+        return proc.plays_frame.sort("game_play_number")
+
+    play_id = max(before, 2312210290299)  # the try's id follows the touchdown's
+    old, new = run(False), run(True)
+    extra = new.join(old, on="id", how="anti")
+    assert extra["type.text"].to_list() == ["Penalty", "Official Timeout"][: 1 + stoppage]
+    assert extra["wpa"].to_list() == [0.0] * extra.height
+    # it stands on the board of the try or kickoff that counts
+    stands = new.filter(pl.col("id") == int(play_id)).row(0, named=True)
+    for row in extra.filter((pl.col("type.text") == "Penalty") | (before == 2312210290207)).iter_rows(named=True):
+        same = row["start.pos_team.id"] == stands["start.pos_team.id"]
+        assert row["wp_before"] == pytest.approx(stands["wp_before"] if same else 1 - stands["wp_before"], abs=1e-6)
+    both = old.join(new, on="id", suffix="_new")
+    assert both.height == old.height
+    for col in ("wp_before", "wp_after"):
+        moved = both.filter((pl.col(col) - pl.col(f"{col}_new")).abs() > 1e-6)
+        assert moved.is_empty(), moved.select("id", "type.text", col, f"{col}_new")
+
+
 def test_a_safety_the_foul_took_back_is_no_safety():
     """401872944609: "SAFETY NULLIFIED by Penalty ... - No Play", typed "Safety", with no score."""
     row = _wiped(

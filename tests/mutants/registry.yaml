@@ -16194,6 +16194,56 @@
   expected: kill
   note: >-
     A wiped-out kickoff is a special-teams play.
+- id: nfl-no-play-wp-read-past
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_stoppage = _stoppage | pl.col("_run_again_ep").is_not_null()'
+  mutant: 'pass'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The plays around a wiped-out try or kickoff read past it.
+- id: nfl-no-play-wp-touchdown-board
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '| pl.col("_run_again_ep").is_not_null()  # read past a wiped-out try too'
+  mutant: '# read past'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The touchdown still ends on the board of its good try.
+- id: nfl-no-play-wp-before-try
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'before_try = _stoppage & _next_play(is_try, _stoppage)'
+  mutant: 'before_try = _stoppage & is_try.shift(-1).over("game_id")'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A stoppage may sit between the wiped-out try and the next.
+- id: nfl-no-play-wp-try-team
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))'
+  mutant: '.otherwise(pl.lit(None))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    It is stated for the team that tries.
+- id: nfl-no-play-view-delay-of-kickoff
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/espn_nflverse_view.py
+  snippet: '_penalized_kick() & ~text.str.contains("(?i)delay of kickoff")'
+  mutant: '_penalized_kick()'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py
+  expected: kill
+  note: >-
+    A delay of kickoff has no special_teams_play.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
