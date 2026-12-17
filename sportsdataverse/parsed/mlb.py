@@ -434,6 +434,7 @@ from sportsdataverse.mlb import predict_sb_success as predict_sb_success  # noqa
 from sportsdataverse.mlb import prop_over_prob as prop_over_prob  # noqa: F401
 from sportsdataverse.mlb import run_value as run_value  # noqa: F401
 from sportsdataverse.mlb import sb_attempts_from_pitches as sb_attempts_from_pitches  # noqa: F401
+from sportsdataverse.mlb import sb_attempts_from_statsapi as sb_attempts_from_statsapi  # noqa: F401
 from sportsdataverse.mlb import sb_success_surface as sb_success_surface  # noqa: F401
 from sportsdataverse.mlb import siera_like as siera_like  # noqa: F401
 from sportsdataverse.mlb import spearman_corr as spearman_corr  # noqa: F401
@@ -825,6 +826,7 @@ __all__ = [
     "prop_over_prob",
     "run_value",
     "sb_attempts_from_pitches",
+    "sb_attempts_from_statsapi",
     "sb_success_surface",
     "siera_like",
     "spearman_corr",

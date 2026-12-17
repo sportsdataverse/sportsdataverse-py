@@ -541,7 +541,7 @@ the bundled primary batter outcome it is narrated alongside).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `sb_attempts` | `DataFrame` |  | One row per stolen-base attempt (see `sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches`), with `catcher_id` (Utf8), `outcome` (`"success"` \\| `"caught"`) and (for the difficulty baseline) `base`. MiLB feeds run through the same function -- there is no Savant throwing leaderboard oracle for MiLB. |
+| `sb_attempts` | `DataFrame` |  | One row per stolen-base attempt: for a season, the `catcher_throw` rows of `sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi` (`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches` sees only about 1 attempt in 10), with `catcher_id` (Utf8), `outcome` (`"success"` \\| `"caught"`) and (for the difficulty baseline) `base`. MiLB feeds run through the same function -- there is no Savant throwing leaderboard oracle for MiLB. |
 | `poptime` | `Optional[DataFrame]` | `None` | Accepted for call-site compatibility and **not used** -- pop time is the catcher's own skill (the mechanism producing above-average CS), so it must never enter the *expected* CS model. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
