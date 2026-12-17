@@ -100,11 +100,17 @@ _FAILS = "TWO-POINT CONVERSION ATTEMPT. P.Rivers pass to A.Gates is incomplete. 
         ("Passing Touchdown", _FAILS + " REVERSED. ATTEMPT SUCCEEDS.", "success", 8),
         ("Punt Return Touchdown", _FAILS, "failure", -6),
         ("Punt Return Touchdown", "TWO-POINT CONVERSION ATTEMPT. ATTEMPT SUCCEEDS.", "success", -8),
+        # 400554196713: a note about the holder is no two-point try
+        ("Passing Touchdown", "J.Tucker extra point is GOOD. He was holder on conversion attempt.", None, 7),
     ],
 )
 def test_a_failed_two_point_try_scores_nothing(kind, text, result, ep_end) -> None:
     row = {"type.text": kind, "text": text, "scoring_play": True}
-    df = _frame("G1", [row]).with_columns(two_point_conv_result=pl.lit(result, dtype=pl.Utf8))
+    df = _frame("G1", [row]).with_columns(
+        two_point_conv_result=pl.lit(result, dtype=pl.Utf8),
+        xp_attempt=pl.col("text").str.contains("extra point is"),
+        xp_made=pl.col("text").str.contains("extra point is GOOD"),
+    )
     assert calculate_epa(df)["EP_end"].to_list() == [ep_end]
 
 

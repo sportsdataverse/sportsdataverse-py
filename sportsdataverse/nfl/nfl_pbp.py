@@ -4624,8 +4624,10 @@ class NFLPlayProcess(object):
         # ATTEMPT FAILS. DEFENSIVE TWO-POINT ATTEMPT. C.Hayward intercepted the try attempt.
         # ATTEMPT SUCCEEDS." -- that SUCCEEDS is the defense's, and reading it booked the
         # offense a made two (TD EP_end 8 instead of 6; 401030824, 401030967, 401772892).
-        _offence_try = pl.col("text").str.replace(r"DEFENSIVE TWO-POINT.*$", "")
-        _defence_try = pl.col("text").str.extract(r"(DEFENSIVE TWO-POINT.*)$")
+        # A try replay reversed is told twice, and the last telling stands (4011280321645, "SUCCEEDS" then "FAILS").
+        _try_text = _standing_ruling(pl.col("text"))
+        _offence_try = _try_text.str.replace(r"DEFENSIVE TWO-POINT.*$", "")
+        _defence_try = _try_text.str.extract(r"(DEFENSIVE TWO-POINT.*)$")
         play_df = play_df.with_columns(
             two_point_conv_result=pl.when(
                 (pl.col("two_point_attempt") == True).and_(_offence_try.str.contains("ATTEMPT SUCCEEDS")),  # noqa: E712

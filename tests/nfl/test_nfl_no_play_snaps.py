@@ -253,6 +253,17 @@ def test_a_touchdown_whose_try_was_wiped_out_keeps_its_epa():
     assert row["type.text"] == "Passing Touchdown" and row["EPA"] == pytest.approx(td["EPA"], abs=0.5)
 
 
+def test_a_two_point_try_replay_reversed_reads_the_last_ruling():
+    """4011280321645: told as "ATTEMPT SUCCEEDS", reversed, told again as "ATTEMPT FAILS"; the touchdown scored 6."""
+    td = _plays().filter(pl.col("type.text") == "Passing Touchdown").row(0, named=True)
+    told = " TWO-POINT CONVERSION ATTEMPT. D.Haskins pass to J.Sprinkle is {}. ATTEMPT {}."
+    text = td["text"].split(" J.Elliott")[0].split(" M.Ammendola")[0] + told.format("complete", "SUCCEEDS")
+    text += " The Replay Official reviewed the pass completion ruling, and the play was REVERSED."
+    text += told.format("incomplete", "FAILS")
+    row = _plays({str(td["id"]): {"text": text}}).filter(pl.col("id") == td["id"]).row(0, named=True)
+    assert row["two_point_conv_result"] == "failure" and row["EP_end"] == 6
+
+
 def test_the_row_after_a_wiped_out_try_reads_its_value():
     """3210140213726 went to EPA -4.52, and timeout 4018729943107 kept an EP of 5.64, from the wiped-out try before it."""
     wiped = {"type": {"text": "Extra Point Good"}, "text": _TRY, "scoringPlay": False}

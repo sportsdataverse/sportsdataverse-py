@@ -2237,7 +2237,8 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
     # try scored as made and every "extra point is GOOD" stayed at the 6.92 unknown.
     _lower = pl.col("text").str.to_lowercase()
     # The league's text says "ATTEMPT FAILS", ESPN's "failed".
-    told_two = _lower.str.contains(r"conversion|two.point attempt")
+    # "He was holder on conversion attempt" is a note after a good kick (400554196713).
+    told_two = _lower.str.contains(r"conversion|two.point attempt") & ~_lower.str.contains(r"extra point is")
     told_fail = _lower.str.contains(r"fail(?:ed|s)\b")
     if "two_point_conv_result" in df.columns:
         told = pl.col("two_point_conv_result").is_null() & told_two

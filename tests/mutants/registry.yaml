@@ -16264,6 +16264,26 @@
   expected: kill
   note: >-
     Any play before a kickoff ends on its board.
+- id: nfl-two-point-last-ruling
+  group: nfl-two-point-ruling
+  finding: lane-B-nfl-two-point
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '_try_text = _standing_ruling(pl.col("text"))'
+  mutant: '_try_text = pl.col("text")'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A reversed two-point try reads its last ruling.
+- id: nfl-two-point-note-after-a-kick
+  group: nfl-two-point-ruling
+  finding: lane-B-nfl-two-point
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '& ~_lower.str.contains(r"extra point is")'
+  mutant: '& pl.lit(True)'
+  test: tests/nfl/test_ep_wp_epa.py
+  expected: kill
+  note: >-
+    A note about the holder is no two-point try.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
