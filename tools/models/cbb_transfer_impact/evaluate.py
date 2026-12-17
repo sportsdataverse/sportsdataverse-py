@@ -121,17 +121,17 @@ def played_early(seasons: list[int], league: str, games: int) -> pl.DataFrame:
     return rows.filter(order <= games).select("season", "team_id", "player_id").unique()
 
 
-def flat_player_seasons(full):  # type: ignore[no-untyped-def]
-    """``impact._player_seasons`` with each box BPM replaced by the team's adjusted margin / 5."""
+def flat_player_value(load):  # type: ignore[no-untyped-def]
+    """``impact._load_player_value`` with each box BPM replaced by the team's adjusted margin / 5."""
 
     def _flat(seasons: list[int], league: str) -> pl.DataFrame:
-        rows = full(seasons, league).join(
-            impact._team_strength(seasons, league), on=["season", "team_id"], how="left", validate="m:1"
+        value = impact._current_team_ids(load(seasons, league), league)
+        strength = impact._team_strength(seasons, league)
+        return (
+            value.join(strength, on=["season", "team_id"], how="left", validate="m:1")
+            .with_columns((pl.col("adj_em").fill_null(0.0) / 5.0).alias("box_bpm"))
+            .drop("adj_em")
         )
-        share = 5.0 * pl.col("min") / pl.col("min").sum().over("season", "team_id")
-        replacement = impact.REPLACEMENT_LEVEL["wbb" if league == "womens" else "mbb"]
-        flat = (pl.col("adj_em").fill_null(0.0) / 5.0).alias("box_bpm")
-        return rows.with_columns(flat, ((flat - replacement) * share).alias("talent_points")).drop("adj_em")
 
     return _flat
 
@@ -143,12 +143,12 @@ def main() -> None:
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     if args.flat:
-        impact._player_seasons = flat_player_seasons(impact._player_seasons)
+        impact._load_player_value = flat_player_value(impact._load_player_value)
     for league, targets in TARGETS.items():
         first = max(min(targets) - impact._TRAIN_SEASONS, impact._FIRST_SEASON[league] + 1)
         seasons = list(range(first, max(targets) + 1))
         if args.early_games:
-            early = played_early(seasons, league, args.early_games)
+            early = impact._current_team_ids(played_early(seasons, league, args.early_games), league)
             full = impact._moves
 
             def _early_moves(played, s, full=full, early=early):  # type: ignore[no-untyped-def]

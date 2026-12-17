@@ -638,9 +638,16 @@ One row per distinct name, in input order: `odds_team` (str, as given; null for 
 **Example**
 
 ```python
+import polars as pl
+
 from sportsdataverse.mbb import odds_espn_team_crosswalk
+
 df = odds_espn_team_crosswalk(["Miami (OH) RedHawks", "Miami Hurricanes", "SE Missouri St Redhawks"])
 print(df)
+
+# Women's teams
+
+odds_espn_team_crosswalk(["Oklahoma St Cowgirls", "UConn Huskies"], league="wbb")
 
 # Pipeline next step (one line)
 

@@ -108,7 +108,7 @@ def _load_ratings(seasons: list[int], league: str) -> pl.DataFrame:
 def _season_list(seasons: int | list[int], league: str) -> list[int]:
     """The requested seasons, each with at least one covered season before it."""
     get_player_value_constants(league)  # raises on an unknown league
-    out = [int(seasons)] if isinstance(seasons, Integral) else sorted(set(seasons))
+    out = [int(seasons)] if isinstance(seasons, (int, Integral)) else sorted(set(seasons))
     if out and min(out) <= _FIRST_SEASON[league]:
         raise SeasonNotFoundError(
             f"a {league} transfer needs an earlier covered season: season must be > {_FIRST_SEASON[league]}"
@@ -225,7 +225,10 @@ def mbb_transfer_moves(
     Example:
         Quick start::
 
+            import polars as pl
+
             from sportsdataverse.mbb import mbb_transfer_moves
+
             moves = mbb_transfer_moves(2026)
             moves.filter(pl.col("direction") == "in").sort("talent_points", descending=True).head(10)
 

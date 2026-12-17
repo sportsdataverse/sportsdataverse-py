@@ -254,9 +254,16 @@ def odds_espn_team_crosswalk(
     Example:
         Quick start::
 
+            import polars as pl
+
             from sportsdataverse.mbb import odds_espn_team_crosswalk
+
             df = odds_espn_team_crosswalk(["Miami (OH) RedHawks", "Miami Hurricanes", "SE Missouri St Redhawks"])
             print(df)
+
+        Women's teams::
+
+            odds_espn_team_crosswalk(["Oklahoma St Cowgirls", "UConn Huskies"], league="wbb")
 
         Pipeline next step (one line)::
 
@@ -282,7 +289,7 @@ def odds_espn_team_crosswalk(
         ids = exact | ({_ODDS_TEAM_ALIASES[key]} if key in _ODDS_TEAM_ALIASES else set())
         method = "unmatched" if not ids else "ambiguous" if len(ids) > 1 else "exact" if exact else "alias"
         team_id = next(iter(ids)) if len(ids) == 1 else None
-        rows.append((name, team_id, display.get(team_id), method))
+        rows.append((name, team_id, None if team_id is None else display.get(team_id), method))
     df = pl.DataFrame(rows, schema=_ODDS_SCHEMA, orient="row")
     missed = df.filter(pl.col("espn_team_id").is_null())
     if missed.height:

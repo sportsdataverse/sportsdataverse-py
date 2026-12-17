@@ -45,7 +45,10 @@ def wbb_transfer_moves(seasons: int | list[int], *, return_as_pandas: bool = Fal
     Example:
         Quick start::
 
+            import polars as pl
+
             from sportsdataverse.wbb import wbb_transfer_moves
+
             moves = wbb_transfer_moves(2026)
             moves.filter(pl.col("direction") == "in").sort("talent_points", descending=True).head(10)
 

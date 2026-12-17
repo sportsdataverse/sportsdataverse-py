@@ -35,7 +35,7 @@ team-level correlations resample teams' whole seasons).
   1-3. ``_excess_mid`` / ``_excess_near`` is the difference. ``trip_obs_late`` is period 4 and overtime,
   where a trailing team fouls on purpose.
 * ``tov_rate_ratio`` / ``trip_rate_ratio``: the window's early ends over the number expected at the ordinary
-  rate for the seconds each possession was exposed (``n`` is that expected number; see :func:`expected`).
+  rate for the seconds each possession was exposed (``n`` is that expected number, rounded down; see :func:`expected`).
 * ``used_tov`` / ``used_went``: mean seconds used by an early turnover, and before a went's first shot.
 * ``team_corr_*``: across team-seasons, the go rate against the rate of all early ends, and of early turnovers.
 

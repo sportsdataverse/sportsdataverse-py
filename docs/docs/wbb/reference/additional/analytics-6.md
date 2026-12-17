@@ -344,14 +344,14 @@ One row per Division I (season, team_id): `transfers_in`, `transfers_out`, `tale
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season scored, named by the year it ends (2026 is 2025-26). |
-| `team_id` | String | ESPN team id of a Division I team, as text; a team with no transfers has a row too. |
+| `team_id` | String | ESPN team id of a Division I team with box-score minutes this season, as text; one with no transfers has a row too. |
 | `transfers_in` | Int64 | Players on the team this season whose previous Division I season (wbb_transfer_moves) was with another team. |
 | `transfers_out` | Int64 | Players on the team last season who play for another Division I team this season. A player sitting the season out is not counted. |
 | `talent_in` | Float64 | Sum of the arriving players' talent_points (wbb_transfer_moves): prior-season value in points per 100 possessions of team margin. |
 | `talent_out` | Float64 | Sum of the departed players' talent_points (wbb_transfer_moves), for the players transfers_out counts. |
 | `net_transfer_talent` | Float64 | talent_in minus talent_out, in points per 100 possessions of team margin. |
 | `prior_adj_em` | Float64 | Last season's adjusted efficiency margin (wbb_ratings adj_em) minus the mean of the teams with 10 or more games that season; null for a team not rated then. |
-| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. The box BPM weights behind the talent were fitted on 2025-2026. |
+| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over up to five seasons before this one. Null without a prior_adj_em or an earlier season to fit on. The box BPM weights behind the talent were fitted on 2025-2026. |
 
 **Raises**
 
@@ -411,7 +411,10 @@ One row per move side: `season`, `team_id`, `player_id`, `player`, `direction` (
 **Example**
 
 ```python
+import polars as pl
+
 from sportsdataverse.wbb import wbb_transfer_moves
+
 moves = wbb_transfer_moves(2026)
 moves.filter(pl.col("direction") == "in").sort("talent_points", descending=True).head(10)
 ```

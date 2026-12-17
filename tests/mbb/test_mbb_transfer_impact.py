@@ -350,6 +350,23 @@ def test_arguments() -> None:
     assert mbb_transfer_impact([]).schema == _IMPACT_SCHEMA
 
 
+def test_the_flat_check_changes_value_and_not_minutes(monkeypatch) -> None:
+    """``--flat`` swaps the box BPM before the shares, so namesake and second-team rows stay in the team's minutes."""
+    _install(monkeypatch)
+    seasons = [2020, 2021]  # each has a namesake row to leave out
+    real, strength = _mod._player_seasons(seasons, "mens"), _mod._team_strength(seasons, "mens")
+    monkeypatch.setattr(_mod, "_load_player_value", evaluate.flat_player_value(_mod._load_player_value))
+    flat = _mod._player_seasons(seasons, "mens")
+    assert_frame_equal(
+        flat.select("season", "player_id", "team_id", "min"), real.select("season", "player_id", "team_id", "min")
+    )
+    margin = flat.join(strength, on=["season", "team_id"], how="left")["adj_em"].fill_null(0.0)
+    assert (flat["box_bpm"] - margin / 5).abs().max() < 1e-9
+    level = _mod.REPLACEMENT_LEVEL["mbb"]
+    shares = [f["talent_points"] / (f["box_bpm"] - level) for f in (real, flat)]
+    assert (shares[0] - shares[1]).drop_nans().abs().max() < 1e-6
+
+
 @pytest.mark.parametrize(
     ("league", "max_mae"),
     # observed 2026-12-15: 5.858 (mean reversion 6.016) and 7.285 (7.540)

@@ -83564,7 +83564,7 @@ mbb_player_war:
   ast_pg_n: 'Games behind ast_pg: the games they played (0 with no box line).'
 mbb_transfer_impact:
   season: Season scored, named by the year it ends (2026 is 2025-26).
-  team_id: ESPN team id of a Division I team, as text; a team with no transfers has a row too.
+  team_id: ESPN team id of a Division I team with box-score minutes this season, as text; one with no transfers has a row too.
   transfers_in: Players on the team this season whose previous Division I season (mbb_transfer_moves) was with another team.
   transfers_out: Players on the team last season who play for another Division I team this season. A player sitting the season out
     is not counted.
@@ -83575,7 +83575,7 @@ mbb_transfer_impact:
   prior_adj_em: 'Last season''s adjusted efficiency margin (mbb_ratings adj_em) minus the mean of the teams with 10 or more games
     that season; null for a team not rated then.'
   pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
-    over the five seasons before this one. Null without a prior_adj_em. The box BPM weights behind the talent were fitted on 2025-2026.'
+    over up to five seasons before this one. Null without a prior_adj_em or an earlier season to fit on. The box BPM weights behind the talent were fitted on 2025-2026.'
 mbb_transfer_moves:
   season: Season the player first plays most for the new team, named by the year it ends (2026 is 2025-26).
   team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
@@ -83591,7 +83591,7 @@ mbb_transfer_moves:
     The box BPM weights were fitted on 2025-2026, so they are later information for an earlier season.'
 wbb_transfer_impact:
   season: Season scored, named by the year it ends (2026 is 2025-26).
-  team_id: ESPN team id of a Division I team, as text; a team with no transfers has a row too.
+  team_id: ESPN team id of a Division I team with box-score minutes this season, as text; one with no transfers has a row too.
   transfers_in: Players on the team this season whose previous Division I season (wbb_transfer_moves) was with another team.
   transfers_out: Players on the team last season who play for another Division I team this season. A player sitting the season out
     is not counted.
@@ -83602,7 +83602,7 @@ wbb_transfer_impact:
   prior_adj_em: 'Last season''s adjusted efficiency margin (wbb_ratings adj_em) minus the mean of the teams with 10 or more games
     that season; null for a team not rated then.'
   pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
-    over the five seasons before this one. Null without a prior_adj_em. The box BPM weights behind the talent were fitted on 2025-2026.'
+    over up to five seasons before this one. Null without a prior_adj_em or an earlier season to fit on. The box BPM weights behind the talent were fitted on 2025-2026.'
 wbb_transfer_moves:
   season: Season the player first plays most for the new team, named by the year it ends (2026 is 2025-26).
   team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
