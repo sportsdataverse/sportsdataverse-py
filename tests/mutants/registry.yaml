@@ -16294,6 +16294,46 @@
   expected: kill
   note: >-
     ESPN flags no score on a few return touchdowns.
+- id: nfl-wpa-score-board-moves
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = is_score & pl.when(either_way)'
+  mutant: 'is_score = is_score | pl.when(either_way)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    A score the board doesn't show keeps the model's end.
+- id: nfl-wpa-score-board-right-way
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.otherwise(gain > 0).fill_null(True)'
+  mutant: '.otherwise(gain != 0).fill_null(True)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    The board must move for the scorer.
+- id: nfl-wpa-score-flag
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = (pl.col("scoringPlay") == True) |'
+  mutant: 'is_score = pl.lit(False) |'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    ESPN's flag alone makes a score.
+- id: nfl-wpa-score-td-play
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = is_score | (pl.col("td_play") == True)'
+  mutant: 'is_score = is_score'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    td_play alone makes one.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice

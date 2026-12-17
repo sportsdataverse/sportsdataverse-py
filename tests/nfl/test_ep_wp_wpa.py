@@ -408,6 +408,30 @@ def test_a_score_ends_on_the_kickoffs_board(score, between) -> None:
 
 
 @pytest.mark.parametrize(
+    ("score", "before", "after", "moves"),
+    [
+        ({"type.text": "Field Goal Good"}, 0, -3, True),
+        # 2510310233804: 20-19 on the board during the whole drive, so the kickoff's board made the go-ahead kick a loss
+        ({"type.text": "Field Goal Good"}, 1, -1, False),
+        ({"type.text": "Field Goal Good"}, 0, 4, False),
+        ({"type.text": "Safety"}, 0, 2, True),
+        ({"type.text": "Interception Return Touchdown", "end.pos_team.id": "A"}, 0, 7, True),
+    ],
+)
+def test_a_score_the_board_does_not_show_keeps_the_models_end(score, before, after, moves) -> None:
+    rows = [{**_TD, **score, "pos_score_diff_start": before}, {**_KICKOFF, "pos_score_diff_start": after}]
+    assert calculate_wpa(_frame("g", rows))["wp_after"][0] == pytest.approx(0.6 if moves else 0.8)
+
+
+@pytest.mark.parametrize("flag", ["scoringPlay", "td_play"])
+def test_a_score_is_known_by_its_flag_alone(flag) -> None:
+    """An "Unknown" two-point try or a fumble recovery in the end zone has no scoring type."""
+    none = {"type.text": "Fumble Recovery (Own)", "wp_after": 0.8, "scoringPlay": False, "td_play": False}
+    rows = [{**none, flag: True}, {**_KICKOFF, "td_play": False}]
+    assert calculate_wpa(_frame("g", rows))["wp_after"][0] == pytest.approx(0.6)
+
+
+@pytest.mark.parametrize(
     "rows",
     [
         # 3310200233616: an "Unknown" row ("Extra point ... is no good") follows, and its win probability means nothing
