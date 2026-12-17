@@ -34,7 +34,7 @@ fallback constants rather than
 rows.
 
 **That text narrates only about 1 attempt in 10** (300 to 400 a full season,
-against 2,800 to 4,500 in the StatsAPI feeds), so it cannot rank catchers or runners over
+against 2,800 to 3,400 in the StatsAPI feeds), so it cannot rank catchers or runners over
 a season. Use :func:`sb_attempts_from_statsapi` where the game feeds are at hand.
 
 See Also:

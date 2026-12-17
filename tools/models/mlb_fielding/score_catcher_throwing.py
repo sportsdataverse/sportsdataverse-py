@@ -54,10 +54,20 @@ PITCH_COLUMNS = [
 ]
 
 
+def cache_key(season: int, feeds: Path, pitches: Path) -> str:
+    """A name that changes with the code, the folders, and the size or time of any input file."""
+    digest = hashlib.sha256()
+    for module in (mlb_stolen_base.__file__, __file__):
+        digest.update(Path(module).read_bytes().replace(b"\r\n", b"\n"))
+    for path in sorted((feeds / str(season)).glob("*.json.gz")) + sorted((pitches / str(season)).glob("*.parquet")):
+        stat = path.stat()
+        digest.update(f"{path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}".encode())
+    return f"attempts_{season}_{digest.hexdigest()[:12]}.parquet"
+
+
 def season_attempts(season: int, feeds: Path, pitches: Path, cache: Path) -> pl.DataFrame:
-    """Every regular-season attempt, extracted once per version of the extractor."""
-    version = hashlib.sha256(Path(mlb_stolen_base.__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:10]
-    out = cache / f"attempts_{season}_{version}.parquet"
+    """Every regular-season attempt, extracted once for the same code and inputs."""
+    out = cache / cache_key(season, feeds, pitches)
     if not out.exists():
         files = sorted((pitches / str(season)).glob("*.parquet"))
         months = [pl.read_parquet(f, columns=PITCH_COLUMNS) for f in files]
@@ -83,6 +93,7 @@ def season_table(season: int, attempts: pl.DataFrame, board: Path) -> pl.DataFra
     mine = mlb_catcher_throwing(attempts.filter("catcher_throw")).select("catcher_id", "attempts", "throwing_runs")
     assert savant.schema["catcher_id"] == mine.schema["catcher_id"], "catcher_id dtype mismatch"
     assert savant["catcher_id"].is_unique().all() and savant.height >= 55, f"{season}: short or repeated board"
+    assert savant.null_count().sum_horizontal().item() == 0, f"{season}: a catcher without Savant's numbers"
     joined = savant.join(mine, on="catcher_id", how="left").with_columns(pl.col("attempts").is_null().alias("absent"))
     return joined.with_columns(pl.col("attempts", "throwing_runs").fill_null(0))
 
@@ -121,10 +132,15 @@ def score(table: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, float]]:
     return seasons, yoy
 
 
-def verdict(seasons: pl.DataFrame, yoy: dict[str, float]) -> bool:
-    """Whether every season and the year-over-year check pass. Needs all of :data:`SEASONS`."""
+def check_complete(seasons: pl.DataFrame, yoy: dict[str, float]) -> None:
+    """Raise unless the table is the one the pass mark was set on. Says nothing about the scores."""
     assert seasons["season"].to_list() == list(SEASONS), "the pass mark covers every season 2016-2026"
-    assert yoy["pairs"] == SAVANT_PAIRS, f"{yoy['pairs']:.0f} pairs, the pass mark was set on {SAVANT_PAIRS}"
+    assert yoy["pairs"] == SAVANT_PAIRS, "not the catcher-season pairs the pass mark was set on"
+
+
+def verdict(seasons: pl.DataFrame, yoy: dict[str, float]) -> bool:
+    """Whether every season and the year-over-year check pass."""
+    check_complete(seasons, yoy)
     steady = math.isfinite(yoy["model"]) and yoy["model"] >= MIN_YEAR_OVER_YEAR
     return bool(seasons["passes"].fill_null(False).all()) and steady
 
@@ -141,13 +157,16 @@ def main() -> int:
         for s in sorted(args.seasons)
     )
     seasons, yoy = score(table)
+    whole = set(args.seasons) == set(SEASONS)
+    if whole:
+        check_complete(seasons, yoy)  # before anything is printed: the holdout is looked at once
     with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=3, ascii_tables=True, tbl_width_chars=160):
         print(seasons)
     if yoy["pairs"] < 2:
         print("year over year: no pairs")
         return 0
     print(f"year over year: model {yoy['model']:.3f}, Savant {yoy['savant']:.3f}, {yoy['pairs']:.0f} pairs")
-    if set(args.seasons) != set(SEASONS):
+    if not whole:
         print("no verdict: the pass mark covers every season 2016-2026")
         return 0
     passed = verdict(seasons, yoy)

@@ -136,7 +136,7 @@ def test_predict_sb_success_as_of_boundary_excludes_future():
     assert before.row(0, named=True)["p_success"] < 0.5
 
 
-# --- sb_attempts_from_statsapi: real plays from three 2019 games ----------------------
+# --- sb_attempts_from_statsapi: real plays from five 2019 games ----------------------
 
 
 def _statsapi() -> "tuple[dict[int, dict], pl.DataFrame]":
