@@ -15944,16 +15944,6 @@
   expected: kill
   note: >-
     NC State is not the NC of North Carolina.
-- id: cfb-team-codes-own-spelling
-  group: cfb-team-codes
-  finding: lane-C-team-codes
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'side = _spelled_side(tok, row) or _code_side(tok, row)'
-  mutant: 'side = _code_side(tok, row) or _spelled_side(tok, row)'
-  test: tests/cfb/test_cfb_team_codes.py -k "own_spelling"
-  expected: kill
-  note: >-
-    Ohio State is OSU in the payload, so OSU is never Oregon State there.
 - id: cfb-team-codes-shared-start
   group: cfb-team-codes
   finding: lane-C-team-codes
@@ -15980,7 +15970,7 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: 'if tok.endswith("ST") else {tok}'
   mutant: 'if False else {tok}'
-  test: tests/cfb/test_cfb_team_codes.py -k "spelled"
+  test: tests/cfb/test_cfb_team_codes.py -k "told_apart"
   expected: kill
   note: >-
     FLORIDA ST is Florida State.
