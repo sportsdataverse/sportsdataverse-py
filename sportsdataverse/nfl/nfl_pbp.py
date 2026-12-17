@@ -1035,14 +1035,15 @@ def _nfl_penalty_first_down() -> pl.Expr:
         same_side = (team == first_team).fill_null(True)
         return (same_side == first_on_defense).fill_null(False)
 
-    # ESPN's yards on a wiped-out kick are the kick's (4017729422789, a 5-yard foul on 4th and 14)
-    kicked = pl.col("penalty_no_play").fill_null(False) & text.str.contains(_NFL_TOLD_KICK)
+    # ESPN's yards on a wiped-out play can be the kick's (4017729422789, a 5-yard foul on 4th and 14) or have the wrong
+    # sign (4013263823688, -5 on a defensive offside), so the foul's own clause is read
+    wiped = pl.col("penalty_no_play").fill_null(False)
     foul_yards = text.str.extract(_NFL_WALKED_OFF_RE.pattern, 1).cast(pl.Float64, strict=False)
-    gain = pl.when(kicked).then(foul_yards).otherwise(pl.col("statYardage"))
+    gain = pl.when(wiped).then(foul_yards).otherwise(pl.col("statYardage"))
     gains_line = (
         text.str.contains(_NFL_ACCEPTED_FOUL)
         & (gain >= pl.col("start.distance")).fill_null(False)
-        & (pl.col("penalty_no_play").fill_null(False) | (pl.col("type.text") == "Penalty").fill_null(False))
+        & (wiped | (pl.col("type.text") == "Penalty").fill_null(False))
         & by_defense(_NFL_ACCEPTED_FOUL)
     )
     auto = text.str.contains(_NFL_AUTO_FIRST_DOWN_FOUL) & by_defense(_NFL_AUTO_FIRST_DOWN_FOUL)
@@ -1052,9 +1053,9 @@ def _nfl_penalty_first_down() -> pl.Expr:
         & ~pl.col("kickoff_play").fill_null(False)
         & ~pl.col("touchdown").fill_null(False)
         & ~pl.col("change_of_pos_team").fill_null(False)
-        # a try, or a dead-ball foul after the play, has no line to gain
+        # a try, or a dead-ball foul after a play that stood, has no line to gain
         & pl.col("start.down").is_between(1, 4).fill_null(False)
-        & ~text.str.contains(r"(?i)enforced between downs")
+        & (wiped | ~text.str.contains(r"(?i)enforced between downs"))
         # on a punt only a foul on the kicker or snapper is the kicking team's first down
         & (~pl.col("punt").fill_null(False) | text.str.contains(r"(?i)roughing the (?:kicker|snapper)|running into"))
         & (auto | gains_line)
