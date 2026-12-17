@@ -9074,7 +9074,7 @@ class CFBPlayProcess(object):
                 .then(
                     _extract_player_name(
                         pl.col("text"),
-                        r"(?i)(.{0,25} )run |(?i)(.{0,25} )\d{0,2} Yd Run|(?i)(.{0,25} )rush |(?i)(.{0,25} )rushed ",
+                        r"(?i)(.{0,25} )run |(?i)(.{0,25} )\d{0,2} Yd Run|(?i)(.{0,25} )rush |(?i)(.{0,25}(?: \(\w{1,9}\))? )rushed ",
                     )
                     .str.replace(r"(?i) run |(?i) \d+ Yd Run|(?i) rush ", "")
                     .str.replace(r" \((.+)\)", ""),

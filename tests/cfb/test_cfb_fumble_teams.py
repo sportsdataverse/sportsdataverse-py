@@ -1,4 +1,4 @@
-"""Who fumbled on a kickoff return, on real ESPN captures."""
+"""Who fumbled on a kickoff return, and the 2004 names with a team tag, on real ESPN captures."""
 
 import gzip
 import json
@@ -72,3 +72,13 @@ def test_a_return_fumble_the_kicking_team_recovers_is_lost():
 def test_no_loss_is_made_up(game_id):
     """A muff on a kick that did not count, and a touchdown run whose text goes on with the next plays."""
     assert all(espn == counted for espn, counted in _turnovers(game_id).values())
+
+
+# --- 2004 names -----------------------------------------------------------------------------------------
+
+
+def test_a_long_name_keeps_its_first_letters_before_a_team_tag():
+    """242480084: "BenJarvus Green-Ellis (IU) rushed" came out as "enJarvus Green-Ellis"."""
+    runs = _game(242480084).plays_frame.filter(pl.col("text").str.starts_with("BenJarvus Green-Ellis (IU) rushed"))
+    assert runs.height > 5
+    assert runs["rusher_player_name"].str.strip_chars().unique().to_list() == ["BenJarvus Green-Ellis"]

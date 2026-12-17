@@ -16484,3 +16484,13 @@
   expected: kill
   note: >-
     A kick wiped out by a flag has no fumble.
+- id: cfb-fumble-teams-tag
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?i)(.{0,25}(?: \(\w{1,9}\))? )rushed '
+  mutant: '(?i)(.{0,25} )rushed '
+  test: tests/cfb/test_cfb_fumble_teams.py -k long_name
+  expected: kill
+  note: >-
+    A team tag counts against the 25 characters of the name.
