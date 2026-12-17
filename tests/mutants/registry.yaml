@@ -16248,22 +16248,12 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: '(pl.col("scoringPlay") == True) & ~_next_live(is_try)'
-  mutant: 'pl.lit(False)'
+  snippet: 'hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec)) | (pl.col("scoringPlay") == True)'
+  mutant: 'hands_over = _next_live(pl.col("type.text").is_in(kickoff_vec))'
   test: tests/nfl/test_ep_wp_wpa.py
   expected: kill
   note: >-
     A score whose kickoff the feed lacks hands to the play it has.
-- id: nfl-wpa-score-own-try
-  group: nfl-wpa-scores
-  finding: lane-B-nfl-wpa-scores
-  file: sportsdataverse/nfl/ep_wp.py
-  snippet: '& ~_next_live(is_try)'
-  mutant: '& pl.lit(True)'
-  test: tests/nfl/test_ep_wp_wpa.py
-  expected: kill
-  note: >-
-    A touchdown with its own try row keeps the end scored from the try's odds.
 - id: nfl-wpa-score-kickoff
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores

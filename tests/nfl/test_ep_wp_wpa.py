@@ -395,6 +395,7 @@ _TD = {"type.text": "Passing Touchdown", "scoringPlay": True, "wp_before": 0.5, 
     [
         (_TD, []),
         ({**_TD, "type.text": "Field Goal Good"}, []),
+        ({**_TD, "type.text": "Punt Return Touchdown", "scoringPlay": False}, []),  # 261126002: ESPN flags no score
         (_TD, [{"type.text": "Timeout", "wp_before": 0.7}]),
         ({**_TD, "type.text": "Safety", "start.pos_team.id": "A", "end.pos_team.id": "A"}, []),
         ({**_TD, "type.text": "Interception Return Touchdown", "end.pos_team.id": "A"}, []),
