@@ -15,8 +15,11 @@ references that do not come from the same plays:
 
 Displayed definitions (GoP column -> ESPN field -> nflverse column):
 
-  * ``first_downs``: ``first_downs_created + penalty_first_downs_created`` ->
-    ``firstDowns`` (nflverse has no penalty first downs: ESPN only)
+  * ``first_downs``: ``first_downs`` -> ``firstDowns`` (nflverse has no penalty
+    first downs: ESPN only). The column joined the box in 2026-12. Until
+    ``_REPROCESSED_BY`` a season without it is one INFO finding and its match is
+    not graded; from that date it is a WARN, so a column lost later does not read
+    as "not yet".
   * ``total_yards``: ``off_yards`` -> ``totalYards`` ->
     ``passing_yards + rushing_yards - |sack_yards_lost|``
   * ``completions`` / ``pass_attempts``: ``Comp`` / ``Att`` summed over the
@@ -60,6 +63,7 @@ import io
 import json
 import os
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 import polars as pl
@@ -78,6 +82,8 @@ _NFLVERSE_URL = (
 _SEASON_TYPES = (2, 3)  # ESPN: regular season, postseason
 DEFAULT_TOLERANCE_PP = 2.0
 _KEY = ["game_id", "team_id"]
+#: Every released season must carry ``first_downs`` by this date (see the module docstring).
+_REPROCESSED_BY = date(2027, 2, 1)
 
 c = pl.col
 
@@ -169,7 +175,7 @@ def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
         "season",
         c("game_id").cast(pl.Int64),
         team_id=c("pos_team_id").cast(pl.Int64),
-        first_downs=c("first_downs_created") + c("penalty_first_downs_created").fill_null(0),
+        first_downs=c("first_downs") if "first_downs" in adv_team.columns else pl.lit(None, pl.Int64),
         total_yards=c("off_yards"),
         pass_yards=c("pass_yards"),
         rushes=c("rushes"),
@@ -318,8 +324,6 @@ _REQUIRED = (
     "season_type",
     "game_id",
     "pos_team_id",
-    "first_downs_created",
-    "penalty_first_downs_created",
     "off_yards",
     "pass_yards",
     "rushes",
@@ -327,6 +331,18 @@ _REQUIRED = (
     "penalties",
     "penalty_yards",
 )
+
+
+def _today() -> date:
+    return date.today()
+
+
+def _without_first_downs(frame: pl.DataFrame) -> list[str]:
+    """The frame's seasons with no ``first_downs`` at all: built before the column existed."""
+    if "first_downs" not in frame.columns:
+        return sorted(str(s) for s in frame.get_column("season").unique().to_list())
+    empty = frame.group_by("season").agg(c("first_downs").is_null().all()).filter("first_downs")
+    return sorted(str(s) for s in empty.get_column("season").to_list())
 
 
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
@@ -354,7 +370,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         One WARN per (reference, stat, season, metric) below floor minus
         tolerance or not measured, per floor season missing from ``frame`` and
         per ``frame`` season without floors; one INFO gate per (reference,
-        stat, metric); one WARN alone when the check was skipped.
+        stat, metric); one WARN alone when the check was skipped. Seasons
+        without ``first_downs``: one INFO before ``_REPROCESSED_BY``, one WARN
+        from then on.
 
     Example:
         Run over the registered dataset::
@@ -388,7 +406,16 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         ]
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
-    return grade("boxscore_parity_nfl", dataset, ctx.domain, seasons, floors, measured, tol)
+    unbuilt = _without_first_downs(frame)
+    for by_stat in (floors.get("exact", {}).get("espn", {}), floors.get("joined", {}).get("espn", {})):
+        if "first_downs" in by_stat:
+            by_stat["first_downs"] = {s: v for s, v in by_stat["first_downs"].items() if s not in unbuilt}
+    findings = grade("boxscore_parity_nfl", dataset, ctx.domain, seasons, floors, measured, tol)
+    if unbuilt:
+        early = _today() < _REPROCESSED_BY
+        message = f"first_downs not graded: {len(unbuilt)} seasons were built before the column, {unbuilt[0]} to {unbuilt[-1]}"
+        findings.append(finding(Severity.INFO if early else Severity.WARN, message, needs_judgment=not early))
+    return findings
 
 
 def _extract(first: int, last: int) -> int:

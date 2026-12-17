@@ -26,13 +26,13 @@ def _found(rows: list[dict]) -> list[str]:
 
 
 @functools.cache
-def _game(game_id: int) -> tuple[pl.DataFrame, dict[int, dict], dict[int, dict]]:
+def _plays(game_id: int) -> pl.DataFrame:
     with gzip.open(next(FIX.rglob(f"summary_{game_id}*.json.gz")), "rt", encoding="utf-8") as fh:
         summary = json.load(fh)
     proc = NFLPlayProcess(gameId=game_id, join_participants=False)
     proc.espn_nfl_pbp(summary=summary)
-    box = proc.run_processing_pipeline()["advBoxScore"]
-    return proc.plays_frame, {r["pos_team"]: r for r in box["team"]}, {r["team_id"]: r for r in box["espn_team"]}
+    proc.run_processing_pipeline()
+    return proc.plays_frame
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["case"])
@@ -54,8 +54,7 @@ def test_other_wordings_are_left_alone():
 
 
 def test_the_first_down_is_created_and_no_other_column_hears_of_it():
-    plays, _, _ = _game(231221029)
-    row = plays.filter(pl.col("id").cast(pl.String) == "2312210291903").row(0, named=True)
+    row = _plays(231221029).filter(pl.col("id").cast(pl.String) == "2312210291903").row(0, named=True)
     assert row["text"].strip() == "5 yard penalty on Carolina." and row["first_down_created"] is True
     told = ("penalty_1st_conv", "first_down_penalty", "first_down_yards", "first_down_earned")
     assert [row[c] for c in told] == [False] * 4

@@ -56,7 +56,7 @@ from sportsdataverse.football.attribution import (
 )
 from sportsdataverse.football.box import air_yards_box as _air_yards_box
 from sportsdataverse.football.box import _home_first, _ordered_rows
-from sportsdataverse.football.box import _avg_start_ep, _first_down_created
+from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_created
 from sportsdataverse.football.box import _one_name_per_player
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box
@@ -8312,9 +8312,8 @@ class NFLPlayProcess(object):
                 pass_yards=pl.col("yds_receiving").sum(),
                 # NFL box "net passing yards": gross passing yards less the yards lost to sacks
                 pass_yards_net=(pl.col("yds_receiving") + pl.col("yds_sacked")).sum(),
-                # passes / yards_per_pass count sacks as 0-yard dropbacks; their (negative) yards
-                # ride separately, and yards_per_dropback adds them back: (pass_yards + sack_yards)
-                # over the same dropbacks, the basis of SDV's `yardsdropback`
+                # a sack is a 0-yard dropback in passes / yards_per_pass; yards_per_dropback adds its (negative) yards
+                # back: (pass_yards + sack_yards) over the same dropbacks, the basis of SDV's `yardsdropback`
                 sack_yards=pl.col("yds_sacked").sum(),
                 yards_per_pass=pl.col("yds_receiving").mean(),
                 yards_per_dropback=(pl.col("yds_receiving") + pl.col("yds_sacked")).mean(),
@@ -8451,6 +8450,7 @@ class NFLPlayProcess(object):
 
         team_data_frames = [
             team_penalized_box,
+            _first_down_box(play_df, nfl=True),
             team_rush_opp_box,
             team_pen_box,
             team_sp_box,

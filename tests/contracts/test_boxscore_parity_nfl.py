@@ -7,6 +7,7 @@ independent of the published data.
 from __future__ import annotations
 
 import json
+from datetime import date
 
 import polars as pl
 import pytest
@@ -26,8 +27,7 @@ def _adv(**kw):
         **GAME,
         "season_type": 2,
         "pos_team_id": 10,
-        "first_downs_created": 17,
-        "penalty_first_downs_created": 1,
+        "first_downs": 18,
         "off_yards": 270,
         "pass_yards": 162.0,
         "rushes": 25,
@@ -122,7 +122,7 @@ def test_displayed_definitions_against_espn(wired):
     """GoP's gross pass yards miss ESPN's net figure; the rest match, ESPN strings parsed."""
     wired(_team_box())
     rates = _rates(_adv())
-    assert rates[("espn", "first_downs")] == (100.0, 100.0)  # 17 + 1 penalty first down
+    assert rates[("espn", "first_downs")] == (100.0, 100.0)
     assert rates[("espn", "completions")] == (100.0, 100.0)  # passer rows summed
     assert rates[("espn", "pass_attempts")] == (100.0, 100.0)  # 30 + 1 attempts
     assert rates[("espn", "pass_yards")] == (0.0, 100.0)  # gross 162 vs net 146
@@ -193,6 +193,20 @@ def test_a_skipped_check_says_so(wired):
     findings = bpn.run(bpn.DATASET, _adv(), _ctx())
     assert [f.severity for f in findings] == [Severity.WARN]
     assert "skipped" in findings[0].message
+
+
+@pytest.mark.parametrize(
+    ("today", "severity"), [(date(2026, 12, 31), Severity.INFO), (date(2027, 2, 1), Severity.WARN)]
+)
+def test_a_season_built_before_first_downs_is_let_off_until_the_reprocess(wired, monkeypatch, today, severity):
+    floors = {m: {"espn": {"first_downs": {"2024": 100.0}, "rushes": {"2024": 100.0}}} for m in ("exact", "joined")}
+    wired(_team_box(), floors)
+    monkeypatch.setattr(bpn, "_today", lambda: today)
+    for frame in (_adv().drop("first_downs"), _adv(first_downs=None)):
+        found = [f for f in bpn.run(bpn.DATASET, frame, _ctx()) if "gate" not in f.locator]
+        assert [(f.severity, "first_downs not graded" in f.message) for f in found] == [(severity, True)]
+    # the column is there and wrong: graded, whatever the date
+    assert any(f.severity is Severity.WARN for f in bpn.run(bpn.DATASET, _adv(first_downs=17), _ctx()))
 
 
 def test_a_null_gop_value_never_matches(wired):
