@@ -124,4 +124,4 @@ def test_an_enum_renders_the_same_signature_on_every_python(monkeypatch):
     monkeypatch.setattr(
         inspect, "signature", lambda o, *a, **k: old if isinstance(o, enum.EnumMeta) else real(o, *a, **k)
     )
-    assert generate._autodoc_signature(Direction) == "(*values)"
+    assert generate._doc_view(Direction)["signature"] == "(*values)"

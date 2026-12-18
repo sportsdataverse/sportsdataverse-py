@@ -9,10 +9,10 @@ inputs that --offline skips: the sdv-swagger OpenAPI specs and the R packages' p
 llms.txt function indexes. Writes sdv_docs.schema.ASSET, its gzip RELEASE_ASSET (the file
 the release serves) and MANIFEST into --out.
 
-generate.py has no public model interface, so this module reads 14 of its private names:
-_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _doc_view, _ep_summary,
+generate.py has no public model interface, so this module reads 12 of its private names:
+_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _ep_summary,
 _documented_espn_views, _flat_views, _loader_schemas, _r_exports, _r_parity_aliases,
-_release_page_url, _schema_doc, _stable_signature and _table_cell_desc. Renaming or reshaping one of them is a
+_release_page_url, _schema_doc and _table_cell_desc. Renaming or reshaping one of them is a
 change to this builder too; tests/codegen/test_docs_index.py exercises the build offline.
 """
 
@@ -43,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from sdv_docs.schema import ASSET, MANIFEST, RELEASE_ASSET, SCHEMA_SQL, SCHEMA_VERSION, SEARCH_SQL  # noqa: E402
 from tools.codegen import generate as G  # noqa: E402
 from tools.codegen import spec  # noqa: E402
+from tools.codegen.autodoc import describe_callable  # noqa: E402
 
 DOCS_ROOT = G.ROOT / "docs" / "docs"
 DOCS_URL = "https://py.sportsdataverse.org/docs/"
@@ -223,11 +224,8 @@ def _add_python(
         kind, league = "loader", loaders[name].league
     else:
         kind, league = ("parser" if name.startswith("parse_") else "function"), leaf
-    view = G._doc_view(obj)
-    try:
-        signature = f"{name}{G._stable_signature(obj)}"  # an Enum renders one signature on 3.10-3.14
-    except (TypeError, ValueError):
-        signature = name
+    view = describe_callable(obj)
+    signature = name + (view["signature"] or "")
     rows.functions.append(
         (
             name,

@@ -389,3 +389,16 @@ def test_an_enum_gets_one_signature_in_the_index_on_every_python(monkeypatch):
     rows = B.Rows()
     B._add_python(rows, "Direction", Direction, "mbb", {}, {}, {})
     assert any("Direction(*values)" in str(r) for r in rows.functions)
+
+
+def test_index_uses_unescaped_callable_metadata():
+    from sportsdataverse.discover import list_functions
+    from tools.codegen.autodoc import describe_callable
+
+    view = describe_callable(list_functions)
+    rows = B.Rows()
+    B._add_python(rows, "list_functions", list_functions, None, {}, {}, {})
+    assert rows.functions[0][8] == f"list_functions{view['signature']}"
+    league = view["params"][0]
+    assert league["name"] == "league" and league["type"] == "str | None"
+    assert rows.params[0] == ("list_functions", "league", "str | None", 0, "None", league["description"])

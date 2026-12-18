@@ -17,6 +17,7 @@ import polars as pl
 __all__ = [
     "air_yards_box",
     "build_defensive_players_box",
+    "build_situation_box",
     "build_specialists_box",
     "fill_missing",
     "player_event_box",
@@ -176,7 +177,15 @@ def _avg_start_ep(
     )
 
 
-def player_event_box(play_df, name_col, out, team_col, yds_col=None, team_out=None, extra_filter=None):
+def player_event_box(
+    play_df: pl.DataFrame,
+    name_col: str,
+    out: str,
+    team_col: str,
+    yds_col: str | None = None,
+    team_out: str | None = None,
+    extra_filter: pl.Expr | None = None,
+) -> pl.DataFrame | None:
     """Count non-null occurrences of `name_col` per (team, player); sum `yds_col`.
 
     `team_col` is the column to group by (the resolved credited-team). `team_out`
@@ -201,7 +210,7 @@ def player_event_box(play_df, name_col, out, team_col, yds_col=None, team_out=No
     return g
 
 
-def sack_part(play_df):
+def sack_part(play_df: pl.DataFrame) -> pl.DataFrame | None:
     """Per-player sacks with the official split-sack convention (#93).
 
     An assisted/split sack (``sack_player_name2`` populated) credits 0.5
@@ -244,12 +253,28 @@ def sack_part(play_df):
     )
 
 
+def _player_rows(parts: list[pl.DataFrame | None], team: str) -> list[dict[str, object]]:
+    """Join only events that occurred, preserving the first event's column order."""
+    frames = [part for part in parts if part is not None]
+    if not frames:
+        return []
+    players = (
+        reduce(
+            lambda left, right: left.join(right, on=[team, "player_name"], how="full", coalesce=True),
+            frames,
+        )
+        .fill_null(0)
+        .with_columns(pl.col(team).cast(pl.Int32))
+    )
+    return json.loads(_ordered_rows(players, team, "player_name").write_json())
+
+
 # #93: exclude own recoveries -- a recovery is a defensive (takeaway) event
 # only when the recovering side is not the fumbling side. Rows where the
 # fumbling side could not be parsed are kept (cannot prove own recovery).
 
 
-def build_defensive_players_box(play_df: pl.DataFrame) -> list:
+def build_defensive_players_box(play_df: pl.DataFrame) -> list[dict[str, object]]:
     """Per-player defensive events (sacks with the split-sack convention, pass breakups,
     interceptions, forced fumbles, takeaway fumble recoveries) as JSON-ready records."""
     takeaway_only = (
@@ -281,32 +306,13 @@ def build_defensive_players_box(play_df: pl.DataFrame) -> list:
             extra_filter=takeaway_only,
         ),
     ]
-    def_parts = [d for d in def_parts if d is not None]
-    if def_parts:
-        defensive_players = (
-            reduce(
-                lambda left, right: left.join(right, on=["def_pos_team", "player_name"], how="full", coalesce=True),
-                def_parts,
-            )
-            .fill_null(0)
-            .with_columns(def_pos_team=pl.col("def_pos_team").cast(pl.Int32))
-        )
-        defensive_players_json = json.loads(
-            _ordered_rows(defensive_players, "def_pos_team", "player_name").write_json()
-        )
-    else:
-        defensive_players_json = []
-
-    # --- specialists (0.0.53): kicking / punting / return players, attributed by player ---
-    # #93: credit kickoff returns to the RECEIVING team the same way punt returns
-    # are -- prefer the parsed `kick_return_team`, coalescing to `pos_team` (ESPN
-    # files a kickoff under the receiving team's possession) so a return is never
-    # dropped just because the returning team abbreviation did not parse.
-    return defensive_players_json
+    return _player_rows(def_parts, "def_pos_team")
 
 
-def build_specialists_box(play_df: pl.DataFrame) -> list:
+def build_specialists_box(play_df: pl.DataFrame) -> list[dict[str, object]]:
     """Per-player kicking / punting / return events as JSON-ready records."""
+    # Credit the receiving team, falling back to ESPN's possession team
+    # when the returner's abbreviation could not be resolved.
     if "kick_return_team" in play_df.columns:
         play_df = play_df.with_columns(
             _kick_return_credit_team=pl.coalesce(pl.col("kick_return_team"), pl.col("pos_team")),
@@ -334,26 +340,7 @@ def build_specialists_box(play_df: pl.DataFrame) -> list:
             team_out="pos_team",
         ),
     ]
-    spec_parts = [s for s in spec_parts if s is not None]
-    if spec_parts:
-        specialists = (
-            reduce(
-                lambda left, right: left.join(right, on=["pos_team", "player_name"], how="full", coalesce=True),
-                spec_parts,
-            )
-            .fill_null(0)
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-        specialists_json = json.loads(_ordered_rows(specialists, "pos_team", "player_name").write_json())
-    else:
-        specialists_json = []
-
-    # ESPN's official team + player box -- the authoritative source for countable
-    # totals (turnovers, fumbles, interceptions, total/passing/rushing yards,
-    # penalties, first downs, player stat lines). Surfaced as dedicated sections so
-    # downstream consumers can take totals straight from ESPN; the computed sections
-    # above retain the advanced/EPA metrics ESPN does not provide.
-    return specialists_json
+    return _player_rows(spec_parts, "pos_team")
 
 
 def _one_name_per_player(play_df: pl.DataFrame) -> pl.DataFrame:
@@ -399,3 +386,108 @@ def _one_name_per_player(play_df: pl.DataFrame) -> pl.DataFrame:
             .otherwise(pl.col("athlete_name"))
         )
     return out
+
+
+def _situation_totals(frame: pl.DataFrame, **metrics: pl.Expr) -> pl.DataFrame:
+    return (
+        frame.group_by("pos_team")
+        .agg(**metrics)
+        .with_columns(pl.col(pl.Float32).round(2))
+        .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
+    )
+
+
+def _success_box(frame: pl.DataFrame, count: str, rate: str) -> pl.DataFrame:
+    values = pl.col("EPA_success")
+    return _situation_totals(frame, **{count: values.sum(), rate: values.mean()})
+
+
+def _situation_split(frame: pl.DataFrame, kind: str, prefix: str, success_name: str) -> pl.DataFrame:
+    return _situation_totals(
+        frame.filter(pl.col(kind) == True),
+        **{
+            prefix: pl.col(kind).sum(),
+            f"EPA_{prefix}": pl.col("EPA").sum(),
+            f"EPA_{prefix}_per_play": pl.col("EPA").mean(),
+            success_name: pl.col("EPA_success").sum(),
+            f"{success_name}_rate": pl.col("EPA_success").mean(),
+        },
+    )
+
+
+def _down_type_box(scrimmage: pl.DataFrame, flag: str) -> pl.DataFrame:
+    return _situation_totals(
+        scrimmage.filter(pl.col(flag) == True),
+        **{
+            f"EPA_success_{flag}": pl.col("EPA_success").sum(),
+            f"EPA_success_{flag}_rate": pl.col("EPA_success").mean(),
+            f"EPA_{flag}": pl.col("EPA").sum(),
+            f"EPA_{flag}_per_play": pl.col("EPA").mean(),
+            f"{flag}s": pl.col(flag).sum(),
+        },
+    )
+
+
+def build_situation_box(play_df: pl.DataFrame, *, late_pass_rate: pl.Expr, late_rush_rate: pl.Expr) -> pl.DataFrame:
+    """Aggregate each offense's scrimmage plays in the published column order.
+
+    Aggregate filtered frames separately. A team with no plays in a situation
+    needs nulls from the full join, not zeros from a conditional sum. CFB and
+    NFL supply their own late-down denominators and null handling.
+    """
+    scrimmage = play_df.filter(pl.col("scrimmage_play") == True)
+
+    early = scrimmage.filter(pl.col("early_down") == True)
+    middle = scrimmage.filter(pl.col("middle_8") == True)
+    sections = [
+        _success_box(scrimmage, "EPA_success", "EPA_success_rate"),
+        _success_box(scrimmage.filter(pl.col("pass") == True), "EPA_success_pass", "EPA_success_pass_rate"),
+        _success_box(scrimmage.filter(pl.col("rush") == True), "EPA_success_rush", "EPA_success_rush_rate"),
+        _success_box(scrimmage.filter(pl.col("rz_play") == True), "EPA_success_rz", "EPA_success_rate_rz"),
+        _success_box(scrimmage.filter(pl.col("start.down") == 3), "EPA_success_third", "EPA_success_rate_third"),
+        _situation_totals(
+            early,
+            EPA_success_early_down=pl.col("EPA_success").sum(),
+            EPA_success_early_down_rate=pl.col("EPA_success").mean(),
+            early_downs=pl.col("early_down").sum(),
+            early_down_pass_rate=pl.col("pass").mean(),
+            early_down_rush_rate=pl.col("rush").mean(),
+            EPA_early_down=pl.col("EPA").sum(),
+            EPA_early_down_per_play=pl.col("EPA").mean(),
+            early_down_first_down=pl.col("first_down_created").sum(),
+            early_down_first_down_rate=pl.col("first_down_created").mean(),
+        ),
+        _situation_split(early, "pass", "early_down_pass", "EPA_success_early_down_pass"),
+        _situation_split(early, "rush", "early_down_rush", "EPA_success_early_down_rush"),
+        _situation_totals(
+            middle,
+            middle_8=pl.col("middle_8").sum(),
+            middle_8_pass_rate=pl.col("pass").mean(),
+            middle_8_rush_rate=pl.col("rush").mean(),
+            EPA_middle_8=pl.col("EPA").sum(),
+            EPA_middle_8_per_play=pl.col("EPA").mean(),
+            EPA_middle_8_success=pl.col("EPA_success").sum(),
+            EPA_middle_8_success_rate=pl.col("EPA_success").mean(),
+        ),
+        _situation_split(middle, "pass", "middle_8_pass", "EPA_middle_8_success_pass"),
+        _situation_split(middle, "rush", "middle_8_rush", "EPA_middle_8_success_rush"),
+        _situation_totals(
+            scrimmage.filter(pl.col("late_down") == True),
+            EPA_success_late_down=pl.col("EPA_success_late_down").sum(),
+            EPA_success_late_down_pass=pl.col("EPA_success_late_down_pass").sum(),
+            EPA_success_late_down_rush=pl.col("EPA_success_late_down_rush").sum(),
+            late_downs=pl.col("late_down").sum(),
+            late_down_pass=pl.col("late_down_pass").sum(),
+            late_down_rush=pl.col("late_down_rush").sum(),
+            EPA_late_down=pl.col("EPA").sum(),
+            EPA_late_down_per_play=pl.col("EPA").mean(),
+            EPA_success_late_down_rate=pl.col("EPA_success_late_down").mean(),
+            EPA_success_late_down_pass_rate=late_pass_rate,
+            EPA_success_late_down_rush_rate=late_rush_rate,
+            late_down_pass_rate=pl.col("late_down_pass").mean(),
+            late_down_rush_rate=pl.col("late_down_rush").mean(),
+        ),
+        _down_type_box(scrimmage, "standard_down"),
+        _down_type_box(scrimmage, "passing_down"),
+    ]
+    return reduce(lambda left, right: left.join(right, on="pos_team", how="full", coalesce=True), sections)
