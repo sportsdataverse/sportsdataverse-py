@@ -2560,7 +2560,10 @@ _WPA_REQUIRED_COLUMNS: tuple[str, ...] = (
 
 def _next_play(col: pl.Expr, skip: pl.Expr) -> pl.Expr:
     # ``col`` on the first row after this one that is not ``skip``; also NFLPlayProcess's naive WP family
-    return pl.when(skip).then(None).otherwise(col).backward_fill().shift(-1).over("game_id")
+    # Wrap a live null so backward_fill skips only the masked rows. Otherwise a
+    # later snap can supply the team for the very next snap's probability.
+    live = pl.when(skip).then(None).otherwise(pl.struct(col.alias("value")))
+    return live.backward_fill().shift(-1).over("game_id").struct.field("value")
 
 
 def _wp_placeholder(df: pl.DataFrame) -> pl.Expr:
@@ -2579,6 +2582,42 @@ def _wp_dead_penalty(stop: pl.Expr, following: tuple[str, ...] | list[str]) -> p
     kind = pl.col("type.text")
     penalty = (kind == "Penalty").fill_null(False)
     return penalty & _next_play(kind.is_in(following).fill_null(False), stop | penalty).fill_null(False)
+
+
+def _wp_result(df: pl.DataFrame, stoppage: pl.Expr) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
+    """Return the start team's end margin, game-over mask and result."""
+    # The margin for the team that STARTED the play. For frames without
+    # score columns use the end team's margin, negated when the team flipped.
+    # A null on either side makes the `==` null, which `when` reads as False -- the
+    # bare `.otherwise()` then NEGATED the margin on a row with no possession team
+    # and the game-over branch below published wp_after 0.0 for the winner. Null in,
+    # null out: the `> 0` / `< 0` tests go null, no game-over branch fires, and the
+    # row keeps the model's own wp_after.
+    margin = (
+        pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
+        .then(pl.col("pos_score_diff_end"))
+        .when(pl.col("start.pos_team.id").is_not_null().and_(pl.col("end.pos_team.id").is_not_null()))
+        .then(-pl.col("pos_score_diff_end"))
+        .otherwise(None)
+    )
+    # On safeties and plays with several possession changes the modeled
+    # end margin can have the other sign (2311160023008, 4012201194027).
+    # Prefer the scoreboard in a known frame and preserve the null guard.
+    if {"homeScore", "awayScore"} <= set(df.columns):
+        home = pl.col("homeScore").cast(pl.Int64) - pl.col("awayScore").cast(pl.Int64)
+        own = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+        observed = pl.when(own).then(home).when(~own).then(-home)
+        margin = pl.coalesce(pl.when(pl.col("end.pos_team.id").is_not_null()).then(observed), margin)
+
+    # A completed game may end with an untyped try summary (2312210302906)
+    # or timeout. Resolve the last live play, then carry that result through
+    # the trailing stoppages without awarding them any WPA.
+    number = pl.col("game_play_number")
+    last_live = pl.when(~stoppage).then(number).max().over("game_id")
+    terminal = pl.col("status_type_completed").eq(True) & (number >= last_live)
+    decided = terminal & (margin != 0)
+    result = pl.when(margin > 0).then(1.0).otherwise(0.0)
+    return margin, decided, result
 
 
 def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
@@ -2635,7 +2674,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     **Every** ``shift`` / forward reference is grouped ``.over("game_id")`` so a
     concatenated multi-game frame never leaks WP across game boundaries — the
     ``lead_wp_before`` / ``lead_wp_before2`` shifts and the end-of-game
-    ``game_play_number == max()`` lookup are all per-game.  This differs from
+    last-live-play lookup are all per-game.  This differs from
     ``__process_wpa`` (which runs one game per instance and therefore needs no
     grouping).
 
@@ -2703,21 +2742,6 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             "classify the plays before calling calculate_wpa."
         )
 
-    # the end-of-play margin for the team that STARTED the play: pos_score_diff_end
-    # is the end team's, negated where ESPN's end.team differs from start.pos_team.
-    # A null on either side makes the `==` null, which `when` reads as False -- the
-    # bare `.otherwise()` then NEGATED the margin on a row with no possession team
-    # and the game-over branch below published wp_after 0.0 for the winner. Null in,
-    # null out: the `> 0` / `< 0` tests go null, no game-over branch fires, and the
-    # row keeps the model's own wp_after.
-    _start_pos_score_diff_end = (
-        pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
-        .then(pl.col("pos_score_diff_end"))
-        .when(pl.col("start.pos_team.id").is_not_null().and_(pl.col("end.pos_team.id").is_not_null()))
-        .then(-pl.col("pos_score_diff_end"))
-        .otherwise(None)
-    )
-
     # A clock stoppage has no state of its own, nor has a try or kickoff a penalty wiped out (NFLPlayProcess's
     # _run_again_ep): it is run again, so it carries the board across and the plays around it read past it.
     _stoppage = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False) | _wp_placeholder(df)
@@ -2734,6 +2758,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     )
     _pen_before_kick = pl.col("_wp_pen_before_kick")
     _stoppage = pl.col("_wp_skip")
+    _start_pos_score_diff_end, decided, result = _wp_result(df, _stoppage)
 
     def _last_play(col: str) -> pl.Expr:
         # ``col`` on the last row before this one that is not a stoppage
@@ -2799,8 +2824,14 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         margin = pl.col("pos_score_diff_start")
         kick_margin = _next_live(margin)
         gain = pl.when(kick_team == team).then(kick_margin).otherwise(-kick_margin) - margin
-        either_way = pl.col("type.text").str.contains("(?i)safety") | (team != pl.col("end.pos_team.id"))
-        is_score = is_score & pl.when(either_way).then(gain != 0).otherwise(gain > 0).fill_null(True)
+        # ESPN sometimes files a safety to the scorer (2209220222102).
+        # Only accept a positive swing if both the safety and the receiving
+        # side of the free kick identify that team as the scorer.
+        safety = pl.col("type.text").str.contains("(?i)safety")
+        gained_two = (kick_team == team) & (gain == 2) & (_start_pos_score_diff_end - margin == 2)
+        flipped = team != pl.col("end.pos_team.id")
+        direction = pl.when(flipped).then(gain < 0).otherwise(gain > 0).fill_null(True)
+        is_score = is_score & pl.when(safety).then((gain < 0) | gained_two).otherwise(direction)
         # The feed calls some safeties a sack, fumble or punt and omits
         # scoringPlay (2509180271206). Require the two-point loss too.
         if df.schema.get("safety") == pl.Boolean:
@@ -2810,6 +2841,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         & _next_live(pl.col("type.text").is_in(kickoff_vec))
         & team.is_not_null()
         & kick_team.is_not_null()
+        & kick_wb.is_not_null()
     )
     kick_board = pl.when(kick_team == team).then(kick_wb).otherwise(1 - kick_wb)
     # Read the next live board after applying the kickoff and try overlays below.
@@ -2817,13 +2849,16 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # A spike followed by a kickoff can mean ESPN omitted a score (4007916623683).
     # Keep the score guard above, except across halftime where a kickoff is expected.
     chain = pl.col("end_of_half").fill_null(False) | ~_next_live(pl.col("type.text").is_in(kickoff_vec))
+    chain = chain & next_wb.is_not_null()
 
     play_df = (
         df.with_columns(
             # --- Leading overlay: kickoff wp_before uses the touchback view ---
             # Mirrors nfl_pbp.py lines 3964-3967; must fire before the
             # perspective / lead columns derive.
-            wp_before=pl.when(pl.col("type.text").is_in(kickoff_vec))
+            wp_before=pl.when(decided & _stoppage)
+            .then(result)
+            .when(pl.col("type.text").is_in(kickoff_vec))
             .then(pl.col("wp_touchback"))
             # A try row starts where the touchdown ended: row N's wp_after is row N+1's
             # wp_before within a possession. The model read the try's placeholder start
@@ -2841,7 +2876,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
                 & pl.col("start.pos_team.id").is_not_null()
             )
             .then(pl.when(pl.col("start.pos_team.id") == td_end).then(td_wp_after).otherwise(1 - td_wp_after))
-            .when(_pen_before_kick & kick_team.is_not_null())
+            .when(_pen_before_kick & kick_team.is_not_null() & kick_wb.is_not_null())
             .then(kick_board)
             .otherwise(pl.col("wp_before")),
         )
@@ -2876,28 +2911,8 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             # last throw published home_wp_after 1.0 in 9 of 148 swept games).
             wp_after=pl.when(_stoppage)
             .then(pl.col("wp_before"))
-            .when(
-                (pl.col("status_type_completed") == True)
-                .and_(
-                    (pl.col("lead_play_type").is_null()).or_(
-                        # Per-game max so the end-of-game branch is scoped to
-                        # each game's final play in a concatenated frame.
-                        pl.col("game_play_number") == pl.col("game_play_number").max().over("game_id"),
-                    ),
-                )
-                .and_(_start_pos_score_diff_end > 0),
-            )
-            .then(1.0)
-            .when(
-                (pl.col("status_type_completed") == True)
-                .and_(
-                    (pl.col("lead_play_type").is_null()).or_(
-                        pl.col("game_play_number") == pl.col("game_play_number").max().over("game_id"),
-                    ),
-                )
-                .and_(_start_pos_score_diff_end < 0),
-            )
-            .then(0.0)
+            .when(decided)
+            .then(result)
             .when(hands_over)
             .then(kick_board)
             # The next play starts where this one ends, in the START team's

@@ -263,6 +263,38 @@ def _captured_plays(game_id: int) -> pl.DataFrame:
     return proc.plays_frame.sort("game_play_number")
 
 
+def test_a_safety_awarded_on_a_no_play_is_not_repeated():
+    # Houston's end-zone holding penalty awarded two points to Baltimore.
+    play = _captured_plays(281109034).filter(pl.col("id") == 2811090341614)
+    row = play.row(0, named=True)
+    assert row["penalty_no_play"] and row["type.text"] == "Safety" and row["scoringPlay"]
+    assert play.select(nfl_pbp._nfl_run_again_ep()).item() is None
+    assert row["EP_end"] == -2 and row["EPA"] < 0 and row["wpa"] < 0
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "result"),
+    [
+        (231116002, 2311160023008, 0),  # Houston concedes a safety but wins 12-10.
+        (401220119, 4012201194027, 1),  # The Rams' laterals end with a Buffalo recovery.
+    ],
+)
+def test_final_score_overrides_an_inverted_model_margin(game, play, result):
+    final = _captured_plays(game).row(-1, named=True)
+    assert final["id"] == play
+    assert (final["homeScore"] > final["awayScore"]) == bool(result)
+    assert final["home_wp_after"] == result
+
+
+def test_terminal_untyped_extra_point_summary_carries_the_result():
+    # Jacksonville won 20-19. The final row summarizes Carney's missed kick.
+    td, summary = _captured_plays(231221030).tail(2).iter_rows(named=True)
+    assert td["id"] == 2312210302905 and summary["id"] == 2312210302906
+    assert summary["type.text"] == "Unknown" and "John Carney" in summary["text"]
+    assert td["home_wp_after"] == summary["home_wp_before"] == summary["home_wp_after"] == 1
+    assert summary["wpa"] == 0
+
+
 def test_a_two_point_try_replay_reversed_reads_the_last_ruling():
     """2019 WAS at CAR. Replay overturned Haskins' conversion to Sprinkle."""
     row = _captured_plays(401128032).filter(pl.col("id") == 4011280321645).row(0, named=True)

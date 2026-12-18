@@ -646,6 +646,27 @@ def _nfl_no_play() -> pl.Expr:
     return marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)
 
 
+def _box_split_lateral_tds(plays: pl.DataFrame) -> pl.DataFrame:
+    """Credit a pass or return ESPN split into separate lateral rows on the same clock."""
+    # Early feeds label the final lateral a rushing TD, including two
+    # defensive returns. A receiver who made the original catch didn't
+    # score either, so keep pass_td for his box separate from the passer's.
+    lateral = pl.col("text").str.contains("(?i)took lateral").fill_null(False)
+    score = lateral & pl.col("rush_td").eq(True)
+    if not plays.select(score.any()).item():
+        return plays.with_columns(_passer_td=pl.col("pass_td"))
+    clock = ["game_id", "period.number", "clock.displayValue"]
+    chain = (~lateral).cum_sum().alias("_chain")
+    grouped = plays.with_columns(chain)
+    source = pl.col("type.text").first().over(*clock, "_chain")
+    split = score & source.is_in(["Pass Completion", "Interception Return", "Fumble Recovery (Opponent)"])
+    completed = pl.col("completion").eq(True) & score.any().over(*clock, "_chain", "pos_team")
+    return grouped.with_columns(
+        _passer_td=pl.when(completed).then(True).otherwise(pl.col("pass_td")),
+        rush_td=pl.when(split).then(False).otherwise(pl.col("rush_td")),
+    ).drop("_chain")
+
+
 def _nfl_run_again_ep() -> pl.Expr:
     """The expected points of a try or kickoff a penalty wiped out, null on every other row.
 
@@ -660,7 +681,10 @@ def _nfl_run_again_ep() -> pl.Expr:
     again = kickoff | ~down | told
     kicker = ~down & (pl.col("start.yardsToEndzone") >= 50)
     value = pl.when(kickoff).then(pl.col("EP_start_touchback")).when(kicker).then(-0.92).otherwise(0.92)
-    return pl.when(pl.col("penalty_no_play") & again).then(value)
+    # A foul enforced in the end zone can award a safety "No Play".
+    # Even if ESPN omits the down, those two points stand (2811090341614).
+    safety = (pl.col("type.text") == "Safety") & pl.col("scoringPlay")
+    return pl.when(pl.col("penalty_no_play") & again & ~safety.fill_null(False)).then(value)
 
 
 def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
@@ -8280,7 +8304,7 @@ class NFLPlayProcess(object):
         for item in box_score_columns:
             self.__cast_box_score_column(play_df, item, pl.Float32)
 
-        play_df = _one_name_per_player(play_df)
+        play_df = _box_split_lateral_tds(_one_name_per_player(play_df))
 
         _missed = pl.col("pass_attempt").eq(True) & pl.col("completion").eq(False)
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True)).with_columns(
@@ -8324,7 +8348,7 @@ class NFLPlayProcess(object):
                 Comp=pl.col("completion").sum(),
                 Att=pl.col("pass_attempt").sum(),
                 Yds=pl.col("yds_receiving").sum(),
-                Pass_TD=pl.col("pass_td").sum(),
+                Pass_TD=pl.col("_passer_td").sum(),
                 Int=pl.col("int").sum(),
                 YPA=pl.col("yds_receiving").mean(),
                 EPA=pl.col("EPA").sum(),

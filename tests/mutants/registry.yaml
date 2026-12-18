@@ -8634,8 +8634,8 @@
   group: nfl-safety-flags
   finding: R975-3
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: '    return pl.when(skip).then(None).otherwise(col).backward_fill().shift(-1).over("game_id")'
-  mutant: '    return pl.when(skip).then(None).otherwise(col).backward_fill().shift(-1)'
+  snippet: '    return live.backward_fill().shift(-1).over("game_id").struct.field("value")'
+  mutant: '    return live.backward_fill().shift(-1).struct.field("value")'
   test: tests/nfl/test_nfl_era_play_order.py -k "inside_its_game"
   expected: kill
   note: >-
@@ -16406,8 +16406,8 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'is_score = is_score & pl.when(either_way)'
-  mutant: 'is_score = is_score | pl.when(either_way)'
+  snippet: 'is_score = is_score & pl.when(safety)'
+  mutant: 'is_score = is_score | pl.when(safety)'
   test: tests/nfl/test_ep_wp_wpa.py
   expected: kill
   note: >-

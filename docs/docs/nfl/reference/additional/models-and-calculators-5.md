@@ -63,7 +63,7 @@ Derivation rules (mirror the original `__process_wpa`):
 **Every** `shift` / forward reference is grouped `.over("game_id")` so a
 concatenated multi-game frame never leaks WP across game boundaries — the
 `lead_wp_before` / `lead_wp_before2` shifts and the end-of-game
-`game_play_number == max()` lookup are all per-game.  This differs from
+last-live-play lookup are all per-game.  This differs from
 `__process_wpa` (which runs one game per instance and therefore needs no
 grouping).
 
