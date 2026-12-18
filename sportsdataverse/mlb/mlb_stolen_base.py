@@ -1,7 +1,9 @@
 """Stolen-base success + run value (T6.3, model (5)).
 
-Owns :func:`sb_attempts_from_pitches` (SB/CS attempt extraction, shared with
-the catcher-throwing model in :mod:`sportsdataverse.mlb.mlb_catcher_defense`),
+Owns :func:`sb_attempts_from_statsapi` (every SB/CS attempt, from StatsAPI game
+feeds), :func:`sb_attempts_from_pitches` (the few that Savant's pitch text
+narrates) -- both feed the catcher-throwing model in
+:mod:`sportsdataverse.mlb.mlb_catcher_defense` --
 :func:`sb_success_surface` (the fitted P(success) grid),
 :func:`mlb_stolen_base_value` (the public entry point), and
 :func:`predict_sb_success` (the as-of-date predictive path -- the surface is
@@ -31,6 +33,10 @@ fallback constants rather than
 :func:`sportsdataverse.mlb.mlb_run_values.event_run_value` on these bundled
 rows.
 
+**That text narrates only about 1 attempt in 10** (300 to 400 a full season,
+against 2,800 to 3,400 in the StatsAPI feeds), so it cannot rank catchers or runners over
+a season. Use :func:`sb_attempts_from_statsapi` where the game feeds are at hand.
+
 See Also:
     * `baseballr`_ -- R sibling package for MLB sabermetrics.
     * Baseball Savant basestealing run-value leaderboard -- concurrent-validity
@@ -42,6 +48,7 @@ See Also:
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any, Union
 
 import polars as pl
@@ -57,6 +64,15 @@ _ATTEMPTS_SCHEMA = {
     "catcher_id": pl.Utf8,
     "base": pl.Utf8,
     "outcome": pl.Utf8,
+}
+
+_STATSAPI_ATTEMPTS_SCHEMA = {
+    **_ATTEMPTS_SCHEMA,
+    "game_pk": pl.Int64,
+    "at_bat_number": pl.Int64,
+    "pitch_number": pl.Int64,
+    "pitcher_id": pl.Utf8,
+    "catcher_throw": pl.Boolean,
 }
 
 _SURFACE_SCHEMA = {"speed_b": pl.Int64, "pop_b": pl.Int64, "base": pl.Utf8, "p_success": pl.Float64, "n": pl.Int64}
@@ -78,6 +94,14 @@ _SB_PATTERN = r"(?i)steals?\s*(?:\(\d+\)\s*)?(2nd|3rd|home)\b"
 _CS_PATTERN = r"(?i)caught stealing\s*(2nd|3rd|home)\b"
 _BASE_LABELS = {"2nd": "2B", "3rd": "3B", "home": "HOME"}
 _BASE_TO_PRE_COL = {"2B": "on_1b", "3B": "on_2b", "HOME": "on_3b"}
+
+#: StatsAPI runner ``eventType`` -> (base, outcome). Pickoffs, pickoff-caught-stealings and
+#: defensive indifference are not attempts on the catcher.
+_STATSAPI_ATTEMPTS = {
+    f"{event}_{base.lower()}": (base, outcome)
+    for event, outcome in (("stolen_base", "success"), ("caught_stealing", "caught"))
+    for base in ("2B", "3B", "HOME")
+}
 
 
 def sb_attempts_from_pitches(pitches: "pl.DataFrame") -> "pl.DataFrame":
@@ -144,6 +168,149 @@ def sb_attempts_from_pitches(pitches: "pl.DataFrame") -> "pl.DataFrame":
     if "game_date" not in out.columns:
         out = out.with_columns(pl.lit(None, dtype=pl.Date).alias("game_date")).select(list(_ATTEMPTS_SCHEMA.keys()))
     return out
+
+
+def _steal_pitch(events: list[Mapping[str, Any]], at: int | None) -> int | None:
+    """Number of the pitch a steal happened on, or ``None`` if it went on no pitch.
+
+    A steal that ended the plate appearance points at its pitch. Any other has an ``action``
+    entry of its own, listed after the pitch; one listed after a pickoff throw, or before the
+    plate appearance's first pitch, went on no pitch.
+    """
+    while at is not None and 0 <= at < len(events):
+        if events[at].get("type") != "action":
+            return events[at].get("pitchNumber") if events[at].get("type") == "pitch" else None
+        at -= 1
+    return None
+
+
+def _statsapi_attempt_rows(feeds: Iterable[tuple[int, Mapping[str, Any]]]) -> list[dict[str, Any]]:
+    """One record per steal attempt in the feeds, before the pitches are joined."""
+    rows: list[dict[str, Any]] = []
+    for game_pk, feed in feeds:
+        plays = (feed.get("liveData") or feed).get("plays") or feed
+        for play in plays.get("allPlays") or []:
+            events = play.get("playEvents") or []
+            for runner in play.get("runners") or []:
+                details = runner["details"]
+                attempt = _STATSAPI_ATTEMPTS.get(details.get("eventType") or "")
+                # every runner who moved on the play carries the steal's eventType; only the one
+                # who tried to steal also carries it as the reason for moving
+                if attempt is None or details.get("movementReason") != f"r_{details['eventType']}":
+                    continue
+                credited = {c["position"]["abbreviation"] for c in runner.get("credits") or []}
+                rows.append(
+                    {
+                        "game_pk": int(game_pk),
+                        "at_bat_number": play["about"]["atBatIndex"] + 1,
+                        "pitch_number": _steal_pitch(events, details.get("playIndex")),
+                        "runner_id": str(details["runner"]["id"]),
+                        "last_pitcher_id": str(play["matchup"]["pitcher"]["id"]),
+                        "base": attempt[0],
+                        "outcome": attempt[1],
+                        "catcher_credited": "C" in credited,
+                    }
+                )
+    return rows
+
+
+def sb_attempts_from_statsapi(feeds: Iterable[tuple[int, Mapping[str, Any]]], pitches: pl.DataFrame) -> pl.DataFrame:
+    """Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds.
+
+    StatsAPI records each attempt as a runner event but does not name the catcher, so
+    the catcher, the pitcher, the date and the bases come from the Savant pitch the attempt
+    happened on. An attempt that went on no pitch (a pickoff throw) has a null
+    ``pitch_number``; that one, or one whose pitch is not in ``pitches``, takes the catcher
+    of the plate appearance's last pitch and is not marked ``catcher_throw``.
+
+    ``catcher_throw`` marks the attempts a catcher is judged on, as Savant's throwing
+    leaderboard counts them: the lead runner's steal of second or third on a pitch, with
+    nobody on third, that either succeeded or was caught with the catcher credited. The
+    trailing runner of a double steal is not marked, nor is a steal behind a runner on
+    third, where the catcher often holds the ball. Over 2016-2022 the marked attempts match
+    that board's ``sb_attempts`` per catcher at r 0.995 to 0.999.
+
+    Args:
+        feeds: ``(game_pk, feed)`` pairs, such as ``{game_pk: feed}.items()``. A feed is a
+            StatsAPI live feed (``liveData.plays.allPlays``) or play-by-play payload
+            (``allPlays``). Games with no row in ``pitches`` are skipped.
+        pitches: A :func:`sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` frame
+            with ``game_pk``, ``at_bat_number``, ``pitch_number``, ``fielder_2``, ``pitcher``,
+            ``on_3b`` and ``game_date``. Filter it to the game types wanted: the attempts follow it.
+
+    Returns:
+        pl.DataFrame: one row per attempt, in feed order.
+
+        | Column | Type | Description |
+        |---|---|---|
+        | game_date | Date | Game date |
+        | runner_id | Utf8 | Attempting runner's MLBAM id |
+        | catcher_id | Utf8 | Catcher MLBAM id (Savant ``fielder_2``); null if no pitch names one |
+        | base | Utf8 | ``2B`` \\| ``3B`` \\| ``HOME`` |
+        | outcome | Utf8 | ``success`` \\| ``caught`` |
+        | game_pk | Int64 | MLB game id |
+        | at_bat_number | Int64 | Plate appearance number in the game, from 1 |
+        | pitch_number | Int64 | Pitch of the plate appearance the attempt happened on; null when it went on none |
+        | pitcher_id | Utf8 | Pitcher MLBAM id |
+        | catcher_throw | Boolean | Whether the attempt counts toward the catcher's throwing value |
+
+    Example:
+        Throwing value for one game::
+
+            from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_throwing
+            from sportsdataverse.mlb import mlb_pbp_live, mlb_statcast_search
+            from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_statsapi
+            feeds = {746856: mlb_pbp_live(746856)}
+            pitches = mlb_statcast_search(start_dt="2024-07-06", end_dt="2024-07-06")
+            attempts = sb_attempts_from_statsapi(feeds.items(), pitches)
+            throwing = mlb_catcher_throwing(attempts.filter("catcher_throw"))
+    """
+    rows = _statsapi_attempt_rows(feeds)
+    if not rows or pitches.height == 0:
+        return pl.DataFrame(schema=_STATSAPI_ATTEMPTS_SCHEMA)
+
+    ids = ["game_pk", "at_bat_number", "pitch_number"]
+    thrown = pitches.select(
+        pl.col(ids).cast(pl.Int64),
+        pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date(),  # text in the stored files
+        pl.col("fielder_2").cast(pl.Int64).cast(pl.Utf8).alias("catcher_id"),
+        pl.col("pitcher").cast(pl.Int64).cast(pl.Utf8).alias("pitcher_id"),
+        pl.col("on_3b").is_not_null().alias("runner_on_third"),
+    ).unique(ids, keep="first", maintain_order=True)
+    last = (
+        thrown.sort("pitch_number")
+        .group_by("game_pk", "at_bat_number")
+        .agg(pl.col("catcher_id").last().alias("last_catcher_id"))
+    )
+    dates = thrown.group_by("game_pk").agg(pl.col("game_date").first())
+    att = pl.DataFrame(rows, schema_overrides=dict.fromkeys(ids, pl.Int64))
+    for key in ids:
+        assert att.schema[key] == thrown.schema[key], f"{key} dtype mismatch before the pitch join"
+    caught_by_catcher = (pl.col("outcome") == "success") | pl.col("catcher_credited")
+    return (
+        att.join(dates, on="game_pk", how="inner", maintain_order="left")
+        .join(thrown.drop("game_date"), on=ids, how="left", maintain_order="left")
+        .join(last, on=["game_pk", "at_bat_number"], how="left", maintain_order="left")
+        .with_columns(
+            pl.coalesce("catcher_id", "last_catcher_id").alias("catcher_id"),
+            pl.coalesce("pitcher_id", "last_pitcher_id").alias("pitcher_id"),
+        )
+        .with_columns(
+            ((pl.col("base") == "3B") | ((pl.col("base") == "2B") & ~(pl.col("base") == "3B").any().over(ids))).alias(
+                "leads"
+            )
+        )
+        .with_columns(
+            (
+                pl.col("leads")
+                & caught_by_catcher
+                & ~pl.col("runner_on_third").fill_null(True)  # unknown is not empty
+                & pl.col("pitch_number").is_not_null()
+                & pl.col("catcher_id").is_not_null()
+            ).alias("catcher_throw")
+        )
+        .select(list(_STATSAPI_ATTEMPTS_SCHEMA))
+    )
 
 
 def sb_success_surface(

@@ -1,0 +1,30 @@
+schema: wbb_transfer_impact
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: transfers_in
+  type: integer
+  description: ''
+- name: transfers_out
+  type: integer
+  description: ''
+- name: talent_in
+  type: double
+  description: ''
+- name: talent_out
+  type: double
+  description: ''
+- name: net_transfer_talent
+  type: double
+  description: ''
+- name: prior_adj_em
+  type: double
+  description: ''
+- name: pred_em_delta
+  type: double
+  description: ''

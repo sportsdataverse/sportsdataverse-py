@@ -474,6 +474,7 @@ from sportsdataverse.wbb import ncaa_wbb_team_roster as ncaa_wbb_team_roster  # 
 from sportsdataverse.wbb import ncaa_wbb_team_schedule as ncaa_wbb_team_schedule  # noqa: F401
 from sportsdataverse.wbb import ncaa_wbb_team_stats as ncaa_wbb_team_stats  # noqa: F401
 from sportsdataverse.wbb import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
+from sportsdataverse.wbb import odds_espn_team_crosswalk as odds_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.wbb import order_lineup as order_lineup  # noqa: F401
 from sportsdataverse.wbb import parse_any_play as parse_any_play  # noqa: F401
 from sportsdataverse.wbb import parse_assist as parse_assist  # noqa: F401
@@ -628,6 +629,8 @@ from sportsdataverse.wbb import wbb_team_strength as wbb_team_strength  # noqa: 
 from sportsdataverse.wbb import wbb_tournament_run_players as wbb_tournament_run_players  # noqa: F401
 from sportsdataverse.wbb import wbb_tournament_run_teams as wbb_tournament_run_teams  # noqa: F401
 from sportsdataverse.wbb import wbb_tournament_runs as wbb_tournament_runs  # noqa: F401
+from sportsdataverse.wbb import wbb_transfer_impact as wbb_transfer_impact  # noqa: F401
+from sportsdataverse.wbb import wbb_transfer_moves as wbb_transfer_moves  # noqa: F401
 from sportsdataverse.wbb import weighted_avg as weighted_avg  # noqa: F401
 from sportsdataverse.wbb import win_prob_from_margin as win_prob_from_margin  # noqa: F401
 
@@ -1083,6 +1086,7 @@ __all__ = [
     "ncaa_wbb_team_schedule",
     "ncaa_wbb_team_stats",
     "normalize_team_roster_columns",
+    "odds_espn_team_crosswalk",
     "order_lineup",
     "parse_any_play",
     "parse_assist",
@@ -1237,6 +1241,8 @@ __all__ = [
     "wbb_tournament_run_players",
     "wbb_tournament_run_teams",
     "wbb_tournament_runs",
+    "wbb_transfer_impact",
+    "wbb_transfer_moves",
     "weighted_avg",
     "win_prob_from_margin",
 ]

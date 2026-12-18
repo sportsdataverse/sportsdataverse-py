@@ -144,6 +144,8 @@ def test_a_call_reference_is_resolved_once_and_can_pick_a_key(monkeypatch):
     assert generate._resolve_autodoc_arg(dict(ref), memo) == "plays-2024"
     assert calls == [2024]  # memoized: one load feeds every transformer that names it
     assert generate._resolve_autodoc_arg(7, memo) == 7
+    assert generate._resolve_autodoc_arg([[1, ref]], memo) == [[1, "plays-2024"]]  # (key, payload) pairs
+    assert calls == [2024]
 
 
 def test_a_stalled_call_times_out():

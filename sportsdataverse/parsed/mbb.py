@@ -554,6 +554,8 @@ from sportsdataverse.mbb import mbb_tournament_ineligible as mbb_tournament_inel
 from sportsdataverse.mbb import mbb_tournament_run_players as mbb_tournament_run_players  # noqa: F401
 from sportsdataverse.mbb import mbb_tournament_run_teams as mbb_tournament_run_teams  # noqa: F401
 from sportsdataverse.mbb import mbb_tournament_runs as mbb_tournament_runs  # noqa: F401
+from sportsdataverse.mbb import mbb_transfer_impact as mbb_transfer_impact  # noqa: F401
+from sportsdataverse.mbb import mbb_transfer_moves as mbb_transfer_moves  # noqa: F401
 from sportsdataverse.mbb import mbb_transfer_projection as mbb_transfer_projection  # noqa: F401
 from sportsdataverse.mbb import misspellings as misspellings  # noqa: F401
 from sportsdataverse.mbb import most_recent_mbb_season as most_recent_mbb_season  # noqa: F401
@@ -596,6 +598,7 @@ from sportsdataverse.mbb import ncaa_team_game_counts as ncaa_team_game_counts  
 from sportsdataverse.mbb import normalize_player_key as normalize_player_key  # noqa: F401
 from sportsdataverse.mbb import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
 from sportsdataverse.mbb import observed_pairs as observed_pairs  # noqa: F401
+from sportsdataverse.mbb import odds_espn_team_crosswalk as odds_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.mbb import order_lineup as order_lineup  # noqa: F401
 from sportsdataverse.mbb import parse_any_play as parse_any_play  # noqa: F401
 from sportsdataverse.mbb import parse_assist as parse_assist  # noqa: F401
@@ -1259,6 +1262,8 @@ __all__ = [
     "mbb_tournament_run_players",
     "mbb_tournament_run_teams",
     "mbb_tournament_runs",
+    "mbb_transfer_impact",
+    "mbb_transfer_moves",
     "mbb_transfer_projection",
     "misspellings",
     "most_recent_mbb_season",
@@ -1301,6 +1306,7 @@ __all__ = [
     "normalize_player_key",
     "normalize_team_roster_columns",
     "observed_pairs",
+    "odds_espn_team_crosswalk",
     "order_lineup",
     "parse_any_play",
     "parse_assist",

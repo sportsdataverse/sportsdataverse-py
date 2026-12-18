@@ -425,11 +425,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_tournament_run_players](additional/analytics-6.md#mbb_tournament_run_players) | Each player's totals and per-game line over a run, against the player's regular season. |
 | [mbb_tournament_run_teams](additional/analytics-6.md#mbb_tournament_run_teams) | Each run's record and box totals: the sum of the team's game boxes in the tournament. |
 | [mbb_tournament_runs](additional/analytics-6.md#mbb_tournament_runs) | Every tournament game, once per side, keyed to that team's run, with the run's record after it. |
+| [mbb_transfer_impact](additional/analytics-6.md#mbb_transfer_impact) | Net transfer talent and the projected change in team strength per team-season. |
+| [mbb_transfer_moves](additional/analytics-6.md#mbb_transfer_moves) | Division I transfer moves, read from who played for whom in the box score. |
 | [ncaa_box_events](additional/analytics-6.md#ncaa_box_events) | Each player's box counts per stats.ncaa.org event, the input of the stint and split box. |
 | [ncaa_coach_stints](additional/analytics-6.md#ncaa_coach_stints) | The card coach of each team-season as a whole-season stint, unless the card says the season changed hands. |
 | [ncaa_impact_rows](additional/analytics-6.md#ncaa_impact_rows) | Map the stats.ncaa.org pbp and possessions onto the game-impact row frame. |
 | [ncaa_lineup_count_rows](additional/analytics-6.md#ncaa_lineup_count_rows) | Map the stats.ncaa.org pbp onto the lineup-seasons count frame. |
-| [ncaa_mbb_lineups](additional/analytics-6.md#ncaa_mbb_lineups) | Aggregate bigballR-contract play-by-play into per-lineup stats. |
+| [ncaa_mbb_lineups](additional/analytics-7.md#ncaa_mbb_lineups) | Aggregate bigballR-contract play-by-play into per-lineup stats. |
 | [ncaa_mbb_on_off](additional/analytics-7.md#ncaa_mbb_on_off) | Team stats for every on/off combination of the given players. |
 | [ncaa_mbb_player_combos](additional/analytics-7.md#ncaa_mbb_player_combos) | Team stats for every n-player combination on the court together. |
 | [ncaa_mbb_player_lineups](additional/analytics-7.md#ncaa_mbb_player_lineups) | Filter a lineups frame by on-court player membership. |
@@ -445,9 +447,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [project_bracket](additional/analytics-7.md#project_bracket) | Select and seed a tournament field from a per-team résumé frame. |
 | [regress_shot_quality](additional/analytics-7.md#regress_shot_quality) | Shrink a small-sample shot-quality stat toward its positional average. |
 | [strength_of_schedule](additional/analytics-7.md#strength_of_schedule) | Per-team SoS + Quad 1-4 record + WAB from completed games and ratings. |
-| [test_positional_aware_filter](additional/analytics-7.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
-| [using_roster_pos](additional/analytics-7.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
-| [weighted_avg](additional/analytics-7.md#weighted_avg) | Merge `obj` into `mutable_acc` with possession weighting. |
+| [test_positional_aware_filter](additional/analytics-8.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
+| [using_roster_pos](additional/analytics-8.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
+| [weighted_avg](additional/analytics-8.md#weighted_avg) | Merge `obj` into `mutable_acc` with possession weighting. |
 
 ## IDs and crosswalks
 
@@ -474,6 +476,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_espn_schools](additional/ids-and-crosswalks.md#ncaa_espn_schools) | stats.ncaa.org schools (org ids) and the ESPN team each one maps to. |
 | [ncaa_espn_team_crosswalk](additional/ids-and-crosswalks.md#ncaa_espn_team_crosswalk) | Season-keyed stats.ncaa.org -> ESPN team-id crosswalk. |
 | [ncaa_mbb_team_ids](additional/ids-and-crosswalks.md#ncaa_mbb_team_ids) | Men's-basketball `(team, season) -> stats.ncaa.org id` crosswalk. |
+| [odds_espn_team_crosswalk](additional/ids-and-crosswalks.md#odds_espn_team_crosswalk) | The Odds API college-basketball team names -> ESPN team ids. |
 | [refresh_ncaa_team_ids](additional/ids-and-crosswalks.md#refresh_ncaa_team_ids) | Extend the bundled crosswalk with a new season (update_team_ids recipe). |
 | [resolve_ncaa_team_id](additional/ids-and-crosswalks.md#resolve_ncaa_team_id) | Resolve a school name + season to its stats.ncaa.org team id. |
 | [tidy_player](additional/ids-and-crosswalks.md#tidy_player) | Resolve a raw play-by-play name to its box-score full name, via an |

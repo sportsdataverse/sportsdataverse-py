@@ -15,7 +15,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 23 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 111 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 112 | — |
 
 ## ESPN {#espn}
 
@@ -121,6 +121,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`pitcher_appearance_trends`](reference/additional/analytics-2#pitcher_appearance_trends)
 - [`predict_sb_success`](reference/additional/analytics-2#predict_sb_success)
 - [`sb_attempts_from_pitches`](reference/additional/analytics-2#sb_attempts_from_pitches)
+- [`sb_attempts_from_statsapi`](reference/additional/analytics-2#sb_attempts_from_statsapi)
 - [`sb_success_surface`](reference/additional/analytics-2#sb_success_surface)
 - [`siera_like`](reference/additional/analytics-2#siera_like)
 - [`tto_penalty_table`](reference/additional/analytics-2#tto_penalty_table)

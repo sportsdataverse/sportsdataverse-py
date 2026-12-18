@@ -942,7 +942,8 @@ two_for_one_summary:
   net_held: Mean sequence_net of held possessions.
   net_other: Mean sequence_net of other possessions (a sensitivity; not in the comparison).
   net_diff: Went minus held sequence_net within 1-second change_clock bins ((b - 1, b]), averaged with each bin weighted
-    by its went plus held count. Descriptive, not the value of going 2-for-1.
+    by its went plus held count. Early turnovers and foul trips are other, so not in it. Descriptive, not the value of
+    going 2-for-1.
   net_diff_lo: Lower end of net_diff's interval (90% by default) from a bootstrap that resamples whole games.
   net_diff_hi: Upper end of net_diff's interval (90% by default) from a bootstrap that resamples whole games.
 add_sequence_features:
@@ -55117,6 +55118,13 @@ ncaa_espn_schools:
   ncaa_team: School name as stats.ncaa.org writes it, in AP-style abbreviations (e.g. 'Alabama St.').
   espn_team_id: ESPN team id (Int32) the school maps to; null when the school has no ESPN team.
   espn_display_name: The ESPN team's display name (e.g. 'Alabama Crimson Tide'); null when unmapped.
+odds_espn_team_crosswalk:
+  odds_team: Team name exactly as The Odds API writes it (e.g. 'SE Missouri St Redhawks').
+  espn_team_id: ESPN team id (Int32) the name resolves to; null when match_method is 'unmatched' or 'ambiguous'.
+  espn_display_name: ESPN's latest display name for that id (e.g. 'IU Indianapolis Jaguars' for 'IUPUI Jaguars'); null
+    when unmapped.
+  match_method: "'exact' (the normalized name is an ESPN display name), 'alias' (a reviewed spelling of one), 'ambiguous'
+    (more than one ESPN team) or 'unmatched'."
 ncaa_espn_team_crosswalk:
   conference_id: SportsDataverse conference (group) id for that season, prefixed by the league (e.g. 'mbb:big-ten'), from the
     {mbb,wbb}_team_group_seasons release table joined on espn_team_id and the season's ending year. Stable across renames and
@@ -83564,6 +83572,60 @@ mbb_player_war:
   pts_pg_n: 'Games behind pts_pg: the games they played (0 with no box line).'
   reb_pg_n: 'Games behind reb_pg: the games they played (0 with no box line).'
   ast_pg_n: 'Games behind ast_pg: the games they played (0 with no box line).'
+mbb_transfer_impact:
+  season: Season scored, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id of a Division I team with box-score minutes this season, as text; one with no transfers has a row too.
+  transfers_in: Players on the team this season whose previous Division I season (mbb_transfer_moves) was with another team.
+  transfers_out: Players on the team last season who play for another Division I team this season. A player sitting the season out
+    is not counted.
+  talent_in: 'Sum of the arriving players'' talent_points (mbb_transfer_moves): prior-season value in points per 100 possessions
+    of team margin.'
+  talent_out: 'Sum of the departed players'' talent_points (mbb_transfer_moves), for the players transfers_out counts.'
+  net_transfer_talent: talent_in minus talent_out, in points per 100 possessions of team margin.
+  prior_adj_em: 'Last season''s adjusted efficiency margin (mbb_ratings adj_em) minus the mean of the teams with 10 or more games
+    that season; null for a team not rated then.'
+  pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
+    over up to five seasons before this one. Null without a prior_adj_em or an earlier season to fit on. The box BPM weights behind the talent were fitted on 2025-2026.'
+mbb_transfer_moves:
+  season: Season the player first plays most for the new team, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
+  player_id: The player's ESPN athlete id, as text.
+  player: Player name in the previous season's box scores.
+  direction: Move side, "in" (arriving at team_id) or "out" (having left team_id).
+  prior_team_id: ESPN team id (as text) of the Division I team the player last played for, the one with the most minutes if two.
+  prior_season: The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons.
+  prior_min: Minutes the player had for prior_team_id in prior_season.
+  prior_box_bpm: The player's box plus-minus for prior_team_id in prior_season (mbb_player_value box_bpm), points per 100 possessions.
+  talent_points: 'The player''s worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share
+    of the team''s minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement.
+    The box BPM weights were fitted on 2025-2026, so they are later information for an earlier season.'
+wbb_transfer_impact:
+  season: Season scored, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id of a Division I team with box-score minutes this season, as text; one with no transfers has a row too.
+  transfers_in: Players on the team this season whose previous Division I season (wbb_transfer_moves) was with another team.
+  transfers_out: Players on the team last season who play for another Division I team this season. A player sitting the season out
+    is not counted.
+  talent_in: 'Sum of the arriving players'' talent_points (wbb_transfer_moves): prior-season value in points per 100 possessions
+    of team margin.'
+  talent_out: 'Sum of the departed players'' talent_points (wbb_transfer_moves), for the players transfers_out counts.'
+  net_transfer_talent: talent_in minus talent_out, in points per 100 possessions of team margin.
+  prior_adj_em: 'Last season''s adjusted efficiency margin (wbb_ratings adj_em) minus the mean of the teams with 10 or more games
+    that season; null for a team not rated then.'
+  pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
+    over up to five seasons before this one. Null without a prior_adj_em or an earlier season to fit on. The box BPM weights behind the talent were fitted on 2025-2026.'
+wbb_transfer_moves:
+  season: Season the player first plays most for the new team, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
+  player_id: The player's ESPN athlete id, as text.
+  player: Player name in the previous season's box scores.
+  direction: Move side, "in" (arriving at team_id) or "out" (having left team_id).
+  prior_team_id: ESPN team id (as text) of the Division I team the player last played for, the one with the most minutes if two.
+  prior_season: The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons.
+  prior_min: Minutes the player had for prior_team_id in prior_season.
+  prior_box_bpm: The player's box plus-minus for prior_team_id in prior_season (wbb_player_value box_bpm), points per 100 possessions.
+  talent_points: 'The player''s worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share
+    of the team''s minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement.
+    The box BPM weights were fitted on 2025-2026, so they are later information for an earlier season.'
 wbb_player_war:
   season: Season, named by the year it ends (2025 is 2024-25).
   player_id: The player's ESPN athlete id, as text (the box-score id the college player-value models key on).
@@ -101001,6 +101063,17 @@ sb_attempts_from_pitches:
     base.'
   runner_id: MLBAM player id of the attempting runner as a string, read from the pre-play occupancy of the base the runner started
     from (first base for a 2B attempt, second for 3B, third for home).
+sb_attempts_from_statsapi:
+  game_date: "Game date, from the Savant pitches."
+  runner_id: "MLBAM id of the runner who tried to steal."
+  catcher_id: "MLBAM id of the catcher on the pitch (Savant `fielder_2`). When the attempt has no matching pitch, the catcher on the plate appearance's last pitch; null if there is none."
+  base: "Base attempted: `2B`, `3B` or `HOME`."
+  outcome: "`success` or `caught`."
+  game_pk: "MLB game identifier, as given with the feed; the join key to Savant's pitches and the other MLB releases."
+  at_bat_number: "Plate appearance number within the game, starting at 1."
+  pitch_number: "Pitch of the plate appearance the attempt happened on."
+  pitcher_id: "MLBAM id of the pitcher."
+  catcher_throw: "True when the attempt counts toward the catcher's throwing value: the lead runner's steal of second or third, on a known pitch with nobody on third and a known catcher, successful or caught with the catcher credited."
 sb_success_surface:
   base: Base the runner attempted to steal, carried through from the attempts input.
   n: Number of stolen-base attempts observed in this sprint-speed, pop-time and base bin.

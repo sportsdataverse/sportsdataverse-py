@@ -35,13 +35,17 @@ _SCHEMA = {
 }
 
 
-def transfer_cohort(rosters: pl.DataFrame) -> pl.DataFrame:
+def transfer_cohort(rosters: pl.DataFrame, *, max_gap: int = 0) -> pl.DataFrame:
     """One row per transfer: same ``player_id``, different ``team_id`` in
     consecutive seasons.
 
     Args:
         rosters: Frame with ``player_id``, ``team_id``, ``season`` (extra
             columns ignored; one row per player-season-team).
+        max_gap: Seasons a player may be missing between the two teams. ``0``
+            (default) needs consecutive seasons; ``1`` also finds a transfer who
+            sat out a year. The earlier team is always his latest season in the
+            window, never one before it.
 
     Returns:
         ``player_id:Utf8, from_team_id:Utf8, to_team_id:Utf8,
@@ -68,7 +72,9 @@ def transfer_cohort(rosters: pl.DataFrame) -> pl.DataFrame:
     nxt = r.rename({"team_id": "to_team_id", "season": "to_season"})
     return (
         cur.join(nxt, on="player_id", how="inner")
-        .filter((pl.col("to_season") == pl.col("from_season") + 1) & (pl.col("from_team_id") != pl.col("to_team_id")))
+        .filter((pl.col("to_season") - pl.col("from_season")).is_between(1, max_gap + 1))
+        .filter(pl.col("from_season") == pl.col("from_season").max().over("player_id", "to_season"))
+        .filter(pl.col("from_team_id") != pl.col("to_team_id"))
         .select("player_id", "from_team_id", "to_team_id", "from_season", "to_season")
         .sort("player_id", "from_season")
     )
