@@ -134,9 +134,7 @@ _KICK_CALL_RE = re.compile(r"(?i)\bkicks (?:onside )?from\b")
 _END_QUARTER_RE = re.compile(r"(?i)end\s+(?:of\s+)?quarter\s*(\d)")
 _END_OVERTIME_RE = re.compile(r"(?i)end\s+(?:of\s+)?(?:the\s+)?overtime")
 _RECOVERED_RE = re.compile(r"RECOVERED by ([A-Z]{2,4})[- ]")
-_PENALTY_RE = re.compile(
-    r"PENALTY on ([A-Z]{2,4})(?:-[^,]+)?, ([^,]+), (\d+) yards?, (accepted|declined|offsetting)", re.I
-)
+_PENALTY_RE = re.compile(r"PENALTY on ([A-Z]{2,4})(?:-[^,]+)?, ([^,]+), (\d+) yards?, (accepted|declined|offset)", re.I)
 _FG_YARDS_RE = re.compile(r"(?i)\b(\d{1,2})[- ]yard field goal")
 #: ``"12 plays, -7 yards, 5:01"`` -> plays / yards / elapsed. The separator class excludes the
 #: minus sign: a greedy ``\D+`` eats it, and a drive that LOST ground then reported its yardage
@@ -228,7 +226,9 @@ def _fox_odds_override(odds: Any, home_full_name: Optional[str]) -> Optional[Dic
     """
     if not isinstance(odds, Mapping) or not home_full_name:
         return None
-    rows = ((odds.get("sixPack") or {}).get("odds") or {}).get("rows") or []
+    from sportsdataverse._fox_layout import six_pack_odds
+
+    rows = (six_pack_odds(odds) or {}).get("rows") or []
     spread: Optional[float] = None
     total: Optional[float] = None
     home_favourite: Optional[bool] = None
@@ -606,7 +606,7 @@ def _penalty(description: str, side_of: Mapping[str, str], team_ids: Mapping[str
     return {
         "type": {"text": match.group(2).split(" / ")[0].strip()},
         "yards": int(match.group(3)),
-        "status": {"text": match.group(4).title()},
+        "status": {"text": match.group(4).title().replace("Offset", "Offsetting")},
         "team": {"id": team_ids.get(side)} if side else {},
     }
 

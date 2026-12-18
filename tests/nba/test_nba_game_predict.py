@@ -44,7 +44,7 @@ def test_predict_total_league_average_matchup() -> None:
     total = predict_total(
         c.avg_off_rtg, c.avg_off_rtg, c.avg_off_rtg, c.avg_off_rtg, c.avg_pace, c.avg_pace, league_id="00"
     )
-    expected = 2.0 * c.avg_off_rtg * c.avg_pace / 100.0
+    expected = 2.0 * c.avg_off_rtg * c.avg_pace * c.game_length / 100.0
     assert abs(total - expected) < 1e-6
 
 
@@ -90,15 +90,13 @@ def test_nba_predict_games_matches_scalar_functions() -> None:
 
 
 def test_nba_predict_games_dtype_mismatch_raises() -> None:
-    games = pl.DataFrame(
-        {
-            "game_id": ["G1"],
-            "home_team_id": [1],  # Int64, not Utf8 -- deliberate mismatch
-            "away_team_id": ["B"],
-        }
-    )
+    # An integer schedule id is aligned to the text ratings id at the boundary (the package
+    # schedules ship Int32 ids); only a dtype with no safe route still raises.
+    games = pl.DataFrame({"game_id": ["G1"], "home_team_id": [1], "away_team_id": ["B"]})
+    assert nba_predict_games(games, _ratings(), league_id="00")["home_team_id"].dtype == pl.Utf8
+    dated = games.with_columns(pl.lit(None, dtype=pl.Date).alias("home_team_id"))
     with pytest.raises(ValueError, match="dtype mismatch"):
-        nba_predict_games(games, _ratings(), league_id="00")
+        nba_predict_games(dated, _ratings(), league_id="00")
 
 
 def test_nba_predict_games_missing_neutral_site_defaults_false() -> None:

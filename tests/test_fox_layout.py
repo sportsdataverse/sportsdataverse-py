@@ -14,12 +14,14 @@ Every assertion runs against a committed **real capture** (see
 
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 from typing import Any, Dict, List
 
 import polars as pl
 import pytest
+import yaml
 
 import sportsdataverse._fox_layout as fox_layout
 from sportsdataverse._fox_layout import (
@@ -136,6 +138,89 @@ def test_parse_odds_unchanged():
     assert len(rows) == 2, "the six-pack carries exactly one row per team"
     assert all(r["game_id"] == "123" for r in rows)
     assert all(r["team"] for r in rows)
+
+
+@pytest.mark.parametrize(
+    ("fixture", "line_col", "first_team", "first_line"),
+    [
+        ("nba_event_106422_odds.json", "spread", "Boston Celtics", "-8.5"),
+        ("wnba_event_2278_odds.json", "spread", "Connecticut Sun", "+11.5"),
+        ("cbk_event_262052_odds.json", "spread", "Virginia Tech Hokies", "+7.5"),
+        ("wcbk_event_389046_odds.json", "spread", "South Carolina Gamecocks", "+7.5"),
+        ("nhl_event_44398_odds.json", "puck_line", "Boston Bruins", "+1.5"),
+    ],
+)
+def test_parse_odds_section_list_six_pack(fixture, line_col, first_team, first_line):
+    """Basketball and hockey send the six-pack only as a ``sectionList`` module (no ``sixPack`` key)."""
+    raw = _load(fixture)
+    assert "sixPack" not in raw
+    rows = parse_odds(raw, 7)
+    assert [set(r) for r in rows] == [{"game_id", "team", line_col, "to_win", "total"}] * 2
+    assert (rows[0]["team"], rows[0][line_col]) == (first_team, first_line)
+    assert rows[0]["total"].startswith("O ") and rows[1]["total"].startswith("U ")
+    _ids_are_clean(rows, "game_id")
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        {"sectionList": ["not a dict"]},
+        {"sectionList": [{"modules": ["not a dict", None]}]},
+        {"sectionList": [{"modules": [{"type": "six-pack", "model": "not a dict"}]}]},
+        {"sectionList": {"modules": []}},
+        {"sixPack": "not a dict"},
+        ["not", "a", "dict"],
+        {"sixPack": {"odds": ["x"]}},
+        {"sectionList": [{"modules": [{"type": "six-pack", "model": {"odds": ["x"]}}]}]},
+    ],
+    ids=[
+        "section-str",
+        "module-str",
+        "model-str",
+        "sectionlist-dict",
+        "sixpack-str",
+        "list",
+        "odds-list",
+        "module-odds",
+    ],
+)
+def test_six_pack_odds_is_none_on_malformed_shapes(raw):
+    from sportsdataverse.football.fox_common import _fox_odds_override
+
+    assert fox_layout.six_pack_odds(raw) is None
+    assert parse_odds(raw, 1) == []
+    assert _fox_odds_override(raw, "Boston Celtics") is None
+
+
+def test_malformed_six_pack_rows_and_cells_are_skipped():
+    """A real capture with junk put among its rows: the two team rows still parse; a junk cell is null."""
+    from sportsdataverse.football.fox_common import _fox_odds_override
+
+    odds = fox_layout.six_pack_odds(_load("nba_event_106422_odds.json"))
+    good = parse_odds({"sixPack": {"odds": odds}}, 7)
+    assert len(good) == 2
+    junk = {"sixPack": {"odds": {**odds, "rows": ["x", None, *odds["rows"], 5]}}}
+    assert parse_odds(junk, 7) == good
+    assert _fox_odds_override(junk, "Boston Celtics") == _fox_odds_override(
+        {"sixPack": {"odds": odds}}, "Boston Celtics"
+    )
+    cell = {**odds["rows"][0], "values": ["x", *odds["rows"][0]["values"][1:]]}
+    assert parse_odds({"sixPack": {"odds": {**odds, "rows": [cell]}}}, 7) == [{**good[0], "spread": None}]
+    for rows in ("x", 5, None):
+        assert parse_odds({"sixPack": {"odds": {**odds, "rows": rows}}}, 7) == []
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb", "nhl", "nfl", "mlb"])
+def test_a_game_with_no_line_returns_the_documented_columns(monkeypatch, league):
+    """A (0, 0) frame reads like a broken parser; a game with no line has the documented columns and no rows."""
+    path = Path(__file__).parents[1] / "tools/codegen/schemas/autodoc" / league / f"fox_{league}_odds.yaml"
+    documented = [c["name"] for c in yaml.safe_load(path.read_text(encoding="utf-8"))["columns"]]
+    monkeypatch.setattr(fox_layout, "_get", lambda url, **kw: {"sectionList": []})
+    odds = getattr(importlib.import_module(f"sportsdataverse.{league}"), f"fox_{league}_odds")
+    df = odds("1")
+    assert df.height == 0 and dict(df.schema) == {c: pl.Utf8 for c in documented}
+    pdf = odds("1", return_as_pandas=True)
+    assert len(pdf) == 0 and list(pdf.columns) == documented
 
 
 def test_parse_league_leaders_unchanged():

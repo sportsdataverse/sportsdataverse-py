@@ -22,6 +22,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_mlb_team_box](additional/espn.md#espn_mlb_team_box) | Pull one MLB game's team box score from ESPN's `summary` endpoint. |
 | [espn_mlb_teams](additional/espn.md#espn_mlb_teams) | espn_mlb_teams - look up MLB teams from ESPN's Site v2 API. |
 
+## sportsdataverse-data releases
+
+| Function | Summary |
+|---|---|
+| [load_mlb_savant_leaderboard](additional/sportsdataverse-data-releases.md#load_mlb_savant_leaderboard) | Load one Baseball Savant leaderboard from its `mlb_savant_<board>` release, one file per season. |
+
 ## MLB Stats API
 
 | Function | Summary |
@@ -145,10 +151,11 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mlb_umpire_bias](additional/analytics.md#mlb_umpire_bias) | Per-umpire called-strike bias residual (observed minus expected). |
 | [mlb_umpire_called_strike_prob](additional/analytics.md#mlb_umpire_called_strike_prob) | P(called strike) per pitch from the zone logistic. |
 | [pitch_features](additional/analytics.md#pitch_features) | Build the per-pitch feature substrate every pitching model consumes. |
-| [pitcher_appearance_trends](additional/analytics.md#pitcher_appearance_trends) | Leakage-safe per-appearance trailing velocity/workload trends. |
-| [predict_sb_success](additional/analytics.md#predict_sb_success) | As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`. |
-| [sb_attempts_from_pitches](additional/analytics.md#sb_attempts_from_pitches) | Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows. |
-| [sb_success_surface](additional/analytics.md#sb_success_surface) | Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`. |
+| [pitcher_appearance_trends](additional/analytics-2.md#pitcher_appearance_trends) | Leakage-safe per-appearance trailing velocity/workload trends. |
+| [predict_sb_success](additional/analytics-2.md#predict_sb_success) | As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`. |
+| [sb_attempts_from_pitches](additional/analytics-2.md#sb_attempts_from_pitches) | Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows. |
+| [sb_attempts_from_statsapi](additional/analytics-2.md#sb_attempts_from_statsapi) | Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds. |
+| [sb_success_surface](additional/analytics-2.md#sb_success_surface) | Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`. |
 | [siera_like](additional/analytics-2.md#siera_like) | SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**). |
 | [tto_penalty_table](additional/analytics-2.md#tto_penalty_table) | Observed mean run value by times-through-order, with the penalty vs TTO=1. |
 | [x_era](additional/analytics-2.md#x_era) | Parametric xERA from Statcast expected wOBA allowed. |

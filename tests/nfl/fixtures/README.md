@@ -8,6 +8,7 @@
   - [Fourth-down and offline-model fixtures (task 1.5)](#fourth-down-and-offline-model-fixtures-task-15)
     - [Booster replay (`nfl4th_booster_replay.parquet`)](#booster-replay-nfl4th_booster_replayparquet)
     - [Overtime fourth downs (`overtime_fourth_downs.parquet`)](#overtime-fourth-downs-overtime_fourth_downsparquet)
+    - [Overtime tries (`overtime_tries.parquet`, `overtime_tries/`)](#overtime-tries-overtime_triesparquet-overtime_tries)
   - [ESPN Total QBR slice (`espn_qbr_2023_slice.parquet`, task 2.7)](#espn-total-qbr-slice-espn_qbr_2023_sliceparquet-task-27)
   - [Other files](#other-files)
   - [Overtime rule sets (C-M6)](#overtime-rule-sets-c-m6)
@@ -20,6 +21,9 @@
   - [Lateral credit names (`lateral_names/`)](#lateral-credit-names-lateral_names)
   - [Participant slots (`participant_slots/`)](#participant-slots-participant_slots)
   - [Non-play rows with a stale `posteam` (`nfl_model_pbp/`)](#non-play-rows-with-a-stale-posteam-nfl_model_pbp)
+  - [Schedules for `nfl_predict_games` (`market_schedules/`)](#schedules-for-nfl_predict_games-market_schedules)
+  - [`old_penalty_wording.json`](#old_penalty_wordingjson)
+  - [`same_series_after_holding.json`](#same_series_after_holdingjson)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -289,6 +293,22 @@ String and `play_id` a Float64, as in nflverse.
   tag `pbp`, read through `load_nfl_pbp`) with `uv run python tests/nfl/fixtures/record_overtime_fourth_downs.py`
   (a capture, not a regenerator: a rerun after nflverse republishes may pick up changed values).
 
+### Overtime tries (`overtime_tries.parquet`, `overtime_tries/`)
+
+Read by `tests/nfl/test_nfl_fourth_down.py` (the overtime try tests): every overtime row (`qtr > 4`) of the 4
+games of 2019-2025 with an overtime try, 98 rows, 7 tries (2025_09_JAX_LV, 2025_12_NYG_DET, 2025_13_DEN_WAS,
+2025_16_LA_SEA). A try follows an overtime touchdown only when the touchdown does not end the game, under the
+both-possess rule: the postseason from 2022 (no postseason overtime touchdown has had a try yet) and the regular
+season from 2025. `vegas_wp` on a try row is nflverse's own, from nflfastR's overtime model (#644); the tests
+reproduce it on all 7 tries to 1e-9.
+
+- **Recorded** 2026-12-15 from the nflverse `play_by_play_{season}` releases (read through `load_nfl_pbp`) with
+  `uv run python tests/nfl/fixtures/record_overtime_tries.py` (a capture, not a regenerator).
+- `overtime_tries/summary_401772931.json.gz`: ESPN's game summary of 2025_13_DEN_WAS (both teams scored an
+  overtime touchdown), fetched 2026-12-15 from `site.api.espn.com/.../nfl/summary?event=401772931` without the
+  news, article, video, broadcast, standings and injury keys. It sits in a subfolder so the whole-game oracle
+  suite (`tests/nfl/_whole_game.py`, which globs `summary_*`) does not pick it up.
+
 ## ESPN Total QBR slice (`espn_qbr_2023_slice.parquet`, task 2.7)
 
 The oracle for the NFL QBR feature order (`tests/nfl/test_qbr_oracle.py`, gap-C-083): 573 rows x 11
@@ -493,3 +513,19 @@ as `released_home_wp`, `released_vegas_home_wp`, `released_wpa`, `released_home_
 and nflverse's `home_wp`, `vegas_home_wp`, `wpa` for the same plays as `nflverse_*` (from
 `nflverse/nflverse-data` `pbp/play_by_play_2026.parquet`, asset updated 2026-12-01T05:30:59Z; whole-number Float64
 `play_id` cast to Int64 before a left join on `game_id`, `play_id`).
+
+## Schedules for `nfl_predict_games` (`market_schedules/`)
+
+Recorded by `record_market_schedules.py`. `nflverse_schedule_2024.parquet` is week 1 of `load_nfl_schedule([2024])`;
+`espn_schedule_2024.parquet` is the same week of `espn_nfl_schedule` plus the Pro Bowl (an unrated pairing), with ESPN's
+Int64 ids and its `LAR` / `WSH`; `ratings_2024.parquet` is the `nfl_ratings(2024)` columns the predictor reads.
+
+## `old_penalty_wording.json`
+
+Six real 2002–2004 fouls in ESPN's old wording ("5 yard penalty on Carolina.") and a 2021 defensive hold, each
+with the rows from the play before it to the next snap, from games parsed at sdv-py abd28b43.
+
+## `same_series_after_holding.json`
+
+Play 4011280842578 (2019, "for 14 yards ... Offensive Holding") on 1st and 10 and the next two plays, from the game parsed at
+sdv-py abd28b43.

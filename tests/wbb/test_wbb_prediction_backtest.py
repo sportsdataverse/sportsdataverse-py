@@ -76,7 +76,7 @@ def wbb_weekly_backtest(wbb_corpus) -> pl.DataFrame:
         ratings = (
             adjust_efficiency(eff, league="womens")
             .join(adjust_tempo(eff, league="womens"), on=["season", "team_id"])
-            .select("team_id", "adj_o", "adj_d", "adj_em", "adj_tempo")
+            .select("team_id", "adj_o", "adj_d", "adj_em", "adj_tempo", "games")
         )
         preds = mbb_predict_games(
             week.select("game_id", "home_team_id", "away_team_id", "neutral_site"), ratings, league="womens"

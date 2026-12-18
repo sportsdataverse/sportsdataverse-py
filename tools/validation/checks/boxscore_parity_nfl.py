@@ -15,8 +15,9 @@ references that do not come from the same plays:
 
 Displayed definitions (GoP column -> ESPN field -> nflverse column):
 
-  * ``first_downs``: ``first_downs_created + penalty_first_downs_created`` ->
-    ``firstDowns`` (nflverse has no penalty first downs: ESPN only)
+  * ``first_downs``: ``first_downs`` -> ``firstDowns`` (nflverse has no penalty
+    first downs: ESPN only).
+    A missing column counts as no matches and remains subject to the same floors.
   * ``total_yards``: ``off_yards`` -> ``totalYards`` ->
     ``passing_yards + rushing_yards - |sack_yards_lost|``
   * ``completions`` / ``pass_attempts``: ``Comp`` / ``Att`` summed over the
@@ -64,7 +65,7 @@ from pathlib import Path
 
 import polars as pl
 
-from tools.validation.checks._refresh_guard import lower_is_worse, write_guarded
+from tools.validation.checks._parity_floors import grade, refresh
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 DATASET = "nfl_espn_adv_team"
@@ -169,7 +170,7 @@ def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
         "season",
         c("game_id").cast(pl.Int64),
         team_id=c("pos_team_id").cast(pl.Int64),
-        first_downs=c("first_downs_created") + c("penalty_first_downs_created").fill_null(0),
+        first_downs=c("first_downs") if "first_downs" in adv_team.columns else pl.lit(None, pl.Int64),
         total_yards=c("off_yards"),
         pass_yards=c("pass_yards"),
         rushes=c("rushes"),
@@ -248,8 +249,8 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
 
     Returns:
         ``reference``, ``stat``, ``season``, ``n`` (joined team-games with the
-        reference value present), ``exact_pct`` (null when ``n`` is 0) and
-        ``joined_pct``; every season GoP has gets a row per stat.
+        reference value present), ``exact_pct`` (null when ``n`` is 0),
+        ``joined_n`` (GoP team-games) and ``joined_pct``; every season GoP has gets a row per stat.
     """
     # A re-scraped game can repeat in a release; one row per key (the last file
     # read, files sorted) keeps the left join from duplicating GoP rows. The
@@ -281,7 +282,7 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
         )
     rows = []
     for ref, (frame, joined, idx) in refs.items():
-        per_season = frame.group_by("season").agg(team_games=pl.len(), joined_pct=100.0 * joined.sum() / pl.len())
+        per_season = frame.group_by("season").agg(joined_n=pl.len(), joined_pct=100.0 * joined.sum() / pl.len())
         for stat, pair in STATS.items():
             theirs = pair[idx]
             if theirs is None or stat not in frame.columns or theirs not in frame.columns:
@@ -301,7 +302,7 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
             )
     if not rows:
         return pl.DataFrame()
-    return pl.concat(rows).select("reference", "stat", "season", "n", "exact_pct", "joined_pct")
+    return pl.concat(rows).select("reference", "stat", "season", "n", "exact_pct", "joined_n", "joined_pct")
 
 
 def _measure_frame(frame: pl.DataFrame) -> pl.DataFrame:
@@ -318,8 +319,6 @@ _REQUIRED = (
     "season_type",
     "game_id",
     "pos_team_id",
-    "first_downs_created",
-    "penalty_first_downs_created",
     "off_yards",
     "pass_yards",
     "rushes",
@@ -327,7 +326,6 @@ _REQUIRED = (
     "penalties",
     "penalty_yards",
 )
-_METRICS = {"exact": "exact_pct", "joined": "joined_pct"}
 
 
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
@@ -339,7 +337,11 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     opens its drift issue on this check's WARNs), and a
     floor whose grade could not be measured for a season present in ``frame``
     (say ``adv_passing`` is absent) is a WARN, not a silent pass; so is a floor
-    season after the frame's first season that has no rows at all.
+    season after the frame's first season that has no rows at all, and a season
+    in ``frame`` that has no floors yet (measure it with ``--refresh``). Every
+    graded (reference, stat, metric) also gets one INFO finding, its platform
+    gate: the season nearest failing, its rate, floor and tolerance
+    (:func:`~tools.validation.checks._parity_floors.grade`).
 
     Args:
         dataset: Registered dataset name; only ``nfl_espn_adv_team`` is graded.
@@ -349,7 +351,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
 
     Returns:
         One WARN per (reference, stat, season, metric) below floor minus
-        tolerance or not measured; one WARN when the check was skipped.
+        tolerance or not measured, per floor season missing from ``frame`` and
+        per ``frame`` season without floors; one INFO gate per (reference,
+        stat, metric); one WARN alone when the check was skipped.
 
     Example:
         Run over the registered dataset::
@@ -383,55 +387,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         ]
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
-    got = {(r["reference"], r["stat"], str(r["season"])): r for r in measured.to_dicts()}
-    findings: list[Finding] = []
-    # A floor season inside the frame's span but absent from it (its adv_team
-    # file vanished) would otherwise go ungraded without a word.
-    floored = {s for m in _METRICS for st in floors.get(m, {}).values() for by in st.values() for s in by}
-    first = min(int(s) for s in seasons)
-    for season in sorted(s for s in floored - seasons if int(s) >= first):
-        findings.append(
-            finding(
-                Severity.WARN,
-                f"GoP box parity not graded in {season}: the season has floors but no adv_team rows",
-                locator={"season": int(season)},
-                needs_judgment=True,
-            )
-        )
-    for metric, col in _METRICS.items():
-        for ref, stats in sorted(floors.get(metric, {}).items()):
-            for stat, by_season in sorted(stats.items()):
-                for season, floor in sorted(by_season.items()):
-                    if season not in seasons:
-                        continue
-                    locator = {"reference": ref, "stat": stat, "season": int(season), "metric": metric}
-                    row = got.get((ref, stat, season))
-                    value = None if row is None else row[col]
-                    if value is None:
-                        findings.append(
-                            finding(
-                                Severity.WARN,
-                                f"{stat!r} GoP box parity vs {ref} ({metric}) not measured in {season}: "
-                                f"floor {floor:.1f}% (a source table or the join is missing)",
-                                locator=locator,
-                                expected=round(floor, 2),
-                                needs_judgment=True,
-                            )
-                        )
-                    elif value < floor - tol:
-                        findings.append(
-                            finding(
-                                Severity.WARN,
-                                f"{stat!r} GoP box parity vs {ref} ({metric}) regressed in {season}: "
-                                f"{value:.1f}% vs floor {floor:.1f}% (tolerance {tol}pp, n={row['n']:,})",
-                                locator=locator,
-                                expected=round(floor, 2),
-                                actual=round(value, 2),
-                                metric=round(value - floor, 2),
-                                needs_judgment=True,
-                            )
-                        )
-    return findings
+    return grade("boxscore_parity_nfl", dataset, ctx.domain, seasons, floors, measured, tol)
 
 
 def _extract(first: int, last: int) -> int:
@@ -461,31 +417,7 @@ def _refresh(*, accept_worse: bool | tuple[str, ...] = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(DATASET)
-    measured = _measure_frame(frame)
-    if measured.is_empty():
-        print("nothing measured: is the ESPN team box under the data root?")
-        return 2
-    payload: dict[str, object] = {"dataset": DATASET, "tolerance_pp": DEFAULT_TOLERANCE_PP}
-    unfireable = []
-    for metric, col in _METRICS.items():
-        floors: dict[str, dict[str, dict[str, float]]] = {}
-        for row in measured.to_dicts():
-            if row[col] is None:
-                continue
-            # A floor inside the tolerance band can never fire: leave it out and
-            # say so, rather than commit a near-zero rate as the passing level.
-            if row[col] < DEFAULT_TOLERANCE_PP:
-                unfireable.append(f"{metric}/{row['reference']}/{row['stat']}/{row['season']}: {row[col]:.2f}")
-                continue
-            floors.setdefault(row["reference"], {}).setdefault(row["stat"], {})[str(row["season"])] = round(row[col], 2)
-        payload[metric] = floors
-    if unfireable:
-        print(f"{len(unfireable)} rate(s) below the tolerance, not written as floors (each is a finding):")
-        print("\n".join(f"  {u}" for u in unfireable))
-    if rc := write_guarded(floor_path(), payload, lower_is_worse, accept_worse=accept_worse):
-        return rc
-    print(f"wrote {floor_path()}: {measured.height} (reference, stat, season) rows")
-    return 0
+    return refresh(DATASET, _measure_frame(frame), floor_path(), DEFAULT_TOLERANCE_PP, accept_worse=accept_worse)
 
 
 def main(argv: list[str] | None = None) -> int:

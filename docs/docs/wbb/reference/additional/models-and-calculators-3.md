@@ -1,10 +1,85 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: wbb_season–win_prob"
-sidebar_label: "Models and calculators: wbb_season–win_prob"
-sidebar_position: 11
-description: "Women's college basketball — additional Python functions — Models and calculators: wbb_season–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+title: "Women's college basketball — additional Python functions — Models and calculators: wbb_in–win_prob"
+sidebar_label: "Models and calculators: wbb_in–win_prob"
+sidebar_position: 12
+description: "Women's college basketball — additional Python functions — Models and calculators: wbb_in–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: wbb_season–win_prob
+# Women's college basketball — additional Python functions — Models and calculators: wbb_in–win_prob
+
+### wbb_in_game_win_prob {#wbb_in_game_win_prob}
+
+`wbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`).
+
+Delegates to `sportsdataverse.mbb.mbb_game_predict.mbb_in_game_win_prob` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | One game's plays in the `load_wbb_pbp` schema. |
+| `pregame_home_prob` | `float` |  | Pregame home win probability. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per play: the five feature columns plus `home_win_prob` -- see the mbb core for the full contract.
+
+| col_name | type | description |
+|---|---|---|
+| `score_diff` | Float64 | Home score minus away score at the play, in points; positive when the home team leads. |
+| `sec_left` | Float64 | Seconds of regulation game time remaining at the start of the play, clipped at 0, so overtime plays count as 0 seconds left. |
+| `sqrt_sec_left` | Float64 |  |
+| `pregame_logit` | Float64 | Logit of the pregame home win probability passed in, clipped to [1e-6, 1 - 1e-6], repeated as a constant on every row of the game. |
+| `home_has_ball` | Int64 | Int8 flag that is 1 when the play's event team is the home team and 0 otherwise, including dead-ball or unknown-team plays; the college model reads home_possession instead. |
+| `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
+| `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
+| `home_win_prob` | Float64 | Raw model probability, from 0 to 1, that the home team wins as of this play, scored from the bundled women's in-game model; the actual game result is never applied, so a finished game's last play is not forced to 0 or 1. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_in_game_win_prob
+wp = wbb_in_game_win_prob(pbp, 0.62)
+```
+
+### wbb_predict_games {#wbb_predict_games}
+
+`wbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Women's vectorized pregame predictions over a schedule.
+
+Delegates to `sportsdataverse.mbb.mbb_game_predict.mbb_predict_games` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | One row per game (`game_id, home_team_id, away_team_id` and optionally `neutral_site`). |
+| `ratings` | `DataFrame` |  | One row per team (the `wbb_team_ratings` output). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total` -- see the mbb core for the full contract.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `home_team_id` | String | Unique identifier for the home team. |
+| `away_team_id` | String | Unique identifier for the away team. |
+| `exp_margin` | Float64 | Predicted home margin in points: the home-minus-away adj_em gap times the league's fitted scale, plus the home edge unless the game is at a neutral site. |
+| `home_win_prob` | Float64 | Predicted chance the home team wins: the normal CDF of exp_margin over the league's margin standard deviation. |
+| `exp_total` | Float64 | Predicted combined points: each side's adj_o averaged with the opponent's defense, times the expected possessions (adj_tempo of the two teams multiplied, over the season's average as of the ratings, times the average game length). |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_predict_games, wbb_team_ratings
+preds = wbb_predict_games(games, wbb_team_ratings(2024))
+```
 
 ### wbb_season_projections {#wbb_season_projections}
 
@@ -106,7 +181,7 @@ Delegates to `sportsdataverse.mbb.mbb_season_sim.mbb_season_sim` with `league="w
 
 One row per team: `season, team_id, exp_wins, playoff_prob, conf_title_prob` -- see the mbb core for the full contract.
 
-No returns table is published for this function: no capture: it raises KeyError on a real schedule (the schedule's team ids are integers, the ratings' are strings).
+No returns table is published for this function: no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first.
 
 **Example**
 
@@ -142,12 +217,12 @@ One row per (season, team_id) -- see the mbb core for the schema.
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
 | `adj_em` | Float64 | Adj em. |
-| `adj_tempo` | Float64 |  |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo (AdjTempo) for the team-season, in estimated possessions per 40 minutes (overtime scaled out) and adjusted for the pace of its opponents. |
 | `raw_o` | Float64 | Raw o. |
 | `raw_d` | Float64 | Raw d. |
 | `games` | Int64 | Games played. |
 | `rank` | Int64 | Rank. |
-| `adj_em_z` | Float64 |  |
+| `adj_em_z` | Float64 | Z-score of adj_em within the season: the team's adjusted efficiency margin minus the season mean, divided by the season's standard deviation of adj_em. |
 | `adj_o_blend` | Float64 | Adjusted offensive efficiency with the season sim's preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season's regressed rating as if it had played prior_games extra games at it. |
 | `adj_d_blend` | Float64 | Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better). |
 | `adj_em_blend` | Float64 | adj_o_blend - adj_d_blend: the adjusted efficiency margin with the preseason prior, the rating the pregame projection uses. A team with g games is rated about g / (g + prior_games) on this season. |

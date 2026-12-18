@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Analytics: add_ctg–make_prob"
-sidebar_label: "Analytics: add_ctg–make_prob"
+title: "NBA — additional Python functions — Analytics: add_ctg–flag_heave"
+sidebar_label: "Analytics: add_ctg–flag_heave"
 sidebar_position: 18
-description: "NBA — additional Python functions — Analytics: add_ctg–make_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: add_ctg–flag_heave — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: add_ctg–make_prob
+# NBA — additional Python functions — Analytics: add_ctg–flag_heave
 
 ### add_ctg_shot_zones {#add_ctg_shot_zones}
 
@@ -73,7 +73,7 @@ The input frame with a `ctg_shot_zone` Utf8 column appended (null on non-field-g
 | `is_jump_ball` | Boolean |  |
 | `is_timeout` | Boolean |  |
 | `is_period` | Boolean |  |
-| `ctg_shot_zone` | String |  |
+| `ctg_shot_zone` | String | CTG shot-location zone of a field-goal attempt: at_rim (under 4 ft), short_mid (4 to under 14 ft), long_mid (14 ft or more inside the arc), corner_3 (a three with \|x_legacy\| >= 220 and y_legacy <= 87.5) or arc_3 (any other three). Distance is computed exactly from x_legacy/y_legacy, falling back to the rounded shot_distance, and the value is null on non-field-goal rows. |
 | `order_repair` | String | The event-order repair that moved this row, when one did: sub_before_last_ft, putback_reb_before_make, reb_after_its_miss, replay_at_typed_position, period_row_at_typed_position, ft_in_typed_order, ft_in_trip_order or own_sub_after_own_events; null on a row left in its period, clock and action_id order. |
 | `is_steal` | Boolean | True on a v3 steal row (an empty `action_type`, `X STEAL (n STL)`); the turnover just before it is is_live_ball_turnover. False otherwise. |
 | `is_block` | Boolean | True on a v3 block row (an empty `action_type`, `X BLOCK (n BLK)`); the miss just before it is is_blocked. False otherwise. |
@@ -164,18 +164,18 @@ The possession frame (`POSSESSIONS_SCHEMA`) plus every column in `PLAY_CONTEXT_P
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `possession_number` | Int64 | Possession number. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 |  |
-| `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 |  |
+| `defense_team_id` | Int64 | Team id of the side defending during the possession, the opponent of offense_team_id. |
+| `start_order_index` | Int64 | order_index of the enhanced play-by-play row where the possession begins. It is used to look up the running score margin at the possession's start. |
+| `end_order_index` | Int64 | order_index of the enhanced play-by-play row that ends the possession: a made field goal, turnover, defensive rebound, made last free throw of a trip, or end of period. |
+| `start_seconds_remaining` | Float64 | Seconds left on the period clock when the possession begins. The heave and garbage-time flags are computed from this value. |
 | `end_seconds_remaining` | Float64 |  |
 | `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
-| `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
+| `is_second_chance` | Boolean | True when an offensive rebound extended the possession, giving the offense a second chance. |
+| `number_in_period` | Int64 | Possession counter that restarts at 1 at the start of each period; it matches pbpstats' number, while possession_number runs flat across the game. |
+| `possession_start_type` | String | Coarse pbpstats start type: one of "OffDeadball", "OffTimeout", "OffMadeShot", "OffMissedShot" or "OffLiveBallTurnover". Every period's first possession is "OffDeadball". |
+| `count_as_possession` | Boolean | False only for a possession that starts with 2 or fewer seconds left in the period and has no made free throw or field goal before the period ends; true otherwise. |
+| `fg2a` | Int64 | Two-point field-goal attempts by the offense team during the possession. |
+| `fg2m` | Int64 | Two-point field goals made by the offense team during the possession. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
 | `fta` | Int64 | Free throw attempts. |
@@ -183,17 +183,17 @@ The possession frame (`POSSESSIONS_SCHEMA`) plus every column in `PLAY_CONTEXT_P
 | `oreb` | Int64 | Offensive rebounds. |
 | `dreb` | Int64 | Defensive rebounds. |
 | `tov` | Int64 | Turnovers. |
-| `possession_start_type_detail` | String |  |
-| `possession_start_type_ctg` | String |  |
+| `possession_start_type_detail` | String | Zone-split pbpstats start type, e.g. "OffAtRimMake", "OffCorner3Miss", "OffFTMake", "OffLiveBallTurnover", "OffTimeout" or "OffDeadball". A team rebound counts as a dead-ball start, and a timeout outranks a made basket. |
+| `possession_start_type_ctg` | String | Coarse Cleaning the Glass start bucket: "off_made", "off_live_rebound", "off_steal", "off_deadball" or "off_timeout". |
 | `seconds_to_first_play` | Float64 |  |
 | `is_transition_ctg` | Boolean | Cleaning the Glass-style transition (renamed from is_transition), true when the possession's initial play (first shot, free-throw trip or turnover) lands within transition_seconds (default 6) of its start, under the chosen variant; never on a period's first possession or after a timeout. Not the possessions table's is_transition (add_possession_flags), which uses an 8-second first-shot window. |
 | `is_transition` | Boolean | Deprecated copy of is_transition_ctg under its old name; read is_transition_ctg (removed in 0.4.0). Not the possessions table's is_transition (add_possession_flags). |
 | `transition_source` | String |  |
 | `possession_context` | String |  |
-| `is_heave_possession` | Boolean |  |
+| `is_heave_possession` | Boolean | Cleaning the Glass projected-heave flag: true when the possession starts with 4 or fewer seconds left in one of the first three quarters. Fourth-quarter and overtime possessions are exempt. This is a flag only; no rows are dropped. |
 | `is_garbage_time_ctg` | Boolean | Cleaning the Glass garbage time (renamed from is_garbage_time), true in the 4th quarter with a margin at the possession's start of 25+ in minutes 12-9, 20+ in 9-6 or 10+ after, and, when starters_on_court is given, two or fewer starters on the floor (garbage_time_basis says which). Not the possessions table's is_garbage_time (add_possession_flags, bigballR's rule). |
 | `is_garbage_time` | Boolean | Deprecated copy of is_garbage_time_ctg under its old name; read is_garbage_time_ctg (removed in 0.4.0). Not the possessions table's is_garbage_time (add_possession_flags). |
-| `garbage_time_basis` | String |  |
+| `garbage_time_basis` | String | Rule used for the garbage-time flag: "margin_and_starters" when the starters-on-floor clause was applied, or "margin_only" when only the score-margin bands were used. The margin-only flag is a superset of CTG's definition and can flag more possessions than CTG does. |
 
 **Example**
 
@@ -449,18 +449,18 @@ possession is `OffTimeout`, not `OffMadeShot`).
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `possession_number` | Int64 | Possession number. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 |  |
-| `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 |  |
-| `end_seconds_remaining` | Float64 |  |
+| `defense_team_id` | Int64 | Team id of the side defending during the possession, the opponent of offense_team_id. |
+| `start_order_index` | Int64 | Play-by-play order_index of the first event in the possession, in the enhanced play-by-play's sort order. |
+| `end_order_index` | Int64 | Play-by-play order_index of the event that ends the possession (made field goal, turnover, defensive rebound, made last free throw of a trip, or end of period). |
+| `start_seconds_remaining` | Float64 | Game-clock seconds left in the period when the possession begins. |
+| `end_seconds_remaining` | Float64 | Game-clock seconds left in the period when the possession ends. |
 | `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
-| `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
+| `is_second_chance` | Boolean | True when an offensive rebound extended the possession, giving the offense a second chance. |
+| `number_in_period` | Int64 | Possession sequence number within the period, i.e. possession_number reset to 1 at the start of each period (pbpstats' number). |
+| `possession_start_type` | String | Coarse start-type label for how the possession began: one of "OffDeadball", "OffTimeout", "OffMadeShot", "OffMissedShot" or "OffLiveBallTurnover"; every period's first possession is "OffDeadball". |
+| `count_as_possession` | Boolean | False only for a possession starting with 2 seconds or less left in the period with no made free throw or field goal before the period ends; True otherwise. |
+| `fg2a` | Int64 | Two-point field goal attempts by the offense team during the possession. |
+| `fg2m` | Int64 | Two-point field goals made by the offense team during the possession. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
 | `fta` | Int64 | Free throw attempts. |
@@ -468,8 +468,8 @@ possession is `OffTimeout`, not `OffMadeShot`).
 | `oreb` | Int64 | Offensive rebounds. |
 | `dreb` | Int64 | Defensive rebounds. |
 | `tov` | Int64 | Turnovers. |
-| `possession_start_type_detail` | String |  |
-| `possession_start_type_ctg` | String |  |
+| `possession_start_type_detail` | String | Fine pbpstats start type that splits made and missed starts by the previous shot's zone and outcome, e.g. "OffArc3Miss", "OffAtRimBlock", "OffFTMake", "OffLiveBallTurnover", "OffTimeout" or "OffDeadball". |
+| `possession_start_type_ctg` | String | Coarse start-type bucket used by Cleaning the Glass: one of "off_made", "off_live_rebound", "off_steal", "off_deadball" or "off_timeout". |
 
 **Example**
 
@@ -523,15 +523,15 @@ variant.
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `possession_number` | Int64 | Possession number. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 |  |
-| `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 |  |
-| `end_seconds_remaining` | Float64 |  |
+| `defense_team_id` | Int64 | Team id of the defending side on the possession, the opponent of offense_team_id. |
+| `start_order_index` | Int64 | Play-by-play order_index of the possession's first row; together with end_order_index it bounds the window of events that belong to the possession. |
+| `end_order_index` | Int64 | Play-by-play order_index of the possession's last row, the event that ended it; used to locate the boundary event that starts the next possession. |
+| `start_seconds_remaining` | Float64 | Seconds left on the period clock at the possession's first play-by-play row. This can be later than the moment the ball changed hands, for example when that first row is the shot itself. |
+| `end_seconds_remaining` | Float64 | Seconds left on the period clock at the event that ended the possession, which is the moment the ball changed hands for the next possession. |
 | `points` | Int64 | Points scored. |
 | `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
+| `number_in_period` | Int64 | Ordinal of the possession within its period. A value of 1 marks the period's opening possession, which is always a dead-ball start and never transition. |
+| `possession_start_type` | String | Coarse start type assigned by the possession engine, from a five-value vocabulary that includes "OffMadeShot", "OffMissedShot", live-ball turnover, timeout and dead-ball starts. |
 | `count_as_possession` | Boolean |  |
 | `fg2a` | Int64 |  |
 | `fg2m` | Int64 |  |
@@ -542,13 +542,13 @@ variant.
 | `oreb` | Int64 | Offensive rebounds. |
 | `dreb` | Int64 | Defensive rebounds. |
 | `tov` | Int64 | Turnovers. |
-| `possession_start_type_detail` | String |  |
-| `possession_start_type_ctg` | String |  |
-| `seconds_to_first_play` | Float64 |  |
+| `possession_start_type_detail` | String | pbpstats-style detailed start type, split by the shot zone of the preceding event, e.g. "OffCorner3Miss", "OffAtRimBlock", "OffFTMake", "OffLiveBallTurnover", "OffTimeout" or "OffDeadball". |
+| `possession_start_type_ctg` | String | Coarse start bucket in the style of Cleaning the Glass: "off_made", "off_live_rebound", "off_steal", "off_deadball" or "off_timeout". |
+| `seconds_to_first_play` | Float64 | Seconds from the change of possession to the possession's first shot attempt, trip to the line or turnover. The change of possession is the clock of the event that ended the previous possession, or the possession's own first row for a period opener. Null when the possession had no such play. |
 | `is_transition_ctg` | Boolean | Cleaning the Glass-style transition (renamed from is_transition), true when the possession's initial play (first shot, free-throw trip or turnover) lands within transition_seconds (default 6) of its start, under the chosen variant; never on a period's first possession or after a timeout. Not the possessions table's is_transition (add_possession_flags), which uses an 8-second first-shot window. |
 | `is_transition` | Boolean | Deprecated copy of is_transition_ctg under its old name; read is_transition_ctg (removed in 0.4.0). Not the possessions table's is_transition (add_possession_flags). |
-| `transition_source` | String |  |
-| `possession_context` | String |  |
+| `transition_source` | String | Start bucket of a transition possession: "steal", "live_rebound", "made" or "deadball". Null when the possession was not transition. |
+| `possession_context` | String | Possession classification: "transition" when flagged as transition, "halfcourt" when it had a timed initial play but was not transition, and "misc" when it had no initial play. |
 
 **Raises**
 
@@ -592,8 +592,9 @@ null for a game whose home side the score cannot tell. Set on every possession.
 **two_for_one** (Utf8, null outside the window): with `rules="sdv"` the window is
 `window[0] < change_clock <= window[1]`; `"went"` when `first_shot_clock >= go_floor`,
 `"held"` when not went and the possession ends with 24 or fewer seconds left (the
-opponent can hold for the last shot), `"other"` otherwise (an early turnover or foul
-trip, or an end between 24 and `go_floor`). `rules="strict_window"` is a narrower,
+opponent can hold for the last shot), `"other"` otherwise: an end between 24 and
+`go_floor`, or an early turnover or foul trip, which does not show whether the team was
+going (`tools/models/nba_two_for_one_early_ends.py`). `rules="strict_window"` is a narrower,
 fixed-rule variant for comparison with tables built that way: the change clock rounded
 half-to-even (as numpy does) in 34-40 s, `"went"` for a first shot within 7 s, `"held"`
 for a later first shot and a rounded end clock of 24 or less, and in the 4th quarter only
@@ -616,7 +617,7 @@ in the period; **sequence_net** (Int64), the difference. All four are null outsi
 | `window` | `tuple[float, float]` | `(33.0, 46.0)` | `(lo, hi]` on the change clock for `rules="sdv"`. Default `TWO_FOR_ONE_WINDOW`. |
 | `go_floor` | `float` | `27.0` | The first-shot clock at or above which a possession went 2-for-1, for `rules="sdv"`. Default `TWO_FOR_ONE_GO_FLOOR`. |
 | `rules` | `str` | `'sdv'` | `"sdv"` (default, the calibrated window and floor) or `"strict_window"` (the fixed 34-40 s, 7-second variant above). |
-| `shot_clock` | `float` | `24.0` | Must be 24.0: the window and floor are calibrated for that shot clock only. |
+| `shot_clock` | `float` | `24.0` | Must be 24.0: the window and floor are calibrated for that shot clock only. College (30 seconds) raises: the rule that set the NBA window gives none there. |
 
 **Returns**
 
@@ -768,17 +769,17 @@ Polars DataFrame with schema `PLAY_CONTEXT_SHOTS_SCHEMA` — one row per field-g
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `possession_number` | Int64 | Possession number. |
-| `order_index` | Int64 |  |
+| `order_index` | Int64 | Sequence position of the shot's event within the enhanced play-by-play, used to place the shot inside its possession's start and end order-index window. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `team_id` | Int64 | Unique team identifier. |
 | `person_id` | Int64 | Unique player identifier (V3 endpoints). |
 | `shot_value` | Int64 | Point value of the shot (2 or 3). |
-| `shot_made` | Boolean |  |
-| `ctg_shot_zone` | String |  |
-| `is_assisted` | Boolean |  |
-| `is_putback` | Boolean |  |
-| `is_second_chance_shot` | Boolean |  |
-| `shot_context` | String |  |
+| `shot_made` | Boolean | True when the field-goal attempt was made and false when it was missed. |
+| `ctg_shot_zone` | String | Cleaning the Glass shot-location zone: "at_rim" (under 4 ft), "short_mid" (4 to under 14 ft), "long_mid" (14 ft or more, inside the arc), "corner_3" or "arc_3" (any non-corner three). |
+| `is_assisted` | Boolean | True when the shot was made and its play description credits an assist (contains "AST"); always false for misses. |
+| `is_putback` | Boolean | True for an unassisted 2-point attempt whose previous substantive event is the same player's rebound within the putback window (2 seconds by default); a three is never a putback. |
+| `is_second_chance_shot` | Boolean | True when the shooting team has a rebound earlier in the same possession, so the attempt follows an offensive rebound. |
+| `shot_context` | String | Play context of the attempt: "transition", "putback" or "halfcourt". Transition takes precedence, so a putback inside a transition possession is labeled "transition". |
 
 **Example**
 
@@ -818,8 +819,8 @@ Polars DataFrame with schema `POSSESSION_SHOOTING_SCHEMA`. One row per `(possess
 | `possession_number` | Int64 | Possession number. |
 | `player_id` | Int64 | Unique player identifier. |
 | `team_id` | Int64 | Unique team identifier. |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
+| `fg2a` | Int64 | Two-point field goal attempts by this shooter within the possession; summed across shooters, it equals the possession's team-level two-point attempt count. |
+| `fg2m` | Int64 | Two-point field goals made by this shooter within the possession; summed across shooters, it equals the possession's team-level two-point makes. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
 | `fta` | Int64 | Free throw attempts. |
@@ -922,9 +923,9 @@ CTG-exact.
 | `possession_number` | Int64 | Possession number. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
 | `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 |  |
+| `start_order_index` | Int64 | Play-by-play order_index of the event that opens the possession; the running score at this event sets the margin used for the garbage-time test. |
 | `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 |  |
+| `start_seconds_remaining` | Float64 | Game-clock seconds left in the period when the possession begins; the garbage-time minute bands are checked against this value. |
 | `end_seconds_remaining` | Float64 |  |
 | `points` | Int64 | Points scored. |
 | `is_second_chance` | Boolean |  |
@@ -942,7 +943,7 @@ CTG-exact.
 | `tov` | Int64 | Turnovers. |
 | `is_garbage_time_ctg` | Boolean | Cleaning the Glass garbage time (renamed from is_garbage_time), true in the 4th quarter with a margin at the possession's start of 25+ in minutes 12-9, 20+ in 9-6 or 10+ after, and, when starters_on_court is given, two or fewer starters on the floor (garbage_time_basis says which). Not the possessions table's is_garbage_time (add_possession_flags, bigballR's rule). |
 | `is_garbage_time` | Boolean | Deprecated copy of is_garbage_time_ctg under its old name; read is_garbage_time_ctg (removed in 0.4.0). Not the possessions table's is_garbage_time (add_possession_flags). |
-| `garbage_time_basis` | String |  |
+| `garbage_time_basis` | String | Rule used to set is_garbage_time_ctg. "margin_and_starters" applies Cleaning the Glass's starters-on-floor clause as well as the margin test; "margin_only" applies the 4th-quarter margin-by-minute bands alone, which flags a superset of CTG garbage time. |
 
 **Example**
 
@@ -984,7 +985,7 @@ late Q4 possession is a real possession.
 | `defense_team_id` | Int64 |  |
 | `start_order_index` | Int64 |  |
 | `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 |  |
+| `start_seconds_remaining` | Float64 | Seconds left on the period's game clock when the possession began. |
 | `end_seconds_remaining` | Float64 |  |
 | `points` | Int64 | Points scored. |
 | `is_second_chance` | Boolean |  |
@@ -1011,212 +1012,11 @@ late Q4 possession is a real possession.
 | `def_player_4` | Int64 |  |
 | `def_player_5` | Int64 |  |
 | `lineup_source` | String |  |
-| `is_heave_possession` | Boolean |  |
+| `is_heave_possession` | Boolean | True when the possession starts with 4 or fewer seconds left on the clock in one of the first three quarters (Cleaning the Glass's projected heave possessions). Fourth-quarter and overtime possessions are always False, and rows with a missing period or clock value are False. |
 
 **Example**
 
 ```python
 poss = flag_heave_possessions(poss)
 clean = poss.filter(pl.col("is_heave_possession") == False)
-```
-
-### hoopshype_salaries {#hoopshype_salaries}
-
-`hoopshype_salaries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-League-wide NBA player salaries from HoopsHype.
-
-One row per player per contract season (current plus the future seasons
-HoopsHype lists), for the whole league (~600 players).
-
-HoopsHype is a Next.js app: the single `/salaries/players/` page paginates
-client-side and only ~20 rows survive a static fetch, but each team page
-embeds that team's complete roster in `<script id="__NEXT_DATA__">`. This
-walks the 30 slugs in `HOOPSHYPE_TEAMS` **serially** -- ~30 requests per
-call -- and parses that JSON. A team page that fails is warned about and
-skipped rather than aborting the league.
-
-Pacing is environment-tunable, never hardcoded in the fetch path:
-
-============================ ==================================================
-`SDV_PY_HOOPSHYPE_DELAY`   seconds slept between team pages (default `0.5`)
-============================ ==================================================
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `proxy` | `Any` | `None` | Proxy configuration forwarded to `~sportsdataverse.dl_utils.download` (`requests` `proxies=` shape). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per player-season with `player_id`, `player`, `first_name`, `last_name`, `team_id`, `team`, `season`, `salary`, `cap_allocation`, `team_option`, `player_option`, `two_way` and `qualifying_offer`. Ids are `Utf8`, money is `Float64`, options are `Boolean`. All 30 pages failing yields a zero-row frame with that schema.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | Unique player identifier. |
-| `player` | String | Player name. |
-| `first_name` | String | Player's first name. |
-| `last_name` | String | Player's last name. |
-| `team_id` | String | Unique team identifier. |
-| `team` | String | Team-side label or team identifier. |
-| `season` | Int64 | Season year. |
-| `salary` | Float64 | Total cap-counting salary for the season ($). |
-| `cap_allocation` | Float64 | Cap allocation for the season (USD). |
-| `team_option` | Boolean | Whether the season is a team option. |
-| `player_option` | Boolean | Whether the season is a player option. |
-| `two_way` | Boolean | Whether it is a two-way contract. |
-| `qualifying_offer` | Boolean | Whether it is a qualifying offer. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `UserWarning` | Emitted (not raised) per team page that cannot be fetched or parsed; the remaining teams still load. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import hoopshype_salaries
-
-salaries = hoopshype_salaries()
-print(salaries.shape)
-
-# As pandas
-
-salaries_pd = hoopshype_salaries(return_as_pandas=True)
-
-# Pipeline next step (this season's top-paid)
-
-salaries.filter(pl.col("season") == 2026).sort("salary", descending=True).head()
-```
-
-### lineup_play_context {#lineup_play_context}
-
-`lineup_play_context(possessions: 'pl.DataFrame', *, min_poss: 'int' = 0, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Roll possessions up into a per-5-man-lineup Play-Context table.
-
-The lineup analogue of `team_play_context`: same metric columns, grouped
-by the five players on the floor **for the offense**. Lineups are identified by
-`lineup_id` — the five player ids sorted ascending and hyphen-joined — so the
-same five players always land in the same bucket regardless of slot order.
-
-Requires the `off_player_1..5` columns from
-`~sportsdataverse.nba.nba_possessions.attach_possession_lineups`
-(which passes the play-context columns through, so the two compose in either
-order).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Frame from `add_play_context` **with lineups attached**. |
-| `min_poss` | `int` | `0` | Drop lineups below this possession count (CTG's tables carry a minimum; 0 keeps everything, which is what the partition identity needs). |
-| `league_non_transition_ppp` | `Optional[float]` | `None` | Pts+/Poss baseline; see `team_play_context`. |
-| `apply_ctg_filters` | `bool` | `True` | Drop garbage-time / heave / non-counting possessions first. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per (team, lineup) with `LINEUP_PLAY_CONTEXT_SCHEMA`. Empty input returns a zero-row frame with that schema.
-
-| col_name | type | description |
-|---|---|---|
-| `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `lineup_id` | String |  |
-| `off_player_1` | Int64 |  |
-| `off_player_2` | Int64 |  |
-| `off_player_3` | Int64 |  |
-| `off_player_4` | Int64 |  |
-| `off_player_5` | Int64 |  |
-| `poss` | Int64 | Poss. |
-| `points` | Int64 | Points scored. |
-| `pts_per_100` | Float64 |  |
-| `transition_poss` | Int64 |  |
-| `transition_points` | Int64 |  |
-| `transition_freq` | Float64 |  |
-| `transition_pts_per_100` | Float64 |  |
-| `non_transition_pts_per_100` | Float64 |  |
-| `transition_pts_added_per_100` | Float64 |  |
-| `halfcourt_poss` | Int64 |  |
-| `halfcourt_pts_per_100` | Float64 |  |
-| `freq_off_steal` | Float64 |  |
-| `freq_off_live_rebound` | Float64 |  |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | When the `off_player_*` columns are missing. |
-
-**Example**
-
-```python
-poss = attach_possession_lineups(add_play_context(enh), oncourt, enh, home_team_id=home)
-lu = lineup_play_context(poss, min_poss=25)
-print(lu.sort("pts_per_100", descending=True).head())
-```
-
-### load_shot_make_model {#load_shot_make_model}
-
-`load_shot_make_model(league_id: 'str' = '00') -> 'xgb.Booster'`
-
-Load the bundled shot-make booster for `league_id` (only `"00"`, the NBA, has one).
-
-Its attributes carry the shot-type levels it was fitted with (`shot_types`, a JSON list),
-the train / holdout seasons and the fitting script.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `league_id` | `str` | `'00'` | `"00"` NBA. |
-
-**Returns**
-
-The `xgboost.Booster`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | No booster is bundled for `league_id`, or the booster's feature names are not `SHOT_MAKE_NUMERIC` plus its shot-type levels. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_shot_value import load_shot_make_model
-booster = load_shot_make_model("00")
-booster.attr("train_seasons")
-```
-
-### make_prob_by_context {#make_prob_by_context}
-
-`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
-
-Marginal FG% tables by defender distance and by shot clock.
-
-The public API exposes defender-distance and shot-clock only as aggregate
-bucket tables (`playerdashptshots`), not per-shot fields, so this
-aggregates `Σfgm/Σfga` across players within each bucket.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ptshots` | `DataFrame` |  | The stacked `playerdashptshots` fixture — one frame with a `result_set` tag (`ClosestDefenderShooting` / `ShotClockShooting`) plus `bucket, fga, fgm`. |
-| `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
-
-**Returns**
-
-`{"defender": frame, "shot_clock": frame}` each with rows per `bucket` (`bucket, fga, fgm, fg_pct`). Missing result sets return the zero-row schema.
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_shot_value import make_prob_by_context
-tables = make_prob_by_context(ptshots)
-tables["defender"].sort("fg_pct")
 ```

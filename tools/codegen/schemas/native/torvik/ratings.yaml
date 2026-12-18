@@ -66,10 +66,10 @@ columns:
   description: Projected conference strength of schedule.
 - name: elite_sos
   type: numeric
-  description: Elite strength of schedule (share of schedule vs elite opponents).
+  description: Torvik's schedule strength against elite-level play; lower is harder (the opposite direction of sos).
 - name: elite_noncon_sos
   type: numeric
-  description: Elite non-conference strength of schedule.
+  description: elite_sos over non-conference games only; lower is harder.
 - name: opp_oe
   type: numeric
   description: Average opponent offensive efficiency.

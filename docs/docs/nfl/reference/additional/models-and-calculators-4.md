@@ -414,21 +414,21 @@ DataFrame with the original columns plus: `wp` (naive WP) and `vegas_wp` (spread
 | `era0` | Int64 |  |
 | `era1` | Int64 |  |
 | `era2` | Int64 |  |
-| `era3` | Int64 |  |
-| `era4` | Int64 |  |
-| `down1` | Int64 |  |
-| `down2` | Int64 |  |
-| `down3` | Int64 |  |
-| `down4` | Int64 |  |
-| `home` | Int64 |  |
-| `retractable` | Int64 |  |
-| `dome` | Int64 |  |
-| `outdoors` | Int64 |  |
-| `receive_2h_ko` | Int64 |  |
-| `posteam_spread` | Float64 |  |
-| `elapsed_share` | Float64 |  |
-| `spread_time` | Float64 |  |
-| `Diff_Time_Ratio` | Float64 |  |
+| `era3` | Int64 | Era indicator for the win-probability and expected-points models: 1 when the play's season is 2014 through 2017 (after the 2013 cut, up to the 2017 cut), else 0. |
+| `era4` | Int64 | Era indicator for the win-probability and expected-points models: 1 when the play's season is after 2017, else 0. The bin is open-ended, so later seasons are scored under it. |
+| `down1` | Int64 | Model dummy for down: 1 when the play is a first down, else 0. |
+| `down2` | Int64 | Model dummy for down: 1 when the play is a second down, else 0. |
+| `down3` | Int64 | Model dummy for down: 1 when the play is a third down, else 0. |
+| `down4` | Int64 | Model dummy for down: 1 when the play is a fourth down, else 0. |
+| `home` | Int64 | Model indicator set to 1 when the team with possession (posteam) is the home team, else 0. |
+| `retractable` | Int64 | Roof one-hot used by the models: 1 when the stadium roof is listed as open, closed or retractable, or the roof value is missing, else 0. |
+| `dome` | Int64 | Roof one-hot used by the models: 1 when the stadium roof is listed as a dome, else 0. |
+| `outdoors` | Int64 | Roof one-hot used by the models (nflfastR mapping): 1 when the roof is any value other than dome, open, closed or retractable (e.g., outdoors), else 0; a null roof counts as retractable, and a frame with no roof column is treated as outdoors. |
+| `receive_2h_ko` | Int64 | 1 when the play is in the first half (quarter 1 or 2) and the team with possession will receive the second-half kickoff, else 0. When derived here, that team is the game's first defensive team. |
+| `posteam_spread` | Float64 | Pregame point spread from the possession team's perspective: spread_line when posteam is the home team, its negation otherwise. It is 0 when no spread_line column is supplied. |
+| `elapsed_share` | Float64 | Share of regulation game time elapsed, computed as (3600 - game_seconds_remaining) / 3600 and clipped to the range 0 to 1. |
+| `spread_time` | Float64 | Possession-team spread scaled by elapsed time: posteam_spread times exp(decay exponent × elapsed_share). It is set to 0 when spread_line is null. |
+| `Diff_Time_Ratio` | Float64 | Win-probability feature equal to score_differential divided by exp(decay exponent × elapsed_share), so the score margin is weighted by how much of the game has elapsed. |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
 

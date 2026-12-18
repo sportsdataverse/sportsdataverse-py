@@ -23,6 +23,7 @@ __all__ = [
     "load_nhl_player_boxscore",
     "load_nhl_schedule",
     "load_nhl_team_boxscore",
+    "load_nhl_depth_charts",
     "load_nhl_game_info",
     "load_nhl_game_rosters",
     "load_nhl_goalie_boxscores",
@@ -48,6 +49,14 @@ __all__ = [
     "load_nhl_group_aliases",
     "load_nhl_team_group_seasons",
     "load_nhl_team_aliases",
+    "load_ncaa_mhockey_groups",
+    "load_ncaa_mhockey_group_seasons",
+    "load_ncaa_mhockey_group_aliases",
+    "load_ncaa_mhockey_team_group_seasons",
+    "load_ncaa_whockey_groups",
+    "load_ncaa_whockey_group_seasons",
+    "load_ncaa_whockey_group_aliases",
+    "load_ncaa_whockey_team_group_seasons",
 ]
 
 
@@ -421,6 +430,75 @@ def load_nhl_team_boxscore(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_team_boxscore")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_depth_charts(seasons, return_as_pandas: bool = False):
+    """Load espn_nhl_depthcharts (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_depthcharts
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |season_type           |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |team_abbreviation     |String |
+        |group_id              |Int64  |
+        |group_name            |String |
+        |position_slot         |String |
+        |position_id           |Int64  |
+        |position_abbreviation |String |
+        |position_name         |String |
+        |depth_rank            |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |espn_timestamp        |String |
+
+    Note:
+        Daily ESPN NHL depth charts start on December 16, 2026, in the 2026-27 season (season 2027). Each row identifies a date, team, group, position slot and depth rank. For the current chart, filter as_of_date to its latest value and select one group_name (Default, Power Play or Penalty Kill). Default includes C, LW, RW, LD, RD and G. The team_id and athlete_id columns use ESPN IDs. To find NHL team IDs in load_nhl_team_aliases, cast team_id to a string and look up source_id for source 'nhl' on the snapshot date.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nhl_depth_charts(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_depthcharts/depthcharts_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_depth_charts: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_depth_charts")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -2172,4 +2250,388 @@ def load_nhl_team_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_nhl_team_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_nhl_team_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mhockey_groups(return_as_pandas: bool = False):
+    """Load ncaa_mhockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name     |type   |
+        |:------------|:------|
+        |league       |String |
+        |group_id     |String |
+        |level        |String |
+        |first_season |Int32  |
+        |last_season  |Int32  |
+        |notes        |String |
+
+    Note:
+        One season-less file: one row per group lineage (the D-I root subdivision ncaa_mhockey:d1 and the conferences) with the first and last season it had members. group_id is SDV's own id (e.g. ncaa_mhockey:hockey-east) and names a lineage: a rename that keeps continuity keeps the id (the MAAC's hockey league, Atlantic Hockey and Atlantic Hockey America are one id), a new body gets a new one (the CCHA revived in 2021-22 is ncaa_mhockey:ccha, the original ncaa_mhockey:ccha-1971), and notes records each call. Seasons are the ENDING year (2026 = the 2025-26 season); coverage is men's D-I from 1999 (1998-99, USCHO's first archived season).
+
+    Example:
+        Quick start::
+
+            load_ncaa_mhockey_groups()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mhockey_groups/ncaa_mhockey_groups.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_mhockey_groups: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_mhockey_groups")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mhockey_group_seasons(return_as_pandas: bool = False):
+    """Load ncaa_mhockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name        |type   |
+        |:---------------|:------|
+        |league          |String |
+        |group_id        |String |
+        |season          |Int32  |
+        |level           |String |
+        |name            |String |
+        |short_name      |String |
+        |abbreviation    |String |
+        |parent_group_id |String |
+        |n_teams         |Int32  |
+
+    Note:
+        One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today's label applied to the past) and its member count. USCHO shows today's conference names, so the per-season labels come from sdv-reference-data's cited curated/ncaa_mhockey_groups.csv windows. season is the ENDING year (2026 = the 2025-26 season); 1999-2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mhockey_group_seasons()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mhockey_groups/ncaa_mhockey_group_seasons.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_mhockey_group_seasons: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_mhockey_group_seasons")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mhockey_group_aliases(return_as_pandas: bool = False):
+    """Load ncaa_mhockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |league     |String |
+        |group_id   |String |
+        |source     |String |
+        |source_id  |String |
+        |name_kind  |String |
+        |value      |String |
+        |valid_from |Int32  |
+        |valid_to   |Int32  |
+
+    Note:
+        One season-less file: every name, abbreviation, slug, code and source id that a source (espn, uscho, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null valid_to = still in use). ESPN rows start in 2025 (2024-25), the first season ESPN's core groups track membership. Match a source's conference label here to reach group_id.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mhockey_group_aliases()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mhockey_groups/ncaa_mhockey_group_aliases.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_mhockey_group_aliases: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_mhockey_group_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mhockey_team_group_seasons(seasons, return_as_pandas: bool = False):
+    """Load ncaa_mhockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1999).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |league         |String  |
+        |season         |Int32   |
+        |team_id        |String  |
+        |team_id_source |String  |
+        |team_name      |String  |
+        |subdivision_id |String  |
+        |conference_id  |String  |
+        |division_id    |String  |
+        |source         |String  |
+        |sources_agree  |Boolean |
+        |notes          |String  |
+
+    Note:
+        One row per team per season: the SDV subdivision (always ncaa_mhockey:d1) and conference group ids the team belonged to that season (conference_id null for an independent; division_id always null), the team name as USCHO listed it that season, the source (uscho: USCHO's D-I standings, on every row), and whether ESPN's core groups agreed (set from 2025 = 2024-25 on, null before, as ESPN's older trees are frozen, and null for a team ESPN's group lists do not carry, such as Maryville in 2027). team_id is a string ESPN team id (team_id_source espn on every row), mapped from USCHO's team slug by sdv-reference-data's curated/ncaa_hockey_espn_teams.csv; usually the school id, but some newer programs have one id per gender (LIU: men 110133, women 2341). season is the ENDING year (2026 = the 2025-26 season); seasons 1999-2027, and 2021 (2020-21) holds only the 51 teams USCHO's standings list that season.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1999.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mhockey_team_group_seasons(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1999:
+            raise SeasonNotFoundError("season cannot be less than 1999")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mhockey_groups/ncaa_mhockey_team_group_seasons_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_ncaa_mhockey_team_group_seasons: no data for season(s) {missing} (skipped)".format(missing=missing)
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_mhockey_team_group_seasons")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_whockey_groups(return_as_pandas: bool = False):
+    """Load ncaa_whockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name     |type   |
+        |:------------|:------|
+        |league       |String |
+        |group_id     |String |
+        |level        |String |
+        |first_season |Int32  |
+        |last_season  |Int32  |
+        |notes        |String |
+
+    Note:
+        One season-less file: one row per group lineage (the D-I root subdivision ncaa_whockey:d1 and the conferences) with the first and last season it had members. group_id is SDV's own id (e.g. ncaa_whockey:hockey-east) and names a lineage: a rename that keeps continuity keeps the id (the CHA's women's division and Atlantic Hockey America are one id), a new body gets a new one, and notes records each call. Seasons are the ENDING year (2026 = the 2025-26 season); coverage is women's D-I from 1999 (1998-99, USCHO's first archived season).
+
+    Example:
+        Quick start::
+
+            load_ncaa_whockey_groups()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_whockey_groups/ncaa_whockey_groups.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_whockey_groups: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_whockey_groups")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_whockey_group_seasons(return_as_pandas: bool = False):
+    """Load ncaa_whockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name        |type   |
+        |:---------------|:------|
+        |league          |String |
+        |group_id        |String |
+        |season          |Int32  |
+        |level           |String |
+        |name            |String |
+        |short_name      |String |
+        |abbreviation    |String |
+        |parent_group_id |String |
+        |n_teams         |Int32  |
+
+    Note:
+        One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today's label applied to the past) and its member count. USCHO shows today's conference names, so the per-season labels come from sdv-reference-data's cited curated/ncaa_whockey_groups.csv windows. season is the ENDING year (2026 = the 2025-26 season); 1999-2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_whockey_group_seasons()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_whockey_groups/ncaa_whockey_group_seasons.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_whockey_group_seasons: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_whockey_group_seasons")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_whockey_group_aliases(return_as_pandas: bool = False):
+    """Load ncaa_whockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |league     |String |
+        |group_id   |String |
+        |source     |String |
+        |source_id  |String |
+        |name_kind  |String |
+        |value      |String |
+        |valid_from |Int32  |
+        |valid_to   |Int32  |
+
+    Note:
+        One season-less file: every name, abbreviation, code and source id that a source (uscho, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null valid_to = still in use). ESPN lists no women's college-hockey groups, so there are no espn rows. Match a source's conference label here to reach group_id.
+
+    Example:
+        Quick start::
+
+            load_ncaa_whockey_group_aliases()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_whockey_groups/ncaa_whockey_group_aliases.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_whockey_group_aliases: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_whockey_group_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_whockey_team_group_seasons(seasons, return_as_pandas: bool = False):
+    """Load ncaa_whockey_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1999).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |league         |String  |
+        |season         |Int32   |
+        |team_id        |String  |
+        |team_id_source |String  |
+        |team_name      |String  |
+        |subdivision_id |String  |
+        |conference_id  |String  |
+        |division_id    |String  |
+        |source         |String  |
+        |sources_agree  |Boolean |
+        |notes          |String  |
+
+    Note:
+        One row per team per season: the SDV subdivision (always ncaa_whockey:d1) and conference group ids the team belonged to that season (conference_id null for an independent; division_id always null), the team name as USCHO listed it that season and the source (uscho: USCHO's D-I standings, on every row); ESPN lists no women's groups, so sources_agree is null on every row. team_id is a string ESPN team id (team_id_source espn on every row), mapped from USCHO's team slug by sdv-reference-data's curated/ncaa_hockey_espn_teams.csv; usually the school id, but some newer programs have one id per gender (LIU: women 2341, men 110133). season is the ENDING year (2026 = the 2025-26 season); seasons 1999-2027 (1999 and 2000, before the 2001 start of the NCAA women's championship, are the top level the builder treats as D-I), and 2021 (2020-21) holds only the 30 teams USCHO's standings list that season.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1999.
+
+    Example:
+        Quick start::
+
+            load_ncaa_whockey_team_group_seasons(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1999:
+            raise SeasonNotFoundError("season cannot be less than 1999")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_whockey_groups/ncaa_whockey_team_group_seasons_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_ncaa_whockey_team_group_seasons: no data for season(s) {missing} (skipped)".format(missing=missing)
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_whockey_team_group_seasons")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

@@ -15,11 +15,17 @@ Derivations beyond raw flags, per the metrics note:
   10-19 / deep 20+). ESPN's own pass_depth label (deep = 20+ air yards) is
   empty before 2025 Week 9, so the buckets read air_yards: one definition for
   every season, with a short/medium edge the label does not draw.
+- score state: the margin at the SNAP (``pos_score_diff_start``, else
+  ``pos_score_diff``), as ``football.tendencies`` reads it. ``pos_score_diff`` is
+  the score after the play, so a go-ahead touchdown counted as "leading".
+  Leading/tied/trailing, the pace split and the garbage-time mask all use it.
 """
 
 from __future__ import annotations
 
 import polars as pl
+
+from sportsdataverse.cfb.cfb_pbp import _penalty_accepted
 
 __all__ = ["create_situational_stats"]
 
@@ -123,7 +129,9 @@ def create_situational_stats(
 
     Args:
         frame (pl.DataFrame): the enriched plays frame from
-            :meth:`CFBPlayProcess.run_processing_pipeline` (``plays_frame``).
+            :meth:`CFBPlayProcess.run_processing_pipeline` (``plays_frame``), or the
+            NFL processor's. An NFL frame must keep its ``play_type_nfl`` column:
+            without it the penalties are counted by the college rule.
         home_id: ESPN home team id.
         away_id: ESPN away team id.
         window_expr: optional polars filter expression windowing the
@@ -185,6 +193,7 @@ def create_situational_stats(
         "penalty_1st_conv",
         "penalty_declined",
         "penalty_flag",
+        "penalty_offset",
         "penalty_team_id",
         "period",
         "pos_score_diff",
@@ -205,6 +214,7 @@ def create_situational_stats(
         "start.yardsToEndzone.touchback",
         "statYardage",
         "stuffed_run",
+        "text",
         "touchdown",
         "turnover_team",
         "under_2",
@@ -216,10 +226,25 @@ def create_situational_stats(
     if not needed.issubset(set(frame.columns)):
         return None
 
+    # read before the window cut: the rule compares each penalty with the next row
+    frame = frame.with_columns(_penalty_accepted().alias("_pen_accepted"))
     if window_expr is not None:
         frame = frame.filter(window_expr)
         if frame.height == 0:
             return None
+    # the NFL's own rule, for the frames its processor builds: Fox and CBS write college fouls the NFL's way too
+    if "play_type_nfl" in frame.columns:
+        from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls  # nfl_pbp imports this package
+
+        if not {"homeTeamAbbrev", "awayTeamAbbrev", "homeTeamId", "awayTeamId", "def_pos_team"} <= set(frame.columns):
+            return None
+        pens = _nfl_enforced_fouls(frame)
+    else:
+        pens = frame.filter(pl.col("_pen_accepted"))
+    # the offense's margin at the snap (C17); the after-play value only when the
+    # frame does not carry the start one, the fallback football.tendencies uses
+    snap = "pos_score_diff_start" if "pos_score_diff_start" in frame.columns else "pos_score_diff"
+    frame = frame.with_columns(pl.col(snap).alias("_snap_score_diff"))
 
     scrim = frame.filter(_TRUE("scrimmage_play"))
     # Whether the SELECTED WINDOW straddles halftime, decided once from the
@@ -419,9 +444,9 @@ def create_situational_stats(
         # --- score-state splits ---------------------------------------------
         states = {}
         for name, expr in (
-            ("leading", pl.col("pos_score_diff") > 0),
-            ("tied", pl.col("pos_score_diff") == 0),
-            ("trailing", pl.col("pos_score_diff") < 0),
+            ("leading", pl.col("_snap_score_diff") > 0),
+            ("tied", pl.col("_snap_score_diff") == 0),
+            ("trailing", pl.col("_snap_score_diff") < 0),
         ):
             ss = mine.filter(expr)
             states[name] = {
@@ -431,11 +456,7 @@ def create_situational_stats(
         t["score_state"] = states
 
         # --- penalties, situational -----------------------------------------
-        my_pens = frame.filter(
-            _TRUE("penalty_flag")
-            & (_TRUE("penalty_declined") == False)  # noqa: E712
-            & (pl.col("penalty_team_id").cast(pl.Utf8) == tid)
-        )
+        my_pens = pens.filter(pl.col("penalty_team_id").cast(pl.Utf8) == tid)
 
         def _pen_leaf(df):
             return {
@@ -449,11 +470,7 @@ def create_situational_stats(
 
         t["penalties_situational"] = {
             "accepted": my_pens.height,
-            "drive_extending_committed": int(
-                frame.select(
-                    (_TRUE("penalty_1st_conv") & (pl.col("penalty_team_id").cast(pl.Utf8) == tid)).sum()
-                ).item()
-            ),
+            "drive_extending_committed": int(my_pens.select(_TRUE("penalty_1st_conv").sum()).item()),
             "epa_swing": _num(my_pens["EPA_penalty"].fill_null(0).sum(), 2),
             "by_quarter": {int(k): int(v) for k, v in my_pens.group_by("period").len().iter_rows() if k is not None},
             "by_unit": _by_unit(_unit_of(my_pens, tid), _pen_leaf),
@@ -515,7 +532,7 @@ def create_situational_stats(
         if mine.height > 1:
             ordered = (
                 mine.sort("game_play_number")
-                .select(["drive.id", "period", "start.adj_TimeSecsRem", "pos_score_diff"])
+                .select(["drive.id", "period", "start.adj_TimeSecsRem", "_snap_score_diff"])
                 .to_dicts()
             )
             for i in range(len(ordered) - 1):
@@ -523,7 +540,7 @@ def create_situational_stats(
                 if a["drive.id"] == b["drive.id"] and a["period"] == b["period"]:
                     dt = (a["start.adj_TimeSecsRem"] or 0) - (b["start.adj_TimeSecsRem"] or 0)
                     if 0 < dt <= 60:
-                        secs.append((dt, a["period"], a["pos_score_diff"] or 0))
+                        secs.append((dt, a["period"], a["_snap_score_diff"] or 0))
 
         def pace(rows):
             return _num(sum(r[0] for r in rows) / len(rows), 1) if rows else None
@@ -544,7 +561,7 @@ def create_situational_stats(
             t["pace"].pop("second_half", None)
 
         # --- garbage-time filter (derived): the spice-level heuristic -------
-        margin = pl.col("pos_score_diff").fill_null(0).abs()
+        margin = pl.col("_snap_score_diff").fill_null(0).abs()
         garbage = (
             ((pl.col("period") == 2) & (margin > 38))
             | ((pl.col("period") == 3) & (margin > 28))

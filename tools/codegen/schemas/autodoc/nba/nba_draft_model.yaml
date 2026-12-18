@@ -20,6 +20,15 @@ columns:
 - name: proj_career_value
   type: double
   description: ''
+- name: proj_value_4y
+  type: double
+  description: ''
+- name: proj_value_4y_p10
+  type: double
+  description: ''
+- name: proj_value_4y_p90
+  type: double
+  description: ''
 - name: projected_pick
   type: integer
   description: ''

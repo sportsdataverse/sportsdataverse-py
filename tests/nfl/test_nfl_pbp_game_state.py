@@ -429,13 +429,13 @@ def test_incompletions_end_where_they_start_unless_a_penalty_is_enforced(phi_car
         # a field goal's start is re-derived from its kick distance (yds_fg - 17), not the snap
         pl.col("fg_attempt").shift(-1).alias("_next_fg"),
     )
-    inc = {r["id"]: r for r in f.filter(pl.col("type.text") == "Pass Incompletion").iter_rows(named=True)}
+    inc = {r["id"]: r for r in f.filter(pl.col("orig_play_type") == "Pass Incompletion").iter_rows(named=True)}
     # ESPN writes a stale end spot on each of these (55, 95, and the plain ones)
     declined = inc[4007915673113]  # "Penalty on CAR-E.Dickson, Offensive Holding, declined."
     assert (declined["start.yardsToEndzone"], declined["end.yardsToEndzone"]) == (46, 46)
     accepted = inc[
         4007915674123
-    ]  # "PENALTY on CAR-L.Kuechly, Defensive Pass Interference, 10 yards, enforced at PHI 5"
+    ]  # "PENALTY on CAR-L.Kuechly, Defensive Pass Interference, 10 yards, enforced at PHI 5 - No Play."
     assert (accepted["start.yardsToEndzone"], accepted["end.yardsToEndzone"]) == (95, 85)
     # a 4th-down incompletion hands the ball over: the spot flips to the other team's frame
     turnover = inc[4007915674280]  # "(2:00) (Shotgun) S.Bradford pass incomplete short left to M.Austin."

@@ -23,6 +23,7 @@ from importlib.resources import files
 import polars as pl
 
 from sportsdataverse.cfb.cfb_field_position import (
+    _DRIVES_REQUIRED,
     FP_PBP_COLS,
     _drives_from_pbp,
     fit_field_position_ep,
@@ -32,6 +33,10 @@ __all__ = ["NFL_FP_ARTIFACT", "fit_nfl_field_position_ep", "load_nfl_fp_curve"]
 
 #: bundled EP-by-yardline curve (``nfl/models/``)
 NFL_FP_ARTIFACT = "nfl_field_position_ep.parquet"
+
+
+#: Every field _drives_from_pbp needs; without one, every drive drops out silently.
+_DRIVE_COLUMNS = _DRIVES_REQUIRED
 
 
 def fit_nfl_field_position_ep(pbp: pl.DataFrame, *, exclude_garbage: bool = True) -> pl.DataFrame:
@@ -54,6 +59,9 @@ def fit_nfl_field_position_ep(pbp: pl.DataFrame, *, exclude_garbage: bool = True
         ``yardline_own: Int64 (1..99), ep: Float64`` -- monotone
         non-decreasing. Empty input returns a zero-row frame.
 
+    Raises:
+        ValueError: the plays lack the ``espn_nfl_pbp`` drive fields (an nflverse-shaped frame).
+
     Example:
         Refresh the curve from local season parquet::
 
@@ -67,7 +75,15 @@ def fit_nfl_field_position_ep(pbp: pl.DataFrame, *, exclude_garbage: bool = True
     if pbp.height == 0:
         return pl.DataFrame(schema=schema)
     rename = {k: v for k, v in FP_PBP_COLS.items() if k in pbp.columns and k != v}
-    drives = _drives_from_pbp(pbp.rename(rename), exclude_garbage=exclude_garbage)
+    # the processed ESPN frame carries both start.down and its own down (and the like): the ESPN field wins,
+    # as in cfb_field_position.load_cfb_field_position
+    clobber = [v for v in rename.values() if v in pbp.columns]
+    plays = pbp.drop(clobber).rename(rename)
+    missing = sorted(_DRIVE_COLUMNS - set(plays.columns))
+    if missing:
+        # nflverse-shaped play-by-play has no ESPN drive fields; without them every drive drops out silently
+        raise ValueError(f"fit_nfl_field_position_ep needs espn_nfl_pbp columns {missing}")
+    drives = _drives_from_pbp(plays, exclude_garbage=exclude_garbage)
     return fit_field_position_ep(drives, start_col="start_yardline_own", pts_col="drive_pts")
 
 

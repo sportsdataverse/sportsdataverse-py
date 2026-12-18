@@ -32,6 +32,7 @@ See Also:
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Union
 
 import polars as pl
@@ -144,6 +145,39 @@ def advancement_opportunities(events: "pl.DataFrame") -> "pl.DataFrame":
     return pl.concat([first_to_third, second_to_home, tag_up], how="vertical_relaxed")
 
 
+def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
+    """``runner_id`` (Utf8) + ``sprint_speed`` from a sprint-speed frame keyed by ``runner_id`` or ``player_id``.
+
+    The Savant leaderboard names the id ``player_id`` (Int64 from the wrapper, text in some exports).
+    Every id is normalized to its integer digits, the form :func:`advancement_opportunities` reads from
+    the pitches, so ``" 0677951"`` and ``677951`` meet ``"677951"``. A float id or a non-numeric one raises
+    rather than silently matching no runner, and so does a runner listed twice. An empty frame (no
+    leaderboard exists for the level, as in MiLB) gives an empty result.
+    """
+    if sprint_speed.height == 0:
+        return pl.DataFrame(schema={"runner_id": pl.Utf8, "sprint_speed": pl.Float64})
+    key = "runner_id" if "runner_id" in sprint_speed.columns else "player_id"
+    if key not in sprint_speed.columns or "sprint_speed" not in sprint_speed.columns:
+        raise ValueError(
+            f"sprint_speed needs a runner_id or player_id column and sprint_speed; got {sprint_speed.columns}"
+        )
+    dtype = sprint_speed.schema[key]
+    if dtype.is_float() or (isinstance(dtype, pl.Decimal) and (dtype.scale or 0) > 0):
+        raise ValueError(f"sprint_speed.{key} is {dtype}; ids must be integers or text")
+    sprint_speed = sprint_speed.filter(pl.col(key).is_not_null())  # a row with no id can't match a runner
+    digits = pl.col(key).str.strip_chars() if dtype == pl.Utf8 else pl.col(key)
+    try:
+        out = sprint_speed.select(digits.cast(pl.Int64, strict=True).cast(pl.Utf8).alias("runner_id"), "sprint_speed")
+    except pl.exceptions.InvalidOperationError as e:
+        raise ValueError(f"sprint_speed.{key} holds ids that are not whole numbers: {e}") from e
+    dupes = out.filter(pl.col("runner_id").is_duplicated())["runner_id"].unique().sort()
+    if dupes.len():
+        raise ValueError(
+            f"sprint_speed lists {dupes.len()} runners more than once (e.g. {dupes[0]}); pass one season's board"
+        )
+    return out
+
+
 def mlb_baserunning_value(
     events: "pl.DataFrame",
     sprint_speed: "pl.DataFrame",
@@ -154,17 +188,23 @@ def mlb_baserunning_value(
     """Per-runner baserunning runs from extra-bases-taken above expected.
 
     Expected extra-base probability is an empirical rate by ``(opp_type,
-    speed_bin)``; ``baserunning_runs = extra_bases_above_expected *
-    RUN_VALUES["extra_base"]``.
+    speed_bin)``, fitted on the same ``events`` (each runner's own plays included); a runner who is not
+    on the sprint-speed board has no speed bin and is scored against a flat 0.5. When that is every
+    runner (an empty board, or one from the wrong season) the call warns.
+    ``baserunning_runs = extra_bases_above_expected * RUN_VALUES["extra_base"]``.
 
     Args:
         events: Pitch-level frame passed to
             :func:`advancement_opportunities`. MiLB feeds run through the
-            same function -- there is no Savant baserunning leaderboard
-            oracle for MiLB.
+            same function: Savant has no MiLB sprint-speed board, so pass
+            an empty ``sprint_speed`` and every runner is scored against
+            0.5, with a warning.
         sprint_speed: A
             :func:`sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed`
-            frame with ``runner_id`` (Utf8) and ``sprint_speed``.
+            frame as returned, polars or pandas: its ``player_id`` (integer or text) is the runner's MLBAM
+            id; a ``runner_id`` column, if present, is used instead. Either way the ids are normalized
+            to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id
+            are dropped). Plus ``sprint_speed`` (ft/sec). An empty frame is accepted, with a warning.
         speed_bin: Bin width (ft/sec) for the sprint-speed bucket. Defaults
             to ``1.0``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -191,17 +231,31 @@ def mlb_baserunning_value(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    if type(events).__module__.split(".")[0] == "pandas":
+        events = pl.from_pandas(events)
+    if type(sprint_speed).__module__.split(".")[0] == "pandas":
+        sprint_speed = pl.from_pandas(sprint_speed)
     opps = advancement_opportunities(events)
     if opps.height == 0:
         out = pl.DataFrame(schema=_VALUE_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    spd = sprint_speed.with_columns(pl.col("runner_id").cast(pl.Utf8))
+    spd = _sprint_speed_by_runner(sprint_speed)
     assert opps.schema["runner_id"] == spd.schema["runner_id"], "runner_id dtype mismatch before sprint-speed join"
 
     joined = opps.join(spd.select("runner_id", "sprint_speed"), on="runner_id", how="left").with_columns(
         (pl.col("sprint_speed") / speed_bin).floor().cast(pl.Int64, strict=False).alias("speed_b")
     )
+    if joined["sprint_speed"].null_count() == joined.height:
+        why = (
+            "no runner in the pitches has a speed on the sprint-speed board" if spd.height else "sprint_speed is empty"
+        )
+        warnings.warn(
+            f"{why}: every runner is scored against a flat 0.5, not a rate for their speed. That is expected for "
+            "MiLB, which has no board; for MLB, pass the pitches' season and check that both use MLBAM ids",
+            UserWarning,
+            stacklevel=2,
+        )
     rate = joined.group_by(["opp_type", "speed_b"]).agg(pl.col("took_extra").mean().alias("expected_rate"))
     rv = RUN_VALUES["extra_base"]
 
@@ -212,7 +266,7 @@ def mlb_baserunning_value(
         scored.group_by("runner_id")
         .agg(pl.len().alias("opportunities"), pl.col("extra_gain").sum().alias("extra_bases_above_expected"))
         .with_columns((pl.col("extra_bases_above_expected") * rv).alias("baserunning_runs"))
-        .sort("baserunning_runs", descending=True)
+        .sort(["baserunning_runs", "runner_id"], descending=[True, False])  # ties: a stable order run to run
         .select("runner_id", "opportunities", "extra_bases_above_expected", "baserunning_runs")
     )
     return out.to_pandas() if return_as_pandas else out

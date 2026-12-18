@@ -404,3 +404,25 @@ def test_committed_strict_window_outputs_follow_the_rules() -> None:
     assert summary["matched"] == summary["reference_rows"] - unmatched
     assert summary["agree"] == summary["causes"]["agree"]
     assert summary["matched"] <= rows.height
+
+
+def test_committed_early_ends_outputs(seasons: dict[str, pl.DataFrame]) -> None:
+    """The early-ends table restates from the season captures, and its groups add up to the window."""
+    path = pathlib.Path(__file__).parents[2] / "tools" / "models" / "nba_two_for_one_early_ends.csv"
+    table = pl.read_csv(path, infer_schema_length=None)
+    groups = table.filter(pl.col("measure").str.starts_with("n_"))
+    total = groups.group_by("league", "season").agg(pl.col("value").sum(), pl.col("n").first(), pl.len())
+    assert total.height == 30 + 21 + 2  # NBA 1997-2026, WNBA 2006-2026 and the two pooled rows
+    assert (total["value"] == total["n"]).all() and (total["len"] == 6).all()
+    out = seasons["nba_2024"]  # regular season only, as the table
+    w = out.filter(
+        pl.col("two_for_one").is_not_null()
+        & (pl.col("is_garbage_time") == False)  # noqa: E712
+        & ((pl.col("period") < 4) | (pl.col("margin_at_change").abs() <= 10))
+    )
+    no_shot = (pl.col("two_for_one") == "other") & pl.col("first_shot_clock").is_null()
+    early = w.filter(no_shot & (pl.col("end_seconds_remaining") >= TWO_FOR_ONE_GO_FLOOR)).height
+    row = groups.filter((pl.col("league") == "nba") & (pl.col("season") == 2024))
+    assert early == row.filter(pl.col("measure").str.starts_with("n_early"))["value"].sum()
+    # the capture (2026-11-04) is an older build than the table's release (2026-12-15): two window rows apart
+    assert (w.height, row["n"][0]) == (4230, 4232)

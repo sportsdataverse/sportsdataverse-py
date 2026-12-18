@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 ## tbf_seasons
 
-The 20 most recent TBF seasons, domestic and international (a server cap), newest first.
+Deprecated, removed in 0.4.0. The 20 most recent TBF seasons, domestic and international (a server cap), newest first.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Season/get-seasons`
 
@@ -55,7 +55,7 @@ tbf_seasons()
 
 ## tbf_leagues
 
-The featured leagues (league-season activities) of one TBF season: BSL, TBL, KBSL and the others.
+Deprecated, removed in 0.4.0. The featured leagues (league-season activities) of one TBF season: BSL, TBL, KBSL and the others.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-leagues-for-filter`
 
@@ -99,7 +99,7 @@ tbf_leagues(season=2027)
 
 ## tbf_league_seasons
 
-Every season of one TBF league (bsl back to 1966-67) with its activity and season ids.
+Deprecated, removed in 0.4.0. Every season of one TBF league (bsl back to 1966-67) with its activity and season ids.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-leagues-and-seasons-by-prefix`
 
@@ -141,7 +141,7 @@ tbf_league_seasons(competition='bsl')
 
 ## tbf_weeks
 
-The weeks (rounds) of one league-season, playoff rounds included.
+Deprecated, removed in 0.4.0. The weeks (rounds) of one league-season, playoff rounds included.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-league-weeks`
 
@@ -185,7 +185,7 @@ tbf_weeks(competition='bsl', season=2027)
 
 ## tbf_standings
 
-League table of one league-season after a week (default the latest), one row per team and group.
+Deprecated, removed in 0.4.0. League table of one league-season after a week (default the latest), one row per team and group.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-standings-table`
 
@@ -240,7 +240,7 @@ tbf_standings(competition='bsl', season=2027)
 
 ## tbf_schedule
 
-Schedule and results of one league-season: the games of one week, or of every week.
+Deprecated, removed in 0.4.0. Schedule and results of one league-season: the games of one week, or of every week.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/get-all-matches-for-filter`
 
@@ -302,7 +302,7 @@ tbf_schedule(competition='bsl', season=2027, week=1)
 
 ## tbf_daily_matches
 
-Every TBF game played on one date, grouped by competition, optionally for one league-season.
+Deprecated, removed in 0.4.0. Every TBF game played on one date, grouped by competition, optionally for one league-season.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/get-daily-matches`
 
@@ -366,7 +366,7 @@ tbf_daily_matches(match_date='2026-10-11')
 
 ## tbf_pbp
 
-Play-by-play of a finished game (2025-26 onward), in game order, with the running score and an English gloss.
+Deprecated, removed in 0.4.0. Play-by-play of a finished game (2025-26 onward), in game order, with the running score and an English gloss.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/game-flow`
 
@@ -414,7 +414,7 @@ tbf_pbp(match_id=346279)
 
 ## tbf_shots
 
-Every field-goal attempt of a finished game (2025-26 onward) with its court position.
+Deprecated, removed in 0.4.0. Every field-goal attempt of a finished game (2025-26 onward) with its court position.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/shot-chart`
 
@@ -459,7 +459,7 @@ tbf_shots(match_id=346279)
 
 ## tbf_period_scores
 
-Points each side scored in each period of a finished game, overtime included.
+Deprecated, removed in 0.4.0. Points each side scored in each period of a finished game, overtime included.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-ozet`
 
@@ -499,7 +499,7 @@ tbf_period_scores(match_id=346279)
 
 ## tbf_highlights
 
-Team comparison of a finished game: rebounds, paint points, fast-break points, lead changes and more.
+Deprecated, removed in 0.4.0. Team comparison of a finished game: rebounds, paint points, fast-break points, lead changes and more.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-ozet`
 

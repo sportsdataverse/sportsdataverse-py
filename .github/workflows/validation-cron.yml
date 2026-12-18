@@ -2,13 +2,13 @@
 #
 # Downloads the published model_pbp parquet for each registered dataset from
 # the public GitHub releases and runs the Tier-1 validation CLI over them.
-# Any ERROR-severity finding opens (or re-comments on) a single tracking
-# issue labeled ``validation:drift`` instead of opening a new issue every
+# Any ERROR finding, or a WARN of a gated check (GATED_WARN below), opens (or
+# re-comments on) a single tracking issue labeled ``validation:drift`` instead of opening a new issue every
 # week.
 #
 # Graceful degrade: if a release / asset is absent (network failure, release
-# tag not yet published) the dataset is skipped with a ::notice:: annotation
-# and the rest of the datasets continue.
+# tag not yet published) the dataset reports a gated ``run_skipped`` WARN and
+# the rest of the datasets continue.
 #
 # Release coordinates (resolved 2026-06-29):
 #   cfb_model_pbp : sportsdataverse/sportsdataverse-data @ espn_cfb_model_pbp
@@ -28,6 +28,22 @@
 #                   espn_nfl_adv_passing, espn_nfl_adv_team_usage, espn_nfl_team_box
 #                   asset pattern: <table>_202*.parquet  (recent seasons, as above)
 #                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
+#   cfb_pbp       : sportsdataverse/sportsdataverse-data @ espn_cfb_pbp, espn_cfb_player_box
+#                   asset pattern: play_by_play_*.parquet, player_box_*.parquet  (every
+#                                  season: the team parity floors are per season). Parity
+#                                  checks only.
+#                   glob root    : $SDV_VALIDATION_DATA_ROOT/cfb/pbp/parquet/,
+#                                  $SDV_VALIDATION_DATA_ROOT/cfb/player_box/parquet/
+#   <league>_espn_pbp (nba, wnba, mbb, wbb): sportsdataverse/sportsdataverse-data @
+#                   espn_<slug>_pbp, espn_<slug>_team_boxscores, espn_<slug>_player_boxscores
+#                   (slug: nba, wnba, mens_college_basketball, womens_college_basketball)
+#                   asset pattern: the two newest play_by_play_YYYY.parquet seasons, and the
+#                                  team_box / player_box files of the same seasons
+#                   glob root    : $SDV_VALIDATION_BBALL_DATA_ROOT/<league>/<pbp|team_box|player_box>/
+#
+#   -raw sources  : every source in tools/validation/raw_sources.json (the
+#                   scraping domain), sparse-cloned from its GitHub repo; see the
+#                   "Validate -raw captures" step.
 #
 # Triggers:
 #   * schedule        — every Monday at 12:00 UTC
@@ -52,6 +68,7 @@ jobs:
       # Roots that match the registry glob patterns.
       SDV_VALIDATION_DATA_ROOT: ${{ github.workspace }}/validation-data
       SDV_VALIDATION_NFL_DATA_ROOT: ${{ github.workspace }}/validation-data-nfl
+      SDV_VALIDATION_BBALL_DATA_ROOT: ${{ github.workspace }}/validation-data-bball
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
@@ -142,7 +159,12 @@ jobs:
 
       - name: Skip cfb_model_pbp (no data)
         if: steps.dl_cfb.outputs.available != 'true'
-        run: echo '[]' > findings_cfb_model_pbp.json
+        # A run that did not happen must not read as a clean one.
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "cfb",
+                   dataset: "cfb_model_pbp", needs_judgment: true,
+                   message: "cfb_model_pbp not validated: the espn_cfb_model_pbp release download failed or matched no asset"}]' \
+            > findings_cfb_model_pbp.json
 
       # -----------------------------------------------------------------------
       # Dataset: nfl_model_pbp
@@ -242,7 +264,12 @@ jobs:
 
       - name: Skip nfl_model_pbp (no data)
         if: steps.dl_nfl.outputs.available != 'true'
-        run: echo '[]' > findings_nfl_model_pbp.json
+        # A run that did not happen must not read as a clean one.
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "nfl",
+                   dataset: "nfl_model_pbp", needs_judgment: true,
+                   message: "nfl_model_pbp not validated: the nfl_model_pbp release download failed or matched no asset"}]' \
+            > findings_nfl_model_pbp.json
 
       # -----------------------------------------------------------------------
       # Dataset: nfl_espn_adv_team (Game on Paper's NFL team box)
@@ -302,9 +329,198 @@ jobs:
             > findings_nfl_espn_adv_team.json
 
       # -----------------------------------------------------------------------
+      # Dataset: cfb_pbp (the published espn_cfb_pbp play-by-play)
+      # Release: sportsdataverse/sportsdataverse-data @ espn_cfb_pbp
+      # Glob root: $SDV_VALIDATION_DATA_ROOT/cfb/pbp/parquet/
+      # Parity only (ACC-2026-0290): pbp aggregated to the team and player box,
+      # graded against ESPN's team box (committed oracle) and player box (espn_cfb_player_box,
+      # ~11 MB) with the floors in tools/validation/checks/parity_floors/ (team per season,
+      # player per era). Every season is downloaded (~1.2 GB) because the floors are per season. The full check suite is not run here:
+      # its definitional/schema findings are producer defects tracked elsewhere.
+      # -----------------------------------------------------------------------
+      - name: Download cfb_pbp parquet
+        id: dl_cfb_pbp
+        run: |
+          # The pbp, plus ESPN's player box that boxscore_parity_player grades it against (without
+          # the box that check finds nothing to compare and would read as a clean run), plus our own
+          # released team box, whose first_downs boxscore_parity_team_box grades.
+          available=true
+          for spec in "espn_cfb_pbp:pbp:play_by_play" "espn_cfb_player_box:player_box:player_box" "espn_cfb_adv_team:adv_team:adv_team"; do
+            IFS=: read -r tag dir stem <<< "$spec"
+            dest="${SDV_VALIDATION_DATA_ROOT}/cfb/${dir}/parquet"
+            mkdir -p "$dest"
+            if ! gh release download "$tag" \
+                -R sportsdataverse/sportsdataverse-data \
+                --pattern "${stem}_*.parquet" \
+                --dir "$dest" \
+                --clobber 2>&1 || ! ls "$dest"/${stem}_*.parquet >/dev/null 2>&1; then
+              echo "::notice::cfb_pbp — ${tag} release download failed; skipping dataset"
+              available=false
+            fi
+          done
+          echo "available=${available}" >> "$GITHUB_OUTPUT"
+
+      - name: Run validation — cfb_pbp (box-score parity)
+        id: validate_cfb_pbp
+        if: steps.dl_cfb_pbp.outputs.available == 'true'
+        run: |
+          set +e
+          uv run --frozen python -m tools.validation.cli run \
+            --dataset cfb_pbp \
+            --checks boxscore_parity,boxscore_parity_player,boxscore_parity_team_box \
+            --json > findings_cfb_pbp.json 2>validate_cfb_pbp.log
+          exit_code=$?
+          set -e
+          if ! jq -e 'type == "array"' findings_cfb_pbp.json >/dev/null 2>&1; then
+            log_tail=$(tail -c 500 validate_cfb_pbp.log 2>/dev/null || true)
+            jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
+              '[{check: "run_error", severity: "error", domain: "cfb",
+                 dataset: "cfb_pbp", needs_judgment: false,
+                 message: ("cfb_pbp validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
+              > findings_cfb_pbp.json
+          fi
+
+      # A run that did not happen must not read as a clean one.
+      - name: Skip cfb_pbp (no data)
+        if: steps.dl_cfb_pbp.outputs.available != 'true'
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "cfb",
+                   dataset: "cfb_pbp", needs_judgment: true,
+                   message: "cfb_pbp not validated: an espn_cfb_pbp, espn_cfb_player_box or espn_cfb_adv_team release download failed"}]' \
+            > findings_cfb_pbp.json
+
+      # -----------------------------------------------------------------------
+      # Datasets: nba_espn_pbp, wnba_espn_pbp, mbb_espn_pbp, wbb_espn_pbp
+      # (Game on Paper's basketball splits vs ESPN's team and player box)
+      # Releases: sportsdataverse/sportsdataverse-data @ espn_<slug>_pbp,
+      #           espn_<slug>_team_boxscores, espn_<slug>_player_boxscores
+      # Glob root: $SDV_VALIDATION_BBALL_DATA_ROOT/<league>/<table>/
+      # boxscore_parity_bball grades the two newest seasons; it samples NBA,
+      # MBB and WBB games (SAMPLE_EVERY) to keep the run to a few minutes.
+      # -----------------------------------------------------------------------
+      - name: Download basketball pbp and box parquet
+        id: dl_bball
+        run: |
+          for spec in nba:nba wnba:wnba mbb:mens_college_basketball wbb:womens_college_basketball; do
+            league="${spec%%:*}"; slug="${spec#*:}"
+            available=true
+            # The two newest seasons the pbp release ships.
+            seasons=$(gh release view "espn_${slug}_pbp" -R sportsdataverse/sportsdataverse-data \
+                --json assets --jq '[.assets[].name | select(test("^play_by_play_[0-9]{4}[.]parquet$"))
+                                     | capture("(?<s>[0-9]{4})").s] | sort | .[-2:] | join(" ")' 2>/dev/null || true)
+            if [ -z "$seasons" ]; then
+              available=false
+            fi
+            for season in $seasons; do
+              for pair in pbp:pbp:play_by_play team_box:team_boxscores:team_box player_box:player_boxscores:player_box; do
+                IFS=: read -r dir tag prefix <<< "$pair"
+                dest="${SDV_VALIDATION_BBALL_DATA_ROOT}/${league}/${dir}"
+                mkdir -p "$dest"
+                if ! gh release download "espn_${slug}_${tag}" \
+                    -R sportsdataverse/sportsdataverse-data \
+                    --pattern "${prefix}_${season}.parquet" \
+                    --dir "$dest" \
+                    --clobber 2>&1 || [ ! -f "$dest/${prefix}_${season}.parquet" ]; then
+                  echo "::notice::${league}_espn_pbp — espn_${slug}_${tag} ${season} unavailable; skipping dataset"
+                  available=false
+                fi
+              done
+            done
+            echo "::notice::${league}_espn_pbp — seasons '${seasons}', available=${available}"
+            echo "${league}=${available}" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Run validation — basketball box parity
+        if: always()
+        env:
+          NBA_AVAILABLE: ${{ steps.dl_bball.outputs.nba }}
+          WNBA_AVAILABLE: ${{ steps.dl_bball.outputs.wnba }}
+          MBB_AVAILABLE: ${{ steps.dl_bball.outputs.mbb }}
+          WBB_AVAILABLE: ${{ steps.dl_bball.outputs.wbb }}
+        run: |
+          for spec in "nba ${NBA_AVAILABLE}" "wnba ${WNBA_AVAILABLE}" "mbb ${MBB_AVAILABLE}" "wbb ${WBB_AVAILABLE}"; do
+            set -- $spec
+            league="$1"; available="${2:-false}"; ds="${league}_espn_pbp"
+            # A run that did not happen must not read as a clean one.
+            if [ "$available" != "true" ]; then
+              jq -n --arg d "$ds" --arg l "$league" \
+                '[{check: "run_skipped", severity: "warn", domain: $l, dataset: $d, needs_judgment: true,
+                   message: ($d + " not validated: an espn basketball release asset was unavailable")}]' \
+                > "findings_${ds}.json"
+              continue
+            fi
+            set +e
+            uv run --frozen python -m tools.validation.cli run \
+              --dataset "$ds" \
+              --json > "findings_${ds}.json" 2>"validate_${ds}.log"
+            exit_code=$?
+            set -e
+            # Exit 1 with a valid array is the CLI's documented "ERROR findings";
+            # anything else without a valid array is a crash (see nfl_model_pbp).
+            if ! jq -e 'type == "array"' "findings_${ds}.json" >/dev/null 2>&1; then
+              log_tail=$(tail -c 500 "validate_${ds}.log" 2>/dev/null || true)
+              jq -n --arg code "${exit_code}" --arg log "${log_tail}" --arg d "$ds" --arg l "$league" \
+                '[{check: "run_error", severity: "error", domain: $l, dataset: $d, needs_judgment: false,
+                   message: ($d + " validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
+                > "findings_${ds}.json"
+            fi
+          done
+
+      # -----------------------------------------------------------------------
+      # Scraping domain: the -raw capture repos registered in
+      # tools/validation/raw_sources.json (spec:
+      # tools/validation/specs/2026-12-15-raw-captures-design.md).
+      # Each repo is a depth-1, blob-less, sparse clone: the CLI lists captures
+      # from the trees and fetches only the schedule and the sampled captures,
+      # one batch each, so no -raw repo is ever fully downloaded.
+      # One findings_<source>.json per source, with the same run_error sentinel
+      # as the datasets above and a gated run_skipped WARN when a clone fails.
+      # -----------------------------------------------------------------------
+      - name: Validate -raw captures
+        # always(): a failed earlier step must not skip this one, or the
+        # aggregator would find no findings_<source>.json and report every
+        # -raw source as run_skipped.
+        if: always()
+        env:
+          SDV_VALIDATION_RAW_ROOT: ${{ github.workspace }}/validation-raw
+        run: |
+          cfg=tools/validation/raw_sources.json
+          for src in $(jq -r '.sources | keys_unsorted[]' "$cfg"); do
+            repo=$(jq -r --arg s "$src" '.sources[$s].repo' "$cfg")
+            league=$(jq -r --arg s "$src" '.sources[$s].league' "$cfg")
+            dest="${SDV_VALIDATION_RAW_ROOT}/$(jq -r --arg s "$src" '.sources[$s].checkout' "$cfg")"
+            out="findings_${src}.json"
+            if ! git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/${repo}.git" "$dest" 2>"clone_${src}.log" \
+                || ! git -C "$dest" sparse-checkout set --no-cone /README.md 2>>"clone_${src}.log"; then
+              echo "::notice::${src} — clone of ${repo} failed; skipping source"
+              jq -n --arg ds "$src" --arg d "$league" --arg r "$repo" \
+                '[{check: "run_skipped", severity: "warn", domain: $d, dataset: $ds, needs_judgment: true,
+                   message: ($ds + " not validated: the sparse clone of " + $r + " failed")}]' > "$out"
+              continue
+            fi
+            set +e
+            timeout 900 uv run --frozen python -m tools.validation.cli raw --source "$src" --json \
+              > "$out" 2>"validate_${src}.log"
+            exit_code=$?
+            set -e
+            # Exit 1 with a valid array is the CLI's documented "ERROR findings";
+            # anything else without a valid array is a crash or a timeout.
+            if ! jq -e 'type == "array"' "$out" >/dev/null 2>&1; then
+              log_tail=$(tail -c 500 "validate_${src}.log" 2>/dev/null || true)
+              jq -n --arg code "${exit_code}" --arg log "${log_tail}" --arg ds "$src" --arg d "$league" \
+                '[{check: "run_error", severity: "error", domain: $d, dataset: $ds, needs_judgment: false,
+                   message: ($ds + " raw validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
+                > "$out"
+            fi
+          done
+
+      # -----------------------------------------------------------------------
       # Aggregate findings and open/update the drift tracking issue
       # -----------------------------------------------------------------------
       - name: Aggregate findings and file drift issue
+        # Always runs, a cancelled or timed-out job included: the datasets it never
+        # reached have no findings file and report run_skipped, so the drift issue
+        # stays open (or opens) rather than closing on a run that validated nothing.
         if: always()
         uses: actions/github-script@v9
         with:
@@ -314,40 +530,65 @@ jobs:
             const today = new Date().toISOString().slice(0, 10);
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
 
-            // Collect findings from each dataset JSON. A dataset may have been
-            // skipped (file is `[]`) or its validate step may have crashed
-            // (file missing / empty / truncated / non-JSON). In every such case
-            // treat it as "no findings" and continue — never let a read or parse
+            // Collect findings from each dataset JSON. A skipped dataset writes
+            // its own file (a gated run_skipped). A file that is
+            // missing / empty / truncated / non-JSON means its steps never ran
+            // or crashed (an earlier failed step skips them), so it becomes a
+            // gated run_skipped: a run that did not happen must not read as a
+            // clean one and close the drift issue. Never let a read or parse
             // failure abort the aggregation.
-            const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team'];
+            const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team', 'cfb_pbp',
+                              'nba_espn_pbp', 'wnba_espn_pbp', 'mbb_espn_pbp', 'wbb_espn_pbp'];
+            // The -raw sources come from their config, so a new source needs no edit here.
+            try {
+              const raw = JSON.parse(fs.readFileSync('tools/validation/raw_sources.json', 'utf8'));
+              const sources = Object.keys(raw.sources);
+              if (sources.length === 0) throw new Error('no sources');
+              datasets.push(...sources);
+            } catch (e) {
+              core.warning(`Could not read tools/validation/raw_sources.json (${e.message}); -raw sources not aggregated.`);
+              datasets.push('raw_sources');  // has no findings file, so it reports as run_skipped
+            }
             const allFindings = {};
             // ERRORs gate every dataset. A few checks report WARN by design but
             // must still surface: a parity regression or a run that did not
             // happen would otherwise read as "drift resolved".
-            const GATED_WARN = new Set(['boxscore_parity_nfl', 'run_skipped']);
+            // Deliberately NOT gated: the -raw checks' WARNs (orphan captures,
+            // unpaired families, scattered schema drift, new keys). They come from
+            // a sample that rotates with the run date, so they appear and vanish
+            // week to week; gating them would open and close the issue at random.
+            // The -raw ERRORs (missing captures, persisting drift, stale schedules)
+            // gate like any other.
+            const GATED_WARN = new Set(['boxscore_parity_nfl', 'boxscore_parity', 'boxscore_parity_player',
+                                        'boxscore_parity_team_box', 'boxscore_parity_bball', 'run_skipped']);
             const gating = f => f && (f.severity === 'error' || (f.severity === 'warn' && GATED_WARN.has(f.check)));
+            const notRun = (ds, why) => {
+              core.warning(`findings_${ds}.json ${why} — reporting ${ds} as not validated.`);
+              return [{check: 'run_skipped', severity: 'warn', dataset: ds, needs_judgment: true,
+                       message: `${ds} not validated: findings_${ds}.json ${why} (an earlier step failed or the validate step crashed)`}];
+            };
             let anyError = false;
             for (const ds of datasets) {
               const path = `findings_${ds}.json`;
-              let findings = [];
+              let findings;
               try {
                 if (!fs.existsSync(path)) {
-                  core.info(`${path} missing — treating ${ds} as no findings.`);
+                  findings = notRun(ds, 'is missing');
                 } else {
                   const raw = fs.readFileSync(path, 'utf8').trim();
                   if (raw === '') {
-                    core.info(`${path} empty — treating ${ds} as no findings.`);
+                    findings = notRun(ds, 'is empty');
                   } else {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) {
                       findings = parsed;
                     } else {
-                      core.warning(`${path} is not a JSON array — treating ${ds} as no findings.`);
+                      findings = notRun(ds, 'is not a JSON array');
                     }
                   }
                 }
               } catch (e) {
-                core.warning(`Could not parse ${path} (${e.message}) — treating ${ds} as no findings.`);
+                findings = notRun(ds, `could not be parsed (${e.message})`);
               }
               allFindings[ds] = findings;
               if (findings.some(gating)) {
@@ -383,7 +624,12 @@ jobs:
               return;
             }
 
-            // Build the body: group ERROR findings by dataset.
+            // Build the body: group gating findings by dataset, ERRORs first. GitHub
+            // rejects a body over 65,536 characters, and then no issue opens at all,
+            // so the datasets share a budget below that and each says what it left out.
+            const MAX_ROWS = 50;
+            const failing = Object.values(allFindings).filter(found => found.some(gating)).length;
+            const budget = Math.floor(60000 / failing);
             const lines = [
               `Validation drift detected on **${today}**.`,
               ``,
@@ -391,20 +637,33 @@ jobs:
               ``,
             ];
             for (const [ds, findings] of Object.entries(allFindings)) {
-              const errors = findings.filter(gating);
+              const errors = findings.filter(gating)
+                .sort((a, b) => (b.severity === 'error') - (a.severity === 'error'));
               if (errors.length === 0) continue;
               lines.push(`## \`${ds}\` — ${errors.length} gating finding(s) (ERROR, or a gated WARN)`);
               lines.push('');
               lines.push('| check | message |');
               lines.push('|---|---|');
+              let rows = 0;
+              let used = 400;  // the section's heading, table header and "not shown" line
               for (const f of errors) {
-                let msg = f.message.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>').replace(/`/g, '\\`');
-                lines.push(`| \`${f.check}\` | ${msg} |`);
+                const chars = [...String(f.message)];
+                const text = chars.length > 500 ? chars.slice(0, 500).join('') + '…' : chars.join('');
+                const msg = text.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>').replace(/`/g, '\\`');
+                const row = `| \`${f.check}\` | ${msg} |`;
+                used += row.length + 1;
+                if (rows === MAX_ROWS || used > budget) break;
+                lines.push(row);
+                rows += 1;
+              }
+              if (rows < errors.length) {
+                lines.push('');
+                lines.push(`${errors.length - rows} more not shown: see \`findings_${ds}.json\` in the [run's artifact](${runUrl}).`);
               }
               lines.push('');
             }
             lines.push('---');
-            lines.push('**Resolve by**: fixing the producer pipeline, updating the schema snapshot, or adjusting thresholds, then closing this issue. The next cron run that finds no ERRORs will close it automatically.');
+            lines.push('**Resolve by**: fixing the producer pipeline, updating the schema snapshot, or adjusting thresholds, then closing this issue. The next cron run with no gating finding will close it automatically.');
             const body = lines.join('\n');
 
             // Open a new issue or comment on the existing one (dedup by label).
@@ -439,7 +698,11 @@ jobs:
       # Ingest one platform run per validated dataset (exemplar CI run-ingest;
       # payload contract: sdv-web frontend/SETUP-platform.md). Each of the six
       # harness checks maps to one gate: observed = ERROR-finding count for
-      # that check, threshold 0, comparison lte. Skips a dataset whose release
+      # that check, threshold 0, comparison lte; the payload, the WARN-count
+      # gates of the box-parity checks and their per-(reference, stat) rate gates
+      # are built by tools/validation/platform_run.jq (documented and tested
+      # there). cfb_pbp is left out while it runs only the parity checks: the checks
+      # it doesn't run would read as passed gates. Skips a dataset whose release
       # download was unavailable (an empty findings file would read as a
       # perfect run), skips entirely when the org secret is absent (forks),
       # and never fails the cron on ingest errors.
@@ -450,6 +713,11 @@ jobs:
           PLATFORM_INGEST_TOKEN: ${{ secrets.PLATFORM_INGEST_TOKEN }}
           CFB_AVAILABLE: ${{ steps.dl_cfb.outputs.available }}
           NFL_AVAILABLE: ${{ steps.dl_nfl.outputs.available }}
+          NFL_BOX_AVAILABLE: ${{ steps.dl_nfl_box.outputs.available }}
+          NBA_AVAILABLE: ${{ steps.dl_bball.outputs.nba }}
+          WNBA_AVAILABLE: ${{ steps.dl_bball.outputs.wnba }}
+          MBB_AVAILABLE: ${{ steps.dl_bball.outputs.mbb }}
+          WBB_AVAILABLE: ${{ steps.dl_bball.outputs.wbb }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           GIT_REPO: ${{ github.repository }}
           GIT_BRANCH: ${{ github.ref_name }}
@@ -461,11 +729,20 @@ jobs:
           fi
           url="${SDV_PLATFORM_URL:-https://www.sportsdataverse.org}/api/platform/runs"
           today=$(date -u +%F)
-          for spec in "cfb_model_pbp cfb ${CFB_AVAILABLE}" "nfl_model_pbp nfl ${NFL_AVAILABLE}"; do
+          for spec in "cfb_model_pbp cfb ${CFB_AVAILABLE}" "nfl_model_pbp nfl ${NFL_AVAILABLE}" \
+              "nfl_espn_adv_team nfl ${NFL_BOX_AVAILABLE}" "nba_espn_pbp nba ${NBA_AVAILABLE}" \
+              "wnba_espn_pbp wnba ${WNBA_AVAILABLE}" "mbb_espn_pbp mbb ${MBB_AVAILABLE}" \
+              "wbb_espn_pbp wbb ${WBB_AVAILABLE}"; do
             set -- $spec
             ds="$1"; sport="$2"; available="${3:-false}"
             if [ "$available" != "true" ]; then
               echo "::notice::${ds} — dataset skipped this run; not ingesting"
+              continue
+            fi
+            # A missing, empty or truncated file (a cancelled or crashed step) is
+            # not a completed run with 0 findings.
+            if ! jq -e 'type == "array"' "findings_${ds}.json" >/dev/null 2>&1; then
+              echo "::warning::${ds} — findings_${ds}.json missing or not a JSON array; not ingesting"
               continue
             fi
             payload=$(jq -n \
@@ -473,29 +750,8 @@ jobs:
               --arg run_name "validation-cron ${today}" \
               --arg run_url "${RUN_URL}" \
               --arg repo "${GIT_REPO}" --arg branch "${GIT_BRANCH}" --arg sha "${GIT_SHA}" \
-              --slurpfile findings "findings_${ds}.json" '
-                ($findings[0] // []) as $f
-                | ([$f[] | select(.severity == "error")] | length) as $err
-                | (["schema_contract", "extraction", "numeric_parity", "sweep",
-                    "boundary_leakage", "constant_column"] + [$f[].check] | unique) as $checks
-                | {
-                    model_id: $model_id,
-                    sport: $sport,
-                    run_name: $run_name,
-                    status: (if $err > 0 then "failed" else "completed" end),
-                    metrics: {
-                      findings_total: ($f | length),
-                      findings_error: $err,
-                      findings_warn: ([$f[] | select(.severity == "warn")] | length)
-                    },
-                    gates: [ $checks[] as $c
-                      | ([$f[] | select(.check == $c and .severity == "error")] | length) as $n
-                      | { name: $c, threshold: 0, observed: $n,
-                          comparison: "lte", passed: ($n == 0) } ],
-                    artifacts: [ { name: "GitHub Actions run", url: $run_url } ],
-                    git: { repo: $repo, branch: $branch, sha: $sha },
-                    tags: ["validation-cron"]
-                  }') || { echo "::warning::${ds} — could not build ingest payload"; continue; }
+              --slurpfile findings "findings_${ds}.json" \
+              -f tools/validation/platform_run.jq) || { echo "::warning::${ds} — could not build ingest payload"; continue; }
             code=$(curl -sS -o resp_ingest.txt -w '%{http_code}' -X POST "$url" \
               --connect-timeout 10 --max-time 30 \
               -H "Authorization: Bearer ${PLATFORM_INGEST_TOKEN}" \

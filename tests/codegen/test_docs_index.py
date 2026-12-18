@@ -402,3 +402,14 @@ def test_index_uses_unescaped_callable_metadata():
     league = view["params"][0]
     assert league["name"] == "league" and league["type"] == "str | None"
     assert rows.params[0] == ("list_functions", "league", "str | None", 0, "None", league["description"])
+
+
+def test_venue_weather_functions_are_indexed_with_their_columns():
+    """Not exported at the top level, so only the package's own ``__all__`` finds them."""
+    from sportsdataverse import venues
+
+    rows = B.Rows()
+    funcs = B.python_functions({}, {}, {}, rows)
+    assert set(venues.__all__) <= set(funcs)
+    B.python_columns({n: funcs[n] for n in venues.__all__}, {}, {}, rows)
+    assert {row[0] for row in rows.columns} == set(venues.__all__)

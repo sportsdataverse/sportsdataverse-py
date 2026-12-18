@@ -22,6 +22,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
+from sportsdataverse._common.ratings import align_team_ids, season_pace
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 from sportsdataverse.nba.nba_game_predict import in_game_features as nba_in_game_features
 
@@ -342,11 +343,12 @@ def predict_total(
     away_tempo: float,
     *,
     league: str = "mens",
+    avg_tempo: float | None = None,
 ) -> float:
     """Expected total points from adjusted efficiencies and tempos.
 
-    Expected possessions are ``home_tempo * away_tempo / avg_tempo``; each
-    side's expected points per 100 possessions blend its offense with the
+    Expected possessions are ``home_tempo * away_tempo / avg_tempo`` per 40 minutes, times the
+    league's ``game_length`` (a real total includes overtime); each side's expected points per 100 possessions blend its offense with the
     opponent's defense (``0.5 * (off + opp_def)``).
 
     Args:
@@ -354,9 +356,10 @@ def predict_total(
         home_adj_d: Home adjusted defensive efficiency.
         away_adj_o: Away adjusted offensive efficiency.
         away_adj_d: Away adjusted defensive efficiency.
-        home_tempo: Home adjusted tempo (possessions / game).
+        home_tempo: Home adjusted tempo (possessions per 40 minutes).
         away_tempo: Away adjusted tempo.
-        league: ``"mens"`` or ``"womens"`` (selects the tempo anchor).
+        league: ``"mens"`` or ``"womens"`` (selects the game length and the default average).
+        avg_tempo: The season's average tempo. ``None`` uses the league constant, the 2024 average.
 
     Returns:
         Expected combined points scored by both teams.
@@ -368,7 +371,7 @@ def predict_total(
             predict_total(110.0, 95.0, 105.0, 100.0, 68.0, 66.0)
     """
     c = get_constants(league)
-    poss = home_tempo * away_tempo / c.avg_tempo
+    poss = home_tempo * away_tempo / (c.avg_tempo if avg_tempo is None else avg_tempo) * c.game_length
     home_pts = 0.5 * (home_adj_o + away_adj_d) * poss / 100.0
     away_pts = 0.5 * (away_adj_o + home_adj_d) * poss / 100.0
     return float(home_pts + away_pts)
@@ -410,21 +413,25 @@ def mbb_predict_games(
     Args:
         games: One row per game with ``game_id``, ``home_team_id``,
             ``away_team_id`` and optionally ``neutral_site`` (missing column
-            means every game is a true home game). Team-id dtypes must match
-            ``ratings['team_id']`` exactly.
+            means every game is a true home game). ESPN's ``home_id`` / ``away_id``
+            (what the package schedules ship) are accepted, and the team ids are cast to
+            the dtype of ``ratings['team_id']`` (an integer id becomes text, never through a float).
         ratings: One row per team with ``team_id, adj_o, adj_d, adj_em,
             adj_tempo`` (the :func:`mbb_team_ratings` output for one season /
-            as-of date).
+            as-of date). Pass the whole league: the season's average tempo in ``exp_total`` is the mean of
+            these ratings, weighted by ``games`` (without that column, or with
+            fewer than five teams, the league constant).
         league: ``"mens"`` or ``"womens"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per input game: ``game_id, home_team_id, away_team_id,
+        One row per input game (``home_team_id`` / ``away_team_id`` in the ratings' id
+        dtype, also when the input named them ``home_id`` / ``away_id``): ``game_id, home_team_id, away_team_id,
         exp_margin, home_win_prob, exp_total``. Games whose teams are missing
         from ``ratings`` carry nulls.
 
     Raises:
-        ValueError: If a join-key dtype mismatches ``ratings['team_id']``, or
+        ValueError: If a team id has no safe cast to ``ratings['team_id']``'s dtype, or
             if ``ratings`` has duplicate ``team_id`` rows (e.g. multiple
             seasons passed at once).
 
@@ -435,12 +442,7 @@ def mbb_predict_games(
             from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
             preds = mbb_predict_games(games, mbb_team_ratings([2024]))
     """
-    for key in ("home_team_id", "away_team_id"):
-        if games.schema[key] != ratings.schema["team_id"]:
-            raise ValueError(
-                f"join-key dtype mismatch: games[{key!r}] is {games.schema[key]} "
-                f"but ratings['team_id'] is {ratings.schema['team_id']}"
-            )
+    games = align_team_ids(games, ratings, label="mbb_predict_games")
     if ratings.get_column("team_id").n_unique() != ratings.height:
         raise ValueError("ratings must have one row per team_id (pass a single season / as-of frame)")
 
@@ -457,7 +459,8 @@ def mbb_predict_games(
         out = out.join(rat, on=f"{side}_team_id", how="left")
 
     hfa = pl.when(pl.col("neutral_site") == True).then(0.0).otherwise(c.hfa)  # noqa: E712
-    poss = pl.col("home_adj_tempo") * pl.col("away_adj_tempo") / c.avg_tempo
+    avg_tempo = season_pace(ratings, "adj_tempo", c.avg_tempo)
+    poss = pl.col("home_adj_tempo") * pl.col("away_adj_tempo") / avg_tempo * c.game_length
     out = out.with_columns(
         (c.em_scale * (pl.col("home_adj_em") - pl.col("away_adj_em")) + hfa).alias("exp_margin"),
         (

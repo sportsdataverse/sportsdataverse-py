@@ -17,7 +17,7 @@
  "penalty_assessed_on_kickoff": "Boolean",
  "penalty_text": "String",
  "penalty_detail": "String",
- "yds_penalty": "String",
+ "yds_penalty": "Int64",
  "penalty_yards_signed": "Int64",
  "statYardage": "Int64",
  "yds_rushed": "Int64",

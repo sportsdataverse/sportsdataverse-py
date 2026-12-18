@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Usage"
 sidebar_label: "Usage"
-sidebar_position: 6
+sidebar_position: 9
 description: "NFL dataset loaders — Usage — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -32,7 +32,7 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `opportunities` | Int64 | Rushes plus targets -- the denominator of the per-opportunity rates. |
 | `rush_yards` | Float64 | Yards gained on the player's rushes (yds_rushed, falling back to the play's statYardage). |
 | `receiving_yards` | Float64 | Yards gained on the player's receptions (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | Rushes and targets of the player that created a first down (first_down_created). |
+| `first_downs` | Int64 | Rushes and targets of the player that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Rushes and targets of the player that scored an offensive touchdown. |
 | `fd_or_td` | Int64 | Rushes and targets of the player that produced a first down or an offensive touchdown (a play counts once even when both flags are set). |
 | `explosive_plays` | Int64 | Rushes and targets of the player flagged EPA_explosive on the play-by-play. |
@@ -50,7 +50,7 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `so_touchdowns` | Int64 | Scoring-opportunity rushes and targets of the player that scored an offensive touchdown. |
 | `third_down_opportunities` | Int64 | Rushes and targets of the player that came on third down. |
 | `third_down_conversions` | Int64 | Third-down rushes and targets of the player that converted (a first down or an offensive touchdown). |
-| `third_down_expected` | Float64 | Expected third-down conversions for the player: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions for the player: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `team_targets` | Int64 | The team's targets over the same games, counting every standing scrimmage target whether or not a receiver was attributed -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The team's rushes plus completions over the same games -- the denominator of touch_share. |
@@ -96,7 +96,7 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `opportunities` | Int64 | Rushes plus targets -- the denominator of the per-opportunity rates. |
 | `rush_yards` | Float64 | Yards gained on the position group's rushes (yds_rushed, falling back to the play's statYardage). |
 | `receiving_yards` | Float64 | Yards gained on the position group's receptions (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | Rushes and targets of the position group that created a first down (first_down_created). |
+| `first_downs` | Int64 | Rushes and targets of the position group that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Rushes and targets of the position group that scored an offensive touchdown. |
 | `fd_or_td` | Int64 | Rushes and targets of the position group that produced a first down or an offensive touchdown (a play counts once even when both flags are set). |
 | `explosive_plays` | Int64 | Rushes and targets of the position group flagged EPA_explosive on the play-by-play. |
@@ -114,7 +114,7 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `so_touchdowns` | Int64 | Scoring-opportunity rushes and targets of the position group that scored an offensive touchdown. |
 | `third_down_opportunities` | Int64 | Rushes and targets of the position group that came on third down. |
 | `third_down_conversions` | Int64 | Third-down rushes and targets of the position group that converted (a first down or an offensive touchdown). |
-| `third_down_expected` | Float64 | Expected third-down conversions for the position group: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions for the position group: the league's bundled third-down yards-to-go conversion curve summed over the third-down opportunities; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `team_targets` | Int64 | The team's targets over the same games, counting every standing scrimmage target whether or not a receiver was attributed -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The team's rushes plus completions over the same games -- the denominator of touch_share. |
@@ -216,14 +216,14 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `rushes` | Int64 | Rushing plays among the standing scrimmage plays. |
 | `targets` | Int64 | Pass plays with a targeted receiver (the target flag). |
 | `completions` | Int64 | Completed passes among the standing scrimmage plays. |
-| `first_downs` | Int64 | Scrimmage plays that created a first down (first_down_created). |
+| `first_downs` | Int64 | Scrimmage plays that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Scrimmage plays that scored an offensive touchdown. |
 | `explosive_plays` | Int64 | Scrimmage plays flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Scrimmage plays flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the standing scrimmage plays. |
-| `third_down_opportunities` | Int64 | Third-down scrimmage plays with a known distance. |
+| `third_down_opportunities` | Int64 | Standing third-down scrimmage plays with a known distance plus third-down kneels. Kneels count only as attempts and are excluded from expected conversions. |
 | `third_down_conversions` | Int64 | Third-down plays that produced a first down or an offensive touchdown. |
-| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `rz_plays` | Int64 | Scrimmage plays snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_successes` | Int64 | Red-zone plays flagged EPA_success. |
 | `rz_epa` | Float64 | Play EPA summed over the red-zone plays. |
@@ -231,7 +231,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `rz_targets` | Int64 | Red-zone pass plays with a targeted receiver. |
 | `rz_rushes` | Int64 | Red-zone rushing plays. |
 | `rz_trips` | Int64 | Drives with at least one red-zone play. |
-| `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the red zone. |
+| `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the red zone. |
 | `so_plays` | Int64 | Scrimmage plays snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_successes` | Int64 | Scoring-opportunity plays flagged EPA_success. |
 | `so_epa` | Float64 | Play EPA summed over the scoring-opportunity plays. |
@@ -239,7 +239,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `so_targets` | Int64 | Scoring-opportunity pass plays with a targeted receiver. |
 | `so_rushes` | Int64 | Scoring-opportunity rushing plays. |
 | `so_trips` | Int64 | Drives with at least one play snapped in scoring-opportunity territory (the opponent's 40). |
-| `so_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the opponent's 40. |
+| `so_points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the opponent's 40. |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |
 | `success_rate` | Float64 | successful_plays / plays; null with no plays. |
 | `explosive_rate` | Float64 | explosive_plays / plays; null with no plays. |
@@ -280,7 +280,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `epa` | Float64 | Play EPA summed over those drives. |
 | `successes` | Int64 | Plays flagged EPA_success on those drives. |
 | `yards` | Float64 | statYardage summed over the plays on those drives. |
-| `points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over those drives. |
+| `points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over those drives. |
 | `touchdowns` | Int64 | Drives that included an offensive touchdown play. |
 | `scoring_opps` | Int64 | Drives that reached scoring-opportunity territory (a play snapped 40 or fewer yards from the end zone). |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |

@@ -1,0 +1,159 @@
+{
+ "data": {
+  "teams": [
+   {
+    "teamId": "nfl.t.22",
+    "nickname": "Cardinals",
+    "fullName": "Arizona Cardinals",
+    "location": "Arizona",
+    "displayName": "Arizona",
+    "primaryColor": "97233F",
+    "abbreviation": "ARI",
+    "transactions": [
+     {
+      "transactionDate": "2026-12-07-08:00",
+      "teamFrom": {
+       "teamId": "nfl.t.22",
+       "displayName": "Arizona"
+      },
+      "teamTo": null,
+      "type": {
+       "id": "nfl.trans_type.53",
+       "shortName": "REL",
+       "longName": "Released"
+      },
+      "comment": "The Arizona Cardinals released RB Jermar Jefferson.",
+      "player": {
+       "playerId": "nfl.p.33644",
+       "firstName": "Jermar",
+       "lastName": "Jefferson",
+       "displayName": "Jermar Jefferson",
+       "positions": [
+        {
+         "positionId": "RUNNING_BACK",
+         "name": "Running Back",
+         "abbreviation": "RB"
+        }
+       ]
+      }
+     },
+     {
+      "transactionDate": "2026-12-07-08:00",
+      "teamFrom": {
+       "teamId": "nfl.t.22",
+       "displayName": "Arizona"
+      },
+      "teamTo": {
+       "teamId": "nfl.t.22",
+       "displayName": "Arizona"
+      },
+      "type": {
+       "id": "nfl.trans_type.6",
+       "shortName": "pract. squ",
+       "longName": "pract. squad add"
+      },
+      "comment": "The Arizona Cardinals assigned WR Phillip Dorsett to the practice squad.",
+      "player": {
+       "playerId": "nfl.p.28417",
+       "firstName": "Phillip",
+       "lastName": "Dorsett",
+       "displayName": "Phillip Dorsett",
+       "positions": [
+        {
+         "positionId": "WIDE_RECEIVER",
+         "name": "Wide Receiver",
+         "abbreviation": "WR"
+        }
+       ]
+      }
+     },
+     {
+      "transactionDate": "2026-12-07-08:00",
+      "teamFrom": {
+       "teamId": "nfl.t.22",
+       "displayName": "Arizona"
+      },
+      "teamTo": {
+       "teamId": "nfl.t.22",
+       "displayName": "Arizona"
+      },
+      "type": {
+       "id": "nfl.trans_type.6",
+       "shortName": "pract. squ",
+       "longName": "pract. squad add"
+      },
+      "comment": "The Arizona Cardinals assigned RB Jerome Ford to the practice squad.",
+      "player": {
+       "playerId": "nfl.p.34112",
+       "firstName": "Jerome",
+       "lastName": "Ford",
+       "displayName": "Jerome Ford",
+       "positions": [
+        {
+         "positionId": "RUNNING_BACK",
+         "name": "Running Back",
+         "abbreviation": "RB"
+        }
+       ]
+      }
+     },
+     {
+      "transactionDate": "2026-12-07-08:00",
+      "teamFrom": null,
+      "teamTo": {
+       "teamId": "nfl.t.22",
+       "displayName": "Arizona"
+      },
+      "type": {
+       "id": "nfl.trans_type.6",
+       "shortName": "pract. squ",
+       "longName": "pract. squad add"
+      },
+      "comment": "The Arizona Cardinals assigned OL Kingsley Eguakun to the practice squad.",
+      "player": {
+       "playerId": "nfl.p.41683",
+       "firstName": "Kingsley",
+       "lastName": "Eguakun",
+       "displayName": "Kingsley Eguakun",
+       "positions": [
+        {
+         "positionId": "OFFENSIVE_LINEMAN",
+         "name": "Offensive Lineman",
+         "abbreviation": "OL"
+        }
+       ]
+      }
+     },
+     {
+      "transactionDate": "2026-12-07-08:00",
+      "teamFrom": {
+       "teamId": "nfl.t.22",
+       "displayName": "Arizona"
+      },
+      "teamTo": null,
+      "type": {
+       "id": "nfl.trans_type.53",
+       "shortName": "REL",
+       "longName": "Released"
+      },
+      "comment": "The Arizona Cardinals released OLB Elliott Brown.",
+      "player": {
+       "playerId": "nfl.p.41774",
+       "firstName": "Elliott",
+       "lastName": "Brown",
+       "displayName": "Elliott Brown",
+       "positions": [
+        {
+         "positionId": "OUTSIDE_LINEBACKER",
+         "name": "Outside Linebacker",
+         "abbreviation": "OLB"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

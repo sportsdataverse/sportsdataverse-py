@@ -103,10 +103,11 @@ class Endpoint:
     # that dict INSTEAD of ``example_args`` (not merged), so a league that ignores a
     # default example param (football and ``date``) can swap in ones it honors.
     league_example_args: Dict[str, Dict[str, object]] = field(default_factory=dict)
-    # Per-league override of a query param's DEFAULT, keyed by league prefix
+    # Per-league override of a query or path param's DEFAULT, keyed by league prefix
     # (``{"mbb": {"groups": 50}}``). Unlike ``league_example_args`` this changes the
     # generated signature: ESPN's college basketball scoreboard without ``groups`` is a
-    # short featured list, so the mbb / wbb wrappers default to Division I.
+    # short featured list, so the mbb / wbb wrappers default to Division I (and the season
+    # QBR route is 404 without a group, so nfl / cfb default ``group_id`` to 9 / 80).
     league_defaults: Dict[str, Dict[str, object]] = field(default_factory=dict)
     # ``{replacement: <short>, note: <text>}``: the wrapper still works but warns
     # DeprecationWarning on every call (removed in LOADER_DEPRECATION_REMOVED_IN).
@@ -490,11 +491,12 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
 
     A note is a string or, in an ESPN family, ``{text, sports: [<sport>, ...]}``: one sport's caveat
     stays out of the other sports' docstrings (generate.py checks the sports against leagues.yaml).
-    A flat family has no sports, so it takes strings only. ``summary_lead`` is the generator's own
-    key (the lead of a deprecated wrapper's summary) and is refused in the YAML."""
+    A flat family has no sports, so it takes strings only. ``summary_lead`` (the lead of a deprecated
+    wrapper's summary) and ``_family_opted_in`` are the generator's own keys, refused in the YAML."""
     doc = dict(raw or {})
-    if "summary_lead" in doc:
-        raise SpecError(f"{where}: docstring.summary_lead is set by the generator, not the YAML")
+    for key in ("summary_lead", "_family_opted_in"):
+        if key in doc:
+            raise SpecError(f"{where}: docstring.{key} is set by the generator, not the YAML")
     for note in doc.get("notes") or []:
         if isinstance(note, str):
             continue
@@ -509,6 +511,19 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
         )
         raise SpecError(f"{where}: a docstring note must be {shape}: {note!r}")
     return doc
+
+
+def _deprecated(e: dict, where: str) -> Dict[str, str]:
+    """An endpoint's ``deprecated:`` block. An empty one would load as "not deprecated", so a block that
+    is there must say something: a non-blank note, a replacement, or both."""
+    if "deprecated" not in e:
+        return {}
+    raw = e["deprecated"]
+    if not isinstance(raw, dict) or not all(isinstance(v, str) for v in raw.values()):
+        raise SpecError(f"{where}: deprecated must map replacement / note to text, got {raw!r}")
+    if not any(str(raw.get(k, "")).strip() for k in ("note", "replacement")):
+        raise SpecError(f"{where}: deprecated needs a note or a replacement, got {raw!r}")
+    return dict(raw)
 
 
 def _related(raw: object, where: str) -> Dict[str, str]:
@@ -595,7 +610,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
         docstring=_docstring(e.get("docstring"), f"{path.name} {e.get('short')}", scoped_notes=scoped_notes),
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
-        deprecated=dict(e.get("deprecated") or {}),
+        deprecated=_deprecated(e, f"{path.name} {e.get('short')}"),
         related=_related(e.get("related"), f"{path.name} {e.get('short')}"),
         method=str(e.get("method") or "get").lower(),
         body=body,
@@ -672,21 +687,48 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     f"{api.api}.{ep.short}: exclude_leagues names unknown league slug(s) "
                     f"{sorted(set(ep.exclude_leagues) - slugs)} (ESPN slugs such as usa.1, not prefixes)"
                 )
-            params = {p.python_name for p in ep.query_params}
+            for pp in ep.path_params:
+                if pp.required and pp.default is not None:
+                    raise SpecError(f"{api.api}.{ep.short}: required path param {pp.python_name} takes no default")
+                if not pp.required and pp.default is None and not (pp.optional_segment or pp.default_from):
+                    raise SpecError(
+                        f"{api.api}.{ep.short}: optional path param {pp.python_name} needs a default, a default_from "
+                        "or an optional segment (None would reach the URL)"
+                    )
+            for prefix, values in ep.league_defaults.items():
+                for pp in ep.path_params:
+                    if pp.python_name not in values:
+                        continue
+                    if pp.required:
+                        raise SpecError(
+                            f"{api.api}.{ep.short}: league_defaults[{prefix}] sets required path param {pp.python_name}"
+                        )
+                    if values[pp.python_name] is None and not pp.optional_segment:
+                        raise SpecError(
+                            f"{api.api}.{ep.short}: league_defaults[{prefix}] sets path param {pp.python_name} to "
+                            "null, but only an optional segment may be left out"
+                        )
+            params = {p.python_name for p in (*ep.query_params, *ep.path_params)}
             for prefix, values in ep.league_defaults.items():
                 if set(values) - params:
                     raise SpecError(
-                        f"{api.api}.{ep.short}: league_defaults[{prefix}] names unknown query param(s) "
+                        f"{api.api}.{ep.short}: league_defaults[{prefix}] names unknown param(s) "
                         f"{sorted(set(values) - params)}"
                     )
-            if set(ep.deprecated) - {"replacement", "note"}:
-                raise SpecError(f"{api.api}.{ep.short}: deprecated takes only replacement / note")
-            replacement = ep.deprecated.get("replacement")
-            if replacement and replacement not in by_short:
-                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is no endpoint")
-            if replacement and by_short[replacement].deprecated:
-                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
             _validate_related(api, ep, by_short)
+        _validate_deprecated(api.api, api.endpoints, by_short)  # an ESPN replacement may sit in any family
+
+
+def _validate_deprecated(api_name: str, endpoints: List[Endpoint], by_short: Dict[str, Endpoint]) -> None:
+    """Every ``deprecated:`` block takes only replacement / note and names a live endpoint in ``by_short``."""
+    for ep in endpoints:
+        if set(ep.deprecated) - {"replacement", "note"}:
+            raise SpecError(f"{api_name}.{ep.short}: deprecated takes only replacement / note")
+        replacement = ep.deprecated.get("replacement")
+        if replacement and replacement not in by_short:
+            raise SpecError(f"{api_name}.{ep.short}: deprecated replacement {replacement!r} is no endpoint")
+        if replacement and by_short[replacement].deprecated:
+            raise SpecError(f"{api_name}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
 
 
 def _validate_related(api: "EspnApi", ep: Endpoint, by_short: Dict[str, Endpoint]) -> None:
@@ -773,6 +815,7 @@ def load_flat_api(path: Path, registry: Dict[str, Param]) -> FlatApi:
     """Load a flat (non-sport/league) API spec: NHL api-web/edge/stats-rest/records, MLB stats."""
     raw = _read_yaml(path)
     endpoints = [_parse_endpoint(e, registry, path, scoped_notes=False) for e in raw["endpoints"]]
+    _validate_deprecated(raw["api"], endpoints, {ep.short: ep for ep in endpoints})
     return FlatApi(
         api=raw["api"],
         host=raw["host"],

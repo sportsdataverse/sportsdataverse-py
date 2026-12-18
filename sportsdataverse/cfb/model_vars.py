@@ -297,6 +297,10 @@ CFB_ESPN_TRY_ON_TD_ROW_FROM: int = 2014
 #: Rule-catalog id ``cfb-2018-kickoff-fair-catch-touchback``.
 CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM: int = 2018
 
+#: First season whose feed starts a kickoff row at the kicking spot; a 2004 row starts where the kick was
+#: caught. A feed quirk, so it has no rule-catalog id.
+CFB_KICKOFF_START_IS_KICK_SPOT_FROM: int = 2005
+
 #: First season of the 12-team CFP selection rule with conference-specific automatic bids (ACC /
 #: Big Ten / Big 12 / SEC champions, the best-ranked Group-of-6 team, a top-12 Notre Dame); 2024-2025
 #: guaranteed the 5 highest-ranked champions instead. Read by ``cfb_standings.cfb_playoff_seeds``.

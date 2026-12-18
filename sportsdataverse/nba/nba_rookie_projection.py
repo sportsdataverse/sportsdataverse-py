@@ -23,7 +23,7 @@ import polars as pl
 
 from sportsdataverse.nba._nba_draft_features import FEATURE_SCHEMA
 from sportsdataverse.nba.nba_availability import nba_availability
-from sportsdataverse.nba.nba_draft_model import _apply_pick_curve, _check_league, nba_draft_model
+from sportsdataverse.nba.nba_draft_model import _apply_pick_curve, _check_league, _interval_cols, nba_draft_model
 
 __all__ = ["nba_rookie_projection"]
 
@@ -33,7 +33,11 @@ _SCHEMA = {
     "overall_pick": pl.Int64,
     "player_name": pl.Utf8,
     "proj_rookie_value": pl.Float64,
+    "proj_rookie_value_p10": pl.Float64,
+    "proj_rookie_value_p90": pl.Float64,
     "proj_soph_value": pl.Float64,
+    "proj_soph_value_p10": pl.Float64,
+    "proj_soph_value_p90": pl.Float64,
     "proj_rookie_min": pl.Float64,
     "proj_avail_pct": pl.Float64,
     "pro_tier": pl.Utf8,
@@ -50,12 +54,11 @@ def _load_rookie_artifact(league: str = "nba") -> dict:
 
 def _score(board: pl.DataFrame, art: dict) -> pl.DataFrame:
     """Apply the three rookie curves to a frame carrying ``overall_pick`` (no network)."""
-    c = art["curves"]
     pick = pl.col("overall_pick")
     return board.with_columns(
-        _apply_pick_curve(c["rookie_value"], pick).alias("proj_rookie_value"),
-        _apply_pick_curve(c["soph_value"], pick).alias("proj_soph_value"),
-        _apply_pick_curve(c["rookie_min"], pick).clip(0.0, None).alias("proj_rookie_min"),
+        *_interval_cols(art, "rookie_value", pick, "proj_rookie_value"),
+        *_interval_cols(art, "soph_value", pick, "proj_soph_value"),
+        _apply_pick_curve(art["curves"]["rookie_min"], pick).clip(0.0, None).alias("proj_rookie_min"),
     )
 
 
@@ -99,8 +102,22 @@ def nba_rookie_projection(
       played (the corpus labels the first and second seasons played, so a
       pick stashed or injured in year one is labeled from his first season
       on the floor; ``proj_avail_pct`` is still for ``draft_year + 1``).
-    - ``proj_soph_value``: box value of the second season played.
+    - ``proj_soph_value``: box value of the second season played. Its curve is the 2003-2015 fit
+      times 1.0468 (the 2011-2015 classes' mean), the level design the re-gate picked on training
+      classes only; rank is unchanged.
     - ``proj_rookie_min``: minutes in the first season played.
+    - ``*_p10`` / ``*_p90``: an 80% interval around ``proj_rookie_value`` and ``proj_soph_value``,
+      from the 10th / 90th percentile of the training residuals in the pick's band (1-14, 15-30,
+      31-60).
+
+    **Read the values as ranks.** In the pre-registered re-gate
+    (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) the curves ran low on the 2016-2019
+    classes: rookie value 35% low (mean bias -0.350) and second season 27% low (-0.270; the
+    curve before the rescale was -0.303, never gated), both outside the +/-15% gate. The likely
+    cause is that the box-value label inflates with the era, so later classes likely run lower
+    still (the four-season value of ``nba_draft_model`` ran 42% low on 2020-2022). Interval
+    coverage held on 2016-2019 (0.800 for both), but around that low center. The level gate FAILED,
+    and the intervals and the rescale ship with that known bias.
 
     Each curve ranks a class exactly as the pick does, so it ties the pick
     baseline by construction. On the 2016-2019 holdout Spearman is 0.477 for
@@ -124,17 +141,21 @@ def nba_rookie_projection(
     Returns:
         One row per pick (1-60) of each class.
 
-        |col_name          |type    |
-        |:-----------------|:-------|
-        |player_id         |String  |
-        |draft_year        |Int64   |
-        |overall_pick      |Int64   |
-        |player_name       |String  |
-        |proj_rookie_value |Float64 |
-        |proj_soph_value   |Float64 |
-        |proj_rookie_min   |Float64 |
-        |proj_avail_pct    |Float64 |
-        |pro_tier          |String  |
+        |col_name              |type    |
+        |:---------------------|:-------|
+        |player_id             |String  |
+        |draft_year            |Int64   |
+        |overall_pick          |Int64   |
+        |player_name           |String  |
+        |proj_rookie_value     |Float64 |
+        |proj_rookie_value_p10 |Float64 |
+        |proj_rookie_value_p90 |Float64 |
+        |proj_soph_value       |Float64 |
+        |proj_soph_value_p10   |Float64 |
+        |proj_soph_value_p90   |Float64 |
+        |proj_rookie_min       |Float64 |
+        |proj_avail_pct        |Float64 |
+        |pro_tier              |String  |
 
         With ``pre_draft_features=True`` it adds the same college and
         EuroLeague columns as ``nba_draft_model``.
@@ -191,7 +212,16 @@ def nba_rookie_projection(
     extra = [
         c
         for c in board.columns
-        if c not in _SCHEMA and c not in ("organization", "proj_career_value", "projected_pick")
+        if c not in _SCHEMA
+        and c
+        not in (
+            "organization",
+            "proj_career_value",
+            "proj_value_4y",
+            "proj_value_4y_p10",
+            "proj_value_4y_p90",
+            "projected_pick",
+        )
     ]
     out = out.select(*_SCHEMA, *extra).sort("draft_year", "overall_pick")
     return out.to_pandas() if return_as_pandas else out

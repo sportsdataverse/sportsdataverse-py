@@ -97,6 +97,7 @@ from sportsdataverse.nfl._nfl_fourth_down_ot import (
     _ot_fg_override,
     _ot_go_override,
     _ot_punt_override,
+    _ot_try_values,
 )
 from sportsdataverse.nfl.ep_wp import (
     _load_model,
@@ -379,12 +380,13 @@ def _to_pandas(pbp: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     return pd.DataFrame(pbp).reset_index(drop=True)
 
 
-def _prepare(df: pd.DataFrame) -> pd.DataFrame:
+def _prepare(df: pd.DataFrame, *, what: str = "fourth down(s)") -> pd.DataFrame:
     """nfl4th ``prepare_df`` + games-file mutations, in nflverse column space.
 
     Sets ``down=4``, era/roof dummies, the FG-grid roof key, posteam spread/total,
     home/away timeout split, the home-receive-2H-kickoff indicator and the
-    ``spread_time`` time-decay column needed by the WP engine.
+    ``spread_time`` time-decay column needed by the WP engine. ``what`` names the rows in the overtime
+    warnings (:func:`_add_ot_snap_columns`).
     """
     d = df.copy().reset_index(drop=True)
     roof = d["roof"]
@@ -416,10 +418,20 @@ def _prepare(df: pd.DataFrame) -> pd.DataFrame:
     qtr = d["qtr"].to_numpy()
     d["home_receive_2h_ko"] = np.where(qtr <= 2, np.where(d["home_opening_kickoff"].to_numpy() == 1, -1, 1), 0)
     with np.errstate(invalid="ignore"):
-        # a frame whose overtime rows are all fourth downs can't number the possessions between them
-        ot_fourth_only = "down" not in d or bool(
-            (pd.to_numeric(d["down"], errors="coerce").to_numpy(dtype=float)[qtr.astype(float) > 4] == 4).all()
+        # a frame whose overtime rows are all fourth downs, or all tries (no down), can't number the possessions
+        # between them
+        ot_downs = (
+            pd.to_numeric(d["down"], errors="coerce").to_numpy(dtype=float)[qtr.astype(float) > 4]
+            if "down" in d
+            else None
         )
+        # fourth downs and tries mixed (a try has no down) are still not a whole overtime
+        ot_fourth_only = ot_downs is None or bool(((ot_downs == 4) | np.isnan(ot_downs)).all())
+        # touchdown snaps keep their own down, so tries cut from the play-by-play are told by their drives: every
+        # whole overtime has a drive of more than one row
+        drive = "fixed_drive" if "fixed_drive" in d else "drive"
+        if what == "two-point tries" and {"game_id", drive} <= set(d.columns):
+            ot_fourth_only |= not d.loc[qtr.astype(float) > 4, ["game_id", drive]].duplicated().any()
     d["down"] = 4
     qsr = d["quarter_seconds_remaining"].to_numpy()
     d["half_seconds_remaining"] = np.where((qtr == 2) | (qtr == 4), qsr, qsr + 900)
@@ -438,8 +450,18 @@ def _prepare(df: pd.DataFrame) -> pd.DataFrame:
         is_away, d["posteam_timeouts_remaining"].to_numpy(), d["defteam_timeouts_remaining"].to_numpy()
     )
     d["original_posteam"] = d["posteam"]
-    _add_ot_snap_columns(d, fourth_downs_only=ot_fourth_only)
+    _add_ot_snap_columns(d, fourth_downs_only=ot_fourth_only, what=what)
     return d
+
+
+#: Columns only :func:`_prepare` writes. nflverse pbp already carries ``posteam_spread``, so that column can't say
+#: whether a frame was prepared.
+_PREPARED_COLUMNS = ("model_roof", "fg_roof", "era0", "original_posteam")
+
+
+def _prepared(df: pd.DataFrame, *, what: str = "fourth down(s)") -> pd.DataFrame:
+    """``df`` as :func:`_prepare` leaves it: unchanged when it is already prepared, else prepared."""
+    return df if all(c in df.columns for c in _PREPARED_COLUMNS) else _prepare(df, what=what)
 
 
 def _calc_wp(d: pd.DataFrame) -> np.ndarray:
@@ -600,19 +622,24 @@ def _fd_long_frame(d: pd.DataFrame) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # 2-pt path (nfl4th get_2pt_wp) — used by the go path's touchdown branch
 # --------------------------------------------------------------------------- #
-def _two_pt_components(d: pd.DataFrame) -> Optional[pd.DataFrame]:
+def _two_pt_components(d: pd.DataFrame, *, overtime: bool = True) -> Optional[pd.DataFrame]:
     """Score the three try outcomes for prepared post-touchdown states.
 
     Returns one row per ``go_index`` with the kicking-off team's ensuing-drive WP
     after 0 / 1 / 2 added points (``wp0`` / ``wp1`` / ``wp2``), the 2-pt
     conversion probability (``conv_2pt``, ``two_pt_model``) and the PAT make
-    probability (``conv_1pt``, the FG model at ``yardline_100 = 15``) -- or
-    ``None`` when any of the WP / FG / 2-pt models is unavailable.
+    probability (``conv_1pt``, the FG model at ``yardline_100 = 15``) and ``_ot`` (the row is in overtime) -- or
+    ``None`` when any of the WP / FG / 2-pt models is unavailable. In overtime (``qtr > 4``) ``wp0`` / ``wp1`` /
+    ``wp2`` are the scoring team's WP after the try from nflfastR's overtime model (:func:`_ot_try_values`): the
+    regulation booster's next-drive WP knows nothing about the overtime rules. The conversion probabilities stay
+    the decision models'. ``overtime=False`` skips that (the go-for-it path values its overtime touchdowns itself).
     """
     n = len(d)
     two_pt = _load_two_pt_model()
     if two_pt is None or _load_fg_model() is None or _try_load(_WP_MODEL_FILE) is None:
         return None
+    if overtime and "_ot" not in d.columns:  # a frame prepared elsewhere: add the overtime snap columns
+        _add_ot_snap_columns(d, what="two-point tries")
 
     from xgboost import DMatrix
 
@@ -658,7 +685,29 @@ def _two_pt_components(d: pd.DataFrame) -> Optional[pd.DataFrame]:
     res = pd.DataFrame(
         {"go_index": piv.index, "wp0": piv[0].to_numpy(), "wp1": piv[1].to_numpy(), "wp2": piv[2].to_numpy()}
     )
-    res = res.merge(d[["go_index"]].assign(conv_2pt=conv_2pt, conv_1pt=conv_1pt), on="go_index", how="left")
+    res = res.merge(
+        d[["go_index"]].assign(
+            conv_2pt=conv_2pt,
+            conv_1pt=conv_1pt,
+            # overtime=False callers may pass a frame without the snap columns: no row is then valued as overtime
+            _ot=d["_ot"].to_numpy() if "_ot" in d.columns else np.zeros(n, dtype=bool),
+        ),
+        on="go_index",
+        how="left",
+    )
+    # overtime: the kicking-off team's next drive is not what a try decides. Value each try outcome with nflfastR's
+    # overtime model instead of the regulation booster, which knows nothing about the overtime rules.
+    ot_rows = d[d["_ot"].to_numpy().astype(bool)].drop_duplicates("go_index") if overtime else d.iloc[:0]
+    if len(ot_rows):
+        vals = _ot_try_values(ot_rows.reset_index(drop=True))
+        ot_vals = pd.DataFrame(
+            {"go_index": ot_rows["go_index"].to_numpy(), **{f"_ot_wp{k}": vals[:, k] for k in range(3)}}
+        )
+        res = res.merge(ot_vals, on="go_index", how="left")
+        ot = res["_ot"].to_numpy().astype(bool)
+        for k in range(3):
+            res[f"wp{k}"] = np.where(ot, res[f"_ot_wp{k}"].to_numpy(), res[f"wp{k}"].to_numpy())
+        res = res.drop(columns=[f"_ot_wp{k}" for k in range(3)])
     return res
 
 
@@ -672,15 +721,24 @@ def get_2pt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     the better of go-for-2 and kick-the-PAT.
 
     Args:
-        pbp_df: Play-by-play frame (polars or pandas) of post-touchdown states,
-            already carrying the prepared state columns (see module docstring).
+        pbp_df: Play-by-play frame (polars or pandas) of post-touchdown states in
+            nflverse column space (``score_differential`` is the scoring team's lead
+            after the six points); a prepared frame is accepted as-is. ``go_index``
+            defaults to the row number.
 
     Returns:
         A pandas frame with ``go_index``, ``yardline_100`` (always 0) and
         ``wp_td``.  ``wp_td`` is NaN when the WP / 2-pt models are unavailable.
+        In overtime (``qtr > 4``) the three outcome WPs are the scoring team's
+        from nflfastR's overtime model under the game's overtime rule, not the
+        kicking-off team's ensuing-drive WP (see :func:`get_2pt_probs`).
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime try without a usable possession number (its ``wp_td`` is NaN).
+        RuntimeWarning: overtime possessions numbered on the tries alone (add an ``ot_possession`` column).
+        RuntimeWarning: an overtime try on a possession other than the second that doesn't lead by six after its
+            touchdown, as every such try does; its possession number is wrong and its ``wp_td`` is NaN.
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -694,12 +752,20 @@ def get_2pt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             out = get_2pt_wp(touchdown_states)
             print(out[["go_index", "wp_td"]].head())
     """
+    return _two_pt_wp(pbp_df)
+
+
+def _two_pt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"], *, overtime: bool = True) -> pd.DataFrame:
+    """:func:`get_2pt_wp`; ``overtime=False`` leaves overtime rows on the regulation values (their caller overwrites them)."""
     d = _to_pandas(pbp_df).reset_index(drop=True)
     n = len(d)
     if n == 0:
         return pd.DataFrame({"go_index": [], "yardline_100": [], "wp_td": []})
+    d = _prepared(d, what="two-point tries")  # nflverse play-by-play as it comes, or a prepared frame
+    if "go_index" not in d.columns:
+        d["go_index"] = np.arange(n)
 
-    res = _two_pt_components(d)
+    res = _two_pt_components(d, overtime=overtime)
     if res is None:
         out = d[["go_index"]].copy()
         out["yardline_100"] = 0
@@ -744,9 +810,20 @@ def get_2pt_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
         ``prob_2pt``, ``two_pt_recommendation`` (``"go_for_2"`` iff
         ``two_pt_wp > xp_wp`` else ``"kick_xp"``) and ``two_pt_wp_diff``
         (``two_pt_wp - xp_wp``). All NaN / null when the models are unavailable.
+        In overtime (``qtr > 4``) the outcome WPs come from nflfastR's overtime
+        model under the game's overtime rule. It needs the scoring team's own
+        possession number (an ``ot_possession`` column, else ``game_id`` and
+        ``drive``); a row without one is NaN. It reads a playoff game from
+        ``season_type``, else from the week in ``game_id``; with neither, the
+        regular-season rule applies. A touchdown that ended the game (no try is
+        played) has no recommendation.
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime try without a usable possession number (its columns are NaN), or
+            possessions numbered on the tries alone.
+        RuntimeWarning: an overtime try on a possession other than the second that doesn't lead by six after its
+            touchdown, as every such try does; its possession number is wrong and its columns are NaN.
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -764,8 +841,7 @@ def get_2pt_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     cols = ["two_pt_wp", "xp_wp", "prob_2pt", "two_pt_recommendation", "two_pt_wp_diff"]
     if len(d) == 0:
         return pd.DataFrame({"go_index": [], **{c: [] for c in cols}})
-    if "posteam_spread" not in d.columns:
-        d = _prepare(d)
+    d = _prepared(d, what="two-point tries")
     if "go_index" not in d.columns:
         d["go_index"] = np.arange(len(d))
     res = _two_pt_components(d)
@@ -781,7 +857,12 @@ def get_2pt_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     out["xp_wp"] = conv1 * wp1 + (1.0 - conv1) * wp0
     out["prob_2pt"] = conv2
     out["two_pt_wp_diff"] = out["two_pt_wp"] - out["xp_wp"]
-    out["two_pt_recommendation"] = np.where(out["two_pt_wp"] > out["xp_wp"], "go_for_2", "kick_xp")
+    rec = np.where(out["two_pt_wp"] > out["xp_wp"], "go_for_2", "kick_xp").astype(object)
+    # no recommendation where an option can't be valued, or where the touchdown ended an overtime game (the
+    # try is not played: every outcome is worth 1)
+    over = res["_ot"].to_numpy().astype(bool) & (wp0 == 1.0) & (wp1 == 1.0) & (wp2 == 1.0)
+    rec[np.isnan(out["two_pt_wp_diff"].to_numpy()) | over] = None
+    out["two_pt_recommendation"] = rec
     return out
 
 
@@ -838,7 +919,7 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             out[c] = pd.Series([], dtype=float)
         return out
 
-    d = base if "posteam_spread" in base.columns else _prepare(base)
+    d = _prepared(base)
     d = d.reset_index(drop=True)
     if "_ot" not in d.columns:  # a frame prepared elsewhere: add the overtime snap columns
         _add_ot_snap_columns(d)
@@ -885,7 +966,8 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     td = long[long["yardline_100"] == 0]
     if len(td) > 0:
-        td_wp = get_2pt_wp(td)
+        # overtime touchdowns are valued by _ot_branch_wp below, so the try's overtime values are not needed here
+        td_wp = _two_pt_wp(td, overtime=False)
     else:
         td_wp = pd.DataFrame({"go_index": [-1], "yardline_100": [99999], "wp_td": [np.nan]})
     long = long.merge(td_wp, on=["go_index", "yardline_100"], how="left")
@@ -1006,7 +1088,7 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             out[c] = pd.Series([], dtype=float)
         return out
 
-    d = base if "posteam_spread" in base.columns else _prepare(base)
+    d = _prepared(base)
     d = d.reset_index(drop=True)
     if "_ot" not in d.columns:  # a frame prepared elsewhere: add the overtime snap columns
         _add_ot_snap_columns(d)
@@ -1135,7 +1217,7 @@ def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
         out["punt_wp"] = pd.Series([], dtype=float)
         return out
 
-    d = base if "posteam_spread" in base.columns else _prepare(base)
+    d = _prepared(base)
     d = d.reset_index(drop=True)
     if "_ot" not in d.columns:  # a frame prepared elsewhere: add the overtime snap columns
         _add_ot_snap_columns(d)
@@ -1157,12 +1239,11 @@ def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
         return out
 
     f, yl100 = _punt_landing_state(sup)
-    ya = sup["yardline_after"].to_numpy()
     f = _flip_half(f)
     wp = _end_game(f, _calc_wp(f))
     # overtime: the receiving team takes over at the landing spot; a muff gives the punting team a new
     # possession there, a return touchdown ends the game
-    wp, ot = _ot_punt_override(f, wp, ya, sup["muff"].to_numpy(), yl100)
+    wp, ot = _ot_punt_override(f, wp, sup["yardline_after"].to_numpy(), sup["muff"].to_numpy(), yl100)
 
     sup2 = pd.DataFrame({"punt_index": sup["punt_index"].to_numpy(), "wt_wp": sup["pct"].to_numpy() * wp})
     agg = sup2.groupby("punt_index", as_index=False)["wt_wp"].sum().rename(columns={"wt_wp": "punt_wp"})

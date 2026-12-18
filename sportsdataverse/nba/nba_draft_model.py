@@ -37,6 +37,9 @@ _SCHEMA = {
     "player_name": pl.Utf8,
     "organization": pl.Utf8,
     "proj_career_value": pl.Float64,
+    "proj_value_4y": pl.Float64,
+    "proj_value_4y_p10": pl.Float64,
+    "proj_value_4y_p90": pl.Float64,
     "projected_pick": pl.Int64,
     "pro_tier": pl.Utf8,
 }
@@ -90,6 +93,34 @@ def _apply_pick_curve(curve: dict, pick: pl.Expr) -> pl.Expr:
     return out + coef[1] * p / 60.0 if len(coef) > 1 else out
 
 
+def _interval_cols(art: dict, target: str, pick: pl.Expr, name: str) -> list[pl.Expr]:
+    """``<name>``, ``<name>_p10`` and ``<name>_p90``: the curve and its 80% interval.
+
+    The interval adds the 10th / 90th percentile of the training residuals in the pick's band
+    (picks 1-14, 15-30, 31-60) to the curve, as ``tools/models/nba_draft/regate_pick_curves.py`` built it.
+
+    Args:
+        art: A pick-curve artifact carrying ``curves[target]`` and ``intervals[target]``.
+        target: The label, e.g. ``"value_4y"``.
+        pick: Expression for the overall pick (1-60).
+        name: Output column name of the point value.
+
+    Returns:
+        Three ``Float64`` expressions.
+    """
+    point = _apply_pick_curve(art["curves"][target], pick)
+    iv = art["intervals"][target]
+    # the first band's quantiles apply below its upper edge and the last band's to every later pick
+    # (no class since 1996 has a pick past 60), so every pick of a class gets an interval
+    q10, q90 = iv["q"][0]
+    lo, hi = point + q10, point + q90
+    for (first, _), (q10, q90) in zip(iv["bands"][1:], iv["q"][1:], strict=True):
+        later = pick >= first
+        lo = pl.when(later).then(point + q10).otherwise(lo)
+        hi = pl.when(later).then(point + q90).otherwise(hi)
+    return [point.alias(name), lo.alias(f"{name}_p10"), hi.alias(f"{name}_p90")]
+
+
 def _picks(years: list[int]) -> pl.DataFrame:
     raw = load_nba_stats_draft(seasons=years)
     if raw is None or raw.is_empty():
@@ -123,7 +154,8 @@ def _pro_tier(pick: pl.Expr) -> pl.Expr:
 def _score(picks: pl.DataFrame, art: dict) -> pl.DataFrame:
     """Apply the career-value pick curve to a frame of picks (no network)."""
     out = picks.with_columns(
-        _apply_pick_curve(art["curves"]["career_value"], pl.col("overall_pick")).alias("proj_career_value")
+        _apply_pick_curve(art["curves"]["career_value"], pl.col("overall_pick")).alias("proj_career_value"),
+        *_interval_cols(art, "value_4y", pl.col("overall_pick"), "proj_value_4y"),
     )
     out = out.with_columns(
         pl.col("proj_career_value")
@@ -181,6 +213,23 @@ def _fetch_gleague_bridge(draft_years: list[int]) -> pl.DataFrame:
     return pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
 
 
+def _board(
+    draft_year: "Union[int, list[int]]",
+    league: str,
+    pre_draft_features: bool,
+    college_prior: "Optional[pl.DataFrame]",
+    gleague_bridge: bool,
+) -> pl.DataFrame:
+    """The polars body of :func:`nba_draft_model`: load, score, add the optional columns, sort."""
+    # one load per year: a repeated year would duplicate every pick
+    years = list(dict.fromkeys([draft_year] if isinstance(draft_year, int) else [int(y) for y in draft_year]))
+    picks = _picks(years) if years else pl.DataFrame()
+    if picks.is_empty():
+        return pl.DataFrame(schema=dict(_SCHEMA, **(FEATURE_SCHEMA if pre_draft_features else {})))
+    out = _add_columns(_score(picks, _load_artifact(league)), years, pre_draft_features, college_prior, gleague_bridge)
+    return out.sort("draft_year", "overall_pick")
+
+
 @overload
 def nba_draft_model(
     draft_year: "Union[int, list[int]]",
@@ -223,6 +272,13 @@ def nba_draft_model(
     holdout, 240 picks: Spearman 0.571 for both) and only adds a value scale. No pre-draft measurement
     (combine drills, college BPM / RAPM / seasons, EuroLeague production) beat the pick.
 
+    ``proj_value_4y`` is the same kind of curve on a fixed horizon (box value over the four seasons
+    after the draft) with an 80% interval ``proj_value_4y_p10`` / ``_p90``. **Read values as ranks:**
+    in the pre-registered re-gate (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) it ran 28%
+    low on 2016-2019 (bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424), likely
+    from era inflation of the value label. Coverage held (0.783) around that low center. The level
+    gate FAILED, and the column ships with that known bias.
+
     Args:
         draft_year: A draft year (e.g. ``2019``) or a list of years.
         league: ``"nba"`` only. The WNBA has
@@ -250,6 +306,9 @@ def nba_draft_model(
         |player_name       |String  |
         |organization      |String  |
         |proj_career_value |Float64 |
+        |proj_value_4y     |Float64 |
+        |proj_value_4y_p10 |Float64 |
+        |proj_value_4y_p90 |Float64 |
         |projected_pick    |Int64   |
         |pro_tier          |String  |
 
@@ -262,6 +321,7 @@ def nba_draft_model(
         pick has no link to that source.
 
         - ``projected_pick`` equals the pick order (the curve is monotone).
+        - ``proj_value_4y_p10 <= proj_value_4y <= proj_value_4y_p90``; the level runs low (see above).
         - ``pro_tier`` is ``lottery`` (1-14), ``first_round`` (15-30) or
           ``second_round``.
         - A year with no published class, or an empty ``draft_year`` list,
@@ -292,14 +352,5 @@ def nba_draft_model(
             * `nba_api <https://github.com/swar/nba_api>`_ -- NBA/WNBA (Python)
     """
     _check_league(league)
-    # one load per year: a repeated year would duplicate every pick
-    years = list(dict.fromkeys([draft_year] if isinstance(draft_year, int) else [int(y) for y in draft_year]))
-    schema = dict(_SCHEMA, **(FEATURE_SCHEMA if pre_draft_features else {}))
-    picks = _picks(years) if years else pl.DataFrame()
-    if picks.is_empty():
-        out = pl.DataFrame(schema=schema)
-        return out.to_pandas() if return_as_pandas else out
-
-    out = _add_columns(_score(picks, _load_artifact(league)), years, pre_draft_features, college_prior, gleague_bridge)
-    out = out.sort("draft_year", "overall_pick")
+    out = _board(draft_year, league, pre_draft_features, college_prior, gleague_bridge)
     return out.to_pandas() if return_as_pandas else out

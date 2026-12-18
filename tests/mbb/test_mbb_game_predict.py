@@ -85,7 +85,7 @@ def test_predict_total_average_teams_average_tempo():
         c.avg_tempo,
         c.avg_tempo,
     )
-    assert abs(total - 2 * c.avg_efficiency * c.avg_tempo / 100.0) < 1e-9
+    assert abs(total - 2 * c.avg_efficiency * c.avg_tempo * c.game_length / 100.0) < 1e-9
 
 
 def test_predict_total_higher_tempo_larger_total():
@@ -122,10 +122,19 @@ def test_predict_games_missing_neutral_site_defaults_home():
     assert abs(out.row(1, named=True)["exp_margin"] - predict_margin(-10.0, 0.0, neutral=False)) < 1e-9
 
 
+def test_predict_games_aligns_text_ids_to_integer_ratings():
+    # text schedule ids against integer ratings ids are cast at the boundary, not refused
+    ints = _ratings().with_columns(pl.col("team_id").cast(pl.Int64))
+    out = mbb_predict_games(_games(), ints)
+    assert out["exp_margin"].to_list() == mbb_predict_games(_games(), _ratings())["exp_margin"].to_list()
+
+
 def test_predict_games_join_key_dtype_guard_raises():
-    bad = _ratings().with_columns(pl.col("team_id").cast(pl.Int64))
-    with pytest.raises(ValueError, match="dtype"):
-        mbb_predict_games(_games(), bad)
+    ints = _ratings().with_columns(pl.col("team_id").cast(pl.Int64))
+    with pytest.raises(ValueError, match="dtype"):  # "A" has no integer reading
+        mbb_predict_games(_games().with_columns(pl.lit("A").alias("home_team_id")), ints)
+    with pytest.raises(ValueError, match="dtype"):  # no safe route from a date
+        mbb_predict_games(_games(), _ratings().with_columns(pl.lit(None, dtype=pl.Date).alias("team_id")))
 
 
 def test_predict_games_return_as_pandas():

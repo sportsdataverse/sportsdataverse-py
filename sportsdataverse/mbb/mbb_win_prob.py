@@ -43,7 +43,6 @@ from sportsdataverse.mbb.mbb_game_predict import (
     predict_margin,
     win_prob_from_margin,
 )
-from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 from sportsdataverse.mbb.mbb_team_ratings import (
     _league_loaders,
     _normalize_schedule,
@@ -72,12 +71,17 @@ _PACE_PRIOR_LAST_SEASON = 2008
 _PREGAME_SCHEMA: dict[str, pl.DataType] = {"game_id": pl.Utf8, "pregame_home_prob": pl.Float64}
 
 
+# Possessions per team-game of the pace prior. The published 2004-2008 probabilities were built on it, so it stays
+# put when LeagueConstants.avg_tempo moves; it only scales those seasons' ratings.
+_PACE_PRIOR_POSS = 71.8212
+
+
 def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str) -> float | None:
-    """The women's ``avg_tempo`` when the season's box is refused for missing turnovers, else ``None``.
+    """:data:`_PACE_PRIOR_POSS` when the season's box is refused for missing turnovers, else ``None``.
 
     :func:`raw_game_efficiency` refuses a season whose box carries no turnovers in more than 10% of its games
     (ESPN's women's box through 2008). Those seasons are rated on the pace prior instead: the schedule's final
-    scores at ``avg_tempo`` possessions per team-game. The question is asked once, of the whole season's box:
+    scores at :data:`_PACE_PRIOR_POSS` possessions per team-game. The question is asked once, of the whole season's box:
     whether ESPN filed turnovers is a property of the feed, not of any result, so it leaks nothing into an
     earlier week (in a season still being played the answer can change between builds; no current season is
     near the threshold). Only women's seasons through 2008 qualify: the men's box always carries turnovers,
@@ -95,7 +99,7 @@ def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: 
             warnings.simplefilter("ignore", UserWarning)  # the per-game drop warnings repeat in the weekly fits
             raw_game_efficiency(schedule, team_box)
     except _NoTurnoversError:
-        return float(get_constants(league).avg_tempo)
+        return _PACE_PRIOR_POSS
     return None
 
 
@@ -196,7 +200,7 @@ def _compile_season_wp(
         The pbp frame with :data:`_WP_COLS` appended (both ``Float64``) and
         ``wp_pace_prior`` (Boolean: True on every row of a game whose
         ``pregame_home_prob`` comes from ratings built on the league's
-        ``avg_tempo`` possessions, because the season's box carries no
+        71.8212 possessions per team-game, because the season's box carries no
         turnovers -- WBB 2004-2008; False everywhere else), sorted
         by ``game_id`` then play order: ``order_index`` (the repaired event order
         of a frame built with ``order_repairs=True``) for a game whose every row

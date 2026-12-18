@@ -14,7 +14,7 @@ passthrough_query: false
 auth: true
 raw_types:
 - str
-docstring:
+docstring: &family_docstring
   headers_doc: >-
     optional pre-built request headers to reuse across calls; the authenticated kenpom.com session is resolved and cached when omitted.
   raw_doc: 'the raw page HTML (``str``)'
@@ -26,6 +26,10 @@ docstring:
   raises:
   - 'RuntimeError: No KenPom credentials could be resolved (pass ``email=``/``password=``,
     or set ``KENPOM_EMAIL``/``KENPOM_PW``), or kenpom.com rejected them.'
+  - 'AssetFetchError: Also kenpom.com''s login page (the session expired or another login replaced it;
+    the cached session is dropped, so the next call logs in again), or its subscribers-only notice
+    (the account is logged in but its subscription has lapsed; the session is kept, so renew the
+    subscription or use another account).'
   see_also:
   - name: hoopR
     url: https://hoopR.sportsdataverse.org
@@ -309,7 +313,13 @@ endpoints:
     required: true
     description: Season (4-digit ENDING year) the game belongs to.
   example_args: {game_id: 3577, year: 2025}
-  parser: parse_kenpom_page
+  parser: parse_kenpom_win_probability
+  docstring:  # an endpoint block replaces the family's, so it carries the family's keys too
+    <<: *family_docstring
+    parsed_doc: >-
+      A ``dict`` of three polars DataFrames that join on ``game_id`` and ``year``: ``winprob_dataset``
+      (one row per possession change or score), ``game_data`` (one row: teams, score, venue and KenPom's
+      game attributes with their ranks) and ``runs`` (one row per scoring run)
 
 - short: fan_match
   returns_schema: native/kenpom/fan_match
@@ -476,7 +486,7 @@ endpoints:
 
 - short: game_attributes
   returns_schema: native/kenpom/game_attributes
-  summary: "GET /game_attrs.php - season game leaderboards by attribute (thrill score, comebacks, upsets, ...). Port of hoopR kp_game_attrs()."
+  summary: "GET /game_attrs.php - season game leaderboards by attribute (excitement, comebacks, upsets, ...). Port of hoopR kp_game_attrs()."
   path: /game_attrs.php
   extra_params:
   - name: year
@@ -488,7 +498,8 @@ endpoints:
     query_key: s
     type: str
     description: >-
-      Attribute slug, e.g. ThrillScore, Comeback, FanMatch, Upsets, Busts,
-      MinutesPlayed, PossessionLength, LeadChanges.
-  example_args: {year: 2025, attribute: ThrillScore}
+      Attribute slug, one of Excitement, Tension, Dominance, Comeback, MinWP, FanMatch,
+      Upsets, Busts or Window (the page's own links, 2026-12-15); KenPom answers any other
+      slug with the current season's Excitement list.
+  example_args: {year: 2025, attribute: Excitement}
   parser: parse_kenpom_page

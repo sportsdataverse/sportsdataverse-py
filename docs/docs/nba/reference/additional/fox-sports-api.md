@@ -28,7 +28,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `team` | String | Team-side label or team identifier. |
-| `stat_group` | String |  |
+| `stat_group` | String | Label from the first header cell of the Fox boxscore table the row came from, naming the stat group of that table. It is the same for every player-stat row parsed from that table. |
 | `player` | String | Player name. |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |
 | `stat` | String | Stat. |
@@ -391,7 +391,13 @@ NBA game odds six-pack (spread / to-win / total per team).
 
 A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, or the raw JSON `dict` when `return_parsed=False`.
 
-No returns table is published for this function: no capture: for this sport Fox sends the odds under sectionList modules rather than the top-level sixPack key the shared parser reads (football and MLB still use sixPack), so it returns an empty frame for every game.
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '106422'). |
+| `team` | String | Full team name as Fox shows it on the six-pack row (e.g., 'Boston Celtics'). |
+| `spread` | String | Team's point spread as a signed string (e.g., '-8.5', '+8.5'). |
+| `to_win` | String | Team's moneyline in American odds, as a signed string (e.g., '-368', '+289'). |
+| `total` | String | Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's (e.g., 'O 215.5'). |
 
 **Example**
 
@@ -422,8 +428,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `period` | String | Period of the game (1-4 quarters; 5+ for OT). |
-| `left_team` | String |  |
-| `right_team` | String |  |
+| `left_team` | String | Abbreviation of the team shown in the left column of Fox's play-by-play layout. It is taken from the period group, so every play in a period carries the same value. |
+| `right_team` | String | Abbreviation of the team shown in the right column of Fox's play-by-play layout. It is taken from the period group, so every play in a period carries the same value. |
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
@@ -633,7 +639,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
-| `position_group` | String |  |
+| `position_group` | String | Label of the roster group the player is listed under, taken from the group's title or, when the title is missing, from the first header cell of that group's table (e.g., a position grouping). |
 | `player` | String | Player name. |
 | `pos` | String | Position. |
 | `age` | String | Player age (in years). |
@@ -672,7 +678,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | Unique team identifier. |
 | `category` | String | Category label. |
 | `stat` | String | Stat. |
-| `stat_abbreviation` | String |  |
+| `stat_abbreviation` | String | Short abbreviation of the statistic the leader is ranked in, such as a points or rebounds abbreviation, as given by the provider. |
 | `player` | String | Player name. |
 | `value` | String | Numeric or string value field. |
 

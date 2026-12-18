@@ -1943,6 +1943,15 @@ loaders:
   min_season: 1997
   example_args:
     seasons: 2026
+- fn: load_nhl_depth_charts
+  league: nhl
+  base: sdv_releases
+  url: espn_nhl_depthcharts/depthcharts_{season}.parquet
+  tag: espn_nhl_depthcharts
+  min_season: 2027
+  notes: "Daily ESPN NHL depth charts start on December 16, 2026, in the 2026-27 season (season 2027). Each row identifies a date, team, group, position slot and depth rank. For the current chart, filter as_of_date to its latest value and select one group_name (Default, Power Play or Penalty Kill). Default includes C, LW, RW, LD, RD and G. The team_id and athlete_id columns use ESPN IDs. To find NHL team IDs in load_nhl_team_aliases, cast team_id to a string and look up source_id for source 'nhl' on the snapshot date."
+  example_args:
+    seasons: 2027
 - fn: load_nhl_game_info
   league: nhl
   base: sdv_releases
@@ -3334,3 +3343,814 @@ loaders:
   url: mlb_parks/mlb_park_dimensions.parquet
   tag: mlb_parks
   notes: "One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is a string (the MLB Stats API venue id, venue.id in game feeds); venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows."
+# Lane G (2026-12-15): release tags no loader read before. NFL entries are docs metadata for the
+# hand-written loaders in nfl/nfl_loaders.py (on_missing: raise).
+- fn: load_cfb_defense_vs_position
+  league: cfb
+  base: sdv_releases
+  url: cfb_defense_vs_position/cfb_defense_vs_position_{season}.parquet
+  tag: cfb_defense_vs_position
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, defense team_id, position_group QB / RB / WR / TE): what each defense allowed to that offensive group, sdv-py''s defense_vs_position over the season''s ESPN pbp and ESPN rosters
+    (cfbfastR-cfb-data stage 66), regular season + postseason, FBS and FCS defenses alike (division says which). Published 2014-2026 (earlier ESPN rosters carry no positions, so no asset); a season with
+    no asset is skipped. WR / TE rates are over targets naming a receiver, which ESPN often omits on incompletions (unattributed_target_share), so they read high; every _pct is among FBS qualifiers only
+    and reads higher = better defense.'
+- fn: load_cfb_league_averages
+  league: cfb
+  base: sdv_releases
+  url: cfb_league_averages/cfb_league_averages_{season}.parquet
+  tag: cfb_league_averages
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, level, entity, category, metric): the mean / median / sd / n baseline of every published metric column of the cfb team_summaries, passing, rushing and receiving tables plus
+    the team-game frame behind cfb percentiles (cfbfastR-cfb-data league_averages.py). The statistics describe the distribution of team, qualified-player or team-game rows over the same population the _rank
+    / _pct columns use, not a pooled per-play rate, and only FBS-vs-FBS games feed the family. Published 2004-2026; a season with no asset is skipped.'
+- fn: load_cfb_metric_curves
+  league: cfb
+  base: sdv_releases
+  url: cfb_metric_curves/metric_curves_{season}.parquet
+  tag: cfb_metric_curves
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, entity, metric, down, x bucket): the league, team and player rate curves sdv-py''s metric_curves builds from one season of the ESPN CFB pbp, regular season + postseason (cfbfastR-cfb-data
+    stage 65): fg_pct_by_distance, fourth_conv_by_ytg and success_by_down_distance every season, cmp_pct_by_air_yards and epa_by_air_yards from 2025 only (earlier pbp has almost no air yards, so the producer
+    drops them). Published 2004-2026; a season with no asset is skipped; a bucket with no attempt has no row. entity_id stays String, as metric_curves emits it (team and athlete ids share the column, id_source
+    names the id space); team_id is Int64.'
+- fn: load_cfb_poll_analytics
+  league: cfb
+  base: sdv_releases
+  url: cfb_poll_analytics/cfb_poll_analytics_{season}.parquet
+  tag: cfb_poll_analytics
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, season_type, week, poll, team_id): each published AP (''ap''), AFCA Coaches (''coaches'') and CFP committee (''cfp'') top 25 from ESPN''s core-v2 rankings, plus an exit row
+    for a team ranked in the poll''s previous week and not this one (cfbfastR-cfb-data polls.py). ESPN''s week W poll is the one released entering week W, and only the 25 ranked teams are captured, never
+    others receiving votes. Published 2004-2026; a season with no asset is skipped. The 2026 asset''s first week is 2 for AP and Coaches and 10 for the CFP.'
+- fn: load_cfb_poll_week_summary
+  league: cfb
+  base: sdv_releases
+  url: cfb_poll_week_summary/cfb_poll_week_summary_{season}.parquet
+  tag: cfb_poll_week_summary
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, season_type, week, poll): how much that week''s AP, Coaches or CFP poll moved, computed from the week''s cfb_poll_analytics rows (same producer). An unranked team counts as
+    rank 26, over the union of teams ranked in this or the previous week. Published 2004-2026; a season with no asset is skipped.'
+- fn: load_cfb_rolling_windows
+  league: cfb
+  base: sdv_releases
+  url: cfb_rolling_windows/rolling_windows_{season}.parquet
+  tag: cfb_rolling_windows
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (entity, window_unit, metric, window_n): a player''s last-N dropbacks / targets / carries or a team''s last-N offensive plays, EPA per play and success rate against the previous N,
+    the season start and the career baseline, from sdv-py''s rolling_windows over every ESPN CFB pbp season 2004..season (cfbfastR-cfb-data stage 64). Events are scrimmage plays on downs 1-4 with an EPA,
+    regular season + postseason; windows count events, not games, and cross season boundaries. Published 2004-2026, each computed through the season''s last game (as_of_date); a season with no asset is
+    skipped. entity_id stays String, as rolling_windows emits it; team_id is Int64.'
+- fn: load_cfb_team_opponent_splits
+  league: cfb
+  base: sdv_releases
+  url: cfb_team_opponent_splits/cfb_team_opponent_splits_{season}.parquet
+  tag: cfb_team_opponent_splits
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per team per game (two rows per game): the team''s offensive EPA per play, success rate, pass / rush splits and the final score, projected from cfbfastR-cfb-data''s adv_team_gamelog and
+    left-joined to adv_situational on (game_id, team_id) (derived.py). Every game is kept, FCS opponents, bowls and all-star games included; filter season_type or opponent_fbs for narrower views. Published
+    2004-2026; a season with no asset is skipped. epa_per_play, epa_per_pass and epa_per_rush carry two decimals in the published asset (checked on 2026).'
+- fn: load_cfb_adv_drive_scripting
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_drive_scripting/adv_drive_scripting_{season}.parquet
+  tag: espn_cfb_adv_drive_scripting
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (offense, script) per game: the drive_scripting section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_drive_scripting sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s display name); every 2026 team-game has both rows,
+    its scripted row covering four drives. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_player_usage
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_player_usage/adv_player_usage_{season}.parquet
+  tag: espn_cfb_adv_player_usage
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (offense, rusher or receiver) per game: the player_usage section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_players sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s display name); shares and rates use that game''s counts,
+    and a player named without an id is keyed on his name. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_position_group_tackles
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_position_group_tackles/adv_position_group_tackles_{season}.parquet
+  tag: espn_cfb_adv_position_group_tackles
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per (tackler''s team, position group) per game: the position_group_tackles section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster
+    with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_position_group_tackles sums the same rows per season. The box''s team id is split into def_pos_team_id (ESPN team id) and def_pos_team
+    (the schedule''s display name); tackle credits come from the play participants'' tackler / assist lists. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset
+    holds weeks 1-15.'
+- fn: load_cfb_adv_position_group_usage
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_position_group_usage/adv_position_group_usage_{season}.parquet
+  tag: espn_cfb_adv_position_group_usage
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per (offense, position group) per game: the position_group_usage section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with
+    sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_position_groups sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s
+    display name); groups come from ESPN position ids on the participants or game roster. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_st_blocks
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_st_blocks/adv_st_blocks_{season}.parquet
+  tag: espn_cfb_adv_st_blocks
+  min_season: 2008
+  example_args:
+    seasons: 2026
+  notes: 'One row per (blocking team, player credited with a block) per game: the st_blocks section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster
+    with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_st_blocks sums the same rows per season. The box''s team id is split into def_pos_team_id (ESPN team id) and def_pos_team (the
+    schedule''s display name); a blocked kick with no named blocker has no row here but still counts in load_cfb_adv_st_team. Published 2008-2026 (season = START year); a season with no asset is skipped,
+    and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_st_kickers
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_st_kickers/adv_st_kickers_{season}.parquet
+  tag: espn_cfb_adv_st_kickers
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (kicking team, kicker) per game: the st_kickers section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_st_kickers sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s display name); kickoffs, field goals and extra points
+    usually merge on one kicker row, but a kicker can also have a second row under the opponent''s pos_team_id that holds only extra points (rarely a field goal): 494 of 3,335 rows in 2026 (247 kicker-games,
+    135 kickers, 233 of 923 games), so group by player_id, not (pos_team_id, player_id), to total a kicker''s game; and the field-goal range columns are null in a game with no field-goal attempt. Published
+    2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_st_punters
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_st_punters/adv_st_punters_{season}.parquet
+  tag: espn_cfb_adv_st_punters
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (punting team, punter) per game: the st_punters section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_st_punters sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s display name). Published 2004-2026 (season = START
+    year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_st_returners
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_st_returners/adv_st_returners_{season}.parquet
+  tag: espn_cfb_adv_st_returners
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per (returning team, returner) per game: the st_returners section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_st_returners sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s display name). Published 2004-2026 (season = START
+    year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_st_team
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_st_team/adv_st_team_{season}.parquet
+  tag: espn_cfb_adv_st_team
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per team per game: the st_team section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_st_team sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s display name); columns a game never produced (no block,
+    no return, no field goal) are null for both of its teams. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_tackles
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_tackles/adv_tackles_{season}.parquet
+  tag: espn_cfb_adv_tackles
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per (tackler''s team, tackler) per game: the tackles section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_tackles sums the same rows per season. The box''s team id is split into def_pos_team_id (ESPN team id) and def_pos_team (the schedule''s display name); tackle credits come from the play
+    participants'' tackler / assist lists. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_cfb_adv_team_usage
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_adv_team_usage/adv_team_usage_{season}.parquet
+  tag: espn_cfb_adv_team_usage
+  min_season: 2004
+  example_args:
+    seasons: 2026
+  notes: 'One row per offense per game: the team_usage section, built per game by cfbfastR-cfb-data from each game''s processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box;
+    load_cfb_usage_teams sums the same rows per season. The box''s team id is split into pos_team_id (ESPN team id) and pos_team (the schedule''s display name). Published 2004-2026 (season = START year);
+    a season with no asset is skipped, and the 2026 asset holds weeks 1-15.'
+- fn: load_nfl_adv_defensive
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_defensive/adv_defensive_{season}.parquet
+  tag: espn_nfl_adv_defensive
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, defense): the defensive section of sdv-py''s NFLPlayProcess.create_box_score, which nfl-data runs per game over the processed plays; counts cover scrimmage plays only (no special
+    teams, kneel-downs or plays typed Penalty). Published 2002-2026; 2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005), while 2002-2004 come
+    from ESPN''s terse early feed and carry no pass breakups. A season with no asset raises NoDataError.'
+- fn: load_nfl_adv_defensive_players
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_defensive_players/adv_defensive_players_{season}.parquet
+  tag: espn_nfl_adv_defensive_players
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, defending team, player name): per-player defensive events from sdv-py''s football.box.build_defensive_players_box. Players are keyed by the name the play text or participants
+    carry (no player id), so one player can appear under two spellings across games, and a stat column is null on every row of a game in which nobody recorded that stat. Published 2002-2026; 2005 included:
+    the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005), while the 2002-2004 assets lack the sacks, sacks_yards, pass_breakups and forced_fumbles columns.
+    A season with no asset raises NoDataError.'
+- fn: load_nfl_adv_drive_scripting
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_drive_scripting/adv_drive_scripting_{season}.parquet
+  tag: espn_nfl_adv_drive_scripting
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense, script): the drive_scripting section of sdv-py''s football.usage_box.create_usage_box, splitting each offense''s drives into its first two of each half ("scripted")
+    and the rest, over standing scrimmage plays (penalty-nullified snaps dropped). Published 2002-2026; 2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266
+    games in 2005), while points and points_per_drive are 0 on every 2002-2004 row. A season with no asset raises NoDataError.'
+- fn: load_nfl_adv_drives
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_drives/adv_drives_{season}.parquet
+  tag: espn_nfl_adv_drives
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense): the drives section of sdv-py''s NFLPlayProcess.create_box_score, one vote per ESPN drive; a drive counts under ESPN''s drive team using that team''s scrimmage snaps,
+    and a drive start of 0 counts as missing. avg_start_ep is an NFL column the CFB twin lacks. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS
+    feed (266 games in 2005)); a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_passing
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_passing/adv_passing_{season}.parquet
+  tag: espn_nfl_adv_passing
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense, passer name): the passer section of sdv-py''s NFLPlayProcess.create_box_score over scrimmage pass plays, sacks included (a passer with only sacks has a row with Att
+    0). Unlike the CFB twin there are no era columns; the air-yards columns are null before 2025, and xComp / xCompPct / CPOE are
+    not available from ESPN, whose feed gives air yards only on completions (the xComp column says what older rows hold). Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005); pen_epa is 0 in 2002-2004); a season
+    with no asset raises NoDataError.'
+- fn: load_nfl_adv_player_usage
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_player_usage/adv_player_usage_{season}.parquet
+  tag: espn_nfl_adv_player_usage
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense, player): the player_usage section of sdv-py''s football.usage_box.create_usage_box over standing scrimmage rushes and targets; the load_nfl_usage_players season table
+    sums these rows, and the team_* denominators are the offense''s totals in the same game. player_id is cast to Int64; position_group is null before 2014. Published 2002-2026 (2005 included: the producer
+    fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005)); a season with no asset raises NoDataError.'
+  id_int64:
+  - player_id
+- fn: load_nfl_adv_position_group_tackles
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_position_group_tackles/adv_position_group_tackles_{season}.parquet
+  tag: espn_nfl_adv_position_group_tackles
+  on_missing: raise
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, defense, position group): the tackles section summed by position group (position_group_tackles in sdv-py''s football.usage_box.create_usage_box), from ESPN play participants,
+    which the NFL feed carries from 2014. Tacklers without a position group are left out, team totals included. Published 2014-2026; a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_position_group_usage
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_position_group_usage/adv_position_group_usage_{season}.parquet
+  tag: espn_nfl_adv_position_group_usage
+  on_missing: raise
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense, position group): the player_usage counts summed by position group, the position_group_usage section of sdv-py''s football.usage_box.create_usage_box. Groups come from
+    ESPN play participants'' position ids, which the NFL feed carries from 2014, so the asset starts in 2014. Team denominators (team_*) count every standing scrimmage play of the offense. Published 2014-2026;
+    a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_receiving
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_receiving/adv_receiving_{season}.parquet
+  tag: espn_nfl_adv_receiving
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense, receiver name): the receiver section of sdv-py''s NFLPlayProcess.create_box_score over scrimmage pass plays, plus, when the team had such plays, one row per team with
+    a null receiver_player_name that collects its pass plays naming no receiver (sacks, throwaways, unattributed targets). The air-yards columns are null before 2025. Published 2002-2026 (2005 included:
+    the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005); Fum and Fum_Lost are 0 in 2002-2004); a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_rushing
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_rushing/adv_rushing_{season}.parquet
+  tag: espn_nfl_adv_rushing
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense, ball carrier name): the rusher section of sdv-py''s NFLPlayProcess.create_box_score. Car, Yds, Rush_TD and YPC follow ESPN''s box and nflverse, so a kneel-down is the
+    kneeler''s carry; the EPA, WPA, SR and fumble columns use designed scrimmage rushes only, and a sack stays a pass play. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008
+    plays from the NFL''s GSIS feed (266 games in 2005); Fum and Fum_Lost are 0 in 2002-2004); a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_situational
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_situational/adv_situational_{season}.parquet
+  tag: espn_nfl_adv_situational
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense): the situational section of sdv-py''s NFLPlayProcess.create_box_score, splitting the offense''s scrimmage plays (no special teams, kneel-downs or plays typed Penalty)
+    by down, red zone, pass / rush and the middle eight. Success means EPA above 0, the EPA_success* columns are play counts, and a split column is null when the offense ran no play in that split. Published
+    2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005)); a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_specialists
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_specialists/adv_specialists_{season}.parquet
+  tag: espn_nfl_adv_specialists
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, team, player name): per-player kicking, punting and return counts from sdv-py''s football.box.build_specialists_box, field goals and punts credited to the kicking team and returns
+    to the returning team. Players are keyed by name (no player id); the load_nfl_adv_st_* tables carry id-keyed special-teams detail. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less
+    2005-2008 plays from the NFL''s GSIS feed (266 games in 2005); punts_yards is 0 in 2002-2004); a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_st_blocks
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_st_blocks/adv_st_blocks_{season}.parquet
+  tag: espn_nfl_adv_st_blocks
+  on_missing: raise
+  min_season: 2005
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, blocking team, player) for every named punt or field-goal block: the st_blocks section of sdv-py''s football.usage_box.create_usage_box. A game with no named block has no row,
+    so a season holds a few dozen rows. player_id is cast to Int64. Published 2005-2026 (no 2002-2004 asset); a season with no asset raises NoDataError.'
+  id_int64:
+  - player_id
+- fn: load_nfl_adv_st_kickers
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_st_kickers/adv_st_kickers_{season}.parquet
+  tag: espn_nfl_adv_st_kickers
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, kicking team, kicker): the st_kickers section of sdv-py''s football.usage_box.create_usage_box over the kickoffs, field goals and extra points that stood; a kicker''s plays
+    merge into one row when his id or name matches across them. player_id is cast to Int64. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS
+    feed (266 games in 2005)); 2002-2004 lack kickoff yardage, blocked kicks and extra points (kickoff touchbacks and returns allowed are filled), and about a quarter of their rows have no player_id; those
+    carry a team abbreviation or city in player_name (e.g. "SF", "Chicago"). A season with no asset raises NoDataError.'
+  id_int64:
+  - player_id
+- fn: load_nfl_adv_st_punters
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_st_punters/adv_st_punters_{season}.parquet
+  tag: espn_nfl_adv_st_punters
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, punting team, punter): the st_punters section of sdv-py''s football.usage_box.create_usage_box over the punts that stood; net punting is gross yards minus return yards minus
+    20 per touchback. player_id is cast to Int64. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005)); 2002-2004 carry
+    punt counts, returns and EPA but no punt yardage or outcomes, so their gross and net columns read 0 or below. A season with no asset raises NoDataError.'
+  id_int64:
+  - player_id
+- fn: load_nfl_adv_st_returners
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_st_returners/adv_st_returners_{season}.parquet
+  tag: espn_nfl_adv_st_returners
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, returning team, returner): the st_returners section of sdv-py''s football.usage_box.create_usage_box; a return counts when the kick stood, was not a touchback, fair catch, out
+    of bounds, onside, downed or blocked, and names a returner. player_id is cast to Int64. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS
+    feed (266 games in 2005)); kick_return_tds is 0 on every row of 2016 and 2019-2022 and punt_return_tds on every row of 2015-2017 and 2020-2021, so those seasons undercount return touchdowns. A season
+    with no asset raises NoDataError.'
+  id_int64:
+  - player_id
+- fn: load_nfl_adv_st_team
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_st_team/adv_st_team_{season}.parquet
+  tag: espn_nfl_adv_st_team
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, team): the st_team section of sdv-py''s football.usage_box.create_usage_box, the team''s own kicking, punting and returns plus the coverage and blocks against it, over special-teams
+    plays that stood. The *_blocks_by pair is null on both rows of a game with no blocked punt or field goal. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from
+    the NFL''s GSIS feed (266 games in 2005); punt yardage, punt touchbacks and field-goal blocks are 0 in 2002-2004); a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_tackles
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_tackles/adv_tackles_{season}.parquet
+  tag: espn_nfl_adv_tackles
+  on_missing: raise
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, defense, tackler): the tackles section of sdv-py''s football.usage_box.create_usage_box, from ESPN play participants (tackler / assist ids), which the NFL feed carries from
+    2014. The build passes no game roster, so a tackle is credited to the play''s defense even when the tackler played for the other side. player_id is cast to Int64. Published 2014-2026; a season with
+    no asset raises NoDataError.'
+  id_int64:
+  - player_id
+- fn: load_nfl_adv_team_usage
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_team_usage/adv_team_usage_{season}.parquet
+  tag: espn_nfl_adv_team_usage
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense): the team_usage section of sdv-py''s football.usage_box.create_usage_box over the offense''s standing scrimmage plays, with red-zone (20 or fewer yards to go) and scoring-opportunity
+    (40 or fewer) efficiency; the load_nfl_usage_teams season table sums these rows. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266
+    games in 2005); the rz / so points columns are 0 in 2002-2004); a season with no asset raises NoDataError.'
+- fn: load_nfl_adv_turnover
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_turnover/adv_turnover_{season}.parquet
+  tag: espn_nfl_adv_turnover
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, team), both teams of every game: the turnover section of sdv-py''s NFLPlayProcess.create_box_score. turnovers, Int and fumbles_lost take ESPN''s official team box (present on
+    every published row) over the play-by-play counts kept in the *_pbp columns, and the gained-side columns are the opponent''s lost-side values. Published 2002-2026 (2005 included: the producer fills
+    ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005); special-teams turnovers and pass breakups are 0 in 2002-2004); a season with no asset raises NoDataError.'
+- fn: load_nfl_drives
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_drives/drives_{season}.parquet
+  tag: espn_nfl_drives
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: One row per ESPN drive, unrolled from each game summary's drives block by sportsdataverse/nfl-data and stamped with game_id, season, week, season_type and nflverse_game_id. Published 2002-2026
+    (season = START year); the 2026 asset also carries preseason games (season_type 1). start_yard_line and end_yard_line are measured from the home team's goal line, not the offense's; start_text has the
+    offense-readable spot. A season with no asset raises NoDataError.
+- fn: load_nfl_player_box
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_player_box/player_box_{season}.parquet
+  tag: espn_nfl_player_box
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, team, athlete, ESPN stat category): sportsdataverse/nfl-data turns each boxscore.players category''s keys into columns, so only that category''s columns are filled and every
+    stat is ESPN''s display string (cast before arithmetic). A passing row ESPN served without a QBR value (all 249 2026 preseason passing rows, plus 4 regular-season ones) lands in stat_1-stat_7 with the
+    named passing columns null; the 2020 and 2022-2025 assets have no stat_* columns, so a multi-season read null-fills them, while in 2002-2005 every passing row lands in stat_1-stat_7 and the named passing
+    columns are absent. Published 2002-2026 (season = START year; 2026 includes preseason games). A season with no asset raises NoDataError.'
+- fn: load_nfl_espn_depth_charts
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_depthcharts/depthcharts_{season}.parquet
+  tag: espn_nfl_depthcharts
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN NFL team depth charts, snapshotted daily by cfbfastR-cfb-data''s espn_depthcharts_daily_snapshot (parser: sportsdataverse.espn_snapshots.parse_depthchart_snapshot): one row per (as_of_date,
+    team, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players. Each team lists three groups (offense, a defensive front, special teams), so
+    one player can hold several slots. Only season 2026 is published: first snapshot 2026-09-08, 94 snapshot dates through 2026-12-15 (2026-10-05, 11-23, 11-30, 12-07 and 12-09 have no snapshot). Named
+    load_nfl_espn_depth_charts because load_nfl_depth_charts reads nflverse''s depth charts.'
+- fn: load_nfl_defense_vs_position
+  league: nfl
+  base: sdv_releases
+  url: nfl_defense_vs_position/defense_vs_position_{season}.parquet
+  tag: nfl_defense_vs_position
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, defense team_id, position_group QB / RB / WR / TE): what each NFL defense allowed to that offensive group, sdv-py''s defense_vs_position over one season of nfl_model_pbp,
+    regular season + postseason, with groups from the nflverse season roster (nfl-data stage 08). Published 1999-2026 (31 teams before 2002); a season with no asset raises NoDataError. Every _pct reads
+    higher = better defense. unattributed_target_share on the WR / TE rows is the share of passes naming no receiver (at most 0.11 in 1999, 0.044 in 2003, 0.057 in 2026).'
+- fn: load_nfl_league_averages
+  league: nfl
+  base: sdv_releases
+  url: nfl_league_averages/league_averages_{season}.parquet
+  tag: nfl_league_averages
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, level, entity, category, metric): the mean / median / sd / n baseline of every published metric column of nfl-data''s team_summaries, passing, rushing and receiving tables
+    plus the team-game frame behind load_nfl_percentiles (nfl-data stage 06, a port of cfbfastR-cfb-data''s league_averages.py). The statistics describe the distribution of team, qualified-player or team-game
+    rows over the population the _rank / _pct columns use, not a pooled per-play rate; regular season only, and level is always ''nfl''. Published 1999-2026; a season with no asset raises NoDataError.'
+- fn: load_nfl_metric_curves
+  league: nfl
+  base: sdv_releases
+  url: nfl_metric_curves/metric_curves_{season}.parquet
+  tag: nfl_metric_curves
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per (season, entity, metric, down, x bucket): league, team and player rate curves from sdv-py''s metric_curves over one season of nfl_model_pbp, regular season + postseason (nfl-data stage
+    07): FG% by kick distance, completion% and EPA success by air yards, fourth-down conversion by yards to go, success by down x distance. Published 1999-2026; a season with no asset raises NoDataError,
+    and a bucket with no attempt has no row. team_id (an ESPN team id, published as String) is cast to Int64. entity_id stays String: player rows carry the ESPN athlete id re-keyed from the gsis id (kept
+    in gsis_id), but a player with no ESPN match keeps his gsis id there (id_source ''gsis''; no such row in 2026).'
+  id_int64:
+  - team_id
+- fn: load_nfl_player_percentiles
+  league: nfl
+  base: sdv_releases
+  url: nfl_player_percentiles/player_percentiles_{season}.parquet
+  tag: nfl_player_percentiles
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per (position_group, pctile): the value of every ranked player metric at the 1st-99th percentile of the season''s qualifiers of nfl-data''s passing, rushing or receiving table, the thresholds
+    behind those tables'' _pct columns (nfl-data stage 06, regular season). Not the same table as load_nfl_percentiles (the team-game ladder): position_group names the player table, not a roster position,
+    and a metric that table does not rank is null on its rows. Qualifiers: 14 dropbacks, 6.25 carries or 1.875 targets per team game. Published 1999-2026; a season with no asset raises NoDataError.'
+- fn: load_nfl_receiving
+  league: nfl
+  base: sdv_releases
+  url: nfl_receiving/receiving_{season}.parquet
+  tag: nfl_receiving
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per receiver per team per regular season (a player traded mid-season has a row for each team): targets, EPA, yards, catch rate and the spread of his per-game EPA, with a rank, percentile
+    and position-group percentile for each leaderboard metric (nfl-data stage 06 over nfl_model_pbp). Targets are thrown passes naming the receiver on pass / run scrimmage plays that stood; in 2003-2008,
+    whose feed names no receiver on incompletions, the producer fills him from the play description as nflfastR does. Ranks and percentiles are among qualifiers, 1.875 targets per team game. Published 1999-2026;
+    a season with no asset raises NoDataError.'
+- fn: load_nfl_rolling_windows
+  league: nfl
+  base: sdv_releases
+  url: nfl_rolling_windows/rolling_windows_{season}.parquet
+  tag: nfl_rolling_windows
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (entity, window_unit, metric, window_n): a player''s last-N dropbacks / targets / carries or a team''s last-N plays, EPA per play and success rate against the previous N, the season
+    start and the career baseline, from sdv-py''s rolling_windows over every espn_nfl_pbp season 2002..season (nfl-data espn stage 64), scrimmage plays on downs 1-4 with an EPA, regular season + postseason,
+    Pro Bowl excluded. Published 2002-2026, each computed through the season''s last game in the pbp (as_of_date); a season with no asset raises NoDataError. team_id (an ESPN team id, published as String)
+    is cast to Int64; entity_id (ESPN athlete or team id) stays String, as rolling_windows emits it.'
+  id_int64:
+  - team_id
+- fn: load_nfl_rushing
+  league: nfl
+  base: sdv_releases
+  url: nfl_rushing/rushing_{season}.parquet
+  tag: nfl_rushing
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per rusher per team per regular season (a player traded mid-season has a row for each team): carries, EPA, yards, yardage tiers, stuff rate, a one-score split and the spread of his per-game
+    EPA, with a rank, percentile and position-group percentile for each leaderboard metric (nfl-data stage 06 over nfl_model_pbp). Carries are designed rushes on pass / run scrimmage plays that stood; a
+    QB scramble is a dropback and is not here. Ranks and percentiles are among qualifiers, 6.25 carries per team game. Published 1999-2026; a season with no asset raises NoDataError.'
+- fn: load_nfl_team_adjustment_ledger
+  league: nfl
+  base: sdv_releases
+  url: nfl_team_adjustment_ledger/team_adjustment_ledger_{season}.parquet
+  tag: nfl_team_adjustment_ledger
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team per regular-season game: nfl-data team_summaries'' opponent-adjusted net EPA per play (net_adj_epa) laid out game by game, sdv-py''s cfb_adjusted_epa_ledger on stage 06''s own
+    play frame (nfl-data stage 10). Each team''s contribution sums to its net_adj_epa (gated within 1e-9 before publishing) and raw_contribution + schedule_contribution = contribution on every row; the
+    fit uses the whole season, so the table is in-sample and descriptive. Published 1999-2026; a season with no asset raises NoDataError.'
+- fn: load_nfl_team_opponent_splits
+  league: nfl
+  base: sdv_releases
+  url: nfl_team_opponent_splits/team_opponent_splits_{season}.parquet
+  tag: nfl_team_opponent_splits
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team per regular-season game (two per game): the team''s offensive EPA per play, success rate, pass / rush splits and the final score, from the same scrimmage frame as nfl-data team_summaries''
+    EPAplay_off (nfl-data stage 06), so weighting a team''s rows by plays gives back its season value. A side with no scrimmage snap has no row (the 2022 BUF-CIN no-contest is absent); 1999''s week-1 games
+    have no ESPN event id. Published 1999-2026; a season with no asset raises NoDataError.'
+- fn: load_nba_stats_dunk_scores
+  league: nba
+  base: sdv_releases
+  url: nba_stats_dunk_scores/dunk_scores_{season + 1}.parquet
+  tag: nba_stats_dunk_scores
+  min_season: 2024
+  example_args:
+    seasons: 2026
+  notes: 'One row per dunk that stats.nba.com''s dunkscoreleaders endpoint (nba.com Inside the Game) lists, every dunk rather than a leaderboard, built by hoopR-nba-stats-data stage 26 with columns renamed
+    to snake_case. Assets exist for END years 2025-2027, so seasons 2024-2026 (2024-25 through 2026-27); nba.com serves no earlier season, and a season with no asset is skipped. event_num is not a unique
+    key: in 2026-27, 21 (game_id, event_num) pairs carry two different dunks by the same player, and one dunk appears twice as identical rows. Ids are returned as published (no casts).'
+- fn: load_nba_stats_game_report_moments
+  league: nba
+  base: sdv_releases
+  url: nba_stats_game_report_moments/game_report_moments_{season + 1}.parquet
+  tag: nba_stats_game_report_moments
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: One row per defining moment (five per game, four on a few) in nba.com's Inside the Game postgame report (www.nba.com/inside-the-game/blueprint/{game_id}), parsed by sdv-py's parse_nba_game_report
+    and published by hoopR-nba-stats-data stage 29. Reports exist from 2026-27 only, so the one asset is season 2027 (seasons=2026); every finished game is covered, preseason and the NBA Cup final included.
+    Ids are returned as published (no casts).
+- fn: load_nba_stats_game_report_shots
+  league: nba
+  base: sdv_releases
+  url: nba_stats_game_report_shots/game_report_shots_{season + 1}.parquet
+  tag: nba_stats_game_report_shots
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'One row per shot in nba.com''s Inside the Game postgame report (its shot_difficulty module: every field-goal attempt, no qualifier), with the closest defender, tracking attributes and nba.com''s
+    expected FG%, parsed by sdv-py''s parse_nba_game_report and published by hoopR-nba-stats-data stage 27. Reports exist from 2026-27 only (one asset, season 2027, seasons=2026), preseason and the NBA
+    Cup final included; preseason games against non-NBA clubs carry non-NBA team and person ids (team 50015 = London Lions). Ten shots appear twice as identical rows in 2026-27. Ids are returned as published
+    (no casts).'
+- fn: load_nba_stats_game_report_spotlights
+  league: nba
+  base: sdv_releases
+  url: nba_stats_game_report_spotlights/game_report_spotlights_{season + 1}.parquet
+  tag: nba_stats_game_report_spotlights
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'One row per game x spotlight module (gravity, leverage, defensive) x side in nba.com''s Inside the Game postgame report: one spotlighted player per team per module, with only that module''s columns
+    filled. Parsed by sdv-py''s parse_nba_game_report and published by hoopR-nba-stats-data stage 28; reports exist from 2026-27 only (one asset, season 2027, seasons=2026), preseason and the NBA Cup final
+    included. 38 of 416 2026-27 games (preseason and regular season, plus the NBA Cup final) have no gravity rows. leverage_overall is on two scales: most rows are a tenth of the figure the write-up quotes,
+    but 39 rows from 20 early-preseason games already carry the quoted figure (up to 6.78), and 40 other early-preseason leverage rows have no write-up to compare. Ids are returned as published (no casts).'
+- fn: load_nba_stats_handle_scores
+  league: nba
+  base: sdv_releases
+  url: nba_stats_handle_scores/handle_scores_{season + 1}.parquet
+  tag: nba_stats_handle_scores
+  min_season: 2025
+  example_args:
+    seasons: 2026
+  notes: One row per handle (a ball handler's possession segment) that stats.nba.com's handlescore endpoint serves, behind nba.com's Inside the Game handle score page; only handles scoring 60 or more are
+    served. Built by hoopR-nba-stats-data stage 25, with the clip's VIDEO_DATA flattened into video_* columns. Assets exist for END years 2026-2027, so seasons 2025-2026 (2025-26 and 2026-27); nba.com serves
+    no earlier season, and a season with no asset is skipped. Ids are returned as published (no casts).
+- fn: load_nba_stats_shot_quality
+  league: nba
+  base: sdv_releases
+  url: nba_stats_shot_quality/shot_quality_{season + 1}.parquet
+  tag: nba_stats_shot_quality
+  min_season: 2025
+  example_args:
+    seasons: 2026
+  notes: One row per qualified shooter per season type from stats.nba.com's shotqualityleaders endpoint (nba.com's Inside the Game shot difficulty page), built by hoopR-nba-stats-data stage 21. The endpoint
+    filters to qualified players server-side (134 players in the 2026-27 asset), so a missing player was below the bar, not untracked. Assets exist for END years 2026-2027, so seasons 2025-2026 (2025-26
+    and 2026-27); nba.com serves no earlier season, and a season with no asset is skipped. Ids are returned as published (no casts).
+- fn: load_nba_stats_zone_defense
+  league: nba
+  base: sdv_releases
+  url: nba_stats_zone_defense/zone_defense_{season + 1}.parquet
+  tag: nba_stats_zone_defense
+  min_season: 2025
+  example_args:
+    seasons: 2026
+  notes: One row per team per season type per type (defense = the team playing zone, offense = the team facing one) from stats.nba.com's zonedefenseteamleaders endpoint (nba.com's Inside the Game team zone
+    defense page), built by hoopR-nba-stats-data stage 24; every participating team is listed (30 per type in the regular season). Ranks are within season type and type, 1 = the highest value even for turnover
+    rates and points per possession. Assets exist for END years 2026-2027, so seasons 2025-2026; nba.com serves no earlier season, and a season with no asset is skipped. Ids are returned as published (no
+    casts).
+- fn: load_wnba_stats_shot_quality
+  league: wnba
+  base: sdv_releases
+  url: wnba_stats_shot_quality/shot_quality_{season}.parquet
+  tag: wnba_stats_shot_quality
+  min_season: 2025
+  example_args:
+    seasons: 2026
+  notes: One row per qualified shooter per season type from stats.wnba.com's shotqualityleaders endpoint (LeagueID 10, the WNBA twin of nba.com's shot difficulty page), built by wehoop-wnba-stats-data;
+    columns and slugs match load_nba_stats_shot_quality. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is
+    skipped. Unlike the NBA table, avg_rotation_degrees is filled (regular season) and fg2m_rank is unreliable; the tracking averages have no published unit and may change scale between seasons. Ids are
+    returned as published (no casts).
+- fn: load_mlb_depth_charts
+  league: mlb
+  base: sdv_releases
+  url: espn_mlb_depthcharts/depthcharts_{season}.parquet
+  tag: espn_mlb_depthcharts
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN MLB team depth charts, snapshotted daily by cfbfastR-cfb-data''s espn_depthcharts_daily_snapshot (parser: sportsdataverse.espn_snapshots.parse_depthchart_snapshot): one row per (as_of_date,
+    team, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players; one player can hold several slots. Only season 2026 is published: first snapshot
+    2026-09-08, 94 snapshot dates through 2026-12-15 (2026-10-05, 11-23, 11-30, 12-07 and 12-09 have no snapshot), so it covers the end of the regular season, the postseason and the offseason. A season
+    with no asset is skipped.'
+- fn: load_ncaa_softball_espn_team_crosswalk
+  league: mlb
+  base: sdv_releases
+  url: ncaa_softball_crosswalk/ncaa_softball_espn_team_crosswalk.parquet
+  tag: ncaa_softball_crosswalk
+  notes: 'One season-less file: one row per stats.ncaa.org D-I softball team-season (unique season, ncaa_team_id), 1982-2025 (the source, a Feb 2025 stats.ncaa.org scrape, ends at 2025), each mapped to
+    ESPN''s college-softball team id, a third ESPN id system (Alabama: 560 in softball, 148 in baseball, 333 in football and basketball). espn_team_id is published as a numeric string and cast to Int64;
+    it is null for the 41 unmatched team-seasons, whose 9 schools are listed in the release''s csv-only ncaa_softball_espn_unmatched table (no loader). Conference labels are sparse: ''-'' on nearly every
+    row before 1997 and on 232 of 233 rows in 1998, so conference_id is null there.'
+  id_int64:
+  - espn_team_id
+- fn: load_ncaa_softball_espn_schools
+  league: mlb
+  base: sdv_releases
+  url: ncaa_softball_crosswalk/ncaa_softball_espn_schools.parquet
+  tag: ncaa_softball_crosswalk
+  notes: 'One row per NCAA school (ncaa_team_id) that played D-I softball in 1982-2025 (343 schools): its latest stats.ncaa.org name, first and last D-I season, and its one ESPN college-softball team id,
+    the school-level roll-up of load_ncaa_softball_espn_team_crosswalk. espn_team_id is published as a numeric string and cast to Int64; it is null for the 9 unmatched schools (the rows of the release''s
+    csv-only ncaa_softball_espn_unmatched table; none played D-I softball after 2014).'
+  id_int64:
+  - espn_team_id
+- fn: load_ncaa_mhockey_groups
+  league: nhl
+  base: sdv_releases
+  url: ncaa_mhockey_groups/ncaa_mhockey_groups.parquet
+  tag: ncaa_mhockey_groups
+  notes: 'One season-less file: one row per group lineage (the D-I root subdivision ncaa_mhockey:d1 and the conferences) with the first and last season it had members. group_id is SDV''s own id (e.g. ncaa_mhockey:hockey-east)
+    and names a lineage: a rename that keeps continuity keeps the id (the MAAC''s hockey league, Atlantic Hockey and Atlantic Hockey America are one id), a new body gets a new one (the CCHA revived in 2021-22
+    is ncaa_mhockey:ccha, the original ncaa_mhockey:ccha-1971), and notes records each call. Seasons are the ENDING year (2026 = the 2025-26 season); coverage is men''s D-I from 1999 (1998-99, USCHO''s
+    first archived season).'
+- fn: load_ncaa_mhockey_group_seasons
+  league: nhl
+  base: sdv_releases
+  url: ncaa_mhockey_groups/ncaa_mhockey_group_seasons.parquet
+  tag: ncaa_mhockey_groups
+  notes: 'One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today''s label applied to the past) and its member
+    count. USCHO shows today''s conference names, so the per-season labels come from sdv-reference-data''s cited curated/ncaa_mhockey_groups.csv windows. season is the ENDING year (2026 = the 2025-26 season);
+    1999-2027.'
+- fn: load_ncaa_mhockey_group_aliases
+  league: nhl
+  base: sdv_releases
+  url: ncaa_mhockey_groups/ncaa_mhockey_group_aliases.parquet
+  tag: ncaa_mhockey_groups
+  notes: 'One season-less file: every name, abbreviation, slug, code and source id that a source (espn, uscho, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive;
+    null valid_to = still in use). ESPN rows start in 2025 (2024-25), the first season ESPN''s core groups track membership. Match a source''s conference label here to reach group_id.'
+- fn: load_ncaa_mhockey_team_group_seasons
+  league: nhl
+  base: sdv_releases
+  url: ncaa_mhockey_groups/ncaa_mhockey_team_group_seasons_{season}.parquet
+  tag: ncaa_mhockey_groups
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team per season: the SDV subdivision (always ncaa_mhockey:d1) and conference group ids the team belonged to that season (conference_id null for an independent; division_id always null),
+    the team name as USCHO listed it that season, the source (uscho: USCHO''s D-I standings, on every row), and whether ESPN''s core groups agreed (set from 2025 = 2024-25 on, null before, as ESPN''s older
+    trees are frozen, and null for a team ESPN''s group lists do not carry, such as Maryville in 2027). team_id is a string ESPN team id (team_id_source espn on every row), mapped from USCHO''s team slug
+    by sdv-reference-data''s curated/ncaa_hockey_espn_teams.csv; usually the school id, but some newer programs have one id per gender (LIU: men 110133, women 2341). season is the ENDING year (2026 = the
+    2025-26 season); seasons 1999-2027, and 2021 (2020-21) holds only the 51 teams USCHO''s standings list that season.'
+- fn: load_ncaa_whockey_groups
+  league: nhl
+  base: sdv_releases
+  url: ncaa_whockey_groups/ncaa_whockey_groups.parquet
+  tag: ncaa_whockey_groups
+  notes: 'One season-less file: one row per group lineage (the D-I root subdivision ncaa_whockey:d1 and the conferences) with the first and last season it had members. group_id is SDV''s own id (e.g. ncaa_whockey:hockey-east)
+    and names a lineage: a rename that keeps continuity keeps the id (the CHA''s women''s division and Atlantic Hockey America are one id), a new body gets a new one, and notes records each call. Seasons
+    are the ENDING year (2026 = the 2025-26 season); coverage is women''s D-I from 1999 (1998-99, USCHO''s first archived season).'
+- fn: load_ncaa_whockey_group_seasons
+  league: nhl
+  base: sdv_releases
+  url: ncaa_whockey_groups/ncaa_whockey_group_seasons.parquet
+  tag: ncaa_whockey_groups
+  notes: 'One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today''s label applied to the past) and its member
+    count. USCHO shows today''s conference names, so the per-season labels come from sdv-reference-data''s cited curated/ncaa_whockey_groups.csv windows. season is the ENDING year (2026 = the 2025-26 season);
+    1999-2027.'
+- fn: load_ncaa_whockey_group_aliases
+  league: nhl
+  base: sdv_releases
+  url: ncaa_whockey_groups/ncaa_whockey_group_aliases.parquet
+  tag: ncaa_whockey_groups
+  notes: 'One season-less file: every name, abbreviation, code and source id that a source (uscho, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null valid_to
+    = still in use). ESPN lists no women''s college-hockey groups, so there are no espn rows. Match a source''s conference label here to reach group_id.'
+- fn: load_ncaa_whockey_team_group_seasons
+  league: nhl
+  base: sdv_releases
+  url: ncaa_whockey_groups/ncaa_whockey_team_group_seasons_{season}.parquet
+  tag: ncaa_whockey_groups
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team per season: the SDV subdivision (always ncaa_whockey:d1) and conference group ids the team belonged to that season (conference_id null for an independent; division_id always null),
+    the team name as USCHO listed it that season and the source (uscho: USCHO''s D-I standings, on every row); ESPN lists no women''s groups, so sources_agree is null on every row. team_id is a string ESPN
+    team id (team_id_source espn on every row), mapped from USCHO''s team slug by sdv-reference-data''s curated/ncaa_hockey_espn_teams.csv; usually the school id, but some newer programs have one id per
+    gender (LIU: women 2341, men 110133). season is the ENDING year (2026 = the 2025-26 season); seasons 1999-2027 (1999 and 2000, before the 2001 start of the NCAA women''s championship, are the top level
+    the builder treats as D-I), and 2021 (2020-21) holds only the 30 teams USCHO''s standings list that season.'

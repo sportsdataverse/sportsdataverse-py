@@ -295,7 +295,7 @@ endpoints:
   parser: parse_mlb_statcast_leaderboard
   returns_schema: native/mlb_statcast/leaderboard_pitch_tempo
 - short: leaderboard_active_spin
-  summary: "GET /leaderboard/active-spin — active-spin leaderboard."
+  summary: "GET /leaderboard/active-spin — active-spin leaderboard. A bare year is Savant's spin-based method (2020 on); year='2018_observed' picks the observed one."
   path: /leaderboard/active-spin
   extra_params:
   - name: type

@@ -53,8 +53,8 @@ GET /ncaaw/{year}_team_results.csv — women's T-Rank team ratings (adjoe/adjde/
 | `proj_sos` | Float64 | Projected full-season strength of schedule. |
 | `proj_noncon_sos` | Float64 | Projected non-conference strength of schedule. |
 | `proj_con_sos` | Float64 | Projected conference strength of schedule. |
-| `elite_sos` | Float64 | Elite strength of schedule (share of schedule vs elite opponents). |
-| `elite_noncon_sos` | Float64 | Elite non-conference strength of schedule. |
+| `elite_sos` | Float64 | Torvik's schedule strength against elite-level play; lower is harder (the opposite direction of sos). |
+| `elite_noncon_sos` | Float64 | elite_sos over non-conference games only; lower is harder. |
 | `opp_oe` | Float64 | Average opponent offensive efficiency. |
 | `opp_de` | Float64 | Average opponent defensive efficiency. |
 | `opp_proj_oe` | Float64 | Projected average opponent offensive efficiency. |

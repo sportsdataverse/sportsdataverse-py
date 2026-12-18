@@ -18,5 +18,10 @@ Unmodified (line endings normalized to LF) `https://stats.ncaa.org/contests/<id>
 | `pbp_239521.html` | MBB 2016 | 2026-08-03 | A one-row score typo (NM-0178): a foul at 36:07 of the 2nd half posts the 78-72 final, so the next row's 66-68 dips. The P6 rebuilt score reproduces the line score (78-72) with no dip. |
 | `pbp_239656.html` | MBB 2016 | 2026-08-03 | A period-boundary dip (NM-0178): the 40:00 substitutions post the 1st half's 44-34 after 82-78. The rebuilt score reproduces the line score (82-81) with no dip. |
 | `pbp_239546.html` | MBB 2016 | 2026-08-03 | A half-boundary dip (52-30 at 19:59, 51-30 at 20:00) in a game whose line score (103-71) matches neither the posted (106-73) nor the rebuilt (107-73) final, so the running score falls back to the page's posted score (`score_source` `"ncaa"`). |
+| `pbp_321580.html` | WBB 2017 | 2026-08-14 | One of the audit's 2,041 released WBB dip games (ACC-2026-0129), copied from the `ncaa-wbb-hoops-raw` fetch cache: an "Enters Game" row at 00:00 of the 2nd quarter posts the 1st quarter's 19-20 after 30-37. The rebuilt score reproduces the line score (75-66) with no dip; `score_rebuilt_flag` marks that one row. |
+| `pbp_1112376.html` | MBB 2010 | 2026-08-05 | A 2009-10 dip game in the mixed-case layout (`Preston Blackmon made Two Point Jumper`) the parser once left whole in `event_type`. Split at the event word, it rebuilds to the line score (77-62) with no dip. |
+| `pbp_1350175.html` | WBB 2010 | 2026-08-14 | The same layout on a WBB halves-era dip game, copied from the `ncaa-wbb-hoops-raw` fetch cache; rebuilds to the line score (75-65). |
+| `pbp_5809546.html` | MBB 2025 | 2026-08-01 | A page on which no row parses an event type (every `event_type` empty), so no shot: the rebuilt score and its flag are null and the running score carries the posted 84-69. |
+| `pbp_854919.html` | MBB 2011 | 2026-08-05 | An uppercase `LAST,FIRST` V1 page (`CLARK,CAMERON made Two Point Jumper`): its parse is pinned to the output before the mixed-case 2009-10 split (`tests/mbb/test_mbb_ncaa_pbp_names.py`). |
 
-Used by `tests/mbb/test_mbb_ncaa_order_repairs.py`.
+Used by `tests/mbb/test_mbb_ncaa_order_repairs.py` and `tests/mbb/test_mbb_ncaa_pbp_names.py`.

@@ -1,5 +1,69 @@
-columns: []
-kind: dataframe
 schema: goalie_shot_location_top_10
-unverified: 'no capture: every value tried 404s for season 20242025 (sort_by points/total/savePctg/save-pctg, position F/forwards/all,
-  category shots/high/all/high-danger, fastRhockey''s examples included), so the valid path values are unconfirmed'
+kind: dataframe
+columns:
+- name: all
+  type: double
+  description: ''
+- name: high_danger
+  type: double
+  description: ''
+- name: long_range
+  type: double
+  description: ''
+- name: mid_range
+  type: double
+  description: ''
+- name: player_first_name_default
+  type: character
+  description: ''
+- name: player_headshot
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player_last_name_default
+  type: character
+  description: ''
+- name: player_position
+  type: character
+  description: ''
+- name: player_slug
+  type: character
+  description: ''
+- name: player_sweater_number
+  type: integer
+  description: ''
+- name: player_team_abbrev
+  type: character
+  description: ''
+- name: player_team_common_name_default
+  type: character
+  description: ''
+- name: player_team_common_name_fr
+  type: character
+  description: ''
+- name: player_team_place_name_with_preposition_default
+  type: character
+  description: ''
+- name: player_team_place_name_with_preposition_fr
+  type: character
+  description: ''
+- name: player_team_team_logo_dark
+  type: character
+  description: ''
+- name: player_team_team_logo_light
+  type: character
+  description: ''
+- name: player_first_name_cs
+  type: character
+  description: ''
+- name: player_first_name_fi
+  type: character
+  description: ''
+- name: player_first_name_sk
+  type: character
+  description: ''
+- name: player_last_name_fi
+  type: character
+  description: ''

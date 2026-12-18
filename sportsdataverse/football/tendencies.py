@@ -48,7 +48,7 @@ allowed while the group's DEFENSE was on the field):
   with rush / pass splits; third downs converted (a first down or the
   offense's own touchdown -- a pick-six or fumble-return score is the
   defense's, ``defense_score_play``) and over expected (the league's bundled
-  distance curve).
+  distance curve; the NFL has one up to 2014 and one after).
 * finishing -- red-zone and scoring-opportunity trips, touchdown rate,
   conversion rate (TD or FG), points per trip; scripted (first two drives
   of each half) vs non-scripted EPA per play, success rate, points per drive.
@@ -87,6 +87,7 @@ from typing import Optional
 
 import polars as pl
 
+from sportsdataverse.football.drive_points import DRIVE_RESULT_POINTS, with_drive_points
 from sportsdataverse.football.usage_box import load_third_down_curve
 
 __all__ = ["aggregate_tendencies", "tendencies"]
@@ -179,32 +180,8 @@ _DIFF_RATES: tuple[tuple[str, str, str], ...] = (
     ("third_down_over_expected", "third_down_conversions", "third_down_expected"),
 )
 
-#: Offensive points by ESPN ``drive.result``. CFB 2004-2013 and NFL 2002-2005 spell
-#: the outcome out ("RUSHING TD", "FG GOOD", "MADE FG", ...; NFL also "FG GOOD" in
-#: 2009-2013; CFB 2004 and NFL 2002-2004 have no plain "TD"/"FG" drive at all),
-#: so a "TD"/"FG"-only match scored those seasons at ~0. A trailing " TD TD" is a drive
-#: id ESPN merged across a change of possession; the result is the scoring segment's.
-#: Return TDs ("INT TD", "PUNT RETURN TD", ...) are the other team's points: 0.
-_DRIVE_RESULT_POINTS: dict[str, float] = {
-    "TD": 7.0,
-    "RUSHING TD": 7.0,
-    "PASSING TD": 7.0,
-    "RUSHING TD TD": 7.0,
-    "PASSING TD TD": 7.0,
-    "RUSH TD": 7.0,  # NFL 2005
-    "PASSRECEPTION TD": 7.0,  # NFL 2005
-    "LATERAL TD": 7.0,  # NFL 2002-2003
-    "FG": 3.0,
-    "FG GOOD": 3.0,
-    "MADE FG": 3.0,
-    "FIELDGOAL MADE FG": 3.0,  # NFL 2005
-}
-_DRIVE_PTS = (
-    pl.col("drive.result")
-    .cast(pl.Utf8)
-    .replace_strict(_DRIVE_RESULT_POINTS, default=0.0, return_dtype=pl.Float64)
-    .fill_null(0.0)
-)
+#: kept for importers; the rule lives in :mod:`sportsdataverse.football.drive_points`
+_DRIVE_RESULT_POINTS = DRIVE_RESULT_POINTS
 _SCRIPTED_DRIVES_PER_HALF = 2
 #: the win probability "situation-neutral" reads in both leagues: the score-and-clock
 #: model (no pregame line; NFL's is nflfastR's ``wp``), as CFB adjusted EPA's garbage-time
@@ -279,9 +256,33 @@ def _with_fourth(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _season_curves(league: str, plays: pl.DataFrame) -> pl.DataFrame:
+    """The bundled curve of every season in ``plays``, one block of rows per season."""
+    if "season" not in plays.columns:
+        return load_third_down_curve(league)
+    seasons = plays.get_column("season").unique()
+    return pl.concat(
+        load_third_down_curve(league, s).with_columns(season=pl.lit(s, dtype=seasons.dtype)) for s in seasons.to_list()
+    )
+
+
+def _with_expected(df: pl.DataFrame, curve: pl.DataFrame | None) -> pl.DataFrame:
+    """Attach ``t_expected``, the curve's conversion rate at the play's yards to go."""
+    if curve is None or not curve.height or "t_distance" not in df.columns:
+        return df.with_columns(t_expected=pl.lit(None, dtype=pl.Float64))
+    # the bundled curves carry the season they are read for; a caller's own has none
+    by_season = ["season"] if "season" in curve.columns else []
+    c = curve.select(
+        *by_season, pl.col("distance").cast(pl.Int64).alias("t_dist_key"), pl.col("rate").alias("t_expected")
+    )
+    df = df.with_columns(t_dist_key=pl.col("t_distance").clip(1, 25).round(0).cast(pl.Int64))
+    return df.join(c, on=[*by_season, "t_dist_key"], how="left", nulls_equal=True)
+
+
 def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
     """Type and flag every play once; the aggregations only read the ``t_*`` columns."""
-    df = plays
+    # every play, before any filter: field goals and return TDs are special-teams rows
+    df = with_drive_points(plays, out="t_drive_pts")
     b = lambda c: pl.col(c).cast(pl.Boolean, strict=False).fill_null(False) if c in df.columns else pl.lit(False)  # noqa: E731
     f = lambda c: pl.col(c).cast(pl.Float64, strict=False) if c in df.columns else pl.lit(None, dtype=pl.Float64)  # noqa: E731
     down = _col(df, "start.down", "down")
@@ -337,7 +338,6 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
             else pl.lit(None, dtype=pl.Float64)
         ).alias("t_drive_seconds"),
         f("drive.offensivePlays").alias("t_drive_plays"),
-        (_DRIVE_PTS if "drive.result" in df.columns else pl.lit(0.0)).alias("t_drive_pts"),
         (
             (
                 pl.col("clock.minutes").cast(pl.Float64, strict=False) * 60
@@ -368,14 +368,7 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
         t_converted=(pl.col("t_first_down") | pl.col("t_touchdown")),
     )
     df = _with_fourth(df)
-    if curve is not None and curve.height and "t_distance" in df.columns:
-        c = curve.select(pl.col("distance").cast(pl.Int64).alias("t_dist_key"), pl.col("rate").alias("t_expected"))
-        df = df.with_columns(t_dist_key=pl.col("t_distance").clip(1, 25).round(0).cast(pl.Int64)).join(
-            c, on="t_dist_key", how="left"
-        )
-    else:
-        df = df.with_columns(t_expected=pl.lit(None, dtype=pl.Float64))
-    return df
+    return _with_expected(df, curve)
 
 
 def _drive_owners(df: pl.DataFrame) -> pl.DataFrame:
@@ -436,7 +429,11 @@ def _drive_frame(df: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
             rz=pl.col("t_rz").any(),
             so=pl.col("t_so").any(),
             touchdown=pl.col("t_touchdown").any(),
-            pts=pl.col("t_drive_pts").first(),
+            # each offense's points once: with keys that leave out the offense two teams can
+            # share a drive id ESPN merged across a change of possession, and both scored
+            pts=pl.col("t_drive_pts").filter(pl.col("pos_team").is_first_distinct()).sum()
+            if "pos_team" in d.columns
+            else pl.col("t_drive_pts").first(),
             clock_seconds=pl.col("t_drive_seconds").first(),
             clock_plays=pl.col("t_drive_plays").first(),
             # any: a group holding both offenses (a league-wide key) still clocks a shared drive once
@@ -646,7 +643,9 @@ def tendencies(
             of games / seasons), optionally with extra grouping columns joined
             on (a ``coach`` on the offense side, a ``def_coach`` on the defense)
             and Boolean game-context columns (``ctx_{c}`` / ``def_ctx_{c}``,
-            ``c`` in :data:`CONTEXTS` or ``win``).
+            ``c`` in :data:`CONTEXTS` or ``win``). Pass every play of each game in
+            feed order, not only scrimmage plays: the drive points read the field
+            goals, kickoffs and scoreboard rows too.
         league: ``"cfb"`` or ``"nfl"`` -- selects the bundled third-down curve.
         group_cols: the offense grouping (a team-season by default).
         def_group_cols: the defense grouping, one column per ``group_cols``
@@ -685,7 +684,7 @@ def tendencies(
     curve = third_down_curve
     if curve is None:
         try:
-            curve = load_third_down_curve(league)
+            curve = _season_curves(league, plays)
         except (FileNotFoundError, OSError, ValueError):
             curve = None
     df = _drive_owners(_prepare(plays, curve))

@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach"
 sidebar_label: "Analytics: ConcurrentClump–mbb_coach"
-sidebar_position: 15
+sidebar_position: 16
 description: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach
@@ -1044,9 +1044,9 @@ One row per (player_id, season, team_id): `player_id:Utf8, player, season, team_
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
 | `min` | Float64 | Minutes played. |
-| `archetype` | String |  |
-| `cluster` | Int64 |  |
-| `dist_to_center` | Float64 |  |
+| `archetype` | String | Role archetype label of the nearest bundled KMeans center for the player-season (e.g., "rim protector"). |
+| `cluster` | Int64 | Zero-based index of the nearest bundled KMeans center, the cluster the player-season is assigned to; it maps one-to-one to the archetype label. |
+| `dist_to_center` | Float64 | Euclidean distance from the player-season's standardized (z-score) per-100 feature vector to its assigned cluster center; small values mark a prototypical example of the archetype, large values a hybrid. |
 
 **Example**
 

@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Coach: tendencies"
 sidebar_label: "Coach: tendencies"
-sidebar_position: 1
+sidebar_position: 3
 description: "NFL dataset loaders — Coach: tendencies — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -42,7 +42,7 @@ One row per (season, team, head coach). The coach comes from the nflverse schedu
 | `explosives_pass` | UInt32 | Pass plays flagged EPA_explosive. |
 | `third_down_opportunities` | UInt32 | Third-down scrimmage plays. |
 | `third_down_conversions` | UInt32 | Third-down plays that produced a first down or an offensive touchdown. |
-| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `plays_neutral` | UInt32 | Plays in situation-neutral plays: score-and-clock win probability (wp_before_naive, no pregame line) between 20% and 80%, in the first four quarters, outside the final two minutes of a half. |
 | `passes_neutral` | UInt32 | Pass plays in situation-neutral situations (see plays_neutral). |
 | `epa_neutral` | Float64 | Play EPA summed over situation-neutral plays: score-and-clock win probability (wp_before_naive, no pregame line) between 20% and 80%, in the first four quarters, outside the final two minutes of a half. |
@@ -174,7 +174,7 @@ One row per (season, team, head coach). The coach comes from the nflverse schedu
 | `drive_plays` | Float64 | ESPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator. |
 | `drive_seconds_neutral` | Float64 | ESPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral. |
 | `drive_plays_neutral` | Float64 | ESPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral. |
-| `drive_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives. |
+| `drive_points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives. |
 | `rz_trips` | UInt32 | Drives with at least one play snapped in the red zone (20 or fewer yards to the end zone). |
 | `rz_tds` | UInt32 | Red-zone drives that included an offensive touchdown play. |
 | `rz_scores` | UInt32 | Red-zone drives that scored (a touchdown or a field goal). |
@@ -460,7 +460,7 @@ One row per (season, team, head coach). The coach comes from the nflverse schedu
 | `def_drive_plays` | Float64 | Defense-allowed twin of drive_plays -- the same measure over the opposing offenses' plays while this coach's defense was on the field: eSPN drive.offensivePlays summed over the drives with a usable clock -- the pace denominator. |
 | `def_drive_seconds_neutral` | Float64 | Defense-allowed twin of drive_seconds_neutral -- the same measure over the opposing offenses' plays while this coach's defense was on the field: eSPN elapsed drive seconds summed over the clocked drives whose first play was situation-neutral. |
 | `def_drive_plays_neutral` | Float64 | Defense-allowed twin of drive_plays_neutral -- the same measure over the opposing offenses' plays while this coach's defense was on the field: eSPN drive.offensivePlays summed over the clocked drives whose first play was situation-neutral. |
-| `def_drive_points` | Float64 | Defense-allowed twin of drive_points -- the same measure over the opposing offenses' plays while this coach's defense was on the field: drive points (touchdown 7, field goal 3, from drive.result) summed over the drives. |
+| `def_drive_points` | Float64 | Defense-allowed twin of drive_points -- the same measure over the opposing offenses' plays while this coach's defense was on the field: drive points (touchdown 7, field goal 3, the offense's own, scored from the drive's plays as football.drive_points does) summed over the drives. |
 | `def_rz_trips` | UInt32 | Defense-allowed twin of rz_trips -- the same measure over the opposing offenses' plays while this coach's defense was on the field: drives with at least one play snapped in the red zone (20 or fewer yards to the end zone). |
 | `def_rz_tds` | UInt32 | Defense-allowed twin of rz_tds -- the same measure over the opposing offenses' plays while this coach's defense was on the field: red-zone drives that included an offensive touchdown play. |
 | `def_rz_scores` | UInt32 | Defense-allowed twin of rz_scores -- the same measure over the opposing offenses' plays while this coach's defense was on the field: red-zone drives that scored (a touchdown or a field goal). |

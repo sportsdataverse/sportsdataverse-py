@@ -98,6 +98,24 @@ __all__ = [
     "load_cfb_team_group_seasons",
     "load_cfb_team_aliases",
     "load_cfb_player_aliases",
+    "load_cfb_defense_vs_position",
+    "load_cfb_league_averages",
+    "load_cfb_metric_curves",
+    "load_cfb_poll_analytics",
+    "load_cfb_poll_week_summary",
+    "load_cfb_rolling_windows",
+    "load_cfb_team_opponent_splits",
+    "load_cfb_adv_drive_scripting",
+    "load_cfb_adv_player_usage",
+    "load_cfb_adv_position_group_tackles",
+    "load_cfb_adv_position_group_usage",
+    "load_cfb_adv_st_blocks",
+    "load_cfb_adv_st_kickers",
+    "load_cfb_adv_st_punters",
+    "load_cfb_adv_st_returners",
+    "load_cfb_adv_st_team",
+    "load_cfb_adv_tackles",
+    "load_cfb_adv_team_usage",
 ]
 
 
@@ -2857,6 +2875,10 @@ def load_cfb_adv_team(seasons, return_as_pandas: bool = False):
         |line_yards_per_carry               |Float64 |
         |second_level_yards                 |Float64 |
         |open_field_yards                   |Float64 |
+        |first_downs                        |Int64   |
+        |passing_first_downs                |Int64   |
+        |rushing_first_downs                |Int64   |
+        |penalty_first_downs                |Int64   |
         |game_id                            |Int64   |
         |season                             |Int64   |
         |week                               |Int64   |
@@ -5085,6 +5107,10 @@ def load_cfb_adv_team_gamelog(seasons, return_as_pandas: bool = False):
         |line_yards_per_carry               |Float64 |
         |second_level_yards                 |Float64 |
         |open_field_yards                   |Float64 |
+        |first_downs                        |Int64   |
+        |passing_first_downs                |Int64   |
+        |rushing_first_downs                |Int64   |
+        |penalty_first_downs                |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -10688,4 +10714,1359 @@ def load_cfb_player_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_cfb_player_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_cfb_player_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_defense_vs_position(seasons, return_as_pandas: bool = False):
+    """Load cfb_defense_vs_position (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_defense_vs_position
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2014).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                         |type    |
+        |:--------------------------------|:-------|
+        |season                           |Int64   |
+        |team_id                          |Int64   |
+        |pos_team                         |String  |
+        |division                         |String  |
+        |conference                       |String  |
+        |position_group                   |String  |
+        |plays                            |Int64   |
+        |games                            |Int64   |
+        |epa_per_play_allowed             |Float64 |
+        |success_rate_allowed             |Float64 |
+        |explosive_rate_allowed           |Float64 |
+        |dropbacks                        |Int64   |
+        |sack_rate_allowed                |Float64 |
+        |carries                          |Int64   |
+        |rush_yards_per_carry_allowed     |Float64 |
+        |targets                          |Int64   |
+        |yards_per_target_allowed         |Float64 |
+        |qualified                        |Boolean |
+        |unattributed_target_share        |Float64 |
+        |epa_per_play_allowed_pct         |Float64 |
+        |success_rate_allowed_pct         |Float64 |
+        |explosive_rate_allowed_pct       |Float64 |
+        |sack_rate_allowed_pct            |Float64 |
+        |rush_yards_per_carry_allowed_pct |Float64 |
+        |yards_per_target_allowed_pct     |Float64 |
+
+    Note:
+        One row per (season, defense team_id, position_group QB / RB / WR / TE): what each defense allowed to that offensive group, sdv-py's defense_vs_position over the season's ESPN pbp and ESPN rosters (cfbfastR-cfb-data stage 66), regular season + postseason, FBS and FCS defenses alike (division says which). Published 2014-2026 (earlier ESPN rosters carry no positions, so no asset); a season with no asset is skipped. WR / TE rates are over targets naming a receiver, which ESPN often omits on incompletions (unattributed_target_share), so they read high; every _pct is among FBS qualifiers only and reads higher = better defense.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2014.
+
+    Example:
+        Quick start::
+
+            load_cfb_defense_vs_position(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_defense_vs_position/cfb_defense_vs_position_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_defense_vs_position: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_defense_vs_position")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_league_averages(seasons, return_as_pandas: bool = False):
+    """Load cfb_league_averages (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_league_averages
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type    |
+        |:-------------|:-------|
+        |season        |Int64   |
+        |level         |String  |
+        |entity        |String  |
+        |category      |String  |
+        |metric        |String  |
+        |mean          |Float64 |
+        |median        |Float64 |
+        |sd            |Float64 |
+        |n             |Int64   |
+        |qualifier_min |Float64 |
+
+    Note:
+        One row per (season, level, entity, category, metric): the mean / median / sd / n baseline of every published metric column of the cfb team_summaries, passing, rushing and receiving tables plus the team-game frame behind cfb percentiles (cfbfastR-cfb-data league_averages.py). The statistics describe the distribution of team, qualified-player or team-game rows over the same population the _rank / _pct columns use, not a pooled per-play rate, and only FBS-vs-FBS games feed the family. Published 2004-2026; a season with no asset is skipped.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_league_averages(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_league_averages/cfb_league_averages_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_league_averages: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_league_averages")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_metric_curves(seasons, return_as_pandas: bool = False):
+    """Load cfb_metric_curves (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_metric_curves
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int64   |
+        |entity_type |String  |
+        |entity_id   |String  |
+        |entity_name |String  |
+        |team_id     |Int64   |
+        |id_source   |String  |
+        |metric      |String  |
+        |down        |Int64   |
+        |x_lo        |Float64 |
+        |x_hi        |Float64 |
+        |attempts    |Int64   |
+        |successes   |Int64   |
+        |rate        |Float64 |
+        |epa_per_att |Float64 |
+
+    Note:
+        One row per (season, entity, metric, down, x bucket): the league, team and player rate curves sdv-py's metric_curves builds from one season of the ESPN CFB pbp, regular season + postseason (cfbfastR-cfb-data stage 65): fg_pct_by_distance, fourth_conv_by_ytg and success_by_down_distance every season, cmp_pct_by_air_yards and epa_by_air_yards from 2025 only (earlier pbp has almost no air yards, so the producer drops them). Published 2004-2026; a season with no asset is skipped; a bucket with no attempt has no row. entity_id stays String, as metric_curves emits it (team and athlete ids share the column, id_source names the id space); team_id is Int64.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_metric_curves(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_metric_curves/metric_curves_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_metric_curves: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_metric_curves")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_poll_analytics(seasons, return_as_pandas: bool = False):
+    """Load cfb_poll_analytics (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_poll_analytics
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type    |
+        |:-----------------|:-------|
+        |season            |Int64   |
+        |season_type       |Int64   |
+        |week              |Int64   |
+        |poll              |String  |
+        |team_id           |Int64   |
+        |rank              |Int64   |
+        |prev_rank         |Int64   |
+        |move              |Int64   |
+        |entered           |Boolean |
+        |exited            |Boolean |
+        |weeks_ranked      |Int64   |
+        |points            |Float64 |
+        |first_place_votes |Int64   |
+
+    Note:
+        One row per (season, season_type, week, poll, team_id): each published AP ('ap'), AFCA Coaches ('coaches') and CFP committee ('cfp') top 25 from ESPN's core-v2 rankings, plus an exit row for a team ranked in the poll's previous week and not this one (cfbfastR-cfb-data polls.py). ESPN's week W poll is the one released entering week W, and only the 25 ranked teams are captured, never others receiving votes. Published 2004-2026; a season with no asset is skipped. The 2026 asset's first week is 2 for AP and Coaches and 10 for the CFP.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_poll_analytics(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_poll_analytics/cfb_poll_analytics_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_poll_analytics: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_poll_analytics")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_poll_week_summary(seasons, return_as_pandas: bool = False):
+    """Load cfb_poll_week_summary (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_poll_week_summary
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int64   |
+        |season_type |Int64   |
+        |week        |Int64   |
+        |poll        |String  |
+        |volatility  |Float64 |
+        |chaos       |Int64   |
+        |entries     |Int64   |
+        |exits       |Int64   |
+
+    Note:
+        One row per (season, season_type, week, poll): how much that week's AP, Coaches or CFP poll moved, computed from the week's cfb_poll_analytics rows (same producer). An unranked team counts as rank 26, over the union of teams ranked in this or the previous week. Published 2004-2026; a season with no asset is skipped.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_poll_week_summary(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_poll_week_summary/cfb_poll_week_summary_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_poll_week_summary: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_poll_week_summary")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_rolling_windows(seasons, return_as_pandas: bool = False):
+    """Load cfb_rolling_windows (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_rolling_windows
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name        |type    |
+        |:---------------|:-------|
+        |season          |Int64   |
+        |entity_type     |String  |
+        |entity_id       |String  |
+        |entity_name     |String  |
+        |team_id         |Int64   |
+        |metric          |String  |
+        |window_unit     |String  |
+        |window_n        |Int64   |
+        |cur             |Float64 |
+        |prev            |Float64 |
+        |season_start    |Float64 |
+        |career_baseline |Float64 |
+        |delta_prev      |Float64 |
+        |delta_season    |Float64 |
+        |delta_career    |Float64 |
+        |delta_prev_rank |Int64   |
+        |n               |Int64   |
+        |qualified       |Boolean |
+        |last_event_date |Date    |
+        |as_of_date      |Date    |
+
+    Note:
+        One row per (entity, window_unit, metric, window_n): a player's last-N dropbacks / targets / carries or a team's last-N offensive plays, EPA per play and success rate against the previous N, the season start and the career baseline, from sdv-py's rolling_windows over every ESPN CFB pbp season 2004..season (cfbfastR-cfb-data stage 64). Events are scrimmage plays on downs 1-4 with an EPA, regular season + postseason; windows count events, not games, and cross season boundaries. Published 2004-2026, each computed through the season's last game (as_of_date); a season with no asset is skipped. entity_id stays String, as rolling_windows emits it; team_id is Int64.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_rolling_windows(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_rolling_windows/rolling_windows_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_rolling_windows: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_rolling_windows")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_team_opponent_splits(seasons, return_as_pandas: bool = False):
+    """Load cfb_team_opponent_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_team_opponent_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |season             |Int64   |
+        |season_type        |Int64   |
+        |week               |Int64   |
+        |game_id            |Int64   |
+        |team_id            |Int64   |
+        |opponent_id        |Int64   |
+        |opponent           |String  |
+        |is_home            |Boolean |
+        |points_for         |Int64   |
+        |points_against     |Int64   |
+        |plays              |Int64   |
+        |epa_per_play       |Float64 |
+        |success_rate       |Float64 |
+        |pass_plays         |Int64   |
+        |rush_plays         |Int64   |
+        |epa_per_pass       |Float64 |
+        |epa_per_rush       |Float64 |
+        |success_rate_pass  |Float64 |
+        |success_rate_rush  |Float64 |
+        |is_conference_game |Boolean |
+        |neutral_site       |Boolean |
+        |opponent_fbs       |Boolean |
+        |game_date          |Date    |
+        |win                |Boolean |
+
+    Note:
+        One row per team per game (two rows per game): the team's offensive EPA per play, success rate, pass / rush splits and the final score, projected from cfbfastR-cfb-data's adv_team_gamelog and left-joined to adv_situational on (game_id, team_id) (derived.py). Every game is kept, FCS opponents, bowls and all-star games included; filter season_type or opponent_fbs for narrower views. Published 2004-2026; a season with no asset is skipped. epa_per_play, epa_per_pass and epa_per_rush carry two decimals in the published asset (checked on 2026).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_team_opponent_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_team_opponent_splits/cfb_team_opponent_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_team_opponent_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_team_opponent_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_drive_scripting(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_drive_scripting (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_drive_scripting
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name         |type    |
+        |:----------------|:-------|
+        |pos_team_id      |Int64   |
+        |pos_team         |String  |
+        |script           |String  |
+        |drives           |Int64   |
+        |plays            |Int64   |
+        |epa              |Float64 |
+        |successes        |Int64   |
+        |yards            |Float64 |
+        |points           |Float64 |
+        |touchdowns       |Int64   |
+        |scoring_opps     |Int64   |
+        |epa_per_play     |Float64 |
+        |success_rate     |Float64 |
+        |yards_per_play   |Float64 |
+        |points_per_drive |Float64 |
+        |touchdown_rate   |Float64 |
+        |scoring_opp_rate |Float64 |
+        |game_id          |Int64   |
+        |season           |Int64   |
+        |week             |Int64   |
+
+    Note:
+        One row per (offense, script) per game: the drive_scripting section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_drive_scripting sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); every 2026 team-game has both rows, its scripted row covering four drives. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_drive_scripting(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_drive_scripting/adv_drive_scripting_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_drive_scripting: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_drive_scripting")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_player_usage(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_player_usage (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_player_usage
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                 |type    |
+        |:------------------------|:-------|
+        |pos_team_id              |Int64   |
+        |pos_team                 |String  |
+        |rushes                   |Int64   |
+        |targets                  |Int64   |
+        |receptions               |Int64   |
+        |touches                  |Int64   |
+        |opportunities            |Int64   |
+        |rush_yards               |Float64 |
+        |receiving_yards          |Float64 |
+        |first_downs              |Int64   |
+        |touchdowns               |Int64   |
+        |fd_or_td                 |Int64   |
+        |explosive_plays          |Int64   |
+        |successful_plays         |Int64   |
+        |epa                      |Float64 |
+        |rush_epa                 |Float64 |
+        |target_epa               |Float64 |
+        |rz_rushes                |Int64   |
+        |rz_targets               |Int64   |
+        |rz_touches               |Int64   |
+        |rz_touchdowns            |Int64   |
+        |so_rushes                |Int64   |
+        |so_targets               |Int64   |
+        |so_touches               |Int64   |
+        |so_touchdowns            |Int64   |
+        |third_down_opportunities |Int64   |
+        |third_down_conversions   |Int64   |
+        |third_down_expected      |Float64 |
+        |fd_td_rate               |Float64 |
+        |explosive_rate           |Float64 |
+        |success_rate             |Float64 |
+        |epa_per_opportunity      |Float64 |
+        |epa_per_rush             |Float64 |
+        |epa_per_target           |Float64 |
+        |rz_touchdown_rate        |Float64 |
+        |so_touchdown_rate        |Float64 |
+        |third_down_rate          |Float64 |
+        |third_down_over_expected |Float64 |
+        |team_targets             |Int64   |
+        |team_first_downs         |Int64   |
+        |team_touches             |Int64   |
+        |target_share             |Float64 |
+        |first_down_share         |Float64 |
+        |touch_share              |Float64 |
+        |player_id                |Int64   |
+        |player_name              |String  |
+        |position_group           |String  |
+        |game_id                  |Int64   |
+        |season                   |Int64   |
+        |week                     |Int64   |
+
+    Note:
+        One row per (offense, rusher or receiver) per game: the player_usage section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_players sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); shares and rates use that game's counts, and a player named without an id is keyed on his name. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_player_usage(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_player_usage/adv_player_usage_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_player_usage: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_player_usage")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_position_group_tackles(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_position_group_tackles (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_position_group_tackles
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2014).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                     |type    |
+        |:----------------------------|:-------|
+        |def_pos_team_id              |Int64   |
+        |def_pos_team                 |String  |
+        |position_group               |String  |
+        |tackles                      |Int64   |
+        |assists                      |Int64   |
+        |scrimmage_tackle_points      |Float64 |
+        |tackle_points                |Float64 |
+        |team_tackle_points           |Float64 |
+        |team_scrimmage_tackle_points |Float64 |
+        |tackle_share                 |Float64 |
+        |game_id                      |Int64   |
+        |season                       |Int64   |
+        |week                         |Int64   |
+
+    Note:
+        One row per (tackler's team, position group) per game: the position_group_tackles section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_position_group_tackles sums the same rows per season. The box's team id is split into def_pos_team_id (ESPN team id) and def_pos_team (the schedule's display name); tackle credits come from the play participants' tackler / assist lists. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2014.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_position_group_tackles(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_position_group_tackles/adv_position_group_tackles_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_cfb_adv_position_group_tackles: no data for season(s) {missing} (skipped)".format(missing=missing)
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_position_group_tackles")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_position_group_usage(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_position_group_usage (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_position_group_usage
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2014).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                 |type    |
+        |:------------------------|:-------|
+        |pos_team_id              |Int64   |
+        |pos_team                 |String  |
+        |position_group           |String  |
+        |rushes                   |Int64   |
+        |targets                  |Int64   |
+        |receptions               |Int64   |
+        |touches                  |Int64   |
+        |opportunities            |Int64   |
+        |rush_yards               |Float64 |
+        |receiving_yards          |Float64 |
+        |first_downs              |Int64   |
+        |touchdowns               |Int64   |
+        |fd_or_td                 |Int64   |
+        |explosive_plays          |Int64   |
+        |successful_plays         |Int64   |
+        |epa                      |Float64 |
+        |rush_epa                 |Float64 |
+        |target_epa               |Float64 |
+        |rz_rushes                |Int64   |
+        |rz_targets               |Int64   |
+        |rz_touches               |Int64   |
+        |rz_touchdowns            |Int64   |
+        |so_rushes                |Int64   |
+        |so_targets               |Int64   |
+        |so_touches               |Int64   |
+        |so_touchdowns            |Int64   |
+        |third_down_opportunities |Int64   |
+        |third_down_conversions   |Int64   |
+        |third_down_expected      |Float64 |
+        |fd_td_rate               |Float64 |
+        |explosive_rate           |Float64 |
+        |success_rate             |Float64 |
+        |epa_per_opportunity      |Float64 |
+        |epa_per_rush             |Float64 |
+        |epa_per_target           |Float64 |
+        |rz_touchdown_rate        |Float64 |
+        |so_touchdown_rate        |Float64 |
+        |third_down_rate          |Float64 |
+        |third_down_over_expected |Float64 |
+        |team_targets             |Int64   |
+        |team_first_downs         |Int64   |
+        |team_touches             |Int64   |
+        |target_share             |Float64 |
+        |first_down_share         |Float64 |
+        |touch_share              |Float64 |
+        |game_id                  |Int64   |
+        |season                   |Int64   |
+        |week                     |Int64   |
+
+    Note:
+        One row per (offense, position group) per game: the position_group_usage section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_position_groups sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); groups come from ESPN position ids on the participants or game roster. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2014.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_position_group_usage(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_position_group_usage/adv_position_group_usage_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_position_group_usage: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_position_group_usage")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_st_blocks(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_st_blocks (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_blocks
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2008).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name        |type   |
+        |:---------------|:------|
+        |def_pos_team_id |Int64  |
+        |def_pos_team    |String |
+        |player_id       |Int64  |
+        |player_name     |String |
+        |punt_blocks     |Int64  |
+        |fg_blocks       |Int64  |
+        |blocks          |Int64  |
+        |game_id         |Int64  |
+        |season          |Int64  |
+        |week            |Int64  |
+
+    Note:
+        One row per (blocking team, player credited with a block) per game: the st_blocks section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_st_blocks sums the same rows per season. The box's team id is split into def_pos_team_id (ESPN team id) and def_pos_team (the schedule's display name); a blocked kick with no named blocker has no row here but still counts in load_cfb_adv_st_team. Published 2008-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2008.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_st_blocks(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2008:
+            raise SeasonNotFoundError("season cannot be less than 2008")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_st_blocks/adv_st_blocks_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_st_blocks: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_st_blocks")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_st_kickers(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_st_kickers (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_kickers
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                     |type    |
+        |:----------------------------|:-------|
+        |pos_team_id                  |Int64   |
+        |pos_team                     |String  |
+        |player_id                    |Int64   |
+        |player_name                  |String  |
+        |kickoffs                     |Int64   |
+        |kickoff_yards                |Float64 |
+        |kickoff_touchbacks           |Int64   |
+        |kickoff_onside               |Int64   |
+        |kickoff_out_of_bounds        |Int64   |
+        |kickoff_returns_allowed      |Int64   |
+        |kickoff_return_yards_allowed |Float64 |
+        |kickoff_return_tds_allowed   |Int64   |
+        |kickoff_epa                  |Float64 |
+        |fg_attempts                  |Int64   |
+        |fg_made                      |Int64   |
+        |fg_long                      |Float64 |
+        |fg_blocked                   |Int64   |
+        |fg_0_39_attempts             |Int64   |
+        |fg_0_39_made                 |Int64   |
+        |fg_40_49_attempts            |Int64   |
+        |fg_40_49_made                |Int64   |
+        |fg_50_plus_attempts          |Int64   |
+        |fg_50_plus_made              |Int64   |
+        |fg_epa                       |Float64 |
+        |xp_attempts                  |Int64   |
+        |xp_made                      |Int64   |
+        |kickoff_avg                  |Float64 |
+        |kickoff_touchback_rate       |Float64 |
+        |kickoff_return_avg_allowed   |Float64 |
+        |fg_pct                       |Float64 |
+        |xp_pct                       |Float64 |
+        |game_id                      |Int64   |
+        |season                       |Int64   |
+        |week                         |Int64   |
+
+    Note:
+        One row per (kicking team, kicker) per game: the st_kickers section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_st_kickers sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); kickoffs, field goals and extra points usually merge on one kicker row, but a kicker can also have a second row under the opponent's pos_team_id that holds only extra points (rarely a field goal): 494 of 3,335 rows in 2026 (247 kicker-games, 135 kickers, 233 of 923 games), so group by player_id, not (pos_team_id, player_id), to total a kicker's game; and the field-goal range columns are null in a game with no field-goal attempt. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_st_kickers(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_st_kickers/adv_st_kickers_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_st_kickers: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_st_kickers")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_st_punters(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_st_punters (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_punters
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                  |type    |
+        |:-------------------------|:-------|
+        |pos_team_id               |Int64   |
+        |pos_team                  |String  |
+        |player_id                 |Int64   |
+        |player_name               |String  |
+        |punts                     |Int64   |
+        |punt_yards                |Float64 |
+        |punt_long                 |Float64 |
+        |punt_touchbacks           |Int64   |
+        |punt_inside_20            |Int64   |
+        |punt_fair_catches         |Int64   |
+        |punt_downed               |Int64   |
+        |punt_out_of_bounds        |Int64   |
+        |punt_blocked              |Int64   |
+        |punt_returns_allowed      |Int64   |
+        |punt_return_yards_allowed |Float64 |
+        |punt_return_tds_allowed   |Int64   |
+        |punt_epa                  |Float64 |
+        |punt_avg                  |Float64 |
+        |punt_net_yards            |Float64 |
+        |punt_net_avg              |Float64 |
+        |punt_inside_20_rate       |Float64 |
+        |punt_return_avg_allowed   |Float64 |
+        |game_id                   |Int64   |
+        |season                    |Int64   |
+        |week                      |Int64   |
+
+    Note:
+        One row per (punting team, punter) per game: the st_punters section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_st_punters sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name). Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_st_punters(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_st_punters/adv_st_punters_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_st_punters: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_st_punters")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_st_returners(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_st_returners (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_returners
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type    |
+        |:-----------------|:-------|
+        |pos_team_id       |Int64   |
+        |pos_team          |String  |
+        |player_id         |Int64   |
+        |player_name       |String  |
+        |kick_returns      |Int64   |
+        |kick_return_yards |Float64 |
+        |kick_return_long  |Float64 |
+        |kick_return_tds   |Int64   |
+        |kick_return_epa   |Float64 |
+        |punt_returns      |Int64   |
+        |punt_return_yards |Float64 |
+        |punt_return_long  |Float64 |
+        |punt_return_tds   |Int64   |
+        |punt_return_epa   |Float64 |
+        |kick_return_avg   |Float64 |
+        |punt_return_avg   |Float64 |
+        |game_id           |Int64   |
+        |season            |Int64   |
+        |week              |Int64   |
+
+    Note:
+        One row per (returning team, returner) per game: the st_returners section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_st_returners sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name). Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_st_returners(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_st_returners/adv_st_returners_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_st_returners: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_st_returners")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_st_team(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_st_team (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_team
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                     |type    |
+        |:----------------------------|:-------|
+        |pos_team_id                  |Int64   |
+        |pos_team                     |String  |
+        |kickoffs                     |Int64   |
+        |kickoff_touchbacks           |Int64   |
+        |kickoff_returns_allowed      |Int64   |
+        |kickoff_return_yards_allowed |Float64 |
+        |kickoff_return_tds_allowed   |Int64   |
+        |kickoff_epa                  |Float64 |
+        |kick_returns                 |Int64   |
+        |kick_return_yards            |Float64 |
+        |kick_return_tds              |Int64   |
+        |kick_return_epa              |Float64 |
+        |punts                        |Int64   |
+        |punt_yards                   |Float64 |
+        |punt_touchbacks              |Int64   |
+        |punts_blocked                |Int64   |
+        |punt_returns_allowed         |Int64   |
+        |punt_return_yards_allowed    |Float64 |
+        |punt_return_tds_allowed      |Int64   |
+        |punt_epa                     |Float64 |
+        |punt_returns                 |Int64   |
+        |punt_return_yards            |Float64 |
+        |punt_return_tds              |Int64   |
+        |punt_return_epa              |Float64 |
+        |fg_attempts                  |Int64   |
+        |fg_made                      |Int64   |
+        |fgs_blocked                  |Int64   |
+        |fg_epa                       |Float64 |
+        |punt_net_yards               |Float64 |
+        |kickoff_touchback_rate       |Float64 |
+        |kickoff_return_avg_allowed   |Float64 |
+        |punt_net_avg                 |Float64 |
+        |punt_return_avg_allowed      |Float64 |
+        |kick_return_avg              |Float64 |
+        |punt_return_avg              |Float64 |
+        |fg_pct                       |Float64 |
+        |game_id                      |Int64   |
+        |season                       |Int64   |
+        |week                         |Int64   |
+        |punt_blocks_by               |Int64   |
+        |fg_blocks_by                 |Int64   |
+
+    Note:
+        One row per team per game: the st_team section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_st_team sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); columns a game never produced (no block, no return, no field goal) are null for both of its teams. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_st_team(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_st_team/adv_st_team_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_st_team: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_st_team")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_tackles(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_tackles (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_tackles
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2014).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                     |type    |
+        |:----------------------------|:-------|
+        |def_pos_team_id              |Int64   |
+        |def_pos_team                 |String  |
+        |player_id                    |Int64   |
+        |tackles                      |Int64   |
+        |assists                      |Int64   |
+        |scrimmage_tackle_points      |Float64 |
+        |tackle_points                |Float64 |
+        |team_tackle_points           |Float64 |
+        |team_scrimmage_tackle_points |Float64 |
+        |tackle_share                 |Float64 |
+        |player_name                  |String  |
+        |position_group               |String  |
+        |game_id                      |Int64   |
+        |season                       |Int64   |
+        |week                         |Int64   |
+
+    Note:
+        One row per (tackler's team, tackler) per game: the tackles section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_tackles sums the same rows per season. The box's team id is split into def_pos_team_id (ESPN team id) and def_pos_team (the schedule's display name); tackle credits come from the play participants' tackler / assist lists. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2014.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_tackles(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_tackles/adv_tackles_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_tackles: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_tackles")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adv_team_usage(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_adv_team_usage (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_team_usage
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                 |type    |
+        |:------------------------|:-------|
+        |pos_team_id              |Int64   |
+        |pos_team                 |String  |
+        |plays                    |Int64   |
+        |rushes                   |Int64   |
+        |targets                  |Int64   |
+        |completions              |Int64   |
+        |first_downs              |Int64   |
+        |touchdowns               |Int64   |
+        |explosive_plays          |Int64   |
+        |successful_plays         |Int64   |
+        |epa                      |Float64 |
+        |third_down_opportunities |Int64   |
+        |third_down_conversions   |Int64   |
+        |third_down_expected      |Float64 |
+        |rz_plays                 |Int64   |
+        |rz_successes             |Int64   |
+        |rz_epa                   |Float64 |
+        |rz_touchdowns            |Int64   |
+        |rz_targets               |Int64   |
+        |rz_rushes                |Int64   |
+        |rz_trips                 |Int64   |
+        |rz_points                |Float64 |
+        |rz_touchdown_rate        |Float64 |
+        |rz_points_per_trip       |Float64 |
+        |rz_success_rate          |Float64 |
+        |rz_epa_per_play          |Float64 |
+        |so_plays                 |Int64   |
+        |so_successes             |Int64   |
+        |so_epa                   |Float64 |
+        |so_touchdowns            |Int64   |
+        |so_targets               |Int64   |
+        |so_rushes                |Int64   |
+        |so_trips                 |Int64   |
+        |so_points                |Float64 |
+        |so_touchdown_rate        |Float64 |
+        |so_points_per_trip       |Float64 |
+        |so_success_rate          |Float64 |
+        |so_epa_per_play          |Float64 |
+        |success_rate             |Float64 |
+        |explosive_rate           |Float64 |
+        |epa_per_play             |Float64 |
+        |third_down_rate          |Float64 |
+        |third_down_over_expected |Float64 |
+        |game_id                  |Int64   |
+        |season                   |Int64   |
+        |week                     |Int64   |
+
+    Note:
+        One row per offense per game: the team_usage section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_teams sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name). Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_adv_team_usage(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_team_usage/adv_team_usage_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adv_team_usage: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adv_team_usage")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

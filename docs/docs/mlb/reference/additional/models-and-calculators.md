@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Models and calculators: as_of–prop_over"
 sidebar_label: "Models and calculators: as_of–prop_over"
-sidebar_position: 6
+sidebar_position: 7
 description: "MLB — additional Python functions — Models and calculators: as_of–prop_over — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Models and calculators: as_of–prop_over
@@ -227,7 +227,7 @@ one row per observed count. | Column | Type | Description | |---|---|---| | ball
 |---|---|---|
 | `balls` | Int64 | Ball count before the pitch. |
 | `strikes` | Int64 | Strike count before the pitch. |
-| `strike_run_value` | Float64 |  |
+| `strike_run_value` | Float64 | Runs saved by the defense when a taken pitch in this count is called a strike instead of a ball. Computed as the mean delta_run_exp on balls minus the mean on called strikes for the count, so a positive value means the strike helps the defense. |
 
 **Example**
 

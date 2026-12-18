@@ -1619,3 +1619,64 @@ def test_running_margin_guard_keeps_a_two_point_rush_jump():
     )
     out = refine_play_types_post_attribution(df, normalplay=normalplay, end_change_vec=end_change_vec)
     assert out["pos_score_diff_end"].to_list() == [8, 0]
+
+
+def test_a_play_that_declines_one_foul_and_enforces_another_penalizes_the_enforced_team():
+    """Real release rows (tests/cfb/fixtures/two_team_penalties.json): the team whose foul was enforced is penalized
+    (owner, 2026-12-15), and the yards are signed by it. 12 of them named another team before; three must not move: "declined Before the
+    snap, TEAM ... enforced" (the enforced foul is the same team's) and a declined foul inside a reversed call's note."""
+    import json
+    from pathlib import Path
+
+    fix = json.loads((Path(__file__).parent / "fixtures" / "two_team_penalties.json").read_text(encoding="utf-8"))
+    names = [
+        "homeTeamAbbrev",
+        "awayTeamAbbrev",
+        "homeTeamName",
+        "awayTeamName",
+        "homeTeamNameAlt",
+        "awayTeamNameAlt",
+        "homeTeamMascot",
+        "awayTeamMascot",
+        "homeTeamId",
+        "awayTeamId",
+    ]
+    rows = [
+        _base(
+            **{k: r[k] for k in names},
+            text=r["text"],
+            penalty_declined=r["penalty_declined"],
+            penalty_offset=r["penalty_offset"],
+            # the declined foul's label: the enforced foul's team must come from its clause, never from this
+            penalty_detail="Defensive Offside" if "offside defense declined" in r["text"] else "Holding",
+            yds_penalty=str(r["yds_penalty"]),
+            pos_team=r["pos_team_id"],
+            def_pos_team=r["def_pos_team_id"],
+            fumble_vec=False,
+        )
+        for r in fix["rows"]
+    ]
+    out = _attr(rows)
+    assert out["penalized_team"].to_list() == [r["expected_penalized_team"] for r in fix["rows"]]
+    assert sum(r["expected_penalized_team"] != r["release_penalty_team_id"] for r in fix["rows"]) == 12
+    signed = [
+        r["yds_penalty"] * (1 if r["expected_penalized_team"] == r["def_pos_team_id"] else -1) for r in fix["rows"]
+    ]
+    assert out["yds_penalty"].to_list() == signed
+    assert out["penalty_yards_signed"].to_list() == signed
+    assert min(signed) < 0 < max(signed)
+
+
+def test_merrimack_is_mc_in_the_feed():
+    """2026, 401858290205: Merrimack is MRMK in the payload and "MC" in the text, so its offside went to Wake Forest,
+    the offense."""
+    text = (
+        "pass incomplete deep right to #84 D.Barry thrown to WAKE38 PENALTY MC Offside (#46 L.Graham) 5 yards from "
+        "WAKE15 to WAKE20. NO PLAY"
+    )
+    names = {"homeTeamAbbrev": "WAKE", "homeTeamName": "Wake Forest", "homeTeamNameAlt": "Wake Forest"}
+    names |= {"awayTeamAbbrev": "MRMK", "awayTeamName": "Merrimack", "awayTeamNameAlt": "Merrimack"}
+    names |= {"homeTeamMascot": "Demon Deacons", "awayTeamMascot": "Warriors", "homeTeamId": 154, "awayTeamId": 2771}
+    row = _base(pos_team=154, def_pos_team=2771, text=text, penalty_detail="Offside", yds_penalty="5", fumble_vec=False)
+    out = _attr([row | names | {"penalty_declined": False, "penalty_offset": False}]).to_dicts()[0]
+    assert (out["penalized_team"], out["yds_penalty"]) == (2771, 5)

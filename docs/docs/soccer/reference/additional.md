@@ -187,17 +187,17 @@ A polars DataFrame (pandas with `return_as_pandas=True`), one row per event. Coo
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `event_type` | String |  |
-| `period_id` | Int64 |  |
-| `timestamp` | String |  |
+| `event_id` | String | Provider's identifier for the event, carried through by kloppy. |
+| `event_type` | String | Kloppy event-type label for the row (e.g., "SHOT"), normalized across providers. |
+| `period_id` | Int64 | Number of the match period the event falls in, where 1 is the first half and later numbers are later periods. |
+| `timestamp` | String | Time of the event measured from the start of its period, as provided by kloppy. |
 | `end_timestamp` | String |  |
 | `ball_state` | String |  |
 | `ball_owning_team` | String |  |
-| `team_id` | String |  |
-| `player_id` | String |  |
-| `coordinates_x` | Float64 |  |
-| `coordinates_y` | Float64 |  |
+| `team_id` | String | Provider's identifier for the team that performed the event. |
+| `player_id` | String | Provider's identifier for the player who performed the event; empty for events without a player. |
+| `coordinates_x` | Float64 | Pitch x (length-wise) location where the event started, in the dataset's coordinate system (0-1 normalized under kloppy's default). |
+| `coordinates_y` | Float64 | Pitch y (width-wise) location where the event started, in the dataset's coordinate system (0-1 normalized under kloppy's default). |
 | `result` | String |  |
 | `success` | Boolean |  |
 | `end_coordinates_x` | Float64 |  |
@@ -305,17 +305,17 @@ A polars DataFrame (pandas with `return_as_pandas=True`), one row per event; see
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `event_type` | String |  |
-| `period_id` | Int64 |  |
-| `timestamp` | String |  |
+| `event_id` | String | Provider's identifier for the event. |
+| `event_type` | String | Kloppy event type of the row, upper-case (e.g., "SHOT"). |
+| `period_id` | Int64 | Number of the match period the event occurred in, starting at 1 for the first half. |
+| `timestamp` | String | Time the event occurred, measured within its period. |
 | `end_timestamp` | String |  |
 | `ball_state` | String |  |
 | `ball_owning_team` | String |  |
-| `team_id` | String |  |
-| `player_id` | String |  |
-| `coordinates_x` | Float64 |  |
-| `coordinates_y` | Float64 |  |
+| `team_id` | String | Provider identifier of the team that performed the event. |
+| `player_id` | String | Provider identifier of the player who performed the event. |
+| `coordinates_x` | Float64 | Pitch x (length-wise) location of the event, in the dataset's coordinate system: provider units by default (e.g., StatsBomb's 0-120 yards), or 0-1 when loaded with coordinates="kloppy". |
+| `coordinates_y` | Float64 | Pitch y (width-wise) location of the event, in the dataset's coordinate system: provider units by default (e.g., StatsBomb's 0-80 yards), or 0-1 when loaded with coordinates="kloppy". |
 | `result` | String |  |
 | `success` | Boolean |  |
 | `end_coordinates_x` | Float64 |  |
@@ -377,23 +377,23 @@ One row per on-ball action with the SPADL columns (`type_name`, `result_name`, `
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `original_event_id` | String |  |
-| `action_id` | Int64 |  |
-| `period_id` | Int64 |  |
-| `time_seconds` | Float64 |  |
-| `team_id` | String |  |
-| `player_id` | String |  |
-| `start_x` | Float64 |  |
-| `start_y` | Float64 |  |
-| `end_x` | Float64 |  |
-| `end_y` | Float64 |  |
-| `bodypart_id` | Int64 |  |
-| `bodypart_name` | String |  |
-| `type_id` | Int64 |  |
-| `type_name` | String |  |
-| `result_id` | Int64 |  |
-| `result_name` | String |  |
+| `game_id` | String | Game identifier as text, taken from the game_id argument when given, otherwise from the kloppy dataset's metadata. |
+| `original_event_id` | String | Provider event id of the source event, as text. Null for synthetic dribble actions inserted between consecutive actions. |
+| `action_id` | Int64 | Zero-based sequence number of the action within the returned frame, assigned after sorting by game, period and time and after synthetic dribbles are inserted. |
+| `period_id` | Int64 | Number of the match period the action occurred in (e.g., 1 for the first half). |
+| `time_seconds` | Float64 | Seconds elapsed since the start of the period. Synthetic dribbles use the midpoint between the surrounding actions. |
+| `team_id` | String | Provider team id, as text, of the team performing the action. Null when the source event has no team. |
+| `player_id` | String | Provider player id, as text, of the player performing the action. Null when the source event has no player. |
+| `start_x` | Float64 | Lengthwise start location of the action in meters on a 105 x 68 pitch, measured from the acting team's own goal line so the team always attacks toward x = 105. Clamped to 0–105. |
+| `start_y` | Float64 | Widthwise start location of the action in meters on a 105 x 68 pitch with a bottom-left origin, in the acting team's attacking orientation. Clamped to 0–68. |
+| `end_x` | Float64 | Lengthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances; otherwise it equals start_x. For synthetic dribbles it is the next action's start. |
+| `end_y` | Float64 | Widthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances; otherwise it equals start_y. For synthetic dribbles it is the next action's start. |
+| `bodypart_id` | Int64 | Integer code of the body part used for the action, in SPADL's body-part list; bodypart_name holds the label. |
+| `bodypart_name` | String | SPADL label of the body part used for the action (e.g., "foot", "head"). Synthetic dribbles are always "foot". |
+| `type_id` | Int64 | Integer code of the SPADL action type; type_name holds the label. |
+| `type_name` | String | SPADL action type label (e.g., "pass", "shot", "clearance", "dribble"). |
+| `result_id` | Int64 | Integer code of the action's SPADL outcome; result_name holds the label. |
+| `result_name` | String | SPADL outcome label of the action (e.g., "success"). Synthetic dribbles are always "success". |
 
 **Raises**
 
@@ -434,24 +434,24 @@ Append `xt_value` (Expected Threat added by each successful pass, dribble or cro
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `original_event_id` | String |  |
-| `action_id` | Int64 |  |
-| `period_id` | Int64 |  |
-| `time_seconds` | Float64 |  |
-| `team_id` | String |  |
-| `player_id` | String |  |
-| `start_x` | Float64 |  |
-| `start_y` | Float64 |  |
-| `end_x` | Float64 |  |
-| `end_y` | Float64 |  |
-| `bodypart_id` | Int64 |  |
-| `bodypart_name` | String |  |
-| `type_id` | Int64 |  |
-| `type_name` | String |  |
-| `result_id` | Int64 |  |
-| `result_name` | String |  |
-| `xt_value` | Float64 |  |
+| `game_id` | String | Identifier of the match the action belongs to, carried over from the source event data. |
+| `original_event_id` | String | Identifier of the source provider event that this SPADL action was converted from. |
+| `action_id` | Int64 | Sequential index of the SPADL action within its match. |
+| `period_id` | Int64 | Number of the match period in which the action occurred (1 for the first half, 2 for the second half, higher values for any extra periods). |
+| `time_seconds` | Float64 | Time at which the action started, in seconds elapsed within its period. |
+| `team_id` | String | Identifier of the team that performed the action. |
+| `player_id` | String | Identifier of the player who performed the action. |
+| `start_x` | Float64 | Lengthwise pitch coordinate where the action started, in meters (0 to 105) on SPADL's 105 x 68 pitch, oriented to the acting team's attack. |
+| `start_y` | Float64 | Widthwise pitch coordinate where the action started, in meters (0 to 68) on SPADL's 105 x 68 pitch, oriented to the acting team's attack. |
+| `end_x` | Float64 | Lengthwise pitch coordinate where the action ended, in meters (0 to 105) on SPADL's 105 x 68 pitch, oriented to the acting team's attack. |
+| `end_y` | Float64 | Widthwise pitch coordinate where the action ended, in meters (0 to 68) on SPADL's 105 x 68 pitch, oriented to the acting team's attack. |
+| `bodypart_id` | Int64 | Numeric SPADL code for the body part used to perform the action. |
+| `bodypart_name` | String | Name of the body part used to perform the action, as labeled in the SPADL vocabulary. |
+| `type_id` | Int64 | Numeric SPADL code for the action type. |
+| `type_name` | String | Name of the SPADL action type (e.g., "pass", "dribble", "cross"). |
+| `result_id` | Int64 | Numeric SPADL code for the outcome of the action. |
+| `result_name` | String | Name of the action's SPADL outcome (e.g., "success"). |
+| `xt_value` | Float64 | Expected Threat (xT) added by the action, computed from the xT grid as the change in threat between its start and end locations. By default this uses the package's bundled grid fit on StatsBomb open data. Only successful passes, dribbles and crosses are valued; all other actions are null. |
 
 **Raises**
 
@@ -976,6 +976,7 @@ How the winner won it, for one or many soccer matches: edges in goals, the momen
 | `periods_agree` | Boolean | True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose plays end on another score. |
 | `n_periods` | Int64 | Periods played, overtimes included. |
 | `overtime` | Boolean | True when the game went past regulation. |
+| `pbp_partial` | Boolean | True when the game is told on plays that stop short of its final (college football given the schedule's finals), so the final is the schedule's and the other frames cover only the plays there are; false otherwise. |
 
 `edges`:
 

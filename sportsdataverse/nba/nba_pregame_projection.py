@@ -2,7 +2,7 @@
 
 The game page's pregame card prints the producer's closed-form projection
 (:func:`~sportsdataverse.nba.nba_game_predict.nba_predict_games`:
-``margin = (home adj_net_rtg - away adj_net_rtg) * home_pace * away_pace / avg_pace / 100 + hfa``,
+``margin = (home adj_net_rtg - away adj_net_rtg) * home_pace * away_pace / margin_pace / 100 + hfa``,
 no home term at a neutral site, and ``P(home) = Phi(margin / margin_sd)``, with the fitted
 :data:`~sportsdataverse.nba.nba_prediction_constants.LEAGUE_CONSTANTS`) on BB-D19's team strength
 (:func:`~sportsdataverse.nba.nba_team_strength.nba_team_strength`). This module publishes that
@@ -104,7 +104,9 @@ def pro_pregame_projections(rows: pl.DataFrame, games: pl.DataFrame, *, league_i
             (:data:`~sportsdataverse._common.team_season_rates.RATE_ROWS_SCHEMA`) plus
             ``game_date``.
         games: One row per game: ``game_id``, ``game_date`` (Date), ``home_team_id`` /
-            ``away_team_id`` (stats ids, Int64) and ``neutral_site``; other columns pass through.
+            ``away_team_id`` (stats.nba ids, Int64; ESPN-keyed schedules are not aligned here,
+            :func:`nba_pregame_projections` builds this input) and ``neutral_site``; other columns
+            pass through.
         league_id: ``"00"`` NBA or ``"10"`` WNBA (the constants).
 
     Returns:

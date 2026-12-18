@@ -1,7 +1,7 @@
 ---
 title: "MBB dataset loaders — Team"
 sidebar_label: "Team"
-sidebar_position: 3
+sidebar_position: 4
 description: "MBB dataset loaders — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -95,7 +95,7 @@ Release: [espn_mens_college_basketball_team_season_stats](https://github.com/spo
 | `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
 | `team_logo` | String | Team logo image URL. |
 | `category` | String | Category label. |
-| `stat_label` | String |  |
+| `stat_label` | String | Short abbreviated label ESPN uses as the column header for the statistic in stat_name (e.g., "RPG", "AST/TO", "GP"). |
 | `stat_name` | String | Stat key. |
 | `stat_display_name` | String | Stat display name. |
 | `stat_description` | String | ESPN's prose glossary definition of the statistic named in stat_name, for example defining field goal percentage as the ratio of field goals made to field goals attempted. |

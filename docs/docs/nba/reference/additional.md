@@ -129,7 +129,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [realgm_early_entry](additional/realgm.md#realgm_early_entry) | The current NBA draft early-entrant and withdrawal list. |
 | [realgm_future_free_agents](additional/realgm.md#realgm_future_free_agents) | RealGM's projected future NBA free-agent classes, with each player's agent. |
 | [realgm_gms](additional/realgm.md#realgm_gms) | Current NBA general managers. |
-| [realgm_individual_games](additional/realgm.md#realgm_individual_games) | The all-time best individual NBA games leaderboard. |
+| [realgm_individual_games](additional/realgm.md#realgm_individual_games) | The current regular season's best individual NBA games, by points. |
 | [realgm_individual_seasons](additional/realgm.md#realgm_individual_seasons) | The all-time best individual NBA seasons leaderboard. |
 | [realgm_player_stats](additional/realgm.md#realgm_player_stats) | Season player-statistics leaderboard for one stat family and season segment. |
 | [realgm_players](additional/realgm.md#realgm_players) | The active NBA player index from RealGM. |
@@ -186,7 +186,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ValidationReport](additional/models-and-calculators.md#ValidationReport) | Holds all oracle results for a single model evaluation run. |
 | [WalkForwardResult](additional/models-and-calculators.md#WalkForwardResult) | Oracle 6: walk-forward ("predict tomorrow") retrodiction over a season timeline. |
 | [adjust_efficiency](additional/models-and-calculators.md#adjust_efficiency) | Iterative opponent-adjusted rating -> AdjOffRtg / AdjDefRtg / AdjNet per team-season. |
-| [adjust_pace](additional/models-and-calculators.md#adjust_pace) | Opponent-adjusted pace (possessions/game) per team-season. |
+| [adjust_pace](additional/models-and-calculators.md#adjust_pace) | Opponent-adjusted pace (possessions per regulation game, overtime scaled out) per team-season. |
 | [advanced_min_poss](additional/models-and-calculators.md#advanced_min_poss) | The possessions (one side) a player needs to be ranked: half the on-court net gate. |
 | [apply_box_prior](additional/models-and-calculators.md#apply_box_prior) | Score box-prior features with each player's out-of-fold rule. |
 | [as_of_ratings_split](additional/models-and-calculators.md#as_of_ratings_split) | Filter a results frame to games strictly before a cutoff date (leakage boundary). |
@@ -198,7 +198,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [current_impact_prior](additional/models-and-calculators.md#current_impact_prior) | The box prior v2 as of a date: features from the box lines of the `window_days` before it. |
 | [darko_forecast_accuracy](additional/models-and-calculators.md#darko_forecast_accuracy) | Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual. |
 | [decay_weights](additional/models-and-calculators.md#decay_weights) | Exponential time-decay sample weights `w = 0.5 ** (days_ago / half_life)`. |
-| [expected_possessions](additional/models-and-calculators.md#expected_possessions) | Expected possessions for a matchup (Pythagorean-tempo blend). |
+| [expected_possessions](additional/models-and-calculators.md#expected_possessions) | Expected regulation possessions for a matchup: `home_pace * away_pace / avg_pace`. |
 | [external_validity](additional/models-and-calculators.md#external_validity) | Oracle 5: correlate a model's ratings against a published external metric. |
 | [fit_aging_curve](additional/models-and-calculators.md#fit_aging_curve) | Fit the aging curve by the delta method: avg YoY rating change grouped by starting age. |
 | [fit_reml_prior_ridge](additional/models-and-calculators.md#fit_reml_prior_ridge) | Ridge toward `prior_mean` with one penalty for offense and one for defense, chosen by REML. |
@@ -226,16 +226,16 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_expected_turnovers](additional/models-and-calculators-2.md#nba_expected_turnovers) | Expected TOV + residual ball-security skill from Synergy play-type mix. |
 | [nba_four_factor_rapm](additional/models-and-calculators-2.md#nba_four_factor_rapm) | Four-factor RAPM: four independent ridge fits (efg/ftr/orbd/tov) on the SAME design. |
 | [nba_in_game_win_prob](additional/models-and-calculators-2.md#nba_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
-| [nba_la_rapm](additional/models-and-calculators-2.md#nba_la_rapm) | Luck-adjusted RAPM: ridge on an expected-points response (high-variance shooting regressed). |
-| [nba_matchup_drapm](additional/models-and-calculators-2.md#nba_matchup_drapm) | Matchup-based defensive RAPM (offense-quality-controlled). |
+| [nba_la_rapm](additional/models-and-calculators-3.md#nba_la_rapm) | Luck-adjusted RAPM: ridge on an expected-points response (high-variance shooting regressed). |
+| [nba_matchup_drapm](additional/models-and-calculators-3.md#nba_matchup_drapm) | Matchup-based defensive RAPM (offense-quality-controlled). |
 | [nba_multiseason_rapm](additional/models-and-calculators-3.md#nba_multiseason_rapm) | Multi-season RAPM: one plain ridge fit over the possessions of several seasons pooled. |
 | [nba_player_impact_context](additional/models-and-calculators-3.md#nba_player_impact_context) | Append `<m>_n`, `<m>_rank` and `<m>_pct` to a `player_impact` table. |
 | [nba_player_impact_league_averages](additional/models-and-calculators-3.md#nba_player_impact_league_averages) | The league-average rows of a `player_impact` table, one block per season type. |
 | [nba_player_stats_advanced_context](additional/models-and-calculators-3.md#nba_player_stats_advanced_context) | Replace `player_stats_advanced`'s API ranks of the rated measures with gated producer ranks. |
 | [nba_predict_games](additional/models-and-calculators-3.md#nba_predict_games) | Vectorized pregame predictions for a schedule of games. |
 | [nba_reml_rapm](additional/models-and-calculators-3.md#nba_reml_rapm) | Season impact rating: RAPM shrunk toward a box prior, at a fixed league penalty or one chosen by REML. |
-| [nba_rookie_projection](additional/models-and-calculators-3.md#nba_rookie_projection) | Project each pick's rookie and second-season value and rookie minutes from his pick. |
-| [nba_spm](additional/models-and-calculators-3.md#nba_spm) | Apply fitted SPM coefficients to per-100 box features -> OSPM/DSPM/SPM. |
+| [nba_rookie_projection](additional/models-and-calculators-4.md#nba_rookie_projection) | Project each pick's rookie and second-season value and rookie minutes from his pick. |
+| [nba_spm](additional/models-and-calculators-4.md#nba_spm) | Apply fitted SPM coefficients to per-100 box features -> OSPM/DSPM/SPM. |
 | [nba_team_ratings](additional/models-and-calculators-4.md#nba_team_ratings) | Opponent-adjusted team ratings (AdjOffRtg/AdjDefRtg/AdjNet/AdjPace), as-of-date aware. |
 | [nba_war](additional/models-and-calculators-4.md#nba_war) | Points-above-replacement -> wins for each player. |
 | [ot_adjusted_seconds](additional/models-and-calculators-4.md#ot_adjusted_seconds) | Tag overtime rows and give them the overtime period clock as their seconds remaining. |
@@ -254,7 +254,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [second_chance_plays](additional/models-and-calculators-4.md#second_chance_plays) | The plays with their possession, chance number and second-chance flags (works mid-game). |
 | [shot_coordinates](additional/models-and-calculators-4.md#shot_coordinates) | Shot locations in the court frame the Game on Paper hex chart uses. |
 | [team_game_rates](additional/models-and-calculators-4.md#team_game_rates) | Four factors, possessions, ratings and pace for both teams of one game. |
-| [team_second_chance_box](additional/models-and-calculators-4.md#team_second_chance_box) | Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game). |
+| [team_second_chance_box](additional/models-and-calculators-5.md#team_second_chance_box) | Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game). |
 | [team_second_chance_season](additional/models-and-calculators-5.md#team_second_chance_season) | Second-chance totals per team, season and season type, summed from `team_second_chance_box`. |
 | [train_box_prior](additional/models-and-calculators-5.md#train_box_prior) | Possession-weighted ridge of the career target on the box-prior features, cross-fit by player. |
 | [train_spm](additional/models-and-calculators-5.md#train_spm) | Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions). |
@@ -280,10 +280,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [clutch_delta](additional/analytics.md#clutch_delta) | Clutch net-rating delta vs a full-game baseline, per (season, team_id). |
 | [flag_garbage_time](additional/analytics.md#flag_garbage_time) | Flag CTG garbage time (excluded from CTG stats by default). |
 | [flag_heave_possessions](additional/analytics.md#flag_heave_possessions) | Flag CTG's "projected heave possessions" (excluded from CTG stats by default). |
-| [hoopshype_salaries](additional/analytics.md#hoopshype_salaries) | League-wide NBA player salaries from HoopsHype. |
-| [lineup_play_context](additional/analytics.md#lineup_play_context) | Roll possessions up into a per-5-man-lineup Play-Context table. |
-| [load_shot_make_model](additional/analytics.md#load_shot_make_model) | Load the bundled shot-make booster for `league_id` (only `"00"`, the NBA, has one). |
-| [make_prob_by_context](additional/analytics.md#make_prob_by_context) | Marginal FG% tables by defender distance and by shot clock. |
+| [hoopshype_salaries](additional/analytics-2.md#hoopshype_salaries) | League-wide NBA player salaries from HoopsHype. |
+| [lineup_play_context](additional/analytics-2.md#lineup_play_context) | Roll possessions up into a per-5-man-lineup Play-Context table. |
+| [load_shot_make_model](additional/analytics-2.md#load_shot_make_model) | Load the bundled shot-make booster for `league_id` (only `"00"`, the NBA, has one). |
+| [make_prob_by_context](additional/analytics-2.md#make_prob_by_context) | Marginal FG% tables by defender distance and by shot clock. |
 | [make_prob_joint](additional/analytics-2.md#make_prob_joint) | Independence-combined defender x shot-clock make probability. |
 | [nba_availability](additional/analytics-2.md#nba_availability) | Project games-available % for a season (or seasons) from career GP history. |
 | [nba_box_events](additional/analytics-2.md#nba_box_events) | Each player's box counts per stats.nba.com action, the input of the stint and split box. |
@@ -298,8 +298,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_epv_plays](additional/analytics-2.md#nba_epv_plays) | EPV and EPV added on every play-by-play event inside a possession. |
 | [nba_epv_team_games](additional/analytics-2.md#nba_epv_team_games) | Per team and game: EPV added on offense and allowed on defense. |
 | [nba_foul_drawing](additional/analytics-2.md#nba_foul_drawing) | Expected FTA + residual foul-drawing skill from Synergy play-type mix. |
-| [nba_game_flow](additional/analytics-2.md#nba_game_flow) | Game flow per team and game: runs, droughts, kills, lead changes, time leading and game control. |
-| [nba_game_lineups_used](additional/analytics-2.md#nba_game_lineups_used) | The lineups used: per five-man unit and game, minutes, possessions, +/- and ratings. |
+| [nba_game_flow](additional/analytics-3.md#nba_game_flow) | Game flow per team and game: runs, droughts, kills, lead changes, time leading and game control. |
+| [nba_game_lineups_used](additional/analytics-3.md#nba_game_lineups_used) | The lineups used: per five-man unit and game, minutes, possessions, +/- and ratings. |
 | [nba_game_on_off](additional/analytics-3.md#nba_game_on_off) | In-game on/off: per player and game, the team with him on the floor and the rest of its game. |
 | [nba_game_player_box_splits](additional/analytics-3.md#nba_game_player_box_splits) | Player box by game, period and garbage time: minutes and counts from the play-by-play. |
 | [nba_game_player_impact](additional/analytics-3.md#nba_game_player_impact) | The game impact box: per player and game, minutes, on-court possessions, +/- and ratings. |
@@ -358,16 +358,17 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_team_season_rates](additional/analytics-7.md#nba_team_season_rates) | Season team rates from possessions: ORtg/DRtg/net, pace and the four factors, with splits. |
 | [nba_team_shot_zones](additional/analytics-8.md#nba_team_shot_zones) | Season shot profile by zone per team, for and allowed: rim / mid / corner 3 / above-the-break 3. |
 | [nba_team_strength](additional/analytics-8.md#nba_team_strength) | Team strength from possessions: adjusted ratings, SOS, SOV, pace and the four factors. |
+| [nba_team_strength_from_frames](additional/analytics-8.md#nba_team_strength_from_frames) | The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the |
 | [nba_tracking_drive_value](additional/analytics-8.md#nba_tracking_drive_value) | Drive value over expected + rim-pressure, per player-season. |
 | [nba_tracking_pass_value](additional/analytics-8.md#nba_tracking_pass_value) | Expected-assists / passer value: `ast_oe` per player-season. |
 | [nba_tracking_reb_oe](additional/analytics-8.md#nba_tracking_reb_oe) | Rebounding-over-expected: `reb_oe` plus OREB/DREB splits, per player-season. |
-| [nba_tracking_rim_protect_value](additional/analytics-8.md#nba_tracking_rim_protect_value) | Rim-protection / shot-defend points-saved over expected, per player-season. |
-| [nba_tracking_shot_diet_value](additional/analytics-8.md#nba_tracking_shot_diet_value) | Catch-&-shoot vs pull-up points-over-expected, per player-season. |
-| [nba_tracking_touch_value](additional/analytics-8.md#nba_tracking_touch_value) | Touch / possession-time value over expected, per player-season. |
-| [nbadraft_mock_draft](additional/analytics-8.md#nbadraft_mock_draft) | The current consensus mock draft from NBADraft.net. |
-| [player_play_context](additional/analytics-8.md#player_play_context) | Per-player offensive On/Off Play-Context table (CTG's On/Off page, offense half). |
-| [player_rates](additional/analytics-8.md#player_rates) | Per-player per-minute rate stats from box logs, shrunk toward a tier prior in the NBA. |
-| [players_on_court_from_pbp](additional/analytics-8.md#players_on_court_from_pbp) | Reconstruct the 5-on-5 on-court lineup from pbp subs + boxscore starters. |
+| [nba_tracking_rim_protect_value](additional/analytics-9.md#nba_tracking_rim_protect_value) | Rim-protection / shot-defend points-saved over expected, per player-season. |
+| [nba_tracking_shot_diet_value](additional/analytics-9.md#nba_tracking_shot_diet_value) | Catch-&-shoot vs pull-up points-over-expected, per player-season. |
+| [nba_tracking_touch_value](additional/analytics-9.md#nba_tracking_touch_value) | Touch / possession-time value over expected, per player-season. |
+| [nbadraft_mock_draft](additional/analytics-9.md#nbadraft_mock_draft) | The current consensus mock draft from NBADraft.net. |
+| [player_play_context](additional/analytics-9.md#player_play_context) | Per-player offensive On/Off Play-Context table (CTG's On/Off page, offense half). |
+| [player_rates](additional/analytics-9.md#player_rates) | Per-player per-minute rate stats from box logs, shrunk toward a tier prior in the NBA. |
+| [players_on_court_from_pbp](additional/analytics-9.md#players_on_court_from_pbp) | Reconstruct the 5-on-5 on-court lineup from pbp subs + boxscore starters. |
 | [players_on_court_from_quarter_boxscores](additional/analytics-9.md#players_on_court_from_quarter_boxscores) | Reconstruct the 5-on-5 on-court lineup, seeding each period exactly where possible. |
 | [players_on_court_from_rotation](additional/analytics-9.md#players_on_court_from_rotation) | Reconstruct the 5-on-5 on-court lineup via the rotation (gamerotation) algorithm. |
 | [prob_over](additional/analytics-9.md#prob_over) | Probability a stat finishes strictly above `line`. |

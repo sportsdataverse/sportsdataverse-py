@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Models and calculators: add_era–calculate_xpass"
-sidebar_label: "Models and calculators: add_era–calculate_xpass"
+title: "College football — additional Python functions — Models and calculators: add_era–calculate_two"
+sidebar_label: "Models and calculators: add_era–calculate_two"
 sidebar_position: 8
-description: "College football — additional Python functions — Models and calculators: add_era–calculate_xpass — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: add_era–calculate_two — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: add_era–calculate_xpass
+# College football — additional Python functions — Models and calculators: add_era–calculate_two
 
 ### add_era_columns {#add_era_columns}
 
@@ -51,7 +51,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...", Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is declined or offsetting; null when no penalty or above 25 yards (50 before 2014). Releases built before 2026-12 carry the play text's own sign instead (always positive before 2014). |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |
@@ -79,7 +79,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `change_of_poss` | Boolean | Binary flag for change of possession on the play (CFBD offense field). |
 | `rusher_player_name` | String | Name of the rusher on a rushing play. |
 | `yds_rushed` | Int64 | Rushing yards gained on the play. |
-| `passer_player_name` | String | Name of the passer on a passing play. |
+| `passer_player_name` | String | Name of the passer on a passing play: ESPN's participant from 2014, else the play text. Text with no passer ("pass incomplete to X", mostly 2021-24) is filled from the box score when the team has exactly one passer there and the throws fit his official attempts. Else it reads TEAM, always so with two or more box passers. |
 | `receiver_player_name` | String | Name of the receiver on a passing play. |
 | `yds_receiving` | Int64 | Receiving yards gained on the play. |
 | `yds_sacked` | Int64 | Yards lost on the sack. |
@@ -368,7 +368,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
 | `punt_team` | Int64 | Team id punting the ball (the kicking team). |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
-| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
+| `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
@@ -403,7 +403,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
 | `first_down_penalty` | Boolean |  |
-| `first_down_earned` | Boolean | Whether the play earned a first down by means other than yardage (e.g. by penalty). |
+| `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
 | `start.pos_team_spread` | Float64 | ESPN's `pos_team_spread` value for the play state at the start of the play. |
 | `start.elapsed_share` | Float64 | ESPN's `elapsed_share` value for the play state at the start of the play. |
 | `start.spread_time` | Float64 | ESPN's `spread_time` value for the play state at the start of the play. |
@@ -426,7 +426,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `EPA_non_explosive` | Float64 | EPA credited to the play on non-explosive plays. |
 | `EPA_explosive_pass` | Boolean | True when the pass play was explosive. |
 | `EPA_explosive_rush` | Boolean | True when the rush play was explosive. |
-| `first_down_created` | Boolean | True when the play produced a first down for the offense. |
+| `first_down_created` | Boolean | True when the play gave the offense a first down, by yards or by penalty, as ESPN's box counts them: a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not. |
 | `EPA_success` | Boolean | True when the play was successful by EPA. |
 | `EPA_success_early_down` | Boolean | True when the play on an early down was successful by EPA. |
 | `EPA_success_early_down_pass` | Boolean | True when the pass play on an early down was successful by EPA. |
@@ -475,7 +475,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `cp_game_state` | Float64 | Completion probability from the 8-feature game-state booster, scored on every pass play regardless of which model produced cp. On one scale across seasons, so use it (not cp) for anything summed or averaged; null on non-pass plays. |
 | `cp_model` | String | Which completion-probability booster scored cp on the play: "air_yards" (the 11-feature model, used where ESPN's play text gives a catch/target spot -- essentially 2025 onward) or "game_state" (the 8-feature model used everywhere else). The two are not on one scale, so group any cpoe aggregate by this column; null on non-pass plays. |
 | `cpoe` | Float64 |  |
-| `era` | Int64 |  |
+| `era` | Int64 | Ordinal rule-era bucket from 0 to 3, derived from the row's season using the cut points published in the consuming model's card. Seasons up to the first cut are 0, up to the second cut are 1, up to the third cut are 2, and later seasons are 3. |
 | `xpass` | Float64 |  |
 | `pass_oe` | Float64 |  |
 | `drive_start` | Float64 | Yard line at which the drive began. |
@@ -499,25 +499,25 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `pen_weight` | Float64 | Weighting applied to the penalty component of the play. |
 | `action_play` | Boolean | True when the play advanced the game state -- excludes timeouts, end-of-period markers and other non-action rows. |
 | `athlete_name` | String | Player full name. |
-| `rusher_player_id` | Int64 |  |
-| `passer_player_id` | Int64 |  |
-| `receiver_player_id` | Int64 |  |
-| `fumble_player_id` | Int64 | CFBD athlete_id of the player who fumbled. |
-| `sack_player_id` | Int64 | Comma-separated CFBD athlete_id(s) of the sacking defender(s). |
-| `sack_player_id2` | Int64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). |
-| `interception_player_id` | Int64 | CFBD athlete_id of the defender credited with an interception. |
-| `pass_breakup_player_id` | Int64 | CFBD athlete_id of the defender credited with the pass breakup (PBU). |
-| `fumble_forced_player_id` | Int64 | CFBD athlete_id of the defender credited with forcing the fumble. |
-| `fumble_recovered_player_id` | Int64 | CFBD athlete_id of the player recovering the fumble. |
-| `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
-| `punter_player_id` | Int64 |  |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first, then as the kicking team's athlete with that jersey and surname. |
-| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
-| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
-| `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
-| `punt_block_player_id` | String | ESPN athlete id of the player who blocked the punt. |
-| `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. |
-| `punt_block_return_player_id` | String | ESPN athlete id of the player who returned the blocked punt. |
+| `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier: ESPN's participant from 2014, else the text's name matched on the game roster and box score. Null when unmatched, and when the text's first name is neither his, a form of it nor his initial, unless the box score's counts put the plays in his line (Selvin Young is not Vince Young). Every matched player id follows this rule, with two limits, both nearly all 2004-13. Where the text names one player and ESPN's box score credits a teammate, the id follows the box score (about 64 matches, 261 ids). Where nothing proves a nickname, the id stays null (about 178 correct ids, of the about 2,305 this rule leaves null). |
+| `passer_player_id` | Int64 | ESPN athlete id of the passer, matched as rusher_player_id is, with the same two limits, and filled with passer_player_name. A play filed as TEAM has a negative team id or null. |
+| `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two limits. |
+| `sack_player_id` | Int64 | ESPN athlete id of the sacker, the first of two on a split sack. Matched as rusher_player_id is, with the same two limits. |
+| `sack_player_id2` | Int64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). Matched as rusher_player_id is, with the same two limits. |
+| `interception_player_id` | Int64 | ESPN athlete id of the defender who made the interception. Matched as rusher_player_id is, with the same two limits. |
+| `pass_breakup_player_id` | Int64 | ESPN athlete id of the defender credited with the pass breakup. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_forced_player_id` | Int64 | ESPN athlete id of the defender who forced the fumble. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_recovered_player_id` | Int64 | ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is, with the same two limits. |
+| `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two limits. |
+| `punter_player_id` | Int64 | ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits. |
+| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first (as rusher_player_id is, with the same two limits), then as the kicking team's athlete with that jersey and surname. |
+| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. The name match follows rusher_player_id, with the same two limits. |
+| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. The name match follows rusher_player_id, with the same two limits. |
+| `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with the same two limits. |
+| `punt_block_player_id` | String | ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the same two limits. |
+| `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
+| `punt_block_return_player_id` | String | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
 | `go_wp` | Float64 | Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure states (cfb4th port). |
 | `first_down_prob` | Float64 | Modeled probability of converting the fourth down when going for it. |
 | `wp_succeed` | Float64 | Mean win probability across yardage outcomes given the fourth-down attempt converts. |
@@ -879,110 +879,4 @@ through untouched.
 ```python
 from sportsdataverse.cfb import calculate_two_point_probability
 calculate_two_point_probability(df)
-```
-
-### calculate_win_probability {#calculate_win_probability}
-
-`calculate_win_probability(df, *, season=None, return_as_pandas=False)`
-
-Win probability for each row.
-
-Selects the booster the way the pipeline does: `wp_spread` when the frame
-carries a `spread_time` column, `wp_naive` otherwise. The naive model is
-the spread model minus that single feature, so which one applies is decided
-by whether the caller has spread information at all.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `df` |  |  | Frame carrying the win-probability features. Include `spread_time` to use the spread model. |
-| `season` |  | `None` | Unused by these models; accepted for signature consistency. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`df` with a `wp` column appended.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | When a declared feature is missing; the message names the model actually selected, so a caller can tell which contract failed. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import calculate_win_probability
-calculate_win_probability(pbp)
-```
-
-### calculate_wpa {#calculate_wpa}
-
-`calculate_wpa(df, *, season=None, return_as_pandas=False)`
-
-Win probability added: the change in WP across a play.
-
-Recomputes `wp` when it is absent. Requires `wp_end` for the same reason
-`calculate_epa` requires `ep_end`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `df` |  |  | Frame with the WP features and a `wp_end` column. |
-| `season` |  | `None` | Unused by these models; accepted for signature consistency. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`df` with `wp` (if it was absent) and `wpa` appended.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | When `wp_end` is missing, or a WP feature is. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import calculate_wpa
-calculate_wpa(pbp)
-```
-
-### calculate_xpass {#calculate_xpass}
-
-`calculate_xpass(df, *, season=None, return_as_pandas=False)`
-
-Expected pass probability for each row.
-
-Mirrors the shape of `sportsdataverse.nfl`'s calculators. Rows may come
-from a play-by-play frame or be typed by hand to ask a hypothetical; only
-the model card's declared columns are required, and extra columns pass
-through untouched.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `df` |  |  | Frame carrying `down`, `distance`, `yards_to_goal`, `pos_score_diff`, `TimeSecsRem`, `period`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`df` with an `xpass` column (probability the play is a pass) appended. Input columns are preserved, so chaining two calculators is lossless.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | When a declared feature is missing; the message names each absent column and the model that wanted it. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import calculate_xpass
-calculate_xpass(df, season=2024)
 ```

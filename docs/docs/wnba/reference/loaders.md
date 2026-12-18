@@ -55,6 +55,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wnba_team_group_seasons` | [wnba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_groups) | — |
 | `load_wnba_team_aliases` | [wnba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_groups) | — |
 | `load_wnba_player_aliases` | [wnba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_groups) | — |
+| `load_wnba_stats_shot_quality` | [wnba_stats_shot_quality](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_shot_quality) | — |
 
 ## Player
 
@@ -66,6 +67,13 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_player_core](loaders/player.md#load_wnba_player_core) | Release: espn_wnba_player_core · asset … |
 | [load_wnba_player_impact](loaders/player.md#load_wnba_player_impact) | Release: wnba_player_impact · asset … |
 | [load_wnba_player_aliases](loaders/player.md#load_wnba_player_aliases) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_player_aliases.parquet` |
+
+## Schedule
+
+| Function | Summary |
+|---|---|
+| [load_wnba_schedule](loaders/schedule.md#load_wnba_schedule) | Release: espn_wnba_schedules · asset … |
+| [load_wnba_schedule_crosswalk](loaders/schedule.md#load_wnba_schedule_crosswalk) | Release: wnba_crosswalk · asset … |
 
 ## Stats
 
@@ -86,6 +94,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_stats_schedules](loaders/stats.md#load_wnba_stats_schedules) | Release: wnba_stats_schedules · asset … |
 | [load_wnba_stats_shots](loaders/stats.md#load_wnba_stats_shots) | Release: wnba_stats_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_shots/shots_{season}.parquet` |
 | [load_wnba_stats_team_boxscores](loaders/stats.md#load_wnba_stats_team_boxscores) | Release: wnba_stats_team_boxscores · asset … |
+| [load_wnba_stats_shot_quality](loaders/stats.md#load_wnba_stats_shot_quality) | Release: wnba_stats_shot_quality · asset … |
 
 ## Team
 
@@ -102,14 +111,12 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | Function | Summary |
 |---|---|
 | [load_wnba_pbp](loaders/other.md#load_wnba_pbp) | Release: espn_wnba_pbp · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_pbp/play_by_play_{season}.parquet` · … |
-| [load_wnba_schedule](loaders/other.md#load_wnba_schedule) | Release: espn_wnba_schedules · asset … |
 | [load_wnba_draft](loaders/other.md#load_wnba_draft) | Release: espn_wnba_draft · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_draft/draft_{season}.parquet` · dataset … |
 | [load_wnba_game_rosters](loaders/other.md#load_wnba_game_rosters) | Release: espn_wnba_game_rosters · asset … |
 | [load_wnba_officials](loaders/other.md#load_wnba_officials) | Release: espn_wnba_officials · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_officials/officials_{season}.parquet` … |
 | [load_wnba_rosters](loaders/other.md#load_wnba_rosters) | Release: espn_wnba_rosters · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_rosters/rosters_{season}.parquet` · … |
 | [load_wnba_shots](loaders/other.md#load_wnba_shots) | Release: espn_wnba_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_shots/shots_{season}.parquet` · dataset … |
 | [load_wnba_standings](loaders/other.md#load_wnba_standings) | Release: espn_wnba_standings · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_standings/standings_{season}.parquet` … |
-| [load_wnba_schedule_crosswalk](loaders/other.md#load_wnba_schedule_crosswalk) | Release: wnba_crosswalk · asset … |
 | [load_wnba_current_impact](loaders/other.md#load_wnba_current_impact) | Release: wnba_current_impact · asset … |
 | [load_wnba_shot_value_players](loaders/other.md#load_wnba_shot_value_players) | Release: wnba_shot_value · asset … |
 | [load_wnba_shot_value_teams](loaders/other.md#load_wnba_shot_value_teams) | Release: wnba_shot_value · asset … |

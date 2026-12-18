@@ -17,6 +17,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nhl_player_boxscore` | [nhl_player_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_player_boxscores) | — |
 | `load_nhl_schedule` | [nhl_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_schedules) | — |
 | `load_nhl_team_boxscore` | [nhl_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_team_boxscores) | — |
+| `load_nhl_depth_charts` | [espn_nhl_depthcharts](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_depthcharts) | — |
 | `load_nhl_game_info` | [nhl_game_info](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_game_info) | — |
 | `load_nhl_game_rosters` | [nhl_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_game_rosters) | — |
 | `load_nhl_goalie_boxscores` | [nhl_goalie_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_goalie_boxscores) | — |
@@ -42,6 +43,27 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nhl_group_aliases` | [nhl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_groups) | — |
 | `load_nhl_team_group_seasons` | [nhl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_groups) | — |
 | `load_nhl_team_aliases` | [nhl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_groups) | — |
+| `load_ncaa_mhockey_groups` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_mhockey_group_seasons` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_mhockey_group_aliases` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_mhockey_team_group_seasons` | [ncaa_mhockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mhockey_groups) | — |
+| `load_ncaa_whockey_groups` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+| `load_ncaa_whockey_group_seasons` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+| `load_ncaa_whockey_group_aliases` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+| `load_ncaa_whockey_team_group_seasons` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+
+## NCAA (stats.ncaa.org)
+
+| Function | Summary |
+|---|---|
+| [load_ncaa_mhockey_groups](loaders/ncaa.md#load_ncaa_mhockey_groups) | Release: ncaa_mhockey_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mhockey_groups/ncaa_mhockey_groups.parquet` |
+| [load_ncaa_mhockey_group_seasons](loaders/ncaa.md#load_ncaa_mhockey_group_seasons) | Release: ncaa_mhockey_groups · asset … |
+| [load_ncaa_mhockey_group_aliases](loaders/ncaa.md#load_ncaa_mhockey_group_aliases) | Release: ncaa_mhockey_groups · asset … |
+| [load_ncaa_mhockey_team_group_seasons](loaders/ncaa.md#load_ncaa_mhockey_team_group_seasons) | Release: ncaa_mhockey_groups · asset … |
+| [load_ncaa_whockey_groups](loaders/ncaa.md#load_ncaa_whockey_groups) | Release: ncaa_whockey_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_whockey_groups/ncaa_whockey_groups.parquet` |
+| [load_ncaa_whockey_group_seasons](loaders/ncaa.md#load_ncaa_whockey_group_seasons) | Release: ncaa_whockey_groups · asset … |
+| [load_ncaa_whockey_group_aliases](loaders/ncaa.md#load_ncaa_whockey_group_aliases) | Release: ncaa_whockey_groups · asset … |
+| [load_ncaa_whockey_team_group_seasons](loaders/ncaa.md#load_ncaa_whockey_team_group_seasons) | Release: ncaa_whockey_groups · asset … |
 
 ## Play-by-play
 
@@ -58,6 +80,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nhl_player_boxscore](loaders/other.md#load_nhl_player_boxscore) | Release: nhl_player_boxscores · asset … |
 | [load_nhl_schedule](loaders/other.md#load_nhl_schedule) | Release: nhl_schedules · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_{season}.parquet` |
 | [load_nhl_team_boxscore](loaders/other.md#load_nhl_team_boxscore) | Release: nhl_team_boxscores · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_team_boxscores/team_box_{season}.parquet` |
+| [load_nhl_depth_charts](loaders/other.md#load_nhl_depth_charts) | Release: espn_nhl_depthcharts · asset … |
 | [load_nhl_game_info](loaders/other.md#load_nhl_game_info) | Release: nhl_game_info · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_game_info/game_info_{season}.parquet` |
 | [load_nhl_game_rosters](loaders/other.md#load_nhl_game_rosters) | Release: nhl_game_rosters · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_game_rosters/game_rosters_{season}.parquet` |
 | [load_nhl_goalie_boxscores](loaders/other.md#load_nhl_goalie_boxscores) | Release: nhl_goalie_boxscores · asset … |
@@ -79,5 +102,5 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nhl_groups](loaders/other.md#load_nhl_groups) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_groups.parquet` |
 | [load_nhl_group_seasons](loaders/other.md#load_nhl_group_seasons) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_group_seasons.parquet` |
 | [load_nhl_group_aliases](loaders/other.md#load_nhl_group_aliases) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_group_aliases.parquet` |
-| [load_nhl_team_group_seasons](loaders/other.md#load_nhl_team_group_seasons) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_group_seasons_{season}.parquet` |
-| [load_nhl_team_aliases](loaders/other.md#load_nhl_team_aliases) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_aliases.parquet` |
+| [load_nhl_team_group_seasons](loaders/other-2.md#load_nhl_team_group_seasons) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_group_seasons_{season}.parquet` |
+| [load_nhl_team_aliases](loaders/other-2.md#load_nhl_team_aliases) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_aliases.parquet` |

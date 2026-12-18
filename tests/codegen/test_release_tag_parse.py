@@ -7,6 +7,9 @@ title — otherwise the audit reports the loader's tag as a dead release.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
+from tools.codegen import generate
 from tools.codegen.generate import _parse_release_tags
 
 # Real-shaped `gh release list` rows: TITLE \t TYPE \t TAG \t PUBLISHED.
@@ -40,3 +43,13 @@ def test_parses_tag_column_not_title() -> None:
 def test_empty_input() -> None:
     assert _parse_release_tags("") == []
     assert _parse_release_tags("\n\n") == []
+
+
+def test_the_audit_lists_every_release(monkeypatch):
+    # the repo passed 400 releases in 2026, and a tag past the limit reads as a dead release
+    calls = []
+    monkeypatch.setattr(
+        generate.subprocess, "run", lambda cmd, **_: calls.append(cmd) or SimpleNamespace(stdout=_SAMPLE)
+    )
+    assert generate.gh_release_tags()
+    assert int(calls[0][calls[0].index("--limit") + 1]) >= 10000

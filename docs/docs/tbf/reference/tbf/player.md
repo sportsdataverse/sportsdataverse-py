@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 ## tbf_player_box
 
-Player box score of a finished game: minutes, shooting splits, rebounds, assists, +/- and efficiency.
+Deprecated, removed in 0.4.0. Player box score of a finished game: minutes, shooting splits, rebounds, assists, +/- and efficiency.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-istatistik`
 
@@ -83,7 +83,7 @@ tbf_player_box(match_id=346279)
 
 ## tbf_players
 
-Every player registered in one league-season (birth dates are not returned).
+Deprecated, removed in 0.4.0. Every player registered in one league-season (birth dates are not returned).
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-player-list`
 
@@ -130,7 +130,7 @@ tbf_players(competition='bsl', season=2027)
 
 ## tbf_player_career
 
-One player's career: a row per season and competition with totals (birth date is not returned).
+Deprecated, removed in 0.4.0. One player's career: a row per season and competition with totals (birth date is not returned).
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-player-detail-profile-and-career-info/{player_id}`
 

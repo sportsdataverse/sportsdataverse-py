@@ -657,7 +657,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `time_valid` | Boolean | Time valid. |
 | `neutral_site` | Boolean | Neutral site. |
 | `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean |  |
+| `play_by_play_available` | Boolean | Whether ESPN has play-by-play data available for the game. |
 | `recent` | Boolean | Recent. |
 | `tournament_id` | Int64 | ESPN tournament identifier. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
@@ -724,8 +724,8 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `home_logo_dark` | String |  |
-| `away_logo_dark` | String |  |
+| `home_logo_dark` | String | URL of the home team's logo image in the variant made for dark backgrounds. |
+| `away_logo_dark` | String | URL of the away team's logo image in the variant made for dark backgrounds. |
 
 **Example**
 
@@ -751,90 +751,4 @@ uconn = season.filter(
 
 day_pd = espn_wbb_schedule(dates=20240407, return_as_pandas=True)
 day_pd.head()
-```
-
-### espn_wbb_standings {#espn_wbb_standings}
-
-`espn_wbb_standings(season: 'int', group: 'int' = 50, *, raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
-
-Pull ESPN women's-college-basketball standings for a season.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `int` |  | Season year, forwarded to ESPN as `?season=YYYY`. |
-| `group` | `int` | `50` | ESPN `group` filter. `50` is NCAA Division I women's basketball (the default); `51` is Division II/III. |
-| `raw` | `bool` | `False` | If True, returns the parsed JSON dict before any flattening. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame; otherwise polars. |
-
-**Returns**
-
-Polars (or pandas) DataFrame with one row per team. Documented columns include `team_id`, `team_uid`, `team_slug`, `team_location`, `team_name`, `team_abbreviation`, `team_display_name`, `team_short_display_name`, `team_color`, `conference_id`, `wins`, `losses`, `win_percent`, `games_back`, `streak`, `points_for`, `points_against`, `point_differential`, `home_wins`, `home_losses`, `road_wins`, `road_losses`, `division_wins`, `division_losses`, `season`. If `raw=True`, returns the raw response dict.
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | Int64 | Unique team identifier. |
-| `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
-| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
-| `team_location` | String | Team city or location string. |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_display_name` | String | Full team display name. |
-| `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |
-| `team_color` | String | Team primary color (hex without leading '#'). |
-| `conference_id` | Int64 | Conference identifier. |
-| `conference_name` | String | Full conference name. |
-| `conference_abbreviation` | String | Abbreviation of the team's conference as ESPN's standings name it. |
-| `wins` | Int64 | Total wins. |
-| `losses` | Int64 | Total losses. |
-| `win_percent` | Float64 | Win percent. |
-| `games_back` | Float64 | Games behind the conference leader (0 for the leader). |
-| `streak` | String | Current streak (e.g. 'W3' for three-game win streak). |
-| `points_for` | Float64 | Points for. |
-| `points_against` | Float64 | Points allowed. |
-| `point_differential` | Float64 | Point differential. |
-| `avg_points_for` | Float64 | Points the team scored per game. |
-| `avg_points_against` | Float64 | Points the team allowed per game. |
-| `home_wins` | Int64 | Home team's wins. |
-| `home_losses` | Int64 | Home team's losses. |
-| `road_wins` | Int64 | Road wins. |
-| `road_losses` | Int64 | Road losses. |
-| `division_wins` | Int64 | Wins against division opponents, as ESPN's standings report them. |
-| `division_losses` | Int64 | Losses against division opponents, as ESPN's standings report them. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `sportsdataverse.errors.NoDataError` | ESPN returned 404. |
-| `requests.exceptions.RequestException` | Other network failures after retries. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import espn_wbb_standings
-standings = espn_wbb_standings(season=2024, group=50)
-print(standings.shape)
-standings.select(
-    ["team_display_name", "wins", "losses", "win_percent"]
-).head(10)
-
-# Top teams by win percentage
-
-import polars as pl
-top10 = standings.sort("win_percent", descending=True).head(10)
-
-# Pandas round-trip + Division II/III
-
-d2_d3 = espn_wbb_standings(
-    season=2024, group=51, return_as_pandas=True
-)
-d2_d3.head()
-
-# Raw payload (skip the cleaning pipeline)
-
-raw = espn_wbb_standings(season=2024, group=50, raw=True)
-sorted(raw.keys())
 ```

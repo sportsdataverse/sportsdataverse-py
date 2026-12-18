@@ -1,10 +1,494 @@
 ---
-title: "Women's college basketball — additional Python functions — Analytics: wbb_bracketology–wbb_game"
-sidebar_label: "Analytics: wbb_bracketology–wbb_game"
-sidebar_position: 13
-description: "Women's college basketball — additional Python functions — Analytics: wbb_bracketology–wbb_game — function reference in sdv-py, the SportsDataverse Python package."
+title: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_game"
+sidebar_label: "Analytics: ncaa_wbb–wbb_game"
+sidebar_position: 14
+description: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Analytics: wbb_bracketology–wbb_game
+# Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_game
+
+### ncaa_wbb_player_combos {#ncaa_wbb_player_combos}
+
+`ncaa_wbb_player_combos(lineups: 'pl.DataFrame', *, n: 'int' = 2, min_mins: 'float' = 0, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, include_transition: 'bool' = False, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Team stats for every n-player WBB combination on the court together.
+
+Pure delegation to
+`sportsdataverse.mbb.mbb_ncaa_lineups.ncaa_mbb_player_combos`
+(wbigballR `get_player_combos`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `lineups` | `DataFrame` |  | Lineups frame from `ncaa_wbb_lineups`. |
+| `n` | `int` | `2` | Combination size, 1-5. |
+| `min_mins` | `float` | `0` | Keep combos with total on-court minutes strictly greater than this. |
+| `included` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be on the court in every lineup. |
+| `excluded` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be off the court in every lineup. |
+| `include_transition` | `bool` | `False` | Re-derive the `_trans`/`_half` ratio surface. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per combo: `team, p1..pn` + the stat surface.
+
+| col_name | type | description |
+|---|---|---|
+| `team` | String | Team-side label or team identifier. |
+| `p1` | String | Name of the first player in the combination, as carried in the lineups frame; players within a combo are in byte-sorted (lexicographic) order. |
+| `p2` | String | Name of the second player in the combination, as carried in the lineups frame; sorts after p1 in byte (lexicographic) order. |
+| `mins` | Float64 | Total minutes the combination was on the court together, summed over every lineup that contains all of its players; rounded to 2 decimals. |
+| `o_mins` | Float64 | Minutes the combination spent on offense together, summed across its lineups. |
+| `d_mins` | Float64 | Minutes the combination spent on defense together, summed across its lineups. |
+| `o_poss` | Float64 | Offensive possessions played with the combination on the court, summed across its lineups. |
+| `d_poss` | Float64 | Defensive possessions played with the combination on the court, summed across its lineups. |
+| `ortg` | Float64 | Offensive rating: team points per 100 offensive possessions with the combination on the court (pts / o_poss × 100); 0 when undefined. |
+| `drtg` | Float64 | Defensive rating: opponent points per 100 defensive possessions with the combination on the court (d_pts / d_poss × 100); 0 when undefined. |
+| `netrtg` | Float64 | Net rating, offensive rating minus defensive rating, computed from the unrounded ratings before rounding to 2 decimals. |
+| `pts` | Float64 | Points scored. |
+| `d_pts` | Float64 | Points allowed to the opponent while the combination was on the court. |
+| `fga` | Float64 | Field goal attempts. |
+| `d_fga` | Float64 | Field goals attempted by the opponent while the combination was on the court. |
+| `fgm` | Float64 | Field goals made. |
+| `d_fgm` | Float64 | Field goals made by the opponent while the combination was on the court. |
+| `tpa` | Float64 | Three-point field goals attempted by the team while the combination was on the court. |
+| `d_tpa` | Float64 | Three-point field goals attempted by the opponent while the combination was on the court. |
+| `tpm` | Float64 | Three-point field goals made by the team while the combination was on the court. |
+| `d_tpm` | Float64 | Three-point field goals made by the opponent while the combination was on the court. |
+| `fta` | Float64 | Free throw attempts. |
+| `d_fta` | Float64 | Free throws attempted by the opponent while the combination was on the court. |
+| `ftm` | Float64 | Free throws made. |
+| `d_ftm` | Float64 | Free throws made by the opponent while the combination was on the court. |
+| `rima` | Float64 | Shots at the rim attempted by the team while the combination was on the court. |
+| `d_rima` | Float64 | Shots at the rim attempted by the opponent while the combination was on the court. |
+| `rimm` | Float64 | Shots at the rim made by the team while the combination was on the court. |
+| `d_rimm` | Float64 | Shots at the rim made by the opponent while the combination was on the court. |
+| `orb` | Float64 | Offensive rebounds grabbed by the team while the combination was on the court. |
+| `d_orb` | Float64 | Offensive rebounds grabbed by the opponent while the combination was on the court. |
+| `drb` | Float64 | Defensive rebounds grabbed by the team while the combination was on the court. |
+| `d_drb` | Float64 | Defensive rebounds grabbed by the opponent while the combination was on the court. |
+| `blk` | Float64 | Blocks. |
+| `d_blk` | Float64 | Blocks recorded by the opponent while the combination was on the court. |
+| `to` | Float64 | To. |
+| `d_to` | Float64 | Turnovers committed by the opponent while the combination was on the court. |
+| `ast` | Float64 | Assists. |
+| `d_ast` | Float64 | Assists recorded by the opponent while the combination was on the court. |
+| `e_poss` | Float64 | Estimated possessions, the sum of the per-lineup estimates across the combination's lineups rather than a recomputation from the summed counts. |
+| `fg_pct` | Float64 | Field goal percentage (0-1). |
+| `d_fg_pct` | Float64 | Opponent field-goal percentage as a fraction (d_fgm / d_fga), rounded to 2 decimals; 0 when undefined. |
+| `tpp` | Float64 | Team three-point percentage as a fraction (tpm / tpa), rounded to 2 decimals; 0 when undefined. |
+| `d_tpp` | Float64 | Opponent three-point percentage as a fraction (d_tpm / d_tpa), rounded to 2 decimals; 0 when undefined. |
+| `ftp` | Float64 | Team free-throw percentage as a fraction (ftm / fta), rounded to 2 decimals; 0 when undefined. |
+| `d_ftp` | Float64 | Opponent free-throw percentage as a fraction (d_ftm / d_fta), rounded to 2 decimals; 0 when undefined. |
+| `efg_pct` | Float64 | Team effective field-goal percentage as a fraction, (fgm + 0.5 × tpm) / fga; 0 when undefined. |
+| `d_efg_pct` | Float64 | Opponent effective field-goal percentage as a fraction, (d_fgm + 0.5 × d_tpm) / d_fga; 0 when undefined. |
+| `ts_pct` | Float64 | True shooting percentage (0-1). |
+| `d_ts_pct` | Float64 | Opponent true-shooting percentage as a fraction, (d_pts / 2) / (d_fga + 0.475 × d_fta); 0 when undefined. |
+| `rim_pct` | Float64 | Team field-goal percentage on shots at the rim as a fraction (rimm / rima); 0 when undefined. |
+| `d_rim_pct` | Float64 | Opponent field-goal percentage on shots at the rim as a fraction (d_rimm / d_rima); 0 when undefined. |
+| `mid_pct` | Float64 | Team mid-range field-goal percentage as a fraction: field goals made excluding rim and three-point makes, divided by attempts excluding rim and three-point attempts; 0 when undefined. |
+| `d_mid_pct` | Float64 | Opponent mid-range field-goal percentage as a fraction: field goals made excluding rim and three-point makes, divided by attempts excluding rim and three-point attempts; 0 when undefined. |
+| `tp_rate` | Float64 | Share of team field-goal attempts that were three-pointers (tpa / fga), as a fraction. |
+| `d_tp_rate` | Float64 | Share of opponent field-goal attempts that were three-pointers (d_tpa / d_fga), as a fraction. |
+| `rim_rate` | Float64 | Share of team field-goal attempts taken at the rim (rima / fga), as a fraction. |
+| `d_rim_rate` | Float64 | Share of opponent field-goal attempts taken at the rim (d_rima / d_fga), as a fraction. |
+| `mid_rate` | Float64 | Share of team field-goal attempts that were mid-range shots (fga minus rim and three-point attempts, divided by fga), as a fraction. |
+| `d_mid_rate` | Float64 | Share of opponent field-goal attempts that were mid-range shots (d_fga minus rim and three-point attempts, divided by d_fga), as a fraction. |
+| `ft_rate` | Float64 | Ft rate. |
+| `d_ft_rate` | Float64 | Opponent free-throw rate, free throws attempted per field-goal attempt (d_fta / d_fga). |
+| `ast_rate` | Float64 | Share of team made field goals that were assisted (ast / fgm), as a fraction. |
+| `d_ast_rate` | Float64 | Share of opponent made field goals that were assisted (d_ast / d_fgm), as a fraction. |
+| `to_rate` | Float64 | To rate. |
+| `d_to_rate` | Float64 | Opponent turnovers per defensive possession (d_to / d_poss), as a fraction. |
+| `blk_rate` | Float64 | Team blocks per opponent field-goal attempt (blk / d_fga), as a fraction. |
+| `o_blk_rate` | Float64 | Share of team field-goal attempts blocked by the opponent (d_blk / fga), as a fraction. |
+| `orb_pct` | Float64 | Offensive rebound percentage. |
+| `drb_pct` | Float64 | Defensive rebound percentage. |
+| `time_per_poss` | Float64 | Average seconds per offensive possession with the combination on the court (o_mins / o_poss × 60). |
+| `d_time_per_poss` | Float64 | Average seconds per defensive possession with the combination on the court (d_mins / d_poss × 60). |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_ncaa_lineups import ncaa_wbb_player_combos
+combos = ncaa_wbb_player_combos(lineups, n=2)
+print(combos.shape)
+```
+
+### ncaa_wbb_player_lineups {#ncaa_wbb_player_lineups}
+
+`ncaa_wbb_player_lineups(lineups: 'pl.DataFrame', *, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Filter a WBB lineups frame by on-court player membership.
+
+Pure delegation to
+`sportsdataverse.mbb.mbb_ncaa_lineups.ncaa_mbb_player_lineups`
+(wbigballR `get_player_lineups`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `lineups` | `DataFrame` |  | Lineups frame from `ncaa_wbb_lineups`. |
+| `included` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must ALL be on the court. |
+| `excluded` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must NONE be on the court. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+Row-subset of `lineups`; schema unchanged.
+
+| col_name | type | description |
+|---|---|---|
+| `p1` | String | Name of the first of the lineup's five on-court players in byte-wise alphabetical order (so a lineup always fills p1-p5 the same way), in the provider's uppercase "FIRST.LAST" form. |
+| `p2` | String | Name of the second of the lineup's five on-court players in byte-wise alphabetical order (so a lineup always fills p1-p5 the same way), in the provider's uppercase "FIRST.LAST" form. |
+| `p3` | String | Name of the third of the lineup's five on-court players in byte-wise alphabetical order (so a lineup always fills p1-p5 the same way), in the provider's uppercase "FIRST.LAST" form. |
+| `p4` | String | Name of the fourth of the lineup's five on-court players in byte-wise alphabetical order (so a lineup always fills p1-p5 the same way), in the provider's uppercase "FIRST.LAST" form. |
+| `p5` | String | Name of the fifth of the lineup's five on-court players in byte-wise alphabetical order (so a lineup always fills p1-p5 the same way), in the provider's uppercase "FIRST.LAST" form. |
+| `team` | String | Team-side label or team identifier. |
+| `mins` | Float64 | Minutes the five-player lineup spent on the court. |
+| `o_mins` | Float64 |  |
+| `d_mins` | Float64 |  |
+| `o_poss` | Float64 |  |
+| `d_poss` | Float64 |  |
+| `ortg` | Float64 |  |
+| `drtg` | Float64 |  |
+| `netrtg` | Float64 |  |
+| `pts` | Float64 | Points scored. |
+| `d_pts` | Float64 |  |
+| `fga` | Float64 | Field goal attempts. |
+| `d_fga` | Float64 |  |
+| `fgm` | Float64 | Field goals made. |
+| `d_fgm` | Float64 |  |
+| `tpa` | Float64 |  |
+| `d_tpa` | Float64 |  |
+| `tpm` | Float64 |  |
+| `d_tpm` | Float64 |  |
+| `fta` | Float64 | Free throw attempts. |
+| `d_fta` | Float64 |  |
+| `ftm` | Float64 | Free throws made. |
+| `d_ftm` | Float64 |  |
+| `rima` | Float64 |  |
+| `d_rima` | Float64 |  |
+| `rimm` | Float64 |  |
+| `d_rimm` | Float64 |  |
+| `orb` | Float64 |  |
+| `d_orb` | Float64 |  |
+| `drb` | Float64 |  |
+| `d_drb` | Float64 |  |
+| `blk` | Float64 | Blocks. |
+| `d_blk` | Float64 |  |
+| `to` | Float64 | To. |
+| `d_to` | Float64 |  |
+| `ast` | Float64 | Assists. |
+| `d_ast` | Float64 |  |
+| `e_poss` | Float64 |  |
+| `fg_pct` | Float64 | Field goal percentage (0-1). |
+| `d_fg_pct` | Float64 |  |
+| `tpp` | Float64 |  |
+| `d_tpp` | Float64 |  |
+| `ftp` | Float64 |  |
+| `d_ftp` | Float64 |  |
+| `efg_pct` | Float64 |  |
+| `d_efg_pct` | Float64 |  |
+| `ts_pct` | Float64 | True shooting percentage (0-1). |
+| `d_ts_pct` | Float64 |  |
+| `rim_pct` | Float64 |  |
+| `d_rim_pct` | Float64 |  |
+| `mid_pct` | Float64 |  |
+| `d_mid_pct` | Float64 |  |
+| `tp_rate` | Float64 |  |
+| `d_tp_rate` | Float64 |  |
+| `rim_rate` | Float64 |  |
+| `d_rim_rate` | Float64 |  |
+| `mid_rate` | Float64 |  |
+| `d_mid_rate` | Float64 |  |
+| `ft_rate` | Float64 | Ft rate. |
+| `d_ft_rate` | Float64 |  |
+| `ast_rate` | Float64 |  |
+| `d_ast_rate` | Float64 |  |
+| `to_rate` | Float64 | To rate. |
+| `d_to_rate` | Float64 |  |
+| `blk_rate` | Float64 |  |
+| `o_blk_rate` | Float64 |  |
+| `orb_pct` | Float64 | Offensive rebound percentage. |
+| `drb_pct` | Float64 | Defensive rebound percentage. |
+| `time_per_poss` | Float64 |  |
+| `d_time_per_poss` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_ncaa_lineups import ncaa_wbb_player_lineups
+on = ncaa_wbb_player_lineups(lineups, included="TE-HINA.PAOPAO")
+print(on.shape)
+```
+
+### order_lineup {#order_lineup}
+
+`order_lineup(player_codes_and_ids: 'list[dict[str, str]]', players_by_id: 'dict[str, dict[str, Any]]', team_season: 'str') -> 'list[dict[str, str]]'`
+
+Order a 5-man lineup `X1_X2_X3_X4_X5` into PG/SG/SF/PF/C slot order.
+
+Faithful port of `PositionUtils.orderLineup` (`PositionUtils.ts:696-761`).
+Greedily fits each player (in input order) to their best-scoring slot via
+`_fit_player` (dominated by `pos_class_to_score` on the
+player's `posClass`, tie-broken by their raw `posConfidences`),
+evicting and recursively re-fitting any player displaced along the way,
+then applies `apply_relative_positional_overrides` (keyed on
+`team_season`) as a final hand-tuned correction pass.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_codes_and_ids` | `list[dict[str, str]]` |  | The lineup membership, each a `{"code": ..., "id": ...}` dict. Order does not affect the final result (the slot-fitting algorithm is order-invariant by construction -- displaced players are always re-fit). |
+| `players_by_id` | `dict[str, dict[str, Any]]` |  | Per-player positional info keyed by `id`, each a `{"posConfidences": [pg, sg, sf, pf, c], "posClass": "..."}` dict (the tradPosList-ordered raw confidence scores plus the classifier's `ID_TO_POSITION`-keyed class label). |
+| `team_season` | `str` |  | Key into `RELATIVE_POSITION_FIXES` for the final override pass. |
+
+**Returns**
+
+A 5-element list of `{"code": ..., "id": ...}` dicts in PG/SG/SF/PF/C order.
+
+**Example**
+
+```python
+::
+
+from sportsdataverse.mbb.mbb_positions import order_lineup
+players_by_id = {
+    "Cowan, Anthony": {"posConfidences": [60, 40, 10, 0, 0], "posClass": "s-PG"},
+    "Ayala, Eric": {"posConfidences": [40, 60, 10, 0, 0], "posClass": "CG"},
+}
+order_lineup(
+    [{"code": "AnCowan", "id": "Cowan, Anthony"},
+     {"code": "ErAyala", "id": "Ayala, Eric"}],
+    players_by_id, "",
+)
+```
+
+### pos_class_to_score {#pos_class_to_score}
+
+`pos_class_to_score(pos_class: 'str') -> 'int'`
+
+Ordinal "positional weight" for a position class, PG=1000..C=8000.
+
+Faithful port of `PositionUtils.posClassToScore` (`PositionUtils.ts:629-654`,
+a literal `switch`). Unmapped classes default to `4000` (the TS
+default-case comment notes "won't happen").
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pos_class` | `str` |  | A position-class code (e.g. `"PG"`, `"WF"`, `"C"`). |
+
+**Returns**
+
+The class's ordinal score.
+
+**Example**
+
+```python
+::
+
+from sportsdataverse.mbb.mbb_positions import pos_class_to_score
+pos_class_to_score("WF")
+```
+
+### project_bracket {#project_bracket}
+
+`project_bracket(resume: 'pl.DataFrame', auto_bids: 'set[str]', *, league: 'str' = 'mens', field_size: 'int' = 68) -> 'pl.DataFrame'`
+
+Select and seed a tournament field from a per-team résumé frame.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `resume` | `DataFrame` |  | One row per (season, team_id) with `adj_em_z, sos, wab, quad1_w` (the ratings + strength-of-schedule outputs joined). |
+| `auto_bids` | `set[str]` |  | `team_id` set of conference auto-bid teams (see `~sportsdataverse.mbb.mbb_college_season.conference_auto_bids`); always in the field. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (kept for shim parity; the blend is league-agnostic). |
+| `field_size` | `int` | `68` | Tournament field size (68). |
+
+**Returns**
+
+One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; in a 68-team field the last four at-large teams and the four worst auto-bids share First Four slots, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true).
+
+No returns table is published for this function: no capture: it needs a resume frame (strength of schedule joined with the ratings' adj_em_z) that no package function returns.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_bracketology import project_bracket
+field = project_bracket(resume, auto_bids)
+```
+
+### regress_shot_quality {#regress_shot_quality}
+
+`regress_shot_quality(stat: 'float', pos: 'int', feat: 'str', player: 'dict[str, Any]') -> 'float'`
+
+Shrink a small-sample shot-quality stat toward its positional average.
+
+Faithful port of `PositionUtils.regressShotQuality`
+(`PositionUtils.ts:216-258`). Only the three relative shot-quality
+features (`calc_three_relative` / `calc_rim_relative` /
+`calc_mid_relative`) are regressed; any other `feat` passes `stat`
+through unchanged. A player is regressed toward the positional average
+whenever the relevant shot volume is below `max(0.25 * total_fga, 15)`
+(i.e. under 25% of their attempts come from that zone, floored at 15
+attempts). A `center` (`pos == 4`) who took 0-2 threes and made none is
+left at `0` to avoid widespread changes.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `stat` | `float` |  | The raw (unregressed) feature value. |
+| `pos` | `int` |  | Position index (`0=pg` ... `4=c`). |
+| `feat` | `str` |  | Feature field name (only the three relative shot-quality keys trigger regression; anything else is a passthrough). |
+| `player` | `dict[str, Any]` |  | The player stat dict; reads `total_off_fga` and the per-feature volume field (`total_off_{3p,2pmid,2prim}_attempts`), each shaped `{"value": N}`. |
+
+**Returns**
+
+The regressed feature value (or `stat` unchanged when the feature is not regressed, volume is sufficient, or the center-3s carve-out fires).
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `player` lacks `total_off_fga` (faithful to the TS, which throws on the same missing field). |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_positions import regress_shot_quality
+player = {"total_off_fga": {"value": 25},
+          "total_off_3p_attempts": {"value": 1}}
+regress_shot_quality(-15.5, 2, "misc_feature", player)
+
+# Low-volume shrink toward the positional average
+
+regress_shot_quality(100, 3, "calc_rim_relative",
+    {"total_off_fga": {"value": 25},
+     "total_off_2prim_attempts": {"value": 8}})
+```
+
+### strength_of_schedule {#strength_of_schedule}
+
+`strength_of_schedule(results: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
+
+Per-team SoS + Quad 1-4 record + WAB from completed games and ratings.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `results` | `DataFrame` |  | Games with `game_id, season, home_team_id, away_team_id, home_score, away_score, neutral_site`. Games without a result (null or equal scores, which is how ESPN ships one not played) are ignored, and so are games `status_type_completed` marks unfinished, when that column is there. |
+| `ratings` | `DataFrame` |  | One row per team with `season, team_id, adj_em, rank` (the `mbb_team_ratings` output). `results`' team ids (or ESPN's `home_id` / `away_id`) are cast to the dtype of `ratings['team_id']`. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (quad thresholds, HFA, bubble EM). |
+
+**Returns**
+
+One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. quad4_l, quality_wins`. `sos` is the mean opponent `adj_em` (rank 1 = hardest schedule); quads follow the NET venue-adjusted opponent-rank thresholds; `quality_wins` is Quad-1 + Quad-2 wins; `wab` is actual wins minus a bubble-quality team's expected wins against the same schedule. Empty input returns the schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `team_id` | String | Unique team identifier. |
+| `sos` | Float64 | Strength of schedule. |
+| `sos_rank` | Int64 | Rank of sos within the season, 1 = the hardest schedule (ties share the better rank). |
+| `wab` | Float64 | Wins above bubble. |
+| `quad1_w` | Int64 | Wins against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad1_l` | Int64 | Losses against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad2_w` | Int64 | Wins against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad2_l` | Int64 | Losses against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad3_w` | Int64 | Wins against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad3_l` | Int64 | Losses against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad4_w` | Int64 | Wins against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quad4_l` | Int64 | Losses against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quality_wins` | Int64 | Quad 1 plus Quad 2 wins (quad1_w + quad2_w). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a team id in `results` has no safe cast to `ratings['team_id']`'s dtype. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
+resume = strength_of_schedule(results, ratings)
+```
+
+### test_positional_aware_filter {#test_positional_aware_filter}
+
+`test_positional_aware_filter(sorted_to_test: 'list[dict[str, str]]', pve_frags: 'list[dict[str, Any]]', nve_frags: 'list[dict[str, Any]]') -> 'bool'`
+
+Check a positional-aware filter (from `build_positional_aware_filter`)
+
+against a sorted (`order_lineup`-ordered) lineup array.
+
+Faithful port of `PositionUtils.testPositionalAwareFilter`
+(`PositionUtils.ts:831-858`). A fragment matches if any of its
+position-restricted slots (or, when `pos` is empty, any slot at all)
+has a `code`/`id` containing the fragment's filter text
+(case-insensitive substring match). Every positive fragment must match
+(vacuously true if there are none); no negative fragment may match
+(vacuously true if there are none).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `sorted_to_test` | `list[dict[str, str]]` |  | The ordered lineup, each a `{"id": ..., "code": ...}` dict (as returned by `order_lineup`). |
+| `pve_frags` | `list[dict[str, Any]]` |  | Positive-filter fragments (must ALL match). |
+| `nve_frags` | `list[dict[str, Any]]` |  | Negative-filter fragments (NONE may match). |
+
+**Returns**
+
+Whether the lineup satisfies both the positive and negative filters.
+
+**Example**
+
+```python
+::
+
+from sportsdataverse.mbb.mbb_positions import test_positional_aware_filter
+lineup = [{"code": "AnCowan", "id": "Cowan, Anthony"}]
+test_positional_aware_filter(lineup, [{"filter": "cowan", "pos": []}], [])
+```
+
+### using_roster_pos {#using_roster_pos}
+
+`using_roster_pos(pos_class: 'str', roster_pos: 'str | None') -> 'tuple[str, str | None]'`
+
+Reconcile a stats-derived position class against roster metadata.
+
+Faithful port of `PositionUtils.usingRosterPos` (`PositionUtils.ts:583-626`).
+When the classifier landed on an "unsure" bucket (`"G?"`/`"F/C?"`),
+roster info narrows it (a roster `"C"` always wins outright); otherwise
+an obviously-wrong stats classification is compromised toward the
+roster-implied side, gated by `pos_class_to_score` thresholds.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pos_class` | `str` |  | The stats-derived position class. |
+| `roster_pos` | `str \| None` |  | The roster-reported position (`"G"`/`"F"`/`"C"`), or `None`/`""` when unknown. `if (rosterPos)` (ts:587) is a plain JS truthiness check on a string -- `""` and `None` behave identically (both mean "no correction"), so `if not roster_pos` is the faithful Python mirror, not an `is None` landmine. |
+
+**Returns**
+
+A `(position, info)` tuple. `info` is `None` when no correction/explanation applies (matches the TS `undefined`), else a human-readable note on why the position was adjusted.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_positions import using_roster_pos
+using_roster_pos("G?", "C")
+```
 
 ### wbb_bracketology {#wbb_bracketology}
 
@@ -563,378 +1047,4 @@ One row per `(season, game_id, team_id)` with the columns of `sportsdataverse.nb
 ```python
 from sportsdataverse.wbb import wbb_game_flow
 wbb_game_flow(2026).sort("max_run").tail()
-```
-
-### wbb_game_lineups_used {#wbb_game_lineups_used}
-
-`wbb_game_lineups_used(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college lineups used: per five-man unit and game, minutes, possessions, +/- and ratings.
-
-Delegates to `sportsdataverse.mbb.mbb_game_impact.mbb_game_lineups_used` with
-`league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, lineup_id)`: `player_1..5` and the same totals and ratings as `wbb_game_player_impact`. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `lineup_id` | String | The five player ids of the unit, sorted and joined with '-'. |
-| `player_1` | String | Player 1 of the unit, in lineup_id order. |
-| `player_2` | String | Player 2 of the unit, in lineup_id order. |
-| `player_3` | String | Player 3 of the unit, in lineup_id order. |
-| `player_4` | String | Player 4 of the unit, in lineup_id order. |
-| `player_5` | String | Player 5 of the unit, in lineup_id order. |
-| `minutes` | Float64 | Game-clock minutes on the floor (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds on the floor: the clock that ran into each action, credited to the lineup at that action. |
-| `poss` | Int64 | Offensive possessions on the floor (a possession counts for the five on the floor when it starts). |
-| `opp_poss` | Int64 | Defensive possessions on the floor. |
-| `pts` | Int64 | The team's points while on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul, the official scorer's rule). |
-| `opp_pts` | Int64 | The opponent's points while on the floor, credited as pts is. |
-| `plus_minus` | Int64 | On-court +/-: pts - opp_pts. |
-| `off_rtg` | Float64 | On-court offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | On-court defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | On-court net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_game_lineups_used
-wbb_game_lineups_used(2025).head()
-```
-
-### wbb_game_on_off {#wbb_game_on_off}
-
-`wbb_game_on_off(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college in-game on/off: per player and game, the team with her on the floor and without her.
-
-Delegates to `sportsdataverse.mbb.mbb_game_stints.mbb_game_on_off` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, player_id)`: the `_on` and `_off` totals and ratings, `<rating>_diff` and their `_n`. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
-| `opp_team_id` | Int64 | The opponent's ESPN team id (null for a non-D1 opponent). |
-| `player_id` | String | stats.ncaa.org player id. |
-| `minutes_on` | Float64 | Game-clock minutes of the team's game with the player on the floor. |
-| `poss_on` | Int64 | The team's offensive possessions with the player on the floor (a possession belongs to the five on the floor when it starts). |
-| `opp_poss_on` | Int64 | The team's defensive possessions with the player on the floor. |
-| `pts_on` | Int64 | The team's points with the player on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts_on` | Int64 | The opponent's points with the player on the floor, credited as pts_on is. |
-| `plus_minus_on` | Int64 | pts_on - opp_pts_on. |
-| `off_rtg_on` | Float64 | Offensive rating with the player on the floor: pts_on per 100 poss_on; null with no possessions. |
-| `def_rtg_on` | Float64 | Defensive rating with the player on the floor: opp_pts_on per 100 opp_poss_on; null with no possessions. |
-| `net_rtg_on` | Float64 | Net rating with the player on the floor: off_rtg_on - def_rtg_on; null when either is null. |
-| `minutes_off` | Float64 | Game-clock minutes of the team's game with the player off the floor (the rest of the team's game). |
-| `poss_off` | Int64 | The team's offensive possessions with the player off the floor (the rest of the team's game) (a possession belongs to the five on the floor when it starts). |
-| `opp_poss_off` | Int64 | The team's defensive possessions with the player off the floor (the rest of the team's game). |
-| `pts_off` | Int64 | The team's points with the player off the floor (the rest of the team's game), each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts_off` | Int64 | The opponent's points with the player off the floor (the rest of the team's game), credited as pts_off is. |
-| `plus_minus_off` | Int64 | pts_off - opp_pts_off. |
-| `off_rtg_off` | Float64 | Offensive rating with the player off the floor (the rest of the team's game): pts_off per 100 poss_off; null with no possessions. |
-| `def_rtg_off` | Float64 | Defensive rating with the player off the floor (the rest of the team's game): opp_pts_off per 100 opp_poss_off; null with no possessions. |
-| `net_rtg_off` | Float64 | Net rating with the player off the floor (the rest of the team's game): off_rtg_off - def_rtg_off; null when either is null. |
-| `off_rtg_diff` | Float64 | On-off offensive rating: off_rtg_on - off_rtg_off; null when either is null. |
-| `def_rtg_diff` | Float64 | On-off defensive rating: def_rtg_on - def_rtg_off; null when either is null. |
-| `net_rtg_diff` | Float64 | On-off net rating: net_rtg_on - net_rtg_off; null when either is null. |
-| `off_rtg_on_n` | Int64 | Sample size of off_rtg_on: poss_on. |
-| `def_rtg_on_n` | Int64 | Sample size of def_rtg_on: opp_poss_on. |
-| `net_rtg_on_n` | Int64 | Sample size of net_rtg_on: poss_on + opp_poss_on. |
-| `off_rtg_off_n` | Int64 | Sample size of off_rtg_off: poss_off. |
-| `def_rtg_off_n` | Int64 | Sample size of def_rtg_off: opp_poss_off. |
-| `net_rtg_off_n` | Int64 | Sample size of net_rtg_off: poss_off + opp_poss_off. |
-| `off_rtg_diff_n` | Int64 | Sample size of off_rtg_diff: the smaller of off_rtg_on_n and off_rtg_off_n. |
-| `def_rtg_diff_n` | Int64 | Sample size of def_rtg_diff: the smaller of def_rtg_on_n and def_rtg_off_n. |
-| `net_rtg_diff_n` | Int64 | Sample size of net_rtg_diff: the smaller of net_rtg_on_n and net_rtg_off_n. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_game_on_off
-wbb_game_on_off(2025).head()
-```
-
-### wbb_game_player_box_splits {#wbb_game_player_box_splits}
-
-`wbb_game_player_box_splits(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college player box by game, period and garbage time.
-
-Delegates to `sportsdataverse.mbb.mbb_game_stints.mbb_game_player_box_splits` with
-`league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-Per `(season, game_id, team_id, player_id)`: the `all`, `period` (with `on_floor_at_end`) and `garbage` rows, each with minutes and the box counts. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
-| `player_id` | String | stats.ncaa.org player id. |
-| `family` | String | Split family: all (the game), period (one row per period they played) or garbage (garbage time in and out). |
-| `split` | String | The split: all; p1, p2, ... for a period (periods past regulation are the overtimes); garbage_time or not_garbage_time (their box with garbage time removed). |
-| `period` | Int64 | The period of a period row; null on the other families. |
-| `seconds` | Float64 | Game-clock seconds they were on the floor in the split (an action's clock goes to the lineup at it). |
-| `minutes` | Float64 | Game-clock minutes on the floor in the split (seconds / 60). |
-| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw. |
-| `fgm` | Int64 | Field goals made. |
-| `fga` | Int64 | Field goals attempted. |
-| `fg3m` | Int64 | Three-pointers made. |
-| `fg3a` | Int64 | Three-pointers attempted. |
-| `ftm` | Int64 | Free throws made. |
-| `fta` | Int64 | Free throws attempted. |
-| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's). |
-| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's). |
-| `reb` | Int64 | Total rebounds: oreb + dreb. |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits them as the passer on. |
-| `stl` | Int64 | Steals they are credited with. |
-| `blk` | Int64 | Shots they blocked. |
-| `tov` | Int64 | Turnovers (a team turnover is no player's). |
-| `pf` | Int64 | Personal fouls (technicals are not counted). |
-| `on_floor_at_end` | Boolean | On a period row, whether they were in their side's lineup at the period's last action; null on the other families. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_game_player_box_splits
-wbb_game_player_box_splits(2025).filter(family="period").head()
-```
-
-### wbb_game_player_impact {#wbb_game_player_impact}
-
-`wbb_game_player_impact(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college game impact box: per player and game, minutes, possessions, +/- and ratings.
-
-Delegates to `sportsdataverse.mbb.mbb_game_impact.mbb_game_player_impact` with
-`league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, player_id)`: `opp_team_id`, `minutes`, `seconds`, `poss`, `opp_poss`, `pts`, `opp_pts`, `plus_minus`, `off_rtg`, `def_rtg`, `net_rtg` and their `_n`. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `player_id` | String | stats.ncaa.org player id (there is no NCAA-to-ESPN player crosswalk yet). |
-| `minutes` | Float64 | Game-clock minutes on the floor (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds on the floor: the clock that ran into each action, credited to the lineup at that action. |
-| `poss` | Int64 | Offensive possessions on the floor (a possession counts for the five on the floor when it starts). |
-| `opp_poss` | Int64 | Defensive possessions on the floor. |
-| `pts` | Int64 | The team's points while on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul, the official scorer's rule). |
-| `opp_pts` | Int64 | The opponent's points while on the floor, credited as pts is. |
-| `plus_minus` | Int64 | On-court +/-: pts - opp_pts. |
-| `off_rtg` | Float64 | On-court offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | On-court defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | On-court net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_game_player_impact
-wbb_game_player_impact(2025).sort("plus_minus").tail()
-```
-
-### wbb_game_stints {#wbb_game_stints}
-
-`wbb_game_stints(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college game stints: per player and game, every stretch on the floor.
-
-Delegates to `sportsdataverse.mbb.mbb_game_stints.mbb_game_stints` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, player_id, stint_number)`: `opp_team_id`, `period`, `clock_in`, `clock_out`, `seconds`, `minutes`, `poss`, `opp_poss`, `pts`, `opp_pts` and `plus_minus`. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
-| `opp_team_id` | Int64 | The opponent's ESPN team id (null for a non-D1 opponent). |
-| `player_id` | String | stats.ncaa.org player id. |
-| `stint_number` | Int64 | The stint's place among the player's stints in the game, from 1 in game order. A stint is a run of consecutive actions of one period with them on the floor. |
-| `period` | Int64 | Period of the stint (a stint never spans a period end). |
-| `clock_in` | Float64 | Period clock (seconds left) when the stint began: the clock at the action before their first. |
-| `clock_out` | Float64 | Period clock (seconds left) when the stint ended: the clock at their last action. |
-| `seconds` | Float64 | Game-clock seconds of the stint: the clock that ran into each of its actions. |
-| `minutes` | Float64 | Game-clock minutes of the stint (seconds / 60). |
-| `poss` | Int64 | Offensive possessions that started during the stint (each counted on the lineup at the action that starts it). |
-| `opp_poss` | Int64 | Defensive possessions that started during the stint, counted as poss is. |
-| `pts` | Int64 | The team's points during the stint, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts` | Int64 | The opponent's points during the stint, credited as pts is. |
-| `plus_minus` | Int64 | The stint's +/-: pts - opp_pts. |
-| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw, their own, on the stint's actions. |
-| `fgm` | Int64 | Field goals made, their own, on the stint's actions. |
-| `fga` | Int64 | Field goals attempted, their own, on the stint's actions. |
-| `fg3m` | Int64 | Three-pointers made, their own, on the stint's actions. |
-| `fg3a` | Int64 | Three-pointers attempted, their own, on the stint's actions. |
-| `ftm` | Int64 | Free throws made, their own, on the stint's actions. |
-| `fta` | Int64 | Free throws attempted, their own, on the stint's actions. |
-| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's), their own, on the stint's actions. |
-| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's), their own, on the stint's actions. |
-| `reb` | Int64 | Total rebounds in the stint: oreb + dreb. |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits them as the passer on, their own, on the stint's actions. |
-| `stl` | Int64 | Steals, their own, on the stint's actions. |
-| `blk` | Int64 | Blocked shots, their own, on the stint's actions. |
-| `tov` | Int64 | Turnovers (a team turnover is no player's), their own, on the stint's actions. |
-| `pf` | Int64 | Personal fouls (technicals are not counted), their own, on the stint's actions. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_game_stints
-wbb_game_stints(2025).head()
-```
-
-### wbb_game_units {#wbb_game_units}
-
-`wbb_game_units(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones.
-
-Delegates to `sportsdataverse.mbb.mbb_game_stints.mbb_game_units` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, n_players, lineup_id)`: `player_1..5`, the totals, ratings, four factors, shot zones and `<m>_n`. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
-| `opp_team_id` | Int64 | The opponent's ESPN team id (null for a non-D1 opponent). |
-| `n_players` | Int64 | Unit size: 1 to 5 players. |
-| `lineup_id` | String | The unit's player ids, sorted and joined with '-'. |
-| `player_1` | String | Player 1 of the unit, in lineup_id order; null past n_players. |
-| `player_2` | String | Player 2 of the unit, in lineup_id order; null past n_players. |
-| `player_3` | String | Player 3 of the unit, in lineup_id order; null past n_players. |
-| `player_4` | String | Player 4 of the unit, in lineup_id order; null past n_players. |
-| `player_5` | String | Player 5 of the unit, in lineup_id order; null past n_players. |
-| `minutes` | Float64 | Game-clock minutes the unit's players were all on the floor together (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds the unit's players were all on the floor together. |
-| `poss` | Int64 | Offensive possessions with the unit on the floor (a possession counts for the five on the floor when it starts). |
-| `opp_poss` | Int64 | Defensive possessions with the unit on the floor, counted as poss is. |
-| `pts` | Int64 | The team's points with the unit on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts` | Int64 | The opponent's points with the unit on the floor, credited as pts is. |
-| `plus_minus` | Int64 | The unit's +/- in the game: pts - opp_pts. |
-| `off_rtg` | Float64 | Offensive rating: pts per 100 poss. Null with a zero denominator. |
-| `def_rtg` | Float64 | Defensive rating: opp_pts per 100 opp_poss. Null with a zero denominator. |
-| `net_rtg` | Float64 | Net rating: off_rtg - def_rtg; null when either is null. |
-| `efg_pct` | Float64 | Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction. Null with a zero denominator. |
-| `tov_pct` | Float64 | Turnovers per offensive possession, as a fraction. Null with a zero denominator. |
-| `orb_pct` | Float64 | Offensive-rebound rate: own offensive rebounds over own offensive rebounds plus the opponent's defensive rebounds. Null with a zero denominator. |
-| `ft_rate` | Float64 | Free-throw rate: FTA / FGA. Null with a zero denominator. |
-| `opp_efg_pct` | Float64 | The opponent's effective field-goal percentage with the unit on the floor. Null with a zero denominator. |
-| `opp_tov_pct` | Float64 | The opponent's turnovers per defensive possession, as a fraction. Null with a zero denominator. |
-| `opp_orb_pct` | Float64 | The opponent's offensive-rebound rate with the unit on the floor. Null with a zero denominator. |
-| `opp_ft_rate` | Float64 | The opponent's free-throw rate: FTA / FGA. Null with a zero denominator. |
-| `rim_rate` | Float64 | Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator. |
-| `mid_rate` | Float64 | Share of the unit's field-goal attempts that are other twos (mid-range). Null with a zero denominator. |
-| `fg3_rate` | Float64 | Share of the unit's field-goal attempts that are threes. Null with a zero denominator. |
-| `rim_pct` | Float64 | Field-goal percentage at the rim, as a fraction. Null with a zero denominator. |
-| `mid_pct` | Float64 | Mid-range field-goal percentage, as a fraction. Null with a zero denominator. |
-| `fg3_pct` | Float64 | Three-point percentage, as a fraction. Null with a zero denominator. |
-| `opp_rim_rate` | Float64 | Share of the opponent's field-goal attempts at the rim with the unit on the floor. Null with a zero denominator. |
-| `opp_mid_rate` | Float64 | Share of the opponent's field-goal attempts that are mid-range twos. Null with a zero denominator. |
-| `opp_fg3_rate` | Float64 | Share of the opponent's field-goal attempts that are threes. Null with a zero denominator. |
-| `opp_rim_pct` | Float64 | The opponent's field-goal percentage at the rim. Null with a zero denominator. |
-| `opp_mid_pct` | Float64 | The opponent's mid-range field-goal percentage with the unit on the floor. Null with a zero denominator. |
-| `opp_fg3_pct` | Float64 | The opponent's three-point percentage with the unit on the floor. Null with a zero denominator. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-| `efg_pct_n` | Int64 | Sample size of efg_pct: the unit's field-goal attempts. |
-| `tov_pct_n` | Int64 | Sample size of tov_pct: poss. |
-| `orb_pct_n` | Int64 | Sample size of orb_pct: the unit's offensive-rebound chances. |
-| `ft_rate_n` | Int64 | Sample size of ft_rate: the unit's field-goal attempts. |
-| `opp_efg_pct_n` | Int64 | Sample size of opp_efg_pct: the opponent's field-goal attempts. |
-| `opp_tov_pct_n` | Int64 | Sample size of opp_tov_pct: opp_poss. |
-| `opp_orb_pct_n` | Int64 | Sample size of opp_orb_pct: the opponent's offensive-rebound chances. |
-| `opp_ft_rate_n` | Int64 | Sample size of opp_ft_rate: the opponent's field-goal attempts. |
-| `rim_rate_n` | Int64 | Sample size of rim_rate: the unit's field-goal attempts. |
-| `mid_rate_n` | Int64 | Sample size of mid_rate: the unit's field-goal attempts. |
-| `fg3_rate_n` | Int64 | Sample size of fg3_rate: the unit's field-goal attempts. |
-| `rim_pct_n` | Int64 | Sample size of rim_pct: the unit's rim attempts. |
-| `mid_pct_n` | Int64 | Sample size of mid_pct: the unit's mid-range attempts. |
-| `fg3_pct_n` | Int64 | Sample size of fg3_pct: the unit's three-point attempts. |
-| `opp_rim_rate_n` | Int64 | Sample size of opp_rim_rate: the opponent's field-goal attempts. |
-| `opp_mid_rate_n` | Int64 | Sample size of opp_mid_rate: the opponent's field-goal attempts. |
-| `opp_fg3_rate_n` | Int64 | Sample size of opp_fg3_rate: the opponent's field-goal attempts. |
-| `opp_rim_pct_n` | Int64 | Sample size of opp_rim_pct: the opponent's rim attempts. |
-| `opp_mid_pct_n` | Int64 | Sample size of opp_mid_pct: the opponent's mid-range attempts. |
-| `opp_fg3_pct_n` | Int64 | Sample size of opp_fg3_pct: the opponent's three-point attempts. |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_game_units
-wbb_game_units(2025).filter(n_players=2).head()
 ```

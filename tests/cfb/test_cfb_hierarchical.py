@@ -138,6 +138,18 @@ def test_integer_keyed_ratings_join_the_string_ids():
     np.testing.assert_array_equal(as_int["exp_margin"].to_numpy(), as_str["exp_margin"].to_numpy())
 
 
+def test_hierarchical_path_takes_the_schedule_as_loaded():
+    """The slate as load_cfb_schedule ships it (ESPN's Int64 home_id / away_id) needs no hand cast."""
+    hier = cfb_hierarchical_ratings(SCHED, 2024, 10, first_season=2023)
+    games, ratings = _games_and_ratings(hier)
+    raw = SCHED.filter(pl.col("game_id").is_in(games["game_id"].to_list())).select(
+        "game_id", "home_id", "away_id", "neutral_site", "season", "week", "season_type"
+    )
+    assert raw.schema["home_id"] == pl.Int64 and raw.height == games.height
+    served = cfb_predict_games(raw, ratings, model="hierarchical", hierarchical=hier)
+    assert served.equals(cfb_predict_games(games, ratings, model="hierarchical", hierarchical=hier))
+
+
 def test_fixture_exercises_the_filters():
     """Non-FBS, unplayed and null-conference rows are present, so the corpus filters are tested."""
     assert SCHED.filter(pl.col("fbs_participant") != True).height > 0  # noqa: E712

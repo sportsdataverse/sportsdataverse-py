@@ -709,3 +709,26 @@ def test_a_lost_fumble_with_no_next_snap_ends_with_the_recovering_side():
     assert _trailing_end({**play, "_end_pos": None}, ids, "home")["yardsToEndzone"] == 28  # no events: the snap spot
     assert _trailing_end({**play, "_no_handover": True}, ids, "home")["team"]["id"] == "22"  # No Play / safety
     assert _trailing_end({**play, "_recovered_by": "away"}, ids, "home")["team"]["id"] == "22"  # the offense's own
+
+
+@pytest.mark.parametrize(
+    "name, espn_id, home, away, espn",
+    [
+        # "PENALTY on ATL-..., 10 yards, accepted" beside a declined foul
+        ("fox_nfl_401772882.json", "401772882", "1", "29", {1: (6, 44), 29: (8, 49)}),
+        # "15 yards, offset" on both teams
+        ("fox_nfl_401671688.json", "401671688", "12", "27", {12: (3, 30), 27: (6, 50)}),
+    ],
+)
+def test_fox_penalties_count_as_in_espns_box(name, espn_id, home, away, espn):
+    from sportsdataverse.cfb.cfb_situational_stats import create_situational_stats
+    from sportsdataverse.nfl import NFLPlayProcess
+
+    proc = NFLPlayProcess(gameId=int(espn_id), join_participants=False)
+    proc.espn_nfl_pbp(summary=_adapted(name, espn_id, home, away)[0])
+    box = proc.run_processing_pipeline()["advBoxScore"]["team"]
+    assert {r["pos_team"]: (r["penalties"], r["penalty_yards"]) for r in box} == espn
+    teams = create_situational_stats(proc.plays_frame, home, away)["teams"]
+    assert {int(t): s["penalties_situational"]["accepted"] for t, s in teams.items()} == {
+        t: n for t, (n, _) in espn.items()
+    }

@@ -30,7 +30,9 @@ def _series_start(skip: list[str]) -> pl.Expr:
     )
 
 
-def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start: str | None = None) -> pl.DataFrame:
+def add_series_data(
+    play_df: pl.DataFrame, *, penalty, normalplay, series_start: str | None = None, wiped_can_convert: bool = True
+) -> pl.DataFrame:
     """Port of cfbfastR's series / first-down decomposition.
 
     Provenance (verbatim port, bug-for-bug):
@@ -77,9 +79,14 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
     Returns:
         ``play_df`` with the first-down and series-start columns described below.
 
+    A distance of 0 is goal to go from the 10 or farther in ESPN's 2005-2013 college data, with no line to gain: the
+    play earns no first down by yards unless its text says "1st down".
+
     Known divergence from R (documented, benign): R leaves ``firstD_by_yards``
     ``NA`` on rows 1-2 of a half (unfilled lag2/lag3); we emit ``False``.
     """
+    # a declined foul converts nothing on a play another foul wiped out (both leagues pass False; R has no such rule)
+    can_convert = pl.lit(wiped_can_convert) | ~pl.col("penalty_no_play").fill_null(False)
     stands = (
         (pl.col("penalty_enforcement") != "play_stands").fill_null(True)
         if "penalty_enforcement" in play_df.columns
@@ -100,6 +107,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
             .then(True)
             .when(
                 (pl.col("type.text").is_in(penalty))
+                .and_(can_convert)
                 .and_(pl.col("penalty_declined") == True)
                 .and_(pl.col("penalty_offset") == True)
                 .and_(pl.col("penalty_1st_conv") == False)
@@ -108,6 +116,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
             .then(True)
             .when(
                 (pl.col("type.text").is_in(penalty))
+                .and_(can_convert)
                 .and_(pl.col("penalty_declined") == True)
                 .and_(pl.col("penalty_offset") == False)
                 .and_(pl.col("penalty_1st_conv") == False)
@@ -177,9 +186,8 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
                     (pl.col("type.text").is_in(normalplay)).or_(
                         # offensive scrimmage TDs reach the line to gain but
                         # sit outside normalplay (own play-type strings) --
-                        # the structural miss of both first_down_created
-                        # (end.down != 1 after a TD) and the series ladder
-                        # (next row is a kickoff / new possession).
+                        # which the series ladder misses (next row is a
+                        # kickoff / new possession).
                         pl.col("type.text").is_in(
                             [
                                 "Passing Touchdown",
@@ -191,6 +199,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
                     )
                 )
                 .and_(pl.col("statYardage") >= pl.col("start.distance"))
+                .and_(pl.col("start.distance") > 0)
                 # goal-to-go has NO line to gain, so nothing can earn a
                 # first down there (a goal-to-go TD scores without one) --
                 # verified vs the ESPN box: e.g. 401032062/BYU is exact
@@ -212,8 +221,10 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
                 # converted (cfbfastR first_by_penalty branches 2-3; officially
                 # these are first downs by yards, so they bucket here)
                 (pl.col("type.text").is_in(penalty))
+                .and_(can_convert)
                 .and_(pl.col("penalty_declined") == True)
                 .and_(pl.col("penalty_1st_conv") == False)
+                .and_(pl.col("start.distance") > 0)
                 .and_(
                     ((pl.col("penalty_offset") == True).and_(pl.col("statYardage") > pl.col("start.distance"))).or_(
                         (pl.col("penalty_offset") == False).and_(

@@ -395,8 +395,37 @@ endpoints:
   parser: parse_draft
   example_args:
     season: 2024
+# The draft's ``rounds`` $ref is ``.../draft/rounds``: every round with its picks inline. A
+# round has no ``picks`` list route: ``.../draft/rounds/{n}/picks`` (and ``.../rounds/{n}``) is
+# 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); only one pick
+# (``.../rounds/{n}/picks/{pick}``, the athlete document's ``draft.pick`` link) resolves.
+- short: season_draft_rounds
+  returns_schema: season_draft_rounds
+  scope: universal
+  summary: >-
+    Every pick of one season's draft, round by round: one row per pick.
+  path: /{sport}/leagues/{league}/seasons/{season}/draft/rounds
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+  parser: parse_draft_rounds
+  docstring:
+    notes:
+    - >-
+      ESPN publishes the rounds for the NBA, WNBA and NFL drafts; college leagues, MLB and the
+      NHL answer zero rounds for their latest draft (checked 2026-12-15).
+  example_args:
+    season: 2026
 - short: season_draft_round_picks
   returns_schema: season_draft_round_picks
+  summary: >-
+    ESPN answers this draft route with HTTP 404.
+  deprecated:
+    replacement: season_draft_rounds
+    note: >-
+      ESPN answered HTTP 404 for round 1 of the latest draft in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl
+      (2026-12-15). The draft's rounds route lists every round with its picks; filter it by round_number.
   scope: universal
   path: /{sport}/leagues/{league}/seasons/{season}/draft/rounds/{round_num}/picks
   path_params:
@@ -423,6 +452,14 @@ endpoints:
     season: 2024
 - short: season_freeagents
   returns_schema: season_freeagents
+  summary: >-
+    ESPN answers this season route with no free agents.
+  deprecated:
+    replacement: transactions
+    note: >-
+      ESPN answered zero items for nfl, cfb, mlb and nhl (seasons 2025 to 2027) and HTTP 400 ("FreeAgent not
+      supported") for nba, wnba, mbb and wbb (2026-12-15); hoopR documents the route as dead since 2026-05.
+      Signings appear in the league transactions feed.
   scope: universal
   path: /{sport}/leagues/{league}/seasons/{season}/freeagents
   path_params:
@@ -560,6 +597,21 @@ endpoints:
   parser: parse_athlete_career_stats
   example_args:
     athlete_id: '4239'
+  league_example_args:  # an athlete of each league (4239 is an NBA id); live-checked 2026-12-15
+    nfl:
+      athlete_id: '3139477'
+    mlb:
+      athlete_id: '33912'
+    nhl:
+      athlete_id: '3735'
+    wnba:
+      athlete_id: '3142055'
+    cfb:
+      athlete_id: '4427238'
+    mbb:
+      athlete_id: '4611413'
+    wbb:
+      athlete_id: '4703591'
 - short: athlete_statisticslog
   returns_schema: athlete_statisticslog
   scope: universal
@@ -594,6 +646,8 @@ endpoints:
   parser: parse_items
   example_args:
     athlete_id: '4239'
+# Zero items for an athlete with no awards (4239, 2026-10-07): LeBron James (1966) answered 42
+# and Patrick Mahomes (nfl 3139477) 6 (2026-12-15). ESPN pages 25 at a time, so limit defaults to 500.
 - short: athlete_awards
   returns_schema: athlete_awards
   scope: universal
@@ -602,9 +656,17 @@ endpoints:
   - name: athlete_id
     type: int|str
     required: true
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 500
   parser: parse_items
   example_args:
-    athlete_id: '4239'
+    athlete_id: '1966'
+  league_example_args:
+    nfl:
+      athlete_id: '3139477'
 - short: athlete_seasons
   returns_schema: athlete_seasons
   scope: universal
@@ -618,6 +680,12 @@ endpoints:
     athlete_id: '4239'
 - short: athlete_records
   returns_schema: athlete_records
+  summary: >-
+    ESPN answers this athlete route with no records.
+  deprecated:
+    note: >-
+      ESPN answered zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl, LeBron James (1966), Patrick
+      Mahomes (3139477), Shohei Ohtani (39832) and Connor McDavid (3895074) included (2026-12-15).
   scope: universal
   path: /{sport}/leagues/{league}/athletes/{athlete_id}/records
   path_params:
@@ -792,6 +860,13 @@ endpoints:
       season: 2026
 - short: athlete_notes
   returns_schema: athlete_notes
+  summary: >-
+    ESPN answers this athlete route with HTTP 404.
+  deprecated:
+    note: >-
+      ESPN answered HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for active athletes, LeBron James (1966),
+      Patrick Mahomes (3139477), Shohei Ohtani (39832) and Connor McDavid (3895074) included (2026-12-15), and the
+      athlete document links no notes route.
   scope: universal
   path: /{sport}/leagues/{league}/athletes/{athlete_id}/notes
   path_params:
@@ -812,10 +887,16 @@ endpoints:
   - name: opp_id
     type: int|str
     required: true
-  parser: parse_single_entity
+  parser: parse_athlete_vs_athlete
+  docstring:
+    notes:
+    - >-
+      A batter-versus-pitcher split: MLB answers it (Shohei Ohtani 39832 against Gerrit Cole 32081,
+      2026-12-15). Every other league answers HTTP 404 ("no instance found") for two athletes of one
+      game (nba, wnba, mbb, wbb, nfl, cfb and nhl), raised as ``NoDataError``.
   example_args:
-    athlete_id: '4239'
-    opp_id: '5'
+    athlete_id: '39832'
+    opp_id: '32081'
 - short: events
   returns_schema: events
   scope: universal
@@ -973,14 +1054,40 @@ endpoints:
   example_args:
     event_id: '401584793'
     team_id: '4'
-  league_example_args:
+  league_example_args:  # a played game and one of its teams per league; live-checked 2026-12-15
     nba:
       event_id: '401584793'
       team_id: '15'
+    nfl:
+      event_id: '401671803'
+      team_id: '29'
+    mlb:
+      event_id: '401569534'
+      team_id: '16'
+    nhl:
+      event_id: '401560286'
+      team_id: '5'
+    wnba:
+      event_id: '401620360'
+      team_id: '16'
+    cfb:
+      event_id: '401628543'
+      team_id: '2483'
+    mbb:
+      event_id: '401599524'
+      team_id: '46'
+    wbb:
+      event_id: '401603353'
+      team_id: '2628'
+# The competitor document's ``record`` $ref points at ``.../records`` (plural); the old
+# ``.../record`` path is 404 in every league. ``/records`` answered a page of record items
+# (overall, home, road, ...) in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 - short: event_competitor_record
   returns_schema: event_competitor_record
   scope: universal
-  path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/record
+  summary: >-
+    A team's records going into one game (overall, home, road, ...): one row per record.
+  path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/records
   path_params:
   - name: event_id
     type: int|str
@@ -992,10 +1099,20 @@ endpoints:
     type: int|str
     required: false
     default_from: event_id
-  parser: parse_single_entity
+  parser: parse_items
   example_args:
-    event_id: '401584793'
-    team_id: '4'
+    event_id: '401937107'
+    team_id: '30'
+  league_example_args:
+    nfl:
+      event_id: '401873098'
+      team_id: '1'
+    mlb:
+      event_id: '401816943'
+      team_id: '30'
+    nhl:
+      event_id: '401892894'
+      team_id: '2'
 - short: event_competitor_leaders
   returns_schema: event_competitor_leaders
   scope: universal
@@ -1011,10 +1128,35 @@ endpoints:
     type: int|str
     required: false
     default_from: event_id
-  parser: parse_items
+  parser: parse_core_leaders
   example_args:
     event_id: '401584793'
     team_id: '4'
+  league_example_args:  # a played game and one of its teams per league; live-checked 2026-12-15
+    nba:
+      event_id: '401584793'
+      team_id: '15'
+    nfl:
+      event_id: '401671803'
+      team_id: '29'
+    mlb:
+      event_id: '401569534'
+      team_id: '16'
+    nhl:
+      event_id: '401560286'
+      team_id: '5'
+    wnba:
+      event_id: '401620360'
+      team_id: '16'
+    cfb:
+      event_id: '401628543'
+      team_id: '2483'
+    mbb:
+      event_id: '401599524'
+      team_id: '46'
+    wbb:
+      event_id: '401603353'
+      team_id: '2628'
 - short: event_odds
   returns_schema: event_odds
   scope: universal
@@ -1114,14 +1256,29 @@ endpoints:
     type: int|str
     required: false
     default_from: event_id
-  parser: parse_items
+  parser: parse_event_play_personnel
   example_args:
     event_id: '401584793'
     play_id: '1'
-  league_example_args:
+  league_example_args:  # a play of a played game per league; only NHL lists entries, football plays 404 (2026-12-15)
     nba:
       event_id: '401584793'
       play_id: '4015847934'
+    mlb:
+      event_id: '401569534'
+      play_id: '4015695340001050021'
+    nhl:
+      event_id: '401560286'
+      play_id: '401560286000000530'
+    wnba:
+      event_id: '401620360'
+      play_id: '40162036012'
+    mbb:
+      event_id: '401599524'
+      play_id: '401599524101815001'
+    wbb:
+      event_id: '401603353'
+      play_id: '401603353101915401'
 - short: event_situation
   returns_schema: event_situation
   scope: universal
@@ -1218,24 +1375,50 @@ endpoints:
   parser: parse_single_entity
   example_args:
     event_id: '401584793'
+# Prop bets hang off one sportsbook's odds: ``.../odds/{provider_id}/propBets`` (the route
+# hoopR's and wehoop's ``espn_*_game_propbets`` call). The old ``.../competitions/{cid}/propbets``
+# is 404 in every league. Checked 2026-12-15: NFL 401873133 and 401873131 (scheduled) answered
+# 117 and 128 props from provider 100; a played NFL game (401873098) answers 404 "No propBets
+# found", so a game has props only while its market is open.
 - short: event_propbets
   returns_schema: event_propbets
   scope: universal
-  path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/propbets
+  summary: >-
+    One sportsbook's team and game prop bets for one game: one row per prop.
+  path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/odds/{provider_id}/propBets
   path_params:
   - name: event_id
     type: int|str
     required: true
+  - name: provider_id
+    type: int|str
+    required: true
+    description: >-
+      ESPN odds provider id (``100`` is DraftKings); the ``provider_id`` column of the
+      ``event_odds`` wrapper lists the books quoting the game.
   - name: cid
     type: int|str
     required: false
     default_from: event_id
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 500
   parser: parse_items
+  docstring:
+    notes:
+    - >-
+      ESPN publishes props only while a game's market is open: a finished game answers HTTP 404
+      ("No propBets found"), raised as ``NoDataError``.
   example_args:
-    event_id: '401584793'
+    event_id: '401873133'
+    provider_id: '100'
 - short: event_leaders
   returns_schema: event_leaders
   scope: universal
+  summary: >-
+    One game's statistical leaders by category (passing, rushing, ...): one row per category and leader.
   path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/leaders
   path_params:
   - name: event_id
@@ -1245,11 +1428,32 @@ endpoints:
     type: int|str
     required: false
     default_from: event_id
-  parser: parse_items
+  parser: parse_core_leaders
+  docstring:
+    notes:
+    - >-
+      Published for football and baseball. Basketball and hockey answer HTTP 400 ("Not
+      supported for basketball/nba"), raised as ``ValueError`` (nba, wnba, mbb, wbb and nhl,
+      2026-12-15); their per-team game leaders are the ``event_competitor_leaders`` wrapper.
   example_args:
-    event_id: '401584793'
+    event_id: '401873098'
+  league_example_args:
+    cfb:
+      event_id: '401856760'
+    mlb:
+      event_id: '401816943'
+# 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a played game of each league
+# (2026-12-15); the competition document carries no scoringplays link.
 - short: event_scoringplays
   returns_schema: event_scoringplays
+  summary: >-
+    ESPN answers this event route with HTTP 404.
+  deprecated:
+    replacement: summary
+    note: >-
+      ESPN answered HTTP 404 for a played game in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15), and the
+      competition document links no scoringplays route. The game summary has them: football in its scoring_plays
+      frame, other sports in its plays rows where scoring_play is true.
   scope: universal
   path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/scoringplays
   path_params:
@@ -1400,10 +1604,14 @@ endpoints:
   parser: parse_single_entity
   example_args:
     coach_id: '1'
+# The season's coaches list links each coach as ``seasons/{season}/coaches/{coach_id}``; the old
+# ``coaches/{coach_id}/seasons/{season}`` is 404 (nba 52120 and nfl 4872749, 2026-12-15).
 - short: coach_season
   returns_schema: coach_season
   scope: universal
-  path: /{sport}/leagues/{league}/coaches/{coach_id}/seasons/{season}
+  summary: >-
+    One coach's season with one team: team, experience and record links, one row.
+  path: /{sport}/leagues/{league}/seasons/{season}/coaches/{coach_id}
   path_params:
   - name: coach_id
     type: int|str
@@ -1413,8 +1621,12 @@ endpoints:
     required: true
   parser: parse_single_entity
   example_args:
-    coach_id: '1'
-    season: 2024
+    coach_id: '52120'
+    season: 2027
+  league_example_args:
+    nfl:
+      coach_id: '4872749'
+      season: 2026
 - short: positions
   returns_schema: positions
   scope: universal
@@ -1483,15 +1695,46 @@ endpoints:
   summary: >-
     All-time league leaders. ESPN ignores ``season`` here (nba with and without
     ``season=2015`` returned the same career totals, 2026-11-17).
-  parser: parse_items
+  parser: parse_core_leaders
   docstring:
     notes:
     - >-
       Published for nba, nfl, nhl and mlb. College football, college basketball and soccer
       answer HTTP 400 ("getLeadersAllTime not supported") and the WNBA 404, both raised as
       ``NoDataError``. For one season use the ``season_type_leaders`` wrapper.
+# The league document's ``calendar`` $ref (Core v2) lists four calendars: ondays, offdays,
+# blacklist and whitelist, each ``{startDate, endDate, eventDate: {dates}}``. Answered in nba,
+# wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15), where the Site v2 calendar is 404.
+- short: league_calendar
+  returns_schema: league_calendar
+  scope: universal
+  summary: >-
+    The league's current-season calendar: the dates ESPN lists (game days by default) and its season
+    types and weeks.
+  path: /{sport}/leagues/{league}/calendar/{calendar_type}
+  path_params:
+  - name: calendar_type
+    type: str
+    required: false
+    default: ondays
+    choices: [ondays, offdays, blacklist, whitelist]
+    description: >-
+      ``ondays`` (days with games, the default), ``offdays``, or ESPN's ``whitelist`` /
+      ``blacklist`` date lists.
+  parser: parse_league_calendar
+  docstring:
+    parsed_doc: >-
+      a dict of ``polars.DataFrame``s: ``dates`` (one row per listed date) and ``sections`` (one row per
+      week of each season type, with its label and date range; one row per season type where ESPN lists
+      no weeks)
 - short: league_notes
   returns_schema: league_notes
+  summary: >-
+    ESPN answers this league route with no notes.
+  deprecated:
+    note: >-
+      ESPN answered zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15; also zero in all eight on
+      2026-10-07).
   scope: universal
   path: /{sport}/leagues/{league}/notes
   parser: parse_items
@@ -1601,13 +1844,28 @@ endpoints:
     type: int|str
     required: false
     optional_segment: true
+    description: >-
+      ESPN group id: the season route needs one (without it nfl and cfb answer HTTP 404). nfl
+      9 is the league, 7 / 8 a conference; cfb 80 is FBS.
   - name: split
     type: int
     required: false
     default: 0
-  parser: parse_items
+  # The season QBR route is 404 without a group (nfl 2025 and cfb 2025, 2026-12-15): nfl answers
+  # under group 9 (28 qualified passers; 7 and 8 are the conferences), cfb under FBS (80, 135).
+  league_defaults:
+    nfl:
+      group_id: 9
+    cfb:
+      group_id: 80
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 500
+  parser: parse_season_qbr
   example_args:
-    season: 2024
+    season: 2025
 - short: season_qbr_week
   returns_schema: season_qbr_week
   scope: football
@@ -1627,7 +1885,12 @@ endpoints:
     type: int
     required: false
     default: 0
-  parser: parse_items
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 500
+  parser: parse_season_qbr
   example_args:
     season: 2024
     week: 1

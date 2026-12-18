@@ -15,6 +15,7 @@
   - [Codegen and the docs site](#codegen-and-the-docs-site)
   - [Adding a league](#adding-a-league)
   - [Test fixtures](#test-fixtures)
+    - [Parser data diff (`data-diff.yml`)](#parser-data-diff-data-diffyml)
   - [Documentation & the docs site](#documentation--the-docs-site)
     - [Updating docs (everyday — including a commit after a release)](#updating-docs-everyday--including-a-commit-after-a-release)
     - [At release time](#at-release-time)
@@ -489,6 +490,47 @@ Capture tools, all run once with network access and their output committed:
   the maintainers' private real captures (nba_stats, wnba_stats, On3) into `tests/fixtures/`,
   for the returns-schema generators. It refuses to write a trimmed file that parses to different
   columns or dtypes than the full capture.
+
+### Parser data diff (`data-diff.yml`)
+
+A pull request that touches `sportsdataverse/**`, the endpoint YAMLs or schemas, or a committed
+fixture runs `tools/pr_data_diff.py`: it runs every parser the repo maps to a committed capture (the
+native captures `tests/codegen/test_native_schema_sweep.py` sweeps, ESPN `ENDPOINT_PARSERS` and the
+curated returns-schema parsers on `tests/fixtures/espn/<short>_<league>.json`, and the soccer/cricket
+`site-v2` captures) at the PR's base and at its head, then posts one comment, updated on each push,
+listing the frames whose output changed. Both sides read **head's** fixtures and run in head's
+environment, so the comment measures only the code change (a dependency bump in `pyproject.toml` or
+`uv.lock` does not show). The base also runs its own case list, so a captured endpoint, parser mapping
+or fixture that the PR removes or repoints shows as a finding. Per changed frame or case:
+
+- `(rows)`: the row count, base → head. Values are compared only when it is unchanged.
+- `(+N columns)` / `(-N columns)`: columns added or removed, with their dtypes.
+- `(column order)` / `(row order)`: the same columns, or the same rows, in another order.
+- a column row: its dtype change, a null-rate move of more than 1 point, and the % of rows whose value
+  changed (rows lined up by a stable sort on the id columns, if any, ties broken by the other columns;
+  null equals null, NaN equals NaN).
+- `(error)`: the parser raises on one side only, or a different error on each side.
+- `(parser)`: the case runs another parser function at head. `(case)`: the case is on one side only.
+- `(ids at head)`: the dtype of each `*_id`, `id`, `*_key` and `*Id` column in that frame.
+
+Under the table, **Id dtypes at head** counts the id names that carry more than one dtype across all
+head frames (the one-dtype-per-id rule; an all-null `Null` column is skipped) and lists the ones this
+PR introduced. With no change the table gives way to "No change on the N frames compared".
+
+**Not compared** closes every comment; read it before trusting a "No change". It counts and names the
+cases that raise on both sides, the frames, columns and dict sections whose values could not be
+compared, the parsers without a capture that the PR removes or repoints, the files it changes whose
+output no case checks (a parser file without a case, the `parse*` functions no case calls, any other
+file under `sportsdataverse/`), and a base without a case list of its own (it ran head's). It also
+counts the mapped parsers with no committed capture at the path the case list reads, a majority of the
+native endpoints: commit a capture for yours to get it checked.
+
+The check is informational and never fails on a diff; the job fails only when the tool itself breaks,
+no frame's values could be compared, or the comment could not be posted. A fork PR gets the job summary
+but no comment (its token is read-only). The `data-diff` artifact holds both profiles (a parquet per
+frame plus `manifest.json`) and `full.md`, the uncapped report. Run it locally with
+`uv run python tools/pr_data_diff.py profile --src <checkout> --out <dir>` on each side, then
+`... diff --base <dir> --head <dir> --md out.md`; dispatch the workflow with a `base` to time it.
 
 ## Documentation & the docs site
 

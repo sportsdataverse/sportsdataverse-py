@@ -589,7 +589,7 @@ espn_cricket_coach_record(league='8048', coach_id='1')
 
 ## espn_cricket_coach_season
 
-Deprecated, removed in 0.4.0. Coach season.
+Deprecated, removed in 0.4.0. One coach's season with one team: team, experience and record links, one row.
 
 :::warning[Deprecated]
 
@@ -597,9 +597,9 @@ Deprecated, removed in 0.4.0. Coach season.
 
 :::
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/{coach_id}/seasons/{season}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/coaches/{coach_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/seasons/2024](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/seasons/2024)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/coaches/52120](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/coaches/52120)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -609,9 +609,20 @@ Deprecated, removed in 0.4.0. Coach season.
 
 ### Returns {#espn_cricket_coach_season-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | Core v2 URL of the coach's season. |
+| `experience` | Int64 | Years of head-coaching experience ESPN credits the coach with. |
+| `first_name` | String | Coach's first name. |
+| `id` | Int64 | ESPN id of the coach, the same id the coach's person document (person_$ref) and other seasons use. |
+| `last_name` | String | Coach's last name. |
+| `records` | String | JSON-encoded list of links to the coach's records for the season. |
+| `uid` | String | ESPN universal id of the coach (sport, league and coach ids). |
+| `college_$ref` | String | Core v2 URL of the coach's college. |
+| `person_$ref` | String | Core v2 URL of the coach's career document. |
+| `team_$ref` | String | Core v2 URL of the team the coach led that season. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -626,7 +637,7 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_coach_season-example}
 
 ```python
-espn_cricket_coach_season(league='8048', coach_id='1', season=2024)
+espn_cricket_coach_season(league='8048', coach_id='52120', season=2027)
 ```
 
 ## espn_cricket_positions
@@ -922,9 +933,27 @@ Deprecated, removed in 0.4.0. All-time league leaders. ESPN ignores `season` her
 
 ### Returns {#espn_cricket_leaders_core-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, 2026-10-07); its rows sit under keys it does not read (top level: $ref, abbreviation, categories, id, name, type).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Null on this all-time leaderboard (its $ref names no season). |
+| `season_type` | Int64 | Null on this all-time leaderboard (its $ref names no season type). |
+| `event_id` | Int64 | Null on this all-time leaderboard (only the per-game leaders' $ref names an event). |
+| `category_name` | String | ESPN stat key of the leaderboard (e.g., "points", "passingYards"). |
+| `category_display_name` | String | Full name of the leaderboard (e.g., "Points"). |
+| `category_short_display_name` | String | Short name of the leaderboard (e.g., "PTS"). |
+| `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "PTS"). |
+| `sort_order` | Int64 | Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values still count up. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link (the athlete's team in the season the link names); null in the NFL, MLB and NHL, whose all-time leaders carry no team link (only the NBA's do). |
+| `value` | Float64 | The leader's career value of the category's stat. |
+| `display_value` | String | The value as ESPN displays it (e.g., "38387"). |
+| `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Whether the leader is still an active player, as ESPN flags it on the all-time leaderboard. |
+| `athlete_ref` | String | Core v2 URL of the athlete. |
+| `team_ref` | String | Core v2 URL of the athlete's team for the season the link names. |
+| `statistics_ref` | String | Core v2 URL of the athlete's career statistics. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

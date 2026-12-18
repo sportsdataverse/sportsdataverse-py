@@ -222,7 +222,7 @@ so the input `play_df` is expected to be the post-pipeline plays frame.
 
 **Returns**
 
-Box-score sections, each a list of records — `"pass"` / `"rush"` / `"receiver"` (per-player advanced + EPA lines; the pass and receiver lines carry `AirYds` / `aDOT` / `CompAirYds` / `YAC` / `AirYdsPct`, null when ESPN's text has no catch spot), `"team"` and `"situational"` (per-team), `"defensive"` and `"defensive_players"` (team- and player-level havoc), `"specialists"` (kicking / punting / return players), `"turnover"`, `"drives"`, and the ESPN-sourced `"espn_team"` / `"espn_players"` totals.
+Box-score sections, each a list of records — `"pass"` / `"rush"` / `"receiver"` (per-player advanced + EPA lines; the pass and receiver lines carry `AirYds` / `aDOT` / `CompAirYds` / `YAC` / `AirYdsPct`, null when ESPN's text has no catch spot), `"team"` (per-team; `first_downs` and its `passing_` / `rushing_` / `penalty_` parts count touchdowns unless goal-to-go, over every play; `first_downs_created` and the usage sections' `first_downs` count the same plays on scrimmage plays only), `"situational"` (per-team), `"defensive"` and `"defensive_players"` (team- and player-level havoc), `"specialists"` (kicking / punting / return players), `"turnover"`, `"drives"`, and the ESPN-sourced `"espn_team"` / `"espn_players"` totals.
 
 **Example**
 
@@ -568,10 +568,10 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 |---|---|---|
 | `season` | Int64 | Season (4-digit year). |
 | `season_type` | String | ESPN season type (2 = regular, 3 = postseason). |
-| `total` | Boolean |  |
+| `total` | Boolean | Echo of the `total` argument passed to the loader; when true the totals variant (`/statistics/0`) was requested, which ESPN currently serves with the same payload as the default. |
 | `athlete_id` | Int64 | ESPN athlete id. |
-| `athlete_uid` | String |  |
-| `athlete_guid` | String |  |
+| `athlete_uid` | String | ESPN composite unique identifier string for the athlete, encoding sport, league and athlete id segments. |
+| `athlete_guid` | String | ESPN globally unique identifier (GUID) string for the athlete. |
 | `athlete_type` | String |  |
 | `first_name` | String | Athlete first name. |
 | `last_name` | String | Athlete last name. |
@@ -582,7 +582,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `display_weight` | String | Human-readable weight (e.g. `205 lbs`). |
 | `height` | Float64 | Listed height (inches). |
 | `display_height` | String | Human-readable height (e.g. `6' 1"`). |
-| `age` | Int64 |  |
+| `age` | Int64 | Athlete's age in years as reported on ESPN's athlete node. |
 | `date_of_birth` | String | Player date of birth (if published). |
 | `jersey` | String | Jersey number. |
 | `slug` | String | URL slug for the team. |
@@ -591,13 +591,13 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `position_name` | String | Position name (e.g. `Quarterback`). |
 | `position_display_name` | String | Human-readable position name. |
 | `position_abbreviation` | String | Position abbreviation (e.g. `QB`). |
-| `college_name` | String |  |
+| `college_name` | String | Name of the athlete's college. Often null, because ESPN's athlete record usually links to the college instead of naming it. |
 | `status_id` | Int64 | ESPN commitment status id. |
 | `status_name` | String | Status-type key (e.g. `STATUS_FINAL`). |
 | `general_fumbles` | Float64 | Total number of fumbles committed by the player across all offensive and special-teams plays. |
 | `general_fumbles_lost` | Float64 | Number of fumbles the player committed that were recovered by the opposing team. |
 | `general_fumbles_touchdowns` | Float64 | Total touchdowns scored by the player as a result of fumble recoveries, combining offensive and defensive occurrences. |
-| `general_games_played` | Float64 |  |
+| `general_games_played` | Float64 | Number of games the player appeared in during the season and season type requested, from ESPN's general stat category. |
 | `general_offensive_two_pt_returns` | Float64 | Number of two-point conversions the player scored by returning a blocked or intercepted two-point attempt on the offensive side. |
 | `general_offensive_fumbles_touchdowns` | Float64 | Number of touchdowns scored by the player on fumble recoveries credited to the offensive category. |
 | `general_defensive_fumbles_touchdowns` | Float64 | Number of touchdowns scored by the player on fumble recoveries attributed to the defensive category. |
@@ -720,8 +720,8 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `scoring_two_point_rush_convs` | Float64 | Number of successful two-point conversions the player scored via a rushing play, as counted in the scoring category. |
 | `scoring_one_pt_safeties_made` | Float64 | Number of one-point safeties scored by the player's team, credited in the scoring category. |
 | `team_id` | Int64 | ESPN team id. |
-| `team_uid` | String |  |
-| `team_guid` | String |  |
+| `team_uid` | String | ESPN composite unique identifier string for the athlete's team, encoding sport, league and team id segments. |
+| `team_guid` | String | ESPN globally unique identifier (GUID) string for the athlete's team. |
 | `team_slug` | String | Team slug for the stat row. |
 | `team_location` | String | Team location / school name. |
 | `team_name` | String | Team nickname. |
@@ -730,7 +730,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `team_short_display_name` | String | Short team display name. |
 | `team_color` | String | Primary team color. |
 | `team_alternate_color` | String | Alternate team color. |
-| `team_is_active` | Boolean |  |
+| `team_is_active` | Boolean | Whether ESPN flags the athlete's team as currently active. |
 | `team_logo_href` | String | Default team logo URL. |
 
 **Raises**
@@ -779,44 +779,44 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `time_valid` | Boolean |  |
 | `date_valid` | Boolean | Boolean flag indicating whether the game's scheduled date is confirmed and valid. |
 | `neutral_site` | Boolean | TRUE/FALSE flag for if the game took place at a neutral site. |
-| `conference_competition` | Boolean |  |
-| `play_by_play_available` | Boolean |  |
+| `conference_competition` | Boolean | Whether the game counts as a conference game between two teams from the same conference. |
+| `play_by_play_available` | Boolean | Whether ESPN offers play-by-play data for the game. |
 | `recent` | Boolean |  |
 | `start_date` | String | Season start timestamp (ISO 8601, UTC). |
 | `broadcast` | String | Broadcast network short name. |
 | `highlights` | List | Game highlight urls. |
 | `notes_type` | String |  |
 | `notes_headline` | String |  |
-| `broadcast_market` | String |  |
-| `broadcast_name` | String |  |
+| `broadcast_market` | String | Market of the first listed broadcast (e.g., "national", "home", "away"). |
+| `broadcast_name` | String | Network name of the first listed broadcast (e.g., "ESPN"). |
 | `type_id` | Int64 | Play-type id. |
 | `type_abbreviation` | String | Play-type abbreviation (e.g. `RUSH`, `TD`). |
 | `venue_id` | Int64 | Referencing venue id. |
-| `venue_full_name` | String |  |
-| `venue_address_city` | String |  |
-| `venue_address_state` | String |  |
+| `venue_full_name` | String | Full name of the stadium where the game is played. |
+| `venue_address_city` | String | City where the game venue is located. |
+| `venue_address_state` | String | State of the game venue. |
 | `venue_address_country` | String | Country in which the game venue is located, as provided by ESPN's venue data. |
 | `venue_indoor` | Boolean | Whether the home venue is indoors. |
 | `status_clock` | Float64 |  |
-| `status_display_clock` | String |  |
-| `status_period` | Int64 |  |
-| `status_type_id` | Int64 |  |
-| `status_type_name` | String |  |
-| `status_type_state` | String |  |
-| `status_type_completed` | Boolean |  |
-| `status_type_description` | String |  |
-| `status_type_detail` | String |  |
-| `status_type_short_detail` | String |  |
+| `status_display_clock` | String | Game clock formatted for display, as shown on ESPN's scoreboard. |
+| `status_period` | Int64 | Current period of the game, or the last period played once it has ended; values above the regulation count indicate overtime. |
+| `status_type_id` | Int64 | ESPN numeric game-status code (e.g., 3 for a final). |
+| `status_type_name` | String | ESPN game-status constant (e.g., "STATUS_FINAL"). |
+| `status_type_state` | String | Coarse game state: "pre" before kickoff, "in" while live, "post" after the game. |
+| `status_type_completed` | Boolean | Whether the game has finished. |
+| `status_type_description` | String | Plain-language game status (e.g., "Final"). |
+| `status_type_detail` | String | Detailed status text, such as the final with any overtime marker or the scheduled kickoff time (e.g., "Final/OT"). |
+| `status_type_short_detail` | String | Abbreviated status text for compact scoreboard display (e.g., "Final/OT"). |
 | `groups_id` | Int64 |  |
 | `groups_name` | String |  |
 | `groups_short_name` | String |  |
 | `groups_is_conference` | Boolean |  |
-| `format_regulation_periods` | Int64 |  |
+| `format_regulation_periods` | Int64 | Number of periods in regulation for the game format (4 quarters in football). |
 | `home_id` | Int64 | Home team referencing id. |
 | `home_uid` | String |  |
 | `home_location` | String |  |
 | `home_name` | String |  |
-| `home_abbreviation` | String |  |
+| `home_abbreviation` | String | Short abbreviation of the home team. |
 | `home_display_name` | String |  |
 | `home_short_display_name` | String |  |
 | `home_color` | String |  |
@@ -833,7 +833,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `away_uid` | String |  |
 | `away_location` | String |  |
 | `away_name` | String |  |
-| `away_abbreviation` | String |  |
+| `away_abbreviation` | String | Short abbreviation of the away team. |
 | `away_display_name` | String |  |
 | `away_short_display_name` | String |  |
 | `away_color` | String |  |

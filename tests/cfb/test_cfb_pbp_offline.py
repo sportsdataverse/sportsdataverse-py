@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
+import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _drop_espn_play_copies, _drop_feed_snapshot_copies
 from sportsdataverse.errors import AssetFetchError, DefaultOddsWarning, PlayOrderWarning
 
@@ -645,9 +646,11 @@ def test_only_a_copy_stranded_outside_its_drive_goes(order, home, copy, kept):
         "blank-clock-3",
     ],
 )
-def test_a_stranded_copy_needs_every_key_of_its_twin(game_id, play_id, kept):
+def test_a_stranded_copy_needs_every_key_of_its_twin(monkeypatch, game_id, play_id, kept):
     """R312-1, R312-2: one real row per match key (and per frame-edge or blank-clock rule) from the
-    stranded_copies/ trimmed captures."""
+    stranded_copies/ trimmed captures. ``_refiled_plays`` is out of the way: its drive-level match
+    takes the "drive" row (401636866, a drive filed again), which this rule must leave alone."""
+    monkeypatch.setattr(cfb_pbp_mod, "_drop_refiled_plays", lambda plays_df: plays_df)
     with gzip.open(FIX / "stranded_copies" / f"{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         summary = json.load(fh)
     proc = CFBPlayProcess(gameId=game_id, join_participants=False)
@@ -1002,11 +1005,13 @@ def test_real_plays_repeating_text_and_start_state_all_survive():
     Southern Miss drives in Q3 (6:58 and 1:14). 401752854: Atticus Sappington's "kickoff for 65
     yds for a touchback" from the 35 follows a Q2 touchdown, opens Q3 at 15:00, and follows the
     touchdowns at 3:16 of Q3 and 12:25 of Q4.
+
+    401761622 also files one punt twice (Q1 11:16, to the GASO 42 and to the USM 48): 211 rows, not 212.
     """
     plays = _offline_plays(401761622, _ODDS_401761622)
     pittman = plays.filter(pl.col("text") == "Jeffery Pittman run for 4 yds to the USM 29")
     assert pittman["clock.displayValue"].to_list() == ["6:58", "1:14"]
-    assert plays.height == 212
+    assert plays.height == 211
 
     plays = _offline_plays(401752854, _ODDS_401752854)
     kicks = plays.filter(
@@ -2049,15 +2054,20 @@ def _feed_frame(summary: dict) -> pl.DataFrame:
 
 @pytest.mark.parametrize(
     ("game_id", "rows", "plays", "left_twice"),
-    [(292620166, 1417, 209, 0), (312602572, 889, 162, 0), (400756912, 1493, 195, 2)],
+    [(292620166, 1417, 172, 0), (312602572, 889, 156, 0), (400756912, 1493, 193, 2)],
 )
 def test_a_feeds_repeated_snapshots_collapse_and_the_game_is_enriched(game_id, rows, plays, left_twice):
     """Over 500 rows of live-feed snapshots read as a corrupt game and published unenriched.
 
     The snapshot copies go before the size guard, so each game is processed: every play has a
-    period. 400756912 keeps one pair, "Brad Kaaya pass complete to Joseph Yearby for 11 yds"
+    period. 400756912 also files Badgley's 23-yard field goal twice; ESPN's kicking line has five, not
+    six. It keeps one pair, "Brad Kaaya pass complete to Joseph Yearby for 11 yds"
     at 2:50, because ESPN's later copy corrected the start distance (7 to 6), and a different
     start state is a different play to every copy rule.
+
+    The counts are after ``_refiled_plays``, which drops the drives these feeds also hold under a
+    second drive id or clock: 292620166 went from 209 plays to 172, and from 28 rushes and passes off
+    ESPN's team box to 2.
     """
     assert len(_feed_plays(_snapshot_capture(game_id))) == rows
     frame = _snapshot_plays(game_id)
@@ -2170,3 +2180,31 @@ def test_a_settled_two_point_result_outranks_a_text_failed():
     row = _two_point_plays(401858241, summary).filter((pl.col("td_play") == True) & (pl.col("pos_score_pts") == 8))
     assert row["two_point_conv_result"].to_list() == ["success"]
     assert row["EP_end"].to_list() == [8.0]
+
+
+def test_the_box_gives_a_kicking_team_touchdown_to_no_returner():
+    """282570328: Marsh fumbles the kickoff return and Utah's Wesson takes it in for 20 yards."""
+    from sportsdataverse.football.usage_box import create_usage_box
+
+    box = create_usage_box(_process_capture(282570328).plays_frame, league="cfb")
+    marsh = [r for r in box["st_returners"] if "Marsh" in (r["player_name"] or "")]
+    assert [(r["kick_returns"] > 0, r["kick_return_tds"]) for r in marsh] == [(True, 0)]
+    assert sum(r["kick_return_tds"] + r["kickoff_return_tds_allowed"] for r in box["st_team"]) == 0
+
+
+def test_the_box_gives_a_punting_team_touchdown_to_no_returner():
+    """302820166: Forrest fumbles the punt return and New Mexico State's Clay recovers it in the end zone."""
+    from sportsdataverse.football.usage_box import create_usage_box
+
+    with gzip.open(FIX / "return_tds" / "summary_302820166_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    proc = CFBPlayProcess(gameId=302820166, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    plays = proc.plays_frame
+    assert plays.filter(pl.col("type.text") == "Punt Team Fumble Recovery Touchdown").height == 1
+    box = create_usage_box(plays, league="cfb")
+    forrest = [r for r in box["st_returners"] if r["player_name"] == "Bubba Forrest"]
+    assert [(r["punt_returns"] > 0, r["punt_return_tds"]) for r in forrest] == [(True, 0)]
+    assert sum(r["punt_return_tds"] + r["punt_return_tds_allowed"] for r in box["st_team"]) == 0
+    assert sum(r["punt_return_tds_allowed"] for r in box["st_punters"]) == 0

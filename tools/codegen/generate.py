@@ -519,10 +519,10 @@ def _build_docstring(
             )
         else:
             lines.append("    return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.")
-    if extras:
+    if extras.get("_family_opted_in", bool(extras)):
         # Only families that opted into the extended docstring contract document
         # **kwargs -- adding it unconditionally would rewrite ~1,800 already-shipped
-        # generated docstrings for no behavioral gain.
+        # generated docstrings for no behavioral gain. A deprecation notice alone is not opting in.
         lines.append("    **kwargs: Forwarded to the underlying HTTP getter.")
     lines.append("")
     lines.append("Returns:")
@@ -1085,6 +1085,14 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
                 "text_tackler_1_player_name",
                 "text_tackler_2_player_name",
                 "text_penalty_player_name",
+                # the college matcher's rules (cfb_player_ids)
+                "passer_player_id",
+                "passer_player_name",
+                "rusher_player_id",
+                "receiver_player_id",
+                "sack_player_id",
+                "interception_player_id",
+                "punter_player_id",
             }
         ),
     ),
@@ -2025,15 +2033,17 @@ def _see_also_fns(
 
 
 def _with_league_defaults(ep: spec.Endpoint, prefix: str) -> spec.Endpoint:
-    """``ep`` with this league's ``league_defaults`` swapped into its query-param defaults."""
+    """``ep`` with this league's ``league_defaults`` swapped into its query- and path-param defaults."""
     defaults = ep.league_defaults.get(prefix)
     if not defaults:
         return ep
-    params = [
-        dataclasses.replace(p, default=defaults[p.python_name]) if p.python_name in defaults else p
-        for p in ep.query_params
-    ]
-    return dataclasses.replace(ep, query_params=params)
+
+    def swap(params):
+        return [
+            dataclasses.replace(p, default=defaults[p.python_name]) if p.python_name in defaults else p for p in params
+        ]
+
+    return dataclasses.replace(ep, query_params=swap(ep.query_params), path_params=swap(ep.path_params))
 
 
 def _deprecation(
@@ -2061,6 +2071,7 @@ def _deprecation(
     parts.append(" ".join(str(ep.deprecated.get("note") or "").split()))
     note = " ".join(p for p in parts if p) or None
     extras = dict(doc_extras or {})
+    extras.setdefault("_family_opted_in", bool(doc_extras))  # the notice must not flip the **kwargs contract
     # The one-line summary leads with it too: the reference index rows, the docs index and the llms
     # function listings read only that line, so without it a deprecated wrapper looks current there.
     extras["summary_lead"] = f"Deprecated, removed in {LOADER_DEPRECATION_REMOVED_IN}" + (
@@ -2174,12 +2185,19 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
     # can look up docstring descriptions via _docstring_param_descs.
     effective_prefix = league_prefix or api.prefix
     stub_league = spec.League(prefix=effective_prefix, sport="", league="", scopes=[])
+    by_short: dict[str, str] = {}
     for ep in api.endpoints:
         if api.qualifier:
             fn_name = resolve_name(api.prefix, ep.short, reserved | used, api.qualifier)
         else:
             fn_name = api.name_pattern.format(short=ep.short)
         used.add(fn_name)
+        by_short[ep.short] = fn_name
+    for ep in api.endpoints:
+        fn_name = by_short[ep.short]
+        # a dead route warns on every call and its docstring says so, as the ESPN wrappers do
+        # (spec.load_flat_api validated the block)
+        deprecation, doc_extras = _deprecation(ep, by_short, ep.docstring or api.docstring)
         ep_host = ep.host or api.host
         route_module, route_name, _ = _route_getter(ep, api)
         view = _EndpointView(
@@ -2194,8 +2212,9 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
             route_getter=(route_module, route_name),
             # Per-endpoint extras win over the family block, so a large family
             # can document one wrapper without rewriting all of its siblings.
-            doc_extras=ep.docstring or api.docstring,
+            doc_extras=doc_extras,
         )
+        view.deprecation = deprecation
         if api.parser_columns:
             view.parser_columns = [str(c["name"]) for c in _schema_doc(ep.returns_schema).get("columns") or []]
         view.documented_table = _flat_documented_table(api, ep)
@@ -2273,6 +2292,7 @@ def render_flat_module(api: spec.FlatApi, league_prefix: str = "") -> str:
         getter_module=api.getter_module,
         auth=api.auth,
         parser_columns=api.parser_columns,
+        removed_in=LOADER_DEPRECATION_REMOVED_IN,
     )
 
 
@@ -2765,7 +2785,7 @@ def _is_loader_tag(tag: str) -> bool:
     return " " not in tag and not tag.startswith("ESPN ")
 
 
-def gh_release_tags(repo: str = "sportsdataverse/sportsdataverse-data", limit: int = 400) -> list[str]:
+def gh_release_tags(repo: str = "sportsdataverse/sportsdataverse-data", limit: int = 10000) -> list[str]:
     """Live release tags for ``repo`` via the ``gh`` CLI (network).
 
     Defined here so the audit has no dependency outside this module.
@@ -2862,10 +2882,9 @@ def _write_auto_espn_schemas(fix_dir: Path, schema_dir: Path) -> int:
     import json
 
     written = 0
-    cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
-    leagues = _LEAGUES + [lg.prefix for lg in cfg.leagues if lg.prefix not in _LEAGUES]
+    leagues = _espn_capture_leagues()
     for name, parser in sorted(_auto_espn_schemas().items()):
-        fx = next((fix_dir / f"{name}_{lg}.json" for lg in leagues if (fix_dir / f"{name}_{lg}.json").exists()), None)
+        fx = next((p for lg in leagues if (p := _espn_capture(name, lg, fix_dir)).exists()), None)
         if fx is None:
             continue
         result = parser(json.loads(fx.read_text(encoding="utf-8")))
@@ -2945,6 +2964,22 @@ _LEAGUES = ["nba", "wnba", "mbb", "wbb", "cfb", "nfl", "mlb", "nhl"]
 _FIX = ROOT / "tests" / "fixtures" / "espn"
 
 
+def _espn_capture_leagues() -> list[str]:
+    """The league prefixes whose ``<name>_<league>.json`` ESPN captures ``--schemas`` reads, in lookup order."""
+    cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
+    return _LEAGUES + [lg.prefix for lg in cfg.leagues if lg.prefix not in _LEAGUES]
+
+
+def _espn_capture(name: str, league: str, fix_dir: Path = _FIX) -> Path:
+    """The per-league ESPN capture of endpoint or schema ``name``: ``tests/fixtures/espn/<name>_<league>.json``."""
+    return fix_dir / f"{name}_{league}.json"
+
+
+def _sport_capture(sport: str, league: str, schema_key: str) -> Path:
+    """A soccer/cricket ``site-v2`` capture: ``tests/fixtures/espn/<sport>/<league>/site-v2/<schema_key>.json``."""
+    return _FIX / sport / league / "site-v2" / f"{schema_key}.json"
+
+
 # Sport-specific ESPN parsers (soccer/cricket) emit different column shapes than
 # the generic cross-league parsers, so they get their own per-prefix schema files
 # introspected from the nested tests/fixtures/espn/{sport}/{league}/site-v2/ captures
@@ -3011,7 +3046,7 @@ def _sport_specific_schema_docs() -> list[tuple[Path, dict]]:
             parser = getattr(pmod, parser_attr)
             payloads = []
             for lg in leagues:
-                fx = _FIX / sport / lg / "site-v2" / f"{schema_key}.json"
+                fx = _sport_capture(sport, lg, schema_key)
                 if fx.exists():
                     payloads.append(json.loads(fx.read_text(encoding="utf-8")))
             if not payloads:
@@ -3093,7 +3128,7 @@ def refresh_return_schemas() -> int:
         descs = _desc_lookup(name)
         outdir = ROOT / "tools" / "codegen" / "schemas" / name
         for league in _LEAGUES:
-            fx = _FIX / f"{name}_{league}.json"
+            fx = _espn_capture(name, league)
             if not fx.exists():
                 skipped += 1
                 continue
@@ -3734,6 +3769,13 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "Validation",
         "The per-game validation gate: invariant rules over a game's play-by-play and box score, the findings"
         " they raise, and the report `validate_game` returns.",
+    ),
+    "venues": (
+        "Venues and weather",
+        "Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5"
+        " reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
+        " kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row"
+        " names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.",
     ),
     "wexp": (
         "Win expectancy (wexp)",
@@ -5073,7 +5115,10 @@ def _resolve_autodoc_arg(value, memo: dict):
 
     Lets a function that takes a frame be captured on real data: another sportsdataverse
     function fetches the input. ``key`` picks one frame out of a dict result. Results are
-    memoized on the reference, so one season load feeds every transformer that names it."""
+    memoized on the reference, so one season load feeds every transformer that names it. A list
+    is resolved item by item."""
+    if isinstance(value, list):
+        return [_resolve_autodoc_arg(item, memo) for item in value]
     if not (isinstance(value, dict) and "$call" in value):
         return value
     ref = json.dumps(value, sort_keys=True, default=str)

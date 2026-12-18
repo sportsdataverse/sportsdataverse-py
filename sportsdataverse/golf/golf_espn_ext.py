@@ -23,6 +23,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_news,
     parse_single_entity,
     parse_standings,
+    parse_statistics_league,
     parse_team_schedule,
     parse_teams,
 )
@@ -310,7 +311,7 @@ def espn_golf_statistics_league(
 
     Args:
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_statistics_league -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -337,7 +338,7 @@ def espn_golf_statistics_league(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_statistics_league(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -2204,19 +2205,20 @@ def espn_golf_game_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event leaders.
+    """One game's statistical leaders by category (passing, rushing, ...): one row per category and leader.
 
     Bound to sport='golf'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/leaders``
-    Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/leaders
+    Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401873098/competitions/401873098/leaders
 
     Args:
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2230,7 +2232,10 @@ def espn_golf_game_leaders(
     Example:
         Quick start::
 
-            espn_golf_game_leaders(league='pga', event_id='401584793')
+            espn_golf_game_leaders(league='pga', event_id='401873098')
+
+    Notes:
+        * Published for football and baseball. Basketball and hockey answer HTTP 400 ("Not supported for basketball/nba"), raised as ``ValueError`` (nba, wnba, mbb, wbb and nhl, 2026-12-15); their per-team game leaders are the ``event_competitor_leaders`` wrapper.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_golf_game_leaders", kwargs)
@@ -2244,7 +2249,7 @@ def espn_golf_game_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

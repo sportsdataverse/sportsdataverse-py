@@ -82,6 +82,32 @@ def test_normal_gain_is_lead_difference() -> None:
     assert out["ep"].to_list() == pytest.approx([3.0])  # ep == ep_end
 
 
+_FAILS = "TWO-POINT CONVERSION ATTEMPT. P.Rivers pass to A.Gates is incomplete. ATTEMPT FAILS."
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "result", "ep_end"),
+    [
+        ("Two Point Pass", _FAILS, "failure", 0),
+        ("Two Point Pass", _FAILS, None, 0),
+        ("Two Point Rush", "Two-point conversion attempt, Mike Tolbert rush GOOD.", None, 2),
+        ("Two Point Pass", "2 point pass from Brad Johnson to Keyshawn Johnson is no good.", None, 0),
+        # 4009517153397: no result column value, and the text says "Fails"
+        ("Passing Touchdown", "Travis Benjamin Pass From Philip Rivers for 24 Yrds. " + _FAILS, None, 6),
+        # 4009517653744: "TWO-POINT ATTEMPT", without the word conversion
+        ("Passing Touchdown", "Luke Willson Pass for 10 Yrds TWO-POINT ATTEMPT. ATTEMPT FAILS.", None, 6),
+        # a replay gave the try back, so the text says both
+        ("Passing Touchdown", _FAILS + " REVERSED. ATTEMPT SUCCEEDS.", "success", 8),
+        ("Punt Return Touchdown", _FAILS, "failure", -6),
+        ("Punt Return Touchdown", "TWO-POINT CONVERSION ATTEMPT. ATTEMPT SUCCEEDS.", "success", -8),
+    ],
+)
+def test_a_failed_two_point_try_scores_nothing(kind, text, result, ep_end) -> None:
+    row = {"type.text": kind, "text": text, "scoring_play": True}
+    df = _frame("G1", [row]).with_columns(two_point_conv_result=pl.lit(result, dtype=pl.Utf8))
+    assert calculate_epa(df)["EP_end"].to_list() == [ep_end]
+
+
 def test_touchdown_overlay() -> None:
     """Offense TD (kick PAT good) -> EP_end overlaid to 7; EPA = 7 - EP_start."""
     df = _frame(

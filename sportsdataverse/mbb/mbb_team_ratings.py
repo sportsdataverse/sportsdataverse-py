@@ -26,10 +26,16 @@ import polars as pl
 from sportsdataverse._temporal import as_date
 
 from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT
-from sportsdataverse._common.ratings import drop_unusable_possession_rows, id_text, iterative_opponent_adjust
+from sportsdataverse._common.ratings import (
+    drop_unusable_possession_rows,
+    id_text,
+    iterative_opponent_adjust,
+    overtime_periods,
+    regulation_possessions,
+)
 from sportsdataverse.errors import InsufficientInputError
 from sportsdataverse.mbb.mbb_loaders import load_mbb_schedule, load_mbb_team_boxscore
-from sportsdataverse.mbb.mbb_prediction_constants import get_constants
+from sportsdataverse.mbb.mbb_prediction_constants import GAME_MINUTES, get_constants
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -46,6 +52,7 @@ _EFF_SCHEMA: dict[str, pl.DataType] = {
     "poss": pl.Float64,
     "off_eff": pl.Float64,
     "def_eff": pl.Float64,
+    "ot_periods": pl.Int64,
 }
 
 _BOX_REQUIRED = (
@@ -151,7 +158,8 @@ def raw_game_efficiency(
 
     Args:
         schedule: Frame with ``game_id, season, date, home_team_id, away_team_id,
-            neutral_site`` (ids as strings or ints; cast to ``Utf8`` here).
+            neutral_site`` (ids as strings or ints; cast to ``Utf8`` here), and ESPN's
+            ``status_period`` and ``format_regulation_periods`` for the overtime count.
         team_box: Per-team boxscore with ``game_id, team_id,
             field_goals_attempted, offensive_rebounds, turnovers,
             free_throws_attempted, team_score``. When it also carries
@@ -168,8 +176,9 @@ def raw_game_efficiency(
 
     Returns:
         One row per (game_id, team_id): ``game_id, season, date, team_id,
-        opp_team_id, is_home, neutral_site, poss, off_eff, def_eff``. Empty
-        input returns that schema with zero rows. Team-game rows whose
+        opp_team_id, is_home, neutral_site, poss, off_eff, def_eff, ot_periods``.
+        ``poss`` counts the whole game, overtime included, and ``ot_periods`` is 0
+        when the schedule does not say. Empty input returns that schema with zero rows. Team-game rows whose
         possession estimate is non-positive (an all-zero ESPN boxscore shell)
         are dropped with a ``UserWarning`` -- their efficiency is undefined,
         and one of them poisons the whole season's fixed point. Games in which
@@ -244,6 +253,7 @@ def raw_game_efficiency(
         id_text(schedule, "home_team_id"),
         id_text(schedule, "away_team_id"),
         pl.col("neutral_site").cast(pl.Boolean),
+        overtime_periods(schedule),
     )
 
     return (
@@ -260,6 +270,7 @@ def raw_game_efficiency(
             "poss",
             "off_eff",
             "def_eff",
+            "ot_periods",
         )
         .sort("game_id", "team_id")
     )
@@ -270,7 +281,8 @@ def _schedule_efficiency(schedule: pl.DataFrame, poss: float) -> pl.DataFrame:
 
     Only finished games count: ``status_type_completed`` when the schedule has it, and never a tie (a
     postponed game can sit at 0-0; a basketball game cannot end level). The box path gets this from
-    its inner join with the box.
+    its inner join with the box. ``poss`` is an assumption, not a count, so ``ot_periods`` is 0 on every row:
+    there is no overtime in it to scale out.
     """
     need = (*_SCHED_REQUIRED, "home_score", "away_score")
     if schedule.height == 0 or any(c not in schedule.columns for c in need):
@@ -308,6 +320,7 @@ def _schedule_efficiency(schedule: pl.DataFrame, poss: float) -> pl.DataFrame:
             pl.lit(poss).alias("poss"),
             (100.0 * pl.col("pts") / poss).alias("off_eff"),
             (100.0 * pl.col("opp_pts") / poss).alias("def_eff"),
+            pl.lit(0).alias("ot_periods"),
         )
         .select(list(_EFF_SCHEMA))
         .cast(_EFF_SCHEMA)
@@ -587,7 +600,7 @@ def preseason_prior(
 _TEMPO_SCHEMA = {"season": pl.Int64, "team_id": pl.Utf8, "adj_tempo": pl.Float64}
 
 
-def _adjust_tempo_one_season(sub: pl.DataFrame, season: int, avg: float, max_iter: int, tol: float) -> pl.DataFrame:
+def _adjust_tempo_one_season(sub: pl.DataFrame, season: int, max_iter: int, tol: float) -> pl.DataFrame:
     """Fixed-point opponent-adjusted tempo for one season's game rows."""
     teams = sub["team_id"].unique(maintain_order=True).to_list()
     index = {t: i for i, t in enumerate(teams)}
@@ -599,6 +612,9 @@ def _adjust_tempo_one_season(sub: pl.DataFrame, season: int, avg: float, max_ite
     counts: np.ndarray = np.bincount(ti, minlength=n).astype(float)
     raw = np.bincount(ti, weights=poss, minlength=n) / counts
 
+    # the rows' own mean: any other anchor makes the level alternate between it and the mean on every pass,
+    # and the answer depend on whether max_iter is odd
+    avg = float(poss.mean())
     adj = raw.copy()
     for _ in range(max_iter):
         contrib = poss - (adj[oi] - avg)
@@ -614,17 +630,17 @@ def _adjust_tempo_one_season(sub: pl.DataFrame, season: int, avg: float, max_ite
 def adjust_tempo(
     game_eff: pl.DataFrame, *, league: str = "mens", max_iter: int = 100, tol: float = 1e-4
 ) -> pl.DataFrame:
-    """Opponent-adjusted tempo (possessions/40) per team-season.
+    """Opponent-adjusted tempo (possessions per 40 minutes, overtime scaled out) per team-season.
 
-    Same fixed point as :func:`adjust_efficiency`, applied to game possessions
-    under the additive model ``poss = tempo_i + tempo_j - avg``: a team's tempo
-    is recovered by removing its opponents' current adjusted tempo. ``avg`` is
-    the league baseline tempo from
-    :func:`~sportsdataverse.mbb.mbb_prediction_constants.get_constants`.
+    Each game's possessions are scaled to 40 minutes (``poss * 40 / (40 + 5 * ot_periods)``), then go
+    through the same fixed point as :func:`adjust_efficiency` under the additive model
+    ``poss = tempo_i + tempo_j - avg``: a team's tempo is recovered by removing its opponents' current
+    adjusted tempo. ``avg`` is the season's own mean over the games given, so the games-weighted mean of the
+    result is that mean.
 
     Args:
-        game_eff: Output of :func:`raw_game_efficiency`.
-        league: ``"mens"`` / ``"womens"`` -- selects the tempo baseline.
+        game_eff: Output of :func:`raw_game_efficiency`. Without ``ot_periods`` every game counts as 40 minutes.
+        league: ``"mens"`` / ``"womens"``. Both play 40 minutes, so it changes nothing today.
         max_iter: Maximum fixed-point iterations.
         tol: Convergence tolerance on the largest tempo change.
 
@@ -640,9 +656,10 @@ def adjust_tempo(
     """
     if game_eff.height == 0:
         return pl.DataFrame(schema=_TEMPO_SCHEMA)
-    avg = float(get_constants(league).avg_tempo)
+    get_constants(league)  # an unknown league raises
+    game_eff = regulation_possessions(game_eff, GAME_MINUTES)
     frames = [
-        _adjust_tempo_one_season(sub, int(sub["season"][0]), avg, max_iter, tol)
+        _adjust_tempo_one_season(sub, int(sub["season"][0]), max_iter, tol)
         for _key, sub in game_eff.group_by("season", maintain_order=True)
     ]
     return pl.concat(frames)

@@ -58,7 +58,8 @@ TD rate, scoring-opportunity rate.
 ``st_kickers`` -- one row per (kicking team, kicker): kickoffs (yards,
 touchbacks, onside, out of bounds), the coverage allowed on them (returns,
 return yards, return TDs, EPA from the kicking side), field goals by range
-(0-39, 40-49, 50+), long, blocked, and extra points.
+(0-39, 40-49, 50+), long, blocked, and extra points (on the team that scored the
+touchdown, the defense's included).
 
 ``st_punters`` -- one row per (punting team, punter): punts, gross and net
 average (net = gross - return yards - 20 per touchback), long, inside the 20,
@@ -76,11 +77,14 @@ punts) and blocks made (``*_blocks_by``) and suffered.
 
 Conventions: only ``scrimmage_play`` rows that were not nullified by a
 penalty count for the usage sections (special teams rows that stood count
-for the ``st_*`` sections); drive points come from ``drive.result`` (TD 7, FG 3) so a
+for the ``st_*`` sections); drive points are the offense's own touchdown (7) or field goal (3) on the
+drive, scored from its plays (:mod:`sportsdataverse.football.drive_points`) over every play, so a
 field goal counts even though its row is a special-teams play; a touchdown
 is the offense's own (a pick-six or fumble-return score, ``defense_score_play``,
 is the defense's and counts nowhere here); "converted" on third down is a
-first down or such a touchdown.
+first down or such a touchdown. The NFL team box also counts a standing
+third-down kneel as an attempt, as ESPN does. It earns no conversion and
+does not enter the expected conversions or any player's usage.
 
 Example:
     From a processed game::
@@ -107,6 +111,7 @@ from typing import Any, Optional
 import numpy as np
 import polars as pl
 
+from sportsdataverse.football.drive_points import with_drive_points
 from sportsdataverse.football.positions import position_group
 
 __all__ = [
@@ -136,14 +141,19 @@ SECTIONS = (
 _TD_MAX_DISTANCE = 25
 _SCRIPTED_DRIVES_PER_HALF = 2
 
-_DRIVE_PTS = (
-    pl.when(pl.col("drive.result") == "TD").then(7.0).when(pl.col("drive.result") == "FG").then(3.0).otherwise(0.0)
-)
-
 
 # --------------------------------------------------------------------------
 # third-down expected conversion
 # --------------------------------------------------------------------------
+
+#: CFB's play types for a kick or punt the kicking team recovers and scores on: 32 kickoffs and 51 punts in 2004-2026.
+#: Checked against the scoreboard, no other special teams touchdown type holds one, except three kickoffs whose score
+#: never reaches the feed's scoreboard (262592229, 312742348, 332992636): the processor types them "Kickoff Return
+#: Touchdown", so the box still credits the returner. CFB only: the NFL processor gives the punt type to any punt that
+#: scores without a change of possession flag, two clean returns of 2005 among them.
+_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")
+
+
 def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     """Fit P(convert | yards to go) on third down from released plays.
 
@@ -175,7 +185,8 @@ def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     schema = {"distance": pl.Int64(), "rate": pl.Float64(), "n": pl.Int64()}
     if plays.height == 0:
         return pl.DataFrame(schema=schema)
-    third = _third_downs(_standing_scrimmage(plays))
+    # without fg_made no drive points are read, so a scrimmage-only corpus is fine here
+    third = _third_downs(_standing_scrimmage(plays.drop("fg_made", strict=False)))
     if third.height == 0:
         return pl.DataFrame(schema=schema)
     g = (
@@ -191,11 +202,24 @@ def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     return pl.DataFrame({"distance": grid, "rate": rate, "n": n}, schema=schema)
 
 
-def load_third_down_curve(league: str) -> pl.DataFrame:
-    """Load the bundled third-down conversion curve for ``league`` (``"cfb"`` / ``"nfl"``).
+#: curves for older seasons: league -> ((last season, file stem), ...), oldest first; later seasons read the league's own
+_OLDER_CURVES = {"nfl": ((2014, "nfl_third_down_conversion_2002_2014"),)}
+
+
+def load_third_down_curve(league: str, season: Optional[int] = None) -> pl.DataFrame:
+    """Load the bundled third-down conversion curve for ``league`` and ``season``.
+
+    The NFL has two, because short third downs convert more often since 2015: one fitted on 2002-2014, which earlier
+    seasons read too, and one on 2015-2025, which later seasons and a season that isn't known read. College has one,
+    fitted on 2022-2025, and it is too high for short third downs (1-3 yards) of older seasons, by 3.6 points in
+    2004-2013 and 1.4 in 2014-2021, and by 1.2 for long ones (8 or more) in 2026 so far. Part of the 2004-2013 gap is
+    goal to go from the 10 or farther, which ESPN stored as a distance of 0 and which reads the 1-yard rate.
+
+    ``tools/fit_third_down_curves.py`` rebuilds the files, and the ``.meta.json`` beside each names its data.
 
     Args:
         league: ``"cfb"`` or ``"nfl"``.
+        season: The plays' season; ``None`` reads the newest curve.
 
     Returns:
         ``distance: Int64 (1..25), rate: Float64, n: Int64``.
@@ -204,9 +228,11 @@ def load_third_down_curve(league: str) -> pl.DataFrame:
         Quick start::
 
             from sportsdataverse.football.usage_box import load_third_down_curve
-            load_third_down_curve("nfl").filter(pl.col("distance") == 3)
+            load_third_down_curve("nfl", 2010).filter(pl.col("distance") == 3)
     """
-    path = files(f"sportsdataverse.{league}") / "models" / f"{league}_third_down_conversion.parquet"
+    older = [stem for last, stem in _OLDER_CURVES.get(league, ()) if season is not None and int(season) <= last]
+    stem = older[0] if older else f"{league}_third_down_conversion"
+    path = files(f"sportsdataverse.{league}") / "models" / f"{stem}.parquet"
     with path.open("rb") as f:
         return pl.read_parquet(f)
 
@@ -225,7 +251,8 @@ def _standing_scrimmage(plays: pl.DataFrame) -> pl.DataFrame:
     """Scrimmage plays that counted (no nullifying penalty), typed for the aggregations."""
     if "scrimmage_play" not in plays.columns:
         return plays.clear()
-    df = plays.filter(pl.col("scrimmage_play") == True)  # noqa: E712
+    # drive points first, over every play: field goals and return TDs are special-teams rows
+    df = with_drive_points(plays, out="u_drive_pts").filter(pl.col("scrimmage_play") == True)  # noqa: E712
     if "penalty_no_play" in df.columns:
         df = df.filter(pl.col("penalty_no_play").fill_null(False) == False)  # noqa: E712
     down = _col(df, "start.down", "down")
@@ -279,7 +306,7 @@ def _third_downs(df: pl.DataFrame) -> pl.DataFrame:
     return df.filter((pl.col("td_down") == 3) & pl.col("td_distance").is_not_null())
 
 
-def _with_expected(df: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _with_expected(df: pl.DataFrame, curve: pl.DataFrame | None) -> pl.DataFrame:
     """Attach ``expected`` (the curve's rate at the play's yards to go) to third downs."""
     if curve is None or curve.height == 0:
         return df.with_columns(expected=pl.lit(None, dtype=pl.Float64))
@@ -597,7 +624,7 @@ def _drive_frame(df: pl.DataFrame) -> pl.DataFrame:
             touchdown=pl.col("u_touchdown").any(),
             rz=pl.col("u_rz_play").any(),
             scoring_opp=pl.col("u_scoring_opp").any(),
-            drive_pts=_DRIVE_PTS.first() if "drive.result" in d.columns else pl.lit(0.0),
+            drive_pts=pl.col("u_drive_pts").first() if "u_drive_pts" in d.columns else pl.lit(0.0),
         )
         .sort(["pos_team", "half", "first_play"])
     )
@@ -676,7 +703,25 @@ def _zone_eff(df: pl.DataFrame, drv: pl.DataFrame, flag: str, prefix: str) -> pl
     )
 
 
-def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _nfl_kneel_attempts(plays: pl.DataFrame) -> pl.DataFrame | None:
+    """Standing third-down kneels count only in ESPN's NFL team denominator."""
+    down = _col(plays, "start.down", "down")
+    if not down or "kneel_down" not in plays.columns:
+        return None
+    kneel = pl.col("kneel_down").cast(pl.Boolean, strict=False).fill_null(False)
+    # A historical frame can flag a kneel as scrimmage. It is already in the count there.
+    kneel &= ~pl.col("scrimmage_play").cast(pl.Boolean, strict=False).fill_null(False)
+    if "penalty_no_play" in plays.columns:
+        kneel &= ~pl.col("penalty_no_play").cast(pl.Boolean, strict=False).fill_null(False)
+    third = pl.col(down).cast(pl.Int64, strict=False) == 3
+    return plays.select(pl.col("pos_team").filter(kneel & third)).with_columns(
+        converted=pl.lit(False), expected=pl.lit(None, pl.Float64)
+    )
+
+
+def _team_rows(
+    df: pl.DataFrame, drv: pl.DataFrame, curve: pl.DataFrame | None, kneels: pl.DataFrame | None = None
+) -> pl.DataFrame:
     if "pos_team" not in df.columns or df.height == 0:
         return pl.DataFrame()
     third = _with_expected(_third_downs(df), curve)
@@ -692,6 +737,9 @@ def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame
         successful_plays=pl.col("u_EPA_success").sum(),
         epa=pl.col("u_EPA").sum(),
     )
+    if kneels is not None and kneels.height:
+        # Join the attempts after the curve lookup. A kneel contributes neither a conversion nor a fitted value.
+        third = pl.concat([third.select(kneels.columns), kneels], how="vertical_relaxed")
     t3 = third.group_by("pos_team").agg(
         third_down_opportunities=pl.len(),
         third_down_conversions=pl.col("converted").sum(),
@@ -736,6 +784,7 @@ _ST_FLAGS = (
     "xp_attempt",
     "xp_made",
     "touchdown",
+    "defense_score_play",
     "penalty_no_play",
 )
 _ST_NUMS = (
@@ -745,6 +794,7 @@ _ST_NUMS = (
     "yds_punt_return",
     "yds_fg",
     "EPA",
+    "pos_score_pts",
     "start.yardsToEndzone",
 )
 _ST_IDS = (
@@ -769,7 +819,7 @@ _ST_TEAMS = (
 )
 
 
-def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
+def _st_frame(plays: pl.DataFrame, league: str) -> pl.DataFrame:
     """Special-teams rows typed for the aggregations (kickoffs, punts, FGs, XPs that stood)."""
     if plays.height == 0:
         return plays.clear()
@@ -800,6 +850,8 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
                 f"s_{c}"
             )
         )
+    has_type = "type.text" in plays.columns
+    exprs.append((pl.col("type.text").cast(pl.Utf8) if has_type else pl.lit(None, dtype=pl.Utf8)).alias("s_type.text"))
     df = plays.with_columns(exprs).filter(pl.col("s_penalty_no_play") == False)  # noqa: E712
     return df.filter(
         pl.col("s_kickoff_play") | pl.col("s_punt") | pl.col("s_fg_attempt") | pl.col("s_xp_attempt")
@@ -822,6 +874,20 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         fg_kick_team=pl.coalesce(pl.col("s_fg_team"), pl.col("s_pos_team")),
         kick_epa=-pl.col("s_EPA"),
         punt_landing=(pl.col("s_start.yardsToEndzone") - pl.col("s_yds_punted")),
+        # the returner's side scored. The kicking team taking a fumbled or muffed return in reads, in the NFL text, as
+        # an uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" (a lowercase "recovers" is the returner's own side),
+        # and has its own play type in CFB, one for kickoffs and one for punts
+        return_td=pl.col("s_touchdown")
+        & (
+            ~pl.col("text").cast(pl.Utf8).str.contains(r"(?s)RECOVERED by [A-Z]{2,3}-.*TOUCHDOWN").fill_null(False)
+            if "text" in plays.columns
+            else pl.lit(True)
+        )
+        & (
+            ~pl.col("type.text").cast(pl.Utf8).is_in(_KICKING_TEAM_TD_TYPES).fill_null(False)
+            if league == "cfb" and "type.text" in plays.columns
+            else pl.lit(True)
+        ),
         kick_returned=(
             pl.col("s_kickoff_play")
             & ~pl.col("s_kickoff_tb")
@@ -917,6 +983,39 @@ def _fill_counts(df: pl.DataFrame, skip: tuple[str, ...]) -> pl.DataFrame:
     )
 
 
+#: Rows whose extra point is ``pos_team``'s whatever the score did: its own run or pass, or the try's own row.
+_OFFENSE_TRY_TYPES = r"^(?:Rushing Touchdown|Passing Touchdown|Extra Point|Blocked PAT|Defensive 2pt)"
+
+
+def xp_kick_team(prefix: str = "") -> pl.Expr:
+    """The team trying the extra point: the one that scored the touchdown the try is written on.
+
+    ``pos_team`` on its own-row try and after its own touchdown; ``def_pos_team`` after a pick-six, a fumble
+    or punt return or a blocked kick (``defense_score_play``), unless the score says ``pos_team`` scored (an
+    interception fumbled back for a touchdown). The flags miss some scores by the other side (a kickoff the
+    kicking team recovered for a touchdown), so a swing of six or more to it decides too, except where the
+    play itself says who scored: a run or a pass, or a try on its own row, whose score ESPN posted late or
+    to the wrong side. A kick the defense returned for two is no touchdown, so it stays with ``pos_team``,
+    which kicked it. A score that is missing or did not move decides nothing.
+
+    Args:
+        prefix: Prefix of the play columns read (``"s_"`` in the special-teams frame).
+
+    Returns:
+        The team id expression.
+    """
+
+    def c(name: str) -> pl.Expr:
+        return pl.col(prefix + name)
+
+    pos_scored = (c("pos_score_pts") >= 6).fill_null(False)
+    by_flag = c("touchdown") & c("defense_score_play") & ~pos_scored
+    by_score = (c("pos_score_pts") <= -6) & ~c("type.text").cast(pl.Utf8).str.contains(_OFFENSE_TRY_TYPES)
+    return (
+        pl.when(by_flag.fill_null(False) | by_score.fill_null(False)).then(c("def_pos_team")).otherwise(c("pos_team"))
+    )
+
+
 def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
     """Per (kicking team, kicker): kickoffs + coverage allowed, field goals by range, extra points."""
     ko = st.filter(pl.col("s_kickoff_play")).with_columns(pos_team=pl.col("kick_team"))
@@ -924,7 +1023,7 @@ def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
         pos_team=pl.col("fg_kick_team"),
         blocked=pl.col("s_fg_blocked"),
     )
-    xp = st.filter(pl.col("s_xp_attempt")).with_columns(pos_team=pl.col("s_pos_team"))
+    xp = st.filter(pl.col("s_xp_attempt")).with_columns(pos_team=xp_kick_team("s_"))
     # one key per kicker across the three sources: the kickoffs may carry his id
     # where the field goals carry only his name (or the other way round)
     ko, fg, xp = _key_players(
@@ -948,7 +1047,7 @@ def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
             kickoff_out_of_bounds=pl.col("s_kickoff_oob").sum(),
             kickoff_returns_allowed=pl.col("kick_returned").sum(),
             kickoff_return_yards_allowed=pl.col("s_yds_kickoff_return").filter(pl.col("kick_returned")).sum(),
-            kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("s_touchdown")).sum(),
+            kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("return_td")).sum(),
             kickoff_epa=pl.col("kick_epa").sum(),
         )
     )
@@ -1033,7 +1132,7 @@ def _st_punter_rows(st: pl.DataFrame) -> pl.DataFrame:
             punt_blocked=pl.col("s_punt_blocked").sum(),
             punt_returns_allowed=pl.col("punt_returned").sum(),
             punt_return_yards_allowed=pl.col("s_yds_punt_return").filter(pl.col("punt_returned")).sum(),
-            punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("s_touchdown")).sum(),
+            punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("return_td")).sum(),
             punt_epa=pl.col("s_EPA").sum(),
         )
     )
@@ -1073,7 +1172,7 @@ def _st_returner_rows(st: pl.DataFrame) -> pl.DataFrame:
             kick_returns=pl.len(),
             kick_return_yards=pl.col("s_yds_kickoff_return").sum(),
             kick_return_long=pl.col("s_yds_kickoff_return").max(),
-            kick_return_tds=pl.col("s_touchdown").sum(),
+            kick_return_tds=pl.col("return_td").sum(),
             kick_return_epa=pl.col("s_EPA").sum(),  # pos_team is the return team on a kickoff
         )
     )
@@ -1086,7 +1185,7 @@ def _st_returner_rows(st: pl.DataFrame) -> pl.DataFrame:
             punt_returns=pl.len(),
             punt_return_yards=pl.col("s_yds_punt_return").sum(),
             punt_return_long=pl.col("s_yds_punt_return").max(),
-            punt_return_tds=pl.col("s_touchdown").sum(),
+            punt_return_tds=pl.col("return_td").sum(),
             punt_return_epa=-pl.col("s_EPA").sum(),  # pos_team is the punting team on a punt
         )
     )
@@ -1144,7 +1243,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         kickoff_touchbacks=pl.col("s_kickoff_tb").sum(),
         kickoff_returns_allowed=pl.col("kick_returned").sum(),
         kickoff_return_yards_allowed=pl.col("s_yds_kickoff_return").filter(pl.col("kick_returned")).sum(),
-        kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("s_touchdown")).sum(),
+        kickoff_return_tds_allowed=(pl.col("kick_returned") & pl.col("return_td")).sum(),
         kickoff_epa=pl.col("kick_epa").sum(),
     )
     kret = (
@@ -1153,7 +1252,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         .agg(
             kick_returns=pl.len(),
             kick_return_yards=pl.col("s_yds_kickoff_return").sum(),
-            kick_return_tds=pl.col("s_touchdown").sum(),
+            kick_return_tds=pl.col("return_td").sum(),
             kick_return_epa=pl.col("s_EPA").sum(),
         )
     )
@@ -1165,7 +1264,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         punts_blocked=pl.col("s_punt_blocked").sum(),
         punt_returns_allowed=pl.col("punt_returned").sum(),
         punt_return_yards_allowed=pl.col("s_yds_punt_return").filter(pl.col("punt_returned")).sum(),
-        punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("s_touchdown")).sum(),
+        punt_return_tds_allowed=(pl.col("punt_returned") & pl.col("return_td")).sum(),
         punt_epa=pl.col("s_EPA").sum(),
     )
     pret = (
@@ -1174,7 +1273,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         .agg(
             punt_returns=pl.len(),
             punt_return_yards=pl.col("s_yds_punt_return").sum(),
-            punt_return_tds=pl.col("s_touchdown").sum(),
+            punt_return_tds=pl.col("return_td").sum(),
             punt_return_epa=-pl.col("s_EPA").sum(),
         )
     )
@@ -1250,8 +1349,8 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
 _ST_SECTIONS = ("st_kickers", "st_punters", "st_returners", "st_blocks", "st_team")
 
 
-def _special_teams(plays: pl.DataFrame) -> dict[str, pl.DataFrame]:
-    st = _st_frame(plays) if isinstance(plays, pl.DataFrame) else pl.DataFrame()
+def _special_teams(plays: pl.DataFrame, league: str) -> dict[str, pl.DataFrame]:
+    st = _st_frame(plays, league) if isinstance(plays, pl.DataFrame) else pl.DataFrame()
     if st.height == 0:
         return {k: pl.DataFrame() for k in _ST_SECTIONS}
     return {
@@ -1373,7 +1472,10 @@ def create_usage_box(
     """Build the eleven usage / situational / special-teams sections for one game.
 
     Args:
-        plays: the processed plays frame (``NFLPlayProcess`` / ``CFBPlayProcess``).
+        plays: the processed plays frame (``NFLPlayProcess`` / ``CFBPlayProcess``):
+            every play of the game in feed order, special teams included. Points per
+            drive read the field goals and the score after each play, so a frame cut
+            to scrimmage plays misses points (and warns).
         participants: the wide per-play participants frame (tackles and
             position ids come from it); ``None`` yields empty tackle
             sections, and position groups only where ``rosters`` supplies
@@ -1405,12 +1507,12 @@ def create_usage_box(
     curve = third_down_curve
     if curve is None:
         try:
-            curve = load_third_down_curve(league)
+            curve = load_third_down_curve(league, plays["season"].min() if "season" in plays.columns else None)
         except (FileNotFoundError, OSError, ValueError):
             curve = None
     df = _standing_scrimmage(plays)
     if df.height == 0 or "pos_team" not in df.columns:
-        empty.update({k: _to_rows(v, k) for k, v in _special_teams(plays).items()})
+        empty.update({k: _to_rows(v, k) for k, v in _special_teams(plays, league).items()})
         return empty
     positions = _position_map(participants, rosters)
 
@@ -1465,9 +1567,9 @@ def create_usage_box(
         tackles, group_tackles = pl.DataFrame(), pl.DataFrame()
 
     drv = _drive_frame(df)
-    team = _team_rows(df, drv, curve)
+    team = _team_rows(df, drv, curve, _nfl_kneel_attempts(plays) if league == "nfl" else None)
     scripting = _drive_eff(drv, ["pos_team", "script"]) if drv.height else pl.DataFrame()
-    st = _special_teams(plays)
+    st = _special_teams(plays, league)
 
     out = {
         "player_usage": _to_rows(player, "player_usage"),

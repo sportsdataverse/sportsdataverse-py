@@ -20,7 +20,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess, _penalty_enforced
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess, _penalty_accepted, _penalty_enforced
 from sportsdataverse.cfb.cfb_text_features import (
     _INT_SPOT_RE,
     _PENALTY_FROM_RE,
@@ -327,7 +327,7 @@ def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enfor
     got = _read(*keys, cols=[after_last.str.contains(_PENALTY_ENFORCED_RE).alias("enforced")])
     assert [r["enforced"] for r in got] == [True, False, False]
     # through the processor (2007 / 2008 / 2010 fixtures): a declined foul on a sack moves no yards (it read the
-    # sack's 10 / 6 before), and an accepted foul listed before a declined one keeps its 13
+    # sack's 10 / 6 before), and an accepted foul listed before a declined one keeps its 13 (the offense's: -13)
     got = {
         name: _gz_processed(name).filter(pl.col("id") == pid)["yds_penalty"].item()
         for name, pid in (
@@ -336,7 +336,7 @@ def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enfor
             ("summary_303102638_trimmed.json.gz", 303102638056),  # "SMU penalty 13 yard personal foul accepted, ..."
         )
     }
-    assert list(got.values()) == [0, 0, 13]
+    assert list(got.values()) == [0, 0, -13]
     # an integer like the other yardages (a String through 2026: the regex extract was never cast)
     assert _gz_processed("summary_303102638_trimmed.json.gz").schema["yds_penalty"] == pl.Int64
 
@@ -350,10 +350,49 @@ def _gz_processed(name: str) -> pl.DataFrame:
     return proc.plays_frame
 
 
+def test_yds_penalty_is_signed_by_the_fouling_side():
+    """Enforced yards are positive when the defense fouled and negative when the offense did (owner 2026-12-15).
+
+    The text's own sign follows no rule: before 2014 it is always positive, and 2014-24's "(-10 Yards)" is not the
+    fouling side either. penalty_yards_signed is the same value, 0 when there is none.
+    """
+    frame = pl.concat(
+        [
+            _gz_processed(name).select(_SIGN_COLS)
+            for name in (
+                "summary_272650152_trimmed.json.gz",
+                "summary_282410024_trimmed.json.gz",
+                "summary_303102638_trimmed.json.gz",
+            )
+        ]
+        + [_processed("summary_401752746.json").select(_SIGN_COLS)]
+    )
+    moved = frame.filter((pl.col("penalty_flag") == True) & (pl.col("yds_penalty") != 0))  # noqa: E712
+    by_def = moved.filter(pl.col("penalized_team") == pl.col("def_pos_team"))
+    by_off = moved.filter(pl.col("penalized_team") == pl.col("pos_team"))
+    assert by_def.height + by_off.height == moved.height
+    assert by_def.height > 0 and by_off.height > 0
+    assert (by_def["yds_penalty"] > 0).all()
+    assert (by_off["yds_penalty"] < 0).all()
+    assert frame["penalty_yards_signed"].to_list() == frame["yds_penalty"].fill_null(0).to_list()
+    # "SMU penalty 13 yard personal foul accepted, ..." (2010): SMU had the ball
+    assert frame.filter(pl.col("id") == 303102638056)["yds_penalty"].item() == -13
+
+
+_SIGN_COLS = ["id", "penalty_flag", "yds_penalty", "penalty_yards_signed", "penalized_team", "pos_team", "def_pos_team"]
+
+
 # Real texts whose enforced foul a "text after the last marker" rule alone gets wrong (#1544 review), as
 # (text, enforced): 2014-24 lists the enforced foul first; a review note repeats a declined foul; an offsetting
 # foul states its own yardage; "10 yards after the change of possession".
 _ENFORCEMENT_FORMS = [
+    # CBS: no comma before "accepted" / "declined"
+    (
+        "Pass incomplete. PENALTY on UTEP-D.Thompson Defensive Pass Interference 1 yards declined. PENALTY on "
+        "UTEP-J.Wilson Defensive Holding 2 yards accepted. No Play.",
+        True,
+    ),
+    ("Pass incomplete. PENALTY on UTEP-D.Thompson Defensive Pass Interference 1 yards declined.", False),
     (
         "Wolford, J pass incomplete to Dortch, G, PENALTY GT pass interference (Austin, Law.) 15 yards to the GT6, "
         "1ST DOWN WF, NO PLAY, PENALTY GT roughing passer declined.",
@@ -375,12 +414,193 @@ _ENFORCEMENT_FORMS = [
         "the HOU20 to the HOU10. NO PLAY (replay the down).",
         True,
     ),
+    # the feed cut the second "off-setting" off: an offsetting pair, nothing enforced
+    (
+        "Conner Smith pass complete to Marquise Law for a loss of 5 yards, fumbled, forced by Josh Wade, "
+        "recovered by SDSt Jake Fely at the ColSt 14, SAN DIEGO ST penalty 0 yard personal foul off-setting "
+        "accepted, SAN DIEGO ST penalty 0 yard personal foul off-setti",
+        False,
+    ),
+    # the only declined foul sits in the overturned call's note
+    (
+        "(06:12) Shotgun #10 C.Johnson rush right for 8 yards loss to the SU22 lateral to #6 T.Holly for 0 yards "
+        "to the SU22 fumbled by #6 T.Holly at SU22 recovered by HOU #12 S.Fotu at SU22, End Of Play. The previous"
+        ' play is under automatic review - "Backwards pass". CALL OVERTURNED. (Original Play: (06:12) Shotgun #10'
+        " C.Johnson pass incomplete short right to #6 T.Holly thrown to SU22 QB hurried by #1 J.Yates PENALTY SU "
+        "Chop Block declined)",
+        False,
+    ),
+    # a 0-yard foul the text calls accepted is enforced
+    (
+        "Kawaun Jakes sacked by Ryan Carrethers for a loss of 8 yards to the WKent 21, WESTRN KENTUCKY penalty "
+        "face mask declined, WESTRN KENTUCKY penalty 0 yard intentional grounding on Kawaun Jakes accepted.",
+        True,
+    ),
+    # the same two fouls the other way round (no release row lists them so)
+    (
+        "WESTRN KENTUCKY penalty 0 yard intentional grounding on Kawaun Jakes accepted, "
+        "WESTRN KENTUCKY penalty face mask declined.",
+        True,
+    ),
 ]
 
 
 def test_penalty_enforcement_reads_each_penalty_clause_and_the_ruling():
     frame = pl.DataFrame({"text": [t for t, _ in _ENFORCEMENT_FORMS]})
     assert frame.select(_penalty_enforced())[:, 0].to_list() == [e for _, e in _ENFORCEMENT_FORMS]
+
+
+def test_penalty_accepted_counts_each_team_penalty_once():
+    """The one rule the team box, the situational stats and the box parity check count by."""
+    mixed = "PENALTY WIS Offside declined ORE Personal Foul (#72 I.Laloulu) 15 yards from WIS05 to WIS20"
+    rows = [  # flag, declined, offset, text, counts
+        (True, False, False, "PENALTY BYU False Start 5 yards to the BYU20", True),
+        (True, None, None, "PENALTY BYU False Start 5 yards to the BYU20", True),
+        (True, True, False, mixed, True),
+        (True, True, False, "PENALTY WIS Offside declined", False),
+        (True, False, True, "TROY penalty 0 yard personal foul off-setting accepted", False),
+        (True, True, False, None, False),
+        (False, False, False, "run for 3 yards", False),
+        (None, False, False, "run for 3 yards", False),
+        # the feed lists the enforced foul again as the next row: counted there
+        (True, True, False, mixed, False),
+        (True, False, False, "PENALTY ORE Personal Foul (#72 I.Laloulu) 15 yards from WIS05 to WIS20", True),
+        # ... also without the spots (2025, 401778308855 and its next row)
+        (
+            True,
+            True,
+            False,
+            "PENALTY WSU Personal Foul (#17 J.Smith) USU Personal Foul (#72 G.Maile) WSU Holding declined 27 yards from "
+            "WSU23 to WSU26, 1ST DOWN. NO PLAY",
+            False,
+        ),
+        (
+            True,
+            False,
+            False,
+            "PENALTY WSU Personal Foul (#17 J.Smith) and USU Personal Foul (#72 G.Maile) 1ST DOWN USU",
+            True,
+        ),
+        # the next row is another foul
+        (True, True, False, mixed, True),
+        (True, False, False, "PENALTY ORE Holding (#72 I.Laloulu) 10 yards from WIS20 to WIS30", True),
+    ]
+    names = ["penalty_flag", "penalty_declined", "penalty_offset", "text", "counts"]
+    frame = pl.DataFrame(rows, schema=names, orient="row")
+    assert frame.select(_penalty_accepted())[:, 0].to_list() == frame["counts"].to_list()
+
+
+def _accepted(rows: list[tuple]) -> list[bool]:
+    frame = pl.DataFrame(rows, schema=["penalty_flag", "penalty_declined", "penalty_offset", "text"], orient="row")
+    return frame.select(_penalty_accepted())[:, 0].to_list()
+
+
+def test_penalty_accepted_counts_a_foul_listed_on_three_rows_once():
+    """2026, 401858252751 / ...760 / ...768: one Syracuse face mask, so ESPN's box says 8 for 84 and not 9 for 86."""
+    first = (
+        "No Huddle-Shotgun #23 C.Bowers rush middle for 71 yards gain to the Syr 00 TOUCHDOWN, clock "
+        "11:52, 1ST DOWN #98 J.O'Connor kick attempt good (H: #49 T.Warner, LS: #59 D.Laganga) #98 "
+        "J.O'Connor kick attempt good (H: #49 T.Warner, LS: #59 D.Laganga) PENALTY #98 J.O'Connor "
+        "kick attempt good (H: #49 T.Warner, LS: #59 D.Laganga) PENALTY Syr  Offside declined #98 "
+        "J.O'Connor kick attempt good (H: #49 T.Warner, LS: #59 D.Laganga) PENALTY Syr  Offside "
+        "declined Syr  Face Mask #98 J.O'Connor kick attempt good (H: #49 T.Warner, LS: #59 "
+        "D.Laganga) PENALTY Syr  Offside declined Syr  Face Mask 2 yards from Syr 03 to Syr 01"
+    )
+    second = "PENALTY Syr  Offside declined Syr  Face Mask  15 yards from UConn35 to UConn50. NO PLAY"
+    third = "PENALTY Syr  Face Mask  15 yards from UConn35 to UConn50. NO PLAY"
+    rows = [(True, True, False, first), (True, True, False, second), (True, False, False, third)]
+    assert _accepted(rows) == [False, False, True]
+    # a run that ends on a mixed row counts there; another declined foul or another player is another penalty
+    assert _accepted(rows[:2]) == [False, True]
+    assert _accepted([rows[0], (True, True, False, second.replace("Offside", "Holding"))]) == [True, True]
+    named = "PENALTY WIS Holding declined WIS Face Mask (#11 T.Ashcraft) 15 yards from WIS42 to WIS27"
+    other = "PENALTY WIS Holding declined WIS Face Mask (#12 B.Smith) 15 yards from WIS27 to WIS13"
+    assert _accepted([(True, True, False, named), (True, True, False, other)]) == [True, True]
+
+
+def test_yards_after_catch_enforce_no_penalty():
+    """NFL wording (251023034), kept out of the college rule's "10 yards after the change of possession"."""
+    assert (
+        pl.DataFrame({"text": ["Defensive Offside, declined. (6 yards after catch.)"]})
+        .select(_penalty_enforced())
+        .item()
+        is False
+    )
+
+
+def test_penalty_accepted_counts_a_foul_repeated_on_two_plain_rows_once():
+    """The feed lists a play's foul again as its own "PENALTY ..." row; the last row of the pair counts."""
+    play = (  # 2025, 401762500693, then 401762500697
+        "(11:33) No Huddle-Shotgun #17 B.Tennison rush right for 12 yards gain to the USF21 (#25 "
+        "Z.Hamilton), out of bounds, 1ST DOWN, PENALTY UTSA UNR: Unnecessary Roughness (#73 D.Allen) 15 "
+        "yards from USF21 to USF36"
+    )
+    alone = "PENALTY UTSA UNR: Unnecessary Roughness (#73 D.Allen) 15 yards from USF21 to USF36"
+    assert _accepted([(True, False, False, play), (True, False, False, alone)]) == [False, True]
+    kick = (  # 2026, 40185846575, the row after 40185846570: the bare row came first
+        "#49 M.Diomede kickoff 65 yards to the Illini00 #21 A.Laughery return 11 yards to the Illini11 "
+        "(#21 B.Jones) PENALTY Illini UNS: Unsportsmanlike Conduct (#83 K.Feagin) 5 yards from Illini11 "
+        "to Illini06"
+    )
+    uns = "PENALTY Illini UNS: Unsportsmanlike Conduct (#83 K.Feagin) 5 yards from Illini11 to Illini06. NO PLAY"
+    assert _accepted([(True, False, False, uns), (True, False, False, kick)]) == [False, True]
+    assert _accepted([(True, False, False, play), (True, False, False, "\r\n" + alone)]) == [False, True]
+    run = [(True, False, False, play), (True, False, False, alone), (True, False, False, alone)]
+    assert _accepted(run) == [False, False, True]
+    # a row with another foul too is never dropped, and a row that doesn't count repeats nothing
+    both = play + " PENALTY USF Holding (#1 A.Bell) 10 yards from USF36 to USF26"
+    assert _accepted([(True, False, False, both), (True, False, False, "PENALTY" + both.rsplit("PENALTY", 1)[1])]) == [
+        True,
+        True,
+    ]
+    first = "PENALTY USF Holding (#1 A.Bell) 10 yards from USF36 to USF26"
+    last = first + " " + alone
+    assert _accepted([(True, False, False, alone), (True, False, False, last)]) == [True, True]
+    assert _accepted([(True, False, False, play), (True, True, False, alone + " declined")]) == [True, False]
+    # two fouls on consecutive rows are two penalties (2026, 401860918686 / ...690)
+    uns = "PENALTY COLO UNS: Unsportsmanlike Conduct (#11 D.Robinson) 15 yards from FRES14 to FRES29. NO PLAY"
+    start = "PENALTY COLO False Start (#73 B.Hales) 5 yards from FRES29 to FRES34. NO PLAY"
+    assert _accepted([(True, False, False, uns), (True, False, False, start)]) == [True, True]
+    # a whole play filed twice with other words (2025, 401752679104875201 / ...203) is not this rule's to drop
+    filed = (
+        "(12:47) Shotgun Berlowitz,Blaze pass intercepted by at CSU12 PENALTY CSU Pass Interference "
+        "(Tucker,Canii) 10 yards from CSU29 to CSU19, 1ST DOWN. NO PLAY."
+    )
+    again = (
+        "(12:47) Shotgun Berlowitz,Blaze pass intercepted by Cook,Knai at CSU12 PENALTY CSU Pass "
+        "Interference (Tucker,Canii) 10 yards from CSU29 to CSU19, 1ST DOWN. NO PLAY."
+    )
+    assert _accepted([(True, False, False, filed), (True, False, False, again)]) == [True, True]
+
+
+def test_penalty_accepted_drops_a_foul_only_an_overturned_calls_note_names():
+    """2026, 401864505562: the overturned note ends in a bare "PENALTY)"; ESPN's box has UTEP at 4 and not 5."""
+    note = (
+        "(02:14) No Huddle-Shotgun #1 E.Colson Jr. pass incomplete short left to #3 J.Smith thrown to "
+        'TSU47 broken up by #20 D.Jones. The previous play is under automatic review - "Incomplete pass".'
+        " CALL OVERTURNED. (Original Play: (02:14) No Huddle-Shotgun #1 E.Colson Jr. pass incomplete "
+        "short left to #3 J.Smith thrown to UTEP47 broken up by #20 D.Jones PENALTY)"
+    )
+    # the review's label is no foul (2025, 401762860224); 2021's note in capitals keeps its foul (401282224101948405)
+    label = (
+        '1ST DOWN. The previous play is under automatic review - "Penalty enforcement". CALL OVERTURNED. (Original Play: '
+        "(11:33) No Huddle-Shotgun #12 H.Hesson pass complete deep left to #8 K.Perry caught at MIA37, for 20 yards to "
+        "the MIA37 (#4 A.Smith), 1ST DOWN, PENALTY TOL Targeting (#4 A.Smith) 15 yards from MIA37 to TOL48, 1ST DOWN)"
+    )
+    upheld = (  # 2025, 401756951246
+        'for 7 yards to the CIN29 (#2 T.Stukes). The previous play is under automatic review - "Penalty enforcement". '
+        "CALL UPHELD"
+    )
+    assert _accepted([(True, False, False, upheld)]) == [False]
+    capitals = "T.Chambers for 68 yards. (OVERTURNED PLAY: pass complete PENALTY FIU Illegal Forward Pass 5 yards)."
+    assert _accepted([(True, False, False, label), (True, False, False, capitals)]) == [False, True]
+    # a foul the text names after the note is the ruling's own (2023, 401531386104897606)
+    after = "(OVERTURNED PLAY:). PENALTY UAB Pass Interference on MCWILLIAMS, Mac enforced 15 yards to the UAB19"
+    assert _accepted([(True, False, False, after)]) == [True]
+    kick = "(Original Play: pass complete (#8 A.B)) PENALTY UTSA Holding 10 yards from USF21 to USF31"
+    assert _accepted([(True, False, False, kick)]) == [True]
+    ruled = "PENALTY UTEP Holding 8 yards from UTEP17 to UTEP09. NO PLAY. CALL OVERTURNED. (Original Play: PENALTY UTEP Holding)"
+    assert _accepted([(True, False, False, note), (True, False, False, ruled)]) == [False, True]
 
 
 def test_load_cfb_pbp_hook_publishes_yds_penalty_int64(monkeypatch):

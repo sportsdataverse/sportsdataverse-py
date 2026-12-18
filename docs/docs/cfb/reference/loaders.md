@@ -92,6 +92,24 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_cfb_team_group_seasons` | [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) | — |
 | `load_cfb_team_aliases` | [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) | — |
 | `load_cfb_player_aliases` | [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) | — |
+| `load_cfb_defense_vs_position` | [cfb_defense_vs_position](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_defense_vs_position) | — |
+| `load_cfb_league_averages` | [cfb_league_averages](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_league_averages) | — |
+| `load_cfb_metric_curves` | [cfb_metric_curves](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_metric_curves) | — |
+| `load_cfb_poll_analytics` | [cfb_poll_analytics](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_poll_analytics) | — |
+| `load_cfb_poll_week_summary` | [cfb_poll_week_summary](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_poll_week_summary) | — |
+| `load_cfb_rolling_windows` | [cfb_rolling_windows](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_rolling_windows) | — |
+| `load_cfb_team_opponent_splits` | [cfb_team_opponent_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_team_opponent_splits) | — |
+| `load_cfb_adv_drive_scripting` | [espn_cfb_adv_drive_scripting](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_drive_scripting) | — |
+| `load_cfb_adv_player_usage` | [espn_cfb_adv_player_usage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_player_usage) | — |
+| `load_cfb_adv_position_group_tackles` | [espn_cfb_adv_position_group_tackles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_position_group_tackles) | — |
+| `load_cfb_adv_position_group_usage` | [espn_cfb_adv_position_group_usage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_position_group_usage) | — |
+| `load_cfb_adv_st_blocks` | [espn_cfb_adv_st_blocks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_blocks) | — |
+| `load_cfb_adv_st_kickers` | [espn_cfb_adv_st_kickers](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_kickers) | — |
+| `load_cfb_adv_st_punters` | [espn_cfb_adv_st_punters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_punters) | — |
+| `load_cfb_adv_st_returners` | [espn_cfb_adv_st_returners](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_returners) | — |
+| `load_cfb_adv_st_team` | [espn_cfb_adv_st_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_team) | — |
+| `load_cfb_adv_tackles` | [espn_cfb_adv_tackles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_tackles) | — |
+| `load_cfb_adv_team_usage` | [espn_cfb_adv_team_usage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_team_usage) | — |
 
 ## Advanced stats
 
@@ -108,6 +126,17 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_adv_specialists](loaders/adv.md#load_cfb_adv_specialists) | Release: espn_cfb_adv_specialists · asset … |
 | [load_cfb_adv_turnover](loaders/adv.md#load_cfb_adv_turnover) | Release: espn_cfb_adv_turnover · asset … |
 | [load_cfb_adv_team_gamelog](loaders/adv.md#load_cfb_adv_team_gamelog) | Release: espn_cfb_adv_team_gamelog · asset … |
+| [load_cfb_adv_drive_scripting](loaders/adv.md#load_cfb_adv_drive_scripting) | Release: espn_cfb_adv_drive_scripting · asset … |
+| [load_cfb_adv_player_usage](loaders/adv.md#load_cfb_adv_player_usage) | Release: espn_cfb_adv_player_usage · asset … |
+| [load_cfb_adv_position_group_tackles](loaders/adv.md#load_cfb_adv_position_group_tackles) | Release: espn_cfb_adv_position_group_tackles · asset … |
+| [load_cfb_adv_position_group_usage](loaders/adv-2.md#load_cfb_adv_position_group_usage) | Release: espn_cfb_adv_position_group_usage · asset … |
+| [load_cfb_adv_st_blocks](loaders/adv-2.md#load_cfb_adv_st_blocks) | Release: espn_cfb_adv_st_blocks · asset … |
+| [load_cfb_adv_st_kickers](loaders/adv-2.md#load_cfb_adv_st_kickers) | Release: espn_cfb_adv_st_kickers · asset … |
+| [load_cfb_adv_st_punters](loaders/adv-2.md#load_cfb_adv_st_punters) | Release: espn_cfb_adv_st_punters · asset … |
+| [load_cfb_adv_st_returners](loaders/adv-2.md#load_cfb_adv_st_returners) | Release: espn_cfb_adv_st_returners · asset … |
+| [load_cfb_adv_st_team](loaders/adv-2.md#load_cfb_adv_st_team) | Release: espn_cfb_adv_st_team · asset … |
+| [load_cfb_adv_tackles](loaders/adv-2.md#load_cfb_adv_tackles) | Release: espn_cfb_adv_tackles · asset … |
+| [load_cfb_adv_team_usage](loaders/adv-2.md#load_cfb_adv_team_usage) | Release: espn_cfb_adv_team_usage · asset … |
 
 ## Coach
 
@@ -177,6 +206,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_team_tendencies](loaders/team-5.md#load_cfb_team_tendencies) | Release: espn_cfb_team_tendencies · asset … |
 | [load_cfb_team_group_seasons](loaders/team-6.md#load_cfb_team_group_seasons) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_team_group_seasons_{season}.parquet` |
 | [load_cfb_team_aliases](loaders/team-6.md#load_cfb_team_aliases) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_team_aliases.parquet` |
+| [load_cfb_team_opponent_splits](loaders/team-6.md#load_cfb_team_opponent_splits) | Release: cfb_team_opponent_splits · asset … |
 
 ## Usage
 
@@ -221,3 +251,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_groups](loaders/other-3.md#load_cfb_groups) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_groups.parquet` |
 | [load_cfb_group_seasons](loaders/other-3.md#load_cfb_group_seasons) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_seasons.parquet` |
 | [load_cfb_group_aliases](loaders/other-3.md#load_cfb_group_aliases) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_aliases.parquet` |
+| [load_cfb_defense_vs_position](loaders/other-3.md#load_cfb_defense_vs_position) | Release: cfb_defense_vs_position · asset … |
+| [load_cfb_league_averages](loaders/other-3.md#load_cfb_league_averages) | Release: cfb_league_averages · asset … |
+| [load_cfb_metric_curves](loaders/other-3.md#load_cfb_metric_curves) | Release: cfb_metric_curves · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_metric_curves/metric_curves_{season}.parquet` |
+| [load_cfb_poll_analytics](loaders/other-3.md#load_cfb_poll_analytics) | Release: cfb_poll_analytics · asset … |
+| [load_cfb_poll_week_summary](loaders/other-3.md#load_cfb_poll_week_summary) | Release: cfb_poll_week_summary · asset … |
+| [load_cfb_rolling_windows](loaders/other-3.md#load_cfb_rolling_windows) | Release: cfb_rolling_windows · asset … |

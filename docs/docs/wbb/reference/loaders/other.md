@@ -103,7 +103,7 @@ Release: [wbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
 | `adj_em` | Float64 | Adj em. |
-| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies applied to game possessions under the additive model poss = tempo_i + tempo_j minus the league baseline. |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies applied to game possessions under the additive model poss = tempo_i + tempo_j minus the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high. |
 | `raw_o` | Float64 | Raw o. |
 | `raw_d` | Float64 | Raw d. |
 | `games` | Int64 | Games played. |
@@ -138,8 +138,8 @@ Release: [espn_womens_college_basketball_game_rosters](https://github.com/sports
 | `athlete_guid` | String | ESPN athlete GUID. |
 | `athlete_display_name` | String | Athlete display name (full). |
 | `athlete_short_name` | String | Athlete short display name. |
-| `athlete_first_name` | String |  |
-| `athlete_last_name` | String |  |
+| `athlete_first_name` | String | Player's given name as listed on the game roster entry. It is null in every row of the 2026 release, so use athlete_display_name instead. |
+| `athlete_last_name` | String | Player's family name as listed on the game roster entry. It is null in every row of the 2026 release, so use athlete_display_name instead. |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `athlete_position` | String | Athlete position. |
 | `athlete_headshot` | String | URL of the player's ESPN headshot image on a.espncdn.com, whose filename is the athlete_id; null when ESPN publishes no headshot for that player. |
@@ -265,8 +265,8 @@ Release: [espn_womens_college_basketball_standings](https://github.com/sportsdat
 |---|---|---|
 | `season` | Int32 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
 | `group_id` | Int32 | ESPN group id. |
-| `group_name` | String |  |
-| `group_abbreviation` | String |  |
+| `group_name` | String | Full name of the conference or division grouping the row belongs to (e.g., "Atlantic 10 Conference"). |
+| `group_abbreviation` | String | Abbreviation of the conference grouping the team belongs to, as supplied by the provider (e.g., "aeast", "American", "a-sun"). Casing and punctuation are not consistent across groups. |
 | `group_short_name` | String | Short display name of the conference or division grouping the row belongs to. |
 | `team_id` | Int32 | Unique team identifier. |
 | `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
@@ -281,7 +281,7 @@ Release: [espn_womens_college_basketball_standings](https://github.com/sportsdat
 | `team_logo` | String | Team logo image URL. |
 | `stat_name` | String | Internal stat key. |
 | `stat_display_name` | String | Stat display name. |
-| `stat_short_display_name` | String |  |
+| `stat_short_display_name` | String | Short display label for the standings stat (e.g., "OPP PPG", "GB"); null for some stats. |
 | `stat_description` | String | ESPN's longer wording for the standings stat, for example Overall Record for the Team Season Record entry and Current Streak for Streak; null for stats ESPN ships without one, such as vs AP Top 25. |
 | `stat_abbreviation` | String | ESPN's abbreviation for the standings stat, such as GB, OPP PPG or VS CONF; always populated and matching stat_short_display_name for about 90 percent of rows. |
 | `stat_type` | String | Stat type code (e.g. "win", "loss"). |

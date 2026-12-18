@@ -12,6 +12,7 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse._codegen_runtime import _get
+from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.mlb.mlb_api_parsers import (
     parse_mlb_api_boxscore,
     parse_mlb_api_draft_latest,
@@ -1652,7 +1653,7 @@ def mlb_analytics_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View timestamps of most recent data corrections made to games.
+    """Deprecated, removed in 0.4.0. View timestamps of most recent data corrections made to games.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/analytics/game``
     Example URL: https://statsapi.mlb.com/api/v1/game/analytics/game
@@ -1680,7 +1681,16 @@ def mlb_analytics_games(
         Quick start::
 
             mlb_analytics_games()
+
+    Notes:
+        * Deprecated: removed in 0.4.0. statsapi.mlb.com answers HTTP 404 for /api/v1/game/analytics/game direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path).
     """
+    warn_deprecated(
+        "mlb_analytics_games",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 404 for /api/v1/game/analytics/game direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path).",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "gameModeId": game_mode_id,
@@ -1715,7 +1725,7 @@ def mlb_analytics_guids(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View timestamps of most recent data corrections made to GUIDs.
+    """Deprecated, removed in 0.4.0. View timestamps of most recent data corrections made to GUIDs.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/analytics/guids``
     Example URL: https://statsapi.mlb.com/api/v1/game/analytics/guids
@@ -1743,7 +1753,16 @@ def mlb_analytics_guids(
         Quick start::
 
             mlb_analytics_guids()
+
+    Notes:
+        * Deprecated: removed in 0.4.0. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/analytics/guids direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold.
     """
+    warn_deprecated(
+        "mlb_analytics_guids",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/analytics/guids direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "gameModeId": game_mode_id,
@@ -1780,7 +1799,7 @@ def mlb_game_guids(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View Statcast data for a specific game.
+    """Deprecated, removed in 0.4.0; use ``mlb_pbp`` instead. View Statcast data for a specific game.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/{game_pk}/guids``
     Example URL: https://statsapi.mlb.com/api/v1/game/716390/guids
@@ -1810,7 +1829,16 @@ def mlb_game_guids(
         Quick start::
 
             mlb_game_guids(game_pk=716390)
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``mlb_pbp`` instead. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/{gamePk}/guids direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The live feed carries each pitch's Statcast data.
     """
+    warn_deprecated(
+        "mlb_game_guids",
+        replacement="mlb_pbp",
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/{gamePk}/guids direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The live feed carries each pitch's Statcast data.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "gameModeId": game_mode_id,
@@ -1843,7 +1871,7 @@ def mlb_play_analytics(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View Statcast data for a specific play.
+    """Deprecated, removed in 0.4.0; use ``mlb_pbp`` instead. View Statcast data for a specific play.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/{game_pk}/{guid}/analytics``
     Example URL: https://statsapi.mlb.com/api/v1/game/716390/90groovy-2438-test-guid-placeholder0/analytics
@@ -1868,7 +1896,16 @@ def mlb_play_analytics(
         Quick start::
 
             mlb_play_analytics(game_pk=716390, guid='90groovy-2438-test-guid-placeholder0')
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``mlb_pbp`` instead. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/{gamePk}/{guid}/analytics direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The live feed carries each pitch's Statcast data.
     """
+    warn_deprecated(
+        "mlb_play_analytics",
+        replacement="mlb_pbp",
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/{gamePk}/{guid}/analytics direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The live feed carries each pitch's Statcast data.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "hydrate": hydrate,
@@ -1894,7 +1931,7 @@ def mlb_play_context_metrics_averages(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View Statcast contextMetrics data for a specific play.
+    """Deprecated, removed in 0.4.0; use ``mlb_game_context_metrics`` instead. View Statcast contextMetrics data for a specific play.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/{game_pk}/{guid}/contextMetricsAverages``
     Example URL: https://statsapi.mlb.com/api/v1/game/716390/90groovy-2438-test-guid-placeholder0/contextMetricsAverages
@@ -1918,7 +1955,16 @@ def mlb_play_context_metrics_averages(
         Quick start::
 
             mlb_play_context_metrics_averages(game_pk=716390, guid='90groovy-2438-test-guid-placeholder0')
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``mlb_game_context_metrics`` instead. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/{gamePk}/{guid}/contextMetricsAverages direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The game-level contextMetrics route still answers.
     """
+    warn_deprecated(
+        "mlb_play_context_metrics_averages",
+        replacement="mlb_game_context_metrics",
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/game/{gamePk}/{guid}/contextMetricsAverages direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The game-level contextMetrics route still answers.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "fields": fields,
@@ -1943,7 +1989,7 @@ def mlb_game_color(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View game color commentary info.
+    """Deprecated, removed in 0.4.0; use ``mlb_pbp`` instead. View game color commentary info.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/{game_pk}/feed/color``
     Example URL: https://statsapi.mlb.com/api/v1/game/716390/feed/color
@@ -1967,7 +2013,16 @@ def mlb_game_color(
         Quick start::
 
             mlb_game_color(game_pk=716390)
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``mlb_pbp`` instead. statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path). The live feed carries the game's plays.
     """
+    warn_deprecated(
+        "mlb_game_color",
+        replacement="mlb_pbp",
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path). The live feed carries the game's plays.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "timecode": timecode,
@@ -1993,7 +2048,7 @@ def mlb_game_color_diff(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View game color feed.
+    """Deprecated, removed in 0.4.0; use ``mlb_pbp`` instead. View game color feed.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/{game_pk}/feed/color/diffPatch``
     Example URL: https://statsapi.mlb.com/api/v1/game/716390/feed/color/diffPatch
@@ -2017,7 +2072,16 @@ def mlb_game_color_diff(
         Quick start::
 
             mlb_game_color_diff(game_pk=716390)
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``mlb_pbp`` instead. statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color/diffPatch direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path). The live feed's own diffPatch (/api/v1.1/game/{gamePk}/feed/live/diffPatch) still answers.
     """
+    warn_deprecated(
+        "mlb_game_color_diff",
+        replacement="mlb_pbp",
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color/diffPatch direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path). The live feed's own diffPatch (/api/v1.1/game/{gamePk}/feed/live/diffPatch) still answers.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "startTimecode": start_timecode,
@@ -2041,7 +2105,7 @@ def mlb_game_color_timestamps(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View all of the color timecodes for a game.
+    """Deprecated, removed in 0.4.0; use ``mlb_game_timestamps`` instead. View all of the color timecodes for a game.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/game/{game_pk}/feed/color/timestamps``
     Example URL: https://statsapi.mlb.com/api/v1/game/716390/feed/color/timestamps
@@ -2063,7 +2127,16 @@ def mlb_game_color_timestamps(
         Quick start::
 
             mlb_game_color_timestamps(game_pk=716390)
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``mlb_game_timestamps`` instead. statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color/timestamps direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path).
     """
+    warn_deprecated(
+        "mlb_game_color_timestamps",
+        replacement="mlb_game_timestamps",
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color/timestamps direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path).",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
@@ -2744,7 +2817,7 @@ def mlb_umpire_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Get umpires and associated game for umpireId.
+    """Deprecated, removed in 0.4.0. Get umpires and associated game for umpireId.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/jobs/umpires/games/{umpire_id}``
     Example URL: https://statsapi.mlb.com/api/v1/jobs/umpires/games/596809?season=2023
@@ -2769,7 +2842,16 @@ def mlb_umpire_games(
         Quick start::
 
             mlb_umpire_games(umpire_id=596809, season='2023')
+
+    Notes:
+        * Deprecated: removed in 0.4.0. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. A game's umpires come from the schedule with hydrate=officials.
     """
+    warn_deprecated(
+        "mlb_umpire_games",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. A game's umpires come from the schedule with hydrate=officials.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "season": season,
@@ -3083,7 +3165,7 @@ def mlb_stats_metrics(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """View Statcast stats.
+    """Deprecated, removed in 0.4.0. View Statcast stats.
 
     Endpoint: ``GET https://statsapi.mlb.com/api/v1/stats/metrics``
     Example URL: https://statsapi.mlb.com/api/v1/stats/metrics
@@ -3119,7 +3201,16 @@ def mlb_stats_metrics(
         Quick start::
 
             mlb_stats_metrics()
+
+    Notes:
+        * Deprecated: removed in 0.4.0. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/stats/metrics direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. Statcast leaderboards come from the Baseball Savant wrappers.
     """
+    warn_deprecated(
+        "mlb_stats_metrics",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/stats/metrics direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. Statcast leaderboards come from the Baseball Savant wrappers.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "stats": stats,

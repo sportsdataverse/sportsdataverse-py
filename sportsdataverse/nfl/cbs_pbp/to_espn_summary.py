@@ -105,8 +105,7 @@ CBS_TEAMS: Dict[str, Tuple[str, str, str, str]] = {
 
 #: CBS club codes inside the play text that ESPN spells differently. ESPN's NFL text carries
 #: the legacy GSIS codes (``CLV``, ``ARZ``) which ``nfl_pbp._NFL_TEXT_TEAM_ALIASES`` already
-#: folds; these two it does not, and ``JAC`` does not prefix-match ``JAX`` either, so a
-#: Jacksonville game lost ``penalty_spot_side``, ``recovery_team`` and every timeout charge.
+#: folds (``JAC`` and ``WAS`` too; they stay here so the text itself reads as ESPN's does).
 #: "LARC" is the Chargers' GSIS code in 2020-22 (52 / 90 / 32 CBS foul clauses), which the 2-3 letter foul rules miss.
 _TEXT_ABBR_FIXES = {"JAC": "JAX", "WAS": "WSH", "LARC": "LAC"}
 #: A GSIS name: "S.Williams", "E.McNeil-Warren", "Tr. Smith" (2018-19), a particle surname ("A.St. Brown",

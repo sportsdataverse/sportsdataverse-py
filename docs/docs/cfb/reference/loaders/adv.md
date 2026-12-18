@@ -1,11 +1,11 @@
 ---
-title: "CFB dataset loaders — Advanced stats"
-sidebar_label: "Advanced stats"
+title: "CFB dataset loaders — Advanced stats: team–position"
+sidebar_label: "Advanced stats: team–position"
 sidebar_position: 1
-description: "CFB dataset loaders — Advanced stats — function reference in sdv-py, the SportsDataverse Python package."
+description: "CFB dataset loaders — Advanced stats: team–position — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Advanced stats
+# CFB dataset loaders — Advanced stats: team–position
 
 ## load_cfb_adv_team
 
@@ -19,8 +19,8 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `rushing_highlight_yards_per_opp` | Float64 | Highlight yards per rushing opportunity. |
 | `total_pen_yards` | Int64 | Total penalty yards assessed. |
 | `EPA_penalty` | Float64 | Total EPA attributed to penalties. |
-| `penalty_first_downs_created` | Int64 | Number of first downs the team gained via opponent penalty. |
-| `penalty_first_downs_created_rate` | Float64 | Share of the team's first downs that came via opponent penalty. |
+| `penalty_first_downs_created` | Int64 | Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`; see `penalty_first_downs`. |
+| `penalty_first_downs_created_rate` | Float64 | Share of the flagged plays with the team in possession, special teams included, on which an accepted penalty awarded a first down. |
 | `penalties` | Int64 | Number of penalties assessed against the team. |
 | `penalty_yards` | Int64 | Net penalty yardage assessed against the team; can be negative when enforcement moved the team forward on balance. |
 | `special_teams_plays` | Int64 | Number of special-teams plays. |
@@ -36,8 +36,8 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `rush_yards` | Float64 | Yards the team gained on designed rushes (sacks and kneel-downs excluded). |
 | `yards_per_rush` | Float64 | Yards gained per rushing attempt. |
 | `rushing_power_rate` | Float64 | Share of carries that were power rushing attempts. |
-| `rushing_first_downs_created` | Int64 | Number of first downs created on rush plays. |
-| `rushing_first_downs_created_rate` | Float64 | Share of rush plays that created a first down. |
+| `rushing_first_downs_created` | Int64 | Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards. |
+| `rushing_first_downs_created_rate` | Float64 | Share of rush plays counted in `rushing_first_downs_created`. |
 | `EPA_rushing_overall` | Float64 | Total EPA on rush plays. |
 | `EPA_rushing_per_play` | Float64 | EPA per rush play. |
 | `EPA_explosive_rushing` | Int64 | Count of explosive rush plays. A play count, not an EPA total. |
@@ -47,8 +47,8 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
 | `yards_per_pass` | Float64 | Team game yards per pass. |
-| `passing_first_downs_created` | Int64 | Number of first downs created on pass plays. |
-| `passing_first_downs_created_rate` | Float64 | Share of pass plays that created a first down. |
+| `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
+| `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
 | `EPA_passing_per_play` | Float64 | EPA per pass play. |
 | `EPA_explosive_passing` | Int64 | Count of explosive pass plays. A play count, not an EPA total. |
@@ -71,8 +71,8 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `total_yards` | Int64 | Total yards the team gained across all plays. |
 | `EPA_overall_total` | Float64 | Total EPA across all phases, which is why it differs from the offense-only EPA_overall_off. |
 | `rushes_rate` | Float64 | Share of the team's plays from scrimmage that were rush plays. |
-| `first_downs_created` | Int64 | Number of first downs the team created. |
-| `first_downs_created_rate` | Float64 | Share of the team's plays that created a first down. |
+| `first_downs_created` | Int64 | Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap. |
+| `first_downs_created_rate` | Float64 | Share of the team's scrimmage plays counted in `first_downs_created`. |
 | `EPA_rushing_power` | Float64 | Total EPA on power rushing situations, as classified by ESPN's advanced box score. |
 | `EPA_rushing_power_per_play` | Float64 | EPA per play on power rushing situations. |
 | `rushing_power_success` | Int64 | Count of power rushing attempts that gained the yardage needed. An integer count, not a rate -- the rate is published separately as rushing_power_success_rate. |
@@ -91,6 +91,10 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `line_yards_per_carry` | Float64 | Line yards per rushing attempt. |
 | `second_level_yards` | Float64 | Second-level yards -- rushing yardage earned just beyond the line of scrimmage. |
 | `open_field_yards` | Float64 | Open-field yards -- rushing yardage earned well downfield, past the second level. |
+| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood. |
+| `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
+| `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
+| `penalty_first_downs` | Int64 | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
 | `week` | Int64 | Game week of the season. |
@@ -164,7 +168,7 @@ Release: [espn_cfb_adv_rushing](https://github.com/sportsdataverse/sportsdataver
 | `YPC` | Float64 | Yards per carry, `Yds` over `Car`. |
 | `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
 | `EPA_per_Play` | Float64 | EPA per play on the carrier's designed rushes (sacks and kneel-downs excluded). |
-| `WPA` | Float64 |  |
+| `WPA` | Float64 | Total win probability added on this ball carrier's rushes in the game, as a change in win probability (fraction, not percent). Positive values mean the rushes raised the team's chance of winning. |
 | `SR` | Float64 | Success rate on the carrier's designed rushes (sacks and kneel-downs excluded). |
 | `Fum` | Int64 | Count of the carrier's rush attempts whose play text mentions a fumble; it is a play-level flag, not a fumble charged to this player. |
 | `Fum_Lost` | Int64 | Count of the carrier's rush attempts on which a fumble was lost to the opponent. |
@@ -389,7 +393,7 @@ Release: [espn_cfb_adv_specialists](https://github.com/sportsdataverse/sportsdat
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
 | `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `player_name` | String |  |
+| `player_name` | String | Name of the special-teams player (kicker, punter, or kick/punt returner) that the row's per-game totals belong to. |
 | `field_goals` | Int64 | Field-goal attempts credited to this kicker, counted on field-goal attempts only (never kickoffs or PATs), under the kicking team. |
 | `field_goals_yards` | Int64 | Sum of the kicker's field-goal attempt distances parsed out of the play text; it stays at zero when no distance could be parsed from the narrative. |
 | `punts` | Int64 | Punts attempted. |
@@ -432,7 +436,7 @@ Release: [espn_cfb_adv_turnover](https://github.com/sportsdataverse/sportsdatave
 | `expected_turnover_margin` | Float64 | The opponent's expected_turnovers minus this team's, so positive means the team was expected to win the turnover battle. |
 | `turnover_margin` | Int64 | The opponent's turnovers minus this team's turnovers, positive when the team gained more possessions than it gave away. |
 | `turnover_luck` | Float64 | Points of scoring luck attributed to turnovers, five points per turnover times the gap between turnover_margin and expected_turnover_margin. |
-| `takeaways` | Int64 |  |
+| `takeaways` | Int64 | Turnovers this team gained from the opponent in the game, i.e. the opponent's turnovers seen from this side (e.g., 2). |
 | `st_turnovers_gained` | Int64 | Special-teams turnovers this team recovered, taken as the opponent's st_turnovers_lost. |
 | `fumble_recoveries_gained` | Int64 | Opponent fumbles this team recovered, taken as the opponent's fumbles_lost. |
 | `game_id` | Int64 | ESPN game identifier. |
@@ -459,17 +463,17 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `team` | String | Team name. |
 | `opponent_id` | Int64 | ESPN team id of the opponent. |
 | `opponent` | String | Opponent team name. |
-| `is_home` | Boolean |  |
+| `is_home` | Boolean | Whether this team was the home team in the game; true for the home side, false for the away side. |
 | `neutral_site` | Boolean | TRUE/FALSE flag for if the game took place at a neutral site. |
-| `points_for` | Int64 |  |
-| `points_against` | Int64 |  |
+| `points_for` | Int64 | Final points scored by this team in the game. |
+| `points_against` | Int64 | Final points scored by this team's opponent in the game. |
 | `margin` | Int64 | Final scoring margin from this team's perspective, exactly points_for minus points_against. |
-| `win` | Boolean |  |
+| `win` | Boolean | Whether this team won the game, i.e. finished with more points than its opponent. |
 | `rushing_highlight_yards_per_opp` | Float64 | Highlight yards per rushing opportunity. |
 | `total_pen_yards` | Int64 | Total penalty yards assessed. |
 | `EPA_penalty` | Float64 | Total EPA attributed to penalties. |
-| `penalty_first_downs_created` | Int64 | Number of first downs the team gained via opponent penalty. |
-| `penalty_first_downs_created_rate` | Float64 | Share of the team's first downs that came via opponent penalty. |
+| `penalty_first_downs_created` | Int64 | Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`; see `penalty_first_downs`. |
+| `penalty_first_downs_created_rate` | Float64 | Share of the flagged plays with the team in possession, special teams included, on which an accepted penalty awarded a first down. |
 | `penalties` | Int64 | Number of penalties assessed against the team. |
 | `penalty_yards` | Int64 | Net penalty yardage assessed against the team; can be negative when enforcement moved the team forward on balance. |
 | `special_teams_plays` | Int64 | Number of special-teams plays. |
@@ -485,8 +489,8 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `rush_yards` | Float64 | Yards the team gained on designed rushes (sacks and kneel-downs excluded). |
 | `yards_per_rush` | Float64 | Yards gained per rushing attempt. |
 | `rushing_power_rate` | Float64 | Share of carries that were power rushing attempts. |
-| `rushing_first_downs_created` | Int64 | Number of first downs created on rush plays. |
-| `rushing_first_downs_created_rate` | Float64 | Share of rush plays that created a first down. |
+| `rushing_first_downs_created` | Int64 | Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards. |
+| `rushing_first_downs_created_rate` | Float64 | Share of rush plays counted in `rushing_first_downs_created`. |
 | `EPA_rushing_overall` | Float64 | Total EPA on rush plays. |
 | `EPA_rushing_per_play` | Float64 | EPA per rush play. |
 | `EPA_explosive_rushing` | Int64 | Count of explosive rush plays. A play count, not an EPA total. |
@@ -496,8 +500,8 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
 | `yards_per_pass` | Float64 | Team game yards per pass. |
-| `passing_first_downs_created` | Int64 | Number of first downs created on pass plays. |
-| `passing_first_downs_created_rate` | Float64 | Share of pass plays that created a first down. |
+| `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
+| `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
 | `EPA_passing_per_play` | Float64 | EPA per pass play. |
 | `EPA_explosive_passing` | Int64 | Count of explosive pass plays. A play count, not an EPA total. |
@@ -520,8 +524,8 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `total_yards` | Int64 | Total yards the team gained across all plays. |
 | `EPA_overall_total` | Float64 | Total EPA across all phases, which is why it differs from the offense-only EPA_overall_off. |
 | `rushes_rate` | Float64 | Share of the team's plays from scrimmage that were rush plays. |
-| `first_downs_created` | Int64 | Number of first downs the team created. |
-| `first_downs_created_rate` | Float64 | Share of the team's plays that created a first down. |
+| `first_downs_created` | Int64 | Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap. |
+| `first_downs_created_rate` | Float64 | Share of the team's scrimmage plays counted in `first_downs_created`. |
 | `EPA_rushing_power` | Float64 | Total EPA on power rushing situations, as classified by ESPN's advanced box score. |
 | `EPA_rushing_power_per_play` | Float64 | EPA per play on power rushing situations. |
 | `rushing_power_success` | Int64 | Count of power rushing attempts that gained the yardage needed. An integer count, not a rate -- the rate is published separately as rushing_power_success_rate. |
@@ -540,7 +544,145 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `line_yards_per_carry` | Float64 | Line yards per rushing attempt. |
 | `second_level_yards` | Float64 | Second-level yards -- rushing yardage earned just beyond the line of scrimmage. |
 | `open_field_yards` | Float64 | Open-field yards -- rushing yardage earned well downfield, past the second level. |
+| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood. |
+| `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
+| `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
+| `penalty_first_downs` | Int64 | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
 
 ```python
 load_cfb_adv_team_gamelog(seasons=2024)
+```
+
+## load_cfb_adv_drive_scripting
+
+Release: [espn_cfb_adv_drive_scripting](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_drive_scripting) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_drive_scripting/adv_drive_scripting_{season}.parquet`
+
+:::caution[Coverage]
+One row per (offense, script) per game: the drive_scripting section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_drive_scripting sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); every 2026 team-game has both rows, its scripted row covering four drives. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+:::
+
+### Returns {#load_cfb_adv_drive_scripting-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `pos_team_id` | Int64 | ESPN team id (Int64) of the offense (possession team) on the drives. |
+| `pos_team` | String | Display name of the offense (possession team), joined on pos_team_id from the season's schedule (home/away display_name), e.g. "Georgia Bulldogs". |
+| `script` | String | "scripted" for the offense's first two drives of each half (in order of their first play), "non_scripted" for every later drive; only drives with a standing scrimmage play count. |
+| `drives` | Int64 | Drives of this script type in this game (distinct drive.id values with at least one standing scrimmage play). |
+| `plays` | Int64 | Standing scrimmage plays on those drives. |
+| `epa` | Float64 | Play EPA summed over the standing scrimmage plays on those drives. |
+| `successes` | Int64 | Standing scrimmage plays on those drives flagged EPA_success. |
+| `yards` | Float64 | statYardage summed over the standing scrimmage plays on those drives. |
+| `points` | Float64 | Drive points summed over those drives: 7 for a drive whose drive.result is TD, 3 for FG, else 0 (the try after a touchdown is not counted). |
+| `touchdowns` | Int64 | Drives on which the offense scored a touchdown on a standing scrimmage play. |
+| `scoring_opps` | Int64 | Drives with a standing scrimmage play snapped 40 or fewer yards from the end zone (scoring_opp). |
+| `epa_per_play` | Float64 | epa / plays for this game and script type. |
+| `success_rate` | Float64 | successes / plays for this game and script type. |
+| `yards_per_play` | Float64 | yards / plays for this game and script type. |
+| `points_per_drive` | Float64 | points / drives for this game and script type. |
+| `touchdown_rate` | Float64 | touchdowns / drives: the share of the drives that scored a touchdown. |
+| `scoring_opp_rate` | Float64 | scoring_opps / drives: the share of the drives that reached 40 or fewer yards from the end zone. |
+| `game_id` | Int64 | ESPN game id of the game the row covers (Int64), stamped on every row by the producer. |
+| `season` | Int64 | Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload. |
+| `week` | Int64 | ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column. |
+
+```python
+load_cfb_adv_drive_scripting(seasons=2026)
+```
+
+## load_cfb_adv_player_usage
+
+Release: [espn_cfb_adv_player_usage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_player_usage) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_player_usage/adv_player_usage_{season}.parquet`
+
+:::caution[Coverage]
+One row per (offense, rusher or receiver) per game: the player_usage section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_players sums the same rows per season. The box's team id is split into pos_team_id (ESPN team id) and pos_team (the schedule's display name); shares and rates use that game's counts, and a player named without an id is keyed on his name. Published 2004-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+:::
+
+### Returns {#load_cfb_adv_player_usage-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `pos_team_id` | Int64 | ESPN team id (Int64) of the offense (possession team) on the plays counted. |
+| `pos_team` | String | Display name of the offense (possession team), joined on pos_team_id from the season's schedule (home/away display_name), e.g. "Georgia Bulldogs". |
+| `rushes` | Int64 | Rushes by the player in this game, on standing scrimmage plays (scrimmage_play true, not nullified by a penalty). |
+| `targets` | Int64 | Pass targets on which the player was the named receiver in this game, complete or not, on standing scrimmage plays. |
+| `receptions` | Int64 | Targets the player caught (completions) in this game. |
+| `touches` | Int64 | Rushes plus receptions in this game. |
+| `opportunities` | Int64 | Rushes plus targets in this game -- the denominator of the per-opportunity rates (at least 1 on every row). |
+| `rush_yards` | Float64 | Yards on the player's rushes in this game (yds_rushed, falling back to the play's statYardage); can be negative. |
+| `receiving_yards` | Float64 | Yards on the player's receptions in this game (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
+| `first_downs` | Int64 | The player's rushes and targets in this game that created a first down (first_down_created); a touchdown is one only past the line to gain. |
+| `touchdowns` | Int64 | The player's rushes and targets in this game that scored an offensive touchdown (a defensive return score is excluded). |
+| `fd_or_td` | Int64 | The player's rushes and targets in this game that produced a first down or an offensive touchdown, each play counted once. |
+| `explosive_plays` | Int64 | The player's rushes and targets in this game flagged EPA_explosive on the play-by-play. |
+| `successful_plays` | Int64 | The player's rushes and targets in this game flagged EPA_success on the play-by-play. |
+| `epa` | Float64 | Play EPA summed over the player's rushes and targets in this game (a play with no EPA adds 0). |
+| `rush_epa` | Float64 | Play EPA summed over the player's rushes in this game -- the rush part of epa. |
+| `target_epa` | Float64 | Play EPA summed over the player's targets in this game, incompletions included -- the target part of epa. |
+| `rz_rushes` | Int64 | The player's rushes in this game snapped in the red zone (rz_play: 20 or fewer yards to the end zone). |
+| `rz_targets` | Int64 | The player's targets in this game snapped in the red zone. |
+| `rz_touches` | Int64 | The player's touches (rushes plus receptions) in this game snapped in the red zone. |
+| `rz_touchdowns` | Int64 | The player's red-zone rushes and targets in this game that scored an offensive touchdown. |
+| `so_rushes` | Int64 | The player's rushes in this game snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone). |
+| `so_targets` | Int64 | The player's targets in this game snapped in scoring-opportunity territory. |
+| `so_touches` | Int64 | The player's touches (rushes plus receptions) in this game snapped in scoring-opportunity territory. |
+| `so_touchdowns` | Int64 | The player's scoring-opportunity rushes and targets in this game that scored an offensive touchdown. |
+| `third_down_opportunities` | Int64 | The player's rushes and targets in this game that came on third down. |
+| `third_down_conversions` | Int64 | Of those third-down plays, the ones that converted (a first down or an offensive touchdown). |
+| `third_down_expected` | Float64 | Expected conversions on those third-down plays: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. The curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far. |
+| `fd_td_rate` | Float64 | fd_or_td / opportunities for this game: the share of opportunities that produced a first down or an offensive touchdown. |
+| `explosive_rate` | Float64 | explosive_plays / opportunities for this game. |
+| `success_rate` | Float64 | successful_plays / opportunities for this game. |
+| `epa_per_opportunity` | Float64 | epa / opportunities for this game. |
+| `epa_per_rush` | Float64 | rush_epa / rushes for this game; null when there was no rush. |
+| `epa_per_target` | Float64 | target_epa / targets for this game; null when there was no target. |
+| `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches for this game; null when there was no red-zone touch. |
+| `so_touchdown_rate` | Float64 | so_touchdowns / so_touches for this game; null when there was no scoring-opportunity touch. |
+| `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities for this game; null when there was no third-down play. |
+| `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected for this game; null when there was no third-down play. |
+| `team_targets` | Int64 | The offense's targets in this game on every standing scrimmage play, whether or not a receiver was named -- the denominator of target_share. |
+| `team_first_downs` | Int64 | The offense's first downs created on standing scrimmage plays in this game -- the denominator of first_down_share. |
+| `team_touches` | Int64 | The offense's rushes plus completions in this game -- the denominator of touch_share. |
+| `target_share` | Float64 | targets / team_targets: the player's share of the offense's targets in this game. |
+| `first_down_share` | Float64 | first_downs / team_first_downs: the player's share of the offense's first downs in this game. |
+| `touch_share` | Float64 | touches / team_touches: the player's share of the offense's touches in this game. |
+| `player_id` | Int64 | ESPN athlete id of the rusher or receiver (Int64); null when the play-by-play named him without an id (138 of 21,428 rows in 2026, several of them team names such as "TCU"). One 2026 row carries id -5866 named "TEAM". |
+| `player_name` | String | Rusher or receiver name as carried on the plays (rusher_player_name / receiver_player_name), the first non-null spelling in the game; can be abbreviated ("C.Kouemi") or a team name. Null on one 2026 row. |
+| `position_group` | String | Position group, one of QB, RB, WR, TE, OL, DL, LB, DB or ST (sportsdataverse.football.positions.position_group), from the ESPN position id on the play participants or, failing that, the game roster; null when neither lists the player (296 of 21,428 rows in 2026). |
+| `game_id` | Int64 | ESPN game id of the game the row covers (Int64), stamped on every row by the producer. |
+| `season` | Int64 | Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload. |
+| `week` | Int64 | ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column. |
+
+```python
+load_cfb_adv_player_usage(seasons=2026)
+```
+
+## load_cfb_adv_position_group_tackles
+
+Release: [espn_cfb_adv_position_group_tackles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_position_group_tackles) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_adv_position_group_tackles/adv_position_group_tackles_{season}.parquet`
+
+:::caution[Coverage]
+One row per (tackler's team, position group) per game: the position_group_tackles section, built per game by cfbfastR-cfb-data from each game's processed plays, play participants and game roster with sportsdataverse.football.usage_box.create_usage_box; load_cfb_usage_position_group_tackles sums the same rows per season. The box's team id is split into def_pos_team_id (ESPN team id) and def_pos_team (the schedule's display name); tackle credits come from the play participants' tackler / assist lists. Published 2014-2026 (season = START year); a season with no asset is skipped, and the 2026 asset holds weeks 1-15.
+:::
+
+### Returns {#load_cfb_adv_position_group_tackles-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `def_pos_team_id` | Int64 | ESPN team id (Int64) of the tackler's own team: the team the game roster lists him under (so a punt-coverage tackle or a tackle after a turnover stays with his side), else the play's defense. |
+| `def_pos_team` | String | Display name of that team, joined on def_pos_team_id from the season's schedule (home/away display_name), e.g. "Georgia Bulldogs". |
+| `position_group` | String | Position group of the tacklers, one of QB, RB, WR, TE, OL, DL, LB, DB or ST (sportsdataverse.football.positions.position_group), from the play participants' position ids or, failing that, the game roster. Tacklers with no known group are left out of every row and of the team totals. |
+| `tackles` | Int64 | Tackles credited to the group's players as the tackler (tackler_player_ids on the play participants) in this game, on every play: special teams, penalty-nullified and post-turnover plays included. |
+| `assists` | Int64 | Tackles the group's players assisted on (assisted_by_player_ids) in this game, on every play. |
+| `scrimmage_tackle_points` | Float64 | The group's tackle points (1 per tackle, 0.5 per assist) on the defense's own standing scrimmage snaps in this game: no kickoff, punt or field-goal play, no play a penalty wiped out, and no credit earned while on the play's offense (e.g. after a turnover). |
+| `tackle_points` | Float64 | tackles + 0.5 * assists over every credit in this game. |
+| `team_tackle_points` | Float64 | tackle_points summed over the tacklers with a known position group of def_pos_team in this game, special-teams and post-turnover credits included. |
+| `team_scrimmage_tackle_points` | Float64 | scrimmage_tackle_points summed over the tacklers with a known position group of def_pos_team in this game -- the denominator of tackle_share. |
+| `tackle_share` | Float64 | scrimmage_tackle_points / team_scrimmage_tackle_points: the group's share of the team's scrimmage tackle points in this game (shares sum to 1 per team and game); null when the team has none. |
+| `game_id` | Int64 | ESPN game id of the game the row covers (Int64), stamped on every row by the producer. |
+| `season` | Int64 | Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload. |
+| `week` | Int64 | ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column. |
+
+```python
+load_cfb_adv_position_group_tackles(seasons=2026)
 ```

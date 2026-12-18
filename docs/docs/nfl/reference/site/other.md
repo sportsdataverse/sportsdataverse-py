@@ -493,7 +493,7 @@ espn_nfl_summary()
 
 ## espn_nfl_calendar_site
 
-Calendar.
+Deprecated, removed in 0.4.0; use `espn_nfl_league_calendar` instead. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/calendar`
 
@@ -506,7 +506,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -523,6 +523,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_nfl_calendar_site()
 ```
+
+### See Also {#espn_nfl_calendar_site-see-also}
+
+- [`espn_nfl_league_calendar`](../core/league.md#espn_nfl_league_calendar) — its replacement; this wrapper is deprecated.
 
 ## espn_nfl_news
 
@@ -719,9 +723,28 @@ Statistics league.
 
 ### Returns {#espn_nfl_statistics_league-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb, 2026-10-07); its rows sit under keys it does not read (top level: league, season, status, timestamp).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the leaderboard (payload season.year; the NBA 2026-27 season is 2027). |
+| `season_type` | Int64 | Season type of the leaderboard (payload season.type; 2 regular season, 3 postseason, 4 off season; soccer gives its competition-season id instead, e.g., 14308 for the 2026-27 Premier League). |
+| `split_name` | String | Name of the stats split the leaderboard covers (e.g., "TOTAL", "Season"); null for soccer, which sends no split. |
+| `category_name` | String | ESPN stat key of the leaderboard (e.g., "passingYards", "goals"). |
+| `category_display_name` | String | Full name of the leaderboard (e.g., "Passing Yards"). |
+| `category_short_display_name` | String | Short name of the leaderboard (e.g., "PYDS"). |
+| `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "YDS"). |
+| `sort_order` | Int64 | Place of the leader in the category's list, from 1 (up to 50 a category); a position, not a rank, so tied values still count up. |
+| `athlete_id` | Int64 | ESPN athlete id of the leader. |
+| `athlete_display_name` | String | Full name of the leader (e.g., "Lamar Jackson"). |
+| `athlete_short_name` | String | Short name of the leader (e.g., "L. Jackson"). |
+| `athlete_jersey` | String | Jersey number of the leader as text; null where ESPN gives none. |
+| `team_id` | Int64 | ESPN team id of the leader's team; null where ESPN lists no team on the leader or the athlete (WNBA free agents in the off season). |
+| `team_abbreviation` | String | Abbreviation of the leader's team (e.g., "BAL"). |
+| `team_display_name` | String | Full name of the leader's team (e.g., "Baltimore Ravens"). |
+| `value` | Float64 | The leader's value of the category's stat. |
+| `display_value` | String | The value as ESPN displays it (e.g., "509"; MLB batting lines read like "2-2, HR, 3 RBI, R"). |
+| `short_display_value` | String | Short form of the soccer summary (e.g., "M: 15, G: 13: A: 0"); soccer only, null elsewhere. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -745,16 +768,42 @@ Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/draft`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/football/nfl/draft](https://site.api.espn.com/apis/site/v2/sports/football/nfl/draft)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/football/nfl/draft?season=2024](https://site.api.espn.com/apis/site/v2/sports/football/nfl/draft?season=2024)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
 ### Returns {#espn_nfl_draft-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, nfl, nhl, wnba, 2026-10-07); its rows sit under keys it does not read (top level: breakingNews, broadcasts, displayName, picks, positions, rounds, shortDisplayName, status).
+| col_name | type | description |
+|---|---|---|
+| `year` | Int64 | Year of the draft (e.g., 2024). |
+| `round` | Int64 | Round of the pick. |
+| `pick` | Int64 | Pick number within the round. |
+| `overall` | Int64 | Overall pick number across every round. |
+| `team_id` | Int64 | ESPN team id of the team holding the pick. |
+| `team_abbreviation` | String | Abbreviation of the team holding the pick (e.g., "ATL"), looked up from the payload's teams list. |
+| `team_display_name` | String | Full name of the team holding the pick (e.g., "Atlanta Hawks"). |
+| `traded` | Boolean | Whether the pick changed hands before it was made. |
+| `trade_note` | String | ESPN's note on a traded pick (e.g., "From CAR"); null when the pick was not traded. |
+| `pick_status` | String | State of the pick (e.g., "SELECTION_MADE", "ON_THE_CLOCK"). |
+| `athlete_id` | Int64 | ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other ESPN route takes; null before the pick is made, and on every NHL pick (ESPN lists NHL picks without the athlete). |
+| `prospect_id` | Int64 | ESPN's id for the draft-prospect record, which differs from athlete_id. |
+| `athlete_display_name` | String | Full name of the drafted player. |
+| `position_id` | Int64 | ESPN position id of the drafted player. |
+| `position_abbreviation` | String | Abbreviation of the drafted player's position (e.g., "PG", "QB"), looked up from the payload's positions list. |
+| `athlete_height` | String | Height of the drafted player as ESPN displays it (e.g., 6'9"). |
+| `athlete_weight` | String | Weight of the drafted player as ESPN displays it (e.g., "195 lbs"); null where ESPN gives none. |
+| `prior_team_abbreviation` | String | Abbreviation of the player's team before the draft (a college, club or country, e.g., "USC"). |
+| `prior_team_location` | String | Location name of the player's pre-draft team (e.g., "Iowa"). |
+| `prior_team_name` | String | Name of the player's pre-draft team (e.g., "Hawkeyes"). |
+| `league_affiliation` | String | League or country the player came from when not a US college (e.g., "France", "G League Ignite"). |
+| `position_rank` | Int64 | ESPN's pre-draft rank of the player among prospects at the position. |
+| `overall_rank` | Int64 | ESPN's pre-draft overall rank of the player among prospects. |
+| `grade` | Int64 | ESPN's pre-draft scouting grade of the player (NFL; rare elsewhere). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -769,12 +818,12 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_nfl_draft-example}
 
 ```python
-espn_nfl_draft()
+espn_nfl_draft(season=2024)
 ```
 
 ## espn_nfl_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0; use `espn_nfl_player_core` instead. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/{athlete_id}`
 
@@ -788,7 +837,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -806,39 +855,9 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 espn_nfl_player_info(athlete_id='4239')
 ```
 
-## espn_nfl_player_bio
+### See Also {#espn_nfl_player_info-see-also}
 
-Athlete bio.
-
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_nfl_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_nfl_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_nfl_player_bio-example}
-
-```python
-espn_nfl_player_bio(athlete_id='4239')
-```
+- [`espn_nfl_player_core`](../core/player.md#espn_nfl_player_core) — its replacement; this wrapper is deprecated.
 
 ## espn_nfl_player_news
 

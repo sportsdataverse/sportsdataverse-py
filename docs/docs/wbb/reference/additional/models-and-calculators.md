@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity"
 sidebar_label: "Models and calculators: AssistEvent–build_productivity"
-sidebar_position: 9
+sidebar_position: 10
 description: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity
@@ -116,7 +116,7 @@ Field-goal counting stats (`LineupEventStats.FieldGoalStats`).
 
 ### LeagueConstants {#LeagueConstants}
 
-`LeagueConstants(hfa: 'float', margin_sd: 'float', em_scale: 'float', avg_tempo: 'float', avg_efficiency: 'float', quad_thresholds: 'dict[str, dict[str, int]]', bubble_adj_em: 'float', in_game_wp_artifact: 'str') -> None`
+`LeagueConstants(hfa: 'float', margin_sd: 'float', em_scale: 'float', avg_tempo: 'float', game_length: 'float', avg_efficiency: 'float', quad_thresholds: 'dict[str, dict[str, int]]', bubble_adj_em: 'float', in_game_wp_artifact: 'str') -> None`
 
 Per-league fitted constants for the prediction & tournament stack.
 
@@ -131,7 +131,8 @@ number lives here so a WBB caller is a by-reference shim plus this table
 | `hfa` | `float` |  | Home-court advantage in points (fitted on the 2024 backtest). |
 | `margin_sd` | `float` |  | Std. dev. of the game-margin residual (fitted on the 2024 backtest; the Brier-minimizing sigma agrees to within 0.04). |
 | `em_scale` | `float` |  | Slope applied to the AdjEM difference when predicting a game margin. AdjEM is per-100-possessions, so a game margin scales by ~tempo/100 (~0.67); the fitted value is lower still because the as-of AdjEM estimate is noisy and the optimal predictive slope is attenuated (regression dilution). Fitted jointly with `hfa`. |
-| `avg_tempo` | `float` |  | League baseline possessions per game (adjusted-tempo anchor). |
+| `avg_tempo` | `float` |  | Mean possessions per 40 minutes of the 2024 season. The predictions use the season's own average (`~sportsdataverse._common.ratings.season_pace`); this stands in when no league's worth of ratings is given. |
+| `game_length` | `float` |  | Mean minutes played over 40, overtime included (2015-2024): what takes expected possessions per 40 minutes to a real game's total. |
 | `avg_efficiency` | `float` |  | League baseline points per 100 possessions. |
 | `quad_thresholds` | `dict[str, dict[str, int]]` |  | NET-style quadrant opponent-rank upper bounds, keyed by venue (`home` / `neutral` / `away`) then `q1` / `q2` / `q3` (Quad 4 is any opponent ranked worse than `q3`). |
 | `bubble_adj_em` | `float` |  | AdjEM of a bubble-quality team on THIS engine's scale (mean of engine ranks 40-50 on the fit season) -- the WAB baseline. |
@@ -829,20 +830,20 @@ print(o_diags["oRtg"], o_diags["adjORtgPlus"])
 
 `adjust_tempo(game_eff: 'pl.DataFrame', *, league: 'str' = 'mens', max_iter: 'int' = 100, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
 
-Opponent-adjusted tempo (possessions/40) per team-season.
+Opponent-adjusted tempo (possessions per 40 minutes, overtime scaled out) per team-season.
 
-Same fixed point as `adjust_efficiency`, applied to game possessions
-under the additive model `poss = tempo_i + tempo_j - avg`: a team's tempo
-is recovered by removing its opponents' current adjusted tempo. `avg` is
-the league baseline tempo from
-`~sportsdataverse.mbb.mbb_prediction_constants.get_constants`.
+Each game's possessions are scaled to 40 minutes (`poss * 40 / (40 + 5 * ot_periods)`), then go
+through the same fixed point as `adjust_efficiency` under the additive model
+`poss = tempo_i + tempo_j - avg`: a team's tempo is recovered by removing its opponents' current
+adjusted tempo. `avg` is the season's own mean over the games given, so the games-weighted mean of the
+result is that mean.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_eff` | `DataFrame` |  | Output of `raw_game_efficiency`. |
-| `league` | `str` | `'mens'` | `"mens"` / `"womens"` -- selects the tempo baseline. |
+| `game_eff` | `DataFrame` |  | Output of `raw_game_efficiency`. Without `ot_periods` every game counts as 40 minutes. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"`. Both play 40 minutes, so it changes nothing today. |
 | `max_iter` | `int` | `100` | Maximum fixed-point iterations. |
 | `tol` | `float` | `0.0001` | Convergence tolerance on the largest tempo change. |
 
@@ -854,7 +855,7 @@ One row per (season, team_id): `season, team_id, adj_tempo`. Empty input returns
 |---|---|---|
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `team_id` | String | Unique team identifier. |
-| `adj_tempo` | Float64 |  |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean. |
 
 **Example**
 

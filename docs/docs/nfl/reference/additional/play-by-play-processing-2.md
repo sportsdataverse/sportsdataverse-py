@@ -354,7 +354,7 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
 | `punt_team` | Int64 | Team id punting the ball (the kicking team). |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
-| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
+| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction (NFL; college signs it by the fouling side). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
@@ -398,7 +398,7 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
 | `first_down_penalty` | Boolean | Binary indicator for if a penalty converted the first down. |
-| `first_down_earned` | Boolean | Whether the play earned a first down by means other than yardage (e.g. by penalty). |
+| `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
 | `new_series` | Boolean | True on the first play of a series of downs -- a half's first row, a new drive, or the play after a first down earned by yards or penalty (cfbfastR's rule). |
 | `firstD_by_kickoff` | Boolean | Series-start flag (cfbfastR's rule) set on every kickoff; not an earned first down. |
 | `firstD_by_poss` | Boolean | Series-start flag (cfbfastR's rule), True on a possession's first play -- after a kickoff, punt, turnover, turnover on downs or scoring play, or a drive's first play that is not a kickoff; not an earned first down. |
@@ -436,7 +436,7 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `EPA_non_explosive` | Float64 | EPA credited to the play on non-explosive plays. |
 | `EPA_explosive_pass` | Boolean | True when the pass play was explosive. |
 | `EPA_explosive_rush` | Boolean | True when the rush play was explosive. |
-| `first_down_created` | Boolean | True when the play produced a first down for the offense. |
+| `first_down_created` | Boolean | True when the play gave the offense a first down, by yards or by penalty, as ESPN's box counts them: a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not. |
 | `EPA_success` | Boolean | True when the play was successful by EPA. |
 | `EPA_success_early_down` | Boolean | True when the play on an early down was successful by EPA. |
 | `EPA_success_early_down_pass` | Boolean | True when the pass play on an early down was successful by EPA. |
@@ -589,10 +589,10 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `fumble_recovered_player_id` | Int64 | ESPN athlete id of the player who recovered the fumble (the play's participants, else matched by name in the game's box score). |
 | `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled, or muffed a punt (nflverse's fumble) -- ESPN's fumbler participant, else matched by name and team in the game's box score. |
 | `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
-| `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. |
+| `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
 | `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
-| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. |
+| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
 | `xp_kicker_player_id` | Int64 | ESPN athlete id of the extra-point kicker, matched by name and team in the game's box score. |
 | `aborted_play` | Int64 | Binary indicator (1/0) that the play text contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |
 | `play_type_nfl` | String | nflverse NFL play type (PASS, RUSH, SACK, PENALTY, KICK_OFF, XP_KICK, ...) mapped from ESPN's type.text -- PENALTY on a no-play penalty and then SACK on a sack, whatever ESPN typed (a nullified sack is PENALTY), PASS / RUSH from the play flags on a fumble or safety type, UNSPECIFIED for an ESPN type with no mapping. |

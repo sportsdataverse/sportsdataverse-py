@@ -14,26 +14,34 @@ import polars as pl  # noqa: F401
 from sportsdataverse._codegen_runtime import _check_kwargs, _get, _path_seg, bool_str
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse._common_espn_parsers import (
+    parse_athlete_bio,
     parse_athlete_career_stats,
     parse_athlete_eventlog,
     parse_athlete_gamelog,
     parse_athlete_overview,
     parse_athlete_splits,
     parse_athlete_stats,
+    parse_athlete_vs_athlete,
     parse_coaches,
     parse_core_leaders,
     parse_draft,
+    parse_draft_rounds,
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
     parse_event_competitor_statistics,
+    parse_event_play_personnel,
     parse_event_plays,
     parse_fpi,
     parse_groups,
     parse_injuries,
     parse_items,
     parse_leaders,
+    parse_league_calendar,
     parse_news,
     parse_single_entity,
+    parse_site_draft,
+    parse_statistics_league,
+    parse_team_depthcharts,
     parse_team_roster,
     parse_team_schedule,
     parse_teams,
@@ -68,9 +76,9 @@ __all__ = [
     "espn_cricket_team_news",
     "espn_cricket_team_leaders",
     "espn_cricket_player_info",
-    "espn_cricket_player_bio",
     "espn_cricket_player_news",
     "espn_cricket_standings",
+    "espn_cricket_player_bio",
     "espn_cricket_player_overview",
     "espn_cricket_player_stats",
     "espn_cricket_player_gamelog",
@@ -97,6 +105,7 @@ __all__ = [
     "espn_cricket_season_players",
     "espn_cricket_season_coaches",
     "espn_cricket_season_draft",
+    "espn_cricket_season_draft_rounds",
     "espn_cricket_season_draft_round_picks",
     "espn_cricket_season_futures",
     "espn_cricket_season_freeagents",
@@ -156,6 +165,7 @@ __all__ = [
     "espn_cricket_award",
     "espn_cricket_standings_core",
     "espn_cricket_leaders_core",
+    "espn_cricket_league_calendar",
     "espn_cricket_league_notes",
     "espn_cricket_talentpicks",
     "espn_cricket_fpi",
@@ -284,7 +294,7 @@ def espn_cricket_calendar(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Calendar.
+    """Deprecated, removed in 0.4.0. ESPN answers this league route with HTTP 404.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -309,7 +319,16 @@ def espn_cricket_calendar(
         Quick start::
 
             espn_cricket_calendar(league='8048')
+
+    Notes:
+        * Deprecated: removed in 0.4.0. Its replacement ``espn_cricket_league_calendar`` is deprecated for this league too, so there is none here. ESPN answered HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15). The Core v2 league calendar lists the season's game days, and its sections frame the season types and weeks.
     """
+    warn_deprecated(
+        "espn_cricket_calendar",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="Its replacement espn_cricket_league_calendar is deprecated for this league too, so there is none here. ESPN answered HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15). The Core v2 league calendar lists the season's game days, and its sections frame the season types and weeks.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_calendar", kwargs)
     _params = {}
@@ -543,7 +562,7 @@ def espn_cricket_statistics_league(
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_statistics_league -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -570,12 +589,13 @@ def espn_cricket_statistics_league(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_statistics_league(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
 def espn_cricket_draft(
     league: str,
+    season: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -586,11 +606,12 @@ def espn_cricket_draft(
     Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
-    Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft
+    Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft?season=2024
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: Season year (e.g. 2024).
+        return_parsed: parse the payload through parse_site_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -605,11 +626,13 @@ def espn_cricket_draft(
     Example:
         Quick start::
 
-            espn_cricket_draft(league='8048')
+            espn_cricket_draft(league='8048', season=2024)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_draft", kwargs)
-    _params = {}
+    _params = {
+        "season": season,
+    }
     _params.update(_caller_params)
     raw = _get(
         f"https://site.api.espn.com/apis/site/v2/sports/cricket/{_path_seg(league)}/draft",
@@ -617,7 +640,7 @@ def espn_cricket_draft(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_site_draft(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -847,7 +870,6 @@ def espn_cricket_team_record(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -867,13 +889,13 @@ def espn_cricket_team_record(
             * :func:`espn_cricket_team` - its replacement; this wrapper is deprecated.
 
     Notes:
-        * Deprecated: removed in 0.4.0; use ``espn_cricket_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its ``record.items``).
+        * Deprecated: removed in 0.4.0; use ``espn_cricket_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). The team document carries the record (its ``record.items``).
     """
     warn_deprecated(
         "espn_cricket_team_record",
         replacement="espn_cricket_team",
         removed_in="0.4.0",
-        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its record.items).",
+        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). The team document carries the record (its record.items).",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_team_record", kwargs)
@@ -907,7 +929,7 @@ def espn_cricket_team_depthcharts(
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_team_depthcharts -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -934,7 +956,7 @@ def espn_cricket_team_depthcharts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_team_depthcharts(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -958,7 +980,6 @@ def espn_cricket_team_injuries(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1020,7 +1041,6 @@ def espn_cricket_team_transactions(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1040,13 +1060,13 @@ def espn_cricket_team_transactions(
             * :func:`espn_cricket_transactions` - its replacement; this wrapper is deprecated.
 
     Notes:
-        * Deprecated: removed in 0.4.0; use ``espn_cricket_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
+        * Deprecated: removed in 0.4.0; use ``espn_cricket_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). The league feed lists every team; filter it by team.
     """
     warn_deprecated(
         "espn_cricket_team_transactions",
         replacement="espn_cricket_transactions",
         removed_in="0.4.0",
-        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.",
+        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). The league feed lists every team; filter it by team.",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_team_transactions", kwargs)
@@ -1082,7 +1102,6 @@ def espn_cricket_team_history(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1099,13 +1118,13 @@ def espn_cricket_team_history(
             espn_cricket_team_history(league='8048', team_id='4')
 
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). ESPN publishes no season-by-season team history route.
+        * Deprecated: removed in 0.4.0. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). ESPN publishes no season-by-season team history route.
     """
     warn_deprecated(
         "espn_cricket_team_history",
         replacement=None,
         removed_in="0.4.0",
-        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). ESPN publishes no season-by-season team history route.",
+        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). ESPN publishes no season-by-season team history route.",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_team_history", kwargs)
@@ -1143,7 +1162,6 @@ def espn_cricket_team_news(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1207,7 +1225,6 @@ def espn_cricket_team_leaders(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1224,13 +1241,13 @@ def espn_cricket_team_leaders(
             espn_cricket_team_leaders(league='8048', team_id='4')
 
     Notes:
-        * Deprecated: removed in 0.4.0. Its replacement ``espn_cricket_season_type_leaders`` is deprecated for this league too, so there is none here. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
+        * Deprecated: removed in 0.4.0. Its replacement ``espn_cricket_season_type_leaders`` is deprecated for this league too, so there is none here. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
     """
     warn_deprecated(
         "espn_cricket_team_leaders",
         replacement=None,
         removed_in="0.4.0",
-        extra="Its replacement espn_cricket_season_type_leaders is deprecated for this league too, so there is none here. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.",
+        extra="Its replacement espn_cricket_season_type_leaders is deprecated for this league too, so there is none here. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17), and for nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl with a team of a played game (2026-12-15). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_team_leaders", kwargs)
@@ -1254,7 +1271,7 @@ def espn_cricket_player_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete info.
+    """Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -1280,62 +1297,22 @@ def espn_cricket_player_info(
         Quick start::
 
             espn_cricket_player_info(league='8048', athlete_id='4239')
+
+    Notes:
+        * Deprecated: removed in 0.4.0. Its replacement ``espn_cricket_player_core`` is deprecated for this league too, so there is none here. ESPN answered HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for active athletes (2026-12-15). The Core v2 athlete document carries the same profile (name, team, position, status, draft, headshot).
     """
+    warn_deprecated(
+        "espn_cricket_player_info",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="Its replacement espn_cricket_player_core is deprecated for this league too, so there is none here. ESPN answered HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for active athletes (2026-12-15). The Core v2 athlete document carries the same profile (name, team, position, status, draft, headshot).",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_player_info", kwargs)
     _params = {}
     _params.update(_caller_params)
     raw = _get(
         f"https://site.api.espn.com/apis/site/v2/sports/cricket/{_path_seg(league)}/athletes/{_path_seg(athlete_id)}",
-        params=_params,
-        **kwargs,
-    )
-    if return_parsed:
-        return parse_single_entity(raw, return_as_pandas=return_as_pandas)
-    return raw
-
-
-def espn_cricket_player_bio(
-    league: str,
-    athlete_id: Union[int, str],
-    *,
-    return_parsed: bool = True,
-    return_as_pandas: bool = False,
-    **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete bio.
-
-    Bound to sport='cricket'; ``league`` is a required argument.
-
-    Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/athletes/{athlete_id}/bio``
-    Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio
-
-    Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        athlete_id: athlete_id path parameter.
-        return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-
-    Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
-
-    Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist.
-        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. Also raised before any request when a path value is a collection.
-        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
-        TypeError: A keyword argument the wrapper does not take (a misspelled query parameter, say), raised before any request.
-
-    Example:
-        Quick start::
-
-            espn_cricket_player_bio(league='8048', athlete_id='4239')
-    """
-    _caller_params = kwargs.pop("params", None) or {}
-    _check_kwargs("espn_cricket_player_bio", kwargs)
-    _params = {}
-    _params.update(_caller_params)
-    raw = _get(
-        f"https://site.api.espn.com/apis/site/v2/sports/cricket/{_path_seg(league)}/athletes/{_path_seg(athlete_id)}/bio",
         params=_params,
         **kwargs,
     )
@@ -1364,7 +1341,6 @@ def espn_cricket_player_news(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1460,6 +1436,56 @@ def espn_cricket_standings(
     )
     if return_parsed:
         return parse_cricket_standings(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def espn_cricket_player_bio(
+    league: str,
+    athlete_id: Union[int, str],
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
+    """One athlete's team history and awards: a dict of two frames.
+
+    Bound to sport='cricket'; ``league`` is a required argument.
+
+    Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/bio``
+    Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/1966/bio
+
+    Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        athlete_id: athlete_id path parameter.
+        return_parsed: parse the payload through parse_athlete_bio -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        a dict of ``polars.DataFrame``s, ``team_history`` and ``awards`` by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. Also raised before any request when a path value is a collection.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        TypeError: A keyword argument the wrapper does not take (a misspelled query parameter, say), raised before any request.
+
+    Example:
+        Quick start::
+
+            espn_cricket_player_bio(league='8048', athlete_id='1966')
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _check_kwargs("espn_cricket_player_bio", kwargs)
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://site.web.api.espn.com/apis/common/v3/sports/cricket/{_path_seg(league)}/athletes/{_path_seg(athlete_id)}/bio",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_athlete_bio(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -1755,7 +1781,6 @@ def espn_cricket_league_root(
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1812,7 +1837,6 @@ def espn_cricket_season_pointer(
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1871,7 +1895,6 @@ def espn_cricket_seasons(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1932,7 +1955,6 @@ def espn_cricket_season_info(
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1991,7 +2013,6 @@ def espn_cricket_season_types(
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2052,7 +2073,6 @@ def espn_cricket_season_type(
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2115,7 +2135,6 @@ def espn_cricket_season_group(
         group_id: group_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2176,7 +2195,6 @@ def espn_cricket_season_groups(
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2241,7 +2259,6 @@ def espn_cricket_season_group_teams(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2308,7 +2325,6 @@ def espn_cricket_season_group_children(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2432,7 +2448,6 @@ def espn_cricket_season_type_corrections(
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2493,7 +2508,6 @@ def espn_cricket_season_weeks(
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2556,7 +2570,6 @@ def espn_cricket_season_week(
         week: week path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2621,7 +2634,6 @@ def espn_cricket_season_week_powerindex(
         limit: Page size for this weekly power-index table; pass a limit large enough to avoid paging (table size varies by sport/league -- CFB's FBS table alone is ~134 rows).
         return_parsed: parse the payload through parse_weekly_powerindex -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2690,7 +2702,6 @@ def espn_cricket_season_week_games(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2755,7 +2766,6 @@ def espn_cricket_season_teams(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2819,7 +2829,6 @@ def espn_cricket_season_team(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2882,7 +2891,6 @@ def espn_cricket_season_players(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2946,7 +2954,6 @@ def espn_cricket_season_coaches(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_coaches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3007,7 +3014,6 @@ def espn_cricket_season_draft(
         season: season path parameter.
         return_parsed: parse the payload through parse_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3046,6 +3052,66 @@ def espn_cricket_season_draft(
     return raw
 
 
+def espn_cricket_season_draft_rounds(
+    league: str,
+    season: Union[int, str],
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Deprecated, removed in 0.4.0. Every pick of one season's draft, round by round: one row per pick.
+
+    Bound to sport='cricket'; ``league`` is a required argument.
+
+    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/draft/rounds``
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/draft/rounds
+
+    Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        season: season path parameter.
+        return_parsed: parse the payload through parse_draft_rounds -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. Also raised before any request when a path value is a collection.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        TypeError: A keyword argument the wrapper does not take (a misspelled query parameter, say), raised before any request.
+
+    Example:
+        Quick start::
+
+            espn_cricket_season_draft_rounds(league='8048', season=2026)
+
+    Notes:
+        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * ESPN publishes the rounds for the NBA, WNBA and NFL drafts; college leagues, MLB and the NHL answer zero rounds for their latest draft (checked 2026-12-15).
+    """
+    warn_deprecated(
+        "espn_cricket_season_draft_rounds",
+        replacement=None,
+        removed_in="0.4.0",
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+    )
+    _caller_params = kwargs.pop("params", None) or {}
+    _check_kwargs("espn_cricket_season_draft_rounds", kwargs)
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/seasons/{_path_seg(season)}/draft/rounds",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_draft_rounds(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
 def espn_cricket_season_draft_round_picks(
     league: str,
     season: Union[int, str],
@@ -3055,7 +3121,7 @@ def espn_cricket_season_draft_round_picks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Season draft round picks.
+    """Deprecated, removed in 0.4.0. ESPN answers this draft route with HTTP 404.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -3068,7 +3134,6 @@ def espn_cricket_season_draft_round_picks(
         round_num: round_num path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3085,13 +3150,13 @@ def espn_cricket_season_draft_round_picks(
             espn_cricket_season_draft_round_picks(league='8048', season=2024, round_num='1')
 
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered HTTP 404 for round 1 of the latest draft in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15). The draft's rounds route lists every round with its picks; filter it by round_number.
     """
     warn_deprecated(
         "espn_cricket_season_draft_round_picks",
         replacement=None,
         removed_in="0.4.0",
-        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered HTTP 404 for round 1 of the latest draft in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15). The draft\'s rounds route lists every round with its picks; filter it by round_number.',
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_season_draft_round_picks", kwargs)
@@ -3127,7 +3192,6 @@ def espn_cricket_season_futures(
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3174,7 +3238,7 @@ def espn_cricket_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Season free agents.
+    """Deprecated, removed in 0.4.0; use ``espn_cricket_transactions`` instead. ESPN answers this season route with no free agents.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -3186,7 +3250,6 @@ def espn_cricket_season_freeagents(
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3202,14 +3265,17 @@ def espn_cricket_season_freeagents(
 
             espn_cricket_season_freeagents(league='8048', season=2024)
 
+        See Also:
+            * :func:`espn_cricket_transactions` - its replacement; this wrapper is deprecated.
+
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * Deprecated: removed in 0.4.0; use ``espn_cricket_transactions`` instead. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered zero items for nfl, cfb, mlb and nhl (seasons 2025 to 2027) and HTTP 400 ("FreeAgent not supported") for nba, wnba, mbb and wbb (2026-12-15); hoopR documents the route as dead since 2026-05. Signings appear in the league transactions feed.
     """
     warn_deprecated(
         "espn_cricket_season_freeagents",
-        replacement=None,
+        replacement="espn_cricket_transactions",
         removed_in="0.4.0",
-        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered zero items for nfl, cfb, mlb and nhl (seasons 2025 to 2027) and HTTP 400 ("FreeAgent not supported") for nba, wnba, mbb and wbb (2026-12-15); hoopR documents the route as dead since 2026-05. Signings appear in the league transactions feed.',
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_season_freeagents", kwargs)
@@ -3247,7 +3313,6 @@ def espn_cricket_season_powerindex(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3311,7 +3376,6 @@ def espn_cricket_season_powerindex_leaders(
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3372,7 +3436,6 @@ def espn_cricket_season_awards(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3437,7 +3500,6 @@ def espn_cricket_players_index(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3500,7 +3562,6 @@ def espn_cricket_player_core(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3561,7 +3622,6 @@ def espn_cricket_player_career_stats(
         stat_type: stat_type path parameter.
         return_parsed: parse the payload through parse_athlete_career_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3625,7 +3685,6 @@ def espn_cricket_player_statisticslog(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3684,7 +3743,6 @@ def espn_cricket_player_eventlog(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_athlete_eventlog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3743,7 +3801,6 @@ def espn_cricket_player_contracts(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3785,6 +3842,7 @@ def espn_cricket_player_contracts(
 def espn_cricket_player_awards(
     league: str,
     athlete_id: Union[int, str],
+    limit: Optional[int] = 500,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3795,14 +3853,14 @@ def espn_cricket_player_awards(
     Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/awards``
-    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/awards
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/1966/awards?limit=500
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
+        limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3816,7 +3874,7 @@ def espn_cricket_player_awards(
     Example:
         Quick start::
 
-            espn_cricket_player_awards(league='8048', athlete_id='4239')
+            espn_cricket_player_awards(league='8048', athlete_id='1966')
 
     Notes:
         * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
@@ -3829,7 +3887,9 @@ def espn_cricket_player_awards(
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_player_awards", kwargs)
-    _params = {}
+    _params = {
+        "limit": limit,
+    }
     _params.update(_caller_params)
     raw = _get(
         f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/athletes/{_path_seg(athlete_id)}/awards",
@@ -3837,7 +3897,7 @@ def espn_cricket_player_awards(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_awards")
     return raw
 
 
@@ -3861,7 +3921,6 @@ def espn_cricket_player_seasons(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3908,7 +3967,7 @@ def espn_cricket_player_records(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Athlete records.
+    """Deprecated, removed in 0.4.0. ESPN answers this athlete route with no records.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -3920,7 +3979,6 @@ def espn_cricket_player_records(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3937,13 +3995,13 @@ def espn_cricket_player_records(
             espn_cricket_player_records(league='8048', athlete_id='4239')
 
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl, LeBron James (1966), Patrick Mahomes (3139477), Shohei Ohtani (39832) and Connor McDavid (3895074) included (2026-12-15).
     """
     warn_deprecated(
         "espn_cricket_player_records",
         replacement=None,
         removed_in="0.4.0",
-        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl, LeBron James (1966), Patrick Mahomes (3139477), Shohei Ohtani (39832) and Connor McDavid (3895074) included (2026-12-15).',
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_player_records", kwargs)
@@ -3985,7 +4043,6 @@ def espn_cricket_player_injuries(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4035,7 +4092,7 @@ def espn_cricket_player_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Athlete notes.
+    """Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -4047,7 +4104,6 @@ def espn_cricket_player_notes(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4064,13 +4120,13 @@ def espn_cricket_player_notes(
             espn_cricket_player_notes(league='8048', athlete_id='4239')
 
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for active athletes, LeBron James (1966), Patrick Mahomes (3139477), Shohei Ohtani (39832) and Connor McDavid (3895074) included (2026-12-15), and the athlete document links no notes route.
     """
     warn_deprecated(
         "espn_cricket_player_notes",
         replacement=None,
         removed_in="0.4.0",
-        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for active athletes, LeBron James (1966), Patrick Mahomes (3139477), Shohei Ohtani (39832) and Connor McDavid (3895074) included (2026-12-15), and the athlete document links no notes route.',
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_player_notes", kwargs)
@@ -4100,13 +4156,13 @@ def espn_cricket_player_vs_player(
     Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/vsathlete/{opp_id}``
-    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/vsathlete/5
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/39832/vsathlete/32081
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         opp_id: opp_id path parameter.
-        return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_athlete_vs_athlete -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -4122,10 +4178,11 @@ def espn_cricket_player_vs_player(
     Example:
         Quick start::
 
-            espn_cricket_player_vs_player(league='8048', athlete_id='4239', opp_id='5')
+            espn_cricket_player_vs_player(league='8048', athlete_id='39832', opp_id='32081')
 
     Notes:
         * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * A batter-versus-pitcher split: MLB answers it (Shohei Ohtani 39832 against Gerrit Cole 32081, 2026-12-15). Every other league answers HTTP 404 ("no instance found") for two athletes of one game (nba, wnba, mbb, wbb, nfl, cfb and nhl), raised as ``NoDataError``.
     """
     warn_deprecated(
         "espn_cricket_player_vs_player",
@@ -4143,7 +4200,7 @@ def espn_cricket_player_vs_player(
         **kwargs,
     )
     if return_parsed:
-        return parse_single_entity(raw, return_as_pandas=return_as_pandas)
+        return parse_athlete_vs_athlete(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4169,7 +4226,6 @@ def espn_cricket_games(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4231,7 +4287,6 @@ def espn_cricket_game(
         event_id: event_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4292,7 +4347,6 @@ def espn_cricket_game_competition(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4355,7 +4409,6 @@ def espn_cricket_game_teams(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4420,7 +4473,6 @@ def espn_cricket_game_team(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4485,7 +4537,6 @@ def espn_cricket_game_team_roster(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_event_competitor_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4552,7 +4603,6 @@ def espn_cricket_game_team_linescores(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_event_competitor_linescores -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4617,7 +4667,6 @@ def espn_cricket_game_team_statistics(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_event_competitor_statistics -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4670,21 +4719,20 @@ def espn_cricket_game_team_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Event competitor record.
+    """Deprecated, removed in 0.4.0. A team's records going into one game (overall, home, road, ...): one row per record.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
-    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/record``
-    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record
+    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/records``
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401937107/competitions/401937107/competitors/30/records
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4698,7 +4746,7 @@ def espn_cricket_game_team_record(
     Example:
         Quick start::
 
-            espn_cricket_game_team_record(league='8048', event_id='401584793', team_id='4')
+            espn_cricket_game_team_record(league='8048', event_id='401937107', team_id='30')
 
     Notes:
         * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
@@ -4714,14 +4762,14 @@ def espn_cricket_game_team_record(
     _params = {}
     _params.update(_caller_params)
     cid = cid if cid is not None else event_id
-    __url = f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/events/{_path_seg(event_id)}/competitions/{_path_seg(cid)}/competitors/{_path_seg(team_id)}/record"
+    __url = f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/events/{_path_seg(event_id)}/competitions/{_path_seg(cid)}/competitors/{_path_seg(team_id)}/records"
     raw = _get(
         __url,
         params=_params,
         **kwargs,
     )
     if return_parsed:
-        return parse_single_entity(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_competitor_record")
     return raw
 
 
@@ -4747,9 +4795,8 @@ def espn_cricket_game_team_leaders(
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4786,7 +4833,7 @@ def espn_cricket_game_team_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4812,7 +4859,6 @@ def espn_cricket_game_odds(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -4945,7 +4991,6 @@ def espn_cricket_game_plays(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_event_plays -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5012,7 +5057,6 @@ def espn_cricket_game_play(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5075,9 +5119,8 @@ def espn_cricket_game_play_personnel(
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_event_play_personnel -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5114,7 +5157,7 @@ def espn_cricket_game_play_personnel(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_event_play_personnel(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -5140,7 +5183,6 @@ def espn_cricket_game_situation(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5203,7 +5245,6 @@ def espn_cricket_game_status(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5266,7 +5307,6 @@ def espn_cricket_game_officials(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5329,7 +5369,6 @@ def espn_cricket_game_broadcasts(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5392,7 +5431,6 @@ def espn_cricket_game_predictor(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5455,7 +5493,6 @@ def espn_cricket_game_powerindex(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5499,23 +5536,27 @@ def espn_cricket_game_powerindex(
 def espn_cricket_game_propbets(
     league: str,
     event_id: Union[int, str],
+    provider_id: Union[int, str],
     cid: Optional[Union[int, str]] = None,
+    limit: Optional[int] = 500,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Event prop bets.
+    """Deprecated, removed in 0.4.0. One sportsbook's team and game prop bets for one game: one row per prop.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
-    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/propbets``
-    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/propbets
+    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/odds/{provider_id}/propBets``
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401873133/competitions/401873133/odds/100/propBets?limit=500
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
+        provider_id: ESPN odds provider id (``100`` is DraftKings); the ``provider_id`` column of the ``event_odds`` wrapper lists the books quoting the game.
         cid: cid path parameter.
+        limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -5532,10 +5573,11 @@ def espn_cricket_game_propbets(
     Example:
         Quick start::
 
-            espn_cricket_game_propbets(league='8048', event_id='401584793')
+            espn_cricket_game_propbets(league='8048', event_id='401873133', provider_id='100')
 
     Notes:
         * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * ESPN publishes props only while a game's market is open: a finished game answers HTTP 404 ("No propBets found"), raised as ``NoDataError``.
     """
     warn_deprecated(
         "espn_cricket_game_propbets",
@@ -5545,17 +5587,19 @@ def espn_cricket_game_propbets(
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_game_propbets", kwargs)
-    _params = {}
+    _params = {
+        "limit": limit,
+    }
     _params.update(_caller_params)
     cid = cid if cid is not None else event_id
-    __url = f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/events/{_path_seg(event_id)}/competitions/{_path_seg(cid)}/propbets"
+    __url = f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/events/{_path_seg(event_id)}/competitions/{_path_seg(cid)}/odds/{_path_seg(provider_id)}/propBets"
     raw = _get(
         __url,
         params=_params,
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_propbets")
     return raw
 
 
@@ -5568,18 +5612,18 @@ def espn_cricket_game_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Event leaders.
+    """Deprecated, removed in 0.4.0. One game's statistical leaders by category (passing, rushing, ...): one row per category and leader.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/leaders``
-    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/leaders
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401873098/competitions/401873098/leaders
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -5595,10 +5639,11 @@ def espn_cricket_game_leaders(
     Example:
         Quick start::
 
-            espn_cricket_game_leaders(league='8048', event_id='401584793')
+            espn_cricket_game_leaders(league='8048', event_id='401873098')
 
     Notes:
         * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * Published for football and baseball. Basketball and hockey answer HTTP 400 ("Not supported for basketball/nba"), raised as ``ValueError`` (nba, wnba, mbb, wbb and nhl, 2026-12-15); their per-team game leaders are the ``event_competitor_leaders`` wrapper.
     """
     warn_deprecated(
         "espn_cricket_game_leaders",
@@ -5618,7 +5663,7 @@ def espn_cricket_game_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -5631,7 +5676,7 @@ def espn_cricket_game_scoringplays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Event scoring plays.
+    """Deprecated, removed in 0.4.0; use ``espn_cricket_summary`` instead. ESPN answers this event route with HTTP 404.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -5644,7 +5689,6 @@ def espn_cricket_game_scoringplays(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5660,14 +5704,17 @@ def espn_cricket_game_scoringplays(
 
             espn_cricket_game_scoringplays(league='8048', event_id='401584793')
 
+        See Also:
+            * :func:`espn_cricket_summary` - its replacement; this wrapper is deprecated.
+
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * Deprecated: removed in 0.4.0; use ``espn_cricket_summary`` instead. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered HTTP 404 for a played game in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15), and the competition document links no scoringplays route. The game summary has them: football in its scoring_plays frame, other sports in its plays rows where scoring_play is true.
     """
     warn_deprecated(
         "espn_cricket_game_scoringplays",
-        replacement=None,
+        replacement="espn_cricket_summary",
         removed_in="0.4.0",
-        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered HTTP 404 for a played game in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15), and the competition document links no scoringplays route. The game summary has them: football in its scoring_plays frame, other sports in its plays rows where scoring_play is true.',
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_game_scoringplays", kwargs)
@@ -5709,7 +5756,6 @@ def espn_cricket_game_official_detail(
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5772,7 +5818,6 @@ def espn_cricket_teams_core(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5834,7 +5879,6 @@ def espn_cricket_team_core(
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5893,7 +5937,6 @@ def espn_cricket_venues(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -5954,7 +5997,6 @@ def espn_cricket_venue(
         venue_id: venue_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6013,7 +6055,6 @@ def espn_cricket_franchises(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6074,7 +6115,6 @@ def espn_cricket_franchise(
         franchise_id: franchise_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6133,7 +6173,6 @@ def espn_cricket_coach(
         coach_id: coach_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6194,7 +6233,6 @@ def espn_cricket_coach_record(
         record_type: record_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6242,12 +6280,12 @@ def espn_cricket_coach_season(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Coach season.
+    """Deprecated, removed in 0.4.0. One coach's season with one team: team, experience and record links, one row.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
-    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/coaches/{coach_id}/seasons/{season}``
-    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/seasons/2024
+    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/coaches/{coach_id}``
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/coaches/52120
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
@@ -6255,7 +6293,6 @@ def espn_cricket_coach_season(
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6269,7 +6306,7 @@ def espn_cricket_coach_season(
     Example:
         Quick start::
 
-            espn_cricket_coach_season(league='8048', coach_id='1', season=2024)
+            espn_cricket_coach_season(league='8048', coach_id='52120', season=2027)
 
     Notes:
         * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
@@ -6285,7 +6322,7 @@ def espn_cricket_coach_season(
     _params = {}
     _params.update(_caller_params)
     raw = _get(
-        f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/coaches/{_path_seg(coach_id)}/seasons/{_path_seg(season)}",
+        f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/seasons/{_path_seg(season)}/coaches/{_path_seg(coach_id)}",
         params=_params,
         **kwargs,
     )
@@ -6314,7 +6351,6 @@ def espn_cricket_positions(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6375,7 +6411,6 @@ def espn_cricket_position(
         position_id: position_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6434,7 +6469,6 @@ def espn_cricket_tournaments(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6495,7 +6529,6 @@ def espn_cricket_awards(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6556,7 +6589,6 @@ def espn_cricket_award(
         award_id: award_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6613,7 +6645,6 @@ def espn_cricket_standings_core(
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6668,7 +6699,7 @@ def espn_cricket_leaders_core(
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -6706,7 +6737,66 @@ def espn_cricket_leaders_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def espn_cricket_league_calendar(
+    league: str,
+    calendar_type: Optional[str] = "ondays",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
+    """Deprecated, removed in 0.4.0. The league's current-season calendar: the dates ESPN lists (game days by default) and its season types and weeks.
+
+    Bound to sport='cricket'; ``league`` is a required argument.
+
+    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/calendar/{calendar_type}``
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/calendar/ondays
+
+    Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        calendar_type: ``ondays`` (days with games, the default), ``offdays``, or ESPN's ``whitelist`` / ``blacklist`` date lists.
+        return_parsed: parse the payload through parse_league_calendar -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        a dict of ``polars.DataFrame``s: ``dates`` (one row per listed date) and ``sections`` (one row per week of each season type, with its label and date range; one row per season type where ESPN lists no weeks) by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. Also raised before any request when a path value is a collection.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        TypeError: A keyword argument the wrapper does not take (a misspelled query parameter, say), raised before any request.
+
+    Example:
+        Quick start::
+
+            espn_cricket_league_calendar(league='8048')
+
+    Notes:
+        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+    """
+    warn_deprecated(
+        "espn_cricket_league_calendar",
+        replacement=None,
+        removed_in="0.4.0",
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+    )
+    _caller_params = kwargs.pop("params", None) or {}
+    _check_kwargs("espn_cricket_league_calendar", kwargs)
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://sports.core.api.espn.com/v2/sports/cricket/leagues/{_path_seg(league)}/calendar/{_path_seg(calendar_type)}",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_league_calendar(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -6717,7 +6807,7 @@ def espn_cricket_league_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. League notes.
+    """Deprecated, removed in 0.4.0. ESPN answers this league route with no notes.
 
     Bound to sport='cricket'; ``league`` is a required argument.
 
@@ -6728,7 +6818,6 @@ def espn_cricket_league_notes(
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -6745,13 +6834,13 @@ def espn_cricket_league_notes(
             espn_cricket_league_notes(league='8048')
 
     Notes:
-        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+        * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15; also zero in all eight on 2026-10-07).
     """
     warn_deprecated(
         "espn_cricket_league_notes",
         replacement=None,
         removed_in="0.4.0",
-        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
+        extra='ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news). ESPN answered zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15; also zero in all eight on 2026-10-07).',
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_league_notes", kwargs)
@@ -6785,7 +6874,6 @@ def espn_cricket_talentpicks(
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.

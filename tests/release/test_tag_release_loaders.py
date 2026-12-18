@@ -1,0 +1,342 @@
+"""Contract tests for the loaders over the 62 release tags that had none (lane G, ACC-2026-0286).
+
+Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
+and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game tables, the MLB depth charts, the
+college hockey group tables and the college softball ESPN crosswalk.
+
+Offline: ``tests/fixtures/tag_release_loaders/<tag>/<asset>`` holds the first three rows of each loader's real
+season-2026 asset (the season its declared schema was captured from), so the declared returns schema is checked
+against what the producer publishes, and every loader is driven end to end with only the release read stubbed.
+The generated loaders skip a season with no asset; the hand-written NFL ones raise ``NoDataError``. The live tests
+(``SDV_PY_LIVE_TESTS=1``) read the real first and newest assets and fail on any column or dtype drift.
+"""
+
+from __future__ import annotations
+
+import importlib
+import sys
+from pathlib import Path
+
+import polars as pl
+import pytest
+import yaml
+
+from sportsdataverse.errors import NoDataError, SeasonNotFoundError
+from tests.conftest import skip_if_no_live
+
+_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_ROOT))
+from tools.codegen import spec  # noqa: E402
+
+_CODEGEN = _ROOT / "tools" / "codegen"
+_FIXTURES = _ROOT / "tests" / "fixtures" / "tag_release_loaders"
+_BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+_FIXTURE_SEASON = 2026
+
+_ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(encoding="utf-8"))["loaders"]
+_SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
+_DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
+
+# Every new loader: the 62 tags (one or more loaders per tag).
+_TAGS = {
+    "cfb": [
+        "cfb_defense_vs_position",
+        "cfb_league_averages",
+        "cfb_metric_curves",
+        "cfb_poll_analytics",
+        "cfb_poll_week_summary",
+        "cfb_rolling_windows",
+        "cfb_team_opponent_splits",
+        *(
+            f"espn_cfb_adv_{s}"
+            for s in (
+                "drive_scripting",
+                "player_usage",
+                "position_group_tackles",
+                "position_group_usage",
+                "st_blocks",
+                "st_kickers",
+                "st_punters",
+                "st_returners",
+                "st_team",
+                "tackles",
+                "team_usage",
+            )
+        ),
+    ],
+    "nfl": [
+        *(
+            f"espn_nfl_adv_{s}"
+            for s in (
+                "defensive",
+                "defensive_players",
+                "drive_scripting",
+                "drives",
+                "passing",
+                "player_usage",
+                "position_group_tackles",
+                "position_group_usage",
+                "receiving",
+                "rushing",
+                "situational",
+                "specialists",
+                "st_blocks",
+                "st_kickers",
+                "st_punters",
+                "st_returners",
+                "st_team",
+                "tackles",
+                "team_usage",
+                "turnover",
+            )
+        ),
+        "espn_nfl_drives",
+        "espn_nfl_player_box",
+        "espn_nfl_depthcharts",
+        *(
+            f"nfl_{s}"
+            for s in (
+                "defense_vs_position",
+                "league_averages",
+                "metric_curves",
+                "player_percentiles",
+                "receiving",
+                "rushing",
+                "rolling_windows",
+                "team_adjustment_ledger",
+                "team_opponent_splits",
+            )
+        ),
+    ],
+    "nba": [
+        f"nba_stats_{s}"
+        for s in (
+            "dunk_scores",
+            "game_report_moments",
+            "game_report_shots",
+            "game_report_spotlights",
+            "handle_scores",
+            "shot_quality",
+            "zone_defense",
+        )
+    ],
+    "wnba": ["wnba_stats_shot_quality"],
+    "mlb": ["espn_mlb_depthcharts", "ncaa_softball_crosswalk"],
+    "nhl": ["ncaa_mhockey_groups", "ncaa_whockey_groups"],
+}
+_TAG_LEAGUE = {tag: lg for lg, tags in _TAGS.items() for tag in tags}
+_NEW = {e["fn"]: e for e in _ENTRIES if e["tag"] in _TAG_LEAGUE}
+_FNS = sorted(_NEW)
+_SEASONAL = [fn for fn in _FNS if "{season" in _NEW[fn]["url"]]
+_GENERATED = [fn for fn in _FNS if _NEW[fn]["league"] != "nfl"]
+_NFL = [fn for fn in _FNS if _NEW[fn]["league"] == "nfl"]
+
+
+def _asset(fn: str, season: int = _FIXTURE_SEASON) -> str:
+    return spec.fill_season(_NEW[fn]["url"], season)
+
+
+def _fixture(fn: str) -> pl.DataFrame:
+    """The real rows, as published (before the loader's id casts)."""
+    return pl.read_parquet(_FIXTURES / _asset(fn))
+
+
+def _declared(fn: str) -> dict[str, pl.DataType]:
+    return {c["name"]: getattr(pl, c["type"]) for c in _SCHEMAS[fn]}
+
+
+def _module(fn: str):
+    league = _NEW[fn]["league"]
+    return importlib.import_module(f"sportsdataverse.{league}.{league}_loaders")
+
+
+def _loader(fn: str):
+    """The public loader, from the league package (the NFL ones live outside ``nfl_loaders``)."""
+    return getattr(importlib.import_module(f"sportsdataverse.{_NEW[fn]['league']}"), fn)
+
+
+def _stub(monkeypatch: pytest.MonkeyPatch, fn: str, read) -> None:
+    """Stub the one release read the loader makes.
+
+    Generated loaders call their module's ``_read_release_parquet``; the NFL ones (``nfl_tag_loaders`` /
+    ``nfl_adv_loaders``) read through ``nfl_loaders._fetch_nfl_seasons``, which calls ``nfl_loaders._fetch_release_parquet``.
+    """
+    name = "_fetch_release_parquet" if fn in _NFL else "_read_release_parquet"
+    monkeypatch.setattr(_module(fn), name, read)
+
+
+@pytest.fixture(autouse=True)
+def _no_nfl_cache():
+    from sportsdataverse.nfl import get_config, update_config
+
+    prior = get_config().cache_mode
+    update_config(cache_mode="off")
+    yield
+    update_config(cache_mode=prior)
+
+
+def test_every_tag_has_a_loader() -> None:
+    assert len(_TAG_LEAGUE) == 62
+    assert {e["tag"] for e in _NEW.values()} == set(_TAG_LEAGUE)
+    assert len(_FNS) == 69
+
+
+@pytest.mark.parametrize("fn", _FNS)
+def test_loader_is_wired_to_its_release(fn: str) -> None:
+    entry = _NEW[fn]
+
+    assert entry["league"] == _TAG_LEAGUE[entry["tag"]]
+    assert entry["base"] == "sdv_releases"
+    assert entry["url"].startswith(entry["tag"] + "/")
+    assert entry["url"].endswith(".parquet")
+    assert entry.get("on_missing", "skip") == ("raise" if fn in _NFL else "skip")
+    assert (_FIXTURES / _asset(fn)).exists(), "the fixture is a slice of this very asset"
+
+
+@pytest.mark.parametrize("fn", _FNS)
+def test_declared_schema_matches_the_published_columns(fn: str) -> None:
+    """Order and dtype: the declared returns schema is the published parquet's, after the declared id casts."""
+    published = dict(_fixture(fn).schema)
+    casts = set(_NEW[fn].get("id_int64", []))
+    expected = {name: (pl.Int64 if name in casts else dtype) for name, dtype in published.items()}
+
+    assert expected == _declared(fn)
+    assert list(published) == list(_declared(fn))
+    for name in casts:
+        assert name in published, f"{fn}: id_int64 names {name!r}, which the asset does not carry"
+
+
+@pytest.mark.parametrize("fn", _FNS)
+def test_every_column_has_a_description(fn: str) -> None:
+    assert list(_DESCRIBED[fn]) == list(_declared(fn))
+    assert _NEW[fn]["notes"].strip()
+
+
+@pytest.mark.parametrize("fn", _FNS)
+def test_loader_reads_each_season_asset(fn: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    entry = _NEW[fn]
+    urls: list[str] = []
+
+    def fake(url: str) -> pl.DataFrame:
+        urls.append(url)
+        return _fixture(fn)
+
+    _stub(monkeypatch, fn, fake)
+    loader = _loader(fn)
+    if fn in _SEASONAL:
+        seasons = sorted({entry["min_season"], _FIXTURE_SEASON})
+        out = loader(seasons)
+        assert urls == [_BASE + _asset(fn, s) for s in seasons]
+    else:
+        out = loader()
+        assert urls == [_BASE + entry["url"]]
+
+    assert dict(out.schema) == _declared(fn)
+    assert list(out.columns) == list(_declared(fn))
+    assert out.height == 3 * len(urls)
+
+
+@pytest.mark.parametrize("fn", [fn for fn in _SEASONAL if fn in _GENERATED])
+def test_generated_loader_skips_a_missing_season_with_the_declared_empty_frame(
+    fn: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stub(monkeypatch, fn, lambda url: None)
+
+    with pytest.warns(UserWarning, match="no data for season"):
+        out = _loader(fn)(_FIXTURE_SEASON)
+
+    assert out.height == 0
+    assert dict(out.schema) == _declared(fn)
+
+
+@pytest.mark.parametrize("fn", _NFL)
+def test_nfl_loader_raises_on_a_missing_season(fn: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing(url: str) -> pl.DataFrame:
+        raise NoDataError(f"404 {url}")
+
+    _stub(monkeypatch, fn, missing)
+    with pytest.raises(NoDataError):
+        _loader(fn)([_FIXTURE_SEASON])
+
+
+@pytest.mark.parametrize("fn", _SEASONAL)
+def test_seasons_below_the_floor_raise(fn: str) -> None:
+    with pytest.raises(SeasonNotFoundError):
+        _loader(fn)(_NEW[fn]["min_season"] - 1)
+
+
+@pytest.mark.parametrize("fn", sorted(fn for fn in _FNS if _NEW[fn].get("id_int64")))
+def test_string_ids_are_cast_to_int64(fn: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    ids = _NEW[fn]["id_int64"]
+    as_str = _fixture(fn).with_columns(pl.col(ids).cast(pl.String))
+    _stub(monkeypatch, fn, lambda url: as_str)
+
+    loader = _loader(fn)
+    out = loader(_FIXTURE_SEASON) if fn in _SEASONAL else loader()
+
+    assert all(out.schema[c] == pl.Int64 for c in ids)
+    assert out.select(ids).to_dicts() == _fixture(fn).select(pl.col(ids).cast(pl.Int64)).to_dicts()
+
+
+def test_nba_assets_are_keyed_by_the_season_end_year(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The public season is the START year: each NBA loader's first season reads the asset one year later."""
+    for fn in [f for f in _FNS if f.startswith("load_nba_stats_")]:
+        first = _NEW[fn]["min_season"]
+        urls: list[str] = []
+        _stub(monkeypatch, fn, lambda url, urls=urls, fn=fn: urls.append(url) or _fixture(fn))
+        _loader(fn)(first)
+        assert urls[0].endswith(f"_{first + 1}.parquet"), (fn, urls)
+
+
+@pytest.mark.parametrize("fn", _FNS)
+def test_return_as_pandas(fn: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    _stub(monkeypatch, fn, lambda url: _fixture(fn))
+    loader = _loader(fn)
+
+    out = loader(_FIXTURE_SEASON, return_as_pandas=True) if fn in _SEASONAL else loader(return_as_pandas=True)
+
+    assert list(out.columns) == list(_declared(fn))
+    assert len(out) == 3
+
+
+@pytest.mark.parametrize("fn", _FNS)
+def test_loader_is_exported(fn: str) -> None:
+    league = importlib.import_module(f"sportsdataverse.{_NEW[fn]['league']}")
+
+    assert callable(getattr(league, fn))
+
+
+def test_nfl_registry_matches_the_docs_metadata() -> None:
+    """NFL is not a generated-loader league: pin the hand-written registry to the releases.yaml entries."""
+    from sportsdataverse.nfl import nfl_tag_loaders
+
+    registry = nfl_tag_loaders._NFL_TAG_RELEASES
+    assert {f"load_nfl_{name}" for name in registry} == set(_NFL)
+    for name, (url, floor, ids) in registry.items():
+        entry = _NEW[f"load_nfl_{name}"]
+        assert url == _BASE + entry["url"]
+        assert floor == entry["min_season"]
+        assert list(ids) == entry.get("id_int64", [])
+
+
+@skip_if_no_live
+@pytest.mark.parametrize(
+    "fn,season",
+    [
+        (fn, s)
+        for fn in _FNS
+        for s in (sorted({_NEW[fn]["min_season"], _FIXTURE_SEASON}) if fn in _SEASONAL else [None])
+    ],
+)
+def test_published_parquet_matches_the_declared_schema(fn: str, season: int | None) -> None:
+    """The first published season and 2026 load non-empty, with the declared columns in order."""
+    loader = _loader(fn)
+    df = loader(season) if season is not None else loader()
+
+    assert df.height > 0, f"{fn}({season}) is empty: check the url, tag or stem"
+    if season == _FIXTURE_SEASON or season is None:
+        assert dict(df.schema) == _declared(fn)
+    else:  # an older season may lack columns added since (multi-season reads null-fill them), never add one
+        assert set(df.columns) <= set(_declared(fn)), sorted(set(df.columns) - set(_declared(fn)))
+        # the id casts must hold on the oldest season too, or a multi-season read unions them back to String
+        assert all(df.schema[c] == pl.Int64 for c in _NEW[fn].get("id_int64", []) if c in df.columns)

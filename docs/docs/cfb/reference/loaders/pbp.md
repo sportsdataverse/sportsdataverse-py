@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Play-by-play: pbp"
 sidebar_label: "Play-by-play: pbp"
-sidebar_position: 5
+sidebar_position: 6
 description: "CFB dataset loaders — Play-by-play: pbp — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -39,7 +39,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...", Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is declined or offsetting; null when no penalty or above 25 yards (50 before 2014). Releases built before 2026-12 carry the play text's own sign instead (always positive before 2014). |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |
@@ -67,7 +67,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `change_of_poss` | Boolean | Binary flag for change of possession on the play (CFBD offense field). |
 | `rusher_player_name` | String | Name of the rusher on a rushing play. |
 | `yds_rushed` | Int64 | Rushing yards gained on the play. |
-| `passer_player_name` | String | Name of the passer on a passing play. |
+| `passer_player_name` | String | Name of the passer on a passing play: ESPN's participant from 2014, else the play text. Text with no passer ("pass incomplete to X", mostly 2021-24) is filled from the box score when the team has exactly one passer there and the throws fit his official attempts. Else it reads TEAM, always so with two or more box passers. |
 | `receiver_player_name` | String | Name of the receiver on a passing play. |
 | `yds_receiving` | Int64 | Receiving yards gained on the play. |
 | `yds_sacked` | Int64 | Yards lost on the sack. |
@@ -304,7 +304,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). It records hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games have none. A count of it is a floor, not a pressure rate. |
 | `qb_hurry_player_name` | String | Player the play text says hurried the throw, as written: "B.Mohr" (2025+) or a full name ("Kalvin Cressel", pre-2014); null on a play without the phrase or whose phrase names no one. Same coverage caveat as qb_hurry: the phrase is on 8.6% of 2026 FBS dropbacks, mostly incompletions. |
 | `qb_hurry_player_jersey` | String | Jersey number the play text gives the hurrier ("#94 B.Mohr" -> "94"), as text, else the game roster's or box score's for qb_hurry_player_id; null when neither has one. |
-| `qb_hurry_player_id` | Int64 | ESPN athlete id of the hurrier, the defense's player with that jersey and surname in the game roster or box score (98.5% of 2026 FBS hurriers), else a name match on the defense; null when neither finds one. Same coverage caveat as qb_hurry. |
+| `qb_hurry_player_id` | Int64 | ESPN athlete id of the hurrier, the defense's player with that jersey and surname in the game roster or box score (98.5% of 2026 FBS hurriers), else a name match on the defense; null when neither finds one. Same coverage caveat as qb_hurry. The name match follows rusher_player_id, with the same two limits. |
 | `qb_hurry_player_name2` | String | Second hurrier on a play that names two ("hurried by #8 J.Fedd and #59 J.Lopez"); no play names three. |
 | `qb_hurry_player_jersey2` | String | Jersey number of the second hurrier ("... and #59 J.Lopez" -> "59"). |
 | `qb_hurry_player_id2` | Int64 | ESPN athlete id of the second hurrier, matched as qb_hurry_player_id. |
@@ -482,7 +482,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
 | `punt_team` | Int64 | Team id punting the ball (the kicking team). |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
-| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
+| `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
@@ -520,7 +520,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
 | `first_down_penalty` | Boolean |  |
-| `first_down_earned` | Boolean | Whether the play earned a first down by means other than yardage (e.g. by penalty). |
+| `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
 | `start.pos_team_spread` | Float64 | ESPN's `pos_team_spread` value for the play state at the start of the play. |
 | `start.elapsed_share` | Float64 | ESPN's `elapsed_share` value for the play state at the start of the play. |
 | `start.spread_time` | Float64 | ESPN's `spread_time` value for the play state at the start of the play. |
@@ -543,7 +543,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `EPA_non_explosive` | Float64 | EPA credited to the play on non-explosive plays. |
 | `EPA_explosive_pass` | Boolean | True when the pass play was explosive. |
 | `EPA_explosive_rush` | Boolean | True when the rush play was explosive. |
-| `first_down_created` | Boolean | True when the play produced a first down for the offense. |
+| `first_down_created` | Boolean | True when the play gave the offense a first down, by yards or by penalty, as ESPN's box counts them: a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not. |
 | `EPA_success` | Boolean | True when the play was successful by EPA. |
 | `EPA_success_early_down` | Boolean | True when the play on an early down was successful by EPA. |
 | `EPA_success_early_down_pass` | Boolean | True when the pass play on an early down was successful by EPA. |
@@ -617,26 +617,26 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `pen_weight` | Float64 | Weighting applied to the penalty component of the play. |
 | `action_play` | Boolean | True when the play advanced the game state -- excludes timeouts, end-of-period markers and other non-action rows. |
 | `athlete_name` | String | Player full name. |
-| `rusher_player_id` | Int64 |  |
-| `passer_player_id` | Int64 |  |
-| `receiver_player_id` | Int64 |  |
-| `fumble_player_id` | Int64 | CFBD athlete_id of the player who fumbled. |
-| `sack_player_id` | Int64 | Comma-separated CFBD athlete_id(s) of the sacking defender(s). |
-| `sack_player_id2` | Int64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). |
-| `interception_player_id` | Int64 | CFBD athlete_id of the defender credited with an interception. |
-| `pass_breakup_player_id` | Int64 | CFBD athlete_id of the defender credited with the pass breakup (PBU). |
-| `fumble_forced_player_id` | Int64 | CFBD athlete_id of the defender credited with forcing the fumble. |
-| `fumble_recovered_player_id` | Int64 | CFBD athlete_id of the player recovering the fumble. |
-| `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
-| `punter_player_id` | Int64 |  |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first, then as the kicking team's athlete with that jersey and surname. |
-| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
-| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
-| `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
-| `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
-| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. |
-| `punt_block_return_player_id` | Null | ESPN athlete id of the player who returned the blocked punt. |
-| `lateral_player_id` | Int64 | ESPN athlete id of lateral_player_name, matched on the offense's roster (else the globally unique name); null when unmatched. |
+| `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier: ESPN's participant from 2014, else the text's name matched on the game roster and box score. Null when unmatched, and when the text's first name is neither his, a form of it nor his initial, unless the box score's counts put the plays in his line (Selvin Young is not Vince Young). Every matched player id follows this rule, with two limits, both nearly all 2004-13. Where the text names one player and ESPN's box score credits a teammate, the id follows the box score (about 64 matches, 261 ids). Where nothing proves a nickname, the id stays null (about 178 correct ids, of the about 2,305 this rule leaves null). |
+| `passer_player_id` | Int64 | ESPN athlete id of the passer, matched as rusher_player_id is, with the same two limits, and filled with passer_player_name. A play filed as TEAM has a negative team id or null. |
+| `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two limits. |
+| `sack_player_id` | Int64 | ESPN athlete id of the sacker, the first of two on a split sack. Matched as rusher_player_id is, with the same two limits. |
+| `sack_player_id2` | Int64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). Matched as rusher_player_id is, with the same two limits. |
+| `interception_player_id` | Int64 | ESPN athlete id of the defender who made the interception. Matched as rusher_player_id is, with the same two limits. |
+| `pass_breakup_player_id` | Int64 | ESPN athlete id of the defender credited with the pass breakup. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_forced_player_id` | Int64 | ESPN athlete id of the defender who forced the fumble. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_recovered_player_id` | Int64 | ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is, with the same two limits. |
+| `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two limits. |
+| `punter_player_id` | Int64 | ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits. |
+| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first (as rusher_player_id is, with the same two limits), then as the kicking team's athlete with that jersey and surname. |
+| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. The name match follows rusher_player_id, with the same two limits. |
+| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. The name match follows rusher_player_id, with the same two limits. |
+| `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with the same two limits. |
+| `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the same two limits. |
+| `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
+| `punt_block_return_player_id` | Null | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
+| `lateral_player_id` | Int64 | ESPN athlete id of lateral_player_name, matched on the offense's roster (else the globally unique name); null when unmatched. Matched as rusher_player_id is, with the same two limits. |
 | `go_wp` | Float64 | Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure states (cfb4th port). |
 | `first_down_prob` | Float64 | Modeled probability of converting the fourth down when going for it. |
 | `wp_succeed` | Float64 | Mean win probability across yardage outcomes given the fourth-down attempt converts. |

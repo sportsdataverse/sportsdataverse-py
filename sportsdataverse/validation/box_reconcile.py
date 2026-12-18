@@ -28,7 +28,8 @@ are absent from the shared checks. The league-specific ones are checked per leag
 (:data:`_LEAGUE_TEAM_CHECKS` / :data:`_LEAGUE_PLAYER_CHECKS`): NFL's ``off_yards`` /
 ``total_yards`` and ``pass_yards_net``, and the box-score rushing count -- the rusher
 lines and ``rushing_attempts`` / ``rushing_yards`` count kneel-downs in both, and CFB's
-follow the NCAA convention (a sack is the passer's rush, a kneel-down a TEAM rush).
+follow the NCAA convention (a sack is the passer's rush, a kneel-down a TEAM rush), and
+``first_downs`` with its passing / rushing / penalty parts.
 
 **Fail closed.** A team the frame has rows for but the box has no row for is a
 violation, not a skip -- the #553 review's finding 4 (a failed id join read as
@@ -46,6 +47,7 @@ from typing import Any, Callable
 
 import polars as pl
 
+from sportsdataverse.football.box import _first_down_by_yards, _first_down_counts
 from sportsdataverse.validation.findings import Severity
 
 _SAMPLE_N = 5
@@ -178,6 +180,37 @@ def _cfb_box_rush_yds() -> pl.Expr:
     )
 
 
+_FIRST_DOWN_COLUMNS = ("first_downs", "passing_first_downs", "rushing_first_downs", "penalty_first_downs")
+
+
+def _first_downs() -> pl.Expr:
+    """CFB ``first_downs``: plays that earned a first down by yards (touchdowns included) or by penalty, each once."""
+    return (_t("first_down_yards") | _t("first_down_penalty")).sum()
+
+
+def _nfl_first_downs() -> pl.Expr:
+    """NFL ``first_downs``: every play with one, and once more where it came by yards and by penalty."""
+    return _t("first_down_created").sum() + (_first_down_by_yards(nfl=True) & _t("penalty_1st_conv")).sum()
+
+
+def _first_down_part(name: str, nfl: bool) -> Callable[[], pl.Expr]:
+    return lambda: _first_down_counts(nfl)[name]
+
+
+def _first_down_checks(nfl: bool) -> tuple[_Check, ...]:
+    """``_first_down_box`` (whole frame): the total restated here, the parts through the builder's own rule."""
+    league: tuple[str, ...] = ("first_down_penalty",)
+    if nfl:
+        league = ("first_down_created", "penalty_1st_conv", "td_play", "offense_score_play", "penalty_flag")
+        league += ("penalty_no_play", "start.distance", "yds_receiving", "yds_rushed")
+    needs = ("first_down_yards", "pass", "rush", "text", *league)
+    total = _nfl_first_downs if nfl else _first_downs
+    return (
+        _ck("team", "pos_team", "first_downs", "all", total, *needs),
+        *(_ck("team", "pos_team", p, "all", _first_down_part(p, nfl), *needs) for p in _FIRST_DOWN_COLUMNS[1:]),
+    )
+
+
 def _nfl_yards_less_int_returns() -> pl.Expr:
     """NFL ``off_yards`` / ``total_yards``: ``statYardage`` with an interception's (its return) zeroed."""
     return pl.when(_t("int")).then(0).otherwise(c("statYardage")).cast(pl.Float64, strict=False).fill_null(0.0).sum()
@@ -301,6 +334,7 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
         # team_scrimmage_box / team_base_box: an interception's statYardage (the return) is zeroed
         _ck("team", "pos_team", "off_yards", "scrimmage", _nfl_yards_less_int_returns, "int", "statYardage"),
         _ck("team", "pos_team", "total_yards", "all", _nfl_yards_less_int_returns, "int", "statYardage"),
+        *_first_down_checks(nfl=True),
     ),
     "cfb": (
         _ck("team", "pos_team", "rushing_attempts", "rush_count_cfb", _rows()),
@@ -315,6 +349,7 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
             "statYardage",
             "fumble_vec",
         ),
+        *_first_down_checks(nfl=False),
     ),
 }
 _LEAGUE_PLAYER_CHECKS: dict[str, tuple[tuple[str, str, str, Callable[[], pl.Expr], tuple[str, ...]], ...]] = {
@@ -500,6 +535,18 @@ def _filtered(plays: pl.DataFrame, name: str, league: str = "nfl") -> pl.DataFra
 # ---------------------------------------------------------------------------
 
 
+def _team_checks(box: dict[str, Any] | None, league: str) -> tuple[_Check, ...]:
+    """The scalar checks for this box: a stored box built before ``first_downs`` (2026-12) is not judged on it.
+
+    Only a box whose team rows have none of the four columns is let off; one missing some of them still fails.
+    """
+    checks = _TEAM_CHECKS + _LEAGUE_TEAM_CHECKS.get(league, ())
+    rows = _section(box, "team")
+    if rows and not any(col in row for row in rows for col in _FIRST_DOWN_COLUMNS):
+        return tuple(check for check in checks if check.column not in _FIRST_DOWN_COLUMNS)
+    return checks
+
+
 def _team_totals(
     plays: pl.DataFrame, box: dict[str, Any] | None, standing: pl.DataFrame | None, league: str = "nfl"
 ) -> Any:
@@ -507,7 +554,7 @@ def _team_totals(
     full = _is_full_box(box)
     tally = _Tally()
     cache: dict[str, pl.DataFrame | None] = {}
-    for check in _TEAM_CHECKS + _LEAGUE_TEAM_CHECKS.get(league, ()):
+    for check in _team_checks(box, league):
         if any(col not in plays.columns for col in check.needs):
             continue
         if check.filter not in cache:

@@ -1,10 +1,10 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_predict"
-sidebar_label: "Models and calculators: build_wbb–wbb_predict"
-sidebar_position: 10
-description: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_predict — function reference in sdv-py, the SportsDataverse Python package."
+title: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_bracket"
+sidebar_label: "Models and calculators: build_wbb–wbb_bracket"
+sidebar_position: 11
+description: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_bracket — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_predict
+# Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_bracket
 
 ### build_wbb_season_wp {#build_wbb_season_wp}
 
@@ -92,8 +92,8 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `athlete_name_2` | String |  |
 | `athlete_name_3` | String |  |
 | `media_id` | Int64 | Where did you come from |
-| `pregame_home_prob` | Float64 |  |
-| `home_win_prob` | Float64 |  |
+| `pregame_home_prob` | Float64 | Pregame probability (0 to 1) that the home team wins. It comes from leakage-free weekly as-of team ratings turned into an expected margin and passed through a normal CDF. Games without an as-of rating fall back to a flat home-court-advantage-only value. It is constant across every play of a game. |
+| `home_win_prob` | Float64 | In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the possession. |
 
 **Example**
 
@@ -630,10 +630,10 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 
 | col_name | type | description |
 |---|---|---|
-| `score_diff` | Float64 |  |
+| `score_diff` | Float64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
 | `sec_left` | Float64 |  |
 | `sqrt_sec_left` | Float64 |  |
-| `pregame_logit` | Float64 |  |
+| `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
@@ -973,20 +973,20 @@ One row per (player_id, season): ids as `Utf8` plus the 17 rate / per-100 featur
 | `min` | Float64 | Minutes played. |
 | `usage` | Float64 | Usage rate. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `efg_pct` | Float64 |  |
+| `efg_pct` | Float64 | Effective field-goal percentage as a 0-1 fraction: (field goals made + 0.5 × three-pointers made) / field-goal attempts. It is 0 when the player has no field-goal attempts. |
 | `ast_pct` | Float64 | Assist percentage. |
-| `tov_pct` | Float64 |  |
-| `oreb_pct` | Float64 |  |
-| `dreb_pct` | Float64 |  |
+| `tov_pct` | Float64 | Turnover rate as a 0-1 fraction: turnovers divided by possessions used, where possessions used are field-goal attempts + 0.44 × free-throw attempts + turnovers. It is 0 when no possessions were used. |
+| `oreb_pct` | Float64 | Share of the player's own total rebounds that were offensive rebounds, as a 0-1 fraction. This is not the share of available rebounds, and it is 0 when the player had no rebounds. |
+| `dreb_pct` | Float64 | Share of the player's own total rebounds that were defensive rebounds, as a 0-1 fraction. This is not the share of available rebounds, and it is 0 when the player had no rebounds. |
 | `blk_pct` | Float64 | Blocks percentage (0-1 decimal). |
 | `stl_pct` | Float64 | Steals percentage (0-1 decimal). |
 | `ftr` | Float64 | Free-throw rate (offense). |
-| `rim_share` | Float64 |  |
-| `mid_share` | Float64 |  |
-| `three_share` | Float64 |  |
-| `pts_per100` | Float64 |  |
-| `reb_per100` | Float64 |  |
-| `ast_per100` | Float64 |  |
+| `rim_share` | Float64 | Fraction (0-1) of the player's classified shot attempts (rim + mid-range + three) that were taken at the rim. It is 0 when there are no classified attempts. |
+| `mid_share` | Float64 | Fraction (0-1) of the player's classified shot attempts (rim + mid-range + three) that were mid-range attempts. It is 0 when there are no classified attempts. |
+| `three_share` | Float64 | Fraction (0-1) of the player's classified shot attempts (rim + mid-range + three) that were three-point attempts. It is 0 when there are no classified attempts. |
+| `pts_per100` | Float64 | Points scored per 100 minutes played, not per 100 possessions. Null when the player has no positive minutes. |
+| `reb_per100` | Float64 | Total rebounds (offensive + defensive) per 100 minutes played, not per 100 possessions. Null when the player has no positive minutes. |
+| `ast_per100` | Float64 | Assists per 100 minutes played, not per 100 possessions. Null when the player has no positive minutes. |
 
 **Example**
 
@@ -1062,7 +1062,7 @@ predict_margin(20.0, 10.0)
 
 ### predict_total {#predict_total}
 
-`predict_total(home_adj_o: 'float', home_adj_d: 'float', away_adj_o: 'float', away_adj_d: 'float', home_tempo: 'float', away_tempo: 'float') -> 'float'`
+`predict_total(home_adj_o: 'float', home_adj_d: 'float', away_adj_o: 'float', away_adj_d: 'float', home_tempo: 'float', away_tempo: 'float', *, avg_tempo: 'float | None' = None) -> 'float'`
 
 Women's expected total points.
 
@@ -1076,8 +1076,9 @@ Delegates to `sportsdataverse.mbb.mbb_game_predict.predict_total` with `league="
 | `home_adj_d` | `float` |  | Home adjusted defensive efficiency. |
 | `away_adj_o` | `float` |  | Away adjusted offensive efficiency. |
 | `away_adj_d` | `float` |  | Away adjusted defensive efficiency. |
-| `home_tempo` | `float` |  | Home adjusted tempo (possessions / game). |
+| `home_tempo` | `float` |  | Home adjusted tempo (possessions per 40 minutes). |
 | `away_tempo` | `float` |  | Away adjusted tempo. |
+| `avg_tempo` | `float \| None` | `None` | The season's average tempo. `None` uses the league constant, the 2024 average. |
 
 **Returns**
 
@@ -1100,13 +1101,13 @@ Per-team, per-game possessions + raw offensive/defensive efficiency.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids as strings or ints; cast to `Utf8` here). |
+| `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids as strings or ints; cast to `Utf8` here), and ESPN's `status_period` and `format_regulation_periods` for the overtime count. |
 | `team_box` | `DataFrame` |  | Per-team boxscore with `game_id, team_id, field_goals_attempted, offensive_rebounds, turnovers, free_throws_attempted, team_score`. When it also carries `total_turnovers` / `team_turnovers` (the loaders do), a row whose `turnovers` and `total_turnovers` are both 0 takes its count from `team_turnovers` -- where ESPN's 2009-2012 women's box files it. |
 | `pace_prior_poss` | `float \| None` | `None` | The pace-prior fallback for a season whose box carries no turnovers (ESPN's women's box through 2008). When given, rows come from `schedule`'s `home_score`/`away_score` (every completed game, not only the boxed ones) and `team_box` is not read: each team-game counts this many possessions, so the ratings rank teams by scoring margin. `None` (default) keeps the box estimate. |
 
 **Returns**
 
-One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is_home, neutral_site, poss, off_eff, def_eff`. Empty input returns that schema with zero rows. Team-game rows whose possession estimate is non-positive (an all-zero ESPN boxscore shell) are dropped with a `UserWarning` -- their efficiency is undefined, and one of them poisons the whole season's fixed point. Games in which either team still has 0 turnovers are dropped the same way: the possession estimate would miss its turnover term.
+One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is_home, neutral_site, poss, off_eff, def_eff, ot_periods`. `poss` counts the whole game, overtime included, and `ot_periods` is 0 when the schedule does not say. Empty input returns that schema with zero rows. Team-game rows whose possession estimate is non-positive (an all-zero ESPN boxscore shell) are dropped with a `UserWarning` -- their efficiency is undefined, and one of them poisons the whole season's fixed point. Games in which either team still has 0 turnovers are dropped the same way: the possession estimate would miss its turnover term.
 
 | col_name | type | description |
 |---|---|---|
@@ -1114,12 +1115,13 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `team_id` | String | Unique team identifier. |
-| `opp_team_id` | String |  |
+| `opp_team_id` | String | Identifier of the opposing team in the game, stored as text and taken from the other team row of the same game in the team box score. |
 | `is_home` | Boolean | Whether the team was home. |
 | `neutral_site` | Boolean | Neutral site. |
 | `poss` | Float64 | Poss. |
 | `off_eff` | Float64 | Off eff. |
 | `def_eff` | Float64 | Def eff. |
+| `ot_periods` | Int64 | Overtimes the game went to: ESPN's status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out. |
 
 **Raises**
 
@@ -1410,7 +1412,7 @@ three_point_radius("mens", 2020)
 
 ### transfer_cohort {#transfer_cohort}
 
-`transfer_cohort(rosters: 'pl.DataFrame') -> 'pl.DataFrame'`
+`transfer_cohort(rosters: 'pl.DataFrame', *, max_gap: 'int' = 0) -> 'pl.DataFrame'`
 
 One row per transfer: same `player_id`, different `team_id` in
 
@@ -1421,6 +1423,7 @@ consecutive seasons.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `rosters` | `DataFrame` |  | Frame with `player_id`, `team_id`, `season` (extra columns ignored; one row per player-season-team). |
+| `max_gap` | `int` | `0` | Seasons a player may be missing between the two teams. `0` (default) needs consecutive seasons; `1` also finds a transfer who sat out a year. The earlier team is always his latest season in the window, never one before it. |
 
 **Returns**
 
@@ -1431,8 +1434,8 @@ consecutive seasons.
 | `player_id` | String | Unique player identifier. |
 | `from_team_id` | String | Unique identifier for from team. |
 | `to_team_id` | String | Unique identifier for to team. |
-| `from_season` | Int64 |  |
-| `to_season` | Int64 |  |
+| `from_season` | Int64 | Season the player was on the origin team (from_team_id), as an integer season label taken from the input roster frame. |
+| `to_season` | Int64 | Season the player appeared on the destination team (to_team_id); always exactly one more than from_season. |
 
 **Example**
 
@@ -1440,6 +1443,64 @@ consecutive seasons.
 from sportsdataverse.mbb import mbb_box_bpm, transfer_cohort
 bpm = mbb_box_bpm([2025, 2026]).filter(pl.col("min") >= 150)
 moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
+```
+
+### wbb_adjustment_ledger {#wbb_adjustment_ledger}
+
+`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
+
+Delegates to `sportsdataverse.mbb.mbb_adjustment_ledger.mbb_adjustment_ledger`
+with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `loo` | `bool` | `True` | Fill `loo_influence`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `game_id` | String | ESPN game id (text). |
+| `date` | Date | Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against. |
+| `team_id` | String | ESPN team id (text) of the team this row describes. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | True when the team is the home side. |
+| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
+| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
+| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
+| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
+| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
+| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
+| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
+| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
+| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
+| `games` | Int64 | The team's games in the season (the solver's count). |
+| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
+| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
+| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
+| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
+| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
+| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
+| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
+| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
+wbb_adjustment_ledger(2025).sort("loo_influence").head()
 ```
 
 ### wbb_bracket_sim {#wbb_bracket_sim}
@@ -1471,72 +1532,4 @@ No returns table is published for this function: no capture: it needs a bracket-
 ```python
 from sportsdataverse.wbb import wbb_bracket_sim
 odds = wbb_bracket_sim(field_64, ratings, n_sims=20000, seed=42)
-```
-
-### wbb_in_game_win_prob {#wbb_in_game_win_prob}
-
-`wbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`).
-
-Delegates to `sportsdataverse.mbb.mbb_game_predict.mbb_in_game_win_prob` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | One game's plays in the `load_wbb_pbp` schema. |
-| `pregame_home_prob` | `float` |  | Pregame home win probability. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per play: the five feature columns plus `home_win_prob` -- see the mbb core for the full contract.
-
-| col_name | type | description |
-|---|---|---|
-| `score_diff` | Float64 |  |
-| `sec_left` | Float64 |  |
-| `sqrt_sec_left` | Float64 |  |
-| `pregame_logit` | Float64 |  |
-| `home_has_ball` | Int64 |  |
-| `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
-| `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
-| `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
-| `home_win_prob` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_in_game_win_prob
-wp = wbb_in_game_win_prob(pbp, 0.62)
-```
-
-### wbb_predict_games {#wbb_predict_games}
-
-`wbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Women's vectorized pregame predictions over a schedule.
-
-Delegates to `sportsdataverse.mbb.mbb_game_predict.mbb_predict_games` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `games` | `DataFrame` |  | One row per game (`game_id, home_team_id, away_team_id` and optionally `neutral_site`). |
-| `ratings` | `DataFrame` |  | One row per team (the `wbb_team_ratings` output). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total` -- see the mbb core for the full contract.
-
-No returns table is published for this function: no capture: it raises a join-key dtype mismatch on every real season (the schedule's home_team_id is Int32, the ratings' team_id is String).
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_predict_games, wbb_team_ratings
-preds = wbb_predict_games(games, wbb_team_ratings(2024))
 ```

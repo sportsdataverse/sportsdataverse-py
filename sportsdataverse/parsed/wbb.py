@@ -66,6 +66,7 @@ from sportsdataverse.wbb import espn_wbb_games as _raw_espn_wbb_games
 from sportsdataverse.wbb import espn_wbb_injuries as _raw_espn_wbb_injuries
 from sportsdataverse.wbb import espn_wbb_leaders as _raw_espn_wbb_leaders
 from sportsdataverse.wbb import espn_wbb_leaders_core as _raw_espn_wbb_leaders_core
+from sportsdataverse.wbb import espn_wbb_league_calendar as _raw_espn_wbb_league_calendar
 from sportsdataverse.wbb import espn_wbb_league_notes as _raw_espn_wbb_league_notes
 from sportsdataverse.wbb import espn_wbb_league_root as _raw_espn_wbb_league_root
 from sportsdataverse.wbb import espn_wbb_news as _raw_espn_wbb_news
@@ -100,6 +101,7 @@ from sportsdataverse.wbb import espn_wbb_season_awards as _raw_espn_wbb_season_a
 from sportsdataverse.wbb import espn_wbb_season_coaches as _raw_espn_wbb_season_coaches
 from sportsdataverse.wbb import espn_wbb_season_draft as _raw_espn_wbb_season_draft
 from sportsdataverse.wbb import espn_wbb_season_draft_round_picks as _raw_espn_wbb_season_draft_round_picks
+from sportsdataverse.wbb import espn_wbb_season_draft_rounds as _raw_espn_wbb_season_draft_rounds
 from sportsdataverse.wbb import espn_wbb_season_freeagents as _raw_espn_wbb_season_freeagents
 from sportsdataverse.wbb import espn_wbb_season_futures as _raw_espn_wbb_season_futures
 from sportsdataverse.wbb import espn_wbb_season_group as _raw_espn_wbb_season_group
@@ -472,6 +474,7 @@ from sportsdataverse.wbb import ncaa_wbb_team_roster as ncaa_wbb_team_roster  # 
 from sportsdataverse.wbb import ncaa_wbb_team_schedule as ncaa_wbb_team_schedule  # noqa: F401
 from sportsdataverse.wbb import ncaa_wbb_team_stats as ncaa_wbb_team_stats  # noqa: F401
 from sportsdataverse.wbb import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
+from sportsdataverse.wbb import odds_espn_team_crosswalk as odds_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.wbb import order_lineup as order_lineup  # noqa: F401
 from sportsdataverse.wbb import parse_any_play as parse_any_play  # noqa: F401
 from sportsdataverse.wbb import parse_assist as parse_assist  # noqa: F401
@@ -576,6 +579,7 @@ from sportsdataverse.wbb import update_config as update_config  # noqa: F401
 from sportsdataverse.wbb import using_roster_pos as using_roster_pos  # noqa: F401
 from sportsdataverse.wbb import validate_box_score as validate_box_score  # noqa: F401
 from sportsdataverse.wbb import validate_lineup as validate_lineup  # noqa: F401
+from sportsdataverse.wbb import wbb_adjustment_ledger as wbb_adjustment_ledger  # noqa: F401
 from sportsdataverse.wbb import wbb_bracket_sim as wbb_bracket_sim  # noqa: F401
 from sportsdataverse.wbb import wbb_bracketology as wbb_bracketology  # noqa: F401
 from sportsdataverse.wbb import wbb_coach_careers as wbb_coach_careers  # noqa: F401
@@ -625,6 +629,8 @@ from sportsdataverse.wbb import wbb_team_strength as wbb_team_strength  # noqa: 
 from sportsdataverse.wbb import wbb_tournament_run_players as wbb_tournament_run_players  # noqa: F401
 from sportsdataverse.wbb import wbb_tournament_run_teams as wbb_tournament_run_teams  # noqa: F401
 from sportsdataverse.wbb import wbb_tournament_runs as wbb_tournament_runs  # noqa: F401
+from sportsdataverse.wbb import wbb_transfer_impact as wbb_transfer_impact  # noqa: F401
+from sportsdataverse.wbb import wbb_transfer_moves as wbb_transfer_moves  # noqa: F401
 from sportsdataverse.wbb import weighted_avg as weighted_avg  # noqa: F401
 from sportsdataverse.wbb import win_prob_from_margin as win_prob_from_margin  # noqa: F401
 
@@ -829,6 +835,7 @@ __all__ = [
     "espn_wbb_injuries",
     "espn_wbb_leaders",
     "espn_wbb_leaders_core",
+    "espn_wbb_league_calendar",
     "espn_wbb_league_notes",
     "espn_wbb_league_root",
     "espn_wbb_news",
@@ -865,6 +872,7 @@ __all__ = [
     "espn_wbb_season_coaches",
     "espn_wbb_season_draft",
     "espn_wbb_season_draft_round_picks",
+    "espn_wbb_season_draft_rounds",
     "espn_wbb_season_freeagents",
     "espn_wbb_season_futures",
     "espn_wbb_season_group",
@@ -1078,6 +1086,7 @@ __all__ = [
     "ncaa_wbb_team_schedule",
     "ncaa_wbb_team_stats",
     "normalize_team_roster_columns",
+    "odds_espn_team_crosswalk",
     "order_lineup",
     "parse_any_play",
     "parse_assist",
@@ -1182,6 +1191,7 @@ __all__ = [
     "using_roster_pos",
     "validate_box_score",
     "validate_lineup",
+    "wbb_adjustment_ledger",
     "wbb_bracket_sim",
     "wbb_bracketology",
     "wbb_coach_careers",
@@ -1231,6 +1241,8 @@ __all__ = [
     "wbb_tournament_run_players",
     "wbb_tournament_run_teams",
     "wbb_tournament_runs",
+    "wbb_transfer_impact",
+    "wbb_transfer_moves",
     "weighted_avg",
     "win_prob_from_margin",
 ]
@@ -1838,6 +1850,20 @@ def espn_wbb_leaders_core(*args, **kwargs):
     return _raw_espn_wbb_leaders_core(*args, **kwargs)
 
 
+def espn_wbb_league_calendar(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``wbb.espn_wbb_league_calendar``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.wbb.espn_wbb_league_calendar` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.wbb.espn_wbb_league_calendar` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_wbb_league_calendar(*args, **kwargs)
+
+
 def espn_wbb_league_notes(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``wbb.espn_wbb_league_notes``).
 
@@ -2312,6 +2338,20 @@ def espn_wbb_season_draft_round_picks(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_espn_wbb_season_draft_round_picks(*args, **kwargs)
+
+
+def espn_wbb_season_draft_rounds(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``wbb.espn_wbb_season_draft_rounds``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.wbb.espn_wbb_season_draft_rounds` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.wbb.espn_wbb_season_draft_rounds` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_wbb_season_draft_rounds(*args, **kwargs)
 
 
 def espn_wbb_season_freeagents(*args, **kwargs):

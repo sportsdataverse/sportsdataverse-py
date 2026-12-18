@@ -1,0 +1,445 @@
+{
+  "preregistration": "tools/models/nba_draft/REGATE_PREREGISTRATION.md",
+  "labels": {
+    "value_4y": {
+      "selected": "pooled",
+      "pseudo_holdout_relative_bias": {
+        "pooled": -0.0503,
+        "recent": -0.058
+      },
+      "curve": {
+        "intercept": 150.55668861995417,
+        "coef": [
+          -34.819516058888695,
+          -3.123200559392104
+        ]
+      },
+      "interval_bands": [
+        [
+          1,
+          14
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      "interval_q": [
+        [
+          -81.433904,
+          95.919146
+        ],
+        [
+          -48.648562,
+          90.529595
+        ],
+        [
+          -25.703496,
+          36.968487
+        ]
+      ],
+      "interval_q_se": [
+        [
+          4.7713,
+          10.2448
+        ],
+        [
+          2.5918,
+          7.6668
+        ],
+        [
+          1.5964,
+          4.1358
+        ]
+      ],
+      "interval_q_se_redrawn": 0,
+      "holdout": {
+        "n": 240,
+        "classes": [
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "realized_mean": 55.1915,
+        "curve_mean": 39.5034,
+        "relative_bias": -0.2842,
+        "relative_bias_ci95": [
+          -0.4262,
+          -0.0718
+        ],
+        "baseline_relative_bias": -0.2837,
+        "mae_curve": 41.0744,
+        "mae_pick_mean_baseline": 42.8883,
+        "mae_ratio": 0.9577,
+        "mae_ratio_ci95": [
+          0.9069,
+          1.0107
+        ],
+        "coverage80": 0.7833,
+        "coverage80_ci95": [
+          0.7,
+          0.8625
+        ],
+        "coverage80_by_band": [
+          0.7321,
+          0.8125,
+          0.7917
+        ],
+        "spearman_curve": 0.551888,
+        "spearman_pick": 0.551888
+      },
+      "holdout_gates": {
+        "rank": true,
+        "level": false,
+        "accuracy": true,
+        "coverage": true
+      },
+      "diagnostic_2020_2022": {
+        "n": 178,
+        "classes": [
+          2020,
+          2021,
+          2022
+        ],
+        "realized_mean": 69.2711,
+        "curve_mean": 39.8889,
+        "relative_bias": -0.4242,
+        "relative_bias_ci95": [
+          -0.4962,
+          -0.3402
+        ],
+        "baseline_relative_bias": -0.4244,
+        "mae_curve": 46.1577,
+        "mae_pick_mean_baseline": 46.4785,
+        "mae_ratio": 0.9931,
+        "mae_ratio_ci95": [
+          0.9471,
+          1.0447
+        ],
+        "coverage80": 0.7584,
+        "coverage80_ci95": [
+          0.6932,
+          0.8202
+        ],
+        "coverage80_by_band": [
+          0.7619,
+          0.8542,
+          0.7045
+        ],
+        "spearman_curve": 0.561704,
+        "spearman_pick": 0.561704
+      }
+    },
+    "rookie_value": {
+      "selected": "pooled",
+      "pseudo_holdout_relative_bias": {
+        "pooled": 0.2889,
+        "recent": 0.5172
+      },
+      "curve": {
+        "intercept": 22.638061305942145,
+        "coef": [
+          -5.52622576181799
+        ]
+      },
+      "interval_bands": [
+        [
+          1,
+          14
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      "interval_q": [
+        [
+          -18.283491,
+          21.92208
+        ],
+        [
+          -9.922189,
+          12.233725
+        ],
+        [
+          -4.291196,
+          7.597892
+        ]
+      ],
+      "interval_q_se": [
+        [
+          1.6712,
+          2.9874
+        ],
+        [
+          1.0047,
+          1.7164
+        ],
+        [
+          0.4865,
+          2.0187
+        ]
+      ],
+      "interval_q_se_redrawn": 0,
+      "holdout": {
+        "n": 240,
+        "classes": [
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "realized_mean": 8.0979,
+        "curve_mean": 5.2647,
+        "relative_bias": -0.3499,
+        "relative_bias_ci95": [
+          -0.5209,
+          -0.0073
+        ],
+        "baseline_relative_bias": -0.3489,
+        "mae_curve": 7.9047,
+        "mae_pick_mean_baseline": 8.1475,
+        "mae_ratio": 0.9702,
+        "mae_ratio_ci95": [
+          0.9098,
+          1.0394
+        ],
+        "coverage80": 0.8,
+        "coverage80_ci95": [
+          0.7417,
+          0.8542
+        ],
+        "coverage80_by_band": [
+          0.75,
+          0.8438,
+          0.8
+        ],
+        "spearman_curve": 0.476809,
+        "spearman_pick": 0.476809
+      },
+      "holdout_gates": {
+        "rank": true,
+        "level": false,
+        "accuracy": true,
+        "coverage": true
+      }
+    },
+    "soph_value": {
+      "selected": "recent",
+      "pseudo_holdout_relative_bias": {
+        "pooled": -0.0764,
+        "recent": -0.0413
+      },
+      "curve": {
+        "intercept": 37.819934188334926,
+        "coef": [
+          -8.846623431514091,
+          0.5332426358699469
+        ]
+      },
+      "interval_bands": [
+        [
+          1,
+          14
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      "interval_q": [
+        [
+          -24.28944,
+          29.863884
+        ],
+        [
+          -13.032526,
+          23.646781
+        ],
+        [
+          -7.44427,
+          11.214091
+        ]
+      ],
+      "interval_q_se": [
+        [
+          1.8075,
+          4.8314
+        ],
+        [
+          0.6266,
+          3.7144
+        ],
+        [
+          0.4881,
+          1.6362
+        ]
+      ],
+      "interval_q_se_redrawn": 5,
+      "holdout": {
+        "n": 240,
+        "classes": [
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "realized_mean": 14.0858,
+        "curve_mean": 10.279,
+        "relative_bias": -0.2703,
+        "relative_bias_ci95": [
+          -0.416,
+          -0.0472
+        ],
+        "baseline_relative_bias": -0.3025,
+        "mae_curve": 11.4986,
+        "mae_pick_mean_baseline": 12.1915,
+        "mae_ratio": 0.9432,
+        "mae_ratio_ci95": [
+          0.8993,
+          0.9868
+        ],
+        "coverage80": 0.8,
+        "coverage80_ci95": [
+          0.725,
+          0.8667
+        ],
+        "coverage80_by_band": [
+          0.7679,
+          0.8125,
+          0.8083
+        ],
+        "spearman_curve": 0.507877,
+        "spearman_pick": 0.507877
+      },
+      "holdout_gates": {
+        "rank": true,
+        "level": false,
+        "accuracy": true,
+        "coverage": true
+      }
+    },
+    "rookie_min": {
+      "selected": "pooled",
+      "pseudo_holdout_relative_bias": {
+        "pooled": 0.0932,
+        "recent": 0.1509
+      },
+      "curve": {
+        "intercept": 2319.5469911512146,
+        "coef": [
+          -436.6008153577195,
+          -413.05553479692946
+        ]
+      },
+      "interval_bands": [
+        [
+          1,
+          14
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      "interval_q": [
+        [
+          -996.981497,
+          975.714885
+        ],
+        [
+          -688.791344,
+          800.231666
+        ],
+        [
+          -408.844819,
+          697.172992
+        ]
+      ],
+      "interval_q_se": [
+        [
+          61.6632,
+          70.4572
+        ],
+        [
+          35.9706,
+          61.6301
+        ],
+        [
+          20.5905,
+          86.6234
+        ]
+      ],
+      "interval_q_se_redrawn": 0,
+      "holdout": {
+        "n": 240,
+        "classes": [
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "realized_mean": 721.507,
+        "curve_mean": 736.9902,
+        "relative_bias": 0.0215,
+        "relative_bias_ci95": [
+          -0.1244,
+          0.2089
+        ],
+        "baseline_relative_bias": 0.0219,
+        "mae_curve": 427.3929,
+        "mae_pick_mean_baseline": 429.2178,
+        "mae_ratio": 0.9957,
+        "mae_ratio_ci95": [
+          0.9394,
+          1.0529
+        ],
+        "coverage80": 0.8292,
+        "coverage80_ci95": [
+          0.7625,
+          0.8917
+        ],
+        "coverage80_by_band": [
+          0.875,
+          0.75,
+          0.85
+        ],
+        "spearman_curve": 0.663373,
+        "spearman_pick": 0.663373
+      },
+      "holdout_gates": {
+        "rank": true,
+        "level": true,
+        "accuracy": true,
+        "coverage": true
+      }
+    }
+  },
+  "models": {
+    "draft_value": {
+      "holdout_pass": false,
+      "reserve": "n/a"
+    },
+    "rookie_projection": {
+      "holdout_pass": false,
+      "reserve": "not reached"
+    }
+  }
+}

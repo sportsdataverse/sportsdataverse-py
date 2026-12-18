@@ -26,11 +26,104 @@ def test_run_dataset_aggregates_findings(monkeypatch):
     assert any(d["check"] == "schema_contract" and d["severity"] == "error" for d in out)
 
 
+def test_run_dataset_runs_exactly_the_named_checks(monkeypatch):
+    """Each check records its call: exactly the two named ones run, in registry order, and nothing else."""
+    ran = []
+    for mod in cli._CHECKS:
+        name = mod.__name__.rsplit(".", 1)[-1]
+        monkeypatch.setattr(mod, "run", lambda dataset, frame, ctx, name=name: ran.append(name) or [])
+    monkeypatch.setattr(registry, "resolve", lambda dataset, release=None: (pl.DataFrame(), None))
+    cli.run_dataset("cfb_pbp", checks=["boxscore_parity_player", "boxscore_parity"])
+    assert ran == ["boxscore_parity", "boxscore_parity_player"]
+    ran.clear()
+    cli.run_dataset("cfb_pbp")
+    assert len(ran) == len(cli._CHECKS)
+
+
+def test_run_dataset_rejects_an_unknown_check():
+    import pytest
+
+    with pytest.raises(ValueError, match="boxscore_parity_cfb"):
+        cli.run_dataset("cfb_pbp", checks=["boxscore_parity_cfb"])
+
+
+def test_main_rejects_an_unknown_check_as_a_usage_error(capsys):
+    """A typo in ``--checks`` exits 2 with argparse's message, not a ValueError traceback (exit 1)."""
+    import pytest
+
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["run", "--dataset", "cfb_pbp", "--checks", "boxscore_parity,boxscore_parity_cfb", "--json"])
+    assert exc.value.code == 2
+    assert "boxscore_parity_cfb" in capsys.readouterr().err
+
+
+def test_main_passes_checks_through(monkeypatch):
+    seen = {}
+
+    def fake(dataset, release=None, checks=None):
+        seen["checks"] = checks
+        return []
+
+    monkeypatch.setattr(cli, "run_dataset", fake)
+    assert (
+        cli.main(["run", "--dataset", "cfb_pbp", "--checks", "boxscore_parity, boxscore_parity_player", "--json"]) == 0
+    )
+    assert seen["checks"] == ["boxscore_parity", "boxscore_parity_player"]
+
+
+def test_the_cron_runs_cfb_pbp_parity_and_gates_its_warns():
+    """cfb_pbp's parity findings are WARNs, so the drift issue must gate them by name (ACC-2026-0290)."""
+    from pathlib import Path
+
+    cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
+    assert (
+        "--dataset cfb_pbp \\\n            --checks boxscore_parity,boxscore_parity_player,boxscore_parity_team_box \\"
+        in cron
+    )
+    assert '"espn_cfb_player_box:player_box:player_box"' in cron  # the player check needs ESPN's player box
+    assert '"espn_cfb_adv_team:adv_team:adv_team"' in cron  # the team box check needs our released box
+    datasets = cron.split("const datasets = [", 1)[1].split("];", 1)[0]
+    assert "'cfb_pbp'" in datasets  # the drift issue reads its findings
+    assert "'boxscore_parity', 'boxscore_parity_player'" in cron
+    assert "'boxscore_parity_team_box'" in cron.split("GATED_WARN = new Set([", 1)[1].split("])", 1)[0]
+
+
+def test_the_cron_reports_a_missing_findings_file_as_not_run():
+    """A dataset whose steps never ran (an earlier step failed) must not read as clean and close the issue."""
+    from pathlib import Path
+
+    cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
+    assert "treating ${ds} as no findings" not in cron
+    for why in ("'is missing'", "'is empty'", "'is not a JSON array'", "`could not be parsed"):
+        assert f"findings = notRun(ds, {why}" in cron
+    assert "check: 'run_skipped', severity: 'warn'" in cron  # gated by GATED_WARN
+    # ...it runs on a cancelled or timed-out job too, which then reports run_skipped, not clean
+    step = cron.split("name: Aggregate findings and file drift issue", 1)[1].split("uses:", 1)[0]
+    assert "if: always()" in step
+    # a failed download is a gated run_skipped for every dataset, never a clean `[]`
+    assert "echo '[]' > findings_" not in cron
+    for ds in ("cfb_model_pbp", "nfl_model_pbp", "nfl_espn_adv_team", "cfb_pbp"):
+        assert f'dataset: "{ds}", needs_judgment: true' in cron
+    # and the platform ingest never posts a truncated file as a completed run with 0 findings
+    ingest = cron.split("name: Ingest runs to platform", 1)[1]
+    assert """if ! jq -e 'type == "array"' "findings_${ds}.json" """ in ingest
+
+
+def test_main_rejects_an_empty_checks_value():
+    import pytest
+
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["run", "--dataset", "cfb_pbp", "--checks", " , ", "--json"])
+    assert exc.value.code == 2
+
+
 def test_main_returns_1_on_error(monkeypatch):
     monkeypatch.setattr(
         cli,
         "run_dataset",
-        lambda dataset, release=None: [{"severity": "error", "check": "x", "dataset": "d", "message": "m"}],
+        lambda dataset, release=None, checks=None: [
+            {"severity": "error", "check": "x", "dataset": "d", "message": "m"}
+        ],
     )
     assert cli.main(["run", "--dataset", "nfl_pbp", "--json"]) == 1
 
@@ -39,7 +132,7 @@ def test_main_returns_0_when_no_errors(monkeypatch):
     monkeypatch.setattr(
         cli,
         "run_dataset",
-        lambda dataset, release=None: [{"severity": "warn", "check": "x", "dataset": "d", "message": "m"}],
+        lambda dataset, release=None, checks=None: [{"severity": "warn", "check": "x", "dataset": "d", "message": "m"}],
     )
     assert cli.main(["run", "--dataset", "nfl_pbp", "--json"]) == 0
 

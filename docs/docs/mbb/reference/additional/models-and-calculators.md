@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o"
-sidebar_label: "Models and calculators: AssistEvent–build_o"
-sidebar_position: 12
-description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o — function reference in sdv-py, the SportsDataverse Python package."
+title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb"
+sidebar_label: "Models and calculators: AssistEvent–build_mbb"
+sidebar_position: 13
+description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o
+# Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb
 
 ### AssistEvent {#AssistEvent}
 
@@ -116,7 +116,7 @@ Field-goal counting stats (`LineupEventStats.FieldGoalStats`).
 
 ### LeagueConstants {#LeagueConstants}
 
-`LeagueConstants(hfa: 'float', margin_sd: 'float', em_scale: 'float', avg_tempo: 'float', avg_efficiency: 'float', quad_thresholds: 'dict[str, dict[str, int]]', bubble_adj_em: 'float', in_game_wp_artifact: 'str') -> None`
+`LeagueConstants(hfa: 'float', margin_sd: 'float', em_scale: 'float', avg_tempo: 'float', game_length: 'float', avg_efficiency: 'float', quad_thresholds: 'dict[str, dict[str, int]]', bubble_adj_em: 'float', in_game_wp_artifact: 'str') -> None`
 
 Per-league fitted constants for the prediction & tournament stack.
 
@@ -131,7 +131,8 @@ number lives here so a WBB caller is a by-reference shim plus this table
 | `hfa` | `float` |  | Home-court advantage in points (fitted on the 2024 backtest). |
 | `margin_sd` | `float` |  | Std. dev. of the game-margin residual (fitted on the 2024 backtest; the Brier-minimizing sigma agrees to within 0.04). |
 | `em_scale` | `float` |  | Slope applied to the AdjEM difference when predicting a game margin. AdjEM is per-100-possessions, so a game margin scales by ~tempo/100 (~0.67); the fitted value is lower still because the as-of AdjEM estimate is noisy and the optimal predictive slope is attenuated (regression dilution). Fitted jointly with `hfa`. |
-| `avg_tempo` | `float` |  | League baseline possessions per game (adjusted-tempo anchor). |
+| `avg_tempo` | `float` |  | Mean possessions per 40 minutes of the 2024 season. The predictions use the season's own average (`~sportsdataverse._common.ratings.season_pace`); this stands in when no league's worth of ratings is given. |
+| `game_length` | `float` |  | Mean minutes played over 40, overtime included (2015-2024): what takes expected possessions per 40 minutes to a real game's total. |
 | `avg_efficiency` | `float` |  | League baseline points per 100 possessions. |
 | `quad_thresholds` | `dict[str, dict[str, int]]` |  | NET-style quadrant opponent-rank upper bounds, keyed by venue (`home` / `neutral` / `away`) then `q1` / `q2` / `q3` (Quad 4 is any opponent ranked worse than `q3`). |
 | `bubble_adj_em` | `float` |  | AdjEM of a bubble-quality team on THIS engine's scale (mean of engine ranks 40-50 on the fit season) -- the WAB baseline. |
@@ -815,20 +816,20 @@ print(o_diags["oRtg"], o_diags["adjORtgPlus"])
 
 `adjust_tempo(game_eff: 'pl.DataFrame', *, league: 'str' = 'mens', max_iter: 'int' = 100, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
 
-Opponent-adjusted tempo (possessions/40) per team-season.
+Opponent-adjusted tempo (possessions per 40 minutes, overtime scaled out) per team-season.
 
-Same fixed point as `adjust_efficiency`, applied to game possessions
-under the additive model `poss = tempo_i + tempo_j - avg`: a team's tempo
-is recovered by removing its opponents' current adjusted tempo. `avg` is
-the league baseline tempo from
-`~sportsdataverse.mbb.mbb_prediction_constants.get_constants`.
+Each game's possessions are scaled to 40 minutes (`poss * 40 / (40 + 5 * ot_periods)`), then go
+through the same fixed point as `adjust_efficiency` under the additive model
+`poss = tempo_i + tempo_j - avg`: a team's tempo is recovered by removing its opponents' current
+adjusted tempo. `avg` is the season's own mean over the games given, so the games-weighted mean of the
+result is that mean.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_eff` | `DataFrame` |  | Output of `raw_game_efficiency`. |
-| `league` | `str` | `'mens'` | `"mens"` / `"womens"` -- selects the tempo baseline. |
+| `game_eff` | `DataFrame` |  | Output of `raw_game_efficiency`. Without `ot_periods` every game counts as 40 minutes. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"`. Both play 40 minutes, so it changes nothing today. |
 | `max_iter` | `int` | `100` | Maximum fixed-point iterations. |
 | `tol` | `float` | `0.0001` | Convergence tolerance on the largest tempo change. |
 
@@ -840,13 +841,82 @@ One row per (season, team_id): `season, team_id, adj_tempo`. Empty input returns
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_tempo` | Float64 |  |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean. |
 
 **Example**
 
 ```python
 from sportsdataverse.mbb.mbb_team_ratings import adjust_tempo, raw_game_efficiency
 tempo = adjust_tempo(raw_game_efficiency(sched, box))
+```
+
+### adjustment_ledger {#adjustment_ledger}
+
+`adjustment_ledger(game_eff: 'pl.DataFrame', *, league: 'str' = 'mens', tol: 'float' = 1e-12, max_iter: 'int' = 20000, loo: 'bool' = True) -> 'pl.DataFrame'`
+
+Per (game, team): the game's term in the team's season AdjO / AdjD / AdjEM.
+
+Each season is solved on its own with
+`~sportsdataverse.mbb.mbb_team_ratings.adjust_efficiency` (no prior) at
+`tol`; the per-game terms are then read at that fixed point (see the module
+docstring for the formulas), so per team `sum(contribution_em) == adj_em`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_eff` | `DataFrame` |  | Output of `~sportsdataverse.mbb.mbb_team_ratings.raw_game_efficiency`. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"` -- selects the home-court constant. |
+| `tol` | `float` | `1e-12` | Convergence tolerance of the season solve (the sums hold to about this). |
+| `max_iter` | `int` | `20000` | Iteration cap of the season solve. |
+| `loo` | `bool` | `True` | Fill `loo_influence` (one rank-one update per game; about 4 s for a full men's season). `False` leaves it null. |
+
+**Returns**
+
+One row per (season, game_id, team_id) in `LEDGER_SCHEMA`. `home_term` is the home edge on the net (`+hfa` home, `-hfa` away, 0 neutral), split `+-hfa/2` between the offense and defense terms. `weight` is `1 / games`. `loo_influence` is null for a team whose only game it is. Where removing a game would leave two teams that only played each other, their influence is read from the pinned solution (`laplacian_adj_em`), which a fixed-point rerun cannot reach. Empty input returns the schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `game_id` | String | ESPN game id (text). |
+| `date` | Date | Calendar day the game was played (the schedule frame's game_date), the key an as-of cutoff compares against. |
+| `team_id` | String | ESPN team id (text) of the team this row describes. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | True when the team is the home side. |
+| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
+| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
+| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
+| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
+| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
+| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
+| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
+| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
+| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
+| `games` | Int64 | The team's games in the season (the solver's count). |
+| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
+| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
+| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
+| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
+| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
+| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
+| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
+| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | A game is not two mirrored rows (see `_check_two_sided`), two teams played only each other, or a season's contributions miss its AdjO / AdjD / AdjEM by 1e-6 or more (the solve did not settle). |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_adjustment_ledger import adjustment_ledger
+from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
+ledger = adjustment_ledger(raw_game_efficiency(sched, box))
 ```
 
 ### aggregate_player_seasons {#aggregate_player_seasons}
@@ -1289,8 +1359,8 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `athlete_name_2` | String |  |
 | `athlete_name_3` | String |  |
 | `media_id` | String | Media identifier (video / image). |
-| `pregame_home_prob` | Float64 |  |
-| `home_win_prob` | Float64 |  |
+| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
+| `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model from the score, clock and possession state, anchored on pregame_home_prob. |
 
 **Example**
 
@@ -1298,88 +1368,4 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 from sportsdataverse.mbb import build_mbb_season_wp
 wp = build_mbb_season_wp(2024)
 wp.select("game_id", "game_play_number", "home_win_prob").head()
-```
-
-### build_net_points {#build_net_points}
-
-`build_net_points(player_rapm_and_poss_pct: 'LineupStatSet', ortg: 'ORtgDiagnostics', drtg: 'DRtgDiagnostics', avg_eff: 'float', scale_type: "Literal['T%', 'P%', '/G']", num_games: 'float' = 1, missing_game_adjustment: 'float' = 1) -> 'NetPoints'`
-
-Decompose ORtg/DRtg + RAPM into a Net-Points-like breakdown.
-
-Faithful port of `RatingUtils.buildNetPoints` (`RatingUtils.ts:1036-1234`).
-Genuinely public upstream (called from `buildLeaderboards.ts`,
-`PlayerImpactBreakdownTable.tsx`, and `ImpactBreakdownUtils.ts`), so
-this port is public too.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `player_rapm_and_poss_pct` | `LineupStatSet` |  | The player's stat dict -- reads `off_team_poss_pct`/`def_team_poss_pct` (nullish-coalesced to `0.0`, see `_nullish`) and, when present, `off_adj_rapm`/`def_adj_rapm` (each a `{"value": float}` "Statistic"-shaped field) for the RAPM "with-or-without-you" (WOWY) deltas. |
-| `ortg` | `ORtgDiagnostics` |  | An `ORtgDiagnostics` dict from `build_o_rtg` (`calc_diags=True`), typically with `adjPtsFactor`/ `adjPossFactor` overridden from their `1` default by a missing-possession correction. |
-| `drtg` | `DRtgDiagnostics` |  | A `DRtgDiagnostics` dict from `build_d_rtg` (`calc_diags=True`). If it carries an `onBallDiags` key (this port's `build_d_rtg` never sets one -- see the module docstring's deferred-work note), the on-ball-adjusted branch is used instead of the base `dRtg`/`adjDRtgPlus`. |
-| `avg_eff` | `float` |  | League/context average efficiency. |
-| `scale_type` | `Literal['T%', 'P%', '/G']` |  | `"T%"` (scale by on-floor team-possession share, `avgEff`-adjusted possession count), `"P%"` (scale to 100 possessions), or `"/G"` (scale to per-game). |
-| `num_games` | `float` | `1` | Divisor for the `"/G"` scale type. Default `1`. |
-| `missing_game_adjustment` | `float` | `1` | Multiplier folded into the `"T%"` scale factor for imputed-missing-games correction. Default `1`. |
-
-**Returns**
-
-A `NetPoints` dict -- 20 keys, plus an optional `defNetPtsIndiv` 21st key present only when `drtg["onBallDiags"]` is set (TS-verbatim key names throughout).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ratings import build_o_rtg, build_d_rtg, build_net_points
-
-_, _, _, _, o_diags = build_o_rtg(player, {}, {}, 100.0, True, False)
-_, _, _, _, d_diags = build_d_rtg(player, 100.0, True, False)
-net_pts = build_net_points(player, o_diags, d_diags, 100.0, "T%")
-print(net_pts["offNetPts"], net_pts["defNetPts"])
-```
-
-### build_o_rtg {#build_o_rtg}
-
-`build_o_rtg(stat_set: 'LineupStatSet | None', roster_stats_by_code: 'dict[str, LineupStatSet] | None', extra_team_stat_info: 'LineupStatSet', avg_efficiency: 'float', calc_diags: 'bool', override_adjusted: 'bool') -> 'tuple[dict[str, float] | None, dict[str, float] | None, dict[str, float] | None, dict[str, float] | None, ORtgDiagnostics | None]'`
-
-Individual offensive rating (Dean-Oliver ORtg) + diagnostics.
-
-Faithful port of `RatingUtils.buildORtg` (`RatingUtils.ts:398-960`).
-See the module docstring for the signature-vs-brief note (this mirrors
-the TS 6-positional-arg / 5-tuple contract verbatim, snake_cased) and
-the diagnostics-dict key-naming convention (TS-verbatim, not
-snake_cased).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `stat_set` | `LineupStatSet \| None` |  | The player's `LineupStatSet` (ES-aggregation-shaped per-player doc, "IndivStatSet" upstream). `None` returns an all-`None` 5-tuple (`RatingUtils.ts:412-413`'s `if (!statSet)` -- null/undefined only). An **empty dict does NOT short-circuit** (`{}` is truthy in JS and falls through to compute upstream); in this port it falls into unguarded-division landmine 1 and raises `ZeroDivisionError` where the TS degrades to a NaN-laced degenerate result -- see the module docstring's landmine list. |
-| `roster_stats_by_code` | `dict[str, LineupStatSet] \| None` |  | `{player_code: LineupStatSet}` for every player on the roster -- used for the approximate team-ORB apportionment and the per-shot-location assisted-eFG fallback. `None` is treated as `{}` (every vendored jest call passes a literal `{}`). |
-| `extra_team_stat_info` | `LineupStatSet` |  | `{"total_off_to": {...}, "sum_total_off_to": {...}}` -- team-level TOV bookkeeping used to compute "unblamed" team turnovers apportioned by `off_team_poss_pct`. |
-| `avg_efficiency` | `float` |  | League/context average efficiency (`100` in every vendored jest call). |
-| `calc_diags` | `bool` |  | When `True`, populate the 5th tuple slot (`ORtgDiagnostics`); otherwise it is `None`. |
-| `override_adjusted` | `bool` |  | When `True`, apply `_build_off_overrides` to the raw made/attempt/turnover fields before computing, and additionally recurse once (with `calc_diags=False, override_adjusted=False`) to compute the un-overridden "raw" values for the 3rd/4th tuple slots. |
-
-**Returns**
-
-A 5-tuple `(o_rtg, adj_o_rtg, raw_o_rtg, raw_adj_o_rtg, o_rtg_diags)`: - `o_rtg`: `{"value": ORtg}` when `TotPoss > 0`, else `None`. - `adj_o_rtg`: `{"value": Adj_ORtgPlus}` when `TotPoss > 0`, else `None`. - `raw_o_rtg`: when `calc_diags or override_adjusted`, the un-overridden `ORtg` (`None` if `override_adjusted=False`, since no un-overridden pass was computed); otherwise a special internal-recursion value `{"value": usage}` (`RatingUtils.ts:835`'s "if called internally return usage here" case). - `raw_adj_o_rtg`: the un-overridden `adj_o_rtg` (`None` when `override_adjusted=False`). - `o_rtg_diags`: the full `ORtgDiagnostics` dict (`None` unless `calc_diags=True`).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ratings import build_o_rtg
-
-o_rtg, adj_o_rtg, _, _, diags = build_o_rtg(
-    player, {}, {"total_off_to": {"value": 0}, "sum_total_off_to": {}},
-    100.0, True, False,
-)
-print(o_rtg["value"], diags["oRtg"])
-
-# Override-adjusted (manual shooting-% overrides applied)
-
-o_rtg2, adj_o_rtg2, raw_o_rtg2, raw_adj_o_rtg2, _ = build_o_rtg(
-    player, {}, {"total_off_to": {"value": 0}, "sum_total_off_to": {}},
-    100.0, False, True,
-)
 ```

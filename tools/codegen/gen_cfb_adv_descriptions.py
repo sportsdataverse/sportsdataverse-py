@@ -81,14 +81,36 @@ DESCS: dict[str, str] = {
     "EPA_kickoff": "Total EPA on kickoff plays.",
     "EPA_penalty": "Total EPA attributed to penalties.",
     # --- first downs created ------------------------------------------------
-    "first_downs_created": "Number of first downs the team created.",
-    "first_downs_created_rate": "Share of the team's plays that created a first down.",
-    "passing_first_downs_created": "Number of first downs created on pass plays.",
-    "passing_first_downs_created_rate": "Share of pass plays that created a first down.",
-    "rushing_first_downs_created": "Number of first downs created on rush plays.",
-    "rushing_first_downs_created_rate": "Share of rush plays that created a first down.",
-    "penalty_first_downs_created": "Number of first downs the team gained via opponent penalty.",
-    "penalty_first_downs_created_rate": "Share of the team's first downs that came via opponent penalty.",
+    "first_downs": (
+        "First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood."
+    ),
+    "first_downs_created": (
+        "Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap."
+    ),
+    "first_downs_created_rate": ("Share of the team's scrimmage plays counted in `first_downs_created`."),
+    "passing_first_downs": (
+        "Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go."
+    ),
+    "passing_first_downs_created": (
+        "Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards."
+    ),
+    "passing_first_downs_created_rate": ("Share of pass plays counted in `passing_first_downs_created`."),
+    "rushing_first_downs": (
+        "Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go."
+    ),
+    "rushing_first_downs_created": (
+        "Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards."
+    ),
+    "rushing_first_downs_created_rate": ("Share of rush plays counted in `rushing_first_downs_created`."),
+    "penalty_first_downs": "Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.",
+    "penalty_first_downs_created": (
+        "Accepted penalties that awarded the team a first down. The same play can also count in "
+        "`first_downs_created`; see `penalty_first_downs`."
+    ),
+    "penalty_first_downs_created_rate": (
+        "Share of the flagged plays with the team in possession, special teams included, on which an "
+        "accepted penalty awarded a first down."
+    ),
     # --- play mix -----------------------------------------------------------
     "passes_rate": "Share of the team's plays from scrimmage that were pass plays.",
     "rushes_rate": "Share of the team's plays from scrimmage that were rush plays.",
@@ -160,7 +182,8 @@ def main() -> None:
         got = {}
         for c in schemas[t]:
             col = c["name"]
-            if col in DESCS:
+            # the usage tables' first_downs is another count (first_down_created), described by hand
+            if col in DESCS and not (col == "first_downs" and "usage" in t):
                 got[col] = DESCS[col]
         out[t] = got
         declared = {c["name"] for c in schemas[t]}

@@ -1,0 +1,325 @@
+[
+ {
+  "gamesOver900": 18,
+  "pctgGamesOver900": 0.6429,
+  "player": {
+   "firstName": {
+    "default": "Jesper"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/MIN/8482661.png",
+   "lastName": {
+    "default": "Wallstedt"
+   },
+   "position": "G",
+   "slug": "jesper-wallstedt-8482661",
+   "sweaterNumber": 30,
+   "team": {
+    "abbrev": "MIN",
+    "commonName": {
+     "default": "Wild"
+    },
+    "placeNameWithPreposition": {
+     "default": "Minnesota",
+     "fr": "du Minnesota"
+    },
+    "slug": "minnesota-wild-30",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/MIN_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 16,
+  "pctgGamesOver900": 0.7619,
+  "player": {
+   "firstName": {
+    "default": "Linus"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/OTT/8476999.png",
+   "lastName": {
+    "default": "Ullmark"
+   },
+   "position": "G",
+   "slug": "linus-ullmark-8476999",
+   "sweaterNumber": 35,
+   "team": {
+    "abbrev": "OTT",
+    "commonName": {
+     "default": "Senators",
+     "fr": "Sénateurs"
+    },
+    "placeNameWithPreposition": {
+     "default": "Ottawa",
+     "fr": "d'Ottawa"
+    },
+    "slug": "ottawa-senators-9",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/OTT_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/OTT_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 15,
+  "pctgGamesOver900": 0.625,
+  "player": {
+   "firstName": {
+    "default": "Juuse"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NSH/8477424.png",
+   "lastName": {
+    "default": "Saros"
+   },
+   "position": "G",
+   "slug": "juuse-saros-8477424",
+   "sweaterNumber": 74,
+   "team": {
+    "abbrev": "NSH",
+    "commonName": {
+     "default": "Predators"
+    },
+    "placeNameWithPreposition": {
+     "default": "Nashville",
+     "fr": "de Nashville"
+    },
+    "slug": "nashville-predators-18",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/NSH_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/NSH_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 14,
+  "pctgGamesOver900": 0.5833,
+  "player": {
+   "firstName": {
+    "cs": "Andrej",
+    "default": "Andrei",
+    "sk": "Andrej"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/TBL/8476883.png",
+   "lastName": {
+    "cs": "Vasilevskij",
+    "default": "Vasilevskiy",
+    "fi": "Vasilevski",
+    "sk": "Vasilevskij"
+   },
+   "position": "G",
+   "slug": "andrei-vasilevskiy-8476883",
+   "sweaterNumber": 88,
+   "team": {
+    "abbrev": "TBL",
+    "commonName": {
+     "default": "Lightning"
+    },
+    "placeNameWithPreposition": {
+     "default": "Tampa Bay",
+     "fr": "de Tampa Bay"
+    },
+    "slug": "tampa-bay-lightning-14",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/TBL_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/TBL_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 14,
+  "pctgGamesOver900": 0.6364,
+  "player": {
+   "firstName": {
+    "cs": "Ilja",
+    "default": "Ilya",
+    "fi": "Ilja",
+    "sk": "Ilja"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NYI/8478009.png",
+   "lastName": {
+    "default": "Sorokin"
+   },
+   "position": "G",
+   "slug": "ilya-sorokin-8478009",
+   "sweaterNumber": 30,
+   "team": {
+    "abbrev": "NYI",
+    "commonName": {
+     "default": "Islanders"
+    },
+    "placeNameWithPreposition": {
+     "default": "New York",
+     "fr": "de New York"
+    },
+    "slug": "new-york-islanders-2",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/NYI_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/NYI_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 13,
+  "pctgGamesOver900": 0.5417,
+  "player": {
+   "firstName": {
+    "default": "Joel"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/STL/8480981.png",
+   "lastName": {
+    "default": "Hofer"
+   },
+   "position": "G",
+   "slug": "joel-hofer-8480981",
+   "sweaterNumber": 30,
+   "team": {
+    "abbrev": "STL",
+    "commonName": {
+     "default": "Blues"
+    },
+    "placeNameWithPreposition": {
+     "default": "St. Louis",
+     "fr": "de St. Louis"
+    },
+    "slug": "st-louis-blues-19",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/STL_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/STL_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 13,
+  "pctgGamesOver900": 0.6191,
+  "player": {
+   "firstName": {
+    "default": "Devon"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8482221.png",
+   "lastName": {
+    "default": "Levi"
+   },
+   "position": "G",
+   "slug": "devon-levi-8482221",
+   "sweaterNumber": 27,
+   "team": {
+    "abbrev": "EDM",
+    "commonName": {
+     "default": "Oilers"
+    },
+    "placeNameWithPreposition": {
+     "default": "Edmonton",
+     "fr": "d'Edmonton"
+    },
+    "slug": "edmonton-oilers-22",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 12,
+  "pctgGamesOver900": 0.7059,
+  "player": {
+   "firstName": {
+    "default": "Connor"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NJD/8476945.png",
+   "lastName": {
+    "default": "Hellebuyck"
+   },
+   "position": "G",
+   "slug": "connor-hellebuyck-8476945",
+   "sweaterNumber": 37,
+   "team": {
+    "abbrev": "NJD",
+    "commonName": {
+     "default": "Devils"
+    },
+    "placeNameWithPreposition": {
+     "default": "New Jersey",
+     "fr": "du New Jersey"
+    },
+    "slug": "new-jersey-devils-1",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/NJD_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 12,
+  "pctgGamesOver900": 0.4615,
+  "player": {
+   "firstName": {
+    "default": "Spencer"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CHI/8481519.png",
+   "lastName": {
+    "default": "Knight"
+   },
+   "position": "G",
+   "slug": "spencer-knight-8481519",
+   "sweaterNumber": 30,
+   "team": {
+    "abbrev": "CHI",
+    "commonName": {
+     "default": "Blackhawks"
+    },
+    "placeNameWithPreposition": {
+     "default": "Chicago",
+     "fr": "de Chicago"
+    },
+    "slug": "chicago-blackhawks-16",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/CHI_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/CHI_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "gamesOver900": 12,
+  "pctgGamesOver900": 0.6316,
+  "player": {
+   "firstName": {
+    "cs": "Pjotr",
+    "default": "Pyotr",
+    "fi": "Pjotr",
+    "sk": "Pjotr"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/CAR/8481611.png",
+   "lastName": {
+    "default": "Kochetkov",
+    "fi": "Kotshetkov"
+   },
+   "position": "G",
+   "slug": "pyotr-kochetkov-8481611",
+   "sweaterNumber": 52,
+   "team": {
+    "abbrev": "CAR",
+    "commonName": {
+     "default": "Hurricanes"
+    },
+    "placeNameWithPreposition": {
+     "default": "Carolina",
+     "fr": "de la Caroline"
+    },
+    "slug": "carolina-hurricanes-12",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg"
+    }
+   }
+  }
+ }
+]

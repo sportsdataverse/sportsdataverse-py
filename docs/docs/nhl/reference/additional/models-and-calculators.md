@@ -207,8 +207,8 @@ fed back into the boosters (Decision D2; a new feature would force a retrain).
 | `away_goalie_id` | Int64 | Player ID of the away goalie on the ice. |
 | `xg` | Float64 | Expected goals value for the shot event. |
 | `game_date` | String | Game date. |
-| `distance_to_net` | Float64 |  |
-| `shot_danger` | String |  |
+| `distance_to_net` | Float64 | Straight-line distance in feet from the shot location to the goal, computed from the absolute x_fixed and y coordinates against the league's goal-line x-coordinate. |
+| `shot_danger` | String | Shot-quality bucket, "high", "medium" or "low". It is assigned by checking distance_to_net and shot_angle against the league's high- and medium-danger distance and angle limits, and anything outside both bands is "low". |
 
 **Example**
 
@@ -669,12 +669,12 @@ Per-player frame: `player_id`, `primary_assists`, `secondary_assists`, `x_primar
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | Unique player identifier. |
-| `primary_assists` | Int64 |  |
-| `secondary_assists` | Int64 |  |
-| `x_primary_assists` | Float64 |  |
-| `x_secondary_assists` | Float64 |  |
-| `assists_above_expected` | Float64 |  |
-| `primary_share` | Float64 |  |
+| `primary_assists` | Int64 | Count of goals in the play-by-play input on which the player was credited as the first (primary) assister. |
+| `secondary_assists` | Int64 | Count of goals in the play-by-play input on which the player was credited as the second (secondary) assister. |
+| `x_primary_assists` | Float64 | Expected primary assists. This is the sum, over the player's primary assists, of each goal's relative danger: the goal's modeled xG divided by the mean xG of all goals in the input. Values above the primary-assist count mean the setups were higher-danger than average. |
+| `x_secondary_assists` | Float64 | Expected secondary assists. This is the sum, over the player's secondary assists, of each goal's relative danger: the goal's modeled xG divided by the mean xG of all goals in the input. |
+| `assists_above_expected` | Float64 | Actual assists (primary plus secondary) minus expected assists (x_primary plus x_secondary). Positive values mean the player's assisted goals were lower-danger than average. |
+| `primary_share` | Float64 | Fraction of the player's assists that were primary, computed as primary_assists / (primary_assists + secondary_assists), on a 0-1 scale. |
 
 **Example**
 
@@ -849,16 +849,16 @@ A polars (or pandas) DataFrame, one row per (season, team). Empty input seasons 
 |---|---|---|
 | `season` | Int64 | Season year (echoed from arg). |
 | `team` | String | Team name. |
-| `adj_xgf` | Float64 |  |
-| `adj_xga` | Float64 |  |
-| `adj_xg_net` | Float64 |  |
-| `adj_gf` | Float64 |  |
-| `adj_ga` | Float64 |  |
+| `adj_xgf` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-for rate of the team. It is the primary offensive rating, where higher is better. |
+| `adj_xga` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-against rate of the team. It is the primary defensive rating, where lower is better. |
+| `adj_xg_net` | Float64 | Net opponent-adjusted, shrunk even-strength expected-goals rating of the team, combining the for and against xG rates. Higher is better. |
+| `adj_gf` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals scored. It is computed alongside the xG rating as a realized-goal sanity check. |
+| `adj_ga` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals allowed. It is computed alongside the xG rating as a realized-goal sanity check, where lower is better. |
 | `games` | Int64 | Games played. |
-| `off_rank` | Int64 |  |
-| `def_rank` | Int64 |  |
-| `net_rank` | Int64 |  |
-| `net_z` | Float64 |  |
+| `off_rank` | Int64 | Ordinal rank of the team's adj_xgf among the rated teams, where 1 is the highest adjusted xG-for rate. Ties get distinct ranks. |
+| `def_rank` | Int64 | Ordinal rank of the team's adj_xga among the rated teams, where 1 is the lowest adjusted xG-against rate. Ties get distinct ranks. |
+| `net_rank` | Int64 | Ordinal rank of the team's adj_xg_net among the rated teams, where 1 is the best net xG rating. Ties get distinct ranks. |
+| `net_z` | Float64 | Z-score of the team's adj_xg_net relative to the mean and standard deviation across the rated teams. It is 0.0 when that spread is zero or undefined. |
 
 **Raises**
 
@@ -981,14 +981,14 @@ Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
 | col_name | type | description |
 |---|---|---|
 | `team` | String | Team name. |
-| `unit_ids` | String |  |
-| `unit_players` | String |  |
+| `unit_ids` | String | Player ids of the skaters in the unit, sorted ascending and joined with hyphens in "id-id-id" form; three ids for forward lines, two for defense pairs. |
+| `unit_players` | String | Identifier string for the unit's skaters. It is currently built the same way as unit_ids, as sorted player ids joined with hyphens, not player names. |
 | `toi_minutes` | Float64 | Time on ice in minutes. |
-| `on_ice_xgf` | Float64 |  |
-| `on_ice_xga` | Float64 |  |
-| `on_ice_xgf_pct` | Float64 |  |
-| `summed_rapm` | Float64 |  |
-| `unit_value` | Float64 |  |
+| `on_ice_xgf` | Float64 | Expected goals for while the unit was on ice together. Each stint's xG is split evenly across every same-size skater combination on the ice in that stint. |
+| `on_ice_xga` | Float64 | Expected goals against while the unit was on ice together. Each stint's xG is split evenly across every same-size skater combination on the ice in that stint. |
+| `on_ice_xgf_pct` | Float64 | Share of on-ice expected goals in the unit's favor, as a 0-1 fraction: on_ice_xgf / (on_ice_xgf + on_ice_xga). It is 0.5 when both are zero. |
+| `summed_rapm` | Float64 | Sum of the unit members' individual xG-based RAPM ratings, which are per 60 minutes and combine offense and defense. Players without a rating count as 0. |
+| `unit_value` | Float64 | Shrinkage-blended unit rating that weights summed_rapm by toi_minutes / (toi_minutes + K) and the team's mean summed_rapm by the remainder, so units with little ice time are pulled toward the team average. The table is sorted by this value, descending. |
 
 **Example**
 
@@ -1155,8 +1155,8 @@ numbers above. The same measurement is packaged as
 | `away_goalie_id` | Int64 | Player ID of the away goalie on the ice. |
 | `game_date` | String | Game date. |
 | `xg` | Float64 | Expected goals value for the shot event. |
-| `distance_to_net` | Float64 |  |
-| `shot_danger` | String |  |
+| `distance_to_net` | Float64 | Distance in feet from the event location (x_fixed, y) to the center of the nearer goal, using the league's goal-line x coordinate. Computed for every row that has coordinates, not only shots; null when x_fixed or y is missing. |
+| `shot_danger` | String | Danger-zone label for the shot, assigned from league-specific rink geometry bands based on shot location; null for non-shot rows. |
 
 **Example**
 

@@ -5,7 +5,8 @@ accounting the package already ships, and map their frames onto four inputs, all
 (one game or many):
 
 * ``games`` (:data:`GAMES_SCHEMA`) -- one row per game: the teams, the official final and the
-  regulation period count.
+  regulation period count; optionally ``pbp_partial``, true when the adapter tells the game on plays that stop
+  short of its final (false when the column is absent).
 * ``edges`` (:data:`EDGE_ROWS_SCHEMA`) -- one row per game, team and edge: the side's ``value`` in the
   edge's own unit (a rate, a count or points) and ``points``, its worth in the sport's scoring unit.
   ``kind`` is ``"accounting"`` for edges that partition the game (their winner-minus-loser worths add
@@ -19,7 +20,9 @@ accounting the package already ships, and map their frames onto four inputs, all
 :func:`game_story` returns six frames (:data:`GAME_STORY_SCHEMAS`):
 
 * ``summary`` -- the winner (null on a tie), the margin, whether the period sums reach the official
-  final (``periods_agree``) and whether the game went to overtime.
+  final (``periods_agree``), whether the game went to overtime, and ``pbp_partial`` (the games' flag: the
+  other frames come from plays that stop short of the final, so they tell only part of the game, and
+  ``periods_agree`` is false).
 * ``edges`` -- the winner's edges, ``points_worth`` = the winner's ``points`` less the loser's, ranked
   (1 = largest; equal worths keep the adapter's edge order). On a tie the home side stands in for the
   winner, so the frame reads from the home side's view.
@@ -68,6 +71,8 @@ GAMES_SCHEMA: dict[str, pl.DataType] = {
     "home_score": pl.Int64(),
     "away_score": pl.Int64(),
     "regulation_periods": pl.Int64(),
+    # optional: a games frame without it is told as whole games (false)
+    "pbp_partial": pl.Boolean(),
 }
 EDGE_ROWS_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Int64(),
@@ -115,6 +120,7 @@ GAME_STORY_SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "periods_agree": pl.Boolean(),
         "n_periods": pl.Int64(),
         "overtime": pl.Boolean(),
+        "pbp_partial": pl.Boolean(),
     },
     "edges": {
         "game_id": pl.Int64(),
@@ -461,7 +467,8 @@ def game_story(
     """The six game-story frames from the four normalized inputs.
 
     Args:
-        games: :data:`GAMES_SCHEMA` rows, one per game (extra columns ignored).
+        games: :data:`GAMES_SCHEMA` rows, one per game (extra columns ignored). ``pbp_partial`` may be left
+            out (every game is then whole); a null in it reads false. It passes through to ``summary``.
         edges: :data:`EDGE_ROWS_SCHEMA` rows. A team that is neither side of its game is dropped.
         plays: :data:`PLAY_ROWS_SCHEMA` rows, any order (sorted by ``order`` within each game). A
             null score means no change and is carried forward. An optional ``period_label`` column
@@ -479,9 +486,12 @@ def game_story(
         KeyError: If an input is missing a schema column.
     """
     games, edges, plays, players = drop_rows_without_game_id(games=games, edges=edges, plays=plays, players=players)
+    if "pbp_partial" not in games.columns:
+        games = games.with_columns(pl.lit(False).alias("pbp_partial"))
     # a game without both finals has no winner to explain
     games = (
         _check(games, GAMES_SCHEMA, "games")
+        .with_columns(pl.col("pbp_partial").fill_null(False))
         .filter(pl.col("home_score").is_not_null() & pl.col("away_score").is_not_null())
         .unique(_G, keep="first", maintain_order=True)
     )

@@ -836,7 +836,7 @@ mlb_statcast_leaderboard_pitch_tempo()
 
 ## mlb_statcast_leaderboard_active_spin
 
-GET /leaderboard/active-spin — active-spin leaderboard.
+GET /leaderboard/active-spin — active-spin leaderboard. A bare year is Savant's spin-based method (2020 on); year='2018_observed' picks the observed one.
 
 **Endpoint URL:** `GET https://baseballsavant.mlb.com/leaderboard/active-spin`
 

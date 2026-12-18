@@ -46,7 +46,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...", Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is declined or offsetting; null when no penalty or above 25 yards (50 before 2014). Releases built before 2026-12 carry the play text's own sign instead (always positive before 2014). |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |
@@ -74,7 +74,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `change_of_poss` | Boolean | Binary flag for change of possession on the play (CFBD offense field). |
 | `rusher_player_name` | String | Name of the rusher on a rushing play. |
 | `yds_rushed` | Int64 | Rushing yards gained on the play. |
-| `passer_player_name` | String | Name of the passer on a passing play. |
+| `passer_player_name` | String | Name of the passer on a passing play: ESPN's participant from 2014, else the play text. Text with no passer ("pass incomplete to X", mostly 2021-24) is filled from the box score when the team has exactly one passer there and the throws fit his official attempts. Else it reads TEAM, always so with two or more box passers. |
 | `receiver_player_name` | String | Name of the receiver on a passing play. |
 | `yds_receiving` | Int64 | Receiving yards gained on the play. |
 | `yds_sacked` | Int64 | Yards lost on the sack. |
@@ -363,7 +363,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
 | `punt_team` | Int64 | Team id punting the ball (the kicking team). |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
-| `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
+| `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
@@ -398,7 +398,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
 | `first_down_penalty` | Boolean |  |
-| `first_down_earned` | Boolean | Whether the play earned a first down by means other than yardage (e.g. by penalty). |
+| `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
 | `start.pos_team_spread` | Float64 | ESPN's `pos_team_spread` value for the play state at the start of the play. |
 | `start.elapsed_share` | Float64 | ESPN's `elapsed_share` value for the play state at the start of the play. |
 | `start.spread_time` | Float64 | ESPN's `spread_time` value for the play state at the start of the play. |
@@ -421,7 +421,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `EPA_non_explosive` | Float64 | EPA credited to the play on non-explosive plays. |
 | `EPA_explosive_pass` | Boolean | True when the pass play was explosive. |
 | `EPA_explosive_rush` | Boolean | True when the rush play was explosive. |
-| `first_down_created` | Boolean | True when the play produced a first down for the offense. |
+| `first_down_created` | Boolean | True when the play gave the offense a first down, by yards or by penalty, as ESPN's box counts them: a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not. |
 | `EPA_success` | Boolean | True when the play was successful by EPA. |
 | `EPA_success_early_down` | Boolean | True when the play on an early down was successful by EPA. |
 | `EPA_success_early_down_pass` | Boolean | True when the pass play on an early down was successful by EPA. |
@@ -494,25 +494,25 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `pen_weight` | Float64 | Weighting applied to the penalty component of the play. |
 | `action_play` | Boolean | True when the play advanced the game state -- excludes timeouts, end-of-period markers and other non-action rows. |
 | `athlete_name` | String | Player full name. |
-| `rusher_player_id` | Int64 |  |
-| `passer_player_id` | Int64 |  |
-| `receiver_player_id` | Int64 |  |
-| `fumble_player_id` | Int64 | CFBD athlete_id of the player who fumbled. |
-| `sack_player_id` | Int64 | Comma-separated CFBD athlete_id(s) of the sacking defender(s). |
-| `sack_player_id2` | Int64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). |
-| `interception_player_id` | Int64 | CFBD athlete_id of the defender credited with an interception. |
-| `pass_breakup_player_id` | Int64 | CFBD athlete_id of the defender credited with the pass breakup (PBU). |
-| `fumble_forced_player_id` | Int64 | CFBD athlete_id of the defender credited with forcing the fumble. |
-| `fumble_recovered_player_id` | Int64 | CFBD athlete_id of the player recovering the fumble. |
-| `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
-| `punter_player_id` | Int64 |  |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first, then as the kicking team's athlete with that jersey and surname. |
-| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
-| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
-| `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
-| `punt_block_player_id` | String | ESPN athlete id of the player who blocked the punt. |
-| `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. |
-| `punt_block_return_player_id` | String | ESPN athlete id of the player who returned the blocked punt. |
+| `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier: ESPN's participant from 2014, else the text's name matched on the game roster and box score. Null when unmatched, and when the text's first name is neither his, a form of it nor his initial, unless the box score's counts put the plays in his line (Selvin Young is not Vince Young). Every matched player id follows this rule, with two limits, both nearly all 2004-13. Where the text names one player and ESPN's box score credits a teammate, the id follows the box score (about 64 matches, 261 ids). Where nothing proves a nickname, the id stays null (about 178 correct ids, of the about 2,305 this rule leaves null). |
+| `passer_player_id` | Int64 | ESPN athlete id of the passer, matched as rusher_player_id is, with the same two limits, and filled with passer_player_name. A play filed as TEAM has a negative team id or null. |
+| `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two limits. |
+| `sack_player_id` | Int64 | ESPN athlete id of the sacker, the first of two on a split sack. Matched as rusher_player_id is, with the same two limits. |
+| `sack_player_id2` | Int64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). Matched as rusher_player_id is, with the same two limits. |
+| `interception_player_id` | Int64 | ESPN athlete id of the defender who made the interception. Matched as rusher_player_id is, with the same two limits. |
+| `pass_breakup_player_id` | Int64 | ESPN athlete id of the defender credited with the pass breakup. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_forced_player_id` | Int64 | ESPN athlete id of the defender who forced the fumble. Matched as rusher_player_id is, with the same two limits. |
+| `fumble_recovered_player_id` | Int64 | ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is, with the same two limits. |
+| `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two limits. |
+| `punter_player_id` | Int64 | ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits. |
+| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first (as rusher_player_id is, with the same two limits), then as the kicking team's athlete with that jersey and surname. |
+| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. The name match follows rusher_player_id, with the same two limits. |
+| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. The name match follows rusher_player_id, with the same two limits. |
+| `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with the same two limits. |
+| `punt_block_player_id` | String | ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the same two limits. |
+| `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
+| `punt_block_return_player_id` | String | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
 | `go_wp` | Float64 | Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure states (cfb4th port). |
 | `first_down_prob` | Float64 | Modeled probability of converting the fourth down when going for it. |
 | `wp_succeed` | Float64 | Mean win probability across yardage outcomes given the fourth-down attempt converts. |
@@ -531,8 +531,8 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `prob_2pt` | Float64 | Two-point conversion probability from the bundled CFB two-point model. |
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
-| `play_type_canonical` | String |  |
-| `play_type_family` | String |  |
+| `play_type_canonical` | String | Canonical play type, mapped from the raw play-type label (type.text) through a fixed lookup so play types compare consistently across eras. Null when the raw label is missing or not in the lookup. |
+| `play_type_family` | String | Coarse phase family that the canonical play type belongs to (e.g., "administrative" for timeouts). Null when the canonical type is unmapped. |
 
 **Example**
 
@@ -685,138 +685,4 @@ proc = CFBPlayProcess(gameId=401752873)
 proc.espn_cfb_pbp()
 proc.run_processing_pipeline()
 cfb_game_excitement(proc.plays_frame)
-```
-
-### cfb_game_story {#cfb_game_story}
-
-`cfb_game_story(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
-
-How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | The ESPN-processed plays of one or many games: `load_cfb_pbp` (the `espn_cfb_pbp` release) or a live game's `CFBPlayProcess.plays_frame` (set by `run_processing_pipeline()`). Needs `game_id`, `id`, `game_play_number`, `period.number`, `clock.displayValue`, `text`, `pos_team_id` (the processor's frame calls it `pos_team`), `homeTeamId`, `awayTeamId`, `homeScore`, `awayScore`, `EPA`, `wpa`, `scrimmage_play`, `pass`, `rush`, `type.text`, `is_pos_team_turnover`, `EPA_explosive`, `EPA_success`, `start.yardsToEndzone`, `late_down` and the `passer` / `rusher` / `receiver` `_player_id` / `_player_name` columns. With `home_wp_before` and `home_wp_after` too (both releases and the processor carry them), plays whose after-state was misread are kept out of the moment. |
-| `return_as_pandas` | `bool` | `False` | Return pandas frames instead of polars. |
-
-**Returns**
-
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and the splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`), each in expected points and ranked by `points_worth`. The moment is the largest-`|wpa|` play from the first snap on (an opening kickoff only if it scores), never a timeout row, and never a play that leaves the score as it was while its `home_wp_after` sits more than 0.05 from the next play's `home_wp_before` in the same period (0.15 across a timeout; see the module docstring). The final score is the release's `homeFinalScore` / `awayFinalScore` where present, else the last running score. Plays without a `game_id`, games whose plays stop before the fourth quarter short of their final (a partial play-by-play, or a live game not yet in it) and games whose plays carry no period are dropped with a `UserWarning`.
-
-`summary`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `home_team_id` | Int64 | Home team's ESPN team id. |
-| `away_team_id` | Int64 | Away team's ESPN team id. |
-| `home_score` | Int64 | Home team's official final score. |
-| `away_score` | Int64 | Away team's official final score. |
-| `winner_team_id` | Int64 | Winning team's id; null on a tie. |
-| `loser_team_id` | Int64 | Losing team's id; null on a tie. |
-| `margin` | Int64 | Winner's final score less the loser's; 0 on a tie. |
-| `decided` | Boolean | True when the game has a winner (false on a tie). |
-| `periods_agree` | Boolean | True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose plays end on another score. |
-| `n_periods` | Int64 | Periods played, overtimes included. |
-| `overtime` | Boolean | True when the game went past regulation. |
-
-`edges`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `winner_team_id` | Int64 | Winning team's id (null on a tie, where the edges read from the home side's view). |
-| `loser_team_id` | Int64 | Losing team's id (null on a tie). |
-| `edge` | String | Edge name. Accounting: passing, rushing, special_teams, other (every play with an EPA once; their sum is the net EPA). Splits: turnovers, explosive_plays, success_rate, red_zone, late_downs. |
-| `kind` | String | accounting for edges that split the game between them (their points_worth add up to the margin, exactly or nearly; see the function's docstring), split for overlapping cuts. |
-| `unit` | String | Always points: expected points added, the unit the edges are priced in. |
-| `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
-| `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
-| `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
-
-`moment`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `play_id` | Int64 | ESPN play id of the deciding moment. |
-| `order` | Int64 | The play's position in the game's play order. |
-| `period` | Int64 | Period of the play. |
-| `clock` | String | Game clock of the play as the source shows it. |
-| `team_id` | Int64 | Team of the play (the offense in football, the event's team in basketball). |
-| `text` | String | Play description as the source writes it. |
-| `wpa` | Float64 | Home win probability after the play less before it. |
-| `winner_wpa` | Float64 | The same change from the winner's side (null on a tie). |
-| `home_score` | Int64 | Home score after the play. |
-| `away_score` | Int64 | Away score after the play. |
-| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. |
-
-`periods`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `period` | Int64 | Period number, from 1; overtimes follow regulation. |
-| `period_label` | String | Q1-Q4, then OT, OT2, ... |
-| `is_overtime` | Boolean | True for a period after regulation. |
-| `home_pts` | Int64 | Home points in the period: its last running score less the previous period's. |
-| `away_pts` | Int64 | Away points in the period. |
-| `home_cum` | Int64 | Home running score at the end of the period. |
-| `away_cum` | Int64 | Away running score at the end of the period. |
-
-`runs`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `team_id` | Int64 | Team that made the run. |
-| `points` | Int64 | The side's largest unanswered run: points it scored in a row with no score by the other side (a score correction stays in the run and counts against its side). |
-| `start_order` | Int64 | Play order of the run's first score. |
-| `end_order` | Int64 | Play order of the run's last score. |
-| `start_period` | Int64 | Period of the run's first score. |
-| `end_period` | Int64 | Period of the run's last score. |
-| `home_score_after` | Int64 | Home score at the end of the run. |
-| `away_score_after` | Int64 | Away score at the end of the run. |
-
-`performers`:
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The game's ESPN game id. |
-| `team_id` | Int64 | Team of the top performer. |
-| `player_id` | Int64 | ESPN athlete id of the side's top performer. |
-| `player_name` | String | Player's display name. |
-| `metric` | String | Always epa: the expected points added the performer is chosen by. |
-| `value` | Float64 | The player's EPA as passer, rusher and receiver combined (a target credits both the passer and the receiver; ties go to touchdowns). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `polars.exceptions.ColumnNotFoundError` | If `pbp` lacks a column named above. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.cfb import load_cfb_pbp
-from sportsdataverse.cfb.cfb_game_story import cfb_game_story
-pbp = load_cfb_pbp([2025]).filter(pl.col("game_id") == 401752873)
-story = cfb_game_story(pbp)
-story["edges"].head(3)
-
-# A live game
-
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
-proc = CFBPlayProcess(gameId=401752873)
-proc.espn_cfb_pbp()
-proc.run_processing_pipeline()
-cfb_game_story(proc.plays_frame)["moment"]
-
-# The deciding play of each game in a week
-
-week = load_cfb_pbp([2025]).filter(pl.col("week") == 5)
-cfb_game_story(week)["moment"].select("game_id", "text", "winner_wpa")
 ```

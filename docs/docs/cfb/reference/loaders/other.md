@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Other: ratings–model_pbp"
 sidebar_label: "Other: ratings–model_pbp"
-sidebar_position: 17
+sidebar_position: 18
 description: "CFB dataset loaders — Other: ratings–model_pbp — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -110,7 +110,7 @@ Release: [cfb_recruits](https://github.com/sportsdataverse/sportsdataverse-data/
 | `team_id_247` | String | 247Sports' own team key for the recruit's committed or signed school; not interchangeable with the ESPN/CFBD team id. |
 | `team` | String | Team name. |
 | `recruit_id` | String | ESPN recruit id. |
-| `player_name` | String |  |
+| `player_name` | String | Full name of the recruit, including suffixes such as "Jr." when present (e.g., "Chris Durr Jr."). |
 | `stars` | Int64 | Recruit star rating on the 247Sports scale (2-5). |
 | `grade` | Float64 | ESPN recruit grade (0-100; `0` = not rated). |
 | `position` | String | Athlete position. |
@@ -289,9 +289,9 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | col_name | type | description |
 |---|---|---|
 | `athlete_id` | Int64 | ESPN athlete id. |
-| `athlete_uid` | String |  |
-| `athlete_guid` | String |  |
-| `athlete_type` | String |  |
+| `athlete_uid` | String | ESPN universal identifier for the athlete, a tilde-delimited string encoding sport, league and athlete id (e.g., "s:20~l:23~a:4427461"). |
+| `athlete_guid` | String | ESPN globally unique identifier for the athlete, as a hyphenated UUID-style string. |
+| `athlete_type` | String | Sport type ESPN assigns to the athlete record (e.g., "football"). |
 | `first_name` | String | Athlete first name. |
 | `last_name` | String | Athlete last name. |
 | `full_name` | String | Venue full name (e.g. `Tenney Stadium`). |
@@ -303,29 +303,29 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `display_height` | String | Human-readable height (e.g. `6' 1"`). |
 | `slug` | String | URL slug for the team. |
 | `jersey` | String | Jersey number. |
-| `linked` | Boolean |  |
+| `linked` | Boolean | Boolean flag ESPN carries on the athlete record; true on every row of the 2024 file. |
 | `active` | Boolean | `TRUE` if the player was active for the game. |
-| `alternate_ids_sdr` | String |  |
-| `birth_place_city` | String |  |
-| `birth_place_state` | String |  |
-| `birth_place_country` | String |  |
+| `alternate_ids_sdr` | String | ESPN's alternate SDR identifier for the athlete, from the athlete resource's alternateIds node, as a string (e.g., "4427461"). In the 2024 file it is the same number as the athlete id. |
+| `birth_place_city` | String | City where the athlete was born (e.g., "Delray Beach"). |
+| `birth_place_state` | String | State abbreviation of the athlete's birthplace (e.g., "FL"); null on about 1% of rows (2,226 of 231,077) in the 2024 release. |
+| `birth_place_country` | String | Country of the athlete's birthplace (e.g., "USA", "Canada"). |
 | `birth_country_alternate_id` | String | ESPN's internal alternate identifier for the athlete's birth country, paired with birth_place_country and the flag fields. |
-| `birth_country_abbreviation` | String |  |
+| `birth_country_abbreviation` | String | Abbreviation of the athlete's birth country (e.g., "USA", "CAN"). |
 | `headshot_href` | String | URL of the athlete headshot image. |
-| `headshot_alt` | String |  |
+| `headshot_alt` | String | Alt text attached to the athlete's headshot image, typically the player's name; null when no headshot is available. |
 | `flag_href` | String | URL of the birth-country flag image hosted on ESPN's CDN under teamlogos/countries. |
 | `flag_alt` | String | Alt text ESPN attaches to the birth-country flag image, which is the country's name spelled out. |
 | `flag_rel` | String | Stringified relationship list ESPN ships with the flag image; the only non-null value observed is a single country-flag entry. |
 | `experience_years` | Float64 | Years of experience. |
-| `experience_display_value` | String |  |
-| `experience_abbreviation` | String |  |
+| `experience_display_value` | String | Class-year label for the athlete's eligibility (e.g., "Senior", "Freshman"). |
+| `experience_abbreviation` | String | Abbreviated class year of the athlete (e.g., "SR", "FR"). |
 | `status_id` | String | ESPN commitment status id. |
 | `status_name` | String | Status-type key (e.g. `STATUS_FINAL`). |
 | `status_type` | String | Status type. |
-| `status_abbreviation` | String |  |
-| `hand_type` | String |  |
-| `hand_abbreviation` | String |  |
-| `hand_display_value` | String |  |
+| `status_abbreviation` | String | Status label ESPN ships in the abbreviation slot; despite the name it holds the full word (e.g., "Active", "Inactive"). |
+| `hand_type` | String | Uppercase handedness code for the athlete (e.g., "LEFT", "RIGHT", "BOTH"); null for most players. |
+| `hand_abbreviation` | String | One-letter handedness abbreviation (e.g., "L", "R", "B"); null for most players. |
+| `hand_display_value` | String | Display label for the athlete's handedness (e.g., "Left", "Both"); null for most players. |
 | `starter` | Boolean | `TRUE` if the athlete started the game. |
 | `jersey_right` | String | Secondary or alternate jersey number display string from ESPN's roster record, distinct from the primary jersey number. |
 | `valid` | Boolean | `TRUE` if the roster entry is flagged valid by ESPN. |
@@ -338,8 +338,8 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `order` | Int64 | Team order within the competition (0 = first). |
 | `home_away` | String | `home` or `away`. |
 | `winner` | Boolean | `TRUE` if this team won the game. |
-| `team_guid` | String |  |
-| `team_uid` | String |  |
+| `team_guid` | String | ESPN globally unique identifier for the athlete's team, as a hyphenated UUID-style string. |
+| `team_uid` | String | ESPN universal identifier for the team, a tilde-delimited string encoding sport, league and team id (e.g., "s:20~l:23~t:48"). |
 | `team_slug` | String | Team slug for the stat row. |
 | `team_location` | String | Team location / school name. |
 | `team_name` | String | Team nickname. |
@@ -357,9 +357,9 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
 | `week` | Int64 | Game week of the season. |
-| `citizenship` | String |  |
-| `middle_name` | String |  |
-| `age` | Float64 |  |
+| `citizenship` | String | Country of the athlete's citizenship (e.g., "USA"); null for nearly all rows. |
+| `middle_name` | String | Athlete's middle name or initial (e.g., "J."); null for nearly all rows. |
+| `age` | Float64 | Athlete's age in years as listed by ESPN; null for most rows. |
 | `date_of_birth` | String | Player date of birth (if published). |
 | `draft_display_text` | String |  |
 | `draft_round` | Float64 |  |
@@ -401,7 +401,7 @@ Release: [espn_cfb_betting](https://github.com/sportsdataverse/sportsdataverse-d
 | `game_spread` | Float64 |  |
 | `over_under` | Float64 | Pre-game over/under total from the selected provider. |
 | `home_favorite` | Boolean | `TRUE` if the home team is the favorite. |
-| `home_team_spread` | Float64 |  |
+| `home_team_spread` | Float64 | Point spread for the game expressed from the home team's side, in points (e.g., -13.5). |
 | `game_spread_available` | Boolean |  |
 | `odds_source` | String | Provenance of the spread and over/under used for the game: summary_pickcenter when ESPN's own pickcenter carried them, core_odds_api when they came from the live odds endpoint, default when neither resolved, injected when supplied by an offline rebuild. |
 
@@ -506,7 +506,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `game_id` | Int64 | ESPN game identifier. |
 | `id` | Int64 | 247Sports referencing id for the recruit. |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
-| `sequenceNumber` | Int64 |  |
+| `sequenceNumber` | Int64 | ESPN's sequence number for the play, a large integer used to order plays within a game. |
 | `game_play_number` | Int64 | Sequential play number within the game (excludes timeouts/end markers). |
 | `drive.id` | String | ESPN's drive identifier, formed as the game id followed by the drive's sequence number within that game. |
 | `season` | Int64 | Season (4-digit year). |
@@ -541,7 +541,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
 | `ep_before` | Float64 | Expected points value before the play (cfbfastR EPA model). |
 | `ep_after` | Float64 | Expected points value after the play (cfbfastR EPA model). |
-| `epa` | Float64 |  |
+| `epa` | Float64 | Expected points added on the play, the modeled change in expected points from before the play (ep_before) to after it (ep_after). |
 | `wp_before` | Float64 | Win probability for the possession team before the play (0-1). |
 | `wp_after` | Float64 | Win probability for the possession team after the play (0-1). |
 | `wpa` | Float64 | Win Probability Added on the play (cfbfastR WP model output). |

@@ -1,11 +1,11 @@
 ---
-title: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–hustlestatsboxscore"
-sidebar_label: "Other: alltimeleadersgrids–hustlestatsboxscore"
+title: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–homepagev2"
+sidebar_label: "Other: alltimeleadersgrids–homepagev2"
 sidebar_position: 30
-description: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–hustlestatsboxscore — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–homepagev2 — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–hustlestatsboxscore
+# NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–homepagev2
 
 ## nba_stats_alltimeleadersgrids
 
@@ -33,7 +33,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `gp` | Int64 | Games played. |
-| `gp_rank` | Int64 |  |
+| `gp_rank` | Int64 | All-time league rank of the player's career games-played total on the leaders grid (1 = most games). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **PTSLeaders**
@@ -43,7 +43,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `pts` | Float64 | Points scored. |
-| `pts_rank` | Int64 |  |
+| `pts_rank` | Int64 | All-time league rank of the player's career points figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **ASTLeaders**
@@ -53,7 +53,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `ast` | Float64 | Assists. |
-| `ast_rank` | Int64 |  |
+| `ast_rank` | Int64 | All-time league rank of the player's career assists figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **STLLeaders**
@@ -63,7 +63,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `stl` | Float64 | Steals. |
-| `stl_rank` | Int64 |  |
+| `stl_rank` | Int64 | All-time league rank of the player's career steals figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **OREBLeaders**
@@ -73,7 +73,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `oreb` | Float64 | Offensive rebounds. |
-| `oreb_rank` | Int64 |  |
+| `oreb_rank` | Int64 | All-time league rank of the player's career offensive rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **DREBLeaders**
@@ -83,7 +83,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `dreb` | Float64 | Defensive rebounds. |
-| `dreb_rank` | Int64 |  |
+| `dreb_rank` | Int64 | All-time league rank of the player's career defensive rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **REBLeaders**
@@ -93,7 +93,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `reb` | Float64 | Rebounds per game. |
-| `reb_rank` | Int64 |  |
+| `reb_rank` | Int64 | All-time league rank of the player's career total rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **BLKLeaders**
@@ -103,7 +103,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `blk` | Float64 | Blocks. |
-| `blk_rank` | Int64 |  |
+| `blk_rank` | Int64 | All-time league rank of the player's career blocks figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FGMLeaders**
@@ -113,7 +113,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fgm` | Float64 | Field goals made. |
-| `fgm_rank` | Int64 |  |
+| `fgm_rank` | Int64 | All-time league rank of the player's career field goals made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FGALeaders**
@@ -123,7 +123,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fga` | Float64 | Field goal attempts. |
-| `fga_rank` | Int64 |  |
+| `fga_rank` | Int64 | All-time league rank of the player's career field goal attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FG_PCTLeaders**
@@ -133,7 +133,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `fg_pct_rank` | Int64 |  |
+| `fg_pct_rank` | Int64 | All-time league rank of the player's career field goal percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **TOVLeaders**
@@ -153,7 +153,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg3_m` | Float64 | Three-point field goals made. |
-| `fg3_m_rank` | Int64 |  |
+| `fg3_m_rank` | Int64 | All-time league rank of the player's career three-point field goals made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FG3ALeaders**
@@ -163,7 +163,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_a_rank` | Int64 |  |
+| `fg3_a_rank` | Int64 | All-time league rank of the player's career three-point field goal attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FG3_PCTLeaders**
@@ -173,7 +173,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fg3_pct` | Float64 | Three-point field goal percentage (0-1). |
-| `fg3_pct_rank` | Int64 |  |
+| `fg3_pct_rank` | Int64 | All-time league rank of the player's career three-point field goal percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **PFLeaders**
@@ -183,7 +183,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `pf` | Float64 | Personal fouls. |
-| `pf_rank` | Int64 |  |
+| `pf_rank` | Int64 | All-time league rank of the player's career personal fouls figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FTMLeaders**
@@ -193,7 +193,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `ftm` | Float64 | Free throws made. |
-| `ftm_rank` | Int64 |  |
+| `ftm_rank` | Int64 | All-time league rank of the player's career free throws made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FTALeaders**
@@ -203,7 +203,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `fta` | Float64 | Free throw attempts. |
-| `fta_rank` | Int64 |  |
+| `fta_rank` | Int64 | All-time league rank of the player's career free throw attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **FT_PCTLeaders**
@@ -213,7 +213,7 @@ All time leaders grids.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `ft_pct_rank` | Int64 |  |
+| `ft_pct_rank` | Int64 | All-time league rank of the player's career free throw percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -1015,101 +1015,4 @@ Homepage v2.
 
 ```python
 nba_stats_homepagev2(league_id='00', season='2024-25')
-```
-
-## nba_stats_hustlestatsboxscore
-
-Hustle stats box score.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/hustlestatsboxscore`
-
-**Valid URL:** [https://stats.nba.com/stats/hustlestatsboxscore?GameID=0022200021](https://stats.nba.com/stats/hustlestatsboxscore?GameID=0022200021)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `GameID` | `game_id` |  |  | `Y` |  |
-
-### Returns {#nba_stats_hustlestatsboxscore-returns}
-
-**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`HustleStatsAvailable`, `PlayerStats`, `TeamStats`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**HustleStatsAvailable**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `hustle_status` | Int64 | Hustle status. |
-
-**PlayerStats**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
-| `player_id` | Int64 | Unique player identifier. |
-| `player_name` | String | Player name. |
-| `start_position` | String | Position the player started the game at (F, C, or G); empty for reserves. |
-| `comment` | String | Player status / inactive reason (e.g. 'DNP - Coach's Decision', 'Inactive'). |
-| `minutes` | String | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
-| `pts` | Int64 | Points scored. |
-| `contested_shots` | Float64 | Defensively contested shots. |
-| `contested_shots_2_pt` | Float64 | Opponent two-point attempts contested. |
-| `contested_shots_3_pt` | Float64 | Opponent three-point attempts contested. |
-| `deflections` | Float64 | Defensive deflections. |
-| `charges_drawn` | Float64 | Charges drawn. |
-| `screen_assists` | Float64 | Screen assists (resulting in a basket). |
-| `screen_ast_pts` | Float64 | Points teammates scored directly off the row's screen assists. |
-| `off_loose_balls_recovered` | Float64 | Loose balls recovered while on offense. |
-| `def_loose_balls_recovered` | Float64 | Loose balls recovered while on defense. |
-| `loose_balls_recovered` | Float64 | Total loose balls recovered. |
-| `off_boxouts` | Float64 | Box-outs recorded on the offensive glass. |
-| `def_boxouts` | Float64 | Box-outs recorded on the defensive glass. |
-| `box_out_player_team_rebs` | Float64 | Team rebounds secured following the row's box-outs. |
-| `box_out_player_rebs` | Float64 | Rebounds the player secured directly off their own box-outs. |
-| `box_outs` | Float64 | Box-outs executed. |
-
-**TeamStats**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
-| `minutes` | String | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
-| `pts` | Int64 | Points scored. |
-| `contested_shots` | Float64 | Defensively contested shots. |
-| `contested_shots_2_pt` | Float64 | Opponent two-point attempts contested. |
-| `contested_shots_3_pt` | Float64 | Opponent three-point attempts contested. |
-| `deflections` | Float64 | Defensive deflections. |
-| `charges_drawn` | Float64 | Charges drawn. |
-| `screen_assists` | Float64 | Screen assists (resulting in a basket). |
-| `screen_ast_pts` | Float64 | Points teammates scored directly off the row's screen assists. |
-| `off_loose_balls_recovered` | Float64 | Loose balls recovered while on offense. |
-| `def_loose_balls_recovered` | Float64 | Loose balls recovered while on defense. |
-| `loose_balls_recovered` | Float64 | Total loose balls recovered. |
-| `off_boxouts` | Float64 | Box-outs recorded on the offensive glass. |
-| `def_boxouts` | Float64 | Box-outs recorded on the defensive glass. |
-| `box_out_player_team_rebs` | Float64 | Team rebounds secured following the row's box-outs. |
-| `box_out_player_rebs` | Float64 | Rebounds the player secured directly off their own box-outs. |
-| `box_outs` | Float64 | Box-outs executed. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nba_stats_hustlestatsboxscore-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nba_stats_hustlestatsboxscore-example}
-
-```python
-nba_stats_hustlestatsboxscore()
 ```

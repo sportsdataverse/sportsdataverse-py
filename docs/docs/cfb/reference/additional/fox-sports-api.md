@@ -31,10 +31,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | ESPN game identifier. |
 | `team` | String | Team name. |
-| `stat_group` | String |  |
+| `stat_group` | String | Stat-table category, taken as the text of the first header cell of the Fox boxscore table the row came from (e.g., the passing or rushing table's heading). |
 | `player` | String | Player name. |
 | `athlete_id` | String | ESPN athlete id. |
-| `stat` | String |  |
+| `stat` | String | Stat name from the table's column header, normalized to lowercase snake_case: runs of non-word characters become underscores, and leading or trailing underscores are trimmed. |
 | `value` | String | Metric value. |
 
 **Example**
@@ -123,7 +123,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `content_type` | String | Fox entity type of the linked item; 'league' on every sampled conference row. |
 | `web_url` | String | Site-relative foxsports.com path of the conference page (e.g. '/college-football/acc'). |
 | `color` | String | Primary team color (hex, no `#`). |
-| `logo_url` | String |  |
+| `logo_url` | String | Absolute URL of the conference's logo image on Fox's image CDN (b.fssta.com conference-logos). |
 
 **Example**
 
@@ -147,12 +147,12 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `template` | String | Name of the Fox layout template for the header payload, 'entity-header' in the sample. |
-| `title` | String |  |
+| `title` | String | Display title Fox shows in the league's entity header. |
 | `entity_id` | String | Fox id of the league entity as a string: the trailing number of the league's Fox contentUri. |
 | `content_uri` | String | Fox Bifrost content path of the league entity (e.g. 'football/cfb/league/1'); entity_id is its trailing number. |
 | `content_type` | String | Fox entity type of the header; 'league' for this league-level header. |
 | `color` | String | Primary team color (hex, no `#`). |
-| `logo_url` | String |  |
+| `logo_url` | String | URL of the league logo image on Fox's image CDN, used as the header logo. |
 | `image_alt_text` | String | Alt text Fox attaches to the league logo image, 'College Football' in the sample. |
 | `rank` | String | Position of the school within the poll for the given week (1 = top-ranked). |
 | `details` | String | ESPN's headline line string (e.g. `UGA -54.5`). |
@@ -313,7 +313,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `selection_list` | String | Which Fox navigation list the row came from: 'groupList' (group filters such as FEATURED, TOP 25, ACC) or 'selectionList' (the season's week segments); the parser also emits 'dailyList', which CFB samples never show. |
 | `id` | String | 247Sports referencing id for the recruit. |
-| `title` | String |  |
+| `title` | String | Display label for a schedule selection in the Fox navigation list, such as a week or event name. |
 | `date` | String | Date of the poll release. |
 | `uri` | String | Absolute Bifrost API URL of the week segment (e.g. 'https://api.foxsports.com/bifrost/v1/cfb/league/schedule-segment/2026-1-1?groupId=-4'); null on every groupList row. |
 | `web_url` | String | Site-relative foxsports.com path for the selection, e.g. '/college-football/schedule?groupId=9' on a group row. |
@@ -428,7 +428,7 @@ A polars DataFrame (default; empty when no market is posted), a pandas DataFrame
 | `game_id` | String | ESPN game identifier. |
 | `team` | String | Team name. |
 | `spread` | String | Pre-game point spread from the selected provider. |
-| `to_win` | String |  |
+| `to_win` | String | Moneyline price for the team to win the game, kept as the odds string Fox displays in the six-pack's "to win" column. |
 | `total` | String |  |
 
 **Example**
@@ -461,11 +461,11 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | ESPN game identifier. |
-| `quarter` | String |  |
+| `quarter` | String | Title of the play-by-play section (one per quarter) that the play is filed under, as Fox labels it. |
 | `drive_id` | String | CFBD drive identifier the play belongs to. |
 | `drive_result` | String | Drive result code (`drive_`-prefixed; every drive-level column is carried with this prefix). |
-| `drive_summary` | String |  |
-| `drive_team` | String |  |
+| `drive_summary` | String | Subtitle of the drive group the play belongs to, the summary line Fox shows under the drive result. |
+| `drive_team` | String | Title of the drive group's team entity link, the team Fox files the drive under (the possession team; on a kickoff, the receiving team). |
 | `play_id` | String | ESPN play id. |
 | `period` | String | Period (quarter) number. |
 | `clock` | String | Game clock display value at the play (`MM:SS`). |
@@ -675,16 +675,16 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | ESPN team id. |
-| `section` | String |  |
+| `section` | String | Title of the standings section this row came from, as given by Fox Sports. |
 | `atlantic_coast` | String |  |
 | `v1` | String |  |
-| `conf` | String |  |
-| `w_l` | String |  |
+| `conf` | String | The team's record in conference games, as shown in the standings table. |
+| `w_l` | String | The team's overall win-loss record, as shown in the standings table. |
 | `home` | String | Home team name. |
 | `away` | String | Away team name. |
-| `pf` | String |  |
-| `pa` | String |  |
-| `strk` | String |  |
+| `pf` | String | Points scored by the team, as shown in the standings table. |
+| `pa` | String | Points allowed by the team, as shown in the standings table. |
+| `strk` | String | The team's current win or loss streak, as shown in the standings table. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
 
 **Example**
@@ -725,7 +725,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `game_id` | String | ESPN game identifier. |
 | `game_date` | String | Kickoff date-time (ISO 8601, UTC). |
 | `opponent` | String | Opponent team name. |
-| `stat` | String |  |
+| `stat` | String | Stat name taken from the game-log table's column header, lowercased with non-word characters replaced by underscores. A header repeated within one table gets a numeric suffix (e.g., "yds_2" for the second "YDS" column). |
 | `value` | String | Metric value. |
 
 **Example**
@@ -816,8 +816,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `team_id` | String | ESPN team id. |
 | `category` | String | CFBD stats category name (e.g. passing, rushing, defensive). |
-| `stat` | String |  |
-| `stat_abbreviation` | String |  |
+| `stat` | String | Title of the leader stat within the category section, taken from the leader entry's title as Fox Sports labels it. |
+| `stat_abbreviation` | String | Short abbreviation Fox Sports gives the leader stat, taken from the leader entry's statAbbreviation field. |
 | `player` | String | Player name. |
 | `value` | String | Metric value. |
 
@@ -850,7 +850,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `content_type` | String | Fox entity type of the linked item; 'team' on every sampled row. |
 | `web_url` | String | Site-relative foxsports.com team page path (e.g. '/college-football/ohio-state-buckeyes-team'); null for some teams. |
 | `color` | String | Primary team color (hex, no `#`). |
-| `logo_url` | String |  |
+| `logo_url` | String | Absolute URL of the team's logo image on Fox's image CDN, taken from the team navigation entry. |
 
 **Example**
 
@@ -886,12 +886,12 @@ A polars DataFrame (default) with columns `fox_team_id`, `abbreviation`, `name`,
 
 | col_name | type | description |
 |---|---|---|
-| `fox_team_id` | String |  |
+| `fox_team_id` | String | Fox Sports Bifrost numeric team id, stored as a string and parsed from the nav item's content URI (the digits after "teams/"); this is the team_id the other Fox CFB wrappers expect. |
 | `abbreviation` | String | Metric abbreviation. |
 | `name` | String | Position name (e.g. `Quarterback`). |
 | `slug` | String | URL slug for the team. |
 | `color` | String | Primary team color (hex, no `#`). |
-| `logo_url` | String |  |
+| `logo_url` | String | URL of the team's logo image as given on the Fox team-nav item. |
 
 **Example**
 

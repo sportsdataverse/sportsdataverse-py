@@ -22,6 +22,11 @@ import pytest
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey.sihf import sihf_runtime as rt
 
+
+# Every sihf_* wrapper is deprecated (data.sihf.ch refuses public requests, 2026-12-15) and warns on each call; these offline tests
+# keep exercising the parsers, so the deprecation warning is expected here (tests/test_flat_api_deprecations.py pins it).
+pytestmark = pytest.mark.filterwarnings(r"ignore:sihf_\w+ is deprecated:DeprecationWarning")
+
 URL = "https://data.sihf.ch/statistic/api/cms/table"
 
 

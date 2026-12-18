@@ -1,10 +1,157 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_recruiting–fit_field"
-sidebar_label: "Models and calculators: cfb_recruiting–fit_field"
+title: "College football — additional Python functions — Models and calculators: cfb_ratings–fit_field"
+sidebar_label: "Models and calculators: cfb_ratings–fit_field"
 sidebar_position: 10
-description: "College football — additional Python functions — Models and calculators: cfb_recruiting–fit_field — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: cfb_ratings–fit_field — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_recruiting–fit_field
+# College football — additional Python functions — Models and calculators: cfb_ratings–fit_field
+
+### cfb_ratings {#cfb_ratings}
+
+`cfb_ratings(seasons: 'int | list[int]', *, as_of_date: 'datetime.date | None' = None, config: 'RatingsConfig | None' = None, fbs_only: 'bool' = True, drop_kneels: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+One row per team: the full CFB ratings spine (off/def/ST EPA + FEI).
+
+Public orchestrator over `efficiency_ratings`,
+`special_teams_ratings`, and `fei_ratings`. Loads play-by-play
++ schedule via `sportsdataverse.cfb.cfb_loaders.load_cfb_pbp` /
+`sportsdataverse.cfb.cfb_loaders.load_cfb_schedule`, joins the
+schedule's per-game date onto the plays, optionally applies the
+as-of-date leakage boundary
+(`sportsdataverse.cfb.cfb_prediction_constants.as_of_ratings_split`),
+then fits all three component ratings on the (optionally filtered) plays
+and reshapes them into one wide per-team table with dense ranks and a
+net-rating z-score.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons to pool into one combined fit. |
+| `as_of_date` | `date \| None` | `None` | When given, the leakage boundary -- only plays from games with `date < as_of_date` are used to fit the ratings (mirrors what was knowable heading into that date). `None` (default) uses the full season(s), unfiltered. |
+| `config` | `RatingsConfig \| None` | `None` | Ratings tuning knobs forwarded to all three component functions. Defaults to `RatingsConfig` when omitted. |
+| `fbs_only` | `bool` | `True` | Keep only FBS-vs-FBS games (gameonpaper `cfb-team-summaries` parity) -- both of the schedule's `home_division` / `away_division` must be `"fbs"`. Default True. Skipped (all games kept) when the schedule lacks the division columns; pass False to rate FCS opponents as regular teams. |
+| `drop_kneels` | `bool` | `True` | Strip kneel-downs before fitting (gameonpaper parity). Default True. Uses a pipeline `kneel_down` flag when present, otherwise the play-text regex (`kneel` / `takes a knee`) plus the end-of-half anonymized-TEAM-run clock heuristic; skipped when neither a flag nor a play-text column exists. Pass False to let kneels with non-null EPA flow into the fit. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+A DataFrame with one row per `team_id`, columns in this order: `season` (Int64 -- the single passed season for the common single-season call; `null` for a pooled multi-season call, since no single season applies to every row), `team_id` (Utf8), `adj_off_epa`, `adj_def_epa` (Float64, from `efficiency_ratings`), `adj_st_epa` (Float64, from `special_teams_ratings`), `adj_net` (Float64 -- offense minus defense only; special teams is a separate column, not folded in), `fei_off`, `fei_def`, `fei_net` (Float64, from `fei_ratings`), `games` (Int64), `off_pace` (Float64 -- scrimmage plays per game, the tempo input the totals model uses), `off_rank` (Int64, dense rank on `adj_off_epa` descending), `def_rank` (Int64, dense rank on `adj_def_epa` **ascending** -- fewer EPA allowed ranks better), `net_rank` (Int64, dense rank on `adj_net` descending), `net_z` (Float64, z-score of `adj_net`), `fei_off_rank` (Int64, dense rank on `fei_off` descending), `fei_def_rank` (Int64, dense rank on `fei_def` **ascending** -- fewer drive EPA allowed ranks better), `fei_net_rank` (Int64, dense rank on `fei_net` descending). Zero-row (correctly-typed) when the requested season(s) have no published pbp/schedule asset, or when `as_of_date` filters out every play.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (4-digit year). |
+| `team_id` | String | ESPN team id. |
+| `adj_off_epa` | Float64 | Adjusted offensive EPA rating fit by the efficiency-ratings model on the plays of the requested season(s); higher means a stronger offense. |
+| `adj_def_epa` | Float64 | Adjusted defensive EPA rating, the EPA the team's defense allows, fit by the efficiency-ratings model; lower means a stronger defense. |
+| `adj_st_epa` | Float64 | Adjusted special-teams EPA rating from the special-teams ratings fit; set to 0.0 when the team has no special-teams rating. |
+| `adj_net` | Float64 | Net efficiency rating, computed as adj_off_epa minus adj_def_epa; special teams is not folded in. |
+| `fei_off` | Float64 | Drive-based offensive FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
+| `fei_def` | Float64 | Drive-based defensive FEI rating, reflecting drive EPA allowed; lower is better, and it is 0.0 when the team has no FEI rating. |
+| `fei_net` | Float64 | Net drive-based FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
+| `games` | Int64 | Number of games included in the ATS summary. |
+| `off_pace` | Float64 | Offensive tempo, measured as scrimmage plays per game; this is the pace input the totals model uses. |
+| `off_rank` | Int64 | Dense rank of adj_off_epa among the rated teams, with 1 the highest offensive rating. |
+| `def_rank` | Int64 | Dense rank of adj_def_epa in ascending order, so 1 is the team allowing the least EPA. |
+| `net_rank` | Int64 | Dense rank of adj_net among the rated teams, with 1 the highest net rating. |
+| `net_z` | Float64 | Z-score of adj_net relative to the mean and standard deviation across all teams in the table; 0.0 when the spread is zero. |
+| `fei_off_rank` | Int64 | Dense rank of fei_off among the rated teams, with 1 the highest offensive FEI rating. |
+| `fei_def_rank` | Int64 | Dense rank of fei_def in ascending order, so 1 is the team allowing the least drive EPA. |
+| `fei_net_rank` | Int64 | Dense rank of fei_net among the rated teams, with 1 the highest net FEI rating. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If the loaded plays frame is missing a required column. |
+| `ImportError` | If `scikit-learn` is not installed. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb.cfb_ratings import cfb_ratings
+ratings = cfb_ratings(2023)
+ratings.sort("net_rank").head()
+
+# As-of-date leakage boundary
+
+import datetime as dt
+week3 = cfb_ratings(2023, as_of_date=dt.date(2023, 9, 18))
+
+# Pandas round-trip
+
+ratings_pd = cfb_ratings(2023, return_as_pandas=True)
+```
+
+### cfb_ratings_compute_results {#cfb_ratings_compute_results}
+
+`cfb_ratings_compute_results(teams: 'pl.DataFrame', games: 'pl.DataFrame', week_num: 'int', *, ratings: 'FrameLike', rating_type: 'str' = 'points', scale: 'float | dict[str, float] | None' = None, home_field: 'float | None' = None, margin_sd: 'float | dict[str, float] | None' = None, rng: 'np.random.Generator | None' = None, **kwargs: 'Any') -> 'dict[str, pl.DataFrame]'`
+
+Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA).
+
+An alternative to `cfb_compute_results` (dynamic ELO), with cfbseedR's
+`cfbseedR_ratings_compute_results()` semantics and defaults: each unplayed `week == week_num`
+game gets `Normal(scale * (rating_home - rating_away) + home_field, margin_sd)` (no home field at
+a neutral site), rounded away from zero; a postseason draw of exactly 0 is re-decided by
+`Phi(expected / margin_sd)` with a 1-point margin. Ratings are fixed; `teams` passes through.
+`scale` / `margin_sd` buckets use the smaller `games` of the two teams (unrated or null counts
+skipped), then the bucket with the largest lower bound at or below it (bottom bucket below all;
+top bucket when no count). Defaults: `"adj_epa"` (the scale of `cfb_ratings` `adj_net`)
+reads the modern-era `slope_by_games` / `margin_sd` / `hfa_points` of
+`sportsdataverse.cfb.cfb_prediction_constants.CFB_CONSTANTS`; `"points"` and `"raw_epa"`
+are `_RATINGS_DEFAULTS`, cfbseedR's walk-forward fit (FBS-vs-FBS 2014-2025). In that test the ELO
+formula on CollegeFootballData's pregame ELO had the smallest error (MAE 12.94 vs 13.10 for a
+least-squares points rating); from about six games on the points rating is level with it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `teams` | `DataFrame` |  | Per-sim team table (`sim`, `team`, `conference`); returned unchanged. |
+| `games` | `DataFrame` |  | Per-sim games table (engine schema; see `sportsdataverse.cfb.cfb_standings`). |
+| `week_num` | `int` |  | The week to fill. |
+| `ratings` | `FrameLike` |  | One row per team: `team`, `rating` (numeric, no nulls) and optionally `games` (non-negative games behind the rating; null = unknown). Polars or pandas. Teams missing from it rate 0 (league average). |
+| `rating_type` | `str` | `'points'` | `"points"` (default), `"adj_epa"` or `"raw_epa"`; picks the defaults. |
+| `scale` | `float \| dict[str, float] \| None` | `None` | Points of margin per rating unit: a number or `{"lo-hi": value}` buckets. `None` uses the default for `rating_type`. |
+| `home_field` | `float \| None` | `None` | Home-field advantage in points for non-neutral games. `None` = default. |
+| `margin_sd` | `float \| dict[str, float] \| None` | `None` | Margin SD in points (at least 0): a number or buckets. `None` = default. |
+| `rng` | `Generator \| None` | `None` | numpy Generator (seeded by `cfb_simulations`). A fresh default generator is created when omitted. |
+
+**Returns**
+
+`{"teams": teams, "games": games}` with `result` (Float64 home margin) filled for this week's previously unplayed games.
+
+| col_name | type | description |
+|---|---|---|
+| `sim` | Int64 | Simulation identifier the game row belongs to (1..n simulated seasons). |
+| `week` | Int64 | Week of the season the game is played in; only games matching the requested week_num are filled. |
+| `game_type` | String | Game classification in the seedr engine schema - REG (regular season), CONF_CHAMP (conference championship) or POST (postseason/CFP). |
+| `home_team` | String | Team name of the home team in the simulated game (returned games frame). |
+| `away_team` | String | Team name of the away team in the simulated game (returned games frame). |
+| `result` | Float64 | Home-team margin of victory (home score minus away score) - real results are preserved and the target week's unplayed games are filled from the fixed team ratings. |
+| `neutral` | Int64 | Neutral-site flag (1 = neutral site, 0 = true home game; only non-neutral games receive home_field). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | On an unknown `rating_type`, missing `team` / `rating` columns, a null, NaN or duplicated rating, a bad `games` count, malformed or NaN constants, or a negative `margin_sd`. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.cfb.cfb_simulations import cfb_ratings_compute_results
+ratings = pl.DataFrame({"team": ["A", "B"], "rating": [7.0, -7.0], "games": [8, 8]})
+out = cfb_ratings_compute_results(teams, games, 3, ratings=ratings, rating_type="points")
+
+# Simulate a season with it (``cfb_simulations`` passes only ``rng``, so bind the ratings with ``functools.partial``)
+
+import functools
+from sportsdataverse.cfb.cfb_simulations import cfb_ratings_compute_results, cfb_simulations
+cr = functools.partial(cfb_ratings_compute_results, ratings=ratings, rating_type="points")
+sims = cfb_simulations(games, teams, compute_results=cr, seed=1)
+```
 
 ### cfb_recruiting_projection {#cfb_recruiting_projection}
 

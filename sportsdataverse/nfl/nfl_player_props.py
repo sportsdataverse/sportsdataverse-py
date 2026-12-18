@@ -85,7 +85,7 @@ def player_usage_efficiency(player_stats: pl.DataFrame, *, as_of_week: int, era:
     played and ``kappa`` the stat family's fitted shrinkage.
 
     Args:
-        player_stats: One season of ``load_nfl_player_stats()`` rows
+        player_stats: One season of ``load_nfl_player_stats`` rows
             (columns ``player_id``, ``position``, ``recent_team``, ``week``,
             ``attempts``, ``passing_yards``, ``passing_tds``, ``carries``,
             ``rushing_yards``, ``rushing_tds``, ``targets``,
@@ -105,9 +105,8 @@ def player_usage_efficiency(player_stats: pl.DataFrame, *, as_of_week: int, era:
     Example:
         Quick start::
 
-            import polars as pl
             import sportsdataverse.nfl as nfl
-            stats = nfl.load_nfl_player_stats().filter(pl.col("season") == 2023)
+            stats = nfl.load_nfl_player_stats([2023])
             usage = nfl.player_usage_efficiency(stats, as_of_week=10)
             usage.sort("exp_attempts", descending=True).head()
     """
@@ -315,6 +314,9 @@ def nfl_player_props(
         ``passing_yards`` (QB), ``rushing_yards`` (RB), ``receiving_yards``
         (WR/TE). Zero-row, correctly-typed when there is nothing to project.
 
+    Raises:
+        NoDataError: A season with a published schedule has no player stats yet (before its week 1).
+
     Example:
         Quick start::
 
@@ -327,9 +329,11 @@ def nfl_player_props(
             import datetime as dt
             props = nfl_player_props(2024, as_of_date=dt.date(2024, 11, 1))
     """
-    season_list: list[int] = [seasons] if isinstance(seasons, int) else list(seasons)
-    all_stats = load_nfl_player_stats()
+    # each season once: a repeated one would repeat every output row
+    season_list: list[int] = [seasons] if isinstance(seasons, int) else list(dict.fromkeys(seasons))
     schedule = load_nfl_schedule(season_list)
+    scheduled = schedule["season"].unique().sort().to_list() if schedule.height else []
+    all_stats = load_nfl_player_stats(seasons=scheduled)
     if schedule.is_empty() or all_stats.is_empty():
         empty = pl.DataFrame(schema=_PROPS_OUTPUT_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty

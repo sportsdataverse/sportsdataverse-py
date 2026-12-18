@@ -10,8 +10,10 @@ import polars as pl
 from tools.validation.checks import (
     boundary_leakage,
     boxscore_parity,
+    boxscore_parity_bball,
     boxscore_parity_nfl,
     boxscore_parity_player,
+    boxscore_parity_team_box,
     combo_drift,
     constant_column,
     definitional,
@@ -47,7 +49,9 @@ _CHECKS = (
     rate_anomaly,
     boxscore_parity,
     boxscore_parity_player,
+    boxscore_parity_team_box,
     boxscore_parity_nfl,
+    boxscore_parity_bball,
     pbp_integrity,
     phantom_possessions,
 )
@@ -55,21 +59,56 @@ _CHECKS = (
 _LINTERS: dict[str, ModuleType] = {"python": leakage_python, "r": leakage_r}
 
 
-def run_dataset(dataset: str, release: str | None = None) -> list[dict]:
-    """Run all single-frame checks over a registered dataset.
+def _checks_by_name() -> dict[str, ModuleType]:
+    return {mod.__name__.rsplit(".", 1)[-1]: mod for mod in _CHECKS}
+
+
+def _unknown_checks(names: list[str]) -> str | None:
+    """Error text naming the unknown checks in ``names``, or ``None`` when all exist."""
+    known = _checks_by_name()
+    unknown = sorted(set(names) - set(known))
+    return f"unknown check(s) {unknown}; choose from {sorted(known)}" if unknown else None
+
+
+def _check_names(value: str) -> list[str]:
+    """``--checks`` value as a list of names; an empty or unknown selection is a usage error (exit 2)."""
+    names = [c.strip() for c in value.split(",") if c.strip()]
+    if not names:
+        raise argparse.ArgumentTypeError("--checks needs at least one check name")
+    if error := _unknown_checks(names):
+        raise argparse.ArgumentTypeError(error)
+    return names
+
+
+def _select_checks(names: list[str] | None) -> tuple[ModuleType, ...]:
+    """The ``_CHECKS`` modules named in ``names`` (all of them when ``None``), in run order."""
+    if names is None:
+        return _CHECKS
+    if error := _unknown_checks(names):
+        raise ValueError(error)
+    return tuple(mod for name, mod in _checks_by_name().items() if name in names)
+
+
+def run_dataset(dataset: str, release: str | None = None, checks: list[str] | None = None) -> list[dict]:
+    """Run the single-frame checks over a registered dataset.
 
     Args:
         dataset: Registered dataset name.
         release: Optional release tag (reserved; see spec §11).
+        checks: Check module names to run (e.g. ``["boxscore_parity"]``); ``None`` runs all.
 
     Returns:
         A flat list of finding dicts (each from ``Finding.to_dict()``).
+
+    Raises:
+        ValueError: If ``checks`` names a check that does not exist.
     """
     from tools.validation.registry import resolve
 
+    selected = _select_checks(checks)
     frame, ctx = resolve(dataset, release=release)
     findings: list[Finding] = []
-    for mod in _CHECKS:
+    for mod in selected:
         findings.extend(mod.run(dataset, frame, ctx))
     return [f.to_dict() for f in findings]
 
@@ -204,12 +243,39 @@ def _emit(out: list[dict], as_json: bool) -> int:
         # so a Date / Datetime / Decimal / Duration column yields values the
         # default encoder rejects — which would raise AFTER all the comparison
         # work was done. Sports frames are full of dates; stringify instead.
-        json.dump(out, sys.stdout, default=str)
+        # NaN / Infinity are not JSON (the cron's JSON.parse would reject the whole file), so they become null.
+        json.dump(json.loads(json.dumps(out, default=str), parse_constant=lambda _: None), sys.stdout)
         sys.stdout.write("\n")
     else:
         for f in out:
             print(f"{f['severity'].upper():5} [{f['check']}] {f['dataset']} :: {f['message']}")
     return 1 if any(f["severity"] == "error" for f in out) else 0
+
+
+def run_raw(source: str, as_of: str | None = None, root: str | None = None) -> list[dict]:
+    """Run the scraping-domain checks over one ``-raw`` source (or ``all``).
+
+    Args:
+        source: A key of ``tools/validation/raw_sources.json``'s ``sources``, or ``"all"``.
+        as_of: Reference date ``YYYY-MM-DD`` (default: today, UTC).
+        root: Directory holding the checkouts (default ``$SDV_VALIDATION_RAW_ROOT``).
+
+    Returns:
+        A flat list of finding dicts.
+
+    Raises:
+        KeyError: If ``source`` is not registered.
+    """
+    import datetime as dt
+
+    from tools.validation.checks import raw_capture
+
+    day = dt.date.fromisoformat(as_of) if as_of else None
+    names = raw_capture.source_names() if source == "all" else [source]
+    out: list[dict] = []
+    for name in names:
+        out += [f.to_dict() for f in raw_capture.run_source(name, root=root, as_of=day)]
+    return out
 
 
 def lint_target(name: str) -> list[dict]:
@@ -250,10 +316,21 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run")
     run.add_argument("--dataset", required=True)
     run.add_argument("--release", default=None)
+    run.add_argument(
+        "--checks",
+        default=None,
+        type=_check_names,
+        help="comma-separated check names to run (default: all), e.g. boxscore_parity,boxscore_parity_player",
+    )
     run.add_argument("--json", action="store_true")
     lint = sub.add_parser("lint")
     lint.add_argument("--target", required=True)
     lint.add_argument("--json", action="store_true")
+    raw = sub.add_parser("raw", help="scraping-domain checks over a -raw repo checkout")
+    raw.add_argument("--source", required=True, help="a raw_sources.json source, or 'all'")
+    raw.add_argument("--as-of", default=None, help="reference date YYYY-MM-DD (default: today, UTC)")
+    raw.add_argument("--root", default=None, help="checkouts directory (default: $SDV_VALIDATION_RAW_ROOT)")
+    raw.add_argument("--json", action="store_true")
     cmp_ = sub.add_parser(
         "compare",
         help="R-vs-Python output parity for one dataset (two parquet artifacts)",
@@ -274,10 +351,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "run":
-        return _emit(run_dataset(args.dataset, args.release), args.json)
+        return _emit(run_dataset(args.dataset, args.release, args.checks), args.json)
 
     if args.cmd == "lint":
         return _emit(lint_target(args.target), args.json)
+
+    if args.cmd == "raw":
+        return _emit(run_raw(args.source, args.as_of, args.root), args.json)
 
     if args.cmd == "compare":
         return _emit(

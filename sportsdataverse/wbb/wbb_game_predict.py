@@ -91,6 +91,8 @@ def predict_total(
     away_adj_d: float,
     home_tempo: float,
     away_tempo: float,
+    *,
+    avg_tempo: float | None = None,
 ) -> float:
     """Women's expected total points.
 
@@ -101,8 +103,9 @@ def predict_total(
         home_adj_d: Home adjusted defensive efficiency.
         away_adj_o: Away adjusted offensive efficiency.
         away_adj_d: Away adjusted defensive efficiency.
-        home_tempo: Home adjusted tempo (possessions / game).
+        home_tempo: Home adjusted tempo (possessions per 40 minutes).
         away_tempo: Away adjusted tempo.
+        avg_tempo: The season's average tempo. ``None`` uses the league constant, the 2024 average.
 
     Returns:
         Expected combined points scored by both teams.
@@ -113,7 +116,9 @@ def predict_total(
             from sportsdataverse.wbb.wbb_game_predict import predict_total
             predict_total(100.0, 88.0, 96.0, 92.0, 72.0, 70.0)
     """
-    return _predict_total(home_adj_o, home_adj_d, away_adj_o, away_adj_d, home_tempo, away_tempo, league="womens")
+    return _predict_total(
+        home_adj_o, home_adj_d, away_adj_o, away_adj_d, home_tempo, away_tempo, league="womens", avg_tempo=avg_tempo
+    )
 
 
 def wbb_predict_games(

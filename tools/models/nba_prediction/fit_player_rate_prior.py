@@ -45,6 +45,7 @@ import polars as pl
 from scipy import stats as st
 from scipy.optimize import minimize
 
+from sportsdataverse._common.ratings import season_pace
 from sportsdataverse._temporal import as_date
 from sportsdataverse.nba.nba_loaders import load_nba_player_boxscore, load_nba_schedule, load_nba_team_boxscore
 from sportsdataverse.nba.nba_player_props import _STATS, _rate_tier, player_rates
@@ -135,7 +136,6 @@ def season_rows(season: int) -> pl.DataFrame:
     )
     sched = _normalize_schedule(load_nba_schedule([season]))
     team_box = load_nba_team_boxscore([season])
-    avg = get_constants("00").avg_pace
     targets = feats.filter((pl.col("season_type") == 2) & (pl.col("g") >= 1))
     out = []
     dates = targets["game_date"].unique().sort().to_list()
@@ -151,14 +151,17 @@ def season_rows(season: int) -> pl.DataFrame:
             .agg(pl.all().sum())
             .select("_tier", *[(pl.col(f"_{s}") / pl.col("_min")).alias(f"prior_{s}") for s in _STATS])
         )
-        pace = adjust_pace(raw_game_efficiency(as_of_ratings_split(sched, d), team_box))
+        # the shipped constants were fit when this average was a fixed 99.5 and paces held overtime; not refit since
+        eff = raw_game_efficiency(as_of_ratings_split(sched, d), team_box)
+        pace = adjust_pace(eff).join(eff.group_by("team_id").agg(pl.len().alias("games")), on="team_id")
+        avg = season_pace(pace, "adj_pace", get_constants("00").avg_pace)
         p = {
             t: v
             for t, v in zip(pace["team_id"].to_list(), pace["adj_pace"].to_list(), strict=True)
             if v is not None and math.isfinite(v)
         }
         day = targets.filter(pl.col("game_date") == d).join(prior, on="_tier", how="left")
-        # team_pace_projection / avg_pace: a team with no ratings row yet gets the league pace
+        # team_pace_projection / season_pace: a team with no ratings row yet gets the season's average
         pf = [
             p.get(t, avg) * p.get(o, avg) / avg / avg for t, o in zip(day["team_id"], day["opp_team_id"], strict=True)
         ]

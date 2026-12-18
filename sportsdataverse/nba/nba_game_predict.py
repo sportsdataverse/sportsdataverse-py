@@ -30,6 +30,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
+from sportsdataverse._common.ratings import align_team_ids, season_pace
 from sportsdataverse.nba.nba_prediction_constants import get_constants
 
 __all__ = [
@@ -43,17 +44,20 @@ __all__ = [
 ]
 
 
-def expected_possessions(home_pace: float, away_pace: float, *, league_id: str = "00") -> float:
-    """Expected possessions for a matchup (Pythagorean-tempo blend).
+def expected_possessions(
+    home_pace: float, away_pace: float, *, league_id: str = "00", avg_pace: float | None = None
+) -> float:
+    """Expected regulation possessions for a matchup: ``home_pace * away_pace / avg_pace``.
 
     Args:
-        home_pace: Home team's adjusted pace (possessions/game).
+        home_pace: Home team's adjusted pace (possessions per regulation game).
         away_pace: Away team's adjusted pace.
         league_id: ``"00"`` NBA / ``"10"`` WNBA / ``"20"`` G-League -- selects
-            the league's baseline pace.
+            the default average pace.
+        avg_pace: The season's average pace. ``None`` uses the league constant, the 2024 average.
 
     Returns:
-        Expected possessions for the matchup.
+        Expected possessions for the matchup in regulation.
 
     Example:
         Quick start::
@@ -61,7 +65,7 @@ def expected_possessions(home_pace: float, away_pace: float, *, league_id: str =
             from sportsdataverse.nba.nba_game_predict import expected_possessions
             expected_possessions(100.0, 98.0)
     """
-    return home_pace * away_pace / get_constants(league_id).avg_pace
+    return home_pace * away_pace / (get_constants(league_id).avg_pace if avg_pace is None else avg_pace)
 
 
 def predict_margin(
@@ -75,9 +79,10 @@ def predict_margin(
 ) -> float:
     """Expected home-minus-away margin from two adjusted net ratings.
 
-    The AdjNet difference (points/100 possessions) is scaled by the
-    matchup's :func:`expected_possessions` before the home-court advantage
-    is added.
+    The AdjNet difference (points/100 possessions) is scaled by
+    ``home_pace * away_pace / margin_pace`` before the home-court advantage
+    is added. ``margin_pace`` is the league's fixed margin divisor, not the season's
+    average pace :func:`predict_total` uses.
 
     Args:
         home_net: Home team's adjusted net rating (``adj_net_rtg``).
@@ -85,7 +90,7 @@ def predict_margin(
         home_pace: Home team's adjusted pace.
         away_pace: Away team's adjusted pace.
         neutral: True for a neutral-site game (no home-court advantage).
-        league_id: ``"00"``/``"10"``/``"20"`` -- selects the fitted HFA.
+        league_id: ``"00"``/``"10"``/``"20"`` -- selects the fitted HFA and ``margin_pace``.
 
     Returns:
         Expected margin in points (positive favors the home team).
@@ -97,7 +102,7 @@ def predict_margin(
             predict_margin(10.0, -2.0, home_pace=100.0, away_pace=98.0, neutral=False)
     """
     c = get_constants(league_id)
-    poss = expected_possessions(home_pace, away_pace, league_id=league_id)
+    poss = expected_possessions(home_pace, away_pace, league_id=league_id, avg_pace=c.margin_pace)
     hfa = 0.0 if neutral else c.hfa
     return float((home_net - away_net) * poss / 100.0 + hfa)
 
@@ -130,10 +135,12 @@ def predict_total(
     away_pace: float,
     *,
     league_id: str = "00",
+    avg_pace: float | None = None,
 ) -> float:
     """Expected total points from adjusted ratings and paces.
 
-    Expected possessions come from :func:`expected_possessions`; each side's
+    Expected possessions are :func:`expected_possessions` times the league's
+    ``game_length`` (a real total includes overtime); each side's
     expected points per 100 possessions blend its offense with the
     opponent's defense (``0.5 * (off + opp_def)``).
 
@@ -144,7 +151,8 @@ def predict_total(
         away_def: Away adjusted defensive rating.
         home_pace: Home team's adjusted pace.
         away_pace: Away team's adjusted pace.
-        league_id: ``"00"``/``"10"``/``"20"`` -- selects the pace anchor.
+        league_id: ``"00"``/``"10"``/``"20"`` -- selects the game length and the default average pace.
+        avg_pace: The season's average pace. ``None`` uses the league constant, the 2024 average.
 
     Returns:
         Expected combined points scored by both teams.
@@ -155,7 +163,8 @@ def predict_total(
             from sportsdataverse.nba.nba_game_predict import predict_total
             predict_total(118.0, 108.0, 110.0, 112.0, 100.0, 98.0)
     """
-    poss = expected_possessions(home_pace, away_pace, league_id=league_id)
+    poss = expected_possessions(home_pace, away_pace, league_id=league_id, avg_pace=avg_pace)
+    poss *= get_constants(league_id).game_length
     home_pts = 0.5 * (home_off + away_def) * poss / 100.0
     away_pts = 0.5 * (away_off + home_def) * poss / 100.0
     return float(home_pts + away_pts)
@@ -197,21 +206,25 @@ def nba_predict_games(
     Args:
         games: One row per game with ``game_id``, ``home_team_id``,
             ``away_team_id`` and optionally ``neutral_site`` (missing column
-            means every game is a true home game). Team-id dtypes must match
-            ``ratings['team_id']`` exactly.
+            means every game is a true home game). ESPN's ``home_id`` / ``away_id``
+            (what the package schedules ship) are accepted, and the team ids are cast to
+            the dtype of ``ratings['team_id']`` (an integer id becomes text, never through a float).
         ratings: One row per team with ``team_id, adj_off_rtg, adj_def_rtg,
             adj_net_rtg, adj_pace`` (the :func:`~sportsdataverse.nba.nba_team_ratings.nba_team_ratings`
-            output for one season/as-of date).
+            output for one season/as-of date). Pass the whole league: the season's average pace in ``exp_total`` is the
+            mean of these ratings, weighted by ``games`` (without that column, or with
+            fewer than five teams, the league constant).
         league_id: ``"00"``/``"10"``/``"20"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per input game: ``game_id, home_team_id, away_team_id,
+        One row per input game (``home_team_id`` / ``away_team_id`` in the ratings' id
+        dtype, also when the input named them ``home_id`` / ``away_id``): ``game_id, home_team_id, away_team_id,
         exp_margin, home_win_prob, exp_total``. Games whose teams are
         missing from ``ratings`` carry nulls.
 
     Raises:
-        ValueError: If a join-key dtype mismatches ``ratings['team_id']``, or
+        ValueError: If a team id has no safe cast to ``ratings['team_id']``'s dtype, or
             if ``ratings`` has duplicate ``team_id`` rows (e.g. multiple
             seasons passed at once).
 
@@ -222,12 +235,7 @@ def nba_predict_games(
             from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
             preds = nba_predict_games(games, nba_team_ratings(2024))
     """
-    for key in ("home_team_id", "away_team_id"):
-        if games.schema[key] != ratings.schema["team_id"]:
-            raise ValueError(
-                f"join-key dtype mismatch: games[{key!r}] is {games.schema[key]} "
-                f"but ratings['team_id'] is {ratings.schema['team_id']}"
-            )
+    games = align_team_ids(games, ratings, label="nba_predict_games")
     if ratings.get_column("team_id").n_unique() != ratings.height:
         raise ValueError("ratings must have one row per team_id (pass a single season/as-of frame)")
 
@@ -244,12 +252,14 @@ def nba_predict_games(
         out = out.join(rat, on=f"{side}_team_id", how="left")
 
     hfa = pl.when(pl.col("neutral_site") == True).then(0.0).otherwise(c.hfa)  # noqa: E712
-    poss = pl.col("home_adj_pace") * pl.col("away_adj_pace") / c.avg_pace
+    paces = pl.col("home_adj_pace") * pl.col("away_adj_pace")
+    margin_poss = paces / c.margin_pace
+    total_poss = paces / season_pace(ratings, "adj_pace", c.avg_pace) * c.game_length
     out = out.with_columns(
-        ((pl.col("home_adj_net_rtg") - pl.col("away_adj_net_rtg")) * poss / 100.0 + hfa).alias("exp_margin"),
+        ((pl.col("home_adj_net_rtg") - pl.col("away_adj_net_rtg")) * margin_poss / 100.0 + hfa).alias("exp_margin"),
         (
-            (0.5 * (pl.col("home_adj_off_rtg") + pl.col("away_adj_def_rtg"))) * poss / 100.0
-            + (0.5 * (pl.col("away_adj_off_rtg") + pl.col("home_adj_def_rtg"))) * poss / 100.0
+            (0.5 * (pl.col("home_adj_off_rtg") + pl.col("away_adj_def_rtg"))) * total_poss / 100.0
+            + (0.5 * (pl.col("away_adj_off_rtg") + pl.col("home_adj_def_rtg"))) * total_poss / 100.0
         ).alias("exp_total"),
     )
     wp = norm.cdf(out.get_column("exp_margin").to_numpy() / c.margin_sd)

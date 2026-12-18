@@ -115,12 +115,26 @@ def _declared_id_int64() -> dict[str, list[str]]:
     return {ld["fn"]: ld["id_int64"] for ld in raw["loaders"] if ld.get("id_int64")}
 
 
+def _declared_league() -> dict[str, str]:
+    import yaml
+
+    raw = yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / "releases.yaml").read_text(encoding="utf-8"))
+    return {ld["fn"]: ld["league"] for ld in raw["loaders"]}
+
+
 def test_every_declared_loader_emits_the_cast():
     """A loader declaring ``id_int64`` must actually call it, or the manifest lies."""
     declared = _declared_id_int64()
     assert declared, "expected at least one loader to declare id_int64"
+    leagues = _declared_league()
     for fn, cols in declared.items():
-        league = fn.split("_")[1]
+        league = leagues[fn]
+        if league == "nfl":
+            # Hand-written NFL loaders read through one shared reader that casts the registry's id columns.
+            from sportsdataverse.nfl.nfl_tag_loaders import _NFL_TAG_RELEASES
+
+            assert list(_NFL_TAG_RELEASES[fn.removeprefix("load_nfl_")][2]) == cols, fn
+            continue
         src = (ROOT / "sportsdataverse" / league / f"{league}_loaders.py").read_text(encoding="utf-8")
         body = src.split(f"def {fn}(")[1].split("\ndef ")[0]
         assert "_cast_ids_int64(" in body, f"{fn} declares id_int64={cols} but emits no cast"
