@@ -60,6 +60,26 @@ def test_a_returner_who_recovers_his_own_fumble_costs_nobody():
     assert all(espn == counted for espn, counted in _turnovers(401756940).values())
 
 
+def test_return_attribution_without_scrimmage_flags(monkeypatch):
+    """Project the real Youngstown State return before attribution, when ESPN labels it a fumble."""
+    original = CFBPlayProcess._CFBPlayProcess__add_attribution_cols
+    seen = []
+
+    def check_projection(self, play_df):
+        row = play_df.filter(pl.col("id").cast(pl.Int64) == 401767513281)
+        assert row.select("rush", "pass", "kickoff_play").row(0) == (False, False, False)
+        for missing in (["rush"], ["pass"], ["rush", "pass"]):
+            result = original(self, row.drop(missing))
+            assert result["fumbling_team"].item() == result["turnover_team"].item() == YOUNGSTOWN_STATE
+            assert result["is_st_turnover"].item()
+        seen.append(row.height)
+        return original(self, play_df)
+
+    monkeypatch.setattr(CFBPlayProcess, "_CFBPlayProcess__add_attribution_cols", check_projection)
+    _parse(401767513, _summary(401767513))
+    assert seen == [1]
+
+
 def test_a_return_fumble_the_kicking_team_recovers_is_lost():
     """401767513 (North Dakota State-Youngstown State 2025): the loss at the 9 was missed."""
     play = _play(_game(401767513).plays_frame, 401767513281)

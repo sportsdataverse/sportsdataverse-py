@@ -303,11 +303,9 @@ def add_attribution_cols(
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
     when it is ``pos_team``. ``penalty_yards_signed`` follows ``yds_penalty``. The NFL processor leaves it off.
     """
-    # The enforcement-spot resolver reads two columns the full pipeline always
-    # has but the synthetic frames in tests/cfb/test_cfb_attribution.py do not --
-    # those carry only what the function under test needs. Supply them as nulls
-    # so the resolver degrades to "unresolved" instead of raising, matching how
-    # penalty_assessed_on_kickoff is guarded in _apply_wp_derivation.
+    # Reduced play frames may omit enforcement details and the scrimmage
+    # flags used to distinguish a run or pass from a kickoff return. Keep
+    # missing evidence null, preserving any flags the feed did provide.
     for _col, _dtype in (
         ("penalty_text", pl.Utf8),
         ("start.pos_team.id", pl.Int64),
@@ -316,6 +314,8 @@ def add_attribution_cols(
         ("penalty_declined", pl.Boolean),
         ("penalty_offset", pl.Boolean),
         ("penalty_no_play", pl.Boolean),
+        ("rush", pl.Boolean),
+        ("pass", pl.Boolean),
         ("end.yardLine", pl.Int64),
         ("end.yardsToEndzone", pl.Int64),
         ("scoringPlay", pl.Boolean),
