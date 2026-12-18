@@ -2283,16 +2283,21 @@ def _resolve_team_side(tok, home, away, home_alias, away_alias):
     return None
 
 
-def _spelled_side(tok, row):
+def _school_spellings(tok: str) -> set[str]:
+    """A school code ending in ST can also spell out STATE."""
+    return {tok, tok[:-2] + "STATE"} if tok.endswith("ST") else {tok}
+
+
+def _spelled_side(tok: str, row: dict) -> str | None:
     """ "home" / "away" for a token that is one school's payload spelling, letter for letter ("FLORIDAST" is Florida
     State's), else None. "both" when it spells both."""
     home, away, _, _ = _team_candidates(row)
-    spellings = {tok, tok[:-2] + "STATE"} if tok.endswith("ST") else {tok}
+    spellings = _school_spellings(tok)
     hit_h, hit_a = not spellings.isdisjoint(home), not spellings.isdisjoint(away)
     return "both" if hit_h and hit_a else "home" if hit_h else "away" if hit_a else None
 
 
-def _code_side(tok, row):
+def _code_side(tok: str, row: dict) -> str | None:
     """ "home" / "away" for a token that is one school's whole :data:`EXACT_TEAM_CODES` code, else None.
 
     "GS" is not Georgia State's "GSU". A code that is also the opponent's initials or the start of its name ("UT" for
@@ -2301,7 +2306,7 @@ def _code_side(tok, row):
     home, away, home_alias, away_alias = _team_candidates(row)
     home_name, away_name = _squash_team(row["homeTeamName"]), _squash_team(row["awayTeamName"])
 
-    def is_code(name, other, spellings, initials):
+    def is_code(name: str, other: str, spellings: list[str], initials: list[str]) -> bool:
         if tok not in _EXACT_TEAM_CODES.get(name, ()):
             return False
         shared = tok in initials or any(c.startswith(tok) for c in spellings)
@@ -2311,13 +2316,13 @@ def _code_side(tok, row):
     return None if hit_h == hit_a else "home" if hit_h else "away"
 
 
-def _exact_side(tok, row):
+def _exact_side(tok: str, row: dict) -> str | None:
     """ "home" / "away" for a token that spells one school or, failing that, is its code; else None."""
     side = _spelled_side(tok, row) or _code_side(tok, row)
     return None if side == "both" else side
 
 
-def _run_side(words, row):
+def _run_side(words: list[str], row: dict) -> str | None:
     """The side of the longest leading run of two or more ``words`` that names one school exactly, else None."""
     for k in range(len(words), 1, -1):
         if side := _exact_side(_squash_team(" ".join(words[:k])), row):
@@ -2325,7 +2330,7 @@ def _run_side(words, row):
     return None
 
 
-def _token_side(tok, row):
+def _token_side(tok: str, row: dict) -> str | None:
     """ "home" / "away" / None for one squashed team token: an exact spelling or code first, else the scored match."""
     return _exact_side(tok, row) or _resolve_team_side(tok, *_team_candidates(row))
 
@@ -2849,7 +2854,7 @@ _CATCH_INTERFERENCE_RE = re.compile(
 )
 
 
-def _standing_recoveries(sides, row):
+def _standing_recoveries(sides: list[str | None], row: dict) -> list[str | None]:
     """``sides`` without the recoveries of the team penalized for kick-catch interference."""
     text = row["_clean_text"]
     if not text or not _CATCH_INTERFERENCE_RE.search(text):
@@ -3025,6 +3030,23 @@ def _two_word_school_side(run, row):
     return "home" if hit_h else "away"
 
 
+def _penalty_run_side(words: list[str], direction: str, row: dict) -> str | None:
+    """Resolve the longest school spelling or code in the words next to a penalty."""
+    runs = [words[:k] if direction == "prefix" else words[-k:] for k in range(len(words), 0, -1)]
+    toks = [t for t in (_squash_team(" ".join(run)) for run in runs) if len(t) >= 2]
+    # a code in any run first ("ASU HL" is a letter subsequence of GEORGIASOUTHERNEAGLES), up to a run that
+    # spells a school ("NC State" is not North Carolina's "NC")
+    for tok in toks:
+        if _spelled_side(tok, row):
+            break
+        if side := _code_side(tok, row):
+            return side
+    for tok in toks:
+        if side := _token_side(tok, row):
+            return side
+    return None
+
+
 def _parse_penalty_team_side(row):
     """Resolve the PENALIZED team from play text to ``"home"`` / ``"away"`` / None.
 
@@ -3042,18 +3064,8 @@ def _parse_penalty_team_side(row):
     for rx, direction in _PENALTY_TOKEN_RES:
         for m in rx.finditer(text):
             words = m.group(1).split()
-            runs = [words[:k] if direction == "prefix" else words[-k:] for k in range(len(words), 0, -1)]
-            toks = [t for t in (_squash_team(" ".join(run)) for run in runs) if len(t) >= 2]
-            # a code in any run first ("ASU HL" is a letter subsequence of GEORGIASOUTHERNEAGLES), up to a run that
-            # spells a school ("NC State" is not North Carolina's "NC")
-            for tok in toks:
-                if _spelled_side(tok, row):
-                    break
-                if side := _code_side(tok, row):
-                    return side
-            for tok in toks:
-                if side := _token_side(tok, row):
-                    return side
+            if side := _penalty_run_side(words, direction, row):
+                return side
     return None
 
 

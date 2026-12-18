@@ -16532,7 +16532,7 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: '(?!\W+(?:\w+\W+){0,5}?(?:declined|off-?setting))'
   mutant: '(?!zzz)'
-  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule or declined_kick_interference"
   expected: kill
   note: >-
     A declined interference leaves the recovery alone.
