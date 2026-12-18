@@ -1,2 +1,2 @@
-- **NFL:** win probability reads past an extra point, two-point try or kickoff a penalty wiped out, as it does past a
-  timeout. The good try after one had a WPA near 0.13 in size, now about 0.01, and the touchdown before it was off. (#0)
+- **NFL:** win probability skips a try or kickoff a penalty wiped out, just as it skips a timeout.
+  WPA on the next successful try falls from about 0.13 in magnitude to about 0.01. (#1684)
