@@ -16699,3 +16699,244 @@
   test: tests/football/test_third_down_curves.py -k nfl_kneel
   expected: kill
   note: Wentz kneeling on third down is the Colts' fifteenth attempt in 401326467.
+
+- id: cfb-team-codes-unknown
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'out.extend(_FEED_TEAM_CODES.get(_squash_team(name), ()))'
+  mutant: 'out.extend(())'
+  test: tests/cfb/test_cfb_team_codes.py -k "unknown"
+  expected: kill
+  note: >-
+    The feed's own codes are read in their school's games only.
+- id: cfb-team-codes-timeout
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/_team_codes.py
+  snippet: '"NORTHTEXAS": ("EAGLES",),'
+  mutant: '"NORTHTEXAS": (),'
+  test: tests/cfb/test_cfb_team_codes.py -k "timeout"
+  expected: kill
+  note: >-
+    2004 names North Texas by an old nickname in its timeouts.
+- id: cfb-team-codes-feature-spot
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_text_features.py
+  snippet: 'side = _token_side(_squash_team(tok), row)'
+  mutant: 'side = None'
+  test: tests/cfb/test_cfb_team_codes.py -k "text_feature"
+  expected: kill
+  note: >-
+    The text-feature spots read the same codes.
+- id: cfb-team-codes-catch-interference-declined
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?set(?:ting)?)\b)'
+  mutant: '(?!zzz)'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule or declined_kick_interference"
+  expected: kill
+  note: >-
+    A declined interference leaves the recovery alone.
+- id: cfb-team-codes-before-the-snap
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?:on\s+|Before the snap,\s+)?'
+  mutant: '(?:on\s+)?'
+  test: tests/cfb/test_cfb_team_codes.py -k "before-the-snap"
+  expected: kill
+  note: >-
+    The team comes after these three words, not after PENALTY.
+- id: cfb-team-codes-catch-interference-offset
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '\b(?:declined|off-?set(?:ting)?)\b)'
+  mutant: '\b(?:declined)\b)'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    Offsetting fouls replay the down: the interference changes nothing.
+- id: cfb-team-codes-catch-interference-wording
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'kick catch(?:ing)? interference'
+  mutant: 'kick catching interference'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    2026 writes Kick Catch Interference.
+- id: cfb-team-codes-exact-first
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return _exact_side(tok, row) or _resolve_team_side(tok, *_team_candidates(row))'
+  mutant: 'return _resolve_team_side(tok, *_team_candidates(row))'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread-spot"
+  expected: kill
+  note: >-
+    An exact code beats the loose match that names the opponent.
+- id: cfb-team-codes-exact-recovery
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _exact_side(u, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread-recovery or spelled-recovery"
+  expected: kill
+  note: >-
+    A recovery token has its own loose steps, so it asks for an exact side first.
+- id: cfb-team-codes-code-any-run
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _code_side(tok, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "401121974"
+  expected: kill
+  note: >-
+    ASU HL must not be scored as one word before ASU is read.
+- id: cfb-team-codes-spelled-school
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if _spelled_side(tok, row):'
+  mutant: 'if False:'
+  test: tests/cfb/test_cfb_team_codes.py -k "spells_a_school"
+  expected: kill
+  note: >-
+    NC State is not the NC of North Carolina.
+- id: cfb-team-codes-shared-start
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'shared = tok in initials or any(c.startswith(tok) for c in spellings)'
+  mutant: 'shared = tok in initials'
+  test: tests/cfb/test_cfb_team_codes.py -k "could_derive"
+  expected: kill
+  note: >-
+    UT is also Texas and Utah.
+- id: cfb-team-codes-settled
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return not shared or other in _SETTLED_OPPONENTS.get(tok, ())'
+  mutant: 'return not shared'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread or more-codes"
+  expected: kill
+  note: >-
+    GSU, ASU, GS, LU and MU are settled against opponents with the same initials.
+- id: cfb-team-codes-st-is-state
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if tok.endswith("ST") else {tok}'
+  mutant: 'if False else {tok}'
+  test: tests/cfb/test_cfb_team_codes.py -k "told_apart"
+  expected: kill
+  note: >-
+    FLORIDA ST is Florida State.
+- id: cfb-team-codes-recovery-run
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _run_side(words, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "spelled"
+  expected: kill
+  note: >-
+    The whole run is read before its first word.
+- id: cfb-team-codes-catch-interference
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return [None if side == penalized else side for side in sides]'
+  mutant: 'return sides'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    The kicking team cannot keep a muff it recovered by interference.
+- id: cfb-team-codes-catch-interference-keeps
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return [None if side == penalized else side for side in sides]'
+  mutant: 'return []'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    The receiving team's own recovery stands.
+- id: cfb-team-codes-shared-initials
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'shared = tok in initials or any(c.startswith(tok) for c in spellings)'
+  mutant: 'shared = any(c.startswith(tok) for c in spellings)'
+  test: tests/cfb/test_cfb_team_codes.py -k "could_derive"
+  expected: kill
+  note: >-
+    UT is also the initials of Texas.
+- id: cfb-team-codes-recoverer-standing
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '        return _standing_recoveries(sides, row)'
+  mutant: '        return sides'
+  test: tests/cfb/test_cfb_team_codes.py -k "listed_recoverer"
+  expected: kill
+  note: >-
+    A listed recoverer does not undo the interference.
+- id: cfb-team-codes-interference-team
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_RECOVERY_TOKEN_RE.sub("", text[:start])'
+  mutant: 'text[:start]'
+  test: tests/cfb/test_cfb_team_codes.py -k "401110859103944301"
+  expected: kill
+  note: >-
+    LSU ARKANSAS Penalty is Arkansas's foul.
+- id: cfb-fumble-teams-kicker
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: 'pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))'
+  mutant: 'pl.when((pl.col("_is_kick_return") == True))'
+  test: tests/cfb/test_cfb_fumble_teams.py -k "returner or kicking_team"
+  expected: kill
+  note: >-
+    An untyped kickoff has the kicker as pos_team; the returner fumbled.
+- id: cfb-fumble-teams-glued-run
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: 'pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))'
+  mutant: 'pl.when((pl.col("kickoff_play") == True))'
+  test: tests/cfb/test_cfb_fumble_teams.py -k glued
+  expected: kill
+  note: >-
+    A run with a kickoff in its text is not a return.
+- id: cfb-fumble-teams-no-play
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: ".then(None)\n            .otherwise(pl.col(\"def_pos_team\"))"
+  mutant: ".then(pl.col(\"def_pos_team\"))\n            .otherwise(pl.col(\"def_pos_team\"))"
+  test: tests/cfb/test_cfb_fumble_teams.py -k wiped
+  expected: kill
+  note: >-
+    A kick wiped out by a flag has no fumble.
+- id: cfb-fumble-teams-tag
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?i)(.{0,25}(?: \(\w{1,9}\))? )rushed '
+  mutant: '(?i)(.{0,25} )rushed '
+  test: tests/cfb/test_cfb_fumble_teams.py -k long_name
+  expected: kill
+  note: >-
+    A team tag counts against the 25 characters of the name.
