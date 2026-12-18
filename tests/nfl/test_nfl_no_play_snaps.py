@@ -9,6 +9,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.nfl import ep_wp, nfl_pbp
 from sportsdataverse.nfl.espn_nflverse_view import _kicker_has_the_ball
 from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess, _end_spot_from_next_snap, _nfl_no_play
 
@@ -253,14 +254,19 @@ def test_a_touchdown_whose_try_was_wiped_out_keeps_its_epa():
     assert row["type.text"] == "Passing Touchdown" and row["EPA"] == pytest.approx(td["EPA"], abs=0.5)
 
 
+def _captured_plays(game_id: int) -> pl.DataFrame:
+    """Run the unmodified drives from the trimmed nfl-raw summary."""
+    raw = (_FIXTURES / f"summary_{game_id}_trimmed.json.gz").read_bytes()
+    proc = NFLPlayProcess(gameId=game_id)
+    proc.espn_nfl_pbp(summary=json.loads(gzip.decompress(raw)))
+    proc.run_processing_pipeline()
+    return proc.plays_frame.sort("game_play_number")
+
+
 def test_a_two_point_try_replay_reversed_reads_the_last_ruling():
-    """4011280321645: told as "ATTEMPT SUCCEEDS", reversed, told again as "ATTEMPT FAILS"; the touchdown scored 6."""
-    td = _plays().filter(pl.col("type.text") == "Passing Touchdown").row(0, named=True)
-    told = " TWO-POINT CONVERSION ATTEMPT. D.Haskins pass to J.Sprinkle is {}. ATTEMPT {}."
-    text = td["text"].split(" J.Elliott")[0].split(" M.Ammendola")[0] + told.format("complete", "SUCCEEDS")
-    text += " The Replay Official reviewed the pass completion ruling, and the play was REVERSED."
-    text += told.format("incomplete", "FAILS")
-    row = _plays({str(td["id"]): {"text": text}}).filter(pl.col("id") == td["id"]).row(0, named=True)
+    """2019 WAS at CAR. Replay overturned Haskins' conversion to Sprinkle."""
+    row = _captured_plays(401128032).filter(pl.col("id") == 4011280321645).row(0, named=True)
+    assert "ATTEMPT SUCCEEDS" in row["text"] and row["text"].endswith("ATTEMPT FAILS.")
     assert row["two_point_conv_result"] == "failure" and row["EP_end"] == 6
 
 
@@ -274,53 +280,47 @@ def test_the_row_after_a_wiped_out_try_reads_its_value():
     assert row["EP_start"] == row["EP_end"] == 0.92 and row["EPA"] == 0
 
 
-@pytest.mark.parametrize("stoppage", [False, True])
 @pytest.mark.parametrize(
-    ("before", "espn_type", "text", "yards"),
+    ("game_id", "before", "wiped", "stands", "timeout"),
     [
-        (2312210290207, "Extra Point Good", _TRY, 15),
-        (2312210290207, "Penalty", "PENALTY on DET-X.Yz, False Start, 5 yards, enforced at CAR 2 - No Play.", 2),
-        (2312210290301, "Kickoff", _KICKOFF, 65),
+        # Stafford scores, Hanson kicks twice after a neutral-zone infraction.
+        (321014021, 3210140213682, 3210140213699, 3210140213726, None),
+        # Detroit's false start wipes out a try. A timeout precedes the blocked PAT.
+        (331208021, 3312080212921, 3312080212944, 3312080212990, 3312080212969),
+        # Dicker kicks off again after an illegal formation on San Francisco.
+        (401873285, 4018732851549, 4018732851569, 4018732851609, None),
     ],
 )
-def test_a_wiped_out_try_or_kickoff_moves_no_other_plays_win_probability(before, espn_type, text, yards, stoppage):
-    """231221029 with one more try or kickoff before the first: 3010100063960, the good extra point after, had WPA -0.258."""
+def test_a_wiped_out_try_or_kickoff_moves_no_other_plays_win_probability(
+    monkeypatch, game_id, before, wiped, stands, timeout
+):
+    # The general dead-ball penalty rule can hide a broken repeat rule.
+    # Observe both stages' incoming stoppage masks without changing either.
+    stops = []
+    dead_penalty = ep_wp._wp_dead_penalty
 
-    def run(added: bool) -> pl.DataFrame:
-        summary = json.loads(gzip.decompress((_FIXTURES / "summary_231221029_trimmed.json.gz").read_bytes()))
-        drives = summary["drives"]["previous"]
-        plays, i = next((d["plays"], i) for d in drives for i, p in enumerate(d["plays"]) if p["id"] == str(before))
-        play = plays[i] = {**plays[i], "id": str(max(before, 2312210290299))}
-        new = {**play, "id": str(int(play["id"]) - 3), "type": {"text": espn_type}, "text": text, "scoringPlay": False}
-        new["start"] = {**play["start"], "down": 0, "yardsToEndzone": yards}
-        new.pop("scoringType", None)
-        timeout = {
-            **new,
-            "id": str(int(play["id"]) - 2),
-            "type": {"text": "Official Timeout"},
-            "text": "Official Timeout.",
-        }
-        plays[i:i] = [new, timeout][: 1 + stoppage] if added else []
-        proc = NFLPlayProcess(gameId=231221029)
-        proc.espn_nfl_pbp(summary=summary)
-        proc.run_processing_pipeline()
-        return proc.plays_frame.sort("game_play_number")
+    def observe(stop, following):
+        stops.append(stop)
+        return dead_penalty(stop, following)
 
-    play_id = max(before, 2312210290299)  # the try's id follows the touchdown's
-    old, new = run(False), run(True)
-    extra = new.join(old, on="id", how="anti")
-    assert extra["type.text"].to_list() == ["Penalty", "Official Timeout"][: 1 + stoppage]
-    assert extra["wpa"].to_list() == [0.0] * extra.height
-    # it stands on the board of the try or kickoff that counts
-    stands = new.filter(pl.col("id") == int(play_id)).row(0, named=True)
-    for row in extra.filter((pl.col("type.text") == "Penalty") | (before == 2312210290207)).iter_rows(named=True):
-        same = row["start.pos_team.id"] == stands["start.pos_team.id"]
-        assert row["wp_before"] == pytest.approx(stands["wp_before"] if same else 1 - stands["wp_before"], abs=1e-6)
-    both = old.join(new, on="id", suffix="_new")
-    assert both.height == old.height
-    for col in ("wp_before", "wp_after"):
-        moved = both.filter((pl.col(col) - pl.col(f"{col}_new")).abs() > 1e-6)
-        assert moved.is_empty(), moved.select("id", "type.text", col, f"{col}_new")
+    monkeypatch.setattr(nfl_pbp, "_wp_dead_penalty", observe)
+    monkeypatch.setattr(ep_wp, "_wp_dead_penalty", observe)
+    plays = _captured_plays(game_id)
+    pair = plays.filter(pl.col("id").is_in([wiped, stands])).with_columns(_run_again_ep=nfl_pbp._nfl_run_again_ep())
+    assert pair["penalty_no_play"].to_list() == [True, False]
+    assert stops
+    for stop in stops:
+        assert pair.select(stop).to_series().to_list() == [True, False]
+
+    score = plays.filter(pl.col("id") == before).row(0, named=True)
+    penalty, live = pair.iter_rows(named=True)
+    assert penalty["wpa"] == 0
+    assert score["home_wp_after"] == pytest.approx(live["home_wp_before"], abs=1e-6)
+    assert penalty["home_wp_before"] == pytest.approx(live["home_wp_before"], abs=1e-6)
+    if timeout is not None:
+        pause = plays.filter(pl.col("id") == timeout).row(0, named=True)
+        assert pause["type.text"] == "Timeout" and pause["wpa"] == 0
+        assert pause["home_wp_before"] == pytest.approx(live["home_wp_before"], abs=1e-6)
 
 
 @pytest.mark.parametrize(
