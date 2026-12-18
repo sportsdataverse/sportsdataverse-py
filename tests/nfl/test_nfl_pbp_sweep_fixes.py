@@ -5,6 +5,8 @@ drives, boxscore, gameInfo, pickcenter), processed offline through
 ``espn_nfl_pbp(summary=...)``:
 
 * ``summary_221013007_trimmed.json.gz`` -- MIA @ DEN, 2002 week 6 ("First Last (TM)" text)
+* ``summary_250918027_trimmed.json.gz`` and ``summary_251009025_trimmed.json.gz`` --
+  NFL feed-filled BUF @ TB and IND @ SF (142 and 144 plays, as below)
 * ``summary_251031023_trimmed.json.gz`` -- BAL @ PIT, 2005 week 8, text filled by nfl-data's
   ``apply_feed_text`` from the NFL feed (2005_08_BAL_PIT, 164 plays)
 * ``summary_400791541_trimmed.json.gz`` -- IND @ BUF, 2015 week 1 (first-quarter TD filed last)
@@ -605,6 +607,21 @@ def test_a_rise_to_the_header_final_that_the_game_keeps_is_kept(sf_sea_2017):
     for col in ("homeScore", "awayScore"):
         assert (f[col].diff().fill_null(0) >= 0).all(), col
     assert float(f["home_wp_after"].drop_nulls()[-1]) > 0.9  # SEA won
+
+
+def test_an_untyped_safety_hands_over_to_the_free_kick() -> None:
+    plays = _process(250918027)
+    sack, kick = _row(plays, 2509180271206), _row(plays, 2509180271225)
+    assert sack["safety"] and not sack["scoringPlay"] and sack["type.text"] == "Sack"
+    assert sack["home_wp_after"] == pytest.approx(kick["home_wp_before"], abs=1e-6)
+
+
+def test_a_penalty_that_ends_the_half_is_not_on_the_kickoff() -> None:
+    plays = _process(251009025)
+    throw, penalty, kick = (_row(plays, ident) for ident in (2510090251851, 2510090251872, 2510090251922))
+    assert penalty["end_of_half"] and penalty["type.text"] == "Penalty"
+    assert throw["home_wp_after"] == pytest.approx(penalty["home_wp_before"], abs=1e-6)
+    assert penalty["home_wp_after"] == pytest.approx(kick["home_wp_before"], abs=1e-6)
 
 
 def test_a_field_goal_waits_for_its_own_play() -> None:

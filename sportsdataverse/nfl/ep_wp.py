@@ -2727,7 +2727,9 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # Materialize once. Inlining the lookahead into every window would
     # evaluate the same group shifts repeatedly for every point estimate.
     df = df.with_columns(
-        _wp_pen_before_kick=_wp_dead_penalty(_stoppage, kickoff_vec),
+        # A false start that runs out the half is a play before halftime,
+        # not a penalty enforced on the third-quarter kickoff (2510090251872).
+        _wp_pen_before_kick=_wp_dead_penalty(_stoppage, kickoff_vec) & ~pl.col("end_of_half").fill_null(False),
         _wp_skip=_stoppage | _wp_dead_penalty(_stoppage, _TRY_TYPES),
     )
     _pen_before_kick = pl.col("_wp_pen_before_kick")
@@ -2786,7 +2788,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # So does any other score before a kickoff: a field goal, a touchdown whose row tells its try, a safety. The model
     # scored those from ESPN's end state, the scorer on the ball at the 15 or the 65, and put a touchdown's WPA at 0.15
     # where nflverse has 0.055. A play that is no score keeps the model's end: ESPN left out the score between
-    # (4007916623683, a spike). So does a score with no kickoff row after it, where the next row is often a placeholder.
+    # (4007916623683, a spike). Other plays chain through their next live row below.
     is_score = (pl.col("scoringPlay") == True) | pl.col("type.text").str.contains(  # noqa: E712
         "(?i)touchdown|field goal good|safety"
     )
@@ -2801,6 +2803,10 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         gain = pl.when(kick_team == team).then(kick_margin).otherwise(-kick_margin) - margin
         either_way = pl.col("type.text").str.contains("(?i)safety") | (team != pl.col("end.pos_team.id"))
         is_score = is_score & pl.when(either_way).then(gain != 0).otherwise(gain > 0).fill_null(True)
+        # The feed calls some safeties a sack, fumble or punt and omits
+        # scoringPlay (2509180271206). Require the two-point loss too.
+        if df.schema.get("safety") == pl.Boolean:
+            is_score = is_score | (pl.col("safety") & (gain == -2))
     hands_over = (
         (is_try | _pen_before_kick | is_score.fill_null(False))
         & _next_live(pl.col("type.text").is_in(kickoff_vec))

@@ -16282,6 +16282,24 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "misfiled_touchdown"
   expected: kill
   note: A first-quarter touchdown appended after the fourth quarter has already been counted.
+- id: nfl-wpa-sack-safety
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = is_score | (pl.col("safety") & (gain == -2))'
+  mutant: 'is_score = is_score'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "untyped_safety_hands_over"
+  expected: kill
+  note: A safety that ESPN typed as a sack hands over to the free kick.
+- id: nfl-wpa-half-penalty
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_wp_dead_penalty(_stoppage, kickoff_vec) & ~pl.col("end_of_half").fill_null(False)'
+  mutant: '_wp_dead_penalty(_stoppage, kickoff_vec)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "penalty_that_ends_the_half"
+  expected: kill
+  note: A false start at halftime is not a dead-ball penalty on the kickoff.
 - id: nfl-wpa-chain-ordinary
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
