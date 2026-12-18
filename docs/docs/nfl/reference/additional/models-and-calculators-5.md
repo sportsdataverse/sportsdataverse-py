@@ -49,14 +49,12 @@ Derivation rules (mirror the original `__process_wpa`):
   are the posteam->home perspective columns (the offense's `wp_before`
   flows to home when the start possession team is the home team, otherwise
   to the defense `def_wp_before`).
-* `wp_after` is rewritten by the end-of-half / end-of-game / OT two-path:
-  timeouts hold `wp_before`; a completed final play resolves to `1.0` /
-  `0.0` by the winner; the play that ends a half takes the next real
-  play's `wp_before` (past clock stoppages), flipped when that play is
-  the other team's; `End Period` / `End of Half` lead plays take
-  `lead_wp_before` (or `1 - lead_wp_before` on a possession change);
-  a possession change otherwise flips the lead;
-  everything else keeps the model `wp_after`.
+* Every live play ends at the next live play's `wp_before`, flipped
+  if that play belongs to the opponent. Clock stoppages, quarter markers,
+  untyped extra-point summaries and dead-ball penalties before a try
+  carry no WPA. A completed final play resolves to the game result.
+  Keep the model end if there is no next play or if a kickoff follows
+  a missing score or an inconsistent scoreboard outside halftime.
 * `def_wp_after = 1 - wp_after`; `home_wp_after` / `away_wp_after`
   use the **start** possession team for the perspective flip (every
   `wp_after` branch above is stated in that team's frame).
