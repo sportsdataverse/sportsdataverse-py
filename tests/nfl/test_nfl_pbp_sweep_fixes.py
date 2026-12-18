@@ -777,6 +777,15 @@ def test_untyped_completed_two_point_passes_use_try_ep_and_wp(game, play) -> Non
         assert 0.04 < pat["wpa"] < 0.05
 
 
+def test_incomplete_pass_at_a_missing_snap_spot_is_not_a_touchdown() -> None:
+    """2005_02_ATL_SEA 2475 in nflverse is an incomplete pass from Vick to Dunn."""
+    play = _row(_process(250918026), 2509180262475)
+    assert play["orig_play_type"] == "Pass" and play["start.yardsToEndzone"] == 0
+    assert play["type.text"] == "Pass Incompletion"
+    assert play["pass_attempt"] and not play["completion"]
+    assert not play["pass_td"] and not play["scoring_play"]
+
+
 def test_defensive_two_point_conversion_is_scored_as_a_try() -> None:
     """401128075: IND returns a JAX try for two, IND up 31-13 in the fourth.
 

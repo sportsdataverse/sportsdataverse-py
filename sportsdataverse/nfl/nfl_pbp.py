@@ -3897,7 +3897,18 @@ class NFLPlayProcess(object):
                 .alias("type.text"),
             )
             .with_columns(
+                # ESPN uses zero for a missing snap spot (2509180262475).
+                # A zero-yard incompletion there cannot be a touchdown.
                 pl.when(
+                    (pl.col("type.text") == "Pass")
+                    & (pl.col("start.yardsToEndzone") == 0)
+                    & (pl.col("statYardage") == 0)
+                    & ~pl.col("scoringPlay")
+                    & ~pl.col("td_play")
+                    & pl.col("text").str.contains("(?i)pass incomplete")
+                )
+                .then(pl.lit("Pass Incompletion"))
+                .when(
                     (pl.col("pass") == True)
                     .and_(pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Pass"]))
                     .and_(pl.col("statYardage") == pl.col("start.yardsToEndzone"))

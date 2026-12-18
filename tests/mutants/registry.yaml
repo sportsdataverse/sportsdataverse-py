@@ -16977,3 +16977,13 @@
   expected: kill
   note: >-
     Two untyped successful passes are tries, not scrimmage snaps.
+- id: nfl-wpa-zero-incomplete
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '& (pl.col("start.yardsToEndzone") == 0)'
+  mutant: '& (pl.col("start.yardsToEndzone") == 1)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    An explicit incompletion at a missing spot cannot score six.
