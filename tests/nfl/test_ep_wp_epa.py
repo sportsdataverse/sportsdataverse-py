@@ -23,6 +23,8 @@ concatenated, in ``test_nfl_whole_game_oracle.py::test_real_concat_equals_per_ga
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import polars as pl
 import pytest
 
@@ -106,6 +108,13 @@ def test_a_failed_two_point_try_scores_nothing(kind, text, result, ep_end) -> No
     row = {"type.text": kind, "text": text, "scoring_play": True}
     df = _frame("G1", [row]).with_columns(two_point_conv_result=pl.lit(result, dtype=pl.Utf8))
     assert calculate_epa(df)["EP_end"].to_list() == [ep_end]
+
+
+def test_holder_note_after_made_kick_is_not_a_two_point_try() -> None:
+    # Flacco to Daniels. The note about Koch's consecutive games mentions a conversion.
+    play = pl.read_parquet(Path(__file__).parent / "fixtures/score_boards/holder.parquet")
+    assert play["id"].item() == 400554196713
+    assert calculate_epa(play)["EP_end"].item() == 7
 
 
 def test_touchdown_overlay() -> None:

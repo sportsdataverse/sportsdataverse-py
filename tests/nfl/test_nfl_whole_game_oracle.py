@@ -595,6 +595,21 @@ _FEED_GAP = (
 
 
 @pytest.mark.parametrize(
+    ("game_id", "team", "touchdowns"),
+    [
+        (231019016, 16, 2),  # 2003_07_DEN_MIN 1800, Culpepper to Moss to Williams.
+        (231221030, 18, 2),  # 2003_16_NO_JAX 3812, the Saints' River City Relay.
+        (221103022, 14, 2),  # 2002_09_STL_ARI 3077, interception return.
+        (231123016, 16, 0),  # 2003_12_DET_MIN 2075, fumble return.
+    ],
+)
+def test_only_a_lateral_after_a_completion_adds_a_passing_touchdown(game_id, team, touchdowns):
+    # Only one passer for the original offense in each ESPN box.
+    passing = pl.DataFrame(run(game_id).game["advBoxScore"]["pass"])
+    assert passing.filter(pl.col("pos_team") == team)["Pass_TD"].sum() == touchdowns
+
+
+@pytest.mark.parametrize(
     "game_id",
     _cases(dict.fromkeys((251113015, 260917021, 400951676), _FEED_GAP)),
 )

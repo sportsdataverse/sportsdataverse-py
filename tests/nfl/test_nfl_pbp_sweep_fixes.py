@@ -5,6 +5,18 @@ drives, boxscore, gameInfo, pickcenter), processed offline through
 ``espn_nfl_pbp(summary=...)``:
 
 * ``summary_221013007_trimmed.json.gz`` -- MIA @ DEN, 2002 week 6 ("First Last (TM)" text)
+* ``summary_250918004_trimmed.json.gz`` and ``summary_250918026_trimmed.json.gz`` --
+  NFL feed-filled MIN @ CIN and ATL @ SEA, 2005 week 2 (170 and 156 plays)
+* ``summary_401671878_trimmed.json.gz`` and ``summary_401772921_trimmed.json.gz`` --
+  LAC @ HOU, 2024 wild card and GB @ DAL, 2025 week 4 (defensive PAT returns)
+* ``summary_250918027_trimmed.json.gz`` and ``summary_251009025_trimmed.json.gz`` --
+  NFL feed-filled BUF @ TB and IND @ SF (142 and 144 plays, as below)
+* ``summary_260101021_trimmed.json.gz`` and ``summary_300103013_trimmed.json.gz`` --
+  NFL feed-filled WAS @ PHI, 2005 week 17 and BAL @ OAK, 2009 week 17
+* ``summary_271209009_trimmed.json.gz`` -- NFL feed-filled OAK @ GB, 2007 week 14
+* ``summary_251031023_trimmed.json.gz`` -- BAL @ PIT, 2005 week 8, text filled by nfl-data's
+  ``apply_feed_text`` from the NFL feed (2005_08_BAL_PIT, 164 plays)
+* ``summary_400791541_trimmed.json.gz`` -- IND @ BUF, 2015 week 1 (first-quarter TD filed last)
 * ``summary_251113015_trimmed.json.gz`` -- NE @ MIA, 2005 week 10 (score drops, "Sack" stubs)
 * ``summary_290927014_trimmed.json.gz`` -- GB @ STL, 2009 week 3 (blocked FG, "Josh.Brown")
 * ``summary_291018018_trimmed.json.gz`` -- NYG @ NO, 2009 week 6 (``&apos;`` in the text)
@@ -53,8 +65,8 @@ from sportsdataverse.nfl import NFLPlayProcess
 FIX = Path(__file__).parent / "fixtures"
 
 
-def _process(game_id: int) -> pl.DataFrame:
-    with gzip.open(FIX / f"summary_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+def _process(game_id: int, name: str = "summary") -> pl.DataFrame:
+    with gzip.open(FIX / f"{name}_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         summary = json.load(fh)
     proc = NFLPlayProcess(gameId=game_id)
     proc.espn_nfl_pbp(summary=summary)
@@ -604,6 +616,78 @@ def test_a_rise_to_the_header_final_that_the_game_keeps_is_kept(sf_sea_2017):
     assert float(f["home_wp_after"].drop_nulls()[-1]) > 0.9  # SEA won
 
 
+def test_an_untyped_safety_hands_over_to_the_free_kick() -> None:
+    plays = _process(250918027)
+    sack, kick = _row(plays, 2509180271206), _row(plays, 2509180271225)
+    assert sack["safety"] and not sack["scoringPlay"] and sack["type.text"] == "Sack"
+    assert sack["home_wp_after"] == pytest.approx(kick["home_wp_before"], abs=1e-6)
+
+
+def test_a_penalty_that_ends_the_half_is_not_on_the_kickoff() -> None:
+    plays = _process(251009025)
+    throw, penalty, kick = (_row(plays, ident) for ident in (2510090251851, 2510090251872, 2510090251922))
+    assert penalty["end_of_half"] and penalty["type.text"] == "Penalty"
+    assert throw["home_wp_after"] == pytest.approx(penalty["home_wp_before"], abs=1e-6)
+    assert penalty["home_wp_after"] == pytest.approx(kick["home_wp_before"], abs=1e-6)
+
+
+def test_a_field_goal_waits_for_its_own_play() -> None:
+    """2005_08_BAL_PIT, nflverse 3517 and 3804. Both teams hit their finals on Stover's kick in ESPN."""
+    plays = _process(251031023)
+    stover = _row(plays, 2510310233517)
+    reed = _row(plays, 2510310233804)
+    assert (stover["homeScore"], stover["awayScore"]) == (17, 19)
+    assert (reed["start.homeScore"], reed["start.awayScore"]) == (17, 19)
+    assert (reed["homeScore"], reed["awayScore"]) == (20, 19)
+    assert reed["wpa"] > 0
+    assert reed["home_wp_after"] == pytest.approx(_row(plays, 2510310233823)["home_wp_before"])
+
+
+@pytest.mark.parametrize(
+    ("game_id", "field_goal", "td", "kick", "before"),
+    [
+        (260101021, 2601010210368, 2601010210589, 2601010210606, 0),
+        (300103013, 3001030132756, 3001030133097, 3001030133115, 14),
+    ],
+)
+def test_a_later_touchdown_waits_for_its_drive(game_id, field_goal, td, kick, before) -> None:
+    """A missing final PAT in WAS-PHI or a misclocked opposing field goal in BAL-OAK."""
+    plays = _process(game_id)
+    assert _row(plays, field_goal)["awayScore"] == before
+    assert _row(plays, td)["start.awayScore"] == before
+    assert _row(plays, td)["awayScore"] == before + 6
+    assert _row(plays, kick)["awayScore"] == before + 7
+
+
+def test_a_nullified_return_cannot_claim_points_from_a_muffed_punt() -> None:
+    """2007_14_OAK_GB, nflverse 2632, 2697, 2931. The touchdown on Bigby's pick was erased."""
+    plays = _process(271209009)
+    punt, kick, interception = (_row(plays, ident) for ident in (2712090092632, 2712090092697, 2712090092931))
+    assert not interception["td_play"] and interception["scoringPlay"]
+    assert (punt["homeScore"], kick["homeScore"], interception["start.homeScore"]) == (30, 31, 31)
+
+
+def test_a_misfiled_touchdown_with_earlier_snaps_on_the_next_drive_stays_put() -> None:
+    """2017_02_NYJ_OAK. nfl-raw drives.previous[].plays in order, just the eight fields read here."""
+    from sportsdataverse.nfl.nfl_pbp import _appended_score_order
+
+    with gzip.open(FIX / "era_play_order/score_order_400951669.json.gz", "rt", encoding="utf-8") as fh:
+        plays = json.load(fh)
+    # nflverse still has 14-0 at 10:36 and 10:01. Both rushes sit on
+    # Oakland's drive after the 9:08 touchdown in ESPN's sequence order.
+    assert _appended_score_order(plays) == {}
+
+
+def test_a_misfiled_touchdown_does_not_take_points_from_an_earlier_drive() -> None:
+    """2015_01_IND_BUF, nflverse 1603. ESPN filed the first touchdown after the final kneel."""
+    plays = _process(400791541)
+    assert _row(plays, 4007915414531)["period.number"] == 1
+    kickoff = _row(plays, 4007915411185)
+    assert kickoff["start.homeScore"] == kickoff["homeScore"] == 7
+    assert _row(plays, 4007915411603)["homeScore"] == 10
+    assert plays["id"][-1] == 4007915414493
+
+
 # --- O3: a defensive return TD is not the offense's touchdown -------------------------------------
 
 
@@ -650,6 +734,56 @@ def test_clock_stoppage_after_a_score_does_not_inherit_the_realized_ep():
 
 
 # --- a defensive two-point conversion is scored as a try -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "home", "away"),
+    [(401671878, 4016718784272, 25, 12), (401772921, 4017729215125, 2, 13)],
+)
+def test_untyped_defensive_pat_returns_belong_to_their_own_touchdown(game, play, home, away) -> None:
+    """nflverse 2024_19_LAC_HOU 3568 and 2025_04_GB_DAL 1166 score the blocked PAT as -2.96 EPA."""
+    rows = _process(game)
+    i = rows["id"].to_list().index(play)
+    td, pat = rows.slice(i - 1, 2).iter_rows(named=True)
+    assert td["type.text"] == "Passing Touchdown"
+    assert pat["orig_play_type"] is None
+    assert pat["type.text"] == "Defensive 2pt Conversion"
+    assert (pat["homeScore"], pat["awayScore"]) == (home, away)
+    assert pat["EP_start"] == 0.92 and pat["EP_end"] == -2
+    assert pat["EPA"] == pytest.approx(-2.92)
+    assert td["home_wp_after"] == pytest.approx(pat["home_wp_before"])
+    kick = rows.slice(i + 1).filter(pl.col("type.text") == "Kickoff").row(0, named=True)
+    assert pat["home_wp_after"] == pytest.approx(kick["home_wp_before"])
+    assert pat["wpa"] < 0
+
+
+@pytest.mark.parametrize(("game", "play"), [(250918004, 2509180043999), (250918026, 2509180263362)])
+def test_untyped_completed_two_point_passes_use_try_ep_and_wp(game, play) -> None:
+    """nflverse 2005_02_MIN_CIN 3999 and 2005_02_ATL_SEA 3362 record successful tries."""
+    rows = _process(game)
+    i = rows["id"].to_list().index(play)
+    td, pat, kick = rows.slice(i - 1, 3).iter_rows(named=True)
+    assert pat["orig_play_type"] is None
+    assert pat["type.text"] == "Two-Point Conversion Good"
+    assert pat["EP_start"] == 0.92 and pat["EP_end"] == 2
+    assert pat["EPA"] == pytest.approx(1.08)
+    assert td["home_wp_after"] == pytest.approx(pat["home_wp_before"])
+    assert pat["home_wp_after"] == pytest.approx(kick["home_wp_before"])
+    # MIN trails 37-8 late. The two WP estimates coincide (nflverse
+    # also scores this at under 0.001). ATL's try cuts the lead to three.
+    if game == 250918004:
+        assert pat["wpa"] == 0 and pat["wp_before"] < 0.001
+    else:
+        assert 0.04 < pat["wpa"] < 0.05
+
+
+def test_incomplete_pass_at_a_missing_snap_spot_is_not_a_touchdown() -> None:
+    """2005_02_ATL_SEA 2475 in nflverse is an incomplete pass from Vick to Dunn."""
+    play = _row(_process(250918026), 2509180262475)
+    assert play["orig_play_type"] == "Pass" and play["start.yardsToEndzone"] == 0
+    assert play["type.text"] == "Pass Incompletion"
+    assert play["pass_attempt"] and not play["completion"]
+    assert not play["pass_td"] and not play["scoring_play"]
 
 
 def test_defensive_two_point_conversion_is_scored_as_a_try() -> None:
@@ -871,6 +1005,54 @@ def test_a_try_ends_on_the_board_the_kickoff_starts_from() -> None:
         assert t["wp_after"] == pytest.approx(expect, abs=1e-6), (t["id"], t["wp_after"], k["wp_before"])
         if t["type.text"] == "Extra Point Good":
             assert t["wpa"] > -0.01, (t["id"], t["wpa"])
+
+
+@pytest.mark.parametrize("game_id", [251113015, 261126002, 271209010])
+def test_each_live_play_ends_at_the_next_live_board(game_id: int) -> None:
+    """A score's WPA read the scorer as still on the ball, and the kickoff took the excess back for no play."""
+    plays = _process(game_id).filter(pl.col("home_wp_before").is_not_null())
+    assert plays["scoringPlay"].sum() >= 10 and plays["home_wp_after"][-1] in (0.0, 1.0)
+    live = plays.filter(~pl.col("type.text").is_in(["Timeout", "Official Timeout", "End Period", "Two-minute warning"]))
+    assert live["home_wp_after"][:-1].to_list() == pytest.approx(live["home_wp_before"][1:].to_list(), abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    ("game_id", "ids", "pause"),
+    [
+        (240919004, [2409190041204, 2409190041205, 2409190041206], "Timeout"),
+        (231221029, [2312210292101, 2312210292103, 2312210292104], "Unknown"),
+    ],
+)
+def test_each_live_play_reads_past_a_timeout_or_quarter_marker(game_id, ids, pause) -> None:
+    """The administrative board here differs from the one the next snap uses."""
+    before, marker, snap = _process(game_id).filter(pl.col("id").is_in(ids)).to_dicts()
+    assert marker["type.text"] == pause and marker["wpa"] == 0
+    assert abs(marker["home_wp_before"] - snap["home_wp_before"]) > 1e-4
+    assert before["home_wp_after"] == pytest.approx(snap["home_wp_before"], abs=1e-6)
+
+
+def test_dead_ball_penalty_before_try_and_quarter_marker_have_no_wpa() -> None:
+    plays = _process(240919004)
+    marker, penalty = plays.filter(pl.col("id").is_in([2409190040906, 2409190042102])).to_dicts()
+    assert marker["type.text"] == "Unknown" and marker["text"] == "Start of the 2nd quarter."
+    assert penalty["type.text"] == "Penalty"
+    assert marker["wpa"] == penalty["wpa"] == 0
+    td, attempt, kickoff = plays.filter(pl.col("id").is_in([2409190042101, 2409190042103, 2409190042201])).to_dicts()
+    assert td["home_wp_after"] == pytest.approx(attempt["home_wp_before"], abs=1e-6)
+    assert penalty["home_wp_before"] == pytest.approx(attempt["home_wp_before"], abs=1e-6)
+    assert attempt["home_wp_after"] == pytest.approx(kickoff["home_wp_before"], abs=1e-6)
+    assert 0 < attempt["wpa"] < 0.01
+
+
+def test_a_score_ends_where_the_next_play_starts() -> None:
+    """401326517: but for the touchdown whose kickoff ESPN filed elsewhere."""
+    plays = _process(401326517, "kickoff_misfiled")
+    live = plays.filter(~pl.col("type.text").is_in(["Timeout", "Official Timeout", "End Period", "Two-minute warning"]))
+    live = live.with_columns(
+        nxt=pl.col("home_wp_before").shift(-1), kick=pl.col("type.text").shift(-1).str.contains("Kickoff")
+    )
+    live = live.filter(pl.col("scoringPlay") & pl.col("kick"))
+    assert live.height >= 7 and (live["nxt"] - live["home_wp_after"]).abs().max() < 1e-6
 
 
 def test_a_try_after_an_unflagged_return_touchdown_still_hands_over() -> None:

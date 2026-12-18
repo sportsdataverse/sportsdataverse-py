@@ -45,6 +45,17 @@ Every play's `end` object in those fetches is identical to the nfl-raw copy, so 
 the 2014-2021 end-state corruption they pin.
 `tests/nfl/test_nfl_whole_game_oracle.py` and `test_nfl_schema_allowlist.py` run every one offline.
 
+The 2026-12-18 WPA captures use the same nfl-raw projection. For 250918004, 250918026,
+250918027, 251009025, 251031023, 260101021 and 271209009, nfl-data's `apply_feed_text`
+restored 1,100 descriptions from the league feed. The fixture's top-level
+`text_source_by_play` maps each restored ESPN play ID to its original `nfl_gsis` tag.
+The mapping keeps producer provenance separate from ESPN fields. Moving each tag back
+onto its play reconstructs the captured producer input exactly.
+
+The split lateral checks compare the ESPN boxes against nflverse play IDs 1800
+(2003_07_DEN_MIN) and 3812 (2003_16_NO_JAX) for passing touchdowns, plus 3077
+(2002_09_STL_ARI) and 2075 (2003_12_DET_MIN) for defensive returns.
+
 | game_id | season | week (REG) | away @ home | file | committed |
 |---|---|---|---|---|---|
 | 221013007 | 2002 | 6 | MIA @ DEN | `summary_221013007_trimmed.json.gz` | 7591ec61f5, 2026-09-17 |

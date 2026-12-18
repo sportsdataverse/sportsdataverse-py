@@ -40,18 +40,21 @@ Derivation rules (mirror the original `__process_wpa`):
   touchdown (a `scoringPlay` whose end team is the scorer, not its start
   team) hands over only a `wp_after` scored for the scorer, as
   `NFLPlayProcess` scores it.
+* **Scores before a kickoff:** a try, field goal, safety or touchdown whose
+  next real play is a kickoff ends at that kickoff's `wp_before`, stated
+  for the play's own team.
+* A try or kickoff a penalty wiped out (`_run_again_ep`, set by
+  `NFLPlayProcess`) is skipped wherever a clock stoppage is.
 * `def_wp_before = 1 - wp_before`; `home_wp_before` / `away_wp_before`
   are the posteam->home perspective columns (the offense's `wp_before`
   flows to home when the start possession team is the home team, otherwise
   to the defense `def_wp_before`).
-* `wp_after` is rewritten by the end-of-half / end-of-game / OT two-path:
-  timeouts hold `wp_before`; a completed final play resolves to `1.0` /
-  `0.0` by the winner; the play that ends a half takes the next real
-  play's `wp_before` (past clock stoppages), flipped when that play is
-  the other team's; `End Period` / `End of Half` lead plays take
-  `lead_wp_before` (or `1 - lead_wp_before` on a possession change);
-  a possession change otherwise flips the lead;
-  everything else keeps the model `wp_after`.
+* Every live play ends at the next live play's `wp_before`, flipped
+  if that play belongs to the opponent. Clock stoppages, quarter markers,
+  untyped extra-point summaries and dead-ball penalties before a try
+  carry no WPA. A completed final play resolves to the game result.
+  Keep the model end if there is no next play or if a kickoff follows
+  a missing score or an inconsistent scoreboard outside halftime.
 * `def_wp_after = 1 - wp_after`; `home_wp_after` / `away_wp_after`
   use the **start** possession team for the perspective flip (every
   `wp_after` branch above is stated in that team's frame).
@@ -60,7 +63,7 @@ Derivation rules (mirror the original `__process_wpa`):
 **Every** `shift` / forward reference is grouped `.over("game_id")` so a
 concatenated multi-game frame never leaks WP across game boundaries — the
 `lead_wp_before` / `lead_wp_before2` shifts and the end-of-game
-`game_play_number == max()` lookup are all per-game.  This differs from
+last-live-play lookup are all per-game.  This differs from
 `__process_wpa` (which runs one game per instance and therefore needs no
 grouping).
 
