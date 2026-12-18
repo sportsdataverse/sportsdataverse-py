@@ -16734,7 +16734,7 @@
   group: cfb-team-codes
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?setting)\b)'
+  snippet: '(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?set(?:ting)?)\b)'
   mutant: '(?!zzz)'
   test: tests/cfb/test_cfb_team_codes.py -k "punt-rule or declined_kick_interference"
   expected: kill
@@ -16754,7 +16754,7 @@
   group: cfb-team-codes
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '\b(?:declined|off-?setting)\b)'
+  snippet: '\b(?:declined|off-?set(?:ting)?)\b)'
   mutant: '\b(?:declined)\b)'
   test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
   expected: kill

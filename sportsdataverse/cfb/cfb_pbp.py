@@ -2863,7 +2863,7 @@ def _recovery_token_side(tok, row, *, paren=False):
 
 #: An enforced kick-catch interference: the receiving team keeps the ball, so the other team's recovery does not stand.
 _CATCH_INTERFERENCE_RE = re.compile(
-    r"(?i)\bkick catch(?:ing)? interference\b(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?setting)\b)"
+    r"(?i)\bkick catch(?:ing)? interference\b(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?set(?:ting)?)\b)"
 )
 
 
@@ -2871,6 +2871,12 @@ def _interference_side(row: dict, text: str, start: int) -> str | None:
     """Attribute only the foul containing the interference, including team-first penalty text."""
     # Strip the ball recovery before reading team-first text like "recovered by LSU ARKANSAS Penalty".
     text = _RECOVERY_TOKEN_RE.sub("", text[:start])
+    # ESPN can omit a second PENALTY after a declined or offsetting foul.
+    clauses = re.split(r"(?i)\b(?:declined|off-?set(?:ting)?)\b", text)
+    if len(clauses) > 1:
+        text = clauses[-1].strip(" ,.;")
+        if not re.search(r"(?i)\bpenalty\b", text):
+            text = "PENALTY " + text
     markers = list(re.finditer(r"\bpenalty\b", text, re.I))
     if len(markers) > 1:
         last = markers[-1]
