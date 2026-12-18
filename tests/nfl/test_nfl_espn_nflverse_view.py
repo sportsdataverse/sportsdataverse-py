@@ -509,12 +509,14 @@ def test_a_penalized_kickoff_is_the_receivers_kickoff():
     ko = j.filter(pl.col("play_type__nv") == "kickoff")
     assert (ko["posteam"] == ko["posteam__nv"]).all() and (ko["play_type"] == "kickoff").all()
     assert row.select("special", "special_teams_play").row(0) == (1, 1)
-    delay = pl.lit("PENALTY on GB, Delay of Kickoff, 5 yards, enforced at GB 35 - No Play.")
-    text = pl.when(pl.col("id") == 4011280903203).then(delay).otherwise(pl.col("text"))
-    late = espn_nfl_pbp_nflverse(_plays(401128090).with_columns(text=text), _schedule()).filter(
-        pl.col("play_id") == 3203
-    )
-    assert late.select("play_type", "special", "special_teams_play").row(0) == ("kickoff", 1, 0)  # nflverse: 4 of 4
+
+
+def test_delay_of_kickoff_has_no_special_teams_snap():
+    plays = pl.read_parquet(FIX / "score_boards" / "delay.parquet")
+    actual = espn_nfl_pbp_nflverse(plays).select("game_id", "play_id", "play_type", "special", "special_teams_play")
+    oracle = pl.read_parquet(FIX / "score_boards" / "delay_nflverse.parquet")
+    assert len(actual) == len(oracle) == 4
+    assert actual.sort("game_id").rows() == oracle.sort("game_id").rows()
 
 
 def test_a_wiped_out_kickoff_row_stays_the_receivers():

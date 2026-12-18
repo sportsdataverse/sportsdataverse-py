@@ -7,9 +7,8 @@ estimates under the ESPN-internal names (``wp_before`` / ``wp_touchback`` /
 ``wp_after``) plus the play-classification / flag columns, and derives the
 ``wp_before`` / ``wp_after`` overlays, the posteam->home perspective columns,
 the end-of-half / OT ``wp_after`` two-path, and ``wpa = wp_after - wp_before``.
-Because the WP point estimates are hand-supplied in these fixtures, every
-expected ``wpa`` value is computable by hand -- no XGBoost model files are
-required.
+The score and game boundary tests read the model inputs from captured NFL
+games. Fixture provenance is in fixtures/score_boards/README.md.
 
 Tests
 -----
@@ -25,6 +24,8 @@ Tests
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import polars as pl
 import pytest
@@ -208,103 +209,79 @@ def test_end_of_game_winner_gets_wp_after_one() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_no_cross_game_leak_on_lead() -> None:
-    """Concatenated frame: per-game guards prevent WP leaking across game boundaries.
+@pytest.fixture(scope="module")
+def boards() -> pl.DataFrame:
+    return pl.read_parquet(Path(__file__).parent / "fixtures/score_boards/wp.parquet")
 
-    **Why the old 2+2 fixture was not discriminating:** both games shared
-    ``game_play_number`` spans {1, 2}, so the global ``max()`` equaled the
-    per-game ``max()`` for every row — the ``.over("game_id")`` guard was never
-    load-bearing.
 
-    **This fixture is discriminating on BOTH guards:**
+def test_no_cross_game_leak_on_lead(boards: pl.DataFrame) -> None:
+    # Leave out the final rush from both games so each tail still has a real lead
+    # play type. Only the per-game max can terminate these different-length frames.
+    first, second = (boards.filter(pl.col("game_id") == game).head(-1) for game in (221117013, 220908034))
+    assert first["game_play_number"][-1] < second["game_play_number"][-1]
+    assert first["lead_play_type"][-1] == second["lead_play_type"][-1] == "Rush"
+    joined = calculate_wpa(pl.concat([first, second]))
+    assert joined["wp_after"][first.height - 1] == joined["wp_after"][-1] == 1.0
+    cols = ["id", "wp_before", "wp_after", "wpa"]
+    assert joined.select(cols).equals(pl.concat([calculate_wpa(game).select(cols) for game in (first, second)]))
+    punt = joined["id"].to_list().index(2211170130307)
+    assert joined["start.pos_team.id"][punt] != joined["start.pos_team.id"][punt + 1]
+    assert joined["wp_after"][punt] == pytest.approx(1 - joined["wp_before"][punt + 1])
 
-    Guard 1 — ``.max().over("game_id")``:
-        Game 1 ends at ``game_play_number=3``; game 2 ends at
-        ``game_play_number=5`` (the global max).  A global ``.max()`` would
-        return 5 for every row, so game-1's last play (gpn=3) would NOT satisfy
-        ``gpn == 5`` and the end-of-game branch would never fire → ``wp_after``
-        stays at 0.45 instead of the expected 1.0.  The per-game
-        ``.max().over("game_id")`` correctly returns 3 for game-1 rows, making
-        the branch fire and producing ``wp_after=1.0``.
 
-    Guard 2 — ``.shift(-1).over("game_id")``:
-        Game-1 play 1 (index 1 in the concat) is a possession change with
-        ``scoringPlay=False``.  Its ``wp_after = 1 - lead_wp_before``.  With
-        ``.over("game_id")``, ``lead_wp_before`` comes from game-1 play 2 whose
-        ``wp_before=0.45`` → ``wp_after = 1 - 0.45 = 0.55``.  Without the
-        guard, the shift borrows the globally-next row (game-2 play 0) whose
-        ``wp_before=0.60`` → ``wp_after = 1 - 0.60 = 0.40 ≠ 0.55``.
-    """
-    # Game 1: 3 plays (game_play_number 1..3).
-    # Play 1 is a possession change (scoringPlay=False) — its wp_after depends
-    # on lead_wp_before, making guard-2 load-bearing.
-    # Play 2 is the end-of-game winner — its detection relies on per-game max,
-    # making guard-1 load-bearing.
-    rows_g1 = [
-        # play 0 — normal mid-game play; wp_after stays at model value
-        {"wp_before": 0.30, "wp_after": 0.30, "game_play_number": 1},
-        # play 1 — possession change, no score → wp_after = 1 - lead_wp_before
-        # With .over("game_id") lead_wp_before = game-1 play-2's wp_before = 0.45
-        # Without the guard:       lead_wp_before = game-2 play-0's wp_before = 0.60
-        {
-            "wp_before": 0.40,
-            "wp_after": 0.40,  # overwritten by change-of-possession branch
-            "start.pos_team.id": "H",
-            "end.pos_team.id": "A",  # possession changes
-            "lead_pos_team": "A",  # ...and A runs the next play
-            "scoringPlay": False,
-            "game_play_number": 2,
-        },
-        # play 2 — final play, completed game, offense leads → wp_after = 1.0
-        # Relies on game_play_number == max().over("game_id") (=3), NOT global max (=5).
-        {
-            "wp_before": 0.45,
-            "wp_after": 0.45,  # overwritten by end-of-game branch
-            "start.pos_team.id": "A",  # the change above hands over to A
-            "end.pos_team.id": "A",
-            "status_type_completed": True,
-            "lead_play_type": "Pass Reception",  # not null → relies on max() guard
-            "pos_score_diff_end": 7,
-            "game_play_number": 3,
-        },
-    ]
-    # Game 2: 5 plays (game_play_number 1..5).
-    # Global max is 5; per-game max for game-1 is 3 — that's the discriminating gap.
-    rows_g2 = [
-        {"wp_before": 0.60, "wp_after": 0.60, "game_play_number": 1},
-        {"wp_before": 0.61, "wp_after": 0.61, "game_play_number": 2},
-        {"wp_before": 0.62, "wp_after": 0.62, "game_play_number": 3},
-        {"wp_before": 0.63, "wp_after": 0.63, "game_play_number": 4},
-        {
-            "wp_before": 0.65,
-            "wp_after": 0.65,  # overwritten by end-of-game branch
-            "status_type_completed": True,
-            "lead_play_type": "Pass Reception",
-            "pos_score_diff_end": 7,
-            "game_play_number": 5,
-        },
-    ]
-    df = pl.concat([_frame("G1", rows_g1), _frame("G2", rows_g2)], how="vertical")
-    out = calculate_wpa(df)
-    wp_after = out["wp_after"].to_list()
-
-    # --- Guard 1: per-game max() makes BOTH final plays end-of-game winners ---
-    # Game-1 index 2 (gpn=3 == per-game max 3) → 1.0
-    assert wp_after[2] == pytest.approx(1.0), "game-1 last play must be wp_after=1.0 (per-game max guard)"
-    # Game-2 index 7 (gpn=5 == per-game max 5 == global max) → 1.0
-    assert wp_after[7] == pytest.approx(1.0), "game-2 last play must be wp_after=1.0"
-
-    # --- Guard 2: shift(-1).over("game_id") scopes lead to within game 1 ---
-    # Game-1 play 1 (index 1): possession change, scoringPlay=False.
-    # wp_after = 1 - lead_wp_before; lead_wp_before = game-1 play-2's wp_before = 0.45
-    # Expected wp_after = 1 - 0.45 = 0.55
-    assert wp_after[1] == pytest.approx(0.55), (
-        "game-1 possession-change play: wp_after must use game-1's own lead, not game-2's"
+@pytest.mark.parametrize(
+    "play, kick",
+    [
+        (4008745011764, 4008745011807),  # TD and extra point in one row
+        (4014340303732, 4014340303758),  # field goal, timeout, kickoff
+        (2609240080793, 2609240080849),  # interception return
+        (2209080343603, 2209080343701),  # safety from the conceding side
+        (2209220222102, 2209220222103),  # ESPN instead starts with the scorer
+        (2212150343009, 2212150343010),
+        (4009517151279, 4009517151321),
+    ],
+)
+def test_a_score_ends_on_the_kickoffs_board(boards: pl.DataFrame, play: int, kick: int) -> None:
+    out = calculate_wpa(boards.filter(pl.col("game_id") == play // 10000))
+    assert out.filter(pl.col("id") == play)["home_wp_after"].item() == pytest.approx(
+        out.filter(pl.col("id") == kick)["home_wp_before"].item()
     )
 
-    # --- No-leak: game-2 row 0's wpa is self-consistent (lead from game-2 only) ---
-    # Game-2 play 0 (index 3): normal play, wp_before=0.60, wp_after takes the next 0.61 → wpa=0.01
-    assert out["wpa"].to_list()[3] == pytest.approx(0.01)
+
+@pytest.mark.parametrize("play", [2211170131015, 2609170162526, 4007916623683])
+def test_unreconciled_field_goals_keep_the_model_end(boards: pl.DataFrame, play: int) -> None:
+    # Opposing points, points already on the board, and a spike with the FG omitted.
+    game = boards.filter(pl.col("game_id") == play // 10000)
+    idx = game["id"].to_list().index(play)
+    out = calculate_wpa(game)
+    assert out["wp_after"][idx] == game["wp_after"][idx]
+    assert out["home_wp_after"][idx] != pytest.approx(out["home_wp_before"][idx + 1])
+
+
+@pytest.mark.parametrize(
+    "play, optional",
+    [
+        (4007917071455, "pos_score_diff_start"),  # touchdown label alone
+        (4012202632600, "pos_score_diff_start"),  # td_play alone
+        (4014378651267, "td_play"),  # scoringPlay alone
+    ],
+)
+def test_score_handoff_on_reduced_input_schemas(boards: pl.DataFrame, play: int, optional: str) -> None:
+    # Project real rows onto supported schemas without inventing a score or flag.
+    game = boards.filter(pl.col("game_id") == play // 10000).drop(optional)
+    idx = game["id"].to_list().index(play)
+    out = calculate_wpa(game)
+    assert out["home_wp_after"][idx] == pytest.approx(out["home_wp_before"][idx + 1])
+    assert out["wp_after"][idx] != pytest.approx(game["wp_after"][idx])
+
+
+def test_a_touchdown_with_its_own_try_row_keeps_its_end(boards: pl.DataFrame) -> None:
+    game = boards.filter(pl.col("game_id") == 231221029)
+    td = game["id"].to_list().index(2312210290206)
+    out = calculate_wpa(game)
+    assert out["wp_after"][td] == pytest.approx(game["wp_after"][td])
+    assert out["wp_before"][td + 1] == pytest.approx(out["wp_after"][td])
+    assert out["home_wp_after"][td + 1] == pytest.approx(out["home_wp_before"][td + 2])
 
 
 def test_change_of_possession_scoring_branches() -> None:
@@ -386,69 +363,6 @@ def test_change_of_possession_scoring_branches() -> None:
     # wp_after = 1 - lead_wp_before = 0.30
     assert out_score["wp_after"].to_list()[0] == pytest.approx(0.30)
     assert out_score["wpa"].to_list()[0] == pytest.approx(0.30 - 0.50)
-
-
-_KICKOFF = {"type.text": "Kickoff", "wp_before": 0.9, "wp_touchback": 0.4, "start.pos_team.id": "A"}
-_TD = {"type.text": "Passing Touchdown", "scoringPlay": True, "wp_before": 0.5, "wp_after": 0.8}
-
-
-@pytest.mark.parametrize(
-    ("score", "between"),
-    [
-        (_TD, []),
-        ({**_TD, "type.text": "Field Goal Good"}, []),
-        ({**_TD, "type.text": "Punt Return Touchdown", "scoringPlay": False}, []),  # 261126002: ESPN flags no score
-        (_TD, [{"type.text": "Timeout", "wp_before": 0.7}]),
-        ({**_TD, "type.text": "Safety", "start.pos_team.id": "A", "end.pos_team.id": "A"}, []),
-        ({**_TD, "type.text": "Interception Return Touchdown", "end.pos_team.id": "A"}, []),
-    ],
-)
-def test_a_score_ends_on_the_kickoffs_board(score, between) -> None:
-    """4008745011764, a touchdown: WPA 0.228 on ESPN's end state, the scorer still on the ball; 0.056 on the kickoff's."""
-    out = calculate_wpa(_frame("g", [score, *between, _KICKOFF, {"wp_before": 0.3}]))
-    assert out["home_wp_after"][0] == pytest.approx(0.6)  # the receiver's touchback 0.4
-
-
-@pytest.mark.parametrize(
-    ("score", "before", "after", "moves"),
-    [
-        ({"type.text": "Field Goal Good"}, 0, -3, True),
-        # 2510310233804: 20-19 on the board during the whole drive, so the kickoff's board made the go-ahead kick a loss
-        ({"type.text": "Field Goal Good"}, 1, -1, False),
-        ({"type.text": "Field Goal Good"}, 0, 4, False),
-        ({"type.text": "Safety"}, 0, 2, True),
-        ({"type.text": "Interception Return Touchdown", "end.pos_team.id": "A"}, 0, 7, True),
-    ],
-)
-def test_a_score_the_board_does_not_show_keeps_the_models_end(score, before, after, moves) -> None:
-    rows = [{**_TD, **score, "pos_score_diff_start": before}, {**_KICKOFF, "pos_score_diff_start": after}]
-    assert calculate_wpa(_frame("g", rows))["wp_after"][0] == pytest.approx(0.6 if moves else 0.8)
-
-
-@pytest.mark.parametrize("flag", ["scoringPlay", "td_play"])
-def test_a_score_is_known_by_its_flag_alone(flag) -> None:
-    """An "Unknown" two-point try or a fumble recovery in the end zone has no scoring type."""
-    none = {"type.text": "Fumble Recovery (Own)", "wp_after": 0.8, "scoringPlay": False, "td_play": False}
-    rows = [{**none, flag: True}, {**_KICKOFF, "td_play": False}]
-    assert calculate_wpa(_frame("g", rows))["wp_after"][0] == pytest.approx(0.6)
-
-
-@pytest.mark.parametrize(
-    "rows",
-    [
-        # 4007916623683: ESPN left out the field goal between a spike and the kickoff
-        [{"type.text": "Pass Incompletion", "wp_after": 0.8}, _KICKOFF],
-    ],
-)
-def test_a_row_that_is_no_score_before_a_kickoff_keeps_the_models_end(rows) -> None:
-    assert calculate_wpa(_frame("g", rows))["wp_after"][0] == pytest.approx(0.8)
-
-
-def test_a_touchdown_with_its_own_try_row_keeps_its_end() -> None:
-    """__process_wpa scores that end from the try's odds; the try carries it to the kickoff."""
-    tried = {"type.text": "Extra Point Good", "scoringPlay": True, "wp_before": 0.2}
-    out = calculate_wpa(_frame("g", [{**_TD, "wp_after": 0.58}, tried, _KICKOFF]))
-    assert out["wp_after"][:2].to_list() == pytest.approx([0.58, 0.6]) and out["wp_before"][1] == pytest.approx(0.58)
 
 
 def test_missing_wp_columns_raises_keyerror() -> None:
