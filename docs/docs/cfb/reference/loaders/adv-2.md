@@ -29,7 +29,7 @@ One row per (offense, position group) per game: the position_group_usage section
 | `opportunities` | Int64 | Rushes plus targets in this game -- the denominator of the per-opportunity rates (at least 1 on every row). |
 | `rush_yards` | Float64 | Yards on the group's rushes in this game (yds_rushed, falling back to the play's statYardage); can be negative. |
 | `receiving_yards` | Float64 | Yards on the group's receptions in this game (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | The group's rushes and targets in this game that created a first down (first_down_created). |
+| `first_downs` | Int64 | The group's rushes and targets in this game that created a first down (first_down_created); a touchdown is one only past the line to gain. |
 | `touchdowns` | Int64 | The group's rushes and targets in this game that scored an offensive touchdown (a defensive return score is excluded). |
 | `fd_or_td` | Int64 | The group's rushes and targets in this game that produced a first down or an offensive touchdown, each play counted once. |
 | `explosive_plays` | Int64 | The group's rushes and targets in this game flagged EPA_explosive on the play-by-play. |
@@ -47,7 +47,7 @@ One row per (offense, position group) per game: the position_group_usage section
 | `so_touchdowns` | Int64 | The group's scoring-opportunity rushes and targets in this game that scored an offensive touchdown. |
 | `third_down_opportunities` | Int64 | The group's rushes and targets in this game that came on third down. |
 | `third_down_conversions` | Int64 | Of those third-down plays, the ones that converted (a first down or an offensive touchdown). |
-| `third_down_expected` | Float64 | Expected conversions on those third-down plays: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. |
+| `third_down_expected` | Float64 | Expected conversions on those third-down plays: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. The curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far. |
 | `fd_td_rate` | Float64 | fd_or_td / opportunities for this game: the share of opportunities that produced a first down or an offensive touchdown. |
 | `explosive_rate` | Float64 | explosive_plays / opportunities for this game. |
 | `success_rate` | Float64 | successful_plays / opportunities for this game. |
@@ -336,14 +336,14 @@ One row per offense per game: the team_usage section, built per game by cfbfastR
 | `rushes` | Int64 | Of those plays, the rushes (rush flag). |
 | `targets` | Int64 | Of those plays, the pass targets (target flag), whether or not a receiver was named. |
 | `completions` | Int64 | Of those plays, the completed passes (completion flag). |
-| `first_downs` | Int64 | Of those plays, the ones that created a first down (first_down_created). |
+| `first_downs` | Int64 | Of those plays, the ones that created a first down (first_down_created); a touchdown is one only past the line to gain. |
 | `touchdowns` | Int64 | Offensive touchdowns scored on those plays (a defensive return score is excluded). |
 | `explosive_plays` | Int64 | Of those plays, the ones flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Of those plays, the ones flagged EPA_success on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over those plays. |
 | `third_down_opportunities` | Int64 | Third-down standing scrimmage plays with a known yards to go in this game. |
 | `third_down_conversions` | Int64 | Of those third downs, the ones converted (a first down or an offensive touchdown). |
-| `third_down_expected` | Float64 | Expected conversions on those third downs: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when the team had no third down or no curve was loaded. |
+| `third_down_expected` | Float64 | Expected conversions on those third downs: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when the team had no third down or no curve was loaded. The curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far. |
 | `rz_plays` | Int64 | Standing scrimmage plays the offense snapped in the red zone (rz_play: 20 or fewer yards to the end zone) in this game; every rz_* column is null when it ran none (75 of 1,846 team-games in 2026). |
 | `rz_successes` | Int64 | Red-zone plays flagged EPA_success. |
 | `rz_epa` | Float64 | Play EPA summed over the red-zone plays. |

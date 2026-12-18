@@ -148,7 +148,8 @@ def test_series_flags_attribute_to_conversion_pos_team(gid: int):
     """pos_team contract: a ``firstD_by_yards`` / ``firstD_by_penalty``
     series-start row credits the SAME team that earned the conversion 1-3
     rows earlier (the nearest prior non-Timeout/End-Period row), and that
-    conversion row carries ``first_down_earned``.
+    conversion row carries ``first_down_earned``, unless its distance was 0
+    (goal to go from the 10 or farther: R starts a series, no first down).
 
     Timeout/End-Period rows themselves are skipped: the R ladder also fires
     on them (and can double-fire across them), which is why the earned
@@ -170,7 +171,7 @@ def test_series_flags_attribute_to_conversion_pos_team(gid: int):
             j -= 1
         assert j >= 0, f"row {i}: no prior play row"
         conv = rows[j]
-        assert conv["first_down_earned"], (
+        assert conv["first_down_earned"] or conv["start.distance"] == 0, (
             f"row {i} ({r['type.text']}): prior play row {j} ({conv['type.text']}) is not earned-flagged"
         )
         assert conv["pos_team"] == r["pos_team"], (

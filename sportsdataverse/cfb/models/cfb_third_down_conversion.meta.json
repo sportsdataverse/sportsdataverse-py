@@ -1,0 +1,29 @@
+{
+ "league": "cfb",
+ "label": "third-down scrimmage plays that stood, regular season and playoffs; converted = first_down_created, or a touchdown by the offense",
+ "seasons": [
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "n": 98646,
+ "n_by_season": {
+  "2022": 23492,
+  "2023": 24156,
+  "2024": 25178,
+  "2025": 25820
+ },
+ "data": "espn_cfb_pbp release assets as of 2026-12-12",
+ "sha256": {
+  "play_by_play_2022.parquet": "1a2ec88fe4c2917293bb91bffdaad47c87ce71bc69614acbf66e099f7481cc07",
+  "play_by_play_2023.parquet": "6acbbff468955b9d718c32b767a8e2b272935a0c3dda1f0d1a3283bf6d8710be",
+  "play_by_play_2024.parquet": "c39fdfda1ceffaed42ffbb95542bf551a1f06ffbc802ee6942cf753a3e34b08f",
+  "play_by_play_2025.parquet": "f0ea7e5b2257ca0bd219a2d5c86292421cfa1f44ed62819e14f5cd276e700405"
+ },
+ "code_commit": "96fdb73bf88b251d4b97bc9b12df5c51b2f5bf94",
+ "versions": {
+  "polars": "2.2.0",
+  "scipy": "1.18.0"
+ }
+}

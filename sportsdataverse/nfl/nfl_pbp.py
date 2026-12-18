@@ -56,7 +56,7 @@ from sportsdataverse.football.attribution import (
 )
 from sportsdataverse.football.box import air_yards_box as _air_yards_box
 from sportsdataverse.football.box import _home_first, _ordered_rows
-from sportsdataverse.football.box import _avg_start_ep
+from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_by_yards, _first_down_flag
 from sportsdataverse.football.box import _one_name_per_player
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box
@@ -1035,14 +1035,15 @@ def _nfl_penalty_first_down() -> pl.Expr:
         same_side = (team == first_team).fill_null(True)
         return (same_side == first_on_defense).fill_null(False)
 
-    # ESPN's yards on a wiped-out kick are the kick's (4017729422789, a 5-yard foul on 4th and 14)
-    kicked = pl.col("penalty_no_play").fill_null(False) & text.str.contains(_NFL_TOLD_KICK)
+    # ESPN's yards on a wiped-out play can be the kick's (4017729422789, a 5-yard foul on 4th and 14) or have the wrong
+    # sign (4013263823688, -5 on a defensive offside), so the foul's own clause is read
+    wiped = pl.col("penalty_no_play").fill_null(False)
     foul_yards = text.str.extract(_NFL_WALKED_OFF_RE.pattern, 1).cast(pl.Float64, strict=False)
-    gain = pl.when(kicked).then(foul_yards).otherwise(pl.col("statYardage"))
+    gain = pl.when(wiped).then(foul_yards).otherwise(pl.col("statYardage"))
     gains_line = (
         text.str.contains(_NFL_ACCEPTED_FOUL)
         & (gain >= pl.col("start.distance")).fill_null(False)
-        & (pl.col("penalty_no_play").fill_null(False) | (pl.col("type.text") == "Penalty").fill_null(False))
+        & (wiped | (pl.col("type.text") == "Penalty").fill_null(False))
         & by_defense(_NFL_ACCEPTED_FOUL)
     )
     auto = text.str.contains(_NFL_AUTO_FIRST_DOWN_FOUL) & by_defense(_NFL_AUTO_FIRST_DOWN_FOUL)
@@ -1052,13 +1053,91 @@ def _nfl_penalty_first_down() -> pl.Expr:
         & ~pl.col("kickoff_play").fill_null(False)
         & ~pl.col("touchdown").fill_null(False)
         & ~pl.col("change_of_pos_team").fill_null(False)
-        # a try, or a dead-ball foul after the play, has no line to gain
+        # a try, or a dead-ball foul after a play that stood, has no line to gain
         & pl.col("start.down").is_between(1, 4).fill_null(False)
-        & ~text.str.contains(r"(?i)enforced between downs")
+        & (wiped | ~text.str.contains(r"(?i)enforced between downs"))
         # on a punt only a foul on the kicker or snapper is the kicking team's first down
         & (~pl.col("punt").fill_null(False) | text.str.contains(r"(?i)roughing the (?:kicker|snapper)|running into"))
         & (auto | gains_line)
     )
+
+
+# ESPN's 2002-2004 wording: "10 yard penalty on Miami.", no foul and no word of a first down
+_NFL_OLD_PENALTY_RE = r"(?i)^\s*\d+ yard penalty on "
+
+
+def _nfl_new_series(snap: pl.Expr) -> pl.Expr:
+    """Whether a snap (a struct of ``down``, ``distance`` and ``y2e``) is 1st and 10 or 1st and goal."""
+    distance = snap.struct.field("distance")
+    return (snap.struct.field("down") == 1) & ((distance == 10) | (distance == snap.struct.field("y2e")))
+
+
+def _nfl_first_down_from_next_snap() -> pl.Expr:
+    """A 2002-2004 penalty first down, inferred from the next snap because the text doesn't say (one game's frame).
+
+    A foul by the defense that moves the ball forward gave one when the same team's next snap starts a new series: 1st
+    down with 10 to go or goal to go, and not 1st and 15 becoming 1st and 10. A row right after a kickoff has the foul on
+    the kick or its return, which is no offensive first down. With it, 56-64% of team-games equal ESPN's total, 18-23%
+    without. A foul on a punt or turnover return can still count here where ESPN doesn't count it. Other wordings are
+    left alone, and so is ``penalty_1st_conv``, which the series, play types, drives and attribution read.
+    """
+    kind = pl.col("type.text").str.to_lowercase().fill_null("")
+    snap = pl.col("pass").fill_null(False) | pl.col("rush").fill_null(False)
+    snap = snap | kind.str.contains("penalty|punt|field goal")
+    here = pl.struct(
+        team="pos_team",
+        down="start.down",
+        distance="start.distance",
+        y2e=pl.col("start.yardsToEndzone").cast(pl.Float64),
+    )
+    following = pl.when(snap).then(here).backward_fill().shift(-1)
+    nxt = following.struct
+    gain = pl.col("start.yardsToEndzone") - nxt.field("y2e")
+    replayed = (pl.col("start.down").fill_null(0) <= 1) & (nxt.field("distance") == pl.col("start.distance") - gain)
+    return (
+        pl.col("text").str.contains(_NFL_OLD_PENALTY_RE)
+        & kind.str.contains("penalty")
+        & (pl.col("penalized_team") == pl.col("def_pos_team"))
+        & (nxt.field("team") == pl.col("pos_team"))
+        & (gain > 0)
+        & _nfl_new_series(following)
+        & ~replayed
+        & ~kind.shift(1).fill_null("").str.contains("kickoff")
+    ).fill_null(False)
+
+
+def _nfl_first_down_taken_back() -> pl.Expr:
+    """A foul by the offense took back the first down the play's own yards gained (one game's frame).
+
+    Holding on a 12-yard run leaves 2nd and 3; a dead-ball foul after it leaves 1st and 10. The text doesn't say which,
+    so the same team's next snap in the half does: it isn't 1st down, or the play started on 1st down and the next
+    snap isn't 1st and 10 or 1st and goal, which is the same series again (4011280842578, 1st and 10 to 1st and 8).
+    Timeouts and ends of quarters are no snaps. With no next snap yet (the half's last play, a live game's last row),
+    or when the ball changed hands, the play keeps its own answer. A touchdown that counts is never taken back.
+    """
+    kind = pl.col("type.text").str.to_lowercase().fill_null("")
+    snap = _first_down_flag("pass") | _first_down_flag("rush") | kind.str.contains("penalty|punt|field goal")
+    snap &= pl.col("start.down").is_between(1, 4).fill_null(False)
+    here = pl.struct(team="pos_team", down="start.down", distance="start.distance", y2e="start.yardsToEndzone")
+    following = pl.when(snap).then(here).backward_fill().shift(-1).over("half")
+    nxt = following.struct
+    same_series = (pl.col("start.down") == 1) & ~_nfl_new_series(following)
+    by_offense = _first_down_flag("penalty_flag") & (pl.col("penalized_team") == pl.col("pos_team"))
+    for wiped in ("penalty_no_play", "penalty_declined", "penalty_offset"):
+        by_offense &= ~_first_down_flag(wiped)
+    scored = _first_down_flag("td_play") & _first_down_flag("offense_score_play")
+    lost = (nxt.field("team") == pl.col("pos_team")) & ((nxt.field("down") != 1) | same_series)
+    return (by_offense & ~scored & lost).fill_null(False)
+
+
+def _nfl_first_down_created() -> pl.Expr:
+    """``first_down_created``: the play gave its offense a first down, by yards or by penalty (one game's frame).
+
+    It counts as ESPN's NFL box does (:func:`sportsdataverse.football.box._first_down_by_yards`). The two parts that need
+    the next snap are only here: a first down a foul by the offense took back, and the 2002-2004 penalty ones.
+    """
+    kept = _first_down_by_yards(nfl=True) & ~_nfl_first_down_taken_back()
+    return kept | _first_down_flag("penalty_1st_conv") | _nfl_first_down_from_next_snap()
 
 
 def _end_of_game_row() -> pl.Expr:
@@ -6894,13 +6973,7 @@ class NFLPlayProcess(object):
             EPA_non_explosive=pl.when(pl.col("EPA_explosive") == False).then(pl.col("EPA")).otherwise(None),
             EPA_explosive_pass=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4)).then(True).otherwise(False),
             EPA_explosive_rush=pl.when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)).then(True).otherwise(False),
-            first_down_created=pl.when(
-                (pl.col("scrimmage_play") == True)
-                .and_(pl.col("end.down") == 1)
-                .and_(pl.col("start.pos_team.id") == pl.col("end.pos_team.id")),
-            )
-            .then(True)
-            .otherwise(False),
+            first_down_created=_nfl_first_down_created(),
             EPA_success=pl.when(pl.col("EPA") > 0).then(True).otherwise(False),
             EPA_success_early_down=pl.when((pl.col("EPA") > 0).and_(pl.col("early_down") == True))
             .then(True)
@@ -7915,6 +7988,18 @@ class NFLPlayProcess(object):
         and the EPA totals; a try or kickoff wiped out is run again, so its
         EPA is 0.
 
+        The team's ``first_downs`` and its ``passing_`` / ``rushing_`` /
+        ``penalty_`` parts count as ESPN's NFL box does: every rushing or
+        passing touchdown is a first down, goal to go included (ESPN's college
+        box leaves those out, and so does the college processor). Where a foul
+        was added to a play that stood, the play's own yards decide, and the
+        next snap tells whether a foul by the offense took the first down back.
+        A play whose own yards gained the line and that also drew a penalty
+        first down counts in both parts, so the total can exceed the sum of
+        ``first_down_created``. It equals ESPN's in 83-97% of team-games since
+        2005. ESPN's 2002-2004 text doesn't say which fouls gave a first down,
+        so those are inferred from the next snap (56-64%).
+
         Args:
             play_df (pl.DataFrame): The plays frame produced after the full
                 feature-engineering chain (downs, play-type flags, EPA,
@@ -8280,9 +8365,8 @@ class NFLPlayProcess(object):
                 pass_yards=pl.col("yds_receiving").sum(),
                 # NFL box "net passing yards": gross passing yards less the yards lost to sacks
                 pass_yards_net=(pl.col("yds_receiving") + pl.col("yds_sacked")).sum(),
-                # passes / yards_per_pass count sacks as 0-yard dropbacks; their (negative) yards
-                # ride separately, and yards_per_dropback adds them back: (pass_yards + sack_yards)
-                # over the same dropbacks, the basis of SDV's `yardsdropback`
+                # a sack is a 0-yard dropback in passes / yards_per_pass; yards_per_dropback adds its (negative) yards
+                # back: (pass_yards + sack_yards) over the same dropbacks, the basis of SDV's `yardsdropback`
                 sack_yards=pl.col("yds_sacked").sum(),
                 yards_per_pass=pl.col("yds_receiving").mean(),
                 yards_per_dropback=(pl.col("yds_receiving") + pl.col("yds_sacked")).mean(),
@@ -8419,6 +8503,7 @@ class NFLPlayProcess(object):
 
         team_data_frames = [
             team_penalized_box,
+            _first_down_box(play_df, nfl=True),
             team_rush_opp_box,
             team_pen_box,
             team_sp_box,

@@ -36,8 +36,8 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `rush_yards` | Float64 | Yards the team gained on designed rushes (sacks and kneel-downs excluded). |
 | `yards_per_rush` | Float64 | Yards gained per rushing attempt. |
 | `rushing_power_rate` | Float64 | Share of carries that were power rushing attempts. |
-| `rushing_first_downs_created` | Int64 | Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see `rushing_first_downs`. |
-| `rushing_first_downs_created_rate` | Float64 | Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns except in 2004. |
+| `rushing_first_downs_created` | Int64 | Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards. |
+| `rushing_first_downs_created_rate` | Float64 | Share of rush plays counted in `rushing_first_downs_created`. |
 | `EPA_rushing_overall` | Float64 | Total EPA on rush plays. |
 | `EPA_rushing_per_play` | Float64 | EPA per rush play. |
 | `EPA_explosive_rushing` | Int64 | Count of explosive rush plays. A play count, not an EPA total. |
@@ -47,8 +47,8 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
 | `yards_per_pass` | Float64 | Team game yards per pass. |
-| `passing_first_downs_created` | Int64 | Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see `passing_first_downs`. |
-| `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns except in 2004. |
+| `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
+| `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
 | `EPA_passing_per_play` | Float64 | EPA per pass play. |
 | `EPA_explosive_passing` | Int64 | Count of explosive pass plays. A play count, not an EPA total. |
@@ -71,8 +71,8 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `total_yards` | Int64 | Total yards the team gained across all plays. |
 | `EPA_overall_total` | Float64 | Total EPA across all phases, which is why it differs from the offense-only EPA_overall_off. |
 | `rushes_rate` | Float64 | Share of the team's plays from scrimmage that were rush plays. |
-| `first_downs_created` | Int64 | Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs` is the box-score count. |
-| `first_downs_created_rate` | Float64 | Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns except in 2004. |
+| `first_downs_created` | Int64 | Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap. |
+| `first_downs_created_rate` | Float64 | Share of the team's scrimmage plays counted in `first_downs_created`. |
 | `EPA_rushing_power` | Float64 | Total EPA on power rushing situations, as classified by ESPN's advanced box score. |
 | `EPA_rushing_power_per_play` | Float64 | EPA per play on power rushing situations. |
 | `rushing_power_success` | Int64 | Count of power rushing attempts that gained the yardage needed. An integer count, not a rate -- the rate is published separately as rushing_power_success_rate. |
@@ -91,7 +91,7 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `line_yards_per_carry` | Float64 | Line yards per rushing attempt. |
 | `second_level_yards` | Float64 | Second-level yards -- rushing yardage earned just beyond the line of scrimmage. |
 | `open_field_yards` | Float64 | Open-field yards -- rushing yardage earned well downfield, past the second level. |
-| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which leaves out touchdowns. |
+| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood. |
 | `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
 | `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
 | `penalty_first_downs` | Int64 | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
@@ -489,8 +489,8 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `rush_yards` | Float64 | Yards the team gained on designed rushes (sacks and kneel-downs excluded). |
 | `yards_per_rush` | Float64 | Yards gained per rushing attempt. |
 | `rushing_power_rate` | Float64 | Share of carries that were power rushing attempts. |
-| `rushing_first_downs_created` | Int64 | Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see `rushing_first_downs`. |
-| `rushing_first_downs_created_rate` | Float64 | Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns except in 2004. |
+| `rushing_first_downs_created` | Int64 | Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards. |
+| `rushing_first_downs_created_rate` | Float64 | Share of rush plays counted in `rushing_first_downs_created`. |
 | `EPA_rushing_overall` | Float64 | Total EPA on rush plays. |
 | `EPA_rushing_per_play` | Float64 | EPA per rush play. |
 | `EPA_explosive_rushing` | Int64 | Count of explosive rush plays. A play count, not an EPA total. |
@@ -500,8 +500,8 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
 | `yards_per_pass` | Float64 | Team game yards per pass. |
-| `passing_first_downs_created` | Int64 | Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; see `passing_first_downs`. |
-| `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns except in 2004. |
+| `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
+| `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
 | `EPA_passing_per_play` | Float64 | EPA per pass play. |
 | `EPA_explosive_passing` | Int64 | Count of explosive pass plays. A play count, not an EPA total. |
@@ -524,8 +524,8 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `total_yards` | Int64 | Total yards the team gained across all plays. |
 | `EPA_overall_total` | Float64 | Total EPA across all phases, which is why it differs from the offense-only EPA_overall_off. |
 | `rushes_rate` | Float64 | Share of the team's plays from scrimmage that were rush plays. |
-| `first_downs_created` | Int64 | Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs` is the box-score count. |
-| `first_downs_created_rate` | Float64 | Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns except in 2004. |
+| `first_downs_created` | Int64 | Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap. |
+| `first_downs_created_rate` | Float64 | Share of the team's scrimmage plays counted in `first_downs_created`. |
 | `EPA_rushing_power` | Float64 | Total EPA on power rushing situations, as classified by ESPN's advanced box score. |
 | `EPA_rushing_power_per_play` | Float64 | EPA per play on power rushing situations. |
 | `rushing_power_success` | Int64 | Count of power rushing attempts that gained the yardage needed. An integer count, not a rate -- the rate is published separately as rushing_power_success_rate. |
@@ -544,7 +544,7 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `line_yards_per_carry` | Float64 | Line yards per rushing attempt. |
 | `second_level_yards` | Float64 | Second-level yards -- rushing yardage earned just beyond the line of scrimmage. |
 | `open_field_yards` | Float64 | Open-field yards -- rushing yardage earned well downfield, past the second level. |
-| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which leaves out touchdowns. |
+| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood. |
 | `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
 | `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
 | `penalty_first_downs` | Int64 | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
@@ -611,7 +611,7 @@ One row per (offense, rusher or receiver) per game: the player_usage section, bu
 | `opportunities` | Int64 | Rushes plus targets in this game -- the denominator of the per-opportunity rates (at least 1 on every row). |
 | `rush_yards` | Float64 | Yards on the player's rushes in this game (yds_rushed, falling back to the play's statYardage); can be negative. |
 | `receiving_yards` | Float64 | Yards on the player's receptions in this game (yds_receiving, falling back to statYardage); an incomplete target adds 0. |
-| `first_downs` | Int64 | The player's rushes and targets in this game that created a first down (first_down_created). |
+| `first_downs` | Int64 | The player's rushes and targets in this game that created a first down (first_down_created); a touchdown is one only past the line to gain. |
 | `touchdowns` | Int64 | The player's rushes and targets in this game that scored an offensive touchdown (a defensive return score is excluded). |
 | `fd_or_td` | Int64 | The player's rushes and targets in this game that produced a first down or an offensive touchdown, each play counted once. |
 | `explosive_plays` | Int64 | The player's rushes and targets in this game flagged EPA_explosive on the play-by-play. |
@@ -629,7 +629,7 @@ One row per (offense, rusher or receiver) per game: the player_usage section, bu
 | `so_touchdowns` | Int64 | The player's scoring-opportunity rushes and targets in this game that scored an offensive touchdown. |
 | `third_down_opportunities` | Int64 | The player's rushes and targets in this game that came on third down. |
 | `third_down_conversions` | Int64 | Of those third-down plays, the ones that converted (a first down or an offensive touchdown). |
-| `third_down_expected` | Float64 | Expected conversions on those third-down plays: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. |
+| `third_down_expected` | Float64 | Expected conversions on those third-down plays: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. The curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far. |
 | `fd_td_rate` | Float64 | fd_or_td / opportunities for this game: the share of opportunities that produced a first down or an offensive touchdown. |
 | `explosive_rate` | Float64 | explosive_plays / opportunities for this game. |
 | `success_rate` | Float64 | successful_plays / opportunities for this game. |

@@ -327,10 +327,10 @@ are additive. Notable:
 - `team[]`: added correctly-attributed `penalty_yards` beside the legacy `total_pen_yards`;
   first-down breakdown via `passing_first_downs_created` / `rushing_first_downs_created` /
   `penalty_first_downs_created` / `first_downs_created` (+ `*_rate`).
-  These follow `first_down_created` (the next play is 1st down for the same team), so they leave out
-  touchdowns (2004 excepted) and can count a penalty play twice. The box-score count is `first_downs`, the sum of
-  `passing_first_downs`, `rushing_first_downs` and `penalty_first_downs`: each play once, touchdowns
-  that reached the line to gain included (goal-to-go touchdowns are not, as in ESPN's box).
+  These count `first_down_created` on scrimmage plays, so adding `penalty_first_downs_created` counts a penalty
+  play twice. The box-score count is `first_downs`, the sum of `passing_first_downs`, `rushing_first_downs` and
+  `penalty_first_downs`, over every play: each play once, touchdowns that reached the line to gain included
+  (goal-to-go touchdowns are not, as in ESPN's college box; ESPN's NFL box counts them, and so does the NFL's).
 - New sections `espn_team`, `espn_players`.
 - Per-play frame: new `is_blocked_punt_turnover` / `is_blocked_fg_turnover` flags (§4.1). ESPN's
   native `isTurnover` / `isPenalty` booleans pass through unchanged (§4.2) for use as cross-checks.
