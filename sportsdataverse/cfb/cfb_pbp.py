@@ -2793,6 +2793,23 @@ def _is_plain_word(tok):
     return len(tok) > 1 and tok[0].isupper() and tok[1:].islower()
 
 
+def _recovery_abbrev_side(token, row, *, plain, paren):
+    """Resolve an unambiguous prefix match in either direction against the two team codes."""
+
+    if paren or (plain and len(token) < 3):  # "Al" is a name, not ALA's prefix.
+        return None
+
+    def matches(abbrev):
+        code = _squash_team(abbrev)
+        return bool(code) and (code.startswith(token) or token.startswith(code))
+
+    home = matches(row["homeTeamAbbrev"])
+    away = matches(row["awayTeamAbbrev"])
+    if home == away:
+        return None
+    return "home" if home else "away"
+
+
 def _recovery_token_side(tok, row, *, paren=False):
     """ "home" / "away" for one "recovered by" token, or None.
 
@@ -2817,14 +2834,10 @@ def _recovery_token_side(tok, row, *, paren=False):
         return None
     if side := _exact_side(u, row):
         return side
-    if not paren and not (_is_plain_word(tok) and len(u) < 3):  # "Al" is a name, not ALA's prefix
-        ha, aa = _squash_team(row["homeTeamAbbrev"]), _squash_team(row["awayTeamAbbrev"])
-        hit_h = bool(ha) and (u == ha or ha.startswith(u) or u.startswith(ha))
-        hit_a = bool(aa) and (u == aa or aa.startswith(u) or u.startswith(aa))
-        if hit_h != hit_a:
-            return "home" if hit_h else "away"
-    home, away, home_alias, away_alias = _team_candidates(row)
     plain = _is_plain_word(tok)
+    if side := _recovery_abbrev_side(u, row, plain=plain, paren=paren):
+        return side
+    home, away, home_alias, away_alias = _team_candidates(row)
     if not (plain or paren):
         return _resolve_team_side(u, home, away, home_alias, away_alias)
 
