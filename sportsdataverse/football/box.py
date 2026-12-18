@@ -114,42 +114,80 @@ def fill_missing(df: "pl.DataFrame") -> "pl.DataFrame":
     return df.with_columns(pl.col(pl.Boolean).fill_null(False)).fill_null(0.0)
 
 
-def _first_down_counts() -> dict[str, pl.Expr]:
+def _first_down_flag(name: str) -> pl.Expr:
+    return (pl.col(name) == True).fill_null(False)
+
+
+def _first_down_by_yards(nfl: bool = False) -> pl.Expr:
+    """Whether a play gained a first down by yards, as ESPN's box counts it.
+
+    Every NFL rushing or passing touchdown is one, a college one only where it reached the line to gain (goal to go
+    has none). On an NFL play that stood and drew a foul, the pass's or run's own yards decide: ``statYardage``, which
+    ``first_down_yards`` reads, holds the foul's yards too (4015472312401: a 2-yard catch on 2nd and 9 and a 15-yard
+    roughing foul is a first down by penalty only).
+    """
+    yards = _first_down_flag("first_down_yards")
+    if not nfl:
+        return yards
+    thrown = _first_down_flag("pass")
+    offense = _first_down_flag("rush") | thrown
+    own = pl.when(thrown).then(pl.col("yds_receiving")).otherwise(pl.col("yds_rushed")).cast(pl.Float64, strict=False)
+    to_go = pl.col("start.distance").cast(pl.Float64, strict=False)
+    fouled = _first_down_flag("penalty_flag") & ~_first_down_flag("penalty_no_play") & offense
+    by_own_yards = fouled & own.is_not_null() & (to_go > 0).fill_null(False)
+    touchdown = _first_down_flag("td_play") & _first_down_flag("offense_score_play") & offense
+    return pl.when(by_own_yards).then((own >= to_go).fill_null(False)).otherwise(yards) | touchdown
+
+
+def _first_down_created() -> pl.Expr:
+    """College ``first_down_created``: the play gave its offense a first down, by yards or by penalty.
+
+    It counts as ESPN's box does, so the leagues differ on touchdowns (:func:`_first_down_by_yards`): with goal-to-go
+    touchdowns counted, college 2014-2020 falls from 74.0% of team-games equal to ESPN's total to 25.9%, and without
+    them the NFL falls from 94.9% to 27.6%. A play a penalty wiped out gives one only if the foul did. The NFL's is
+    ``nfl_pbp._nfl_first_down_created``.
+    """
+    return _first_down_by_yards() | _first_down_flag("first_down_penalty")
+
+
+def _first_down_counts(nfl: bool = False) -> dict[str, pl.Expr]:
     """Aggregations for a team's first downs: ``first_downs`` and the three parts that add up to it.
 
-    The one rule behind the CFB team box and the ESPN parity check (``boxscore_parity``). Each play counts once, for
-    the team in possession, from the flags ``add_series_data`` sets (``first_down_yards`` includes a
-    touchdown that reached the line to gain; a goal-to-go touchdown has none and does not count):
+    The one rule behind both leagues' team boxes and CFB's ESPN parity check (``boxscore_parity``), counted for the
+    team in possession:
 
-    * ``penalty_first_downs``: ``first_down_penalty`` without ``first_down_yards``. A play that gained the line is a
-      first down by yards even when a foul on it also awarded one.
-    * ``passing_first_downs``: ``first_down_yards`` on a ``pass`` play, or on a play flagged neither ``pass`` nor
-      ``rush`` whose text is a pass (a fumbled catch, a pass ESPN typed "Penalty",
+    * ``passing_first_downs``: first downs by yards (:func:`_first_down_by_yards`) on a ``pass`` play, or on a play
+      flagged neither ``pass`` nor ``rush`` whose text is a pass (a fumbled catch, a pass ESPN typed "Penalty",
       complete or not).
-    * ``rushing_first_downs``: every other ``first_down_yards`` play, so the parts always add up.
+    * ``rushing_first_downs``: every other first down by yards, so the parts always add up.
+    * ``penalty_first_downs``: first downs by penalty. In college a play that gained the line is a first down by yards
+      only, so each play counts once. ESPN's NFL box counts a play that gained the line and also drew a penalty first
+      down in both, and so does this one: the total can be higher than the number of plays.
     """
-
-    def flag(name: str) -> pl.Expr:
-        return (pl.col(name) == True).fill_null(False)
-
-    yards, penalty = flag("first_down_yards"), flag("first_down_penalty")
+    yards = _first_down_by_yards(nfl)
+    if nfl:  # first_down_created knows the ones a foul by the offense took back
+        yards &= _first_down_flag("first_down_created")
     pass_text = pl.col("text").str.contains(r"(?i)\bpass (?:complete|incomplete|to|from)\b").fill_null(False)
-    passing = yards & (flag("pass") | (~flag("rush") & pass_text))
+    passing = yards & (_first_down_flag("pass") | (~_first_down_flag("rush") & pass_text))
+    if nfl:  # first_down_created without yards holds the 2002-2004 ones inferred from the next snap
+        penalty = _first_down_flag("penalty_1st_conv") | (_first_down_flag("first_down_created") & ~yards)
+    else:
+        penalty = _first_down_flag("first_down_penalty") & ~yards
     parts = {
-        "first_downs": yards | penalty,
         "passing_first_downs": passing,
         "rushing_first_downs": yards & ~passing,
-        "penalty_first_downs": penalty & ~yards,
+        "penalty_first_downs": penalty,
     }
-    return {name: expr.cast(pl.Int64).sum() for name, expr in parts.items()}
+    counts = {name: expr.cast(pl.Int64).sum() for name, expr in parts.items()}
+    return {"first_downs": pl.sum_horizontal(*counts.values()), **counts}
 
 
-def _first_down_box(play_df: pl.DataFrame) -> pl.DataFrame:
+def _first_down_box(play_df: pl.DataFrame, nfl: bool = False) -> pl.DataFrame:
     """One row per offense (``pos_team``) with the :func:`_first_down_counts` columns, over every play."""
     return (
         play_df.filter(pl.col("pos_team").is_not_null())
         .group_by("pos_team")
-        .agg(**_first_down_counts())
+        .agg(**_first_down_counts(nfl))
         .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
     )
 

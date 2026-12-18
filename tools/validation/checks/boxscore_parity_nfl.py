@@ -15,8 +15,9 @@ references that do not come from the same plays:
 
 Displayed definitions (GoP column -> ESPN field -> nflverse column):
 
-  * ``first_downs``: ``first_downs_created + penalty_first_downs_created`` ->
-    ``firstDowns`` (nflverse has no penalty first downs: ESPN only)
+  * ``first_downs``: ``first_downs`` -> ``firstDowns`` (nflverse has no penalty
+    first downs: ESPN only).
+    A missing column counts as no matches and remains subject to the same floors.
   * ``total_yards``: ``off_yards`` -> ``totalYards`` ->
     ``passing_yards + rushing_yards - |sack_yards_lost|``
   * ``completions`` / ``pass_attempts``: ``Comp`` / ``Att`` summed over the
@@ -169,7 +170,7 @@ def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
         "season",
         c("game_id").cast(pl.Int64),
         team_id=c("pos_team_id").cast(pl.Int64),
-        first_downs=c("first_downs_created") + c("penalty_first_downs_created").fill_null(0),
+        first_downs=c("first_downs") if "first_downs" in adv_team.columns else pl.lit(None, pl.Int64),
         total_yards=c("off_yards"),
         pass_yards=c("pass_yards"),
         rushes=c("rushes"),
@@ -318,8 +319,6 @@ _REQUIRED = (
     "season_type",
     "game_id",
     "pos_team_id",
-    "first_downs_created",
-    "penalty_first_downs_created",
     "off_yards",
     "pass_yards",
     "rushes",

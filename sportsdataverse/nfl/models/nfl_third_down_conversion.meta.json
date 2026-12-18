@@ -1,0 +1,50 @@
+{
+ "league": "nfl",
+ "label": "third-down scrimmage plays that stood, regular season and playoffs; converted = first_down_created, or a touchdown by the offense",
+ "seasons": [
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "n": 77870,
+ "n_by_season": {
+  "2015": 7127,
+  "2016": 7018,
+  "2017": 7118,
+  "2018": 6723,
+  "2019": 6779,
+  "2020": 6756,
+  "2021": 7282,
+  "2022": 7276,
+  "2023": 7464,
+  "2024": 7158,
+  "2025": 7169
+ },
+ "data": "espn_nfl_pbp season tables built with sdv-py abd28b43, before the republish",
+ "sha256": {
+  "play_by_play_2015.parquet": "2f79305e731fd37903a51a360e2b5f8436d3c60b94024413cb0d721a043da745",
+  "play_by_play_2016.parquet": "be49f86f6f5edb36d46cffb0b7b5ccee7ada2433635bcb65fb3cd91df6225880",
+  "play_by_play_2017.parquet": "57f93d1a62b1daa1d5c93eda95faa95265811c84dfebe7afba1b1c8091877cee",
+  "play_by_play_2018.parquet": "b35506209ce85f1f08dfb3333031f9c870499f865088af39deca5f0b77f6392f",
+  "play_by_play_2019.parquet": "f1119dc1a678eba24eaeb40b7be71a6cd33c76466689f56d93a62db31b7770ef",
+  "play_by_play_2020.parquet": "d179c7821fcd83f8ea6b9694e765b0ad042b973de248b27d168e058026442018",
+  "play_by_play_2021.parquet": "a67dddcdc967181fcd132569591b75f8ab4c5483cb48a4933b7aceb7d7d30b55",
+  "play_by_play_2022.parquet": "906100a107ea1f4be03a692a678d4e5cd527d6df05ccd9882094ed72709601f1",
+  "play_by_play_2023.parquet": "17877d14b3b2a4162caa29028f52c4511b1ec7b4281036f801d32d95fd2774e5",
+  "play_by_play_2024.parquet": "f7a25aa2fc56e47cf22b923af7f13cbab5ceeed875df254f462290bfeda4e6a8",
+  "play_by_play_2025.parquet": "cb74b0dfcfd5b0aab7de1710d200350fe6cb00fd5a0caac19707a2ba5bcd5e8a"
+ },
+ "code_commit": "96fdb73bf88b251d4b97bc9b12df5c51b2f5bf94",
+ "versions": {
+  "polars": "2.2.0",
+  "scipy": "1.18.0"
+ }
+}

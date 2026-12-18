@@ -8,9 +8,16 @@
 
 # NHL depth-chart loader fixture
 
-`depthcharts_2027.parquet` (sha256 `28e8b273aa67d934ff05eceefc3867cad55ed7d3bb06cfa0bc3806365ae2fc0a`) is real output of cfbfastR-cfb-data's
-`python/espn_depthcharts_daily_snapshot.py`: a build-only run with `SDV_DEPTHCHARTS_NHL=1` on 2026-12-15
-(1,388 rows, 32 teams, nothing published), cut to the 86 rows of Boston (team 1) and Anaheim (team 25).
-It stands in for the `espn_nhl_depthcharts` release asset, which does not exist until that switch is turned
-on. Used by `tests/nhl/test_nhl_depth_charts.py`. After the first publish, replace it with rows of the
-published asset and re-run `generate.py --loader-schemas`.
+`depthcharts_2027.parquet` is the [published NHL depth-chart asset](https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_depthcharts/depthcharts_2027.parquet)
+as of December 18, 2026 at 00:33:27 EST. The release URL updates daily.
+This copy preserves all 4,169 rows across three snapshots, with 32 teams
+and three groups per team on each date.
+
+- December 16 had 1,391 rows.
+- December 17 had 1,388 rows.
+- December 18 had 1,390 rows.
+
+SHA-256 `4ce7f85b8d1f7d4b451323d24530e8a8fa7fdf9b5c87cb67b20dc9f32a819841`.
+
+`tests/nhl/test_nhl_depth_charts.py` reads this file offline and checks
+the published columns, daily coverage, group membership and row keys.

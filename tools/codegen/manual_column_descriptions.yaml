@@ -8249,13 +8249,12 @@ load_cfb_adv_team:
   EPA_sp: Total special-teams EPA, ESPN's abbreviated field for the same phase.
   EPA_special_teams: Total EPA generated on special-teams plays.
   field_goals: Number of field-goal attempts.
-  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown
-    that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which
-    leaves out touchdowns.
-  first_downs_created: Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs`
-    is the box-score count.
-  first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns
-    except in 2004.
+  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A
+    touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts
+    only scrimmage plays that stood.
+  first_downs_created: Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts
+    the penalty first downs of plays that were no snap.
+  first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`.
   kickoff_plays: Number of kickoff plays.
   line_yards: Line yards -- the portion of rushing yardage credited to the offensive line under the standard rushing decomposition.
     ESPN applies its own qualifying threshold for the yardage split.
@@ -8266,10 +8265,9 @@ load_cfb_adv_team:
   passes: Number of pass plays the team ran.
   passes_rate: Share of the team's plays from scrimmage that were pass plays.
   passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go.
-  passing_first_downs_created: Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
-    see `passing_first_downs`.
-  passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns
-    except in 2004.
+  passing_first_downs_created: Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs`
+    is the part by yards.
+  passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`.
   penalties: Number of penalties assessed against the team.
   penalty_first_downs: Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.
   penalty_first_downs_created: Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`;
@@ -8286,10 +8284,9 @@ load_cfb_adv_team:
   rushes_rate: Share of the team's plays from scrimmage that were rush plays.
   rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless
     goal-to-go.
-  rushing_first_downs_created: Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
-    see `rushing_first_downs`.
-  rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns
-    except in 2004.
+  rushing_first_downs_created: Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs`
+    is the part by yards.
+  rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`.
   rushing_highlight: Highlight yards -- rushing yardage credited to the back rather than the offensive line.
   rushing_highlight_rate: Share of rushing yardage that was highlight (back-credited) yardage.
   rushing_highlight_yards: Total highlight yards the team accumulated -- the yardage credited to ball carriers rather than
@@ -8348,13 +8345,12 @@ load_cfb_adv_team_gamelog:
   EPA_sp: Total special-teams EPA, ESPN's abbreviated field for the same phase.
   EPA_special_teams: Total EPA generated on special-teams plays.
   field_goals: Number of field-goal attempts.
-  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown
-    that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which
-    leaves out touchdowns.
-  first_downs_created: Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs`
-    is the box-score count.
-  first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns
-    except in 2004.
+  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A
+    touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts
+    only scrimmage plays that stood.
+  first_downs_created: Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts
+    the penalty first downs of plays that were no snap.
+  first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`.
   kickoff_plays: Number of kickoff plays.
   line_yards: Line yards -- the portion of rushing yardage credited to the offensive line under the standard rushing decomposition.
     ESPN applies its own qualifying threshold for the yardage split.
@@ -8366,10 +8362,9 @@ load_cfb_adv_team_gamelog:
   passes: Number of pass plays the team ran.
   passes_rate: Share of the team's plays from scrimmage that were pass plays.
   passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go.
-  passing_first_downs_created: Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
-    see `passing_first_downs`.
-  passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns
-    except in 2004.
+  passing_first_downs_created: Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs`
+    is the part by yards.
+  passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`.
   penalties: Number of penalties assessed against the team.
   penalty_first_downs: Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.
   penalty_first_downs_created: Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`;
@@ -8385,10 +8380,9 @@ load_cfb_adv_team_gamelog:
   rushes_rate: Share of the team's plays from scrimmage that were rush plays.
   rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless
     goal-to-go.
-  rushing_first_downs_created: Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
-    see `rushing_first_downs`.
-  rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns
-    except in 2004.
+  rushing_first_downs_created: Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs`
+    is the part by yards.
+  rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`.
   rushing_highlight: Highlight yards -- rushing yardage credited to the back rather than the offensive line.
   rushing_highlight_rate: Share of rushing yardage that was highlight (back-credited) yardage.
   rushing_highlight_yards: Total highlight yards the team accumulated -- the yardage credited to ball carriers rather than
@@ -9605,7 +9599,8 @@ load_cfb_coach_careers:
   teams: Comma-separated teams the coach's attributed seasons were with, in first-to-last season order.
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
+    over the third-down plays; null when no curve was available. The curve is fitted on 2022-2025: on third and 1-3 it is
+    3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far.'
   third_down_opportunities: Third-down scrimmage plays.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -10779,7 +10774,8 @@ load_cfb_coach_tendencies:
     (ESPN's displayed rank).
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
+    over the third-down plays; null when no curve was available. The curve is fitted on 2022-2025: on third and 1-3 it is
+    3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far.'
   third_down_opportunities: Third-down scrimmage plays.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -11453,8 +11449,9 @@ load_cfb_pbp:
   fg_wp: Make-probability-weighted win probability of attempting the field goal.
   fg_wp_diff: fg_wp minus the recommended option's WP (0 when the field goal is the recommendation, otherwise <= 0).
   firstHalfKickoffTeamId: ESPN id of the team that kicked the opening kickoff (it receives the second-half kickoff), one value per game.
-  first_down_created: True when the play produced a first down for the offense.
-  first_down_earned: Whether the play earned a first down by means other than yardage (e.g. by penalty).
+  first_down_created: 'True when the play gave the offense a first down, by yards or by penalty, as ESPN''s box counts them:
+    a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not.'
+  first_down_earned: Whether the play earned a first down, by yards or by penalty.
   first_down_prob: Modeled probability of converting the fourth down when going for it.
   first_down_yards: Whether the play gained enough yardage to earn a first down.
   fixed_drive: 'nflfastR''s drive number in the game (add_drive_results), shared by both teams: it increments on a real
@@ -19052,7 +19049,8 @@ load_cfb_team_tendencies:
     (ESPN's displayed rank).
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
+    over the third-down plays; null when no curve was available. The curve is fitted on 2022-2025: on third and 1-3 it is
+    3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far.'
   third_down_opportunities: Third-down scrimmage plays.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -19228,7 +19226,8 @@ load_cfb_usage_players:
   fd_td_rate: 'fd_or_td / opportunities: the share of opportunities that produced a first down or an offensive touchdown; null with no
     opportunities.'
   first_down_share: 'first_downs / team_first_downs: the player''s share of the team''s first downs.'
-  first_downs: Rushes and targets of the player that created a first down (first_down_created).
+  first_downs: Rushes and targets of the player that created a first down (first_down_created); a touchdown is one only
+    past the line to gain.
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   opportunities: Rushes plus targets -- the denominator of the per-opportunity rates.
@@ -19276,7 +19275,9 @@ load_cfb_usage_players:
   team_touches: The team's rushes plus completions over the same games -- the denominator of touch_share.
   third_down_conversions: Third-down rushes and targets of the player that converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected third-down conversions for the player: the league''s bundled third-down yards-to-go conversion
-    curve summed over the third-down opportunities; null when no curve was available.'
+    curve summed over the third-down opportunities; null when no curve was available. The curve is fitted on 2022-2025:
+    on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high
+    in 2026 so far.'
   third_down_opportunities: Rushes and targets of the player that came on third down.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -19321,7 +19322,8 @@ load_cfb_usage_position_groups:
   fd_td_rate: 'fd_or_td / opportunities: the share of opportunities that produced a first down or an offensive touchdown; null with no
     opportunities.'
   first_down_share: 'first_downs / team_first_downs: the position group''s share of the team''s first downs.'
-  first_downs: Rushes and targets of the position group that created a first down (first_down_created).
+  first_downs: Rushes and targets of the position group that created a first down (first_down_created); a touchdown is one
+    only past the line to gain.
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   opportunities: Rushes plus targets -- the denominator of the per-opportunity rates.
@@ -19367,7 +19369,9 @@ load_cfb_usage_position_groups:
   team_touches: The team's rushes plus completions over the same games -- the denominator of touch_share.
   third_down_conversions: Third-down rushes and targets of the position group that converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected third-down conversions for the position group: the league''s bundled third-down yards-to-go
-    conversion curve summed over the third-down opportunities; null when no curve was available.'
+    conversion curve summed over the third-down opportunities; null when no curve was available. The curve is fitted on
+    2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more
+    1.2 too high in 2026 so far.'
   third_down_opportunities: Rushes and targets of the position group that came on third down.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -19566,7 +19570,8 @@ load_cfb_usage_teams:
   epa_per_play: epa / plays; null with no plays.
   explosive_plays: Scrimmage plays flagged EPA_explosive on the play-by-play.
   explosive_rate: explosive_plays / plays; null with no plays.
-  first_downs: Scrimmage plays that created a first down (first_down_created).
+  first_downs: Scrimmage plays that created a first down (first_down_created); a touchdown is one only past the line to
+    gain.
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   plays: Standing scrimmage plays the offense ran (plays nullified by penalty are excluded).
@@ -19609,7 +19614,8 @@ load_cfb_usage_teams:
   targets: Pass plays with a targeted receiver (the target flag).
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
+    over the third-down plays; null when no curve was available. The curve is fitted on 2022-2025: on third and 1-3 it is
+    3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far.'
   third_down_opportunities: Third-down scrimmage plays with a known distance.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -49446,7 +49452,7 @@ load_nfl_coach_careers:
   teams: Comma-separated teams the coach's attributed seasons were with, in first-to-last season order.
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
+    over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015.'
   third_down_opportunities: Third-down scrimmage plays.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -50569,7 +50575,7 @@ load_nfl_coach_tendencies:
     < 0, the score at the snap, before the play; pos_score_diff where the start score is missing).
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
+    over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015.'
   third_down_opportunities: Third-down scrimmage plays.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -52169,7 +52175,7 @@ load_nfl_team_tendencies:
     < 0, the score at the snap, before the play; pos_score_diff where the start score is missing).
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
+    over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015.'
   third_down_opportunities: Third-down scrimmage plays.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -52248,7 +52254,8 @@ load_nfl_usage_players:
   fd_td_rate: 'fd_or_td / opportunities: the share of opportunities that produced a first down or an offensive touchdown; null with no
     opportunities.'
   first_down_share: 'first_downs / team_first_downs: the player''s share of the team''s first downs.'
-  first_downs: Rushes and targets of the player that created a first down (first_down_created).
+  first_downs: Rushes and targets of the player that created a first down (first_down_created); every touchdown run or catch
+    is one.
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   opportunities: Rushes plus targets -- the denominator of the per-opportunity rates.
@@ -52290,7 +52297,8 @@ load_nfl_usage_players:
   team_touches: The team's rushes plus completions over the same games -- the denominator of touch_share.
   third_down_conversions: Third-down rushes and targets of the player that converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected third-down conversions for the player: the league''s bundled third-down yards-to-go conversion
-    curve summed over the third-down opportunities; null when no curve was available.'
+    curve summed over the third-down opportunities; null when no curve was available. One curve for seasons up to 2014,
+    another from 2015.'
   third_down_opportunities: Rushes and targets of the player that came on third down.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -52329,7 +52337,8 @@ load_nfl_usage_position_groups:
   fd_td_rate: 'fd_or_td / opportunities: the share of opportunities that produced a first down or an offensive touchdown; null with no
     opportunities.'
   first_down_share: 'first_downs / team_first_downs: the position group''s share of the team''s first downs.'
-  first_downs: Rushes and targets of the position group that created a first down (first_down_created).
+  first_downs: Rushes and targets of the position group that created a first down (first_down_created); every touchdown
+    run or catch is one.
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   opportunities: Rushes plus targets -- the denominator of the per-opportunity rates.
@@ -52369,7 +52378,8 @@ load_nfl_usage_position_groups:
   team_touches: The team's rushes plus completions over the same games -- the denominator of touch_share.
   third_down_conversions: Third-down rushes and targets of the position group that converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected third-down conversions for the position group: the league''s bundled third-down yards-to-go
-    conversion curve summed over the third-down opportunities; null when no curve was available.'
+    conversion curve summed over the third-down opportunities; null when no curve was available. One curve for seasons up
+    to 2014, another from 2015.'
   third_down_opportunities: Rushes and targets of the position group that came on third down.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
@@ -52568,7 +52578,7 @@ load_nfl_usage_teams:
   epa_per_play: epa / plays; null with no plays.
   explosive_plays: Scrimmage plays flagged EPA_explosive on the play-by-play.
   explosive_rate: explosive_plays / plays; null with no plays.
-  first_downs: Scrimmage plays that created a first down (first_down_created).
+  first_downs: Scrimmage plays that created a first down (first_down_created); every touchdown run or catch is one.
   games: Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts
     games with activity, not games played.
   plays: Standing scrimmage plays the offense ran (plays nullified by penalty are excluded).
@@ -52609,8 +52619,9 @@ load_nfl_usage_teams:
   targets: Pass plays with a targeted receiver (the target flag).
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
-    over the third-down plays; null when no curve was available.'
-  third_down_opportunities: Third-down scrimmage plays with a known distance.
+    over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015.'
+  third_down_opportunities: Standing third-down scrimmage plays with a known distance plus third-down kneels.
+    Kneels count only as attempts and are excluded from expected conversions.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities; null with no third downs.
@@ -94878,7 +94889,8 @@ load_cfb_adv_player_usage:
   rush_yards: Yards on the player's rushes in this game (yds_rushed, falling back to the play's statYardage); can be negative.
   receiving_yards: Yards on the player's receptions in this game (yds_receiving, falling back to statYardage); an incomplete
     target adds 0.
-  first_downs: The player's rushes and targets in this game that created a first down (first_down_created).
+  first_downs: The player's rushes and targets in this game that created a first down (first_down_created); a touchdown
+    is one only past the line to gain.
   touchdowns: The player's rushes and targets in this game that scored an offensive touchdown (a defensive return score is
     excluded).
   fd_or_td: The player's rushes and targets in this game that produced a first down or an offensive touchdown, each play counted
@@ -94900,7 +94912,9 @@ load_cfb_adv_player_usage:
   third_down_opportunities: The player's rushes and targets in this game that came on third down.
   third_down_conversions: Of those third-down plays, the ones that converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected conversions on those third-down plays: sdv-py''s bundled CFB third-down curve (conversion
-    rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game.'
+    rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. The curve
+    is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and
+    8 or more 1.2 too high in 2026 so far.'
   fd_td_rate: 'fd_or_td / opportunities for this game: the share of opportunities that produced a first down or an offensive
     touchdown.'
   explosive_rate: explosive_plays / opportunities for this game.
@@ -94971,7 +94985,8 @@ load_cfb_adv_position_group_usage:
   rush_yards: Yards on the group's rushes in this game (yds_rushed, falling back to the play's statYardage); can be negative.
   receiving_yards: Yards on the group's receptions in this game (yds_receiving, falling back to statYardage); an incomplete
     target adds 0.
-  first_downs: The group's rushes and targets in this game that created a first down (first_down_created).
+  first_downs: The group's rushes and targets in this game that created a first down (first_down_created); a touchdown is
+    one only past the line to gain.
   touchdowns: The group's rushes and targets in this game that scored an offensive touchdown (a defensive return score is
     excluded).
   fd_or_td: The group's rushes and targets in this game that produced a first down or an offensive touchdown, each play counted
@@ -94993,7 +95008,9 @@ load_cfb_adv_position_group_usage:
   third_down_opportunities: The group's rushes and targets in this game that came on third down.
   third_down_conversions: Of those third-down plays, the ones that converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected conversions on those third-down plays: sdv-py''s bundled CFB third-down curve (conversion
-    rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game.'
+    rate by yards to go, clipped to 1-25) summed over them; null when there was no third-down play in this game. The curve
+    is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and
+    8 or more 1.2 too high in 2026 so far.'
   fd_td_rate: 'fd_or_td / opportunities for this game: the share of opportunities that produced a first down or an offensive
     touchdown.'
   explosive_rate: explosive_plays / opportunities for this game.
@@ -95220,7 +95237,8 @@ load_cfb_adv_team_usage:
   rushes: Of those plays, the rushes (rush flag).
   targets: Of those plays, the pass targets (target flag), whether or not a receiver was named.
   completions: Of those plays, the completed passes (completion flag).
-  first_downs: Of those plays, the ones that created a first down (first_down_created).
+  first_downs: Of those plays, the ones that created a first down (first_down_created); a touchdown is one only past the
+    line to gain.
   touchdowns: Offensive touchdowns scored on those plays (a defensive return score is excluded).
   explosive_plays: Of those plays, the ones flagged EPA_explosive on the play-by-play.
   successful_plays: Of those plays, the ones flagged EPA_success on the play-by-play.
@@ -95228,7 +95246,9 @@ load_cfb_adv_team_usage:
   third_down_opportunities: Third-down standing scrimmage plays with a known yards to go in this game.
   third_down_conversions: Of those third downs, the ones converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected conversions on those third downs: sdv-py''s bundled CFB third-down curve (conversion rate
-    by yards to go, clipped to 1-25) summed over them; null when the team had no third down or no curve was loaded.'
+    by yards to go, clipped to 1-25) summed over them; null when the team had no third down or no curve was loaded. The
+    curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third
+    and 8 or more 1.2 too high in 2026 so far.'
   rz_plays: 'Standing scrimmage plays the offense snapped in the red zone (rz_play: 20 or fewer yards to the end zone) in
     this game; every rz_* column is null when it ran none (75 of 1,846 team-games in 2026).'
   rz_successes: Red-zone plays flagged EPA_success.
@@ -96177,7 +96197,8 @@ load_nfl_adv_player_usage:
   rush_yards: Yards gained on the player's rushes (yds_rushed, falling back to the play's statYardage).
   receiving_yards: Yards gained on the player's receptions (yds_receiving, falling back to statYardage); an incomplete target
     adds 0.
-  first_downs: Rushes and targets of the player that created a first down (first_down_created).
+  first_downs: Rushes and targets of the player that created a first down (first_down_created); every touchdown run or catch
+    is one.
   touchdowns: Rushes and targets of the player that scored an offensive touchdown (defensive return scores excluded).
   fd_or_td: Rushes and targets of the player that produced a first down or an offensive touchdown, a play counting once when
     both apply.
@@ -96198,7 +96219,8 @@ load_nfl_adv_player_usage:
   third_down_opportunities: Rushes and targets of the player on third down.
   third_down_conversions: Third-down rushes and targets of the player that converted (a first down or an offensive touchdown).
   third_down_expected: 'Expected third-down conversions: sdv-py''s bundled NFL third-down conversion curve (rate by yards
-    to go, 1 to 25+) summed over the third-down opportunities; null with no third-down opportunity.'
+    to go, 1 to 25+) summed over the third-down opportunities; null with no third-down opportunity. One curve for seasons
+    up to 2014, another from 2015.'
   fd_td_rate: fd_or_td / opportunities, the share of opportunities producing a first down or offensive touchdown; null with
     no opportunities.
   explosive_rate: explosive_plays / opportunities; null with no opportunities.
@@ -96281,7 +96303,8 @@ load_nfl_adv_position_group_usage:
   rush_yards: Yards gained on the position group's rushes (yds_rushed, falling back to the play's statYardage).
   receiving_yards: Yards gained on the position group's receptions (yds_receiving, falling back to statYardage); an incomplete
     target adds 0.
-  first_downs: Rushes and targets of the position group that created a first down (first_down_created).
+  first_downs: Rushes and targets of the position group that created a first down (first_down_created); every touchdown
+    run or catch is one.
   touchdowns: Rushes and targets of the position group that scored an offensive touchdown (defensive return scores excluded).
   fd_or_td: Rushes and targets of the position group that produced a first down or an offensive touchdown, a play counting
     once when both apply.
@@ -96303,7 +96326,8 @@ load_nfl_adv_position_group_usage:
   third_down_conversions: Third-down rushes and targets of the position group that converted (a first down or an offensive
     touchdown).
   third_down_expected: 'Expected third-down conversions: sdv-py''s bundled NFL third-down conversion curve (rate by yards
-    to go, 1 to 25+) summed over the third-down opportunities; null with no third-down opportunity.'
+    to go, 1 to 25+) summed over the third-down opportunities; null with no third-down opportunity. One curve for seasons
+    up to 2014, another from 2015.'
   fd_td_rate: fd_or_td / opportunities, the share of opportunities producing a first down or offensive touchdown; null with
     no opportunities.
   explosive_rate: explosive_plays / opportunities; null with no opportunities.
@@ -96784,15 +96808,17 @@ load_nfl_adv_team_usage:
   rushes: Rush plays among the standing scrimmage plays.
   targets: Pass plays with a targeted receiver (the target flag), named or not.
   completions: Completed passes among the standing scrimmage plays.
-  first_downs: Standing scrimmage plays that created a first down (first_down_created).
+  first_downs: Standing scrimmage plays that created a first down (first_down_created); every touchdown run or catch is
+    one.
   touchdowns: Standing scrimmage plays that scored an offensive touchdown (defensive return scores excluded).
   explosive_plays: 'Plays flagged EPA_explosive: a pass with EPA of 2.4 or more, a rush with 1.8 or more.'
   successful_plays: Plays with positive EPA (EPA_success).
   epa: Play EPA summed over the standing scrimmage plays.
-  third_down_opportunities: Third-down standing scrimmage plays with a known distance.
+  third_down_opportunities: Standing third-down scrimmage plays with a known distance plus third-down kneels.
+    Kneels count only as attempts and are excluded from expected conversions.
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: sdv-py''s bundled NFL third-down conversion curve (rate by yards
-    to go, 1 to 25+) summed over the third-down plays.'
+    to go, 1 to 25+) summed over the third-down plays. One curve for seasons up to 2014, another from 2015.'
   rz_plays: Standing scrimmage plays snapped in the red zone (20 or fewer yards to the end zone). Null when the offense ran
     no red-zone play in the game.
   rz_successes: Red-zone plays with positive EPA. Null when the offense ran no red-zone play in the game.

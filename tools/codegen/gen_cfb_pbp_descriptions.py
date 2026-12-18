@@ -64,7 +64,10 @@ STATIC: dict[str, str] = {
     "forced_fumble": "True when the defense forced a fumble on the play.",
     "fumble_recovered": "True when a fumble on the play was recovered.",
     "non_fumble_sack": "True when the play was a sack that did not produce a fumble.",
-    "first_down_created": "True when the play produced a first down for the offense.",
+    "first_down_created": (
+        "True when the play gave the offense a first down, by yards or by penalty, "
+        "as ESPN's box counts them: a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not."
+    ),
     "fg_attempt": "True when the play was a field-goal attempt.",
     "penalty_in_text": "True when the play description mentions a penalty.",
     "action_play": (

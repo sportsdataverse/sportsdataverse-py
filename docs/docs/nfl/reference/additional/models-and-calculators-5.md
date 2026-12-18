@@ -433,7 +433,7 @@ The input frame with the WPA derivation applied: `wp_before` rewritten by the ki
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
 | `first_down_penalty` | Boolean | Binary indicator for if a penalty converted the first down. |
-| `first_down_earned` | Boolean | Whether the play earned a first down by means other than yardage (e.g. by penalty). |
+| `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
 | `new_series` | Boolean | True on the first play of a series of downs -- a half's first row, a new drive, or the play after a first down earned by yards or penalty (cfbfastR's rule). |
 | `firstD_by_kickoff` | Boolean | Series-start flag (cfbfastR's rule) set on every kickoff; not an earned first down. |
 | `firstD_by_poss` | Boolean | Series-start flag (cfbfastR's rule), True on a possession's first play -- after a kickoff, punt, turnover, turnover on downs or scoring play, or a drive's first play that is not a kickoff; not an earned first down. |
@@ -471,7 +471,7 @@ The input frame with the WPA derivation applied: `wp_before` rewritten by the ki
 | `EPA_non_explosive` | Float64 | EPA credited to the play on non-explosive plays. |
 | `EPA_explosive_pass` | Boolean | True when the pass play was explosive. |
 | `EPA_explosive_rush` | Boolean | True when the rush play was explosive. |
-| `first_down_created` | Boolean | True when the play produced a first down for the offense. |
+| `first_down_created` | Boolean | True when the play gave the offense a first down, by yards or by penalty, as ESPN's box counts them: a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not. |
 | `EPA_success` | Boolean | True when the play was successful by EPA. |
 | `EPA_success_early_down` | Boolean | True when the play on an early down was successful by EPA. |
 | `EPA_success_early_down_pass` | Boolean | True when the pass play on an early down was successful by EPA. |

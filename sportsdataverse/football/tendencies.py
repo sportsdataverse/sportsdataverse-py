@@ -48,7 +48,7 @@ allowed while the group's DEFENSE was on the field):
   with rush / pass splits; third downs converted (a first down or the
   offense's own touchdown -- a pick-six or fumble-return score is the
   defense's, ``defense_score_play``) and over expected (the league's bundled
-  distance curve).
+  distance curve; the NFL has one up to 2014 and one after).
 * finishing -- red-zone and scoring-opportunity trips, touchdown rate,
   conversion rate (TD or FG), points per trip; scripted (first two drives
   of each half) vs non-scripted EPA per play, success rate, points per drive.
@@ -256,6 +256,29 @@ def _with_fourth(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _season_curves(league: str, plays: pl.DataFrame) -> pl.DataFrame:
+    """The bundled curve of every season in ``plays``, one block of rows per season."""
+    if "season" not in plays.columns:
+        return load_third_down_curve(league)
+    seasons = plays.get_column("season").unique()
+    return pl.concat(
+        load_third_down_curve(league, s).with_columns(season=pl.lit(s, dtype=seasons.dtype)) for s in seasons.to_list()
+    )
+
+
+def _with_expected(df: pl.DataFrame, curve: pl.DataFrame | None) -> pl.DataFrame:
+    """Attach ``t_expected``, the curve's conversion rate at the play's yards to go."""
+    if curve is None or not curve.height or "t_distance" not in df.columns:
+        return df.with_columns(t_expected=pl.lit(None, dtype=pl.Float64))
+    # the bundled curves carry the season they are read for; a caller's own has none
+    by_season = ["season"] if "season" in curve.columns else []
+    c = curve.select(
+        *by_season, pl.col("distance").cast(pl.Int64).alias("t_dist_key"), pl.col("rate").alias("t_expected")
+    )
+    df = df.with_columns(t_dist_key=pl.col("t_distance").clip(1, 25).round(0).cast(pl.Int64))
+    return df.join(c, on=[*by_season, "t_dist_key"], how="left", nulls_equal=True)
+
+
 def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
     """Type and flag every play once; the aggregations only read the ``t_*`` columns."""
     # every play, before any filter: field goals and return TDs are special-teams rows
@@ -345,14 +368,7 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
         t_converted=(pl.col("t_first_down") | pl.col("t_touchdown")),
     )
     df = _with_fourth(df)
-    if curve is not None and curve.height and "t_distance" in df.columns:
-        c = curve.select(pl.col("distance").cast(pl.Int64).alias("t_dist_key"), pl.col("rate").alias("t_expected"))
-        df = df.with_columns(t_dist_key=pl.col("t_distance").clip(1, 25).round(0).cast(pl.Int64)).join(
-            c, on="t_dist_key", how="left"
-        )
-    else:
-        df = df.with_columns(t_expected=pl.lit(None, dtype=pl.Float64))
-    return df
+    return _with_expected(df, curve)
 
 
 def _drive_owners(df: pl.DataFrame) -> pl.DataFrame:
@@ -668,7 +684,7 @@ def tendencies(
     curve = third_down_curve
     if curve is None:
         try:
-            curve = load_third_down_curve(league)
+            curve = _season_curves(league, plays)
         except (FileNotFoundError, OSError, ValueError):
             curve = None
     df = _drive_owners(_prepare(plays, curve))
