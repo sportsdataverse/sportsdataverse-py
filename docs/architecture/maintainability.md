@@ -8,6 +8,8 @@
     - [Make discovery and documentation agree](#make-discovery-and-documentation-agree)
     - [Share only the common conversion step](#share-only-the-common-conversion-step)
     - [Keep test setup local](#keep-test-setup-local)
+    - [Football processing and type safety](#football-processing-and-type-safety)
+    - [Shared documentation and explicit exports](#shared-documentation-and-explicit-exports)
   - [Recommended work in order](#recommended-work-in-order)
   - [Working across the repository](#working-across-the-repository)
   - [Validation entry points](#validation-entry-points)
@@ -44,7 +46,7 @@ maintenance cost from an unused variable or a branch that can silently change sc
 - Across 108 prefixes the new index has 10,428 league/name pairs and 9,977 distinct names. Shared helpers can appear
 in multiple leagues. Neither count describes the entire package.
 - The offline SQLite index retained all 10,123 function names. Exactly 340 NBA, WNBA and G League wrappers gained module paths and signatures. They also gained 680 parameter rows for `return_parsed` and `return_as_pandas`. The offline index includes root helpers and has a different scope from league discovery.
-- Overloads let callers distinguish a single league's list or count from a grouped dictionary. The mypy gate now covers 741 of 1,072 hand-written modules. Inspect `details.handwritten_files_outside_mypy` for the remaining 331 paths. The existing total-entry gate remains in force.
+- Overloads let callers distinguish a single league's list or count from a grouped dictionary. The discovery change brought the original review tree to 741 of 1,072 hand-written modules. Inspect `details.handwritten_files_outside_mypy` for the current list. The existing total-entry gate remains in force.
 
 ### Share only the common conversion step
 
@@ -66,12 +68,52 @@ every upstream field was interpreted correctly.
 
 Restoring all of `os.environ` in the [autouse ESPN fixture](../../tests/conftest.py) removed empty environment values on Windows. Subsequent Git subprocesses failed during docs builds. The fixture now isolates only its proxy variables using its own monkeypatch context, preserving teardown order and the offline safeguards.
 
+### Football processing and type safety
+
+[Drive flattening](../../sportsdataverse/football/espn_drives.py) now returns one frame without mutating the input.
+CFB places the current drive last so its copy wins during deduplication. NFL retains feed order.
+League adapters own the casts and the handling of refiled plays.
+
+[Box-score helpers](../../sportsdataverse/football/box.py) now share the situational sections and the player-event joins.
+Keep the full joins between filtered groups so an absent group produces nulls.
+CFB supplies a filtered mean for late-down pass and rush success. NFL divides the credited successes by the play count.
+Neither formula has to be inferred from a league flag.
+
+On the original review branch, comparisons against `b6bddda7e3c` covered 133 CFB and 47 NFL captures.
+The flattened frames matched in order, values and dtypes. The situational frames matched after sorting by team,
+and the defensive player and specialist records matched in their published order.
+Use the [CFB](../../tests/cfb/test_cfb_whole_game_oracle.py) and [NFL](../../tests/nfl/test_nfl_whole_game_oracle.py)
+whole-game oracles for independent checks against ESPN and the R implementations.
+
+The mypy file list now covers attribution, box scores, drive ingestion, fixed drives and callable documentation.
+Typed callbacks in [attribution.py](../../sportsdataverse/football/attribution.py) specify which penalty and recovery
+results each league must provide. Column contracts still require tests on real data.
+
+### Shared documentation and explicit exports
+
+[Callable metadata](../../tools/codegen/autodoc.py) supplies one typed representation of signatures, parameters,
+exceptions and methods to the docs renderer and SQLite builder. Markdown escaping stays in the renderer.
+Both consumers now read the same signature used to extract the parameter list.
+The offline comparison retained every function, parameter, column, dataset and equivalent row.
+Endpoint and search URLs changed only in their source commit references.
+
+[PWHL](../../sportsdataverse/pwhl/__init__.py) declares its exports, including legacy submodule bindings.
+API and release wrappers follow the defining modules' export lists. The zero-argument constants getter remains
+scoped to the PWHL constants module. The [namespace tests](../../tests/test_namespace_backcompat.py) check
+object identity across nested imports.
+
 ## Recommended work in order
 
-1. **Separate drive ingestion from football feature calculation.** The 1,422-line CFB `__helper_cfb_pbp_features` starts by mutating the input, flattening ESPN drives in pandas and converting to Polars. Extract that first step as a function returning a frame. Keep the ordering of previous and current drives, duplicate resolution and nullable ID handling explicit. Compare row order, keys, dtypes and nulls on every committed CFB summary before moving feature calculations. Run [CFB whole-game oracles](../../tests/cfb/test_cfb_whole_game_oracle.py) and [NFL whole-game oracles](../../tests/nfl/test_nfl_whole_game_oracle.py) for shared changes. Extend [football/box.py](../../sportsdataverse/football/box.py) one proven common section at a time. The two `create_box_score` methods exceed 1,000 lines each and have league-specific rules.
-2. **Type the boundaries used by both leagues.** Begin with the callback arguments to [add_attribution_cols](../../sportsdataverse/football/attribution.py) and the untyped `player_event_box` in `football/box.py`. Use callable signatures or a protocol where keyword names matter. Keep column contracts in executable schema tests. A `pl.DataFrame` annotation alone cannot catch swapped team IDs. Promote whole modules only after they pass mypy. Track both callers and implementations because `follow_imports = "skip"` limits inference.
-3. **Separate metadata from rendering.** [generate.py](../../tools/codegen/generate.py) spans 7,022 lines. The SQLite builder documents 14 private generator dependencies. Start by moving the signature and parameter representation behind a small typed view shared by Markdown and SQLite. Compare function keys, defaults, descriptions, anchors and column tables against an offline build. Keep endpoint YAML as the source of truth and run `generate.py --check` after each extraction. Avoid a second handwritten registry.
-4. **Make exports explicit incrementally.** Begin with one league and record names, object identity, import paths and deprecation behavior. Generate or declare its exports and test in fresh processes with different import orders. Preserve `cache`, `find`, `discover`, moved-module aliases and the early [thread setup](../../sportsdataverse/_xgb.py). Consider lazy loading only after measuring import cost and checking the [import sweep](../../tests/test_import_sweep.py) on the Python floor. Keep lightweight CLI help independent of league imports.
+1. **Continue factoring the football processors.** Isolate one feature stage at a time, beginning with CFB play text
+   cleanup. Exercise the whole-game oracles and retain feed-specific order, null and dtype rules.
+2. **Check the callers.** The type gate skips imported modules outside its list. Promote the remaining league
+   adapters incrementally so the callback annotations are checked at the call sites as well.
+3. **Reduce private generator dependencies.** The SQLite builder still uses private endpoint and schema helpers.
+   Move those behind typed interfaces when both consumers need the same change. Compare all index tables and run
+   `generate.py --check` before accepting a move.
+4. **Expand explicit exports one league at a time.** Record the names, defining modules and aliases before
+   editing. Preserve the [early thread setup](../../sportsdataverse/_xgb.py) and check import order in fresh
+   processes. Measure the benefit before introducing lazy imports.
 5. **Keep tooling and local artifacts separate.** The project already separates runtime, docs service, CLI, generators and capture tooling. Put local logs, experimental data and worktrees outside the source checkout or under an existing ignored build directory. Keep real captures and their provenance in the test tree. For new shared code, prefer a sport folder when only sibling leagues share a rule, `_common/` for cross-sport math and `_parser_common.py` for identical frame operations. Prefer a small function with explicit arguments over a provider base class with optional hooks.
 
 ## Working across the repository
@@ -97,4 +139,6 @@ uv run --frozen python tools/codegen/generate.py --check
 uv run --frozen python tools/codegen/build_docs_index.py --offline --out build/docs-index
 uv run --frozen pytest -q tests/test_discover_backcompat.py tests/codegen/test_docs_index.py tests/tools/test_quality_scoreboard.py
 uv run --frozen pytest -q tests/odds tests/thesportsdb tests/soccer/test_openligadb.py
+uv run --frozen pytest -q tests/football/test_espn_drives.py tests/test_namespace_backcompat.py
+uv run --frozen pytest -q tests/cfb/test_cfb_whole_game_oracle.py tests/nfl/test_nfl_whole_game_oracle.py
 ```
