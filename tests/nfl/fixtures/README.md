@@ -522,8 +522,8 @@ Int64 ids and its `LAR` / `WSH`; `ratings_2024.parquet` is the `nfl_ratings(2024
 
 ## `old_penalty_wording.json`
 
-Five real 2002-2004 fouls in ESPN's old wording ("5 yard penalty on Carolina."), each with the rows from the play before
-it to the next snap, from games parsed at sdv-py abd28b43.
+Six real 2002–2004 fouls in ESPN's old wording ("5 yard penalty on Carolina.") and a 2021 defensive hold, each
+with the rows from the play before it to the next snap, from games parsed at sdv-py abd28b43.
 
 ## `same_series_after_holding.json`
 

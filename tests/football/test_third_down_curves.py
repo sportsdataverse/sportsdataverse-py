@@ -75,7 +75,12 @@ def test_the_box_reads_the_curve_of_its_season(game_id):
 def test_seasons_side_by_side_equal_the_seasons_alone():
     frames = [_game(g)[0] for g in (231221029, 401873055)]
     both = pl.concat(frames, how="diagonal_relaxed")
-    alone = pl.concat([tendencies(f, league="nfl") for f in frames], how="diagonal_relaxed")
+    # Read each oracle curve explicitly. Calling the default loader for both sides would let the same
+    # wrong season choice on the combined frame and the individual frames pass.
+    alone = pl.concat(
+        [tendencies(f, league="nfl", third_down_curve=load_third_down_curve("nfl", f["season"][0])) for f in frames],
+        how="diagonal_relaxed",
+    )
     key = ["season", "pos_team"]
     cols = [*key, "third_down_opportunities", "third_down_expected"]
     assert_frame_equal(tendencies(both, league="nfl").select(cols).sort(key), alone.select(cols).sort(key))
@@ -92,11 +97,15 @@ def test_an_unknown_season_reads_the_newest_curve_and_loses_no_play():
 
 def test_a_curve_the_caller_passes_is_read_for_every_season():
     both = pl.concat([_game(g)[0] for g in (231221029, 401873055)], how="diagonal_relaxed")
-    flat = pl.DataFrame({"distance": range(1, 26), "rate": [0.5] * 25})
-    t = tendencies(both, league="nfl", third_down_curve=flat)
-    assert t.height == 4 and t["third_down_expected"].to_list() == [
-        n * 0.5 for n in t["third_down_opportunities"].to_list()
-    ]
+    curve = load_third_down_curve("nfl", 2003)
+    got = tendencies(both, league="nfl", third_down_curve=curve)
+    keys = ["season", "pos_team"]
+    modern = both.filter(pl.col("season") == 2026)
+    expected = tendencies(modern, league="nfl", third_down_curve=curve)
+    col = "third_down_expected"
+    actual = got.filter(pl.col("season") == 2026).sort(keys)[col]
+    assert got.height == 4 and actual.to_list() == pytest.approx(expected.sort(keys)[col].to_list())
+    assert actual.to_list() != pytest.approx(tendencies(modern, league="nfl").sort(keys)[col].to_list())
 
 
 def test_nfl_kneel_adds_only_a_team_attempt():

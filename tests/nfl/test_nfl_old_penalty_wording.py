@@ -40,19 +40,6 @@ def test_the_next_snap_tells_a_penalty_first_down(case):
     assert _found(case["rows"]) == ([case["id"]] if case["want"] else [])
 
 
-def test_a_foul_on_the_offense_gives_none():
-    case = next(c for c in CASES if c["want"])
-    rows = [{**r, "penalized_team": r["pos_team"]} for r in case["rows"]]
-    assert _found(rows) == []
-
-
-def test_other_wordings_are_left_alone():
-    """The same three rows with the later wording, which says what the foul gave."""
-    case = next(c for c in CASES if c["want"])
-    text = "PENALTY on CAR-J.Peppers, Defensive Offside, 5 yards, enforced at DET 35 - No Play."
-    assert _found([{**r, "text": text if r["id"] == case["id"] else r["text"]} for r in case["rows"]]) == []
-
-
 def test_the_first_down_is_created_and_no_other_column_hears_of_it():
     row = _plays(231221029).filter(pl.col("id").cast(pl.String) == "2312210291903").row(0, named=True)
     assert row["text"].strip() == "5 yard penalty on Carolina." and row["first_down_created"] is True

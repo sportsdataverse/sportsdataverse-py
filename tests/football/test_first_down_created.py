@@ -55,8 +55,9 @@ def test_the_plays_own_yards_decide_where_a_foul_was_added(play):
 def test_a_distance_of_0_leaves_the_series_rule_alone():
     """The series ladder still reads the play as R does: the row after it starts a new series by yards."""
     play = next(p for p in PLAYS if p["case"] == "distance 0, no word of a first down")
-    out = _series({**play, "row": [play["row"]] * 2})
-    assert out["start.distance"].to_list() == [0, 0] and out["first_down_yards"].to_list() == [False, False]
+    following = next(p for p in PLAYS if p["row"]["id"] == "293180197177")
+    out = _series({**play, "row": [play["row"], following["row"]]})
+    assert out["start.distance"].to_list() == [0, 9] and out["first_down_yards"].to_list() == [False, False]
     assert out["firstD_by_yards"].to_list() == [False, True] and out["new_series"][1]
 
 
