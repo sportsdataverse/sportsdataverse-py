@@ -2789,11 +2789,9 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # scored those from ESPN's end state, the scorer on the ball at the 15 or the 65, and put a touchdown's WPA at 0.15
     # where nflverse has 0.055. A play that is no score keeps the model's end: ESPN left out the score between
     # (4007916623683, a spike). Other plays chain through their next live row below.
-    is_score = (pl.col("scoringPlay") == True) | pl.col("type.text").str.contains(  # noqa: E712
-        "(?i)touchdown|field goal good|safety"
-    )
+    is_score = pl.col("scoringPlay").eq(True) | pl.col("type.text").str.contains("(?i)touchdown|field goal good|safety")
     if "td_play" in df.columns:
-        is_score = is_score | (pl.col("td_play") == True)  # noqa: E712
+        is_score = is_score | pl.col("td_play").eq(True)
     if "pos_score_diff_start" in df.columns:
         # Before score repair, the kickoff board could turn a good kick into a loss (2510310233804).
         # Keep the guard when the feed still omits the points or posts them early. A safety or the

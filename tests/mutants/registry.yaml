@@ -16268,7 +16268,7 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps)]'
+  snippet: 'return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps, strict=True)]'
   mutant: 'return scores'
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "field_goal_waits"
   expected: kill
@@ -16426,7 +16426,7 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'is_score = (pl.col("scoringPlay") == True) |'
+  snippet: 'is_score = pl.col("scoringPlay").eq(True) |'
   mutant: 'is_score = pl.lit(False) |'
   test: tests/nfl/test_ep_wp_wpa.py
   expected: kill
@@ -16436,7 +16436,7 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'is_score = is_score | (pl.col("td_play") == True)'
+  snippet: 'is_score = is_score | pl.col("td_play").eq(True)'
   mutant: 'is_score = is_score'
   test: tests/nfl/test_ep_wp_wpa.py
   expected: kill

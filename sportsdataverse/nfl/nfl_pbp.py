@@ -536,19 +536,26 @@ def _appended_score_order(rows: list[dict]) -> dict[int, int]:
         return {}
     if any(play.get(c) is None or play[c] != nxt.get(c) for c in ("homeScore", "awayScore")):
         return {}
+    if not _score_clock_agrees(play, rows[i + 1 :]):
+        return {}
+    return {int(play["id"]): position}
+
+
+def _score_clock_agrees(play: dict, following: list[dict]) -> bool:
+    """Check that the remaining drive rows do not describe earlier snaps."""
     # The next drive can contain snaps from before the score. For example,
     # 4009516691181 is filed at 7:58 but describes a rush at 10:36.
     clock = re.fullmatch(r"(\d+):(\d+)", (play.get("clock") or {}).get("displayValue") or "")
     if clock is None:
-        return {}
+        return False
     stamp = tuple(map(int, clock.groups()))
-    for row in rows[i + 1 :]:
+    for row in following:
         if (row.get("period") or {}).get("number") != play["period"]["number"]:
             continue
         snap = re.match(r"\((\d+):(\d+)\)", row.get("text") or "")
         if snap and tuple(map(int, snap.groups())) > stamp:
-            return {}
-    return {int(play["id"]): position}
+            return False
+    return True
 
 
 def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
@@ -795,6 +802,34 @@ def _nfl_punt_los(text, punting_side, home_abbr, away_abbr):
     return los if 0 < los < 100 else None
 
 
+def _score_points(kinds, i, offensive, text) -> tuple[int, bool]:
+    """Points the row accounts for and whether its try is unlisted."""
+    kind = kinds[i] or ""
+    if kind == "Field Goal Good":
+        return 3, False
+    if kind == "Extra Point Good":
+        return 1, False
+    if (
+        kind in {"Two Point Pass", "Two Point Rush", "Two-Point Conversion Good"}
+        and offensive
+        and not re.search(r"(?i)fail|no good|unsuccessful", text)
+    ):
+        return 2, False
+    if "Safety" in kind and not offensive:
+        return 2, False
+    if "Touchdown" not in kind or kind not in (offense_score_vec if offensive else defense_score_vec):
+        return 0, False
+    # A made kick folded into the touchdown belongs on that row.
+    if re.search(r"(?i)attempt succeeds|two.point (?:run|pass) conversion (?:good|succeeds)", text):
+        return 8, False
+    if re.search(r"(?i)extra point is good|\b[a-z.-]+ kick\)", text):
+        return 7, False
+    if re.search(r"(?i)kick|attempt|two.point|conversion|pat |no good", text):
+        return 6, False
+    following = next((k for k in kinds[i + 1 :] if k not in clock_stoppage_vec), None)
+    return 6, bool(following and following not in _TRY_TYPES)
+
+
 def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, periods, clocks):
     """Defer premature points until the play that earned them.
 
@@ -827,37 +862,25 @@ def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, perio
             or (periods[i] == periods[i - 1] and clocks[i] > clocks[i - 1])
         ):
             return scores
-        if kind == "Field Goal Good":
-            remaining -= 3
-        elif kind == "Extra Point Good":
-            remaining -= 1
-        elif (
-            kind in {"Two Point Pass", "Two Point Rush", "Two-Point Conversion Good"}
-            and offensive
-            and not re.search(r"(?i)fail|no good|unsuccessful", texts[i] or "")
-        ):
-            remaining -= 2
-        elif "Safety" in kind and not offensive:
-            remaining -= 2
-        elif "Touchdown" in kind and (
-            (offensive and kind in offense_score_vec) or (not offensive and kind in defense_score_vec)
-        ):
-            remaining -= 6
-            # A made kick folded into the touchdown belongs on that row.
-            if re.search(r"(?i)attempt succeeds|two.point (?:run|pass) conversion (?:good|succeeds)", texts[i] or ""):
-                remaining -= 2
-            elif re.search(r"(?i)extra point is good|\b[a-z.-]+ kick\)", texts[i] or ""):
-                remaining -= 1
-            elif not re.search(r"(?i)kick|attempt|two.point|conversion|pat |no good", texts[i] or ""):
-                following = next((k for k in kinds[i + 1 :] if k not in clock_stoppage_vec), None)
-                if following and following not in _TRY_TYPES:
-                    unlisted_tries.add(i)
+        points, missing_try = _score_points(kinds, i, offensive, texts[i] or "")
+        remaining -= points
+        if missing_try:
+            unlisted_tries.add(i)
         if remaining < 0:
             return scores
+    return _apply_score_caps(scores, caps, remaining, unlisted_tries, kinds, scoring)
+
+
+def _apply_score_caps(scores, caps, remaining, unlisted_tries, kinds, scoring):
+    """Apply only a complete reconciliation with evidence of early points."""
     # Some earlier games omit a try entirely (2601010213886). Credit a
     # folded kick only if every score is typed and a point for each missing
     # try exactly reconciles the header. Otherwise keep the original repair.
-    if remaining and remaining == len(unlisted_tries) and all(k or not flag for k, flag in zip(kinds, scoring)):
+    if (
+        remaining
+        and remaining == len(unlisted_tries)
+        and all(k or not flag for k, flag in zip(kinds, scoring, strict=True))
+    ):
         later_kicks = 0
         for i in reversed(range(len(caps))):
             caps[i] -= later_kicks
@@ -865,9 +888,9 @@ def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, perio
         remaining = 0
     # Leave a lone point on the TD alone. ESPN can book its kick there even
     # when it also sends a separate row, and the try model handles both.
-    if remaining or not any(v is not None and v > cap + 1 for v, cap in zip(scores, caps)):
+    if remaining or not any(v is not None and v > cap + 1 for v, cap in zip(scores, caps, strict=True)):
         return scores
-    return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps)]
+    return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps, strict=True)]
 
 
 def _nfl_repair_scores(scores, scoring, texts, final=None):
