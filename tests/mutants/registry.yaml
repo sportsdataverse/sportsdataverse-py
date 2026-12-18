@@ -8334,8 +8334,8 @@
   group: nfl-end-of-half
   finding: nfl 2.26
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: '.and_(pl.col("start.pos_team.id") != half_next_team)'
-  mutant: '.and_(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))'
+  snippet: '.when(chain & (team != next_team))'
+  mutant: '.when(chain & (team != pl.col("end.pos_team.id")))'
   test: tests/nfl/test_nfl_whole_game_oracle.py -k "half_end_home_wp_is_continuous"
   expected: kill
   note: >-
@@ -8347,8 +8347,8 @@
   group: nfl-end-of-half
   finding: nfl 2.26
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'half_next_team, half_next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)'
-  mutant: 'half_next_team, half_next_wb = pl.col("lead_pos_team"), pl.col("lead_wp_before")'
+  snippet: 'next_team, next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)'
+  mutant: 'next_team, next_wb = pl.col("lead_pos_team"), pl.col("lead_wp_before")'
   test: tests/nfl/test_nfl_whole_game_oracle.py -k "half_end_home_wp_is_continuous"
   expected: kill
   note: >-
@@ -16264,6 +16264,33 @@
   expected: kill
   note: >-
     A note about the holder is no two-point try.
+- id: nfl-wpa-chain-ordinary
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.when(chain & (team == next_team))'
+  mutant: '.when(chain & (team == next_team) & pl.col("end_of_half"))'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "each_live_play"
+  expected: kill
+  note: Ordinary plays hand their board to the next live play too.
+- id: nfl-wpa-quarter-marker
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: ' | _wp_placeholder(df)'
+  mutant: ' | pl.lit(False)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "dead_ball_penalty_before_try"
+  expected: kill
+  note: ESPN quarter markers carry no WPA.
+- id: nfl-wpa-penalty-try
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '_wp_dead_penalty(_stop, [*_TRY_TYPES, *kickoff_vec])'
+  mutant: '_wp_dead_penalty(_stop, kickoff_vec)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "dead_ball_penalty_before_try"
+  expected: kill
+  note: A dead-ball penalty does not break the touchdown's weighted try board.
 - id: nfl-wpa-score
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores

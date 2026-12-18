@@ -874,12 +874,25 @@ def test_a_try_ends_on_the_board_the_kickoff_starts_from() -> None:
 
 
 @pytest.mark.parametrize("game_id", [251113015, 261126002, 271209010])
-def test_a_games_wpa_adds_up_to_its_last_win_probability_less_its_first(game_id: int) -> None:
+def test_each_live_play_ends_at_the_next_live_board(game_id: int) -> None:
     """A score's WPA read the scorer as still on the ball, and the kickoff took the excess back for no play."""
     plays = _process(game_id).filter(pl.col("home_wp_before").is_not_null())
-    home_wpa = (plays["home_wp_after"] - plays["home_wp_before"]).sum()
     assert plays["scoringPlay"].sum() >= 10 and plays["home_wp_after"][-1] in (0.0, 1.0)
-    assert home_wpa == pytest.approx(plays["home_wp_after"][-1] - plays["home_wp_before"][0], abs=1e-3)
+    live = plays.filter(~pl.col("type.text").is_in(["Timeout", "Official Timeout", "End Period", "Two-minute warning"]))
+    assert live["home_wp_after"][:-1].to_list() == pytest.approx(live["home_wp_before"][1:].to_list(), abs=1e-6)
+
+
+def test_dead_ball_penalty_before_try_and_quarter_marker_have_no_wpa() -> None:
+    plays = _process(240919004)
+    marker, penalty = plays.filter(pl.col("id").is_in([2409190040906, 2409190042102])).to_dicts()
+    assert marker["type.text"] == "Unknown" and marker["text"] == "Start of the 2nd quarter."
+    assert penalty["type.text"] == "Penalty"
+    assert marker["wpa"] == penalty["wpa"] == 0
+    td, attempt, kickoff = plays.filter(pl.col("id").is_in([2409190042101, 2409190042103, 2409190042201])).to_dicts()
+    assert td["home_wp_after"] == pytest.approx(attempt["home_wp_before"], abs=1e-6)
+    assert penalty["home_wp_before"] == pytest.approx(attempt["home_wp_before"], abs=1e-6)
+    assert attempt["home_wp_after"] == pytest.approx(kickoff["home_wp_before"], abs=1e-6)
+    assert 0 < attempt["wpa"] < 0.01
 
 
 def test_a_score_ends_where_the_next_play_starts() -> None:

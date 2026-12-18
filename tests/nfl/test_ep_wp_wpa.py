@@ -260,6 +260,8 @@ def test_no_cross_game_leak_on_lead() -> None:
         {
             "wp_before": 0.45,
             "wp_after": 0.45,  # overwritten by end-of-game branch
+            "start.pos_team.id": "A",  # the change above hands over to A
+            "end.pos_team.id": "A",
             "status_type_completed": True,
             "lead_play_type": "Pass Reception",  # not null → relies on max() guard
             "pos_score_diff_end": 7,
@@ -301,8 +303,8 @@ def test_no_cross_game_leak_on_lead() -> None:
     )
 
     # --- No-leak: game-2 row 0's wpa is self-consistent (lead from game-2 only) ---
-    # Game-2 play 0 (index 3): normal play, wp_before=0.60, wp_after stays at 0.60 → wpa=0.0
-    assert out["wpa"].to_list()[3] == pytest.approx(0.0)
+    # Game-2 play 0 (index 3): normal play, wp_before=0.60, wp_after takes the next 0.61 → wpa=0.01
+    assert out["wpa"].to_list()[3] == pytest.approx(0.01)
 
 
 def test_change_of_possession_scoring_branches() -> None:
@@ -434,8 +436,6 @@ def test_a_score_is_known_by_its_flag_alone(flag) -> None:
 @pytest.mark.parametrize(
     "rows",
     [
-        # 3310200233616: an "Unknown" row ("Extra point ... is no good") follows, and its win probability means nothing
-        [_TD, {"type.text": "Unknown", "wp_before": 0.1}, _KICKOFF],
         # 4007916623683: ESPN left out the field goal between a spike and the kickoff
         [{"type.text": "Pass Incompletion", "wp_after": 0.8}, _KICKOFF],
     ],

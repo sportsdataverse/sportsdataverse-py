@@ -93,6 +93,7 @@ from sportsdataverse.nfl.ep_wp import (
     WP_SPREAD_FEATURES,
     _DEFAULT_ROOF,
     _EP_POINT_VALUES,
+    _TRY_TYPES,
     _XYAC_OUT_COLS,
     _espn_cp_features,
     _espn_ep_features,
@@ -100,6 +101,8 @@ from sportsdataverse.nfl.ep_wp import (
     _load_model as _ep_wp_load_model,
     _models_strict,
     _next_play,
+    _wp_dead_penalty,
+    _wp_placeholder,
     calculate_epa,
     calculate_wpa,
     calculate_xpass,
@@ -7597,12 +7600,14 @@ class NFLPlayProcess(object):
         # the scorer's whether the row kept it or ESPN flipped it (_end_team_score_diff).
         _t = pl.col("type.text")
         play_df = play_df.with_columns(_run_again_ep=_nfl_run_again_ep())
-        _stop = _t.is_in(clock_stoppage_vec) | pl.col("_run_again_ep").is_not_null()  # read past a wiped-out try too
+        _stop = _t.is_in(clock_stoppage_vec).fill_null(False) | _wp_placeholder(play_df)
+        _stop = _stop | pl.col("_run_again_ep").is_not_null()  # read past a wiped-out try too
+        _boards = play_df.with_columns(_wp_skip=_stop | _wp_dead_penalty(_stop, [*_TRY_TYPES, *kickoff_vec]))
 
         def _nxt(col: pl.Expr) -> pl.Expr:
-            return pl.when(_stop).then(None).otherwise(col).backward_fill().shift(-1)
+            return pl.when(pl.col("_wp_skip")).then(None).otherwise(col).backward_fill().shift(-1)
 
-        _bt = play_df.with_row_index("_i").with_columns(
+        _bt = _boards.with_row_index("_i").with_columns(
             _n1=_nxt(pl.col("_i")),
             _n1_type=_nxt(_t),
             _n1_team=_nxt(pl.col("start.pos_team.id")),
