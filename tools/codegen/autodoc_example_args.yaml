@@ -425,6 +425,7 @@ mbb:
   espn_mbb_schedule: {}
   espn_mbb_teams: {}
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
+  odds_espn_team_crosswalk: {names: ['Miami (OH) RedHawks', 'SE Missouri St Redhawks']}  # 2 rows x 4 cols
   ncaa_mbb_team_ids: {}  # 6006 rows x 4 cols
   fox_mbb_boxscore: {game_id: 262052}  # 314 rows x 7 cols
   fox_mbb_odds: {game_id: 262052}  # 2 rows x 5 cols
@@ -524,6 +525,8 @@ mbb:
   mbb_draft_projection: {seasons: 2025}  # 3658 rows x 7 cols
   mbb_recruiting_projection: {seasons: 2026}  # 416 rows x 9 cols
   mbb_transfer_projection: {seasons: 2026}  # 1005 rows x 8 cols
+  mbb_transfer_impact: {target_season: 2026}  # 365 rows x 9 cols
+  mbb_transfer_moves: {seasons: 2026}  # 3086 rows x 10 cols
   mbb_shot_data: {seasons: 2025}  # 192400 rows x 14 cols
   espn_shots_to_canonical: {espn: {$call: mbb.load_mbb_shots, args: {seasons: [2025]}}, league: mens, season: 2025}  # 192400 rows x 14 cols
   mbb_shot_quality: {shots: {$call: mbb.mbb_shot_data, args: {seasons: 2025}}}  # 192400 rows x 16 cols
@@ -555,6 +558,7 @@ wbb:
   # ncaa_espn_team_crosswalk is shared with mbb and defaults to league="mbb": without this the
   # wbb schema was captured from the MEN'S table (6006 rows vs the women's 5972).
   ncaa_espn_team_crosswalk: {league: wbb}
+  odds_espn_team_crosswalk: {names: ['Miami (OH) RedHawks', 'SE Missouri St Redhawks'], league: wbb}  # 2 rows x 4 cols
   ncaa_espn_schools: {league: wbb}
   ncaa_espn_school_seasons: {league: wbb}
   ncaa_espn_player_crosswalk: {season: 2024, league: wbb}  # 5055 rows x 12 cols
@@ -592,6 +596,8 @@ wbb:
   wbb_player_game_expected_box: {seasons: 2026}
   wbb_player_season_box_rates: {seasons: 2026}
   wbb_player_war: {seasons: 2025}
+  wbb_transfer_impact: {target_season: 2026}  # 363 rows x 9 cols
+  wbb_transfer_moves: {seasons: 2026}  # 2234 rows x 10 cols
   wbb_game_flow: {seasons: 2026}
   wbb_epv_plays: {seasons: 2026}
   wbb_epv_player_games: {seasons: 2026}
@@ -667,6 +673,7 @@ mlb:
   mlb_baserunning_value: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, sprint_speed: {$call: mlb.mlb_statcast_leaderboard_sprint_speed, args: {year: 2024}}}
   mlb_catcher_blocking: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 35 rows x 4 cols
   sb_attempts_from_pitches: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 2 rows x 5 cols
+  sb_attempts_from_statsapi: {feeds: [[746856, {$call: mlb.mlb_pbp_live, args: {game_pk: 746856}}]], pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 4 rows x 10 cols
   mlb_catcher_throwing: {sb_attempts: {$call: mlb.sb_attempts_from_pitches, args: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}}}  # 2 rows x 4 cols
   called_strike_prob_grid: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 1253 rows x 5 cols
   mlb_catcher_framing: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 35 rows x 4 cols

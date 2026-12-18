@@ -23,6 +23,12 @@ so ``blocking_runs``/``throwing_runs`` use the documented
 rather than :func:`sportsdataverse.mlb.mlb_run_values.event_run_value` on
 these bundled rows.
 
+**Throwing, against Savant:** on the ``catcher_throw`` attempts of
+:func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi` the season
+values correlate with Savant's at 0.86 to 0.93 in every season 2016-2026, and year
+to year at 0.29, against 0.38 for Savant's own
+(``tools/models/mlb_fielding/score_catcher_throwing.py``).
+
 See Also:
     * `baseballr`_ -- R sibling package for MLB sabermetrics.
     * Baseball Savant catcher blocking / catcher throwing leaderboards --
@@ -195,8 +201,11 @@ def mlb_catcher_throwing(
     the bundled primary batter outcome it is narrated alongside).
 
     Args:
-        sb_attempts: One row per stolen-base attempt (see
-            :func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches`),
+        sb_attempts: One row per stolen-base attempt: for a season, the
+            ``catcher_throw`` rows of
+            :func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi`
+            (:func:`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches`
+            sees only about 1 attempt in 10),
             with ``catcher_id`` (Utf8), ``outcome`` (``"success"`` \\|
             ``"caught"``) and (for the difficulty baseline) ``base``. MiLB
             feeds run through the same function -- there is no Savant throwing

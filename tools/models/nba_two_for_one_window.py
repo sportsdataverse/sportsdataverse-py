@@ -99,12 +99,14 @@ def go_curve(w: pl.DataFrame, mid: pl.DataFrame, floor: float) -> pl.DataFrame:
     )
 
 
-def pick_floor(extra: pl.DataFrame) -> float:
+def pick_floor(
+    extra: pl.DataFrame, floors: tuple[float, ...] = FLOORS, step_range: tuple[float, float] = STEP_RANGE
+) -> float:
     """The candidate floor whose step function (one level below, one at and above) fits best."""
-    pooled = extra.filter(pl.col("season").is_null() & pl.col("bin").is_between(*STEP_RANGE, closed="left"))
+    pooled = extra.filter(pl.col("season").is_null() & pl.col("bin").is_between(*step_range, closed="left"))
     b, y, n = (pooled[c].to_numpy() for c in ("bin", "rate", "n"))
     sse = {}
-    for f in FLOORS:
+    for f in floors:
         lo = b < f
         fit = np.where(lo, np.average(y[lo], weights=n[lo]), np.average(y[~lo], weights=n[~lo]))
         sse[f] = float(np.sum(n * (y - fit) ** 2))
