@@ -16947,3 +16947,33 @@
   test: tests/football/test_third_down_curves.py -k nfl_kneel
   expected: kill
   note: Wentz kneeling on third down is the Colts' fifteenth attempt in 401326467.
+- id: nfl-wpa-restore-pat
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'and "PAT blocked" in (prev.get("text") or "")'
+  mutant: 'and False'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    The fourth-quarter defensive return must precede the kickoff.
+- id: nfl-wpa-defensive-pat
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.str.ends_with("Defensive PAT Conversion")'
+  mutant: '.str.ends_with("Defensive XP Conversion")'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    ESPN omits the defensive try type on blocked kicks.
+- id: nfl-wpa-pass-try
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pass .* ATTEMPT SUCCEEDS'
+  mutant: 'pass .* ATTEMPT FAILS'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    Two untyped successful passes are tries, not scrimmage snaps.

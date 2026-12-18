@@ -5,6 +5,10 @@ drives, boxscore, gameInfo, pickcenter), processed offline through
 ``espn_nfl_pbp(summary=...)``:
 
 * ``summary_221013007_trimmed.json.gz`` -- MIA @ DEN, 2002 week 6 ("First Last (TM)" text)
+* ``summary_250918004_trimmed.json.gz`` and ``summary_250918026_trimmed.json.gz`` --
+  NFL feed-filled MIN @ CIN and ATL @ SEA, 2005 week 2 (170 and 156 plays)
+* ``summary_401671878_trimmed.json.gz`` and ``summary_401772921_trimmed.json.gz`` --
+  LAC @ HOU, 2024 wild card and GB @ DAL, 2025 week 4 (defensive PAT returns)
 * ``summary_250918027_trimmed.json.gz`` and ``summary_251009025_trimmed.json.gz`` --
   NFL feed-filled BUF @ TB and IND @ SF (142 and 144 plays, as below)
 * ``summary_260101021_trimmed.json.gz`` and ``summary_300103013_trimmed.json.gz`` --
@@ -730,6 +734,47 @@ def test_clock_stoppage_after_a_score_does_not_inherit_the_realized_ep():
 
 
 # --- a defensive two-point conversion is scored as a try -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "home", "away"),
+    [(401671878, 4016718784272, 25, 12), (401772921, 4017729215125, 2, 13)],
+)
+def test_untyped_defensive_pat_returns_belong_to_their_own_touchdown(game, play, home, away) -> None:
+    """nflverse 2024_19_LAC_HOU 3568 and 2025_04_GB_DAL 1166 score the blocked PAT as -2.96 EPA."""
+    rows = _process(game)
+    i = rows["id"].to_list().index(play)
+    td, pat = rows.slice(i - 1, 2).iter_rows(named=True)
+    assert td["type.text"] == "Passing Touchdown"
+    assert pat["orig_play_type"] is None
+    assert pat["type.text"] == "Defensive 2pt Conversion"
+    assert (pat["homeScore"], pat["awayScore"]) == (home, away)
+    assert pat["EP_start"] == 0.92 and pat["EP_end"] == -2
+    assert pat["EPA"] == pytest.approx(-2.92)
+    assert td["home_wp_after"] == pytest.approx(pat["home_wp_before"])
+    kick = rows.slice(i + 1).filter(pl.col("type.text") == "Kickoff").row(0, named=True)
+    assert pat["home_wp_after"] == pytest.approx(kick["home_wp_before"])
+    assert pat["wpa"] < 0
+
+
+@pytest.mark.parametrize(("game", "play"), [(250918004, 2509180043999), (250918026, 2509180263362)])
+def test_untyped_completed_two_point_passes_use_try_ep_and_wp(game, play) -> None:
+    """nflverse 2005_02_MIN_CIN 3999 and 2005_02_ATL_SEA 3362 record successful tries."""
+    rows = _process(game)
+    i = rows["id"].to_list().index(play)
+    td, pat, kick = rows.slice(i - 1, 3).iter_rows(named=True)
+    assert pat["orig_play_type"] is None
+    assert pat["type.text"] == "Two-Point Conversion Good"
+    assert pat["EP_start"] == 0.92 and pat["EP_end"] == 2
+    assert pat["EPA"] == pytest.approx(1.08)
+    assert td["home_wp_after"] == pytest.approx(pat["home_wp_before"])
+    assert pat["home_wp_after"] == pytest.approx(kick["home_wp_before"])
+    # MIN trails 37-8 late. The two WP estimates coincide (nflverse
+    # also scores this at under 0.001). ATL's try cuts the lead to three.
+    if game == 250918004:
+        assert pat["wpa"] == 0 and pat["wp_before"] < 0.001
+    else:
+        assert 0.04 < pat["wpa"] < 0.05
 
 
 def test_defensive_two_point_conversion_is_scored_as_a_try() -> None:

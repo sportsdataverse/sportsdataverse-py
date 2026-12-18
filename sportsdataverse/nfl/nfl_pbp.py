@@ -507,7 +507,7 @@ def _nfl_parse_recovery_abbrevs(text):
 
 
 def _appended_score_order(rows: list[dict]) -> dict[int, int]:
-    """Restore a first-half score with a postgame id to its drive (4007915414531).
+    """Restore a first-half score or defensive PAT with a postgame id to its drive.
 
     Require ESPN's drive and sequence orders to agree and the next play to
     carry the same score. The id itself must be unused between its neighbors.
@@ -516,13 +516,18 @@ def _appended_score_order(rows: list[dict]) -> dict[int, int]:
         return {}
     i = max(range(len(rows)), key=lambda j: int(rows[j]["id"]))
     play = rows[i]
-    if (
-        not 0 < i < len(rows) - 1
-        or not play.get("scoringPlay")
-        or (play.get("period") or {}).get("number") not in (1, 2)
-    ):
+    if not 0 < i < len(rows) - 1 or not play.get("scoringPlay"):
         return {}
     prev, nxt = rows[i - 1], rows[i + 1]
+    # ESPN also filed a fourth-quarter defensive PAT after the game
+    # (4016718784272). Require the blocked kick on the same clock.
+    if (play.get("period") or {}).get("number") not in (1, 2) and not (
+        (play.get("text") or "").rstrip().endswith("Defensive PAT Conversion")
+        and "PAT blocked" in (prev.get("text") or "")
+        and prev.get("clock") == play.get("clock")
+        and prev.get("period") == play.get("period")
+    ):
+        return {}
     seq = [str(row.get("sequenceNumber")) for row in (prev, play, nxt)]
     if not all(v.isdecimal() for v in seq) or not int(seq[0]) < int(seq[1]) < int(seq[2]):
         return {}
@@ -551,7 +556,7 @@ def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
 
     Returns the drives, less those made only of copies, and ``{play id: the id to sort it by}`` for the plays whose own
     id isn't in game order. A kept play filed under another quarter than the league's gets the league's. Other games
-    can have a first-half score with a postgame id, but keep every play. The lists are in
+    can have a score with a postgame id, but keep every play. The lists are in
     ``nfl/data/refiled_plays.json``, built by ``tools/build_nfl_refiled_plays.py``.
 
     Raises:
@@ -2883,7 +2888,21 @@ class NFLPlayProcess(object):
         pbp_txt["plays"] = (
             pbp_txt["plays"]
             .with_columns(
-                pl.when(pl.col("type.text").is_null())
+                # ESPN omitted the type on four standalone conversion rows.
+                # Only fill a missing type on an explicit successful score.
+                pl.when(
+                    pl.col("type.text").is_null()
+                    & pl.col("scoringPlay")
+                    & pl.col("text").str.strip_chars_end().str.ends_with("Defensive PAT Conversion")
+                )
+                .then(pl.lit("Defensive 2pt Conversion"))
+                .when(
+                    pl.col("type.text").is_null()
+                    & pl.col("scoringPlay")
+                    & pl.col("text").str.contains(r"TWO-POINT CONVERSION ATTEMPT\. .* pass .* ATTEMPT SUCCEEDS\.$")
+                )
+                .then(pl.lit("Two-Point Conversion Good"))
+                .when(pl.col("type.text").is_null())
                 .then(pl.lit("Unknown"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
