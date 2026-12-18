@@ -16,7 +16,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 410 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 413 | — |
 
 ## ESPN {#espn}
 
@@ -262,11 +262,13 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_tournament_run_players`](reference/additional/analytics-6#mbb_tournament_run_players)
 - [`mbb_tournament_run_teams`](reference/additional/analytics-6#mbb_tournament_run_teams)
 - [`mbb_tournament_runs`](reference/additional/analytics-6#mbb_tournament_runs)
+- [`mbb_transfer_impact`](reference/additional/analytics-6#mbb_transfer_impact)
+- [`mbb_transfer_moves`](reference/additional/analytics-6#mbb_transfer_moves)
 - [`ncaa_box_events`](reference/additional/analytics-6#ncaa_box_events)
 - [`ncaa_coach_stints`](reference/additional/analytics-6#ncaa_coach_stints)
 - [`ncaa_impact_rows`](reference/additional/analytics-6#ncaa_impact_rows)
 - [`ncaa_lineup_count_rows`](reference/additional/analytics-6#ncaa_lineup_count_rows)
-- [`ncaa_mbb_lineups`](reference/additional/analytics-6#ncaa_mbb_lineups)
+- [`ncaa_mbb_lineups`](reference/additional/analytics-7#ncaa_mbb_lineups)
 - [`ncaa_mbb_on_off`](reference/additional/analytics-7#ncaa_mbb_on_off)
 - [`ncaa_mbb_player_combos`](reference/additional/analytics-7#ncaa_mbb_player_combos)
 - [`ncaa_mbb_player_lineups`](reference/additional/analytics-7#ncaa_mbb_player_lineups)
@@ -282,9 +284,9 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`project_bracket`](reference/additional/analytics-7#project_bracket)
 - [`regress_shot_quality`](reference/additional/analytics-7#regress_shot_quality)
 - [`strength_of_schedule`](reference/additional/analytics-7#strength_of_schedule)
-- [`test_positional_aware_filter`](reference/additional/analytics-7#test_positional_aware_filter)
-- [`using_roster_pos`](reference/additional/analytics-7#using_roster_pos)
-- [`weighted_avg`](reference/additional/analytics-7#weighted_avg)
+- [`test_positional_aware_filter`](reference/additional/analytics-8#test_positional_aware_filter)
+- [`using_roster_pos`](reference/additional/analytics-8#using_roster_pos)
+- [`weighted_avg`](reference/additional/analytics-8#weighted_avg)
 
 ### Dates and seasons {#dates-and-seasons}
 
@@ -313,6 +315,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`ncaa_espn_schools`](reference/additional/ids-and-crosswalks#ncaa_espn_schools)
 - [`ncaa_espn_team_crosswalk`](reference/additional/ids-and-crosswalks#ncaa_espn_team_crosswalk)
 - [`ncaa_mbb_team_ids`](reference/additional/ids-and-crosswalks#ncaa_mbb_team_ids)
+- [`odds_espn_team_crosswalk`](reference/additional/ids-and-crosswalks#odds_espn_team_crosswalk)
 - [`refresh_ncaa_team_ids`](reference/additional/ids-and-crosswalks#refresh_ncaa_team_ids)
 - [`resolve_ncaa_team_id`](reference/additional/ids-and-crosswalks#resolve_ncaa_team_id)
 - [`tidy_player`](reference/additional/ids-and-crosswalks#tidy_player)

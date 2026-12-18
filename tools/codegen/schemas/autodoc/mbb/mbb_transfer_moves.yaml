@@ -1,0 +1,33 @@
+schema: mbb_transfer_moves
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: direction
+  type: character
+  description: ''
+- name: prior_team_id
+  type: character
+  description: ''
+- name: prior_season
+  type: integer
+  description: ''
+- name: prior_min
+  type: double
+  description: ''
+- name: prior_box_bpm
+  type: double
+  description: ''
+- name: talent_points
+  type: double
+  description: ''
