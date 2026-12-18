@@ -16282,6 +16282,24 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "earlier_snaps"
   expected: kill
   note: Earlier downs on a later drive prevent restoring a touchdown by sequence alone.
+- id: nfl-wpa-unlisted-kick
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'unlisted_tries.add(i)'
+  mutant: 'pass'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "later_touchdown_waits"
+  expected: kill
+  note: A missing last kick can reconcile to the header.
+- id: nfl-wpa-opposing-clock
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'if not offensive and kind in {"Field Goal Good", "Extra Point Good"}:'
+  mutant: 'if False:'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "later_touchdown_waits"
+  expected: kill
+  note: A misclocked opposing kick does not reserve the team's points.
 - id: nfl-wpa-nullified-return
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores

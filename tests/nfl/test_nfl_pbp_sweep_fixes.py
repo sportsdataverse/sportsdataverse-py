@@ -7,6 +7,8 @@ drives, boxscore, gameInfo, pickcenter), processed offline through
 * ``summary_221013007_trimmed.json.gz`` -- MIA @ DEN, 2002 week 6 ("First Last (TM)" text)
 * ``summary_250918027_trimmed.json.gz`` and ``summary_251009025_trimmed.json.gz`` --
   NFL feed-filled BUF @ TB and IND @ SF (142 and 144 plays, as below)
+* ``summary_260101021_trimmed.json.gz`` and ``summary_300103013_trimmed.json.gz`` --
+  NFL feed-filled WAS @ PHI, 2005 week 17 and BAL @ OAK, 2009 week 17
 * ``summary_271209009_trimmed.json.gz`` -- NFL feed-filled OAK @ GB, 2007 week 14
 * ``summary_251031023_trimmed.json.gz`` -- BAL @ PIT, 2005 week 8, text filled by nfl-data's
   ``apply_feed_text`` from the NFL feed (2005_08_BAL_PIT, 164 plays)
@@ -635,6 +637,22 @@ def test_a_field_goal_waits_for_its_own_play() -> None:
     assert (reed["homeScore"], reed["awayScore"]) == (20, 19)
     assert reed["wpa"] > 0
     assert reed["home_wp_after"] == pytest.approx(_row(plays, 2510310233823)["home_wp_before"])
+
+
+@pytest.mark.parametrize(
+    ("game_id", "field_goal", "td", "kick", "before"),
+    [
+        (260101021, 2601010210368, 2601010210589, 2601010210606, 0),
+        (300103013, 3001030132756, 3001030133097, 3001030133115, 14),
+    ],
+)
+def test_a_later_touchdown_waits_for_its_drive(game_id, field_goal, td, kick, before) -> None:
+    """A missing final PAT in WAS-PHI or a misclocked opposing field goal in BAL-OAK."""
+    plays = _process(game_id)
+    assert _row(plays, field_goal)["awayScore"] == before
+    assert _row(plays, td)["start.awayScore"] == before
+    assert _row(plays, td)["awayScore"] == before + 6
+    assert _row(plays, kick)["awayScore"] == before + 7
 
 
 def test_a_nullified_return_cannot_claim_points_from_a_muffed_punt() -> None:

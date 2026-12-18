@@ -801,11 +801,18 @@ def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, perio
     """
     if final is None or not scores or scores[-1] != final:
         return scores
+    unlisted_tries = set()
     remaining = final
     caps = [final] * len(kinds)
     for i in reversed(range(len(kinds))):
         caps[i] = remaining
         if not scoring[i] or teams[i] is None:
+            continue
+        kind = kinds[i] or ""
+        offensive = teams[i] == team
+        # The opponent's successful kick reserves none of this team's
+        # points, even when its clock is out of order (3001030131051).
+        if not offensive and kind in {"Field Goal Good", "Extra Point Good"}:
             continue
         # Some summaries append an earlier score at the end of the game
         # (4016717304283). Moving points to that row would break the drive.
@@ -815,11 +822,9 @@ def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, perio
             or (periods[i] == periods[i - 1] and clocks[i] > clocks[i - 1])
         ):
             return scores
-        kind = kinds[i] or ""
-        offensive = teams[i] == team
-        if kind == "Field Goal Good" and offensive:
+        if kind == "Field Goal Good":
             remaining -= 3
-        elif kind == "Extra Point Good" and offensive:
+        elif kind == "Extra Point Good":
             remaining -= 1
         elif (
             kind in {"Two Point Pass", "Two Point Rush", "Two-Point Conversion Good"}
@@ -838,8 +843,21 @@ def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, perio
                 remaining -= 2
             elif re.search(r"(?i)extra point is good|\b[a-z.-]+ kick\)", texts[i] or ""):
                 remaining -= 1
+            elif not re.search(r"(?i)kick|attempt|two.point|conversion|pat |no good", texts[i] or ""):
+                following = next((k for k in kinds[i + 1 :] if k not in clock_stoppage_vec), None)
+                if following and following not in _TRY_TYPES:
+                    unlisted_tries.add(i)
         if remaining < 0:
             return scores
+    # Some earlier games omit a try entirely (2601010213886). Credit a
+    # folded kick only if every score is typed and a point for each missing
+    # try exactly reconciles the header. Otherwise keep the original repair.
+    if remaining and remaining == len(unlisted_tries) and all(k or not flag for k, flag in zip(kinds, scoring)):
+        later_kicks = 0
+        for i in reversed(range(len(caps))):
+            caps[i] -= later_kicks
+            later_kicks += i in unlisted_tries
+        remaining = 0
     # Leave a lone point on the TD alone. ESPN can book its kick there even
     # when it also sends a separate row, and the try model handles both.
     if remaining or not any(v is not None and v > cap + 1 for v, cap in zip(scores, caps)):
