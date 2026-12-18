@@ -747,6 +747,63 @@ def _nfl_punt_los(text, punting_side, home_abbr, away_abbr):
     return los if 0 < los < 100 else None
 
 
+def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, periods, clocks):
+    """Defer premature points until the play that earned them.
+
+    ESPN sometimes posts both teams' finals on an earlier play (2510310233517,
+    a Ravens field goal that also put Pittsburgh's next field goal on the
+    board). Work back from the header, reserving only points we can identify
+    on a later scoring play. Leave the existing repair alone unless the
+    scoring plays account for the entire final and run in order.
+    """
+    if final is None or not scores or scores[-1] != final:
+        return scores
+    remaining = final
+    caps = [final] * len(kinds)
+    for i in reversed(range(len(kinds))):
+        caps[i] = remaining
+        if not scoring[i] or teams[i] is None:
+            continue
+        # Some summaries append an earlier score at the end of the game
+        # (4016717304283). Moving points to that row would break the drive.
+        if i and (
+            None in (periods[i], periods[i - 1], clocks[i], clocks[i - 1])
+            or periods[i] < periods[i - 1]
+            or (periods[i] == periods[i - 1] and clocks[i] > clocks[i - 1])
+        ):
+            return scores
+        kind = kinds[i] or ""
+        offensive = teams[i] == team
+        if kind == "Field Goal Good" and offensive:
+            remaining -= 3
+        elif kind == "Extra Point Good" and offensive:
+            remaining -= 1
+        elif (
+            kind in {"Two Point Pass", "Two Point Rush", "Two-Point Conversion Good"}
+            and offensive
+            and not re.search(r"(?i)fail|no good|unsuccessful", texts[i] or "")
+        ):
+            remaining -= 2
+        elif "Safety" in kind and not offensive:
+            remaining -= 2
+        elif "Touchdown" in kind and (
+            (offensive and kind in offense_score_vec) or (not offensive and kind in defense_score_vec)
+        ):
+            remaining -= 6
+            # A made kick folded into the touchdown belongs on that row.
+            if re.search(r"(?i)attempt succeeds|two.point (?:run|pass) conversion (?:good|succeeds)", texts[i] or ""):
+                remaining -= 2
+            elif re.search(r"(?i)extra point is good|\b[a-z.-]+ kick\)", texts[i] or ""):
+                remaining -= 1
+        if remaining < 0:
+            return scores
+    # Leave a lone point on the TD alone. ESPN can book its kick there even
+    # when it also sends a separate row, and the try model handles both.
+    if remaining or not any(v is not None and v > cap + 1 for v, cap in zip(scores, caps)):
+        return scores
+    return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps)]
+
+
 def _nfl_repair_scores(scores, scoring, texts, final=None):
     """Carry a team's running score forward through ESPN's feed errors.
 
@@ -3404,31 +3461,27 @@ class NFLPlayProcess(object):
         """
         # an untyped safety's 2 points are a score, not a feed error (task 2.28)
         scored = (play_df["scoringPlay"].fill_null(False) | play_df["_untyped_safety"]).to_list()
+        texts = play_df["text"].to_list()
+        kinds = play_df["type.text"].to_list()
+        teams = play_df["start.pos_team.id"].to_list()
+        periods = play_df["period.number"].to_list()
+        clocks = play_df["start.TimeSecsRem"].to_list()
+
+        def _repaired(side):
+            column = play_df[f"{side}Score"]
+            final = getattr(self, f"{side}FinalScore", None)
+            team = play_df[f"{side}TeamId"][0] if play_df.height else None
+            scores = _nfl_repair_scores(column.to_list(), scored, texts, final)
+            scores = _defer_early_points(scores, kinds, teams, scored, texts, team, final, periods, clocks)
+            return pl.Series(scores, dtype=column.dtype)
+
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
                 def_pos_team=pl.col("start.def_pos_team.id"),
-            )
-            # Installed before the lags so the score-difference columns read the repaired score.
-            .with_columns(
-                homeScore=pl.Series(
-                    _nfl_repair_scores(
-                        play_df["homeScore"].to_list(),
-                        scored,
-                        play_df["text"].to_list(),
-                        getattr(self, "homeFinalScore", None),
-                    ),
-                    dtype=play_df.schema["homeScore"],
-                ),
-                awayScore=pl.Series(
-                    _nfl_repair_scores(
-                        play_df["awayScore"].to_list(),
-                        scored,
-                        play_df["text"].to_list(),
-                        getattr(self, "awayFinalScore", None),
-                    ),
-                    dtype=play_df.schema["awayScore"],
-                ),
+                # Install before the lags so every model sees the repaired margin.
+                homeScore=_repaired("home"),
+                awayScore=_repaired("away"),
             )
             .with_columns(
                 is_home=pl.col("pos_team") == pl.col("homeTeamId"),

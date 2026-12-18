@@ -16264,6 +16264,24 @@
   expected: kill
   note: >-
     A note about the holder is no two-point try.
+- id: nfl-wpa-defer-early
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps)]'
+  mutant: 'return scores'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "field_goal_waits"
+  expected: kill
+  note: Baltimore's field goal cannot also book Pittsburgh's next one.
+- id: nfl-wpa-misfiled-score
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'or periods[i] < periods[i - 1]'
+  mutant: 'or False'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "misfiled_touchdown"
+  expected: kill
+  note: A first-quarter touchdown appended after the fourth quarter has already been counted.
 - id: nfl-wpa-chain-ordinary
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores

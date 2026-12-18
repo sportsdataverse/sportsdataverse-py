@@ -5,6 +5,9 @@ drives, boxscore, gameInfo, pickcenter), processed offline through
 ``espn_nfl_pbp(summary=...)``:
 
 * ``summary_221013007_trimmed.json.gz`` -- MIA @ DEN, 2002 week 6 ("First Last (TM)" text)
+* ``summary_251031023_trimmed.json.gz`` -- BAL @ PIT, 2005 week 8, text filled by nfl-data's
+  ``apply_feed_text`` from the NFL feed (2005_08_BAL_PIT, 164 plays)
+* ``summary_400791541_trimmed.json.gz`` -- IND @ BUF, 2015 week 1 (first-quarter TD filed last)
 * ``summary_251113015_trimmed.json.gz`` -- NE @ MIA, 2005 week 10 (score drops, "Sack" stubs)
 * ``summary_290927014_trimmed.json.gz`` -- GB @ STL, 2009 week 3 (blocked FG, "Josh.Brown")
 * ``summary_291018018_trimmed.json.gz`` -- NYG @ NO, 2009 week 6 (``&apos;`` in the text)
@@ -602,6 +605,25 @@ def test_a_rise_to_the_header_final_that_the_game_keeps_is_kept(sf_sea_2017):
     for col in ("homeScore", "awayScore"):
         assert (f[col].diff().fill_null(0) >= 0).all(), col
     assert float(f["home_wp_after"].drop_nulls()[-1]) > 0.9  # SEA won
+
+
+def test_a_field_goal_waits_for_its_own_play() -> None:
+    """2005_08_BAL_PIT, nflverse 3517 and 3804. Both teams hit their finals on Stover's kick in ESPN."""
+    plays = _process(251031023)
+    stover = _row(plays, 2510310233517)
+    reed = _row(plays, 2510310233804)
+    assert (stover["homeScore"], stover["awayScore"]) == (17, 19)
+    assert (reed["start.homeScore"], reed["start.awayScore"]) == (17, 19)
+    assert (reed["homeScore"], reed["awayScore"]) == (20, 19)
+    assert reed["wpa"] > 0
+    assert reed["home_wp_after"] == pytest.approx(_row(plays, 2510310233823)["home_wp_before"])
+
+
+def test_a_misfiled_touchdown_does_not_take_points_from_an_earlier_drive() -> None:
+    """2015_01_IND_BUF, nflverse 1603. ESPN filed the first touchdown after the final kneel."""
+    plays = _process(400791541)
+    assert _row(plays, 4007915414531)["period.number"] == 1
+    assert _row(plays, 4007915411603)["homeScore"] == 10
 
 
 # --- O3: a defensive return TD is not the offense's touchdown -------------------------------------
