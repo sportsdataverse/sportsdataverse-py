@@ -16273,15 +16273,33 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "field_goal_waits"
   expected: kill
   note: Baltimore's field goal cannot also book Pittsburgh's next one.
+- id: nfl-wpa-misfiled-snap
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'if snap and tuple(map(int, snap.groups())) > stamp:'
+  mutant: 'if False:'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "earlier_snaps"
+  expected: kill
+  note: Earlier downs on a later drive prevent restoring a touchdown by sequence alone.
+- id: nfl-wpa-early-safety
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(pl.col("_untyped_safety")).then(pl.lit("Safety")).otherwise(pl.col("type.text"))'
+  mutant: 'pl.col("type.text")'
+  test: tests/nfl/test_nfl_era_play_order.py -k "unscored_safety_scores_two"
+  expected: kill
+  note: Do not defer a safety to a later failed try.
 - id: nfl-wpa-misfiled-score
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'or periods[i] < periods[i - 1]'
-  mutant: 'or False'
+  snippet: 'return drives, _appended_score_order(rows)'
+  mutant: 'return drives, {}'
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "misfiled_touchdown"
   expected: kill
-  note: A first-quarter touchdown appended after the fourth quarter has already been counted.
+  note: A first-quarter touchdown with a postgame id belongs before the next kickoff.
 - id: nfl-wpa-sack-safety
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores

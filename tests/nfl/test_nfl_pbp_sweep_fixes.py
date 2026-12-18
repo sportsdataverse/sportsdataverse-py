@@ -636,11 +636,25 @@ def test_a_field_goal_waits_for_its_own_play() -> None:
     assert reed["home_wp_after"] == pytest.approx(_row(plays, 2510310233823)["home_wp_before"])
 
 
+def test_a_misfiled_touchdown_with_earlier_snaps_on_the_next_drive_stays_put() -> None:
+    """2017_02_NYJ_OAK. nfl-raw drives.previous[].plays in order, just the eight fields read here."""
+    from sportsdataverse.nfl.nfl_pbp import _appended_score_order
+
+    with gzip.open(FIX / "era_play_order/score_order_400951669.json.gz", "rt", encoding="utf-8") as fh:
+        plays = json.load(fh)
+    # nflverse still has 14-0 at 10:36 and 10:01. Both rushes sit on
+    # Oakland's drive after the 9:08 touchdown in ESPN's sequence order.
+    assert _appended_score_order(plays) == {}
+
+
 def test_a_misfiled_touchdown_does_not_take_points_from_an_earlier_drive() -> None:
     """2015_01_IND_BUF, nflverse 1603. ESPN filed the first touchdown after the final kneel."""
     plays = _process(400791541)
     assert _row(plays, 4007915414531)["period.number"] == 1
+    kickoff = _row(plays, 4007915411185)
+    assert kickoff["start.homeScore"] == kickoff["homeScore"] == 7
     assert _row(plays, 4007915411603)["homeScore"] == 10
+    assert plays["id"][-1] == 4007915414493
 
 
 # --- O3: a defensive return TD is not the offense's touchdown -------------------------------------

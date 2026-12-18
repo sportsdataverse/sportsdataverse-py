@@ -506,12 +506,52 @@ def _nfl_parse_recovery_abbrevs(text):
     return [_nfl_norm_abbr(m) for m in _NFL_RECOVERY_RE.findall(text or "")]
 
 
+def _appended_score_order(rows: list[dict]) -> dict[int, int]:
+    """Restore a first-half score with a postgame id to its drive (4007915414531).
+
+    Require ESPN's drive and sequence orders to agree and the next play to
+    carry the same score. The id itself must be unused between its neighbors.
+    """
+    if len(rows) < 3 or (rows[-1].get("period") or {}).get("number", 0) < 4:
+        return {}
+    i = max(range(len(rows)), key=lambda j: int(rows[j]["id"]))
+    play = rows[i]
+    if (
+        not 0 < i < len(rows) - 1
+        or not play.get("scoringPlay")
+        or (play.get("period") or {}).get("number") not in (1, 2)
+    ):
+        return {}
+    prev, nxt = rows[i - 1], rows[i + 1]
+    seq = [str(row.get("sequenceNumber")) for row in (prev, play, nxt)]
+    if not all(v.isdecimal() for v in seq) or not int(seq[0]) < int(seq[1]) < int(seq[2]):
+        return {}
+    position = int(prev["id"]) + 1
+    if position >= int(nxt["id"]) or any(int(r["id"]) == position for r in rows):
+        return {}
+    if any(play.get(c) is None or play[c] != nxt.get(c) for c in ("homeScore", "awayScore")):
+        return {}
+    # The next drive can contain snaps from before the score. For example,
+    # 4009516691181 is filed at 7:58 but describes a rush at 10:36.
+    clock = re.fullmatch(r"(\d+):(\d+)", (play.get("clock") or {}).get("displayValue") or "")
+    if clock is None:
+        return {}
+    stamp = tuple(map(int, clock.groups()))
+    for row in rows[i + 1 :]:
+        if (row.get("period") or {}).get("number") != play["period"]["number"]:
+            continue
+        snap = re.match(r"\((\d+):(\d+)\)", row.get("text") or "")
+        if snap and tuple(map(int, snap.groups())) > stamp:
+            return {}
+    return {int(play["id"]): position}
+
+
 def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
     """Drop the second copies from the drives of the three games ESPN filed twice, and say how to sort the rest.
 
     Returns the drives, less those made only of copies, and ``{play id: the id to sort it by}`` for the plays whose own
-    id isn't in game order. A kept play filed under another quarter than the league's gets the league's. Every other
-    game, one with no plays and one already cleaned come back untouched. The lists are in
+    id isn't in game order. A kept play filed under another quarter than the league's gets the league's. Other games
+    can have a first-half score with a postgame id, but keep every play. The lists are in
     ``nfl/data/refiled_plays.json``, built by ``tools/build_nfl_refiled_plays.py``.
 
     Raises:
@@ -519,8 +559,11 @@ def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
     """
     path = _resource_files("sportsdataverse").joinpath("nfl/data/refiled_plays.json")
     game = json.loads(path.read_text(encoding="utf-8"))["games"].get(str(game_id))
-    filed = {int(p["id"]) for drive in (drives or {}).get("previous") or [] for p in drive["plays"]}
-    if game is None or not filed:
+    rows = [p for drive in (drives or {}).get("previous") or [] for p in drive["plays"]]
+    if game is None:
+        return drives, _appended_score_order(rows)
+    filed = {int(p["id"]) for p in rows}
+    if not filed:
         return drives, {}
     drop, order = set(game["drop"]), {int(i): n for i, n in game["order"].items()}
     quarter = {int(i): q for i, q in game["quarter"].items()}
@@ -3462,7 +3505,13 @@ class NFLPlayProcess(object):
         # an untyped safety's 2 points are a score, not a feed error (task 2.28)
         scored = (play_df["scoringPlay"].fill_null(False) | play_df["_untyped_safety"]).to_list()
         texts = play_df["text"].to_list()
-        kinds = play_df["type.text"].to_list()
+        # Reserve two for a safety that ESPN typed as a blocked punt or sack
+        # before considering a later two-point try (2710210192661).
+        kinds = (
+            play_df.select(pl.when(pl.col("_untyped_safety")).then(pl.lit("Safety")).otherwise(pl.col("type.text")))
+            .to_series()
+            .to_list()
+        )
         teams = play_df["start.pos_team.id"].to_list()
         periods = play_df["period.number"].to_list()
         clocks = play_df["start.TimeSecsRem"].to_list()
