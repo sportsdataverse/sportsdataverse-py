@@ -26,8 +26,7 @@ def _adv(**kw):
         **GAME,
         "season_type": 2,
         "pos_team_id": 10,
-        "first_downs_created": 17,
-        "penalty_first_downs_created": 1,
+        "first_downs": 18,
         "off_yards": 270,
         "pass_yards": 162.0,
         "rushes": 25,
@@ -122,7 +121,7 @@ def test_displayed_definitions_against_espn(wired):
     """GoP's gross pass yards miss ESPN's net figure; the rest match, ESPN strings parsed."""
     wired(_team_box())
     rates = _rates(_adv())
-    assert rates[("espn", "first_downs")] == (100.0, 100.0)  # 17 + 1 penalty first down
+    assert rates[("espn", "first_downs")] == (100.0, 100.0)
     assert rates[("espn", "completions")] == (100.0, 100.0)  # passer rows summed
     assert rates[("espn", "pass_attempts")] == (100.0, 100.0)  # 30 + 1 attempts
     assert rates[("espn", "pass_yards")] == (0.0, 100.0)  # gross 162 vs net 146

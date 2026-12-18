@@ -82,7 +82,9 @@ drive, scored from its plays (:mod:`sportsdataverse.football.drive_points`) over
 field goal counts even though its row is a special-teams play; a touchdown
 is the offense's own (a pick-six or fumble-return score, ``defense_score_play``,
 is the defense's and counts nowhere here); "converted" on third down is a
-first down or such a touchdown.
+first down or such a touchdown. The NFL team box also counts a standing
+third-down kneel as an attempt, as ESPN does. It earns no conversion and
+does not enter the expected conversions or any player's usage.
 
 Example:
     From a processed game::
@@ -200,11 +202,24 @@ def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     return pl.DataFrame({"distance": grid, "rate": rate, "n": n}, schema=schema)
 
 
-def load_third_down_curve(league: str) -> pl.DataFrame:
-    """Load the bundled third-down conversion curve for ``league`` (``"cfb"`` / ``"nfl"``).
+#: curves for older seasons: league -> ((last season, file stem), ...), oldest first; later seasons read the league's own
+_OLDER_CURVES = {"nfl": ((2014, "nfl_third_down_conversion_2002_2014"),)}
+
+
+def load_third_down_curve(league: str, season: Optional[int] = None) -> pl.DataFrame:
+    """Load the bundled third-down conversion curve for ``league`` and ``season``.
+
+    The NFL has two, because short third downs convert more often since 2015: one fitted on 2002-2014, which earlier
+    seasons read too, and one on 2015-2025, which later seasons and a season that isn't known read. College has one,
+    fitted on 2022-2025, and it is too high for short third downs (1-3 yards) of older seasons, by 3.6 points in
+    2004-2013 and 1.4 in 2014-2021, and by 1.2 for long ones (8 or more) in 2026 so far. Part of the 2004-2013 gap is
+    goal to go from the 10 or farther, which ESPN stored as a distance of 0 and which reads the 1-yard rate.
+
+    ``tools/fit_third_down_curves.py`` rebuilds the files, and the ``.meta.json`` beside each names its data.
 
     Args:
         league: ``"cfb"`` or ``"nfl"``.
+        season: The plays' season; ``None`` reads the newest curve.
 
     Returns:
         ``distance: Int64 (1..25), rate: Float64, n: Int64``.
@@ -213,9 +228,11 @@ def load_third_down_curve(league: str) -> pl.DataFrame:
         Quick start::
 
             from sportsdataverse.football.usage_box import load_third_down_curve
-            load_third_down_curve("nfl").filter(pl.col("distance") == 3)
+            load_third_down_curve("nfl", 2010).filter(pl.col("distance") == 3)
     """
-    path = files(f"sportsdataverse.{league}") / "models" / f"{league}_third_down_conversion.parquet"
+    older = [stem for last, stem in _OLDER_CURVES.get(league, ()) if season is not None and int(season) <= last]
+    stem = older[0] if older else f"{league}_third_down_conversion"
+    path = files(f"sportsdataverse.{league}") / "models" / f"{stem}.parquet"
     with path.open("rb") as f:
         return pl.read_parquet(f)
 
@@ -289,7 +306,7 @@ def _third_downs(df: pl.DataFrame) -> pl.DataFrame:
     return df.filter((pl.col("td_down") == 3) & pl.col("td_distance").is_not_null())
 
 
-def _with_expected(df: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _with_expected(df: pl.DataFrame, curve: pl.DataFrame | None) -> pl.DataFrame:
     """Attach ``expected`` (the curve's rate at the play's yards to go) to third downs."""
     if curve is None or curve.height == 0:
         return df.with_columns(expected=pl.lit(None, dtype=pl.Float64))
@@ -686,7 +703,25 @@ def _zone_eff(df: pl.DataFrame, drv: pl.DataFrame, flag: str, prefix: str) -> pl
     )
 
 
-def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _nfl_kneel_attempts(plays: pl.DataFrame) -> pl.DataFrame | None:
+    """Standing third-down kneels count only in ESPN's NFL team denominator."""
+    down = _col(plays, "start.down", "down")
+    if not down or "kneel_down" not in plays.columns:
+        return None
+    kneel = pl.col("kneel_down").cast(pl.Boolean, strict=False).fill_null(False)
+    # A historical frame can flag a kneel as scrimmage. It is already in the count there.
+    kneel &= ~pl.col("scrimmage_play").cast(pl.Boolean, strict=False).fill_null(False)
+    if "penalty_no_play" in plays.columns:
+        kneel &= ~pl.col("penalty_no_play").cast(pl.Boolean, strict=False).fill_null(False)
+    third = pl.col(down).cast(pl.Int64, strict=False) == 3
+    return plays.select(pl.col("pos_team").filter(kneel & third)).with_columns(
+        converted=pl.lit(False), expected=pl.lit(None, pl.Float64)
+    )
+
+
+def _team_rows(
+    df: pl.DataFrame, drv: pl.DataFrame, curve: pl.DataFrame | None, kneels: pl.DataFrame | None = None
+) -> pl.DataFrame:
     if "pos_team" not in df.columns or df.height == 0:
         return pl.DataFrame()
     third = _with_expected(_third_downs(df), curve)
@@ -702,6 +737,9 @@ def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame
         successful_plays=pl.col("u_EPA_success").sum(),
         epa=pl.col("u_EPA").sum(),
     )
+    if kneels is not None and kneels.height:
+        # Join the attempts after the curve lookup. A kneel contributes neither a conversion nor a fitted value.
+        third = pl.concat([third.select(kneels.columns), kneels], how="vertical_relaxed")
     t3 = third.group_by("pos_team").agg(
         third_down_opportunities=pl.len(),
         third_down_conversions=pl.col("converted").sum(),
@@ -1469,7 +1507,7 @@ def create_usage_box(
     curve = third_down_curve
     if curve is None:
         try:
-            curve = load_third_down_curve(league)
+            curve = load_third_down_curve(league, plays["season"].min() if "season" in plays.columns else None)
         except (FileNotFoundError, OSError, ValueError):
             curve = None
     df = _standing_scrimmage(plays)
@@ -1529,7 +1567,7 @@ def create_usage_box(
         tackles, group_tackles = pl.DataFrame(), pl.DataFrame()
 
     drv = _drive_frame(df)
-    team = _team_rows(df, drv, curve)
+    team = _team_rows(df, drv, curve, _nfl_kneel_attempts(plays) if league == "nfl" else None)
     scripting = _drive_eff(drv, ["pos_team", "script"]) if drv.height else pl.DataFrame()
     st = _special_teams(plays, league)
 

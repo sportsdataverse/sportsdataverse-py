@@ -29,7 +29,7 @@ are absent from the shared checks. The league-specific ones are checked per leag
 ``total_yards`` and ``pass_yards_net``, and the box-score rushing count -- the rusher
 lines and ``rushing_attempts`` / ``rushing_yards`` count kneel-downs in both, and CFB's
 follow the NCAA convention (a sack is the passer's rush, a kneel-down a TEAM rush), and
-CFB's ``first_downs`` with its passing / rushing / penalty parts (NFL's box has none).
+``first_downs`` with its passing / rushing / penalty parts.
 
 **Fail closed.** A team the frame has rows for but the box has no row for is a
 violation, not a skip -- the #553 review's finding 4 (a failed id join read as
@@ -47,7 +47,7 @@ from typing import Any, Callable
 
 import polars as pl
 
-from sportsdataverse.football.box import _first_down_counts
+from sportsdataverse.football.box import _first_down_by_yards, _first_down_counts
 from sportsdataverse.validation.findings import Severity
 
 _SAMPLE_N = 5
@@ -181,7 +181,6 @@ def _cfb_box_rush_yds() -> pl.Expr:
 
 
 _FIRST_DOWN_COLUMNS = ("first_downs", "passing_first_downs", "rushing_first_downs", "penalty_first_downs")
-_FIRST_DOWN_NEEDS = ("first_down_yards", "first_down_penalty", "pass", "rush", "text")
 
 
 def _first_downs() -> pl.Expr:
@@ -189,8 +188,27 @@ def _first_downs() -> pl.Expr:
     return (_t("first_down_yards") | _t("first_down_penalty")).sum()
 
 
-def _first_down_part(name: str) -> Callable[[], pl.Expr]:
-    return lambda: _first_down_counts()[name]
+def _nfl_first_downs() -> pl.Expr:
+    """NFL ``first_downs``: every play with one, and once more where it came by yards and by penalty."""
+    return _t("first_down_created").sum() + (_first_down_by_yards(nfl=True) & _t("penalty_1st_conv")).sum()
+
+
+def _first_down_part(name: str, nfl: bool) -> Callable[[], pl.Expr]:
+    return lambda: _first_down_counts(nfl)[name]
+
+
+def _first_down_checks(nfl: bool) -> tuple[_Check, ...]:
+    """``_first_down_box`` (whole frame): the total restated here, the parts through the builder's own rule."""
+    league: tuple[str, ...] = ("first_down_penalty",)
+    if nfl:
+        league = ("first_down_created", "penalty_1st_conv", "td_play", "offense_score_play", "penalty_flag")
+        league += ("penalty_no_play", "start.distance", "yds_receiving", "yds_rushed")
+    needs = ("first_down_yards", "pass", "rush", "text", *league)
+    total = _nfl_first_downs if nfl else _first_downs
+    return (
+        _ck("team", "pos_team", "first_downs", "all", total, *needs),
+        *(_ck("team", "pos_team", p, "all", _first_down_part(p, nfl), *needs) for p in _FIRST_DOWN_COLUMNS[1:]),
+    )
 
 
 def _nfl_yards_less_int_returns() -> pl.Expr:
@@ -316,6 +334,7 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
         # team_scrimmage_box / team_base_box: an interception's statYardage (the return) is zeroed
         _ck("team", "pos_team", "off_yards", "scrimmage", _nfl_yards_less_int_returns, "int", "statYardage"),
         _ck("team", "pos_team", "total_yards", "all", _nfl_yards_less_int_returns, "int", "statYardage"),
+        *_first_down_checks(nfl=True),
     ),
     "cfb": (
         _ck("team", "pos_team", "rushing_attempts", "rush_count_cfb", _rows()),
@@ -330,12 +349,7 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
             "statYardage",
             "fumble_vec",
         ),
-        # _first_down_box (whole frame): the total restated here, the parts through the builder's own rule
-        _ck("team", "pos_team", "first_downs", "all", _first_downs, *_FIRST_DOWN_NEEDS),
-        *(
-            _ck("team", "pos_team", part, "all", _first_down_part(part), *_FIRST_DOWN_NEEDS)
-            for part in _FIRST_DOWN_COLUMNS[1:]
-        ),
+        *_first_down_checks(nfl=False),
     ),
 }
 _LEAGUE_PLAYER_CHECKS: dict[str, tuple[tuple[str, str, str, Callable[[], pl.Expr], tuple[str, ...]], ...]] = {

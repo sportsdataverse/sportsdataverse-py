@@ -1,0 +1,47 @@
+"""2002-2004 NFL penalty first downs: "5 yard penalty on Carolina." doesn't say so, the next snap does.
+
+``fixtures/old_penalty_wording.json`` holds real rows from the play before each foul to the next snap (games parsed at
+abd28b43); the pipeline tests use the committed captures.
+"""
+
+from __future__ import annotations
+
+import functools
+import gzip
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.nfl.nfl_pbp import _nfl_first_down_from_next_snap
+
+FIX = Path(__file__).parent / "fixtures"
+CASES = json.loads((FIX / "old_penalty_wording.json").read_text(encoding="utf-8"))
+
+
+def _found(rows: list[dict]) -> list[str]:
+    return pl.DataFrame(rows, infer_schema_length=None).filter(_nfl_first_down_from_next_snap())["id"].to_list()
+
+
+@functools.cache
+def _plays(game_id: int) -> pl.DataFrame:
+    with gzip.open(next(FIX.rglob(f"summary_{game_id}*.json.gz")), "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    proc = NFLPlayProcess(gameId=game_id, join_participants=False)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return proc.plays_frame
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c["case"])
+def test_the_next_snap_tells_a_penalty_first_down(case):
+    assert _found(case["rows"]) == ([case["id"]] if case["want"] else [])
+
+
+def test_the_first_down_is_created_and_no_other_column_hears_of_it():
+    row = _plays(231221029).filter(pl.col("id").cast(pl.String) == "2312210291903").row(0, named=True)
+    assert row["text"].strip() == "5 yard penalty on Carolina." and row["first_down_created"] is True
+    told = ("penalty_1st_conv", "first_down_penalty", "first_down_yards", "first_down_earned")
+    assert [row[c] for c in told] == [False] * 4

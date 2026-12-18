@@ -1715,11 +1715,11 @@
   file: sportsdataverse/nfl/nfl_pbp.py
   snippet: '.then(n.field("down"))'
   mutant: '.then(pl.col("end.down"))'
-  test: tests/nfl/test_nfl_whole_game_oracle.py::test_EX_1_5_d_first_down_created_is_nflverse_first_down[401326467]
+  test: tests/nfl/test_nfl_whole_game_oracle.py::test_EX_1_5_d_epa_agrees_with_nflverse[401326467]
   expected: kill
   note: >-
-    ESPN's end.down disagrees with the next snap on 63% of 2021 plain plays; reading it again
-    drops first-down agreement with nflverse from 0.992 to 0.661 on the 2021 capture.
+    ESPN's end.down disagrees with the next snap on 63% of 2021 plain plays, so reading it again
+    moves the expected points a play ends with and EPA leaves nflverse's on the 2021 capture.
 
 - id: nfl-end-state-pipe
   group: nfl-end-state
@@ -16018,8 +16018,8 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'gain = pl.when(kicked).then(foul_yards)'
-  mutant: 'gain = pl.when(kicked).then(pl.col("statYardage"))'
+  snippet: 'gain = pl.when(wiped).then(foul_yards)'
+  mutant: 'gain = pl.when(wiped).then(pl.col("statYardage"))'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
@@ -16194,6 +16194,16 @@
   expected: kill
   note: >-
     A wiped-out kickoff is a special-teams play.
+- id: nfl-no-play-foul-after-a-foul
+  group: nfl-no-play
+  finding: lane-B-nfl-no-play
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(wiped | ~text.str.contains(r"(?i)enforced between downs"))'
+  mutant: '(~text.str.contains(r"(?i)enforced between downs"))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A dead-ball foul told after it doesn't cancel a wiped-out play's first down.
 - id: nfl-refiled-order
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
@@ -16496,3 +16506,196 @@
   expected: kill
   note: >-
     A missing pandas name would become the text NaN or raise.
+
+# --- first_down_created as ESPN's box counts it (football/box.py, football/series.py) -----------------------------------
+- id: fd-created-nfl-touchdown
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/football/box.py
+  snippet: '.otherwise(yards) | touchdown'
+  mutant: '.otherwise(yards)'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: every NFL rushing or passing touchdown is a first down in ESPN's box, goal to go included.
+
+- id: fd-created-college-touchdown
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/football/box.py
+  snippet: '    if not nfl:'
+  mutant: '    if False:'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: a goal-to-go touchdown is no first down in ESPN's college box.
+
+- id: fd-distance-zero-derived
+  group: first-down-created
+  finding: ACC-2026-0401
+  file: sportsdataverse/football/series.py
+  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                # goal-to-go"
+  mutant: '                # goal-to-go'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: ESPN stored a distance of 0 for goal to go from the 10 or farther in 2005-2013.
+
+- id: fd-distance-zero-declined-foul
+  group: first-down-created
+  finding: ACC-2026-0401
+  file: sportsdataverse/football/series.py
+  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                .and_(\n"
+  mutant: "                .and_(\n"
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: a declined foul on a play with no gain is no first down because its stored distance is 0.
+
+- id: fd-next-snap-starts-a-series
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        & _nfl_new_series(following)'
+  mutant: '        & (nxt.field("down") == 1)'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: a foul on 2nd and 9 followed by 1st and 5 wiped out the run; 1st down was replayed.
+
+- id: fd-next-snap-first-down-replayed
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        & ~replayed'
+  mutant: '        & pl.lit(True)'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: 1st and 15 becoming 1st and 10 is the same series.
+
+- id: fd-next-snap-skips-kickoff-fouls
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        & ~kind.shift(1).fill_null("").str.contains("kickoff")'
+  mutant: '        & ~(kind.shift(1).fill_null("").str.contains("kickoff") & (pl.col("start.down") == 1))'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: a foul on a kickoff return is no offensive first down, also where ESPN stored its row with down 0.
+
+- id: fd-next-snap-old-wording-only
+  group: first-down-next-snap
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        pl.col("text").str.contains(_NFL_OLD_PENALTY_RE)'
+  mutant: '        pl.col("text").is_not_null()'
+  test: tests/nfl/test_nfl_old_penalty_wording.py
+  expected: kill
+  note: later texts say what the foul gave, and penalty_1st_conv reads them.
+
+- id: fd-college-wiped-out-play
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'series_start=series_start, wiped_can_convert=False'
+  mutant: 'series_start=series_start, wiped_can_convert=True'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: >-
+    "PENALTY WIL Holding declined WIL Holding 10 yards. NO PLAY" on 3rd and 2 is no first down: the foul's 10 yards
+    were read as the play's gain.
+
+- id: fd-own-yards-with-a-foul
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/football/box.py
+  snippet: 'pl.when(by_own_yards).then((own >= to_go)'
+  mutant: 'pl.when(pl.lit(False)).then((own >= to_go)'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: statYardage holds an added foul's yards, so a 2-yard catch and a roughing foul counted in both parts.
+
+- id: fd-own-yards-pass-or-run
+  group: first-down-created
+  finding: FD-CREATED
+  file: sportsdataverse/football/box.py
+  snippet: 'pl.when(thrown).then(pl.col("yds_receiving"))'
+  mutant: 'pl.when(thrown).then(pl.col("yds_rushed"))'
+  test: tests/football/test_first_down_created.py
+  expected: kill
+  note: a pass's own yards are the catch's.
+
+- id: fd-taken-back-by-the-offense
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ' & ~_nfl_first_down_taken_back()'
+  mutant: ' & ~pl.lit(False)'
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: holding on a 12-yard run leaves 2nd down; ESPN and nflverse count no first down.
+
+- id: fd-taken-back-same-series
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ' | same_series)'
+  mutant: ')'
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: 1st and 10 to 1st and 8 after holding is the same series.
+
+- id: fd-taken-back-same-team
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(nxt.field("team") == pl.col("pos_team")) & ((nxt.field("down") != 1)'
+  mutant: 'pl.lit(True) & ((nxt.field("down") != 1)'
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: the other team's next snap says nothing about the first down.
+
+- id: fd-taken-back-in-the-half
+  group: first-down-taken-back
+  finding: FD-CREATED
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: ".over(\"half\")\n    nxt = following.struct\n    same_series"
+  mutant: "\n    nxt = following.struct\n    same_series"
+  test: tests/nfl/test_nfl_first_down_taken_back.py
+  expected: kill
+  note: the next half's first snap is another drive.
+
+- id: third-down-curve-older-seasons
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/usage_box.py
+  snippet: 'if season is not None and int(season) <= last]'
+  mutant: 'if False]'
+  test: tests/football/test_third_down_curves.py
+  expected: kill
+  note: an NFL season up to 2014 reads the 2002-2014 curve.
+
+- id: third-down-curve-box-season
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/usage_box.py
+  snippet: 'load_third_down_curve(league, plays["season"].min() if "season" in plays.columns else None)'
+  mutant: 'load_third_down_curve(league)'
+  test: tests/football/test_third_down_curves.py
+  expected: kill
+  note: the box reads its own season.
+
+- id: third-down-curve-tendencies-season
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/tendencies.py
+  snippet: 'load_third_down_curve(league, s)'
+  mutant: 'load_third_down_curve(league)'
+  test: tests/football/test_third_down_curves.py
+  expected: kill
+  note: each season of a frame reads its own curve.
+
+- id: nfl-kneel-team-attempt
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/usage_box.py
+  snippet: '_nfl_kneel_attempts(plays) if league == "nfl" else None'
+  mutant: 'None'
+  test: tests/football/test_third_down_curves.py -k nfl_kneel
+  expected: kill
+  note: Wentz kneeling on third down is the Colts' fifteenth attempt in 401326467.

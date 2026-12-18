@@ -7,6 +7,7 @@
   - [`fourth_down_rules_nfl_2025.json`](#fourth_down_rules_nfl_2025json)
   - [`cfb_st_kickers_xp_team.parquet`](#cfb_st_kickers_xp_teamparquet)
   - [`nfl_st_kickers_xp_team.parquet`](#nfl_st_kickers_xp_teamparquet)
+  - [`first_down_plays.json`](#first_down_playsjson)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -58,3 +59,8 @@ in the `espn_cfb_player_box` release (category `kicking`).
 
 The same cut of four real NFL games (320930009, 400554277, 400981391, 401547621) from the `espn_nfl_pbp` release (assets
 as of 2026-12-15). In the last three the kicking team recovered the kickoff returner's fumble for a touchdown.
+
+## `first_down_plays.json`
+
+One real play per case of `first_down_created`, with the inputs of the series step: the college plays from the
+`espn_cfb_pbp` release (assets as of 2026-12-12), the NFL ones from games parsed at sdv-py abd28b43.

@@ -263,6 +263,29 @@ def test_the_row_after_a_wiped_out_try_reads_its_value():
     assert row["EP_start"] == row["EP_end"] == 0.92 and row["EPA"] == 0
 
 
+@pytest.mark.parametrize(
+    ("fouls", "down", "distance", "first"),
+    [
+        # 4013263823688: ESPN's yards are -5, though the foul is on the defense
+        ("PENALTY on NYJ-X.Yz, Defensive Offside, 5 yards, enforced at NYJ 40 - No Play.", 3, 1, True),
+        ("PENALTY on NYJ-X.Yz, Defensive Offside, 5 yards, enforced at NYJ 40 - No Play.", 3, 6, False),
+        ("PENALTY on PHI-X.Yz, False Start, 5 yards, enforced at NYJ 40 - No Play.", 3, 1, False),
+        # 4017727574813: the second foul came after the play, the first one still moves the chains
+        (
+            "PENALTY on NYJ-X.Yz, Defensive Pass Interference, 38 yards, enforced at NYJ 40 - No Play."
+            "PENALTY on NYJ, Unsportsmanlike Conduct, 1 yard, enforced between downs.",
+            3,
+            10,
+            True,
+        ),
+    ],
+)
+def test_the_fouls_own_yards_give_a_wiped_out_play_its_first_down(fouls, down, distance, first):
+    start = {"down": down, "distance": distance, "yardsToEndzone": 40}
+    row = _wiped(f"J.Hurts pass incomplete short left. {fouls}", "Pass Incompletion", start=start, statYardage=-5)
+    assert row["penalty_1st_conv"] is first and row["first_down_penalty"] is first
+
+
 def test_a_safety_the_foul_took_back_is_no_safety():
     """401872944609: "SAFETY NULLIFIED by Penalty ... - No Play", typed "Safety", with no score."""
     row = _wiped(

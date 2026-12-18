@@ -403,7 +403,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
 | `first_down_penalty` | Boolean |  |
-| `first_down_earned` | Boolean | Whether the play earned a first down by means other than yardage (e.g. by penalty). |
+| `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
 | `start.pos_team_spread` | Float64 | ESPN's `pos_team_spread` value for the play state at the start of the play. |
 | `start.elapsed_share` | Float64 | ESPN's `elapsed_share` value for the play state at the start of the play. |
 | `start.spread_time` | Float64 | ESPN's `spread_time` value for the play state at the start of the play. |
@@ -426,7 +426,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `EPA_non_explosive` | Float64 | EPA credited to the play on non-explosive plays. |
 | `EPA_explosive_pass` | Boolean | True when the pass play was explosive. |
 | `EPA_explosive_rush` | Boolean | True when the rush play was explosive. |
-| `first_down_created` | Boolean | True when the play produced a first down for the offense. |
+| `first_down_created` | Boolean | True when the play gave the offense a first down, by yards or by penalty, as ESPN's box counts them: a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not. |
 | `EPA_success` | Boolean | True when the play was successful by EPA. |
 | `EPA_success_early_down` | Boolean | True when the play on an early down was successful by EPA. |
 | `EPA_success_early_down_pass` | Boolean | True when the pass play on an early down was successful by EPA. |

@@ -40,7 +40,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `explosives_pass` | UInt32 | Pass plays flagged EPA_explosive. |
 | `third_down_opportunities` | UInt32 | Third-down scrimmage plays. |
 | `third_down_conversions` | UInt32 | Third-down plays that produced a first down or an offensive touchdown. |
-| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. |
+| `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `plays_neutral` | UInt32 | Plays in situation-neutral plays: score-and-clock win probability (wp_before_naive, no pregame line) between 20% and 80%, in the first four quarters, outside the final two minutes of a half. |
 | `passes_neutral` | UInt32 | Pass plays in situation-neutral situations (see plays_neutral). |
 | `epa_neutral` | Float64 | Play EPA summed over situation-neutral plays: score-and-clock win probability (wp_before_naive, no pregame line) between 20% and 80%, in the first four quarters, outside the final two minutes of a half. |
