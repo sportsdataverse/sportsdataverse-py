@@ -7,6 +7,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
@@ -58,6 +59,25 @@ def test_a_returner_who_recovers_his_own_fumble_costs_nobody():
     assert play["fumbling_team"] == OKLAHOMA_STATE
     assert not play["fumble_lost"] and not play["is_turnover"] and play["turnover_team"] is None
     assert all(espn == counted for espn, counted in _turnovers(401756940).values())
+
+
+@pytest.mark.parametrize("game_id", [401767513, 401869966], ids=["actual-return", "kick-appended-to-run"])
+def test_return_attribution_without_scrimmage_flags(monkeypatch, game_id):
+    """Compare complete games with and without each optional flag at the attribution boundary."""
+    original = CFBPlayProcess._CFBPlayProcess__add_attribution_cols
+    checked = []
+
+    def check_projection(self, play_df):
+        full = original(self, play_df)
+        for missing in (["rush"], ["pass"], ["rush", "pass"]):
+            reduced = original(self, play_df.drop(missing))
+            assert_frame_equal(reduced, full.drop(missing), check_exact=True)
+        checked.append(play_df.height)
+        return full
+
+    monkeypatch.setattr(CFBPlayProcess, "_CFBPlayProcess__add_attribution_cols", check_projection)
+    _parse(game_id, _summary(game_id))
+    assert checked and all(checked)
 
 
 def test_a_return_fumble_the_kicking_team_recovers_is_lost():

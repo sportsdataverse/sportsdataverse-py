@@ -303,11 +303,18 @@ def add_attribution_cols(
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
     when it is ``pos_team``. ``penalty_yards_signed`` follows ``yds_penalty``. The NFL processor leaves it off.
     """
-    # The enforcement-spot resolver reads two columns the full pipeline always
-    # has but the synthetic frames in tests/cfb/test_cfb_attribution.py do not --
-    # those carry only what the function under test needs. Supply them as nulls
-    # so the resolver degrades to "unresolved" instead of raising, matching how
-    # penalty_assessed_on_kickoff is guarded in _apply_wp_derivation.
+    # Reduced frames can omit the scrimmage flags. Trust the play type
+    # over a kickoff appended to a run's description (401869966307).
+    # Never replace a supplied flag or expose a temporary one to callers.
+    scrimmage_types = {
+        "rush": ["Rush", "Rushing Touchdown"],
+        "pass": ["Pass Completion", "Pass Reception", "Pass Incompletion", "Passing Touchdown"],
+    }
+    missing = scrimmage_types.keys() - set(play_df.columns)
+    for flag in missing:
+        play_df = play_df.with_columns(pl.col("type.text").is_in(scrimmage_types[flag]).alias(flag))
+
+    # Other optional fields remain unresolved when absent.
     for _col, _dtype in (
         ("penalty_text", pl.Utf8),
         ("start.pos_team.id", pl.Int64),
@@ -890,6 +897,7 @@ def add_attribution_cols(
             "_is_punt_return",
             "_loser_1",
             "_loser_2",
+            *missing,
         ],
         strict=False,  # _rec_sides exists only when parse_recovery_sides was given
     )
