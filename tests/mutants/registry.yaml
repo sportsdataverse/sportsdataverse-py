@@ -16282,12 +16282,21 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "earlier_snaps"
   expected: kill
   note: Earlier downs on a later drive prevent restoring a touchdown by sequence alone.
+- id: nfl-wpa-nullified-return
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.when(pl.col("_td_did_not_stand") & pl.col("type.text").str.contains("Touchdown"))'
+  mutant: '.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "nullified_return"
+  expected: kill
+  note: A nullified return cannot claim the points earned on a muffed punt.
 - id: nfl-wpa-early-safety
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'pl.when(pl.col("_untyped_safety")).then(pl.lit("Safety")).otherwise(pl.col("type.text"))'
-  mutant: 'pl.col("type.text")'
+  snippet: 'pl.when(pl.col("_untyped_safety"))'
+  mutant: 'pl.when(pl.lit(False))'
   test: tests/nfl/test_nfl_era_play_order.py -k "unscored_safety_scores_two"
   expected: kill
   note: Do not defer a safety to a later failed try.
@@ -16324,7 +16333,7 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: '.when(chain & (team == next_team))'
   mutant: '.when(chain & (team == next_team) & pl.col("end_of_half"))'
-  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "each_live_play"
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "each_live_play_reads_past"
   expected: kill
   note: Ordinary plays hand their board to the next live play too.
 - id: nfl-wpa-quarter-marker
@@ -16333,7 +16342,7 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: ' | _wp_placeholder(df)'
   mutant: ' | pl.lit(False)'
-  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "dead_ball_penalty_before_try"
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "each_live_play_reads_past"
   expected: kill
   note: ESPN quarter markers carry no WPA.
 - id: nfl-wpa-penalty-try

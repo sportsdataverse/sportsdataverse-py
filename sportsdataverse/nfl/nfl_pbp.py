@@ -3508,7 +3508,15 @@ class NFLPlayProcess(object):
         # Reserve two for a safety that ESPN typed as a blocked punt or sack
         # before considering a later two-point try (2710210192661).
         kinds = (
-            play_df.select(pl.when(pl.col("_untyped_safety")).then(pl.lit("Safety")).otherwise(pl.col("type.text")))
+            play_df.select(
+                pl.when(pl.col("_untyped_safety"))
+                .then(pl.lit("Safety"))
+                # A touchdown erased by a penalty may still have scoringPlay
+                # set (2712090092931). It cannot reserve six earlier points.
+                .when(pl.col("_td_did_not_stand") & pl.col("type.text").str.contains("Touchdown"))
+                .then(pl.lit(None))
+                .otherwise(pl.col("type.text"))
+            )
             .to_series()
             .to_list()
         )

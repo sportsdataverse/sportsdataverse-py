@@ -7,6 +7,7 @@ drives, boxscore, gameInfo, pickcenter), processed offline through
 * ``summary_221013007_trimmed.json.gz`` -- MIA @ DEN, 2002 week 6 ("First Last (TM)" text)
 * ``summary_250918027_trimmed.json.gz`` and ``summary_251009025_trimmed.json.gz`` --
   NFL feed-filled BUF @ TB and IND @ SF (142 and 144 plays, as below)
+* ``summary_271209009_trimmed.json.gz`` -- NFL feed-filled OAK @ GB, 2007 week 14
 * ``summary_251031023_trimmed.json.gz`` -- BAL @ PIT, 2005 week 8, text filled by nfl-data's
   ``apply_feed_text`` from the NFL feed (2005_08_BAL_PIT, 164 plays)
 * ``summary_400791541_trimmed.json.gz`` -- IND @ BUF, 2015 week 1 (first-quarter TD filed last)
@@ -636,6 +637,14 @@ def test_a_field_goal_waits_for_its_own_play() -> None:
     assert reed["home_wp_after"] == pytest.approx(_row(plays, 2510310233823)["home_wp_before"])
 
 
+def test_a_nullified_return_cannot_claim_points_from_a_muffed_punt() -> None:
+    """2007_14_OAK_GB, nflverse 2632, 2697, 2931. The touchdown on Bigby's pick was erased."""
+    plays = _process(271209009)
+    punt, kick, interception = (_row(plays, ident) for ident in (2712090092632, 2712090092697, 2712090092931))
+    assert not interception["td_play"] and interception["scoringPlay"]
+    assert (punt["homeScore"], kick["homeScore"], interception["start.homeScore"]) == (30, 31, 31)
+
+
 def test_a_misfiled_touchdown_with_earlier_snaps_on_the_next_drive_stays_put() -> None:
     """2017_02_NYJ_OAK. nfl-raw drives.previous[].plays in order, just the eight fields read here."""
     from sportsdataverse.nfl.nfl_pbp import _appended_score_order
@@ -933,6 +942,21 @@ def test_each_live_play_ends_at_the_next_live_board(game_id: int) -> None:
     assert plays["scoringPlay"].sum() >= 10 and plays["home_wp_after"][-1] in (0.0, 1.0)
     live = plays.filter(~pl.col("type.text").is_in(["Timeout", "Official Timeout", "End Period", "Two-minute warning"]))
     assert live["home_wp_after"][:-1].to_list() == pytest.approx(live["home_wp_before"][1:].to_list(), abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    ("game_id", "ids", "pause"),
+    [
+        (240919004, [2409190041204, 2409190041205, 2409190041206], "Timeout"),
+        (231221029, [2312210292101, 2312210292103, 2312210292104], "Unknown"),
+    ],
+)
+def test_each_live_play_reads_past_a_timeout_or_quarter_marker(game_id, ids, pause) -> None:
+    """The administrative board here differs from the one the next snap uses."""
+    before, marker, snap = _process(game_id).filter(pl.col("id").is_in(ids)).to_dicts()
+    assert marker["type.text"] == pause and marker["wpa"] == 0
+    assert abs(marker["home_wp_before"] - snap["home_wp_before"]) > 1e-4
+    assert before["home_wp_after"] == pytest.approx(snap["home_wp_before"], abs=1e-6)
 
 
 def test_dead_ball_penalty_before_try_and_quarter_marker_have_no_wpa() -> None:
