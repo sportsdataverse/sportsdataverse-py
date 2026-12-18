@@ -154,6 +154,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pitcher_appearance_trends](additional/analytics-2.md#pitcher_appearance_trends) | Leakage-safe per-appearance trailing velocity/workload trends. |
 | [predict_sb_success](additional/analytics-2.md#predict_sb_success) | As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`. |
 | [sb_attempts_from_pitches](additional/analytics-2.md#sb_attempts_from_pitches) | Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows. |
+| [sb_attempts_from_statsapi](additional/analytics-2.md#sb_attempts_from_statsapi) | Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds. |
 | [sb_success_surface](additional/analytics-2.md#sb_success_surface) | Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`. |
 | [siera_like](additional/analytics-2.md#siera_like) | SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**). |
 | [tto_penalty_table](additional/analytics-2.md#tto_penalty_table) | Observed mean run value by times-through-order, with the penalty vs TTO=1. |

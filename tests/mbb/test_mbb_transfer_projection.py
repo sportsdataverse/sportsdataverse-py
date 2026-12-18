@@ -42,6 +42,20 @@ _FAKE_ART = {
 }
 
 
+def test_transfer_cohort_max_gap_finds_a_sit_out_year():
+    # S sat out 2023 between A and B; T returned to A after a year at B, so his move is from B only
+    rosters = pl.DataFrame(
+        {
+            "player_id": ["S", "S", "T", "T", "T"],
+            "team_id": ["A", "B", "A", "B", "A"],
+            "season": [2022, 2024, 2022, 2023, 2024],
+        }
+    )
+    assert tp.transfer_cohort(rosters)["player_id"].to_list() == ["T", "T"]
+    cohort = tp.transfer_cohort(rosters, max_gap=1)
+    assert cohort.rows() == [("S", "A", "B", 2022, 2024), ("T", "A", "B", 2022, 2023), ("T", "B", "A", 2023, 2024)]
+
+
 def _fake_bpm(seasons, league="mens"):
     # both players moved 3 -> 9 between 2025 and 2026 (cohort is derived
     # from this boxscore discontinuity, not from a roster release)

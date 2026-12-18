@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — IDs and crosswalks"
 sidebar_label: "IDs and crosswalks"
-sidebar_position: 23
+sidebar_position: 24
 description: "Men's college basketball — additional Python functions — IDs and crosswalks — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — IDs and crosswalks
@@ -823,6 +823,63 @@ print(df.shape)
 # Pipeline next step (one line)
 
 df.filter(pl.col("season") == "2025-26").head()
+```
+
+### odds_espn_team_crosswalk {#odds_espn_team_crosswalk}
+
+`odds_espn_team_crosswalk(names: 'Iterable[str | None]', league: 'str' = 'mbb', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+The Odds API college-basketball team names -> ESPN team ids.
+
+Sportsbook feeds name a college team but carry no team id (`"SE Missouri St
+Redhawks"`). Each name is normalized and looked up among the ESPN display
+names of `ncaa_espn_team_crosswalk`, then in a reviewed alias list.
+There is no fuzzy matching: a name that resolves to no team, or to more than
+one, keeps its row with a null `espn_team_id`, and a warning lists it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `names` | `Iterable[str \| None]` |  | Team names as The Odds API writes them (`home_team` / `away_team` of `basketball_ncaab` or `basketball_wncaab` events). Repeats are dropped. |
+| `league` | `str` | `'mbb'` | `"mbb"` (men's) or `"wbb"` (women's): which crosswalk to read. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per distinct name, in input order: `odds_team` (str, as given; null for a missing name), `espn_team_id` (Int32, nullable; cast it to join a table whose ESPN `team_id` is text, like `mbb_transfer_impact`'s), `espn_display_name` (str, nullable -- ESPN's latest name for that id) and `match_method` (str -- `"exact"`, `"alias"`, `"ambiguous"` or `"unmatched"`).
+
+| col_name | type | description |
+|---|---|---|
+| `odds_team` | String | Team name exactly as The Odds API writes it (e.g. 'SE Missouri St Redhawks'). |
+| `espn_team_id` | Int32 | ESPN team id (Int32) the name resolves to; null when match_method is 'unmatched' or 'ambiguous'. |
+| `espn_display_name` | String | ESPN's latest display name for that id (e.g. 'IU Indianapolis Jaguars' for 'IUPUI Jaguars'); null when unmapped. |
+| `match_method` | String | 'exact' (the normalized name is an ESPN display name), 'alias' (a reviewed spelling of one), 'ambiguous' (more than one ESPN team) or 'unmatched'. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If *league* is not `"mbb"` or `"wbb"`. |
+| `TypeError` | If *names* holds anything but names and missing values. |
+
+**Example**
+
+```python
+import polars as pl
+
+from sportsdataverse.mbb import odds_espn_team_crosswalk
+
+df = odds_espn_team_crosswalk(["Miami (OH) RedHawks", "Miami Hurricanes", "SE Missouri St Redhawks"])
+print(df)
+
+# Women's teams
+
+odds_espn_team_crosswalk(["Oklahoma St Cowgirls", "UConn Huskies"], league="wbb")
+
+# Pipeline next step (one line)
+
+df.filter(pl.col("espn_team_id").is_null())["odds_team"].to_list()
 ```
 
 ### refresh_ncaa_team_ids {#refresh_ncaa_team_ids}

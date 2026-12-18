@@ -5742,7 +5742,10 @@ def _resolve_autodoc_arg(value, memo: dict):
 
     Lets a function that takes a frame be captured on real data: another sportsdataverse
     function fetches the input. ``key`` picks one frame out of a dict result. Results are
-    memoized on the reference, so one season load feeds every transformer that names it."""
+    memoized on the reference, so one season load feeds every transformer that names it. A list
+    is resolved item by item."""
+    if isinstance(value, list):
+        return [_resolve_autodoc_arg(item, memo) for item in value]
     if not (isinstance(value, dict) and "$call" in value):
         return value
     ref = json.dumps(value, sort_keys=True, default=str)

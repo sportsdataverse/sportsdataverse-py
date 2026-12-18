@@ -1,0 +1,15 @@
+schema: odds_espn_team_crosswalk
+kind: dataframe
+columns:
+- name: odds_team
+  type: character
+  description: ''
+- name: espn_team_id
+  type: Int32
+  description: ''
+- name: espn_display_name
+  type: character
+  description: ''
+- name: match_method
+  type: character
+  description: ''
