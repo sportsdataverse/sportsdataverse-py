@@ -303,9 +303,18 @@ def add_attribution_cols(
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
     when it is ``pos_team``. ``penalty_yards_signed`` follows ``yds_penalty``. The NFL processor leaves it off.
     """
-    # Reduced play frames may omit enforcement details and the scrimmage
-    # flags used to distinguish a run or pass from a kickoff return. Keep
-    # missing evidence null, preserving any flags the feed did provide.
+    # Reduced frames can omit the scrimmage flags. Trust the play type
+    # over a kickoff appended to a run's description (401869966307).
+    # Never replace a supplied flag or expose a temporary one to callers.
+    scrimmage_types = {
+        "rush": ["Rush", "Rushing Touchdown"],
+        "pass": ["Pass Completion", "Pass Reception", "Pass Incompletion", "Passing Touchdown"],
+    }
+    missing = scrimmage_types.keys() - set(play_df.columns)
+    for flag in missing:
+        play_df = play_df.with_columns(pl.col("type.text").is_in(scrimmage_types[flag]).alias(flag))
+
+    # Other optional fields remain unresolved when absent.
     for _col, _dtype in (
         ("penalty_text", pl.Utf8),
         ("start.pos_team.id", pl.Int64),
@@ -314,8 +323,6 @@ def add_attribution_cols(
         ("penalty_declined", pl.Boolean),
         ("penalty_offset", pl.Boolean),
         ("penalty_no_play", pl.Boolean),
-        ("rush", pl.Boolean),
-        ("pass", pl.Boolean),
         ("end.yardLine", pl.Int64),
         ("end.yardsToEndzone", pl.Int64),
         ("scoringPlay", pl.Boolean),
@@ -890,6 +897,7 @@ def add_attribution_cols(
             "_is_punt_return",
             "_loser_1",
             "_loser_2",
+            *missing,
         ],
         strict=False,  # _rec_sides exists only when parse_recovery_sides was given
     )

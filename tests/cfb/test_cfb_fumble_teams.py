@@ -7,6 +7,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
@@ -60,24 +61,23 @@ def test_a_returner_who_recovers_his_own_fumble_costs_nobody():
     assert all(espn == counted for espn, counted in _turnovers(401756940).values())
 
 
-def test_return_attribution_without_scrimmage_flags(monkeypatch):
-    """Project the real Youngstown State return before attribution, when ESPN labels it a fumble."""
+@pytest.mark.parametrize("game_id", [401767513, 401869966], ids=["actual-return", "kick-appended-to-run"])
+def test_return_attribution_without_scrimmage_flags(monkeypatch, game_id):
+    """Compare complete games with and without each optional flag at the attribution boundary."""
     original = CFBPlayProcess._CFBPlayProcess__add_attribution_cols
-    seen = []
+    checked = []
 
     def check_projection(self, play_df):
-        row = play_df.filter(pl.col("id").cast(pl.Int64) == 401767513281)
-        assert row.select("rush", "pass", "kickoff_play").row(0) == (False, False, False)
+        full = original(self, play_df)
         for missing in (["rush"], ["pass"], ["rush", "pass"]):
-            result = original(self, row.drop(missing))
-            assert result["fumbling_team"].item() == result["turnover_team"].item() == YOUNGSTOWN_STATE
-            assert result["is_st_turnover"].item()
-        seen.append(row.height)
-        return original(self, play_df)
+            reduced = original(self, play_df.drop(missing))
+            assert_frame_equal(reduced, full.drop(missing), check_exact=True)
+        checked.append(play_df.height)
+        return full
 
     monkeypatch.setattr(CFBPlayProcess, "_CFBPlayProcess__add_attribution_cols", check_projection)
-    _parse(401767513, _summary(401767513))
-    assert seen == [1]
+    _parse(game_id, _summary(game_id))
+    assert checked and all(checked)
 
 
 def test_a_return_fumble_the_kicking_team_recovers_is_lost():

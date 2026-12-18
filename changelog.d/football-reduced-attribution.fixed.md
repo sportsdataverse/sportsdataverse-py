@@ -1,2 +1,2 @@
-- **Football:** Fumble attribution accepts play tables that omit either or both of the `rush` and `pass` flags.
-  Full play tables keep their existing values. (#1685)
+- **Football:** When a play table omits `rush` or `pass`, fumble attribution uses the explicit play type to
+  distinguish scrimmage plays from kickoff returns. Supplied flags are unchanged. (#1685)
