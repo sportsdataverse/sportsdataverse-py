@@ -1021,8 +1021,8 @@
   expected: kill
   note: >-
     model-models-005. This snippet is the PACE fixed point (the net-rating fixed point lives in
-    _common/ratings.py: row nba-ratings-no-net-adjustment). Killed by 1.5's adj_pace level gate
-    (MAE vs stats.nba.com PACE 1.3388 -> 1.3477).
+    _common/ratings.py: row nba-ratings-no-net-adjustment). On the 2024 oracle the adjustment
+    improves MAE vs stats.nba.com PACE from 0.81163 to 0.80482 after overtime scaling.
 
 - id: cfb-resume-sos-affine
   group: ratings-level
@@ -1741,8 +1741,8 @@
   test: tests/nfl/test_nfl_turnover_end_state.py -k "next_snap_is_mirrored"
   expected: kill
   note: >-
-    Taking every next snap brings back the mirrored starts: 401772890/2481 ends 7 from the wrong goal (80
-    regressions on 154 games before the arbitration).
+    Taking every next snap mirrors 4017728904108. The seven-yard catch ends 60 yards from goal,
+    but the next punt lists 40. The sack in the same game is now corrected separately.
 
 - id: nfl-end-spot-implied-in-the-end-teams-frame
   group: nfl-end-state
@@ -6787,9 +6787,9 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: 'copy_of_home = stranded.drop_nulls(same).join(home.unique(), on=same, how="semi")["_pos"]'
   mutant: 'copy_of_home = stranded.drop_nulls(same).join(home.unique(), on=same, how="semi")["_pos"].clear()'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "outside_its_drive_is_counted_once"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "outside_its_drive_is_counted_once or (every_key and last-row)"
   expected: kill
-  note: 401420836 books Gonnella's 11:58 rush and Steindorf's 10:44 punt twice (7 carries / 4 punts vs ESPN's box 6 / 3)
+  note: 401420836 also trips drive-level deduplication. The final field goal in 292900218 isolates the stranded-copy rule.
 
 - id: cfb-stranded-copy-prev-neighbour
   group: cfb-stranded-copy
