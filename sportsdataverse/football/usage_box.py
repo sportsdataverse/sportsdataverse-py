@@ -306,7 +306,7 @@ def _third_downs(df: pl.DataFrame) -> pl.DataFrame:
     return df.filter((pl.col("td_down") == 3) & pl.col("td_distance").is_not_null())
 
 
-def _with_expected(df: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _with_expected(df: pl.DataFrame, curve: pl.DataFrame | None) -> pl.DataFrame:
     """Attach ``expected`` (the curve's rate at the play's yards to go) to third downs."""
     if curve is None or curve.height == 0:
         return df.with_columns(expected=pl.lit(None, dtype=pl.Float64))
@@ -703,7 +703,7 @@ def _zone_eff(df: pl.DataFrame, drv: pl.DataFrame, flag: str, prefix: str) -> pl
     )
 
 
-def _nfl_kneel_attempts(plays: pl.DataFrame) -> Optional[pl.DataFrame]:
+def _nfl_kneel_attempts(plays: pl.DataFrame) -> pl.DataFrame | None:
     """Standing third-down kneels count only in ESPN's NFL team denominator."""
     down = _col(plays, "start.down", "down")
     if not down or "kneel_down" not in plays.columns:
@@ -720,7 +720,7 @@ def _nfl_kneel_attempts(plays: pl.DataFrame) -> Optional[pl.DataFrame]:
 
 
 def _team_rows(
-    df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame], kneels: Optional[pl.DataFrame] = None
+    df: pl.DataFrame, drv: pl.DataFrame, curve: pl.DataFrame | None, kneels: pl.DataFrame | None = None
 ) -> pl.DataFrame:
     if "pos_team" not in df.columns or df.height == 0:
         return pl.DataFrame()

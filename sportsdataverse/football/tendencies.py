@@ -266,7 +266,7 @@ def _season_curves(league: str, plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _with_expected(df: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _with_expected(df: pl.DataFrame, curve: pl.DataFrame | None) -> pl.DataFrame:
     """Attach ``t_expected``, the curve's conversion rate at the play's yards to go."""
     if curve is None or not curve.height or "t_distance" not in df.columns:
         return df.with_columns(t_expected=pl.lit(None, dtype=pl.Float64))
