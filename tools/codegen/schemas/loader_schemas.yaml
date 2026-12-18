@@ -28732,10 +28732,6 @@ load_nfl_weekly_rosters:
   type: String
 - name: draft_number
   type: Int32
-# unverified: written from cfbfastR-cfb-data's producer output (a live build-only run,
-# 2026-12-15, nothing published) because the espn_nhl_depthcharts release does not
-# exist until its SDV_DEPTHCHARTS_NHL switch is turned on. Re-run
-# `generate.py --loader-schemas` after the first publish to verify it against the asset.
 load_nhl_depth_charts:
 - name: as_of_date
   type: Date

@@ -139,7 +139,7 @@ load_nhl_team_boxscore(seasons=2024)
 Release: [espn_nhl_depthcharts](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_depthcharts) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_depthcharts/depthcharts_{season}.parquet`
 
 :::caution[Coverage]
-ESPN team depth charts, snapshotted daily: one row per (as_of_date, team, group, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players. Each team has three groups: Default (C, LW, RW, LD, RD, G), Power Play and Penalty Kill, so filter group_name too. team_id and athlete_id are ESPN ids, not the NHL ids the load_nhl_* box score and roster loaders carry; load_nhl_team_aliases (source 'nhl') maps the teams. The release starts with the 2026-27 season (season 2027); until its first snapshot is published the loader warns and returns an empty frame.
+Daily ESPN NHL depth charts start on December 16, 2026, in the 2026-27 season (season 2027). Each row identifies a date, team, group, position slot and depth rank. For the current chart, filter as_of_date to its latest value and select one group_name (Default, Power Play or Penalty Kill). Default includes C, LW, RW, LD, RD and G. The team_id and athlete_id columns use ESPN IDs. To find NHL team IDs in load_nhl_team_aliases, cast team_id to a string and look up source_id for source 'nhl' on the snapshot date.
 :::
 
 ### Returns {#load_nhl_depth_charts-returns}
