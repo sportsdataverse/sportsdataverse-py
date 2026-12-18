@@ -82,3 +82,12 @@ def test_a_long_name_keeps_its_first_letters_before_a_team_tag():
     runs = _game(242480084).plays_frame.filter(pl.col("text").str.starts_with("BenJarvus Green-Ellis (IU) rushed"))
     assert runs.height > 5
     assert runs["rusher_player_name"].str.strip_chars().unique().to_list() == ["BenJarvus Green-Ellis"]
+
+
+def test_uab_offside_muff_has_no_recoverer_credit():
+    """ESPN core also lists no participant on the erased kick."""
+    play = _play(_game(401531379).plays_frame, 401531379104958903)
+    assert play["penalty_no_play"]
+    assert play["fumbling_team"] is None
+    assert play["fumble_recovered_player_name"] is None
+    assert not play["fumble_recovered"] and not play["is_turnover"]

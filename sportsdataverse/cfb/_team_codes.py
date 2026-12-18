@@ -26,7 +26,6 @@ FEED_TEAM_CODES: dict[str, tuple[str, ...]] = {
     "EASTTEXASAM": ("TAMC",),
     "FLORIDA": ("UFL",),
     "FLORIDAATLANTIC": ("FLATL",),
-    "GEORGIA": ("GEO",),
     "GEORGIASTATE": ("GEOST",),
     "GEORGIATECH": ("GATCH",),
     "GRAMBLING": ("GSU",),
@@ -114,6 +113,7 @@ EXACT_TEAM_CODES: dict[str, tuple[str, ...]] = {
     "FLORIDAINTERNATIONAL": ("FLAIN",),
     "FLORIDAINTL": ("FLAIN",),
     "FLORIDASTATE": ("FLAST",),
+    "GEORGIA": ("GEO",),
     "GEORGIASOUTHERN": ("GS",),
     "GEORGIASTATE": ("GSU",),
     "ILLINOISSTATE": ("ILLST", "ISU"),
@@ -148,6 +148,7 @@ EXACT_TEAM_CODES: dict[str, tuple[str, ...]] = {
 #: Opponents whose initials or name start the same way, in games that show the code is not theirs (they write another).
 SETTLED_OPPONENTS: dict[str, tuple[str, ...]] = {
     "ASU": ("APPALACHIANSTATE", "APPSTATE"),
+    "GEO": ("GEORGIASOUTHERN", "GEORGIATECH"),
     "GS": ("GEORGIASTATE",),
     "GSU": ("GEORGIASOUTHERN",),
     "LU": ("LOUISIANA",),

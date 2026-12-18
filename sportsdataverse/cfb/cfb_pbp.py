@@ -2793,13 +2793,13 @@ def _is_plain_word(tok):
     return len(tok) > 1 and tok[0].isupper() and tok[1:].islower()
 
 
-def _recovery_abbrev_side(token, row, *, plain, paren):
+def _recovery_abbrev_side(token: str, row: dict, *, plain: bool, paren: bool) -> str | None:
     """Resolve an unambiguous prefix match in either direction against the two team codes."""
 
     if paren or (plain and len(token) < 3):  # "Al" is a name, not ALA's prefix.
         return None
 
-    def matches(abbrev):
+    def matches(abbrev: str | None) -> bool:
         code = _squash_team(abbrev)
         return bool(code) and (code.startswith(token) or token.startswith(code))
 
@@ -2863,17 +2863,30 @@ def _recovery_token_side(tok, row, *, paren=False):
 
 #: An enforced kick-catch interference: the receiving team keeps the ball, so the other team's recovery does not stand.
 _CATCH_INTERFERENCE_RE = re.compile(
-    r"(?i)kick catch(?:ing)? interference(?!\W+(?:\w+\W+){0,5}?(?:declined|off-?setting))"
+    r"(?i)\bkick catch(?:ing)? interference\b(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?setting)\b)"
 )
+
+
+def _interference_side(row: dict, text: str, start: int) -> str | None:
+    """Attribute only the foul containing the interference, including team-first penalty text."""
+    # Strip the ball recovery before reading team-first text like "recovered by LSU ARKANSAS Penalty".
+    text = _RECOVERY_TOKEN_RE.sub("", text[:start])
+    markers = list(re.finditer(r"\bpenalty\b", text, re.I))
+    if len(markers) > 1:
+        last = markers[-1]
+        if last.group() == "PENALTY":
+            text = text[last.start() :]
+        else:
+            text = text[: last.start()].rsplit(",", 1)[-1] + text[last.start() :]
+    return _parse_penalty_team_side({**row, "text": text})
 
 
 def _standing_recoveries(sides: list[str | None], row: dict) -> list[str | None]:
     """``sides`` without the recoveries of the team penalized for kick-catch interference."""
     text = row["_clean_text"]
-    if not text or not _CATCH_INTERFERENCE_RE.search(text):
+    if not text or not (match := _CATCH_INTERFERENCE_RE.search(text)):
         return sides
-    # "recovered by LSU ARKANSAS Penalty": without the recoverer, or the two names read as one
-    penalized = _parse_penalty_team_side({**row, "text": _RECOVERY_TOKEN_RE.sub("", text)})
+    penalized = _interference_side(row, text, match.start())
     return [None if side == penalized else side for side in sides]
 
 

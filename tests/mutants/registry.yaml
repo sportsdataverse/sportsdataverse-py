@@ -16530,7 +16530,7 @@
   group: cfb-team-codes
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '(?!\W+(?:\w+\W+){0,5}?(?:declined|off-?setting))'
+  snippet: '(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?setting)\b)'
   mutant: '(?!zzz)'
   test: tests/cfb/test_cfb_team_codes.py -k "punt-rule or declined_kick_interference"
   expected: kill
@@ -16550,8 +16550,8 @@
   group: cfb-team-codes
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '{0,5}?(?:declined|off-?setting))'
-  mutant: '{0,5}?(?:declined))'
+  snippet: '\b(?:declined|off-?setting)\b)'
+  mutant: '\b(?:declined)\b)'
   test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
   expected: kill
   note: >-
@@ -16690,8 +16690,8 @@
   group: cfb-team-codes
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '_RECOVERY_TOKEN_RE.sub("", text)'
-  mutant: 'text'
+  snippet: '_RECOVERY_TOKEN_RE.sub("", text[:start])'
+  mutant: 'text[:start]'
   test: tests/cfb/test_cfb_team_codes.py -k "401110859103944301"
   expected: kill
   note: >-

@@ -111,3 +111,18 @@ def test_text_feature_spot_reads_a_misread_code():
     row = next(r for r in ROWS if r["id"] == "401869952683")
     names = {f"{side}Team{k}": v for side in ("home", "away") for k, v in zip(_NAMES, row[side])}
     assert _yards_to_endzone({**names, "_tok": "GSU", "_yd": 17, "start.pos_team.id": 2247, "homeTeamId": 2247}) == 83
+
+
+def test_geo_is_settled_against_tech_and_southern_only():
+    row = _row("400603925103935904")
+    token = row["text"].split("recovered by ")[1].split()[0].upper()
+    assert token not in m._team_alias_initialisms(row["home"][1])
+    assert m._code_side(token, _names(row)) == "home"
+    assert m._code_side(token, _names(_row("401403959101939201"))) == "home"
+
+
+def test_interference_disposition_stops_at_the_next_penalty():
+    row = _row("400935292104887407")
+    assert row["text"].count("PENALTY") == 2
+    assert not m._CATCH_INTERFERENCE_RE.search(row["text"])
+    assert _read(row) == row["expected"]
