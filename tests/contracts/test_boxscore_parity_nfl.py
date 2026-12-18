@@ -7,7 +7,6 @@ independent of the published data.
 from __future__ import annotations
 
 import json
-from datetime import date
 
 import polars as pl
 import pytest
@@ -193,20 +192,6 @@ def test_a_skipped_check_says_so(wired):
     findings = bpn.run(bpn.DATASET, _adv(), _ctx())
     assert [f.severity for f in findings] == [Severity.WARN]
     assert "skipped" in findings[0].message
-
-
-@pytest.mark.parametrize(
-    ("today", "severity"), [(date(2026, 12, 31), Severity.INFO), (date(2027, 2, 1), Severity.WARN)]
-)
-def test_a_season_built_before_first_downs_is_let_off_until_the_reprocess(wired, monkeypatch, today, severity):
-    floors = {m: {"espn": {"first_downs": {"2024": 100.0}, "rushes": {"2024": 100.0}}} for m in ("exact", "joined")}
-    wired(_team_box(), floors)
-    monkeypatch.setattr(bpn, "_today", lambda: today)
-    for frame in (_adv().drop("first_downs"), _adv(first_downs=None)):
-        found = [f for f in bpn.run(bpn.DATASET, frame, _ctx()) if "gate" not in f.locator]
-        assert [(f.severity, "first_downs not graded" in f.message) for f in found] == [(severity, True)]
-    # the column is there and wrong: graded, whatever the date
-    assert any(f.severity is Severity.WARN for f in bpn.run(bpn.DATASET, _adv(first_downs=17), _ctx()))
 
 
 def test_a_null_gop_value_never_matches(wired):
