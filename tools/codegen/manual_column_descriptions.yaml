@@ -52620,7 +52620,8 @@ load_nfl_usage_teams:
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: the league''s bundled third-down yards-to-go conversion curve summed
     over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015.'
-  third_down_opportunities: Third-down scrimmage plays with a known distance.
+  third_down_opportunities: Standing third-down scrimmage plays with a known distance plus third-down kneels.
+    Kneels count only as attempts and are excluded from expected conversions.
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities; null with no third downs.
@@ -96813,7 +96814,8 @@ load_nfl_adv_team_usage:
   explosive_plays: 'Plays flagged EPA_explosive: a pass with EPA of 2.4 or more, a rush with 1.8 or more.'
   successful_plays: Plays with positive EPA (EPA_success).
   epa: Play EPA summed over the standing scrimmage plays.
-  third_down_opportunities: Third-down standing scrimmage plays with a known distance.
+  third_down_opportunities: Standing third-down scrimmage plays with a known distance plus third-down kneels.
+    Kneels count only as attempts and are excluded from expected conversions.
   third_down_conversions: Third-down plays that produced a first down or an offensive touchdown.
   third_down_expected: 'Expected third-down conversions: sdv-py''s bundled NFL third-down conversion curve (rate by yards
     to go, 1 to 25+) summed over the third-down plays. One curve for seasons up to 2014, another from 2015.'

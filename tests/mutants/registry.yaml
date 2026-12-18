@@ -16689,3 +16689,13 @@
   test: tests/football/test_third_down_curves.py
   expected: kill
   note: each season of a frame reads its own curve.
+
+- id: nfl-kneel-team-attempt
+  group: third-down-curve-season
+  finding: FD-CREATED
+  file: sportsdataverse/football/usage_box.py
+  snippet: '_nfl_kneel_attempts(plays) if league == "nfl" else None'
+  mutant: 'None'
+  test: tests/football/test_third_down_curves.py -k nfl_kneel
+  expected: kill
+  note: Wentz kneeling on third down is the Colts' fifteenth attempt in 401326467.

@@ -82,7 +82,9 @@ drive, scored from its plays (:mod:`sportsdataverse.football.drive_points`) over
 field goal counts even though its row is a special-teams play; a touchdown
 is the offense's own (a pick-six or fumble-return score, ``defense_score_play``,
 is the defense's and counts nowhere here); "converted" on third down is a
-first down or such a touchdown.
+first down or such a touchdown. The NFL team box also counts a standing
+third-down kneel as an attempt, as ESPN does. It earns no conversion and
+does not enter the expected conversions or any player's usage.
 
 Example:
     From a processed game::
@@ -701,7 +703,25 @@ def _zone_eff(df: pl.DataFrame, drv: pl.DataFrame, flag: str, prefix: str) -> pl
     )
 
 
-def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _nfl_kneel_attempts(plays: pl.DataFrame) -> Optional[pl.DataFrame]:
+    """Standing third-down kneels count only in ESPN's NFL team denominator."""
+    down = _col(plays, "start.down", "down")
+    if not down or "kneel_down" not in plays.columns:
+        return None
+    kneel = pl.col("kneel_down").cast(pl.Boolean, strict=False).fill_null(False)
+    # A historical frame can flag a kneel as scrimmage. It is already in the count there.
+    kneel &= ~pl.col("scrimmage_play").cast(pl.Boolean, strict=False).fill_null(False)
+    if "penalty_no_play" in plays.columns:
+        kneel &= ~pl.col("penalty_no_play").cast(pl.Boolean, strict=False).fill_null(False)
+    third = pl.col(down).cast(pl.Int64, strict=False) == 3
+    return plays.select(pl.col("pos_team").filter(kneel & third)).with_columns(
+        converted=pl.lit(False), expected=pl.lit(None, pl.Float64)
+    )
+
+
+def _team_rows(
+    df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame], kneels: Optional[pl.DataFrame] = None
+) -> pl.DataFrame:
     if "pos_team" not in df.columns or df.height == 0:
         return pl.DataFrame()
     third = _with_expected(_third_downs(df), curve)
@@ -717,6 +737,9 @@ def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame
         successful_plays=pl.col("u_EPA_success").sum(),
         epa=pl.col("u_EPA").sum(),
     )
+    if kneels is not None and kneels.height:
+        # Join the attempts after the curve lookup. A kneel contributes neither a conversion nor a fitted value.
+        third = pl.concat([third.select(kneels.columns), kneels], how="vertical_relaxed")
     t3 = third.group_by("pos_team").agg(
         third_down_opportunities=pl.len(),
         third_down_conversions=pl.col("converted").sum(),
@@ -1544,7 +1567,7 @@ def create_usage_box(
         tackles, group_tackles = pl.DataFrame(), pl.DataFrame()
 
     drv = _drive_frame(df)
-    team = _team_rows(df, drv, curve)
+    team = _team_rows(df, drv, curve, _nfl_kneel_attempts(plays) if league == "nfl" else None)
     scripting = _drive_eff(drv, ["pos_team", "script"]) if drv.height else pl.DataFrame()
     st = _special_teams(plays, league)
 

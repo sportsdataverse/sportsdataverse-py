@@ -221,7 +221,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `explosive_plays` | Int64 | Scrimmage plays flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Scrimmage plays flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the standing scrimmage plays. |
-| `third_down_opportunities` | Int64 | Third-down scrimmage plays with a known distance. |
+| `third_down_opportunities` | Int64 | Standing third-down scrimmage plays with a known distance plus third-down kneels. Kneels count only as attempts and are excluded from expected conversions. |
 | `third_down_conversions` | Int64 | Third-down plays that produced a first down or an offensive touchdown. |
 | `third_down_expected` | Float64 | Expected third-down conversions: the league's bundled third-down yards-to-go conversion curve summed over the third-down plays; null when no curve was available. One curve for seasons up to 2014, another from 2015. |
 | `rz_plays` | Int64 | Scrimmage plays snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |

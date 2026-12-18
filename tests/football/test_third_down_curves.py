@@ -97,3 +97,22 @@ def test_a_curve_the_caller_passes_is_read_for_every_season():
     assert t.height == 4 and t["third_down_expected"].to_list() == [
         n * 0.5 for n in t["third_down_opportunities"].to_list()
     ]
+
+
+def test_nfl_kneel_adds_only_a_team_attempt():
+    # ESPN 401326467, Colts 4-15 on third down, including Wentz kneeling with 28 seconds left.
+    plays, box = _game(401326467)
+    kneel = pl.col("id").cast(pl.String) == "4013264674187"
+    row = plays.filter(kneel).row(0, named=True)
+    assert row["kneel_down"] and not row["scrimmage_play"] and row["start.down"] == 3
+    without = create_usage_box(plays.filter(~kneel), league="nfl")
+
+    def team(result):
+        return next(t for t in result["team_usage"] if t["pos_team"] == row["pos_team"])
+
+    got, before = team(box), team(without)
+    assert (got["third_down_conversions"], got["third_down_opportunities"]) == (4, 15)
+    assert got["third_down_rate"] == pytest.approx(4 / 15)
+    assert before["third_down_opportunities"] == 14
+    for key in ("plays", "third_down_conversions", "third_down_expected", "third_down_over_expected"):
+        assert got[key] == pytest.approx(before[key])
