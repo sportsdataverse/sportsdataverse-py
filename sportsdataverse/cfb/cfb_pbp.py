@@ -3814,7 +3814,7 @@ def _restore_change_of_possession_spots(df: pl.DataFrame) -> pl.DataFrame:
     ) & (c("start.pos_team.id") != c("end.pos_team.id"))
     mirror = (
         (eligible | kind.is_in(kickoff_vec))
-        & ~c("scoringPlay")
+        & c("scoringPlay").eq(False)
         & (c("period.number") <= 4)
         & (nxt("period.number") == c("period.number"))
         & (nxt("start.pos_team.id") == c("end.pos_team.id"))

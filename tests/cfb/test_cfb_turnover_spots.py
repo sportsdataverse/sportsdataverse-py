@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.validation.pbp_invariants import evaluate
 
 FIX = Path(__file__).parent / "fixtures" / "turnover_spots"
 ODDS = {
@@ -47,3 +48,8 @@ def test_next_offense_starts_at_the_confirmed_spot(game, play, yards):
     assert df["end.distance"][i] == df["start.distance"][i + 1] == 10
     if game == 401858266:
         assert df["EPA"][i] > -5
+        pair = df.slice(i, 2)
+        rules = {r.rule: r for r in evaluate(pair, league="cfb")}
+        continuity = rules["ytg.continuity_next_snap"]
+        assert continuity.n_checked == 1
+        assert continuity.n_violations == 0
