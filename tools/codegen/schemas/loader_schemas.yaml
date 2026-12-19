@@ -36110,8 +36110,6 @@ load_nfl_adv_passing:
   type: Float64
 - name: exp_qbr
   type: Float64
-- name: CPOE_att
-  type: Int64
 - name: game_id
   type: Int64
 - name: season

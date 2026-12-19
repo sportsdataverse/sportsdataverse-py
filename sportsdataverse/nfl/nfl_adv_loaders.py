@@ -211,11 +211,14 @@ def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_panda
     Each row represents a passer for one offense in one game. Sacks count as plays. A passer with only
     sacks has zero attempts. Air yards are available on completions from 2025.
 
-    From 2006, the producer matches ESPN attempts to native ``nfl_model_pbp`` completion probabilities.
-    ``CPOE_att`` counts scored attempts. With at least 70% coverage and one scored attempt, ``xComp`` is
-    the sum of those probabilities and ``xCompPct`` is their mean. ``CPOE`` subtracts that mean from the
-    observed completion fraction on the same attempts. ``CompPct`` uses all attempts. Before 2006 the
-    four model fields are null.
+    Check each season file for ``CPOE_att`` before combining seasons. Ignore CPOE in files without
+    that count. ESPN supplies air yards only on completions, so those estimates omit misses.
+
+    In files with ``CPOE_att``, nfl-data matches attempts to native ``nfl_model_pbp`` probabilities
+    when building the release. The count includes attempts with a usable probability. With at least
+    70% coverage and one scored attempt, ``xComp`` is their sum and ``xCompPct`` their mean. ``CPOE``
+    subtracts that mean from the observed completion fraction on those same attempts. ``CompPct``
+    uses all attempts. Before 2006 the four model fields are null.
 
     Published for 2002-2026. The producer fills missing ESPN play descriptions from GSIS for 2005-2008.
     ``pen_epa`` is zero in 2002-2004.

@@ -96140,13 +96140,12 @@ load_nfl_adv_passing:
   WPA: Win probability added (0-to-1 scale) summed over the passer's scrimmage pass plays, rounded to 2 decimals.
   SR: 'Success rate: share of the passer''s scrimmage pass plays with positive EPA.'
   Sck: Times the passer was sacked.
-  xComp: Sum of the native completion probabilities for the scored attempts. Null below 70% coverage.
+  xComp: Expected completions. In files with CPOE_att, nfl-data sums native probabilities over scored attempts.
+    Null below 70% coverage. Older ESPN-only estimates lack reliable coverage of incompletions.
   CompPct: Completions divided by all attempts as a fraction. Zero for a passer with no attempts.
-  xCompPct: Expected completion fraction on scored attempts, xComp divided by CPOE_att. Null below 70% coverage.
-  CPOE: Completion fraction on scored attempts minus xCompPct. A value of 0.05 means five percentage points above
-    expected. Null below 70% coverage.
-  CPOE_att: Number of attempts with a usable completion probability from nfl_model_pbp. The count can be zero or below
-    the coverage floor even when the three estimates are null. All four fields are null before 2006.
+  xCompPct: In files with CPOE_att, xComp divided by that count. Older files used all attempts as the denominator.
+  CPOE: In files with CPOE_att, the completion fraction on scored attempts minus xCompPct. A value of 0.05 means
+    five percentage points above expected. Ignore values in files without CPOE_att.
   AirYds: Air yards summed over the passer's passes that carry them; null on every row before 2025 (from ESPN's
     yardsAfterCatch field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are
     present.
