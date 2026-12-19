@@ -118,7 +118,7 @@ so those are inferred from the next snap (56-64%).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `play_df` | `pl.DataFrame` |  | The plays frame produced after the full feature-engineering chain (downs, play-type flags, EPA, WPA, drive aggregation). |
+| `play_df` | `pl.DataFrame` |  | The plays frame produced after the full feature-engineering chain (downs, play-type flags, EPA, WPA, drive aggregation). A row subset is supported. Keep the columns used by the aggregates and their original types. Missing required inputs raise a Polars column error. Unused columns may be omitted. |
 
 **Returns**
 
