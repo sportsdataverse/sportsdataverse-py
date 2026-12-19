@@ -11,9 +11,9 @@ the release serves) and MANIFEST into --out.
 
 Wrapper metadata comes from the same resolved endpoints as the renderer.
 The builder still reads ten private names from generate.py:
-_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _ep_summary,
-_loader_schemas, _r_exports, _r_parity_aliases,
-_release_page_url, _schema_doc and _table_cell_desc. Renaming or reshaping one of them is a
+_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, endpoint_spec_summary,
+loader_schemas, _r_exports, _r_parity_aliases,
+release_page_url, schema_doc and table_cell_description. Renaming or reshaping one of them is a
 change to this builder too; tests/codegen/test_docs_index.py exercises the build offline.
 """
 
@@ -136,7 +136,7 @@ def endpoint_row(
         {"name": p.python_name, "api": p.api, "type": p.type, "required": p.required, "description": p.description}
         for p in (*ep.path_params, *ep.query_params)
     ]
-    summary = G._ep_summary(ep)  # a bare ``GET /path`` or blank summary becomes the humanized short
+    summary = G.endpoint_spec_summary(ep)  # a bare ``GET /path`` or blank summary becomes the humanized short
     if ep.deprecated:  # lead with it, as the wrappers' own summary lines do
         repl = str(ep.deprecated.get("replacement") or "")
         fam = (family_of or {}).get(repl, api)
@@ -193,10 +193,10 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
         if not path.exists():
             continue
         fa = spec.load_flat_api(path, params)
-        views = {v.ep.short: v for v in G.flat_endpoints(fa)}
+        flat_by_short = {v.ep.short: v for v in G.flat_endpoints(fa)}
         notes, url = header_comments(path), ENDPOINT_BLOB.format(commit=commit, stem=stem)
         for ep in fa.endpoints:
-            v = views.get(ep.short)
+            v = flat_by_short.get(ep.short)
             if v is not None:
                 out.setdefault(
                     v.fn_name,
@@ -223,7 +223,8 @@ def _add_python(
     wrappers: dict[str, Wrapper],
     loaders: dict[str, Any],
     anchors: dict[str, str],
-) -> str:
+) -> str | None:
+    league: str | None
     w = wrappers.get(name)
     if w is not None:
         kind, league = w.kind, w.league
@@ -275,12 +276,12 @@ _SUBPACKAGE_SCOPES = ("venues",)
 
 def python_functions(
     wrappers: dict[str, Wrapper], loaders: dict[str, Any], anchors: dict[str, str], rows: Rows
-) -> dict[str, str]:
+) -> dict[str, str | None]:
     """One functions row (+ params) per public sdv-py callable. Returns name -> league."""
     import sportsdataverse
     from sportsdataverse import discover
 
-    seen: dict[str, str] = {}
+    seen: dict[str, str | None] = {}
     for leaf in sorted(discover._LEAGUES):
         for name, obj in sorted(discover._league_callables(leaf).items()):
             if name not in seen:
@@ -297,9 +298,9 @@ def python_functions(
         for name in sorted(set(home.__all__) - seen.keys()):
             seen[name] = _add_python(rows, name, getattr(home, name), None, wrappers, loaders, anchors)
     for name, ld in loaders.items():  # loader-only leagues (e.g. pwhl) surface at the package top level
-        obj = getattr(sportsdataverse, name, None)
-        if name not in seen and obj is not None:
-            seen[name] = _add_python(rows, name, obj, ld.league, wrappers, loaders, anchors)
+        loader = getattr(sportsdataverse, name, None)
+        if name not in seen and loader is not None:
+            seen[name] = _add_python(rows, name, loader, ld.league, wrappers, loaders, anchors)
     for name, w in wrappers.items():  # generated, but not reachable through discover's leaves
         if name not in seen:
             rows.functions.append(
@@ -335,36 +336,36 @@ def _clean(desc: str) -> Optional[str]:
     return desc.replace("\\|", "|").strip() or None
 
 
-def python_columns(funcs: dict[str, str], wrappers: dict[str, Wrapper], loaders: dict[str, Any], rows: Rows) -> None:
+def python_columns(
+    funcs: dict[str, str | None], wrappers: dict[str, Wrapper], loaders: dict[str, Any], rows: Rows
+) -> None:
     """Returned columns with the same descriptions the reference docs show (manual, then R back-fill)."""
-    loader_schemas = G._loader_schemas()
+    loader_schemas = G.loader_schemas()
     for name, league in funcs.items():
         w = wrappers.get(name)
         if w is not None:
-            doc = G._schema_doc(w.schema, w.schema_league or w.league) if w.schema else {}
+            doc = G.reference_schema(w.schema, w.schema_league or w.league) if w.schema else {}
             frames = doc.get("frames") or ([{"section": None, "columns": doc.get("columns") or []}] if doc else [])
             for fr in frames:
                 for c in fr.get("columns") or []:
-                    desc = G._table_cell_desc(c.get("description") or "", w.league, c["name"], schema=doc.get("schema"))
+                    desc = G.table_cell_description(
+                        c.get("description") or "", w.league, c["name"], schema=doc.get("schema")
+                    )
                     rows.columns.append((name, fr.get("section"), c["name"], c.get("type"), _clean(desc)))
         elif name in loaders:
             for c in loader_schemas.get(name, []):
-                desc = G._table_cell_desc("", league, c["name"], schema=name)
+                desc = G.table_cell_description("", league, c["name"], schema=name)
                 rows.columns.append((name, None, c["name"], c.get("type"), _clean(desc)))
         else:
-            for scope in (league, "global") if league else ("global", *_SUBPACKAGE_SCOPES):
-                cols = G._autodoc_return_columns(scope, name)
-                frames = [{"section": None, "columns": cols}] if cols else G._autodoc_return_frames(scope, name)
-                for fr in frames:
-                    sec = fr.get("section")
-                    for c in fr.get("columns") or []:
-                        stored = c.get("description") or ""
-                        desc = (
-                            sec and G._table_cell_desc(stored, league, f"{sec}.{c['name']}", schema=name)
-                        ) or G._table_cell_desc(stored, league, c["name"], schema=name)
-                        rows.columns.append((name, sec, c["name"], c.get("type"), _clean(desc)))
-                if frames:
-                    break
+            scopes = (league, "global") if league else ("global", *_SUBPACKAGE_SCOPES)
+            for fr in G.reference_frames(name, scopes):
+                sec = fr.get("section")
+                for c in fr.get("columns") or []:
+                    stored = c.get("description") or ""
+                    desc = (
+                        sec and G.table_cell_description(stored, league, f"{sec}.{c['name']}", schema=name)
+                    ) or G.table_cell_description(stored, league, c["name"], schema=name)
+                    rows.columns.append((name, sec, c["name"], c.get("type"), _clean(desc)))
 
 
 def dataset_rows(rel: Any, rows: Rows) -> None:
@@ -376,23 +377,19 @@ def dataset_rows(rel: Any, rows: Rows) -> None:
                 ld.tag,
                 f"{rel.bases[ld.base]}{ld.url}",
                 ld.min_season,
-                G._release_page_url(rel.bases, ld.base, ld.url, ld.tag),
+                G.release_page_url(rel.bases, ld.base, ld.url, ld.tag),
             )
         )
 
 
-def equivalent_rows(funcs: dict[str, str], rows: Rows) -> None:
-    """The rule generate._r_parity_rows applies (identity or curated alias, R export must exist), computed directly."""
-    exports = {pkg: set(fns) for pkg, fns in G._r_exports().items()}
-    aliases = G._r_parity_aliases()
+def equivalent_rows(funcs: dict[str, str | None], rows: Rows) -> None:
+    """Record exported R equivalents in stable Python function order."""
     for name, league in sorted(funcs.items()):
-        pkg = G._R_PARITY_PACKAGE.get(league)
-        if not pkg:
+        if league is None:
             continue
-        alias = aliases.get(league, {}).get(name)
-        r_fn = alias or name
-        if r_fn in exports.get(pkg, set()):
-            rows.equivalents.append((name, pkg, r_fn, "alias" if alias else "identity"))
+        equivalent = G.reference_equivalent(league, name)
+        if equivalent:
+            rows.equivalents.append((name, *equivalent))
 
 
 def http_get(url: str, timeout: float = 60.0) -> bytes:

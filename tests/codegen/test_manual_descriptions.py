@@ -19,13 +19,13 @@ def test_table_cell_desc_priority(monkeypatch):
     monkeypatch.setattr(gen, "_manual_col_descs", lambda: fake)
     monkeypatch.setattr(gen, "_r_col_desc", lambda league, col, schema=None: "rdict desc")
     # stored wins over everything
-    assert gen._table_cell_desc("kept", "nfl", "cpoe", "nfl_load_pbp") == "kept"
+    assert gen.table_cell_description("kept", "nfl", "cpoe", "nfl_load_pbp") == "kept"
     # manual[schema] wins over r-dict
-    assert gen._table_cell_desc("", "nfl", "cpoe", "nfl_load_pbp") == "manual cpoe"
+    assert gen.table_cell_description("", "nfl", "cpoe", "nfl_load_pbp") == "manual cpoe"
     # no manual entry -> r-dict
-    assert gen._table_cell_desc("", "nfl", "other", "nfl_load_pbp") == "rdict desc"
+    assert gen.table_cell_description("", "nfl", "other", "nfl_load_pbp") == "rdict desc"
     # schema=None still resolves r-dict (back-compat path)
-    assert gen._table_cell_desc("", "nfl", "other") == "rdict desc"
+    assert gen.table_cell_description("", "nfl", "other") == "rdict desc"
 
 
 def test_return_table_frames_read_section_key_first(monkeypatch):
@@ -40,7 +40,7 @@ def test_return_table_frames_read_section_key_first(monkeypatch):
         ],
     }
     fake = {"fake_frames": {"drives.plays": "drive-level plays desc", "plays": "bare plays desc"}, "_global": {}}
-    monkeypatch.setattr(gen, "_schema_doc", lambda name, league=None: doc)
+    monkeypatch.setattr(gen, "reference_schema", lambda name, league=None: doc)
     monkeypatch.setattr(gen, "_manual_col_descs", lambda: fake)
     monkeypatch.setattr(gen, "_r_col_desc", lambda league, col, schema=None: "")
     out = gen._return_table("fake_frames", "cfb")

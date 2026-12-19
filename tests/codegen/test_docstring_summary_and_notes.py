@@ -114,7 +114,7 @@ def test_a_note_for_a_sport_no_league_has_is_refused():
 def test_a_blank_summary_reads_as_the_humanized_short():
     ep = next(ep for api in _APIS for ep in api.endpoints)
     blank = dataclasses.replace(ep, summary="", short="team_depth_chart")
-    assert generate._ep_summary(blank) == "Team depth chart."
+    assert generate.endpoint_spec_summary(blank) == "Team depth chart."
 
 
 @pytest.mark.parametrize(
@@ -150,4 +150,6 @@ def test_the_docs_index_endpoint_row_leads_with_the_deprecation():
     assert row[3].startswith(f"{_LEAD}; use the ``{dep.deprecated['replacement']}`` endpoint instead. ")
     assert row[3].count("Deprecated") == 1
     current = next(ep for ep in eps if not ep.deprecated and ep.summary)
-    assert build_docs_index.endpoint_row("espn_site_v2", "/p", current, "w", "", "")[3] == generate._ep_summary(current)
+    assert build_docs_index.endpoint_row("espn_site_v2", "/p", current, "w", "", "")[
+        3
+    ] == generate.endpoint_spec_summary(current)
