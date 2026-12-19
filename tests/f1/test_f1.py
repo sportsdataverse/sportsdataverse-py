@@ -311,15 +311,17 @@ def test_every_endpoint_schema_has_described_columns() -> None:
 
 
 def test_package_keeps_its_name_and_exports_only_the_public_surface() -> None:
-    """The top-level star import must not copy the ``f1`` submodule over the ``sportsdataverse.f1`` package."""
+    """The package root must not copy the ``f1`` submodule over the ``sportsdataverse.f1`` package."""
     import sportsdataverse.f1 as pkg
 
     assert pkg.__name__ == "sportsdataverse.f1"
     assert sportsdataverse.f1 is pkg and sportsdataverse.f1 is not f1_mod
-    assert pkg.f1_laps is sportsdataverse.f1_laps is laps_mod.f1_laps
-    assert pkg.f1_results is sportsdataverse.f1_results is f1_mod.f1_results
-    assert pkg.parse_f1_mrdata is sportsdataverse.parse_f1_mrdata
     assert set(pkg.__all__) == set(f1_mod.__all__) | {"f1_laps", "parse_f1_mrdata"}
+    modules = (f1_mod, laps_mod, pkg.f1_parsers)
+    assert pkg.__all__ == [name for module in modules for name in module.__all__]
+    for module in modules:
+        for name in module.__all__:
+            assert getattr(pkg, name) is getattr(sportsdataverse, name) is getattr(module, name)
     assert not {"f1", "f1_extra", "f1_parsers", "annotations"} & set(pkg.__all__)
 
 
