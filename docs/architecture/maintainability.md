@@ -130,6 +130,12 @@ modules, with 762 in the mypy list. Regenerate the inventory at your checkout be
 4. Run the parser against the captured response. Compare values, order, dtypes, nulls and warnings with
    the oracle. Run the schema sweep and compare the same inputs at both commits.
 
+Use the same checkout of `tools/pr_data_diff.py` to profile both revisions, changing `--src`.
+For `profile --plan`, save the JSON returned by `build_plan` and keep its version and `replay_cases`
+together. Version 5 applies provider-specific body transformations before request metadata. Older launchers
+cannot replay those cases correctly. Regenerate any saved plans and profiles created with mismatched
+launchers before comparing results. Versions 2–4 and unversioned raw-body subsets remain readable.
+
 ### Reviewing stacked changes
 
 The quality workflow runs on pull requests targeting `main`, `devel-*`, `codex/sdv-*` or `refactor/sdv-*`.

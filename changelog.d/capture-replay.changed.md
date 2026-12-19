@@ -1,0 +1,1 @@
+- **Parser checks** Compare six more basketball providers on real captures in pandas and Polars modes. (#1709)
