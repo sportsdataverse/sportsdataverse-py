@@ -2817,6 +2817,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     is_score = pl.col("scoringPlay").eq(True) | pl.col("type.text").str.contains("(?i)touchdown|field goal good|safety")
     if "td_play" in df.columns:
         is_score = is_score | pl.col("td_play").eq(True)
+    model_end = pl.col("wp_after")
     if "pos_score_diff_start" in df.columns:
         # Before score repair, the kickoff board could turn a good kick into a loss (2510310233804).
         # Keep the guard when the feed still omits the points or posts them early. A safety or the
@@ -2830,6 +2831,19 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         safety = pl.col("type.text").str.contains("(?i)safety")
         gained_two = (kick_team == team) & (gain == 2) & (_start_pos_score_diff_end - margin == 2)
         flipped = team != pl.col("end.pos_team.id")
+        # A return TD can already be on the board (2512050212180), or land
+        # after the next kickoff starts (4011279173335). The unchanged kick
+        # margin fails the direction check below. The model scored the end
+        # team, so express that fallback for the team that lost the ball.
+        stale_return = (
+            flipped
+            & pl.col("scoringPlay")
+            & pl.col("type.text").str.contains("(?i)touchdown")
+            & (kick_team == team)
+            & (gain == 0)
+            & _next_live(pl.col("type.text").is_in(kickoff_vec))
+        )
+        model_end = pl.when(stale_return).then(1 - model_end).otherwise(model_end)
         direction = pl.when(flipped).then(gain < 0).otherwise(gain > 0).fill_null(True)
         is_score = is_score & pl.when(safety).then((gain < 0) | gained_two).otherwise(direction)
         # The feed calls some safeties a sack, fumble or punt and omits
@@ -2921,7 +2935,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             .then(next_wb)
             .when(chain & (team != next_team))
             .then(1 - next_wb)
-            .otherwise(pl.col("wp_after")),
+            .otherwise(model_end),
         )
         .with_columns(
             def_wp_after=1 - pl.col("wp_after"),
