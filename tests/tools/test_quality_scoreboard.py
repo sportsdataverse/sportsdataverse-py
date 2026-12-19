@@ -249,3 +249,12 @@ def test_a_metric_the_base_tracks_cannot_be_dropped_even_if_the_upstream_lacks_i
 def test_single_baseline_header_stays_on_one_line(capsys):
     qs.compare(_named("base", lint_likely_bugs=1), snap(lint_likely_bugs=1))
     assert capsys.readouterr().out.startswith("Baseline base (2026-10-08T00:00:00+00:00)  vs  now abc1234\n")
+
+
+def test_mypy_target_swap_cannot_hide_behind_counts_or_upstream():
+    base = dict(snap(), details={"mypy_targets": ["a.py", "b.py"]})
+    swapped = dict(snap(), details={"mypy_targets": ["a.py", "c.py"]})
+    assert qs.compare(base, swapped, swapped) == ["Removed mypy targets: b.py"]
+    assert qs.compare(base, snap()) == ["Removed mypy targets: a.py, b.py"]
+    assert not qs.compare(snap(), base)  # pre-inventory baseline
+    assert not qs.compare(base, dict(snap(), details={"mypy_targets": ["b.py", "c.py", "a.py"]}))

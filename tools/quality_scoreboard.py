@@ -230,7 +230,8 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
     targets = mypy_targets(root)
     # Preserve the original gate on list length. Only distinct library paths
     # contribute to the hand-written count, even if a target is repeated.
-    unchecked = sorted(files.keys() - {Path(target).as_posix() for target in targets})
+    checked = {Path(target).as_posix() for target in targets}
+    unchecked = sorted(files.keys() - checked)
     metrics = {
         "handwritten_files": metric(len(files), "info", "Hand-written modules"),
         "handwritten_lines": metric(size["total_lines"], "info", "Hand-written lines"),
@@ -250,6 +251,7 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         "largest_classes": size["largest_classes"],
         "largest_modules": size["largest_modules"],
         "unparsable_files": size["unparsable"],
+        "mypy_targets": sorted(checked),
         "handwritten_files_outside_mypy": unchecked,
         "most_lint_findings_by_file": sorted(
             ({"file": f, "total": sum(c.values()), **c} for f, c in lint_by_file.items()),
@@ -301,6 +303,12 @@ def compare(baseline: dict, current: dict, *upstream: dict) -> list[str]:
     """
     baselines = [baseline, *upstream]
     regressions = []
+    # Protect the base branch's individual targets as well as its counts.
+    # A same-size swap can otherwise silently drop a checked module.
+    required = set(baseline.get("details", {}).get("mypy_targets", []))
+    removed = sorted(required.difference(current.get("details", {}).get("mypy_targets", [])))
+    if removed:
+        regressions.append("Removed mypy targets: " + ", ".join(removed))
     if upstream:
         for i, b in enumerate(baselines):
             print(f"{'Upstream' if i else 'Base'} baseline {b['commit']} ({b['measured_at']})")
