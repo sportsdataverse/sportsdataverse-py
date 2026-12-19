@@ -312,6 +312,21 @@ Which baseline gates a pull request:
   the upstream tip and the base does not; an ordinary task PR gets none, so never merge the upstream
   into a task PR.
 
+**Renaming or retiring a checked module** needs a separate review before the code change.
+The scoreboard protects the destination's recorded mypy paths as well as its counts. An upstream
+snapshot can satisfy a numerical metric, but cannot tell whether a destination-only module was
+intentionally replaced. For a rename, consolidation or incoming sync that removes a recorded path:
+
+1. In a baseline-only PR on the destination, add a `details.mypy_target_replacements` object to each
+   applicable baseline that records the path. For example, use
+   `{"sportsdataverse/old.py": "sportsdataverse/new.py"}`. Keep the inventory and floors intact.
+   Every old path must be recorded and each new path must be distinct and outside the inventory.
+2. After that approval lands, submit the code change or sync. The exact replacement must be checked
+   by mypy. Retiring a target without a rename requires checking another module in its place.
+   A mapping supplied only by the code PR or upstream has no effect.
+3. Refresh the destination snapshot after integration. This records the new targets and clears the
+   temporary mapping. Reapply any other pending approvals explicitly during review.
+
 **Refreshing a baseline** is a deliberate, reviewed commit to `baseline/`, made after the code
 it measures has merged. The two files differ: `scoreboard-devel.json` holds lint and size
 metrics only (the lint job passes no coverage report), while `coverage-devel.json` adds the

@@ -258,3 +258,31 @@ def test_mypy_target_swap_cannot_hide_behind_counts_or_upstream():
     assert qs.compare(base, snap()) == ["Removed mypy targets: a.py, b.py"]
     assert not qs.compare(snap(), base)  # pre-inventory baseline
     assert not qs.compare(base, dict(snap(), details={"mypy_targets": ["b.py", "c.py", "a.py"]}))
+
+
+def test_only_base_can_preapprove_exact_mypy_replacement(capsys):
+    original = dict(snap(), details={"mypy_targets": ["a.py", "b.py"]})
+    approval = {"mypy_target_replacements": {"a.py": "new.py"}}
+    base = dict(snap(), details={**original["details"], **approval})
+    candidate = dict(snap(), details={"mypy_targets": ["new.py", "b.py"], **approval})
+    # Neither the candidate nor an eligible upstream can grant its own exception.
+    assert qs.compare(original, candidate, candidate) == ["Removed mypy targets: a.py"]
+    assert not qs.compare(base, original)
+    assert not qs.compare(base, candidate)
+    assert not qs.compare(base, candidate, candidate)
+    assert "a.py -> new.py" in capsys.readouterr().out
+    other = dict(snap(), details={"mypy_targets": ["other.py", "b.py"]})
+    assert qs.compare(base, other, other) == ["Removed mypy targets: a.py"]
+    assert qs.compare(base, dict(snap(), details={"mypy_targets": ["new.py"]})) == ["Removed mypy targets: b.py"]
+
+
+def test_mypy_replacement_cannot_reuse_a_target_or_lower_a_metric():
+    now = dict(snap(lint_likely_bugs=2), details={"mypy_targets": ["new.py", "b.py"]})
+    for invalid in ({"a.py": "b.py"}, {"a.py": "new.py", "b.py": "new.py"}, {"unknown": "new.py"}, ["a.py"]):
+        base = dict(snap(), details={"mypy_targets": ["a.py", "b.py"], "mypy_target_replacements": invalid})
+        assert qs.compare(base, now)[0].startswith("Invalid mypy_target_replacements")
+    base = dict(
+        snap(lint_likely_bugs=1),
+        details={"mypy_targets": ["a.py", "b.py"], "mypy_target_replacements": {"a.py": "new.py"}},
+    )
+    assert qs.compare(base, now) == ["lint_likely_bugs: 1 -> 2"]
