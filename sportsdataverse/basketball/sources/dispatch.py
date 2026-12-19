@@ -28,9 +28,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-# ponytail: sport-neutral, shared so a caller catches one AllSourcesFailed for every league
 from sportsdataverse.basketball.sources.contract import KNOWN_LOSSY, LEAGUES, ContractReport, _validate_summary
-from sportsdataverse.football.sources.dispatch import (
+from sportsdataverse._common.source_budget import (
     AllSourcesFailed,
     Attempt,
     SourceUnavailable,
@@ -259,7 +258,7 @@ def _process_game(
 
 
 def _bounded(adapter: Adapter, src: str, budget: _Budget) -> Adapter:
-    """``adapter`` under the football dispatch's alternate-source budget (:func:`...football.sources.dispatch._call_adapter`).
+    """``adapter`` under the shared alternate-source budget (:func:`sportsdataverse._common.source_budget._call_adapter`).
 
     Applied here, not in :func:`_run_source`, which the parity runs share and which must stay unbudgeted.
     """

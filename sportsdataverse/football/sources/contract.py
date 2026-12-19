@@ -357,6 +357,8 @@ def _check_values(report: ContractReport, summary: dict, plays: list[dict]) -> N
                 continue
             tid = team.get("id")
             try:
+                if tid is None:
+                    raise TypeError("missing team id")
                 if int(tid) < 0:
                     report.invalid.append(f"competitors[{i}].team.id {tid!r} is negative (ESPN TBD placeholder)")
             except (TypeError, ValueError):

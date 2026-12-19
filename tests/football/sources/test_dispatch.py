@@ -440,3 +440,11 @@ def test_the_id_map_read_is_bounded_and_does_not_retry(monkeypatch):
     row, how = dispatch._resolve_idmap_row("nfl", NFL_GAME_ID)
     assert how == "data_api" and row == {"espn_event_id": str(NFL_GAME_ID)}
     assert seen == {"base_url": "https://api.example", "timeout": dispatch.IDMAP_TIMEOUT, "num_retries": 0}
+
+
+def test_both_dispatchers_share_failure_types_and_budget():
+    from sportsdataverse._common import source_budget
+    from sportsdataverse.basketball.sources import dispatch as basketball
+
+    for name in ("Attempt", "SourceUnavailable", "AllSourcesFailed", "_Budget", "_call_adapter"):
+        assert getattr(dispatch, name) is getattr(source_budget, name) is getattr(basketball, name)
