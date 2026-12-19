@@ -2077,6 +2077,19 @@ def test_a_feeds_repeated_snapshots_collapse_and_the_game_is_enriched(game_id, r
     assert frame.filter(pl.col("type.text") != "Timeout").filter(pl.len().over(key) > 1).height == left_twice
 
 
+def test_preparation_collapses_snapshots_before_the_size_gate():
+    from sportsdataverse.cfb.cfb_pbp import _prepare_plays
+
+    summary = _snapshot_capture(400756912)
+    assert len(_feed_plays(summary)) == 1493
+    prepared = _prepare_plays(summary["drives"])
+    assert 50 <= prepared.height <= 500
+    assert len(_feed_plays(summary)) == 1493
+    text = "Brad Kaaya pass complete to Joseph Yearby for 52 yds to the FlAtl 1 for a 1ST down"
+    matches = _feed_frame(summary).filter(pl.col("text") == text)
+    assert prepared.filter(pl.col("text") == text)["id"].to_list() == [matches["id"][-1]]
+
+
 def test_a_snapshot_keeps_the_last_copy_of_each_play():
     """400756912: the completion echoed 74 times keeps one row, the last copy's id."""
     feed = _feed_frame(_snapshot_capture(400756912))
