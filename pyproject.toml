@@ -1183,4 +1183,9 @@ files = [
     "sportsdataverse/venues/_era5.py",
     "sportsdataverse/venues/geo.py",
     "sportsdataverse/venues/weather.py",
+    "sportsdataverse/odds/kalshi_parsers.py",
+    "sportsdataverse/odds/polymarket_parsers.py",
+    "sportsdataverse/providers/thesportsdb/thesportsdb_parsers.py",
+    "sportsdataverse/soccer/openligadb_parsers.py",
+    "sportsdataverse/pwhl/__init__.py",
 ]
