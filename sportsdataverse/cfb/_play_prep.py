@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import html
 import re
+from typing import Any
 
 import polars as pl
+
+from sportsdataverse.cfb._season_type import CFB_SEASON_TYPE_LABELS
 
 
 #: 2025's vendor template opens each play with the game clock -- "(15:00) #36
@@ -185,3 +188,96 @@ def missing_play_columns(plays: pl.DataFrame) -> list[pl.Expr]:
             value = pl.lit(None)
         missing.append(value.alias(name))
     return missing
+
+
+#: The home team's signed spread (positive when home is favored), from the columns above.
+HOME_TEAM_SPREAD = pl.when(pl.col("homeFavorite")).then(pl.col("gameSpread")).otherwise(-1 * pl.col("gameSpread"))
+
+
+def add_game_context(
+    plays: pl.DataFrame,
+    game_id: int | str,
+    header: dict[str, Any],
+    init: dict[str, Any],
+    odds: dict[str, pl.Expr],
+) -> pl.DataFrame:
+    """Attach stable season, scoreboard, team and market fields to a prepared feed."""
+    season = header["season"]
+    return (
+        _repair_period_zero(plays)
+        .with_columns(
+            game_id=pl.lit(int(game_id)),
+            season=pl.lit(season.get("year"), dtype=pl.Int32),  # as `week` below
+            seasonType=season.get("type"),
+            # load_cfb_schedule's names and dtypes: ESPN restarts `week` at 1 for the postseason.
+            season_type=pl.lit(CFB_SEASON_TYPE_LABELS.get(season.get("type")), pl.String),
+            season_type_id=pl.lit(season.get("type"), pl.Int64),
+            # Int32 either way: a bare None would make the column dtype Null
+            week=pl.lit(header.get("week"), dtype=pl.Int32),
+            status_type_completed=header["competitions"][0]["status"]["type"].get("completed"),
+            homeTeamId=pl.lit(init["homeTeamId"]),
+            awayTeamId=pl.lit(init["awayTeamId"]),
+            homeFinalScore=pl.lit(init.get("homeFinalScore"), dtype=pl.Int64),
+            awayFinalScore=pl.lit(init.get("awayFinalScore"), dtype=pl.Int64),
+            homeTeamName=pl.lit(str(init["homeTeamName"])),
+            awayTeamName=pl.lit(str(init["awayTeamName"])),
+            homeTeamMascot=pl.lit(str(init["homeTeamMascot"])),
+            awayTeamMascot=pl.lit(str(init["awayTeamMascot"])),
+            homeTeamAbbrev=pl.lit(str(init["homeTeamAbbrev"])),
+            awayTeamAbbrev=pl.lit(str(init["awayTeamAbbrev"])),
+            homeTeamNameAlt=pl.lit(str(init["homeTeamNameAlt"])),
+            awayTeamNameAlt=pl.lit(str(init["awayTeamNameAlt"])),
+            **odds,
+        )
+        .with_columns(homeTeamSpread=HOME_TEAM_SPREAD)
+    )
+
+
+def add_game_clock(plays: pl.DataFrame) -> pl.DataFrame:
+    """Derive half and game time in feed order before filtering or reordering plays."""
+    return (
+        plays.with_columns(
+            pl.col("period.number").cast(pl.Int32),
+            # ESPN clock values use MM:SS.
+            pl.col("clock.displayValue")
+            .str.split(":")
+            .list.to_struct(fields=["clock.minutes", "clock.seconds"])
+            .alias("clock.mm"),
+        )
+        .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
+        .unnest("clock.mm")
+        .with_columns(
+            pl.col("clock.minutes").cast(pl.Int32),
+            pl.col("clock.seconds").cast(pl.Int32),
+            half=pl.when(pl.col("period.number") <= 2).then(1).otherwise(2),
+        )
+        # a quarter is 15:00: 2005-13 feeds open a few games' first quarter past it, up to 32:00 (303312390)
+        # (NM-0293: start.TimeSecsRem 1814-1920 on 7 games), so a longer clock reads 15:00
+        .with_columns(
+            pl.when(60 * pl.col("clock.minutes") + pl.col("clock.seconds") > 900)
+            .then(pl.lit(15, pl.Int32))
+            .otherwise(pl.col("clock.minutes"))
+            .alias("clock.minutes"),
+            pl.when(60 * pl.col("clock.minutes") + pl.col("clock.seconds") > 900)
+            .then(pl.lit(0, pl.Int32))
+            .otherwise(pl.col("clock.seconds"))
+            .alias("clock.seconds"),
+        )
+        .with_columns(lag_half=pl.col("half").shift(1), lead_half=pl.col("half").shift(-1))
+        .with_columns(
+            pl.when(pl.col("period.number").is_in([1, 3]))
+            .then(900 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
+            .otherwise(60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
+            .alias("start.TimeSecsRem"),
+            pl.when(pl.col("period.number") == 1)
+            .then(2700 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
+            .when(pl.col("period.number") == 2)
+            .then(1800 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
+            .when(pl.col("period.number") == 3)
+            .then(900 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
+            .otherwise(60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
+            .alias("start.adj_TimeSecsRem"),
+            pl.col("id").cast(pl.Int64),
+            pl.col("sequenceNumber").cast(pl.Int32),
+        )
+    )

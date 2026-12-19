@@ -1142,12 +1142,6 @@ def _odds_columns(init: dict) -> dict[str, pl.Expr]:
     }
 
 
-#: The home team's signed spread (positive when home is favored), from the columns above.
-_HOME_TEAM_SPREAD = (
-    pl.when(pl.col("homeFavorite") == True).then(pl.col("gameSpread")).otherwise(-1 * pl.col("gameSpread"))
-)
-
-
 def _warn_default_total(game_id, odds_source, total) -> None:
     """Warn that a game with a market spread has no market total (R828-3): the total is a default.
 
@@ -3722,6 +3716,9 @@ from sportsdataverse.cfb._play_prep import (  # noqa: E402
     _CLOCK_PREFIX,
     _drop_feed_snapshot_copies as _drop_feed_snapshot_copies,
     _repair_period_zero as _repair_period_zero,
+    HOME_TEAM_SPREAD as _HOME_TEAM_SPREAD,
+    add_game_context as _add_game_context,
+    add_game_clock as _add_game_clock,
     clean_feed as _clean_feed,
     missing_play_columns as _missing_play_columns,
 )
@@ -3735,7 +3732,6 @@ from sportsdataverse.football.box import build_specialists_box as _build_special
 from sportsdataverse.football.box import fill_missing as _fill_missing  # noqa: E402
 from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended  # noqa: E402
 from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_espn_player_box  # noqa: E402
-from sportsdataverse.cfb._season_type import CFB_SEASON_TYPE_LABELS as _CFB_SEASON_TYPE_LABELS
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
 from sportsdataverse.football import espn_text as _espn_text  # noqa: E402
 from sportsdataverse.football.play_flags import add_play_flags as _add_play_flags
@@ -4886,86 +4882,8 @@ class CFBPlayProcess(object):
         _missing = _missing_play_columns(pbp_txt["plays"])
         if _missing:
             pbp_txt["plays"] = pbp_txt["plays"].with_columns(_missing)
-        pbp_txt["plays"] = (
-            _repair_period_zero(pbp_txt["plays"])
-            .with_columns(
-                game_id=pl.lit(int(self.gameId)),
-                season=pl.lit(pbp_txt.get("header").get("season").get("year"), dtype=pl.Int32),  # as `week` below
-                seasonType=pbp_txt.get("header").get("season").get("type"),
-                # load_cfb_schedule's names and dtypes: ESPN restarts `week` at 1 for the postseason.
-                season_type=pl.lit(
-                    _CFB_SEASON_TYPE_LABELS.get(pbp_txt.get("header").get("season").get("type")), pl.String
-                ),
-                season_type_id=pl.lit(pbp_txt.get("header").get("season").get("type"), pl.Int64),
-                # Int32 either way: a bare None would make the column dtype Null
-                week=pl.lit(pbp_txt.get("header").get("week"), dtype=pl.Int32),
-                status_type_completed=pbp_txt.get("header")
-                .get("competitions")[0]
-                .get("status")
-                .get("type")
-                .get("completed"),
-                homeTeamId=pl.lit(init["homeTeamId"]),
-                awayTeamId=pl.lit(init["awayTeamId"]),
-                homeFinalScore=pl.lit(init.get("homeFinalScore"), dtype=pl.Int64),
-                awayFinalScore=pl.lit(init.get("awayFinalScore"), dtype=pl.Int64),
-                homeTeamName=pl.lit(str(init["homeTeamName"])),
-                awayTeamName=pl.lit(str(init["awayTeamName"])),
-                homeTeamMascot=pl.lit(str(init["homeTeamMascot"])),
-                awayTeamMascot=pl.lit(str(init["awayTeamMascot"])),
-                homeTeamAbbrev=pl.lit(str(init["homeTeamAbbrev"])),
-                awayTeamAbbrev=pl.lit(str(init["awayTeamAbbrev"])),
-                homeTeamNameAlt=pl.lit(str(init["homeTeamNameAlt"])),
-                awayTeamNameAlt=pl.lit(str(init["awayTeamNameAlt"])),
-                **_odds_columns(init),
-            )
-            .with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
-            .with_columns(
-                pl.col("period.number").cast(pl.Int32),
-                # Clock is always "MM:SS" → exactly 2 fields. Polars 1.x deprecated
-                # `n_field_strategy` (it has no effect when `upper_bound` is set);
-                # `upper_bound=2` alone is the modern, warning-free signature.
-                pl.col("clock.displayValue")
-                .str.split(":")
-                .list.to_struct(fields=["clock.minutes", "clock.seconds"])
-                .alias("clock.mm"),
-            )
-            .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
-            .unnest("clock.mm")
-            .with_columns(
-                pl.col("clock.minutes").cast(pl.Int32),
-                pl.col("clock.seconds").cast(pl.Int32),
-                half=pl.when(pl.col("period.number") <= 2).then(1).otherwise(2),
-            )
-            # a quarter is 15:00: 2005-13 feeds open a few games' first quarter past it, up to 32:00 (303312390)
-            # (NM-0293: start.TimeSecsRem 1814-1920 on 7 games), so a longer clock reads 15:00
-            .with_columns(
-                pl.when(60 * pl.col("clock.minutes") + pl.col("clock.seconds") > 900)
-                .then(pl.lit(15, pl.Int32))
-                .otherwise(pl.col("clock.minutes"))
-                .alias("clock.minutes"),
-                pl.when(60 * pl.col("clock.minutes") + pl.col("clock.seconds") > 900)
-                .then(pl.lit(0, pl.Int32))
-                .otherwise(pl.col("clock.seconds"))
-                .alias("clock.seconds"),
-            )
-            .with_columns(lag_half=pl.col("half").shift(1), lead_half=pl.col("half").shift(-1))
-            .with_columns(
-                pl.when(pl.col("period.number").is_in([1, 3]))
-                .then(900 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
-                .otherwise(60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
-                .alias("start.TimeSecsRem"),
-                pl.when(pl.col("period.number") == 1)
-                .then(2700 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
-                .when(pl.col("period.number") == 2)
-                .then(1800 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
-                .when(pl.col("period.number") == 3)
-                .then(900 + 60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
-                .otherwise(60 * pl.col("clock.minutes") + pl.col("clock.seconds"))
-                .alias("start.adj_TimeSecsRem"),
-                pl.col("id").cast(pl.Int64),
-                pl.col("sequenceNumber").cast(pl.Int32),
-            )
-        )
+        contextual = _add_game_context(pbp_txt["plays"], self.gameId, pbp_txt["header"], init, _odds_columns(init))
+        pbp_txt["plays"] = _add_game_clock(contextual)
         # an untyped row that is not a play goes before the order is set: kept, it anchored the
         # reordering (401752914's "(Sean O'Haire Kick)" sits inside its touchdown's drive)
         untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
