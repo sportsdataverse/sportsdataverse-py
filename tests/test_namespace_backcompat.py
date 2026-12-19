@@ -138,3 +138,29 @@ def test_pwhl_exports_keep_league_helpers_and_nested_modules_distinct():
     # callable reachable through either package.
     props = importlib.import_module("sportsdataverse.pwhl.pwhl_player_props")
     assert sdv.pwhl_player_props is league.pwhl_player_props is props.pwhl_player_props
+
+
+def test_odds_exports_match_their_defining_modules():
+    import sportsdataverse as sdv
+
+    odds = sdv.odds
+    expected = {"annotations", "kalshi_runtime"}
+    assert sdv.kalshi_runtime is odds.kalshi_runtime
+    for module in (
+        odds.the_odds_api,
+        odds.the_odds_api_parsers,
+        odds.kalshi,
+        odds.kalshi_parsers,
+        odds.polymarket,
+        odds.polymarket_parsers,
+        odds.market_join,
+        odds.kalshi_book,
+    ):
+        name = module.__name__.split(".")[-1]
+        assert getattr(sdv, name) is module
+        expected.add(name)
+        for export in module.__all__:
+            assert getattr(sdv, export) is getattr(odds, export) is getattr(module, export)
+            expected.add(export)
+    assert set(odds.__all__) == expected
+    assert len(odds.__all__) == len(expected)
