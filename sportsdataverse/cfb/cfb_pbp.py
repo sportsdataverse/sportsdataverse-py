@@ -1592,6 +1592,49 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
     return pl.when(shared & attempt).then(pl.when(made).then(scorer).otherwise(not_made_by)).over("period.number")
 
 
+def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
+    """Recover explicit failed tries coded as own recoveries (UCLA at Michigan, 401858528819)."""
+    if not (df["period.number"] >= 7).any():
+        return df
+    c = pl.col
+    failed = (
+        (c("type.text") == "Fumble Recovery (Own)")
+        & (((c("season") >= 2021) & (c("period.number") >= 7)) | ((c("season") >= 2019) & (c("period.number") >= 9)))
+        & (c("start.down") == 0)
+        & (c("start.distance") == 0)
+        & (c("start.yardsToEndzone") == 3)
+        & ~c("scoringPlay")
+        & c("text").str.contains(r"(?i)\b(pass|rush) attempt failed\.?\s*$")
+        & ~c("text").str.contains(r"(?i)fumble|penalty|no play")
+    )
+    passing = c("text").str.contains(r"(?i)pass attempt failed")
+    # A premature final on the miss is safe to unwind only when the other side's
+    # successful attempt immediately confirms those two points in this round.
+    opponent = c("start.team.id").shift(-1)
+    paired = (
+        failed
+        & (opponent != c("start.team.id"))
+        & (c("period.number").shift(-1) == c("period.number"))
+        & c("type.text").shift(-1).is_in(["Two Point Rush", "Two Point Pass"])
+        & c("scoringPlay").shift(-1)
+    )
+    for side in ("home", "away"):
+        score = c(side + "Score")
+        gain = pl.when(opponent == c(side + "TeamId").cast(pl.String)).then(2).otherwise(0)
+        paired &= (score == score.shift(-1)) & (score.diff() == gain)
+    return df.with_columns(
+        pl.when(failed)
+        .then(pl.when(passing).then(pl.lit("Two Point Pass")).otherwise(pl.lit("Two Point Rush")))
+        .otherwise(c("type.text"))
+        .alias("type.text"),
+        pl.when(failed)
+        .then(pl.when(passing).then(pl.lit("15")).otherwise(pl.lit("16")))
+        .otherwise(c("type.id"))
+        .alias("type.id"),
+        *[pl.when(paired).then(c(key).shift(1)).otherwise(c(key)).alias(key) for key in ("homeScore", "awayScore")],
+    )
+
+
 def _ot_shootout_state_wp(play_df, naive: bool):
     """Two-point shootout attempts: ``(mask, wp_before, wp_after)`` for the row's team.
 
@@ -4891,6 +4934,7 @@ class CFBPlayProcess(object):
         untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
         pbp_txt["plays"] = _drop_espn_play_copies(_sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin)))
         pbp_txt["plays"] = _drop_refiled_plays(pbp_txt["plays"])
+        pbp_txt["plays"] = _restore_failed_shootout_attempts(pbp_txt["plays"])
 
         pbp_txt["plays"] = _number_unique_plays(pbp_txt["plays"])
         home_match = _timeout_team_match_len(
