@@ -4595,6 +4595,62 @@ def _with_fumbler_team(play_df: pl.DataFrame) -> pl.DataFrame:
     return play_df
 
 
+def _scoring_team_frame(pat: pl.DataFrame, mask: pl.Expr) -> list[pl.Expr]:
+    """Expressions moving the ``mask`` rows of a try frame to the scoring team's view.
+
+    Used for tries after a defensive touchdown: the row's ``start.*`` state is the
+    possessing (conceding) team's, so the margin is negated and gains the touchdown's
+    6 points, the spread is negated, the timeouts swap, ``start.is_home`` flips, and
+    the 2H-kickoff flag flips in the first half -- the same hand-off
+    ``cfb_fourth_down._flip_team_state`` makes, without its down / distance / clock
+    changes. Columns that are absent are left out.
+    """
+    cols = set(pat.columns)
+    out: list[pl.Expr] = []
+
+    if "pos_score_diff_start" in cols:
+        out.append(
+            pl.when(mask)
+            .then(6 - pl.col("pos_score_diff_start"))
+            .otherwise(pl.col("pos_score_diff_start"))
+            .alias("pos_score_diff_start")
+        )
+    if "start.pos_team_spread" in cols:
+        out.append(
+            pl.when(mask)
+            .then(-pl.col("start.pos_team_spread"))
+            .otherwise(pl.col("start.pos_team_spread"))
+            .alias("start.pos_team_spread")
+        )
+    if {"start.posTeamTimeouts", "start.defPosTeamTimeouts"}.issubset(cols):
+        out.append(
+            pl.when(mask)
+            .then(pl.col("start.defPosTeamTimeouts"))
+            .otherwise(pl.col("start.posTeamTimeouts"))
+            .alias("start.posTeamTimeouts")
+        )
+        out.append(
+            pl.when(mask)
+            .then(pl.col("start.posTeamTimeouts"))
+            .otherwise(pl.col("start.defPosTeamTimeouts"))
+            .alias("start.defPosTeamTimeouts")
+        )
+
+    def toggled(c: str) -> pl.Expr:
+        # booleans flip with ~, numeric 0/1 indicators with 1 - x; the dtype is kept
+        return ~pl.col(c) if pat.schema[c] == pl.Boolean else (1 - pl.col(c)).cast(pat.schema[c])
+
+    if "start.is_home" in cols:
+        out.append(
+            pl.when(mask).then(toggled("start.is_home")).otherwise(pl.col("start.is_home")).alias("start.is_home")
+        )
+    if "start.pos_team_receives_2H_kickoff" in cols:
+        first_half = pl.col("period").cast(pl.Float64) <= 2 if "period" in cols else pl.lit(True)
+        c = "start.pos_team_receives_2H_kickoff"
+        out.append(pl.when(mask & first_half).then(toggled(c)).otherwise(pl.col(c)).alias(c))
+    return out
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -13701,11 +13757,24 @@ class CFBPlayProcess(object):
                 dtype = pl.Utf8 if c == "two_pt_recommendation" else pl.Float64
                 plays = plays.with_columns(pl.lit(None, dtype=dtype).alias(c))
             return plays.drop("__twopt_row_idx")
+        # A try after a DEFENSIVE touchdown (pick-six, fumble return, punt return, ...)
+        # belongs to the scoring team, but the row's state is in the possessing team's
+        # frame -- the team that just conceded. Hand the state to the scoring team first
+        # (score margin, spread, timeouts, home and 2H-kickoff flags flipped, as in
+        # ``_flip_team_state``) and add the touchdown, so the decision columns describe
+        # the scoring team's choice at the post-TD score. (#1639)
+        if "defense_score_play" in pat.columns:
+            def_td = pl.col("defense_score_play").cast(pl.Boolean).fill_null(False)
+            if "type.text" in pat.columns:
+                # a safety or a defensive two-point return is a defensive score with no try
+                def_td = def_td & ~pl.col("type.text").cast(pl.Utf8).is_in(
+                    ["Safety", "Defensive 2pt Conversion"]
+                ).fill_null(False)
+            pat = pat.with_columns(_scoring_team_frame(pat, def_td))
         # The PAT shares the touchdown's play row, so pos_score_diff_start is the
         # PRE-TD diff; add the 6-pt touchdown so get_2pt_probs scores the XP-vs-2pt
-        # decision at the POST-TD score. Only offensive (posteam) touchdowns gain +6;
-        # other PAT rows (e.g. defensive-TD tries, where the posteam is not the
-        # scoring team) are left as-is rather than mis-credited.
+        # decision at the POST-TD score. Offensive (posteam) touchdowns gain +6 here;
+        # defensive-TD tries got theirs in the flip above.
         if {"pass_td", "rush_td", "offense_score_play"}.issubset(set(pat.columns)):
             # pass_td also fires for pick-sixes (its `pass & td_play` branch), so AND with
             # offense_score_play to keep only TDs scored BY the posteam -- a defensive

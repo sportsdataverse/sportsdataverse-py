@@ -189,28 +189,89 @@ def test_pre2014_separate_pat_row_detected_by_type():
 
 @requires_two_pt
 def test_offensive_td_gets_plus6_but_defensive_return_td_does_not():
-    """The post-TD +6 score adjustment must apply only to TDs scored BY the posteam.
-    `pass_td` also fires for pick-sixes (its `pass & td_play` branch), so the gate
-    ANDs with `offense_score_play`. An offensive-TD PAT row (offense_score_play=True)
-    is scored at +6; a defensive return-TD PAT row (offense_score_play=False, but
-    pass_td=True) is not -- so their two-point decisions must differ."""
+    """The post-TD +6 on the possessing team's margin applies only to TDs scored BY the
+    posteam. `pass_td` also fires for pick-sixes (its `pass & td_play` branch), so the gate
+    ANDs with `offense_score_play`. A defensive return-TD try is scored from the other
+    (scoring) team's frame instead, so the two rows' decisions differ."""
     from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
     proc = CFBPlayProcess(gameId=1)
     proc.ran_pipeline = True
     proc.json = {"plays": []}
     common = {**_row(sd=-1, period=4), "pointAfterAttempt.text": "Extra Point Good", "pass_td": True, "rush_td": False}
-    offensive = {**common, "offense_score_play": True}  # posteam scored -> +6 applies
-    defensive = {**common, "offense_score_play": False}  # pick-six PAT -> +6 must NOT apply
+    offensive = {**common, "offense_score_play": True, "defense_score_play": False}
+    defensive = {**common, "offense_score_play": False, "defense_score_play": True}
     proc.plays_json = [offensive, defensive]
     out = proc.add_2pt_probs()
     rec = out.filter(pl.col("two_pt_recommendation").is_not_null())
     assert rec.height == 2
-    # +6 only on the offensive row changes its scored score frame, so its win-prob
-    # outputs differ from the (un-adjusted) defensive return-TD row. (prob_2pt alone
-    # can tie -- the 2pt booster lands pos_score_diff -1 vs +5 in the same leaf -- so
-    # assert on two_pt_wp, which the WP model resolves.)
+    # (prob_2pt alone can tie -- the 2pt booster lands nearby margins in the same leaf --
+    # so assert on two_pt_wp, which the WP model resolves.)
     assert rec["two_pt_wp"][0] != rec["two_pt_wp"][1]
+
+
+@requires_two_pt
+def test_defensive_td_try_scored_for_the_scoring_team():
+    """#1639: a try after a pick-six is the scoring team's decision. The row's state is the
+    possessing (conceding) team's: here it led by 3 at home as a 3-point favorite with 2
+    timeouts left to the opponent's 3. Scored from the scoring team's frame (trailing by 3,
+    then +6 = up 3, away, +3 underdog, 3 timeouts to 2), the decision must equal the same
+    situation reached by an offensive touchdown."""
+    from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+    proc = CFBPlayProcess(gameId=1)
+    proc.ran_pipeline = True
+    proc.json = {"plays": []}
+    pat = {"pointAfterAttempt.text": "Extra Point Good", "rush_td": False}
+    pick_six = {
+        **_row(sd=3, home=1.0, pto=2, dto=3, spread=-3.0, hsp=-3.0, period=4, tsr=300, adj=300),
+        **pat,
+        "type.text": "Interception Return Touchdown",
+        "pass_td": True,
+        "offense_score_play": False,
+        "defense_score_play": True,
+    }
+    mirrored = {
+        **_row(sd=-3, home=0.0, pto=3, dto=2, spread=3.0, hsp=-3.0, period=4, tsr=300, adj=300),
+        **pat,
+        "type.text": "Passing Touchdown",
+        "pass_td": True,
+        "offense_score_play": True,
+        "defense_score_play": False,
+    }
+    proc.plays_json = [pick_six, mirrored]
+    rec = proc.add_2pt_probs().filter(pl.col("two_pt_recommendation").is_not_null())
+    assert rec.height == 2
+    for c in ("prob_2pt", "two_pt_wp", "xp_wp", "two_pt_wp_diff"):
+        assert rec[c][0] == pytest.approx(rec[c][1]), c
+    assert rec["two_pt_recommendation"][0] == rec["two_pt_recommendation"][1]
+
+
+@requires_two_pt
+def test_defensive_td_flip_keeps_the_dtypes_and_first_half_kickoff_flag():
+    """The scoring-team flip toggles a boolean is_home with ~ (not 1 - x), keeps the column
+    dtypes, and flips the 2H-kickoff flag only in the first half."""
+    from sportsdataverse.cfb.cfb_pbp import _scoring_team_frame
+
+    frame = pl.DataFrame(
+        {
+            "pos_score_diff_start": [3, 3],
+            "start.pos_team_spread": [-3.0, -3.0],
+            "start.posTeamTimeouts": [2, 2],
+            "start.defPosTeamTimeouts": [3, 3],
+            "start.is_home": [True, True],
+            "start.pos_team_receives_2H_kickoff": [1, 1],
+            "period": [2, 3],
+        }
+    )
+    out = frame.with_columns(_scoring_team_frame(frame, pl.lit(True)))
+    assert out["pos_score_diff_start"].to_list() == [3, 3]  # -3 + 6
+    assert out["start.pos_team_spread"].to_list() == [3.0, 3.0]
+    assert out["start.posTeamTimeouts"].to_list() == [3, 3]
+    assert out["start.defPosTeamTimeouts"].to_list() == [2, 2]
+    assert out["start.is_home"].to_list() == [False, False]
+    assert out["start.pos_team_receives_2H_kickoff"].to_list() == [0, 1]  # first half only
+    assert out.schema == frame.schema
 
 
 @skip_if_no_live
