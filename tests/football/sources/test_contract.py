@@ -79,6 +79,24 @@ def test_gutted_summary_reports_the_exact_missing_fields(nfl_summary):
     assert summary["ok"] is False and summary["missing"] == report.missing
 
 
+@pytest.mark.parametrize("omit_team", [True, False], ids=["absent", "null"])
+def test_each_competitor_requires_a_team_even_when_plays_only_name_the_other_team(nfl_summary, omit_team):
+    summary = copy.deepcopy(nfl_summary)
+    # Only Jacksonville appears in the second drive. A missing Cleveland team
+    # cannot be detected by checking play IDs against the header.
+    summary["drives"]["previous"] = summary["drives"]["previous"][1:2]
+    assert _validate_summary(summary, "nfl").ok
+    away = summary["header"]["competitions"][0]["competitors"][1]
+    if omit_team:
+        del away["team"]
+    else:
+        away["team"] = None
+
+    report = _validate_summary(summary, "nfl")
+    assert not report.ok
+    assert report.invalid == ["competitors[1].team is missing or not an object"]
+
+
 def test_value_rules(nfl_summary):
     s = copy.deepcopy(nfl_summary)
     plays = _all_plays(s)
