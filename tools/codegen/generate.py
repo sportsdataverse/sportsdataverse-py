@@ -14,10 +14,16 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from types import ModuleType
+from typing import TYPE_CHECKING, Any, Callable, Mapping, SupportsInt, cast
 from urllib.parse import urlencode
 
 import yaml
+
+if TYPE_CHECKING:
+    import pandas as pd
+    import polars as pl
+
 
 # Make ``tools`` importable when run as a script (`python tools/codegen/generate.py`),
 # where sys.path[0] is this file's dir rather than the repo root. Imported as
@@ -25,7 +31,7 @@ import yaml
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.codegen import endpoint_views, render, render_notebooks, spec  # noqa: E402
+from tools.codegen import call_timeout, endpoint_views, render, render_notebooks, spec  # noqa: E402
 from tools.codegen.endpoint_views import (  # noqa: E402
     LOADER_DEPRECATION_REMOVED_IN,
     ResolvedEndpoint,
@@ -101,7 +107,7 @@ def _now_toggle(ep: spec.Endpoint) -> str:
     return none_default[0] if none_default else ep.path_params[-1].python_name
 
 
-def _transform(name: str, module: str = "sportsdataverse._codegen_runtime"):
+def _transform(name: str, module: str = "sportsdataverse._codegen_runtime") -> Callable[..., Any]:
     """The runtime callable a ``transform:`` names, from the family's getter module.
 
     A family with its own runtime (``getter_module:``, e.g. nba_stats' ``season_latest_with_data``)
@@ -121,7 +127,7 @@ def _transform(name: str, module: str = "sportsdataverse._codegen_runtime"):
 def _apply_transform(p: spec.Param, value: object, vals: dict, getter_module: str) -> object:
     """What the wrapper computes for ``p`` from ``value`` (see :meth:`spec.Param.transform_call`)."""
     if p.transform_offset is not None:
-        return None if value is None else int(value) + p.transform_offset
+        return None if value is None else int(cast(SupportsInt | str, value)) + p.transform_offset
     return _transform(p.transform, getter_module)(value, *[vals[w] for w in p.transform_with])
 
 
@@ -372,7 +378,8 @@ def _humanize_slug(slug: str) -> str:
         for end in range(1, len(part) + 1):
             for start in range(end):
                 word, head = part[start:end], best[start]
-                if head is not None and word in _SLUG_WORDS and (best[end] is None or len(head) + 1 < len(best[end])):
+                previous = best[end]
+                if head is not None and word in _SLUG_WORDS and (previous is None or len(head) + 1 < len(previous)):
                     best[end] = [*head, word]
         return best[-1] or [part]
 
@@ -1465,7 +1472,7 @@ def _return_table(schema_name: str | None, league: str | None = None) -> str:
         )
         return keyed or table_cell_description(stored, league, name, d.get("schema"), r_dict_key=schema_name)
 
-    def tbl(cols, section: str = "") -> str:
+    def tbl(cols: list[dict], section: str = "") -> str:
         head = "| col_name | type | description |\n|---|---|---|\n"
         return head + "".join(
             f"| `{c['name']}` | {_doc_dtype(c.get('type', ''))} | {cell(c, section)} |\n" for c in cols
@@ -1505,6 +1512,9 @@ class _EndpointView:
       ``has_dynamic_path`` is True, ``path_build_expr`` holds multi-line statements that
       assign ``__url``, and ``url_literal`` is the bare name ``__url``.
     """
+
+    renamed_from: str | None = None
+    deprecation: dict | None = None
 
     def __init__(
         self,
@@ -1841,7 +1851,7 @@ _SPORT_PARSER_MODULE: dict[str, str] = {
 }
 
 
-def _import_league_package(prefix: str):
+def _import_league_package(prefix: str) -> ModuleType | None:
     """``sportsdataverse.<league module>``, or ``None`` only when that package does not exist yet.
 
     Bootstrapping a new league is the one import failure that means "no names here". Any other
@@ -1984,7 +1994,7 @@ def _espn_view(item: ResolvedEndpoint, league: spec.League) -> _EndpointView:
     return view
 
 
-def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
+def _espn_league_views(league: spec.League, apis: list[spec.EspnApi], hosts: dict[str, str]) -> list[_EndpointView]:
     return [
         _espn_view(item, league)
         for item in _espn_endpoints(league, apis, hosts, _handwritten_espn_names(league.prefix))
@@ -2002,7 +2012,7 @@ def _documented_espn_views(league: spec.League, apis: list[spec.EspnApi], hosts:
     return [_espn_view(item, league) for item in documented_espn_endpoints(league, apis, hosts)]
 
 
-def _league_module_source(league: spec.League, apis, hosts) -> str:
+def _league_module_source(league: spec.League, apis: list[spec.EspnApi], hosts: dict[str, str]) -> str:
     """Render the (unformatted) module source; ruff formatting happens at write time."""
     views = _espn_league_views(league, apis, hosts)
     all_parser_names = {v.parser for v in views if v.parser}
@@ -2439,7 +2449,7 @@ class _LoaderView:
         self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
 
 
-def render_loader_module(league: str, loaders, bases: dict) -> str:
+def render_loader_module(league: str, loaders: list[spec.Loader], bases: dict) -> str:
     """Render a league's 404-safe dataset-loader module."""
     views = [_LoaderView(ld, bases) for ld in loaders]
     template = render.ENV.get_template("load_module.py.jinja")
@@ -2488,7 +2498,7 @@ _EMPTY_DTYPES = {
 _EMPTY_SCHEMA_CALL = re.compile(r"""_(?:empty_from_schema|documented_empty|pin_documented)\(\s*["']([\w./:-]+)["']""")
 
 
-def _empty_polars_dtype(label: str):
+def _empty_polars_dtype(label: str) -> pl.DataType | type[pl.DataType]:
     """The polars dtype one documented type label stands for; raise on a label no empty frame can carry."""
     import polars as pl
 
@@ -2507,7 +2517,7 @@ def _empty_dtype(label: str) -> str:
     """The polars constructor source for one documented type label."""
     import polars as pl
 
-    def source(dt) -> str:
+    def source(dt: pl.DataType | type[pl.DataType]) -> str:
         if isinstance(dt, pl.Datetime):
             return f"pl.Datetime({dt.time_unit!r}" + (f", {dt.time_zone!r})" if dt.time_zone else ")")
         if isinstance(dt, pl.List):
@@ -2727,7 +2737,7 @@ def _parse_release_tags(text: str) -> list[str]:
 
 # returns_schema name -> (parser callable, "frames" | "dataframe").
 # parse_summary returns a {section: frame} dict; the rest return one frame.
-def _return_schema_parsers():
+def _return_schema_parsers() -> dict[str, tuple[Callable[..., Any], str]]:
     from sportsdataverse import _common_espn_parsers as P
 
     return {
@@ -2754,7 +2764,7 @@ def _return_schema_parsers():
 _GENERIC_FROM_LEAGUE = {"athlete_injuries": "nba"}
 
 
-def _espn_parser(name: str):
+def _espn_parser(name: str) -> Callable[..., Any]:
     """An ESPN parser by function name (``parse_items``), or the one ``ENDPOINT_PARSERS`` maps a short to."""
     from sportsdataverse import _common_espn_parsers as P
 
@@ -2859,7 +2869,7 @@ def _pl_to_doc_type(pl_type: str) -> str:
     return "character"
 
 
-def _cols_from_frame(df, descs: dict) -> list:
+def _cols_from_frame(df: pl.DataFrame | pd.DataFrame, descs: dict) -> list[dict[str, str]]:
     return [
         {"name": n, "type": _pl_to_doc_type(str(t)), "description": descs.get(n, "")}
         for n, t in zip(df.columns, df.dtypes)
@@ -2942,7 +2952,7 @@ def _sport_specific_schema_docs() -> list[tuple[Path, dict]]:
     import importlib
     import json
 
-    def cols(df) -> list:
+    def cols(df: pl.DataFrame) -> list[dict[str, str]]:
         return [{"name": n, "type": _pl_to_doc_type(str(t)), "description": ""} for n, t in zip(df.columns, df.dtypes)]
 
     out: list[tuple[Path, dict]] = []
@@ -3080,7 +3090,7 @@ def refresh_return_schemas() -> int:
     return 1 if native_failed else 0
 
 
-def _remote_parquet_schema(url: str):
+def _remote_parquet_schema(url: str) -> Mapping[str, pl.DataType]:
     """Footer-only schema of a remote parquet, read through an fsspec HTTP file.
 
     Never ``pl.read_parquet_schema(url)``: polars 2.0's own HTTP reader fetches the footer
@@ -3215,7 +3225,7 @@ def audit_releases() -> int:
 _PARSED_LEAGUES = ("nba", "wnba", "mbb", "wbb", "cfb", "nfl", "mlb", "nhl")
 
 
-def _league_public_callables(league: str):
+def _league_public_callables(league: str) -> list[tuple[str, Callable[..., Any]]]:
     """Public sdv callables exported by ``sportsdataverse.{league}``.
 
     Skips re-exported third-party names (pandas/polars/typing) by requiring
@@ -3244,7 +3254,8 @@ def render_parsed_module(league: str) -> str:
     Replaces the runtime ``types.ModuleType`` builder with a real file."""
     import inspect
 
-    parser_fns, passthrough_fns = [], []
+    parser_fns: list[str] = []
+    passthrough_fns: list[str] = []
     for name, fn in _league_public_callables(league):
         try:
             has_rp = "return_parsed" in inspect.signature(fn).parameters
@@ -3776,7 +3787,7 @@ def _league_module(prefix: str) -> str:
 _COVERAGE_ALLOWLIST_FILE = ROOT / "tools" / "codegen" / "coverage_allowlist.yaml"
 
 
-def _coverage_in_scope(name: str, obj) -> bool:
+def _coverage_in_scope(name: str, obj: object) -> bool:
     """True when ``name``/``obj`` is a user-facing function that must reach the docs.
 
     A name is IN SCOPE iff ALL of:
@@ -4000,7 +4011,7 @@ def _documents_a_return(doc: str) -> bool:
     return bool(doc) and _RETURNS_SECTION_RE.search(doc) is not None
 
 
-def _scope_callable(label: str, name: str):
+def _scope_callable(label: str, name: str) -> Callable[..., Any] | None:
     """The live object behind an in-scope ``(league_label, name)`` pair, or ``None``."""
     import importlib
 
@@ -4289,7 +4300,7 @@ def _loader_doc_views(prefix: str) -> list[dict]:
 
 
 @functools.lru_cache(maxsize=1)
-def _releases_cfg():
+def _releases_cfg() -> spec.ReleasesConfig:
     """``releases.yaml``, parsed once per process.
 
     Read by every league's loader views AND its sources table, so without the cache a
@@ -4498,14 +4509,14 @@ def _league_source_rows(
         mod = importlib.import_module(f"sportsdataverse.{_league_module(prefix)}")
         hand: dict[str, int] = {}
         first: dict[str, str] = {}
-        for n in autodoc_names:
-            obj = getattr(mod, n, None)
+        for fn_name in autodoc_names:
+            obj = getattr(mod, fn_name, None)
             if obj is None:
                 continue
-            e = sources.resolve(n, getattr(obj, "__module__", ""), **_resolve_origin(n))
+            e = sources.resolve(fn_name, getattr(obj, "__module__", ""), **_resolve_origin(fn_name))
             if e.kind == "provider":
                 hand[e.key] = hand.get(e.key, 0) + 1
-                first.setdefault(e.key, n)
+                first.setdefault(e.key, fn_name)
         for key, n in hand.items():
             page = (moved or {}).get(first[key], _AUTODOC_PAGE[:-3])
             buckets.setdefault(key, []).append(
@@ -4840,8 +4851,9 @@ def _autodoc_groups(league: str | None, names: list[str]) -> list[dict]:
         # Class methods (classes only): escape each method's param cells too.
         for m in view.get("methods", []):
             for p in m["params"]:
-                for k in ("type", "default", "description"):
-                    p[k] = p[k].replace("|", "\\|")
+                p["type"] = p["type"].replace("|", "\\|")
+                p["default"] = p["default"].replace("|", "\\|")
+                p["description"] = p["description"].replace("|", "\\|")
             for r in m["raises"]:
                 r["description"] = r["description"].replace("|", "\\|")
         # Returns column table from the committed autodoc schema (offline read);
@@ -4972,7 +4984,7 @@ def _autodoc_names_by_scope() -> dict[str | None, list[str]]:
     return result
 
 
-def _merge_autodoc_columns(committed: list, df) -> tuple:
+def _merge_autodoc_columns(committed: list, df: pl.DataFrame | pd.DataFrame) -> tuple[list, int, int, int]:
     """Union a committed autodoc schema with one live capture of ``df``.
 
     One call is one moment: an off-season endpoint omits its in-season columns
@@ -5016,7 +5028,7 @@ def _merge_autodoc_columns(committed: list, df) -> tuple:
     return out, len(fresh), retained, types_kept
 
 
-def _resolve_autodoc_arg(value, memo: dict):
+def _resolve_autodoc_arg(value: Any, memo: dict[str, Any]) -> Any:
     """An example argument, with ``{"$call": "<scope>.<fn>", "args": {...}, "key": ...}`` replaced
     by that call's result.
 
@@ -5032,74 +5044,20 @@ def _resolve_autodoc_arg(value, memo: dict):
     if ref not in memo:
         scope, _, fn = str(value["$call"]).rpartition(".")
         args = {k: _resolve_autodoc_arg(v, memo) for k, v in (value.get("args") or {}).items()}
-        out = _scope_callable(scope or "global", fn)(**args)
+        target = _scope_callable(scope or "global", fn)
+        if target is None:
+            raise ValueError(f"unknown autodoc example callable {value['$call']!r}")
+        out = target(**args)
         memo[ref] = out[value["key"]] if "key" in value else out
     return memo[ref]
 
 
-class _CallTimeout(BaseException):
-    """Raised by :func:`_call_with_timeout`. A ``BaseException`` on purpose: the alarm raises it
-    inside the call, and the HTTP layer (``dl_utils.download``) retries on any ``Exception``, which
-    would swallow a plain ``TimeoutError`` and retry the stalled call with no alarm left."""
+def _call_example(target: Callable[..., Any], kwargs: dict[str, Any], memo: dict[str, Any]) -> Any:
+    """Resolve nested example calls inside the same timeout as their consumer."""
+    return target(**{key: _resolve_autodoc_arg(value, memo) for key, value in kwargs.items()})
 
 
-def _call_with_timeout(thunk, seconds: float):
-    """``thunk()``, raising :class:`_CallTimeout` after ``seconds`` (0 = no limit).
-
-    stats.nba.com stalls rather than failing on a datacenter IP; one such call must not
-    hang the whole capture run. SIGALRM interrupts the call on the main thread; elsewhere
-    (Windows, a worker thread) :func:`_call_in_thread` stops waiting for it."""
-    import signal
-    import threading
-
-    if not seconds:
-        return thunk()
-    if not hasattr(signal, "SIGALRM") or threading.current_thread() is not threading.main_thread():
-        return _call_in_thread(thunk, seconds)
-
-    def _alarm(*_):
-        raise _CallTimeout(f"no answer within {seconds:g}s (SDV_AUTODOC_CALL_TIMEOUT)")
-
-    old = signal.signal(signal.SIGALRM, _alarm)
-    signal.setitimer(signal.ITIMER_REAL, seconds)
-    try:
-        return thunk()
-    finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        signal.signal(signal.SIGALRM, old)
-
-
-def _call_in_thread(thunk, seconds: float):
-    """``thunk()`` on a daemon thread, raising :class:`_CallTimeout` if it has not returned in ``seconds`` (> 0).
-
-    The fallback where SIGALRM cannot interrupt the call. Its exception, if any, is re-raised here. A call
-    that times out is not stopped: it keeps running, and its result is dropped."""
-    import threading
-
-    box: list = []
-
-    def run() -> None:
-        try:
-            box.append((True, thunk()))
-        except BaseException as e:  # noqa: BLE001 -- handed back to the caller as is
-            box.append((False, e))
-
-    # ponytail: a stalled call is abandoned, not killed; it holds its thread and socket until it
-    # returns or the process exits, and later calls run beside it (a second request to a host that
-    # is stalling, a ``$call`` input it may still memoize). Fine for one capture run; a subprocess
-    # per call if that bites.
-    worker = threading.Thread(target=run, name="autodoc-call", daemon=True)
-    worker.start()
-    worker.join(seconds)
-    if not box:
-        raise _CallTimeout(f"no answer within {seconds:g}s (SDV_AUTODOC_CALL_TIMEOUT)")
-    ok, value = box[0]
-    if ok:
-        return value
-    raise value
-
-
-def _returns_a_frame(annotation) -> bool:
+def _returns_a_frame(annotation: object) -> bool:
     """True when a return annotation's top level is a DataFrame (alone or in a union).
 
     ``dict[str, pl.DataFrame]`` / ``list[pl.DataFrame]`` are containers of frames, not a frame:
@@ -5185,11 +5143,11 @@ def refresh_autodoc_schemas() -> int:
             if not (annotated or fn in scope_args or (_AUTODOC_SCHEMA_DIR / scope_key / f"{fn}.yaml").exists()):
                 continue  # not a frame function: never call it blind (it may write files or clear a cache)
             try:
-                df = _call_with_timeout(
-                    lambda obj=obj, kwargs=kwargs: obj(**{k: _resolve_autodoc_arg(v, memo) for k, v in kwargs.items()}),
+                df = call_timeout.call_with_timeout(
+                    functools.partial(_call_example, obj, kwargs, memo),
                     timeout,
                 )
-            except (Exception, _CallTimeout) as e:  # noqa: BLE001 -- a live call of any public fn; every skip is reported
+            except (Exception, call_timeout.CallTimeout) as e:  # noqa: BLE001 -- a live call of any public fn; every skip is reported
                 msg = str(e).splitlines()[0][:120] if str(e) else type(e).__name__
                 print(f"  autodoc skip {scope_key}.{fn}: {msg}")
                 skip_reasons.append(f"{scope_key}.{fn}: {msg}")
@@ -5513,7 +5471,7 @@ def _page_label(label: str, slug: str, names: list[str], shared: int, taken: set
     is missing, a single letter, or already taken, the first and last name tail (``Facet: passing_concept–
     passing_pressure``). Never a page number."""
     base = re.sub(r"-\d+$", "", slug)
-    following = []
+    following: list[str] = []
     for n in names:
         words = n.split("_")
         at = next((i for i, w in enumerate(words) if w.lower() in (base, base + "s")), None)
@@ -5663,7 +5621,10 @@ def _split_family_pages(
         overview, family_pages, fn_slug = split
         page = rel[len(ref_dir) : -3]
         out[rel] = overview
-        meta = yaml.safe_load(_FRONTMATTER.match(overview).group(1)) or {}
+        header = _FRONTMATTER.match(overview)
+        if header is None:
+            raise ValueError(f"missing front matter in split page {rel}")
+        meta = yaml.safe_load(header.group(1)) or {}
         out[f"{rel[:-3]}/_category_.json"] = render_category(
             meta.get("sidebar_label", page), int(meta.get("sidebar_position", 1)), True, link_doc=rel[:-3]
         )
@@ -6210,7 +6171,7 @@ def _docs_stale(rendered: dict[str, str] | None = None) -> list[str]:
     return sorted(stale)
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="generate.py")
     ap.add_argument("--check", action="store_true", help="fail if any generated file is stale")
     ap.add_argument(

@@ -11,7 +11,7 @@ import polars as pl
 import pytest
 import yaml
 
-from tools.codegen import generate
+from tools.codegen import call_timeout, generate
 
 SCHEMAS = generate._AUTODOC_SCHEMA_DIR
 
@@ -151,10 +151,10 @@ def test_a_call_reference_is_resolved_once_and_can_pick_a_key(monkeypatch):
 def test_a_stalled_call_times_out():
     # SIGALRM on POSIX, the thread fallback on Windows: either way the capture moves on
     release = threading.Event()
-    with pytest.raises(generate._CallTimeout, match="SDV_AUTODOC_CALL_TIMEOUT"):
-        generate._call_with_timeout(lambda: release.wait(5), 0.2)
+    with pytest.raises(call_timeout.CallTimeout, match="SDV_AUTODOC_CALL_TIMEOUT"):
+        call_timeout.call_with_timeout(lambda: release.wait(5), 0.2)
     release.set()  # the thread fallback abandons the call; let it end now
-    assert generate._call_with_timeout(lambda: 3, 0.2) == 3
+    assert call_timeout.call_with_timeout(lambda: 3, 0.2) == 3
 
 
 @pytest.mark.skipif(
@@ -173,8 +173,8 @@ def test_the_timeout_escapes_a_retry_loop_that_catches_exception():
             except Exception:  # noqa: BLE001 -- the shape of the HTTP layer's retry loop
                 continue
 
-    with pytest.raises(generate._CallTimeout):
-        generate._call_with_timeout(retrying, 0.2)
+    with pytest.raises(call_timeout.CallTimeout):
+        call_timeout.call_with_timeout(retrying, 0.2)
     assert len(attempts) == 1
 
 
@@ -182,12 +182,12 @@ def test_the_thread_fallback_times_out_and_hands_back_value_or_error():
     """Where SIGALRM cannot interrupt (Windows, a worker thread), the wait ends instead: one
     hung call (nhl_special_teams_value did) no longer stalls the whole capture."""
     release = threading.Event()
-    with pytest.raises(generate._CallTimeout, match="SDV_AUTODOC_CALL_TIMEOUT"):
-        generate._call_in_thread(lambda: release.wait(5), 0.2)
+    with pytest.raises(call_timeout.CallTimeout, match="SDV_AUTODOC_CALL_TIMEOUT"):
+        call_timeout.call_in_thread(lambda: release.wait(5), 0.2)
     release.set()
-    assert generate._call_in_thread(lambda: 3, 0.2) == 3
+    assert call_timeout.call_in_thread(lambda: 3, 0.2) == 3
     with pytest.raises(ZeroDivisionError):
-        generate._call_in_thread(lambda: 1 / 0, 0.2)
+        call_timeout.call_in_thread(lambda: 1 / 0, 0.2)
 
 
 def test_an_unannotated_function_without_args_or_schema_is_never_called(tmp_path, monkeypatch):
