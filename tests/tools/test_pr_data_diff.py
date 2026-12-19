@@ -754,7 +754,7 @@ def test_acb_plan_matches_every_schema_fixture():
         assert_frame_equal(result["frames"][""], gen_acb._frame(case["parser"].split(".")[1]))
 
 
-@pytest.mark.parametrize("version", [2, 3, dd.PLAN_VERSION])
+@pytest.mark.parametrize("version", [2, 3, 4, dd.PLAN_VERSION])
 @pytest.mark.parametrize("request_metadata", [None, '{"_request": {"match_id": 105401}}'])
 def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, monkeypatch, version, request_metadata):
     head = _checkout(tmp_path / "head", {"game": "new"})
@@ -766,9 +766,51 @@ def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, mo
         path = root / "plan.json"
         plan = json.loads(path.read_text(encoding="utf-8"))
         plan["cases"][0]["metadata"] = req
+        plan["cases"][0]["transform"] = "data" if root == head else "items"
         path.write_text(json.dumps(plan), encoding="utf-8")
     monkeypatch.setattr(dd, "ROOT", head)
     expected = {"id": "game", "attr": "old"}
     if request_metadata is not None:
         expected["metadata"] = request_metadata
+        expected["transform"] = "data"
     assert dd._plan_for(base, head)["cases"] == [expected]
+
+
+def test_basketball_plan_matches_schema_captures():
+    """Exercise both return modes on the exact provider bodies used to derive schemas."""
+    from tools.codegen import gen_cba, gen_fiba, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
+
+    plan = dd.build_plan(ROOT)
+    cases = list(dd._basketball_cases(ROOT, plan["mapped"]))
+    labels = {case["parser"] for case in cases}
+    selected = [case for case in plan["cases"] if case["parser"] in labels]
+    assert len(selected) == len(cases)
+    results = dd.run_cases(selected, ROOT, ROOT)
+    expected = {}
+    for key, vtb in gen_vtb.INFOBASKET.items():
+        expected[f"vtb_infobasket.{key}"] = gen_vtb._frames("vtb_infobasket", vtb)
+    for key, entry in gen_kzs.ENDPOINTS.items():
+        expected[f"kzs.{key}"] = gen_kzs._frames(entry)
+    for key, src in gen_sportpress.ENDPOINTS.items():
+        expected[f"sportpress.{key}"] = [gen_sportpress._frame(src)]
+    for key, tbf in gen_tbf.ENDPOINTS.items():
+        expected[f"tbf.{key}"] = [gen_tbf._frame(tbf)]
+    for key in gen_cba.ENDPOINTS:
+        label = f"cba.{key}"
+        parser = dd._resolve(next(c for c in selected if c["parser"] == label), ROOT)
+        expected[label] = [parser(gen_cba.fixture(key))]
+    for key, spec in gen_fiba.GDAP.items():
+        label = f"fiba_gdap.{key}"
+        parser = dd._resolve(next(c for c in selected if c["parser"] == label), ROOT)
+        expected[label] = [parser(gen_fiba._load("fiba_gdap", path)) for path in spec["fixtures"]]
+    assert labels == set(expected)
+    for name, frames in expected.items():
+        for mode in ("polars", "pandas"):
+            batch = [results[c["id"]] for c in selected if c["parser"] == name and c["mode"] == mode]
+            assert len(batch) == len(frames), name
+            for result, frame in zip(batch, frames, strict=True):
+                assert result["error"] is None, (name, result["error"])
+                assert result["native"][0].split(".")[0] == mode
+                assert not result["warnings"]
+                want = frame if mode == "polars" else pl.from_pandas(frame.to_pandas())
+                assert_frame_equal(result["frames"][""], want, check_exact=True)

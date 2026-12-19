@@ -31,14 +31,25 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import polars as pl
-from gen_soccer_common import (
-    ROOT,
-    columns_from_frame,
-    load_spec,
-    refs_dir,
-    rewrite_schema_dir,
-    write_yaml,
-)
+
+if __package__:
+    from .gen_soccer_common import (
+        ROOT,
+        columns_from_frame,
+        load_spec,
+        refs_dir,
+        rewrite_schema_dir,
+        write_yaml,
+    )
+else:
+    from gen_soccer_common import (
+        ROOT,
+        columns_from_frame,
+        load_spec,
+        refs_dir,
+        rewrite_schema_dir,
+        write_yaml,
+    )
 
 from sportsdataverse.basketball.bnxt import bnxt_parsers as P
 
@@ -760,19 +771,19 @@ def _describe(short: str, col: str, item_path: str, entry: Entry, md: Dict[str, 
     return text
 
 
-def _full(name: str) -> Dict[str, Any]:
-    gz = FIXTURES / "full" / f"{name}.json.gz"
-    text = (
-        gzip.open(gz, "rt", encoding="utf-8").read()
-        if gz.exists()
-        else (FIXTURES / "full" / f"{name}.json").read_text("utf-8")
-    )
-    return json.loads(text)
+def fixture_path(src: Source) -> Path:
+    kind, name, _ = src
+    if kind == "full":
+        gz = FIXTURES / "full" / f"{name}.json.gz"
+        return gz if gz.exists() else gz.with_suffix("")
+    return FIXTURES / "captures" / f"{name}.json"
 
 
 def _fixture(src: Source) -> Dict[str, Any]:
-    kind, name, ctx = src
-    body = _full(name) if kind == "full" else json.loads((FIXTURES / "captures" / f"{name}.json").read_text("utf-8"))
+    path = fixture_path(src)
+    ctx = src[2]
+    text = gzip.open(path, "rt", encoding="utf-8").read() if path.suffix == ".gz" else path.read_text(encoding="utf-8")
+    body = json.loads(text)
     if isinstance(body, list):
         body = {"data": body}
     body["_request"] = dict(ctx)

@@ -22,6 +22,7 @@ the tool runs head's list, and the report says so. The case list covers these so
 
 - every native endpoint on every committed capture (``tools/codegen/native_captures.py``, shared with
   ``tests/codegen/test_native_schema_sweep.py``);
+- VTB Infobasket, FIBA GDAP, Sportpress, CBA, TBF and KZS schema captures in both output modes;
 - every ESPN ``ENDPOINT_PARSERS`` entry on its per-league captures ``tests/fixtures/espn/<short>_<league>.json``
   (the leagues ``generate.py --schemas`` reads), plus the curated returns-schema parsers
   (``generate._return_schema_parsers``) on the same captures where the registry does not reach them;
@@ -62,7 +63,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 4  # optional request metadata for captures, including compressed JSON bodies
+PLAN_VERSION = 5  # optional body transformation before request metadata is applied
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -104,6 +105,23 @@ def _provider_cases(fixtures: Path) -> Iterable[Dict[str, str]]:
                     "fixture": path.relative_to(fixtures).as_posix(),
                     "mode": mode,
                 }
+
+
+def _basketball_cases(fixtures: Path, mapped: Dict[str, str]) -> Iterable[Dict[str, str]]:
+    from tools.codegen import basketball_captures
+
+    for capture in basketball_captures.cases():
+        module, attr = mapped[capture.label].split(":")
+        fx = capture.path.relative_to(ROOT).as_posix()
+        if not (fixtures / fx).is_file():
+            continue
+        case = {"parser": capture.label, "module": module, "attr": attr, "fixture": fx}
+        if capture.request is not None:
+            case["metadata"] = json.dumps({"_request": capture.request}, sort_keys=True)
+        if capture.transform:
+            case["transform"] = capture.transform
+        for mode in ("polars", "pandas"):
+            yield {**case, "mode": mode}
 
 
 def build_plan(fixtures: Path) -> Dict[str, Any]:
@@ -149,6 +167,9 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
                     "metadata": json.dumps({gen_acb.REQUEST_KEY: capture.request}, sort_keys=True),
                 }
             )
+    for case in _basketball_cases(fixtures, mapped):
+        cases.append(case)
+        covered.add(case["parser"])
     leagues = generate._espn_capture_leagues()
 
     def rel(p: Path) -> str:
@@ -232,7 +253,7 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
         try:
             own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
             # Versions 2 and 3 lack request metadata. Version 2 also lacks the optional output mode.
-            if own["version"] not in (2, 3, PLAN_VERSION):
+            if own["version"] not in (2, 3, 4, PLAN_VERSION):
                 raise ValueError(f"its case list is version {own['version']}, not {PLAN_VERSION}")
             # Both revisions read the same request context with the same fixture bytes.
             # Keep the base implementation for cases it knows, even if head repointed them.
@@ -240,9 +261,10 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
             for case in own["cases"]:
                 head = merged.get(case["id"])
                 if head is not None:
-                    case.pop("metadata", None)
-                    if "metadata" in head:
-                        case["metadata"] = head["metadata"]
+                    for key in ("metadata", "transform"):
+                        case.pop(key, None)
+                        if key in head:
+                            case[key] = head[key]
                 merged[case["id"]] = case
             own["cases"] = list(merged.values())
             own["mapped"] = {str(k): str(v) for k, v in own["mapped"].items()}
@@ -321,6 +343,19 @@ def _error(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {msg[0][:200]}" if msg else type(exc).__name__
 
 
+def _capture_body(payload: Any, transform: str) -> Any:
+    """Reconstruct the provider envelope from the shared fixture bytes on either revision."""
+    if transform == "kzs_envelope":
+        data = payload["data"]
+        return data if isinstance(data, dict) else {"items": data}
+    if transform == "cba_pages":
+        records = [row for quarter in sorted(payload, key=int) for row in payload[quarter]["records"]]
+        return {"records": records, "total": len(records)}
+    if transform in ("items", "data"):
+        return {transform: payload} if isinstance(payload, list) else payload
+    raise ValueError(f"unknown capture transform: {transform}")
+
+
 def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dict[str, Dict[str, Any]]:
     """Run each case on ``src``'s code: ``{case id: {"case", "frames", "error", "parser", "skipped"}}``.
 
@@ -338,6 +373,8 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             else:
                 text = path.read_text(encoding="utf-8")
                 payload = json.loads(text) if path.suffix == ".json" else text
+            if "transform" in case:
+                payload = _capture_body(payload, case["transform"])
             if "metadata" in case:
                 payload.update(json.loads(case["metadata"]))
             if "mode" in case:

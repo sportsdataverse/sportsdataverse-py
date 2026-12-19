@@ -29,11 +29,16 @@ from __future__ import annotations
 import copy
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 import polars as pl
-from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
+
+if __package__:
+    from .gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
+else:
+    from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
 
 from sportsdataverse.basketball.tbf import tbf_parsers as P
 from sportsdataverse.basketball.tbf.tbf_runtime import COMPETITIONS, REQUEST_KEY
@@ -133,34 +138,36 @@ def _team_args() -> Dict[str, Any]:
     return {"extra_params": [_season(), _competition(), t], "example_args": {"season": 2027, "team_process_id": 265995}}
 
 
-def _full(name: str) -> Dict[str, Any]:
-    return json.loads((FIXTURES / "full" / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def _cap(name: str) -> Dict[str, Any]:
-    return json.loads((FIXTURES / "captures" / f"{name}.json").read_text(encoding="utf-8"))
-
-
 GAME_REQ = {"match_id": 346279, "home_team_process_id": 265995, "away_team_process_id": 265993}
 LEAGUE_REQ = {"season": 2027, "competition": "bsl"}
 
 
-def _stamped(body: Dict[str, Any], **req: Any) -> Dict[str, Any]:
-    """A fixture body stamped with ``_request`` the way ``tbf_runtime`` stamps a live one."""
-    return {**copy.deepcopy(body), REQUEST_KEY: req}
+@dataclass(frozen=True)
+class Capture:
+    """The schema and PR diff use the same committed body and request stamp."""
+
+    path: Path
+    request: Dict[str, Any]
+
+    def __call__(self) -> Dict[str, Any]:
+        return {**json.loads(self.path.read_text(encoding="utf-8")), REQUEST_KEY: dict(self.request)}
 
 
-def _fix_game(name: str) -> Callable[[], Dict[str, Any]]:
-    return lambda: _stamped(_full(name), **GAME_REQ)
+def _fix_full(name: str, **req: Any) -> Capture:
+    return Capture(FIXTURES / "full" / f"{name}.json", req)
 
 
-def _fix_cap(name: str, **req: Any) -> Callable[[], Dict[str, Any]]:
-    return lambda: _stamped(_cap(name), **req)
+def _fix_game(name: str) -> Capture:
+    return _fix_full(name, **GAME_REQ)
+
+
+def _fix_cap(name: str, **req: Any) -> Capture:
+    return Capture(FIXTURES / "captures" / f"{name}.json", req)
 
 
 Source = Tuple[str, ...]  # md key prefixes tried in order
-# short -> (route, parser table key, fixture loader, md prefixes, summary, fields)
-Entry = Tuple[str, str, Callable[[], Dict[str, Any]], Source, str, Dict[str, Any]]
+# short -> (route, parser table key, capture, md prefixes, summary, fields)
+Entry = Tuple[str, str, Capture, Source, str, Dict[str, Any]]
 ENDPOINTS: Dict[str, Entry] = {
     "seasons": (
         "/Season/get-seasons",
@@ -197,7 +204,7 @@ ENDPOINTS: Dict[str, Entry] = {
     "standings": (
         "/League/get-standings-table",
         "standings",
-        lambda: _stamped(_full("standings"), **LEAGUE_REQ),
+        _fix_full("standings", **LEAGUE_REQ),
         ("data.[].standings.[].", "data.[]."),
         "League table of one league-season after a week (default the latest), one row per team and group.",
         {
@@ -366,7 +373,7 @@ ENDPOINTS: Dict[str, Entry] = {
     "team_player_stats": (
         "/Team/get-team-detail-statistic",
         "team_player_stats",
-        lambda: _stamped(_full("team_stats"), **LEAGUE_REQ, team_process_id=265995),
+        _fix_full("team_stats", **LEAGUE_REQ, team_process_id=265995),
         ("data.playersTotal.[].", "data.playersAverage.[]."),
         "Season player statistics of one team-season: totals, percentages and per-game averages.",
         _team_args(),
@@ -408,14 +415,6 @@ LEADER_ROUTES = {
     "turnovers": "top-kaybi",
     "efficiency": "mvp",
 }
-_LEADER_FIXTURE = {
-    "points": lambda cat: _stamped(_full("leaders_points"), **LEAGUE_REQ, category=cat),
-    **{
-        cat: (lambda cat, route=route: _stamped(_cap(f"Player__get-{route}-leaders"), **LEAGUE_REQ, category=cat))
-        for cat, route in LEADER_ROUTES.items()
-        if cat != "points"
-    },
-}
 _LEADER_WHAT = {
     "points": "points",
     "assists": "assists",
@@ -431,7 +430,11 @@ for _cat, _route in LEADER_ROUTES.items():
     ENDPOINTS[f"leaders_{_cat}"] = (
         f"/Player/get-{_route}-leaders",
         "leaders",
-        (lambda cat=_cat: _LEADER_FIXTURE[cat](cat)),
+        (
+            _fix_full("leaders_points", **LEAGUE_REQ, category=_cat)
+            if _cat == "points"
+            else _fix_cap(f"Player__get-{_route}-leaders", **LEAGUE_REQ, category=_cat)
+        ),
         ("data.sum.[].",),
         f"Season leaders in {_LEADER_WHAT[_cat]}: the server's top 20 by season total and by per-game average.",
         _league_args(),
