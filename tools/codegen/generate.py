@@ -381,7 +381,7 @@ def _humanize_slug(slug: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def _ep_summary(ep: spec.Endpoint, doc_extras: dict | None = None) -> str:
+def endpoint_spec_summary(ep: spec.Endpoint, doc_extras: dict | None = None) -> str:
     """The one-line summary a wrapper's docstring and its reference row lead with.
 
     A family generated from an OpenAPI spec or a catalog without prose names the request instead
@@ -468,7 +468,7 @@ def _build_docstring(
     # parser returns something other than a single DataFrame (e.g. the video
     # endpoints' dict of ``videoUrls``/``playlist`` frames).
     parsed_doc = str(extras.get("parsed_doc") or "")
-    lines = [_ep_summary(ep, extras), ""]
+    lines = [endpoint_spec_summary(ep, extras), ""]
     if not flat:
         if league_param:
             lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument.")
@@ -1159,7 +1159,7 @@ def _manual_col_desc(schema: str | None, col: str, league: str | None = None) ->
     return (d.get("_global") or {}).get(col, "") or ""
 
 
-def _table_cell_desc(
+def table_cell_description(
     stored: str,
     league: str | None,
     col: str,
@@ -1364,7 +1364,7 @@ def _r_parity_rows(prefix: str, ref_pages: dict, autodoc_names: list[str], moved
 
 
 @functools.lru_cache(maxsize=None)
-def _schema_doc(schema_name: str | None, league: str | None = None) -> dict:
+def reference_schema(schema_name: str | None, league: str | None = None) -> dict:
     """The parsed ``returns_schema`` YAML (``{}`` when none is registered/found).
 
     Resolution order:
@@ -1385,7 +1385,7 @@ def _schema_doc(schema_name: str | None, league: str | None = None) -> dict:
 
 @functools.lru_cache(maxsize=None)
 def _schema_file(path: Path) -> dict:
-    """``path`` parsed once: ~40 leagues fall back to the same generic schema, so ``_schema_doc``'s
+    """``path`` parsed once: ~40 leagues fall back to the same generic schema, so ``reference_schema``'s
     ``(name, league)`` key alone parsed it once per league (A-36). Callers only read the result."""
     return _yaml_file(path)
 
@@ -1393,7 +1393,7 @@ def _schema_file(path: Path) -> dict:
 def _documented_table(ep: spec.Endpoint, league_key: str) -> str:
     """The returns table an empty parse of ``ep`` carries in ``league_key``'s wrapper (task 5.1, R978-1).
 
-    The table the league's reference page shows (``_schema_doc``: ``<schema>/<league>`` first, then
+    The table the league's reference page shows (``reference_schema``: ``<schema>/<league>`` first, then
     ``<schema>``), passed as ``documented_table=`` to a parser that takes one (``_documented_empty``, or a
     summary dispatcher). Empty when the parser takes none or the table has no columns."""
     import importlib
@@ -1405,7 +1405,7 @@ def _documented_table(ep: spec.Endpoint, league_key: str) -> str:
     takes = fn is not None and (
         getattr(fn, "__documented_empty__", None) or "documented_table" in inspect.signature(fn).parameters
     )
-    doc = _schema_doc(ep.returns_schema, league_key)
+    doc = reference_schema(ep.returns_schema, league_key)
     if not (takes and (doc.get("columns") or any(f.get("columns") for f in doc.get("frames") or []))):
         return ""
     per_league = ROOT / "tools" / "codegen" / "schemas" / str(ep.returns_schema) / f"{league_key}.yaml"
@@ -1444,7 +1444,7 @@ def _doc_dtype(stored: object) -> str:
 
 @functools.lru_cache(maxsize=None)
 def _return_table(schema_name: str | None, league: str | None = None) -> str:
-    """Markdown ``@return`` table(s) for a ``returns_schema`` (resolved by ``_schema_doc``).
+    """Markdown ``@return`` table(s) for a ``returns_schema`` (resolved by ``reference_schema``).
 
     Handles both on-disk shapes: ``kind: dataframe`` (top-level ``columns``) renders
     one table; ``kind: frames`` (``frames: [{section, columns}]``) renders one bolded
@@ -1452,7 +1452,7 @@ def _return_table(schema_name: str | None, league: str | None = None) -> str:
     so sport-specific sections that are vacant for another sport produce no noise.
     Empty string when no schema is registered/found or all columns are absent.
     """
-    d = _schema_doc(schema_name, league)
+    d = reference_schema(schema_name, league)
     if not d:
         return ""
 
@@ -1460,10 +1460,10 @@ def _return_table(schema_name: str | None, league: str | None = None) -> str:
         stored, name = c.get("description", ""), c.get("name", "")
         # A frame's column reads its ``<section>.<col>`` manual key first, as the autodoc path and
         # extract_residual_columns._uncovered do: a drive's ``plays`` and a play's are different.
-        keyed = section and _table_cell_desc(
+        keyed = section and table_cell_description(
             stored, league, f"{section}.{name}", d.get("schema"), r_dict_key=schema_name
         )
-        return keyed or _table_cell_desc(stored, league, name, d.get("schema"), r_dict_key=schema_name)
+        return keyed or table_cell_description(stored, league, name, d.get("schema"), r_dict_key=schema_name)
 
     def tbl(cols, section: str = "") -> str:
         head = "| col_name | type | description |\n|---|---|---|\n"
@@ -1521,7 +1521,7 @@ class _EndpointView:
         route_getter: tuple[str, str] | None = None,
         see_also_fns: tuple[tuple[str, str], ...] = (),
     ):
-        # ``schema_league`` keys the per-league returns-schema lookup (``_schema_doc``);
+        # ``schema_league`` keys the per-league returns-schema lookup (``reference_schema``);
         # a sport-specific parser override documents its sport's schema, not the prefix's.
         schema_key = schema_league or league.prefix
         self.schema_league = schema_key
@@ -1538,7 +1538,7 @@ class _EndpointView:
         self.parsed_doc_md = str((doc_extras or {}).get("parsed_doc") or "").replace("``", "`")
         self.fn_name = fn_name
         self.short = ep.short
-        self.summary = _normalize_rst(_ep_summary(ep, doc_extras))
+        self.summary = _normalize_rst(endpoint_spec_summary(ep, doc_extras))
         self.query_params = ep.query_params
         self.fixed_params = ep.fixed_params
         # ``league_query``: the league slug travels as a query param (the path has no ``{league}``).
@@ -1632,7 +1632,7 @@ class _EndpointView:
             league_param=league.league_param,
             doc_extras=doc_extras,
             import_from=_home_module(league.prefix) if league.prefix else "",
-            returns_frames=_returns_dict(_schema_doc(ep.returns_schema, schema_key)),
+            returns_frames=_returns_dict(reference_schema(ep.returns_schema, schema_key)),
             vocab_raises=route_module in _VOCAB_GETTERS,
             getter_raises=_GETTER_RAISES.get(route_module, ()),
             curl_example=self.curl_example,
@@ -1664,7 +1664,7 @@ class _EndpointView:
             _raises_lines(doc_extras or {}, route_module in _VOCAB_GETTERS, _GETTER_RAISES.get(route_module, ()))
         )
         self._returns_schema = ep.returns_schema  # read by the lazy ``return_table``
-        schema_doc = _schema_doc(ep.returns_schema, schema_key)
+        schema_doc = reference_schema(ep.returns_schema, schema_key)
         self.return_frames = schema_doc.get("kind") == "frames"
         self.documented_table = "" if flat else _documented_table(ep, schema_key)
         self.returns_dict = _returns_dict(schema_doc)
@@ -1991,7 +1991,7 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
     ]
 
 
-def _documented_espn_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
+def _documented_espn_views(league: spec.League, apis: list[spec.EspnApi], hosts: dict[str, str]) -> list[_EndpointView]:
     """The ESPN views whose package-level name runs the generated wrapper: what the docs describe.
 
     Where a hand-written function holds the same name (``espn_cfb_calendar``, ``espn_wbb_standings``,
@@ -1999,8 +1999,7 @@ def _documented_espn_views(league: spec.League, apis, hosts) -> list[_EndpointVi
     signature and table under that name documents a function the name never runs (B-M31). The
     autodoc page documents the hand-written one instead; the generated wrapper keeps its name in
     the ``*_espn_ext`` module (renaming it is an owner decision)."""
-    shadowed = _handwritten_espn_names(league.prefix)
-    return [v for v in _espn_league_views(league, apis, hosts) if v.fn_name not in shadowed]
+    return [_espn_view(item, league) for item in documented_espn_endpoints(league, apis, hosts)]
 
 
 def _league_module_source(league: spec.League, apis, hosts) -> str:
@@ -2067,9 +2066,33 @@ def flat_endpoints(api: spec.FlatApi) -> list[ResolvedEndpoint]:
     return endpoint_views.resolve_flat(api, reserved)
 
 
+def reference_frames(name: str, scopes: tuple[str, ...]) -> list[dict[str, Any]]:
+    """Take the first matching autodoc schema, preserving named frame sections."""
+    for scope in scopes:
+        columns = _autodoc_return_columns(scope, name)
+        if columns:
+            return [{"section": None, "columns": columns}]
+        frames = _autodoc_return_frames(scope, name)
+        if frames:
+            return frames
+    return []
+
+
+def reference_equivalent(league: str, name: str) -> tuple[str, str, str] | None:
+    """Resolve an R alias or identity only when the target is actually exported."""
+    package = _R_PARITY_PACKAGE.get(league)
+    if not package:
+        return None
+    alias = _r_parity_aliases().get(league, {}).get(name)
+    target = alias or name
+    if target not in _r_exports().get(package, ()):
+        return None
+    return package, target, "alias" if alias else "identity"
+
+
 def endpoint_summary(item: ResolvedEndpoint) -> str:
     """The wrapper summary as displayed in the reference docs."""
-    return _normalize_rst(_ep_summary(item.ep, item.doc_extras))
+    return _normalize_rst(endpoint_spec_summary(item.ep, item.doc_extras))
 
 
 def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointView]:
@@ -2107,7 +2130,7 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
         )
         view.deprecation = item.deprecation
         if api.parser_columns:
-            view.parser_columns = [str(c["name"]) for c in _schema_doc(ep.returns_schema).get("columns") or []]
+            view.parser_columns = [str(c["name"]) for c in reference_schema(ep.returns_schema).get("columns") or []]
         view.documented_table = _flat_documented_table(api, ep)
         views.append(view)
     return views
@@ -2126,7 +2149,7 @@ def _flat_documented_table(api: spec.FlatApi, ep: spec.Endpoint) -> str:
     takes = fn is not None and (
         getattr(fn, "__documented_empty__", None) or "documented_table" in inspect.signature(fn).parameters
     )
-    if not takes or not _schema_doc(ep.returns_schema).get("columns"):
+    if not takes or not reference_schema(ep.returns_schema).get("columns"):
         return ""
     return str(ep.returns_schema)
 
@@ -2234,7 +2257,7 @@ def _assert_declared_types_are_strings(schemas: dict) -> None:
 
 
 @functools.lru_cache(maxsize=1)
-def _loader_schemas() -> dict:
+def loader_schemas() -> dict:
     """``{fn: [{name, type}, ...]}`` introspected from the release parquet footers
     (tools/codegen/schemas/loader_schemas.yaml). Empty dict if absent."""
     p = ENDPOINTS.parent / "schemas" / "loader_schemas.yaml"
@@ -2310,7 +2333,7 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
     # `seasons` argument. Documented rather than restamped -- rewriting the column
     # would make the frame disagree with the file it was read from, and downstream
     # partitioners key off this value.
-    if token and token.group(1) and any(c["name"] == "season" for c in _loader_schemas().get(ld.fn) or []):
+    if token and token.group(1) and any(c["name"] == "season" for c in loader_schemas().get(ld.fn) or []):
         off = int(token.group(1))
         lines.append("")
         lines.append("    .. warning:: The ``season`` COLUMN carries the END year -- it is the")
@@ -2331,7 +2354,7 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
             lines.append("       Unshifted sibling loaders in this league stamp the START year")
             lines.append("       for that same real season, so do not join on ``season`` across")
             lines.append("       the two groups without normalizing first.")
-    cols = _loader_schemas().get(ld.fn) or []
+    cols = loader_schemas().get(ld.fn) or []
     if cols:
         width = max([len("col_name")] + [len(c["name"]) for c in cols])
         twidth = max([len("type")] + [len(c["type"]) for c in cols])
@@ -2412,7 +2435,7 @@ class _LoaderView:
         self.season_types = [(name, f"{bases[ld.base]}{url}") for name, url in ld.season_types.items()]
         self.season_type_choices = (spec.DEFAULT_SEASON_TYPE, *ld.season_types)
         self.single = _loader_is_single(ld)
-        has_table = ld.fn in _loader_schemas()
+        has_table = ld.fn in loader_schemas()
         self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
 
 
@@ -2510,7 +2533,7 @@ def _documented_columns(name: str) -> list[dict]:
     """The columns of a returns table named ``<path under schemas/>[:<frames section or loader>]``."""
     path, _, key = name.partition(":")
     if path == "loader_schemas":
-        return _loader_schemas()[key]
+        return loader_schemas()[key]
     doc = yaml.safe_load((ENDPOINTS.parent / "schemas" / f"{path}.yaml").read_text(encoding="utf-8"))
     if key:
         return next(f for f in doc["frames"] if f["section"] == key).get("columns") or []
@@ -2545,7 +2568,7 @@ def render_returns_schemas() -> str:
     every league wrapper's ``documented_table`` (each section of a ``frames`` table), so the wheel carries the
     tables ``tools/`` keeps out of it."""
     names = {f"loader_schemas:{ld.fn}" for ld in _releases_cfg().loaders if ld.league in _GENERATED_LOADER_LEAGUES}
-    names &= {f"loader_schemas:{fn}" for fn in _loader_schemas()}
+    names &= {f"loader_schemas:{fn}" for fn in loader_schemas()}
     for py in sorted(LIVE.rglob("*.py")):
         if py.name != "_returns_schemas.py" and not py.name.endswith("_espn_ext.py"):
             names.update(_EMPTY_SCHEMA_CALL.findall(py.read_text(encoding="utf-8")))
@@ -3078,7 +3101,7 @@ def refresh_loader_schemas() -> int:
     tools/codegen/schemas/loader_schemas.yaml (network; reads metadata only)."""
 
     rel = _releases_cfg()
-    prev = _loader_schemas()  # a loader whose footers could not be read keeps its committed schema
+    prev = loader_schemas()  # a loader whose footers could not be read keeps its committed schema
     out: dict = {}
     failed, errors = [], []
     for ld in rel.loaders:
@@ -3145,7 +3168,7 @@ def refresh_loader_schemas() -> int:
     dest = ENDPOINTS.parent / "schemas" / "loader_schemas.yaml"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(yaml.safe_dump(out, sort_keys=True, width=120), encoding="utf-8", newline="\n")
-    _loader_schemas.cache_clear()
+    loader_schemas.cache_clear()
     print(f"loader schemas: {len(out)} introspected" + (f"; {len(failed)} failed: {failed}" if failed else ""))
     for error in errors:
         print(f"  footer read failed: {error}", file=sys.stderr)
@@ -4199,16 +4222,17 @@ def _loader_schema_table(fn: str, league: str | None = None) -> str:
     documents its columns under its own name), then the R-package column dict for
     the league. Columns with neither are left blank rather than invented.
     """
-    cols = _loader_schemas().get(fn) or []
+    cols = loader_schemas().get(fn) or []
     if not cols:
         return ""
     head = "| col_name | type | description |\n|---|---|---|\n"
     return head + "".join(
-        f"| `{c['name']}` | {_doc_dtype(c['type'])} | {_table_cell_desc('', league, c['name'], fn)} |\n" for c in cols
+        f"| `{c['name']}` | {_doc_dtype(c['type'])} | {table_cell_description('', league, c['name'], fn)} |\n"
+        for c in cols
     )
 
 
-def _release_page_url(bases: dict, base: str, url: str, tag: str) -> str:
+def release_page_url(bases: dict, base: str, url: str, tag: str) -> str:
     """Browsable page for a loader's source.
 
     GitHub-releases bases link the tag page of the repo the asset downloads from.
@@ -4241,13 +4265,13 @@ def _loader_doc_views(prefix: str) -> list[dict]:
         # Release-tag page URL: for GitHub-releases-hosted assets, derive it from
         # the SAME repo the asset download comes from (download -> tag) so an
         # nflverse-hosted loader links nflverse tags. Non-releases bases (e.g.
-        # raw.githubusercontent) link the source repo (see _release_page_url).
+        # raw.githubusercontent) link the source repo (see release_page_url).
         out.append(
             {
                 "fn": ld.fn,
                 "notes": ld.notes or "",
                 "tag": ld.tag,
-                "tag_url": _release_page_url(rel.bases, ld.base, ld.url, ld.tag),
+                "tag_url": release_page_url(rel.bases, ld.base, ld.url, ld.tag),
                 "dataset_page_url": _dataset_page_url(ld.dataset_page) if ld.dataset_page else "",
                 "url": "" if ld.stub else f"{rel.bases[ld.base]}{ld.url}",
                 "automation": {"repo": auto.get("repo", ""), "workflow": auto.get("workflow", "")},
@@ -4837,8 +4861,8 @@ def _autodoc_groups(league: str | None, names: list[str]) -> list[dict]:
             # a frame's column reads its ``<section>.<col>`` manual key first: a player's and an
             # official's ``person_id`` are described differently
             c["description"] = (
-                section and _table_cell_desc(stored, league, f"{section}.{raw_name}", desc_schema)
-            ) or _table_cell_desc(stored, league, raw_name, desc_schema)
+                section and table_cell_description(stored, league, f"{section}.{raw_name}", desc_schema)
+            ) or table_cell_description(stored, league, raw_name, desc_schema)
             c["name"] = raw_name.replace("|", "\\|")
             c["type"] = _doc_dtype(c.get("type", "")).replace("|", "\\|")
         by_family.setdefault(_autodoc_family(n, highlighted, module=getattr(obj, "__module__", "")), []).append(

@@ -3008,8 +3008,8 @@
   group: codegen-runtime
   finding: R858-2
   file: tools/codegen/build_docs_index.py
-  snippet: '            doc = G._schema_doc(w.schema, w.schema_league or w.league) if w.schema else {}'
-  mutant: '            doc = G._schema_doc(w.schema, w.league) if w.schema else {}'
+  snippet: '            doc = G.reference_schema(w.schema, w.schema_league or w.league) if w.schema else {}'
+  mutant: '            doc = G.reference_schema(w.schema, w.league) if w.schema else {}'
   test: tests/codegen/test_docs_index.py::test_soccer_wrapper_columns_come_from_the_sport_schema
   expected: kill
   note: >-
@@ -3989,7 +3989,7 @@
   group: codegen-runtime
   finding: B-M31
   file: tools/codegen/generate.py
-  snippet: '    return [v for v in _espn_league_views(league, apis, hosts) if v.fn_name not in shadowed]'
+  snippet: '    return [_espn_view(item, league) for item in documented_espn_endpoints(league, apis, hosts)]'
   mutant: '    return _espn_league_views(league, apis, hosts)'
   test: tests/codegen/test_docs.py::test_a_shadowed_espn_view_is_kept_off_the_reference_page
   expected: kill

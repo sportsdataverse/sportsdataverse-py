@@ -40,7 +40,7 @@ def test_a_wrapper_passes_its_table_exactly_when_the_table_has_columns():
     assert len(passed) > 300  # every league's teams_core, venues, seasons, ... (not a vacuous match)
     for lg, v in _ITEMS_VIEWS:
         ep = _ENDPOINTS[(v.api_name, v.short)]
-        table = generate._schema_doc(ep.returns_schema, v.schema_league) if ep.returns_schema else {}
+        table = generate.reference_schema(ep.returns_schema, v.schema_league) if ep.returns_schema else {}
         assert bool(v.documented_table) == bool(table.get("columns")), (lg.prefix, v.fn_name)
 
 

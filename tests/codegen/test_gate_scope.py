@@ -64,10 +64,10 @@ def test_docs_stale_still_reports_rendered_files_when_the_docs_tree_is_missing(t
 
 
 def test_a_generic_schema_is_parsed_once_for_every_league():
-    """A-36: ``_schema_doc`` cached by ``(name, league)``, so a generic schema was parsed once per league."""
+    """A-36: ``reference_schema`` cached by ``(name, league)``, so a generic schema was parsed once per league."""
     base = generate.ROOT / "tools" / "codegen" / "schemas"
     name = next(p.stem for p in sorted(base.glob("*.yaml")) if not (base / p.stem).is_dir())
-    assert generate._schema_doc(name, "nba") is generate._schema_doc(name, "wnba")
+    assert generate.reference_schema(name, "nba") is generate.reference_schema(name, "wnba")
 
 
 def test_the_coverage_allowlist_is_read_once():

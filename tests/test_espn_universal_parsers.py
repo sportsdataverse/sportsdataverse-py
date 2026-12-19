@@ -1960,7 +1960,7 @@ def test_empty_schema_every_league_wrapper_passes_its_own_table(monkeypatch):
         mod = importlib.import_module(".".join(path.relative_to(_PKG.parent).with_suffix("").parts))
         for parser, table in set(call.findall(path.read_text(encoding="utf-8"))):
             base, _, league = table.partition("/")
-            assert generate._schema_doc(base, league or None) == generate._schema_yaml(table), table
+            assert generate.reference_schema(base, league or None) == generate._schema_yaml(table), table
             out = getattr(mod, parser)({}, documented_table=table)
             for sec, df in _frames(out).items():
                 want = documented_schema(f"{table}:{sec}" if sec else table)

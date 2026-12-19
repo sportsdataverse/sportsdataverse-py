@@ -168,10 +168,10 @@ def main() -> int:
     coverage ratchet in ``extract_residual_columns`` is what decides whether
     anything is genuinely undescribed.
     """
-    from tools.codegen.generate import _loader_schemas
+    from tools.codegen.generate import loader_schemas
 
     descriptions = {**espn_descriptions(), **_AUTHORED}
-    schemas = _loader_schemas()
+    schemas = loader_schemas()
 
     # Drive off the DECLARED schema, never off the current deferred list: the
     # deferred list shrinks as entries land, so a generator keyed on it stops

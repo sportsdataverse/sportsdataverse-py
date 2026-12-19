@@ -380,7 +380,7 @@ def test_loader_schema_refresh_failed_read_is_not_an_absent_season(tmp_path, mon
     monkeypatch.setattr(generate, "ENDPOINTS", tmp_path / "endpoints")
     monkeypatch.setattr(generate.spec, "load_releases", lambda path: rel)
     monkeypatch.setattr(generate, "_remote_parquet_schema", fake_schema)
-    generate._loader_schemas.cache_clear()  # read the tmp file, not the warm repo one
+    generate.loader_schemas.cache_clear()  # read the tmp file, not the warm repo one
 
     assert generate.refresh_loader_schemas() == 1
 

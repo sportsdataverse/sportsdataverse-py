@@ -154,7 +154,7 @@ def test_nhl_release_loaders_start_at_first_published_season(fn, asset):
 
 def _generated_loaders():
     """``(module, fn)`` for every generated season-loop / single-asset loader with a returns table."""
-    schemas = generate._loader_schemas()
+    schemas = generate.loader_schemas()
     for ld in spec.load_releases(REL).loaders:
         if ld.league in generate._GENERATED_LOADER_LEAGUES and not (ld.stub or ld.deprecated_for) and ld.fn in schemas:
             yield ld.league, ld.fn, ld.min_season

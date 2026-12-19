@@ -126,7 +126,7 @@ def test_generated_single_asset_loader_has_no_seasons_and_is_404_safe(tmp_path):
         warnings.simplefilter("always")
         out = fn()
     # A-M7 (task 5.1): the documented columns with zero rows, not a (0, 0) frame
-    want = list(generate._loader_schemas()["load_cfb_coach_careers"])
+    want = list(generate.loader_schemas()["load_cfb_coach_careers"])
     assert out.height == 0 and out.columns == [c["name"] for c in want]
     assert any("no published asset" in str(x.message) for x in w)
 

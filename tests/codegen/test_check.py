@@ -559,14 +559,14 @@ _KEPT_CACHES = {
     "_highlights_map",
     "_league_group",
     "_league_module",
-    "_loader_schemas",
+    "loader_schemas",
     "_manual_col_descs",
     "_no_r_fallback_schemas",
     "_r_col_descs",
     "_r_exports",
     "_r_parity_aliases",
     "_return_table",
-    "_schema_doc",
+    "reference_schema",
     "_schema_file",
 }
 

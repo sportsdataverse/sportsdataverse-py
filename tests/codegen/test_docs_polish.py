@@ -63,12 +63,12 @@ def test_a_path_only_summary_reads_as_the_humanized_short_name():
     ep = spec.Endpoint(
         short="boxscoreadvancedv3", path="/stats/boxscoreadvancedv3", summary="GET /stats/boxscoreadvancedv3"
     )
-    assert generate._ep_summary(ep) == "Box score advanced v3."
+    assert generate.endpoint_spec_summary(ep) == "Box score advanced v3."
     assert generate._humanize_slug("leaguedashplayerptshot") == "League dash player PT shot"
     assert generate._humanize_slug("coaches_history") == "Coaches history"
     assert generate._humanize_slug("zzqx") == "Zzqx"  # no split -> the slug itself, never a guess
     ep = spec.Endpoint(short="scoreboard", path="/x", summary="Daily scoreboard.")
-    assert generate._ep_summary(ep) == "Daily scoreboard."
+    assert generate.endpoint_spec_summary(ep) == "Daily scoreboard."
 
 
 @pytest.mark.parametrize(

@@ -9,10 +9,10 @@ BASES = {
 
 
 def test_release_base_links_tag_page():
-    url = generate._release_page_url(BASES, "sdv_releases", "espn_cfb_pbp/x.parquet", "espn_cfb_pbp")
+    url = generate.release_page_url(BASES, "sdv_releases", "espn_cfb_pbp/x.parquet", "espn_cfb_pbp")
     assert url == "https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_pbp"
 
 
 def test_raw_data_base_links_source_repo():
-    url = generate._release_page_url(BASES, "raw_data", "cfbfastR-data/main/rosters/x.parquet", "cfbfastR-data")
+    url = generate.release_page_url(BASES, "raw_data", "cfbfastR-data/main/rosters/x.parquet", "cfbfastR-data")
     assert url == "https://github.com/sportsdataverse/cfbfastR-data"
