@@ -81,6 +81,7 @@ from sportsdataverse.nfl.nfl_text_flags import (
     fill_crew_from_text as _fill_crew_from_text,
 )
 from sportsdataverse.nfl.shield_pbp.description import _add_desc_flags
+from sportsdataverse.football.try_scorer import touchdown_by_start_team as _td_by_start_team
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
 from sportsdataverse.football.usage_box import xp_kick_team as _xp_kick_team
@@ -2141,6 +2142,53 @@ def _espn_ot_context(play_df: pl.DataFrame, game_id: int | str) -> tuple[pl.Data
         ).alias("season_type")
     )
     return src, exprs
+
+
+def _espn_try_view(tds: pl.DataFrame, game_id: int | str, ot_exprs: list[pl.Expr]) -> pl.DataFrame:
+    """Project bundled touchdown tries into the scorer's post-touchdown model state."""
+    # Fumble recoveries and kicks can be credited to either side regardless
+    # of ESPN's play label. Keep the flag fallback for incomplete scoreboards.
+    label_is_pos = (
+        pl.col("offense_score_play") == True  # noqa: E712
+        if "offense_score_play" in tds.columns
+        else (pl.col("pass_td") == True) | (pl.col("rush_td") == True)  # noqa: E712
+    )
+    scorer_is_pos = pl.coalesce(_td_by_start_team(tds), label_is_pos)
+    scorer = pl.when(scorer_is_pos).then(pl.col("start.pos_team.id")).otherwise(pl.col("start.def_pos_team.id"))
+    other = pl.when(scorer_is_pos).then(pl.col("start.def_pos_team.id")).otherwise(pl.col("start.pos_team.id"))
+    lead_after_td = (
+        pl.when(scorer_is_pos).then(pl.col("pos_score_diff_start")).otherwise(-pl.col("pos_score_diff_start"))
+    ).cast(pl.Float64) + 6.0
+    qsr = (60 * pl.col("clock.minutes") + pl.col("clock.seconds")).cast(pl.Float64)
+    # nflverse home_opening_kickoff: the home team received the opening kickoff
+    home_opening_kickoff = pl.col("firstHalfKickoffTeamId") != pl.col("homeTeamId")
+    scorer_timeouts = (
+        pl.when(scorer_is_pos).then(pl.col("start.posTeamTimeouts")).otherwise(pl.col("start.defPosTeamTimeouts"))
+    )
+    other_timeouts = (
+        pl.when(scorer_is_pos).then(pl.col("start.defPosTeamTimeouts")).otherwise(pl.col("start.posTeamTimeouts"))
+    )
+    return tds.select(
+        pl.col("id").alias("play_id"),
+        pl.lit(int(game_id)).alias("game_id"),
+        pl.col("season"),
+        scorer.cast(pl.Utf8).alias("posteam"),
+        other.cast(pl.Utf8).alias("defteam"),
+        pl.col("homeTeamId").cast(pl.Utf8).alias("home_team"),
+        pl.col("awayTeamId").cast(pl.Utf8).alias("away_team"),
+        pl.col("roof"),
+        pl.col("period").alias("qtr"),
+        qsr.alias("quarter_seconds_remaining"),
+        pl.lit(10.0).alias("ydstogo"),
+        pl.lit(0.0).alias("yardline_100"),
+        lead_after_td.alias("score_differential"),
+        scorer_timeouts.cast(pl.Int64).alias("posteam_timeouts_remaining"),
+        other_timeouts.cast(pl.Int64).alias("defteam_timeouts_remaining"),
+        home_opening_kickoff.cast(pl.Int64).alias("home_opening_kickoff"),
+        pl.col("homeTeamSpread").cast(pl.Float64).alias("spread_line"),
+        pl.col("overUnder").cast(pl.Float64).alias("total_line"),
+        *ot_exprs,
+    ).with_row_index("go_index")
 
 
 class NFLPlayProcess(object):
@@ -6001,47 +6049,7 @@ class NFLPlayProcess(object):
         tds = src.filter((pl.col("td_play") == True).and_(tried))  # noqa: E712
         if tds.height == 0:
             return _with_null_decisions(play_df)
-        # the scoring team: the offense on an offensive touchdown, else the defense
-        scorer_is_pos = (
-            pl.col("offense_score_play") == True  # noqa: E712
-            if "offense_score_play" in tds.columns
-            else (pl.col("pass_td") == True) | (pl.col("rush_td") == True)  # noqa: E712
-        )
-        scorer = pl.when(scorer_is_pos).then(pl.col("start.pos_team.id")).otherwise(pl.col("start.def_pos_team.id"))
-        other = pl.when(scorer_is_pos).then(pl.col("start.def_pos_team.id")).otherwise(pl.col("start.pos_team.id"))
-        lead_after_td = (
-            pl.when(scorer_is_pos).then(pl.col("pos_score_diff_start")).otherwise(-pl.col("pos_score_diff_start"))
-        ).cast(pl.Float64) + 6.0
-        qsr = (60 * pl.col("clock.minutes") + pl.col("clock.seconds")).cast(pl.Float64)
-        # nflverse home_opening_kickoff: the home team received the opening kickoff
-        home_opening_kickoff = pl.col("firstHalfKickoffTeamId") != pl.col("homeTeamId")
-        scorer_timeouts = (
-            pl.when(scorer_is_pos).then(pl.col("start.posTeamTimeouts")).otherwise(pl.col("start.defPosTeamTimeouts"))
-        )
-        other_timeouts = (
-            pl.when(scorer_is_pos).then(pl.col("start.defPosTeamTimeouts")).otherwise(pl.col("start.posTeamTimeouts"))
-        )
-        view = tds.select(
-            pl.col("id").alias("play_id"),
-            pl.lit(int(self.gameId)).alias("game_id"),
-            pl.col("season"),
-            scorer.cast(pl.Utf8).alias("posteam"),
-            other.cast(pl.Utf8).alias("defteam"),
-            pl.col("homeTeamId").cast(pl.Utf8).alias("home_team"),
-            pl.col("awayTeamId").cast(pl.Utf8).alias("away_team"),
-            pl.col("roof"),
-            pl.col("period").alias("qtr"),
-            qsr.alias("quarter_seconds_remaining"),
-            pl.lit(10.0).alias("ydstogo"),
-            pl.lit(0.0).alias("yardline_100"),
-            lead_after_td.alias("score_differential"),
-            scorer_timeouts.cast(pl.Int64).alias("posteam_timeouts_remaining"),
-            other_timeouts.cast(pl.Int64).alias("defteam_timeouts_remaining"),
-            home_opening_kickoff.cast(pl.Int64).alias("home_opening_kickoff"),
-            pl.col("homeTeamSpread").cast(pl.Float64).alias("spread_line"),
-            pl.col("overUnder").cast(pl.Float64).alias("total_line"),
-            *ot_exprs,
-        ).with_row_index("go_index")
+        view = _espn_try_view(tds, self.gameId, ot_exprs)
         try:
             scored = _fd.get_2pt_probs(view)
         except Exception as exc:  # the try decision must never cost the pipeline
