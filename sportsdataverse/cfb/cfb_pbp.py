@@ -13763,13 +13763,22 @@ class CFBPlayProcess(object):
         # (score margin, spread, timeouts, home and 2H-kickoff flags flipped, as in
         # ``_flip_team_state``) and add the touchdown, so the decision columns describe
         # the scoring team's choice at the post-TD score. (#1639)
-        if "defense_score_play" in pat.columns:
+        # Read the defensive touchdown from the FINAL play type: `defense_score_play` is set before
+        # __refine_play_types_post_attribution relabels some opponent recoveries as the offense's own, so the
+        # flag can be stale on those rows. The flag is the fallback when there is no type column. A safety or a
+        # defensive two-point return is a defensive score with no try.
+        def_td = None
+        if "type.text" in pat.columns:
+            def_td_types = [t for t in defense_score_vec if t not in ("Safety", "Defensive 2pt Conversion")]
+            def_td = pl.col("type.text").cast(pl.Utf8).is_in(def_td_types).fill_null(False)
+        elif "defense_score_play" in pat.columns:
             def_td = pl.col("defense_score_play").cast(pl.Boolean).fill_null(False)
-            if "type.text" in pat.columns:
-                # a safety or a defensive two-point return is a defensive score with no try
-                def_td = def_td & ~pl.col("type.text").cast(pl.Utf8).is_in(
-                    ["Safety", "Defensive 2pt Conversion"]
-                ).fill_null(False)
+        if def_td is not None:
+            # In NCAA overtime a defensive touchdown ends the game, so there is no try to decide: leave those
+            # rows out (their decision columns stay null) rather than score them with the wrong possession order.
+            period_col = next((c for c in ("period.number", "period") if c in pat.columns), None)
+            if period_col is not None:
+                pat = pat.filter(~(def_td & (pl.col(period_col).cast(pl.Float64) > 4)).fill_null(False))
             pat = pat.with_columns(_scoring_team_frame(pat, def_td))
         # The PAT shares the touchdown's play row, so pos_score_diff_start is the
         # PRE-TD diff; add the 6-pt touchdown so get_2pt_probs scores the XP-vs-2pt

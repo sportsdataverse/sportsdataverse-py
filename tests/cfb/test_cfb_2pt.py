@@ -208,6 +208,24 @@ def test_offensive_td_gets_plus6_but_defensive_return_td_does_not():
     # (prob_2pt alone can tie -- the 2pt booster lands nearby margins in the same leaf --
     # so assert on two_pt_wp, which the WP model resolves.)
     assert rec["two_pt_wp"][0] != rec["two_pt_wp"][1]
+    # and the defensive row is scored exactly as the scoring team's offensive-TD situation: trailing by 1 from the
+    # conceding team's view means up 1 before the touchdown for the scorer, away, +3 underdog
+    proc2 = CFBPlayProcess(gameId=1)
+    proc2.ran_pipeline = True
+    proc2.json = {"plays": []}
+    proc2.plays_json = [
+        {
+            **_row(sd=1, period=4, home=0.0, spread=3.0),
+            "pointAfterAttempt.text": "Extra Point Good",
+            "pass_td": True,
+            "rush_td": False,
+            "offense_score_play": True,
+            "defense_score_play": False,
+        }
+    ]
+    ref = proc2.add_2pt_probs().filter(pl.col("two_pt_recommendation").is_not_null())
+    assert rec["two_pt_wp"][1] == pytest.approx(ref["two_pt_wp"][0])
+    assert rec["xp_wp"][1] == pytest.approx(ref["xp_wp"][0])
 
 
 @requires_two_pt
@@ -245,6 +263,52 @@ def test_defensive_td_try_scored_for_the_scoring_team():
     for c in ("prob_2pt", "two_pt_wp", "xp_wp", "two_pt_wp_diff"):
         assert rec[c][0] == pytest.approx(rec[c][1]), c
     assert rec["two_pt_recommendation"][0] == rec["two_pt_recommendation"][1]
+
+
+@requires_two_pt
+def test_relabeled_own_recovery_td_is_not_flipped():
+    """`defense_score_play` is set before some opponent recoveries are relabeled as the offense's own. The flip
+    reads the final play type, so an own-recovery touchdown with a stale defensive flag is not flipped."""
+    from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+    proc = CFBPlayProcess(gameId=1)
+    proc.ran_pipeline = True
+    proc.json = {"plays": []}
+    base = {
+        **_row(sd=3, period=4),
+        "pointAfterAttempt.text": "Extra Point Good",
+        "type.text": "Fumble Recovery (Own) Touchdown",
+        "pass_td": False,
+        "rush_td": False,
+        "offense_score_play": False,
+    }
+    proc.plays_json = [{**base, "defense_score_play": True}, {**base, "defense_score_play": False}]
+    rec = proc.add_2pt_probs().filter(pl.col("two_pt_recommendation").is_not_null())
+    assert rec.height == 2
+    assert rec["two_pt_wp"][0] == pytest.approx(rec["two_pt_wp"][1])
+
+
+@requires_two_pt
+def test_overtime_defensive_td_try_is_not_scored():
+    """In NCAA overtime a defensive touchdown ends the game: there is no try, so the decision columns stay null."""
+    from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+    proc = CFBPlayProcess(gameId=1)
+    proc.ran_pipeline = True
+    proc.json = {"plays": []}
+    pick_six = {
+        **_row(sd=0, period=5, tsr=0, adj=0),
+        "pointAfterAttempt.text": "Extra Point Good",
+        "type.text": "Interception Return Touchdown",
+        "pass_td": True,
+        "rush_td": False,
+        "offense_score_play": False,
+        "defense_score_play": True,
+    }
+    proc.plays_json = [pick_six]
+    out = proc.add_2pt_probs()
+    assert out["two_pt_recommendation"].is_null().all()
+    assert out["two_pt_wp"].is_null().all()
 
 
 @requires_two_pt
