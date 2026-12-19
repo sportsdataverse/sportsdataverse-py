@@ -3830,8 +3830,34 @@ _FUMBLE_RETURN_RE = r"(?i)\bfumbl.*recovered by.*\breturn(?:s|ed)?\s+(?:for\s+)?
 _TO_SPOT_RE = r"(?i)\bto the\s+(?:[A-Za-z&.\-]+\s)*[A-Za-z&.\-]*\d{1,2}\b"
 
 
+def _mirrored_fumble_recovery() -> pl.Expr:
+    """ESPN switched the team on a lost fumble but left the spot relative to the old offense.
+
+    In 40185850339 Illinois recovered on its own one. The absolute yard line stayed 99,
+    but ESPN kept Maryland's 2nd & goal at the 1. Use the recoverer's
+    next first down only if its absolute yard line (oriented as start.yard) independently
+    confirms the exact mirror. The end yardLine itself can be stale (401856801488).
+    Trust the change of team over the Own/Opponent label (401864519293).
+    """
+    nxt = _next_real_play("start.yardsToEndzone")
+    return (
+        pl.col("type.text").is_in(["Fumble Recovery (Opponent)", "Fumble Recovery (Own)"])
+        & ~pl.col("scoringPlay")
+        & ~pl.col("text").str.contains(r"(?i)kickoff|punt|free kick|onside|touchback|no play")
+        & (pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
+        & (_next_real_play("start.pos_team.id") == pl.col("end.pos_team.id"))
+        & (_next_real_play("start.down") == 1)
+        & ~_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE)
+        & _in_same_half(_next_real_play)
+        & (_next_real_play("start.yard") == nxt)
+        & nxt.is_between(1, 99)
+        & (nxt != 50)
+        & (pl.col("end.yardsToEndzone") == 100 - nxt)
+    ).fill_null(False)
+
+
 def _fumble_return_ends_at_next_snap() -> pl.Expr:
-    """True on a fumble return whose end state is still the fumble spot, by two sources against the field.
+    """Use the next snap after a mirrored recovery or a return left at the fumble spot.
 
     ESPN can leave a returned fumble's end at the spot of the fumble: 401856886's sack-fumble "recovered
     by AU #11 D.Smith at State35 ... return 34 yards to the State01" kept 4th & 10 at the 35 (EPA -1.47)
@@ -3852,7 +3878,7 @@ def _fumble_return_ends_at_next_snap() -> pl.Expr:
         .cast(pl.Int64, strict=False)
     )
     nxt = _next_real_play("start.yardsToEndzone").cast(pl.Int64)
-    return (
+    return _mirrored_fumble_recovery() | (
         pl.col("text").str.contains(_FUMBLE_RETURN_RE)
         & (pl.col("text").str.contains(r"(?i)touchdown|nullif|kickoff|punt|free kick|onside") == False)
         & (pl.col("scoringPlay") == False)
