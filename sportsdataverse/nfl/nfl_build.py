@@ -63,7 +63,8 @@ if TYPE_CHECKING:
 #      False Start ... PENALTY on DAL, Unnecessary Roughness, 15 yards, enforced" is SEA's first down).
 # 14 -> a sack read in any case ("Sacked in End Zone", Fox's "Sacked at") is a pass play on the fumble and safety rows
 #      (2015_16_IND_MIA: the only ESPN row 2002-2026 that changes; nflverse has pass 1).
-PIPELINE_VERSION: int = 14
+# 15 -> settle confirmed ties at 0.5 and keep return TDs on the starting team's WP scale.
+PIPELINE_VERSION: int = 15
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())
