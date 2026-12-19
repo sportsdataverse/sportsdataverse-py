@@ -261,8 +261,8 @@ else:
     │ blocked-shot  ┆ 32     │
     │ giveaway      ┆ 22     │
     │ takeaway      ┆ 19     │
-    │ penalty       ┆ 3      │
     │ goal          ┆ 3      │
+    │ period-start  ┆ 3      │
     └───────────────┴────────┘
 
 
@@ -506,6 +506,8 @@ out
 ```
 
     ✅ FLA schedule
+
+
     ✅ FLA roster
     games: 114 | roster size: 22
 
@@ -990,6 +992,8 @@ out
 ```
 
     ✅ franchise team totals
+
+
     ✅ franchises
 
 
@@ -1002,16 +1006,16 @@ out
     │ ---                 ┆ ---          ┆ ---    ┆ ---    ┆ ---    ┆ ---  │
     │ str                 ┆ f64          ┆ f64    ┆ f64    ┆ f64    ┆ i64  │
     ╞═════════════════════╪══════════════╪════════╪════════╪════════╪══════╡
-    │ Montréal Canadiens  ┆ 7228.0       ┆ 3659.0 ┆ 2498.0 ┆ 8389.0 ┆ 23   │
-    │ Boston Bruins       ┆ 7064.0       ┆ 3499.0 ┆ 2537.0 ┆ 8026.0 ┆ 6    │
-    │ New York Rangers    ┆ 6999.0       ┆ 3125.0 ┆ 2872.0 ┆ 7252.0 ┆ 4    │
-    │ Toronto Maple Leafs ┆ 6957.0       ┆ 3118.0 ┆ 2841.0 ┆ 7234.0 ┆ 11   │
-    │ Detroit Red Wings   ┆ 6732.0       ┆ 3089.0 ┆ 2637.0 ┆ 7184.0 ┆ 11   │
-    │ Chicago Blackhawks  ┆ 7001.0       ┆ 2955.0 ┆ 3007.0 ┆ 6949.0 ┆ 6    │
-    │ Philadelphia Flyers ┆ 4613.0       ┆ 2259.0 ┆ 1651.0 ┆ 5221.0 ┆ 2    │
-    │ St. Louis Blues     ┆ 4613.0       ┆ 2155.0 ┆ 1812.0 ┆ 4956.0 ┆ 1    │
-    │ Pittsburgh Penguins ┆ 4611.0       ┆ 2113.0 ┆ 1900.0 ┆ 4824.0 ┆ 5    │
-    │ Buffalo Sabres      ┆ 4385.0       ┆ 2017.0 ┆ 1747.0 ┆ 4655.0 ┆ 0    │
+    │ Montréal Canadiens  ┆ 7232.0       ┆ 3661.0 ┆ 2499.0 ┆ 8394.0 ┆ 23   │
+    │ Boston Bruins       ┆ 7068.0       ┆ 3500.0 ┆ 2540.0 ┆ 8028.0 ┆ 6    │
+    │ New York Rangers    ┆ 7003.0       ┆ 3127.0 ┆ 2874.0 ┆ 7256.0 ┆ 4    │
+    │ Toronto Maple Leafs ┆ 6960.0       ┆ 3119.0 ┆ 2843.0 ┆ 7236.0 ┆ 11   │
+    │ Detroit Red Wings   ┆ 6735.0       ┆ 3089.0 ┆ 2638.0 ┆ 7186.0 ┆ 11   │
+    │ Chicago Blackhawks  ┆ 7004.0       ┆ 2955.0 ┆ 3010.0 ┆ 6949.0 ┆ 6    │
+    │ Philadelphia Flyers ┆ 4616.0       ┆ 2261.0 ┆ 1652.0 ┆ 5225.0 ┆ 2    │
+    │ St. Louis Blues     ┆ 4617.0       ┆ 2156.0 ┆ 1815.0 ┆ 4958.0 ┆ 1    │
+    │ Pittsburgh Penguins ┆ 4614.0       ┆ 2115.0 ┆ 1901.0 ┆ 4828.0 ┆ 5    │
+    │ Buffalo Sabres      ┆ 4388.0       ┆ 2019.0 ┆ 1748.0 ┆ 4659.0 ┆ 0    │
     └─────────────────────┴──────────────┴────────┴────────┴────────┴──────┘
 
 

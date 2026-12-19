@@ -297,16 +297,16 @@ out
     │ ---     ┆ --- ┆ ---  ┆ ---  ┆ ---  │
     │ str     ┆ str ┆ str  ┆ str  ┆ str  │
     ╞═════════╪═════╪══════╪══════╪══════╡
-    │ 1       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 2       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 3       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 4       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 5       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 6       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 7       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 8       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 9       ┆ 13  ┆ null ┆ null ┆ null │
-    │ 10      ┆ 13  ┆ null ┆ null ┆ null │
+    │ 1       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 2       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 3       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 4       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 5       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 6       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 7       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 8       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 9       ┆ 15  ┆ null ┆ null ┆ null │
+    │ 10      ┆ 15  ┆ null ┆ null ┆ null │
     └─────────┴─────┴──────┴──────┴──────┘
 
 
@@ -384,7 +384,7 @@ print("player box rows:", pbox.shape)
     .head(10))
 ```
 
-    player box rows: (198586, 55)
+    player box rows: (198586, 66)
 
 
 
@@ -402,8 +402,8 @@ print("player box rows:", pbox.shape)
     │ Tyler Thomas         ┆ Hofstra                 ┆ 33  ┆ 22.5 │
     │ Xavier Johnson       ┆ S Illinois              ┆ 32  ┆ 22.2 │
     │ David Jones          ┆ Memphis                 ┆ 32  ┆ 21.8 │
-    │ Dalton Knecht        ┆ Tennessee               ┆ 36  ┆ 21.7 │
     │ Tyson Acuff          ┆ E Michigan              ┆ 27  ┆ 21.7 │
+    │ Dalton Knecht        ┆ Tennessee               ┆ 36  ┆ 21.7 │
     │ Jordan Sears         ┆ UT Martin               ┆ 32  ┆ 21.6 │
     │ Tucker DeVries       ┆ Drake                   ┆ 34  ┆ 21.6 │
     └──────────────────────┴─────────────────────────┴─────┴──────┘
@@ -488,7 +488,7 @@ print("team box rows:", tbox.shape)
     .head(10))
 ```
 
-    team box rows: (12480, 57)
+    team box rows: (12480, 86)
 
 
 
@@ -505,8 +505,8 @@ print("team box rows:", tbox.shape)
     │ Houston Cougars     ┆ 37  ┆ 73.5 ┆ 57.6    ┆ 15.9       │
     │ Gonzaga Bulldogs    ┆ 35  ┆ 84.5 ┆ 69.1    ┆ 15.4       │
     │ Arizona Wildcats    ┆ 36  ┆ 87.1 ┆ 72.1    ┆ 15.0       │
-    │ Saint Mary's Gaels  ┆ 34  ┆ 74.0 ┆ 59.2    ┆ 14.8       │
     │ Auburn Tigers       ┆ 35  ┆ 83.1 ┆ 68.3    ┆ 14.8       │
+    │ Saint Mary's Gaels  ┆ 34  ┆ 74.0 ┆ 59.2    ┆ 14.8       │
     │ Iowa State Cyclones ┆ 37  ┆ 75.3 ┆ 61.5    ┆ 13.8       │
     │ James Madison Dukes ┆ 36  ┆ 83.2 ┆ 69.6    ┆ 13.6       │
     │ Purdue Boilermakers ┆ 39  ┆ 82.3 ┆ 69.0    ┆ 13.3       │
@@ -552,8 +552,8 @@ Same team-box parquet, different question: sum makes and attempts across the sea
     │ Colorado Buffaloes      ┆ 254.0 ┆ 649.0 ┆ 39.1      │
     │ Northwestern Wildcats   ┆ 278.0 ┆ 713.0 ┆ 39.0      │
     │ Baylor Bears            ┆ 301.0 ┆ 773.0 ┆ 38.9      │
-    │ Wright State Raiders    ┆ 218.0 ┆ 569.0 ┆ 38.3      │
     │ McNeese Cowboys         ┆ 257.0 ┆ 671.0 ┆ 38.3      │
+    │ Wright State Raiders    ┆ 218.0 ┆ 569.0 ┆ 38.3      │
     └─────────────────────────┴───────┴───────┴───────────┘
 
 
@@ -633,8 +633,6 @@ out
 
     ✅ conferences
     some conferences: ['NCAA Division I', 'Non-NCAA Division I']
-
-
     ✅ standings 2024
 
 
@@ -738,16 +736,16 @@ out
     │ ---   ┆ --- ┆ --- ┆ --- ┆ ---  ┆ ---      │
     │ str   ┆ str ┆ str ┆ str ┆ str  ┆ str      │
     ╞═══════╪═════╪═════╪═════╪══════╪══════════╡
-    │ 1     ┆ 13  ┆ 4   ┆ 9   ┆ null ┆ null     │
-    │ 2     ┆ 13  ┆ 6   ┆ 7   ┆ null ┆ null     │
-    │ 3     ┆ 13  ┆ 6   ┆ 7   ┆ null ┆ null     │
-    │ 4     ┆ 12  ┆ 6   ┆ 6   ┆ null ┆ null     │
-    │ 5     ┆ 12  ┆ 4   ┆ 8   ┆ null ┆ null     │
-    │ 6     ┆ 12  ┆ 4   ┆ 8   ┆ null ┆ null     │
-    │ 7     ┆ 12  ┆ 4   ┆ 8   ┆ null ┆ null     │
-    │ 8     ┆ 12  ┆ 5   ┆ 7   ┆ null ┆ null     │
-    │ 9     ┆ 12  ┆ 2   ┆ 10  ┆ null ┆ null     │
-    │ 10    ┆ 12  ┆ 5   ┆ 7   ┆ null ┆ null     │
+    │ 1     ┆ 15  ┆ 4   ┆ 11  ┆ null ┆ null     │
+    │ 2     ┆ 15  ┆ 7   ┆ 8   ┆ null ┆ null     │
+    │ 3     ┆ 15  ┆ 8   ┆ 7   ┆ null ┆ null     │
+    │ 4     ┆ 14  ┆ 7   ┆ 7   ┆ null ┆ null     │
+    │ 5     ┆ 14  ┆ 5   ┆ 9   ┆ null ┆ null     │
+    │ 6     ┆ 14  ┆ 2   ┆ 12  ┆ null ┆ null     │
+    │ 7     ┆ 14  ┆ 7   ┆ 7   ┆ null ┆ null     │
+    │ 8     ┆ 14  ┆ 3   ┆ 11  ┆ null ┆ null     │
+    │ 9     ┆ 14  ┆ 4   ┆ 10  ┆ null ┆ null     │
+    │ 10    ┆ 14  ┆ 13  ┆ 1   ┆ null ┆ null     │
     └───────┴─────┴─────┴─────┴──────┴──────────┘
 
 
@@ -771,7 +769,7 @@ print("season pbp rows:", season_pbp.shape)
     .head(10))
 ```
 
-    season pbp rows: (2004997, 63)
+    season pbp rows: (2004997, 164)
 
 
 
@@ -839,10 +837,10 @@ pbox_pd["is_dd"] = (pbox_pd[["points", "rebounds", "assists"]] >= 10).sum(axis=1
     3              DJ Burns               YSU              22
     4           Oumar Ballo              ARIZ              20
     5         Armando Bacot               UNC              19
-    6         Fardaws Aimaq               CAL              19
-    7       Yaxel Lendeborg               UAB              19
-    8          Saint Thomas              UNCO              19
-    9           Riley Minix              MORE              19
+    6          Saint Thomas              UNCO              19
+    7         Fardaws Aimaq               CAL              19
+    8           Riley Minix              MORE              19
+    9       Yaxel Lendeborg               UAB              19
 
 
 

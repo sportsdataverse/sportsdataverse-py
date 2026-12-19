@@ -175,14 +175,14 @@ cols = ["tournament", "ranking", "team_name", "games", "wins", "losses", "points
     │ ---        ┆ ---     ┆ ---       ┆ ---   ┆   ┆ ---    ┆ ---    ┆ ---   ┆ ---           │
     │ str        ┆ i64     ┆ str       ┆ i64   ┆   ┆ i64    ┆ i64    ┆ i64   ┆ i64           │
     ╞════════════╪═════════╪═══════════╪═══════╪═══╪════════╪════════╪═══════╪═══════════════╡
-    │ runkosarja ┆ 1       ┆ Lukko     ┆ 29    ┆ … ┆ 6      ┆ 64     ┆ 94    ┆ 59            │
-    │ runkosarja ┆ 2       ┆ Ilves     ┆ 30    ┆ … ┆ 7      ┆ 61     ┆ 88    ┆ 58            │
-    │ runkosarja ┆ 3       ┆ JYP       ┆ 27    ┆ … ┆ 6      ┆ 55     ┆ 88    ┆ 67            │
-    │ runkosarja ┆ 4       ┆ Jukurit   ┆ 31    ┆ … ┆ 11     ┆ 50     ┆ 76    ┆ 69            │
-    │ runkosarja ┆ 5       ┆ SaiPa     ┆ 27    ┆ … ┆ 8      ┆ 49     ┆ 86    ┆ 62            │
-    │ runkosarja ┆ 6       ┆ TPS       ┆ 29    ┆ … ┆ 10     ┆ 49     ┆ 82    ┆ 77            │
-    │ runkosarja ┆ 7       ┆ K-Espoo   ┆ 29    ┆ … ┆ 10     ┆ 45     ┆ 89    ┆ 74            │
-    │ runkosarja ┆ 8       ┆ Ässät     ┆ 30    ┆ … ┆ 14     ┆ 43     ┆ 67    ┆ 78            │
+    │ runkosarja ┆ 1       ┆ Lukko     ┆ 31    ┆ … ┆ 7      ┆ 66     ┆ 99    ┆ 66            │
+    │ runkosarja ┆ 2       ┆ Ilves     ┆ 32    ┆ … ┆ 7      ┆ 66     ┆ 95    ┆ 62            │
+    │ runkosarja ┆ 3       ┆ JYP       ┆ 30    ┆ … ┆ 7      ┆ 57     ┆ 93    ┆ 76            │
+    │ runkosarja ┆ 4       ┆ Jukurit   ┆ 34    ┆ … ┆ 12     ┆ 56     ┆ 84    ┆ 77            │
+    │ runkosarja ┆ 5       ┆ SaiPa     ┆ 29    ┆ … ┆ 8      ┆ 55     ┆ 94    ┆ 65            │
+    │ runkosarja ┆ 6       ┆ TPS       ┆ 32    ┆ … ┆ 12     ┆ 52     ┆ 90    ┆ 91            │
+    │ runkosarja ┆ 7       ┆ Ässät     ┆ 33    ┆ … ┆ 15     ┆ 49     ┆ 77    ┆ 86            │
+    │ runkosarja ┆ 8       ┆ K-Espoo   ┆ 33    ┆ … ┆ 12     ┆ 49     ┆ 97    ┆ 85            │
     └────────────┴─────────┴───────────┴───────┴───┴────────┴────────┴───────┴───────────────┘
 
 
@@ -204,8 +204,8 @@ out
     ✅ Liiga games
 
 
-    ✅ Liiga shotmap 2701515
-    Ässät 3 - 4 KalPa
+    ✅ Liiga shotmap 2701540
+    K-Espoo 3 - 0 Jukurit
 
 
 
@@ -217,10 +217,10 @@ out
     │ ---            ┆ --- │
     │ str            ┆ u32 │
     ╞════════════════╪═════╡
-    │ PLAYER_BLOCKED ┆ 9   │
-    │ GOALIE_BLOCKED ┆ 43  │
-    │ MISSED         ┆ 22  │
-    │ GOAL           ┆ 7   │
+    │ PLAYER_BLOCKED ┆ 29  │
+    │ MISSED         ┆ 27  │
+    │ GOAL           ┆ 3   │
+    │ GOALIE_BLOCKED ┆ 57  │
     └────────────────┴─────┘
 
 
@@ -387,14 +387,13 @@ wsb.select([c for c in cols if c in wsb.columns]) if wsb is not None and wsb.hei
 
 
 
-    shape: (2, 5)
+    shape: (1, 5)
     ┌───────────────────┬────────────┬─────────────────────────────────┬────────────┬────────────┐
     │ date              ┆ short_name ┆ status_type_detail              ┆ home_score ┆ away_score │
     │ ---               ┆ ---        ┆ ---                             ┆ ---        ┆ ---        │
     │ str               ┆ str        ┆ str                             ┆ str        ┆ str        │
     ╞═══════════════════╪════════════╪═════════════════════════════════╪════════════╪════════════╡
-    │ 2026-12-09T23:00Z ┆ BRWN @ BU  ┆ Wed, December 9th at 6:00 PM E… ┆ 0          ┆ 0          │
-    │ 2026-12-09T23:00Z ┆ PSU @ PRIN ┆ Wed, December 9th at 6:00 PM E… ┆ 0          ┆ 0          │
+    │ 2026-12-31T23:30Z ┆ BST @ BC   ┆ Thu, December 31st at 6:30 PM … ┆ 0          ┆ 0          │
     └───────────────────┴────────────┴─────────────────────────────────┴────────────┴────────────┘
 
 

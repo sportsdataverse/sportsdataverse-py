@@ -309,8 +309,6 @@ if isinstance(summary_raw, dict):
 ```
 
     ✅ match summary 1535465
-
-
     Top-level keys: ['notes', 'gameInfo', 'debuts', 'rosters', 'matchcards', 'leaders', 'article', 'videos', 'news', 'header', 'wallclockAvailable', 'meta', 'standings']
 
 
@@ -558,11 +556,11 @@ else:
     │ ---                             ┆ ---                  ┆ ---          │
     │ str                             ┆ str                  ┆ str          │
     ╞═════════════════════════════════╪══════════════════════╪══════════════╡
-    │ Powerhouse Perth Scorchers emb… ┆ 2026-12-07T04:46:53Z ┆ Story        │
-    │ Rawat included for ODIs in Sou… ┆ 2026-12-07T04:46:53Z ┆ HeadlineNews │
-    │ Even without sandpaper, Austra… ┆ 2026-12-06T23:01:18Z ┆ Story        │
-    │ Safvan, Salam power Baroda to … ┆ 2026-12-06T16:00:02Z ┆ Recap        │
-    │ Liam Patterson-White: 'I pride… ┆ 2026-12-06T14:50:48Z ┆ Story        │
+    │ India look to restore normalcy… ┆ 2026-12-15T08:23:01Z ┆ Preview      │
+    │ Sharp to the fore again as New… ┆ 2026-12-15T06:57:26Z ┆ Recap        │
+    │ Andy Flower might just be cric… ┆ 2026-12-15T04:56:00Z ┆ Story        │
+    │ How many players have scored h… ┆ 2026-12-15T02:34:33Z ┆ Story        │
+    │ BBL previews: Stokes vs Warner… ┆ 2026-12-14T20:03:37Z ┆ HeadlineNews │
     └─────────────────────────────────┴──────────────────────┴──────────────┘
 
 

@@ -226,7 +226,7 @@ print(f"{len(entries)} players on the NBA injuries feed, season {nba_season}")
 ```
 
     ✅ NBA injuries feed
-    93 players on the NBA injuries feed, season 2027
+    94 players on the NBA injuries feed, season 2027
 
 
 
@@ -241,7 +241,7 @@ if entries:
 ```
 
     ✅ NBA player injuries
-    Luguentz Dort
+    Jalen Johnson
 
 
 
@@ -252,7 +252,7 @@ if entries:
     │ str    ┆ str               ┆ str              ┆ str          ┆ str            ┆ ---              │
     │        ┆                   ┆                  ┆              ┆                ┆ str              │
     ╞════════╪═══════════════════╪══════════════════╪══════════════╪════════════════╪══════════════════╡
-    │ Out    ┆ 2026-12-07T16:08Z ┆ INJURY_STATUS_OU ┆ Shoulder     ┆ Sprain         ┆ 2026-12-17       │
+    │ Out    ┆ 2026-12-14T23:24Z ┆ INJURY_STATUS_OU ┆ Ankle        ┆ Sprain         ┆ 2026-12-26       │
     │        ┆                   ┆ T                ┆              ┆                ┆                  │
     └────────┴───────────────────┴──────────────────┴──────────────┴────────────────┴──────────────────┘
 
@@ -278,34 +278,34 @@ for label, mod, prefix in [("NFL", nfl, "nfl"), ("NHL", nhl, "nhl")]:
 
 
     ✅ NFL player injuries
-    NFL Jeremiyah Love (1 report(s))
+    NFL Eku Leota (1 report(s))
 
 
 
     shape: (1, 3)
-    ┌─────────────────┬───────────────────┬──────────────┐
-    │ status          ┆ date              ┆ details_type │
-    │ ---             ┆ ---               ┆ ---          │
-    │ str             ┆ str               ┆ str          │
-    ╞═════════════════╪═══════════════════╪══════════════╡
-    │ Injured Reserve ┆ 2026-12-07T22:02Z ┆ Ankle        │
-    └─────────────────┴───────────────────┴──────────────┘
+    ┌────────┬───────────────────┬──────────────┐
+    │ status ┆ date              ┆ details_type │
+    │ ---    ┆ ---               ┆ ---          │
+    │ str    ┆ str               ┆ str          │
+    ╞════════╪═══════════════════╪══════════════╡
+    │ Out    ┆ 2026-12-08T12:18Z ┆ Ribs         │
+    └────────┴───────────────────┴──────────────┘
 
 
     ✅ NHL injuries feed
     ✅ NHL player injuries
-    NHL Tim Washe (1 report(s))
+    NHL Troy Terry (1 report(s))
 
 
 
     shape: (1, 3)
-    ┌────────────┬───────────────────┬──────────────┐
-    │ status     ┆ date              ┆ details_type │
-    │ ---        ┆ ---               ┆ ---          │
-    │ str        ┆ str               ┆ str          │
-    ╞════════════╪═══════════════════╪══════════════╡
-    │ Day-To-Day ┆ 2026-12-07T03:56Z ┆ Leg          │
-    └────────────┴───────────────────┴──────────────┘
+    ┌────────┬───────────────────┬──────────────┐
+    │ status ┆ date              ┆ details_type │
+    │ ---    ┆ ---               ┆ ---          │
+    │ str    ┆ str               ┆ str          │
+    ╞════════╪═══════════════════╪══════════════╡
+    │ Out    ┆ 2026-12-10T19:18Z ┆ Lower Body   │
+    └────────┴───────────────────┴──────────────┘
 
 
 ### ⚠️ Ten leagues have no `player_injuries` wrapper
@@ -344,7 +344,7 @@ with pl.Config(tbl_rows=len(rows)):
     │ str              ┆ bool            ┆ str                        │
     ╞══════════════════╪═════════════════╪════════════════════════════╡
     │ cfl              ┆ false           ┆ 0 entries                  │
-    │ college_baseball ┆ false           ┆ AssetFetchError (HTTP 500) │
+    │ college_baseball ┆ false           ┆ 0 entries                  │
     │ college_softball ┆ false           ┆ AssetFetchError (HTTP 500) │
     │ mls              ┆ false           ┆ 0 entries                  │
     │ ligamx           ┆ false           ┆ 0 entries                  │
@@ -353,7 +353,7 @@ with pl.Config(tbl_rows=len(rows)):
     │ nwsl             ┆ false           ┆ 0 entries                  │
     │ wc               ┆ false           ┆ 0 entries                  │
     │ wwc              ┆ false           ┆ 0 entries                  │
-    │ nba              ┆ true            ┆ 93 entries                 │
+    │ nba              ┆ true            ┆ 94 entries                 │
     └──────────────────┴─────────────────┴────────────────────────────┘
 
 

@@ -162,14 +162,14 @@ cols = ["team", "games_played", "wins", "losses", "ot_losses", "points", "goals_
     │ ---              ┆ ---          ┆ ---  ┆ ---    ┆ ---       ┆ ---    ┆ ---       ┆ ---           │
     │ str              ┆ str          ┆ str  ┆ str    ┆ str       ┆ i64    ┆ str       ┆ str           │
     ╞══════════════════╪══════════════╪══════╪════════╪═══════════╪════════╪═══════════╪═══════════════╡
-    │ Brantford        ┆ 29           ┆ 18   ┆ 9      ┆ 0         ┆ 38     ┆ 114       ┆ 85            │
-    │ Bulldogs         ┆              ┆      ┆        ┆           ┆        ┆           ┆               │
-    │ Kingston         ┆ 30           ┆ 18   ┆ 11     ┆ 0         ┆ 37     ┆ 123       ┆ 102           │
+    │ Kingston         ┆ 33           ┆ 20   ┆ 11     ┆ 1         ┆ 42     ┆ 135       ┆ 110           │
     │ Frontenacs       ┆              ┆      ┆        ┆           ┆        ┆           ┆               │
-    │ Peterborough     ┆ 29           ┆ 16   ┆ 13     ┆ 0         ┆ 32     ┆ 108       ┆ 97            │
+    │ Brantford        ┆ 32           ┆ 19   ┆ 10     ┆ 1         ┆ 41     ┆ 122       ┆ 96            │
+    │ Bulldogs         ┆              ┆      ┆        ┆           ┆        ┆           ┆               │
+    │ Peterborough     ┆ 32           ┆ 18   ┆ 13     ┆ 0         ┆ 37     ┆ 118       ┆ 105           │
     │ Petes            ┆              ┆      ┆        ┆           ┆        ┆           ┆               │
-    │ Ottawa 67's      ┆ 28           ┆ 13   ┆ 11     ┆ 4         ┆ 30     ┆ 86        ┆ 102           │
-    │ Oshawa Generals  ┆ 29           ┆ 9    ┆ 15     ┆ 4         ┆ 23     ┆ 87        ┆ 115           │
+    │ Ottawa 67's      ┆ 31           ┆ 13   ┆ 14     ┆ 4         ┆ 30     ┆ 87        ┆ 114           │
+    │ Oshawa Generals  ┆ 32           ┆ 9    ┆ 17     ┆ 5         ┆ 24     ┆ 91        ┆ 124           │
     └──────────────────┴──────────────┴──────┴────────┴───────────┴────────┴───────────┴───────────────┘
 
 
@@ -254,11 +254,11 @@ else:
     print("no schedule rows to pick a game_id from")
 ```
 
-    ✅ AHL pbp 1029460
+    ✅ AHL pbp 1029505
 
 
-    ✅ AHL corsi 1029460
-    pbp rows: 67 | corsi rows: 0
+    ✅ AHL corsi 1029505
+    pbp rows: 78 | corsi rows: 0
 
 
 ### Recipe 4 — Compare all four leagues at once 🔁
@@ -343,16 +343,16 @@ cols = ["rank", "name", "team_code", "position", "stat_formatted", "type_formatt
     │ ---  ┆ ---                 ┆ ---       ┆ ---      ┆ ---            ┆ ---            │
     │ i64  ┆ str                 ┆ str       ┆ str      ┆ str            ┆ str            │
     ╞══════╪═════════════════════╪═══════════╪══════════╪════════════════╪════════════════╡
-    │ 1    ┆ Philippe Veilleux   ┆ VdO       ┆ LW       ┆ 53             ┆ Points         │
-    │ 2    ┆ Egor Shilov         ┆ Vic       ┆ C        ┆ 42             ┆ Points         │
-    │ 3    ┆ Thomas Desruisseaux ┆ Vic       ┆ C        ┆ 42             ┆ Points         │
-    │ 4    ┆ Chad Lygitsakos     ┆ Sha       ┆ C        ┆ 40             ┆ Points         │
-    │ 5    ┆ Alexey Vlasov       ┆ Vic       ┆ RW       ┆ 36             ┆ Points         │
-    │ 1    ┆ Philippe Veilleux   ┆ VdO       ┆ LW       ┆ 23             ┆ Goals          │
-    │ 2    ┆ Alexey Vlasov       ┆ Vic       ┆ RW       ┆ 19             ┆ Goals          │
-    │ 3    ┆ Ilya Kuzminykh      ┆ She       ┆ C        ┆ 19             ┆ Goals          │
-    │ 4    ┆ Nolan Duskocy       ┆ Cha       ┆ RW       ┆ 18             ┆ Goals          │
-    │ 5    ┆ Alexander Donovan   ┆ SNB       ┆ RW       ┆ 18             ┆ Goals          │
+    │ 1    ┆ Philippe Veilleux   ┆ VdO       ┆ LW       ┆ 59             ┆ Points         │
+    │ 2    ┆ Egor Shilov         ┆ Vic       ┆ C        ┆ 49             ┆ Points         │
+    │ 3    ┆ Thomas Desruisseaux ┆ Vic       ┆ C        ┆ 49             ┆ Points         │
+    │ 4    ┆ Alexey Vlasov       ┆ Vic       ┆ RW       ┆ 41             ┆ Points         │
+    │ 5    ┆ Chad Lygitsakos     ┆ Sha       ┆ C        ┆ 41             ┆ Points         │
+    │ 1    ┆ Philippe Veilleux   ┆ VdO       ┆ LW       ┆ 26             ┆ Goals          │
+    │ 2    ┆ Alexey Vlasov       ┆ Vic       ┆ RW       ┆ 22             ┆ Goals          │
+    │ 3    ┆ Ilya Kuzminykh      ┆ She       ┆ C        ┆ 21             ┆ Goals          │
+    │ 4    ┆ Nathan Quinn        ┆ Que       ┆ C        ┆ 19             ┆ Goals          │
+    │ 5    ┆ Egor Shilov         ┆ Vic       ┆ C        ┆ 18             ┆ Goals          │
     └──────┴─────────────────────┴───────────┴──────────┴────────────────┴────────────────┘
 
 
@@ -389,17 +389,17 @@ out
 
 
     shape: (5, 5)
-    ┌────────────────────────────┬────────┬───────────┬───────────────┬───────────┐
-    │ team                       ┆ points ┆ goals_for ┆ goals_against ┆ goal_diff │
-    │ ---                        ┆ ---    ┆ ---       ┆ ---           ┆ ---       │
-    │ str                        ┆ i64    ┆ str       ┆ str           ┆ i64       │
-    ╞════════════════════════════╪════════╪═══════════╪═══════════════╪═══════════╡
-    │ Grand Rapids Griffins      ┆ 41     ┆ 104       ┆ 73            ┆ 31        │
-    │ Manitoba Moose             ┆ 37     ┆ 95        ┆ 76            ┆ 19        │
-    │ Tucson Roadrunners         ┆ 36     ┆ 78        ┆ 51            ┆ 27        │
-    │ Milwaukee Admirals         ┆ 33     ┆ 65        ┆ 53            ┆ 12        │
-    │ Coachella Valley Firebirds ┆ 33     ┆ 81        ┆ 78            ┆ 3         │
-    └────────────────────────────┴────────┴───────────┴───────────────┴───────────┘
+    ┌───────────────────────┬────────┬───────────┬───────────────┬───────────┐
+    │ team                  ┆ points ┆ goals_for ┆ goals_against ┆ goal_diff │
+    │ ---                   ┆ ---    ┆ ---       ┆ ---           ┆ ---       │
+    │ str                   ┆ i64    ┆ str       ┆ str           ┆ i64       │
+    ╞═══════════════════════╪════════╪═══════════╪═══════════════╪═══════════╡
+    │ Grand Rapids Griffins ┆ 45     ┆ 111       ┆ 76            ┆ 35        │
+    │ Manitoba Moose        ┆ 42     ┆ 106       ┆ 86            ┆ 20        │
+    │ Calgary Wranglers     ┆ 39     ┆ 95        ┆ 79            ┆ 16        │
+    │ Tucson Roadrunners    ┆ 38     ┆ 83        ┆ 58            ┆ 25        │
+    │ Milwaukee Admirals    ┆ 37     ┆ 75        ┆ 62            ┆ 13        │
+    └───────────────────────┴────────┴───────────┴───────────────┴───────────┘
 
 
 
@@ -439,13 +439,13 @@ out
     │ ---                  ┆ ---                ┆ ---          ┆ ---   ┆ ---     ┆ ---    ┆ ---        │
     │ str                  ┆ str                ┆ str          ┆ str   ┆ str     ┆ str    ┆ str        │
     ╞══════════════════════╪════════════════════╪══════════════╪═══════╪═════════╪════════╪════════════╡
-    │ 2026 - 27 Regular    ┆ Red Deer Rebels    ┆ 27           ┆ 25    ┆ 19      ┆ 44     ┆ regular    │
+    │ 2026 - 27 Regular    ┆ Red Deer Rebels    ┆ 31           ┆ 26    ┆ 24      ┆ 50     ┆ regular    │
     │ Season               ┆                    ┆              ┆       ┆         ┆        ┆            │
     │ 2025 - 26 Regular    ┆ Edmonton Oil Kings ┆ 28           ┆ 11    ┆ 5       ┆ 16     ┆ regular    │
     │ Season               ┆                    ┆              ┆       ┆         ┆        ┆            │
     │ 2025 - 26 Regular    ┆ Red Deer Rebels    ┆ 36           ┆ 14    ┆ 16      ┆ 30     ┆ regular    │
     │ Season               ┆                    ┆              ┆       ┆         ┆        ┆            │
-    │ Total                ┆ null               ┆ 91           ┆ 50    ┆ 40      ┆ 90     ┆ regular    │
+    │ Total                ┆ null               ┆ 95           ┆ 51    ┆ 45      ┆ 96     ┆ regular    │
     │ 2026 - 27 Pre-Season ┆ Red Deer Rebels    ┆ 3            ┆ 2     ┆ 2       ┆ 4      ┆ exhibition │
     └──────────────────────┴────────────────────┴──────────────┴───────┴─────────┴────────┴────────────┘
 
@@ -479,25 +479,25 @@ out
     ✅ OHL schedule
 
 
-    ✅ OHL game summary 29284
+    ✅ OHL game summary 29313
 
 
 
 
 
     shape: (5, 7)
-    ┌───────────┬──────┬──────────────────┬─────────────────┬─────────────────┬────────────┬───────────┐
-    │ period_id ┆ time ┆ goal_scorer_team ┆ goal_scorer_fir ┆ goal_scorer_las ┆ power_play ┆ empty_net │
-    │ ---       ┆ ---  ┆ _code            ┆ st_name         ┆ t_name          ┆ ---        ┆ ---       │
-    │ i64       ┆ str  ┆ ---              ┆ ---             ┆ ---             ┆ str        ┆ str       │
-    │           ┆      ┆ str              ┆ str             ┆ str             ┆            ┆           │
-    ╞═══════════╪══════╪══════════════════╪═════════════════╪═════════════════╪════════════╪═══════════╡
-    │ 1         ┆ 3:49 ┆ WSR              ┆ Andrew          ┆ Robinson        ┆ 0          ┆ 0         │
-    │ 1         ┆ 6:48 ┆ WSR              ┆ Jonathan        ┆ Brown           ┆ 0          ┆ 0         │
-    │ 2         ┆ 3:52 ┆ WSR              ┆ Andrew          ┆ Robinson        ┆ 0          ┆ 0         │
-    │ 2         ┆ 4:14 ┆ BFD              ┆ Noah            ┆ Lapointe        ┆ 0          ┆ 0         │
-    │ 2         ┆ 9:27 ┆ BFD              ┆ Jet             ┆ Kwajah          ┆ 0          ┆ 0         │
-    └───────────┴──────┴──────────────────┴─────────────────┴─────────────────┴────────────┴───────────┘
+    ┌───────────┬───────┬─────────────────┬─────────────────┬─────────────────┬────────────┬───────────┐
+    │ period_id ┆ time  ┆ goal_scorer_tea ┆ goal_scorer_fir ┆ goal_scorer_las ┆ power_play ┆ empty_net │
+    │ ---       ┆ ---   ┆ m_code          ┆ st_name         ┆ t_name          ┆ ---        ┆ ---       │
+    │ i64       ┆ str   ┆ ---             ┆ ---             ┆ ---             ┆ str        ┆ str       │
+    │           ┆       ┆ str             ┆ str             ┆ str             ┆            ┆           │
+    ╞═══════════╪═══════╪═════════════════╪═════════════════╪═════════════════╪════════════╪═══════════╡
+    │ 1         ┆ 8:43  ┆ SBY             ┆ Jan             ┆ Chovan          ┆ 0          ┆ 0         │
+    │ 2         ┆ 10:16 ┆ SBY             ┆ Norman          ┆ Greene          ┆ 0          ┆ 0         │
+    │ 2         ┆ 12:41 ┆ SBY             ┆ Parker          ┆ Smith           ┆ 0          ┆ 0         │
+    │ 2         ┆ 13:01 ┆ KGN             ┆ Alex            ┆ McLean          ┆ 0          ┆ 0         │
+    │ 3         ┆ 16:08 ┆ KGN             ┆ Tomas           ┆ Pobezal         ┆ 1          ┆ 0         │
+    └───────────┴───────┴─────────────────┴─────────────────┴─────────────────┴────────────┴───────────┘
 
 
 
@@ -519,15 +519,15 @@ out
 
 
     shape: (3, 4)
-    ┌────────────┬─────────────┬───────────────┬──────┐
-    │ first_name ┆ last_name   ┆ jersey_number ┆ home │
-    │ ---        ┆ ---         ┆ ---           ┆ ---  │
-    │ str        ┆ str         ┆ str           ┆ i64  │
-    ╞════════════╪═════════════╪═══════════════╪══════╡
-    │ Andrew     ┆ Robinson    ┆ 27            ┆ 1    │
-    │ Bogdan     ┆ Yakushevsky ┆ 87            ┆ 1    │
-    │ Anthony    ┆ Cristoforo  ┆ 44            ┆ 1    │
-    └────────────┴─────────────┴───────────────┴──────┘
+    ┌────────────┬───────────┬───────────────┬──────┐
+    │ first_name ┆ last_name ┆ jersey_number ┆ home │
+    │ ---        ┆ ---       ┆ ---           ┆ ---  │
+    │ str        ┆ str       ┆ str           ┆ i64  │
+    ╞════════════╪═══════════╪═══════════════╪══════╡
+    │ Jan        ┆ Chovan    ┆ 26            ┆ 1    │
+    │ Alex       ┆ Misiak    ┆ 86            ┆ 0    │
+    │ Hudson     ┆ Martin    ┆ 27            ┆ 1    │
+    └────────────┴───────────┴───────────────┴──────┘
 
 
 
@@ -553,26 +553,29 @@ else:
 out
 ```
 
-    ✅ AHL pbp 1029460
+    ✅ AHL pbp 1029505
 
 
 
 
 
-    shape: (8, 5)
+    shape: (12, 5)
     ┌────────────────┬───────┬─────────┬───────────────────┬──────────────────┐
     │ period_of_game ┆ clock ┆ team_id ┆ player_name_first ┆ player_name_last │
     │ ---            ┆ ---   ┆ ---     ┆ ---               ┆ ---              │
     │ str            ┆ str   ┆ i64     ┆ str               ┆ str              │
     ╞════════════════╪═══════╪═════════╪═══════════════════╪══════════════════╡
-    │ 2              ┆ 17:01 ┆ 327     ┆ Oasiz             ┆ Wiesblatt        │
-    │ 2              ┆ 17:01 ┆ 327     ┆ Oasiz             ┆ Wiesblatt        │
-    │ 2              ┆ 9:08  ┆ 372     ┆ Martin            ┆ Misiak           │
-    │ 2              ┆ 9:08  ┆ 372     ┆ Martin            ┆ Misiak           │
-    │ 3              ┆ 12:07 ┆ 327     ┆ Ozzy              ┆ Wiesblatt        │
-    │ 3              ┆ 12:07 ┆ 327     ┆ Ozzy              ┆ Wiesblatt        │
-    │ 3              ┆ 2:01  ┆ 327     ┆ Cole              ┆ O’Hara           │
-    │ 3              ┆ 2:01  ┆ 327     ┆ Cole              ┆ O’Hara           │
+    │ 1              ┆ 14:35 ┆ 313     ┆ Spencer           ┆ Gill             │
+    │ 1              ┆ 14:35 ┆ 313     ┆ Spencer           ┆ Gill             │
+    │ 1              ┆ 1:34  ┆ 316     ┆ Ryan              ┆ Johnson          │
+    │ 1              ┆ 1:34  ┆ 316     ┆ Ryan              ┆ Johnson          │
+    │ 3              ┆ 16:18 ┆ 316     ┆ Max               ┆ Graham           │
+    │ …              ┆ …     ┆ …       ┆ …                 ┆ …                │
+    │ 3              ┆ 14:49 ┆ 316     ┆ Melvin            ┆ Fernström        │
+    │ 3              ┆ 9:21  ┆ 316     ┆ Hugh              ┆ McGing           │
+    │ 3              ┆ 9:21  ┆ 316     ┆ Hugh              ┆ McGing           │
+    │ 3              ┆ 1:20  ┆ 313     ┆ Alex              ┆ Bump             │
+    │ 3              ┆ 1:20  ┆ 313     ┆ Alex              ┆ Bump             │
     └────────────────┴───────┴─────────┴───────────────────┴──────────────────┘
 
 
@@ -656,7 +659,7 @@ out
     │ ---    ┆ ---     │
     │ str    ┆ u32     │
     ╞════════╪═════════╡
-    │ L      ┆ 18      │
+    │ L      ┆ 17      │
     │ R      ┆ 8       │
     └────────┴─────────┘
 

@@ -180,9 +180,9 @@ pl.DataFrame(rows)  # same columns, same shape — one contract, four leagues
 ```
 
     ✅ espn_nba_teams
+
+
     ✅ espn_wnba_teams
-
-
     ✅ espn_nhl_teams
 
 
@@ -199,7 +199,7 @@ pl.DataFrame(rows)  # same columns, same shape — one contract, four leagues
     │ str    ┆ str               ┆ i64     ┆ i64    │
     ╞════════╪═══════════════════╪═════════╪════════╡
     │ NBA    ┆ espn_nba_teams()  ┆ 30      ┆ 14     │
-    │ WNBA   ┆ espn_wnba_teams() ┆ 14      ┆ 14     │
+    │ WNBA   ┆ espn_wnba_teams() ┆ 15      ┆ 14     │
     │ NHL    ┆ espn_nhl_teams()  ┆ 32      ┆ 14     │
     │ MLB    ┆ espn_mlb_teams()  ┆ 30      ┆ 14     │
     └────────┴───────────────────┴─────────┴────────┘
@@ -222,10 +222,8 @@ print("NFL scoreboard rows:", None if board is None else board.height,
 ```
 
     ✅ espn_nfl_scoreboard
-
-
     ✅ espn_nba_standings
-    NFL scoreboard rows: 14 | NBA standings rows: 30
+    NFL scoreboard rows: 15 | NBA standings rows: 30
 
 
 ### 📦 The loaders follow one pattern too
@@ -391,10 +389,10 @@ pl.DataFrame({"league": list(counts.keys()), "n_functions": list(counts.values()
     │ str          ┆ i64         │
     ╞══════════════╪═════════════╡
     │ mbb          ┆ 726         │
-    │ nba          ┆ 655         │
+    │ nba          ┆ 664         │
     │ wbb          ┆ 622         │
-    │ cfb          ┆ 482         │
-    │ nhl          ┆ 428         │
+    │ cfb          ┆ 487         │
+    │ wnba         ┆ 433         │
     │ …            ┆ …           │
     │ vijhl        ┆ 14          │
     │ kijhl        ┆ 14          │
@@ -561,7 +559,7 @@ print("NHL team-box shape:", None if nhl_box is None else nhl_box.shape)
 
 
     ✅ load_nhl_team_boxscore([2024])
-    NBA team-box shape: (2640, 57)
+    NBA team-box shape: (2640, 86)
     NHL team-box shape: (2800, 19)
 
 
@@ -581,8 +579,6 @@ pl.DataFrame(rows)
 ```
 
     ✅ espn_nba_standings
-
-
     ✅ espn_nhl_standings
     ✅ espn_mlb_standings
 
@@ -616,6 +612,8 @@ for nm, lg in [("Patriots", "nfl"), ("Yankees", "mlb"), ("Bruins", "nhl"), ("Cri
 ```
 
     nfl  Patriots       -> New England Patriots (id=17)
+
+
     mlb  Yankees        -> New York Yankees (id=10)
     nhl  Bruins         -> Boston Bruins (id=1)
 
@@ -712,8 +710,8 @@ print("pandas:", type(teams_pd).__name__, None if teams_pd is None else teams_pd
 
     ✅ espn_wnba_teams (polars)
     ✅ espn_wnba_teams (pandas)
-    polars: DataFrame (14, 14)
-    pandas: DataFrame (14, 14)
+    polars: DataFrame (15, 14)
+    pandas: DataFrame (15, 14)
 
 
 ### Recipe 10 — The `return_parsed` toggle on a native API 🎛️
@@ -849,13 +847,13 @@ show = [c for c in ["game_date", "player_name", "pitch_type", "release_speed",
     │ 2024-07-01 ┆ Alonso, Pete  ┆ FF         ┆ 96.3         ┆ 73.3         ┆ 20.0         ┆ null      │
     │ 2024-07-01 ┆ Alonso, Pete  ┆ FF         ┆ 97.2         ┆ null         ┆ null         ┆ null      │
     │ 2024-07-01 ┆ Alonso, Pete  ┆ FF         ┆ 95.6         ┆ null         ┆ null         ┆ null      │
-    │ 2024-07-01 ┆ Varsho,       ┆ FF         ┆ 97.4         ┆ null         ┆ null         ┆ strikeout │
-    │            ┆ Daulton       ┆            ┆              ┆              ┆              ┆           │
     │ 2024-07-01 ┆ Alonso, Pete  ┆ FF         ┆ 95.8         ┆ null         ┆ null         ┆ null      │
-    │ 2024-07-01 ┆ Varsho,       ┆ KC         ┆ 84.0         ┆ 94.3         ┆ -12.0        ┆ null      │
+    │ 2024-07-01 ┆ Varsho,       ┆ FF         ┆ 97.4         ┆ null         ┆ null         ┆ strikeout │
     │            ┆ Daulton       ┆            ┆              ┆              ┆              ┆           │
     │ 2024-07-01 ┆ Martinez,     ┆ FF         ┆ 97.5         ┆ null         ┆ null         ┆ strikeout │
     │            ┆ J.D.          ┆            ┆              ┆              ┆              ┆           │
+    │ 2024-07-01 ┆ Varsho,       ┆ KC         ┆ 84.0         ┆ 94.3         ┆ -12.0        ┆ null      │
+    │            ┆ Daulton       ┆            ┆              ┆              ┆              ┆           │
     │ 2024-07-01 ┆ Martinez,     ┆ FF         ┆ 96.6         ┆ null         ┆ null         ┆ null      │
     │            ┆ J.D.          ┆            ┆              ┆              ┆              ┆           │
     └────────────┴───────────────┴────────────┴──────────────┴──────────────┴──────────────┴───────────┘
@@ -888,14 +886,14 @@ keep = ["team_abbrev", "team_name", "wins", "losses", "ot_losses", "points",
     │ ---  ┆ ---    ┆ ---       ┆ ---    ┆ ---             ┆ ---           │
     │ i64  ┆ i64    ┆ i64       ┆ i64    ┆ str             ┆ str           │
     ╞══════╪════════╪═══════════╪════════╪═════════════════╪═══════════════╡
-    │ 21   ┆ 5      ┆ 6         ┆ 48     ┆ Western         ┆ Central       │
-    │ 22   ┆ 4      ┆ 3         ┆ 47     ┆ Eastern         ┆ Metropolitan  │
-    │ 21   ┆ 7      ┆ 4         ┆ 46     ┆ Western         ┆ Pacific       │
-    │ 22   ┆ 8      ┆ 0         ┆ 44     ┆ Eastern         ┆ Metropolitan  │
-    │ 20   ┆ 7      ┆ 3         ┆ 43     ┆ Western         ┆ Central       │
-    │ 20   ┆ 9      ┆ 3         ┆ 43     ┆ Eastern         ┆ Atlantic      │
-    │ 18   ┆ 7      ┆ 6         ┆ 42     ┆ Western         ┆ Pacific       │
-    │ 18   ┆ 9      ┆ 2         ┆ 38     ┆ Western         ┆ Central       │
+    │ 25   ┆ 4      ┆ 3         ┆ 53     ┆ Eastern         ┆ Metropolitan  │
+    │ 24   ┆ 8      ┆ 4         ┆ 52     ┆ Western         ┆ Pacific       │
+    │ 25   ┆ 8      ┆ 0         ┆ 50     ┆ Eastern         ┆ Metropolitan  │
+    │ 22   ┆ 7      ┆ 6         ┆ 50     ┆ Western         ┆ Central       │
+    │ 22   ┆ 9      ┆ 5         ┆ 49     ┆ Eastern         ┆ Atlantic      │
+    │ 19   ┆ 8      ┆ 7         ┆ 45     ┆ Western         ┆ Pacific       │
+    │ 20   ┆ 9      ┆ 4         ┆ 44     ┆ Western         ┆ Central       │
+    │ 20   ┆ 10     ┆ 4         ┆ 44     ┆ Eastern         ┆ Atlantic      │
     └──────┴────────┴───────────┴────────┴─────────────────┴───────────────┘
 
 
@@ -940,6 +938,8 @@ print("standings rows:", None if pwhl_st is None else getattr(pwhl_st, "height",
 ```
 
     ✅ pwhl_standings
+
+
     ✅ load_pwhl_schedules([2024])
     standings rows: 12 | schedule rows: 85
 
@@ -948,22 +948,22 @@ print("standings rows:", None if pwhl_st is None else getattr(pwhl_st, "height",
 
 
     shape: (5, 16)
-    ┌───────────┬────────┬──────────────────┬────────┬───┬──────────────┬───────────┬───────────┬──────┐
-    │ team_code ┆ losses ┆ regulation_wins  ┆ points ┆ … ┆ games_played ┆ team_rank ┆ team      ┆ wins │
-    │ ---       ┆ ---    ┆ ---              ┆ ---    ┆   ┆ ---          ┆ ---       ┆ ---       ┆ ---  │
-    │ str       ┆ str    ┆ str              ┆ i64    ┆   ┆ str          ┆ i64       ┆ str       ┆ i64  │
-    ╞═══════════╪════════╪══════════════════╪════════╪═══╪══════════════╪═══════════╪═══════════╪══════╡
-    │ NY        ┆ 0      ┆ 1                ┆ 3      ┆ … ┆ 1            ┆ 1         ┆ New York  ┆ 1    │
-    │           ┆        ┆                  ┆        ┆   ┆              ┆           ┆ Sirens    ┆      │
-    │ MTL       ┆ 0      ┆ 1                ┆ 3      ┆ … ┆ 1            ┆ 2         ┆ Montréal  ┆ 1    │
-    │           ┆        ┆                  ┆        ┆   ┆              ┆           ┆ Victoire  ┆      │
-    │ TOR       ┆ 0      ┆ 0                ┆ 2      ┆ … ┆ 1            ┆ 3         ┆ Toronto   ┆ 1    │
-    │           ┆        ┆                  ┆        ┆   ┆              ┆           ┆ Sceptres  ┆      │
-    │ OTT       ┆ 0      ┆ 0                ┆ 1      ┆ … ┆ 1            ┆ 4         ┆ Ottawa    ┆ 0    │
-    │           ┆        ┆                  ┆        ┆   ┆              ┆           ┆ Charge    ┆      │
-    │ HAM       ┆ 1      ┆ 0                ┆ 0      ┆ … ┆ 1            ┆ 5         ┆ Hamilton  ┆ 0    │
-    │           ┆        ┆                  ┆        ┆   ┆              ┆           ┆ Havoc     ┆      │
-    └───────────┴────────┴──────────────────┴────────┴───┴──────────────┴───────────┴───────────┴──────┘
+    ┌───────────┬────────┬───────────────┬────────┬───┬──────────────┬───────────┬──────────────┬──────┐
+    │ team_code ┆ losses ┆ regulation_wi ┆ points ┆ … ┆ games_played ┆ team_rank ┆ team         ┆ wins │
+    │ ---       ┆ ---    ┆ ns            ┆ ---    ┆   ┆ ---          ┆ ---       ┆ ---          ┆ ---  │
+    │ str       ┆ str    ┆ ---           ┆ i64    ┆   ┆ str          ┆ i64       ┆ str          ┆ i64  │
+    │           ┆        ┆ str           ┆        ┆   ┆              ┆           ┆              ┆      │
+    ╞═══════════╪════════╪═══════════════╪════════╪═══╪══════════════╪═══════════╪══════════════╪══════╡
+    │ MTL       ┆ 0      ┆ 2             ┆ 6      ┆ … ┆ 2            ┆ 1         ┆ Montréal     ┆ 2    │
+    │           ┆        ┆               ┆        ┆   ┆              ┆           ┆ Victoire     ┆      │
+    │ TOR       ┆ 0      ┆ 1             ┆ 6      ┆ … ┆ 3            ┆ 2         ┆ Toronto      ┆ 2    │
+    │           ┆        ┆               ┆        ┆   ┆              ┆           ┆ Sceptres     ┆      │
+    │ BOS       ┆ 1      ┆ 1             ┆ 5      ┆ … ┆ 3            ┆ 3         ┆ Boston Fleet ┆ 2    │
+    │ NY        ┆ 1      ┆ 1             ┆ 3      ┆ … ┆ 2            ┆ 4         ┆ New York     ┆ 1    │
+    │           ┆        ┆               ┆        ┆   ┆              ┆           ┆ Sirens       ┆      │
+    │ OTT       ┆ 1      ┆ 0             ┆ 3      ┆ … ┆ 3            ┆ 5         ┆ Ottawa       ┆ 1    │
+    │           ┆        ┆               ┆        ┆   ┆              ┆           ┆ Charge       ┆      │
+    └───────────┴────────┴───────────────┴────────┴───┴──────────────┴───────────┴──────────────┴──────┘
 
 
 
@@ -1092,32 +1092,32 @@ out
 
 
     shape: (10, 6)
-    ┌─────────────┬───────────────────┬────────────────┬────────────┬──────────────────┬───────────────┐
-    │ home_team   ┆ away_team         ┆ bookmaker_key  ┆ market_key ┆ outcome_name     ┆ outcome_price │
-    │ ---         ┆ ---               ┆ ---            ┆ ---        ┆ ---              ┆ ---           │
-    │ str         ┆ str               ┆ str            ┆ str        ┆ str              ┆ i64           │
-    ╞═════════════╪═══════════════════╪════════════════╪════════════╪══════════════════╪═══════════════╡
-    │ Seattle     ┆ Dallas Cowboys    ┆ fanduel        ┆ h2h        ┆ Dallas Cowboys   ┆ 3000          │
-    │ Seahawks    ┆                   ┆                ┆            ┆                  ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ fanduel        ┆ h2h        ┆ Seattle Seahawks ┆ -20000        │
-    │ Seahawks    ┆                   ┆                ┆            ┆                  ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ bovada         ┆ h2h        ┆ Dallas Cowboys   ┆ 1400          │
-    │ Seahawks    ┆                   ┆                ┆            ┆                  ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ bovada         ┆ h2h        ┆ Seattle Seahawks ┆ -5000         │
-    │ Seahawks    ┆                   ┆                ┆            ┆                  ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ fanatics       ┆ h2h        ┆ Dallas Cowboys   ┆ 2500          │
-    │ Seahawks    ┆                   ┆                ┆            ┆                  ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ fanatics       ┆ h2h        ┆ Seattle Seahawks ┆ -10000        │
-    │ Seahawks    ┆                   ┆                ┆            ┆                  ┆               │
-    │ New England ┆ Minnesota Vikings ┆ draftkings     ┆ h2h        ┆ Minnesota        ┆ -246          │
-    │ Patriots    ┆                   ┆                ┆            ┆ Vikings          ┆               │
-    │ New England ┆ Minnesota Vikings ┆ draftkings     ┆ h2h        ┆ New England      ┆ 203           │
-    │ Patriots    ┆                   ┆                ┆            ┆ Patriots         ┆               │
-    │ New England ┆ Minnesota Vikings ┆ williamhill_us ┆ h2h        ┆ Minnesota        ┆ -245          │
-    │ Patriots    ┆                   ┆                ┆            ┆ Vikings          ┆               │
-    │ New England ┆ Minnesota Vikings ┆ williamhill_us ┆ h2h        ┆ New England      ┆ 200           │
-    │ Patriots    ┆                   ┆                ┆            ┆ Patriots         ┆               │
-    └─────────────┴───────────────────┴────────────────┴────────────┴──────────────────┴───────────────┘
+    ┌─────────────┬───────────────┬────────────────┬────────────┬──────────────────────┬───────────────┐
+    │ home_team   ┆ away_team     ┆ bookmaker_key  ┆ market_key ┆ outcome_name         ┆ outcome_price │
+    │ ---         ┆ ---           ┆ ---            ┆ ---        ┆ ---                  ┆ ---           │
+    │ str         ┆ str           ┆ str            ┆ str        ┆ str                  ┆ i64           │
+    ╞═════════════╪═══════════════╪════════════════╪════════════╪══════════════════════╪═══════════════╡
+    │ Los Angeles ┆ San Francisco ┆ draftkings     ┆ h2h        ┆ Los Angeles Chargers ┆ 502           │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ draftkings     ┆ h2h        ┆ San Francisco 49ers  ┆ -700          │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ williamhill_us ┆ h2h        ┆ Los Angeles Chargers ┆ 550           │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ williamhill_us ┆ h2h        ┆ San Francisco 49ers  ┆ -800          │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ betus          ┆ h2h        ┆ Los Angeles Chargers ┆ 530           │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ betus          ┆ h2h        ┆ San Francisco 49ers  ┆ -750          │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ fanduel        ┆ h2h        ┆ Los Angeles Chargers ┆ 570           │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ fanduel        ┆ h2h        ┆ San Francisco 49ers  ┆ -800          │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ lowvig         ┆ h2h        ┆ Los Angeles Chargers ┆ 534           │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    │ Los Angeles ┆ San Francisco ┆ lowvig         ┆ h2h        ┆ San Francisco 49ers  ┆ -750          │
+    │ Chargers    ┆ 49ers         ┆                ┆            ┆                      ┆               │
+    └─────────────┴───────────────┴────────────────┴────────────┴──────────────────────┴───────────────┘
 
 
 
@@ -1136,7 +1136,7 @@ print("Total wrappers across the counted leagues:", sum(counts.values()))
 df
 ```
 
-    Total wrappers across the counted leagues: 10441
+    Total wrappers across the counted leagues: 10470
 
 
 
@@ -1149,10 +1149,10 @@ df
     │ str          ┆ i64         │
     ╞══════════════╪═════════════╡
     │ mbb          ┆ 726         │
-    │ nba          ┆ 655         │
+    │ nba          ┆ 664         │
     │ wbb          ┆ 622         │
-    │ cfb          ┆ 482         │
-    │ nhl          ┆ 428         │
+    │ cfb          ┆ 487         │
+    │ wnba         ┆ 433         │
     │ …            ┆ …           │
     │ vijhl        ┆ 14          │
     │ kijhl        ┆ 14          │
