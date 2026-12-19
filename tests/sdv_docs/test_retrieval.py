@@ -25,11 +25,12 @@ def test_retrieval_db_exists():
     assert DB and Path(DB).is_file(), f"retrieval DB missing: {DB!r}"
 
 
-def test_league_in_query_prioritizes_exact_matches_without_filtering_other_leagues():
+@pytest.mark.parametrize("query", ["WNBA: shot chart", "WNBA_ shot chart", "__WNBA__ shot chart"])
+def test_league_in_query_prioritizes_exact_matches_without_filtering_other_leagues(query: str):
     # The NBA scoring helper mentions WNBA in its parameters. It should still be
     # discoverable, after the shot chart wrappers that belong to the WNBA.
     with Index(Path(DB)) as ix:
-        hits = ix.search("WNBA: shot chart", kind="function", lang="python")
+        hits = ix.search(query, kind="function", lang="python")
     names = [hit["name"] for hit in hits]
     assert names.index("wnba_stats_shotchartdetail") < names.index("score_shot_xpoints")
 

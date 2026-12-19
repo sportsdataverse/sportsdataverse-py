@@ -77,8 +77,9 @@ class Index:
                 where += f" AND search.{col} = ?"
                 args.append(val.lower())  # stored kind / league / lang are lower-case
         # Prefer the named league over incidental mentions in parameter descriptions.
-        # Match whole words so "nba" cannot match "wnba". Other leagues remain searchable.
-        terms = " " + " ".join(_WORD.findall(query.lower())) + " "
+        # FTS treats underscores as separators. Normalize both sides for compound
+        # names like college_baseball and pad the tokens to keep nba distinct from wnba.
+        terms = " " + " ".join(_WORD.findall(query.lower().replace("_", " "))) + " "
         for op in ("AND", "OR"):
             q = fts_query(query, op)
             if not q:
@@ -87,7 +88,7 @@ class Index:
                 "SELECT kind, name, title, url, league, lang, ref FROM search "  # noqa: S608 -- fixed SQL
                 # Column rows go last: they carry their function's name as title and would bury it.
                 f"WHERE search MATCH ?{where} ORDER BY search.kind = 'column', "
-                "coalesce(instr(?, ' ' || search.league || ' ') > 0, 0) DESC, "
+                "coalesce(instr(?, ' ' || replace(search.league, '_', ' ') || ' ') > 0, 0) DESC, "
                 f"bm25(search, {_WEIGHTS}) LIMIT ?",
                 (q, *args, terms, limit),
             ).fetchall()
