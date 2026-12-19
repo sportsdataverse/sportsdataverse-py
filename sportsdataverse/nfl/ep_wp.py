@@ -2615,8 +2615,11 @@ def _wp_result(df: pl.DataFrame, stoppage: pl.Expr) -> tuple[pl.Expr, pl.Expr, p
     number = pl.col("game_play_number")
     last_live = pl.when(~stoppage).then(number).max().over("game_id")
     terminal = pl.col("status_type_completed").eq(True) & (number >= last_live)
-    decided = terminal & (margin != 0)
-    result = pl.when(margin > 0).then(1.0).otherwise(0.0)
+    # A level board alone can be a truncated feed. Only the completed
+    # header confirms a tie, including preseason games without overtime.
+    tie = pl.col("_wp_tied_final").fill_null(False) if "_wp_tied_final" in df.columns else pl.lit(False)
+    decided = terminal & ((margin != 0) | tie)
+    result = pl.when(tie).then(0.5).when(margin > 0).then(1.0).otherwise(0.0)
     return margin, decided, result
 
 
@@ -2663,7 +2666,8 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     * Every live play ends at the next live play's ``wp_before``, flipped
       if that play belongs to the opponent. Clock stoppages, quarter markers,
       untyped extra-point summaries and dead-ball penalties before a try
-      carry no WPA. A completed final play resolves to the game result.
+      carry no WPA. A completed final play resolves to the game result,
+      including 0.5 for a header-confirmed tie (``_wp_tied_final``).
       Keep the model end if there is no next play or if a kickoff follows
       a missing score or an inconsistent scoreboard outside halftime.
     * ``def_wp_after = 1 - wp_after``; ``home_wp_after`` / ``away_wp_after``
