@@ -157,7 +157,7 @@ load_nfl_adv_drives(seasons=2026)
 Release: [espn_nfl_adv_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_passing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_passing/adv_passing_{season}.parquet`
 
 :::caution[Coverage]
-One row per (game, offense, passer name): the passer section of sdv-py's NFLPlayProcess.create_box_score over scrimmage pass plays, sacks included (a passer with only sacks has a row with Att 0). Unlike the CFB twin there are no era columns; the air-yards columns are null before 2025, and xComp / xCompPct / CPOE are not available from ESPN, whose feed gives air yards only on completions (the xComp column says what older rows hold). Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays from the NFL's GSIS feed (266 games in 2005); pen_epa is 0 in 2002-2004); a season with no asset raises NoDataError.
+Each row covers one passer for one offense in one game. Sacks count as plays. A passer with only sacks has zero attempts. ESPN provides air yards only on completions from 2025. Check the columns of each season file before combining seasons. Files without CPOE_att have incomplete completion probabilities. Ignore their CPOE values. In files with CPOE_att, nfl-data matches attempts to nfl_model_pbp at build time and counts those with a usable probability. Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006. Published for 2002-2026. The producer fills missing 2005-2008 descriptions from GSIS. The pen_epa field is zero in 2002-2004. A missing season raises NoDataError.
 :::
 
 ### Returns {#load_nfl_adv_passing-returns}
@@ -178,10 +178,10 @@ One row per (game, offense, passer name): the passer section of sdv-py's NFLPlay
 | `WPA` | Float64 | Win probability added (0-to-1 scale) summed over the passer's scrimmage pass plays, rounded to 2 decimals. |
 | `SR` | Float64 | Success rate: share of the passer's scrimmage pass plays with positive EPA. |
 | `Sck` | Int64 | Times the passer was sacked. |
-| `xComp` | Float64 | Expected completions: sdv-py's nflfastR-style completion probability (cp) summed over the attempts. Not available from ESPN: cp needs air yards, which come from its yardsAfterCatch field (published from 2025) and are known only for completions, so the box leaves it null. Rows built before that rule hold 0 for sack-only passers and, from 2025, a value for most passers who completed every attempt. |
-| `CompPct` | Float64 | Comp / Att as a 0-to-1 fraction; 0 when Att is 0. |
-| `xCompPct` | Float64 | xComp / Att as a 0-to-1 fraction; null when xComp is null or Att is 0 (0, not null, in older rows with Att 0). Not available from ESPN (see xComp). |
-| `CPOE` | Float64 | CompPct minus xCompPct (0-to-1 scale). Not available from ESPN (see xComp). Ignore the few values in rows built before that rule; they exist only for passers with no incompletion, so they are never negative. |
+| `xComp` | Float64 | Expected completions. In files with CPOE_att, nfl-data sums native probabilities over scored attempts. Null below 70% coverage. Older ESPN-only estimates lack reliable coverage of incompletions. |
+| `CompPct` | Float64 | Completions divided by all attempts as a fraction. Zero for a passer with no attempts. |
+| `xCompPct` | Float64 | In files with CPOE_att, xComp divided by that count. Older files used all attempts as the denominator. |
+| `CPOE` | Float64 | In files with CPOE_att, the completion fraction on scored attempts minus xCompPct. A value of 0.05 means five percentage points above expected. Ignore values in files without CPOE_att. |
 | `AirYds` | Int64 | Air yards summed over the passer's passes that carry them; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are present. |
 | `aDOT` | Float64 | Mean air yards over the passer's passes that carry air yards, rounded to 2 decimals: air yards per charted completion, not per attempt; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
 | `CompAirYds` | Int64 | Air yards on completed passes only; identical to AirYds, since only completions carry air yards; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
