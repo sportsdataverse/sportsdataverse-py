@@ -1,0 +1,1 @@
+- **Docs** Find functions by compound league names such as `fiba_hub` and `nbl_au` in rebuilt indexes. (#1694)
