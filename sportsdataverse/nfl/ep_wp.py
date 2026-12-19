@@ -290,7 +290,10 @@ def _model_cache_dir() -> Path:
     """Directory for download-on-demand models: ``<cache_dir>/models``."""
     from sportsdataverse.nfl.config import get_config
 
-    return get_config().cache_dir / "models"
+    cache_dir = get_config().cache_dir
+    if cache_dir is None:  # __post_init__ supplies a default unless the live config was mutated.
+        raise TypeError("NFL cache_dir must be a path before resolving a model")
+    return cache_dir / "models"
 
 
 def _model_cache_path(name: str) -> Path:
@@ -5083,8 +5086,10 @@ def enrich_nfl_pbp(
     #    so the original raw feature columns survive for the EPA overlays.
     substituted = _apply_feature_substitution(df, touchback_yardline=touchback_yardline)
     # The NFL path calls the scorer exactly as before (test stubs rely on the bare call).
-    ep_kwargs = {} if ep_point_values is None else {"ep_point_values": ep_point_values}
-    scored = _self.calculate_expected_points(substituted, **ep_kwargs)
+    if ep_point_values is None:
+        scored = _self.calculate_expected_points(substituted)
+    else:
+        scored = _self.calculate_expected_points(substituted, ep_point_values=ep_point_values)
     # Carry the freshly-scored ``ep`` (+ class probs) back onto the ORIGINAL
     # (un-substituted) frame so downstream overlays read the real columns.
     ep_cols = ["ep", *_EP_CLASS_NAMES]

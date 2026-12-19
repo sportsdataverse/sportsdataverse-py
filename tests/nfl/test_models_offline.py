@@ -323,3 +323,11 @@ def test_a_refused_rename_loads_the_model_another_worker_placed(offline, tmp_pat
             ep_wp._load_model_cached.__wrapped__("wp_model.ubj", None)
     assert len(replaced) == 1  # it downloaded and tried the rename, not a cache hit
     assert [p.name for p in cache.iterdir()] == (["wp_model.ubj"] if dest_exists else [])  # no temp file left
+
+
+def test_model_cache_uses_live_config(monkeypatch, tmp_path):
+    monkeypatch.setattr(get_config(), "cache_dir", tmp_path)
+    assert ep_wp._model_cache_dir() == tmp_path / "models"
+    monkeypatch.setattr(get_config(), "cache_dir", None)
+    with pytest.raises(TypeError, match="cache_dir"):
+        ep_wp._model_cache_dir()

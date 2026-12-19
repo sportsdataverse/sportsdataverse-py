@@ -1032,6 +1032,7 @@ files = [
     "sportsdataverse/nba/nba_foul_drawing.py",
     "sportsdataverse/nba/nba_expected_turnovers.py",
     "sportsdataverse/wnba/wnba_playtype_impact.py",
+    "sportsdataverse/nfl/ep_wp.py",
     "sportsdataverse/nfl/nfl_clean.py",
     "sportsdataverse/nfl/nfl_series.py",
     "sportsdataverse/nfl/nfl_standings_calc.py",
