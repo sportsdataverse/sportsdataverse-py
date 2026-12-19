@@ -272,6 +272,16 @@ dispatch. Its jobs:
 
 ### The scoreboard and its baselines
 
+For a review of the package structure and a prioritized refactoring plan, see
+[the maintainability review](docs/architecture/maintainability.md).
+
+The scoreboard reports both the total number of entries in the mypy file list
+and how many distinct hand-written library modules it includes. To find candidates
+for the typing gate, run `uv run --frozen python tools/quality_scoreboard.py --write build/scoreboard.json`
+after creating `build/`. Inspect `details.handwritten_files_outside_mypy` in the JSON.
+These counts describe the scope of the configured check. Run `uv run --frozen mypy`
+to check the files.
+
 `tools/quality_scoreboard.py` measures hand-written code only (generated modules are excluded):
 counts of ruff rule families (`UP`, `B`, `SIM`, `C901`, stale `noqa` comments, ...), size metrics
 and, when given a pytest-cov JSON report, hand-written coverage overall and per hotspot module.

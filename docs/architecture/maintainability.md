@@ -1,0 +1,144 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Maintaining sportsdataverse-py](#maintaining-sportsdataverse-py)
+  - [Where changes concentrate](#where-changes-concentrate)
+  - [What this branch changes](#what-this-branch-changes)
+    - [Make discovery and documentation agree](#make-discovery-and-documentation-agree)
+    - [Share only the common conversion step](#share-only-the-common-conversion-step)
+    - [Keep test setup local](#keep-test-setup-local)
+    - [Football processing and type safety](#football-processing-and-type-safety)
+    - [Shared documentation and explicit exports](#shared-documentation-and-explicit-exports)
+  - [Recommended work in order](#recommended-work-in-order)
+  - [Working across the repository](#working-across-the-repository)
+  - [Validation entry points](#validation-entry-points)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+# Maintaining sportsdataverse-py
+
+**Keep the league APIs stable. Prioritize the football processors and the path from Python functions to reference documentation.** These are the places where a change has the most ways to go wrong. The league structure is familiar to users of the R packages. Moving packages would cost them working imports and would leave most of the complexity intact.
+
+This review uses `95b52d352ec` as its baseline. It combines a repository-wide static inventory with inspection of selected modules, Git history, offline index builds and captured provider responses. It does not assess upstream availability, model accuracy or every public function.
+
+## Where changes concentrate
+
+| Evidence at the baseline | Consequence for maintainers |
+| --- | --- |
+| The scoreboard classified 1,072 library modules as hand-written. Of these, 25 exceeded 1,500 lines. It found 56 functions over 200 lines and 224 above cyclomatic complexity 10. | Prioritize long functions in frequently edited modules. Generated wrapper length is a poor way to choose a refactor. |
+| In the last 100 commits touching the library, 18 touched [cfb_pbp.py](../../sportsdataverse/cfb/cfb_pbp.py) and 12 touched [nfl_pbp.py](../../sportsdataverse/nfl/nfl_pbp.py). The files span 13,706 and 9,040 lines by the scoreboard convention. | Independent fixes often edit the same files. Both leagues already delegate some operations to shared football modules. |
+| Of 762 explicit mypy entries, 740 matched hand-written library modules. The other 22 covered tools, CLI and docs. | The original file count overstated library reach. With skipped imports, a checked caller can still receive `Any` from an unchecked dependency. |
+| [The package initializer](../../sportsdataverse/__init__.py) contains 105 wildcard imports. A fresh Python 3.13.2 process loaded 1,113 `sportsdataverse.*` modules on import in the local environment. | Import order affects name resolution and startup. The module count depends on installed extras. Measure in a fresh interpreter before changing eager imports. |
+
+To reproduce the change frequency, run
+`git log -100 --name-only --pretty=format: 95b52d352ec -- sportsdataverse` and count occurrences of each Python path.
+The [quality scoreboard](../../tools/quality_scoreboard.py) measures file and function spans and lists the largest ones.
+Its extra Ruff families are diagnostic counts. For example, a syntax modernization finding carries a different
+maintenance cost from an unused variable or a branch that can silently change scoring.
+
+## What this branch changes
+
+### Make discovery and documentation agree
+
+[Discovery](../../sportsdataverse/discover.py) previously included 42 dependency bindings across eight leagues. Filtering solely on `__module__` would also have dropped real helpers such as `pwhl_xg`, a partial. The shared resolver checks whether the defining external module owns that exact name and object. It also resolves stats wrappers in their nested modules. Both CLIs use the public discovery functions, and the [offline docs builder](../../tools/codegen/build_docs_index.py) consumes the resolved objects directly.
+
+- Across 108 prefixes the new index has 10,428 league/name pairs and 9,977 distinct names. Shared helpers can appear
+in multiple leagues. Neither count describes the entire package.
+- The offline SQLite index retained all 10,123 function names. Exactly 340 NBA, WNBA and G League wrappers gained module paths and signatures. They also gained 680 parameter rows for `return_parsed` and `return_as_pandas`. The offline index includes root helpers and has a different scope from league discovery.
+- Overloads let callers distinguish a single league's list or count from a grouped dictionary. The discovery change brought the original review tree to 741 of 1,072 hand-written modules. Inspect `details.handwritten_files_outside_mypy` for the current list. The existing total-entry gate remains in force.
+
+### Share only the common conversion step
+
+Kalshi, Polymarket, TheSportsDB and OpenLigaDB repeated the same flattening, mixed-column handling and ID conversion. Their record selection, ID patterns and post-processing differ. The [shared function](../../sportsdataverse/_parser_common.py) accepts the provider's pattern as an argument. Polymarket keeps its float checks and warning location. Sleeper freezes ID-keyed maps before normalization, and ESPN content casts some IDs to integers. Both retain separate implementations.
+
+All JSON captures under the four corresponding [fixture directories](../../tests/fixtures) were parsed with the original and revised parsers. Exact comparisons covered column order, dtypes, values and warnings in both pandas and Polars modes.
+
+| Provider | Captures | Rows per output mode |
+| --- | ---: | ---: |
+| Kalshi | 13 | 214 |
+| Polymarket | 18 | 39 |
+| OpenLigaDB | 11 | 25 |
+| TheSportsDB | 14 | 30 |
+
+These checks establish compatibility with the previous implementation on captured data. They cannot establish that
+every upstream field was interpreted correctly.
+
+### Keep test setup local
+
+Restoring all of `os.environ` in the [autouse ESPN fixture](../../tests/conftest.py) removed empty environment values on Windows. Subsequent Git subprocesses failed during docs builds. The fixture now isolates only its proxy variables using its own monkeypatch context, preserving teardown order and the offline safeguards.
+
+### Football processing and type safety
+
+[Drive flattening](../../sportsdataverse/football/espn_drives.py) now returns one frame without mutating the input.
+CFB places the current drive last so its copy wins during deduplication. NFL retains feed order.
+League adapters own the casts and the handling of refiled plays.
+
+[Box-score helpers](../../sportsdataverse/football/box.py) now share the situational sections and the player-event joins.
+Keep the full joins between filtered groups so an absent group produces nulls.
+CFB supplies a filtered mean for late-down pass and rush success. NFL divides the credited successes by the play count.
+Neither formula has to be inferred from a league flag.
+
+On the original review branch, comparisons against `b6bddda7e3c` covered 133 CFB and 47 NFL captures.
+The flattened frames matched in order, values and dtypes. The situational frames matched after sorting by team,
+and the defensive player and specialist records matched in their published order.
+Use the [CFB](../../tests/cfb/test_cfb_whole_game_oracle.py) and [NFL](../../tests/nfl/test_nfl_whole_game_oracle.py)
+whole-game oracles for independent checks against ESPN and the R implementations.
+
+The mypy file list now covers attribution, box scores, drive ingestion, fixed drives and callable documentation.
+Typed callbacks in [attribution.py](../../sportsdataverse/football/attribution.py) specify which penalty and recovery
+results each league must provide. Column contracts still require tests on real data.
+
+### Shared documentation and explicit exports
+
+[Callable metadata](../../tools/codegen/autodoc.py) supplies one typed representation of signatures, parameters,
+exceptions and methods to the docs renderer and SQLite builder. Markdown escaping stays in the renderer.
+Both consumers now read the same signature used to extract the parameter list.
+The offline comparison retained every function, parameter, column, dataset and equivalent row.
+Endpoint and search URLs changed only in their source commit references.
+
+[PWHL](../../sportsdataverse/pwhl/__init__.py) declares its exports, including legacy submodule bindings.
+API and release wrappers follow the defining modules' export lists. The zero-argument constants getter remains
+scoped to the PWHL constants module. The [namespace tests](../../tests/test_namespace_backcompat.py) check
+object identity across nested imports.
+
+## Recommended work in order
+
+1. **Continue factoring the football processors.** Isolate one feature stage at a time, beginning with CFB play text
+   cleanup. Exercise the whole-game oracles and retain feed-specific order, null and dtype rules.
+2. **Check the callers.** The type gate skips imported modules outside its list. Promote the remaining league
+   adapters incrementally so the callback annotations are checked at the call sites as well.
+3. **Reduce private generator dependencies.** The SQLite builder still uses private endpoint and schema helpers.
+   Move those behind typed interfaces when both consumers need the same change. Compare all index tables and run
+   `generate.py --check` before accepting a move.
+4. **Expand explicit exports one league at a time.** Record the names, defining modules and aliases before
+   editing. Preserve the [early thread setup](../../sportsdataverse/_xgb.py) and check import order in fresh
+   processes. Measure the benefit before introducing lazy imports.
+5. **Keep tooling and local artifacts separate.** The project already separates runtime, docs service, CLI, generators and capture tooling. Put local logs, experimental data and worktrees outside the source checkout or under an existing ignored build directory. Keep real captures and their provenance in the test tree. For new shared code, prefer a sport folder when only sibling leagues share a rule, `_common/` for cross-sport math and `_parser_common.py` for identical frame operations. Prefer a small function with explicit arguments over a provider base class with optional hooks.
+
+## Working across the repository
+
+| Task | Start here | What to protect |
+| --- | --- | --- |
+| Add an endpoint | [Endpoint definitions](../../tools/codegen/endpoints) and [runtime helpers](../../sportsdataverse/_codegen_runtime.py) | Keep transport and coercion in the runtime. Update the spec, capture a response, regenerate and check drift. |
+| Change an ID or empty-frame schema | [Schema sources](../../tools/codegen/schemas) and [ID checks](../../tests/test_id_conventions.py) | Test populated and empty results, including the pandas path. Keep generated return tables reproducible. |
+| Change a CLI action | [Current CLI](../../sdv_cli/commands.py) and [classic CLI](../../sportsdataverse/cli.py) | Put shared behavior in the library and test both JSON paths. The Python 3.10 fallback still uses argparse. |
+| Add a league | [Contribution guide](../../CONTRIBUTING.md#adding-a-league) and [discovery tests](../../tests/test_discover_backcompat.py) | Preserve flat league names when modules live under sport folders. Check the runtime index and reference pages together. |
+
+## Validation entry points
+
+Run these from a separate worktree with its own environment.
+
+```sh
+uv sync --locked --all-extras --all-groups
+uv run --frozen mypy
+uv run --frozen ruff check --no-fix sportsdataverse tests tools sdv_cli sdv_docs
+uv run --frozen ruff format --check sportsdataverse tests tools sdv_cli sdv_docs
+uv run --frozen python tools/quality_scoreboard.py --check --baseline baseline/scoreboard-devel.json
+uv run --frozen python tools/codegen/generate.py --check
+uv run --frozen python tools/codegen/build_docs_index.py --offline --out build/docs-index
+uv run --frozen pytest -q tests/test_discover_backcompat.py tests/codegen/test_docs_index.py tests/tools/test_quality_scoreboard.py
+uv run --frozen pytest -q tests/odds tests/thesportsdb tests/soccer/test_openligadb.py
+uv run --frozen pytest -q tests/football/test_espn_drives.py tests/test_namespace_backcompat.py
+uv run --frozen pytest -q tests/cfb/test_cfb_whole_game_oracle.py tests/nfl/test_nfl_whole_game_oracle.py
+```

@@ -399,6 +399,7 @@ disallow_incomplete_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 files = [
+    "sportsdataverse/discover.py",
     "sportsdataverse/_espn_schedule.py",
     "sportsdataverse/_espn_game_rosters.py",
     "sportsdataverse/_espn_teams.py",
@@ -555,6 +556,11 @@ files = [
     "sportsdataverse/cfb/cfb_advanced_stats.py",
     "sportsdataverse/cfb/cfb_field_position.py",
     "sportsdataverse/nfl/nfl_field_position.py",
+    "sportsdataverse/football/attribution.py",
+    "sportsdataverse/football/box.py",
+    "sportsdataverse/football/espn_drives.py",
+    "sportsdataverse/football/fixed_drives.py",
+    "tools/codegen/autodoc.py",
     "sportsdataverse/football/positions.py",
     "sportsdataverse/cfb/cfb_actor_details.py",
     "sportsdataverse/football/usage_box.py",

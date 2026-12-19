@@ -114,3 +114,27 @@ def test_an_old_analytics_import_keeps_the_top_level_function(name):
     with pytest.warns(DeprecationWarning, match=f"sportsdataverse.{name} is deprecated"):
         exec(f"from sportsdataverse.{name} import {name} as _x", {})
     assert callable(getattr(sportsdataverse, name))
+
+
+def test_pwhl_exports_keep_league_helpers_and_nested_modules_distinct():
+    import sportsdataverse as sdv
+
+    league = sdv.pwhl
+    assert len(league.__all__) == len(set(league.__all__))
+    assert "get_constants" not in league.__all__
+    assert sdv.get_constants is not league.pwhl_prediction_constants.get_constants
+    for module in (
+        league.pwhl_api,
+        league.pwhl_analytics,
+        league.pwhl_loaders,
+        league.pwhl_loaders_extra,
+        league.pwhl_player_impact,
+    ):
+        for name in module.__all__:
+            assert name in league.__all__
+            assert getattr(sdv, name) is getattr(league, name) is getattr(module, name)
+
+    # A module shares the public function's name. A deep import must leave the
+    # callable reachable through either package.
+    props = importlib.import_module("sportsdataverse.pwhl.pwhl_player_props")
+    assert sdv.pwhl_player_props is league.pwhl_player_props is props.pwhl_player_props

@@ -54,6 +54,8 @@ from sportsdataverse.football.attribution import (
     add_penalty_enforcement_cols as _add_penalty_enforcement_cols,
     refine_play_types_post_attribution as _refine_play_types_post_attribution,
 )
+from sportsdataverse.football.espn_drives import flatten_drives as _flatten_drives
+from sportsdataverse.football.box import build_situation_box as _build_situation_box
 from sportsdataverse.football.box import air_yards_box as _air_yards_box
 from sportsdataverse.football.box import _home_first, _ordered_rows
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_by_yards, _first_down_flag
@@ -2455,44 +2457,10 @@ class NFLPlayProcess(object):
         return pbp_txt
 
     def __helper_nfl_pbp_features(self, pbp_txt, init):
-        pbp_txt["plays"] = pd.DataFrame()
         order = {}
         if getattr(self, "source", "espn") == "espn":  # another feed adapted to this shape numbers its own plays
             pbp_txt["drives"], order = _drop_refiled_plays(pbp_txt["drives"], self.gameId)
-        for key in pbp_txt.get("drives").keys():
-            logging.debug(f"{self.gameId}: drives key - {key}")
-            prev_drives = pd.json_normalize(
-                data=pbp_txt.get("drives").get(f"{key}"),
-                record_path="plays",
-                meta=[
-                    "id",
-                    "displayResult",
-                    "isScore",
-                    ["team", "shortDisplayName"],
-                    ["team", "displayName"],
-                    ["team", "name"],
-                    ["team", "abbreviation"],
-                    "yards",
-                    "offensivePlays",
-                    "result",
-                    "description",
-                    "shortDisplayResult",
-                    ["timeElapsed", "displayValue"],
-                    ["start", "period", "number"],
-                    ["start", "period", "type"],
-                    ["start", "yardLine"],
-                    ["start", "clock", "displayValue"],
-                    ["start", "text"],
-                    ["end", "period", "number"],
-                    ["end", "period", "type"],
-                    ["end", "yardLine"],
-                    ["end", "clock", "displayValue"],
-                ],
-                meta_prefix="drive.",
-                errors="ignore",
-            )
-            pbp_txt["plays"] = pd.concat([pbp_txt["plays"], prev_drives], axis=0, ignore_index=True)
-        pbp_txt["plays"] = pl.from_pandas(pbp_txt["plays"])
+        pbp_txt["plays"] = _flatten_drives(pbp_txt["drives"], current_last=False)
         # pandas stores an int column with any missing cell as float64 (a Fox-adapted or sparse game);
         # down/distance are Int64 in the published schema, and polars 2.0's is_in([3, 4]) raises on
         # Float64 instead of coercing.
@@ -8745,248 +8713,14 @@ class NFLPlayProcess(object):
             team_data_frames,
         )
 
-        situation_box_normal = (
-            play_df.filter(pl.col("scrimmage_play") == True)
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success=pl.col("EPA_success").sum(),
-                EPA_success_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        situation_box_rz = (
-            play_df.filter((pl.col("rz_play") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_rz=pl.col("EPA_success").sum(),
-                EPA_success_rate_rz=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        situation_box_third = (
-            play_df.filter((pl.col("start.down") == 3) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_third=pl.col("EPA_success").sum(),
-                EPA_success_rate_third=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        situation_box_pass = (
-            play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_pass=pl.col("EPA_success").sum(),
-                EPA_success_pass_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        situation_box_rush = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_rush=pl.col("EPA_success").sum(),
-                EPA_success_rush_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        situation_box_middle8 = (
-            play_df.filter((pl.col("middle_8") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                middle_8=pl.col("middle_8").sum(),
-                middle_8_pass_rate=pl.col("pass").mean(),
-                middle_8_rush_rate=pl.col("rush").mean(),
-                EPA_middle_8=pl.col("EPA").sum(),
-                EPA_middle_8_per_play=pl.col("EPA").mean(),
-                EPA_middle_8_success=pl.col("EPA_success").sum(),
-                EPA_middle_8_success_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_box_middle8_pass = (
-            play_df.filter((pl.col("pass") == True) & (pl.col("middle_8") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                middle_8_pass=pl.col("pass").sum(),
-                EPA_middle_8_pass=pl.col("EPA").sum(),
-                EPA_middle_8_pass_per_play=pl.col("EPA").mean(),
-                EPA_middle_8_success_pass=pl.col("EPA_success").sum(),
-                EPA_middle_8_success_pass_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_box_middle8_rush = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("middle_8") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                middle_8_rush=pl.col("rush").sum(),
-                EPA_middle_8_rush=pl.col("EPA").sum(),
-                EPA_middle_8_rush_per_play=pl.col("EPA").mean(),
-                EPA_middle_8_success_rush=pl.col("EPA_success").sum(),
-                EPA_middle_8_success_rush_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_box_early = (
-            play_df.filter((pl.col("early_down") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_early_down=pl.col("EPA_success").sum(),
-                EPA_success_early_down_rate=pl.col("EPA_success").mean(),
-                early_downs=pl.col("early_down").sum(),
-                early_down_pass_rate=pl.col("pass").mean(),
-                early_down_rush_rate=pl.col("rush").mean(),
-                EPA_early_down=pl.col("EPA").sum(),
-                EPA_early_down_per_play=pl.col("EPA").mean(),
-                early_down_first_down=pl.col("first_down_created").sum(),
-                early_down_first_down_rate=pl.col("first_down_created").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_box_early_pass = (
-            play_df.filter(
-                (pl.col("pass") == True) & (pl.col("early_down") == True) & (pl.col("scrimmage_play") == True),
-            )
-            .group_by(["pos_team"])
-            .agg(
-                early_down_pass=pl.col("pass").sum(),
-                EPA_early_down_pass=pl.col("EPA").sum(),
-                EPA_early_down_pass_per_play=pl.col("EPA").mean(),
-                EPA_success_early_down_pass=pl.col("EPA_success").sum(),
-                EPA_success_early_down_pass_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_box_early_rush = (
-            play_df.filter(
-                (pl.col("rush") == True) & (pl.col("early_down") == True) & (pl.col("scrimmage_play") == True),
-            )
-            .group_by(["pos_team"])
-            .agg(
-                early_down_rush=pl.col("rush").sum(),
-                EPA_early_down_rush=pl.col("EPA").sum(),
-                EPA_early_down_rush_per_play=pl.col("EPA").mean(),
-                EPA_success_early_down_rush=pl.col("EPA_success").sum(),
-                EPA_success_early_down_rush_rate=pl.col("EPA_success").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
+        # NFL divides credited successes by the corresponding late-down count.
         def _late_rate(num: str, den: str) -> pl.Expr:
             return pl.when(pl.col(den).sum() > 0).then(pl.col(num).sum() / pl.col(den).sum())
 
-        situation_box_late = (
-            play_df.filter((pl.col("late_down") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_late_down=pl.col("EPA_success_late_down").sum(),
-                EPA_success_late_down_pass=pl.col("EPA_success_late_down_pass").sum(),
-                EPA_success_late_down_rush=pl.col("EPA_success_late_down_rush").sum(),
-                late_downs=pl.col("late_down").sum(),
-                late_down_pass=pl.col("late_down_pass").sum(),
-                late_down_rush=pl.col("late_down_rush").sum(),
-                EPA_late_down=pl.col("EPA").sum(),
-                EPA_late_down_per_play=pl.col("EPA").mean(),
-                EPA_success_late_down_rate=pl.col("EPA_success_late_down").mean(),
-                # a pass (rush) success rate is over the late-down passes (rushes), not every
-                # late down: the two used to sum to the overall rate
-                EPA_success_late_down_pass_rate=_late_rate("EPA_success_late_down_pass", "late_down_pass"),
-                EPA_success_late_down_rush_rate=_late_rate("EPA_success_late_down_rush", "late_down_rush"),
-                late_down_pass_rate=pl.col("late_down_pass").mean(),
-                late_down_rush_rate=pl.col("late_down_rush").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_box_standard = (
-            play_df.filter((pl.col("standard_down") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_standard_down=pl.col("EPA_success").sum(),
-                EPA_success_standard_down_rate=pl.col("EPA_success").mean(),
-                EPA_standard_down=pl.col("EPA").sum(),
-                EPA_standard_down_per_play=pl.col("EPA").mean(),
-                standard_downs=pl.col("standard_down").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_box_passing = (
-            play_df.filter((pl.col("passing_down") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["pos_team"])
-            .agg(
-                EPA_success_passing_down=pl.col("EPA_success").sum(),
-                EPA_success_passing_down_rate=pl.col("EPA_success").mean(),
-                EPA_passing_down=pl.col("EPA").sum(),
-                EPA_passing_down_per_play=pl.col("EPA").mean(),
-                passing_downs=pl.col("passing_down").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
-
-        situation_data_frames = [
-            situation_box_normal,
-            situation_box_pass,
-            situation_box_rush,
-            situation_box_rz,
-            situation_box_third,
-            situation_box_early,
-            situation_box_early_pass,
-            situation_box_early_rush,
-            situation_box_middle8,
-            situation_box_middle8_pass,
-            situation_box_middle8_rush,
-            situation_box_late,
-            situation_box_standard,
-            situation_box_passing,
-        ]
-
-        situation_box = reduce(
-            lambda left, right: left.join(right, on=["pos_team"], how="full", coalesce=True),
-            situation_data_frames,
+        situation_box = _build_situation_box(
+            play_df,
+            late_pass_rate=_late_rate("EPA_success_late_down_pass", "late_down_pass"),
+            late_rush_rate=_late_rate("EPA_success_late_down_rush", "late_down_rush"),
         )
 
         play_df = play_df.with_columns(

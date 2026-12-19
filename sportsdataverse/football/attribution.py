@@ -21,6 +21,8 @@ team token out of the play text differ per league, so they are injected:
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Mapping, Sequence
+from typing import Literal
 
 import polars as pl
 
@@ -73,7 +75,7 @@ _PENALTY_AUTO_FIRST_DOWN_FOUL = r"(?i)pass interference|personal foul|face ?mask
 _OVERTURNED_RE = re.compile(r"\(Original Play:.*?\)\s*$", re.IGNORECASE | re.DOTALL)
 
 
-def _strip_overturned_text(text):
+def _strip_overturned_text(text: str | None) -> str | None:
     """Drop the negated ``(Original Play: …)`` clause from reviewed/overturned plays.
 
     ESPN appends the *reversed* play description in a trailing
@@ -170,7 +172,7 @@ _DEFENSIVE_PENALTIES = frozenset(
 )
 
 
-def _parse_recovery_abbrev(text):
+def _parse_recovery_abbrev(text: str | None) -> str | None:
     """Return the uppercase team abbreviation that recovered the ball, or None.
 
     Operates on text that has already had overturned clauses stripped.
@@ -181,7 +183,7 @@ def _parse_recovery_abbrev(text):
     return m.group(1).upper() if m else None
 
 
-def _parse_recovery_abbrevs(text):
+def _parse_recovery_abbrevs(text: str | None) -> list[str]:
     """Return the ordered list of uppercase team abbreviations that recovered the ball.
 
     A single play can contain multiple ``recovered by {TEAM}`` clauses when the ball
@@ -277,13 +279,19 @@ def add_penalty_enforcement_cols(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+# Polars passes each struct as a mapping of nullable text fields. Each league
+# parses its own abbreviations and penalty wording into these common values.
+_TextRow = Mapping[str, str | None]
+_Side = Literal["home", "away"]
+
+
 def add_attribution_cols(
     play_df: pl.DataFrame,
     *,
-    parse_recovery_abbrevs,
-    parse_penalty_team_side,
-    parse_penalty_spot,
-    parse_recovery_sides=None,
+    parse_recovery_abbrevs: Callable[[str], Sequence[str]],
+    parse_penalty_team_side: Callable[[_TextRow], _Side | None],
+    parse_penalty_spot: Callable[[_TextRow], str | None],
+    parse_recovery_sides: Callable[[_TextRow], Sequence[_Side | None]] | None = None,
     trust_text_side: bool = False,
     max_penalty_yards: int | None = None,
     penalty_team_text: pl.Expr | None = None,
@@ -391,7 +399,7 @@ def add_attribution_cols(
     _home_u = pl.col("homeTeamAbbrev").str.to_uppercase()
     _away_u = pl.col("awayTeamAbbrev").str.to_uppercase()
 
-    def _abbrev_to_team_id(abbr_col):
+    def _abbrev_to_team_id(abbr_col: pl.Expr) -> pl.Expr:
         return (
             pl.when(abbr_col.is_null())
             .then(pl.lit(None, dtype=pl.Int64))
@@ -409,7 +417,7 @@ def add_attribution_cols(
             ),
         )
 
-    def _recovery_id(i):
+    def _recovery_id(i: int) -> pl.Expr:
         if parse_recovery_sides is None:
             return _abbrev_to_team_id(pl.col("_recovery_abbrev_2" if i else "_recovery_abbrev"))
         side = pl.col("_rec_sides").list.get(i, null_on_oob=True)
@@ -926,7 +934,9 @@ def add_attribution_cols(
     return play_df
 
 
-def refine_play_types_post_attribution(play_df: pl.DataFrame, *, normalplay, end_change_vec) -> pl.DataFrame:
+def refine_play_types_post_attribution(
+    play_df: pl.DataFrame, *, normalplay: Sequence[str], end_change_vec: Sequence[str]
+) -> pl.DataFrame:
     """Correct two play-type labels that need the post-attribution turnover signal.
 
     ``__add_new_play_types`` runs *before* ``__add_attribution_cols``, so it can only

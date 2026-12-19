@@ -76,6 +76,10 @@ class Index:
             if val:
                 where += f" AND search.{col} = ?"
                 args.append(val.lower())  # stored kind / league / lang are lower-case
+        # Prefer the named league over incidental mentions in parameter descriptions.
+        # FTS treats underscores as separators. Normalize both sides for compound
+        # names like college_baseball and pad the tokens to keep nba distinct from wnba.
+        terms = " " + " ".join(_WORD.findall(query.lower().replace("_", " "))) + " "
         for op in ("AND", "OR"):
             q = fts_query(query, op)
             if not q:
@@ -83,8 +87,10 @@ class Index:
             rows = self.con.execute(
                 "SELECT kind, name, title, url, league, lang, ref FROM search "  # noqa: S608 -- fixed SQL
                 # Column rows go last: they carry their function's name as title and would bury it.
-                f"WHERE search MATCH ?{where} ORDER BY search.kind = 'column', bm25(search, {_WEIGHTS}) LIMIT ?",
-                (q, *args, limit),
+                f"WHERE search MATCH ?{where} ORDER BY search.kind = 'column', "
+                "coalesce(instr(?, ' ' || replace(search.league, '_', ' ') || ' ') > 0, 0) DESC, "
+                f"bm25(search, {_WEIGHTS}) LIMIT ?",
+                (q, *args, terms, limit),
             ).fetchall()
             if rows:
                 return Hits(rows, op)

@@ -263,9 +263,7 @@ def _isolate_ncaa_season_cache(tmp_path_factory):
 def _forget_espn_403_hosts():
     """Start every test with no ESPN Site API host marked as 403'd (dl_utils' process-wide memory),
     and with the ESPN proxy chain's env unset: a scraper box exports it, and a test must never reach
-    the live ProxyBonanza API or bill Decodo. ``mock.patch.dict`` for the fixture-order reason above."""
-    from unittest import mock
-
+    the live ProxyBonanza API or bill Decodo."""
     from sportsdataverse import dl_utils
 
     dl_utils._espn_403_until.clear()
@@ -274,9 +272,12 @@ def _forget_espn_403_hosts():
     dl_utils._pb_retry_at = 0.0
     names = ("SDV_PY_ESPN_PROXY", "SDV_PY_PROXYBONANZA_KEY", "SDV_PY_PROXYBONANZA_PKG", "PROXY_KEY", "PROXY_PKG")
     names += ("DECODO_USER_NAME", "DECODO_PASSWORD", "DECODO_ENDPOINT")
-    with mock.patch.dict(os.environ):
+    # Use a separate context for the fixture-order reason above. Restoring all
+    # of os.environ drops unrelated empty values on Windows, breaking git
+    # subprocesses when GIT_CONFIG_VALUE_n was intentionally empty.
+    with pytest.MonkeyPatch.context() as env:
         for name in names:
-            os.environ.pop(name, None)
+            env.delenv(name, raising=False)
         yield
     dl_utils._espn_403_until.clear()
     dl_utils._espn_proxy_until.clear()

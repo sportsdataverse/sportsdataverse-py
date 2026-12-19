@@ -132,6 +132,23 @@ def test_cli_compares_two_saved_snapshots_without_measuring(tmp_path, monkeypatc
     assert capsys.readouterr().out.rstrip().endswith("SCOREBOARD OK: no metric regressed")
 
 
+def test_mypy_scope_separates_library_modules_from_other_targets(tmp_path, monkeypatch):
+    pkg = tmp_path / "sportsdataverse"
+    pkg.mkdir()
+    for name in ("checked", "unchecked", "nba_espn_ext"):
+        (pkg / f"{name}.py").write_text("", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.mypy]\nfiles = ["sportsdataverse/checked.py", "./sportsdataverse/checked.py", '
+        '"tools/cli.py", "sportsdataverse/nba_espn_ext.py"]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(qs, "ruff_findings", lambda *args: [])
+    report = qs.snapshot(tmp_path, None)
+    assert report["metrics"]["mypy_checked_files"]["value"] == 4
+    assert report["metrics"]["mypy_handwritten_files"]["value"] == 1
+    assert report["details"]["handwritten_files_outside_mypy"] == ["sportsdataverse/unchecked.py"]
+
+
 def test_generated_marker_is_detected_only_in_the_header(tmp_path):
     pkg = tmp_path / "sportsdataverse"
     pkg.mkdir()

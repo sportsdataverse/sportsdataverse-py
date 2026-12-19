@@ -216,6 +216,14 @@ def test_offline_build_end_to_end(tmp_path, request):
     assert one("SELECT match FROM equivalents WHERE py_function='load_nba_pbp' AND r_package='hoopR'") == ("identity",)
     assert one("SELECT kind, league FROM functions WHERE name='espn_nba_team_roster'") == ("espn", "nba")
     assert one("SELECT kind, league FROM functions WHERE name='wnba_stats_shotchartdetail'") == ("flat", "wnba")
+    # A spec-only fallback row loses the callable's signature and Python-specific keyword arguments.
+    for leaf in ("nba", "wnba", "nbagl"):
+        name = f"{leaf}_stats_leaguedashplayerstats"
+        module, signature = one("SELECT module, signature FROM functions WHERE name=?", name)
+        assert module == f"sportsdataverse.{leaf}.{leaf}_stats"
+        assert signature.startswith(f"{name}(")
+        assert one("SELECT default_value FROM params WHERE function=? AND name='return_parsed'", name) == ("True",)
+    assert one("SELECT count(*) FROM functions WHERE name IN ('Any', 'Booster', 'overload')") == (0,)
     assert one("SELECT count(*) FROM params WHERE function='load_nhl_pbp' AND name='seasons'") == (1,)
     assert "--offline" in one("SELECT value FROM meta WHERE key='skipped'")[0]
     counts = {
@@ -364,20 +372,6 @@ def test_main_writes_index_and_prints_summary(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out.startswith(f"wrote {tmp_path / ASSET}")
 
 
-def test_reexported_third_party_objects_are_not_sdv_functions():
-    import functools
-    import typing
-
-    def sdv_fn():
-        pass
-
-    assert B._reexport("Any", typing.Any) and B._reexport("lru_cache", functools.lru_cache)
-    # SDV names whose __module__ is stdlib: a partial, and a type alias
-    assert not B._reexport("pwhl_xg", functools.partial(sdv_fn))
-    assert not B._reexport("ValueKey", typing.Literal["a", "b"])
-    assert not B._reexport("sdv_fn", sdv_fn)
-
-
 def test_an_enum_gets_one_signature_in_the_index_on_every_python(monkeypatch):
     """PRE-1008 docs nit: the index read ``inspect.signature`` directly, so an Enum's row differed on 3.10. It goes
     through the docs renderer's normalization; the 3.10 signature is served so this goes red on 3.13 too."""
@@ -395,6 +389,19 @@ def test_an_enum_gets_one_signature_in_the_index_on_every_python(monkeypatch):
     rows = B.Rows()
     B._add_python(rows, "Direction", Direction, "mbb", {}, {}, {})
     assert any("Direction(*values)" in str(r) for r in rows.functions)
+
+
+def test_index_uses_unescaped_callable_metadata():
+    from sportsdataverse.discover import list_functions
+    from tools.codegen.autodoc import describe_callable
+
+    view = describe_callable(list_functions)
+    rows = B.Rows()
+    B._add_python(rows, "list_functions", list_functions, None, {}, {}, {})
+    assert rows.functions[0][8] == f"list_functions{view['signature']}"
+    league = view["params"][0]
+    assert league["name"] == "league" and league["type"] == "str | None"
+    assert rows.params[0] == ("list_functions", "league", "str | None", 0, "None", league["description"])
 
 
 def test_venue_weather_functions_are_indexed_with_their_columns():

@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 from sportsdataverse.pwhl.pwhl_api import *  # noqa: F401,F403
-from sportsdataverse.pwhl.pwhl_analytics import *  # noqa: F401,F403
+from sportsdataverse.pwhl.pwhl_analytics import pwhl_game_corsi, pwhl_game_shifts, pwhl_player_toi
 from sportsdataverse.pwhl.pwhl_loaders import *
 from sportsdataverse.pwhl.pwhl_loaders_extra import *
-from sportsdataverse.pwhl.pwhl_player_impact import *  # noqa: F401,F403
+from sportsdataverse.pwhl.pwhl_player_impact import (
+    pwhl_goalie_gsax,
+    pwhl_skater_rapm,
+    pwhl_skater_war,
+    pwhl_special_teams_value,
+    pwhl_unit_ratings,
+    pwhl_xg,
+)
 from sportsdataverse.pwhl.pwhl_prediction_constants import (
     LEAGUE_CONSTANTS,
     LeagueConstants,
@@ -18,15 +25,60 @@ from sportsdataverse.pwhl.pwhl_prediction_constants import (
     spearman_corr,
 )
 
-# NOTE: pwhl_prediction_constants.get_constants() is deliberately NOT
-# re-exported here (bare name). sportsdataverse/__init__.py does
-# `from sportsdataverse.nhl import *` then `from sportsdataverse.pwhl import
-# *`; nhl's get_constants(league) and this module's zero-arg,
-# PWHL-pinned get_constants() have different signatures, so re-exporting the
-# bare name here would silently shadow nhl's version at the top-level
-# sportsdataverse namespace. Access it as
-# sportsdataverse.pwhl.pwhl_prediction_constants.get_constants() instead.
+# Keep the zero-argument PWHL getter scoped to pwhl_prediction_constants.
+# Several leagues define get_constants with incompatible signatures.
 from sportsdataverse.pwhl.pwhl_team_ratings import pwhl_team_ratings
 from sportsdataverse.pwhl.pwhl_market import pwhl_in_game_win_prob, pwhl_predict_games
 from sportsdataverse.pwhl.pwhl_player_props import pwhl_game_total, pwhl_player_props
 from sportsdataverse.pwhl.pwhl_game_story import pwhl_game_story
+
+# Keep the original module attributes reachable through both namespace levels.
+# The API and loader lists belong to their defining modules, including codegen.
+from sportsdataverse.pwhl import (
+    pwhl_analytics,
+    pwhl_api,
+    pwhl_loaders,
+    pwhl_loaders_extra,
+    pwhl_market,
+    pwhl_player_impact,
+    pwhl_prediction_constants,
+    pwhl_xg_proxy,
+)
+
+__all__ = [
+    "annotations",  # historically included in star imports
+    "pwhl_api",
+    *pwhl_api.__all__,
+    "pwhl_analytics",
+    "pwhl_game_shifts",
+    "pwhl_player_toi",
+    "pwhl_game_corsi",
+    "pwhl_loaders",
+    *pwhl_loaders.__all__,
+    "pwhl_loaders_extra",
+    *pwhl_loaders_extra.__all__,
+    "pwhl_xg_proxy",
+    "pwhl_player_impact",
+    "pwhl_xg",
+    "pwhl_goalie_gsax",
+    "pwhl_skater_rapm",
+    "pwhl_unit_ratings",
+    "pwhl_special_teams_value",
+    "pwhl_skater_war",
+    "pwhl_prediction_constants",
+    "LEAGUE_CONSTANTS",
+    "LeagueConstants",
+    "as_of_ratings_split",
+    "brier_score",
+    "calibration_table",
+    "log_loss_score",
+    "mae",
+    "spearman_corr",
+    "pwhl_team_ratings",
+    "pwhl_market",
+    "pwhl_in_game_win_prob",
+    "pwhl_predict_games",
+    "pwhl_player_props",
+    "pwhl_game_total",
+    "pwhl_game_story",
+]

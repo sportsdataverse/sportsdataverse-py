@@ -213,9 +213,10 @@ def measure_coverage(coverage_json: Path, files: dict[str, Path]) -> dict:
     }
 
 
-def mypy_checked_files(root: Path) -> int:
+def mypy_targets(root: Path) -> list[str]:
+    """Read the explicit file list, which also includes tools, the CLI and the docs server."""
     config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    return len(config.get("tool", {}).get("mypy", {}).get("files", []))
+    return config.get("tool", {}).get("mypy", {}).get("files", [])
 
 
 def metric(value: float, better: str, label: str) -> dict:
@@ -226,6 +227,10 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
     files = handwritten_files(root)
     lint, lint_by_file = measure_lint(root, files)
     size = measure_size(files)
+    targets = mypy_targets(root)
+    # Preserve the original gate on list length. Only distinct library paths
+    # contribute to the hand-written count, even if a target is repeated.
+    unchecked = sorted(files.keys() - {Path(target).as_posix() for target in targets})
     metrics = {
         "handwritten_files": metric(len(files), "info", "Hand-written modules"),
         "handwritten_lines": metric(size["total_lines"], "info", "Hand-written lines"),
@@ -233,7 +238,10 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         "functions_over_200_lines": metric(size["functions_over_200"], "lower", "Functions over 200 lines"),
         "classes_over_800_lines": metric(size["classes_over_800"], "lower", "Classes over 800 lines"),
         "modules_over_1500_lines": metric(size["modules_over_1500"], "lower", "Modules over 1,500 lines"),
-        "mypy_checked_files": metric(mypy_checked_files(root), "higher", "Files in the mypy strict list"),
+        "mypy_checked_files": metric(len(targets), "higher", "Entries in the mypy file list (all packages)"),
+        "mypy_handwritten_files": metric(
+            len(files) - len(unchecked), "higher", "Hand-written modules in the mypy list"
+        ),
     }
     for code, (name, label) in LINT_FAMILIES.items():
         metrics[name] = metric(lint[code], "lower", label)
@@ -242,6 +250,7 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         "largest_classes": size["largest_classes"],
         "largest_modules": size["largest_modules"],
         "unparsable_files": size["unparsable"],
+        "handwritten_files_outside_mypy": unchecked,
         "most_lint_findings_by_file": sorted(
             ({"file": f, "total": sum(c.values()), **c} for f, c in lint_by_file.items()),
             key=lambda row: -row["total"],

@@ -70,8 +70,10 @@ mid-season change (trade, expansion, etc.).
 ## 3. `list_functions` / `function_count` — searchable function index
 
 The package exports thousands of functions across more than a hundred
-leagues and providers. `dir()` produces a flat list that's hard to scan;
-`list_functions` is the searchable index.
+leagues and providers. Use `list_functions` to search by name. A shared
+function can appear under several leagues, so adding the counts gives
+league memberships. Imported dependencies and helpers exposed only at
+the package root are excluded.
 
 ```python
 from sportsdataverse import list_functions, function_count
@@ -80,24 +82,26 @@ from sportsdataverse import list_functions, function_count
 counts = function_count()
 counts["nba"], counts["mlb"]
 
-# Search across leagues — "what wrappers exist for play-by-play?"
-list_functions(search="pbp")
-# {'cfb': ['load_cfb_pbp'],
-#  'mbb': ['espn_mbb_pbp', 'helper_mbb_pbp', ...],
-#  'nhl': ['espn_nhl_pbp', 'nhl_web_pbp', 'parse_nhl_web_pbp', ...]}
-
-# Filter to one league + one prefix
-list_functions(league="nba", search="leader")
-# ['espn_nba_leaders', 'espn_nba_leaders_core',
-#  'espn_nba_season_type_leaders', ...]
+# Search across leagues, then narrow the result to one league
+by_league = list_functions(search="pbp")
+assert by_league["nba"] == list_functions("nba", search="PBP")
 
 # Just the parsers from a module
-list_functions(league="mlb", parsers_only=True)
-# ['parse_mlb_api_list', 'parse_mlb_api_person_stats',
-#  'parse_mlb_api_schedule', 'parse_mlb_api_standings', ...]
+assert "parse_mlb_api_schedule" in list_functions("mlb", parsers_only=True)
 
-# Just the wrappers (exclude parse_*)
-list_functions(league="mlb", wrappers_only=True)
+# Exclude parse_* names
+list_functions("mlb", wrappers_only=True)
+```
+
+For NBA, WNBA and NBA G League, the index also includes the stats
+submodule. Use the submodule to access those wrappers directly.
+
+```python
+from sportsdataverse.nbagl import nbagl_stats
+
+names = list_functions("nbagl", search="leaguedashplayerstats")
+assert "nbagl_stats_leaguedashplayerstats" in names
+wrapper = nbagl_stats.nbagl_stats_leaguedashplayerstats
 ```
 
 ## Putting it all together

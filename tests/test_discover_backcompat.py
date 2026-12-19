@@ -22,7 +22,43 @@ def test_function_count_accepts_legacy_flat_league_name():
 
 def test_list_functions_flat_league_filter():
     fns = list_functions(league="ufl")
-    assert isinstance(fns, (list, dict)) and len(fns) > 0
+    assert isinstance(fns, list) and fns
+    assert fns == list_functions()["ufl"]
+
+
+def test_discovery_excludes_dependency_imports_but_keeps_sdv_aliases_and_partials():
+    names = list_functions()
+    assert {"Any", "Booster", "DMatrix", "Literal", "overload"}.isdisjoint(set().union(*names.values()))
+    assert "ValueKey" in names["mbb"]
+    assert "pwhl_xg" in names["pwhl"]
+    assert "wbb_shot_quality" in names["wbb"]
+
+
+def test_single_league_results_match_grouped_search_and_counts():
+    counts = function_count()
+    parsers = list_functions(parsers_only=True)
+    wrappers = list_functions(wrappers_only=True)
+    for league, names in list_functions().items():
+        assert list_functions(league.upper()) == sorted(set(names)) == names
+        assert counts[league] == function_count(league) == len(names)
+        assert parsers.get(league, []) == [name for name in names if name.startswith("parse_")]
+        assert wrappers.get(league, []) == [name for name in names if not name.startswith("parse_")]
+
+
+def test_reexported_third_party_objects_are_not_sdv_functions():
+    import functools
+    import typing
+
+    from sportsdataverse.discover import _is_reexport
+
+    def sdv_fn():
+        pass
+
+    assert _is_reexport("Any", typing.Any) and _is_reexport("lru_cache", functools.lru_cache)
+    # SDV names whose __module__ is stdlib: a partial, and a type alias
+    assert not _is_reexport("pwhl_xg", functools.partial(sdv_fn))
+    assert not _is_reexport("ValueKey", typing.Literal["a", "b"])
+    assert not _is_reexport("sdv_fn", sdv_fn)
 
 
 def test_every_documented_league_is_counted():
