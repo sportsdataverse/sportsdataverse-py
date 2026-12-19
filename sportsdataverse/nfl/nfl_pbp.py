@@ -8156,13 +8156,6 @@ class NFLPlayProcess(object):
         """nflfastR's ``fixed_drive`` / ``series`` columns: :func:`sportsdataverse.football.fixed_drives.add_fixed_drives_series`."""
         return _add_fixed_drives_series(play_df, ot_own_half=True)
 
-    def __cast_box_score_column(self, play_df, column, target_type):
-        if column in play_df.columns:
-            play_df = play_df.with_columns(pl.col(column).cast(target_type).alias(column))
-        else:
-            play_df = play_df.with_columns((pl.Null).alias(column))
-        return play_df
-
     def create_box_score(self, play_df):
         """Build the advanced box score (passer / rusher / receiver / team / situational / defensive / turnover / drives)
         from a feature-engineered plays DataFrame.
@@ -8196,6 +8189,9 @@ class NFLPlayProcess(object):
             play_df (pl.DataFrame): The plays frame produced after the full
                 feature-engineering chain (downs, play-type flags, EPA,
                 WPA, drive aggregation).
+                A row subset is supported. Keep the columns used by the
+                aggregates and their original types. Missing required inputs
+                raise a Polars column error. Unused columns may be omitted.
 
         Returns:
             Dict[str, list]: Box score keyed by ``"pass"``, ``"rush"``,
@@ -8223,65 +8219,6 @@ class NFLPlayProcess(object):
         play_df = play_df.with_columns(
             pl.col(c).cast(pl.Float32) for c in getattr(self, "_widened_float32", ()) if c in play_df.columns
         )
-
-        box_score_columns = [
-            "completion",
-            "target",
-            "yds_receiving",
-            "yds_rushed",
-            "rush",
-            "rush_td",
-            "pass",
-            "pass_td",
-            "EPA",
-            "wpa",
-            "int",
-            "int_td",
-            "def_EPA",
-            "EPA_rush",
-            "EPA_pass",
-            "EPA_success",
-            "EPA_success_pass",
-            "EPA_success_rush",
-            "EPA_success_standard_down",
-            "EPA_success_passing_down",
-            "middle_8",
-            "rz_play",
-            "scoring_opp",
-            "stuffed_run",
-            "stopped_run",
-            "opportunity_run",
-            "highlight_run",
-            "short_rush_success",
-            "short_rush_attempt",
-            "power_rush_success",
-            "power_rush_attempt",
-            "EPA_explosive",
-            "EPA_explosive_pass",
-            "EPA_explosive_rush",
-            "standard_down",
-            "passing_down",
-            "fumble_vec",
-            "sack",
-            "penalty_flag",
-            "play",
-            "scrimmage_play",
-            "sp",
-            "kickoff_play",
-            "punt",
-            "fg_attempt",
-            "EPA_penalty",
-            "EPA_sp",
-            "EPA_fg",
-            "EPA_punt",
-            "EPA_kickoff",
-            "TFL",
-            "TFL_pass",
-            "TFL_rush",
-            "havoc",
-        ]
-        for item in box_score_columns:
-            self.__cast_box_score_column(play_df, item, pl.Float32)
 
         play_df = _box_split_lateral_tds(_one_name_per_player(play_df))
 
