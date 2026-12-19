@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -58,6 +59,7 @@ def preview(root: Path, pr: dict[str, Any], base: str = "origin/main") -> dict[s
         return dict(result, blocked=f"merge commit absent from {base}")
     if git(root, "merge-tree", "--write-tree", merged + "^1", head) != git(root, "rev-parse", merged + "^{tree}"):
         return dict(result, blocked="merge tree differs")
+    result["merged"] = merged
     trees = []
     for record in worktrees(root):
         if record.get("branch") == ref or ("detached" in record and record.get("HEAD") == head):
@@ -76,10 +78,77 @@ def preview(root: Path, pr: dict[str, Any], base: str = "origin/main") -> dict[s
     return dict(result, trees=trees, status="verified history, inspect listed files and trees manually")
 
 
+def verify_removal(root: Path, saved: dict[str, Any], base: str = "origin/main") -> dict[str, Any]:
+    """Recheck a saved preview, including paths Git may already have deregistered."""
+    branch, head, merged = saved["branch"], saved["head"], saved["merged"]
+    if not all(re.fullmatch("[0-9a-f]{40}", oid) for oid in (head, merged)):
+        raise ValueError("expected full GitHub commit IDs")
+    ref = "refs/heads/" + branch
+    tracking = "refs/remotes/origin/" + branch
+    git(root, "check-ref-format", ref)
+    paths = {Path(tree["path"]) for tree in saved["trees"]}
+    if any(not path.is_absolute() for path in paths):
+        raise ValueError("expected absolute checkout paths")
+    local = git(root, "for-each-ref", "--format=%(refname)", ref, tracking).splitlines()
+    refs = [name for name in local if name in (ref, tracking)]
+    if git(root, "ls-remote", "--heads", "origin", ref):
+        refs.append("origin:" + ref)
+    registered = [
+        row["worktree"]
+        for row in worktrees(root)
+        if Path(row["worktree"]) in paths or row.get("branch") == ref or ("detached" in row and row.get("HEAD") == head)
+    ]
+    remaining = []
+    for path in sorted(paths):
+        try:
+            path.lstat()  # include broken links and propagate access errors
+        except FileNotFoundError:
+            continue
+        remaining.append(str(path))
+    result: dict[str, Any] = {
+        "pr": saved["pr"],
+        "branch": branch,
+        "refs": refs,
+        "registered": registered,
+        "paths": remaining,
+    }
+    if git(root, "merge-base", merged, base) != merged:
+        return dict(result, blocked=f"merge commit absent from {base}")
+    if refs or registered or remaining:
+        return dict(result, blocked="cleanup incomplete")
+    return dict(result, status="removed")
+
+
+def verify_file(root: Path, path: Path) -> int:
+    """Report all requested PRs and fail closed on unreadable or incomplete evidence."""
+    failed = False
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    if not lines:
+        raise ValueError("empty preview")
+    for line in lines:
+        try:
+            result = verify_removal(root, json.loads(line))
+        except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
+            result = {"blocked": f"cannot verify preview: {exc}"}
+        print(json.dumps(result))
+        failed |= "blocked" in result
+    return int(failed)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("prs", type=int, nargs="+")
+    parser.add_argument("prs", type=int, nargs="*")
+    parser.add_argument(
+        "--verify-removal", type=Path, metavar="PREVIEW.jsonl", help="audit saved paths and refs after cleanup"
+    )
     args = parser.parse_args()
+    if bool(args.prs) == bool(args.verify_removal):
+        parser.error("provide PR numbers or --verify-removal PREVIEW.jsonl")
+    if args.verify_removal:
+        try:
+            raise SystemExit(verify_file(Path.cwd(), args.verify_removal))
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     fields = "number,headRefName,headRefOid,mergedAt,mergeCommit,isCrossRepository"
     for number in args.prs:
         try:

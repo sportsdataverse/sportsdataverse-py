@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from tools.preview_worktrees import git, preview
+from tools.preview_worktrees import git, preview, verify_file, verify_removal
 
 
 def test_unmerged_or_foreign_pr_is_blocked(tmp_path):
@@ -56,3 +56,34 @@ def test_squash_history_and_untracked_files_are_reported_without_removal(tmp_pat
     assert "blocked" in preview(repo, {**pr, "headRefOid": parent}, "main")
     assert "blocked" in preview(repo, pr, parent)
     assert git(repo, "show-ref") == before and pending.exists()
+
+    # Check a saved preview after both ref changes and a failed directory removal.
+    audit = verify_removal(repo, result, "main")
+    assert set(audit["refs"]) == {"refs/heads/topic", "origin:refs/heads/topic"}
+    assert len(audit["registered"]) == 1
+    assert pending.exists()
+    pending.unlink()
+    (checkout / "cache" / "ignored").unlink()
+    (checkout / "cache").rmdir()
+    git(repo, "worktree", "remove", str(checkout))
+    git(repo, "update-ref", "refs/remotes/origin/topic", head)
+    git(repo, "update-ref", "-d", "refs/heads/topic", head)
+    # Windows can leave a directory with locked libraries after deregistration.
+    checkout.mkdir()
+    leftover = checkout / "locked.pyd"
+    leftover.touch()
+    audit = verify_removal(repo, result, "main")
+    assert audit["refs"] == ["refs/remotes/origin/topic"]
+    assert audit["paths"] == [str(checkout)] and not audit["registered"]
+    git(repo, "update-ref", "-d", "refs/remotes/origin/topic", head)
+    assert "blocked" in verify_removal(repo, result, "main")
+    leftover.unlink()
+    checkout.rmdir()
+    assert verify_removal(repo, result, "main")["status"] == "removed"
+    assert "blocked" in verify_removal(repo, result, parent)
+
+
+def test_invalid_preview_is_not_a_successful_audit(tmp_path):
+    saved = tmp_path / "preview.jsonl"
+    saved.write_text('{"blocked":"not merged"}\ninvalid\n', encoding="utf-8")
+    assert verify_file(tmp_path, saved) == 1
