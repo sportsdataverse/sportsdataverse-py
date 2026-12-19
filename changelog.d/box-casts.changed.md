@@ -1,0 +1,1 @@
+- **Football** Skip unused box-score casts while preserving CFB and NFL statistics. (#1710)

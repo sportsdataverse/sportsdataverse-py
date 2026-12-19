@@ -11819,13 +11819,6 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __cast_box_score_column(self, play_df, column, target_type):
-        if column in play_df.columns:
-            play_df = play_df.with_columns(pl.col(column).cast(target_type).alias(column))
-        else:
-            play_df = play_df.with_columns((pl.Null).alias(column))
-        return play_df
-
     def __documented_dtypes(self, play_df):
         """Widen the Float32 columns the XGBoost scorers leave (the WP family, ``first_down_prob``,
         ``prob_2pt``, ``drive_start``) to their documented Float64, after every consumer has run.
@@ -11849,6 +11842,9 @@ class CFBPlayProcess(object):
             play_df (pl.DataFrame): The plays frame produced by
                 :meth:`run_processing_pipeline` (with EPA, WPA and play-type
                 flags already populated).
+                A row subset is supported. Keep the columns used by the
+                aggregates and their original types. Missing required inputs
+                raise a Polars column error. Unused columns may be omitted.
 
         Returns:
             dict: Box-score sections, each a list of records — ``"pass"`` /
@@ -11888,65 +11884,6 @@ class CFBPlayProcess(object):
         )
         # one spelling per player id, or "Noah Kim" and "N. Kim" are two passers with two xQBRs (#623)
         play_df = _one_name_per_player(play_df)
-
-        box_score_columns = [
-            "completion",
-            "target",
-            "yds_receiving",
-            "yds_rushed",
-            "rush",
-            "rush_td",
-            "pass",
-            "pass_td",
-            "EPA",
-            "wpa",
-            "int",
-            "int_td",
-            "def_EPA",
-            "EPA_rush",
-            "EPA_pass",
-            "EPA_success",
-            "EPA_success_pass",
-            "EPA_success_rush",
-            "EPA_success_standard_down",
-            "EPA_success_passing_down",
-            "middle_8",
-            "rz_play",
-            "scoring_opp",
-            "stuffed_run",
-            "stopped_run",
-            "opportunity_run",
-            "highlight_run",
-            "short_rush_success",
-            "short_rush_attempt",
-            "power_rush_success",
-            "power_rush_attempt",
-            "EPA_explosive",
-            "EPA_explosive_pass",
-            "EPA_explosive_rush",
-            "standard_down",
-            "passing_down",
-            "fumble_vec",
-            "sack",
-            "penalty_flag",
-            "play",
-            "scrimmage_play",
-            "sp",
-            "kickoff_play",
-            "punt",
-            "fg_attempt",
-            "EPA_penalty",
-            "EPA_sp",
-            "EPA_fg",
-            "EPA_punt",
-            "EPA_kickoff",
-            "TFL",
-            "TFL_pass",
-            "TFL_rush",
-            "havoc",
-        ]
-        for item in box_score_columns:
-            self.__cast_box_score_column(play_df, item, pl.Float32)
 
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
         # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
