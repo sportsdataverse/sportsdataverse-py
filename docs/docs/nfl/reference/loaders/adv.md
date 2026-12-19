@@ -194,6 +194,7 @@ Each row covers one passer for one offense in one game. Sacks count as plays. A 
 | `pen_epa` | Float64 | The qbr_epa weighted mean over the QB's plays carrying a penalty flag; 0 when he had none. 0 on every 2002-2004 row (ESPN's terse early feed lacks it). |
 | `spread` | Float64 | Pregame point spread from the passer's team's side, positive when it was favored (the game's line, from the nflverse schedule's closing line where the producer found one, else ESPN's). |
 | `exp_qbr` | Float64 | Expected QBR: the score of sdv-py's bundled QBR XGBoost model (nfl/models/qbr_model.ubj) on qbr_epa, pass_epa, rush_epa, sack_epa, pen_epa and spread (about 5 to 95 in 2026). |
+| `CPOE_att` | Int64 | Pass attempts with a usable native completion probability. Null before 2006. The count remains available when coverage falls below 70% and the estimates are withheld. |
 | `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
 | `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
 | `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
