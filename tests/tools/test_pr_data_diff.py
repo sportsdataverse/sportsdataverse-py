@@ -754,13 +754,21 @@ def test_acb_plan_matches_every_schema_fixture():
         assert_frame_equal(result["frames"][""], gen_acb._frame(case["parser"].split(".")[1]))
 
 
-def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, monkeypatch):
+@pytest.mark.parametrize("version", [2, 3, dd.PLAN_VERSION])
+@pytest.mark.parametrize("request_metadata", [None, '{"_request": {"match_id": 105401}}'])
+def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, monkeypatch, version, request_metadata):
     head = _checkout(tmp_path / "head", {"game": "new"})
-    base = _checkout(tmp_path / "base", {"game": "old"})
-    for root, req in [(head, "current"), (base, "previous")]:
+    base = _checkout(tmp_path / "base", {"game": "old"}, version=version)
+    previous = '{"_request": {}}' if version == dd.PLAN_VERSION else None
+    for root, req in [(head, request_metadata), (base, previous)]:
+        if req is None:
+            continue
         path = root / "plan.json"
         plan = json.loads(path.read_text(encoding="utf-8"))
         plan["cases"][0]["metadata"] = req
         path.write_text(json.dumps(plan), encoding="utf-8")
     monkeypatch.setattr(dd, "ROOT", head)
-    assert dd._plan_for(base, head)["cases"] == [{"id": "game", "attr": "old", "metadata": "current"}]
+    expected = {"id": "game", "attr": "old"}
+    if request_metadata is not None:
+        expected["metadata"] = request_metadata
+    assert dd._plan_for(base, head)["cases"] == [expected]

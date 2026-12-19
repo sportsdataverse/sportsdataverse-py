@@ -62,7 +62,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 3  # bump when build_plan's output changes: a base on another version runs head's case list
+PLAN_VERSION = 4  # optional request metadata for captures, including compressed JSON bodies
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -231,16 +231,18 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
     else:
         try:
             own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
-            # Version 2 has the same case layout without the optional output mode.
-            if own["version"] not in (2, PLAN_VERSION):
+            # Versions 2 and 3 lack request metadata. Version 2 also lacks the optional output mode.
+            if own["version"] not in (2, 3, PLAN_VERSION):
                 raise ValueError(f"its case list is version {own['version']}, not {PLAN_VERSION}")
             # Both revisions read the same request context with the same fixture bytes.
             # Keep the base implementation for cases it knows, even if head repointed them.
             merged = {c["id"]: c for c in plan["cases"]}
             for case in own["cases"]:
                 head = merged.get(case["id"])
-                if head is not None and "metadata" in head:
-                    case["metadata"] = head["metadata"]
+                if head is not None:
+                    case.pop("metadata", None)
+                    if "metadata" in head:
+                        case["metadata"] = head["metadata"]
                 merged[case["id"]] = case
             own["cases"] = list(merged.values())
             own["mapped"] = {str(k): str(v) for k, v in own["mapped"].items()}
