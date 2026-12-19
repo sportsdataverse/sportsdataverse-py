@@ -217,8 +217,8 @@ def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_panda
     observed completion fraction on the same attempts. ``CompPct`` uses all attempts. Before 2006 the
     four model fields are null.
 
-    Published for 2002–2026. The producer fills missing ESPN play descriptions from GSIS for 2005–2008.
-    ``pen_epa`` is zero in 2002–2004.
+    Published for 2002-2026. The producer fills missing ESPN play descriptions from GSIS for 2005-2008.
+    ``pen_epa`` is zero in 2002-2004.
 
     Args:
         seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2024 = the
