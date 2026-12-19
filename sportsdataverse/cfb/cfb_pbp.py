@@ -391,6 +391,14 @@ def _drive_dtypes(plays: pl.DataFrame) -> list[pl.Expr]:
     ]
 
 
+def _prepare_plays(drives: _Mapping[str, dict[str, object] | list[dict[str, object]]]) -> pl.DataFrame:
+    """Flatten in feed order, normalize dtypes and text, and discard repeated snapshots."""
+    plays = _flatten_drives(drives, current_last=True)
+    plays = plays.with_columns(_int_play_dtypes(plays))
+    plays = plays.with_columns(_drive_dtypes(plays))
+    return _clean_feed(plays)
+
+
 #: A stated yardage: "no gain", "12 yds", "a loss of 9 yards", "-2 yards", "a 25 yard touchdown".
 #: The unit is required, so a spot ("to the Bayl 24") is never read as yardage, and a spot that
 #: does carry one ("to the 50 yard line") is recognized and refused.
@@ -4487,14 +4495,6 @@ def _with_fumbler_team(play_df: pl.DataFrame) -> pl.DataFrame:
     if "pos_team" in play_df.columns:
         return play_df.with_columns(pl.col("pos_team").alias("__fumbler_team"))
     return play_df
-
-
-def _prepare_plays(drives: _Mapping[str, dict[str, object] | list[dict[str, object]]]) -> pl.DataFrame:
-    """Flatten in feed order, normalize dtypes and text, and discard repeated snapshots."""
-    plays = _flatten_drives(drives, current_last=True)
-    plays = plays.with_columns(_int_play_dtypes(plays))
-    plays = plays.with_columns(_drive_dtypes(plays))
-    return _clean_feed(plays)
 
 
 class CFBPlayProcess(object):
