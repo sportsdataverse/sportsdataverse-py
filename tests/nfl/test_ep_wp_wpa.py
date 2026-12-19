@@ -232,6 +232,20 @@ def test_return_td_with_an_unchanged_kickoff_margin_uses_the_start_team(play: in
     assert abs(scored["wpa"] - oracle) < abs(score["wp_after"] - score["wp_before"] - oracle)
 
 
+def test_completed_ties_finish_at_half_for_both_teams() -> None:
+    captured = pl.read_parquet(Path(__file__).parent / "fixtures/score_boards/ties.parquet")
+    games = calculate_wpa(captured)
+    last = games.group_by("game_id").last()
+    assert last.height == 18
+    assert last["status_type_completed"].all()
+    assert last["pos_score_diff_end"].to_list() == [0] * last.height
+    for col in ("wp_after", "home_wp_after", "away_wp_after", "def_wp_after"):
+        assert last[col].to_list() == [0.5] * last.height
+    # Washington's last attempt in Cincinnati, also 0.5 in nflverse.
+    play = games.filter(pl.col("id") == 4008745555592).row(0, named=True)
+    assert play["wpa"] == pytest.approx(0.5 - play["wp_before"])
+
+
 def test_no_cross_game_leak_on_lead(boards: pl.DataFrame) -> None:
     # Leave out the final rush from both games so each tail still has a real lead
     # play type. Only the per-game max can terminate these different-length frames.
