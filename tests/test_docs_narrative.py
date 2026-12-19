@@ -234,11 +234,17 @@ def test_claude_md_flat_api_count_matches_the_code():
 
 @pytest.mark.parametrize("key", ["claude", "copilot"])
 def test_nflreadpy_alias_count_matches_the_code(key):
-    """Counted from the ``load_nfl_* as load_*`` imports in ``sportsdataverse/nfl/__init__.py``."""
-    import re
+    """Count short names bound to the same functions as canonical NFL loaders."""
+    import sportsdataverse.nfl as nfl
 
-    init = (ROOT / "sportsdataverse" / "nfl" / "__init__.py").read_text(encoding="utf-8")
-    n = len(re.findall(r"\bload_nfl_\w+ as load_\w+", init))
+    exports = vars(nfl)
+    canonical = [fn for name, fn in exports.items() if name.startswith("load_nfl_") and callable(fn)]
+    # Explicit same-name re-exports for type checkers add no short names.
+    n = sum(
+        1
+        for name, fn in exports.items()
+        if name.startswith("load_") and not name.startswith("load_nfl_") and any(fn is loader for loader in canonical)
+    )
     assert f"{n} nflreadpy-style" in flat(key), f"{key} should say {n} nflreadpy-style aliases"
 
 
