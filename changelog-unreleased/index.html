@@ -1,0 +1,593 @@
+<!doctype html><html lang=en dir=ltr class="mdx-wrapper mdx-page plugin-pages plugin-id-default" data-has-hydrated=false><head><meta charset=UTF-8><meta name=generator content="Docusaurus v3.10.2"><title data-rh=true>Unreleased changes | sdv-py</title><meta data-rh=true name=viewport content="width=device-width, initial-scale=1.0"/><meta data-rh=true name=twitter:card content=summary_large_image /><meta data-rh=true property=og:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true name=twitter:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true property=og:url content=https://py.sportsdataverse.org/changelog-unreleased /><meta data-rh=true property=og:locale content=en /><meta data-rh=true name=docusaurus_locale content=en /><meta data-rh=true name=docusaurus_tag content=default /><meta data-rh=true name=docsearch:language content=en /><meta data-rh=true name=docsearch:docusaurus_tag content=default /><meta data-rh=true property=og:type content=website /><meta data-rh=true property=og:site_name content="sdv-py | SportsDataverse"/><meta data-rh=true property=og:image:width content=1080 /><meta data-rh=true property=og:image:height content=540 /><meta data-rh=true property=og:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=twitter:site content=@sportsdataverse /><meta data-rh=true name=twitter:creator content=@saiemgilani /><meta data-rh=true name=twitter:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true property=og:title content="Unreleased changes | sdv-py"/><meta data-rh=true name=description content="Merged to main since 0.2.0 and not yet released. Released versions are on the Changelog."/><meta data-rh=true property=og:description content="Merged to main since 0.2.0 and not yet released. Released versions are on the Changelog."/><link data-rh=true rel=icon href=/img/favicon.ico /><link data-rh=true rel=canonical href=https://py.sportsdataverse.org/changelog-unreleased /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/changelog-unreleased hreflang=en /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/changelog-unreleased hreflang=x-default /><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}},plausible.init()</script><link rel=preload href=/fonts/inter-latin-wght-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=preload href=/fonts/barlow-condensed-latin-700-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=apple-touch-icon sizes=180x180 href=/img/favicon/apple-touch-icon-180x180.png><script src=https://plausible.io/js/pa-weWpHgIcVfaVUEgwwTBHX.js async></script><link rel=stylesheet href=/assets/css/styles.b50f5433.css /><script src=/assets/js/runtime~main.b6a44236.js defer></script><script src=/assets/js/main.afe37064.js defer></script></head><body><svg style="display: none;"><defs>
+<symbol id=theme-svg-external-link viewBox="0 0 24 24"><path fill=currentColor d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme-a54")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{for(var[t,e]of new URLSearchParams(window.location.search).entries())if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id=__docusaurus><link rel=preload as=image href=/img/logo.png /><div role=region aria-label="Skip to main content"><a class=skipToContent_fXgn href=#__docusaurus_skipToContent_fallback>Skip to main content</a></div><nav aria-label=Main class="theme-layout-navbar navbar navbar--fixed-top navbarHideable_m1mJ navbar--dark"><div class=navbar__inner><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded=false class="navbar__toggle clean-btn" type=button><svg width=30 height=30 viewBox="0 0 30 30" aria-hidden=true><path stroke=currentColor stroke-linecap=round stroke-miterlimit=10 stroke-width=2 d="M4 7h22M4 15h22M4 23h22"/></svg></button><a class=navbar__brand href=/><div class=navbar__logo><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/></div><b class="navbar__title text--truncate">sdv-py</b></a><a class="navbar__item navbar__link" href=/docs/intro>Docs</a><a class="navbar__item navbar__link" href=/CHANGELOG>Changelog</a><div class="navbar__item dropdown dropdown--hoverable"><a href=# aria-haspopup=true aria-expanded=false role=button class="navbar__link sdv-packages-dropdown">SDV</a><ul class=dropdown__menu><li><a href=https://sportsdataverse.org target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">SportsDataverse<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportsdataverse.org/cheatsheets/sportsdataverse-py.pdf target=_self rel="noopener noreferrer" class=dropdown__link>Cheat Sheet (PDF)<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">Python Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-py<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportypy.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportypy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://collegebaseball.readthedocs.io/en/latest/index.html target=_self rel="noopener noreferrer" class=dropdown__link>collegebaseball<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslpy target=_self rel="noopener noreferrer" class=dropdown__link>nwslpy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">R Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-R<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbfastR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbfastR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://hoopR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>hoopR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://wehoop.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>wehoop<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://fastRhockey.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>fastRhockey<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://baseballr.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>baseballr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportyR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportyR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://abhiamishra.github.io/ggshakeR/ target=_self rel="noopener noreferrer" class=dropdown__link>ggshakeR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/Dato-Futbol/soccerAnimate target=_self rel="noopener noreferrer" class=dropdown__link>soccerAnimate<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://oddsapiR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>oddsapiR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://camdenk.github.io/mlbplotR/ target=_self rel="noopener noreferrer" class=dropdown__link>mlbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfb4th.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfb4th<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbseedR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbseedR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/sportsdataverse/softballR/ target=_self rel="noopener noreferrer" class=dropdown__link>softballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslR/ target=_self rel="noopener noreferrer" class=dropdown__link>nwslR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://usfootballR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>usfootballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://recruitR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>recruitR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://puntalytics.github.io/puntr/ target=_self rel="noopener noreferrer" class=dropdown__link>puntr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://jaseziv.github.io/chessR/ target=_self rel="noopener noreferrer" class=dropdown__link>chessR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">Node.js Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse.js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://plot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot-js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nntrn/nfl-nerd/ target=_self rel="noopener noreferrer" class=dropdown__link>nfl-nerd<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a class=navbar__link aria-haspopup=true aria-expanded=false role=button href=/docs/intro>main (latest)</a><ul class=dropdown__menu><li><a class=dropdown__link href=/docs/intro>main (latest)</a><li><a class=dropdown__link href=/docs/0.2.0/intro>0.2.0</a><li><a class=dropdown__link href=/docs/0.0.75/intro>0.0.75</a><li><a class=dropdown__link href=/docs/0.0.74/intro>0.0.74</a></ul></div><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><a href=https://github.com/sportsdataverse/sportsdataverse-py/ target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type=button disabled title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill=currentColor d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill=currentColor d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill=currentColor d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"/></svg></button></div><div class=navbarSearchContainer_Bca1><div class="navbar__search searchBarContainer_NW3z" dir=ltr><svg aria-hidden=true class=searchIcon_T3tP focusable=false viewBox="0 0 16 16"><path fill=currentColor d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"/></svg><input placeholder=Search aria-label=Search class="navbar__search-input searchInput_YFbd" value="" /><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role=presentation class=navbar-sidebar__backdrop></div></nav><div id=__docusaurus_skipToContent_fallback class="theme-layout-main main-wrapper mainWrapper_z2l0"><main class="container container--fluid margin-vert--lg"><div class="row mdxPageWrapper_j9I6"><div class="col col--8"><article><header><h1>Unreleased changes</h1></header>
+<p>Merged to <code>main</code> since 0.2.0 and not yet released. Released versions are on the <a class="" href=/CHANGELOG>Changelog</a>.</p>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=unreleased>Unreleased<a href=#unreleased class=hash-link aria-label="Direct link to Unreleased" title="Direct link to Unreleased" translate=no>​</a></h2>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=breaking-changes>Breaking changes<a href=#breaking-changes class=hash-link aria-label="Direct link to Breaking changes" title="Direct link to Breaking changes" translate=no>​</a></h3>
+<ul>
+<li class=""><strong>CFB play-by-play:</strong> <code>yds_penalty</code> and <code>penalty_yards_signed</code> are signed by the fouling side in the offense's
+frame (positive when <code>penalized_team</code> is the defense, negative for the offense); the yards do not change. The team
+box's <code>penalty_yards</code> sums their magnitude: it subtracted a printed "(-N Yards)" before. (#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>espn_*_game_propbets</code> takes a positional <code>provider_id</code> before <code>cid</code> (the route is now one book's
+<code>.../odds/{provider_id}/propBets</code>), so an old <code>(event_id, cid)</code> call sends <code>cid</code> as the provider id. (#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>espn_*_player_bio</code> reads Web v3 and returns a dict of two frames (<code>team_history</code>, <code>awards</code>), and
+<code>espn_*_game_team_record</code> returns one row per record (overall, home, road, ...) with new columns. (#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>season_qbr</code>, <code>season_qbr_week</code>, <code>player_vs_player</code> and <code>game_leaders</code> return one row per stat (or per
+category and leader) with new columns, in place of the one row per item whose stats sat in a string. (#1676)</li>
+</ul>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=added>Added<a href=#added class=hash-link aria-label="Direct link to Added" title="Direct link to Added" translate=no>​</a></h3>
+<ul>
+<li class=""><strong>CFB box score:</strong> the team row adds <code>first_downs</code> and its <code>passing_</code> / <code>rushing_</code> / <code>penalty_first_downs</code> parts,
+touchdowns included unless goal-to-go: ESPN's count in 57.3% of 2006-26 team-games, 16.8% for the <code>*_created</code> sum.
+<code>espn_cfb_adv_team</code> and <code>espn_cfb_adv_team_gamelog</code> gain them once the games are reprocessed. (#1677)</li>
+<li class=""><strong>CFB models:</strong> <code>tools/cfb_release_cards.py upload</code> refuses a card whose shape (keys, array dimensions, value
+types) differs from the release's, failing closed, unless <code>--allow-card-shape-change</code> names the card and the
+cfbfastR version that reads it; <code>check</code> and <code>snapshot</code> report shape changes too. (#1676)</li>
+<li class=""><strong>CFB models:</strong> a guard test (and a nightly <code>check --live</code> step) fails when a <code>cfb_model_artifacts</code> card,
+gate record or booster disagrees with the bundled CFB models; <code>tools/cfb_release_cards.py</code> re-pins
+and re-uploads the cards from the bundle as the last step of a CFB model publish. (#1675)</li>
+<li class=""><strong>CFB NCAA EP / WP:</strong> <code>add_ep_wp</code> adds EP, EPA, WP and WPA (plus def/home/away WP) to the stats.ncaa.org
+<code>to_cfbfastr</code> frame with the bundled <code>ep_model</code> and <code>wp_naive</code>, settling a game only once it is over (<code>to_cfbfastr</code>'s
+new <code>game_completed</code>: untied, after a fourth-quarter "End of game" line or a 0:00 finish); parity gated. (#1656)</li>
+<li class=""><strong>CFB player WAR:</strong> <code>cfb_player_war</code> rates FBS offensive players by the nflWAR method on ESPN play-by-play,
+with naive chained WPA. Air/YAC split models from 2026, one pass model for 2014-2025, QBs only for
+2004-2013; untargeted interceptions stay with the passer. (#1657)</li>
+<li class=""><strong>CFB player WAR:</strong> a touchdown's WPA is valued before its try, and the try goes to no player; so does a
+later play on which ESPN's lagging score catches up a touchdown. (#1657)</li>
+<li class=""><strong>CFB player WAR:</strong> QBs are rated from the one pass model in every season, also in split seasons, where the
+split air model ranked starters below the low-leverage replacement QBs; receivers keep the air/YAC split. (#1657)</li>
+<li class=""><strong>CFB player WAR:</strong> replacement depth is set per season, as the fewest players covering the share of targets
+or rushes the NFL depths cover. (#1657)</li>
+<li class=""><strong>CFB usage loaders:</strong> <code>load_cfb_usage_players</code>, <code>_position_groups</code> and <code>_teams</code> list these columns, null until
+the usage tags are rebuilt from play-by-play; <code>box_reconcile</code> checks the new rates and shares, and its
+<code>touch_share</code> check now runs. (#1668)</li>
+<li class=""><strong>CFB:</strong> <code>cfb_game_story(pbp, schedule=...)</code> tells a game whose plays stop before the fourth quarter short of its
+final on the schedule's final (matched by team id) when a play carries an EPA, flagged by the new
+<code>summary.pbp_partial</code> (false in every other league's game story); the old feed's stubs stay dropped. (#1676)</li>
+<li class=""><strong>CFB:</strong> <code>load_cfb_injuries()</code> loads the <code>espn_cfb_injuries</code> release: ESPN's college injury list as captured
+daily since 2026-09-03, one row per listed injury per <code>as_of_date</code>. (#1663)</li>
+<li class=""><strong>CFB:</strong> <code>load_cfb_player_war()</code> loads the published cfbWAR seasons (2004 on) from the sportsdataverse-data
+<code>cfb_player_war</code> release: one row per season and rated FBS offensive player (<code>cfb_player_war()</code>'s 28 columns),
+with 50-draw drive-resample intervals. (#1660)</li>
+<li class=""><strong>CI:</strong> a parser PR gets a data diff: <code>data-diff.yml</code> runs every parser on the committed fixtures at the base and head
+(<code>tools/pr_data_diff.py</code>) and posts one sticky comment of the frames that changed (columns, dtypes, rows, null rates,
+% of values changed, id dtypes) and of what was not compared; it never fails on a diff. (#1676)</li>
+<li class=""><strong>CLI:</strong> <code>call</code> and <code>load</code> write a table preview, CSV, JSON, NDJSON or Parquet; <code>sdv doctor</code>, <code>sdv config</code> and
+<code>sdv --install-completion</code> check the install, keep defaults and set up shell completion. (#1676)</li>
+<li class=""><strong>CLI:</strong> <code>sdv call &lt;league> &lt;function></code> runs any public function, with flags and help built from its own
+signature and docstring; <code>sdv load &lt;loader> --seasons ...</code> loads release data season by season with progress.
+(#1676)</li>
+<li class=""><strong>CLI:</strong> <code>sdv call</code> on a function that returns several frames previews each one, and <code>--format json</code> writes
+every frame's rows; <code>csv</code>, <code>ndjson</code> and <code>parquet</code> exit 2. (#1676)</li>
+<li class=""><strong>CLI:</strong> <code>sdv search</code>, <code>sdv docs</code> and <code>sdv columns</code> read the sdv-docs index (functions, parameters, returns
+tables, endpoints, datasets, R equivalents) without importing the package. (#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>espn_&lt;league>_league_calendar</code> (Core v2 <code>calendar/{calendar_type}</code>): the listed dates and each season
+type's weeks (label, start, end), and <code>espn_&lt;league>_season_draft_rounds</code> (Core v2 <code>draft/rounds</code>, one row per pick).
+(#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>espn_transactions_snapshot</code>, <code>espn_coaches_snapshot</code>, <code>espn_futures_snapshot</code> and
+<code>espn_event_odds_snapshot</code> (with <code>parse_*_snapshot</code> flatteners) stamp ESPN's current-state transactions, coaches,
+futures and scoreboard odds with an <code>as_of_date</code>; transactions carry a dedupe <code>transaction_key</code>. (#1676)</li>
+<li class=""><strong>Football game excitement:</strong> <code>cfb_game_excitement</code> and <code>nfl_game_excitement</code> score every game's GEI, lead
+changes and biggest swing from per-play WP, ranked within the season like basketball's
+<code>season_game_excitement</code>; the GEI is Game on Paper's <code>calculateGEI</code> on the ESPN-processed plays. (#1638)</li>
+<li class=""><strong>Football usage box:</strong> player and position-group rows gain <code>adot</code> (<code>air_yards</code> / <code>air_yards_targets</code>), and
+<code>rz_touch_share</code> / <code>rz_target_share</code> over <code>team_rz_touches</code> / <code>team_rz_targets</code>; <code>team_usage</code> gains <code>touches</code>,
+<code>rz_touches</code>, <code>so_touches</code>. <code>aggregate_usage_box</code> recomputes them from season sums, never a mean of games. (#1668)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>mbb_adjustment_ledger</code> / <code>wbb_adjustment_ledger</code> (frame-level <code>adjustment_ledger</code>): per game and
+team, the game's term in the season AdjO / AdjD / AdjEM, its contribution (summing to the rating) and its
+leave-one-game-out influence on AdjEM. (#1676)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>mbb_transfer_moves()</code>, <code>mbb_transfer_impact()</code> and their <code>wbb_</code> twins: Division I transfers, each
+team's net transfer talent, and the projected change in its adjusted margin, from a model fitted on earlier
+seasons. <code>transfer_cohort</code> gains <code>max_gap</code> to find transfers who sat out; its default is unchanged. (#1678)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>odds_espn_team_crosswalk()</code> maps The Odds API's college team names to ESPN team ids with no fuzzy
+matching; unknown or ambiguous names keep a null id and raise a warning. (#1678)</li>
+<li class=""><strong>MBB / WBB:</strong> the ledger is gated on the real 2024-25 seasons: contributions sum to 6e-13, and the influence equals
+independent reruns to 1e-10 on 100 sampled games plus every team's-only game (216 men's, 189 women's). (#1676)</li>
+<li class=""><strong>MBB/WBB season sim:</strong> each simulated field now plays its NCAA tournament (First Four, then the 64-team
+S-curve bracket, neutral-site), adding <code>reach_s16_prob</code> .. <code>reach_final_prob</code> and <code>champion_prob</code> (null once
+an NCAA tournament game is played); the tournament has its own generator, so other columns keep their draws. (#1640)</li>
+<li class=""><strong>MBB/WBB:</strong> <code>parse_ncaa_bb_game_pbp(..., order_repairs=True)</code> adds <code>home_score_rebuilt</code> / <code>away_score_rebuilt</code>
+(made shots' points summed in play order, so they never dip) and <code>score_rebuilt_flag</code> (true where they differ from
+the posted score); null on pages that parse no shot, and the posted scores stay. (#1676)</li>
+<li class=""><strong>MBB:</strong> <code>torvik_ratings_daily</code>: Bart Torvik's day-dated T-Rank ratings (the time machine, 2010 on) for every
+archived day of a season, or each team's rating as of a date, read live from the host's per-season bundle
+(nothing is stored or republished). (#1676)</li>
+<li class=""><strong>Metric registry:</strong> <code>comppct</code> (Completion %), <code>passing_td</code> and <code>pass_int</code> entries for the <code>cfb.passing</code> and
+<code>nfl.passing</code> columns, and <code>cpoe</code> for <code>nfl.passing</code>, each with a label, format and polarity. (#1666)</li>
+<li class=""><strong>MLB:</strong> <code>sb_attempts_from_statsapi()</code> finds every steal attempt in StatsAPI game feeds, with its catcher and pitch;
+Savant's pitch text narrates about 1 in 10. On its <code>catcher_throw</code> rows <code>mlb_catcher_throwing()</code> matches Savant's
+season values at r 0.86 to 0.93, 2016-2026. (#1679)</li>
+<li class=""><strong>NBA / WNBA team strength:</strong> <code>nba_team_strength_from_frames()</code> builds the <code>nba_team_strength</code> table from
+possessions and schedule frames you already hold. It raises when they disagree: a <code>game_id</code> not the league's 10
+digits, a game missing or unscored in the schedule, a repeated possession, or shots that miss the points. (#1676)</li>
+<li class=""><strong>NBA:</strong> <code>load_nba_stats_matchups(season_type=...)</code> reads the tag's playoff files: <code>"regular-season"</code> (the
+default, as before), <code>"playoffs"</code> (2017-18 on), or <code>None</code> for both, the values <code>load_nba_stats_matchups_rollup</code>
+takes. (#1675)</li>
+<li class=""><strong>NBA:</strong> <code>nba_draft_model</code> adds <code>proj_value_4y</code> + an 80% interval; <code>nba_rookie_projection</code> adds
+<code>_p10</code>/<code>_p90</code> columns. Level gate FAILED (bias -0.284/-0.350/-0.270 vs ±15%; rank, MAE, coverage pass);
+the columns ship with that known bias. Read values as ranks. (#1676)</li>
+<li class=""><strong>NBA:</strong> loaders for the <code>nba_current_impact</code>, <code>nba_shot_value</code>, <code>nba_tracking_value</code>, <code>nba_playtype</code> and
+<code>nba_play_context</code> releases: <code>load_nba_current_impact()</code>, <code>load_nba_shot_value()</code>, <code>load_nba_shot_xfg()</code>,
+<code>load_nba_tracking_value()</code>, <code>load_nba_playtype()</code> and <code>load_nba_play_context_{team,lineup,player,shots}()</code>. (#1663)</li>
+<li class=""><strong>NBA:</strong> the in-game WP model card's reliability table carries game-clustered bootstrap CIs, and a committed
+recheck script (<code>tools/models/nba_prediction/nba_wp_reliability_recheck.py</code>) reruns the check. (#1676)</li>
+<li class=""><strong>NFL play-by-play:</strong> penalty first downs of 2002-2004, inferred from the next snap because ESPN's text doesn't name
+them. 56-64% of those team-games now equal ESPN's total. (#1681)</li>
+<li class=""><strong>NFL team box:</strong> <code>first_downs</code> and its passing, rushing and penalty parts. 88% of team totals match ESPN.
+As in ESPN's box, a play that gained the line and also drew a penalty first down counts in both parts. (#1681)</li>
+<li class=""><strong>NFL usage box:</strong> <code>air_yards</code>, <code>air_yards_targets</code> and <code>adot</code> stay null: NFL play-by-play charts air yards on
+completions only, so a per-target aDOT there would be air yards per reception. (#1668)</li>
+<li class=""><strong>NFL:</strong> <code>nfl_adjusted_breakdowns</code> and <code>nfl_special_teams_phase</code> bring the college boards to the NFL with
+constants refit on NFL seasons; <code>nfl_team_week_profile</code> builds the per-game offense-vs-defense matchup table
+with neutral-script tendencies and season-to-date values from strictly earlier weeks. (#1667)</li>
+<li class=""><strong>NFL:</strong> <code>nfl_player_war</code> ports nflWAR (Yurko, Ventura and Horowitz 2019) to our model play-by-play:
+WPA wins above replacement per season for QBs, RBs, WRs and TEs, with a drive-resampled interval;
+it matches the R package on real 2017 games. (#1648)</li>
+<li class=""><strong>NHL depth charts:</strong> <code>load_nhl_depth_charts</code> reads ESPN's daily NHL depth charts (Default, Power Play and Penalty
+Kill groups) from the <code>espn_nhl_depthcharts</code> release, from 2026-27 on, keyed on ESPN ids. (#1676)</li>
+<li class=""><strong>PWHL:</strong> <code>pwhl_player_box</code> documents both returned frames (<code>skaters</code>, <code>goalies</code>) from a live capture of game 164.
+(#1676)</li>
+<li class=""><strong>Release loaders for 62 tags that had none (69 loaders):</strong> CFB / NFL per-game advanced box (<code>load_{cfb,nfl}_adv_*</code>),
+NFL drives and player box, CFB / NFL reference tables, nba.com Inside the Game tables, ESPN NFL / MLB depth charts,
+college hockey group tables and the college softball ESPN crosswalk; each has a returns table. (#1676)</li>
+<li class=""><strong>Savant leaderboard archive:</strong> <code>load_mlb_savant_leaderboard(board, seasons)</code> reads the 36 new <code>mlb_savant_&lt;board></code>
+releases, one file per season; the <code>custom</code> query builder has no archive. (#1677)</li>
+<li class=""><strong>Tests:</strong> a guard fails when a file under <code>tests/</code> carries a Cloudflare-obfuscated e-mail (<code>data-cfemail</code>), a
+personal e-mail address (public role inboxes allowlisted) or KenPom's logged-in account bar, in any common escaping;
+11 personal club-staff addresses (143 occurrences in 40 SHL fixtures) are now <code>REDACTED@&lt;domain></code>. (#1676)</li>
+<li class=""><strong>Tooling</strong> Compare both DataFrame modes, warnings and native dtypes on four more providers’ captures. (#1692)</li>
+<li class=""><strong>Validation:</strong> <code>boxscore_parity</code> and <code>boxscore_parity_player</code> report a WARN, not a clean run, when a season's
+games fall short of the new <code>games</code> floor (dropped, or filed under a null or wrong season), a floored season
+or era measures nothing, or a required column is missing. (#1676)</li>
+<li class=""><strong>Validation:</strong> a scraping domain validates the raw per-game captures in 7 <code>*-raw</code> repos (integrity, completeness
+against the repo's schedule, guarded schema-drift baselines, freshness), wired into the weekly validation cron.
+(#1676)</li>
+<li class=""><strong>Validation:</strong> basketball (NBA / WNBA / MBB / WBB) box-score parity checks against ESPN boxes, graded on Game on
+Paper's pbp-derived splits; NFL and basketball box parity now feed the platform run ingest with per-(reference,
+stat) gates. (#1676)</li>
+<li class=""><strong>Validation:</strong> the weekly <code>validation-cron</code> grades <code>espn_cfb_pbp</code> against ESPN's team and player box
+(<code>boxscore_parity</code>, <code>boxscore_parity_player</code>) and opens the drift issue below a floor or when a dataset was
+not validated; <code>tools.validation.cli run --checks</code> picks checks (unknown names exit 2). ACC-2026-0290 (#1676)</li>
+<li class=""><strong>Venues:</strong> <code>sportsdataverse.venues</code> adds free venue weather: <code>weather_stations_nearest()</code>, <code>weather_observed()</code>,
+<code>weather_observed_at_venue()</code>, <code>weather_forecast_as_issued()</code> and <code>weather_reanalysis()</code>. ERA5 rows are CC BY 4.0
+and need the credit in <code>venues.weather.ATTRIBUTION</code>. (#1676)</li>
+<li class=""><strong>WNBA current impact:</strong> <code>wnba_current_impact</code> runs the BB-D39 filter at SDs fit on WNBA 2007-2013 over a
+WNBA-only box prior; <code>fit_box_prior_v2.py</code> and <code>fit_current_impact.py</code> take <code>--league</code>. Gate on 2014-2026:
++7.77 bp of 28-day forward error over the season-to-date rating, 13 of 13 seasons. (#1650)</li>
+<li class=""><strong>WNBA:</strong> <code>load_wnba_current_impact()</code>, <code>load_wnba_shot_value_players()</code>, <code>load_wnba_shot_value_teams()</code> and
+<code>load_wnba_playtype_impact()</code> load the <code>wnba_current_impact</code>, <code>wnba_shot_value</code> and <code>wnba_playtype_impact</code>
+releases. (#1663)</li>
+<li class=""><strong>WNBA:</strong> <code>wnba_play_styles</code> / <code>wnba_play_style_features</code>: player play-style archetypes from the ESPN box and
+play-by-play (box, shot and lineup-role features; 2006+), centers fit on 2006-2022 and frozen, with the
+stats.wnba.com id as <code>wnba_player_id</code>. (#1651)</li>
+<li class=""><strong>Yahoo:</strong> <code>yahoo_injuries_snapshot</code>, <code>yahoo_odds_snapshot</code> and <code>yahoo_transactions_snapshot</code> (with
+<code>parse_yahoo_*</code> flatteners) add Yahoo as a second host; Yahoo ids stay in <code>yahoo_*</code> columns and reach
+<code>espn_*team_id</code> only for NFL and NBA, where the team numbers match. (#1676)</li>
+</ul>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=changed>Changed<a href=#changed class=hash-link aria-label="Direct link to Changed" title="Direct link to Changed" translate=no>​</a></h3>
+<ul>
+<li class=""><strong>Basketball:</strong> <code>game_spread</code> is ESPN's home line in every season (negative = home favored), the
+negation of <code>home_team_spread</code>; newer seasons stored it unsigned. <code>home_team_spread</code> is unchanged. (#1675)</li>
+<li class=""><strong>CFB / NFL play-by-play:</strong> <code>first_down_created</code> marks the play that gave the first down, as ESPN's box counts it. It
+meant "the next snap is 1st down", so it missed touchdowns. Usage, tendencies and situational tables follow. (#1681)</li>
+<li class=""><strong>CFB / NFL play-by-play:</strong> ESPN counts every NFL run or pass touchdown as a first down. College touchdowns count
+only when the play reaches a line to gain. (#1681)</li>
+<li class=""><strong>CFB / NFL usage and tendencies:</strong> new third-down curves behind <code>third_down_expected</code>. The NFL has one fitted on
+2002-2014 and one on 2015-2025; <code>load_third_down_curve("nfl", season)</code> picks it, the newest without a season. (#1681)</li>
+<li class=""><strong>CFB models:</strong> <code>fg_model</code> is refit monotone in distance (<code>min_child_weight</code> 5) and <code>two_pt_model</code> on all
+3,560 flagged tries; the two-point model passed its gate, the FG a leave-one-season-out check, and both
+match the <code>cfb_model_artifacts</code> release. (#1632, #1634)</li>
+<li class=""><strong>CFB</strong> Isolate game context and clock preparation before play ordering and feature calculations. (#1702)</li>
+<li class=""><strong>CFB</strong> Isolate play preparation and preserve snapshot removal before the completed-game size check. (#1695)</li>
+<li class=""><strong>CFB:</strong> <code>cfb_resume</code> returns the legacy wins-above-a-fixed-rating measure as <code>wins_above_fixed_rating</code>; it
+was <code>wab</code>, which read as wins above bubble (that is <code>wins_above_bubble</code>). Same values. (#1675)</li>
+<li class=""><strong>CFB:</strong> the curve is fitted on 2022-2025. It is 3.6 points too high on short third downs in 2004-2013, 1.4 in
+2014-2021, and 1.2 on long ones in 2026 so far, so compare teams within a season. (#1681)</li>
+<li class=""><strong>Codegen</strong> Share resolved wrapper metadata between the renderer and docs index. (#1696)</li>
+<li class=""><strong>Codegen:</strong> a flat-API endpoint YAML takes the same <code>deprecated: {replacement, note}</code> block the ESPN families do,
+checked the same way (known keys, a replacement that exists and is not deprecated); the generated wrapper warns
+<code>DeprecationWarning</code> on every call and its docstring leads with the notice. (#1676)</li>
+<li class=""><strong>Docs</strong> Share endpoint visibility and schema lookups between the reference pages and search index. (#1704)</li>
+<li class=""><strong>Docs:</strong> 4,738 more returns-table columns have descriptions (ESPN generic tables, native API families, hand-written
+functions, release loaders), each grounded in a real capture, the function's source or the release data and reviewed
+before landing; the deferred backlog drops from 14,403 to 9,476 cells. (#1676)</li>
+<li class=""><strong>Docs:</strong> <code>load_ncaa_mbb_player_box</code> and <code>load_ncaa_wbb_player_box</code> say that <code>pct_rima_trans</code>, <code>pct_rimm_trans</code>,
+<code>pct_tpa_trans</code> and <code>pct_tpm_trans</code> divide by all field-goal attempts or makes, not by the shot type's own. (#1676)</li>
+<li class=""><strong>Docs:</strong> column descriptions use gender-neutral wording (they / their, or the role: the passer,
+the tackler); 650 descriptions in <code>manual_column_descriptions.yaml</code> and the generated docs. (#1675)</li>
+<li class=""><strong>F1</strong> Make package exports explicit while preserving aliases, provider order and the F1 namespace. (#1705)</li>
+<li class=""><strong>Football</strong> Isolate CFB play deduplication and share ESPN QBR features across both leagues. (#1711)</li>
+<li class=""><strong>Football</strong> Reject summaries with a missing competitor team even if plays only name the other team. (#1693)</li>
+<li class=""><strong>Football</strong> Skip unused box-score casts while preserving CFB and NFL statistics. (#1710)</li>
+<li class=""><strong>Maintainers</strong> Preview worktree cleanup and run quality checks on stacked SDV pull requests. (#1706)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>*_player_war</code> no longer counts overtime twice in <code>poss</code> (minutes already include it). In 2026 <code>poss</code>
+falls about 6 a player and WAR by 0.003 on average, at most 0.12, with ranks moving at most 29 places. (#1677)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>adj_tempo</code> is per 40 minutes: overtime is scaled out before the opponent adjustment. Teams drop 0.5
+possessions on average (men) or 0.45 (women), at most 3; the median tempo rank moves 10-12 places in 2026. Efficiency
+ratings, margins and win probabilities do not move. Released ratings change when their assets are rebuilt. (#1677)</li>
+<li class=""><strong>NBA / MBB / WBB:</strong> the docs say why early turnovers and foul trips stay <code>other</code> in the 2-for-1 flag, and why college
+has no flag: the rule that set the NBA window gives none there. Both measurement scripts ship with their CSVs
+(<code>tools/models/</code>). (#1678)</li>
+<li class=""><strong>NBA / WNBA:</strong> <code>adj_pace</code> and <code>raw_pace</code> are per regulation game, overtime scaled out (about 0.5 lower), so expected
+margins that read them shrink by about 1% of the rating gap. <code>raw_game_efficiency</code> gains <code>ot_periods</code>. (#1677)</li>
+<li class=""><strong>NBA:</strong> <code>nba_rookie_projection</code> returns <code>proj_soph_value</code> 4.68% higher for every pick (pick 1: 36.14 to 37.83). The
+curve is rescaled by 1.0468 to the level of the 2011-2015 classes; the order of the picks doesn't change. (#1676)</li>
+<li class=""><strong>NFL play-by-play:</strong> where a foul was added to a play that stood, the play's own yards decide its first down, and the
+next snap tells whether a foul by the offense took it back. College counts the foul's yards, as ESPN does. (#1681)</li>
+<li class=""><strong>NFL</strong> Check the model cache path and expected-points calls with mypy. (#1703)</li>
+<li class=""><strong>NFL:</strong> 3rd and 1 is now expected to convert 69% of the time since 2015 and 66% before, not 63%. Most of the change
+is corrected play data. <code>tools/fit_third_down_curves.py</code> rebuilds the files; each names its data. (#1681)</li>
+<li class=""><strong>Odds</strong> Replace wildcard imports while preserving package and top-level exports. (#1697)</li>
+<li class=""><strong>Paper Index (cfb):</strong> <code>WEIGHTS["cfb"]</code> and <code>LEAGUE_PTS_PER_OPP["cfb"]</code> are Game on Paper's 2026-12-14 refit on
+the rev 23 <code>espn_cfb_pbp</code> (holdout 2024-2025, 1,902 games, Brier 0.0668). The cfb oracle, the parity fixture, the
+bundled rows and the GOP compute fixture are re-captured from that release. (#1661)</li>
+<li class=""><strong>Parser checks</strong> Compare six more basketball providers on real captures in pandas and Polars modes. (#1709)</li>
+<li class=""><strong>Sources</strong> Share the alternate-source timeout and failure types across football and basketball. (#1693)</li>
+<li class=""><strong>Tooling</strong> Check 1,000 handwritten modules with mypy and expose four football loader names to type checkers. (#1708)</li>
+<li class=""><strong>Tooling</strong> Check seven more modules with mypy and detect removed targets even when the count stays constant. (#1700)</li>
+<li class=""><strong>Tooling</strong> Compare ACB captures in PRs and report coverage by endpoint label and parser target. (#1701)</li>
+<li class=""><strong>Tooling</strong> Report test time by worker and check saved worktree paths and refs after cleanup. (#1712)</li>
+<li class=""><strong>Tooling</strong> Type-check the generator and maintenance tools and isolate autodoc timeouts. (#1713)</li>
+<li class=""><strong>Type checking:</strong> The mypy gate now covers the Kalshi, Polymarket, TheSportsDB and OpenLigaDB parsers
+and the PWHL package exports. (#1691)</li>
+<li class=""><strong>Validation:</strong> the weekly cron validates every <code>nfl_model_pbp</code> season (1999 on, not 2020 on), one
+season at a time (1.07 GB peak, against 13.85 GB for all 28 in one frame). (#1675)</li>
+</ul>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=deprecated>Deprecated<a href=#deprecated class=hash-link aria-label="Direct link to Deprecated" title="Direct link to Deprecated" translate=no>​</a></h3>
+<ul>
+<li class=""><strong>CFB:</strong> <code>cfb_resume</code>'s <code>wab</code> column is a deprecated copy of <code>wins_above_fixed_rating</code>, returned last for one
+more release and then dropped. (#1675)</li>
+<li class=""><strong>ESPN:</strong> deprecated (404 in every league probed, 2026-12-15): <code>event_scoringplays</code> (use the summary: <code>scoring_plays</code>
+for football, <code>plays</code> rows with <code>scoring_play</code> elsewhere), and <code>athlete_notes</code> (no replacement). (#1676)</li>
+<li class=""><strong>ESPN:</strong> deprecated (404 in every league probed, 2026-12-15): the Site v2 <code>calendar</code> (use <code>league_calendar</code>),
+<code>athlete_info</code> (use <code>athlete_core</code>) and <code>season_draft_round_picks</code> (use <code>season_draft_rounds</code>). (#1676)</li>
+<li class=""><strong>ESPN:</strong> deprecated (no rows or "not supported" in every league probed, 2026-12-15): <code>athlete_records</code>,
+<code>league_notes</code> and <code>season_freeagents</code>. (#1676)</li>
+<li class=""><strong>NHL / MLB:</strong> <code>nhl_where_to_watch</code>, <code>nhl_records_skater_career_leaders</code> and ten <code>mlb_*</code> statsapi routes (game color,
+analytics, guids, play analytics and context-metric averages, stats metrics, umpire games) answer 404 or 401 "Please
+Login" (2026-12-15); they warn and name a working replacement where one exists. (#1676)</li>
+<li class=""><strong>SIHF / TBF:</strong> every <code>sihf_*</code> (33) and <code>tbf_*</code> (32) wrapper warns <code>DeprecationWarning</code> before it requests:
+data.sihf.ch answers 403 "Public access to this API is not allowed" and miniappapi.tbf.org.tr a 403 Cloudflare bot
+challenge on every route (2026-12-15); neither host publishes an open replacement. (#1676)</li>
+</ul>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=fixed>Fixed<a href=#fixed class=hash-link aria-label="Direct link to Fixed" title="Direct link to Fixed" translate=no>​</a></h3>
+<ul>
+<li class=""><strong>CBS college games:</strong> an accepted foul listed beside a declined one ("2 yards accepted") counts, with its own
+yards. (#1677)</li>
+<li class=""><strong>CFB / NFL pbp:</strong> <code>rush_direction</code> reads only the rush clause ("left end", "up the middle", "rush left,"), so a
+two-point try's or illegal forward pass's direction no longer sets it and "rush middle." reads; 10 rows change
+across ten release seasons. (#1662)</li>
+<li class=""><strong>CFB and NFL usage box:</strong> <code>st_kickers</code> files the extra point after a return touchdown under the team that
+scored it, not the opponent, so a kicker no longer gets a second row on the other team. The NFL's
+<code>xp_kicker_player_id</code> on those plays, null before, is now looked up on the scoring team. (#1677)</li>
+<li class=""><strong>CFB box score:</strong> a foul the feed repeats word for word as a "PENALTY" row of its own counts once (26 rows of
+2022-2026), a play whose only foul is in an overturned call's note or a review's label no longer counts as a penalty
+(37 rows of 2024-2026), and Merrimack's fouls ("MC" in the feed) no longer go to its opponent (9 rows). (#1677)</li>
+<li class=""><strong>CFB box score:</strong> the team box's <code>penalties</code> / <code>penalty_yards</code> and the situational penalties count the enforced foul
+of a play that declines or offsets another, as ESPN's box does (2026 counts equal to ESPN's: 78% -> 83%). The
+situational ones need <code>text</code> and <code>penalty_offset</code>. (#1676)</li>
+<li class=""><strong>CFB docs:</strong> team-summaries descriptions follow cfb-data's ACC-2026-0340 fixes: <code>_rank</code> ties take the best
+place (1, 2, 2, 4); <code>pts_per_drive</code> / <code>pts_per_opp</code> score a drive from its plays where ESPN's label misleads. (#1676)</li>
+<li class=""><strong>CFB NCAA cfbfastR frame:</strong> <code>to_cfbfastr</code> puts printed overtime snaps in periods 5, 6, ... at 0:00 and walks their
+score to the final without rebuilding those drives (2014 pages), keeps every kickoff on the receiving team, and
+scores a try written "attempt good" but not an incomplete or intercepted one. (#1656)</li>
+<li class=""><strong>CFB overtime EP:</strong> an overtime snap outside a two-point shootout takes its EP from the overtime drive model,
+P(TD) x 7 + P(FG) x 3 at its own down, distance and yards to goal (<code>ot_drive_ep</code>, 4.67 from the 25), in the ESPN
+processor and <code>add_ep_wp</code>; the clockless EP model read about 1.6, so an overtime TD's EPA ran about 3 high. (#1659)</li>
+<li class=""><strong>CFB overtime EPA:</strong> an overtime possession that ends without points ends at 0, a new possession starts with
+no gap to the last one's end, the penalty counterfactual uses the drive model too, and a try ESPN typed
+"Penalty" is pinned at 0.92 like any try. (#1659)</li>
+<li class=""><strong>CFB play-by-play ids, two limits:</strong> where the text names one player and ESPN's box score credits a teammate, the
+id follows the box score (about 64 matches, 261 ids). Of the about 2,305 ids now null, nine in ten from 2004-13,
+about 178 were right: nothing in those games proves the nickname. (#1677)</li>
+<li class=""><strong>CFB play-by-play ids:</strong> a play-text name no longer takes a same-surname teammate's ESPN id unless the box score's
+counts bear it out (Selvin Young's carries had Vince Young's id), and a nameless "pass incomplete to X" gets its
+passer where the team's box lists only one and the attempts fit. (#1677)</li>
+<li class=""><strong>CFB play-by-play:</strong> 11 completed 2025 games ended on a score that is not the final: a score ESPN books again on the
+next kickoff, a running score wrong from the first quarter, and plays filed after "End of 4th quarter". Each now ends
+on the header's final, and so do 74 more 2014-2026 games. (#1647)</li>
+<li class=""><strong>CFB play-by-play:</strong> <code>fumble_player_name</code> reads past spaced yard lines, turns "Last,First" into "First Last", and
+names the carrier of ", fumbled," lines; a fumble after a return takes the returner's roster id. (#1655)</li>
+<li class=""><strong>CFB play-by-play:</strong> <code>yds_punted</code> reads the punt distance only where "yards" follows it, so "punt for no gain" is
+0 and "punt for a 1ST down" is null; 64 distinct play texts change. (#1655)</li>
+<li class=""><strong>CFB play-by-play:</strong> a distance ESPN stored as 0 (goal to go from the 10 or farther, 2005-2013) earns no first down
+by yards unless the text says so. <code>start.distance</code> and the series columns don't change. (#1681)</li>
+<li class=""><strong>CFB play-by-play:</strong> a flag enforced after a kickoff touchback or fair catch moves the next snap off the 25 (47
+rows in 82 games), and 2025+ overtime timeouts follow the wall clock, so the snap after one shows it used. (#1655)</li>
+<li class=""><strong>CFB play-by-play:</strong> a play that declines one foul and enforces another penalizes the enforced foul's team (12 rows),
+2012-16's "TEXASSAN" is UTSA (91 more penalties move to it; its timeouts get a team), <code>yds_penalty</code> signs follow, and
+the box-score parity check counts the enforced foul, not a cut-off offsetting pair. (#1676)</li>
+<li class=""><strong>CFB play-by-play:</strong> a play wiped out by one foul while another was declined is no first down, and the next snap
+starts no new series; the enforced foul's yards were read as the play's gain. (#1681)</li>
+<li class=""><strong>CFB play-by-play:</strong> fouls, fumble recoveries, timeouts and spots go to the right team when the text uses a code the
+payload doesn't give ("UMD"), a name or code that looked like the opponent's ("OSU", "FLORIDA ST"), or "PENALTY Before
+the snap": 955 counted fouls and 127 fumbles lost. A muff recovered by catch interference is no turnover. (#1680)</li>
+<li class=""><strong>CFB play-by-play:</strong> kicks filed on the wrong side of the field are re-read with the receiver's next snap (a "loss of
+79" is a 19-yard return), ten picks typed "Passing Touchdown" are interceptions, and a grounded throw typed "Sack"
+is no attempt or target. Validation bounds a kick or return loss by the play's own spot. (#1676)</li>
+<li class=""><strong>CFB play-by-play:</strong> where a touchdown row's net points are 8 (touchdown and two) or 6, <code>two_point_conv_result</code>
+follows them over ESPN's pointAfterAttempt, and <code>EP_end</code> follows the result. The two disagreed on 24 rows (2019-26);
+on 23 the 8 or 6 is consistent with the official final. (#1636)</li>
+<li class=""><strong>CFB predictions:</strong> <code>cfb_predict_games</code> takes <code>load_cfb_schedule</code> as shipped (ESPN's integer ids are cast to the
+ratings' <code>team_id</code> dtype; it raised on every package schedule), and an unrated team's <code>home_win_prob</code> is null,
+not NaN. <code>cfb_resume</code> and <code>cfb_season_odds</code> read a float team id as <code>"401"</code>, not <code>"401.0"</code>. (#1676)</li>
+<li class=""><strong>CFB two-point model:</strong> <code>prob_2pt</code> comes from a refit <code>two_pt_model</code> with three features (no <code>era</code>).
+The old fit averaged 0.50 on tries that convert 43%: it learned from the 1,960 rows ESPN labels.
+<code>calculate_two_point_probability</code> reads a pbp touchdown row's margin after the touchdown. (#457)</li>
+<li class=""><strong>CFB:</strong> <code>create_situational_stats</code> splits leading/tied/trailing, leading/trailing pace and garbage time on the
+score at the snap (<code>pos_score_diff_start</code>), not after the play: 2,228 of 2025's 125,733 snaps change state. (#1676)</li>
+<li class=""><strong>CFB:</strong> <code>espn_cfb_pbp</code> keeps one copy of the plays ESPN files twice: a drive filed again under a new drive id, in
+another quarter, without a clock or in other words, a score, or a flagged play with its words corrected. In about
+970 of 20,186 games it counted some plays, yards and EPA twice, the worst of them almost whole games. (#1677)</li>
+<li class=""><strong>CFB:</strong> <code>espn_cfb_pbp</code>: <code>gameSpreadAvailable</code> / <code>overUnderAvailable</code> are never null, True only for a market line; an
+<code>odds_override</code> without <code>overUnderAvailable</code> (the stored-odds rebuild) left it null in every published season. EPA, WP
+and the 2.5 / 55.5 default inputs are unchanged; published data picks this up at the next CFB reprocess. (#1675)</li>
+<li class=""><strong>CFB:</strong> <code>fox_cfb_play_process()</code> runs again: a Fox play with no spot left <code>start.yardsToEndzone</code> Float64, and
+the WP derivation's <code>is_in([2, 3])</code> raised under polars 2.0. A documented-integer play column that pandas made
+Float64 is cast back to its integer type when no value would change. (#1672)</li>
+<li class=""><strong>CFB:</strong> <code>lateral_player_name</code> ends at the clause after the name, so a team placeholder ("lateral to N/A
+for no gain", "to Team", "to WKU") is null and "lateral to #2 N.Amachree, End Of Play" keeps the name:
+107 rows of 2005-2026 change at the next reprocess. (#1675)</li>
+<li class=""><strong>CFB:</strong> <code>load_cfb_pbp</code> documents the seven columns the republished <code>espn_cfb_pbp</code> release added:
+<code>lateral_play</code>, <code>lateral_player_id</code>, <code>lateral_player_name</code>, <code>qb_epa</code>, <code>two_point_attempt</code>,
+<code>two_point_pass</code> and <code>two_point_rush</code>. (#1675)</li>
+<li class=""><strong>CFB:</strong> <code>load_cfb_pbp</code> returns the seven new columns in their documented dtypes on every season
+(<code>lateral_player_name</code> is an all-null column in the 2017-20 assets, so it came back as <code>Null</code>). (#1675)</li>
+<li class=""><strong>CFB:</strong> <code>load_cfb_usage_tackles</code> and <code>load_cfb_usage_position_group_tackles</code> document the
+<code>scrimmage_tackle_points</code> / <code>team_scrimmage_tackle_points</code> columns their releases carry. (#1675)</li>
+<li class=""><strong>CFB:</strong> <code>ot_first_team</code> reads an overtime period's first play that is not a stoppage or a flag, whatever its
+down: in periods ESPN files as scoring rows at down 0 it named the team that answered a field goal (12 periods
+2022-25) or no team (26, 2019-25). (#1676)</li>
+<li class=""><strong>CFB:</strong> <code>wp_after</code> (and <code>_naive</code>) is the next real play's <code>wp_before</code>, restated for the play's team, within a period
+or a half of regulation, and a try ESPN typed as a snap starts from the touchdown's end, so WPA telescopes: games
+off (final - opening home WP) by >0.01 467 -> 21 in a 593-game sample (2008/2014/2024-26). (#1669)</li>
+<li class=""><strong>CFB:</strong> <code>yds_fumble_return</code> reads the return after the fumble, so an interception or punt return before it is
+no longer booked as the fumble's: 319 release rows 2005-2026 move (318 to null, and 401013365 reads its 21-yard
+scoring return, not the 15-yard interception return). (#1675)</li>
+<li class=""><strong>CFB:</strong> <code>yds_receiving</code> reads the catch up to a lateral after it ("lateral to", "lat. to") or a turnover, and reads
+"for loss of N": about 208 release rows 2005-2025 move, 31 to null where the catch states no yards. (#1675)</li>
+<li class=""><strong>CFB:</strong> a fumble on a kickoff return that ESPN types as a fumble or a penalty belongs to the returning team. 66
+team-games had <code>turnovers_pbp</code> or <code>fumbles_lost_pbp</code> one off from ESPN's box; the play flags were wrong too. (#1680)</li>
+<li class=""><strong>CFB:</strong> a pick whose returner fumbled, typed a fumble recovery, is an interception and an attempt, not a completion
+(19 release rows: 2005 11, 2025 8); its fumble, turnover and drive split follow, and one 2005 row's <code>EPA</code> turns
+(252740142005: the defense kept the ball). (#1675)</li>
+<li class=""><strong>CFB:</strong> a regulation Timeout row takes the next snap's WP board in its half, as an overtime one does (in the 2014-25
+overtime games 44 of 3,192 with a next snap in the same quarter sat more than 0.10 off it). (#1676)</li>
+<li class=""><strong>CFB:</strong> a strip-sack typed "Fumble Recovery (Opponent) Touchdown" is a pass and a sack (2 release rows, 2011).
+(#1675)</li>
+<li class=""><strong>CFB:</strong> a Timeout row takes the next snap's down, distance and spot (same team, same half), not ESPN's stale start,
+so it no longer reads as a skipped down (<code>down_skips</code> rows 2024/25/26: 116/182/353 -> 32/34/17); a play ending at
+the Timeout reads that start as its end (EPA moves on 35 punt and rush rows in a 593-game sample). (#1669)</li>
+<li class=""><strong>CFB:</strong> an interception the passer's team fumbled back into its own touchdown is that team's "Fumble Recovery
+(Own) Touchdown", with the interception kept on the passer; it was booked as the defense's score (one row in
+2004-2026: 401013365, EPA -9.42 to +4.58). (#1675)</li>
+<li class=""><strong>CFB:</strong> overtime WP: states the possession order can't have are worth the tie value and get no fourth-down board
+(16% of 2014-25 overtime fourth downs), the drive roll reads the spread (first snap vs horn 0.066 -> 0.028), and
+<code>live_bound</code> is fitted inside its range; 2014-21 level gap +0.14 -> -0.04 (design seen on 2004-25). (#1675)</li>
+<li class=""><strong>CFB:</strong> Restore the first letter of 2004 runner names when the name and team tag exceed 25 characters.
+The 577 affected rows previously read "enJarvus Green-Ellis" or "ornell Brockington" and now read
+"BenJarvus Green-Ellis" or "Cornell Brockington". (#1680)</li>
+<li class=""><strong>CFB:</strong> score bundled tries from the touchdown scorer's perspective, including returns
+and own recoveries. Preserve real overtime attempts and skip unavailable tries with
+no supporting score, result or play text. (#1690)</li>
+<li class=""><strong>CFB:</strong> the <code>load_cfb_usage_*</code> player loaders document and pin <code>player_id</code> as Int64, the dtype every
+season of their releases ships (it was documented as String). (#1675)</li>
+<li class=""><strong>CFB:</strong> the usage position-group and tackle loaders start at 2014 and <code>load_cfb_usage_st_blocks</code> at
+2008, where their releases start; an earlier season raises <code>SeasonNotFoundError</code> (it said 2004). (#1675)</li>
+<li class=""><strong>CFB:</strong> when ESPN files both attempts of an overtime two-point shootout period under one team, the made attempt
+takes the team the score says made it as <code>pos_team</code> and a failed one the other team (2019-26: 5 periods, e.g.
+401282146's T.J. Finley attempt moves from Alabama to Auburn). (#1669)</li>
+<li class=""><strong>Current impact:</strong> a player carried from an earlier season who has not played yet this season now reports
+the variance the filter gives him on return (season shock and drift added, covariance reset), so his
+<code>prior_weight</code> and SDs on a date no longer change with the later dates requested; ratings are unchanged. (#1650)</li>
+<li class=""><strong>Current impact:</strong> a season with no usable previous-season points variance now runs at
+<code>noise_var_fallback</code>, not an older season's variance; <code>tools/fit_current_impact.py</code> records the league in
+its output directory and refuses a directory written for another league. (#1650)</li>
+<li class=""><strong>Discovery:</strong> League searches and counts exclude imported dependencies. The reference index now shows
+signatures for 340 NBA, WNBA and G League stats wrappers. Docs search ranks matches from the league
+named in a query ahead of incidental mentions in other leagues. (#1687)</li>
+<li class=""><strong>Docs</strong> Find functions by compound league names such as <code>fiba_hub</code> and <code>nbl_au</code> in rebuilt indexes. (#1694)</li>
+<li class=""><strong>ESPN:</strong> <code>athlete_awards</code> returns every award <code>$ref</code> link (<code>limit</code>, not ESPN's 25-row page) with a working example
+id, and <code>athlete_vs_athlete</code> documents its MLB batter-versus-pitcher example. (#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>espn_&lt;league>_statistics_league</code> (soccer too), <code>_team_depthcharts</code>, <code>_leaders_core</code>,
+<code>_event_competitor_leaders</code>, <code>_event_play_personnel</code> and <code>_draft</code> (pass <code>season=</code>) return rows, not an empty frame;
+the Core v2 leaders add <code>event_id</code> and <code>active</code>, and <code>ESPN_DEPTHCHART_LEAGUES</code> lists the NHL. (#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>event_competitor_record</code> reads <code>.../competitors/{id}/records</code>, the link ESPN publishes (<code>/record</code> is 404 in
+every league probed), and <code>coach_season</code> reads <code>seasons/{season}/coaches/{coach_id}</code>. (#1676)</li>
+<li class=""><strong>ESPN:</strong> <code>event_propbets</code> reaches ESPN's prop-bet route and <code>event_leaders</code> reads football and baseball games
+(basketball and hockey answer 400, documented); see Breaking for their new arguments and columns. (#1676)</li>
+<li class=""><strong>ESPN:</strong> nfl / cfb <code>season_qbr</code> default <code>group_id</code> to 9 / 80 (the route is 404 without a group), and <code>athlete_bio</code>
+moved from Site v2 (404) to Web v3. (#1676)</li>
+<li class=""><strong>Football:</strong> <code>tendencies</code> and the usage box score every drive from its plays (new <code>football.drive_points</code>, the
+nflfastR / cfbfastR way): the offense's own TD 7, made FG 3, else 0, so ESPN's header no longer credits a pick-six,
+hides a late field goal or credits both offenses. Pass whole games: a scrimmage-only frame now warns. (#1676)</li>
+<li class=""><strong>Football:</strong> passing <code>tendencies</code> or the usage box a frame cut to snaps now raises a Python warning, so it shows
+without any logging setup; it was only logged. (#1677)</li>
+<li class=""><strong>Football:</strong> the special teams boxes no longer credit a returner with the touchdown when the kicking team recovers
+a fumble or muff and scores (14 NFL kicks in 2002-2026, and 32 kickoffs and 51 punts in CFB in 2004-2026). (#1676)</li>
+<li class=""><strong>Football:</strong> When a play table omits <code>rush</code> or <code>pass</code>, fumble attribution uses the explicit play type to
+distinguish scrimmage plays from kickoff returns. Supplied flags are unchanged. (#1685)</li>
+<li class=""><strong>Fox play-by-play, NFL and college:</strong> a foul Fox calls "offset" is read as offsetting, and in the NFL boxes one it
+calls "accepted" as enforced. In eight NFL games, all 16 team totals now match ESPN's count and yards; 12 did. College
+games keep the college penalty rule in the situational stats, whatever their wording. (#1677)</li>
+<li class=""><strong>Fox:</strong> <code>fox_nba_odds</code>, <code>fox_wnba_odds</code>, <code>fox_mbb_odds</code>, <code>fox_wbb_odds</code> and <code>fox_nhl_odds</code> return the six-pack
+(spread or puck line, to-win, total) again. The parser now reads Fox's <code>sectionList</code> <code>six-pack</code> module as well as the
+top-level <code>sixPack</code> key. (#1676)</li>
+<li class=""><strong>Fox:</strong> those five, <code>fox_nfl_odds</code> and <code>fox_mlb_odds</code> return a zero-row frame with the documented columns for a game
+with no line. (#1676)</li>
+<li class=""><strong>KenPom:</strong> <code>kenpom_win_probability</code> returns <code>winprob_dataset</code>, <code>game_data</code> and <code>runs</code> (port of hoopR <code>kp_winprob()</code>,
+parsed from the page's embedded script; it returned <code>{}</code>), with the same dtypes for every game. (#1676)</li>
+<li class=""><strong>KenPom:</strong> a logged-in account whose subscription has lapsed raises <code>AssetFetchError</code> naming the renewal, instead of
+every wrapper returning <code>{}</code> from KenPom's subscribers-only notice page (HTTP 200, no login form). (#1676)</li>
+<li class=""><strong>KenPom:</strong> box-score pairs such as <code>fd_s</code> now use a plain hyphen (<code>4-2</code>); KenPom's non-breaking hyphen (U+2011) is
+replaced in every text column of the parsed tables. (#1676)</li>
+<li class=""><strong>KenPom:</strong> the <code>kenpom_efficiency</code> docs say that <code>off_rating_adjusted_rk</code>, <code>def_rating_adjusted_rk</code> and
+<code>tempo_adjusted_rk</code> hold the margin over the Division I average, and that the rank is in the <code>*_rk_rk</code> column. (#1676)</li>
+<li class=""><strong>KenPom:</strong> the depth chart's <code>number</code> is text, like every jersey. <code>kenpom_game_attributes</code>' example uses a slug
+KenPom serves, so its capture was redone; six captures whose live columns changed were refreshed, and every page's
+logged-in bar is redacted. (#1676)</li>
+<li class=""><strong>MBB / WBB crosswalks:</strong> <code>{mbb,wbb}_team_crosswalk(season=...)</code> lists that season's Division I teams
+(ESPN's season group, the conference reference, and teams with ten own-conference games), not
+today's ESPN list; names stay ESPN's current ones. (#1629)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>*_bracket_sim</code> aligns the field's <code>team_id</code> to the ratings' dtype the same way. (#1676)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>exp_total</code> uses the season's own average tempo and the average game length. Error against later games
+falls slightly (men 2025: 13.05 to 12.97 points); the mean stays within 1 point once teams have 8 games. (#1677)</li>
+<li class=""><strong>MBB / WBB:</strong> <code>strength_of_schedule</code> ignores games that were never finished (ESPN ships canceled ones 0-0, which read
+as an away win): 18 men's and 24 women's games in 2026. Tied teams now come back in a fixed order. (#1677)</li>
+<li class=""><strong>MBB / WBB:</strong> the released ratings' <code>adj_tempo</code> still counts overtime until they are rebuilt. With this version
+they put <code>exp_total</code> about 1 point too high (men 2026); ratings computed with this version don't. (#1677)</li>
+<li class=""><strong>MBB crosswalk:</strong> a team in ESPN's men's Division I group that the conference reference does not list
+needs ten games that season, which leaves out Hartford 2024-2027 and St. Francis Brooklyn 2024 (2024
+now has 362 teams), as in hoopR #304. WBB membership is unchanged. (#1631)</li>
+<li class=""><strong>MBB/WBB:</strong> <code>parse_ncaa_bb_game_pbp</code> splits the mixed-case 2009-10 stats.ncaa.org rows at the event word; it left
+the whole text in <code>event_type</code> on ~95% of 2009-10 games. The split also parses more rows on 53 released 2011+ games,
+mostly accented names. (#1676)</li>
+<li class=""><strong>MLB:</strong> <code>mlb_baserunning_value</code> takes the sprint-speed leaderboard as returned (its <code>player_id</code>, integer or
+text) instead of raising ColumnNotFoundError on <code>runner_id</code>; a float id raises; tied runners sort by <code>runner_id</code>,
+so the order is stable. (#1676)</li>
+<li class=""><strong>MLB:</strong> <code>mlb_baserunning_value</code> warns when no runner has a speed on the sprint-speed board (an empty board,
+the wrong season, or MiLB, which has none) and still scores every runner against a flat 0.5. (#1676)</li>
+<li class=""><strong>NBA / WNBA / MBB / WBB:</strong> <code>*_predict_games</code>, and the MBB / WBB <code>strength_of_schedule</code> and <code>*_season_sim</code>, accept
+ESPN's Int32 <code>home_id</code> / <code>away_id</code> from the package schedules: they are aligned to the ratings' dtype, so the join no
+longer fails. The season sims still need games against unrated opponents dropped first. (#1676)</li>
+<li class=""><strong>NBA / WNBA:</strong> <code>load_nba_schedule</code> and <code>load_wnba_schedule</code> type the regular-season All-Star and Rising Stars
+games ESPN files as <code>STD</code> (NBA 2013-2017 and 2019, the 2018-2020 Rising Stars, WNBA 2001-2002) <code>ALLSTAR</code>
+(<code>STD_TYPED_EXHIBITIONS</code>). (#1649)</li>
+<li class=""><strong>NBA / WNBA:</strong> <code>player_season_box_rates</code> and <code>player_game_expected_box</code> drop the All-Star weekend games,
+which ESPN files as regular-season games under teams of their own (a team with under a quarter of the
+season's median games). LeBron James's 2024 line had 73 games, now 72. (#1645)</li>
+<li class=""><strong>NBA / WNBA:</strong> <code>player_season_box_rates</code> and <code>player_game_expected_box</code> drop the NBA Cup and WNBA
+Commissioner's Cup finals (the schedule's <code>CC</code>, <code>EXHIBITION_TYPES</code>), and the playoff players'
+regular-season baseline drops them and the All-Star games. LeBron James's 2024 line now has 71 games. (#1649)</li>
+<li class=""><strong>NBA / WNBA:</strong> a game never played (scored 0-0) no longer counts in either team's record in <code>nba_team_strength</code>,
+<code>nba_team_luck</code>, the coach season tables and the season sims' prior records. Regular-season effect: the cancelled
+2013-04-16 Pacers at Celtics, and the 2018-08-03 Aces forfeit, which the official standings do count. (#1676)</li>
+<li class=""><strong>NBA / WNBA:</strong> v3 placement classes a coach's-challenge request (<code>type_text</code> "Challenge") as the timeout v3 files it
+as, not a replay, so it aligns to its v3 action, between the challenged play and the ruling (NBA 2024: 330/330
+aligned, from 1; WNBA 2025: 104/106). (#1669)</li>
+<li class=""><strong>NBA/WNBA tracking value:</strong> <code>nba_tracking_shot_diet_value()</code> (and the WNBA wrapper) joins catch-&-shoot
+and pull-up on season, player and team ids, so a player stats.nba spells two ways ("Bobby Portis" /
+"Bobby Portis Jr.") is one row with a <code>shot_diet_delta</code>, not two half-null rows. (#1658)</li>
+<li class=""><strong>NBA:</strong> <code>build_archive_crosswalks</code> pairs 8 players whose ESPN and stats.nba names never matched (Nene, Flip
+Murray, Spanoulis, DJ Mbenga, Ayon, Kravtsov, Datome, Spellman) through an ESPN-to-stats id table, and its joins
+and sorts keep row order, so the greedy per-game match gives the same pairs on every run. (#1666)</li>
+<li class=""><strong>NBA:</strong> <code>load_nba_stats_matchups</code> documents <code>matchup_time_sec</code> (in every <code>totals</code> file) and the 2026-27
+totals file's Float64 counts. (#1675)</li>
+<li class=""><strong>NBA:</strong> the multi-file release loaders (<code>load_nba_stats_hustle_*</code>, <code>_synergy</code>, <code>_matchups*</code>) return the
+documented column order: the hustle player <code>totals</code> files put <code>box_outs</code> after <code>box_out_player_rebs</code>. (#1675)</li>
+<li class=""><strong>NFL models:</strong> parallel workers downloading one on-demand model into a shared cache no longer share a temp
+file, which left one loading a 0-byte booster and nulled <code>go_wp</code> / <code>fg_wp</code> for the first game each worker
+scored (2025 Week 1 DAL@PHI and KC@LAC). (#1642)</li>
+<li class=""><strong>NFL team usage:</strong> Count third-down kneels as attempts in the team box and season rate, as ESPN does.
+Kneels earn no conversions and stay out of expected conversions and player usage. (#1681)</li>
+<li class=""><strong>NFL, 2002-2004:</strong> a foul goes to the team its text names ("5 yard penalty on Miami."); 31% went to the other side.
+The team box's penalty count now equals ESPN's in 77% of team-games; 17% did. Its <code>penalty_yards</code> no longer go
+negative. The play's penalized team and net yards, and the situational penalties, move with them. (#1677)</li>
+<li class=""><strong>NFL:</strong> 96 more wiped-out plays of 2005-2026 count a penalty first down and 6 no longer do. nflverse agrees on
+all 102. Use the foul's yards even when ESPN gives the wrong sign or a second foul follows the play. (#1681)</li>
+<li class=""><strong>NFL:</strong> <code>air_wpa</code> / <code>yac_wpa</code> now value the spot where the pass arrives, as nflfastR master does (new down and
+distance, turnover on downs, end-zone touchdowns); the old port ignored air yards. Published values change at
+the next NFL model pbp rebuild. (#1652)</li>
+<li class=""><strong>NFL:</strong> <code>enrich_nfl_pbp</code> values regulation tries and kickoffs as nflfastR does (the next team's first snap);
+2025 try and kickoff <code>wp</code> MAE vs nflverse falls from 0.0196 to 0.0102 and <code>wpa</code> from 0.0162 to 0.0044, overtime
+unchanged. Published values change at the next NFL model pbp rebuild. (#1675)</li>
+<li class=""><strong>NFL:</strong> <code>espn_nfl_pbp_nflverse</code> types every kickoff a penalty wipes out as nflverse's <code>kickoff</code> and sets
+<code>kickoff_attempt</code> 0 only on a "No Play" re-kick, as nflverse does; with <code>enrich=True</code> a touchdown row whose ESPN text
+carries its try is valued as the play it is (in overtime it was valued as a try). (#1675)</li>
+<li class=""><strong>NFL:</strong> <code>espn_nfl_pbp</code> reads the returner and the yards from ESPN's short scoring text ("Tony Pollard 100 Yd Kickoff
+Return"), so return touchdowns reach the special teams boxes. The published 2015-2022 sections held 5 of the 117
+kickoff and punt return touchdowns nflverse counts. (#1676)</li>
+<li class=""><strong>NFL:</strong> <code>fit_nfl_field_position_ep</code> fits processed ESPN plays, where it raised DuplicateError. Plays without ESPN's
+drive columns (nflverse's) raise ValueError, where they gave an empty curve. (#1676)</li>
+<li class=""><strong>NFL:</strong> <code>get_2pt_probs</code> / <code>get_2pt_wp</code> (and <code>espn_nfl_pbp</code>'s try columns) value an overtime try with nflfastR's
+overtime model, not the regulation WP: it reproduces nflverse's try rows on the 7 overtime tries of 2025, and 6 of
+the 7 recommendations change. A game-ending touchdown has no try decision. (#1676)</li>
+<li class=""><strong>NFL:</strong> <code>get_2pt_wp</code>, <code>get_2pt_probs</code>, <code>get_go_wp</code>, <code>get_fg_wp</code> and <code>get_punt_wp</code> prepare nflverse play-by-play
+that carries <code>posteam_spread</code>, where they raised KeyError. (#1676)</li>
+<li class=""><strong>NFL:</strong> <code>nfl_player_props</code>, <code>nfl_player_projection</code> and <code>nfl_usage_projection</code> load the seasons they are asked
+for. They loaded the current season only and returned no rows for any past season. (#1676)</li>
+<li class=""><strong>NFL:</strong> <code>nfl_predict_games</code> takes the package schedules as they come: <code>load_nfl_schedule</code> (<code>home_team</code> /
+<code>away_team</code> / <code>location</code>) and <code>espn_nfl_schedule</code> (its abbreviations), where it raised. Relocated teams map to
+the ratings' names, so <code>nfl_player_props</code> keeps the <code>OAK</code>, <code>SD</code> and <code>STL</code> players and their opponents. (#1676)</li>
+<li class=""><strong>NFL:</strong> a failed two-point try scores nothing in <code>EP_end</code> and <code>EPA</code>. ESPN's "ATTEMPT FAILS" rows counted two points,
+and a failed try after a defensive or return touchdown took off eight points instead of six. (#1677)</li>
+<li class=""><strong>NFL:</strong> a game's first row with a penalty in its text gets an EPA; with no opening-kickoff row
+(ESPN 2006-2008) it was null. <code>espn_nfl_pbp</code>: 3 rows in 2006, 4 in 2007, 3 in 2008. (#1675)</li>
+<li class=""><strong>NFL:</strong> a play a penalty wiped out ("No Play") is no longer a carry, attempt, sack or play in the boxes. ESPN types
+12% of the ones that were run "Penalty" in 2021-2024 (99% in 2005-2013). The penalty and its EPA still count; a try or
+kickoff is run again, so its EPA is 0. nflfastR keeps these runs and passes in <code>pass</code> and <code>rush</code>. (#1677)</li>
+<li class=""><strong>NFL:</strong> a run or catch whose touchdown alone was "NULLIFIED by Penalty" counts again, up to the foul. (#1677)</li>
+<li class=""><strong>NFL:</strong> a two-point try replay reversed from "SUCCEEDS" to "FAILS" reads the last ruling (six plays, 2019-2023), and
+a good kick whose text mentions a "conversion attempt" scores one point (400554196713). (#1684)</li>
+<li class=""><strong>NFL:</strong> Both teams finish at 50% win probability when the completed ESPN header confirms a tie.
+This corrects the final play of 18 games from 2002 through 2026. (#1688)</li>
+<li class=""><strong>NFL:</strong> compute WPA from the next live play's win probability, including after scores and across timeouts.
+Keep the model end when a kickoff follows an omitted score or inconsistent board. Resolve completed
+games from the final score on the last live play, even when a summary or timeout follows. (#1684)</li>
+<li class=""><strong>NFL:</strong> hold early points until their scoring play when the scores reconcile with the final.
+Restore misfiled scores to their drives and value four untyped two-point conversions as tries.
+Three incomplete passes at missing snap spots no longer count as touchdowns. (#1684)</li>
+<li class=""><strong>NFL:</strong> in early ESPN boxes, credit passing touchdowns across split lateral rows
+and exclude return touchdowns from the rushing touchdown count. (#1684)</li>
+<li class=""><strong>NFL:</strong> On a return touchdown with an unchanged kickoff margin, express the modeled end probability for the
+team that lost the ball. This corrects two fumble returns in 2005 and 2019. (#1686)</li>
+<li class=""><strong>NFL:</strong> overtime <code>wp</code> / <code>vegas_wp</code> (<code>enrich_nfl_pbp</code>, <code>calculate_win_probability</code>) and <code>air_wpa</code> / <code>yac_wpa</code>
+use a port of nflfastR's rule-aware overtime model (#644); <code>enrich_nfl_pbp</code> matches live nflverse to 1e-6 (2025
+overtime <code>wp</code> MAE was 0.1065). Published values change at the next NFL model pbp rebuild. (#1671)</li>
+<li class=""><strong>NFL:</strong> overtime fourth downs value each branch with nflfastR's overtime model, not the regulation boosters, and
+match nflverse's next-snap WP (2019-2025); regulation rows are unchanged. An overtime row needs its possession
+number (<code>ot_possession</code>, else <code>game_id</code> + <code>drive</code>): without one it is NaN and warns. (#1675)</li>
+<li class=""><strong>NFL:</strong> passing-box <code>xComp</code> / <code>xCompPct</code> / <code>CPOE</code> are null when a feed scores only completions, as ESPN's does.
+Before, only passers with no incompletion had a value (33 rows in 2025), and sack-only passers had 0.
+Published <code>espn_nfl_adv_passing</code> rows change when that release is next rebuilt. (#1677)</li>
+<li class=""><strong>NFL:</strong> that text no longer names the returner as the kicker or punter, and its punt gets a length (64 of 68
+match nflverse). (#1676)</li>
+<li class=""><strong>NFL:</strong> the 2005-2008 play texts' code for Jacksonville, "JAC", is read as JAX, so its penalties and fumble
+recoveries go to the right team. Over its 58 games, the team box's penalties and yards match ESPN's for 107 of 116
+teams; 30 did. Series numbers and results, first downs by penalty, turnovers and rushing yards move too. (#1677)</li>
+<li class=""><strong>NFL:</strong> the team box's <code>penalties</code> / <code>penalty_yards</code>, and situational penalties, count every foul a play enforced for
+its own team, not only its first. Of 1,467 team-games affected in 2005-2026, 82% now match ESPN's count and yards; 1%
+did. A foul a replay reversal wiped out is left out of them and gives no first down. (#1677)</li>
+<li class=""><strong>NFL:</strong> the usage loaders' coverage notes match the releases (2005-07 are published; blocks start in
+2005), and <code>load_nfl_usage_players</code> / <code>load_nfl_usage_position_groups</code> document <code>rush_epa</code>,
+<code>target_epa</code>, <code>epa_per_rush</code> and <code>epa_per_target</code>. (#1675)</li>
+<li class=""><strong>NFL:</strong> three games ESPN filed twice (300103016, 301024024, 400554385) count each play once. Their totals were up to
+double ESPN's. The dropped plays are listed in <code>sportsdataverse/nfl/data/refiled_plays.json</code>; a listed play that is
+missing from the game raises a <code>ValueError</code>. (#1677)</li>
+<li class=""><strong>NFL:</strong> use the touchdown scorer for the kick or two-point decision when a fumble
+recovery or kickoff label disagrees with the scoreboard. (#1699)</li>
+<li class=""><strong>NFL:</strong> win probability skips a try or kickoff a penalty wiped out, just as it skips a timeout.
+WPA on the next successful try falls from about 0.13 in magnitude to about 0.01. (#1684)</li>
+<li class=""><strong>NHL depth charts:</strong> The loader documentation now covers the published daily snapshots starting December 16, 2026.
+The offline test checks all 32 teams across three dates. (#1682)</li>
+<li class=""><strong>NHL:</strong> <code>nhl_records_skater_career_stats</code> reads <code>/skater-career-scoring-regular-season</code> (the old route 404s). Docs
+fix: the EDGE shot-location and save-percentage top-10 boards document the path values nhl.com/nhl-edge sends
+(<code>all</code>/<code>forwards</code>/<code>defense</code>, <code>sog</code>/<code>goals</code>/<code>shooting-pctg</code>, <code>all</code>/<code>high</code>/<code>mid</code>/<code>long</code>; <code>games</code>/<code>pctg</code>). (#1676)</li>
+<li class=""><strong>NHL:</strong> <code>nhl_skater_rapm</code> picks its ridge lambda by CV over whole games (stints when there is only one game) with
+fixed folds, not row-level random folds that split a game; ratings change (2024: lambda 100 -> 1000). (#1653)</li>
+<li class=""><strong>NHL:</strong> <code>weighted_ridge</code> solves a sparse design exactly (<code>spsolve</code>) instead of stopping cg at <code>rtol=1e-5</code>, so
+skater RAPM values move slightly; a singular sparse system now raises <code>LinAlgError</code>, as the dense path does. (#1654)</li>
+<li class=""><strong>P. LEAGUE+:</strong> <code>pleague_standings</code>, <code>pleague_stat_player</code>, <code>pleague_player</code> and <code>pleague_player_seasons</code> read the
+site's late-2026 bilingual layouts (they raised "layout drift"), with the same columns and dtypes as before. For the
+two players captured in both layouts, every completed season matches the old player page's values. (#1676)</li>
+<li class=""><strong>RealGM:</strong> <code>realgm_individual_games</code> and <code>realgm_draft_prospects</code> are verified against live pages captured 2026-12-15
+(100 and 97 rows) and now document their columns; <code>realgm_individual_games</code> covers the current season's best games,
+not the all-time list its docstring claimed. (#1676)</li>
+<li class=""><strong>Release tools:</strong> <code>gh_cli_release_tags()</code> lists every release; it returned only the newest 30. (#1677)</li>
+<li class=""><strong>Savant leaderboard seasons:</strong> <code>year</code> and <code>type</code> on <code>mlb_statcast_leaderboard_*</code> now reach every board; 15 boards
+answered the current season for any <code>year</code>, and <code>swing_take</code>, <code>home_runs</code> and <code>year_to_year</code> ignored <code>type</code>. (#1677)</li>
+<li class=""><strong>Validation:</strong> <code>numeric_parity</code> reports a column whose oracle correlation is undefined (constant or
+all-null) as a WARN finding; <code>nan &lt; floor</code> is False, so such a column passed unchecked. (#1675)</li>
+<li class=""><strong>Validation:</strong> <code>validate_game(source="ncaa")</code> checks six EP / WP rules on an <code>add_ep_wp</code> frame (EP and WP
+ranges, the touchdown end, home WP continuity); the other seven stay not applicable, each with its reason. (#1659)</li>
+<li class=""><strong>WNBA / NBA:</strong> <code>exp_total</code> uses the season's own average pace as of the ratings, not a fixed 95 (WNBA) or 99.5 (NBA).
+On later games WNBA totals were 20-25 points low and are now within 2 (2021-2026); NBA 2026 goes from 8.8 high to 2.4.
+<code>avg_pace</code> sets it by hand in <code>predict_total</code> and <code>expected_possessions</code>. (#1677)</li>
+<li class=""><strong>WNBA / NBA:</strong> player lines use that average, and <code>pace_proj</code> moves with it. Mean points in 2026, players projected
+for 10+ minutes who played: WNBA 7.7 to 10.3 (actual 10.7), NBA 13.3 to 12.6 (actual 12.6). (#1677)</li>
+</ul>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=security>Security<a href=#security class=hash-link aria-label="Direct link to Security" title="Direct link to Security" translate=no>​</a></h3>
+<ul>
+<li class=""><strong>Docs</strong> Update semver and css-what for the documentation build. (#1707)</li>
+</ul></article></div><div class="col col--2"><div class="tableOfContents_bqdL thin-scrollbar"><ul class="table-of-contents table-of-contents__left-border"><li><a href=#unreleased class="table-of-contents__link toc-highlight">Unreleased</a><ul><li><a href=#breaking-changes class="table-of-contents__link toc-highlight">Breaking changes</a><li><a href=#added class="table-of-contents__link toc-highlight">Added</a><li><a href=#changed class="table-of-contents__link toc-highlight">Changed</a><li><a href=#deprecated class="table-of-contents__link toc-highlight">Deprecated</a><li><a href=#fixed class="table-of-contents__link toc-highlight">Fixed</a><li><a href=#security class="table-of-contents__link toc-highlight">Security</a></ul></ul></div></div></div></main></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Docs</div><ul class="footer__items clean-list"><li class=footer__item><a class=footer__link-item href=/docs/intro>Getting started</a><li class=footer__item><a class=footer__link-item href=/>Leagues</a><li class=footer__item><a class=footer__link-item href=/docs/category/tutorials>Tutorials</a><li class=footer__item><a class=footer__link-item href=/CHANGELOG>Changelog</a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Community</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://github.com/sportsdataverse/sportsdataverse-py target=_blank rel="noopener noreferrer" class=footer__link-item>GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://bsky.app/profile/sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>Bluesky<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://twitter.com/sportsdataverse target=_blank rel="noopener noreferrer" class=footer__link-item>X<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>SportsDataverse</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sportsdataverse.org<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sdvplot.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sdvplot<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://r.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>R packages<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class=footer__link-item>Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="footer__bottom text--center"><div class=footer__copyright>Copyright © 2026 <strong>sportsdataverse-py</strong>, developed by <a href=https://twitter.com/saiemgilani>Saiem Gilani</a>, part of the <a href=https://sportsdataverse.org>SportsDataverse</a>.</div></div></div></footer></div></body>

@@ -1,0 +1,38 @@
+# Bundesliga — ESPN site API (v2)
+
+> Bundesliga — ESPN site API (v2) — endpoint reference in sdv-py, the SportsDataverse Python package.
+
+`sportsdataverse.soccer.bundesliga` — 23 endpoints.
+
+## Team
+
+| Function | Summary |
+|---|---|
+| [espn_bundesliga_teams_site](site/team.md#espn_bundesliga_teams_site) | Teams site. |
+| [espn_bundesliga_team](site/team.md#espn_bundesliga_team) | Team. |
+| [espn_bundesliga_team_roster](site/team.md#espn_bundesliga_team_roster) | Team roster. |
+| [espn_bundesliga_team_schedule](site/team.md#espn_bundesliga_team_schedule) | Team schedule. |
+| [espn_bundesliga_team_record](site/team.md#espn_bundesliga_team_record) | Deprecated, removed in 0.4.0; use `espn_bundesliga_team` instead. ESPN answers this team route with an empty object. |
+| [espn_bundesliga_team_depthcharts](site/team.md#espn_bundesliga_team_depthcharts) | Team depth charts. |
+| [espn_bundesliga_team_injuries](site/team.md#espn_bundesliga_team_injuries) | Deprecated, removed in 0.4.0; use `espn_bundesliga_injuries` instead. ESPN answers this team route with an empty object. |
+| [espn_bundesliga_team_transactions](site/team.md#espn_bundesliga_team_transactions) | Deprecated, removed in 0.4.0; use `espn_bundesliga_transactions` instead. ESPN answers this team route with an empty object. |
+| [espn_bundesliga_team_history](site/team.md#espn_bundesliga_team_history) | Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object. |
+| [espn_bundesliga_team_news](site/team.md#espn_bundesliga_team_news) | Deprecated, removed in 0.4.0; use `espn_bundesliga_news` instead. ESPN answers this team route with an empty object. |
+| [espn_bundesliga_team_leaders](site/team.md#espn_bundesliga_team_leaders) | Deprecated, removed in 0.4.0; use `espn_bundesliga_season_type_leaders` instead. ESPN answers this team route with an empty object. |
+
+## Other
+
+| Function | Summary |
+|---|---|
+| [espn_bundesliga_scoreboard](site/other.md#espn_bundesliga_scoreboard) | Scoreboard. |
+| [espn_bundesliga_summary](site/other.md#espn_bundesliga_summary) | Summary. |
+| [espn_bundesliga_calendar](site/other.md#espn_bundesliga_calendar) | Deprecated, removed in 0.4.0; use `espn_bundesliga_league_calendar` instead. ESPN answers this league route with HTTP 404. |
+| [espn_bundesliga_news](site/other.md#espn_bundesliga_news) | News. |
+| [espn_bundesliga_injuries](site/other.md#espn_bundesliga_injuries) | Injuries. |
+| [espn_bundesliga_transactions](site/other.md#espn_bundesliga_transactions) | Transactions. |
+| [espn_bundesliga_conferences](site/other.md#espn_bundesliga_conferences) | Conferences. |
+| [espn_bundesliga_statistics_league](site/other.md#espn_bundesliga_statistics_league) | Statistics league. |
+| [espn_bundesliga_draft](site/other.md#espn_bundesliga_draft) | Draft. |
+| [espn_bundesliga_player_info](site/other.md#espn_bundesliga_player_info) | Deprecated, removed in 0.4.0; use `espn_bundesliga_player_core` instead. ESPN answers this athlete route with HTTP 404. |
+| [espn_bundesliga_player_news](site/other.md#espn_bundesliga_player_news) | Deprecated, removed in 0.4.0; use `espn_bundesliga_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
+| [espn_bundesliga_standings](site/other.md#espn_bundesliga_standings) | Standings. |

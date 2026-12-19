@@ -1,0 +1,345 @@
+# MLB — additional Python functions — Analytics: pitcher_appearance–x_era
+
+> MLB — additional Python functions — Analytics: pitcher_appearance–x_era — function reference in sdv-py, the SportsDataverse Python package.
+
+### pitcher_appearance_trends {#pitcher_appearance_trends}
+
+`pitcher_appearance_trends(pitches: 'pl.DataFrame', *, window: 'int' = 5, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Leakage-safe per-appearance trailing velocity/workload trends.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pitches` | `DataFrame` |  | Raw (or feature-substrate) pitch frame carrying `pitcher`, `game_pk`, `game_date`, `pitch_type`, `release_speed`. |
+| `window` | `int` | `5` | Number of trailing PRIOR appearances used for the rolling statistics (never includes the current appearance). |
+| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
+
+**Returns**
+
+Per `(pitcher, game_pk, game_date)`: `fb_velo` (this game's mean fastball `release_speed`), `velo_trend` (OLS slope of `fb_velo` over the trailing `window` prior appearances), `velo_drop` (trailing-baseline mean minus this game's `fb_velo`), `pitches_game`, `trailing_workload` (mean `pitches_game` over the trailing window), `days_rest`. The first appearance for a pitcher has null trailing stats (no prior data). Empty input returns a zero-row frame with this schema.
+
+| col_name | type | description |
+|---|---|---|
+| `pitcher` | Int64 | MLB Advanced Media (MLBAM) id for the pitcher. |
+| `game_pk` | Int64 | Game identifier. |
+| `game_date` | Date | Calendar date of the game (YYYY-MM-DD). |
+| `fb_velo` | Float64 | Mean fastball release speed for this appearance. |
+| `velo_trend` | Float64 | OLS slope of fb_velo over the trailing prior appearances (leakage-safe). |
+| `velo_drop` | Float64 | Trailing-baseline mean fb_velo minus this appearance's fb_velo. |
+| `pitches_game` | Int64 | Pitches thrown in this appearance. |
+| `trailing_workload` | Float64 | Mean pitches_game over the trailing prior appearances (leakage-safe). |
+| `days_rest` | Float64 | Days since the pitcher's previous appearance. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_pitch_injury import pitcher_appearance_trends
+out = pitcher_appearance_trends(raw_pitches, window=5)
+print(out.select("game_date", "velo_drop", "days_rest").tail())
+```
+
+### predict_sb_success {#predict_sb_success}
+
+`predict_sb_success(upcoming: "'pl.DataFrame'", history: "'pl.DataFrame'", cutoff_date: 'Any', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`.
+
+The leakage boundary: `sportsdataverse.mlb.mlb_run_values.as_of_split`
+drops every `history` row with `game_date >= cutoff_date` before the
+success-rate grid is built, so `upcoming` attempts are scored only
+against what was knowable at that date.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `upcoming` | `DataFrame` |  | Attempts to score, each carrying `runner_id`, `base`, `sprint_speed`, and the `pop_col` pop-time column. |
+| `history` | `DataFrame` |  | Prior attempts with `game_date`, `outcome`, `sprint_speed`, and `pop_col` -- used to fit the surface via `as_of_split`. |
+| `cutoff_date` | `Any` |  | Exclusive upper bound on `history["game_date"]`. |
+| `speed_bin` | `float` | `0.5` | Sprint-speed bin width. Defaults to `0.5`. |
+| `pop_bin` | `float` | `0.05` | Pop-time bin width. Defaults to `0.05`. |
+| `pop_col` | `str` | `'pop_2b_sba'` | Pop-time column name. Defaults to `"pop_2b_sba"`. |
+| `alpha` | `float` | `2.0` | Laplace smoothing strength. Defaults to `2.0`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+one row per scored attempt. | Column | Type | Description | |---|---|---| | runner_id | Utf8 | Runner MLBAM id | | base | Utf8 | Attempted base | | p_success | Float64 | Modeled success probability, as-of `cutoff_date` |
+
+| col_name | type | description |
+|---|---|---|
+| `runner_id` | String | MLBAM player id of the baserunner on the scored stolen-base attempt, cast to a string. |
+| `base` | String | Base the runner is attempting to steal, carried through from the upcoming-attempts input and used as one of the keys matched against the historical success-rate surface. |
+| `p_success` | Float64 | Modeled probability (0-1) that the steal succeeds. It is the Laplace-smoothed success rate, (successes + alpha) / (attempts + 2*alpha), of prior attempts before the cutoff date that share the same base, sprint-speed bin and catcher pop-time bin. It defaults to 0.5 when no prior attempts fall in that cell. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_stolen_base import predict_sb_success
+preds = predict_sb_success(upcoming, history, cutoff_date=dt.date(2024, 6, 15))
+```
+
+### sb_attempts_from_pitches {#sb_attempts_from_pitches}
+
+`sb_attempts_from_pitches(pitches: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+
+Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows.
+
+Detects attempts via a `des` regex (see module docstring for why --
+the `events` column does not carry these in the flat per-pitch search)
+and reads the attempting runner off the pre-play occupancy column
+implied by the attempted base (2B attempt -> `on_1b`, 3B -> `on_2b`,
+home -> `on_3b`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pitches` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` frame with `des`, `fielder_2`, `on_1b`/`on_2b`/`on_3b`, and (if present) `game_date`. |
+
+**Returns**
+
+one row per attempt. | Column | Type | Description | |---|---|---| | game_date | Date | Game date (if present in the input) | | runner_id | Utf8 | Attempting runner's MLBAM id | | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | base | Utf8 | `2B` \| `3B` \| `HOME` | | outcome | Utf8 | `success` \| `caught` |
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `runner_id` | String | MLBAM player id of the attempting runner as a string, read from the pre-play occupancy of the base the runner started from (first base for a 2B attempt, second for 3B, third for home). |
+| `catcher_id` | String | MLBAM player id of the catcher on the play as a string, taken from Savant's fielder_2 column. |
+| `base` | String | Base the runner tried to steal, parsed from the play description: "2B", "3B" or "HOME". |
+| `outcome` | String | Result of the attempt: "caught" when the play description matches caught stealing, otherwise "success" for a stolen base. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_pitches
+sb_attempts = sb_attempts_from_pitches(pitches)
+```
+
+### sb_attempts_from_statsapi {#sb_attempts_from_statsapi}
+
+`sb_attempts_from_statsapi(feeds: 'Iterable[tuple[int, Mapping[str, Any]]]', pitches: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Extract every stolen-base / caught-stealing attempt from StatsAPI game feeds.
+
+StatsAPI records each attempt as a runner event but does not name the catcher, so
+the catcher, the pitcher, the date and the bases come from the Savant pitch the attempt
+happened on. An attempt that went on no pitch (a pickoff throw) has a null
+`pitch_number`; that one, or one whose pitch is not in `pitches`, takes the catcher
+of the plate appearance's last pitch and is not marked `catcher_throw`.
+
+`catcher_throw` marks the attempts a catcher is judged on, as Savant's throwing
+leaderboard counts them: the lead runner's steal of second or third on a pitch, with
+nobody on third, that either succeeded or was caught with the catcher credited. The
+trailing runner of a double steal is not marked, nor is a steal behind a runner on
+third, where the catcher often holds the ball. Over 2016-2022 the marked attempts match
+that board's `sb_attempts` per catcher at r 0.995 to 0.999.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `feeds` | `Iterable[tuple[int, Mapping[str, Any]]]` |  | `(game_pk, feed)` pairs, such as `{game_pk: feed}.items()`. A feed is a StatsAPI live feed (`liveData.plays.allPlays`) or play-by-play payload (`allPlays`). Games with no row in `pitches` are skipped. |
+| `pitches` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` frame with `game_pk`, `at_bat_number`, `pitch_number`, `fielder_2`, `pitcher`, `on_3b` and `game_date`. Filter it to the game types wanted: the attempts follow it. |
+
+**Returns**
+
+one row per attempt, in feed order. | Column | Type | Description | |---|---|---| | game_date | Date | Game date | | runner_id | Utf8 | Attempting runner's MLBAM id | | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`); null if no pitch names one | | base | Utf8 | `2B` \| `3B` \| `HOME` | | outcome | Utf8 | `success` \| `caught` | | game_pk | Int64 | MLB game id | | at_bat_number | Int64 | Plate appearance number in the game, from 1 | | pitch_number | Int64 | Pitch of the plate appearance the attempt happened on; null when it went on none | | pitcher_id | Utf8 | Pitcher MLBAM id | | catcher_throw | Boolean | Whether the attempt counts toward the catcher's throwing value |
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | Date | Game date, from the Savant pitches. |
+| `runner_id` | String | MLBAM id of the runner who tried to steal. |
+| `catcher_id` | String | MLBAM id of the catcher on the pitch (Savant `fielder_2`). When the attempt has no matching pitch, the catcher on the plate appearance's last pitch; null if there is none. |
+| `base` | String | Base attempted: `2B`, `3B` or `HOME`. |
+| `outcome` | String | `success` or `caught`. |
+| `game_pk` | Int64 | MLB game identifier, as given with the feed; the join key to Savant's pitches and the other MLB releases. |
+| `at_bat_number` | Int64 | Plate appearance number within the game, starting at 1. |
+| `pitch_number` | Int64 | Pitch of the plate appearance the attempt happened on. |
+| `pitcher_id` | String | MLBAM id of the pitcher. |
+| `catcher_throw` | Boolean | True when the attempt counts toward the catcher's throwing value: the lead runner's steal of second or third, on a known pitch with nobody on third and a known catcher, successful or caught with the catcher credited. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_throwing
+from sportsdataverse.mlb import mlb_pbp_live, mlb_statcast_search
+from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_statsapi
+feeds = {746856: mlb_pbp_live(746856)}
+pitches = mlb_statcast_search(start_dt="2024-07-06", end_dt="2024-07-06")
+attempts = sb_attempts_from_statsapi(feeds.items(), pitches)
+throwing = mlb_catcher_throwing(attempts.filter("catcher_throw"))
+```
+
+### sb_success_surface {#sb_success_surface}
+
+`sb_success_surface(sb_attempts: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", poptime: "'pl.DataFrame'", *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0) -> "'pl.DataFrame'"`
+
+Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`.
+
+Rate per bin is Laplace-smoothed: `(successes + alpha) / (n + 2 * alpha)`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `sb_attempts` | `DataFrame` |  | One row per attempt (`runner_id`, `catcher_id`, `base`, `outcome`). |
+| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame with `runner_id` (Utf8) and `sprint_speed`. |
+| `poptime` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_poptime` frame with `catcher_id` (Utf8) and the pop-time column named by `pop_col`. |
+| `speed_bin` | `float` | `0.5` | Bin width (ft/sec) for sprint speed. Defaults to `0.5`. |
+| `pop_bin` | `float` | `0.05` | Bin width (seconds) for pop time. Defaults to `0.05`. |
+| `pop_col` | `str` | `'pop_2b_sba'` | Name of the pop-time column in `poptime`. Defaults to `"pop_2b_sba"`. |
+| `alpha` | `float` | `2.0` | Laplace smoothing strength. Defaults to `2.0`. |
+
+**Returns**
+
+one row per observed `(speed_b, pop_b, base)`. | Column | Type | Description | |---|---|---| | speed_b | Int64 | Sprint-speed bin index | | pop_b | Int64 | Pop-time bin index | | base | Utf8 | Attempted base | | p_success | Float64 | Laplace-smoothed empirical success probability | | n | Int64 | Attempts observed in this bin |
+
+| col_name | type | description |
+|---|---|---|
+| `speed_b` | Int64 | Sprint-speed bin index: the runner's Statcast sprint speed (ft/sec) divided by the bin width (default 0.5) and floored. Null when the runner has no sprint-speed match. |
+| `pop_b` | Int64 | Pop-time bin index: the catcher's pop time in seconds (by default the pop_2b_sba column) divided by the bin width (default 0.05) and floored. Null when the catcher has no pop-time match. |
+| `base` | String | Base the runner attempted to steal, carried through from the attempts input. |
+| `p_success` | Float64 | Laplace-smoothed empirical stolen-base success probability for the bin, computed as (successes + alpha) / (n + 2 * alpha), with alpha defaulting to 2. |
+| `n` | Int64 | Number of stolen-base attempts observed in this sprint-speed, pop-time and base bin. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_stolen_base import sb_success_surface
+surface = sb_success_surface(sb_attempts, sprint_speed, poptime)
+```
+
+### siera_like {#siera_like}
+
+`siera_like(pitches: 'pl.DataFrame', season: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**).
+
+Evaluates the published SIERA functional form with
+`mlb_pitching_constants.siera_coef`, which are **SEEDED literature
+placeholders** (not yet OLS-fitted — the Task-4.2 next-season-ERA fit has
+not landed). Treat the output as directionally indicative, not a calibrated
+ERA; use `x_era` (oracle-gated vs Savant's xERA) for a fitted number.
+The frame is first cut to one season type by Savant's `game_type`, as in
+`x_era`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pitches` | `DataFrame` |  | Raw pitch frame carrying `pitcher`, `events`, `game_type` and (optionally) `bb_type`. |
+| `season` | `int` |  | Season year (unused in the formula itself, carried through for join convenience with `x_era`). |
+| `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
+| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
+
+**Returns**
+
+`pitcher`, `season`, `k_pct`, `bb_pct`, `gb_pct`, `siera_like` over the chosen season type's plate appearances only. Empty input, or input with no rows of that season type, returns a zero-row frame with this schema.
+
+| col_name | type | description |
+|---|---|---|
+| `pitcher` | Int64 | MLB Advanced Media (MLBAM) id for the pitcher. |
+| `season` | Int64 | Season year (carried through for join convenience with x_era). |
+| `k_pct` | Float64 | Strikeout rate (strikeouts / batters faced). |
+| `bb_pct` | Float64 | Walk rate (walks + HBP / batters faced). |
+| `gb_pct` | Float64 | Ground-ball rate among batted balls. |
+| `siera_like` | Float64 | SIERA-like ERA estimate from the fitted K%/BB%/GB% OLS coefficients. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season_type` is unknown, or `pitches` has rows but no `game_type` column. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_pitch_era import siera_like
+out = siera_like(raw_pitches, 2024)
+print(out.sort("siera_like").head())
+```
+
+### tto_penalty_table {#tto_penalty_table}
+
+`tto_penalty_table(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Observed mean run value by times-through-order, with the penalty vs TTO=1.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `feats` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.add_sequence_features` (needs `times_through_order` and `run_value`). |
+| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
+
+**Returns**
+
+`times_through_order`, `mean_run_value`, `penalty_vs_first` (`mean_run_value` minus the TTO=1 mean run value), `n`. Empty input returns a zero-row frame with this schema.
+
+| col_name | type | description |
+|---|---|---|
+| `times_through_order` | Int64 | Times through the batting order (1-3). |
+| `mean_run_value` | Float64 | Mean observed run value for pitches at this TTO level. |
+| `penalty_vs_first` | Float64 | mean_run_value minus the TTO=1 mean run value. |
+| `n` | Int64 | Number of pitches observed at this TTO level. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_pitch_features import pitch_features, add_sequence_features
+from sportsdataverse.mlb.mlb_pitch_fatigue import tto_penalty_table
+feats = add_sequence_features(pitch_features(raw_pitches))
+out = tto_penalty_table(feats)
+print(out.sort("times_through_order"))
+```
+
+### x_era {#x_era}
+
+`x_era(pitches: 'pl.DataFrame', season: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Parametric xERA from Statcast expected wOBA allowed.
+
+The frame is first cut to one season type by Savant's `game_type`
+(`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`), so
+spring training, exhibition and All-Star batted balls never count. Nothing
+is fit: a `season_type="postseason"` table converts postseason expected
+wOBA allowed to the ERA scale with the same regular-season league
+baselines (league ERA, league wOBA, wOBA scale, PA per 9) as the regular
+table, so the two are on one scale.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pitches` | `DataFrame` |  | Raw (or feature-substrate) pitch frame carrying `pitcher`, `estimated_woba_using_speedangle` and `game_type`. |
+| `season` | `int` |  | Season year (selects the league baseline via `sportsdataverse.mlb.mlb_pitching_constants.get_baselines`). |
+| `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
+| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
+
+**Returns**
+
+`pitcher`, `season`, `x_woba`, `x_era` over the chosen season type's batted balls only. Empty input, or input with no rows of that season type, returns a zero-row frame with this schema.
+
+| col_name | type | description |
+|---|---|---|
+| `pitcher` | Int64 | Whether the position is a pitcher. |
+| `season` | Int64 | Season year. |
+| `x_woba` | Float64 | Expected wOBA allowed, the mean of Statcast estimated_woba_using_speedangle over the pitcher's pitches that carry one (batted balls). |
+| `x_era` | Float64 | Parametric xERA, league ERA + (x_woba - league wOBA) / wOBA scale * PA per 9, from the season's league baselines. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season_type` is unknown, or `pitches` has rows but no `game_type` column. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_pitch_era import x_era
+out = x_era(raw_pitches, 2024)
+print(out.sort("x_era").head())
+```

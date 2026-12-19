@@ -1,0 +1,39 @@
+# Men's college basketball — ESPN site API (v2)
+
+> Men's college basketball — ESPN site API (v2) — endpoint reference in sdv-py, the SportsDataverse Python package.
+
+`sportsdataverse.mbb` — 24 endpoints.
+
+## Team
+
+| Function | Summary |
+|---|---|
+| [espn_mbb_teams_site](site/team.md#espn_mbb_teams_site) | Teams site. |
+| [espn_mbb_team](site/team.md#espn_mbb_team) | Team. |
+| [espn_mbb_team_roster](site/team.md#espn_mbb_team_roster) | Team roster. |
+| [espn_mbb_team_schedule](site/team.md#espn_mbb_team_schedule) | Team schedule. |
+| [espn_mbb_team_record](site/team.md#espn_mbb_team_record) | Deprecated, removed in 0.4.0; use `espn_mbb_team` instead. ESPN answers this team route with an empty object. |
+| [espn_mbb_team_depthcharts](site/team.md#espn_mbb_team_depthcharts) | Team depth charts. |
+| [espn_mbb_team_injuries](site/team.md#espn_mbb_team_injuries) | Deprecated, removed in 0.4.0; use `espn_mbb_injuries` instead. ESPN answers this team route with an empty object. |
+| [espn_mbb_team_transactions](site/team.md#espn_mbb_team_transactions) | Deprecated, removed in 0.4.0; use `espn_mbb_transactions` instead. ESPN answers this team route with an empty object. |
+| [espn_mbb_team_history](site/team.md#espn_mbb_team_history) | Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object. |
+| [espn_mbb_team_news](site/team.md#espn_mbb_team_news) | Deprecated, removed in 0.4.0; use `espn_mbb_news` instead. ESPN answers this team route with an empty object. |
+| [espn_mbb_team_leaders](site/team.md#espn_mbb_team_leaders) | Deprecated, removed in 0.4.0; use `espn_mbb_season_type_leaders` instead. ESPN answers this team route with an empty object. |
+
+## Other
+
+| Function | Summary |
+|---|---|
+| [espn_mbb_scoreboard](site/other.md#espn_mbb_scoreboard) | Scoreboard. |
+| [espn_mbb_summary](site/other.md#espn_mbb_summary) | Summary. |
+| [espn_mbb_calendar_site](site/other.md#espn_mbb_calendar_site) | Deprecated, removed in 0.4.0; use `espn_mbb_league_calendar` instead. ESPN answers this league route with HTTP 404. |
+| [espn_mbb_news](site/other.md#espn_mbb_news) | News. |
+| [espn_mbb_injuries](site/other.md#espn_mbb_injuries) | Injuries. |
+| [espn_mbb_transactions](site/other.md#espn_mbb_transactions) | Transactions. |
+| [espn_mbb_conferences](site/other.md#espn_mbb_conferences) | Conferences. |
+| [espn_mbb_statistics_league](site/other.md#espn_mbb_statistics_league) | Statistics league. |
+| [espn_mbb_draft](site/other.md#espn_mbb_draft) | Draft. |
+| [espn_mbb_player_info](site/other.md#espn_mbb_player_info) | Deprecated, removed in 0.4.0; use `espn_mbb_player_core` instead. ESPN answers this athlete route with HTTP 404. |
+| [espn_mbb_player_news](site/other.md#espn_mbb_player_news) | Deprecated, removed in 0.4.0; use `espn_mbb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
+| [espn_mbb_standings](site/other.md#espn_mbb_standings) | Standings. |
+| [espn_mbb_rankings](site/other.md#espn_mbb_rankings) | Rankings. |
