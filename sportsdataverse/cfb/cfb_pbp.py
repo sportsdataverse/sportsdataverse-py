@@ -3654,12 +3654,16 @@ def _restore_late_quarter_rows(df: pl.DataFrame) -> pl.DataFrame:
     clock = df["start.adj_TimeSecsRem"].to_list()
     start = df["drive.start.period.number"].to_list()
     end = df["drive.end.period.number"].to_list()
+    # Look ahead as well as back. Moving only the first row of a tied
+    # touchdown/try pair strands its partner among the later quarter's rows.
+    tied = df.select("drive.id", "period.number", "start.adj_TimeSecsRem").is_duplicated().to_list()
     order: list[int] = []
     latest = 0
     for i, q in enumerate(period):
         if (
             q is not None
             and 1 <= q < latest <= 4
+            and not tied[i]
             and start[i] == q == end[i]
             and drive[i] is not None
             and clock[i] is not None
@@ -3672,14 +3676,8 @@ def _restore_late_quarter_rows(df: pl.DataFrame) -> pl.DataFrame:
                 before = [j for j in quarter if clock[j] > clock[i] or (clock[j] == clock[i] and drive[j] < drive[i])]
                 after = quarter[len(before) :]
                 if (
-                    all(
-                        clock[j] >= clock[i] and drive[j] <= drive[i] and (clock[j], drive[j]) != (clock[i], drive[i])
-                        for j in before
-                    )
-                    and all(
-                        clock[j] <= clock[i] and drive[j] >= drive[i] and (clock[j], drive[j]) != (clock[i], drive[i])
-                        for j in after
-                    )
+                    all(clock[j] >= clock[i] and drive[j] <= drive[i] for j in before)
+                    and all(clock[j] <= clock[i] and drive[j] >= drive[i] for j in after)
                     and (before or drive[quarter[0]] == drive[i])
                     and (after or drive[quarter[-1]] == drive[i])
                 ):
