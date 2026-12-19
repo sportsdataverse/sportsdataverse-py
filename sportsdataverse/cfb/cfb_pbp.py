@@ -3,7 +3,7 @@ from __future__ import annotations
 from sportsdataverse._xgb import xgb_threads as _xgb_threads
 
 import copy
-import html
+import html as html  # Re-exported through cfb.__init__.
 import json
 import logging
 import math
@@ -13,6 +13,7 @@ import time
 import unicodedata
 import warnings
 from collections.abc import Callable
+from collections.abc import Mapping as _Mapping
 from functools import reduce
 from importlib.resources import files as _resource_files
 
@@ -223,19 +224,6 @@ _FORMATION_PREFIX = r"(?i)^.*(?:huddle|shotgun)[\s\-,\]]+"
 #: to the regex. Three digits: 2025's vendor feed uses #99 and higher.
 _JERSEY_PREFIX = r"^\s*#\d{1,3}\s+"
 
-#: 2025's vendor template opens each play with the game clock -- "(15:00) #36
-#: T.Morrison kickoff 65 yards to the SAC00" -- and a capture that starts at the
-#: beginning of the text takes it along. Stripped BEFORE the jersey, since the
-#: clock precedes it. Published 2025 carries 3,682 kickoff_player_name values of
-#: the form "(15:00) #36 T.Morrison", plus rusher, passer and interception names.
-_CLOCK_PREFIX = r"^\s*\(\d{1,2}:\d{2}\)\s*"
-
-#: ESPN's feed carries a few escaped entities with the "&" already stripped -- "Deapos;Angelo
-#: Bryant", "Patrick Oapos;Bryan", "Timeout TEXAS Aamp;M" (10 rows over 1,328 games 2004-26,
-#: 9 of them in 2006); no intact entity survives. Python ``re``: polars has no lookbehind.
-_MANGLED_ENTITY = r"(amp|apos|quot|#39);"
-_MANGLED_ENTITY_RE = re.compile("(?<!&)" + _MANGLED_ENTITY)
-
 #: Snap types ESPN 2010-13 sometimes files with the try's no-down sentinel (-1, -1) (NM-0293).
 _SENTINEL_SNAP_TYPES = [
     "Pass Completion",
@@ -403,9 +391,12 @@ def _drive_dtypes(plays: pl.DataFrame) -> list[pl.Expr]:
     ]
 
 
-def _repair_entities(text: str) -> str:
-    """Restore a stripped ``&`` and unescape: ``"Patrick Oapos;Bryan"`` -> ``"Patrick O'Bryan"``."""
-    return html.unescape(_MANGLED_ENTITY_RE.sub(r"&\1;", text))
+def _prepare_plays(drives: _Mapping[str, dict[str, object] | list[dict[str, object]]]) -> pl.DataFrame:
+    """Flatten in feed order, normalize dtypes and text, and discard repeated snapshots."""
+    plays = _flatten_drives(drives, current_last=True)
+    plays = plays.with_columns(_int_play_dtypes(plays))
+    plays = plays.with_columns(_drive_dtypes(plays))
+    return _clean_feed(plays)
 
 
 #: A stated yardage: "no gain", "12 yds", "a loss of 9 yards", "-2 yards", "a 25 yard touchdown".
@@ -2405,29 +2396,6 @@ _AMP0_RE = r"& 0 at"
 _SPOT_RE = r"at (.+)$"
 
 
-def _repair_period_zero(plays: pl.DataFrame) -> pl.DataFrame:
-    """Drop ESPN's phantom period-0 rows and give a real play filed in period 0 its quarter.
-
-    The 2005-13 feeds carry rows with ``period.number`` 0 between real plays: 108 over 62 games
-    have no text (or the bare text "0") and a 0:00 clock, many typed Rush or Pass (NM-0293). They
-    are no play, so they go. A few 2005 plays with real text ("Seth Gulsby rush for 3 yards to the
-    Army 31.", 252740349) are filed in period 0 too: those keep their row and take the quarter of
-    the play before them (after them at the start of a game). Runs before ``half`` and the clock
-    columns are derived from the period.
-    """
-    if "period.number" not in plays.columns:
-        return plays
-    period = pl.col("period.number").cast(pl.Int32, strict=False)
-    blank = pl.col("text").cast(pl.String).fill_null("").str.strip_chars().is_in(["", "0"])
-    known = pl.when(period >= 1).then(period)
-    return plays.filter(~((period < 1) & blank).fill_null(False)).with_columns(
-        pl.when(period < 1)
-        .then(known.forward_fill().backward_fill())
-        .otherwise(pl.col("period.number"))
-        .alias("period.number")
-    )
-
-
 #: A touchdown's gain is its distance to the end zone: "Lincoln Pare 1 Yd Run (Tyler Robles Kick)",
 #: "... pass complete to Diondre Overton for 8 yds for a TD", "... for a 11 yard touchdown".
 # ESPN period markers and 2011-13 possession notes it sometimes types as a run or a pass
@@ -3381,81 +3349,6 @@ def _place_tries_filed_after_the_kickoff(plays_df: pl.DataFrame) -> pl.DataFrame
     )
 
 
-# Everything that tells two plays apart except the record's identity (id, sequenceNumber, modified,
-# wallclock) and the running score, which a later snapshot of the same play may have corrected.
-_SNAPSHOT_KEY = [
-    "drive.id",
-    "period.number",
-    "clock.displayValue",
-    "text",
-    "type.id",
-    "start.team.id",
-    "start.down",
-    "start.distance",
-    "start.yardLine",
-    "end.yardLine",
-    "scoringPlay",
-]
-
-
-def _drop_feed_snapshot_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
-    """Drop the copies a live feed's snapshots left inside a drive, keeping each play's last copy.
-
-    Some ESPN feeds append a fresh copy of a drive's plays every time the drive updated, each
-    copy under new ids: the whole drive again (292620166, 2009: 1,417 rows for 209 plays), a
-    growing prefix of it (312602572, 2011: 0; 0,1; 0,1,2; ...) or one play echoed again and
-    again (400756912, 2015: one completion 74 times). Only adjacent copies meet the
-    adjacent-copy rule, and a completed game over 500 rows is skipped as corrupt before any copy
-    rule runs, so these games published with no enrichment at all. The same snapshots sit in
-    games under 500 rows and survived into their plays: 302820058 (2010) kept 400 rows for 166.
-
-    A row is a copy when a LATER row in its drive matches it on every key in ``_SNAPSHOT_KEY``
-    (drive, period, clock, text, type, start team, down, distance and spot, end spot, scoring
-    flag). The last copy stays, at its own position: each snapshot runs in play order and the
-    last is the most complete, and its score is the one ESPN corrected last (2009's copies
-    disagree on ``awayScore`` in 115 plays). Only a replayed drive is touched, one where at
-    least two plays other than timeouts have a later copy: a drive with a single stray copy is
-    left to the adjacent-copy rule and ``_drop_espn_play_copies``, which place it by its
-    neighbors (a copy the id sort strands outside its drive goes, the one inside stays). A
-    repeated timeout goes only inside a replayed drive too: a team may call two timeouts back
-    to back (icing a kicker twice; 401013351, Wisconsin at 0:03), and that pair is identical
-    on every key. Rows with no text, end-of-period rows and rows at a period-edge clock (0:00 or
-    15:00) that half their period shares are left alone: a clockless feed parks nearly every row
-    there (401327913 files every kickoff in drive 1 at 0:00, each a real kickoff after a real
-    score). A shared mid-period clock is no such sign: a snapshot stamps its copies at the
-    drive's clock.
-
-    The ceiling: inside a replayed drive, a timeout pair and a down replayed word for word after
-    offsetting penalties each collapse to one row.
-
-    Over the 23,024 cfb-raw games this drops 11,893 rows in 709 games (2,926 of them in 2009;
-    385 are timeouts in replayed drives). All four corrupt games come back into range
-    (165-215 rows).
-    """
-    # every key or nothing: a frame missing one (a sparse adapter's) would merge plays on a coarser key,
-    # and this runs before the missing columns are materialized. No cfb-raw feed lacks any of them.
-    if not {*_SNAPSHOT_KEY, "text", "type.text"} <= set(plays_df.columns):
-        return plays_df
-    key = _SNAPSHOT_KEY
-    text = pl.col("text").cast(pl.Utf8).str.strip_chars().fill_null("")
-    type_text = pl.col("type.text").cast(pl.Utf8).fill_null("")
-    end_row = type_text.str.contains(r"(?i)^end\b") | text.str.contains(r"(?i)^end of")
-    timeout = type_text.str.contains(r"(?i)^timeout")
-    # rows are in feed order, so a row with a later twin is any but the last of its key
-    later_twin = pl.int_range(pl.len()).over(key) < pl.len().over(key) - 1
-    # as in _drop_espn_play_copies: a clock half its period's rows share tells no plays apart. Only a
-    # period edge counts here, where a clockless feed parks its rows: a snapshot stamps its copies at
-    # the drive's own clock (292480166's Q4 12:02 holds 91 of 109 rows) and must not shield them.
-    edge = pl.col("clock.displayValue").cast(pl.Utf8).is_in(["0:00", "15:00"]).fill_null(False)
-    blank_clock = edge & (pl.len().over("period.number", "clock.displayValue") * 2 >= pl.len().over("period.number"))
-    df = plays_df.with_columns(
-        _copy=((text != "") & pl.col("drive.id").is_not_null() & ~end_row & ~blank_clock & later_twin).fill_null(False)
-    )
-    # a snapshot refiles a run of plays; a drive with one stray copy is the other rules' to place
-    replayed = (pl.col("_copy") & ~timeout).sum().over("drive.id") >= 2
-    return df.filter(~(pl.col("_copy") & replayed)).drop("_copy")
-
-
 def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Drop the play copies ESPN files that the adjacent-copy dedupe cannot see.
 
@@ -3825,6 +3718,13 @@ from sportsdataverse.football.attribution import (  # noqa: E402
     refine_play_types_post_attribution as _refine_play_types_post_attribution,
 )
 from sportsdataverse.football.espn_drives import flatten_drives as _flatten_drives  # noqa: E402
+from sportsdataverse.cfb._play_prep import (  # noqa: E402
+    _CLOCK_PREFIX,
+    _drop_feed_snapshot_copies as _drop_feed_snapshot_copies,
+    _repair_period_zero as _repair_period_zero,
+    clean_feed as _clean_feed,
+    missing_play_columns as _missing_play_columns,
+)
 from sportsdataverse.football.box import build_situation_box as _build_situation_box  # noqa: E402
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
@@ -4963,11 +4863,7 @@ class CFBPlayProcess(object):
         return pbp_txt
 
     def __helper_cfb_pbp_features(self, pbp_txt, init):
-        pbp_txt["plays"] = _flatten_drives(pbp_txt["drives"], current_last=True)
-        # pandas stores an int column with any missing cell as float64 (a Fox-adapted or sparse game);
-        # polars 2.0's is_in([1, 2, 3, 4]) raises on Float64 instead of coercing (_int_play_dtypes).
-        pbp_txt["plays"] = pbp_txt["plays"].with_columns(_int_play_dtypes(pbp_txt["plays"]))
-        pbp_txt["plays"] = pbp_txt["plays"].with_columns(_drive_dtypes(pbp_txt["plays"]))
+        pbp_txt["plays"] = _prepare_plays(pbp_txt["drives"])
         pbp_txt["timeouts"] = {
             init["homeTeamId"]: {"1": [], "2": []},
             init["awayTeamId"]: {"1": [], "2": []},
@@ -4976,16 +4872,6 @@ class CFBPlayProcess(object):
         logger.debug(f"{self.gameId}: plays_df length - {len(pbp_txt['plays'])}")
         if len(pbp_txt["plays"]) == 0:
             return pbp_txt
-        # Repair the feed's pre-stripped entities once, at the boundary -- never in the 2025+
-        # vendor rows (clock-opened), where ";" separates tacklers and "#30 A.Agapos;" is a surname.
-        text = pl.col("text").cast(pl.Utf8)
-        pbp_txt["plays"] = pbp_txt["plays"].with_columns(
-            text=pl.when(text.str.contains(_MANGLED_ENTITY) & (text.str.contains(_CLOCK_PREFIX) == False))
-            .then(text.map_elements(_repair_entities, return_dtype=pl.Utf8))
-            .otherwise(text)
-        )
-        # before the size guards, which would otherwise read a feed's repeated snapshots as corruption
-        pbp_txt["plays"] = _drop_feed_snapshot_copies(pbp_txt["plays"])
         n_plays = len(pbp_txt["plays"])
         if (n_plays < 50 or n_plays > 500) and (
             pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
@@ -4997,55 +4883,9 @@ class CFBPlayProcess(object):
                 pbp_txt["plays"].with_columns(**_odds_columns(init)).with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
             )
             return pbp_txt
-        # Sparse old games can omit nested per-play objects entirely: pd.json_normalize
-        # only emits a `start.*`/`end.*`/`period.*`/`clock.*`/`type.*` column when at least
-        # one play carries that object, so a column the chain below dereferences via
-        # pl.col(...) unconditionally may not exist and would raise ColumnNotFoundError at
-        # plan time (before any fill_null / when-otherwise could substitute). Materialize any
-        # missing column as a Null literal so the existing casts/fills downstream handle it
-        # exactly as a present-but-null value. String-typed source columns are created as a
-        # String-null because the chain runs `.str.*` ops on them (split/contains/to_lowercase),
-        # which raise on an untyped Null column; the numeric/bool columns stay untyped Null so
-        # their explicit downstream `.cast(...)` owns the final dtype.
-        # A play's whole ``end`` block or its scores can be absent from every play too (C-NF-10(a));
-        # the scores are created Int64-null, their published dtype.
-        _required_play_cols = [
-            "period.number",
-            "clock.displayValue",
-            "type.text",
-            "id",
-            "sequenceNumber",
-            "text",
-            "scoringPlay",
-            "homeScore",
-            "awayScore",
-            "start.team.id",
-            "start.down",
-            "start.distance",
-            "start.yardsToEndzone",
-            "start.yardLine",
-            "start.downDistanceText",
-            "end.team.id",
-            "end.down",
-            "end.distance",
-            "end.yardsToEndzone",
-            "end.yardLine",
-        ]
-        _string_play_cols = {"clock.displayValue", "type.text", "text", "start.downDistanceText"}
-        _missing = [c for c in _required_play_cols if c not in pbp_txt["plays"].columns]
+        _missing = _missing_play_columns(pbp_txt["plays"])
         if _missing:
-            pbp_txt["plays"] = pbp_txt["plays"].with_columns(
-                [
-                    (
-                        pl.lit(None, dtype=pl.String)
-                        if c in _string_play_cols
-                        else pl.lit(None, dtype=pl.Int64)
-                        if c in ("homeScore", "awayScore")
-                        else pl.lit(None)
-                    ).alias(c)
-                    for c in _missing
-                ]
-            )
+            pbp_txt["plays"] = pbp_txt["plays"].with_columns(_missing)
         pbp_txt["plays"] = (
             _repair_period_zero(pbp_txt["plays"])
             .with_columns(
