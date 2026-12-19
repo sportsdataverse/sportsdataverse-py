@@ -1,15 +1,29 @@
+"""Jolpica F1 wrappers, lap-time paging and response parsing."""
+
 from __future__ import annotations
 
-# ``f1`` is a non-league home (like ``euroleague`` / ``odds``): the generated flat module
-# (Jolpica F1, Ergast-compatible), its parser and the hand-written lap-time pager are
-# re-exported by hand here; generate.py renders f1.py but does not edit this file.
-#
-# ``__all__`` is explicit: the top-level ``from sportsdataverse.f1 import *`` would
-# otherwise copy the public name ``f1`` (the submodule ``sportsdataverse.f1.f1``) over
-# the ``sportsdataverse.f1`` package attribute and leak the helper modules.
+# Keep the same-named generated module inside this package. Only the public
+# functions below are re-exported by the sportsdataverse root.
 from sportsdataverse.f1 import f1, f1_extra, f1_parsers
-from sportsdataverse.f1.f1 import *  # noqa: F401,F403
-from sportsdataverse.f1.f1_extra import *  # noqa: F401,F403
-from sportsdataverse.f1.f1_parsers import *  # noqa: F401,F403
+from sportsdataverse.f1.f1 import (
+    f1_circuits as f1_circuits,
+    f1_constructor_standings as f1_constructor_standings,
+    f1_constructors as f1_constructors,
+    f1_driver as f1_driver,
+    f1_driver_standings as f1_driver_standings,
+    f1_drivers as f1_drivers,
+    f1_laps_page as f1_laps_page,
+    f1_pitstops as f1_pitstops,
+    f1_qualifying as f1_qualifying,
+    f1_race as f1_race,
+    f1_results as f1_results,
+    f1_schedule as f1_schedule,
+    f1_seasons as f1_seasons,
+    f1_sprint as f1_sprint,
+    f1_status as f1_status,
+)
+from sportsdataverse.f1.f1_extra import f1_laps as f1_laps
+from sportsdataverse.f1.f1_parsers import parse_f1_mrdata as parse_f1_mrdata
 
+# Preserve provider order, including the pager after the generated wrappers.
 __all__ = [*f1.__all__, *f1_extra.__all__, *f1_parsers.__all__]
