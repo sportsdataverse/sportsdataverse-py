@@ -42,10 +42,14 @@ CREATE VIRTUAL TABLE search USING fts5(
 # indexes as load / nhl / pbp and a quoted "load_nhl_pbp" still matches as a phrase.
 # A Python function's body also carries its return-section names (Shot_Chart_Detail):
 # ~480 flat wrappers have only "GET /path" as a summary.
+# Include compound league names missing from the function name (fiba_hub,
+# nbl_au). Avoid doubling the term frequency for existing league prefixes.
 SEARCH_SQL = """
 INSERT INTO search (kind, name, title, body, url, league, lang, ref)
 SELECT 'function', f.name, f.summary,
        trim(coalesce(f.package, '') || ' ' || coalesce(f.kind, '') || ' ' || coalesce(f.category, '') || ' '
+            || CASE WHEN instr(f.league, '_') > 0 AND instr('_' || lower(f.name) || '_', '_' || f.league || '_') = 0
+                    THEN f.league || ' ' ELSE '' END
             || coalesce(f.signature, '') || ' '
             || coalesce((SELECT group_concat(p.name || ' ' || coalesce(p.description, ''), ' ')
                          FROM params p WHERE p.function = f.name AND f.lang = 'python'), '') || ' '
