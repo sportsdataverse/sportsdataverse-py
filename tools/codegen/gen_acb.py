@@ -28,26 +28,23 @@ import copy
 import gzip
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import polars as pl
-from gen_soccer_common import (
-    ROOT,
-    columns_from_frame,
-    load_spec,
-    refs_dir,
-    rewrite_schema_dir,
-    write_yaml,
-)
-
 from sportsdataverse.basketball.acb import acb_parsers as P
 from sportsdataverse.basketball.acb.acb_runtime import REQUEST_KEY
 
+if __package__:
+    from . import gen_soccer_common as common
+else:  # direct invocation alongside the other generators
+    import gen_soccer_common as common
+
 HOST = "https://api2.acb.com/api"
 SPEC = "acb.openapi.yaml"
-FIXTURES = ROOT / "tests" / "fixtures" / "acb"
-SNIPPET = ROOT / "tools" / "codegen" / "acb_column_descriptions.snippet.yaml"
+FIXTURES = common.ROOT / "tests" / "fixtures" / "acb"
+SNIPPET = common.ROOT / "tools" / "codegen" / "acb_column_descriptions.snippet.yaml"
 SPEC_PATHS = FIXTURES / "spec_paths.json"
 #: What tests/codegen/test_manual_descriptions.py rejects as filler.
 _BANNED = re.compile(r"^(the\s+)?\w+(\s+\w+)?\s+(column|field|value|id|name)\.?$", re.IGNORECASE)
@@ -159,31 +156,32 @@ _COMP_IDS = _p(
 # --- fixtures -------------------------------------------------------------------------------------------
 
 
-def _full(name: str, req: Dict[str, Any]) -> Dict[str, Any]:
-    path = FIXTURES / "full" / name
-    text = gzip.open(path, "rt", encoding="utf-8").read() if name.endswith(".gz") else path.read_text("utf-8")
-    body = json.loads(text)
-    body[REQUEST_KEY] = req
-    return body
+@dataclass(frozen=True)
+class Capture:
+    """Path and request context shared by schema generation and the PR data comparison."""
+
+    path: Path
+    request: Dict[str, Any]
+
+    def __call__(self) -> Dict[str, Any]:
+        opener = gzip.open if self.path.suffix == ".gz" else open
+        with opener(self.path, "rt", encoding="utf-8") as stream:
+            body = json.load(stream)
+        body[REQUEST_KEY] = self.request.copy()
+        return body
 
 
-def _cap(name: str, req: Dict[str, Any]) -> Dict[str, Any]:
-    body = json.loads((FIXTURES / "captures" / f"{name}.json").read_text(encoding="utf-8"))
-    body[REQUEST_KEY] = req
-    return body
+def full(name: str, **req: Any) -> Capture:
+    return Capture(FIXTURES / "full" / name, req)
 
 
-def full(name: str, **req: Any) -> Callable[[], Dict[str, Any]]:
-    return lambda: _full(name, req)
-
-
-def cap(name: str, **req: Any) -> Callable[[], Dict[str, Any]]:
-    return lambda: _cap(name, req)
+def cap(name: str, **req: Any) -> Capture:
+    return Capture(FIXTURES / "captures" / f"{name}.json", req)
 
 
 # short -> (spec path, parser, fixture loader, md sources (section, record prefix), summary, fields)
 Source = Tuple[str, str]
-Entry = Tuple[str, Callable[..., Any], Callable[[], Dict[str, Any]], Tuple[Source, ...], str, Dict[str, Any]]
+Entry = Tuple[str, Callable[..., Any], Capture, Tuple[Source, ...], str, Dict[str, Any]]
 _MH, _BX, _PBP, _SH = (
     "/matchdata/MatchHeader/match-header",
     "/matchdata/Result/boxscores",
@@ -1367,8 +1365,8 @@ def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
 
 
 def main() -> None:
-    refs = refs_dir("acb", SPEC)
-    spec = load_spec(refs, SPEC)
+    refs = common.refs_dir("acb", SPEC)
+    spec = common.load_spec(refs, SPEC)
     differs = {e[0] for e in ENDPOINTS.values()} ^ set(spec["paths"])
     if differs:
         raise SystemExit(f"acb: spec paths and ENDPOINTS differ: {sorted(differs)}")
@@ -1416,15 +1414,15 @@ def main() -> None:
         },
         "endpoints": [_endpoint(short, entry) for short, entry in ENDPOINTS.items()],
     }
-    write_yaml(ROOT / "tools/codegen/endpoints/acb.yaml", doc)
+    common.write_yaml(common.ROOT / "tools/codegen/endpoints/acb.yaml", doc)
 
     md = _md_rows(refs / "acb-returns.md")
-    schema_dir = ROOT / "tools/codegen/schemas/native/acb"
-    rewrite_schema_dir(schema_dir)
+    schema_dir = common.ROOT / "tools/codegen/schemas/native/acb"
+    common.rewrite_schema_dir(schema_dir)
     snippet: Dict[str, Dict[str, str]] = {}
     bad: List[str] = []
     for short in ENDPOINTS:
-        cols: List[Dict[str, str]] = columns_from_frame(_frame(short), [], leaf_fallback=False)
+        cols: List[Dict[str, str]] = common.columns_from_frame(_frame(short), [], leaf_fallback=False)
         paths = {c: p for c, _t, p in P.FIELDS[short]}
         block = snippet.setdefault(f"acb_{short}", {})
         for col in cols:
@@ -1433,10 +1431,12 @@ def main() -> None:
                 bad.append(f"acb_{short}.{col['name']}: {text!r}")
             block[col["name"]] = text
             col["description"] = ""
-        write_yaml(schema_dir / f"{short}.yaml", {"schema": f"acb_{short}", "kind": "dataframe", "columns": cols})
+        common.write_yaml(
+            schema_dir / f"{short}.yaml", {"schema": f"acb_{short}", "kind": "dataframe", "columns": cols}
+        )
     if bad:
         raise SystemExit(f"acb: empty or filler descriptions (add them to LOCAL / LOCAL_BY): {bad}")
-    write_yaml(SNIPPET, snippet)
+    common.write_yaml(SNIPPET, snippet)
     SPEC_PATHS.write_text(json.dumps(sorted(spec["paths"]), indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"acb: {len(ENDPOINTS)} endpoints, {sum(map(len, snippet.values()))} descriptions -> {SNIPPET.name}")
 

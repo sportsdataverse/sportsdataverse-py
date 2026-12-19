@@ -26,18 +26,20 @@ the tool runs head's list, and the report says so. The case list covers these so
   (the leagues ``generate.py --schemas`` reads), plus the curated returns-schema parsers
   (``generate._return_schema_parsers``) on the same captures where the registry does not reach them;
 - the soccer/cricket ESPN parsers on their ``site-v2`` captures (``generate._SPORT_SPECIFIC_SCHEMAS``);
+- ACB schema inputs with their request metadata and compressed play-by-play body;
 - both output modes on the four provider capture directories below, including nested captures.
 
 A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
 report is informational) and nonzero when the tool fails or no frame could be compared. Every report
 lists what was not compared: cases that raise on both sides, frames or columns it could not read back,
-mapped endpoints without a capture, and changed parser files that no case runs.
+mapped endpoints without a case, and changed parser files that no case runs.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import gzip
 import importlib
 import importlib.util
 import json
@@ -116,7 +118,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from sportsdataverse._common_espn_parsers import ENDPOINT_PARSERS
-    from tools.codegen import generate, native_captures
+    from tools.codegen import gen_acb, generate, native_captures
 
     cases: List[Dict[str, str]] = []
     mapped: Dict[str, str] = {}  # parser label -> module:function
@@ -130,6 +132,23 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
             module, _, attr = mapped[label].partition(":")
             covered.add(label)
             cases.append({"parser": label, "module": module, "attr": attr, "fixture": fx})
+    # ACB uses source-specific filenames and request keys, including compressed full bodies.
+    for short, entry in gen_acb.ENDPOINTS.items():
+        label = f"acb.{short}"
+        capture = entry[2]
+        fx = capture.path.relative_to(ROOT).as_posix()
+        if label in mapped and (fixtures / fx).is_file():
+            module, _, attr = mapped[label].partition(":")
+            covered.add(label)
+            cases.append(
+                {
+                    "parser": label,
+                    "module": module,
+                    "attr": attr,
+                    "fixture": fx,
+                    "metadata": json.dumps({gen_acb.REQUEST_KEY: capture.request}, sort_keys=True),
+                }
+            )
     leagues = generate._espn_capture_leagues()
 
     def rel(p: Path) -> str:
@@ -215,7 +234,15 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
             # Version 2 has the same case layout without the optional output mode.
             if own["version"] not in (2, PLAN_VERSION):
                 raise ValueError(f"its case list is version {own['version']}, not {PLAN_VERSION}")
-            own["cases"] = list({c["id"]: c for c in plan["cases"] + own["cases"]}.values())
+            # Both revisions read the same request context with the same fixture bytes.
+            # Keep the base implementation for cases it knows, even if head repointed them.
+            merged = {c["id"]: c for c in plan["cases"]}
+            for case in own["cases"]:
+                head = merged.get(case["id"])
+                if head is not None and "metadata" in head:
+                    case["metadata"] = head["metadata"]
+                merged[case["id"]] = case
+            own["cases"] = list(merged.values())
             own["mapped"] = {str(k): str(v) for k, v in own["mapped"].items()}
             own["uncovered"] = [k for k in own["uncovered"] if own["mapped"][k]]
             return own
@@ -303,8 +330,14 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             parser = _resolve(case, src)
             res["parser"] = f"{parser.__module__}:{parser.__qualname__}"
             path = fixtures / case["fixture"]
-            text = path.read_text(encoding="utf-8")
-            payload = json.loads(text) if path.suffix == ".json" else text
+            if path.name.endswith(".json.gz"):
+                with gzip.open(path, "rt", encoding="utf-8") as stream:
+                    payload = json.load(stream)
+            else:
+                text = path.read_text(encoding="utf-8")
+                payload = json.loads(text) if path.suffix == ".json" else text
+            if "metadata" in case:
+                payload.update(json.loads(case["metadata"]))
             if "mode" in case:
                 pandas = case["mode"] == "pandas"
                 with warnings.catch_warnings(record=True) as caught:
@@ -759,7 +792,9 @@ def _yaml_labels(path: str, text: str, r: Report) -> Tuple[List[str], List[str]]
 
 def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int]) -> List[str]:
     """The files this PR changes whose output no case, or not every case, checks."""
-    none, partly, other = [], [], []
+    none: List[str] = []
+    partly: List[str] = []
+    other: List[str] = []
     for f in sorted(changed_files):
         yml = re.fullmatch(r"tools/codegen/endpoints/\w+\.yaml", f)
         if not yml and not f.startswith("sportsdataverse/"):
@@ -782,7 +817,7 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
         if not ran:
             (none if is_parser else other).append(name)
         elif gaps or unrun:
-            why = [f"{len(gaps)} endpoints without a capture"] if gaps else []
+            why = [f"{len(gaps)} endpoints without a case"] if gaps else []
             why += [f"no case calls {_listed([_tick(fn) for fn in unrun], cap, ', ')}"] if unrun else []
             partly.append(f"{name} ({'; '.join(why)})")
     lines = []
@@ -812,7 +847,7 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
     gaps = (
         ("cases raise on both sides", r.both_raise),
         ("frames or cases hold values that could not be compared", r.not_compared),
-        ("mapped parsers without a capture were removed or repointed", r.remapped),
+        ("mapped parsers without a case were removed or repointed", r.remapped),
     )
     but = "; ".join(f"{len(items)} {what}" for what, items in gaps if items)
     but = f" **Not everything was compared:** {but}." if but else ""
@@ -862,7 +897,10 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
     for what, items in gaps:
         names = [f"{_tick(k)} ({why})" for k, why in items]
         lines.append(f"- {len(items)} {what}" + (f": {_listed(names, cap)}" if items else "") + ".")
-    line = f"- {len(r.uncovered)} of {len(r.mapped)} mapped parsers have no committed capture and did not run"
+    targets = set(r.mapped.values())
+    planned = {target for label, target in r.mapped.items() if label not in r.uncovered}
+    lines.append(f"- {len(planned)} of {len(targets)} distinct parser targets are in the fixture plan.")
+    line = f"- {len(r.uncovered)} of {len(r.mapped)} endpoint labels have no case in the fixture plan"
     lines.append(line + (f": {_listed([_tick(k) for k in sorted(r.uncovered)], None)}." if cap is None else "."))
     if changed_files is not None:
         fixtures = [_tick(f) for f in sorted(changed_files) if _FIXTURE.match(f)]

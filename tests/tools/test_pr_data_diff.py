@@ -150,8 +150,9 @@ def test_no_change_names_the_commits_and_always_lists_what_was_not_compared(tmp_
         "**Not compared**\n\n"
         "- 0 cases raise on both sides.\n"
         "- 0 frames or cases hold values that could not be compared.\n"
-        "- 0 mapped parsers without a capture were removed or repointed.\n"
-        "- 0 of 1 mapped parsers have no committed capture and did not run.\n\n"
+        "- 0 mapped parsers without a case were removed or repointed.\n"
+        "- 1 of 1 distinct parser targets are in the fixture plan.\n"
+        "- 0 of 1 endpoint labels have no case in the fixture plan.\n\n"
         "Fixtures changed in this PR (0; both sides read head's copies).\n"
     )
 
@@ -236,7 +237,7 @@ def test_an_uncaptured_parser_removed_or_repointed_is_reported(tmp_path):
     now = {"x.moved": "m:z", "x.same": "m:c", "x.ran": "m:d"}
     h = _profile(tmp_path / "h", ok, mapped=now, uncovered=["x.moved", "x.same"])
     md = dd.render(dd.diff_profiles(b, h))
-    what = "2 mapped parsers without a capture were removed or repointed"
+    what = "2 mapped parsers without a case were removed or repointed"
     assert f"**Not everything was compared:** {what}.\n" in md
     assert f"- {what}: `x.gone` (`m:a`, removed at head); `x.moved` (`m:b` → `m:z`).\n" in md
 
@@ -312,16 +313,16 @@ def test_changed_files_that_no_case_checks_are_named(tmp_path):
         "`sportsdataverse/basketball/kbl/kbl_parsers.py`; `sportsdataverse/cfb/cfb_pbp.py`; "
         "`tools/codegen/endpoints/kbl.yaml`\n"
         "- 2 parser files this PR changes are only partly covered: "
-        "`sportsdataverse/odds/kalshi_parsers.py` (1 endpoints without a capture); "
-        "`tools/codegen/endpoints/kalshi.yaml` (1 endpoints without a capture)\n"
+        "`sportsdataverse/odds/kalshi_parsers.py` (1 endpoints without a case); "
+        "`tools/codegen/endpoints/kalshi.yaml` (1 endpoints without a case)\n"
         "- 2 other library files this PR changes are run by no case directly, so their output was not checked: "
         "`sportsdataverse/cfb/models/ep_model.ubj`; `sportsdataverse/errors.py`\n"
     ) in md
-    assert "- 2 of 3 mapped parsers have no committed capture and did not run.\n" in md
+    assert "- 2 of 3 endpoint labels have no case in the fixture plan.\n" in md
     assert md.endswith(
         "Fixtures changed in this PR (1; both sides read head's copies): `tests/fixtures/kbl/README.md`\n"
     )
-    assert "did not run: `kalshi.trades`; `kbl.teams`.\n" in dd.render(dd.diff_profiles(p, p), None, files)
+    assert "in the fixture plan: `kalshi.trades`; `kbl.teams`.\n" in dd.render(dd.diff_profiles(p, p), None, files)
     assert "were not given" in dd.render(dd.diff_profiles(p, p))
     assert "head's environment" not in md
     env = dd.render(dd.diff_profiles(p, p), changed_files=["uv.lock", "pyproject.toml"])
@@ -737,3 +738,29 @@ def test_provider_captures_cover_both_return_modes(tmp_path):
     sample = next(iter(profile["cases"].values()))
     assert dd._case_rows(sample, {**sample, "warnings": ["warning changed"]})
     assert dd._case_rows(sample, {**sample, "native": sample["native"][:-1]})
+
+
+def test_acb_plan_matches_every_schema_fixture():
+    from tools.codegen import gen_acb
+
+    plan = dd.build_plan(ROOT)
+    cases = [c for c in plan["cases"] if c["parser"].startswith("acb.")]
+    assert {c["parser"] for c in cases} == {f"acb.{short}" for short in gen_acb.ENDPOINTS}
+    assert any(c["fixture"].endswith(".json.gz") for c in cases)
+    results = dd.run_cases(cases, ROOT, ROOT)
+    for case in cases:
+        result = results[case["id"]]
+        assert result["error"] is None, (case["id"], result["error"])
+        assert_frame_equal(result["frames"][""], gen_acb._frame(case["parser"].split(".")[1]))
+
+
+def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, monkeypatch):
+    head = _checkout(tmp_path / "head", {"game": "new"})
+    base = _checkout(tmp_path / "base", {"game": "old"})
+    for root, req in [(head, "current"), (base, "previous")]:
+        path = root / "plan.json"
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        plan["cases"][0]["metadata"] = req
+        path.write_text(json.dumps(plan), encoding="utf-8")
+    monkeypatch.setattr(dd, "ROOT", head)
+    assert dd._plan_for(base, head)["cases"] == [{"id": "game", "attr": "old", "metadata": "current"}]
