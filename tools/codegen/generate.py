@@ -25,7 +25,14 @@ import yaml
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.codegen import render, render_notebooks, spec  # noqa: E402
+from tools.codegen import endpoint_views, render, render_notebooks, spec  # noqa: E402
+from tools.codegen.endpoint_views import (  # noqa: E402
+    LOADER_DEPRECATION_REMOVED_IN,
+    ResolvedEndpoint,
+    _convention_rename,
+    _deprecation as _deprecation,
+    resolve_name as resolve_name,
+)
 from tools.codegen.autodoc import (  # noqa: E402
     VOCAB_RAISES as _VOCAB_RAISES,
     _clean_example as _clean_example,
@@ -1774,46 +1781,6 @@ def _load_espn_drops() -> set:
     return set(yaml.safe_load(_ESPN_RENAME_FILE.read_text(encoding="utf-8")).get("drop", []) or [])
 
 
-_CONVENTION_TOKENS: dict[str, str] = {
-    "athlete": "player",
-    "athletes": "players",
-    "event": "game",
-    "events": "games",
-}
-
-
-def _convention_rename(short: str) -> str:
-    """Universal ESPN-endpoint -> R-curated structural rename (all leagues).
-
-    Aligns the raw ESPN endpoint taxonomy to the cfbfastR/hoopR/wehoop convention:
-    an athlete is a player, an event is a game, a competitor is a game's team, a
-    competition is a game competition. Applied to EVERY league.
-
-    Two combined (token-merging) mappings run first, because they can't be
-    expressed as a per-token swap:
-
-    * ``event_competitor[s][...]`` -> ``game_team[s][...]`` (a competitor is the
-      game's team)
-    * ``event_competition`` -> ``game_competition`` and ``event_competition_X``
-      -> ``game_X`` (the competition object / its flattened sub-resources)
-
-    Everything else is a per-underscore-token swap (``athlete``->``player``,
-    ``event``->``game``, plus plurals), so embedded / trailing / plural forms all
-    convert: ``athlete_vs_athlete`` -> ``player_vs_player``, ``athletes_index`` ->
-    ``players_index``, ``season_athletes`` -> ``season_players``, bare ``event`` ->
-    ``game``, ``events`` -> ``games``, ``season_week_events`` ->
-    ``season_week_games``. Compound tokens like ``eventlog`` are not bare tokens,
-    so they are preserved (``athlete_eventlog`` -> ``player_eventlog``).
-    """
-    if short.startswith("event_competitor"):
-        short = "game_team" + short[len("event_competitor") :]
-    elif short.startswith("event_competition_"):
-        short = "game_" + short[len("event_competition_") :]
-    elif short == "event_competition":
-        short = "game_competition"
-    return "_".join(_CONVENTION_TOKENS.get(tok, tok) for tok in short.split("_"))
-
-
 # Endpoints whose convention name should be version-qualified (rather than dropped)
 # when it collides with an existing/hand-written bare sibling. The web-common-v3
 # /athletes/{id}/stats is the comprehensive "v3" payload, so it sits as
@@ -1858,6 +1825,13 @@ _SPORT_PARSER_OVERRIDES: dict[str, dict[str, str]] = {
     },
 }
 
+
+def _versioned_on_collision(short: str, prefix: str) -> str | None:
+    """Version-qualified ``espn_<prefix>_*`` name for ``short`` on collision, else None."""
+    suffix = _ESPN_COLLISION_VERSIONED.get(short)
+    return f"espn_{prefix}_{suffix}" if suffix else None
+
+
 # Maps sport slug -> dotted import path for that sport's parser module.
 # Used by _league_module_source to emit a second import line for sport-specific parsers.
 _SPORT_PARSER_MODULE: dict[str, str] = {
@@ -1865,12 +1839,6 @@ _SPORT_PARSER_MODULE: dict[str, str] = {
     "cricket": "sportsdataverse.cricket.cricket_espn_parsers",
     "golf": "sportsdataverse.golf.golf_espn_parsers",
 }
-
-
-def _versioned_on_collision(short: str, prefix: str) -> str | None:
-    """Version-qualified ``espn_<prefix>_*`` name for ``short`` on collision, else None."""
-    suffix = _ESPN_COLLISION_VERSIONED.get(short)
-    return f"espn_{prefix}_{suffix}" if suffix else None
 
 
 def _import_league_package(prefix: str):
@@ -1911,22 +1879,13 @@ def _handwritten_espn_names(prefix: str) -> set[str]:
     return out
 
 
-def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
-    """Resolve every in-scope ESPN endpoint for a league to its final wrapper name.
-
-    Single source of truth for the generated name of each endpoint, shared by the
-    module renderer (:func:`_league_module_source`) and the docs renderer
-    (:func:`render_reference_page`) so a doc page can never disagree with the emitted
-    wrapper. Each returned view is tagged with ``.api_name`` (the source API) for
-    per-API docs filtering.
-
-    Pass 1 collects in-scope endpoints + their base (pre-rename) names. Pass 2 applies
-    the R-alignment renames with a collision guard (version-qualify the newer endpoint
-    so one stays bare; record a skip only when even the versioned name is taken).
-    """
+def _espn_endpoints(
+    league: spec.League, apis: list[spec.EspnApi], hosts: dict[str, str], handwritten: set[str]
+) -> list[ResolvedEndpoint]:
+    """Apply the package's ESPN naming policy and parser overrides before rendering."""
+    league_module = _league_module(league.prefix)
     renames = _load_espn_renames()
     drops = _load_espn_drops()
-    handwritten = _handwritten_espn_names(league.prefix)
     overrides = _SPORT_PARSER_OVERRIDES.get(league.sport, {})
     unknown = set(league.deprecated_apis) - {api.api for api in apis}
     if unknown:
@@ -1944,8 +1903,7 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
             collected.append((ep, ep_host, base, api.api))
     base_names = {b for _, _, b, _ in collected}
 
-    views: list[_EndpointView] = []
-    pending: list[tuple] = []
+    pending: list[ResolvedEndpoint] = []
     used: set[str] = set()
     for ep, ep_host, base, api_name in collected:
         fn_name = base
@@ -1971,119 +1929,66 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
         # the docstring and the returns table from ``ep``, so a later swap left 68 soccer and
         # cricket wrappers documenting ``parse_scoreboard`` (and the generic tables) while
         # calling ``parse_soccer_*`` / ``parse_cricket_*`` (A-M21).
-        schema_league = None
+        schema_league = league.prefix
         if ep.short in overrides:
             ep = dataclasses.replace(ep, parser=overrides[ep.short])
             schema_league = league.sport
-        ep = _with_league_defaults(ep, league.prefix)
+        ep = endpoint_views.with_league_defaults(ep, league.prefix)
         doc_extras = ep.docstring
         if renamed_from:  # say why two functions exist (R903-5)
             doc_extras = dict(ep.docstring or {})
             doc_extras["notes"] = [
                 *(doc_extras.get("notes") or []),
-                f"``sportsdataverse.{_league_module(league.prefix)}.{renamed_from}`` is a different, hand-written "
+                f"``sportsdataverse.{league_module}.{renamed_from}`` is a different, hand-written "
                 f"function. This generated ESPN wrapper used that name inside ``{league.prefix}_espn_ext``; "
                 "importing it from there under the old name is deprecated.",
             ]
-        pending.append((ep, fn_name, ep_host, doc_extras, schema_league, api_name, renamed_from))
-    # A deprecated endpoint names its replacement by short; only now is every wrapper name known.
-    by_short = {ep.short: fn_name for ep, fn_name, *_ in pending}
-    # wrappers of an API the league deprecates whole: never named as another wrapper's replacement
-    dead = {fn_name: league.deprecated_apis[api] for _, fn_name, *_, api, _ in pending if api in league.deprecated_apis}
-    # wrappers that warn, for whatever reason: never named as a sibling in ``See Also``
-    bad = {fn for ep, fn, *_, api, _ in pending if ep.deprecated or api in league.deprecated_apis}
-    for ep, fn_name, ep_host, doc_extras, schema_league, api_name, renamed_from in pending:
-        league_note = league.deprecated_apis.get(api_name)
-        deprecation, doc_extras = _deprecation(ep, by_short, doc_extras, league_note, dead)
-        see_also = _see_also_fns(ep, deprecation, by_short, bad)
-        view = _EndpointView(
-            ep, fn_name, ep_host, league, doc_extras=doc_extras, schema_league=schema_league, see_also_fns=see_also
-        )
-        view.api_name = api_name
-        view.renamed_from = renamed_from
-        view.deprecation = deprecation
-        if league_note:
-            view.league_deprecation = (
-                f"`{fn_name}` warns when called and is removed in {LOADER_DEPRECATION_REMOVED_IN}. "
-                + league.deprecated_apis[api_name]
+        pending.append(
+            ResolvedEndpoint(
+                ep,
+                fn_name,
+                ep_host,
+                doc_extras,
+                api_name=api_name,
+                schema_league=schema_league,
+                renamed_from=renamed_from,
             )
-        views.append(view)
-    return views
+        )
+
+    return endpoint_views.link_espn_endpoints(league, pending)
 
 
-def _see_also_fns(
-    ep: spec.Endpoint, deprecation: dict | None, by_short: dict[str, str], deprecated_fns: set[str]
-) -> tuple[tuple[str, str], ...]:
-    """The ``See Also`` rows ``((wrapper name, note), ...)`` of one wrapper: its siblings in the league's module.
+def documented_espn_endpoints(
+    league: spec.League, apis: list[spec.EspnApi], hosts: dict[str, str]
+) -> list[ResolvedEndpoint]:
+    """Package-visible ESPN wrappers, excluding names held by handwritten functions."""
+    shadowed = _handwritten_espn_names(league.prefix)
+    return [item for item in _espn_endpoints(league, apis, hosts, shadowed) if item.fn_name not in shadowed]
 
-    The rule, the same for every wrapper: a deprecated wrapper names its replacement (when the league has
-    one that is not itself deprecated, see :func:`_deprecation`) and nothing else; any other wrapper names the
-    siblings its endpoint declares in ``related`` (the same resource served by another ESPN API, or its
-    league-wide / per-athlete counterpart; ``spec.validate_league_keys`` enforces that a pair lists each other).
-    ``by_short`` maps every endpoint short the league emits to its final wrapper name, so a sibling the league
-    does not emit is dropped, as is a deprecated one: no row ever names a function the module lacks."""
-    if deprecation is not None:
-        replacement = deprecation["replacement"]
-        return ((str(replacement), "its replacement; this wrapper is deprecated."),) if replacement else ()
-    return tuple(
-        (by_short[short], note)
-        for short, note in ep.related.items()
-        if short in by_short and by_short[short] not in deprecated_fns
+
+def _espn_view(item: ResolvedEndpoint, league: spec.League) -> _EndpointView:
+    view = _EndpointView(
+        item.ep,
+        item.fn_name,
+        item.host_url,
+        league,
+        doc_extras=item.doc_extras,
+        schema_league=item.schema_league,
+        see_also_fns=item.see_also_fns,
     )
+    view.api_name = item.api_name
+    view.renamed_from = item.renamed_from
+    view.deprecation = item.deprecation
+    if item.league_deprecation:
+        view.league_deprecation = item.league_deprecation
+    return view
 
 
-def _with_league_defaults(ep: spec.Endpoint, prefix: str) -> spec.Endpoint:
-    """``ep`` with this league's ``league_defaults`` swapped into its query- and path-param defaults."""
-    defaults = ep.league_defaults.get(prefix)
-    if not defaults:
-        return ep
-
-    def swap(params):
-        return [
-            dataclasses.replace(p, default=defaults[p.python_name]) if p.python_name in defaults else p for p in params
-        ]
-
-    return dataclasses.replace(ep, query_params=swap(ep.query_params), path_params=swap(ep.path_params))
-
-
-def _deprecation(
-    ep: spec.Endpoint,
-    by_short: dict,
-    doc_extras: dict | None,
-    league_note: str | None = None,
-    dead: dict | None = None,
-) -> tuple[dict | None, dict | None]:
-    """The ``warn_deprecated`` arguments of a deprecated endpoint, plus its docstring notes with the notice first.
-
-    ``by_short`` maps every endpoint short in the league to its final wrapper name, so the
-    replacement is named as this league spells it (``espn_nba_team``). ``league_note`` is the
-    league's ``deprecated_apis`` reason for the endpoint's API: it deprecates the endpoint whether
-    or not the YAML does, and comes first in the note. ``dead`` maps the wrappers of such an API to
-    that reason: one is never named as a replacement, since it is deprecated too."""
-    if not ep.deprecated and not league_note:
-        return None, doc_extras
-    replacement = by_short.get(str(ep.deprecated.get("replacement") or "")) or None
-    parts = [league_note]
-    if replacement and replacement in (dead or {}):
-        if not league_note:  # say why there is no replacement, before an endpoint note that may point at it
-            parts.append(f"Its replacement ``{replacement}`` is deprecated for this league too, so there is none here.")
-        replacement = None
-    parts.append(" ".join(str(ep.deprecated.get("note") or "").split()))
-    note = " ".join(p for p in parts if p) or None
-    extras = dict(doc_extras or {})
-    extras.setdefault("_family_opted_in", bool(doc_extras))  # the notice must not flip the **kwargs contract
-    # The one-line summary leads with it too: the reference index rows, the docs index and the llms
-    # function listings read only that line, so without it a deprecated wrapper looks current there.
-    extras["summary_lead"] = f"Deprecated, removed in {LOADER_DEPRECATION_REMOVED_IN}" + (
-        f"; use ``{replacement}`` instead." if replacement else "."
-    )
-    extras["notes"] = [
-        f"Deprecated: removed in {LOADER_DEPRECATION_REMOVED_IN}"
-        + (f"; use ``{replacement}`` instead." if replacement else ".")
-        + (f" {note}" if note else ""),
-        *(extras.get("notes") or []),
+def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
+    return [
+        _espn_view(item, league)
+        for item in _espn_endpoints(league, apis, hosts, _handwritten_espn_names(league.prefix))
     ]
-    return {"replacement": replacement, "extra": note.replace("``", "") if note else None}, extras
 
 
 def _documented_espn_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
@@ -2156,12 +2061,15 @@ def reserved_names(prefix: str, exclude_modules: tuple[str, ...] = ()) -> set[st
     return out
 
 
-def resolve_name(prefix: str, short: str, reserved: set, qualifier: str) -> str:
-    """Clean ``{prefix}_{short}`` unless reserved, else ``{prefix}_{qualifier}_{short}``."""
-    clean = f"{prefix}_{short}"
-    if clean not in reserved:
-        return clean
-    return f"{prefix}_{qualifier}_{short}"
+def flat_endpoints(api: spec.FlatApi) -> list[ResolvedEndpoint]:
+    """Resolve flat wrapper names using the package's existing reservations."""
+    reserved = reserved_names(api.prefix, exclude_modules=(api.module,)) if api.qualifier else set()
+    return endpoint_views.resolve_flat(api, reserved)
+
+
+def endpoint_summary(item: ResolvedEndpoint) -> str:
+    """The wrapper summary as displayed in the reference docs."""
+    return _normalize_rst(_ep_summary(item.ep, item.doc_extras))
 
 
 def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointView]:
@@ -2178,32 +2086,15 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
     prefix (``api.prefix``, which may be ``"mlb_api"`` etc.) is used as a
     best-effort fallback.
     """
-    reserved = reserved_names(api.prefix, exclude_modules=(api.module,)) if api.qualifier else set()
-    used: set[str] = set()
     views: list[_EndpointView] = []
-    # Build a stub League that carries the real importable prefix so _EndpointView
-    # can look up docstring descriptions via _docstring_param_descs.
-    effective_prefix = league_prefix or api.prefix
-    stub_league = spec.League(prefix=effective_prefix, sport="", league="", scopes=[])
-    by_short: dict[str, str] = {}
-    for ep in api.endpoints:
-        if api.qualifier:
-            fn_name = resolve_name(api.prefix, ep.short, reserved | used, api.qualifier)
-        else:
-            fn_name = api.name_pattern.format(short=ep.short)
-        used.add(fn_name)
-        by_short[ep.short] = fn_name
-    for ep in api.endpoints:
-        fn_name = by_short[ep.short]
-        # a dead route warns on every call and its docstring says so, as the ESPN wrappers do
-        # (spec.load_flat_api validated the block)
-        deprecation, doc_extras = _deprecation(ep, by_short, ep.docstring or api.docstring)
-        ep_host = ep.host or api.host
+    stub_league = spec.League(prefix=league_prefix or api.prefix, sport="", league="", scopes=[])
+    for item in flat_endpoints(api):
+        ep = item.ep
         route_module, route_name, _ = _route_getter(ep, api)
         view = _EndpointView(
             ep,
-            fn_name,
-            ep_host,
+            item.fn_name,
+            item.host_url,
             stub_league,
             flat=True,
             auth=api.auth,
@@ -2212,9 +2103,9 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
             route_getter=(route_module, route_name),
             # Per-endpoint extras win over the family block, so a large family
             # can document one wrapper without rewriting all of its siblings.
-            doc_extras=doc_extras,
+            doc_extras=item.doc_extras,
         )
-        view.deprecation = deprecation
+        view.deprecation = item.deprecation
         if api.parser_columns:
             view.parser_columns = [str(c["name"]) for c in _schema_doc(ep.returns_schema).get("columns") or []]
         view.documented_table = _flat_documented_table(api, ep)
@@ -2356,14 +2247,6 @@ def _loader_schemas() -> dict:
     # would leave the crash the guard exists to prevent still reachable.
     _assert_declared_types_are_strings(schemas)
     return schemas
-
-
-# Release named in every generated loader deprecation. Per sportsdataverse
-# ._deprecation policy a deprecated API survives >= 2 minor releases. It said 0.1.0
-# while 0.1.x shipped with the shims still in place; 0.2.0 is the release that carries
-# the re-dated warning, so 0.4.0 is the first release that may drop them.
-# tests/test_deprecation.py fails if this falls behind the package version again.
-LOADER_DEPRECATION_REMOVED_IN = "0.4.0"
 
 
 def _build_loader_docstring(ld: spec.Loader) -> str:

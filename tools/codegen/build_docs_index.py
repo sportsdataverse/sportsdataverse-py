@@ -9,9 +9,10 @@ inputs that --offline skips: the sdv-swagger OpenAPI specs and the R packages' p
 llms.txt function indexes. Writes sdv_docs.schema.ASSET, its gzip RELEASE_ASSET (the file
 the release serves) and MANIFEST into --out.
 
-generate.py has no public model interface, so this module reads 12 of its private names:
+Wrapper metadata comes from the same resolved endpoints as the renderer.
+The builder still reads ten private names from generate.py:
 _R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _ep_summary,
-_documented_espn_views, _flat_views, _loader_schemas, _r_exports, _r_parity_aliases,
+_loader_schemas, _r_exports, _r_parity_aliases,
 _release_page_url, _schema_doc and _table_cell_desc. Renaming or reshaping one of them is a
 change to this builder too; tests/codegen/test_docs_index.py exercises the build offline.
 """
@@ -162,9 +163,9 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
             warnings.filterwarnings(
                 "ignore", message=r"import sportsdataverse\.\w+ is deprecated", category=DeprecationWarning
             )
-            views = G._documented_espn_views(lg, list(apis.values()), cfg.hosts)
+            views = G.documented_espn_endpoints(lg, list(apis.values()), cfg.hosts)
         for v in views:
-            ep = next(e for e in apis[v.api_name].endpoints if e.short == v.short)
+            ep = v.ep
             out.setdefault(
                 v.fn_name,
                 Wrapper(
@@ -172,12 +173,12 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
                     lg.prefix,
                     "espn",
                     ep.returns_schema,
-                    v.summary,
+                    G.endpoint_summary(v),
                     (*ep.path_params, *ep.query_params),
                     v.schema_league,
                 ),
             )
-            found.setdefault((v.api_name, v.short), (v.host_url, []))[1].append(v.fn_name)
+            found.setdefault((v.api_name, ep.short), (v.host_url, []))[1].append(v.fn_name)
     family_of: dict = {}
     for stem, api in apis.items():
         for ep in api.endpoints:
@@ -192,7 +193,7 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
         if not path.exists():
             continue
         fa = spec.load_flat_api(path, params)
-        views = {v.short: v for v in G._flat_views(fa, league_prefix=prefix)}
+        views = {v.ep.short: v for v in G.flat_endpoints(fa)}
         notes, url = header_comments(path), ENDPOINT_BLOB.format(commit=commit, stem=stem)
         for ep in fa.endpoints:
             v = views.get(ep.short)
@@ -200,7 +201,12 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
                 out.setdefault(
                     v.fn_name,
                     Wrapper(
-                        v.fn_name, prefix, "flat", ep.returns_schema, v.summary, (*ep.path_params, *ep.query_params)
+                        v.fn_name,
+                        prefix,
+                        "flat",
+                        ep.returns_schema,
+                        G.endpoint_summary(v),
+                        (*ep.path_params, *ep.query_params),
                     ),
                 )
             rows.endpoints.append(
