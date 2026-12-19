@@ -1,3 +1,3 @@
-- **CFB:** the two-point decision columns on a try after a defensive touchdown (pick-six,
-  fumble or punt return) now describe the scoring team's choice at the post-touchdown score,
-  not the conceding team's at the pre-touchdown score. (#1639)
+- **CFB:** score bundled tries from the touchdown scorer's perspective, including returns
+  and own recoveries. Preserve real overtime attempts and skip unavailable tries with
+  no supporting score, result or play text. (#1690)

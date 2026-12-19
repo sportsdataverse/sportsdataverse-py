@@ -1261,7 +1261,8 @@ def _with_ot_second(play_df):
     second = _ot_second(play_df, "start.pos_team.id")
     if second is None:
         return play_df
-    out = play_df.with_columns(pl.Series("ot_second_possession", second))
+    # Nullable booleans round-trip through NumPy as objects. Keep them flippable on try rows.
+    out = play_df.with_columns(pl.Series("ot_second_possession", second.tolist(), dtype=pl.Boolean))
     first_scored = _ot_first_scored(play_df)
     return out if first_scored is None else out.with_columns(pl.Series("ot_first_scored", first_scored))
 
@@ -3854,6 +3855,7 @@ from sportsdataverse.cfb.cfb_player_slots import (
 _RECOVERED_BY_NAME_RE = (
     r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))"
 )
+from sportsdataverse.football.try_scorer import touchdown_by_start_team as _td_by_start_team  # noqa: E402
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
 from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
@@ -4595,6 +4597,59 @@ def _with_fumbler_team(play_df: pl.DataFrame) -> pl.DataFrame:
     return play_df
 
 
+def _try_evidence(plays: pl.DataFrame, summary: list[dict]) -> pl.Expr:
+    """Evidence beyond the PAT label, which ESPN sometimes fills with Not Available."""
+    evidence = pl.lit(False)
+    for col in ("extra_point_result", "two_point_conv_result"):
+        if col in plays.columns:
+            evidence |= pl.col(col).is_not_null()
+    if summary and "id" in plays.columns:
+        # The drive text of 401524046103964401 mentions a fumble. Only the
+        # matching scoring summary records the failed two-point attempt.
+        attempts = [
+            str(row["id"])
+            for row in summary
+            if row.get("id") is not None and re.search(_TRY_ATTEMPT_TEXT, row.get("text") or "")
+        ]
+        if attempts:
+            evidence |= pl.col("id").cast(pl.String).is_in(attempts)
+    if "text" in plays.columns:
+        text = pl.col("text").cast(pl.String)
+        evidence |= text.str.contains(_TRY_ATTEMPT_TEXT) | text.str.contains(_TRY_PAREN_RE)
+    if {"homeScore", "awayScore", "start.homeScore", "start.awayScore"}.issubset(plays.columns):
+        # A bundled seventh or eighth point also proves there was a try.
+        home = pl.col("homeScore").cast(pl.Int64) - pl.col("start.homeScore").cast(pl.Int64)
+        away = pl.col("awayScore").cast(pl.Int64) - pl.col("start.awayScore").cast(pl.Int64)
+        evidence |= _td_by_start_team(plays).is_not_null() & (home + away).is_in([7, 8])
+    return evidence.fill_null(False)
+
+
+def _try_scorer(pat: pl.DataFrame) -> pl.Expr:
+    """True for a start-team TD, false for its opponent, null for a standalone try."""
+    side = _td_by_start_team(pat)
+    if "type.text" in pat.columns:
+        kind = pl.col("type.text").cast(pl.String)
+        # Trust the final label only as a fallback. Both a mislabeled own recovery
+        # (Troy 401761608) and a kicking-team recovery (UTSA 401862836) occur.
+        defense = [t for t in defense_score_vec if t.endswith("Touchdown")]
+        offense = [t for t in offense_score_vec if t.endswith("Touchdown")]
+        label = pl.when(kind.is_in(defense)).then(False).when(kind.is_in(offense)).then(True)
+        separate = kind.is_in([*_TRY_TYPES, "Safety"]).fill_null(False)
+        # An explicit rush/pass TD identifies its scorer. Out-of-order feeds
+        # sometimes attach the opponent's *next* score here (ECU 401301042).
+        scrimmage_td = kind.is_in(["Passing Touchdown", "Pass Reception Touchdown", "Rushing Touchdown"])
+        return pl.when(scrimmage_td).then(True).when(~separate).then(pl.coalesce(side, label))
+    label = pl.lit(None, dtype=pl.Boolean)
+    if {"pass_td", "rush_td", "offense_score_play"}.issubset(pat.columns):
+        label = pl.when(
+            (pl.col("pass_td").cast(pl.Boolean) | pl.col("rush_td").cast(pl.Boolean))
+            & pl.col("offense_score_play").cast(pl.Boolean)
+        ).then(True)
+    if "defense_score_play" in pat.columns:
+        label = pl.when(pl.col("defense_score_play").cast(pl.Boolean)).then(False).otherwise(label)
+    return pl.coalesce(side, label)
+
+
 def _scoring_team_frame(pat: pl.DataFrame, mask: pl.Expr) -> list[pl.Expr]:
     """Expressions moving the ``mask`` rows of a try frame to the scoring team's view.
 
@@ -4648,6 +4703,11 @@ def _scoring_team_frame(pat: pl.DataFrame, mask: pl.Expr) -> list[pl.Expr]:
         first_half = pl.col("period").cast(pl.Float64) <= 2 if "period" in cols else pl.lit(True)
         c = "start.pos_team_receives_2H_kickoff"
         out.append(pl.when(mask & first_half).then(toggled(c)).otherwise(pl.col(c)).alias(c))
+    if "ot_second_possession" in cols:
+        # The full game's OT order was computed before filtering the tries.
+        # For a mislabeled own TD the scoring team is the other side of that order.
+        c = "ot_second_possession"
+        out.append(pl.when(mask).then(toggled(c)).otherwise(pl.col(c)).alias(c))
     return out
 
 
@@ -13716,7 +13776,7 @@ class CFBPlayProcess(object):
         """Append the cfb4th two-point (XP vs go-for-2) decision columns to PAT rows.
 
         Runs :func:`sportsdataverse.cfb.cfb_two_point.get_2pt_probs` on the
-        point-after / two-point attempt rows (``pointAfterAttempt.text`` present, or
+        point-after / two-point attempt rows (an actual try label, or
         ``extra_point_result`` / ``two_point_conv_result`` non-null) and left-joins the
         decision columns back; every other row is null. Idempotent (returns unchanged
         if the columns already exist). Lazy import -- ``cfb_two_point`` imports the
@@ -13727,11 +13787,12 @@ class CFBPlayProcess(object):
         from sportsdataverse.cfb.cfb_two_point import get_2pt_probs
 
         decision_cols = ["two_pt_wp", "xp_wp", "prob_2pt", "two_pt_recommendation", "two_pt_wp_diff"]
+        summary = (getattr(self, "json", None) or {}).get("scoringPlays") or []
         pat_mask = pl.lit(False)
         if "pointAfterAttempt.text" in play_df.columns:
-            pat_mask = pat_mask | (
-                pl.col("pointAfterAttempt.text").is_not_null()
-                & (pl.col("pointAfterAttempt.text").cast(pl.Utf8).str.strip_chars() != "")
+            label = pl.col("pointAfterAttempt.text").cast(pl.String).str.strip_chars()
+            pat_mask = (~label.is_in(["", "Not Available"])) | (
+                (label == "Not Available") & _try_evidence(play_df, summary)
             )
         for c in ("extra_point_result", "two_point_conv_result"):
             if c in play_df.columns:
@@ -13752,49 +13813,26 @@ class CFBPlayProcess(object):
             pat_mask = pat_mask & ~shootout.fill_null(False)
         plays = play_df.with_row_index("__twopt_row_idx")
         pat = _with_ot_second(plays).filter(pat_mask)
+        # A defensive overtime TD ends the game. Keep an actual try when the
+        # feed mislabels the offense's own recovery as a return (400869820).
+        pat = pat.with_columns(_try_scorer(pat).alias("__try_by_start"))
+        start_td = pl.col("__try_by_start")
+        flip = (~start_td).fill_null(False)
+        period = next((c for c in ("period.number", "period") if c in pat.columns), None)
+        if period is not None:
+            ot = (pl.col(period).cast(pl.Float64) > 4).fill_null(False)
+            pat = pat.filter(~(ot & flip & ~_try_evidence(pat, summary)))
         if pat.height == 0:
             for c in decision_cols:
                 dtype = pl.Utf8 if c == "two_pt_recommendation" else pl.Float64
                 plays = plays.with_columns(pl.lit(None, dtype=dtype).alias(c))
             return plays.drop("__twopt_row_idx")
-        # A try after a DEFENSIVE touchdown (pick-six, fumble return, punt return, ...)
-        # belongs to the scoring team, but the row's state is in the possessing team's
-        # frame -- the team that just conceded. Hand the state to the scoring team first
-        # (score margin, spread, timeouts, home and 2H-kickoff flags flipped, as in
-        # ``_flip_team_state``) and add the touchdown, so the decision columns describe
-        # the scoring team's choice at the post-TD score. (#1639)
-        # Read the defensive touchdown from the FINAL play type: `defense_score_play` is set before
-        # __refine_play_types_post_attribution relabels some opponent recoveries as the offense's own, so the
-        # flag can be stale on those rows. The flag is the fallback when there is no type column. A safety or a
-        # defensive two-point return is a defensive score with no try.
-        def_td = None
-        if "type.text" in pat.columns:
-            def_td_types = [t for t in defense_score_vec if t not in ("Safety", "Defensive 2pt Conversion")]
-            def_td = pl.col("type.text").cast(pl.Utf8).is_in(def_td_types).fill_null(False)
-        elif "defense_score_play" in pat.columns:
-            def_td = pl.col("defense_score_play").cast(pl.Boolean).fill_null(False)
-        if def_td is not None:
-            # In NCAA overtime a defensive touchdown ends the game, so there is no try to decide: leave those
-            # rows out (their decision columns stay null) rather than score them with the wrong possession order.
-            period_col = next((c for c in ("period.number", "period") if c in pat.columns), None)
-            if period_col is not None:
-                pat = pat.filter(~(def_td & (pl.col(period_col).cast(pl.Float64) > 4)).fill_null(False))
-            pat = pat.with_columns(_scoring_team_frame(pat, def_td))
-        # The PAT shares the touchdown's play row, so pos_score_diff_start is the
-        # PRE-TD diff; add the 6-pt touchdown so get_2pt_probs scores the XP-vs-2pt
-        # decision at the POST-TD score. Offensive (posteam) touchdowns gain +6 here;
-        # defensive-TD tries got theirs in the flip above.
-        if {"pass_td", "rush_td", "offense_score_play"}.issubset(set(pat.columns)):
-            # pass_td also fires for pick-sixes (its `pass & td_play` branch), so AND with
-            # offense_score_play to keep only TDs scored BY the posteam -- a defensive
-            # return TD must not push the posteam's score frame +6. (td_play alone is
-            # unreliable here: "Passing Touchdown" rows carry td_play == False.)
-            off_td = (
-                pl.col("pass_td").cast(pl.Boolean).fill_null(False)
-                | pl.col("rush_td").cast(pl.Boolean).fill_null(False)
-            ) & pl.col("offense_score_play").cast(pl.Boolean).fill_null(False)
+        # Only bundled tries start at the pre-TD score. For the opponent the
+        # frame change already adds six. A standalone PAT needs no adjustment.
+        pat = pat.with_columns(_scoring_team_frame(pat, flip))
+        if "pos_score_diff_start" in pat.columns:
             pat = pat.with_columns(
-                pl.when(off_td)
+                pl.when(start_td)
                 .then(pl.col("pos_score_diff_start") + 6)
                 .otherwise(pl.col("pos_score_diff_start"))
                 .alias("pos_score_diff_start")
