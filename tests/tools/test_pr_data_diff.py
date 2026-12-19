@@ -207,7 +207,9 @@ def _checkout(root: Path, ids: Dict[str, str], **plan: Any) -> Path:
     """A fake checkout whose own tool lists ``ids`` (``{id: parser attribute}``); ``plan`` overrides its keys."""
     (root / "tools").mkdir(parents=True)
     (root / "tools" / "pr_data_diff.py").write_text(_STUB_TOOL, encoding="utf-8")
-    own = {"version": dd.PLAN_VERSION, "cases": [{"id": k, "attr": v} for k, v in ids.items()]}
+    version = plan.get("version", dd.PLAN_VERSION)
+    field = "replay_cases" if version == dd.PLAN_VERSION else "cases"
+    own = {"version": version, field: [{"id": k, "attr": v} for k, v in ids.items()]}
     own |= {"mapped": {}, "uncovered": [], **plan}
     (root / "plan.json").write_text(json.dumps(own), encoding="utf-8")
     return root
@@ -221,7 +223,7 @@ def test_a_base_with_the_tool_keeps_its_own_cases_and_parsers(tmp_path, monkeypa
     )
     monkeypatch.setattr(dd, "ROOT", head)
     plan = dd._plan_for(base, head)
-    assert {c["id"]: c["attr"] for c in plan["cases"]} == {
+    assert {c["id"]: c["attr"] for c in plan["replay_cases"]} == {
         "a @ 1.json": "parse_old",  # the base runs its own mapping, not the one head repointed
         "added @ 2.json": "p",
         "gone @ 3.json": "p",
@@ -248,15 +250,15 @@ def test_an_uncaptured_parser_removed_or_repointed_is_reported(tmp_path):
         {"version": dd.PLAN_VERSION + 1},
         {"mapped": 7},
         {"uncovered": ["not mapped"]},
-        {"cases": [1]},
-        {"cases": None},
+        {"replay_cases": [1]},
+        {"replay_cases": None},
     ],
 )
 def test_a_base_plan_of_another_shape_falls_back_to_heads_list(tmp_path, monkeypatch, bad):
     head = _checkout(tmp_path / "head", {"a @ 1.json": "p"})
     monkeypatch.setattr(dd, "ROOT", head)
     plan = dd._plan_for(_checkout(tmp_path / "base", {"b @ 2.json": "p"}, **bad), head)
-    assert [c["id"] for c in plan["cases"]] == ["a @ 1.json"]
+    assert [c["id"] for c in plan["replay_cases"]] == ["a @ 1.json"]
     assert plan["note"].startswith("its own case list could not be used (`")
     (tmp_path / "base" / "plan.json").write_text("[]", encoding="utf-8")  # the first version's plan was a list
     assert "could not be used" in dd._plan_for(tmp_path / "base", head)["note"]
@@ -419,7 +421,7 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
 
     want_id = "espn.parse_teams @ tests/fixtures/espn/teams_nba.json"
     everything = dd.build_plan(ROOT)
-    full = everything["cases"]
+    full = everything["replay_cases"]
     ran, gaps = {c["parser"] for c in full}, set(everything["uncovered"])
     assert not ran & gaps and ran | gaps <= set(everything["mapped"]) and len(everything["mapped"]) > 2000
     assert "kbl.teams" in gaps  # kbl has captures, but under names no case reads: counted as a gap
@@ -744,7 +746,7 @@ def test_acb_plan_matches_every_schema_fixture():
     from tools.codegen import gen_acb
 
     plan = dd.build_plan(ROOT)
-    cases = [c for c in plan["cases"] if c["parser"].startswith("acb.")]
+    cases = [c for c in plan["replay_cases"] if c["parser"].startswith("acb.")]
     assert {c["parser"] for c in cases} == {f"acb.{short}" for short in gen_acb.ENDPOINTS}
     assert any(c["fixture"].endswith(".json.gz") for c in cases)
     results = dd.run_cases(cases, ROOT, ROOT)
@@ -765,25 +767,38 @@ def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, mo
             continue
         path = root / "plan.json"
         plan = json.loads(path.read_text(encoding="utf-8"))
-        plan["cases"][0]["metadata"] = req
-        plan["cases"][0]["transform"] = "data" if root == head else "items"
+        plan["replay_cases"][0]["metadata"] = req
+        plan["replay_cases"][0]["transform"] = "data" if root == head else "items"
         path.write_text(json.dumps(plan), encoding="utf-8")
     monkeypatch.setattr(dd, "ROOT", head)
     expected = {"id": "game", "attr": "old"}
     if request_metadata is not None:
         expected["metadata"] = request_metadata
         expected["transform"] = "data"
-    assert dd._plan_for(base, head)["cases"] == [expected]
+    assert dd._plan_for(base, head)["replay_cases"] == [expected]
 
 
-def test_basketball_plan_matches_schema_captures():
+def test_basketball_plan_matches_schema_captures(tmp_path):
     """Exercise both return modes on the exact provider bodies used to derive schemas."""
     from tools.codegen import gen_cba, gen_fiba, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
 
     plan = dd.build_plan(ROOT)
+    # v4 launchers index "cases" without consulting the version. A transformed
+    # CBA plan must never look like an ordinary raw-body plan to them.
+    assert "cases" not in plan
+    pbp = [c for c in plan["replay_cases"] if c["parser"] == "cba.pbp" and c["mode"] == "polars"]
+    assert len(pbp) == 1 and pbp[0]["transform"] == "cba_pages"
+    path = tmp_path / "cba.json"
+    path.write_text(json.dumps({**plan, "replay_cases": pbp}), encoding="utf-8")
+    result = _run("profile", "--src", str(ROOT), "--plan", str(path), "--out", str(tmp_path / "profile"))
+    assert result.returncode == 0, result.stderr
+    manifest = json.loads((tmp_path / "profile" / "manifest.json").read_text(encoding="utf-8"))
+    frame = pl.read_parquet(tmp_path / "profile" / manifest["frames"][pbp[0]["id"]]["file"])
+    assert frame.height > 0
+
     cases = list(dd._basketball_cases(ROOT, plan["mapped"]))
     labels = {case["parser"] for case in cases}
-    selected = [case for case in plan["cases"] if case["parser"] in labels]
+    selected = [case for case in plan["replay_cases"] if case["parser"] in labels]
     assert len(selected) == len(cases)
     results = dd.run_cases(selected, ROOT, ROOT)
     expected = {}
@@ -804,6 +819,7 @@ def test_basketball_plan_matches_schema_captures():
         parser = dd._resolve(next(c for c in selected if c["parser"] == label), ROOT)
         expected[label] = [parser(gen_fiba._load("fiba_gdap", path)) for path in spec["fixtures"]]
     assert labels == set(expected)
+    assert_frame_equal(frame, expected["cba.pbp"][0], check_exact=True)
     for name, frames in expected.items():
         for mode in ("polars", "pandas"):
             batch = [results[c["id"]] for c in selected if c["parser"] == name and c["mode"] == mode]
@@ -814,3 +830,22 @@ def test_basketball_plan_matches_schema_captures():
                 assert not result["warnings"]
                 want = frame if mode == "polars" else pl.from_pandas(frame.to_pandas())
                 assert_frame_equal(result["frames"][""], want, check_exact=True)
+
+
+@pytest.mark.parametrize(
+    "plan",
+    [
+        {"version": dd.PLAN_VERSION + 1, "replay_cases": []},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"transform": "unknown"}]},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"mode": "unknown"}]},
+        {"version": dd.PLAN_VERSION, "cases": [], "replay_cases": []},
+        {"version": 4, "cases": [{"transform": "cba_pages"}]},
+        {"cases": [{"transform": "cba_pages"}]},
+    ],
+)
+def test_explicit_plan_rejects_unsupported_replay_before_writing(tmp_path, plan):
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps({**plan, "mapped": {}, "uncovered": []}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="invalid plan"):
+        dd.profile(ROOT, ROOT, tmp_path / "profile", path)
+    assert not (tmp_path / "profile").exists()

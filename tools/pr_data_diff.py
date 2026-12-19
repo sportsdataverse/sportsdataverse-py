@@ -125,7 +125,7 @@ def _basketball_cases(fixtures: Path, mapped: Dict[str, str]) -> Iterable[Dict[s
 
 
 def build_plan(fixtures: Path) -> Dict[str, Any]:
-    """The case list: ``cases``, ``mapped`` (parser label -> ``module:function``), ``uncovered`` labels, ``version``.
+    """The case list: ``replay_cases``, ``mapped`` (parser label -> ``module:function``), ``uncovered`` labels, ``version``.
 
     Imports this checkout's ``tools.codegen`` and ``sportsdataverse`` (for ``ENDPOINT_PARSERS``),
     so ``profile`` runs it in a child process and never imports two ``sportsdataverse`` trees at once.
@@ -227,7 +227,34 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     if dupes:
         raise ValueError(f"duplicate case ids: {dupes[:5]}")
     uncovered = sorted(set(mapped) - covered)
-    return {"version": PLAN_VERSION, "cases": cases, "mapped": mapped, "uncovered": uncovered}
+    # Old launchers read "cases" without checking the version. Make them stop
+    # before they can pass an untransformed provider envelope to a parser.
+    return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": mapped, "uncovered": uncovered}
+
+
+def _read_plan(path: Path) -> Dict[str, Any]:
+    """Validate replay semantics before importing a checkout or writing any frames."""
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(plan, dict):
+        raise ValueError("expected a JSON plan object")
+    # Unversioned explicit subsets used the same case format as v4.
+    version = plan.get("version", 4)
+    if type(version) is not int or version not in (2, 3, 4, PLAN_VERSION):
+        raise ValueError(f"unsupported replay plan version {version!r}")
+    field = "replay_cases" if version == PLAN_VERSION else "cases"
+    cases = plan.get(field)
+    if not isinstance(cases, list) or ("cases" in plan and "replay_cases" in plan):
+        raise ValueError(f"expected only {field!r} for plan version {version}")
+    for case in cases:
+        if not isinstance(case, dict):
+            raise ValueError("expected a replay case object")
+        if "mode" in case and case["mode"] not in ("polars", "pandas"):
+            raise ValueError(f"unsupported capture mode {case['mode']!r}")
+        if "transform" in case and (
+            version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages")
+        ):
+            raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
+    return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": plan["mapped"], "uncovered": plan["uncovered"]}
 
 
 def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
@@ -239,7 +266,7 @@ def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
         if r.returncode:
             print(r.stderr[-4000:], file=sys.stderr)
             raise RuntimeError((r.stderr.strip().splitlines() or [f"exit code {r.returncode}"])[-1])
-        return json.loads(out.read_text(encoding="utf-8"))
+        return _read_plan(out)
 
 
 def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
@@ -252,13 +279,10 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
     else:
         try:
             own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
-            # Versions 2 and 3 lack request metadata. Version 2 also lacks the optional output mode.
-            if own["version"] not in (2, 3, 4, PLAN_VERSION):
-                raise ValueError(f"its case list is version {own['version']}, not {PLAN_VERSION}")
             # Both revisions read the same request context with the same fixture bytes.
             # Keep the base implementation for cases it knows, even if head repointed them.
-            merged = {c["id"]: c for c in plan["cases"]}
-            for case in own["cases"]:
+            merged = {c["id"]: c for c in plan["replay_cases"]}
+            for case in own["replay_cases"]:
                 head = merged.get(case["id"])
                 if head is not None:
                     for key in ("metadata", "transform"):
@@ -266,7 +290,7 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
                         if key in head:
                             case[key] = head[key]
                 merged[case["id"]] = case
-            own["cases"] = list(merged.values())
+            own["replay_cases"] = list(merged.values())
             own["mapped"] = {str(k): str(v) for k, v in own["mapped"].items()}
             own["uncovered"] = [k for k in own["uncovered"] if own["mapped"][k]]
             return own
@@ -473,11 +497,16 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
     t0 = time.perf_counter()
     src, fixtures = src.resolve(), fixtures.resolve()
     if plan_file:
-        plan = json.loads(plan_file.read_text(encoding="utf-8"))
-        plan["note"] = f"it ran only the {len(plan['cases'])} cases of `{plan_file.name}`"
+        try:
+            plan = _read_plan(plan_file)
+        except (KeyError, ValueError) as exc:
+            raise SystemExit(
+                f"pr_data_diff: invalid plan {plan_file}: {exc}. Regenerate it with this launcher."
+            ) from exc
+        plan["note"] = f"it ran only the {len(plan['replay_cases'])} cases of `{plan_file.name}`"
     else:
         plan = _plan_for(src, fixtures)
-    cases = plan["cases"]
+    cases = plan["replay_cases"]
     sdv_file, import_error = import_from(src)
     if import_error:
         results = {c["id"]: {"case": c, "frames": {}, "error": import_error} for c in cases}
@@ -958,7 +987,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--src", type=Path, required=True, help="the checkout whose sportsdataverse is profiled")
     p.add_argument("--fixtures", type=Path, default=ROOT, help="the checkout whose committed fixtures are read")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--plan", type=Path, help="a case list (the JSON of build_plan) instead of the enumeration")
+    p.add_argument("--plan", type=Path, help="a saved build_plan JSON file (use the same launcher for both revisions)")
     d = sub.add_parser("diff", help="compare two profiles and write a markdown report")
     d.add_argument("--base", type=Path, required=True)
     d.add_argument("--head", type=Path, required=True)
