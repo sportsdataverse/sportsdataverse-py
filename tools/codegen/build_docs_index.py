@@ -196,21 +196,28 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
         flat_by_short = {v.ep.short: v for v in G.flat_endpoints(fa)}
         notes, url = header_comments(path), ENDPOINT_BLOB.format(commit=commit, stem=stem)
         for ep in fa.endpoints:
-            v = flat_by_short.get(ep.short)
-            if v is not None:
+            resolved = flat_by_short.get(ep.short)
+            if resolved is not None:
                 out.setdefault(
-                    v.fn_name,
+                    resolved.fn_name,
                     Wrapper(
-                        v.fn_name,
+                        resolved.fn_name,
                         prefix,
                         "flat",
                         ep.returns_schema,
-                        G.endpoint_summary(v),
+                        G.endpoint_summary(resolved),
                         (*ep.path_params, *ep.query_params),
                     ),
                 )
             rows.endpoints.append(
-                endpoint_row(stem, (v.host_url if v else fa.host) + ep.path, ep, v.fn_name if v else "", notes, url)
+                endpoint_row(
+                    stem,
+                    (resolved.host_url if resolved else fa.host) + ep.path,
+                    ep,
+                    resolved.fn_name if resolved else "",
+                    notes,
+                    url,
+                )
             )
     return out
 

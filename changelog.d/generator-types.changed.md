@@ -1,0 +1,1 @@
+- **Tooling** Type-check the generator and maintenance tools and isolate autodoc timeouts. (#1713)

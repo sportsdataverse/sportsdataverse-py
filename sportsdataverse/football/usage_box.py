@@ -1611,8 +1611,6 @@ _RATE_COLS = {
     "epa_per_rush",
     "epa_per_target",
     "adot",
-    "rz_touchdown_rate",
-    "so_touchdown_rate",
     "third_down_rate",
     "third_down_over_expected",
     "target_share",
