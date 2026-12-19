@@ -208,13 +208,17 @@ def load_nfl_adv_drives(seasons: int | list[int] | bool | None, return_as_pandas
 def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
     """Load the ESPN NFL per-game advanced passing box (``espn_nfl_adv_passing`` release).
 
-    One row per (game, offense, passer name): the passer section of sdv-py's NFLPlayProcess.create_box_score over
-    scrimmage pass plays, sacks included (a passer with only sacks has a row with Att 0). Unlike the CFB twin there
-    are no era columns; the air-yards columns are null before 2025, and xComp / xCompPct / CPOE are not
-    available from ESPN, whose feed gives air yards only on completions (the xComp column says what older rows hold).
-    Published
-    2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays from the NFL's GSIS feed (266
-    games in 2005); pen_epa is 0 in 2002-2004); a season with no asset raises NoDataError.
+    Each row represents a passer for one offense in one game. Sacks count as plays. A passer with only
+    sacks has zero attempts. Air yards are available on completions from 2025.
+
+    From 2006, the producer matches ESPN attempts to native ``nfl_model_pbp`` completion probabilities.
+    ``CPOE_att`` counts scored attempts. With at least 70% coverage and one scored attempt, ``xComp`` is
+    the sum of those probabilities and ``xCompPct`` is their mean. ``CPOE`` subtracts that mean from the
+    observed completion fraction on the same attempts. ``CompPct`` uses all attempts. Before 2006 the
+    four model fields are null.
+
+    Published for 2002–2026. The producer fills missing ESPN play descriptions from GSIS for 2005–2008.
+    ``pen_epa`` is zero in 2002–2004.
 
     Args:
         seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2024 = the

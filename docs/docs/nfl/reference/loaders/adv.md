@@ -178,10 +178,10 @@ One row per (game, offense, passer name): the passer section of sdv-py's NFLPlay
 | `WPA` | Float64 | Win probability added (0-to-1 scale) summed over the passer's scrimmage pass plays, rounded to 2 decimals. |
 | `SR` | Float64 | Success rate: share of the passer's scrimmage pass plays with positive EPA. |
 | `Sck` | Int64 | Times the passer was sacked. |
-| `xComp` | Float64 | Expected completions: sdv-py's nflfastR-style completion probability (cp) summed over the attempts. Not available from ESPN: cp needs air yards, which come from its yardsAfterCatch field (published from 2025) and are known only for completions, so the box leaves it null. Rows built before that rule hold 0 for sack-only passers and, from 2025, a value for most passers who completed every attempt. |
-| `CompPct` | Float64 | Comp / Att as a 0-to-1 fraction; 0 when Att is 0. |
-| `xCompPct` | Float64 | xComp / Att as a 0-to-1 fraction; null when xComp is null or Att is 0 (0, not null, in older rows with Att 0). Not available from ESPN (see xComp). |
-| `CPOE` | Float64 | CompPct minus xCompPct (0-to-1 scale). Not available from ESPN (see xComp). Ignore the few values in rows built before that rule; they exist only for passers with no incompletion, so they are never negative. |
+| `xComp` | Float64 | Sum of the native completion probabilities for the scored attempts. Null below 70% coverage. |
+| `CompPct` | Float64 | Completions divided by all attempts as a fraction. Zero for a passer with no attempts. |
+| `xCompPct` | Float64 | Expected completion fraction on scored attempts, xComp divided by CPOE_att. Null below 70% coverage. |
+| `CPOE` | Float64 | Completion fraction on scored attempts minus xCompPct. A value of 0.05 means five percentage points above expected. Null below 70% coverage. |
 | `AirYds` | Int64 | Air yards summed over the passer's passes that carry them; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are present. |
 | `aDOT` | Float64 | Mean air yards over the passer's passes that carry air yards, rounded to 2 decimals: air yards per charted completion, not per attempt; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
 | `CompAirYds` | Int64 | Air yards on completed passes only; identical to AirYds, since only completions carry air yards; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
@@ -194,6 +194,7 @@ One row per (game, offense, passer name): the passer section of sdv-py's NFLPlay
 | `pen_epa` | Float64 | The qbr_epa weighted mean over the QB's plays carrying a penalty flag; 0 when he had none. 0 on every 2002-2004 row (ESPN's terse early feed lacks it). |
 | `spread` | Float64 | Pregame point spread from the passer's team's side, positive when it was favored (the game's line, from the nflverse schedule's closing line where the producer found one, else ESPN's). |
 | `exp_qbr` | Float64 | Expected QBR: the score of sdv-py's bundled QBR XGBoost model (nfl/models/qbr_model.ubj) on qbr_epa, pass_epa, rush_epa, sack_epa, pen_epa and spread (about 5 to 95 in 2026). |
+| `CPOE_att` | Int64 | Number of attempts with a usable completion probability from nfl_model_pbp. The count can be zero or below the coverage floor even when the three estimates are null. All four fields are null before 2006. |
 | `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
 | `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
 | `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
