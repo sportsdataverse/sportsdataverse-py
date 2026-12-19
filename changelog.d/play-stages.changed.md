@@ -1,0 +1,1 @@
+- **Football** Isolate CFB play deduplication and share ESPN QBR features across both leagues. (#1711)
