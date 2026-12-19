@@ -22,3 +22,8 @@ On Dec 18, 2026, the local nfl-raw ESPN store was replayed with nfl-data a72066a
 b2820807248. Save the columns in wp.parquet at entry to calculate_wpa, before the model outputs are put in
 the starting team's frame. The independent WPA values come from nflverse play_by_play_2005 and play_by_play_2019,
 game 2005_13_SEA_PHI play 2180 and game 2019_06_NYG_NE play 3335.
+
+ties.parquet contains 3,819 plays from all 18 tied finals in 2002–26 at nfl-raw 837424d932f.
+Capture the wp.parquet columns entering calculate_wpa on b555884765e, then join the tie flag
+by game ID from the completed ESPN header scores. All 16 regular-season games end at 0.5
+in nflverse. The 2026 preseason games 401873273 and 401873305 have ESPN finals only.

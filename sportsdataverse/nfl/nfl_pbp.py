@@ -7973,12 +7973,15 @@ class NFLPlayProcess(object):
         # precision the prior ``pl.lit(<f32 array>)`` produced -- forcing Float64
         # would widen the inputs and shift the WP cascade by ~1e-8. This is an
         # explicitness change only, byte-identical to the prior ``pl.lit`` form.
+        home_final = getattr(self, "homeFinalScore", None)
+        tied = home_final is not None and home_final == getattr(self, "awayFinalScore", None)
         play_df = play_df.with_columns(
             pl.Series("wp_before", WP_start, dtype=pl.Float32),
             pl.Series("wp_touchback", WP_start_touchback, dtype=pl.Float32),
             pl.Series("wp_after", WP_end, dtype=pl.Float32),
+            _wp_tied_final=pl.lit(tied),
         )
-        play_df = calculate_wpa(play_df).drop("wp", "def_wp", "home_wp", "away_wp", "_run_again_ep")
+        play_df = calculate_wpa(play_df).drop("wp", "def_wp", "home_wp", "away_wp", "_run_again_ep", "_wp_tied_final")
         return play_df
 
     def __add_description_features(self, play_df):
