@@ -1491,17 +1491,34 @@ def _order(df: pl.DataFrame) -> list[RuleResult | None]:
     return out
 
 
-def _next_snap_continuity(df: pl.DataFrame) -> list[RuleResult | None]:
+def _next_snap_continuity(df: pl.DataFrame, *, league: str = "nfl") -> list[RuleResult | None]:
     """The end state of a snap is where the next snap starts -- across a drive boundary too.
 
     :func:`_field_position`'s ``ytg.continuity`` only looks within one drive, so a
     turnover on downs, an interception or a fumble that hands the ball over between two
     consecutive scrimmage rows is never checked. Yards-to-goal is measured from the
-    offense, so the expected next start is ``100 - end`` when possession flips.
+    offense. On a possession flip, complement the prior offense's distance unless
+    the CFB end spot is already oriented to the receiving team. The absolute yard
+    line and end team identify that frame independently of the next distance.
     """
     need = ("start.yardsToEndzone", "end.yardsToEndzone", "start.pos_team.id", "period.number")
     if not _has(df, *need) or not _has(df, "rush", "pass", "type.text"):
         return []
+    receiving_frame = pl.lit(False)
+    if league == "cfb" and _has(df, "homeTeamId", "awayTeamId", "end.pos_team.id", "end.yardLine"):
+        # ESPN yardLine runs from the home goal (0) to the away goal (100).
+        # An end team alone isn't evidence: some rows keep the old offense's distance.
+        end_team = c("end.pos_team.id").cast(pl.String)
+        oriented = (
+            pl.when(end_team == c("homeTeamId").cast(pl.String))
+            .then(100 - c("end.yardLine"))
+            .when(end_team == c("awayTeamId").cast(pl.String))
+            .then(c("end.yardLine"))
+        )
+        receiving_frame = (
+            (end_team.shift(1) == c("start.pos_team.id").cast(pl.String))
+            & (oriented.shift(1) == c("end.yardsToEndzone").shift(1))
+        ).fill_null(False)
     f = (
         df.with_columns(__scrim=_scrimmage())
         .with_columns(
@@ -1514,7 +1531,7 @@ def _next_snap_continuity(df: pl.DataFrame) -> list[RuleResult | None]:
             else pl.lit(False),
         )
         .with_columns(
-            __want=pl.when(c("__prev_pos") == c("start.pos_team.id"))
+            __want=pl.when((c("__prev_pos") == c("start.pos_team.id")) | receiving_frame)
             .then(c("__prev_end_ytg"))
             .otherwise(100 - c("__prev_end_ytg"))
         )
@@ -1524,7 +1541,7 @@ def _next_snap_continuity(df: pl.DataFrame) -> list[RuleResult | None]:
             f,
             "ytg.continuity_next_snap",
             2,
-            "a scrimmage play starts where the previous scrimmage play ended (100 - end when possession flips)",
+            "a scrimmage play starts where the previous scrimmage play ended (adjusted to the next offense)",
             c("__scrim")
             & c("__prev_scrim").fill_null(False)
             & (c("period.number") == c("__prev_period"))
@@ -1838,7 +1855,7 @@ def evaluate(
     groups += _box(plays, summary, box, league)
     groups += _attribution(plays)
     groups += _order(plays)
-    groups += _next_snap_continuity(plays)
+    groups += _next_snap_continuity(plays, league=league)
     groups += _seconds_remaining(plays)
     groups += _aggregations(plays, summary, box)
     groups += evaluate_box(plays, box, league)
