@@ -116,9 +116,16 @@ def test_a_plain_play_takes_the_next_snap_when_its_yardage_agrees():
 def test_a_plain_play_keeps_its_end_when_the_next_snap_is_mirrored():
     # Sacked at the DAL 7 from the DAL 13: ESPN's end (93 to go) agrees with the yardage; the next snap's start reads
     # 7, from the wrong goal, so it is not taken (nflfastR: EPA -1.96).
-    r = _row(_plays(401772890), 4017728902481)
+    plays = _plays(401772890)
+    r = _row(plays, 4017728902481)
     assert r["end.yardsToEndzone"] == 93
     assert r["EPA"] == pytest.approx(-1.96, abs=0.3)
+
+    # The sack also has a separate correction. This seven-yard completion reaches the DAL 40
+    # from the DAL 33. The ensuing punt starts at a mirrored 40 yards to goal.
+    catch = _row(plays, 4017728904108)
+    assert catch["start.yardsToEndzone"] == 67
+    assert catch["end.yardsToEndzone"] == 60
 
 
 def test_a_turnover_on_downs_compares_spots_in_the_new_offenses_frame():

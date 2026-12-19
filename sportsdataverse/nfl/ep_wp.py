@@ -2237,7 +2237,8 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
     # try scored as made and every "extra point is GOOD" stayed at the 6.92 unknown.
     _lower = pl.col("text").str.to_lowercase()
     # The league's text says "ATTEMPT FAILS", ESPN's "failed".
-    told_two = _lower.str.contains(r"conversion|two.point attempt")
+    # "He was holder on conversion attempt" is a note after a good kick (400554196713).
+    told_two = _lower.str.contains(r"conversion|two.point attempt") & ~_lower.str.contains(r"extra point is")
     told_fail = _lower.str.contains(r"fail(?:ed|s)\b")
     if "two_point_conv_result" in df.columns:
         told = pl.col("two_point_conv_result").is_null() & told_two
@@ -2559,7 +2560,64 @@ _WPA_REQUIRED_COLUMNS: tuple[str, ...] = (
 
 def _next_play(col: pl.Expr, skip: pl.Expr) -> pl.Expr:
     # ``col`` on the first row after this one that is not ``skip``; also NFLPlayProcess's naive WP family
-    return pl.when(skip).then(None).otherwise(col).backward_fill().shift(-1).over("game_id")
+    # Wrap a live null so backward_fill skips only the masked rows. Otherwise a
+    # later snap can supply the team for the very next snap's probability.
+    live = pl.when(skip).then(None).otherwise(pl.struct(col.alias("value")))
+    return live.backward_fill().shift(-1).over("game_id").struct.field("value")
+
+
+def _wp_placeholder(df: pl.DataFrame) -> pl.Expr:
+    # ESPN also calls real plays Unknown (missed FGs, laterals). Only skip
+    # quarter markers and untyped try summaries, which have no live state.
+    kind = pl.col("type.text")
+    if "text" not in df.columns:
+        return pl.lit(False)
+    label = pl.col("text").cast(pl.String).str.contains(r"(?i)^\s*(start of (the )?\d|extra point\b)")
+    return (kind.fill_null("Unknown") == "Unknown") & label.fill_null(False)
+
+
+def _wp_dead_penalty(stop: pl.Expr, following: tuple[str, ...] | list[str]) -> pl.Expr:
+    # A run of dead-ball penalties can separate a TD from its try or the
+    # try from its kickoff. Keep live penalty rows elsewhere.
+    kind = pl.col("type.text")
+    penalty = (kind == "Penalty").fill_null(False)
+    return penalty & _next_play(kind.is_in(following).fill_null(False), stop | penalty).fill_null(False)
+
+
+def _wp_result(df: pl.DataFrame, stoppage: pl.Expr) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
+    """Return the start team's end margin, game-over mask and result."""
+    # The margin for the team that STARTED the play. For frames without
+    # score columns use the end team's margin, negated when the team flipped.
+    # A null on either side makes the `==` null, which `when` reads as False -- the
+    # bare `.otherwise()` then NEGATED the margin on a row with no possession team
+    # and the game-over branch below published wp_after 0.0 for the winner. Null in,
+    # null out: the `> 0` / `< 0` tests go null, no game-over branch fires, and the
+    # row keeps the model's own wp_after.
+    margin = (
+        pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
+        .then(pl.col("pos_score_diff_end"))
+        .when(pl.col("start.pos_team.id").is_not_null().and_(pl.col("end.pos_team.id").is_not_null()))
+        .then(-pl.col("pos_score_diff_end"))
+        .otherwise(None)
+    )
+    # On safeties and plays with several possession changes the modeled
+    # end margin can have the other sign (2311160023008, 4012201194027).
+    # Prefer the scoreboard in a known frame and preserve the null guard.
+    if {"homeScore", "awayScore"} <= set(df.columns):
+        home = pl.col("homeScore").cast(pl.Int64) - pl.col("awayScore").cast(pl.Int64)
+        own = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+        observed = pl.when(own).then(home).when(~own).then(-home)
+        margin = pl.coalesce(pl.when(pl.col("end.pos_team.id").is_not_null()).then(observed), margin)
+
+    # A completed game may end with an untyped try summary (2312210302906)
+    # or timeout. Resolve the last live play, then carry that result through
+    # the trailing stoppages without awarding them any WPA.
+    number = pl.col("game_play_number")
+    last_live = pl.when(~stoppage).then(number).max().over("game_id")
+    terminal = pl.col("status_type_completed").eq(True) & (number >= last_live)
+    decided = terminal & (margin != 0)
+    result = pl.when(margin > 0).then(1.0).otherwise(0.0)
+    return margin, decided, result
 
 
 def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
@@ -2593,18 +2651,21 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
       touchdown (a ``scoringPlay`` whose end team is the scorer, not its start
       team) hands over only a ``wp_after`` scored for the scorer, as
       ``NFLPlayProcess`` scores it.
+    * **Scores before a kickoff:** a try, field goal, safety or touchdown whose
+      next real play is a kickoff ends at that kickoff's ``wp_before``, stated
+      for the play's own team.
+    * A try or kickoff a penalty wiped out (``_run_again_ep``, set by
+      ``NFLPlayProcess``) is skipped wherever a clock stoppage is.
     * ``def_wp_before = 1 - wp_before``; ``home_wp_before`` / ``away_wp_before``
       are the posteam->home perspective columns (the offense's ``wp_before``
       flows to home when the start possession team is the home team, otherwise
       to the defense ``def_wp_before``).
-    * ``wp_after`` is rewritten by the end-of-half / end-of-game / OT two-path:
-      timeouts hold ``wp_before``; a completed final play resolves to ``1.0`` /
-      ``0.0`` by the winner; the play that ends a half takes the next real
-      play's ``wp_before`` (past clock stoppages), flipped when that play is
-      the other team's; ``End Period`` / ``End of Half`` lead plays take
-      ``lead_wp_before`` (or ``1 - lead_wp_before`` on a possession change);
-      a possession change otherwise flips the lead;
-      everything else keeps the model ``wp_after``.
+    * Every live play ends at the next live play's ``wp_before``, flipped
+      if that play belongs to the opponent. Clock stoppages, quarter markers,
+      untyped extra-point summaries and dead-ball penalties before a try
+      carry no WPA. A completed final play resolves to the game result.
+      Keep the model end if there is no next play or if a kickoff follows
+      a missing score or an inconsistent scoreboard outside halftime.
     * ``def_wp_after = 1 - wp_after``; ``home_wp_after`` / ``away_wp_after``
       use the **start** possession team for the perspective flip (every
       ``wp_after`` branch above is stated in that team's frame).
@@ -2613,7 +2674,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     **Every** ``shift`` / forward reference is grouped ``.over("game_id")`` so a
     concatenated multi-game frame never leaks WP across game boundaries — the
     ``lead_wp_before`` / ``lead_wp_before2`` shifts and the end-of-game
-    ``game_play_number == max()`` lookup are all per-game.  This differs from
+    last-live-play lookup are all per-game.  This differs from
     ``__process_wpa`` (which runs one game per instance and therefore needs no
     grouping).
 
@@ -2681,31 +2742,27 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             "classify the plays before calling calculate_wpa."
         )
 
-    # the end-of-play margin for the team that STARTED the play: pos_score_diff_end
-    # is the end team's, negated where ESPN's end.team differs from start.pos_team.
-    # A null on either side makes the `==` null, which `when` reads as False -- the
-    # bare `.otherwise()` then NEGATED the margin on a row with no possession team
-    # and the game-over branch below published wp_after 0.0 for the winner. Null in,
-    # null out: the `> 0` / `< 0` tests go null, no game-over branch fires, and the
-    # row keeps the model's own wp_after.
-    _start_pos_score_diff_end = (
-        pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
-        .then(pl.col("pos_score_diff_end"))
-        .when(pl.col("start.pos_team.id").is_not_null().and_(pl.col("end.pos_team.id").is_not_null()))
-        .then(-pl.col("pos_score_diff_end"))
-        .otherwise(None)
+    # A clock stoppage has no state of its own, nor has a try or kickoff a penalty wiped out (NFLPlayProcess's
+    # _run_again_ep): it is run again, so it carries the board across and the plays around it read past it.
+    _stoppage = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False) | _wp_placeholder(df)
+    if "_run_again_ep" in df.columns:
+        _stoppage = _stoppage | pl.col("_run_again_ep").is_not_null()
+
+    # Materialize once. Inlining the lookahead into every window would
+    # evaluate the same group shifts repeatedly for every point estimate.
+    df = df.with_columns(
+        # A false start that runs out the half is a play before halftime,
+        # not a penalty enforced on the third-quarter kickoff (2510090251872).
+        _wp_pen_before_kick=_wp_dead_penalty(_stoppage, kickoff_vec) & ~pl.col("end_of_half").fill_null(False),
+        _wp_skip=_stoppage | _wp_dead_penalty(_stoppage, _TRY_TYPES),
     )
+    _pen_before_kick = pl.col("_wp_pen_before_kick")
+    _stoppage = pl.col("_wp_skip")
+    _start_pos_score_diff_end, decided, result = _wp_result(df, _stoppage)
 
     def _last_play(col: str) -> pl.Expr:
-        # ``col`` on the last row before this one that is not a clock stoppage
-        return (
-            pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
-            .then(None)
-            .otherwise(pl.col(col))
-            .forward_fill()
-            .shift(1)
-            .over("game_id")
-        )
+        # ``col`` on the last row before this one that is not a stoppage
+        return pl.when(_stoppage).then(None).otherwise(pl.col(col)).forward_fill().shift(1).over("game_id")
 
     # The touchdown before a try row is the last play before it that is not a clock
     # stoppage. Its (model) wp_after is its end state scored for its END team: the try
@@ -2723,18 +2780,14 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         | _td_row.fill_null(False)
         | _last_play("type.text").str.contains("(?i)touchdown").fill_null(False)
     )
-    # The row takes it when it is a try of the touchdown's end team, or a clock stoppage
-    # just before one. ESPN credits a stoppage to either team (the scorer's timeout after a
+    # The row takes it when it is a try of the touchdown's end team, or a stoppage
+    # before one. ESPN credits a stoppage to either team (the scorer's timeout after a
     # pick-six sits in the scorer's frame, not the frame of the touchdown row, which started
     # with the other team), so the value is restated for this row's own team.
     is_try = pl.col("type.text").is_in(_TRY_TYPES)
-    before_try = pl.col("type.text").is_in(clock_stoppage_vec) & pl.col("type.text").shift(-1).over("game_id").is_in(
-        _TRY_TYPES
-    )
+    before_try = _stoppage & _next_play(is_try, _stoppage)
     try_team = (
-        pl.when(is_try)
-        .then(pl.col("start.pos_team.id"))
-        .otherwise(pl.col("start.pos_team.id").shift(-1).over("game_id"))
+        pl.when(is_try).then(pl.col("start.pos_team.id")).otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))
     )
     td_wp_after = _last_play("wp_after")
 
@@ -2743,14 +2796,10 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # receiver's touchback view; a try that ends a half hands to the second-half kickoff.
     # The model's own end state scored ESPN's placeholder for the try's end.
     team = pl.col("start.pos_team.id")
-    _stoppage = pl.col("type.text").is_in(clock_stoppage_vec)
+
     # A penalty walked off on the kickoff spot after the try is dead-ball the same way: the
     # try hands to the kickoff through it, and the penalty row sits on that board. Every
     # penalty in a run before the kickoff counts (261022011 walks off two).
-    _pen_before_kick = (pl.col("type.text") == "Penalty") & _next_play(
-        pl.col("type.text").is_in(kickoff_vec), _stoppage | (pl.col("type.text") == "Penalty")
-    )
-
     def _next_live(col: pl.Expr) -> pl.Expr:
         return _next_play(col, _stoppage | _pen_before_kick)
 
@@ -2761,22 +2810,55 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
         else pl.col("wp_before")
     )
     kick_team, kick_wb = _next_live(team), _next_live(_kick_wb_col)
-    try_to_kickoff = (
-        (is_try | _pen_before_kick)
+    # So does any other score before a kickoff: a field goal, a touchdown whose row tells its try, a safety. The model
+    # scored those from ESPN's end state, the scorer on the ball at the 15 or the 65, and put a touchdown's WPA at 0.15
+    # where nflverse has 0.055. A play that is no score keeps the model's end: ESPN left out the score between
+    # (4007916623683, a spike). Other plays chain through their next live row below.
+    is_score = pl.col("scoringPlay").eq(True) | pl.col("type.text").str.contains("(?i)touchdown|field goal good|safety")
+    if "td_play" in df.columns:
+        is_score = is_score | pl.col("td_play").eq(True)
+    if "pos_score_diff_start" in df.columns:
+        # Before score repair, the kickoff board could turn a good kick into a loss (2510310233804).
+        # Keep the guard when the feed still omits the points or posts them early. A safety or the
+        # other team's return can lower the play's own margin.
+        margin = pl.col("pos_score_diff_start")
+        kick_margin = _next_live(margin)
+        gain = pl.when(kick_team == team).then(kick_margin).otherwise(-kick_margin) - margin
+        # ESPN sometimes files a safety to the scorer (2209220222102).
+        # Only accept a positive swing if both the safety and the receiving
+        # side of the free kick identify that team as the scorer.
+        safety = pl.col("type.text").str.contains("(?i)safety")
+        gained_two = (kick_team == team) & (gain == 2) & (_start_pos_score_diff_end - margin == 2)
+        flipped = team != pl.col("end.pos_team.id")
+        direction = pl.when(flipped).then(gain < 0).otherwise(gain > 0).fill_null(True)
+        is_score = is_score & pl.when(safety).then((gain < 0) | gained_two).otherwise(direction)
+        # The feed calls some safeties a sack, fumble or punt and omits
+        # scoringPlay (2509180271206). Require the two-point loss too.
+        if df.schema.get("safety") == pl.Boolean:
+            is_score = is_score | (pl.col("safety") & (gain == -2))
+    hands_over = (
+        (is_try | _pen_before_kick | is_score.fill_null(False))
         & _next_live(pl.col("type.text").is_in(kickoff_vec))
         & team.is_not_null()
         & kick_team.is_not_null()
+        & kick_wb.is_not_null()
     )
     kick_board = pl.when(kick_team == team).then(kick_wb).otherwise(1 - kick_wb)
-    # the next real play after a half-ending play; wp_before is read after the overlay below
-    half_next_team, half_next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)
+    # Read the next live board after applying the kickoff and try overlays below.
+    next_team, next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)
+    # A spike followed by a kickoff can mean ESPN omitted a score (4007916623683).
+    # Keep the score guard above, except across halftime where a kickoff is expected.
+    chain = pl.col("end_of_half").fill_null(False) | ~_next_live(pl.col("type.text").is_in(kickoff_vec))
+    chain = chain & next_wb.is_not_null()
 
     play_df = (
         df.with_columns(
             # --- Leading overlay: kickoff wp_before uses the touchback view ---
             # Mirrors nfl_pbp.py lines 3964-3967; must fire before the
             # perspective / lead columns derive.
-            wp_before=pl.when(pl.col("type.text").is_in(kickoff_vec))
+            wp_before=pl.when(decided & _stoppage)
+            .then(result)
+            .when(pl.col("type.text").is_in(kickoff_vec))
             .then(pl.col("wp_touchback"))
             # A try row starts where the touchdown ended: row N's wp_after is row N+1's
             # wp_before within a possession. The model read the try's placeholder start
@@ -2794,7 +2876,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
                 & pl.col("start.pos_team.id").is_not_null()
             )
             .then(pl.when(pl.col("start.pos_team.id") == td_end).then(td_wp_after).otherwise(1 - td_wp_after))
-            .when(_pen_before_kick & kick_team.is_not_null())
+            .when(_pen_before_kick & kick_team.is_not_null() & kick_wb.is_not_null())
             .then(kick_board)
             .otherwise(pl.col("wp_before")),
         )
@@ -2827,81 +2909,18 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             # like every other wp_after branch: pos_score_diff_end is the END team's,
             # and ESPN flips end.team on ~5% of final incompletions (the loser's
             # last throw published home_wp_after 1.0 in 9 of 148 swept games).
-            wp_after=pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
+            wp_after=pl.when(_stoppage)
             .then(pl.col("wp_before"))
-            .when(
-                (pl.col("status_type_completed") == True)
-                .and_(
-                    (pl.col("lead_play_type").is_null()).or_(
-                        # Per-game max so the end-of-game branch is scoped to
-                        # each game's final play in a concatenated frame.
-                        pl.col("game_play_number") == pl.col("game_play_number").max().over("game_id"),
-                    ),
-                )
-                .and_(_start_pos_score_diff_end > 0),
-            )
-            .then(1.0)
-            .when(
-                (pl.col("status_type_completed") == True)
-                .and_(
-                    (pl.col("lead_play_type").is_null()).or_(
-                        pl.col("game_play_number") == pl.col("game_play_number").max().over("game_id"),
-                    ),
-                )
-                .and_(_start_pos_score_diff_end < 0),
-            )
-            .then(0.0)
-            .when(try_to_kickoff)
+            .when(decided)
+            .then(result)
+            .when(hands_over)
             .then(kick_board)
-            # The play that ends a half hands over to the next real play, past any clock-stoppage
-            # row (on the captures, only ever a Timeout: ESPN's end-of-period marker rows do not
-            # reach this frame): its wp_before, flipped when that play is the other team's. nflfastR
-            # has no branch here, home_wpa = lead(home_wp) - home_wp with the marker rows filled
-            # up from the next play (helper_add_ep_wp.R:1073-1181). Keyed on this play's own
-            # possession change, a half-ending play that kept the ball (a kneel, then the other
-            # team's second-half kickoff) fell through to the model's end state (2.26, R832-6).
-            .when(
-                (pl.col("end_of_half") == True)
-                .and_(pl.col("start.pos_team.id") == half_next_team)
-                .and_(pl.col("type.text").is_in(clock_stoppage_vec) == False),
-            )
-            .then(half_next_wb)
-            .when(
-                (pl.col("end_of_half") == True)
-                .and_(pl.col("start.pos_team.id") != half_next_team)
-                .and_(pl.col("type.text").is_in(clock_stoppage_vec) == False),
-            )
-            .then(1 - half_next_wb)
-            .when(
-                (pl.col("lead_play_type").is_in(["End Period", "End of Half"])).and_(
-                    pl.col("change_of_pos_team") == False,
-                ),
-            )
-            .then(pl.col("lead_wp_before"))
-            .when(
-                (pl.col("lead_play_type").is_in(["End Period", "End of Half"])).and_(
-                    pl.col("change_of_pos_team") == True,
-                ),
-            )
-            .then(1 - pl.col("lead_wp_before"))
-            .when((pl.col("kickoff_onside") == True).and_(pl.col("change_of_pos_team") == True))
-            .then(pl.col("wp_after"))
-            # A possession change borrows the next play's wp_before, which is stated
-            # in the NEXT play's possession perspective. Whether that needs flipping
-            # into this row's (start-possession) frame depends on who really has the
-            # ball next -- lead_pos_team -- not on ESPN's end.team, which flips on
-            # 5-7% of 2015-24 scrimmage plays that kept the ball (a 3-yard run at
-            # wp 0.81 published wp_after 0.20). Scoring plays follow the same rule:
-            # after a defensive touchdown the scorer runs the try, so the next row is
-            # the other team's frame. CFB fixed the non-scoring half as B6.
-            .when(
-                (pl.col("start.pos_team.id") != pl.col("end.pos_team.id")).and_(
-                    pl.col("lead_pos_team") == pl.col("start.pos_team.id"),
-                ),
-            )
-            .then(pl.col("lead_wp_before"))
-            .when(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
-            .then(1 - pl.col("lead_wp_before"))
+            # The next play starts where this one ends, in the START team's
+            # frame. ESPN's end.team can flip even on a play that kept the ball.
+            .when(chain & (team == next_team))
+            .then(next_wb)
+            .when(chain & (team != next_team))
+            .then(1 - next_wb)
             .otherwise(pl.col("wp_after")),
         )
         .with_columns(
@@ -2948,7 +2967,7 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # identity columns (see calculate_epa) — the totals then aren't emitted.
     play_df = _add_wpa_running_totals(play_df)
 
-    return play_df
+    return play_df.drop("_wp_pen_before_kick", "_wp_skip")
 
 
 # ===========================================================================

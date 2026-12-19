@@ -311,11 +311,18 @@ def add_attribution_cols(
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
     when it is ``pos_team``. ``penalty_yards_signed`` follows ``yds_penalty``. The NFL processor leaves it off.
     """
-    # The enforcement-spot resolver reads two columns the full pipeline always
-    # has but the synthetic frames in tests/cfb/test_cfb_attribution.py do not --
-    # those carry only what the function under test needs. Supply them as nulls
-    # so the resolver degrades to "unresolved" instead of raising, matching how
-    # penalty_assessed_on_kickoff is guarded in _apply_wp_derivation.
+    # Reduced frames can omit the scrimmage flags. Trust the play type
+    # over a kickoff appended to a run's description (401869966307).
+    # Never replace a supplied flag or expose a temporary one to callers.
+    scrimmage_types = {
+        "rush": ["Rush", "Rushing Touchdown"],
+        "pass": ["Pass Completion", "Pass Reception", "Pass Incompletion", "Passing Touchdown"],
+    }
+    missing = scrimmage_types.keys() - set(play_df.columns)
+    for flag in missing:
+        play_df = play_df.with_columns(pl.col("type.text").is_in(scrimmage_types[flag]).alias(flag))
+
+    # Other optional fields remain unresolved when absent.
     for _col, _dtype in (
         ("penalty_text", pl.Utf8),
         ("start.pos_team.id", pl.Int64),
@@ -534,7 +541,10 @@ def add_attribution_cols(
     # fumbling team (the team that HAD the ball when the fumble/muff occurred):
     #  - interception return: the intercepting team == def_pos_team (an INT that is
     #    returned and then fumbled is a SECOND, opposite-direction turnover)
-    #  - kickoff return: receiving team == pos_team (kickoff pos_team=receiving)
+    #  - kickoff return: receiving team == pos_team where the row is typed as a kickoff. Where ESPN types it
+    #    as a fumble or a penalty, pos_team is still the kicker and the receiving team is def_pos_team
+    #    (401756940: Kansas kicks, Oklahoma State's returner recovers his own fumble). Such a kick wiped out
+    #    by a flag has no fumble (401531379), and a run ESPN glued a kickoff onto is the run (401869966)
     #  - punt return:    receiving team == def_pos_team (punt pos_team=kicking team)
     #  - other sp (e.g. blocked-FG return): return_team
     #  - scrimmage:      the offense == pos_team
@@ -547,7 +557,13 @@ def add_attribution_cols(
         .when(pl.col("int") == True)
         .then(pl.col("def_pos_team"))
         .when(pl.col("_is_kick_return") == True)
-        .then(pl.col("pos_team"))
+        .then(
+            pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))
+            .then(pl.col("pos_team"))
+            .when(pl.col("penalty_no_play") == True)
+            .then(None)
+            .otherwise(pl.col("def_pos_team")),
+        )
         .when(pl.col("_is_punt_return") == True)
         .then(pl.col("def_pos_team"))
         .when(pl.col("sp") == True)
@@ -889,6 +905,7 @@ def add_attribution_cols(
             "_is_punt_return",
             "_loser_1",
             "_loser_2",
+            *missing,
         ],
         strict=False,  # _rec_sides exists only when parse_recovery_sides was given
     )

@@ -95,6 +95,7 @@ from sportsdataverse.nfl.ep_wp import (
     WP_SPREAD_FEATURES,
     _DEFAULT_ROOF,
     _EP_POINT_VALUES,
+    _TRY_TYPES,
     _XYAC_OUT_COLS,
     _espn_cp_features,
     _espn_ep_features,
@@ -102,6 +103,8 @@ from sportsdataverse.nfl.ep_wp import (
     _load_model as _ep_wp_load_model,
     _models_strict,
     _next_play,
+    _wp_dead_penalty,
+    _wp_placeholder,
     calculate_epa,
     calculate_wpa,
     calculate_xpass,
@@ -505,12 +508,64 @@ def _nfl_parse_recovery_abbrevs(text):
     return [_nfl_norm_abbr(m) for m in _NFL_RECOVERY_RE.findall(text or "")]
 
 
+def _appended_score_order(rows: list[dict]) -> dict[int, int]:
+    """Restore a first-half score or defensive PAT with a postgame id to its drive.
+
+    Require ESPN's drive and sequence orders to agree and the next play to
+    carry the same score. The id itself must be unused between its neighbors.
+    """
+    if len(rows) < 3 or (rows[-1].get("period") or {}).get("number", 0) < 4:
+        return {}
+    i = max(range(len(rows)), key=lambda j: int(rows[j]["id"]))
+    play = rows[i]
+    if not 0 < i < len(rows) - 1 or not play.get("scoringPlay"):
+        return {}
+    prev, nxt = rows[i - 1], rows[i + 1]
+    # ESPN also filed a fourth-quarter defensive PAT after the game
+    # (4016718784272). Require the blocked kick on the same clock.
+    if (play.get("period") or {}).get("number") not in (1, 2) and not (
+        (play.get("text") or "").rstrip().endswith("Defensive PAT Conversion")
+        and "PAT blocked" in (prev.get("text") or "")
+        and prev.get("clock") == play.get("clock")
+        and prev.get("period") == play.get("period")
+    ):
+        return {}
+    seq = [str(row.get("sequenceNumber")) for row in (prev, play, nxt)]
+    if not all(v.isdecimal() for v in seq) or not int(seq[0]) < int(seq[1]) < int(seq[2]):
+        return {}
+    position = int(prev["id"]) + 1
+    if position >= int(nxt["id"]) or any(int(r["id"]) == position for r in rows):
+        return {}
+    if any(play.get(c) is None or play[c] != nxt.get(c) for c in ("homeScore", "awayScore")):
+        return {}
+    if not _score_clock_agrees(play, rows[i + 1 :]):
+        return {}
+    return {int(play["id"]): position}
+
+
+def _score_clock_agrees(play: dict, following: list[dict]) -> bool:
+    """Check that the remaining drive rows do not describe earlier snaps."""
+    # The next drive can contain snaps from before the score. For example,
+    # 4009516691181 is filed at 7:58 but describes a rush at 10:36.
+    clock = re.fullmatch(r"(\d+):(\d+)", (play.get("clock") or {}).get("displayValue") or "")
+    if clock is None:
+        return False
+    stamp = tuple(map(int, clock.groups()))
+    for row in following:
+        if (row.get("period") or {}).get("number") != play["period"]["number"]:
+            continue
+        snap = re.match(r"\((\d+):(\d+)\)", row.get("text") or "")
+        if snap and tuple(map(int, snap.groups())) > stamp:
+            return False
+    return True
+
+
 def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
     """Drop the second copies from the drives of the three games ESPN filed twice, and say how to sort the rest.
 
     Returns the drives, less those made only of copies, and ``{play id: the id to sort it by}`` for the plays whose own
-    id isn't in game order. A kept play filed under another quarter than the league's gets the league's. Every other
-    game, one with no plays and one already cleaned come back untouched. The lists are in
+    id isn't in game order. A kept play filed under another quarter than the league's gets the league's. Other games
+    can have a score with a postgame id, but keep every play. The lists are in
     ``nfl/data/refiled_plays.json``, built by ``tools/build_nfl_refiled_plays.py``.
 
     Raises:
@@ -518,8 +573,11 @@ def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
     """
     path = _resource_files("sportsdataverse").joinpath("nfl/data/refiled_plays.json")
     game = json.loads(path.read_text(encoding="utf-8"))["games"].get(str(game_id))
-    filed = {int(p["id"]) for drive in (drives or {}).get("previous") or [] for p in drive["plays"]}
-    if game is None or not filed:
+    rows = [p for drive in (drives or {}).get("previous") or [] for p in drive["plays"]]
+    if game is None:
+        return drives, _appended_score_order(rows)
+    filed = {int(p["id"]) for p in rows}
+    if not filed:
         return drives, {}
     drop, order = set(game["drop"]), {int(i): n for i, n in game["order"].items()}
     quarter = {int(i): q for i, q in game["quarter"].items()}
@@ -590,6 +648,27 @@ def _nfl_no_play() -> pl.Expr:
     return marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)
 
 
+def _box_split_lateral_tds(plays: pl.DataFrame) -> pl.DataFrame:
+    """Credit a pass or return ESPN split into separate lateral rows on the same clock."""
+    # Early feeds label the final lateral a rushing TD, including two
+    # defensive returns. A receiver who made the original catch didn't
+    # score either, so keep pass_td for his box separate from the passer's.
+    lateral = pl.col("text").str.contains("(?i)took lateral").fill_null(False)
+    score = lateral & pl.col("rush_td").eq(True)
+    if not plays.select(score.any()).item():
+        return plays.with_columns(_passer_td=pl.col("pass_td"))
+    clock = ["game_id", "period.number", "clock.displayValue"]
+    chain = (~lateral).cum_sum().alias("_chain")
+    grouped = plays.with_columns(chain)
+    source = pl.col("type.text").first().over(*clock, "_chain")
+    split = score & source.is_in(["Pass Completion", "Interception Return", "Fumble Recovery (Opponent)"])
+    completed = pl.col("completion").eq(True) & score.any().over(*clock, "_chain", "pos_team")
+    return grouped.with_columns(
+        _passer_td=pl.when(completed).then(True).otherwise(pl.col("pass_td")),
+        rush_td=pl.when(split).then(False).otherwise(pl.col("rush_td")),
+    ).drop("_chain")
+
+
 def _nfl_run_again_ep() -> pl.Expr:
     """The expected points of a try or kickoff a penalty wiped out, null on every other row.
 
@@ -604,7 +683,10 @@ def _nfl_run_again_ep() -> pl.Expr:
     again = kickoff | ~down | told
     kicker = ~down & (pl.col("start.yardsToEndzone") >= 50)
     value = pl.when(kickoff).then(pl.col("EP_start_touchback")).when(kicker).then(-0.92).otherwise(0.92)
-    return pl.when(pl.col("penalty_no_play") & (pl.col("type.text") == "Penalty") & again).then(value)
+    # A foul enforced in the end zone can award a safety "No Play".
+    # Even if ESPN omits the down, those two points stand (2811090341614).
+    safety = (pl.col("type.text") == "Safety") & pl.col("scoringPlay")
+    return pl.when(pl.col("penalty_no_play") & again & ~safety.fill_null(False)).then(value)
 
 
 def _nfl_fouls_in_text(text: str) -> list[tuple[str, int]]:
@@ -744,6 +826,97 @@ def _nfl_punt_los(text, punting_side, home_abbr, away_abbr):
         spot = int(m.group(4)) if side != punting_side else 100 - int(m.group(4))
     los = int(m.group(1)) + spot
     return los if 0 < los < 100 else None
+
+
+def _score_points(kinds, i, offensive, text) -> tuple[int, bool]:
+    """Points the row accounts for and whether its try is unlisted."""
+    kind = kinds[i] or ""
+    if kind == "Field Goal Good":
+        return 3, False
+    if kind == "Extra Point Good":
+        return 1, False
+    if (
+        kind in {"Two Point Pass", "Two Point Rush", "Two-Point Conversion Good"}
+        and offensive
+        and not re.search(r"(?i)fail|no good|unsuccessful", text)
+    ):
+        return 2, False
+    if "Safety" in kind and not offensive:
+        return 2, False
+    if "Touchdown" not in kind or kind not in (offense_score_vec if offensive else defense_score_vec):
+        return 0, False
+    # A made kick folded into the touchdown belongs on that row.
+    if re.search(r"(?i)attempt succeeds|two.point (?:run|pass) conversion (?:good|succeeds)", text):
+        return 8, False
+    if re.search(r"(?i)extra point is good|\b[a-z.-]+ kick\)", text):
+        return 7, False
+    if re.search(r"(?i)kick|attempt|two.point|conversion|pat |no good", text):
+        return 6, False
+    following = next((k for k in kinds[i + 1 :] if k not in clock_stoppage_vec), None)
+    return 6, bool(following and following not in _TRY_TYPES)
+
+
+def _defer_early_points(scores, kinds, teams, scoring, texts, team, final, periods, clocks):
+    """Defer premature points until the play that earned them.
+
+    ESPN sometimes posts both teams' finals on an earlier play (2510310233517,
+    a Ravens field goal that also put Pittsburgh's next field goal on the
+    board). Work back from the header, reserving only points we can identify
+    on a later scoring play. Leave the existing repair alone unless the
+    scoring plays account for the entire final and run in order.
+    """
+    if final is None or not scores or scores[-1] != final:
+        return scores
+    unlisted_tries = set()
+    remaining = final
+    caps = [final] * len(kinds)
+    for i in reversed(range(len(kinds))):
+        caps[i] = remaining
+        if not scoring[i] or teams[i] is None:
+            continue
+        kind = kinds[i] or ""
+        offensive = teams[i] == team
+        # The opponent's successful kick reserves none of this team's
+        # points, even when its clock is out of order (3001030131051).
+        if not offensive and kind in {"Field Goal Good", "Extra Point Good"}:
+            continue
+        # Some summaries append an earlier score at the end of the game
+        # (4016717304283). Moving points to that row would break the drive.
+        if i and (
+            None in (periods[i], periods[i - 1], clocks[i], clocks[i - 1])
+            or periods[i] < periods[i - 1]
+            or (periods[i] == periods[i - 1] and clocks[i] > clocks[i - 1])
+        ):
+            return scores
+        points, missing_try = _score_points(kinds, i, offensive, texts[i] or "")
+        remaining -= points
+        if missing_try:
+            unlisted_tries.add(i)
+        if remaining < 0:
+            return scores
+    return _apply_score_caps(scores, caps, remaining, unlisted_tries, kinds, scoring)
+
+
+def _apply_score_caps(scores, caps, remaining, unlisted_tries, kinds, scoring):
+    """Apply only a complete reconciliation with evidence of early points."""
+    # Some earlier games omit a try entirely (2601010213886). Credit a
+    # folded kick only if every score is typed and a point for each missing
+    # try exactly reconciles the header. Otherwise keep the original repair.
+    if (
+        remaining
+        and remaining == len(unlisted_tries)
+        and all(k or not flag for k, flag in zip(kinds, scoring, strict=True))
+    ):
+        later_kicks = 0
+        for i in reversed(range(len(caps))):
+            caps[i] -= later_kicks
+            later_kicks += i in unlisted_tries
+        remaining = 0
+    # Leave a lone point on the TD alone. ESPN can book its kick there even
+    # when it also sends a separate row, and the try model handles both.
+    if remaining or not any(v is not None and v > cap + 1 for v, cap in zip(scores, caps, strict=True)):
+        return scores
+    return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps, strict=True)]
 
 
 def _nfl_repair_scores(scores, scoring, texts, final=None):
@@ -2730,7 +2903,21 @@ class NFLPlayProcess(object):
         pbp_txt["plays"] = (
             pbp_txt["plays"]
             .with_columns(
-                pl.when(pl.col("type.text").is_null())
+                # ESPN omitted the type on four standalone conversion rows.
+                # Only fill a missing type on an explicit successful score.
+                pl.when(
+                    pl.col("type.text").is_null()
+                    & pl.col("scoringPlay")
+                    & pl.col("text").str.strip_chars_end().str.ends_with("Defensive PAT Conversion")
+                )
+                .then(pl.lit("Defensive 2pt Conversion"))
+                .when(
+                    pl.col("type.text").is_null()
+                    & pl.col("scoringPlay")
+                    & pl.col("text").str.contains(r"TWO-POINT CONVERSION ATTEMPT\. .* pass .* ATTEMPT SUCCEEDS\.$")
+                )
+                .then(pl.lit("Two-Point Conversion Good"))
+                .when(pl.col("type.text").is_null())
                 .then(pl.lit("Unknown"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
@@ -3448,31 +3635,41 @@ class NFLPlayProcess(object):
         """
         # an untyped safety's 2 points are a score, not a feed error (task 2.28)
         scored = (play_df["scoringPlay"].fill_null(False) | play_df["_untyped_safety"]).to_list()
+        texts = play_df["text"].to_list()
+        # Reserve two for a safety that ESPN typed as a blocked punt or sack
+        # before considering a later two-point try (2710210192661).
+        kinds = (
+            play_df.select(
+                pl.when(pl.col("_untyped_safety"))
+                .then(pl.lit("Safety"))
+                # A touchdown erased by a penalty may still have scoringPlay
+                # set (2712090092931). It cannot reserve six earlier points.
+                .when(pl.col("_td_did_not_stand") & pl.col("type.text").str.contains("Touchdown"))
+                .then(pl.lit(None))
+                .otherwise(pl.col("type.text"))
+            )
+            .to_series()
+            .to_list()
+        )
+        teams = play_df["start.pos_team.id"].to_list()
+        periods = play_df["period.number"].to_list()
+        clocks = play_df["start.TimeSecsRem"].to_list()
+
+        def _repaired(side):
+            column = play_df[f"{side}Score"]
+            final = getattr(self, f"{side}FinalScore", None)
+            team = play_df[f"{side}TeamId"][0] if play_df.height else None
+            scores = _nfl_repair_scores(column.to_list(), scored, texts, final)
+            scores = _defer_early_points(scores, kinds, teams, scored, texts, team, final, periods, clocks)
+            return pl.Series(scores, dtype=column.dtype)
+
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
                 def_pos_team=pl.col("start.def_pos_team.id"),
-            )
-            # Installed before the lags so the score-difference columns read the repaired score.
-            .with_columns(
-                homeScore=pl.Series(
-                    _nfl_repair_scores(
-                        play_df["homeScore"].to_list(),
-                        scored,
-                        play_df["text"].to_list(),
-                        getattr(self, "homeFinalScore", None),
-                    ),
-                    dtype=play_df.schema["homeScore"],
-                ),
-                awayScore=pl.Series(
-                    _nfl_repair_scores(
-                        play_df["awayScore"].to_list(),
-                        scored,
-                        play_df["text"].to_list(),
-                        getattr(self, "awayFinalScore", None),
-                    ),
-                    dtype=play_df.schema["awayScore"],
-                ),
+                # Install before the lags so every model sees the repaired margin.
+                homeScore=_repaired("home"),
+                awayScore=_repaired("away"),
             )
             .with_columns(
                 is_home=pl.col("pos_team") == pl.col("homeTeamId"),
@@ -3715,7 +3912,18 @@ class NFLPlayProcess(object):
                 .alias("type.text"),
             )
             .with_columns(
+                # ESPN uses zero for a missing snap spot (2509180262475).
+                # A zero-yard incompletion there cannot be a touchdown.
                 pl.when(
+                    (pl.col("type.text") == "Pass")
+                    & (pl.col("start.yardsToEndzone") == 0)
+                    & (pl.col("statYardage") == 0)
+                    & ~pl.col("scoringPlay")
+                    & ~pl.col("td_play")
+                    & pl.col("text").str.contains("(?i)pass incomplete")
+                )
+                .then(pl.lit("Pass Incompletion"))
+                .when(
                     (pl.col("pass") == True)
                     .and_(pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Pass"]))
                     .and_(pl.col("statYardage") == pl.col("start.yardsToEndzone"))
@@ -4671,8 +4879,10 @@ class NFLPlayProcess(object):
         # ATTEMPT FAILS. DEFENSIVE TWO-POINT ATTEMPT. C.Hayward intercepted the try attempt.
         # ATTEMPT SUCCEEDS." -- that SUCCEEDS is the defense's, and reading it booked the
         # offense a made two (TD EP_end 8 instead of 6; 401030824, 401030967, 401772892).
-        _offence_try = pl.col("text").str.replace(r"DEFENSIVE TWO-POINT.*$", "")
-        _defence_try = pl.col("text").str.extract(r"(DEFENSIVE TWO-POINT.*)$")
+        # A try replay reversed is told twice, and the last telling stands (4011280321645, "SUCCEEDS" then "FAILS").
+        _try_text = _standing_ruling(pl.col("text"))
+        _offence_try = _try_text.str.replace(r"DEFENSIVE TWO-POINT.*$", "")
+        _defence_try = _try_text.str.extract(r"(DEFENSIVE TWO-POINT.*)$")
         play_df = play_df.with_columns(
             two_point_conv_result=pl.when(
                 (pl.col("two_point_attempt") == True).and_(_offence_try.str.contains("ATTEMPT SUCCEEDS")),  # noqa: E712
@@ -7635,12 +7845,15 @@ class NFLPlayProcess(object):
         # kick was not already expected to bring, the 92% a miss gives back. The frame is
         # the scorer's whether the row kept it or ESPN flipped it (_end_team_score_diff).
         _t = pl.col("type.text")
-        _stop = _t.is_in(clock_stoppage_vec)
+        play_df = play_df.with_columns(_run_again_ep=_nfl_run_again_ep())
+        _stop = _t.is_in(clock_stoppage_vec).fill_null(False) | _wp_placeholder(play_df)
+        _stop = _stop | pl.col("_run_again_ep").is_not_null()  # read past a wiped-out try too
+        _boards = play_df.with_columns(_wp_skip=_stop | _wp_dead_penalty(_stop, [*_TRY_TYPES, *kickoff_vec]))
 
         def _nxt(col: pl.Expr) -> pl.Expr:
-            return pl.when(_stop).then(None).otherwise(col).backward_fill().shift(-1)
+            return pl.when(pl.col("_wp_skip")).then(None).otherwise(col).backward_fill().shift(-1)
 
-        _bt = play_df.with_row_index("_i").with_columns(
+        _bt = _boards.with_row_index("_i").with_columns(
             _n1=_nxt(pl.col("_i")),
             _n1_type=_nxt(_t),
             _n1_team=_nxt(pl.col("start.pos_team.id")),
@@ -7733,7 +7946,7 @@ class NFLPlayProcess(object):
             pl.Series("wp_touchback", WP_start_touchback, dtype=pl.Float32),
             pl.Series("wp_after", WP_end, dtype=pl.Float32),
         )
-        play_df = calculate_wpa(play_df).drop("wp", "def_wp", "home_wp", "away_wp")
+        play_df = calculate_wpa(play_df).drop("wp", "def_wp", "home_wp", "away_wp", "_run_again_ep")
         return play_df
 
     def __add_description_features(self, play_df):
@@ -8059,7 +8272,7 @@ class NFLPlayProcess(object):
         for item in box_score_columns:
             self.__cast_box_score_column(play_df, item, pl.Float32)
 
-        play_df = _one_name_per_player(play_df)
+        play_df = _box_split_lateral_tds(_one_name_per_player(play_df))
 
         _missed = pl.col("pass_attempt").eq(True) & pl.col("completion").eq(False)
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True)).with_columns(
@@ -8103,7 +8316,7 @@ class NFLPlayProcess(object):
                 Comp=pl.col("completion").sum(),
                 Att=pl.col("pass_attempt").sum(),
                 Yds=pl.col("yds_receiving").sum(),
-                Pass_TD=pl.col("pass_td").sum(),
+                Pass_TD=pl.col("_passer_td").sum(),
                 Int=pl.col("int").sum(),
                 YPA=pl.col("yds_receiving").mean(),
                 EPA=pl.col("EPA").sum(),

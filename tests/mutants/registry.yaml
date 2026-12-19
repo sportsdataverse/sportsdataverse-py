@@ -1021,8 +1021,8 @@
   expected: kill
   note: >-
     model-models-005. This snippet is the PACE fixed point (the net-rating fixed point lives in
-    _common/ratings.py: row nba-ratings-no-net-adjustment). Killed by 1.5's adj_pace level gate
-    (MAE vs stats.nba.com PACE 1.3388 -> 1.3477).
+    _common/ratings.py: row nba-ratings-no-net-adjustment). On the 2024 oracle the adjustment
+    improves MAE vs stats.nba.com PACE from 0.81163 to 0.80482 after overtime scaling.
 
 - id: cfb-resume-sos-affine
   group: ratings-level
@@ -1741,8 +1741,8 @@
   test: tests/nfl/test_nfl_turnover_end_state.py -k "next_snap_is_mirrored"
   expected: kill
   note: >-
-    Taking every next snap brings back the mirrored starts: 401772890/2481 ends 7 from the wrong goal (80
-    regressions on 154 games before the arbitration).
+    Taking every next snap mirrors 4017728904108. The seven-yard catch ends 60 yards from goal,
+    but the next punt lists 40. The sack in the same game is now corrected separately.
 
 - id: nfl-end-spot-implied-in-the-end-teams-frame
   group: nfl-end-state
@@ -6787,9 +6787,9 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: 'copy_of_home = stranded.drop_nulls(same).join(home.unique(), on=same, how="semi")["_pos"]'
   mutant: 'copy_of_home = stranded.drop_nulls(same).join(home.unique(), on=same, how="semi")["_pos"].clear()'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "outside_its_drive_is_counted_once"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "outside_its_drive_is_counted_once or (every_key and last-row)"
   expected: kill
-  note: 401420836 books Gonnella's 11:58 rush and Steindorf's 10:44 punt twice (7 carries / 4 punts vs ESPN's box 6 / 3)
+  note: 401420836 also trips drive-level deduplication. The final field goal in 292900218 isolates the stranded-copy rule.
 
 - id: cfb-stranded-copy-prev-neighbour
   group: cfb-stranded-copy
@@ -8334,8 +8334,8 @@
   group: nfl-end-of-half
   finding: nfl 2.26
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: '.and_(pl.col("start.pos_team.id") != half_next_team)'
-  mutant: '.and_(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))'
+  snippet: '.when(chain & (team != next_team))'
+  mutant: '.when(chain & (team != pl.col("end.pos_team.id")))'
   test: tests/nfl/test_nfl_whole_game_oracle.py -k "half_end_home_wp_is_continuous"
   expected: kill
   note: >-
@@ -8347,8 +8347,8 @@
   group: nfl-end-of-half
   finding: nfl 2.26
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'half_next_team, half_next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)'
-  mutant: 'half_next_team, half_next_wb = pl.col("lead_pos_team"), pl.col("lead_wp_before")'
+  snippet: 'next_team, next_wb = _next_play(team, _stoppage), _next_play(pl.col("wp_before"), _stoppage)'
+  mutant: 'next_team, next_wb = pl.col("lead_pos_team"), pl.col("lead_wp_before")'
   test: tests/nfl/test_nfl_whole_game_oracle.py -k "half_end_home_wp_is_continuous"
   expected: kill
   note: >-
@@ -8634,8 +8634,8 @@
   group: nfl-safety-flags
   finding: R975-3
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: '    return pl.when(skip).then(None).otherwise(col).backward_fill().shift(-1).over("game_id")'
-  mutant: '    return pl.when(skip).then(None).otherwise(col).backward_fill().shift(-1)'
+  snippet: '    return live.backward_fill().shift(-1).over("game_id").struct.field("value")'
+  mutant: '    return live.backward_fill().shift(-1).struct.field("value")'
   test: tests/nfl/test_nfl_era_play_order.py -k "inside_its_game"
   expected: kill
   note: >-
@@ -16194,6 +16194,254 @@
   expected: kill
   note: >-
     A wiped-out kickoff is a special-teams play.
+- id: nfl-no-play-wp-read-past
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_stoppage = _stoppage | pl.col("_run_again_ep").is_not_null()'
+  mutant: 'pass'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The plays around a wiped-out try or kickoff read past it.
+- id: nfl-no-play-wp-touchdown-board
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '| pl.col("_run_again_ep").is_not_null()  # read past a wiped-out try too'
+  mutant: '# read past'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    The touchdown still ends on the board of its good try.
+- id: nfl-no-play-wp-before-try
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'before_try = _stoppage & _next_play(is_try, _stoppage)'
+  mutant: 'before_try = _stoppage & is_try.shift(-1).over("game_id")'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A stoppage may sit between the wiped-out try and the next.
+- id: nfl-no-play-wp-try-team
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))'
+  mutant: '.otherwise(pl.lit(None))'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    It is stated for the team that tries.
+- id: nfl-no-play-view-delay-of-kickoff
+  group: nfl-no-play-wp
+  finding: lane-B-nfl-no-play-wp
+  file: sportsdataverse/nfl/espn_nflverse_view.py
+  snippet: '_penalized_kick() & ~text.str.contains("(?i)delay of kickoff")'
+  mutant: '_penalized_kick()'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py
+  expected: kill
+  note: >-
+    A delay of kickoff has no special_teams_play.
+- id: nfl-two-point-last-ruling
+  group: nfl-two-point-ruling
+  finding: lane-B-nfl-two-point
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '_try_text = _standing_ruling(pl.col("text"))'
+  mutant: '_try_text = pl.col("text")'
+  test: tests/nfl/test_nfl_no_play_snaps.py
+  expected: kill
+  note: >-
+    A reversed two-point try reads its last ruling.
+- id: nfl-two-point-note-after-a-kick
+  group: nfl-two-point-ruling
+  finding: lane-B-nfl-two-point
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '& ~_lower.str.contains(r"extra point is")'
+  mutant: '& pl.lit(True)'
+  test: tests/nfl/test_ep_wp_epa.py
+  expected: kill
+  note: >-
+    A note about the holder is no two-point try.
+- id: nfl-wpa-defer-early
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'return [min(v, cap) if v is not None else None for v, cap in zip(scores, caps, strict=True)]'
+  mutant: 'return scores'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "field_goal_waits"
+  expected: kill
+  note: Baltimore's field goal cannot also book Pittsburgh's next one.
+- id: nfl-wpa-misfiled-snap
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'if snap and tuple(map(int, snap.groups())) > stamp:'
+  mutant: 'if False:'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "earlier_snaps"
+  expected: kill
+  note: Earlier downs on a later drive prevent restoring a touchdown by sequence alone.
+- id: nfl-wpa-unlisted-kick
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'unlisted_tries.add(i)'
+  mutant: 'pass'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "later_touchdown_waits"
+  expected: kill
+  note: A missing last kick can reconcile to the header.
+- id: nfl-wpa-opposing-clock
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'if not offensive and kind in {"Field Goal Good", "Extra Point Good"}:'
+  mutant: 'if False:'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "later_touchdown_waits"
+  expected: kill
+  note: A misclocked opposing kick does not reserve the team's points.
+- id: nfl-wpa-nullified-return
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.when(pl.col("_td_did_not_stand") & pl.col("type.text").str.contains("Touchdown"))'
+  mutant: '.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "nullified_return"
+  expected: kill
+  note: A nullified return cannot claim the points earned on a muffed punt.
+- id: nfl-wpa-early-safety
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(pl.col("_untyped_safety"))'
+  mutant: 'pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_era_play_order.py -k "unscored_safety_scores_two"
+  expected: kill
+  note: Do not defer a safety to a later failed try.
+- id: nfl-wpa-misfiled-score
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'return drives, _appended_score_order(rows)'
+  mutant: 'return drives, {}'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "misfiled_touchdown"
+  expected: kill
+  note: A first-quarter touchdown with a postgame id belongs before the next kickoff.
+- id: nfl-wpa-sack-safety
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = is_score | (pl.col("safety") & (gain == -2))'
+  mutant: 'is_score = is_score'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "untyped_safety_hands_over"
+  expected: kill
+  note: A safety that ESPN typed as a sack hands over to the free kick.
+- id: nfl-wpa-half-penalty
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_wp_dead_penalty(_stoppage, kickoff_vec) & ~pl.col("end_of_half").fill_null(False)'
+  mutant: '_wp_dead_penalty(_stoppage, kickoff_vec)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "penalty_that_ends_the_half"
+  expected: kill
+  note: A false start at halftime is not a dead-ball penalty on the kickoff.
+- id: nfl-wpa-chain-ordinary
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.when(chain & (team == next_team))'
+  mutant: '.when(chain & (team == next_team) & pl.col("end_of_half"))'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "each_live_play_reads_past"
+  expected: kill
+  note: Ordinary plays hand their board to the next live play too.
+- id: nfl-wpa-quarter-marker
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: ' | _wp_placeholder(df)'
+  mutant: ' | pl.lit(False)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "each_live_play_reads_past"
+  expected: kill
+  note: ESPN quarter markers carry no WPA.
+- id: nfl-wpa-penalty-try
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '_wp_dead_penalty(_stop, [*_TRY_TYPES, *kickoff_vec])'
+  mutant: '_wp_dead_penalty(_stop, kickoff_vec)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "dead_ball_penalty_before_try"
+  expected: kill
+  note: A dead-ball penalty does not break the touchdown's weighted try board.
+- id: nfl-wpa-score
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '(is_try | _pen_before_kick | is_score.fill_null(False))'
+  mutant: '(is_try | _pen_before_kick)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    A score ends on the next kickoff's board.
+- id: nfl-wpa-score-only
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '(is_try | _pen_before_kick | is_score.fill_null(False))'
+  mutant: 'pl.lit(True)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    An ordinary play before a kickoff doesn't: ESPN left out the score between.
+- id: nfl-wpa-score-unflagged
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '"(?i)touchdown|field goal good|safety"'
+  mutant: '"(?i)field goal good|safety"'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    ESPN flags no score on a few return touchdowns.
+- id: nfl-wpa-score-board-moves
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = is_score & pl.when(safety)'
+  mutant: 'is_score = is_score | pl.when(safety)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    A score the board doesn't show keeps the model's end.
+- id: nfl-wpa-score-board-right-way
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.otherwise(gain > 0).fill_null(True)'
+  mutant: '.otherwise(gain != 0).fill_null(True)'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    The board must move for the scorer.
+- id: nfl-wpa-score-flag
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = pl.col("scoringPlay").eq(True) |'
+  mutant: 'is_score = pl.lit(False) |'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    ESPN's flag alone makes a score.
+- id: nfl-wpa-score-td-play
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'is_score = is_score | pl.col("td_play").eq(True)'
+  mutant: 'is_score = is_score'
+  test: tests/nfl/test_ep_wp_wpa.py
+  expected: kill
+  note: >-
+    td_play alone makes one.
 - id: nfl-no-play-foul-after-a-foul
   group: nfl-no-play
   finding: lane-B-nfl-no-play
@@ -16699,3 +16947,284 @@
   test: tests/football/test_third_down_curves.py -k nfl_kneel
   expected: kill
   note: Wentz kneeling on third down is the Colts' fifteenth attempt in 401326467.
+- id: nfl-wpa-restore-pat
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'and "PAT blocked" in (prev.get("text") or "")'
+  mutant: 'and False'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    The fourth-quarter defensive return must precede the kickoff.
+- id: nfl-wpa-defensive-pat
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.str.ends_with("Defensive PAT Conversion")'
+  mutant: '.str.ends_with("Defensive XP Conversion")'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    ESPN omits the defensive try type on blocked kicks.
+- id: nfl-wpa-pass-try
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pass .* ATTEMPT SUCCEEDS'
+  mutant: 'pass .* ATTEMPT FAILS'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    Two untyped successful passes are tries, not scrimmage snaps.
+- id: nfl-wpa-zero-incomplete
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '& (pl.col("start.yardsToEndzone") == 0)'
+  mutant: '& (pl.col("start.yardsToEndzone") == 1)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  expected: kill
+  note: >-
+    An explicit incompletion at a missing spot cannot score six.
+
+- id: cfb-team-codes-unknown
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'out.extend(_FEED_TEAM_CODES.get(_squash_team(name), ()))'
+  mutant: 'out.extend(())'
+  test: tests/cfb/test_cfb_team_codes.py -k "unknown"
+  expected: kill
+  note: >-
+    The feed's own codes are read in their school's games only.
+- id: cfb-team-codes-timeout
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/_team_codes.py
+  snippet: '"NORTHTEXAS": ("EAGLES",),'
+  mutant: '"NORTHTEXAS": (),'
+  test: tests/cfb/test_cfb_team_codes.py -k "timeout"
+  expected: kill
+  note: >-
+    2004 names North Texas by an old nickname in its timeouts.
+- id: cfb-team-codes-feature-spot
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_text_features.py
+  snippet: 'side = _token_side(_squash_team(tok), row)'
+  mutant: 'side = None'
+  test: tests/cfb/test_cfb_team_codes.py -k "text_feature"
+  expected: kill
+  note: >-
+    The text-feature spots read the same codes.
+- id: cfb-team-codes-catch-interference-declined
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?set(?:ting)?)\b)'
+  mutant: '(?!zzz)'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule or declined_kick_interference"
+  expected: kill
+  note: >-
+    A declined interference leaves the recovery alone.
+- id: cfb-team-codes-before-the-snap
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?:on\s+|Before the snap,\s+)?'
+  mutant: '(?:on\s+)?'
+  test: tests/cfb/test_cfb_team_codes.py -k "before-the-snap"
+  expected: kill
+  note: >-
+    The team comes after these three words, not after PENALTY.
+- id: cfb-team-codes-catch-interference-offset
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '\b(?:declined|off-?set(?:ting)?)\b)'
+  mutant: '\b(?:declined)\b)'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    Offsetting fouls replay the down: the interference changes nothing.
+- id: cfb-team-codes-catch-interference-wording
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'kick catch(?:ing)? interference'
+  mutant: 'kick catching interference'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    2026 writes Kick Catch Interference.
+- id: cfb-team-codes-exact-first
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return _exact_side(tok, row) or _resolve_team_side(tok, *_team_candidates(row))'
+  mutant: 'return _resolve_team_side(tok, *_team_candidates(row))'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread-spot"
+  expected: kill
+  note: >-
+    An exact code beats the loose match that names the opponent.
+- id: cfb-team-codes-exact-recovery
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _exact_side(u, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread-recovery or spelled-recovery"
+  expected: kill
+  note: >-
+    A recovery token has its own loose steps, so it asks for an exact side first.
+- id: cfb-team-codes-code-any-run
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _code_side(tok, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "401121974"
+  expected: kill
+  note: >-
+    ASU HL must not be scored as one word before ASU is read.
+- id: cfb-team-codes-spelled-school
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if _spelled_side(tok, row):'
+  mutant: 'if False:'
+  test: tests/cfb/test_cfb_team_codes.py -k "spells_a_school"
+  expected: kill
+  note: >-
+    NC State is not the NC of North Carolina.
+- id: cfb-team-codes-shared-start
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'shared = tok in initials or any(c.startswith(tok) for c in spellings)'
+  mutant: 'shared = tok in initials'
+  test: tests/cfb/test_cfb_team_codes.py -k "could_derive"
+  expected: kill
+  note: >-
+    UT is also Texas and Utah.
+- id: cfb-team-codes-settled
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return not shared or other in _SETTLED_OPPONENTS.get(tok, ())'
+  mutant: 'return not shared'
+  test: tests/cfb/test_cfb_team_codes.py -k "misread or more-codes"
+  expected: kill
+  note: >-
+    GSU, ASU, GS, LU and MU are settled against opponents with the same initials.
+- id: cfb-team-codes-st-is-state
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if tok.endswith("ST") else {tok}'
+  mutant: 'if False else {tok}'
+  test: tests/cfb/test_cfb_team_codes.py -k "told_apart"
+  expected: kill
+  note: >-
+    FLORIDA ST is Florida State.
+- id: cfb-team-codes-recovery-run
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if side := _run_side(words, row):'
+  mutant: 'if side := None:'
+  test: tests/cfb/test_cfb_team_codes.py -k "spelled"
+  expected: kill
+  note: >-
+    The whole run is read before its first word.
+- id: cfb-team-codes-catch-interference
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return [None if side == penalized else side for side in sides]'
+  mutant: 'return sides'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    The kicking team cannot keep a muff it recovered by interference.
+- id: cfb-team-codes-catch-interference-keeps
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return [None if side == penalized else side for side in sides]'
+  mutant: 'return []'
+  test: tests/cfb/test_cfb_team_codes.py -k "punt-rule"
+  expected: kill
+  note: >-
+    The receiving team's own recovery stands.
+- id: cfb-team-codes-shared-initials
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'shared = tok in initials or any(c.startswith(tok) for c in spellings)'
+  mutant: 'shared = any(c.startswith(tok) for c in spellings)'
+  test: tests/cfb/test_cfb_team_codes.py -k "could_derive"
+  expected: kill
+  note: >-
+    UT is also the initials of Texas.
+- id: cfb-team-codes-recoverer-standing
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '        return _standing_recoveries(sides, row)'
+  mutant: '        return sides'
+  test: tests/cfb/test_cfb_team_codes.py -k "listed_recoverer"
+  expected: kill
+  note: >-
+    A listed recoverer does not undo the interference.
+- id: cfb-team-codes-interference-team
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_RECOVERY_TOKEN_RE.sub("", text[:start])'
+  mutant: 'text[:start]'
+  test: tests/cfb/test_cfb_team_codes.py -k "401110859103944301"
+  expected: kill
+  note: >-
+    LSU ARKANSAS Penalty is Arkansas's foul.
+- id: cfb-fumble-teams-kicker
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: 'pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))'
+  mutant: 'pl.when((pl.col("_is_kick_return") == True))'
+  test: tests/cfb/test_cfb_fumble_teams.py -k "returner or kicking_team"
+  expected: kill
+  note: >-
+    An untyped kickoff has the kicker as pos_team; the returner fumbled.
+- id: cfb-fumble-teams-glued-run
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: 'pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))'
+  mutant: 'pl.when((pl.col("kickoff_play") == True))'
+  test: tests/cfb/test_cfb_fumble_teams.py -k glued
+  expected: kill
+  note: >-
+    A run with a kickoff in its text is not a return.
+- id: cfb-fumble-teams-no-play
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/football/attribution.py
+  snippet: ".then(None)\n            .otherwise(pl.col(\"def_pos_team\"))"
+  mutant: ".then(pl.col(\"def_pos_team\"))\n            .otherwise(pl.col(\"def_pos_team\"))"
+  test: tests/cfb/test_cfb_fumble_teams.py -k wiped
+  expected: kill
+  note: >-
+    A kick wiped out by a flag has no fumble.
+- id: cfb-fumble-teams-tag
+  group: cfb-fumble-teams
+  finding: lane-C-kick-fumbles
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '(?i)(.{0,25}(?: \(\w{1,9}\))? )rushed '
+  mutant: '(?i)(.{0,25} )rushed '
+  test: tests/cfb/test_cfb_fumble_teams.py -k long_name
+  expected: kill
+  note: >-
+    A team tag counts against the 25 characters of the name.

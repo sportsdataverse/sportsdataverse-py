@@ -9,6 +9,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.nfl import ep_wp, nfl_pbp
 from sportsdataverse.nfl.espn_nflverse_view import _kicker_has_the_ball
 from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess, _end_spot_from_next_snap, _nfl_no_play
 
@@ -253,6 +254,54 @@ def test_a_touchdown_whose_try_was_wiped_out_keeps_its_epa():
     assert row["type.text"] == "Passing Touchdown" and row["EPA"] == pytest.approx(td["EPA"], abs=0.5)
 
 
+def _captured_plays(game_id: int) -> pl.DataFrame:
+    """Run the unmodified drives from the trimmed nfl-raw summary."""
+    raw = (_FIXTURES / f"summary_{game_id}_trimmed.json.gz").read_bytes()
+    proc = NFLPlayProcess(gameId=game_id)
+    proc.espn_nfl_pbp(summary=json.loads(gzip.decompress(raw)))
+    proc.run_processing_pipeline()
+    return proc.plays_frame.sort("game_play_number")
+
+
+def test_a_safety_awarded_on_a_no_play_is_not_repeated():
+    # Houston's end-zone holding penalty awarded two points to Baltimore.
+    play = _captured_plays(281109034).filter(pl.col("id") == 2811090341614)
+    row = play.row(0, named=True)
+    assert row["penalty_no_play"] and row["type.text"] == "Safety" and row["scoringPlay"]
+    assert play.select(nfl_pbp._nfl_run_again_ep()).item() is None
+    assert row["EP_end"] == -2 and row["EPA"] < 0 and row["wpa"] < 0
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "result"),
+    [
+        (231116002, 2311160023008, 0),  # Houston concedes a safety but wins 12-10.
+        (401220119, 4012201194027, 1),  # The Rams' laterals end with a Buffalo recovery.
+    ],
+)
+def test_final_score_overrides_an_inverted_model_margin(game, play, result):
+    final = _captured_plays(game).row(-1, named=True)
+    assert final["id"] == play
+    assert (final["homeScore"] > final["awayScore"]) == bool(result)
+    assert final["home_wp_after"] == result
+
+
+def test_terminal_untyped_extra_point_summary_carries_the_result():
+    # Jacksonville won 20-19. The final row summarizes Carney's missed kick.
+    td, summary = _captured_plays(231221030).tail(2).iter_rows(named=True)
+    assert td["id"] == 2312210302905 and summary["id"] == 2312210302906
+    assert summary["type.text"] == "Unknown" and "John Carney" in summary["text"]
+    assert td["home_wp_after"] == summary["home_wp_before"] == summary["home_wp_after"] == 1
+    assert summary["wpa"] == 0
+
+
+def test_a_two_point_try_replay_reversed_reads_the_last_ruling():
+    """2019 WAS at CAR. Replay overturned Haskins' conversion to Sprinkle."""
+    row = _captured_plays(401128032).filter(pl.col("id") == 4011280321645).row(0, named=True)
+    assert "ATTEMPT SUCCEEDS" in row["text"] and row["text"].endswith("ATTEMPT FAILS.")
+    assert row["two_point_conv_result"] == "failure" and row["EP_end"] == 6
+
+
 def test_the_row_after_a_wiped_out_try_reads_its_value():
     """3210140213726 went to EPA -4.52, and timeout 4018729943107 kept an EP of 5.64, from the wiped-out try before it."""
     wiped = {"type": {"text": "Extra Point Good"}, "text": _TRY, "scoringPlay": False}
@@ -261,6 +310,49 @@ def test_the_row_after_a_wiped_out_try_reads_its_value():
     plays = _plays({"4013265171298": wiped, "4013265171328": timeout})
     row = plays.filter(pl.col("id") == 4013265171328).row(0, named=True)
     assert row["EP_start"] == row["EP_end"] == 0.92 and row["EPA"] == 0
+
+
+@pytest.mark.parametrize(
+    ("game_id", "before", "wiped", "stands", "timeout"),
+    [
+        # Stafford scores, Hanson kicks twice after a neutral-zone infraction.
+        (321014021, 3210140213682, 3210140213699, 3210140213726, None),
+        # Detroit's false start wipes out a try. A timeout precedes the blocked PAT.
+        (331208021, 3312080212921, 3312080212944, 3312080212990, 3312080212969),
+        # Dicker kicks off again after an illegal formation on San Francisco.
+        (401873285, 4018732851549, 4018732851569, 4018732851609, None),
+    ],
+)
+def test_a_wiped_out_try_or_kickoff_moves_no_other_plays_win_probability(
+    monkeypatch, game_id, before, wiped, stands, timeout
+):
+    # The general dead-ball penalty rule can hide a broken repeat rule.
+    # Observe both stages' incoming stoppage masks without changing either.
+    stops = []
+    dead_penalty = ep_wp._wp_dead_penalty
+
+    def observe(stop, following):
+        stops.append(stop)
+        return dead_penalty(stop, following)
+
+    monkeypatch.setattr(nfl_pbp, "_wp_dead_penalty", observe)
+    monkeypatch.setattr(ep_wp, "_wp_dead_penalty", observe)
+    plays = _captured_plays(game_id)
+    pair = plays.filter(pl.col("id").is_in([wiped, stands])).with_columns(_run_again_ep=nfl_pbp._nfl_run_again_ep())
+    assert pair["penalty_no_play"].to_list() == [True, False]
+    assert stops
+    for stop in stops:
+        assert pair.select(stop).to_series().to_list() == [True, False]
+
+    score = plays.filter(pl.col("id") == before).row(0, named=True)
+    penalty, live = pair.iter_rows(named=True)
+    assert penalty["wpa"] == 0
+    assert score["home_wp_after"] == pytest.approx(live["home_wp_before"], abs=1e-6)
+    assert penalty["home_wp_before"] == pytest.approx(live["home_wp_before"], abs=1e-6)
+    if timeout is not None:
+        pause = plays.filter(pl.col("id") == timeout).row(0, named=True)
+        assert pause["type.text"] == "Timeout" and pause["wpa"] == 0
+        assert pause["home_wp_before"] == pytest.approx(live["home_wp_before"], abs=1e-6)
 
 
 @pytest.mark.parametrize(

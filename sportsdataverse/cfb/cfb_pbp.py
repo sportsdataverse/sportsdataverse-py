@@ -917,6 +917,9 @@ xpass_model.load_model(xpass_model_file)
 
 from sportsdataverse.cfb.model_cards import card_features as _card_features
 from sportsdataverse.cfb._refiled_plays import drop_refiled_plays as _drop_refiled_plays
+from sportsdataverse.cfb._team_codes import EXACT_TEAM_CODES as _EXACT_TEAM_CODES
+from sportsdataverse.cfb._team_codes import FEED_TEAM_CODES as _FEED_TEAM_CODES
+from sportsdataverse.cfb._team_codes import SETTLED_OPPONENTS as _SETTLED_OPPONENTS
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
     infer_second_possession as _infer_second,
@@ -2090,7 +2093,8 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
 
 
 _PENALTY_TOKEN_RES = [
-    (re.compile(r"PENALTY[,:]?\s+(?:on\s+)?([A-Z][\w.&'-]*(?:\s+[A-Z][\w.&'-]*){0,2})"), "prefix"),
+    # 2021-25: "PENALTY Before the snap, TOW Illegal Formation enforced 5 yards"
+    (re.compile(r"PENALTY[,:]?\s+(?:on\s+|Before the snap,\s+)?([A-Z][\w.&'-]*(?:\s+[A-Z][\w.&'-]*){0,2})"), "prefix"),
     (re.compile(r"([A-Z(][\w.&'()-]*(?:\s+[A-Z(][\w.&'()-]*){0,2})\s+Penalty,"), "suffix"),
     # 2004-13: "HAWAII penalty 15 yard personal foul accepted", "Ucla penalty 32 yard ...".
     # 92-96% of that era's penalty rows; without it every one fell to the foul-label
@@ -2146,7 +2150,7 @@ def _timeout_team_side(row) -> str | None:
     skeleton, derived initialism against both teams' abbreviation / location / name) and charged
     only to a strict winner; a tie stays unmatched.
     """
-    return _resolve_team_side(_squash_team(row["_timeout_token"]), *_team_candidates(row))
+    return _token_side(_squash_team(row["_timeout_token"]), row)
 
 
 def _timeout_team_match_len(names) -> pl.Expr:
@@ -2228,6 +2232,7 @@ def _team_alias_initialisms(name):
         out.extend([initials, initials + "U", "U" + initials])
     if alias := _FEED_TEAM_ALIASES.get(_squash_team(name)):
         out.append(alias)
+    out.extend(_FEED_TEAM_CODES.get(_squash_team(name), ()))
     return out
 
 
@@ -2278,6 +2283,58 @@ def _resolve_team_side(tok, home, away, home_alias, away_alias):
     return None
 
 
+def _school_spellings(tok: str) -> set[str]:
+    """A school code ending in ST can also spell out STATE."""
+    return {tok, tok[:-2] + "STATE"} if tok.endswith("ST") else {tok}
+
+
+def _spelled_side(tok: str, row: dict) -> str | None:
+    """ "home" / "away" for a token that is one school's payload spelling, letter for letter ("FLORIDAST" is Florida
+    State's), else None. "both" when it spells both."""
+    home, away, _, _ = _team_candidates(row)
+    spellings = _school_spellings(tok)
+    hit_h, hit_a = not spellings.isdisjoint(home), not spellings.isdisjoint(away)
+    return "both" if hit_h and hit_a else "home" if hit_h else "away" if hit_a else None
+
+
+def _code_side(tok: str, row: dict) -> str | None:
+    """ "home" / "away" for a token that is one school's whole :data:`EXACT_TEAM_CODES` code, else None.
+
+    "GS" is not Georgia State's "GSU". A code that is also the opponent's initials or the start of its name ("UT" for
+    Tennessee against Texas or Utah) counts only where :data:`SETTLED_OPPONENTS` says whose it is.
+    """
+    home, away, home_alias, away_alias = _team_candidates(row)
+    home_name, away_name = _squash_team(row["homeTeamName"]), _squash_team(row["awayTeamName"])
+
+    def is_code(name: str, other: str, spellings: list[str], initials: list[str]) -> bool:
+        if tok not in _EXACT_TEAM_CODES.get(name, ()):
+            return False
+        shared = tok in initials or any(c.startswith(tok) for c in spellings)
+        return not shared or other in _SETTLED_OPPONENTS.get(tok, ())
+
+    hit_h, hit_a = is_code(home_name, away_name, away, away_alias), is_code(away_name, home_name, home, home_alias)
+    return None if hit_h == hit_a else "home" if hit_h else "away"
+
+
+def _exact_side(tok: str, row: dict) -> str | None:
+    """ "home" / "away" for a token that spells one school or, failing that, is its code; else None."""
+    side = _spelled_side(tok, row) or _code_side(tok, row)
+    return None if side == "both" else side
+
+
+def _run_side(words: list[str], row: dict) -> str | None:
+    """The side of the longest leading run of two or more ``words`` that names one school exactly, else None."""
+    for k in range(len(words), 1, -1):
+        if side := _exact_side(_squash_team(" ".join(words[:k])), row):
+            return side
+    return None
+
+
+def _token_side(tok: str, row: dict) -> str | None:
+    """ "home" / "away" / None for one squashed team token: an exact spelling or code first, else the scored match."""
+    return _exact_side(tok, row) or _resolve_team_side(tok, *_team_candidates(row))
+
+
 #: The enforcement spot: "to the FlaSt 23", "to LOUISVILLE38", "to the 50 yard line".
 #: The team class must exclude digits -- a greedy [A-Za-z0-9]* swallows the leading
 #: digit of the yardline, turning "to the FLORIDAST13" into team "FLORIDAST1" at the
@@ -2311,8 +2368,7 @@ def _spot_from_text(txt, row):
     if not matches:
         return None
     tok_raw, yardline = matches[-1].group(1), matches[-1].group(2)
-    home, away, home_alias, away_alias = _team_candidates(row)
-    side = _resolve_team_side(_squash_team(tok_raw), home, away, home_alias, away_alias)
+    side = _token_side(_squash_team(tok_raw), row)
     return None if side is None else f"{side}:{int(yardline)}"
 
 
@@ -2737,6 +2793,23 @@ def _is_plain_word(tok):
     return len(tok) > 1 and tok[0].isupper() and tok[1:].islower()
 
 
+def _recovery_abbrev_side(token: str, row: dict, *, plain: bool, paren: bool) -> str | None:
+    """Resolve an unambiguous prefix match in either direction against the two team codes."""
+
+    if paren or (plain and len(token) < 3):  # "Al" is a name, not ALA's prefix.
+        return None
+
+    def matches(abbrev: str | None) -> bool:
+        code = _squash_team(abbrev)
+        return bool(code) and (code.startswith(token) or token.startswith(code))
+
+    home = matches(row["homeTeamAbbrev"])
+    away = matches(row["awayTeamAbbrev"])
+    if home == away:
+        return None
+    return "home" if home else "away"
+
+
 def _recovery_token_side(tok, row, *, paren=False):
     """ "home" / "away" for one "recovered by" token, or None.
 
@@ -2759,14 +2832,12 @@ def _recovery_token_side(tok, row, *, paren=False):
     u = _squash_team(tok)
     if len(u) < 2:
         return None
-    if not paren and not (_is_plain_word(tok) and len(u) < 3):  # "Al" is a name, not ALA's prefix
-        ha, aa = _squash_team(row["homeTeamAbbrev"]), _squash_team(row["awayTeamAbbrev"])
-        hit_h = bool(ha) and (u == ha or ha.startswith(u) or u.startswith(ha))
-        hit_a = bool(aa) and (u == aa or aa.startswith(u) or u.startswith(aa))
-        if hit_h != hit_a:
-            return "home" if hit_h else "away"
-    home, away, home_alias, away_alias = _team_candidates(row)
+    if side := _exact_side(u, row):
+        return side
     plain = _is_plain_word(tok)
+    if side := _recovery_abbrev_side(u, row, plain=plain, paren=paren):
+        return side
+    home, away, home_alias, away_alias = _team_candidates(row)
     if not (plain or paren):
         return _resolve_team_side(u, home, away, home_alias, away_alias)
 
@@ -2788,6 +2859,41 @@ def _recovery_token_side(tok, row, *, paren=False):
     if hs == aws:
         return None
     return "home" if hs > aws else "away"
+
+
+#: An enforced kick-catch interference: the receiving team keeps the ball, so the other team's recovery does not stand.
+_CATCH_INTERFERENCE_RE = re.compile(
+    r"(?i)\bkick catch(?:ing)? interference\b(?!(?:(?!\bpenalty\b).)*\b(?:declined|off-?set(?:ting)?)\b)"
+)
+
+
+def _interference_side(row: dict, text: str, start: int) -> str | None:
+    """Attribute only the foul containing the interference, including team-first penalty text."""
+    # Strip the ball recovery before reading team-first text like "recovered by LSU ARKANSAS Penalty".
+    text = _RECOVERY_TOKEN_RE.sub("", text[:start])
+    # ESPN can omit a second PENALTY after a declined or offsetting foul.
+    clauses = re.split(r"(?i)\b(?:declined|off-?set(?:ting)?)\b", text)
+    if len(clauses) > 1:
+        text = clauses[-1].strip(" ,.;")
+        if not re.search(r"(?i)\bpenalty\b", text):
+            text = "PENALTY " + text
+    markers = list(re.finditer(r"\bpenalty\b", text, re.I))
+    if len(markers) > 1:
+        last = markers[-1]
+        if last.group() == "PENALTY":
+            text = text[last.start() :]
+        else:
+            text = text[: last.start()].rsplit(",", 1)[-1] + text[last.start() :]
+    return _parse_penalty_team_side({**row, "text": text})
+
+
+def _standing_recoveries(sides: list[str | None], row: dict) -> list[str | None]:
+    """``sides`` without the recoveries of the team penalized for kick-catch interference."""
+    text = row["_clean_text"]
+    if not text or not (match := _CATCH_INTERFERENCE_RE.search(text)):
+        return sides
+    penalized = _interference_side(row, text, match.start())
+    return [None if side == penalized else side for side in sides]
 
 
 def _parse_recovery_sides(row):
@@ -2816,14 +2922,17 @@ def _parse_recovery_sides(row):
             continue
         run = _CAPITALISED_RUN_RE.match(text, m.start(1))
         words = run.group(0).split() if run else [tok]
-        if len(words) == 2 and not tok.isupper():
+        # a run of two or more that spells a school: "NC STATE", "FLORIDA ST Name"
+        if side := _run_side(words, row):
+            sides.append(side)
+        elif len(words) == 2 and not tok.isupper():
             # Exactly two capitalized words then a clause ("recovered by Troy Smith at the ...")
             # is the recoverer's name, not school + player ("recovered by AlbSt Kimar Martin").
             # It names a team only as a whole school spelling ("Eastrn Michigan").
             sides.append(_two_word_school_side("".join(words), row))
         else:
             sides.append(_recovery_token_side(tok, row))
-    return sides
+    return _standing_recoveries(sides, row)
 
 
 #: The words after "recovered by": a team token and/or the recoverer's name ("CARK Cameron Keys",
@@ -2930,7 +3039,7 @@ def _recovery_sides_by_recoverer(box_sides):
             side = _box_recoverer_side(text, m.start(1), box_sides)
             if side and i < len(sides):
                 sides[i] = side
-        return sides
+        return _standing_recoveries(sides, row)
 
     return parse
 
@@ -2953,6 +3062,23 @@ def _two_word_school_side(run, row):
     return "home" if hit_h else "away"
 
 
+def _penalty_run_side(words: list[str], direction: str, row: dict) -> str | None:
+    """Resolve the longest school spelling or code in the words next to a penalty."""
+    runs = [words[:k] if direction == "prefix" else words[-k:] for k in range(len(words), 0, -1)]
+    toks = [t for t in (_squash_team(" ".join(run)) for run in runs) if len(t) >= 2]
+    # a code in any run first ("ASU HL" is a letter subsequence of GEORGIASOUTHERNEAGLES), up to a run that
+    # spells a school ("NC State" is not North Carolina's "NC")
+    for tok in toks:
+        if _spelled_side(tok, row):
+            break
+        if side := _code_side(tok, row):
+            return side
+    for tok in toks:
+        if side := _token_side(tok, row):
+            return side
+    return None
+
+
 def _parse_penalty_team_side(row):
     """Resolve the PENALIZED team from play text to ``"home"`` / ``"away"`` / None.
 
@@ -2967,19 +3093,11 @@ def _parse_penalty_team_side(row):
     text = row["text"]
     if not text:
         return None
-    home, away, home_alias, away_alias = _team_candidates(row)
     for rx, direction in _PENALTY_TOKEN_RES:
         for m in rx.finditer(text):
             words = m.group(1).split()
-            for k in range(len(words), 0, -1):
-                run = words[:k] if direction == "prefix" else words[-k:]
-                tok = _squash_team(" ".join(run))
-                if len(tok) < 2:
-                    continue
-                # also try the U-university prefix stripped ("UMass" -> "MASS")
-                side = _resolve_team_side(tok, home, away, home_alias, away_alias)
-                if side is not None:
-                    return side
+            if side := _penalty_run_side(words, direction, row):
+                return side
     return None
 
 
@@ -8966,7 +9084,7 @@ class CFBPlayProcess(object):
                 .then(
                     _extract_player_name(
                         pl.col("text"),
-                        r"(?i)(.{0,25} )run |(?i)(.{0,25} )\d{0,2} Yd Run|(?i)(.{0,25} )rush |(?i)(.{0,25} )rushed ",
+                        r"(?i)(.{0,25} )run |(?i)(.{0,25} )\d{0,2} Yd Run|(?i)(.{0,25} )rush |(?i)(.{0,25}(?: \(\w{1,9}\))? )rushed ",
                     )
                     .str.replace(r"(?i) run |(?i) \d+ Yd Run|(?i) rush ", "")
                     .str.replace(r" \((.+)\)", ""),

@@ -82,11 +82,15 @@ def test_opponent_adjustment_moves_net_toward_the_adjusted_oracle(monkeypatch) -
 
 
 def test_adj_pace_level_vs_stats_nba_pace(monkeypatch) -> None:
-    """adj_pace vs stats.nba.com PACE: MAE 1.3388 / max |diff| 2.43728 observed; the
-    pace fixed point disabled (max_iter -> 0) reads 1.3477 / 2.4748."""
+    """After OT scaling, both variants clear the old absolute limits.
+    The adjustment must also improve mean error on the same 30 teams.
+    """
     oracle = pl.read_parquet(FIXTURE_DIR / "team_ratings_oracle_2024.parquet")
     m = _ratings_2024(monkeypatch).join(oracle, on="team_id", how="inner")
     d = np.abs((m["adj_pace"] - m["pace"]).to_numpy())
+    assert m.height == 30
+    raw_error = np.abs((m["raw_pace"] - m["pace"]).to_numpy()).mean()
+    assert d.mean() < raw_error, (d.mean(), raw_error)
     assert d.mean() <= 1.3390, d.mean()
     assert d.max() <= 2.4374, d.max()
     print("NBA_PACE_LEVEL_OK", round(float(d.mean()), 5), round(float(d.max()), 5))
