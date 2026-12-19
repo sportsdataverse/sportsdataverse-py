@@ -1,0 +1,1 @@
+- **Sources** Share the alternate-source timeout and failure types across football and basketball. (#1693)
