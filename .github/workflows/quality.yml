@@ -29,7 +29,7 @@
 name: quality
 on:
   pull_request:
-    branches: [main, "devel-*"]
+    branches: [main, "devel-*", "codex/sdv-*", "refactor/sdv-*"]
   push:
     branches: [main, "devel-*"]
   merge_group:

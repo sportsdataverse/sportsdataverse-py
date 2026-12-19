@@ -4,12 +4,15 @@
 
 - [Maintaining sportsdataverse-py](#maintaining-sportsdataverse-py)
   - [Where changes concentrate](#where-changes-concentrate)
-  - [What this branch changes](#what-this-branch-changes)
+  - [What the first refactor changed](#what-the-first-refactor-changed)
     - [Make discovery and documentation agree](#make-discovery-and-documentation-agree)
     - [Share only the common conversion step](#share-only-the-common-conversion-step)
     - [Keep test setup local](#keep-test-setup-local)
     - [Football processing and type safety](#football-processing-and-type-safety)
     - [Shared documentation and explicit exports](#shared-documentation-and-explicit-exports)
+  - [Module map and ownership](#module-map-and-ownership)
+    - [Adding a parser capture](#adding-a-parser-capture)
+    - [Reviewing stacked changes](#reviewing-stacked-changes)
   - [Recommended work in order](#recommended-work-in-order)
   - [Working across the repository](#working-across-the-repository)
   - [Validation entry points](#validation-entry-points)
@@ -37,7 +40,7 @@ The [quality scoreboard](../../tools/quality_scoreboard.py) measures file and fu
 Its extra Ruff families are diagnostic counts. For example, a syntax modernization finding carries a different
 maintenance cost from an unused variable or a branch that can silently change scoring.
 
-## What this branch changes
+## What the first refactor changed
 
 ### Make discovery and documentation agree
 
@@ -102,9 +105,47 @@ API and release wrappers follow the defining modules' export lists. The zero-arg
 scoped to the PWHL constants module. The [namespace tests](../../tests/test_namespace_backcompat.py) check
 object identity across nested imports.
 
+## Module map and ownership
+
+The measurements above describe the original review. At `d9395a22`, the scoreboard counted 1,095 handwritten
+modules, with 762 in the mypy list. Regenerate the inventory at your checkout before planning a change.
+
+| Area | Start here | Boundary to preserve |
+| --- | --- | --- |
+| Public API | `sportsdataverse/__init__.py`, league initializers, `discover.py` | Keep aliases, object identity and import order. Test in a fresh process. |
+| Provider inputs | `sportsdataverse/_common/source_budget.py`, sport `sources/` | Keep provider defaults and timeout overrides at the adapter boundary. |
+| Football | `sportsdataverse/cfb/_play_prep.py`, `football/espn_drives.py`, `football/usage_box.py` | Repair feeds before ordering. Share box rules only where league definitions match. |
+| Data frames | `sportsdataverse/_parser_common.py`, league parser modules | Test native dtypes and nulls before converting between pandas and Polars. |
+| Generation | `tools/codegen/endpoint_views.py`, `generate.py`, `autodoc.py` | Edit the source spec or renderer. Check generated wrappers and documentation together. |
+| Consumers | `tools/codegen/build_docs_index.py`, `sdv_docs/`, `sdv_cli/` | Compare offline index rows and public signatures before shipping. |
+
+### Adding a parser capture
+
+1. Put a real provider response in `tests/fixtures/<provider>/`. Record its provenance and request parameters
+   in the fixture README, excluding credentials. Use full responses for dtype checks.
+2. Check the fixture path conventions in `tools/codegen/native_captures.py`. For irregular names, use
+   `native_fixture_map.yaml` or the provider's shared loader when the parser needs request context.
+3. In a test, inspect `tools.pr_data_diff.build_plan(root)` and assert that the intended parser and fixture
+   appear together. A file on disk alone does not establish coverage.
+4. Run the parser against the captured response. Compare values, order, dtypes, nulls and warnings with
+   the oracle. Run the schema sweep and compare the same inputs at both commits.
+
+### Reviewing stacked changes
+
+The quality workflow runs on pull requests targeting `main`, `devel-*`, `codex/sdv-*` or `refactor/sdv-*`.
+Push triggers stay limited to main and development branches. The PR base supplies the quality baseline.
+Check the Actions tab after retargeting, since other workflows have independent filters.
+
+After fetching the latest main, run `python tools/preview_worktrees.py 1687 1691` with the relevant PR numbers.
+The command uses Git and the authenticated GitHub CLI. It reports one JSON object per PR and never removes a
+worktree or branch. It compares tips, verifies the merge is on `origin/main`, and reproduces the merge tree
+against the original first parent. Squash merges retain different commit IDs. Missing local objects or a
+conflicted merge can block verification. Review ignored files, linked environments, locks and detached checkouts
+manually. After any approved cleanup, check both `git worktree list` and the filesystem for leftovers.
+
 ## Recommended work in order
 
-1. **Continue factoring the football processors.** Isolate one feature stage at a time, beginning with CFB play text
+1. **Continue factoring the football processors.** Isolate one feature stage at a time, starting after CFB feed
    cleanup. Exercise the whole-game oracles and retain feed-specific order, null and dtype rules.
 2. **Check the callers.** The type gate skips imported modules outside its list. Promote the remaining league
    adapters incrementally so the callback annotations are checked at the call sites as well.
