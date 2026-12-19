@@ -33,6 +33,7 @@
     "typescript": "^7.0.2"
   },
   "resolutions": {
+    "css-what": "8.1.0",
     "docusaurus-plugin-llms/minimatch": "^11.0.8",
     "docusaurus-plugin-llms/yaml": "^2.8.3",
     "tinypool": "^2.1.2",
