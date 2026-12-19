@@ -10,11 +10,8 @@ llms.txt function indexes. Writes sdv_docs.schema.ASSET, its gzip RELEASE_ASSET 
 the release serves) and MANIFEST into --out.
 
 Wrapper metadata comes from the same resolved endpoints as the renderer.
-The builder still reads ten private names from generate.py:
-_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, endpoint_spec_summary,
-loader_schemas, _r_exports, _r_parity_aliases,
-release_page_url, schema_doc and table_cell_description. Renaming or reshaping one of them is a
-change to this builder too; tests/codegen/test_docs_index.py exercises the build offline.
+The renderer's reference_schema, reference_frames and reference_equivalent helpers supply
+schema and R parity metadata. Run tests/codegen/test_docs_index.py when changing those contracts.
 """
 
 from __future__ import annotations
