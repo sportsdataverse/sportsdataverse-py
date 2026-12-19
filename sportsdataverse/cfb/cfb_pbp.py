@@ -1609,7 +1609,7 @@ def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
         & (c("start.down") == 0)
         & (c("start.distance") == 0)
         & (c("start.yardsToEndzone") == 3)
-        & ~c("scoringPlay")
+        & c("scoringPlay").eq(False)
         & c("text").str.contains(r"(?i)\b(pass|rush) attempt failed\.?\s*$")
         & ~c("text").str.contains(r"(?i)fumble|penalty|no play")
     )
