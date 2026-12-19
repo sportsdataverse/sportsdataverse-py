@@ -1,0 +1,1 @@
+- **CFB:** Correct mirrored turnover and return spots against the next first down. (#1726)
