@@ -52,7 +52,8 @@ Derivation rules (mirror the original `__process_wpa`):
 * Every live play ends at the next live play's `wp_before`, flipped
   if that play belongs to the opponent. Clock stoppages, quarter markers,
   untyped extra-point summaries and dead-ball penalties before a try
-  carry no WPA. A completed final play resolves to the game result.
+  carry no WPA. A completed final play resolves to the game result,
+  including 0.5 for a header-confirmed tie (`_wp_tied_final`).
   Keep the model end if there is no next play or if a kickoff follows
   a missing score or an inconsistent scoreboard outside halftime.
 * `def_wp_after = 1 - wp_after`; `home_wp_after` / `away_wp_after`
