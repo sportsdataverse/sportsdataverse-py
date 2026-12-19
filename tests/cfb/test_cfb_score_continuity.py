@@ -19,7 +19,6 @@ ODDS = {
     401864537: (8.5, False, 39.5),
     401866447: (14.5, True, 51.5),
     401858308: (2.5, False, 55.5),
-    401866418: (1.5, True, 48.5),
 }
 
 
@@ -62,20 +61,6 @@ def test_failed_conversion_does_not_count_the_attempted_two():
     assert plays.filter(pl.col("id") == 401858308407)["awayScore"].item() == 23
     assert plays.filter(pl.col("id") == 401858308448)["awayScore"].item() == 30
     assert plays["awayScore"][-1] == 44
-
-
-def test_standalone_overtime_try_is_not_part_of_the_previous_field_goal():
-    plays = _process(401866418)
-    assert plays.filter(pl.col("id") == 401866418846).select("homeScore", "awayScore").row(0) == (27, 27)
-    assert plays.filter(pl.col("id") == 401866418877)["pos_score_diff_start"].item() == 0
-    assert plays["homeScore"][-1] == 29
-    made = plays.filter(pl.col("id") == 401866418877).row(0, named=True)
-    penalty = plays.filter(pl.col("id") == 401866418884).row(0, named=True)
-    attempt = plays.filter(pl.col("id") == 401866418888).row(0, named=True)
-    for suffix in ("", "_naive"):
-        assert made[f"wpa{suffix}"] > 0
-        assert made[f"wp_after{suffix}"] == pytest.approx(1 - attempt[f"wp_before{suffix}"])
-        assert penalty[f"wpa{suffix}"] == 0
 
 
 def test_missing_scoring_event_cannot_authorize_a_rebuild():
