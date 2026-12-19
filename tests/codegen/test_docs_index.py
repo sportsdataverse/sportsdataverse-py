@@ -58,7 +58,13 @@ def test_endpoint_row_serializes_params():
 def _codegen_wrappers():
     """One ``codegen_wrappers`` build (every league's views) shared by the tests below."""
     rows = B.Rows()
-    return rows, B.codegen_wrappers("abc1234", rows)
+
+    def unexpected_render(*args, **kwargs):
+        pytest.fail("Building the index should not construct template views")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(B.G, "_EndpointView", unexpected_render)
+        return rows, B.codegen_wrappers("abc1234", rows)
 
 
 @pytest.mark.xdist_group("docs_index_build")
