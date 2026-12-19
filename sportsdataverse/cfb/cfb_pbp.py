@@ -529,27 +529,69 @@ def _try_points(value, text: str) -> int:
     return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1
 
 
-def _scores_from_scoring_plays(ids: list, pat_values: list, scoring_plays: list, home_id, away_id, finals: tuple):
-    """The running score rebuilt from ESPN's scoring summary, or None when it does not add up to the final.
+def _score_dropped(scores: list) -> bool:
+    """Detect a rollback left by the short-glitch repair, ignoring missing rows."""
+    previous = None
+    for value in scores:
+        if value is not None:
+            if previous is not None and value < previous:
+                return True
+            previous = value
+    return False
 
-    Each ``scoringPlays`` entry adds its points (touchdown 6 plus the try, field goal 3, safety and
-    defensive two 2) to its team on the row with its id. Every entry must match a row and a team,
-    and the totals must equal the header's ``finals`` (home, away); otherwise the feed stands.
+
+def _summary_gain(play: dict, previous: tuple, side: int, points: int, touchdown: bool) -> int | None:
+    """Validate one cumulative scoring transition against its credited team and play type."""
+    current = (play.get("homeScore"), play.get("awayScore"))
+    if not all(type(score) is int for score in current) or current[1 - side] != previous[1 - side]:
+        return None
+    gain = current[side] - previous[side]
+    return gain if gain in ((6, 7, 8) if touchdown else (points,)) else None
+
+
+def _scores_from_scoring_plays(
+    ids: list, pat_values: list, scoring_plays: list, home_id, away_id, finals: tuple, *, rulings: list | None = None
+):
+    """Rebuild the running scores only when the summary accounts for both header totals.
+
+    For a midgame drop (rulings supplied), require one-to-one events in play order. Prefer
+    the cumulative summary if every transition is legal. Otherwise rely on the event points
+    for the whole game, as in the existing off-final repair. Never mix the two timelines.
     """
-    if not scoring_plays:
+    if not scoring_plays or home_id is None or away_id is None or str(home_id) == str(away_id):
         return None
     pos = {str(i): k for k, i in enumerate(ids)}
     teams = {str(home_id): 0, str(away_id): 1}
-    gains = [[0, 0] for _ in ids]
+    events = []
+    previous = (0, 0)
+    valid_board = rulings is not None
     for sp in scoring_plays:
         k, side = pos.get(str(sp.get("id"))), teams.get(str((sp.get("team") or {}).get("id")))
         if k is None or side is None:
             return None
         kind = (sp.get("scoringType") or {}).get("abbreviation")
-        pts = 6 + _try_points(pat_values[k], sp.get("text") or "") if kind == "TD" else _SCORE_POINTS.get(kind)
-        if pts is None:
+        text = sp.get("text") or ""
+        points = 6 + _try_points(pat_values[k], text) if kind == "TD" else _SCORE_POINTS.get(kind)
+        if rulings is not None:
+            if len(pos) != len(ids) or (events and k <= events[-1][0]):
+                return None
+            if kind == "TD" and re.search(r"(?i)touchdown nullified\b.*\bno play\b", rulings[k] or ""):
+                points = 0  # overturned TD still listed in the summary (401866447638)
+                valid_board = False
+            elif kind == "TD" and re.search(r"(?i)\bconversion failed\)", text):
+                points = 6  # pointAfterAttempt.value can be the attempted two (401858308397)
+            elif kind is None and (sp.get("type") or {}).get("text") in ("Two Point Rush", "Two Point Pass"):
+                points = 2  # standalone overtime try (401866418877)
+        if points is None:
             return None
-        gains[k][side] += pts
+        gain = _summary_gain(sp, previous, side, points, kind == "TD") if valid_board else None
+        valid_board = gain is not None
+        previous = (sp.get("homeScore"), sp.get("awayScore"))
+        events.append((k, side, points, gain))
+    use_board = valid_board and previous == finals
+    gains = [[0, 0] for _ in ids]
+    for k, side, points, gain in events:
+        gains[k][side] += gain if use_board else points
     home, away, h, a = [], [], 0, 0
     for gh, ga in gains:
         h, a = h + gh, a + ga
@@ -1809,6 +1851,14 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
+    # A penalty before a shootout attempt carries the upcoming attempt's board, just
+    # like a timeout. Otherwise 401866418877 borrows a penalty's placeholder WP and
+    # the successful two-point rush loses 42 percentage points for the scoring team.
+    shootout_penalty = (
+        _penalty_before_try() & _ot_no_touchdown_before(play_df.columns)
+        if "period.number" in play_df.columns
+        else pl.lit(False)
+    )
 
     return (
         play_df.with_columns(
@@ -1853,7 +1903,11 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             # and in the 404 reprocessed 2014-25 overtime games 44 of the 3,192 regulation Timeout rows with
             # a next snap in the same quarter sat more than 0.10 off its board, up to 0.62 (401012878, 1:46 left).
             pl.when(
-                (t == "Timeout") & lead_has_board & lead_same_stretch & lead_team.is_not_null() & team.is_not_null()
+                ((t == "Timeout") | shootout_penalty)
+                & lead_has_board
+                & lead_same_stretch
+                & lead_team.is_not_null()
+                & team.is_not_null()
             )
             .then(
                 pl.when(lead_team == team)
@@ -6717,17 +6771,20 @@ class CFBPlayProcess(object):
     def _repaired_running_scores(self, play_df) -> tuple:
         """Return the (home, away) running-score lists, repaired against the header final.
 
-        ``_repair_scores`` first; when the result still ends off the final, a rebuild from ESPN's
-        ``scoringPlays`` that adds up to it; otherwise the repaired feed, with a log warning.
+        ``_repair_scores`` first; when the result still drops or ends off the final, rebuild from ESPN's
+        ``scoringPlays`` only if they account for the final. Otherwise retain the repaired feed.
         """
         finals = (play_df["homeFinalScore"].max(), play_df["awayFinalScore"].max())
         scoring = play_df["scoringPlay"].to_list()
         home = _repair_scores(play_df["homeScore"].to_list(), scoring, finals[0])
         away = _repair_scores(play_df["awayScore"].to_list(), scoring, finals[1])
-        if home and None not in finals and (home[-1], away[-1]) != finals:
-            # Still off the final after the repair: ESPN's running score can be wrong from the
-            # first quarter on (401757301 jumps 7-7 -> 27-7 on a Q1 rush and ends 54-44 in a 34-27
-            # game). Rebuild it from the scoring summary, if that adds up to the final.
+        if home and None not in finals:
+            # 401864537 ends correctly, but a penalty undoes a TD for seven rows.
+            # A running maximum would also keep phantom points on overturned scores.
+            off_final = (home[-1], away[-1]) != finals
+            dropped = _score_dropped(home) or _score_dropped(away)
+            if not off_final and not dropped:
+                return home, away
             pat = (
                 play_df["pointAfterAttempt.value"].to_list()
                 if "pointAfterAttempt.value" in play_df.columns
@@ -6740,10 +6797,11 @@ class CFBPlayProcess(object):
                 play_df["homeTeamId"].max(),
                 play_df["awayTeamId"].max(),
                 finals,
+                rulings=play_df["text"].to_list() if dropped else None,
             )
             if rebuilt is not None:
                 home, away = rebuilt
-            else:
+            elif off_final:
                 logger.warning(
                     "CFB game %s: play-by-play ends %s-%s, not the final %s-%s; the scoring summary "
                     "does not add up to the final either, so the feed's score stands",
