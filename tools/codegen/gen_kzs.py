@@ -32,7 +32,11 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import polars as pl
-from gen_soccer_common import ROOT, load_spec, refs_dir, rewrite_schema_dir, snake_path, write_yaml
+
+if __package__:
+    from .gen_soccer_common import ROOT, load_spec, refs_dir, rewrite_schema_dir, snake_path, write_yaml
+else:
+    from gen_soccer_common import ROOT, load_spec, refs_dir, rewrite_schema_dir, snake_path, write_yaml
 
 from sportsdataverse.basketball.kzs import kzs_parsers as P
 from sportsdataverse.dl_utils import underscore

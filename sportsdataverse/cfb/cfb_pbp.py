@@ -3719,9 +3719,11 @@ from sportsdataverse.cfb._play_prep import (  # noqa: E402
     HOME_TEAM_SPREAD as _HOME_TEAM_SPREAD,
     add_game_context as _add_game_context,
     add_game_clock as _add_game_clock,
+    number_unique_plays as _number_unique_plays,
     clean_feed as _clean_feed,
     missing_play_columns as _missing_play_columns,
 )
+from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features  # noqa: E402
 from sportsdataverse.football.box import build_situation_box as _build_situation_box  # noqa: E402
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
@@ -4890,77 +4892,7 @@ class CFBPlayProcess(object):
         pbp_txt["plays"] = _drop_espn_play_copies(_sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin)))
         pbp_txt["plays"] = _drop_refiled_plays(pbp_txt["plays"])
 
-        # Drop true duplicates only: the next row carries the same play id (a live
-        # feed repeating the drive in progress) or is an identical copy -- same text,
-        # period and start state. The former loose test
-        # ``text.is_in(lead_text.implode())`` holds for every row after the first, so
-        # any play whose start state matched the next row's was deleted: 1,529 real
-        # plays over 1,328 games 2004-26, 969 of them in 2004, whose feed repeats the
-        # start state on every row (completions, rushes, penalties, extra points).
-        #
-        # The clock is deliberately NOT compared: ESPN's re-entered duplicate records
-        # carry a clock seconds (or minutes) apart from the copy they duplicate -- the
-        # canonical pair is 401411109 (FSU-Louisville 2022), "Jordan Travis pass
-        # intercepted" at 9:59 and 9:51 and "Malik Cunningham pass incomplete to Tyler
-        # Hudson" (4th-and-2) at 5:18 and 4:42. Both are physically impossible as
-        # consecutive real plays: an interception and a 4th-down incompletion each
-        # change possession, so the same team cannot line up on the same down at the
-        # same spot next. Measured over a 920-game sample stratified by season (150
-        # games each from 2004, 2005, 2014, 2019, 2022, 2024, 2025; 168k plays):
-        # dropping the clock clause removes 302 further rows in 19 games -- 241 in 4
-        # games whose feed files the same drive twice under two drive ids (clocks 1-23s
-        # apart) and 61 whose duplicate sits in the same drive (up to 244s apart, the
-        # feed re-entering the row with a neighboring play's clock). Every one of the
-        # 302 carries the same text, start state AND end.yardsToEndzone as the row it
-        # duplicates; none is a real replayed down (per-season A -> new: 2004 1 -> 1,
-        # 2005 5 -> 9, 2014 11 -> 12, 2019 60 -> 60, 2022 100 -> 155, 2024 30 -> 158,
-        # 2025 59 -> 173).
-        pbp_txt["plays"] = (
-            pbp_txt["plays"]
-            .with_columns(
-                pl.col("text").cast(str),
-                orig_play_type=pl.col("type.text"),
-                lead_text=pl.col("text").shift(-1),
-                lead_start_team=pl.col("start.team.id").shift(-1),
-                lead_start_yardsToEndzone=pl.col("start.yardsToEndzone").shift(-1),
-                lead_start_down=pl.col("start.down").shift(-1),
-                lead_start_distance=pl.col("start.distance").shift(-1),
-                lead_scoringPlay=pl.col("scoringPlay").shift(-1),
-                text_dupe=pl.lit(False),
-            )
-            # Pre-2014 onside-kick-recovered rows ("Onside kick recovered by ...") carry the label
-            # "Kickoff Return (Defense)". Normalized here, before anything reads kickoff_vec: the
-            # possession flip below puts pos_team on the receiving team, as for every other onside
-            # kick, and the kick flags see a kickoff (renamed later, both were wrong).
-            .with_columns(
-                pl.when(pl.col("type.text") == "Kickoff Return (Defense)")
-                .then(pl.lit("Kickoff"))
-                .otherwise(pl.col("type.text"))
-                .alias("type.text")
-            )
-            .with_columns(
-                text_dupe=pl.when(pl.col("id") == pl.col("id").shift(-1))
-                .then(pl.lit(True))
-                .when(
-                    (pl.col("start.team.id") == pl.col("lead_start_team"))
-                    .and_(pl.col("start.down") == pl.col("lead_start_down"))
-                    .and_(pl.col("start.yardsToEndzone") == pl.col("lead_start_yardsToEndzone"))
-                    .and_(pl.col("start.distance") == pl.col("lead_start_distance"))
-                    .and_(pl.col("text") == pl.col("lead_text"))
-                    .and_(pl.col("period.number") == pl.col("period.number").shift(-1))
-                    .and_(pl.col("type.text") != "Timeout"),
-                )
-                .then(pl.lit(True))
-                .otherwise(pl.lit(False)),
-            )
-        )
-        # The dupe rows are removed HERE, so the text_dupe column that reaches
-        # the output is always False by construction -- it is the residue of a
-        # filter that already ran, not a marker consumers can use to dedupe.
-        # Rows with identical text but a different start state (or a period apart)
-        # are deliberately kept: they are distinct plays with bad text, not duplicates.
-        pbp_txt["plays"] = pbp_txt["plays"].filter(pl.col("text_dupe") == False)
-        pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", 1)
+        pbp_txt["plays"] = _number_unique_plays(pbp_txt["plays"])
         home_match = _timeout_team_match_len(
             [init["homeTeamAbbrev"], init["homeTeamName"], init["homeTeamMascot"], init["homeTeamNameAlt"]]
         )
@@ -11197,50 +11129,6 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __process_qbr(self, play_df):
-        play_df = (
-            play_df.with_columns(
-                qbr_epa=pl.when(pl.col("EPA") < -5.0)
-                .then(-5.0)
-                .when(pl.col("fumble_vec") == True)
-                .then(-3.5)
-                .otherwise(pl.col("EPA")),
-                weight=pl.when(pl.col("home_wp_before") < 0.1)
-                .then(0.6)
-                .when((pl.col("home_wp_before") >= 0.1).and_(pl.col("home_wp_before") < 0.2))
-                .then(0.9)
-                .when((pl.col("home_wp_before") >= 0.8).and_(pl.col("home_wp_before") < 0.9))
-                .then(0.9)
-                .when(pl.col("home_wp_before") > 0.9)
-                .then(0.6)
-                .otherwise(1),
-                non_fumble_sack=pl.when((pl.col("sack_vec") == True).and_(pl.col("fumble_vec") == False))
-                .then(True)
-                .otherwise(False),
-            )
-            .with_columns(
-                sack_epa=pl.when(pl.col("non_fumble_sack") == True).then(pl.col("qbr_epa")).otherwise(None),
-                pass_epa=pl.when(pl.col("pass") == True).then(pl.col("qbr_epa")).otherwise(None),
-                rush_epa=pl.when(pl.col("rush") == True).then(pl.col("qbr_epa")).otherwise(None),
-                pen_epa=pl.when(pl.col("penalty_flag") == True).then(pl.col("qbr_epa")).otherwise(None),
-            )
-            .with_columns(
-                sack_weight=pl.when(pl.col("non_fumble_sack") == True).then(pl.col("weight")).otherwise(None),
-                pass_weight=pl.when(pl.col("pass") == True).then(pl.col("weight")).otherwise(None),
-                rush_weight=pl.when(pl.col("rush") == True).then(pl.col("weight")).otherwise(None),
-                pen_weight=pl.when(pl.col("penalty_flag") == True).then(pl.col("weight")).otherwise(None),
-            )
-            .with_columns(
-                action_play=pl.col("EPA") != 0,
-                athlete_name=pl.when(pl.col("passer_player_name").is_not_null())
-                .then(pl.col("passer_player_name"))
-                .when(pl.col("rusher_player_name").is_not_null())
-                .then(pl.col("rusher_player_name"))
-                .otherwise(None),
-            )
-        )
-        return play_df
-
     def __process_cpoe(self, play_df):
         """Completion probability + CPOE (nflfastR ``cp`` / ``cpoe`` analogue).
 
@@ -11819,13 +11707,6 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __cast_box_score_column(self, play_df, column, target_type):
-        if column in play_df.columns:
-            play_df = play_df.with_columns(pl.col(column).cast(target_type).alias(column))
-        else:
-            play_df = play_df.with_columns((pl.Null).alias(column))
-        return play_df
-
     def __documented_dtypes(self, play_df):
         """Widen the Float32 columns the XGBoost scorers leave (the WP family, ``first_down_prob``,
         ``prob_2pt``, ``drive_start``) to their documented Float64, after every consumer has run.
@@ -11849,6 +11730,9 @@ class CFBPlayProcess(object):
             play_df (pl.DataFrame): The plays frame produced by
                 :meth:`run_processing_pipeline` (with EPA, WPA and play-type
                 flags already populated).
+                A row subset is supported. Keep the columns used by the
+                aggregates and their original types. Missing required inputs
+                raise a Polars column error. Unused columns may be omitted.
 
         Returns:
             dict: Box-score sections, each a list of records — ``"pass"`` /
@@ -11888,65 +11772,6 @@ class CFBPlayProcess(object):
         )
         # one spelling per player id, or "Noah Kim" and "N. Kim" are two passers with two xQBRs (#623)
         play_df = _one_name_per_player(play_df)
-
-        box_score_columns = [
-            "completion",
-            "target",
-            "yds_receiving",
-            "yds_rushed",
-            "rush",
-            "rush_td",
-            "pass",
-            "pass_td",
-            "EPA",
-            "wpa",
-            "int",
-            "int_td",
-            "def_EPA",
-            "EPA_rush",
-            "EPA_pass",
-            "EPA_success",
-            "EPA_success_pass",
-            "EPA_success_rush",
-            "EPA_success_standard_down",
-            "EPA_success_passing_down",
-            "middle_8",
-            "rz_play",
-            "scoring_opp",
-            "stuffed_run",
-            "stopped_run",
-            "opportunity_run",
-            "highlight_run",
-            "short_rush_success",
-            "short_rush_attempt",
-            "power_rush_success",
-            "power_rush_attempt",
-            "EPA_explosive",
-            "EPA_explosive_pass",
-            "EPA_explosive_rush",
-            "standard_down",
-            "passing_down",
-            "fumble_vec",
-            "sack",
-            "penalty_flag",
-            "play",
-            "scrimmage_play",
-            "sp",
-            "kickoff_play",
-            "punt",
-            "fg_attempt",
-            "EPA_penalty",
-            "EPA_sp",
-            "EPA_fg",
-            "EPA_punt",
-            "EPA_kickoff",
-            "TFL",
-            "TFL_pass",
-            "TFL_rush",
-            "havoc",
-        ]
-        for item in box_score_columns:
-            self.__cast_box_score_column(play_df, item, pl.Float32)
 
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
         # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
@@ -13444,7 +13269,7 @@ class CFBPlayProcess(object):
                     .pipe(_add_possession_flags, league="cfb")
                     .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="_series_start")
                     .drop("_series_start")
-                    .pipe(self.__process_qbr)
+                    .pipe(_add_qbr_features)
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)
                 self.plays_json = self.plays_json.pipe(self.__attach_player_ids)

@@ -34,7 +34,11 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import polars as pl
-from gen_soccer_common import ROOT, load_spec, refs_dir, rewrite_schema_dir, write_yaml
+
+if __package__:
+    from .gen_soccer_common import ROOT, load_spec, refs_dir, rewrite_schema_dir, write_yaml
+else:
+    from gen_soccer_common import ROOT, load_spec, refs_dir, rewrite_schema_dir, write_yaml
 
 from sportsdataverse.basketball.vtb import vtb_frames as F
 from sportsdataverse.basketball.vtb import vtb_infobasket_parsers as IB

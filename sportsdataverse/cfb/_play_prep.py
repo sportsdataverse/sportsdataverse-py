@@ -281,3 +281,83 @@ def add_game_clock(plays: pl.DataFrame) -> pl.DataFrame:
             pl.col("sequenceNumber").cast(pl.Int32),
         )
     )
+
+
+def _duplicate_play() -> pl.Expr:
+    """Compare adjacent plays after ordering, treating unknown comparisons as false."""
+    # Drop true duplicates only: the next row carries the same play id (a live
+    # feed repeating the drive in progress) or is an identical copy -- same text,
+    # period and start state. The former loose test
+    # ``text.is_in(lead_text.implode())`` holds for every row after the first, so
+    # any play whose start state matched the next row's was deleted: 1,529 real
+    # plays over 1,328 games 2004-26, 969 of them in 2004, whose feed repeats the
+    # start state on every row (completions, rushes, penalties, extra points).
+    #
+    # The clock is deliberately NOT compared: ESPN's re-entered duplicate records
+    # carry a clock seconds (or minutes) apart from the copy they duplicate -- the
+    # canonical pair is 401411109 (FSU-Louisville 2022), "Jordan Travis pass
+    # intercepted" at 9:59 and 9:51 and "Malik Cunningham pass incomplete to Tyler
+    # Hudson" (4th-and-2) at 5:18 and 4:42. Both are physically impossible as
+    # consecutive real plays: an interception and a 4th-down incompletion each
+    # change possession, so the same team cannot line up on the same down at the
+    # same spot next. Measured over a 920-game sample stratified by season (150
+    # games each from 2004, 2005, 2014, 2019, 2022, 2024, 2025; 168k plays):
+    # dropping the clock clause removes 302 further rows in 19 games -- 241 in 4
+    # games whose feed files the same drive twice under two drive ids (clocks 1-23s
+    # apart) and 61 whose duplicate sits in the same drive (up to 244s apart, the
+    # feed re-entering the row with a neighboring play's clock). Every one of the
+    # 302 carries the same text, start state AND end.yardsToEndzone as the row it
+    # duplicates; none is a real replayed down (per-season A -> new: 2004 1 -> 1,
+    # 2005 5 -> 9, 2014 11 -> 12, 2019 60 -> 60, 2022 100 -> 155, 2024 30 -> 158,
+    # 2025 59 -> 173).
+    return (
+        pl.when(pl.col("id") == pl.col("id").shift(-1))
+        .then(pl.lit(True))
+        .when(
+            (pl.col("start.team.id") == pl.col("lead_start_team"))
+            .and_(pl.col("start.down") == pl.col("lead_start_down"))
+            .and_(pl.col("start.yardsToEndzone") == pl.col("lead_start_yardsToEndzone"))
+            .and_(pl.col("start.distance") == pl.col("lead_start_distance"))
+            .and_(pl.col("text") == pl.col("lead_text"))
+            .and_(pl.col("period.number") == pl.col("period.number").shift(-1))
+            .and_(pl.col("type.text") != "Timeout"),
+        )
+        .then(pl.lit(True))
+        .otherwise(pl.lit(False))
+    )
+
+
+def number_unique_plays(plays: pl.DataFrame) -> pl.DataFrame:
+    """Keep the last copy, preserving the original lead columns and one-based play order.
+
+    Apply only after overtime ordering and removal of refiled plays. Compute the lead
+    columns before filtering so they describe the same neighbors as the ESPN feed.
+    """
+    marked = (
+        plays.with_columns(
+            pl.col("text").cast(str),
+            orig_play_type=pl.col("type.text"),
+            lead_text=pl.col("text").shift(-1),
+            lead_start_team=pl.col("start.team.id").shift(-1),
+            lead_start_yardsToEndzone=pl.col("start.yardsToEndzone").shift(-1),
+            lead_start_down=pl.col("start.down").shift(-1),
+            lead_start_distance=pl.col("start.distance").shift(-1),
+            lead_scoringPlay=pl.col("scoringPlay").shift(-1),
+            text_dupe=pl.lit(False),
+        )
+        # Pre-2014 onside-kick-recovered rows ("Onside kick recovered by ...") carry the label
+        # "Kickoff Return (Defense)". Normalized here, before anything reads kickoff_vec: the
+        # possession flip below puts pos_team on the receiving team, as for every other onside
+        # kick, and the kick flags see a kickoff (renamed later, both were wrong).
+        .with_columns(
+            pl.when(pl.col("type.text") == "Kickoff Return (Defense)")
+            .then(pl.lit("Kickoff"))
+            .otherwise(pl.col("type.text"))
+            .alias("type.text")
+        )
+        .with_columns(
+            text_dupe=_duplicate_play(),
+        )
+    )
+    # Keep text_dupe in its existing position even though every retained value is false.
+    return marked.filter(~pl.col("text_dupe")).with_row_index("game_play_number", 1)

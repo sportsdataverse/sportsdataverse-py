@@ -218,7 +218,7 @@ so the input `play_df` is expected to be the post-pipeline plays frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `play_df` | `pl.DataFrame` |  | The plays frame produced by `run_processing_pipeline` (with EPA, WPA and play-type flags already populated). |
+| `play_df` | `pl.DataFrame` |  | The plays frame produced by `run_processing_pipeline` (with EPA, WPA and play-type flags already populated). A row subset is supported. Keep the columns used by the aggregates and their original types. Missing required inputs raise a Polars column error. Unused columns may be omitted. |
 
 **Returns**
 

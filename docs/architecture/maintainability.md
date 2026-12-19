@@ -13,6 +13,7 @@
   - [Module map and ownership](#module-map-and-ownership)
     - [Adding a parser capture](#adding-a-parser-capture)
     - [Reviewing stacked changes](#reviewing-stacked-changes)
+    - [Offline test timing](#offline-test-timing)
   - [Recommended work in order](#recommended-work-in-order)
   - [Working across the repository](#working-across-the-repository)
   - [Validation entry points](#validation-entry-points)
@@ -130,6 +131,12 @@ modules, with 762 in the mypy list. Regenerate the inventory at your checkout be
 4. Run the parser against the captured response. Compare values, order, dtypes, nulls and warnings with
    the oracle. Run the schema sweep and compare the same inputs at both commits.
 
+Use the same checkout of `tools/pr_data_diff.py` to profile both revisions, changing `--src`.
+For `profile --plan`, save the JSON returned by `build_plan` and keep its version and `replay_cases`
+together. Version 5 applies provider-specific body transformations before request metadata. Older launchers
+cannot replay those cases correctly. Regenerate any saved plans and profiles created with mismatched
+launchers before comparing results. Versions 2–4 and unversioned raw-body subsets remain readable.
+
 ### Reviewing stacked changes
 
 The quality workflow runs on pull requests targeting `main`, `devel-*`, `codex/sdv-*` or `refactor/sdv-*`.
@@ -141,7 +148,20 @@ The command uses Git and the authenticated GitHub CLI. It reports one JSON objec
 worktree or branch. It compares tips, verifies the merge is on `origin/main`, and reproduces the merge tree
 against the original first parent. Squash merges retain different commit IDs. Missing local objects or a
 conflicted merge can block verification. Review ignored files, linked environments, locks and detached checkouts
-manually. After any approved cleanup, check both `git worktree list` and the filesystem for leftovers.
+manually. Save the output outside the checkout before removing any worktrees. For example, redirect it to
+`../preview.jsonl`. After approved cleanup, run
+`python tools/preview_worktrees.py --verify-removal ../preview.jsonl`. This read-only check exits nonzero for
+remaining local, tracking or remote branches, Git registrations and leftover directories, including directories
+that Windows could not remove after Git deregistered them. It requires the merge commit to remain on
+`origin/main`. An incomplete preview cannot establish successful removal.
+
+### Offline test timing
+
+Both main test jobs report the 25 slowest phases and the sum of setup, call and teardown time by worker.
+These totals exclude collection and idle time. Compare worker totals before changing test groups or adding
+shards. Reproduce locally with
+`uv run --frozen python -m pytest -n auto --dist loadgroup -p tools.pytest_worker_timing --durations=25`.
+Keep the collected test IDs and game-level grouping intact when adjusting scheduling.
 
 ## Recommended work in order
 
