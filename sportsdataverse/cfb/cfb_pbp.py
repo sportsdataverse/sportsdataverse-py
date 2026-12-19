@@ -3638,6 +3638,59 @@ def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
     return by_id.sort(key, period, admin, pl.col("id"), maintain_order=True).drop("_sa", strict=False)
 
 
+def _restore_late_quarter_rows(df: pl.DataFrame) -> pl.DataFrame:
+    """Reinsert late regulation IDs only where the clock and drive agree.
+
+    Never infer a quarter from the ID. Keep zero clocks, same-drive ties, conflicting
+    drive boundaries and overtime in feed order for the existing order warning.
+    """
+    required = {"season", "drive.id", "drive.start.period.number", "drive.end.period.number", "start.adj_TimeSecsRem"}
+    if not required.issubset(df.columns) or df.is_empty():
+        return df
+    period = df["period.number"].cast(pl.Int32, strict=False)
+    if not (period.diff() < 0).any() or (df["season"][0] or 0) < 2025:
+        return df
+    drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    clock = df["start.adj_TimeSecsRem"].to_list()
+    start = df["drive.start.period.number"].to_list()
+    end = df["drive.end.period.number"].to_list()
+    order: list[int] = []
+    latest = 0
+    for i, q in enumerate(period):
+        if (
+            q is not None
+            and 1 <= q < latest <= 4
+            and start[i] == q == end[i]
+            and drive[i] is not None
+            and clock[i] is not None
+            and clock[i] > (4 - q) * 900
+        ):
+            # Find the insertion gap inside the original quarter. A later drive
+            # alone cannot disambiguate a bad period label or a blank clock.
+            quarter = [j for j in order if period[j] == q]
+            if quarter and all(clock[j] is not None and drive[j] is not None for j in quarter):
+                before = [j for j in quarter if clock[j] > clock[i] or (clock[j] == clock[i] and drive[j] < drive[i])]
+                after = quarter[len(before) :]
+                if (
+                    all(
+                        clock[j] >= clock[i] and drive[j] <= drive[i] and (clock[j], drive[j]) != (clock[i], drive[i])
+                        for j in before
+                    )
+                    and all(
+                        clock[j] <= clock[i] and drive[j] >= drive[i] and (clock[j], drive[j]) != (clock[i], drive[i])
+                        for j in after
+                    )
+                    and (before or drive[quarter[0]] == drive[i])
+                    and (after or drive[quarter[-1]] == drive[i])
+                ):
+                    index = order.index(after[0]) if after else order.index(before[-1]) + 1
+                    order.insert(index, i)
+                    continue
+        latest = max(latest, q or 0)
+        order.append(i)
+    return df[order]
+
+
 def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Chronological play sort with an overtime correction.
 
@@ -3659,6 +3712,7 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
     if "period.number" not in plays_df.columns or "sequenceNumber" not in plays_df.columns:
         return _reunite_drive_rows(plays_df)
     plays_df = _place_tries_filed_after_the_kickoff(_reunite_drive_rows(_reorder_late_inserts(plays_df)))
+    plays_df = _restore_late_quarter_rows(plays_df)
     period = pl.col("period.number").cast(pl.Int32, strict=False)
     ot = plays_df.filter(period >= 5)
     if ot.height == 0:
