@@ -788,6 +788,133 @@ _PAT_FAILED_RE = (
 )
 
 
+def _cfb_accounting(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult | None]:
+    """Diagnose misattribution even when the final board and total WPA balance.
+
+    These are review signals, since ESPN can omit tries or refile a play.
+    Do not impute a missing probability or adjust a model output here.
+    """
+    out: list[RuleResult | None] = []
+    if df.is_empty():
+        return out
+    wp = ("wp_before", "wp_after", "wpa", "home_wp_before", "home_wp_after")
+    if _has(df, *wp):
+        complete = pl.all_horizontal([c(k).is_finite().fill_null(False) for k in wp])
+        out.append(
+            _row_rule(
+                df,
+                "wp.play_coverage",
+                6,
+                "Every modeled play has finite probability endpoints and WPA",
+                pl.lit(True),
+                ~complete,
+                wp,
+                severity=Severity.WARN,
+            )
+        )
+        signed = (
+            pl.when(c("start.pos_team.id").cast(pl.String) == c("homeTeamId").cast(pl.String))
+            .then(c("wpa"))
+            .otherwise(-c("wpa"))
+        )
+        out.append(
+            _row_rule(
+                df,
+                "wp.play_accounting",
+                6,
+                "WPA agrees with both the offense and home probability changes",
+                complete & c("start.pos_team.id").is_not_null() & c("homeTeamId").is_not_null(),
+                ((c("wp_after") - c("wp_before") - c("wpa")).abs() > _FLOAT32_EPS)
+                | ((c("home_wp_after") - c("home_wp_before") - signed).abs() > _FLOAT32_EPS),
+                (*wp, "start.pos_team.id", "homeTeamId"),
+                severity=Severity.WARN,
+            )
+        )
+        result = home_result(summary)
+        if result is not None:
+            # Existing aggregate rules drop nulls before selecting the last play.
+            out.append(
+                _row_rule(
+                    df.tail(1),
+                    "wp.terminal_row",
+                    6,
+                    "The actual last play settles at the header result",
+                    pl.lit(True),
+                    (~c("home_wp_after").is_finite() | ((c("home_wp_after") - result).abs() > _EPS)).fill_null(True),
+                    ("home_wp_after",),
+                    severity=Severity.WARN,
+                )
+            )
+    if _has(df, "period", "start.pos_team.id", "start.yardLine", "start.yardsToEndzone", "start.down", "EP_start"):
+        follow = df.with_columns(
+            c(k).shift(-1).alias("next." + k)
+            for k in ("period", "start.pos_team.id", "start.yardLine", "start.yardsToEndzone", "start.down", "EP_start")
+        )
+        out.append(
+            _row_rule(
+                follow,
+                "ep.mirrored_next_snap",
+                6,
+                "A first down at the same physical spot for the same team must not mirror the EP input",
+                (c("period") <= 4)
+                & (c("period") == c("next.period"))
+                & (c("end.pos_team.id") == c("next.start.pos_team.id"))
+                & (c("end.yardLine") == c("next.start.yardLine"))
+                & (c("next.start.down") == 1)
+                & ~_t("scoringPlay")
+                & c("type.text").str.contains(r"(?i)punt|kickoff|interception|rush|pass|fumble"),
+                (c("end.yardsToEndzone") != 50) & (c("end.yardsToEndzone") + c("next.start.yardsToEndzone") == 100),
+                ("end.yardsToEndzone", "next.start.yardsToEndzone", "EP_end", "next.EP_start"),
+                severity=Severity.WARN,
+            )
+        )
+    if _has(df, "id", "start.homeScore", "start.awayScore", "homeScore", "awayScore"):
+        out.append(_cfb_scoring_events(df, summary))
+    return out
+
+
+def _cfb_scoring_events(df: pl.DataFrame, summary: dict[str, Any] | None) -> RuleResult | None:
+    """Compare both sides of each matched event to a complete cumulative summary."""
+    events = (summary or {}).get("scoringPlays")
+    if not isinstance(events, list) or not events:
+        return None
+    previous = (0, 0)
+    boards = {}
+    for event in events:
+        if not isinstance(event, dict) or event.get("id") is None:
+            return None
+        key = str(event["id"])
+        home, away = _espn_int(event.get("homeScore")), _espn_int(event.get("awayScore"))
+        if key in boards or home is None or away is None:
+            return None
+        dh, da = home - previous[0], away - previous[1]
+        if min(dh, da) != 0 or max(dh, da) not in (1, 2, 3, 6, 7, 8):
+            return None
+        boards[key] = (*previous, home, away)
+        previous = home, away
+    if previous != header_final_score(summary):
+        return None
+    checked = 0
+    bad = []
+    cols = ("start.homeScore", "start.awayScore", "homeScore", "awayScore")
+    for play, *values in df.select("id", *cols).iter_rows():
+        expected = boards.get(str(play))
+        if expected is None:
+            continue
+        checked += 1
+        if tuple(values) != expected:
+            bad.append({"id": play, "expected": list(expected), "observed": values})
+    return RuleResult(
+        "score.event_board",
+        3,
+        "Matched scores agree with the summary before and after the event (home, away, home, away)",
+        checked,
+        len(bad),
+        bad[:_SAMPLE_N],
+        severity=Severity.WARN,
+    )
+
+
 def _ep_wp(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult | None]:
     out: list[RuleResult | None] = [
         _row_rule(
@@ -922,10 +1049,15 @@ def _ep_wp(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
                         [{"home_wp_after_last": last_after, "home_result": result}] if bad else [],
                     )
                 )
-                if _has(df, "wpa", "pos_team", "homeTeamId"):
+                # The season export replaces pos_team with a display name.
+                team_id = "start.pos_team.id" if "start.pos_team.id" in df.columns else "pos_team"
+                if _has(df, "wpa", team_id, "homeTeamId"):
                     home_wpa = float(
                         nn.select(
-                            pl.when(c("pos_team") == c("homeTeamId")).then(c("wpa")).otherwise(-c("wpa")).sum()
+                            pl.when(c(team_id).cast(pl.String) == c("homeTeamId").cast(pl.String))
+                            .then(c("wpa"))
+                            .otherwise(-c("wpa"))
+                            .sum()
                         ).item()
                         or 0.0
                     )
@@ -1833,6 +1965,8 @@ def evaluate(
     groups += _possession(plays)
     groups += _down_distance(plays)
     groups += _ep_wp(plays, summary)
+    if league == "cfb":
+        groups += _cfb_accounting(plays, summary)
     groups += _flags(plays)
     groups += _plays(plays, summary)
     groups += _box(plays, summary, box, league)
