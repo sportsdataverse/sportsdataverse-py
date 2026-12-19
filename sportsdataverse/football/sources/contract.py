@@ -341,33 +341,36 @@ def _check_rows(report: ContractReport, rows: list[dict], fields: tuple[tuple[st
                 report.invalid.append(f"{prefix}.{path}: present but null on every row")
 
 
-def _check_values(report: ContractReport, summary: dict, plays: list[dict]) -> None:
-    """Value rules the processor silently depends on."""
-    competitors = _get(summary, "header.competitions[0].competitors")
+def _check_competitors(report: ContractReport, competitors: list[dict]) -> set[str]:
+    """Validate each competitor and collect team IDs for checking individual plays."""
     team_ids: set[str] = set()
-    if isinstance(competitors, list):
-        sides = [c.get("homeAway") for c in competitors if isinstance(c, dict)]
-        if sorted(s for s in sides if s) != ["away", "home"]:
-            report.invalid.append(f"competitors.homeAway must be exactly {{home, away}}, got {sides}")
-        elif sides[0] != "home":
-            report.warnings.append("competitors[0] is not the home team; GOP assumes home-first (GamePage.astro:74-77)")
-        for i, c in enumerate(competitors):
-            team = c.get("team") if isinstance(c, dict) else None
-            if not isinstance(team, dict):
-                continue
-            tid = team.get("id")
-            try:
-                if tid is None:
-                    raise TypeError("missing team id")
-                if int(tid) < 0:
-                    report.invalid.append(f"competitors[{i}].team.id {tid!r} is negative (ESPN TBD placeholder)")
-            except (TypeError, ValueError):
-                report.invalid.append(f"competitors[{i}].team.id {tid!r} is not int-castable")
-            else:
-                team_ids.add(str(tid))
-            if "name" in team and not team.get("name"):
-                report.invalid.append(f"competitors[{i}].team.name is empty: every Timeout row would match both teams")
+    sides = [c.get("homeAway") for c in competitors if isinstance(c, dict)]
+    if sorted(s for s in sides if s) != ["away", "home"]:
+        report.invalid.append(f"competitors.homeAway must be exactly {{home, away}}, got {sides}")
+    elif sides[0] != "home":
+        report.warnings.append("competitors[0] is not the home team; GOP assumes home-first (GamePage.astro:74-77)")
+    for i, c in enumerate(competitors):
+        team = c.get("team") if isinstance(c, dict) else None
+        if not isinstance(team, dict):
+            report.invalid.append(f"competitors[{i}].team is missing or not an object")
+            continue
+        tid = team.get("id")
+        try:
+            if tid is None:
+                raise TypeError("missing team id")
+            if int(tid) < 0:
+                report.invalid.append(f"competitors[{i}].team.id {tid!r} is negative (ESPN TBD placeholder)")
+        except (TypeError, ValueError):
+            report.invalid.append(f"competitors[{i}].team.id {tid!r} is not int-castable")
+        else:
+            team_ids.add(str(tid))
+        if "name" in team and not team.get("name"):
+            report.invalid.append(f"competitors[{i}].team.name is empty: every Timeout row would match both teams")
+    return team_ids
 
+
+def _check_values(report: ContractReport, summary: dict, plays: list[dict], team_ids: set[str]) -> None:
+    """Value rules the processor silently depends on."""
     pbp_source = _get(summary, "header.competitions[0].playByPlaySource")
     if pbp_source == "none":
         report.warnings.append('playByPlaySource == "none": the processor skips all processing')
@@ -483,7 +486,8 @@ def _validate_summary(summary: Any, league: str, source: str | None = None) -> C
     else:
         _check_rows(report, plays, PLAY_FIELDS, "plays[]")
 
-    _check_values(report, summary, plays)
+    team_ids = _check_competitors(report, competitors) if isinstance(competitors, list) else set()
+    _check_values(report, summary, plays, team_ids)
     if source not in _UNCHECKED_FIELD_SOURCES:
         _check_field_position(report, summary, plays)
     return report

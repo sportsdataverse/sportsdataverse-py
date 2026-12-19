@@ -1,1 +1,2 @@
 - **Sources** Share the alternate-source timeout and failure types across football and basketball. (#1693)
+- **Football** Reject summaries with a missing competitor team even if plays only name the other team. (#1693)
