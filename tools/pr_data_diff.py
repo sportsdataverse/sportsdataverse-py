@@ -25,8 +25,8 @@ the tool runs head's list, and the report says so. The case list covers these so
 - VTB Infobasket, FIBA GDAP, Sportpress, CBA, TBF and KZS schema captures in both output modes;
 - every ESPN ``ENDPOINT_PARSERS`` entry on its per-league captures ``tests/fixtures/espn/<short>_<league>.json``
   (the leagues ``generate.py --schemas`` reads), plus the curated returns-schema parsers
-  (``generate._return_schema_parsers``) on the same captures where the registry does not reach them;
-- the soccer/cricket ESPN parsers on their ``site-v2`` captures (``generate._SPORT_SPECIFIC_SCHEMAS``);
+  (``espn_captures.schema_parsers``) on the same captures where the registry does not reach them;
+- the soccer/cricket ESPN parsers on their ``site-v2`` captures (``espn_captures.SPORT_SCHEMAS``);
 - ACB schema inputs with their request metadata and compressed play-by-play body;
 - both output modes on the four provider capture directories below, including nested captures.
 
@@ -136,7 +136,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from sportsdataverse._common_espn_parsers import ENDPOINT_PARSERS
-    from tools.codegen import gen_acb, generate, native_captures
+    from tools.codegen import espn_captures, gen_acb, native_captures
 
     cases: List[Dict[str, str]] = []
     mapped: Dict[str, str] = {}  # parser label -> module:function
@@ -170,7 +170,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for case in _basketball_cases(fixtures, mapped):
         cases.append(case)
         covered.add(case["parser"])
-    leagues = generate._espn_capture_leagues()
+    leagues = espn_captures.league_order()
 
     def rel(p: Path) -> str:
         return p.resolve().relative_to(ROOT).as_posix()
@@ -181,7 +181,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
         label = f"espn.{short}"
         mapped[label] = f"{fn.__module__}:{fn.__qualname__}"
         for lg in leagues:
-            fx = rel(generate._espn_capture(short, lg))
+            fx = rel(espn_captures.capture_path(short, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
                 reached.add((fx, fn.__module__, fn.__qualname__))
@@ -196,21 +196,21 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
                 )
     # The curated returns-schema parsers (``generate.py --schemas``) read ``<name>_<league>.json`` too, some
     # under a name the registry does not use (``teams`` is ``parse_teams``; the registry calls it ``teams_site``).
-    for name, (fn, _kind) in generate._return_schema_parsers().items():
+    for name, (fn, _kind) in espn_captures.schema_parsers().items():
         label = f"espn.{fn.__name__}"
         mapped[label] = f"{fn.__module__}:{fn.__qualname__}"
         for lg in leagues:
-            fx = rel(generate._espn_capture(name, lg))
+            fx = rel(espn_captures.capture_path(name, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
                 if (fx, fn.__module__, fn.__qualname__) not in reached:
                     cases.append({"parser": label, "module": fn.__module__, "attr": fn.__name__, "fixture": fx})
-    for sport, _prefix, sport_leagues, endpoints, modpath in generate._SPORT_SPECIFIC_SCHEMAS:
+    for sport, _prefix, sport_leagues, endpoints, modpath in espn_captures.SPORT_SCHEMAS:
         for schema_key, (attr, _kind) in endpoints.items():
             label = f"{sport}.{attr}"
             mapped[label] = f"{modpath}:{attr}"
             for lg in sport_leagues:
-                fx = rel(generate._sport_capture(sport, lg, schema_key))
+                fx = rel(espn_captures.sport_path(sport, lg, schema_key))
                 if (fixtures / fx).exists():
                     covered.add(label)
                     cases.append({"parser": label, "module": modpath, "attr": attr, "fixture": fx})
