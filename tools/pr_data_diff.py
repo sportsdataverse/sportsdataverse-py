@@ -28,6 +28,7 @@ the tool runs head's list, and the report says so. The case list covers these so
   (``generate._return_schema_parsers``) on the same captures where the registry does not reach them;
 - the soccer/cricket ESPN parsers on their ``site-v2`` captures (``generate._SPORT_SPECIFIC_SCHEMAS``);
 - ACB schema inputs with their request metadata and compressed play-by-play body;
+- basketball schema captures in both modes, including ABA helper rows with game metadata;
 - both output modes on the four provider capture directories below, including nested captures.
 
 A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
@@ -251,7 +252,7 @@ def _read_plan(path: Path) -> Dict[str, Any]:
         if "mode" in case and case["mode"] not in ("polars", "pandas"):
             raise ValueError(f"unsupported capture mode {case['mode']!r}")
         if "transform" in case and (
-            version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages")
+            version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages", "aba_rows")
         ):
             raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
     return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": plan["mapped"], "uncovered": plan["uncovered"]}
@@ -369,6 +370,8 @@ def _error(exc: BaseException) -> str:
 
 def _capture_body(payload: Any, transform: str) -> Any:
     """Reconstruct the provider envelope from the shared fixture bytes on either revision."""
+    if transform == "aba_rows":
+        return {"rows": payload}
     if transform == "kzs_envelope":
         data = payload["data"]
         return data if isinstance(data, dict) else {"items": data}
