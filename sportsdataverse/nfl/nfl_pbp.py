@@ -55,6 +55,7 @@ from sportsdataverse.football.attribution import (
     refine_play_types_post_attribution as _refine_play_types_post_attribution,
 )
 from sportsdataverse.football.espn_drives import flatten_drives as _flatten_drives
+from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features
 from sportsdataverse.football.box import build_situation_box as _build_situation_box
 from sportsdataverse.football.box import air_yards_box as _air_yards_box
 from sportsdataverse.football.box import _home_first, _ordered_rows
@@ -7667,50 +7668,6 @@ class NFLPlayProcess(object):
         play_df = play_df.drop([c for c in decision_cols if c in play_df.columns])
         return play_df.join(probs, on="id", how="left")
 
-    def __process_qbr(self, play_df):
-        play_df = (
-            play_df.with_columns(
-                qbr_epa=pl.when(pl.col("EPA") < -5.0)
-                .then(-5.0)
-                .when(pl.col("fumble_vec") == True)
-                .then(-3.5)
-                .otherwise(pl.col("EPA")),
-                weight=pl.when(pl.col("home_wp_before") < 0.1)
-                .then(0.6)
-                .when((pl.col("home_wp_before") >= 0.1).and_(pl.col("home_wp_before") < 0.2))
-                .then(0.9)
-                .when((pl.col("home_wp_before") >= 0.8).and_(pl.col("home_wp_before") < 0.9))
-                .then(0.9)
-                .when(pl.col("home_wp_before") > 0.9)
-                .then(0.6)
-                .otherwise(1),
-                non_fumble_sack=pl.when((pl.col("sack_vec") == True).and_(pl.col("fumble_vec") == False))
-                .then(True)
-                .otherwise(False),
-            )
-            .with_columns(
-                sack_epa=pl.when(pl.col("non_fumble_sack") == True).then(pl.col("qbr_epa")).otherwise(None),
-                pass_epa=pl.when(pl.col("pass") == True).then(pl.col("qbr_epa")).otherwise(None),
-                rush_epa=pl.when(pl.col("rush") == True).then(pl.col("qbr_epa")).otherwise(None),
-                pen_epa=pl.when(pl.col("penalty_flag") == True).then(pl.col("qbr_epa")).otherwise(None),
-            )
-            .with_columns(
-                sack_weight=pl.when(pl.col("non_fumble_sack") == True).then(pl.col("weight")).otherwise(None),
-                pass_weight=pl.when(pl.col("pass") == True).then(pl.col("weight")).otherwise(None),
-                rush_weight=pl.when(pl.col("rush") == True).then(pl.col("weight")).otherwise(None),
-                pen_weight=pl.when(pl.col("penalty_flag") == True).then(pl.col("weight")).otherwise(None),
-            )
-            .with_columns(
-                action_play=pl.col("EPA") != 0,
-                athlete_name=pl.when(pl.col("passer_player_name").is_not_null())
-                .then(pl.col("passer_player_name"))
-                .when(pl.col("rusher_player_name").is_not_null())
-                .then(pl.col("rusher_player_name"))
-                .otherwise(None),
-            )
-        )
-        return play_df
-
     def __process_wpa(self, play_df):
         # ---- prepare variables for wp_before calculations ----
         play_df = (
@@ -9162,7 +9119,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_fixed_drives_series)
                     .pipe(self.__process_fourth_down)
                     .pipe(self.__add_two_pt_probs)
-                    .pipe(self.__process_qbr)
+                    .pipe(_add_qbr_features)
                     .pipe(self.__join_participants)
                     .pipe(self.__attach_player_ids)
                     .pipe(self.__add_participant_slots)
