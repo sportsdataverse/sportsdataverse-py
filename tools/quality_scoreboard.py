@@ -230,7 +230,8 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
     targets = mypy_targets(root)
     # Preserve the original gate on list length. Only distinct library paths
     # contribute to the hand-written count, even if a target is repeated.
-    unchecked = sorted(files.keys() - {Path(target).as_posix() for target in targets})
+    checked = {Path(target).as_posix() for target in targets}
+    unchecked = sorted(files.keys() - checked)
     metrics = {
         "handwritten_files": metric(len(files), "info", "Hand-written modules"),
         "handwritten_lines": metric(size["total_lines"], "info", "Hand-written lines"),
@@ -250,6 +251,7 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         "largest_classes": size["largest_classes"],
         "largest_modules": size["largest_modules"],
         "unparsable_files": size["unparsable"],
+        "mypy_targets": sorted(checked),
         "handwritten_files_outside_mypy": unchecked,
         "most_lint_findings_by_file": sorted(
             ({"file": f, "total": sum(c.values()), **c} for f, c in lint_by_file.items()),
@@ -289,6 +291,28 @@ def judge(name: str, now: dict, before: dict) -> tuple[float, str]:
     return delta, "same (within noise)" if abs(delta) <= allowed else "WORSE"
 
 
+def _target_regressions(baseline: dict, current: dict) -> list[str]:
+    """Only the destination may preapprove a one-to-one replacement, including on sync PRs."""
+    details = baseline.get("details", {})
+    required = set(details.get("mypy_targets", ()))
+    actual = set(current.get("details", {}).get("mypy_targets", ()))
+    replacements = details.get("mypy_target_replacements", {})
+    if not isinstance(replacements, dict) or not all(isinstance(v, str) and v for v in replacements.values()):
+        return ["Invalid mypy_target_replacements: expected an old-to-new path mapping"]
+    new_paths = set(replacements.values())
+    if not required.issuperset(replacements) or new_paths & required or len(new_paths) != len(replacements):
+        return ["Invalid mypy_target_replacements: each recorded target needs a distinct new path"]
+
+    removed = []
+    for old in sorted(required - actual):
+        new = replacements.get(old)
+        if new and new in actual:
+            print(f"Preapproved mypy replacement: {old} -> {new}")
+        else:
+            removed.append(old)
+    return ["Removed mypy targets: " + ", ".join(removed)] if removed else []
+
+
 def compare(baseline: dict, current: dict, *upstream: dict) -> list[str]:
     """Regressions of ``current``: metrics worse than EVERY baseline that tracks them.
 
@@ -300,7 +324,7 @@ def compare(baseline: dict, current: dict, *upstream: dict) -> list[str]:
     than. A metric the BASE tracks may never be dropped, whatever the upstream holds.
     """
     baselines = [baseline, *upstream]
-    regressions = []
+    regressions = _target_regressions(baseline, current)
     if upstream:
         for i, b in enumerate(baselines):
             print(f"{'Upstream' if i else 'Base'} baseline {b['commit']} ({b['measured_at']})")
