@@ -1518,6 +1518,14 @@ _DEFENSIVE_TRY_RETURN = (
 )
 
 
+def _first_shootout_period() -> pl.Expr:
+    """Season-specific first shootout period, null before the rule existed."""
+    shootout_from = pl.lit(None, dtype=pl.Int64)
+    for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
+        shootout_from = pl.when(pl.col("season") >= first_season).then(first_period).otherwise(shootout_from)
+    return shootout_from
+
+
 def _ot_no_touchdown_before(columns) -> pl.Expr:
     """Overtime rows where a try row is a two-point shootout attempt, not a touchdown's try.
 
@@ -1540,9 +1548,7 @@ def _ot_no_touchdown_before(columns) -> pl.Expr:
     last_td = last("type.text").str.contains("(?i)touchdown").fill_null(False)
     if "td_play" in columns:
         last_td = last_td | (last("td_play") == True).fill_null(False)  # noqa: E712
-    shootout_from = pl.lit(None, dtype=pl.Int64)
-    for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
-        shootout_from = pl.when(pl.col("season") >= first_season).then(first_period).otherwise(shootout_from)
+    shootout_from = _first_shootout_period()
     period = pl.col("period.number")
     in_shootout = (period >= 5) & ((period >= shootout_from) | ~last_td)
     return shootout_from.is_not_null() & in_shootout
@@ -1594,12 +1600,12 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
 
 def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
     """Recover explicit failed tries coded as own recoveries (UCLA at Michigan, 401858528819)."""
-    if not (df["period.number"] >= 7).any():
+    if not (df["period.number"] >= 5).any():
         return df
     c = pl.col
     failed = (
         (c("type.text") == "Fumble Recovery (Own)")
-        & (((c("season") >= 2021) & (c("period.number") >= 7)) | ((c("season") >= 2019) & (c("period.number") >= 9)))
+        & (c("period.number") >= _first_shootout_period())
         & (c("start.down") == 0)
         & (c("start.distance") == 0)
         & (c("start.yardsToEndzone") == 3)
