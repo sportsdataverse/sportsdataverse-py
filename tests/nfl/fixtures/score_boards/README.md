@@ -16,3 +16,9 @@ On Dec 18, 2026, the local nfl-raw ESPN store was replayed with nfl-data a72066a
 - holder.parquet is the EPA input for 400554196713. The holder note follows the actual extra point.
 - delay.parquet is the four rows with "Delay of Kickoff" from the captured WPA inputs, with the processor classification fields for the NFL view. The four ESPN IDs are 4009517063429, 4011278951020, 4014340301117 and 4014356411677.
 - delay_nflverse.parquet is an independent projection from load_nfl_pbp for the 2017, 2019 and 2022 seasons. The original game IDs and play IDs select the four rows, preserving play_type, special and special_teams_play.
+
+`returns.parquet` contains all 324 rows from Seattle at Philadelphia (251205021) and the Giants at New England
+(401127917). On Dec 18 the nfl-data candidate a52fe62869b replayed nfl-raw 837424d932f with sportsdataverse-py
+b2820807248. Save the columns in wp.parquet at entry to calculate_wpa, before the model outputs are put in
+the starting team's frame. The independent WPA values come from nflverse play_by_play_2005 and play_by_play_2019,
+game 2005_13_SEA_PHI play 2180 and game 2019_06_NYG_NE play 3335.

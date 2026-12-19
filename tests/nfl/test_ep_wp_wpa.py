@@ -214,6 +214,24 @@ def boards() -> pl.DataFrame:
     return pl.read_parquet(Path(__file__).parent / "fixtures/score_boards/wp.parquet")
 
 
+@pytest.mark.parametrize(
+    ("play", "oracle"),
+    [(2512050212180, -0.0010337750427424908), (4011279173335, -0.11537113799829035)],
+)
+def test_return_td_with_an_unchanged_kickoff_margin_uses_the_start_team(play: int, oracle: float) -> None:
+    captured = pl.read_parquet(Path(__file__).parent / "fixtures/score_boards/returns.parquet")
+    game = captured.filter(pl.col("game_id") == play // 10000)
+    idx = game["id"].to_list().index(play)
+    score, kick = game.slice(idx, 2).to_dicts()
+    assert score["start.pos_team.id"] != score["end.pos_team.id"]
+    assert score["start.pos_team.id"] == kick["start.pos_team.id"]
+    assert score["pos_score_diff_start"] == kick["pos_score_diff_start"]
+    scored = calculate_wpa(game).row(idx, named=True)
+    assert scored["wp_after"] == pytest.approx(1 - score["wp_after"])
+    assert scored["wpa"] < 0
+    assert abs(scored["wpa"] - oracle) < abs(score["wp_after"] - score["wp_before"] - oracle)
+
+
 def test_no_cross_game_leak_on_lead(boards: pl.DataFrame) -> None:
     # Leave out the final rush from both games so each tail still has a real lead
     # play type. Only the per-game max can terminate these different-length frames.
