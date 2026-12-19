@@ -1,0 +1,1 @@
+- **NFL** Check the model cache path and expected-points calls with mypy. (#1703)
