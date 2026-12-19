@@ -18,15 +18,15 @@ bytes come from ``--fixtures`` (default and normal use: this checkout), so both 
 bytes and only the code differs. The case list (which parser on which capture) is this checkout's plus,
 when ``--src`` is another checkout that has this tool, that checkout's own: a removed endpoint, mapping
 or fixture stays in the base's profile, and a repointed one runs each side's own parser. A base without
-the tool runs head's list, and the report says so. The cases reuse the repo's enumerations, never a list
-of their own:
+the tool runs head's list, and the report says so. The case list covers these sources:
 
 - every native endpoint on every committed capture (``tools/codegen/native_captures.py``, shared with
   ``tests/codegen/test_native_schema_sweep.py``);
 - every ESPN ``ENDPOINT_PARSERS`` entry on its per-league captures ``tests/fixtures/espn/<short>_<league>.json``
   (the leagues ``generate.py --schemas`` reads), plus the curated returns-schema parsers
   (``generate._return_schema_parsers``) on the same captures where the registry does not reach them;
-- the soccer/cricket ESPN parsers on their ``site-v2`` captures (``generate._SPORT_SPECIFIC_SCHEMAS``).
+- the soccer/cricket ESPN parsers on their ``site-v2`` captures (``generate._SPORT_SPECIFIC_SCHEMAS``);
+- both output modes on the four provider capture directories below, including nested captures.
 
 A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
 report is informational) and nonzero when the tool fails or no frame could be compared. Every report
@@ -60,7 +60,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 2  # bump when build_plan's output changes: a base on another version runs head's case list
+PLAN_VERSION = 3  # bump when build_plan's output changes: a base on another version runs head's case list
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -79,6 +79,29 @@ _PARSE_FN = re.compile(r"^(?:def )?(_?parse\w*)\s*[(=]", re.M)  # a module's own
 def _drop_editable_finders() -> None:
     """Forget setuptools' editable finders: one would serve a submodule a checkout lacks from the installed tree."""
     sys.meta_path[:] = [f for f in sys.meta_path if not getattr(f, "__module__", "").startswith("__editable__")]
+
+
+# Directory -> module. These public parsers accept every captured payload in
+# their family, including books, error responses and provider-specific variants.
+_PROVIDER_MODULES = {
+    "kalshi": "sportsdataverse.odds.kalshi_parsers",
+    "polymarket": "sportsdataverse.odds.polymarket_parsers",
+    "openligadb": "sportsdataverse.soccer.openligadb_parsers",
+    "thesportsdb": "sportsdataverse.providers.thesportsdb.thesportsdb_parsers",
+}
+
+
+def _provider_cases(fixtures: Path) -> Iterable[Dict[str, str]]:
+    for provider, module in _PROVIDER_MODULES.items():
+        for path in sorted((fixtures / "tests" / "fixtures" / provider).rglob("*.json")):
+            for mode in ("polars", "pandas"):
+                yield {
+                    "parser": f"{provider}.parse_{provider}",
+                    "module": module,
+                    "attr": f"parse_{provider}",
+                    "fixture": path.relative_to(fixtures).as_posix(),
+                    "mode": mode,
+                }
 
 
 def build_plan(fixtures: Path) -> Dict[str, Any]:
@@ -151,8 +174,15 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
                 if (fixtures / fx).exists():
                     covered.add(label)
                     cases.append({"parser": label, "module": modpath, "attr": attr, "fixture": fx})
+    for provider, module in _PROVIDER_MODULES.items():
+        mapped[f"{provider}.parse_{provider}"] = f"{module}:parse_{provider}"
+    for case in _provider_cases(fixtures):
+        covered.add(case["parser"])
+        cases.append(case)
     for c in cases:
         c["id"] = f"{c['parser']} @ {c['fixture']}"
+        if "mode" in c:
+            c["id"] += f" ({c['mode']})"
     dupes = sorted(k for k, n in Counter(c["id"] for c in cases).items() if n > 1)
     if dupes:
         raise ValueError(f"duplicate case ids: {dupes[:5]}")
@@ -182,7 +212,8 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
     else:
         try:
             own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
-            if own["version"] != PLAN_VERSION:
+            # Version 2 has the same case layout without the optional output mode.
+            if own["version"] not in (2, PLAN_VERSION):
                 raise ValueError(f"its case list is version {own['version']}, not {PLAN_VERSION}")
             own["cases"] = list({c["id"]: c for c in plan["cases"] + own["cases"]}.values())
             own["mapped"] = {str(k): str(v) for k, v in own["mapped"].items()}
@@ -274,9 +305,19 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             path = fixtures / case["fixture"]
             text = path.read_text(encoding="utf-8")
             payload = json.loads(text) if path.suffix == ".json" else text
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                res["frames"], res["skipped"] = _as_frames(parser(payload))
+            if "mode" in case:
+                pandas = case["mode"] == "pandas"
+                with warnings.catch_warnings(record=True) as caught:
+                    warnings.simplefilter("always")
+                    output = parser(payload, return_as_pandas=pandas)
+                res["warnings"] = [f"{w.category.__name__}: {w.message}" for w in caught]
+                # Preserve the native schema before converting pandas to Polars for comparison.
+                res["native"] = [type(output).__module__, type(output).__name__, *map(str, output.dtypes)]
+            else:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    output = parser(payload)
+            res["frames"], res["skipped"] = _as_frames(output)
         except _RAISES as exc:  # noqa: BLE001 -- a parser that raises is a finding to report, not a crash
             res["error"] = _error(exc)
         results[case["id"]] = res
@@ -316,6 +357,8 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
             "module": res["case"].get("module"),
             "parser": res.get("parser"),
             "skipped": res.get("skipped", []),
+            "warnings": res.get("warnings", []),
+            "native": res.get("native"),
         }
         for section, df in res["frames"].items():
             key = _frame_key(cid, section)
@@ -579,6 +622,9 @@ def _case_rows(bc: Dict[str, Any], hc: Dict[str, Any]) -> List[Tuple[str, str]]:
     rows, (be, he) = [], (bc["error"], hc["error"])
     if bc["parser"] and hc["parser"] and bc["parser"] != hc["parser"]:
         rows.append(("(parser)", f"{_tick(bc['parser'])} → {_tick(hc['parser'])}"))
+    for key in ("warnings", "native"):
+        if bc.get(key) != hc.get(key):
+            rows.append((f"({key})", f"{_tick(str(bc.get(key)))} → {_tick(str(hc.get(key)))}"))
     if be and he:
         if be != he:
             rows.append(("(error)", f"base raised {_tick(be)}; head raises {_tick(he)}"))

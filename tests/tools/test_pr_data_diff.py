@@ -712,3 +712,28 @@ def test_a_checkout_that_fails_to_import_is_an_error_on_every_case(tmp_path):
     assert r.returncode == 0, r.stderr
     m = json.loads((tmp_path / "out" / "manifest.json").read_text(encoding="utf-8"))
     assert {c["error"] for c in m["cases"].values()} == {"RuntimeError: broken checkout"}
+
+
+def test_provider_captures_cover_both_return_modes(tmp_path):
+    cases = list(dd._provider_cases(ROOT))
+    paths = {case["fixture"] for case in cases}
+    assert len(paths) >= 56
+    assert {Path(path).parts[2] for path in paths} == set(dd._PROVIDER_MODULES)
+    assert len(cases) == len(paths) * 2
+    for case in cases:
+        case["id"] = f"{case['fixture']} ({case['mode']})"
+    results = dd.run_cases(cases, ROOT, ROOT)
+    assert len(results) == len(cases)
+    for key, result in results.items():
+        assert result["error"] is None, (key, result["error"])
+        assert result["native"][0].split(".")[0] == result["case"]["mode"]
+        assert set(result["frames"]) == {""}
+    profile = dd.write_profile(tmp_path, results, {})
+    for key, result in results.items():
+        stored = profile["cases"][key]
+        assert stored["native"] == result["native"]
+        assert stored["warnings"] == result["warnings"]
+        assert not dd._case_rows(stored, stored)
+    sample = next(iter(profile["cases"].values()))
+    assert dd._case_rows(sample, {**sample, "warnings": ["warning changed"]})
+    assert dd._case_rows(sample, {**sample, "native": sample["native"][:-1]})

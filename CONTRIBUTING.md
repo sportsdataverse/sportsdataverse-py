@@ -498,7 +498,9 @@ fixture runs `tools/pr_data_diff.py`: it runs every parser the repo maps to a co
 native captures `tests/codegen/test_native_schema_sweep.py` sweeps, ESPN `ENDPOINT_PARSERS` and the
 curated returns-schema parsers on `tests/fixtures/espn/<short>_<league>.json`, and the soccer/cricket
 `site-v2` captures) at the PR's base and at its head, then posts one comment, updated on each push,
-listing the frames whose output changed. Both sides read **head's** fixtures and run in head's
+listing the frames whose output changed. For Kalshi, Polymarket, OpenLigaDB and TheSportsDB, the
+comparison also runs every JSON capture in the provider directory in both pandas and Polars modes.
+It records parser warnings and native dtypes before conversion. Both sides read **head's** fixtures and run in head's
 environment, so the comment measures only the code change (a dependency bump in `pyproject.toml` or
 `uv.lock` does not show). The base also runs its own case list, so a captured endpoint, parser mapping
 or fixture that the PR removes or repoints shows as a finding. Per changed frame or case:
