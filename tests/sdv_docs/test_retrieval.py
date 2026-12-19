@@ -35,6 +35,20 @@ def test_league_in_query_prioritizes_exact_matches_without_filtering_other_leagu
     assert names.index("wnba_stats_shotchartdetail") < names.index("score_shot_xpoints")
 
 
+@pytest.mark.parametrize("league", ["fiba_hub", "nbl_au"])
+def test_compound_league_finds_functions_with_shorter_prefixes(league: str):
+    with Index(Path(DB)) as ix:
+        expected = {
+            row["name"]
+            for row in ix.con.execute("SELECT name FROM functions WHERE lang = 'python' AND league = ?", (league,))
+        }
+        assert expected
+        for query in (league.upper(), league.replace("_", " ")):
+            hits = ix.search(query, kind="function", lang="python", limit=len(expected))
+            assert hits.op == "AND"
+            assert {row["name"] for row in hits} == expected
+
+
 def test_every_lookup_has_at_least_six_cases():
     groups = [c["id"].split("-")[0] for c in CASES]
     for g in ("col", "fn", "ep", "ds"):
