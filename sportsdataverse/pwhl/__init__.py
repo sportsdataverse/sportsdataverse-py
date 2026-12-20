@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from sportsdataverse.pwhl.pwhl_api import *  # noqa: F401,F403
+from sportsdataverse.pwhl.pwhl_espn_ext import *  # noqa: F401,F403
 from sportsdataverse.pwhl.pwhl_analytics import pwhl_game_corsi, pwhl_game_shifts, pwhl_player_toi
 from sportsdataverse.pwhl.pwhl_loaders import *
 from sportsdataverse.pwhl.pwhl_loaders_extra import *
@@ -37,6 +38,7 @@ from sportsdataverse.pwhl.pwhl_game_story import pwhl_game_story
 from sportsdataverse.pwhl import (
     pwhl_analytics,
     pwhl_api,
+    pwhl_espn_ext,
     pwhl_loaders,
     pwhl_loaders_extra,
     pwhl_market,
@@ -49,6 +51,7 @@ __all__ = [
     "annotations",  # historically included in star imports
     "pwhl_api",
     *pwhl_api.__all__,
+    *pwhl_espn_ext.__all__,
     "pwhl_analytics",
     "pwhl_game_shifts",
     "pwhl_player_toi",
