@@ -1718,12 +1718,12 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
 
 
 def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
-    """Recover explicit failed tries coded as own recoveries (UCLA at Michigan, 401858528819)."""
+    """Recover explicit failed tries coded as recoveries by either team (401858528819, 401856866796)."""
     if not (df["period.number"] >= 5).any():
         return df
     c = pl.col
     failed = (
-        (c("type.text") == "Fumble Recovery (Own)")
+        c("type.text").is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)"])
         & (c("period.number") >= _first_shootout_period())
         & (c("start.down") == 0)
         & (c("start.distance") == 0)
@@ -1816,6 +1816,24 @@ def _ot_shootout_state_wp(play_df, naive: bool):
     # linescore.
     impossible = f["untied"].to_numpy()
     return f["mask"].to_numpy(), np.where(impossible, np.nan, before), np.where(impossible, np.nan, after)
+
+
+def _tied_ot_handoff(df: pl.DataFrame) -> pl.Expr:
+    """Require consecutive overtime rounds and a confirmed tie on the next snap (401862694805)."""
+    required = {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"}
+    # A period assigned to the score alone can split a drive (401404157).
+    # Keep the existing order diagnostic and never bridge a reversing feed.
+    if not required <= set(df.columns) or not df["period.number"].is_sorted():
+        return pl.lit(False)
+    timeout = pl.col("type.text") == "Timeout"
+    period = pl.col("period.number")
+    return (
+        (period >= 5)
+        & (_next(period, timeout) == period + 1)
+        & (pl.col("end.homeScore") == pl.col("end.awayScore"))
+        & (_next(pl.col("start.homeScore"), timeout) == pl.col("end.homeScore"))
+        & (_next(pl.col("start.awayScore"), timeout) == pl.col("end.awayScore"))
+    ).fill_null(False)
 
 
 def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw, suffix="", wp_after_flip_raw=None):
@@ -1970,7 +1988,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # (401112489 files a sixth-overtime attempt right after a second-overtime touchdown)
     # (a minimal frame without period.number/half, as the unit tests build, chains everywhere)
     lead_same_stretch = (
-        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout"))
+        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout")) | _tied_ot_handoff(play_df)
         if {"period.number", "half"} <= set(play_df.columns)
         else pl.lit(True)
     )
