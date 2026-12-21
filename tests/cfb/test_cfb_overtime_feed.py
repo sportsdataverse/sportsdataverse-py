@@ -637,6 +637,11 @@ def test_a_first_possession_that_opens_with_a_flag_is_the_first():
     ]
     periods = _ot_possession_periods(_ot_frame(_FLAG_FIRST_OT + second))
     assert periods is not None and periods.to_list() == [5] * 7 + [6] * 4
+    # a flag-opened possession of one snap (a touchdown from the 30) is no possession of the other team's before
+    # team 2's first snap at the 25, so it is the first possession by its own opening, not the fallback
+    one_snap = [_FLAG_FIRST_OT[0], (5, 1, "Rushing Touchdown", 1, 15, 30, None, None, True), *_FLAG_FIRST_OT[3:]]
+    periods = _ot_possession_periods(_ot_frame(one_snap + second))
+    assert periods is not None and periods.to_list() == [5] * 6 + [6] * 4
 
 
 def test_a_possession_opened_by_a_flag_is_no_evidence_of_a_misfiled_overtime():
