@@ -46,3 +46,9 @@ def test_kansas_drives_and_deciding_interception():
     assert ot["homeScore"].to_list() == [42] * 9
     assert ot["awayScore"].to_list() == [42] * 5 + [49] * 3 + [55]
     assert ot["home_wp_after"][-1] == pytest.approx(0)
+    assert df["homeScore"].is_sorted() and df["awayScore"].is_sorted()
+    signed = [
+        wpa if team == home else -wpa
+        for wpa, team, home in df.select("wpa", "start.pos_team.id", "homeTeamId").iter_rows()
+    ]
+    assert df["home_wp_before"][0] + sum(signed) == pytest.approx(0, abs=1e-6)
