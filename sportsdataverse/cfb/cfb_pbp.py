@@ -3920,7 +3920,23 @@ def _restore_detached_ot_scores(df: pl.DataFrame, summary: list | None) -> pl.Da
         return df
     if not _verified_ot_ledger(df, summary, order, scoring, offenses):
         return df
-    return df[order]
+    # Reordering alone leaves four six-point rises on ordinary plays in
+    # 401404065. The verified ledger matches every scoring ID in this order.
+    return _apply_ot_ledger(df[order], summary)
+
+
+def _apply_ot_ledger(ordered: pl.DataFrame, summary: list) -> pl.DataFrame:
+    """Carry each validated score from its event until the next one."""
+    events = iter(summary)
+    board = {"homeScore": 0, "awayScore": 0}
+    boards = []
+    for scored in ordered["scoringPlay"]:
+        if scored:
+            board = next(events)
+        boards.append(board)
+    return ordered.with_columns(
+        pl.Series(key, [row[key] for row in boards], dtype=ordered.schema[key]) for key in ("homeScore", "awayScore")
+    )
 
 
 def _full_ot_possession(df, drive, group) -> bool:

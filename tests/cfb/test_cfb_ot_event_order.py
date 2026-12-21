@@ -47,6 +47,11 @@ def test_kansas_drives_and_deciding_interception():
     assert ot["awayScore"].to_list() == [42] * 5 + [49] * 3 + [55]
     assert ot["home_wp_after"][-1] == pytest.approx(0)
     assert df["homeScore"].is_sorted() and df["awayScore"].is_sorted()
+    with gzip.open(FIX / "401404065.json.gz", "rt", encoding="utf8") as f:
+        events = json.load(f)["scoringPlays"]
+    expected = [(int(e["id"]), e["homeScore"], e["awayScore"]) for e in events]
+    changes = (df["homeScore"] != df["start.homeScore"]) | (df["awayScore"] != df["start.awayScore"])
+    assert df.filter(changes).select("id", "homeScore", "awayScore").rows() == expected
     signed = [
         wpa if team == home else -wpa
         for wpa, team, home in df.select("wpa", "start.pos_team.id", "homeTeamId").iter_rows()
