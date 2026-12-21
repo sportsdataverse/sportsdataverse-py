@@ -1818,6 +1818,21 @@ def _ot_shootout_state_wp(play_df, naive: bool):
     return f["mask"].to_numpy(), np.where(impossible, np.nan, before), np.where(impossible, np.nan, after)
 
 
+def _tied_ot_handoff(columns) -> pl.Expr:
+    """Require consecutive overtime rounds and a confirmed tie on the next snap (401862694805)."""
+    if not {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"} <= set(columns):
+        return pl.lit(False)
+    timeout = pl.col("type.text") == "Timeout"
+    period = pl.col("period.number")
+    return (
+        (period >= 5)
+        & (_next(period, timeout) == period + 1)
+        & (pl.col("end.homeScore") == pl.col("end.awayScore"))
+        & (_next(pl.col("start.homeScore"), timeout) == pl.col("end.homeScore"))
+        & (_next(pl.col("start.awayScore"), timeout) == pl.col("end.awayScore"))
+    ).fill_null(False)
+
+
 def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw, suffix="", wp_after_flip_raw=None):
     """Apply the win-probability game-logic derivation to a set of raw model
     predictions, writing suffixed output columns. With ``suffix=""`` this emits
@@ -1970,25 +1985,10 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # (401112489 files a sixth-overtime attempt right after a second-overtime touchdown)
     # (a minimal frame without period.number/half, as the unit tests build, chains everywhere)
     lead_same_stretch = (
-        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout"))
+        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout")) | _tied_ot_handoff(play_df.columns)
         if {"period.number", "half"} <= set(play_df.columns)
         else pl.lit(True)
     )
-    # A tied overtime hands off to the next round, even across a timeout
-    # (401862694805). The same team can start both possessions. Only bridge
-    # consecutive periods when the next snap confirms both scores.
-    if {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"} <= set(
-        play_df.columns
-    ):
-        period = pl.col("period.number")
-        tied_handoff = (
-            (period >= 5)
-            & (_next(period, t == "Timeout") == period + 1)
-            & (pl.col("end.homeScore") == pl.col("end.awayScore"))
-            & (_next(pl.col("start.homeScore"), t == "Timeout") == pl.col("end.homeScore"))
-            & (_next(pl.col("start.awayScore"), t == "Timeout") == pl.col("end.awayScore"))
-        )
-        lead_same_stretch = lead_same_stretch | tied_handoff.fill_null(False)
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
@@ -4537,7 +4537,7 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
     )
 
 
-def _overtime_period(columns: "list[str]") -> pl.Expr:
+def _overtime_period(columns: list[str]) -> pl.Expr:
     """The overtime period a play belongs to, for feeds that number every overtime 5 (401112081, 3OT; #505).
 
     Two possessions per period, each starting at the 25, so the overtime drives are paired; a split
@@ -4623,7 +4623,7 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     penalty_typed = (pl.col("type.text") == "Penalty") & (credited <= gain) & (credited >= -30)
     take = ((pl.col("rush") == True) & credited.is_not_null() & (agrees | penalty_typed)).fill_null(False)
     yds_rushed = pl.when(take).then(credited).otherwise(pl.col("yds_rushed"))
-    if _YARDLINE_SPOT_COLS <= set(play_df.columns):
+    if set(play_df.columns) >= _YARDLINE_SPOT_COLS:
         # Before the parenthetical the text names no spot, but ESPN's yard lines do: a foul enforced from the spot
         # ends the play `penalty` yards behind it, so the run reached (start - end) - penalty. "Trelon Smith run for
         # 16 yds ... Penalty, Offensive Holding ... to the Misso 21" (401282145, 16 to go -> 21): 5, ESPN's box.
@@ -4937,7 +4937,7 @@ def _scoring_team_frame(pat: pl.DataFrame, mask: pl.Expr) -> list[pl.Expr]:
     return out
 
 
-class CFBPlayProcess(object):
+class CFBPlayProcess:
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``playbyplay`` / ``summary`` endpoints (or a local JSON dump)
@@ -9471,7 +9471,7 @@ class CFBPlayProcess(object):
                 .otherwise(None),
             )
             .with_columns(
-                punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
+                punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
                 .then(
                     pl.col("text")
                     .str.extract(r"(?i)(.+) yd return of blocked")
@@ -11246,7 +11246,7 @@ class CFBPlayProcess(object):
                 EPA_pass=pl.when(pl.col("pass") == True).then(pl.col("EPA")).otherwise(None),
                 EPA_explosive=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4))
                 .then(True)
-                .when(((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)))
+                .when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8))
                 .then(True)
                 .otherwise(False),
             )
@@ -12365,7 +12365,7 @@ class CFBPlayProcess(object):
         )
 
         team_rush_base_box = (
-            play_df.filter((pl.col("scrimmage_play") == True))
+            play_df.filter(pl.col("scrimmage_play") == True)
             .pipe(_fill_missing)
             .group_by(["pos_team"])
             .agg(
