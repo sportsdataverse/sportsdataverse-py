@@ -717,3 +717,7 @@ NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON = 2000
 #: 2001-2002 write compound codes without the comma ("BLOCKED_FG_DOWNS"; from 2003 "BLOCKED_FG,_DOWNS") and score a drive
 #: by the feed's endedWithScore (from 2003 totalEndedWithScore, which also counts the defense's score on it).
 NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON = 2002
+
+#: First season where nflverse classifies UNSPECIFIED plays without stats as no_play.
+#: Measured against the 1999-2026 releases, including the 2000/2001 boundary games.
+NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON = 2001
