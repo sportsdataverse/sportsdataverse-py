@@ -3395,6 +3395,35 @@ def _place_tries_filed_after_the_kickoff(plays_df: pl.DataFrame) -> pl.DataFrame
     )
 
 
+#: A play's start state within its ESPN drive and period (the textless-echo and copy rules' key).
+_ECHO_STATE = ["drive.id", "period.number", "start.team.id", "start.down", "start.distance", "start.yardsToEndzone"]
+
+
+def _drop_textless_echoes(plays_df: pl.DataFrame) -> pl.DataFrame:
+    """Drop the textless echoes of :func:`_drop_espn_play_copies` (it needs no clock, so the play invariants
+    run it on the raw drives too, ahead of :func:`_overtime_refilings`).
+
+    A textless echo is a row with no text whose drive has a texted row of the same type, period and start
+    state. ESPN files it before the play at the previous play's clock (401403886, 2022: ten punts and sacks,
+    each booked twice) or after it (2007-15), not always next to it (292760096 files 124, 125, 127, 128: two
+    echoes, then their plays). The texted twin stays.
+    """
+    twin = [*_ECHO_STATE, "type.text"]
+    if not {*twin, "text"} <= set(plays_df.columns):
+        return plays_df
+    marker = pl.col("type.text").str.contains(r"(?i)^(?:timeout|end\b)").fill_null(False) | pl.col("text").str.contains(
+        r"(?i)^end of"
+    ).fill_null(False)
+    textless = pl.col("text").cast(pl.Utf8).str.strip_chars().fill_null("") == ""
+    rows_ = plays_df.with_row_index("_p")
+    echo_of_text = (
+        rows_.filter(textless & ~marker & (pl.col("start.yardsToEndzone") != 0))
+        .drop_nulls(twin)
+        .join(rows_.filter(~textless).select(twin).drop_nulls().unique(), on=twin, how="semi")["_p"]
+    )
+    return rows_.filter(~pl.col("_p").is_in(echo_of_text.implode())).drop("_p")
+
+
 def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Drop the play copies ESPN files that the adjacent-copy dedupe cannot see.
 
@@ -3441,25 +3470,13 @@ def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
     neither is a play without a start spot (``start.yardsToEndzone`` 0), which leaves the spotless
     2004 feed to the adjacent rule.
     """
-    state = ["drive.id", "period.number", "start.team.id", "start.down", "start.distance", "start.yardsToEndzone"]
+    state = _ECHO_STATE
     if not {*state, "type.text", "text", "start.adj_TimeSecsRem"} <= set(plays_df.columns):
         return plays_df
     marker = pl.col("type.text").str.contains(r"(?i)^(?:timeout|end\b)").fill_null(False) | pl.col("text").str.contains(
         r"(?i)^end of"
     ).fill_null(False)
-    # A textless echo: a row with no text whose drive has a texted row of the same type, period and
-    # start state. ESPN files it before the play at the previous play's clock (401403886, 2022: ten
-    # punts and sacks, each booked twice) or after it (2007-15), not always next to it (292760096
-    # files 124, 125, 127, 128: two echoes, then their plays). The texted twin stays.
-    textless = pl.col("text").cast(pl.Utf8).str.strip_chars().fill_null("") == ""
-    twin = [*state, "type.text"]
-    rows_ = plays_df.with_row_index("_p")
-    echo_of_text = (
-        rows_.filter(textless & ~marker & (pl.col("start.yardsToEndzone") != 0))
-        .drop_nulls(twin)
-        .join(rows_.filter(~textless).select(twin).drop_nulls().unique(), on=twin, how="semi")["_p"]
-    )
-    plays_df = rows_.filter(~pl.col("_p").is_in(echo_of_text.implode())).drop("_p")
+    plays_df = _drop_textless_echoes(plays_df)
     same_as_prev = [pl.col(c) == pl.col(c).shift(1) for c in ["text", *state[1:5]]]
     zero_spot = (pl.col("start.yardsToEndzone") == 0) & (pl.col("start.yardsToEndzone").shift(1) != 0)
     stub = (zero_spot & pl.all_horizontal(same_as_prev)).fill_null(False) & ~marker
@@ -3526,8 +3543,9 @@ def _overtime_refilings(df: pl.DataFrame) -> list[tuple[list[int], list[int]]]:
     words, or one if the filing has one snap, make the filing a copy. One ESPN drive can hold a team's real
     possessions of two overtimes (400869820), and they can repeat a state (2nd and 10 and 3rd and 10
     incompletions at the 25) but not its words, so state alone is no evidence. Once a game's label holds a
-    copy, another drive's filing under that label is one too when every snap pairs off on the state and the
-    scoreboard (401282717's one-snap copy is untyped, its words another passer's).
+    copy, another drive's one-snap filing under that label is one too when that snap pairs off on the state and
+    the scoreboard (401282717's one-snap copy is untyped, its words another passer's); a filing of two or more
+    snaps needs the words.
     """
     if not {*_OT_REFILING_KEY, "period.number", "type.text", "text"} <= set(df.columns):
         return []
@@ -3576,7 +3594,7 @@ def _overtime_refilings(df: pl.DataFrame) -> list[tuple[list[int], list[int]]]:
     stale |= {
         f: w
         for f, own in filings.items()
-        if f not in stale and f[1] in copied_labels and (w := witnesses(f, by_score, len(own))) is not None
+        if f not in stale and f[1] in copied_labels and len(own) == 1 and (w := witnesses(f, by_score, 1)) is not None
     }
     if not stale:
         return []
@@ -4592,7 +4610,8 @@ def _shootout_slot_periods(
         period = floor
         while (period, rows.teams[i]) in taken:
             period += 1
-        period = period if last is None else min(period, last)
+        # the header's count never puts an attempt before the shootout starts
+        period = period if last is None else max(min(period, last), first)
         taken.add((period, rows.teams[i]))
         derived[i] = floor = max(rows.labels[i], period)
     start = min(derived[i] for i in attempts)

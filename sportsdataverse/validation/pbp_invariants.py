@@ -1223,7 +1223,8 @@ def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int]
     The same rule as the processor (``cfb_pbp._overtime_refilings``, behind ``_drop_overtime_refilings``), run
     on the raw drives: a filing's rows are excused only while every later snap that witnesses it is in the
     processed frame (``processed``), so a frame that lost the later filing too gets no pass. A missing team or
-    drive id stays missing (it never matches), as in the processor.
+    drive id stays missing (it never matches), and textless echoes go first (``cfb_pbp._drop_textless_echoes``),
+    as in the processor.
     """
     drives = (summary or {}).get("drives") or {}
     rows = []
@@ -1256,9 +1257,10 @@ def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int]
     if not rows:
         return set()
     # imported here: the CFB processor is heavy, and only an unexplained overtime drop needs it
-    from sportsdataverse.cfb.cfb_pbp import _overtime_refilings
+    from sportsdataverse.cfb.cfb_pbp import _drop_textless_echoes, _overtime_refilings
 
-    frame = pl.DataFrame(rows, infer_schema_length=None)
+    # the processor drops textless echoes first; left in, an echo's null words leave its filing a match short
+    frame = _drop_textless_echoes(pl.DataFrame(rows, infer_schema_length=None))
     ids = frame["id"].to_list()
     excused: set[str] = set()
     for dropped, witnesses in _overtime_refilings(frame):

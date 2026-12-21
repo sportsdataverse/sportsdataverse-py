@@ -17652,3 +17652,35 @@
   note: >-
     An overtime drive whose first play processing dropped books to that play's ESPN label, not the overtime the
     frame counts its plays in.
+- id: cfb-ot-stale-filing-score-multi-snap
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "f[1] in copied_labels and len(own) == 1 and (w := witnesses(f, by_score, 1))"
+  mutant: "f[1] in copied_labels and (w := witnesses(f, by_score, len(own)))"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "two_possession_drive"
+  expected: kill
+  note: >-
+    Under a label with a word-matched copy, a drive's two real possessions that repeat state and score lose the
+    first, its opening snap included.
+- id: cfb-ot-shootout-cap-floor
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "period = period if last is None else max(min(period, last), first)"
+  mutant: "period = period if last is None else min(period, last)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "shootout_period"
+  expected: kill
+  note: >-
+    A header listing fewer overtimes than the shootout's first period puts a 2024 shootout attempt in period 6.
+- id: cfb-ot-stale-filing-invariant-echo
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/validation/pbp_invariants.py
+  snippet: "frame = _drop_textless_echoes(pl.DataFrame(rows, infer_schema_length=None))"
+  mutant: "frame = pl.DataFrame(rows, infer_schema_length=None)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "textless_echoes"
+  expected: kill
+  note: >-
+    A textless echo the processor drops first leaves the rebuilt filing a match short, and its stale copy is
+    reported as an unexplained drop.

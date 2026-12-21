@@ -355,6 +355,19 @@ def test_a_copied_label_takes_a_one_snap_filing_on_state_and_score():
     assert _drop_overtime_refilings(pl.concat([copied, other], how="diagonal_relaxed")).height == 6
 
 
+def test_a_copied_label_takes_no_two_possession_drive_on_state_and_score():
+    """Under a label that holds a word-matched copy, another drive's two real possessions that repeat their states
+    and the score, in other words, both stay: the state-and-score match takes a one-snap filing only."""
+    copied = _one_drive_two_overtimes(
+        ["A pass incomplete to F", "A pass incomplete to B", "A pass incomplete", "x"] * 2
+    )
+    texts = ["G pass incomplete to H", "G pass incomplete to J", "G pass incomplete to K", "L 40 yd FG MISSED"]
+    texts += ["G pass incomplete to M", "G pass incomplete to N", "G pass incomplete", "L 40 yd FG BLOCKED"]
+    real = _one_drive_two_overtimes(texts).with_columns(pl.lit("e").alias("drive.id"), pl.lit(2).alias("start.team.id"))
+    kept = _drop_overtime_refilings(pl.concat([copied, real], how="diagonal_relaxed"))
+    assert kept.height == 4 + 8 and kept.filter(pl.col("drive.id") == "e").height == 8
+
+
 @pytest.mark.parametrize(
     ("game_id", "teams", "winner"),
     [
@@ -589,6 +602,19 @@ def test_a_missing_team_id_matches_no_snap_when_the_invariant_rebuilds_the_filin
     assert _stale_overtime_filings(_raw_drive(None), {15, 16}, {25, 26}) == set()
 
 
+def test_the_invariant_drops_textless_echoes_before_it_rebuilds_the_filing():
+    """Period-5 snap 15 and its textless echo 16 (same type and state), and 15 again in period 6 (25). The processor
+    drops 16 as an echo, then 15 as a one-snap stale filing; rebuilt with the echo, the filing had two snaps and
+    one match, and 15 was reported as an unexplained drop."""
+    from sportsdataverse.validation.pbp_invariants import _stale_overtime_filings
+
+    summary = _raw_drive("1")
+    plays = summary["drives"]["previous"][0]["plays"]
+    echo = {**plays[0], "id": "16", "text": ""}
+    summary["drives"]["previous"][0]["plays"] = [plays[0], echo, plays[2]]
+    assert 15 in _stale_overtime_filings(summary, {15, 16}, {25})
+
+
 def test_the_header_names_the_overtime_count_or_nothing():
     def header(linescores: int, status: str) -> dict:
         competitor = {"linescores": [{"value": 0}] * linescores}
@@ -704,3 +730,6 @@ def test_no_shootout_attempt_goes_before_the_seasons_first_shootout_period():
     ]
     periods = _ot_possession_periods(_ot_frame(tie + shootout, season=2024))
     assert periods is not None and periods.to_list()[-4:] == [7, 7, 8, 8]
+    # nor does a header that lists fewer overtimes than that
+    capped = _ot_possession_periods(_ot_frame(tie + shootout, season=2024), overtimes=2)
+    assert capped is not None and min(capped.to_list()[-4:]) >= 7
