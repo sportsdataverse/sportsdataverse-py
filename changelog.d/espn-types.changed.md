@@ -1,0 +1,1 @@
+- **Typing:** Type-check eight ESPN team wrappers and four game roster wrappers. (#1743)
