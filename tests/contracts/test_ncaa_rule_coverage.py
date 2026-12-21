@@ -1,10 +1,12 @@
 """Check rule completeness in the PR quality job as well as the offline suite.
 
-The ESPN capture supplies the reference rule catalog. The NCAA capture must exercise
-each applicable rule or document why its source cannot support the check.
+A snapshot pins the ESPN rule IDs so a rule cannot silently disappear on both
+paths. The NCAA capture must exercise each rule or document its exclusion.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import pytest
 
@@ -21,9 +23,17 @@ def test_every_ncaa_rule_is_evaluated_or_explicitly_not_applicable():
     from sportsdataverse.cfb import add_ep_wp
 
     proc, game = process_game("cfb", 401856682, "cfb/fixtures/summary_401856682.json")
-    catalog = {
-        r.rule for r in inv.evaluate(proc.plays_frame, summary=game, box=game.get("advBoxScore"), league="cfb")
-    } | {
+    # Recorded from the committed ESPN summary at 79e2acaba4de. Review rule
+    # additions and removals against the capture before changing the snapshot.
+    snapshot = Path(__file__).parent / "fixtures" / "espn_401856682_rules.txt"
+    expected = snapshot.read_text(encoding="utf-8").splitlines()
+    espn = inv.evaluate(proc.plays_frame, summary=game, box=game.get("advBoxScore"), league="cfb")
+    observed = sorted(r.rule for r in espn)
+    assert observed == expected, {
+        "removed": sorted(set(expected) - set(observed)),
+        "added": sorted(set(observed) - set(expected)),
+    }
+    catalog = set(expected) | {
         # NFL-only box comparisons: ESPN charges sacks to passing, NCAA to rushing,
         # so _box never emits these three for a cfb game
         "box.plays_rush_yards_vs_espn",
