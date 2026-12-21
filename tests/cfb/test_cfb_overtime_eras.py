@@ -100,9 +100,13 @@ def test_2021_on_every_overtime_two_point_play_is_a_shootout_attempt() -> None:
     plays = _plays(401628439)
     attempts = plays.filter((pl.col("period") >= 5) & pl.col("type.text").is_in(_TWO_POINT))
     assert attempts.height == 12
-    assert sorted(attempts["period"].unique().to_list()) == [5, 9, 12]
+    assert sorted(attempts["period.number"].unique().to_list()) == [5, 9, 12]
+    # ``period`` counts the possessions instead (ESPN also files second-overtime snaps under 5): one attempt per
+    # team in each of overtimes 3-8, the numbered ones kept where ESPN puts them
+    slots = sorted(zip(attempts["period"].to_list(), attempts["start.pos_team.id"].to_list(), strict=True))
+    assert slots == [(p, t) for p in range(7, 13) for t in sorted({61, 59})]
     assert attempts["two_pt_recommendation"].null_count() == 12
-    first_late = attempts.filter(pl.col("period") == 9).row(0, named=True)
+    first_late = attempts.filter(pl.col("period.number") == 9).row(0, named=True)
     assert _before(plays, first_late)["type.text"] == "Rushing Touchdown"
 
 
@@ -172,8 +176,8 @@ def test_2019_20_the_untyped_shootout_attempts_are_attempts() -> None:
     assert missed["pos_score_diff_start"].abs().to_list() == [3, 3, 3]
     for col in ("wp_before", "wp_after", "wp_before_naive", "wp_after_naive"):
         assert missed[col].null_count() == 3, col
-    # the guard is per period: the sixth overtime (period 10) opens tied, so its attempt keeps its value
-    (won,) = attempts.filter(pl.col("period") == 10).iter_rows(named=True)
+    # the guard is per period label: the sixth overtime (period 10) opens tied, so its attempt keeps its value
+    (won,) = attempts.filter(pl.col("period.number") == 10).iter_rows(named=True)
     assert won["text"] == "Quincy Patterson Run for Two-Point Conversion" and won["pos_score_diff_start"] == 0
     assert won["wp_before"] is not None and won["wp_before_naive"] is not None
 

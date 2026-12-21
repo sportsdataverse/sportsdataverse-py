@@ -17228,3 +17228,333 @@
   expected: kill
   note: >-
     A team tag counts against the 25 characters of the name.
+
+# --- cfb-overtime-feed: college overtime as ESPN files it ------------------------------------------
+# Killers: tests/cfb/test_cfb_overtime_feed.py, test_cfb_two_point_flags.py, test_cfb_wp_endgame.py and
+# test_cfb_drive_summary.py on real captures (401641021, 400869820, 400869264, 401112081, 401112489, 401282146,
+# 401282717, 401426542, 401628439, 401677087, 401762461, 400787460, 263630135, 262430066, 323152633, 293250087,
+# 312742426, 272860096, 252600228).
+- id: cfb-ot-period-from-labels
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "    if fifth_starts < 3:\n        return None"
+  mutant: "    if True:\n        return None"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession or valued_as_the_second"
+  expected: kill
+  note: >-
+    ESPN's period label again: 401641021's second-overtime snaps read as the first overtime's (flat at the tie
+    value, -0.50 WPA on the last one).
+- id: cfb-ot-period-terminal-only
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "or (self.fresh(i) and not self.continues(i))):"
+  mutant: "):"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    A same-team possession opens only after a filed score: 400869264 files its touchdowns last, so Texas State's
+    third-overtime snaps stay in the second.
+- id: cfb-ot-period-misfiled-row-opens
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "if self.opens(i) or (nxt is not None and self.teams[nxt] == self.teams[i]):"
+  mutant: "if True:"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    Any change of offense opens a possession: 272870068's Boise State snap filed among Nevada's fourth-overtime rows
+    pushes them into a fifth overtime.
+- id: cfb-ot-period-flag-opening-same-team
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "if not lone and ((self.opens(i) and self.ends(prev))"
+  mutant: "if not lone and ((self.may_open(i) and self.ends(prev))"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    A possession that opens with a flag (400787460's 1st and 20 from the 35) is not counted, so the overtimes after
+    it are one possession behind.
+- id: cfb-ot-period-flag-opening-first
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "opening = next((i for i in snaps if rows.opens(i)),"
+  mutant: "opening = next((i for i in snaps if rows.may_open(i)),"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "opens_with_a_flag_is_the_first"
+  expected: kill
+  note: >-
+    The first possession is the first snap at the 25 even when a flag opened an earlier one.
+- id: cfb-ot-period-first-flag-guard
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "fifth_starts += int(rows.labels[i] == 5 and rows.may_open(i))"
+  mutant: "fifth_starts += int(rows.labels[i] == 5)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "no_evidence_of_a_misfiled"
+  expected: kill
+  note: >-
+    A possession that opens with a flag counts toward the guard, so a period 5 with two openings at the 25
+    is re-counted.
+- id: cfb-ot-period-flag-row
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "            derived[j] = max(derived[j], derived[i])"
+  mutant: "            pass"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    The flag that opens a possession stays in the overtime before (400787460's 0255).
+- id: cfb-ot-period-duplicate-first-snap
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "if self.at_25(j) and self.teams[j] == self.teams[i] and not self.scoring[j]:"
+  mutant: "if False:"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "duplicated_first_snap"
+  expected: kill
+  note: >-
+    ESPN's second copy of a first snap opens a possession: 263630135 gets a second overtime and Texas Tech's snaps
+    read the tie value.
+- id: cfb-ot-period-try-opens
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "            # third-overtime PAT after the other team's first snap\n            return possession, team, False\n"
+  mutant: "            # third-overtime PAT after the other team's first snap\n"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession or no_extra_point_kick"
+  expected: kill
+  note: >-
+    A late-filed PAT opens a possession: 262430066 gets a fourth overtime and a PAT in a forced two-point overtime.
+- id: cfb-ot-period-lone-copy
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "lone = nxt is not None and self.teams[nxt] != team and not self.ends(i) and self.out_of_order(i)"
+  mutant: "lone = False"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    323152633's copy of Tennessee's first-overtime opening snap opens a possession, and every overtime after it is
+    one late.
+- id: cfb-ot-period-linescore-cap
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "min(5 + possession // 2, 4 + overtimes)"
+  mutant: "5 + possession // 2"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "caps_the_overtimes"
+  expected: kill
+  note: >-
+    293250087's plays, filed twice and out of order, count more overtimes than the header's two.
+- id: cfb-ot-period-status-count
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "    return int(named.group(1)) if named and int(named.group(1)) >= 2 else None"
+  mutant: "    return None"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "names_the_overtime_count"
+  expected: kill
+  note: >-
+    A folded header's counted status ("Final/3OT", 2004) is not read.
+- id: cfb-ot-period-anchor
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "    return max(possession, min(anchored, possession + 2))"
+  mutant: "    return possession"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "anchors_the_count or period_of_their_possession"
+  expected: kill
+  note: >-
+    A row ESPN numbers no longer moves the count forward past a possession missing from the feed.
+- id: cfb-ot-period-own-try
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "shootout_from is not None and not self.own_try(i, prev)"
+  mutant: "shootout_from is not None"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "its_own_not_a_shootout_attempt or period_of_their_possession"
+  expected: kill
+  note: >-
+    A touchdown's own try reads as a shootout attempt.
+- id: cfb-ot-period-opening-skip
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "opening = next((i for i in snaps if rows.opens(i)), snaps[0] if snaps else None)"
+  mutant: "opening = snaps[0] if snaps else None"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    401282146's snap filed ahead of the first possession's opening starts the count.
+- id: cfb-ot-period-shootout-slots
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "    if attempts and first_team in other:"
+  mutant: "    if False:"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    401628439's sixth- to eighth-overtime misses read a period early, and 401677087's flagged third-overtime tries
+    stay in the second.
+- id: cfb-ot-first-scored-filed-late
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "return flags.select(pl.col(\"s\") | (pl.col(\"any\").any().over(keys) & pl.col(\"second\")))[\"s\"].to_numpy()"
+  mutant: "return flags[\"s\"].to_numpy()"
+  test: tests/cfb/test_cfb_wp_endgame.py -k "valued_as_the_second"
+  expected: kill
+  note: >-
+    A first-team score ESPN files after the second team's snaps is not seen: 401677087's South Florida snaps read
+    0.90 as the second team needing only a field goal.
+- id: cfb-ot-shootout-repeat-text-dedupe
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "            & (prev_try_period == pl.col(\"period.number\"))\n            & ~_ot_no_touchdown_before(play_df.columns)"
+  mutant: "            & (prev_try_period == pl.col(\"period.number\"))"
+  test: tests/cfb/test_cfb_two_point_flags.py -k "shootout_counts_every_attempt or 401628439"
+  expected: kill
+  note: >-
+    The text-and-label dedupe drops 9 of 401628439's 12 shootout attempts (6/4/1 tries for 15/10/4).
+- id: cfb-ot-try-team-neighbor-fill
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "pl.col(\"_ot_try_team\"),\n                    _shootout_attempt_team("
+  mutant: "_shootout_attempt_team("
+  test: tests/cfb/test_cfb_overtime_feed.py -k "no_team"
+  expected: kill
+  note: >-
+    An overtime try filed with no team copies the row before it: 401112489's and 401426542's winning tries go to the
+    team that lost.
+- id: cfb-ot-stale-filing-kept
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: ".filter(pl.col(\"_ot_later\") > pl.col(\"_ot_period\"))"
+  mutant: ".filter(pl.lit(False))"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "stale_overtime_filing or twins_only"
+  expected: kill
+  note: >-
+    401282717's stale period-5 copies of the second-overtime drives come back ahead of the first overtime.
+- id: cfb-ot-stale-filing-one-twin
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: ".filter(pl.col(\"_ot_twins\") >= pl.min_horizontal(pl.col(\"_ot_snaps\"), 2))"
+  mutant: ".filter(pl.col(\"_ot_twins\") >= 1)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "one_twin"
+  expected: kill
+  note: >-
+    One matching snap drops a whole first-overtime possession, its touchdown aside, when ESPN files two overtimes'
+    possessions in one drive.
+- id: cfb-ot-stale-filing-drops-score
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "how=\"semi\").filter(~scoring)[\"_ot_pos\"]"
+  mutant: "how=\"semi\")[\"_ot_pos\"]"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "one_twin"
+  expected: kill
+  note: >-
+    A stale filing's scoring row is dropped too.
+- id: cfb-own-fumble-td-defense
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: ".when(_own_fumble_touchdown_misfiled())\n                .then(pl.col(\"end.team.id\").cast(pl.Int64))"
+  mutant: ".when(pl.lit(False))\n                .then(pl.col(\"end.team.id\").cast(pl.Int64))"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "own_fumble"
+  expected: kill
+  note: >-
+    400869820's tying own-fumble touchdown reads as New Mexico State's lost fumble and defensive score (EPA -12.06).
+- id: cfb-ot-fixed-drive-espn-drive-only
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/football/fixed_drives.py
+  snippet: "            if ot_drive_ids and {\"period.number\", \"start.down\", \"start.yardsToEndzone\"} <= set(play_df.columns)\n            else pl.col(\"_ff_nd\"),"
+  mutant: "            if False\n            else pl.col(\"_ff_nd\"),"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "ends_its_fixed_drive or after_a_try"
+  expected: kill
+  note: >-
+    400869820's Louisiana touchdown and its second-overtime field goal try share one fixed drive.
+- id: cfb-ot-fixed-drive-opening-only
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/football/fixed_drives.py
+  snippet: "                & (pl.col(\"start.down\") == 1).fill_null(False)\n                & ~pl.col(\"start.yardsToEndzone\").is_between(1, 24).fill_null(False)\n"
+  mutant: "                & pl.lit(True)\n"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "flag_before_the_try"
+  expected: kill
+  note: >-
+    A snap ESPN numbers after its try (312742426's Air Force 1st and 2) opens a fixed drive mid-possession.
+- id: cfb-ot-fixed-drive-blocked-pat
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/football/fixed_drives.py
+  snippet: "conversion|\\bpat\\b\").alias(\"_ff_try\")"
+  mutant: "conversion\").alias(\"_ff_try\")"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "blocked_pat"
+  expected: kill
+  note: >-
+    A Blocked PAT is no try, so the next possession stays in its drive.
+- id: cfb-drive-summary-ot-clock
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_drive_summary.py
+  snippet: "return 0 if _overtime_only(drive) else _top_seconds(drive)"
+  mutant: "return _top_seconds(drive)"
+  test: tests/cfb/test_cfb_drive_summary.py -k "overtime_only_drive"
+  expected: kill
+  note: >-
+    An overtime-only drive ESPN stamps 15:00 books 900 s of possession (401677087: 3,846 s in a 3,600 s game).
+- id: cfb-drive-summary-ot-start-period
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_drive_summary.py
+  snippet: "    if not _overtime_only(drive):\n        return _period(drive)"
+  mutant: "    if True:\n        return _period(drive)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "filed_in_regulation or overtime_of_its_plays"
+  expected: kill
+  note: >-
+    An overtime-only drive ESPN starts in regulation books to that quarter (401112489's Q2 read three touchdown
+    drives).
+- id: cfb-drive-summary-ot-derived-period
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_drive_summary.py
+  snippet: "ot[\"period\"].to_list(), strict=True))"
+  mutant: "ot[\"period.number\"].to_list(), strict=True))"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "overtime_of_its_plays"
+  expected: kill
+  note: >-
+    Drive summaries read ESPN's label: every overtime drive of 401112081 books to the first overtime.
+- id: validation-stale-ot-filing-documented
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/validation/pbp_invariants.py
+  snippet: "for u in unexplained if u[\"id\"] not in stale]"
+  mutant: "for u in unexplained]"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "documented_drop"
+  expected: kill
+  note: >-
+    401282717's dropped stale copies count as unexplained drops.
+- id: cfb-ot-period-early-possession-before-opening
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "        if len(early) >= 2 and any(rows.ends(i) for i in early):\n            opening = snaps[0]"
+  mutant: "        if False:\n            opening = snaps[0]"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
+  expected: kill
+  note: >-
+    The first row that opens a possession is the first possession even when the other team ran one before it:
+    272860096's flag-opened and 252600228's misspotted first possessions are skipped, and every later overtime
+    shifts by one possession.

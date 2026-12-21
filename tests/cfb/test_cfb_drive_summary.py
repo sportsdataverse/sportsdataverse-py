@@ -351,6 +351,33 @@ def test_ot_window_reports_lead_but_no_clock():
     assert "time_leading_seconds" not in h and "time_tied_seconds" not in h
 
 
+def _filed(drive, *periods):
+    """``drive`` with one play per period number (ESPN's per-play ``period``)."""
+    plays = [
+        {"period": {"number": p}, "text": f"play {i}", "homeScore": 7, "awayScore": 17} for i, p in enumerate(periods)
+    ]
+    return {**drive, "plays": plays}
+
+
+def test_an_overtime_only_drive_books_to_overtime_with_no_time_of_possession():
+    """ESPN can start an overtime-only drive in regulation (401112489: periods 2, 3 and 4) and stamp one
+    15:00 (401677087); overtime has no game clock. A regulation drive with an overtime row filed in it (a
+    timeout) stays where it started."""
+    frame = _clock_frame()
+    drives = [
+        _filed(_drive(HOME, "r1", "PUNT", 10, 3, "4:10", 25, 1, last_score=(7, 17)), 1, 1, 5),
+        _filed(_drive(AWAY, "o1", "TD", 25, 3, "15:00", 25, 2, is_score=True, last_score=(7, 17)), 5, 5, 6),
+        _filed(_drive(HOME, "o2", "DOWNS", 12, 4, "0:00", 25, 5, last_score=(7, 17)), 5, 5),
+    ]
+    ot = drive_summary.create_drive_summary(drives, frame, HOME, AWAY, periods="ot")
+    assert {t: ot["teams"][t]["total_drives"] for t in (HOME, AWAY)} == {HOME: 1, AWAY: 1}
+    assert {t: ot["teams"][t]["top_seconds"] for t in (HOME, AWAY)} == {HOME: 0, AWAY: 0}
+    assert ot["teams"][AWAY]["drives_over_5min"] == 0
+    assert [(c["team_id"], c["period"], c["top_seconds"]) for c in ot["chart"]] == [(AWAY, 5, 0), (HOME, 5, 0)]
+    first = drive_summary.create_drive_summary(drives, frame, HOME, AWAY, periods={1})
+    assert first["teams"][HOME]["top_seconds"] == 250 and first["teams"][AWAY]["total_drives"] == 0
+
+
 def test_clock_intervals_table():
     assert drive_summary._clock_intervals(None) == [(3600, 0)]
     assert drive_summary._clock_intervals({1}) == [(3600, 2700)]

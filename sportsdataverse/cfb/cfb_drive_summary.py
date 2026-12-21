@@ -18,6 +18,11 @@ Definitions follow the StatBroadcast game book where one exists:
   ``drive_success_rate_ay`` (>= 50% of available yards, TDs are 100%).
 Known approximation: a drive's time of possession is assigned to the quarter
 it STARTED in (a drive spanning the break books whole to the earlier quarter).
+A drive whose plays are all in overtime books no time of possession (overtime
+has no game clock) and belongs to the overtime its first play takes in the
+plays frame's ``period`` (the possession order), whatever start period ESPN
+gives it. ESPN drives that mix regulation and overtime plays, or both teams'
+overtime possessions, are still taken as filed.
 """
 
 from __future__ import annotations
@@ -52,6 +57,32 @@ def _clock(drive, which):
 
 def _period(drive):
     return ((drive.get("start") or {}).get("period") or {}).get("number")
+
+
+def _overtime_only(drive) -> bool:
+    """Every play of the drive is filed in an overtime period (none without a period number)."""
+    numbers = [(p.get("period") or {}).get("number") for p in drive.get("plays") or []]
+    return bool(numbers) and all(isinstance(n, int) and n >= 5 for n in numbers)
+
+
+def _drive_period(drive, ot_periods: dict | None = None):
+    """The drive's period: ESPN's start period, or for an overtime-only drive the overtime of its first play.
+
+    That is the play's ``period`` in the plays frame (``ot_periods``, play id to period), which counts
+    possessions where ESPN files later overtimes under period 5 (401112081 files all three under 5), else its
+    label. ESPN can also start such a drive in regulation: 401112489 starts Virginia Tech's second-overtime
+    touchdown drive and its third- and fourth-overtime field goal tries in periods 2, 3 and 4.
+    """
+    if not _overtime_only(drive):
+        return _period(drive)
+    periods = [(ot_periods or {}).get(str(p.get("id")), (p.get("period") or {}).get("number")) for p in drive["plays"]]
+    return periods[0] if periods[0] is not None else _period(drive)
+
+
+def _drive_top_seconds(drive):
+    """Time of possession: none in overtime, which has no game clock. ESPN stamps some overtime-only
+    drives 15:00 (401677087, 401282717, 401762461), which booked 900 s of possession each."""
+    return 0 if _overtime_only(drive) else _top_seconds(drive)
 
 
 def _team_id(drive):
@@ -225,6 +256,10 @@ def create_drive_summary(
 
     home_id, away_id = str(home_id), str(away_id)
     team_ids = {home_id, away_id}
+    ot_periods = None
+    if {"id", "period", "period.number"} <= set(frame.columns):
+        ot = frame.filter(pl.col("period.number") >= 5)
+        ot_periods = dict(zip(ot["id"].cast(pl.Utf8).to_list(), ot["period"].to_list(), strict=True))
 
     def blank():
         return {
@@ -268,16 +303,15 @@ def create_drive_summary(
         opp = away_id if tid == home_id else home_id
         t = teams[tid]
         result = (d.get("result") or "").upper()
-        top = _top_seconds(d)
+        top = _drive_top_seconds(d)
         yards = d.get("yards") or 0
         plays = d.get("offensivePlays") or 0
         yte = _yards_to_endzone(d, tid == home_id)
-        period = _period(d)
+        period = _drive_period(d, ot_periods)
 
         prev = ordered[i - 1] if i > 0 else None
-        first_of_half = prev is None or (
-            _period(prev) is not None and period is not None and (_period(prev) <= 2 < period)
-        )
+        prev_period = _drive_period(prev, ot_periods) if prev is not None else None
+        first_of_half = prev is None or (prev_period is not None and period is not None and (prev_period <= 2 < period))
 
         if not in_window(period):
             # out-of-window drives still advance the running score so

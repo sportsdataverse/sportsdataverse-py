@@ -1,0 +1,534 @@
+"""College overtime as ESPN files it: no game clock, one possession per team per period from the 25.
+
+Captures in ``fixtures/overtime_feed/`` (its README gives their provenance) are ESPN's summaries trimmed to
+``boxscore``, ``drives``, ``gameInfo``, ``header``, ``pickcenter`` and ``scoringPlays``:
+
+* 401641021, Kennesaw State @ UTEP 2024, two overtimes. ESPN files both second-overtime drives under
+  period 5, all but UTEP's touchdown.
+* 400869820, Louisiana @ New Mexico State 2016, two overtimes. Every overtime row but New Mexico State's
+  winning touchdown (which only the scoring summary has) is period 5, and Louisiana's own fumble
+  recovered for the tying touchdown is typed "Fumble Return Touchdown" with New Mexico State as the start
+  team. ESPN's core API names Darius Hoggins (Louisiana) as the rusher and scorer.
+* 401282717, Illinois @ Penn State 2021, nine overtimes. Both second-overtime drives are also filed under
+  period 5, as stale copies.
+* 401426542, Houston @ UTSA 2022, three overtimes. Houston's winning try has no start team in the feed.
+* 400787460, Troy @ Appalachian State 2015, three overtimes, every overtime row period 5. Appalachian State's
+  second-overtime possession opens with a holding flag (1st and 20 from the 35).
+* 263630135, Texas Tech @ Minnesota 2006 (Insight Bowl), one overtime. ESPN files Minnesota's first snap
+  twice, "1st and 0" and "1st and 10" at the 25.
+* 262430066, Toledo @ Iowa State 2006, three overtimes. ESPN files Toledo's first-overtime PAT after Iowa
+  State's snaps, and Iowa State's third-overtime possession is one play, a 25-yard touchdown with its try.
+* 323152633, Missouri @ Tennessee 2012, four overtimes. ESPN files a copy of Tennessee's first-overtime opening
+  snap (and one of a Missouri snap) among the second overtime's rows.
+* 293250087, Connecticut @ Notre Dame 2009, two overtimes, its overtime plays filed twice and out of order.
+* 312742426, Air Force @ Navy 2011, one overtime. A flag sits between Navy's touchdown and its PAT, and ESPN
+  numbers Air Force's PAT before the snap ahead of its touchdown.
+* 272860096, LSU @ Kentucky 2007, three overtimes under one "Final/OT" linescore, every overtime row period
+  5. Kentucky's first possession opens with two flags, so its first row that reads as an opening is LSU's.
+* 252600228, Miami @ Clemson 2005, three overtimes ("Final/3OT"), every overtime row period 5. ESPN spots
+  Miami's first snap at the 75 (the 25 from the wrong end) and Clemson's at the 35.
+
+The other games are the whole-game captures at the fixtures root. Every game runs with one injected
+line (a pick'em, so the tie value is 0.5).
+"""
+
+from __future__ import annotations
+
+import functools
+import gzip
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.cfb.cfb_pbp import (
+    CFBPlayProcess,
+    _anchored_possession,
+    _drop_overtime_refilings,
+    _linescore_overtimes,
+    _ot_possession_periods,
+    _OvertimeRows,
+)
+from sportsdataverse.football.fixed_drives import add_fixed_drives_series
+
+# The injected line is no market's, so processing warns DefaultOddsWarning incidentally;
+# tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it. Captures whose period steps back
+# warn PlayOrderWarning; test_cfb_whole_game_oracle.py::test_period_monotonic_or_the_step_back_warns asserts it.
+pytestmark = [
+    pytest.mark.filterwarnings(
+        r"ignore:CFB game \d+. no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+    ),
+    pytest.mark.filterwarnings(r"ignore:CFB game \d+. the period steps back:sportsdataverse.errors.PlayOrderWarning"),
+]
+
+FIX = Path(__file__).parent / "fixtures"
+ODDS = {"gameSpread": 0.0, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False}
+
+
+def _summary(game_id: int) -> dict:
+    for path in (FIX / "overtime_feed" / f"{game_id}_trimmed.json.gz", FIX / f"summary_{game_id}_trimmed.json.gz"):
+        if path.exists():
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                return json.load(fh)
+    return json.loads((FIX / f"summary_{game_id}.json").read_text(encoding="utf-8"))
+
+
+@functools.cache
+def _run(game_id: int) -> tuple[CFBPlayProcess, dict]:
+    proc = CFBPlayProcess(gameId=game_id, join_participants=False, odds_override=ODDS)
+    proc.espn_cfb_pbp(summary=_summary(game_id))
+    return proc, proc.run_processing_pipeline()
+
+
+def _plays(game_id: int) -> pl.DataFrame:
+    return _run(game_id)[0].plays_frame.sort("game_play_number")
+
+
+def _rows(game_id: int, tails: list[str]) -> pl.DataFrame:
+    """The overtime rows whose play id ends in one of ``tails``, in play order."""
+    plays = _plays(game_id).filter(pl.col("period.number") >= 5)
+    return plays.filter(pl.col("id").cast(pl.Utf8).str.slice(-len(tails[0])).is_in(tails))
+
+
+def _r(first: int, last: int) -> list[str]:
+    return [f"{i:04d}" for i in range(first, last + 1)]
+
+
+#: Kennesaw State's second-overtime possession (two timeouts included)
+_KSU_OT2 = ["2471", "2482", "2493", "2514", "0018", "2525", "2536", "2547", "2568", "0019", "2579"]
+
+#: The overtime of each overtime row (last four digits of its id), read off the possession order and
+#: checked against the scoring summary and the linescores. A row not listed is in the period ESPN labels it.
+_OVERTIME = {
+    # OT1 Kennesaw State TD, UTEP TD; OT2 UTEP TD (two-point try), Kennesaw State out on downs
+    401641021: {6: ["2401", "2412", "2423", "2434", "2445", *_KSU_OT2]},
+    # OT1 New Mexico State TD, Louisiana TD; OT2 Louisiana missed FG, New Mexico State (winning TD not in the feed)
+    400869820: {5: ["0285"], 6: [*_r(290, 296), *_r(299, 304)]},
+    # OT1 Texas State FG, Ohio FG; OT2 Ohio TD, Texas State TD; OT3 Texas State TD and try, Ohio TD and try.
+    # ESPN files the four touchdowns last; every other row is period 5.
+    400869264: {
+        6: ["0294", "0295", "0297", "0298", "0299", "0300", "0303", "0305", "0306", "0307", "0308"],
+        7: ["0311", "0312", "0315", "0316", "0317"],
+    },
+    # 2019, every overtime row period 5. OT1 Baylor TD, TCU TD; OT2 TCU TD, Baylor TD; OT3 Baylor TD (try
+    # failed), TCU intercepted
+    401112081: {
+        6: [*_r(224, 228), *_r(232, 236)],
+        7: ["0240", "0241", *_r(245, 247), *_r(249, 250), *_r(252, 258)],
+    },
+    # 2007, every overtime row period 5. OT1 Nevada TD, Boise State TD; OT2 Boise State TD, Nevada TD; OT3 Nevada
+    # FG, Boise State FG; OT4 Boise State TD and try, Nevada TD (try failed). ESPN files a Boise State snap of
+    # the fourth (8249) among Nevada's, and Nevada's try (8260) before its touchdown.
+    272870068: {6: _r(8230, 8234), 7: _r(8235, 8246), 8: [*_r(8247, 8249), *_r(8251, 8254), *_r(8256, 8260)]},
+    # 2015, every overtime row period 5. OT1 Troy TD, Appalachian State TD; OT2 Appalachian State FG (its first row
+    # the holding flag 0255), Troy FG; OT3 Troy out on downs, Appalachian State FG
+    400787460: {6: ["0255", *_r(256, 259), *_r(262, 266)], 7: [*_r(269, 275), *_r(279, 284)]},
+    # 2006. OT1 Iowa State TD, Toledo TD (its PAT 6191 filed late, after Iowa State's rows); OT2 Toledo TD, Iowa
+    # State TD; OT3 Iowa State TD on its first snap and try, Toledo TD and failed try
+    262430066: {6: _r(6192, 6199), 7: ["6200", "6201", "6202", "6203", "6205", "6207", "6208", "6209", "6210"]},
+    # 2012. OT1 Missouri TD, Tennessee TD; OT2 Tennessee TD, Missouri TD; OT3 Missouri TD (try failed), Tennessee
+    # TD (try failed); OT4 Tennessee out on downs, Missouri FG. 3228 and 3218 are ESPN's copies of earlier snaps,
+    # left where ESPN files them.
+    323152633: {
+        6: ["3221", "3222", "3223", "3224", "3226", "3228", "3218", "3229", "3235", "3236", "3237", "3238"],
+        7: _r(3239, 3251),
+        8: ["3253", "3254", "3255", "3256", "3257", "3258", "3260", "3261", "3262"],
+    },
+    # 2007, every overtime row period 5, one "Final/OT" linescore. OT1 Kentucky TD (opened by two flags), LSU TD;
+    # OT2 LSU FG, Kentucky FG; OT3 Kentucky TD (try failed), LSU out on downs. Kentucky's first snap is a flag,
+    # so LSU's 1st and 10 at the 25 is the first row that reads as an opening; it is not the first possession.
+    272860096: {
+        6: ["6250", "6251", "6252", "6254", "6255", "6259", "6260", "6261", "6262", "6263"],
+        7: _r(6264, 6280),
+    },
+    # 2005, every overtime row period 5, "Final/3OT". OT1 Miami TD (its first snap filed at the 75, from the wrong
+    # end), Clemson TD (its first snap at the 35); OT2 Clemson FG, Miami FG; OT3 Miami TD (try failed), Clemson
+    # intercepted
+    252600228: {6: ["8221", *_r(8223, 8227), *_r(8230, 8234)], 7: _r(8235, 8239)},
+    # 2021: the second overtime's rows are filed as period 5, the shootout's numbered. A snap filed ahead of the
+    # first possession's opening (1st and 10 at the 12) does not open it.
+    401282146: {6: ["0238", "0239", "0240", "0243", "0244", "0245", "0246"]},
+    # 2024, eight overtimes, the shootout from the third. ESPN numbers the fifth overtime's two made attempts
+    # (period 9, filed after the seventh) and the eighth's; the misses of the sixth to eighth take the slots
+    # left, the timeouts and the flag go with their team's attempt.
+    401628439: {
+        6: ["0224", "0225", "0227"],
+        7: ["0235", "0237", "0238"],
+        8: ["0242", "0244"],
+        10: ["0254", "0255", "0257"],
+        11: ["0261", "0263", "0264", "0265"],
+        12: ["0269"],
+    },
+    # 2024: two San José State third-overtime tries a flag undid, filed among the second overtime's rows
+    401677087: {
+        6: ["2621", "2632", "2643", "2654", "2665", "2686", "2711", "2722", "2733"],
+        7: ["2809", "2811"],
+    },
+}
+
+
+@pytest.mark.parametrize("game_id", list(_OVERTIME))
+def test_overtime_rows_take_the_period_of_their_possession(game_id):
+    truth = {tail: period for period, tails in _OVERTIME[game_id].items() for tail in tails}
+    ot = _plays(game_id).filter(pl.col("period.number") >= 5)
+    tails = ot["id"].cast(pl.Utf8).str.slice(-4)
+    assert set(truth) <= set(tails)
+    labels = dict(zip(tails, ot["period.number"], strict=True))
+    assert dict(zip(tails, ot["period"], strict=True)) == labels | truth
+
+
+@pytest.mark.parametrize("game_id", [401282717, 401524025, 243040130, 401677180, 401866418])
+def test_a_feed_that_numbers_its_overtimes_keeps_its_labels(game_id):
+    ot = _plays(game_id).filter(pl.col("period.number") >= 5)
+    assert ot.height > 0 and (ot["period"] == ot["period.number"]).all()
+
+
+def test_a_second_overtime_filed_as_the_first_is_valued_as_the_second():
+    """Kennesaw State's second-overtime possession, 8 down after UTEP's touchdown and try. Read as the
+    first overtime, it was the second team level with the first team's score on the board, a state
+    the rules can't produce: flat at the tie value (0.5) and the whole swing, -0.5, on the last snap."""
+    ksu = _rows(401641021, _KSU_OT2).filter(pl.col("type.text") != "Timeout")
+    assert (ksu["start.pos_team.id"] == 338).all() and (ksu["pos_score_diff_start"] == -8).all()
+    assert (ksu["wp_before"] < 0.2).all()
+    last = ksu.row(-1, named=True)
+    assert (last["start.down"], last["start.distance"], last["type.text"]) == (4, 9, "Pass Incompletion")
+    assert -0.1 < last["wpa"] < 0
+    assert 0 < last["go_wp"] < 0.1 and last["fourth_down_recommendation"] == "go"
+
+
+def test_an_own_fumble_recovered_for_a_touchdown_is_the_offenses():
+    """400869820105000285: "Darius Hoggins 0 Yd Fumble Return (Stevie Artigue Kick)" tied the game 31-31
+    for Louisiana (309), which had the ball on the snap before it (2nd and 6 at the 10). It read as
+    New Mexico State's lost fumble and defensive touchdown: EPA -12.06."""
+    (td,) = _rows(400869820, ["0285"]).iter_rows(named=True)
+    assert td["pos_team"] == 309 and td["type.text"] == "Fumble Recovery (Own) Touchdown"
+    assert td["offense_score_play"] and not td["defense_score_play"]
+    assert not td["fumble_lost"] and not td["turnover_vec"]
+    assert 0 < td["EPA"] < 4 and td["wpa"] > 0
+    team = _run(400869820)[1]["advBoxScore"]["team"]
+    team = team if isinstance(team, pl.DataFrame) else pl.DataFrame(team)
+    nmsu = team.filter(pl.col("pos_team") == 166).row(0, named=True)
+    assert nmsu["EPA_overall_off"] > -5  # -15.74 with Louisiana's touchdown charged to its offense
+
+
+def test_a_possession_that_ends_in_a_touchdown_ends_its_fixed_drive():
+    """400869820: ESPN files New Mexico State's first-overtime possession, Louisiana's tying one and
+    Louisiana's second-overtime field goal try in one drive. Louisiana goes second in the first overtime
+    and first in the second, so its touchdown and its next snap share a team, and its two possessions
+    read as one fixed drive."""
+    plays = _rows(400869820, [*_r(282, 285), *_r(290, 296)])
+    drives = dict(zip(plays["id"].cast(pl.Utf8).str.slice(-4), plays["fixed_drive"], strict=True))
+    assert len({drives[t] for t in _r(282, 285) if t in drives}) == 1
+    assert len({drives[t] for t in _r(290, 296)}) == 1
+    assert drives["0290"] == drives["0285"] + 1
+    assert plays.filter(pl.col("fixed_drive") == drives["0290"])["fixed_drive_result"].unique().to_list() == [
+        "Missed field goal"
+    ]
+
+
+def test_a_stale_overtime_filing_is_dropped():
+    """401282717: the copies of the second-overtime drives under period 5 sorted ahead of the first
+    overtime, one of them untyped and one a text glued from four plays: a false start, a completion and
+    a run that never happened (Penn State 8 penalties for 59 yards and Sean Clifford 20 of 36; ESPN's box
+    has 7 penalties)."""
+    plays = _plays(401282717)
+    tails = plays["id"].cast(pl.Utf8).str.slice(-9)
+    assert not tails.is_in(["105000001", "105000004", "105000006"]).any()
+    first_ot = plays.filter(pl.col("period.number") >= 5).row(0, named=True)
+    assert first_ot["id"] == 401282717105000202 and first_ot["start.yardsToEndzone"] == 25
+    box = _run(401282717)[1]["advBoxScore"]
+    team = box["team"] if isinstance(box["team"], pl.DataFrame) else pl.DataFrame(box["team"])
+    assert team.filter(pl.col("pos_team") == 213)["penalties"].item() == 7
+    passing = box["pass"] if isinstance(box["pass"], pl.DataFrame) else pl.DataFrame(box["pass"])
+    assert passing.filter(pl.col("passer_player_name") == "Sean Clifford")["Comp"].item() == 19
+
+
+def test_an_overtime_snap_that_twins_only_a_possessions_opening_is_kept():
+    """Every overtime possession opens 1st and 10 at the 25, so that state is no evidence of a copy."""
+    rows = {
+        "drive.id": ["d", "d"],
+        "start.team.id": [1, 1],
+        "start.down": [1, 1],
+        "start.distance": [10, 10],
+        "start.yardsToEndzone": [25, 25],
+        "end.down": [2, 2],
+        "end.yardsToEndzone": [25, 25],
+        "period.number": [5, 6],
+        "type.text": ["Pass Incompletion", "Pass Incompletion"],
+        "text": ["a pass incomplete", "a pass incomplete"],
+    }
+    assert _drop_overtime_refilings(pl.DataFrame(rows)).height == 2
+    later = dict(rows, **{"start.down": [2, 2], "start.distance": [7, 7], "start.yardsToEndzone": [22, 22]})
+    assert _drop_overtime_refilings(pl.DataFrame(later))["period.number"].to_list() == [6]
+
+
+def test_one_twin_among_an_overtimes_snaps_drops_nothing():
+    """One ESPN drive holds a team's first- and second-overtime possessions (as 400869820's does), and each has
+    a 2nd and 10 incompletion at the 25. That one twin is no stale filing: the first possession and its touchdown
+    stay."""
+    rows = {
+        "drive.id": ["d"] * 6,
+        "start.team.id": [1] * 6,
+        "start.down": [1, 2, 3, 1, 2, 3],
+        "start.distance": [10, 10, 10, 10, 10, 10],
+        "start.yardsToEndzone": [25, 25, 25, 25, 25, 25],
+        "end.down": [2, 3, 0, 2, 3, 4],
+        "end.yardsToEndzone": [25, 25, 0, 25, 25, 25],
+        "period.number": [5, 5, 5, 6, 6, 6],
+        "type.text": ["Pass Incompletion", "Pass Incompletion", "Passing Touchdown"] + ["Pass Incompletion"] * 3,
+        "text": ["a pass incomplete", "b pass incomplete", "c pass for a touchdown", "d", "e", "f"],
+        "scoringPlay": [False, False, True, False, False, False],
+    }
+    assert _drop_overtime_refilings(pl.DataFrame(rows)).height == 6
+    # two twins make the first-overtime rows a stale copy, all but the score
+    stale = dict(rows, **{"start.down": [1, 2, 3, 1, 2, 3], "end.down": [2, 3, 0, 2, 3, 0]})
+    stale["end.yardsToEndzone"] = [25, 25, 0, 25, 25, 0]
+    stale["type.text"] = ["Pass Incompletion", "Pass Incompletion", "Passing Touchdown"] * 2
+    kept = _drop_overtime_refilings(pl.DataFrame(stale))
+    assert kept["text"].to_list() == ["c pass for a touchdown", "d", "e", "f"]
+
+
+@pytest.mark.parametrize(
+    ("game_id", "teams", "winner"),
+    [
+        # 2019 rule, sixth overtime: Virginia Tech (259) and North Carolina (153) miss in the fifth, North
+        # Carolina misses and Virginia Tech converts in the sixth. ESPN gives none of the four a start team.
+        (401112489, {"105000320": 259, "105000319": 153, "105000318": 153, "105000321": 259}, "105000321"),
+        # Houston (248) converts in the third overtime; UTSA's miss is not in the feed
+        (401426542, {"105000010": 248}, "105000010"),
+    ],
+)
+def test_an_overtime_try_filed_with_no_team_is_the_scorers_or_its_drives(game_id, teams, winner):
+    rows = _rows(game_id, list(teams))
+    assert dict(zip(rows["id"].cast(pl.Utf8).str.slice(-9), rows["start.pos_team.id"], strict=True)) == teams
+    (won,) = rows.filter(pl.col("id").cast(pl.Utf8).str.ends_with(winner)).iter_rows(named=True)
+    assert won["wp_after"] == 1.0 and won["wpa"] > 0.4
+
+
+@pytest.mark.parametrize(("game_id", "teams"), [(401677087, ("23", "58")), (401762461, ("2711", "249"))])
+def test_an_overtime_drive_books_no_time_of_possession(game_id, teams):
+    """ESPN stamps some overtime-only drives 15:00: San José State's two (3,846 s of possession in a 3,600 s
+    game) and North Texas's one in 2025."""
+    proc, _ = _run(game_id)
+    drives = _summary(game_id)["drives"]
+    ot = proc.create_drive_summary(proc.plays_frame, drives, periods="ot")
+    assert {t: (ot["teams"][t]["top_seconds"], ot["teams"][t]["drives_over_5min"]) for t in teams} == {
+        t: (0, 0) for t in teams
+    }
+    full = proc.create_drive_summary(proc.plays_frame, drives)
+    assert sum(full["teams"][t]["top_seconds"] for t in teams) <= 3600
+
+
+def test_an_overtime_drive_filed_in_regulation_books_to_overtime():
+    """401112489: ESPN starts Virginia Tech's second-overtime touchdown drive and its third- and fourth-
+    overtime field goal tries in periods 2, 3 and 4, so its second quarter read three touchdown drives
+    (the linescore has 14 points) and its overtime three drives of six."""
+    proc, _ = _run(401112489)
+    drives = _summary(401112489)["drives"]
+    second = proc.create_drive_summary(proc.plays_frame, drives, periods={2})
+    assert second["teams"]["259"]["td_drives"] == 2
+    ot = proc.create_drive_summary(proc.plays_frame, drives, periods="ot")
+    assert {t: ot["teams"][t]["total_drives"] for t in ("259", "153")} == {"259": 6, "153": 6}
+
+
+def test_a_duplicated_first_snap_opens_no_possession():
+    """263630135: ESPN files Minnesota's first overtime snap twice, "1st and 0" and "1st and 10" at the 25, with the
+    same text. Counted as a possession, the copy put Texas Tech's winning drive in a second overtime the game did
+    not have, and every Texas Tech snap read the tie value."""
+    ot = _plays(263630135).filter(pl.col("period.number") >= 5)
+    assert (ot["period"] == 5).all()
+    ttu = ot.filter((pl.col("start.pos_team.id") == 2641) & (pl.col("type.text") != "Penalty"))
+    assert ttu.height >= 4 and ttu["wp_before"].n_unique() == ttu.height
+
+
+def test_no_extra_point_kick_in_an_overtime_that_forces_a_two_point_try():
+    """From the third overtime on (2006 rules) a touchdown's try is a two-point try. 262430066's late-filed PAT
+    opened two possessions, which put Iowa State's second-overtime PAT in the third overtime."""
+    ot = _plays(262430066).filter(pl.col("period.number") >= 5)
+    kicks = ot.filter(pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed", "Blocked PAT"]))
+    assert kicks.height > 0 and kicks["period"].max() <= 6
+    assert ot["period"].max() == 7
+
+
+def test_the_header_count_caps_the_overtimes():
+    """293250087 (two overtimes in the header's linescores) files its overtime plays twice and out of order:
+    counted possession by possession they make more overtimes than the game had."""
+    proc, _ = _run(293250087)
+    frame = proc.plays_frame.sort("game_play_number")
+    uncapped = _ot_possession_periods(frame)
+    assert uncapped is not None and uncapped.max() > 6
+    assert frame["period"].max() == 6
+
+
+def test_a_numbered_row_anchors_the_count_forward_only():
+    """Teams 1 and 2, team 1 first in the first overtime, so team 2 first in the second (possession 2)."""
+    other = {1: 2, 2: 1}
+    assert _anchored_possession(0, 6, 2, 1, other) == 2  # a missing possession: forward
+    assert _anchored_possession(1, 6, 1, 1, other) == 3  # team 1 second in the second overtime
+    assert _anchored_possession(5, 6, 2, 1, other) == 5  # a score filed late: never back
+    assert _anchored_possession(0, 8, 1, 1, other) == 2  # at most one overtime at a time
+
+
+def _ot_rows(types: list[str], texts: list[str], labels: list[int]) -> _OvertimeRows:
+    n = len(types)
+    return _OvertimeRows(
+        pl.DataFrame(
+            {
+                "period.number": labels,
+                "start.pos_team.id": [1] * n,
+                "type.text": types,
+                "text": texts,
+                "start.down": [1] * n,
+                "start.distance": [10] * n,
+                "start.yardsToEndzone": [3] * n,
+                "end.down": [1] * n,
+                "end.yardsToEndzone": [3] * n,
+                "scoringPlay": [True] * n,
+            }
+        )
+    )
+
+
+def test_a_try_after_its_touchdown_is_its_own_not_a_shootout_attempt():
+    rows = _ot_rows(
+        ["Passing Touchdown", "Two Point Pass"], ["A pass for a TOUCHDOWN", "two-point pass failed"], [5, 5]
+    )
+    assert rows.own_try(1, 0) and not rows.shootout_attempt(1, 0, 2)
+    # a touchdown whose text names its try already, or a try ESPN labels a later overtime, is an attempt
+    named = _ot_rows(
+        ["Passing Touchdown", "Two Point Pass"], ["A 3 yd pass (Two-Point Pass Conversion Failed)", ""], [5, 5]
+    )
+    assert not named.own_try(1, 0) and named.shootout_attempt(1, 0, 2)
+    later = _ot_rows(["Passing Touchdown", "Two Point Pass"], ["A pass for a TOUCHDOWN", ""], [6, 7])
+    assert not later.own_try(1, 0)
+
+
+def _fixed_drives(game_id: int, tails: list[str]) -> dict[str, int]:
+    plays = _rows(game_id, tails)
+    return dict(zip(plays["id"].cast(pl.Utf8).str.slice(-4), plays["fixed_drive"], strict=True))
+
+
+def test_a_possession_after_a_try_opens_a_fixed_drive():
+    """262430066: Iowa State's second-overtime PAT (6199) and its third-overtime possession, a 25-yard touchdown
+    on the first snap (6200) and its try (6201), share one ESPN drive and one team. The try ends the possession;
+    the touchdown's own try row does not stop the next snap opening the drive."""
+    drives = _fixed_drives(262430066, ["6196", "6199", "6200", "6201", "6202"])
+    assert drives["6196"] == drives["6199"]
+    assert drives["6200"] == drives["6199"] + 1 == drives["6201"]
+    assert drives["6202"] == drives["6201"] + 1
+
+
+def test_a_flag_before_the_try_stays_with_its_touchdown():
+    """312742426: Navy's flag (6222) between its touchdown (6215) and its PAT (6226) is the touchdown's possession,
+    and Air Force's snap (6243) that ESPN numbers after its PAT (6244) continues the drive it opened."""
+    drives = _fixed_drives(312742426, ["6215", "6222", "6226", "6228", "6244", "6243"])
+    assert drives["6215"] == drives["6222"] == drives["6226"]
+    assert drives["6228"] == drives["6226"] + 1
+    assert drives["6243"] == drives["6244"]
+
+
+def test_a_blocked_pat_ends_an_overtime_possession():
+    """A blocked kick is a try (``Blocked PAT``): retyped so, 262430066's 6199 still ends Iowa State's possession."""
+    frame = _run(262430066)[0].plays_frame.sort("game_play_number")
+    blocked = frame.with_columns(
+        pl.when(pl.col("id").cast(pl.Utf8).str.ends_with("066199"))
+        .then(pl.lit("Blocked PAT"))
+        .otherwise(pl.col("type.text"))
+        .alias("type.text")
+    )
+    out = add_fixed_drives_series(blocked, ot_drive_ids=True)
+    drives = dict(zip(out["id"].cast(pl.Utf8).str.slice(-4), out["fixed_drive"], strict=True))
+    assert drives["6200"] == drives["6199"] + 1
+
+
+@pytest.mark.parametrize(("game_id", "teams"), [(401112081, ("239", "2628")), (400787460, ("2026", "2653"))])
+def test_an_overtime_drive_books_to_the_overtime_of_its_plays(game_id, teams):
+    """ESPN files every overtime drive of 401112081 (three overtimes, 2019) and 400787460 (three, 2015) under
+    period 5; each team's three possessions book one to each overtime, as the plays frame counts them."""
+    proc, _ = _run(game_id)
+    drives = _summary(game_id)["drives"]
+    for period in (5, 6, 7):
+        one = proc.create_drive_summary(proc.plays_frame, drives, periods={period})
+        assert {t: one["teams"][t]["total_drives"] for t in teams} == dict.fromkeys(teams, 1)
+
+
+def test_a_stale_overtime_filing_is_a_documented_drop():
+    """The dropped copies of 401282717's second-overtime drives are not unexplained drops: the rule counts no
+    more with them in the summary than with them taken out (108 against 104 when it counted them)."""
+    import copy
+
+    from sportsdataverse.validation.pbp_invariants import evaluate
+
+    def unexplained(summary: dict) -> int:
+        (rule,) = [
+            r for r in evaluate(_plays(401282717), summary=summary, league="cfb") if r.rule == "plays.unexplained_drop"
+        ]
+        return rule.n_violations
+
+    summary = _summary(401282717)
+    stale = ("105000001", "105000002", "105000003", "105000004", "105000006")
+    without = copy.deepcopy(summary)
+    for drive in without["drives"]["previous"]:
+        drive["plays"] = [p for p in drive["plays"] if not str(p["id"]).endswith(stale)]
+    assert unexplained(summary) <= unexplained(without)
+
+
+def test_the_header_names_the_overtime_count_or_nothing():
+    def header(linescores: int, status: str) -> dict:
+        competitor = {"linescores": [{"value": 0}] * linescores}
+        return {"competitions": [{"competitors": [competitor, competitor], "status": {"type": {"detail": status}}}]}
+
+    assert _linescore_overtimes(header(7, "Final/OT")) == 3  # listed one by one, whatever the status says
+    assert _linescore_overtimes(header(5, "Final/3OT")) == 3  # folded linescores, a counted status (2004)
+    assert _linescore_overtimes(header(5, "Final/OT")) is None  # folded both ways: says nothing
+
+
+def _ot_frame(plays: list[tuple]) -> pl.DataFrame:
+    """Overtime rows of a 2015 game, team 1 at home: ``(label, team, type, down, distance, to go, end down, end to
+    go, scoring)`` each."""
+    cols = ["period.number", "start.pos_team.id", "type.text", "start.down", "start.distance"]
+    cols += ["start.yardsToEndzone", "end.down", "end.yardsToEndzone", "scoringPlay"]
+    frame = pl.DataFrame([dict(zip(cols, p, strict=True)) for p in plays], infer_schema_length=None)
+    return frame.with_columns(
+        id=pl.int_range(1, frame.height + 1, dtype=pl.Int64),
+        text=pl.col("type.text"),
+        season=pl.lit(2015),
+        homeTeamId=pl.lit(1),
+        awayTeamId=pl.lit(2),
+    )
+
+
+#: First overtime: team 1 opens with a flag (1st and 15 from the 30) and scores, team 2 scores
+_FLAG_FIRST_OT = [
+    (5, 1, "Penalty", 1, 10, 25, 1, 30, False),
+    (5, 1, "Rush", 1, 15, 30, 2, 20, False),
+    (5, 1, "Passing Touchdown", 2, 5, 20, None, None, True),
+    (5, 1, "Extra Point Good", None, None, None, None, None, True),
+    (5, 2, "Rush", 1, 10, 25, 2, 8, False),
+    (5, 2, "Rushing Touchdown", 2, 8, 8, None, None, True),
+    (5, 2, "Extra Point Good", None, None, None, None, None, True),
+]
+
+
+def test_a_first_possession_that_opens_with_a_flag_is_the_first():
+    """Team 2 goes second in the first overtime and first in the second; read from team 2's first snap at the 25,
+    its two possessions were one overtime's."""
+    second = [
+        (5, 2, "Rush", 1, 10, 25, 4, 20, False),
+        (5, 2, "Field Goal Good", 4, 5, 20, None, None, True),
+        (5, 1, "Rush", 1, 10, 25, 4, 22, False),
+        (5, 1, "Field Goal Missed", 4, 7, 22, None, None, False),
+    ]
+    periods = _ot_possession_periods(_ot_frame(_FLAG_FIRST_OT + second))
+    assert periods is not None and periods.to_list() == [5] * 7 + [6] * 4
+
+
+def test_a_possession_opened_by_a_flag_is_no_evidence_of_a_misfiled_overtime():
+    """Period 5 holds two possessions that open at the 25 and two that open with a flag: too few to re-count."""
+    second = [
+        (5, 2, "Field Goal Good", 1, 10, 25, None, None, True),
+        (5, 1, "Penalty", 1, 10, 25, 1, 30, False),
+        (5, 1, "Field Goal Missed", 1, 15, 30, None, None, False),
+    ]
+    assert _ot_possession_periods(_ot_frame(_FLAG_FIRST_OT + second)) is None

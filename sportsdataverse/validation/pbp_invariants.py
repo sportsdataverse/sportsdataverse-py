@@ -1213,6 +1213,44 @@ def raw_plays(summary: dict[str, Any] | None) -> list[dict[str, Any]]:
     return plays
 
 
+def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int]) -> set[int]:
+    """The ``candidates`` the CFB processor drops as a stale overtime filing (``_drop_overtime_refilings``)."""
+    drives = (summary or {}).get("drives") or {}
+    rows = []
+    for value in drives.values() if isinstance(drives, dict) else [drives]:
+        for drive in value if isinstance(value, list) else [value]:
+            if not isinstance(drive, dict):
+                continue
+            for p in drive.get("plays") or []:
+                if not isinstance(p, dict):
+                    continue
+                start, end = p.get("start") or {}, p.get("end") or {}
+                rows.append(
+                    {
+                        "id": str(p.get("id")),
+                        "drive.id": str(drive.get("id")),
+                        "start.team.id": str((start.get("team") or {}).get("id")),
+                        "start.down": start.get("down"),
+                        "start.distance": start.get("distance"),
+                        "start.yardsToEndzone": start.get("yardsToEndzone"),
+                        "end.down": end.get("down"),
+                        "end.yardsToEndzone": end.get("yardsToEndzone"),
+                        "period.number": (p.get("period") or {}).get("number"),
+                        "type.text": (p.get("type") or {}).get("text"),
+                        "text": p.get("text"),
+                        "scoringPlay": p.get("scoringPlay"),
+                    }
+                )
+    if not rows:
+        return set()
+    # imported here: the CFB processor is heavy, and only an unexplained overtime drop needs it
+    from sportsdataverse.cfb.cfb_pbp import _drop_overtime_refilings
+
+    frame = pl.DataFrame(rows, infer_schema_length=None)
+    kept = set(_drop_overtime_refilings(frame)["id"].to_list())
+    return {c for c in candidates if str(c) not in kept and str(c) in set(frame["id"].to_list())}
+
+
 def _plays(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult | None]:
     if "id" not in df.columns:
         return []
@@ -1251,13 +1289,27 @@ def _plays(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
             continue
         if text and prior is not None:  # the processor's own text-dupe filter
             continue
-        unexplained.append({"id": pid, "type.text": typ, "text": text[:_TEXT_CHARS]})
+        unexplained.append(
+            {
+                "id": pid,
+                "type.text": typ,
+                "text": text[:_TEXT_CHARS],
+                "_ot": ((p.get("period") or {}).get("number") or 0) >= 5,
+            }
+        )
+    stale = (
+        _stale_overtime_filings(summary, {u["id"] for u in unexplained if u["_ot"]})
+        if any(u["_ot"] for u in unexplained)
+        else set()
+    )
+    unexplained = [{k: v for k, v in u.items() if k != "_ot"} for u in unexplained if u["id"] not in stale]
     extra = processed - set(raw_ids)
     out += [
         RuleResult(
             "plays.unexplained_drop",
             8,
-            "every raw play survives processing unless it is a documented drop (end of period, coin toss, text dupe)",
+            "every raw play survives processing unless it is a documented drop (end of period, coin toss, text dupe,"
+            " a stale overtime filing)",
             len(raw_ids),
             len(unexplained),
             unexplained[:_SAMPLE_N],
