@@ -549,6 +549,30 @@ def _summary_gain(play: dict, previous: tuple, side: int, points: int, touchdown
     return gain if gain in ((6, 7, 8) if touchdown else (points,)) else None
 
 
+def _misplaced_scores(home: list, away: list, scoring: list) -> set[int]:
+    """Find persistent FG/TD-sized changes booked on non-scoring rows."""
+    return {
+        i
+        for scores in (home, away)
+        for i, (before, after) in enumerate(zip([0, *scores[:-1]], scores, strict=True))
+        if scoring[i] is False and before is not None and after is not None and after - before in (3, 6, 7, 8)
+    }
+
+
+def _same_events(home: list, away: list, rebuilt: tuple, misplaced: set[int], scoring: list) -> bool:
+    """Only change timing. Both timelines must visit exactly the same boards in order."""
+
+    def events(h, a):
+        boards = [(0, 0), *zip(h, a, strict=True)]
+        return [(i, board) for i, board in enumerate(boards[1:]) if board != boards[i]]
+
+    old, new = events(home, away), events(*rebuilt)
+    return len(old) == len(new) and all(
+        before == after and (i == j or (i in misplaced and scoring[j] is True))
+        for (i, before), (j, after) in zip(old, new, strict=True)
+    )
+
+
 def _scores_from_scoring_plays(
     ids: list, pat_values: list, scoring_plays: list, home_id, away_id, finals: tuple, *, rulings: list | None = None
 ):
@@ -6800,7 +6824,7 @@ class CFBPlayProcess(object):
     def _repaired_running_scores(self, play_df) -> tuple:
         """Return the (home, away) running-score lists, repaired against the header final.
 
-        ``_repair_scores`` first; when the result still drops or ends off the final, rebuild from ESPN's
+        ``_repair_scores`` first; when the result drops, ends off the final or misplaces a score, rebuild from ESPN's
         ``scoringPlays`` only if they account for the final. Otherwise retain the repaired feed.
         """
         finals = (play_df["homeFinalScore"].max(), play_df["awayFinalScore"].max())
@@ -6812,7 +6836,9 @@ class CFBPlayProcess(object):
             # A running maximum would also keep phantom points on overturned scores.
             off_final = (home[-1], away[-1]) != finals
             dropped = _score_dropped(home) or _score_dropped(away)
-            if not off_final and not dropped:
+            timing_only = not off_final and not dropped
+            misplaced = _misplaced_scores(home, away, scoring) if timing_only else set()
+            if timing_only and not misplaced:
                 return home, away
             pat = (
                 play_df["pointAfterAttempt.value"].to_list()
@@ -6826,8 +6852,10 @@ class CFBPlayProcess(object):
                 play_df["homeTeamId"].max(),
                 play_df["awayTeamId"].max(),
                 finals,
-                rulings=play_df["text"].to_list() if dropped else None,
+                rulings=play_df["text"].to_list() if dropped or timing_only else None,
             )
+            if timing_only and rebuilt is not None and not _same_events(home, away, rebuilt, misplaced, scoring):
+                return home, away
             if rebuilt is not None:
                 home, away = rebuilt
             elif off_final:
