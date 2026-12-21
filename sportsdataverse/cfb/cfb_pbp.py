@@ -4019,6 +4019,47 @@ def _punt_for_yards() -> pl.Expr:
     )
 
 
+def _restore_change_of_possession_spots(df: pl.DataFrame) -> pl.DataFrame:
+    """Orient confirmed turnovers and returns toward the new offense's end zone.
+
+    ESPN can keep the old team's distance after the change (UNC takes over at
+    its own two in 401858266242). Require the exact same physical yard line,
+    new offense and first down, including after any enforcement. Copy distance
+    too, since the mirror may have implied goal-to-go. Kickoffs are already
+    represented from the receiver's perspective by this stage.
+    """
+    c = pl.col
+    nxt = _next_real_play
+    kind = c("type.text")
+    eligible = (
+        kind.is_in(["Punt", "Punt Return", "Pass Interception Return", "Interception Return"])
+        | ((c("start.down") == 4) & c("text").str.contains(r"(?i)turnover on downs"))
+    ) & (c("start.pos_team.id") != c("end.pos_team.id"))
+    mirror = (
+        (eligible | kind.is_in(kickoff_vec))
+        & c("scoringPlay").eq(False)
+        & (c("period.number") <= 4)
+        & (nxt("period.number") == c("period.number"))
+        & (nxt("start.pos_team.id") == c("end.pos_team.id"))
+        & ((c("end.down") == 1) | (kind.is_in(["Punt", "Punt Return"]) & (c("end.down") == 4) & (c("start.down") == 4)))
+        & (nxt("start.down") == 1)
+        & nxt("start.distance").is_between(1, 10)
+        & ~nxt("type.text").str.contains(_NOT_A_SNAP_RE)
+        & (c("end.yardLine") == nxt("start.yardLine"))
+        & nxt("start.yardsToEndzone").is_between(1, 99)
+        & (c("end.yardsToEndzone") != 50)
+        & (c("end.yardsToEndzone") + nxt("start.yardsToEndzone") == 100)
+    )
+    return (
+        df.with_columns(_mirror_possession=mirror)
+        .with_columns(
+            pl.when(c("_mirror_possession")).then(nxt("start." + key)).otherwise(c("end." + key)).alias("end." + key)
+            for key in ("yardsToEndzone", "distance", "down")
+        )
+        .drop("_mirror_possession")
+    )
+
+
 def _next_real_play(col: str) -> pl.Expr:
     """``col`` on the next row that is not an administrative row (up to two skipped)."""
     return (
@@ -5978,6 +6019,7 @@ class CFBPlayProcess(object):
                 .alias("end.yardsToEndzone"),
             )
             .drop(["_ret_spot", "_ret_y2ez", "_nxt_start", "_nxt_pos"])
+            .pipe(_restore_change_of_possession_spots)
         )
         pbp_txt["firstHalfKickoffTeamId"] = opening_kicker
 
