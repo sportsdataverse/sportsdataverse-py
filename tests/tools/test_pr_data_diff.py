@@ -780,7 +780,7 @@ def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, mo
 
 def test_basketball_plan_matches_schema_captures(tmp_path):
     """Exercise both return modes on the exact provider bodies used to derive schemas."""
-    from tools.codegen import gen_cba, gen_fiba, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
+    from tools.codegen import gen_aba, gen_cba, gen_fiba, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
 
     plan = dd.build_plan(ROOT)
     # v4 launchers index "cases" without consulting the version. A transformed
@@ -793,8 +793,8 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     result = _run("profile", "--src", str(ROOT), "--plan", str(path), "--out", str(tmp_path / "profile"))
     assert result.returncode == 0, result.stderr
     manifest = json.loads((tmp_path / "profile" / "manifest.json").read_text(encoding="utf-8"))
-    frame = pl.read_parquet(tmp_path / "profile" / manifest["frames"][pbp[0]["id"]]["file"])
-    assert frame.height > 0
+    cba_pbp = pl.read_parquet(tmp_path / "profile" / manifest["frames"][pbp[0]["id"]]["file"])
+    assert cba_pbp.height > 0
 
     cases = list(dd._basketball_cases(ROOT, plan["mapped"]))
     labels = {case["parser"] for case in cases}
@@ -802,6 +802,10 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     assert len(selected) == len(cases)
     results = dd.run_cases(selected, ROOT, ROOT)
     expected = {}
+    for key, aba in gen_aba.ENDPOINTS.items():
+        frame = gen_aba._frame(aba)
+        assert frame.height > 0, key
+        expected[f"aba.{key}"] = [frame]
     for key, vtb in gen_vtb.INFOBASKET.items():
         expected[f"vtb_infobasket.{key}"] = gen_vtb._frames("vtb_infobasket", vtb)
     for key, entry in gen_kzs.ENDPOINTS.items():
@@ -819,7 +823,7 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
         parser = dd._resolve(next(c for c in selected if c["parser"] == label), ROOT)
         expected[label] = [parser(gen_fiba._load("fiba_gdap", path)) for path in spec["fixtures"]]
     assert labels == set(expected)
-    assert_frame_equal(frame, expected["cba.pbp"][0], check_exact=True)
+    assert_frame_equal(cba_pbp, expected["cba.pbp"][0], check_exact=True)
     for name, frames in expected.items():
         for mode in ("polars", "pandas"):
             batch = [results[c["id"]] for c in selected if c["parser"] == name and c["mode"] == mode]
