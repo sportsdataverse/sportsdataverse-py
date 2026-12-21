@@ -161,6 +161,11 @@ jobs:
         run: uv run --frozen mypy
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
+      - name: CFB play, scoring and overtime regressions
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: uv run --frozen python tools/hooks/run_cfb_regressions.py "$BASE"
 
   coverage:
     # Option A (owner decision 2026-10-09): a parallel job, not a step of the
