@@ -18,6 +18,8 @@ ODDS = {
     401860906: {"gameSpread": 14.5, "homeFavorite": True, "overUnder": 58.5, "gameSpreadAvailable": True},
     401856694: {"gameSpread": 16.5, "homeFavorite": True, "overUnder": 48.5, "gameSpreadAvailable": True},
     401856748: {"gameSpread": 13.5, "homeFavorite": True, "overUnder": 47.5, "gameSpreadAvailable": True},
+    401856704: {"gameSpread": 5.5, "homeFavorite": False, "overUnder": 54.5, "gameSpreadAvailable": True},
+    401856698: {"gameSpread": 10.0, "homeFavorite": True, "overUnder": 54.5, "gameSpreadAvailable": True},
 }
 
 
@@ -48,3 +50,14 @@ def test_overturned_goal_line_placeholder_is_not_a_spot():
     row = df.filter(df["id"] == 401856748247).row(0, named=True)
     assert row["end.yardLine"] == 100
     assert row["end.down"] == 2
+
+
+@pytest.mark.parametrize(("game", "play", "spot"), [(401856704, 401856704349, 73), (401856698, 401856698410, 57)])
+def test_first_down_after_flagged_sack_or_missed_kick(game, play, spot):
+    df = _process(game)
+    index = df["id"].to_list().index(play)
+    snap = df.slice(index + 1).filter(df["type.text"][index + 1 :] != "Timeout").row(0, named=True)
+    row = df.row(index, named=True)
+    assert row["end.down"] == snap["start.down"] == 1
+    assert row["end.yardsToEndzone"] == snap["start.yardsToEndzone"] == spot
+    assert row["end.distance"] == snap["start.distance"] == 10
