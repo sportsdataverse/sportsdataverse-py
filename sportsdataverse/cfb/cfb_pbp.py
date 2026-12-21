@@ -1718,12 +1718,12 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
 
 
 def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
-    """Recover explicit failed tries coded as own recoveries (UCLA at Michigan, 401858528819)."""
+    """Recover explicit failed tries coded as recoveries by either team (401858528819, 401856866796)."""
     if not (df["period.number"] >= 5).any():
         return df
     c = pl.col
     failed = (
-        (c("type.text") == "Fumble Recovery (Own)")
+        c("type.text").is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)"])
         & (c("period.number") >= _first_shootout_period())
         & (c("start.down") == 0)
         & (c("start.distance") == 0)
@@ -1974,6 +1974,21 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
         if {"period.number", "half"} <= set(play_df.columns)
         else pl.lit(True)
     )
+    # A tied overtime hands off to the next round, even across a timeout
+    # (401862694805). The same team can start both possessions. Only bridge
+    # consecutive periods when the next snap confirms both scores.
+    if {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"} <= set(
+        play_df.columns
+    ):
+        period = pl.col("period.number")
+        tied_handoff = (
+            (period >= 5)
+            & (_next(period, t == "Timeout") == period + 1)
+            & (pl.col("end.homeScore") == pl.col("end.awayScore"))
+            & (_next(pl.col("start.homeScore"), t == "Timeout") == pl.col("end.homeScore"))
+            & (_next(pl.col("start.awayScore"), t == "Timeout") == pl.col("end.awayScore"))
+        )
+        lead_same_stretch = lead_same_stretch | tied_handoff.fill_null(False)
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
