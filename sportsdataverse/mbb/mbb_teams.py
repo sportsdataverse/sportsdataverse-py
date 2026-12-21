@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+from typing import Any as _Any
+
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse import _espn_teams
 
 
 @_espn_teams.cache_clear_shim
-def espn_mbb_teams(groups=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_mbb_teams(
+    groups: int | str | None = None, return_as_pandas: bool = False, **kwargs: _Any
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_mbb_teams - look up the men's college basketball teams
 
     Args:

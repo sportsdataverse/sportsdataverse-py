@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any as _Any
+
 import pandas as pd
 import polars as pl
 
@@ -13,7 +15,7 @@ from sportsdataverse.dl_utils import (  # noqa: F401 -- normalize_team_roster_co
 
 
 def espn_mbb_game_rosters(
-    game_id: int, raw=False, return_as_pandas=False, **kwargs
+    game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs: _Any
 ) -> pl.DataFrame | pd.DataFrame | dict:
     """espn_mbb_game_rosters() - Pull the game by id.
 
