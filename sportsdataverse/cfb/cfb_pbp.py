@@ -624,6 +624,50 @@ def _scores_from_scoring_plays(
     return (home, away) if ids and (h, a) == finals else None
 
 
+def _credit_bundled_conversion(df: pl.DataFrame, home: list, away: list) -> None:
+    """Move a delayed two from kickoff onto an explicitly successful bundled TD.
+
+    UAB-ECU (401862800748) carries six through a timeout, then eight on the kick.
+    Attempt value alone is insufficient: ESPN also records two on failed tries.
+    """
+    if "pointAfterAttempt.value" not in df.columns:
+        return
+    made = (
+        (pl.col("pointAfterAttempt.value") == 2)
+        & pl.col("scoringPlay")
+        & pl.col("type.text").is_in(["Passing Touchdown", "Rushing Touchdown"])
+        & pl.col("text").str.contains(r"(?i)for two-point conversion\)\s*$")
+        & ~pl.col("text").str.contains(r"(?i)failed|no good|no play|nullified")
+    )
+    for i in df.select(made.arg_true()).to_series():
+        team = df["start.team.id"][i]
+        if team is None:
+            continue
+        j = i + 1
+        while j < df.height and df["type.text"][j] == "Timeout":
+            j += 1
+        if (
+            j == df.height
+            or df["type.text"][j] != "Kickoff"
+            or df["scoringPlay"][j] is not False
+            or df["period.number"][j] != df["period.number"][i]
+            or str(df["start.team.id"][j]) != str(team)
+        ):
+            continue
+        for side, scores, other in (("home", home, away), ("away", away, home)):
+            previous = scores[i - 1] if i else 0
+            opponent = other[i - 1] if i else 0
+            if (
+                str(team) == str(df[side + "TeamId"][i])
+                and previous is not None
+                and opponent is not None
+                and scores[j] == previous + 8
+                and all(x == previous + 6 for x in scores[i:j])
+                and all(x == opponent for x in other[i : j + 1])
+            ):
+                scores[i:j] = [scores[j]] * (j - i)
+
+
 def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
     """The first stated yardage in *tail*, before any penalty clause; 0 for "no gain", negative for "-N" / "a loss of N".
 
@@ -6978,6 +7022,7 @@ class CFBPlayProcess(object):
             * Fix change of poss variables
         """
         home, away = self._repaired_running_scores(play_df)
+        _credit_bundled_conversion(play_df, home, away)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
