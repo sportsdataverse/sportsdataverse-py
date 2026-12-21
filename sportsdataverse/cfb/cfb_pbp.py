@@ -1818,9 +1818,12 @@ def _ot_shootout_state_wp(play_df, naive: bool):
     return f["mask"].to_numpy(), np.where(impossible, np.nan, before), np.where(impossible, np.nan, after)
 
 
-def _tied_ot_handoff(columns) -> pl.Expr:
+def _tied_ot_handoff(df: pl.DataFrame) -> pl.Expr:
     """Require consecutive overtime rounds and a confirmed tie on the next snap (401862694805)."""
-    if not {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"} <= set(columns):
+    required = {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"}
+    # A period assigned to the score alone can split a drive (401404157).
+    # Keep the existing order diagnostic and never bridge a reversing feed.
+    if not required <= set(df.columns) or not df["period.number"].is_sorted():
         return pl.lit(False)
     timeout = pl.col("type.text") == "Timeout"
     period = pl.col("period.number")
@@ -1985,7 +1988,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # (401112489 files a sixth-overtime attempt right after a second-overtime touchdown)
     # (a minimal frame without period.number/half, as the unit tests build, chains everywhere)
     lead_same_stretch = (
-        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout")) | _tied_ot_handoff(play_df.columns)
+        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout")) | _tied_ot_handoff(play_df)
         if {"period.number", "half"} <= set(play_df.columns)
         else pl.lit(True)
     )

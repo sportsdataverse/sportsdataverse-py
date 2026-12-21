@@ -11,11 +11,13 @@ from pathlib import Path
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.errors import PlayOrderWarning
 
 FIX = Path(__file__).parent / "fixtures" / "ot_wp_continuity"
 ODDS = {
     401856866: {"gameSpread": 4.5, "homeFavorite": False, "overUnder": 46.5, "gameSpreadAvailable": True},
     401862694: {"gameSpread": 20.5, "homeFavorite": True, "overUnder": 49.5, "gameSpreadAvailable": True},
+    401404157: {"gameSpread": 3.5, "homeFavorite": False, "overUnder": 50.0, "gameSpreadAvailable": True},
 }
 
 
@@ -42,3 +44,12 @@ def test_tied_overtimes_hand_off_to_next_round(game):
         assert after[:-1].to_list() == pytest.approx(before[1:].to_list())
         assert after[-1] == 0
         assert (ot.filter(ot["type.text"] == "Timeout")["wpa" + suffix] == 0).all()
+
+
+def test_period_reversal_cannot_confirm_next_round():
+    with pytest.warns(PlayOrderWarning, match="401404157"):
+        df = _process(401404157)
+    penalty = df.filter(df["id"] == 401404157105302435).row(0, named=True)
+    kick = df.filter(df["id"] == 401404157105302446).row(0, named=True)
+    assert penalty["period"] == 5 and kick["period"] == 6
+    assert penalty["home_wp_after"] != pytest.approx(kick["home_wp_before"])
