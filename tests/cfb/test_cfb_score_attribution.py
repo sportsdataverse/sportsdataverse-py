@@ -17,6 +17,7 @@ ODDS = {
     401858278: {"gameSpread": 8.5, "homeFavorite": False, "overUnder": 58.5, "gameSpreadAvailable": True},
     401862844: {"gameSpread": 3.0, "homeFavorite": False, "overUnder": 40.5, "gameSpreadAvailable": True},
     401869933: {"gameSpread": 3.0, "homeFavorite": True, "overUnder": 60.5, "gameSpreadAvailable": True},
+    401858274: {"gameSpread": 20.5, "homeFavorite": True, "overUnder": 50.5, "gameSpreadAvailable": True},
 }
 
 
@@ -48,3 +49,12 @@ def test_crossed_scoring_drives(game, first, second, board):
     assert a < b
     assert df.select("homeScore", "awayScore").row(a) == board
     assert df.select("start.homeScore", "start.awayScore").row(b) == board
+
+
+def test_split_touchdown_is_credited_in_full():
+    df = _process(401858274)
+    scored = df.filter(df["id"] == 401858274522).row(0, named=True)
+    assert (scored["start.awayScore"], scored["awayScore"]) == (7, 14)
+    for play in [401858274399, 401858274479, 401858274534, 401858274587]:
+        row = df.filter(df["id"] == play).row(0, named=True)
+        assert (row["homeScore"], row["awayScore"]) == (row["start.homeScore"], row["start.awayScore"])
