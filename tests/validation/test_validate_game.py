@@ -7,9 +7,7 @@ fixtures and asserts the gate's verdict on main's current output. 0 network.
 
 from __future__ import annotations
 
-import gzip
 import json
-from pathlib import Path
 
 import polars as pl
 import pytest
@@ -25,12 +23,11 @@ from sportsdataverse.validation import (
 )
 from sportsdataverse.validation import pbp_invariants as inv
 from sportsdataverse.validation.findings import Severity
+from tests.validation.football_captures import load_summary, ncaa_frame, process_game
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
 pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
-
-FIXTURES = Path(__file__).resolve().parents[1]
 
 #: Games whose processed output carries no ``error``-severity finding on main.
 CLEAN = (
@@ -55,32 +52,6 @@ def _frame(**cols) -> pl.DataFrame:
     }
     base.update(cols)
     return pl.DataFrame(base, strict=False)
-
-
-def _load(rel: str) -> dict:
-    path = FIXTURES / rel
-    return json.loads(gzip.decompress(path.read_bytes())) if path.suffix == ".gz" else json.loads(path.read_text())
-
-
-def _process(league: str, game_id: int, rel: str):
-    """Run the real processor offline; returns ``(plays_frame, summary, game)``."""
-    if league == "nfl":
-        import sportsdataverse.nfl.nfl_pbp as mod
-
-        cls, fetch = mod.NFLPlayProcess, "espn_nfl_pbp"
-    else:
-        import sportsdataverse.cfb.cfb_pbp as mod
-
-        cls, fetch = mod.CFBPlayProcess, "espn_cfb_pbp"
-
-    def _boom(*a, **k):
-        raise AssertionError("network call on the offline path")
-
-    mod.download = _boom
-    proc = cls(gameId=game_id, join_participants=False)
-    getattr(proc, fetch)(summary=_load(rel))
-    game = proc.run_processing_pipeline(validate=True)
-    return proc, game
 
 
 # --- report contract --------------------------------------------------------
@@ -233,7 +204,7 @@ def _full_frame() -> pl.DataFrame:
 @pytest.mark.parametrize(("league", "game_id", "rel"), CLEAN, ids=[f"{lg}-{gid}" for lg, gid, _ in CLEAN])
 def test_real_games_pass(league, game_id, rel):
     """main's current output on six committed fixtures carries no error-severity finding."""
-    proc, game = _process(league, game_id, rel)
+    proc, game = process_game(league, game_id, rel)
     report = validate_game(proc.plays_frame, league, header=game["header"], summary=game, box=game.get("advBoxScore"))
     assert report.errors == [], [f.to_dict() for f in report.errors]
     assert report.ok and report.game_id == game_id and report.league == league
@@ -243,7 +214,7 @@ def test_real_games_pass(league, game_id, rel):
     assert game["validation"]["counts_by_rule"] == report.counts_by_rule
 
 
-def test_validate_is_opt_in():
+def test_validate_is_opt_in(monkeypatch):
     """``validate=False`` (the default) attaches nothing."""
     league, game_id, rel = CLEAN[3]
     import sportsdataverse.cfb.cfb_pbp as mod
@@ -251,45 +222,20 @@ def test_validate_is_opt_in():
     def _boom(*a, **k):
         raise AssertionError("network call on the offline path")
 
-    mod.download = _boom
+    monkeypatch.setattr(mod, "download", _boom)
     proc = mod.CFBPlayProcess(gameId=game_id, join_participants=False)
-    proc.espn_cfb_pbp(summary=_load(rel))
+    proc.espn_cfb_pbp(summary=load_summary(rel))
     assert "validation" not in proc.run_processing_pipeline()
 
 
 # --- adapted sources: column aliases + not-applicable rules ------------------
 
 
-def _ncaa_frame() -> pl.DataFrame:
-    """A real stats.ncaa.org game mapped to cfbfastR names, from a committed page. 0 network."""
-    from sportsdataverse.cfb import to_cfbfastr
-    from sportsdataverse.cfb.cfb_ncaa_box import (
-        parse_cfb_ncaa_drives,
-        parse_cfb_ncaa_linescore,
-        parse_cfb_ncaa_scoring_summary,
-    )
-    from sportsdataverse.cfb.cfb_ncaa_pbp import parse_cfb_ncaa_drive_titles, parse_cfb_ncaa_pbp
-
-    fix = FIXTURES / "fixtures" / "cfb_ncaa"
-    pbp_html = (fix / "mfb_play_by_play_6386512.html").read_text(encoding="utf-8")
-    box_html = (fix / "mfb_box_score_6386512.html").read_text(encoding="utf-8")
-    drives = parse_cfb_ncaa_drives((fix / "mfb_drives_6386512.html").read_text(encoding="utf-8"), contest_id="6386512")
-    return to_cfbfastr(
-        parse_cfb_ncaa_pbp(pbp_html, contest_id="6386512"),
-        season=2025,
-        drives=drives,
-        linescore=parse_cfb_ncaa_linescore(box_html, contest_id="6386512"),
-        drive_titles=parse_cfb_ncaa_drive_titles(pbp_html),
-        ot_drives=drives,
-        scoring_summary=parse_cfb_ncaa_scoring_summary(box_html, contest_id="6386512"),
-    )
-
-
 def test_ncaa_aliases_carry_the_mappers_own_values():
     """``SOURCE_COLUMNS["ncaa"]`` is renames and arithmetic identities, nothing invented."""
     from sportsdataverse.validation.report import _as_source
 
-    frame = _ncaa_frame()
+    frame = ncaa_frame()
     view = _as_source(frame, "ncaa")
     # the EP aliases read add_ep_wp's columns: test_ncaa_ep_wp_rules_evaluate_on_the_scored_frame
     assert set(SOURCE_COLUMNS["ncaa"]) - {"EP_start", "EP_end"} <= set(view.columns)
@@ -327,7 +273,7 @@ def test_ncaa_aliases_carry_the_mappers_own_values():
         ).all()
     ).item()
     assert resolved
-    assert frame.columns == _ncaa_frame().columns  # the caller's frame is not mutated
+    assert frame.columns == ncaa_frame().columns  # the caller's frame is not mutated
 
 
 def test_ncaa_alias_is_skipped_when_its_inputs_are_missing():
@@ -340,80 +286,6 @@ def test_ncaa_alias_is_skipped_when_its_inputs_are_missing():
     assert "end.homeScore" not in view.columns and "type.text" not in view.columns
 
 
-def test_every_ncaa_rule_is_evaluated_or_explicitly_not_applicable():
-    """The gate's whole point: no rule silently disappears on the NCAA mapper path."""
-    from sportsdataverse.validation.report import _as_source
-
-    proc, game = _process("cfb", 401856682, "cfb/fixtures/summary_401856682.json")
-    catalog = {
-        r.rule for r in inv.evaluate(proc.plays_frame, summary=game, box=game.get("advBoxScore"), league="cfb")
-    } | {
-        # NFL-only box comparisons: ESPN charges sacks to passing, NCAA to rushing,
-        # so _box never emits these three for a cfb game
-        "box.plays_rush_yards_vs_espn",
-        "box.plays_sacks_vs_espn",
-        "box.adv_rush_yards_vs_espn",
-    }
-    unsupported = set(NOT_APPLICABLE["ncaa"])
-    assert unsupported <= catalog, sorted(unsupported - catalog)  # no typo'd rule id
-    from sportsdataverse.cfb import add_ep_wp
-
-    # scored, as ncaa-mfb-football-data's QA gate validates it
-    results = inv.evaluate(_as_source(add_ep_wp(_ncaa_frame()), "ncaa"), league="cfb")
-    evaluated = {r.rule for r in results} - unsupported
-    assert evaluated | unsupported == catalog, sorted(catalog - evaluated - unsupported)
-    # an evaluated rule with an empty denominator is a silent skip wearing a hat,
-    # unless its scope waits on an event this one game did not produce
-    empty = {r.rule for r in results if r.rule in evaluated and not r.n_checked}
-    assert empty <= {"flags.offense_td_flag_on_return_td"}, sorted(empty)
-
-
-#: The EP / WP rules that judge ``add_ep_wp``'s columns on the NCAA path; the rest of the
-#: ``ep.*`` / ``wp.*`` / ``epa.*`` family is in ``NOT_APPLICABLE["ncaa"]`` with its reason.
-NCAA_EP_WP_RULES = {
-    "ep.start_range",
-    "ep.end_range_non_scoring",
-    "ep.offense_td_end_not_realized",
-    "wp.wp_before_range",
-    "wp.wp_after_range",
-    "wp.home_wp_continuity",
-    "wp.play_coverage",
-    "wp.play_accounting",
-}
-
-
-def test_ncaa_ep_wp_rules_evaluate_on_the_scored_frame():
-    """Check each applicable rule on scored NCAA plays and require model inputs for evaluation."""
-    from sportsdataverse.cfb import add_ep_wp
-
-    family = {r for r in NOT_APPLICABLE["ncaa"] if r.split(".")[0] in ("ep", "wp", "epa")}
-    assert family == {
-        "ep.epa_identity",
-        "ep.mirrored_next_snap",
-        "ep.offense_td_pat_in_text_unresolved",
-        "ep.offense_td_failed_try_scored_as_made",
-        "wp.home_wp_after_complemented",
-        "wp.final_home_wp_matches_result",
-        "wp.terminal_row",
-        "wp.wpa_sums_to_result",
-        "epa.team_sum_matches_box",
-    }
-    from sportsdataverse.validation.report import _as_source
-
-    scored = add_ep_wp(_ncaa_frame())
-    report = validate_game(scored, "cfb", source="ncaa")
-    assert not NCAA_EP_WP_RULES & (set(report.not_applicable) | set(report.counts_by_rule))  # in scope, passing
-    view = _as_source(scored, "ncaa")
-    assert view["EP_start"].to_list() == scored["ep_before"].to_list()
-    assert view["EP_end"].to_list() == scored["ep_after"].to_list()
-    checked = {r.rule: r for r in inv.evaluate(view, league="cfb")}
-    assert checked["wp.play_coverage"].n_checked == checked["wp.play_accounting"].n_checked == scored.height
-    for rule in NCAA_EP_WP_RULES:
-        assert checked[rule].n_checked > 0 and checked[rule].n_violations == 0, (rule, checked[rule])
-    unscored = {r.rule for r in inv.evaluate(_as_source(_ncaa_frame(), "ncaa"), league="cfb")}
-    assert not NCAA_EP_WP_RULES & unscored
-
-
 def test_ncaa_touchdown_end_rule_is_capped_at_warn():
     """A game has a handful of touchdowns, so one bad source row is a large share: on the NCAA path
     ep.offense_td_end_not_realized warns and never fails the game (it stays an error elsewhere)."""
@@ -421,7 +293,7 @@ def test_ncaa_touchdown_end_rule_is_capped_at_warn():
     from sportsdataverse.validation.report import _WARN_ONLY, _as_source
 
     assert {s: set(r) for s, r in _WARN_ONLY.items()} == {"ncaa": {"ep.offense_td_end_not_realized"}}
-    scored = add_ep_wp(_ncaa_frame())
+    scored = add_ep_wp(ncaa_frame())
     td = (pl.col("rush_td") == 1) | (pl.col("pass_td") == 1)
     broken = scored.with_columns(ep_after=pl.when(td).then(4.0).otherwise(pl.col("ep_after")))
     report = validate_game(broken, "cfb", source="ncaa")
@@ -434,7 +306,7 @@ def test_ncaa_touchdown_end_rule_is_capped_at_warn():
 
 def test_not_applicable_is_reported_and_suppresses_the_rule():
     """A not-applicable rule is counted, listed, and never contributes a finding."""
-    report = validate_game(_ncaa_frame(), "cfb", source="ncaa")
+    report = validate_game(ncaa_frame(), "cfb", source="ncaa")
     assert report.not_applicable == sorted(NOT_APPLICABLE["ncaa"])
     assert report.to_dict()["n_not_applicable"] == len(NOT_APPLICABLE["ncaa"])
     assert report.to_row()["n_not_applicable"] == len(NOT_APPLICABLE["ncaa"])
@@ -443,7 +315,7 @@ def test_not_applicable_is_reported_and_suppresses_the_rule():
     # not-applicable is what keeps its (double-flipped) verdict out of the report
     from sportsdataverse.validation.report import _as_source
 
-    fired = {r.rule for r in inv.evaluate(_as_source(_ncaa_frame(), "ncaa"), league="cfb") if r.n_violations}
+    fired = {r.rule for r in inv.evaluate(_as_source(ncaa_frame(), "ncaa"), league="cfb") if r.n_violations}
     assert "ytg.continuity_next_snap" in fired
     assert "ytg.continuity_next_snap" not in report.counts_by_rule
     # an ESPN game is untouched by the ncaa map
@@ -474,7 +346,7 @@ def test_a_challenge_quote_is_not_an_incomplete_pass():
 
 @pytest.fixture(scope="module")
 def nfl_401872922():
-    proc, game = _process("nfl", 401872922, "nfl/fixtures/summary_401872922.json")
+    proc, game = process_game("nfl", 401872922, "nfl/fixtures/summary_401872922.json")
     return proc.plays_frame, game
 
 
@@ -529,7 +401,7 @@ def test_a_run_credited_to_the_spot_of_the_foul_is_the_only_no_play_yardage():
 
     for name in ("_CREDITED_RUSH_RE", "_CATCH_END_RE", "_ENFORCED_FROM_RE"):
         assert getattr(inv, name) == getattr(cfb_pbp, name), name
-    proc, game = _process("cfb", 401858439, "cfb/fixtures/summary_401858439.json")
+    proc, game = process_game("cfb", 401858439, "cfb/fixtures/summary_401858439.json")
     kw = {"header": game["header"], "summary": game, "box": game.get("advBoxScore")}
     play = pl.col("id") == 401858439370
     assert proc.plays_frame.filter(play).select("penalty_no_play", "yds_rushed").row(0) == (True, 2)
@@ -545,7 +417,7 @@ def test_a_run_credited_to_the_spot_of_the_foul_is_the_only_no_play_yardage():
 @pytest.mark.parametrize("game_id", [401754598, 401858439])
 def test_the_live_rush_yards_count_the_runs_the_box_credits(game_id):
     """401754598 #323 (typed Penalty) and 401858439 #370 (nullified, credited 2): the box's rushes, the plays' too."""
-    proc, game = _process("cfb", game_id, f"cfb/fixtures/summary_{game_id}.json")
+    proc, game = process_game("cfb", game_id, f"cfb/fixtures/summary_{game_id}.json")
     report = validate_game(proc.plays_frame, "cfb", header=game["header"], summary=game, box=game.get("advBoxScore"))
     assert "box.adv_rush_yards_vs_live_plays" not in report.counts_by_rule
 
@@ -553,7 +425,7 @@ def test_the_live_rush_yards_count_the_runs_the_box_credits(game_id):
 def test_a_catch_credited_to_the_spot_of_the_foul_is_no_no_play_yardage():
     """401752946 #760, "for 44 yards to the OSU00 TOUCHDOWN nullified by penalty ... 10 yards from OSU42", is credited
     the 2 yards to the spot (#1556); the catch's full 44 is a defect."""
-    proc, game = _process("cfb", 401752946, "cfb/fixtures/summary_401752946_trimmed.json.gz")
+    proc, game = process_game("cfb", 401752946, "cfb/fixtures/summary_401752946_trimmed.json.gz")
     kw = {"header": game["header"], "summary": game, "box": game.get("advBoxScore")}
     play = pl.col("id") == 401752946760
     assert proc.plays_frame.filter(play).select("penalty_no_play", "yds_receiving").row(0) == (True, 2)
@@ -572,7 +444,7 @@ def test_float_scores_validate_like_int_scores():
     """C-M9: a pandas hop or float parquet makes the four score columns Float64; under polars 2.0 the
     ``score.delta_value`` rule's ``is_in([0, 1, ...])`` raised InvalidOperationError and the gate crashed.
     Real NFL 401872922 (the processor's own output), scores cast to Float64: the same verdict as Int64."""
-    proc, game = _process("nfl", 401872922, "nfl/fixtures/summary_401872922.json")
+    proc, game = process_game("nfl", 401872922, "nfl/fixtures/summary_401872922.json")
     score = list(inv._SCORE)
     floats = proc.plays_frame.with_columns(pl.col(score).cast(pl.Float64))
     assert all(floats.schema[c] == pl.Float64 for c in score)
