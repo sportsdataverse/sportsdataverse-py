@@ -1255,7 +1255,7 @@ def _with_ot_second(play_df):
 def _wp_predict(play_df, model, names, tb_cols, start_cols, end_cols):
     """Project the WP feature columns, rename to the booster's feature names, and
     predict the start-touchback / start / end win-probabilities. Shared by the
-    spread (13-feat) and naive (12-feat) models — the only differences are the
+    spread (13-feat) and naive (12-feat) models â€” the only differences are the
     column-source lists and feature-name list passed in.
 
     The boosters were trained without any game that reached overtime; each
@@ -1843,7 +1843,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
         .with_columns(
             # ACC-0304: an overtime Timeout row is filed under whichever team called it, with the
             # start state of the row before, so the overtime rules value a stale, often impossible
-            # state: 401677087's three "Timeout San José State" rows before the first overtime snap
+            # state: 401677087's three "Timeout San JosÃ© State" rows before the first overtime snap
             # read 0.94 / 0.89 / 0.92 between a 0.50 horn and a 0.51 first snap (27 of 281 overtime
             # Timeout rows in 2014-25 sat more than 0.10 off the next snap's board). The row is a
             # stoppage: it takes the next real snap's board in its period, restated for its team. Its
@@ -3842,7 +3842,10 @@ def _mirrored_fumble_recovery() -> pl.Expr:
     nxt = _next_real_play("start.yardsToEndzone")
     return (
         pl.col("type.text").is_in(["Fumble Recovery (Opponent)", "Fumble Recovery (Own)"])
-        & ~pl.col("scoringPlay")
+        # An OT takeaway ends the series. The next offense starts at its own
+        # prescribed spot even within the same period (401404082105230233).
+        & (pl.col("period.number") <= 4)
+        & pl.col("scoringPlay").eq(False)
         & ~pl.col("text").str.contains(r"(?i)kickoff|punt|free kick|onside|touchback|no play")
         & (pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
         & (_next_real_play("start.pos_team.id") == pl.col("end.pos_team.id"))
@@ -4729,7 +4732,7 @@ class CFBPlayProcess(object):
                 fetch to the sidecar, for a caller serving requests.
 
         Attributes:
-            odds_source: provenance of the resolved spread —
+            odds_source: provenance of the resolved spread â€”
                 "summary_pickcenter" | "core_odds_api" | "default" | "injected".
             overUnderAvailable: True only when ``overUnder`` is a market total, False when
                 it is the 55.5 default; never None (also a payload key and a play column,
@@ -6103,7 +6106,7 @@ class CFBPlayProcess(object):
         for 2024+ college games; this helper restores the data path for those
         games via the ``sports.core.api.espn.com`` v2 odds collection. Falls
         back to defaults ``(2.5, 55.5, True, False, False)`` when the endpoint
-        returns no items, errors out, or the JSON cannot be decoded —
+        returns no items, errors out, or the JSON cannot be decoded â€”
         preserving the legacy caller-visible behavior on those failure
         paths.
         """
@@ -6221,7 +6224,7 @@ class CFBPlayProcess(object):
         else:
             # Cascade: legacy `pickcenter` array is empty (true for all 2024+
             # games on ESPN's summary endpoint). Try the modern core odds
-            # endpoint before silently falling through to defaults — which
+            # endpoint before silently falling through to defaults â€” which
             # would otherwise corrupt every WPA/EP downstream calculation
             # because every play would inherit `(2.5, 55.5, True)`.
             (
@@ -9143,7 +9146,7 @@ class CFBPlayProcess(object):
                 # seasons) and "pass intercepted <Name> return for ..."
                 # (newer seasons, no "by"). Capture capitalized name tokens
                 # with the case-toggle idiom so the lowercase tail (return/
-                # for/at) terminates the name — the old `intercepted (.+)`
+                # for/at) terminates the name â€” the old `intercepted (.+)`
                 # capture took the whole tail and missed the no-"by" era.
                 # First token allows a bare initial ("S Castille", "M Tauiliili");
                 # an optional "#NN " consumes NCAA-style jersey prefixes
@@ -9295,7 +9298,7 @@ class CFBPlayProcess(object):
                 .then(
                     pl.coalesce(
                         _espn_text.jersey_returner(),
-                        # The same clause when the name is not "X.Surname" ("#10 J.Malau’ulu",
+                        # The same clause when the name is not "X.Surname" ("#10 J.Malauâ€™ulu",
                         # "#21 J.Washington lll", "#9 J.Ruffin, Jr.") or is stats.ncaa.org's
                         # "Branch,Zachariah". Ahead of the legacy window, which reads "Jr." there.
                         _espn_text.jersey_name(_espn_text.CLAUSE_RETURNER_RE),
@@ -11266,7 +11269,7 @@ class CFBPlayProcess(object):
                 .otherwise(None)
                 .alias("cpoe"),
             )
-        except Exception as err:  # noqa: BLE001 — degrade to null columns, never raise
+        except Exception as err:  # noqa: BLE001 â€” degrade to null columns, never raise
             logger.warning("%s: __process_cpoe failed (%s); emitting null cp/cpoe", self.gameId, err)
             play_df = play_df.with_columns(
                 pl.lit(None, dtype=pl.Float64).alias("cp"),
@@ -11334,7 +11337,7 @@ class CFBPlayProcess(object):
                 .otherwise(None)
                 .alias("pass_oe"),
             )
-        except Exception as err:  # noqa: BLE001 — degrade to null columns, never raise
+        except Exception as err:  # noqa: BLE001 â€” degrade to null columns, never raise
             logger.warning("%s: __process_xpass failed (%s); emitting null xpass/pass_oe", self.gameId, err)
             play_df = play_df.with_columns(
                 pl.lit(None, dtype=pl.Float64).alias("xpass"),
@@ -11761,7 +11764,7 @@ class CFBPlayProcess(object):
                 raise a Polars column error. Unused columns may be omitted.
 
         Returns:
-            dict: Box-score sections, each a list of records — ``"pass"`` /
+            dict: Box-score sections, each a list of records â€” ``"pass"`` /
             ``"rush"`` / ``"receiver"`` (per-player advanced + EPA lines; the
             pass and receiver lines carry ``AirYds`` / ``aDOT`` / ``CompAirYds``
             / ``YAC`` / ``AirYdsPct``, null when ESPN's text has no catch spot),
@@ -12590,7 +12593,7 @@ class CFBPlayProcess(object):
             - ``fumble_player_name`` / ``_id`` <- ``fumbler_player_name`` / ``_id`` (2025 on, where the ruling that
               stands has a fumble -- ``cfb_player_slots._add_cfb_fumbler``)
             - ``pass_breakup_player_name``     <- ``pass_defender_player_name`` (non-interception plays only)
-            - ``interception_player_name``     <- ``pass_defender_player_name`` (interception plays — ESPN files the interceptor as the pass defender)
+            - ``interception_player_name``     <- ``pass_defender_player_name`` (interception plays â€” ESPN files the interceptor as the pass defender)
             - ``punt_return_player_name``      <- ``returner_player_name``
             - ``kickoff_return_player_name``   <- ``returner_player_name``
 
@@ -13088,7 +13091,7 @@ class CFBPlayProcess(object):
         """Append the cfb4th 4th-down decision columns to 4th-down plays.
 
         Runs the decision surface (:func:`sportsdataverse.cfb.cfb_fourth_down.get_4th_down_probs`
-        — go / field-goal / punt WP + the max-WP recommendation) on the 4th-down
+        â€” go / field-goal / punt WP + the max-WP recommendation) on the 4th-down
         subset of the already-enriched frame, then left-joins the decision columns
         back onto every play (non-4th-down rows are null). Imported lazily because
         ``cfb_fourth_down`` imports the EP/WP boosters from this module.

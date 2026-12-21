@@ -56,3 +56,17 @@ def test_timeout_is_not_the_recoverers_first_down():
     # The timeout looks mirrored (65), but the next snap at 36 does not corroborate a flip.
     row = plays.filter(pl.col("id") == 40186454593)
     assert row.select("end.down", "end.distance", "end.yardsToEndzone").row(0) == (1, 10, 35)
+
+
+def test_overtime_takeaway_does_not_inherit_the_next_possession():
+    # Texas Tech recovers at its own 25, then begins its own series at the Texas 25.
+    plays, raw = _replay(401404082, 7.0, False, 60.25)
+    fumble = plays.filter(pl.col("id") == 401404082105230233).row(0, named=True)
+    snap = plays.filter(pl.col("id") == 401404082105240235).row(0, named=True)
+    end = next(p["end"] for p in raw if p["id"] == "401404082105230233")
+    assert fumble["drive.id"] != snap["drive.id"]
+    assert fumble["end.pos_team.id"] == snap["start.pos_team.id"]
+    assert snap["start.yardsToEndzone"] == 25
+    assert fumble["end.yardsToEndzone"] == end["yardsToEndzone"] == 75
+    assert fumble["end.yardLine"] == end["yardLine"]
+    assert fumble["EP_end"] == 0
