@@ -719,5 +719,5 @@ NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON = 2000
 NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON = 2002
 
 #: First season where nflverse classifies UNSPECIFIED plays without stats as no_play.
-#: Measured against the 1999–2026 releases, including the 2000/2001 boundary games.
+#: Measured against the 1999-2026 releases, including the 2000/2001 boundary games.
 NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON = 2001
