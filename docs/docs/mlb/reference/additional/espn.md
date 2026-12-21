@@ -689,7 +689,7 @@ team_box.select("team_abbreviation", "batting_hits", "batting_home_runs", "team_
 
 ### espn_mlb_teams {#espn_mlb_teams}
 
-`espn_mlb_teams(return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_mlb_teams(return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_mlb_teams - look up MLB teams from ESPN's Site v2 API.
 
@@ -701,7 +701,7 @@ espn_mlb_teams - look up MLB teams from ESPN's Site v2 API.
 
 **Returns**
 
-Polars dataframe of the MLB teams, one row per team, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
+pl.DataFrame | pd.DataFrame: One row per team for the MLB teams, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
 
 | col_name | type | description |
 |---|---|---|

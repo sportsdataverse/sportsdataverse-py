@@ -1,15 +1,17 @@
 from __future__ import annotations
 
-from typing import Any as _Any
-
-import pandas as _pd
+import pandas as pd
 import polars as pl
 
 from sportsdataverse import _espn_teams
 
 
+# Preserve the original star imports without exporting pandas.
+__all__ = ["annotations", "espn_mlb_teams", "pl"]
+
+
 @_espn_teams.cache_clear_shim
-def espn_mlb_teams(return_as_pandas: bool = False, **kwargs: _Any) -> pl.DataFrame | _pd.DataFrame:
+def espn_mlb_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.DataFrame | pd.DataFrame:
     """espn_mlb_teams - look up MLB teams from ESPN's Site v2 API.
 
     Args:
@@ -17,7 +19,7 @@ def espn_mlb_teams(return_as_pandas: bool = False, **kwargs: _Any) -> pl.DataFra
             If False (default), returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: Polars dataframe of the MLB teams, one row per team, with the columns in the
+        pl.DataFrame | pd.DataFrame: One row per team for the MLB teams, with the columns in the
         returns table. A payload without teams returns a zero-row frame with those columns. The
         result is not cached: every call fetches (through the package's opt-in TTL response
         cache, ``sportsdataverse.cache``, when it is on).

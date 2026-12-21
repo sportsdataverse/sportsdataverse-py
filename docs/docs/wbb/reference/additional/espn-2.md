@@ -233,7 +233,7 @@ frames_pd["Averages"].head()
 
 ### espn_wbb_teams {#espn_wbb_teams}
 
-`espn_wbb_teams(groups=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_wbb_teams(groups: 'int | str | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_wbb_teams - look up the women's college basketball teams
 
@@ -246,7 +246,7 @@ espn_wbb_teams - look up the women's college basketball teams
 
 **Returns**
 
-Polars dataframe of the women's college basketball teams, one row per team, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
+pl.DataFrame | pd.DataFrame: One row per team for the women's college basketball teams, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
 
 | col_name | type | description |
 |---|---|---|
