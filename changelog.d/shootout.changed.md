@@ -1,0 +1,1 @@
+- **CFB:** Check the first shootout attempt independently and verify tied overtime continuity. (#1740)
