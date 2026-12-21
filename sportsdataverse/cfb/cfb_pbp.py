@@ -16,6 +16,7 @@ from collections.abc import Callable
 from collections.abc import Mapping as _Mapping
 from functools import reduce
 from importlib.resources import files as _resource_files
+from itertools import pairwise
 
 import numpy as np
 import pandas as pd
@@ -631,6 +632,57 @@ def _score_timeline(
         home.append(h)
         away.append(a)
     return (home, away) if ids and (h, a) == finals else None
+
+
+def _needs_score_attribution(df, home, away, scoring):
+    """Flag delayed credits and scoring rows without any score change."""
+    if "period.number" not in df.columns or df["period.number"].max() is None:
+        return False
+    return any(
+        (flag is True and (h, a) == (prev_h, prev_a)) or (flag is False and (h, a) != (prev_h, prev_a))
+        for flag, h, a, prev_h, prev_a in zip(scoring, home, away, [0, *home[:-1]], [0, *away[:-1]], strict=True)
+    )
+
+
+def _verified_event_scores(df, summary, finals):
+    """Recompute a complete regulation ledger when off-event credits split or combine scores.
+
+    Require every scoring row exactly once in summary order. Use event
+    values throughout, never a mixture of points and cumulative boards.
+    """
+    if not summary or df["period.number"].max() > 4 or "pointAfterAttempt.value" not in df.columns:
+        return None
+    ids = df["id"].to_list()
+    rows = [i for i, flag in enumerate(df["scoringPlay"]) if flag]
+    if len(set(ids)) != len(ids) or [str(ids[i]) for i in rows] != [str(e.get("id")) for e in summary]:
+        return None
+    teams = [str(df[key][0]) for key in ("homeTeamId", "awayTeamId")]
+    events = []
+    for i, event in zip(rows, summary, strict=True):
+        team = str((event.get("team") or {}).get("id"))
+        points = _confirmed_score_value(df, i, event)
+        if team not in teams or points is None:
+            return None
+        events.append((i, teams.index(team), points, None))
+    return _score_timeline(ids, events, finals, use_board=False)
+
+
+def _confirmed_score_value(df, i, event):
+    kind = (event.get("scoringType") or {}).get("abbreviation")
+    text = df["text"][i] or ""
+    if re.search(r"(?i)\b(nullified|no play|overturned)\b", text):
+        return None
+    if kind != "TD":
+        return _SCORE_POINTS.get(kind)
+    # SMU at Syracuse (401858278499): a later pass conversion was
+    # appended to a made kick. Only count the kick when the play text
+    # explicitly records it and the complete ledger balances.
+    pat = df["pointAfterAttempt.value"][i]
+    if pat == 2 and re.search(r"(?i)\bkick attempt good\b.*\bpass attempt successful\b", text):
+        return 7
+    if pat not in (0, 1, 2):
+        return None
+    return 6 + int(pat)
 
 
 def _credit_bundled_conversion(df: pl.DataFrame, home: list, away: list) -> None:
@@ -3818,6 +3870,49 @@ def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
     return by_id.sort(key, period, admin, pl.col("id"), maintain_order=True).drop("_sa", strict=False)
 
 
+def _restore_crossed_scoring_drives(df: pl.DataFrame) -> pl.DataFrame:
+    """Repair crossed scoring drives only when clock, drive and board agree.
+
+    Army's late-entered field goal in 401862844 follows Navy's tying kick
+    in ID order. Keep each drive's internal order, including its penalties.
+    """
+    if not {"scoringPlay", "homeScore", "awayScore", "drive.id", "start.adj_TimeSecsRem"} <= set(df.columns):
+        return df
+    drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    period = df["period.number"].to_list()
+    time = df["start.adj_TimeSecsRem"].to_list()
+    scores = [i for i, scored in enumerate(df["scoringPlay"]) if scored]
+    order = list(range(df.height))
+    for a, b in pairwise(scores):
+        if not (period[a] == period[b] and period[a] in (1, 2, 3, 4)):
+            continue
+        if None in (drive[a], drive[b], time[a], time[b]) or drive[a] <= drive[b] or time[a] >= time[b]:
+            continue
+        boards = [df.select("homeScore", "awayScore").row(i) for i in (b, a)]
+        if None in boards[0] or None in boards[1]:
+            continue
+        gain = tuple(y - x for x, y in zip(*boards, strict=True))
+        if min(gain) != 0 or max(gain) not in (3, 6, 7, 8):
+            continue
+        candidate = _ordered_scoring_span(order, drive, period, time, a, b)
+        if candidate is not None:
+            order = candidate
+    return df if order == list(range(df.height)) else df[order]
+
+
+def _ordered_scoring_span(order, drive, period, time, a, b):
+    """Move only complete drives with non-overlapping live clocks."""
+    span = [i for i in order if period[i] == period[a] and drive[i] is not None and drive[b] <= drive[i] <= drive[a]]
+    left, right = order.index(span[0]), order.index(span[-1]) + 1
+    window = order[left:right]
+    if any(period[i] != period[a] or drive[i] is None or time[i] is None for i in window):
+        return None
+    candidate = sorted(window, key=drive.__getitem__)
+    if any(drive[i] != drive[j] and time[i] < time[j] for i, j in pairwise(candidate)):
+        return None
+    return order[:left] + candidate + order[right:]
+
+
 def _restore_late_quarter_rows(df: pl.DataFrame) -> pl.DataFrame:
     """Reinsert late regulation IDs only where the clock and drive agree.
 
@@ -3899,6 +3994,7 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
     if "period.number" not in plays_df.columns or "sequenceNumber" not in plays_df.columns:
         return _reunite_drive_rows(plays_df)
     plays_df = _place_tries_filed_after_the_kickoff(_reunite_drive_rows(_reorder_late_inserts(plays_df)))
+    plays_df = _restore_crossed_scoring_drives(plays_df)
     plays_df = _restore_late_quarter_rows(plays_df)
     period = pl.col("period.number").cast(pl.Int32, strict=False)
     ot = plays_df.filter(period >= 5)
@@ -7037,6 +7133,10 @@ class CFBPlayProcess(object):
             dropped = _score_dropped(home) or _score_dropped(away)
             timing_only = not off_final and not dropped
             misplaced = _misplaced_scores(home, away, scoring) if timing_only else set()
+            if timing_only and _needs_score_attribution(play_df, home, away, scoring):
+                verified = _verified_event_scores(play_df, (self.json or {}).get("scoringPlays"), finals)
+                if verified is not None:
+                    return verified
             if timing_only and not misplaced:
                 return home, away
             pat = (
