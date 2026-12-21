@@ -20,8 +20,9 @@ _PLAYERS = ("load_cfb_passing", "load_cfb_rushing", "load_cfb_receiving")
 _TEAMS = ("load_cfb_team_summaries", "load_cfb_team_summaries_weekly")
 
 _HEAD = (
-    "where 100 is best. Direction is already encoded in the matching rank, so a "
-    "lower-is-better metric still scores 100 at its best. Null when the metric is null, "
+    "where higher is better. Direction is already encoded in the matching rank, so a "
+    "lower-is-better metric also scores high when it is good. The best of n scores "
+    "100 * n / (n + 1), less in a tie, so never 100. Null when the metric is null, "
 )
 _TAIL = " Rows with a null metric are excluded from the denominator."
 EPAPLAY_POS_PCT = (

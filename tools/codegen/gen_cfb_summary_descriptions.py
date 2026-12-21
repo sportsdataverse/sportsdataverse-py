@@ -356,12 +356,12 @@ _LUCK_FUMBLES = (
     "fumbles and muffs over every play of the team's games, special teams included, less plays a penalty wiped out"
 )
 EXTRA |= {
-    "fumbles_off": f"The team's own {_LUCK_FUMBLES}. A season total, not per game.",
+    "fumbles_off": f"The team's own {_LUCK_FUMBLES}. A running count, not per game: the whole season, or the weeks up to through_week in the weekly table.",
     "fumbles_forced_def": (
-        f"The opponents' {_LUCK_FUMBLES}. Counts every opponent fumble, forced or not. A season total, not per game."
+        f"The opponents' {_LUCK_FUMBLES}. Counts every opponent fumble, forced or not. A running count, not per game: the whole season, or the weeks up to through_week in the weekly table."
     ),
     "opp_fg_att_def": (
-        "Opponents' field-goal attempts against the team, less attempts a penalty nullified. A season total, not per game."
+        "Opponents' field-goal attempts against the team, less attempts a penalty nullified. A running count, not per game: the whole season, or the weeks up to through_week in the weekly table."
     ),
     "luck_fumble_rec_pct_off": (
         "Share (0 to 1) of the team's own fumbles it kept: 1 minus fumbles lost / fumbles_off. Null with no "
