@@ -612,10 +612,19 @@ def _scores_from_scoring_plays(
         valid_board = gain is not None
         previous = (sp.get("homeScore"), sp.get("awayScore"))
         events.append((k, side, points, gain))
-    use_board = valid_board and previous == finals
+    return _score_timeline(ids, events, finals, use_board=valid_board and previous == finals)
+
+
+def _score_timeline(
+    ids: list, events: list[tuple[int, int, int, int | None]], finals: tuple, *, use_board: bool
+) -> tuple[list[int], list[int]] | None:
+    """Apply one scoring source to every event and verify both final totals."""
     gains = [[0, 0] for _ in ids]
     for k, side, points, gain in events:
-        gains[k][side] += gain if use_board else points
+        if use_board:
+            assert gain is not None  # Every transition was validated by _summary_gain.
+            points = gain
+        gains[k][side] += points
     home, away, h, a = [], [], 0, 0
     for gh, ga in gains:
         h, a = h + gh, a + ga
@@ -3860,6 +3869,15 @@ def _restore_late_quarter_rows(df: pl.DataFrame) -> pl.DataFrame:
     return df[order]
 
 
+def _order_game_plays(plays: pl.DataFrame) -> pl.DataFrame:
+    """Repair the feed before assigning a stable number to each surviving play."""
+    # An untyped marker can anchor a play in the wrong place (401752914's extra point).
+    untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
+    ordered = _sort_plays_ot_aware(plays.filter(~untyped_admin))
+    unique = _drop_refiled_plays(_drop_espn_play_copies(ordered))
+    return _number_unique_plays(_restore_failed_shootout_attempts(unique))
+
+
 def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Chronological play sort with an overtime correction.
 
@@ -5179,14 +5197,7 @@ class CFBPlayProcess(object):
             pbp_txt["plays"] = pbp_txt["plays"].with_columns(_missing)
         contextual = _add_game_context(pbp_txt["plays"], self.gameId, pbp_txt["header"], init, _odds_columns(init))
         pbp_txt["plays"] = _add_game_clock(contextual)
-        # an untyped row that is not a play goes before the order is set: kept, it anchored the
-        # reordering (401752914's "(Sean O'Haire Kick)" sits inside its touchdown's drive)
-        untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
-        pbp_txt["plays"] = _drop_espn_play_copies(_sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin)))
-        pbp_txt["plays"] = _drop_refiled_plays(pbp_txt["plays"])
-        pbp_txt["plays"] = _restore_failed_shootout_attempts(pbp_txt["plays"])
-
-        pbp_txt["plays"] = _number_unique_plays(pbp_txt["plays"])
+        pbp_txt["plays"] = _order_game_plays(pbp_txt["plays"])
         home_match = _timeout_team_match_len(
             [init["homeTeamAbbrev"], init["homeTeamName"], init["homeTeamMascot"], init["homeTeamNameAlt"]]
         )

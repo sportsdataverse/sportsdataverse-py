@@ -201,9 +201,9 @@ def test_degenerate_end_on_a_kick_is_left_alone():
 
 
 #: play id -> (game id, capture, end.yardsToEndzone, EPA) on origin/devel-cfb dd424de3e2 (base) and on this branch
-#: (EPA re-pinned on the 2026-12-01 EP retrain)
+#: EPA follows the 2026-12-01 EP retrain and the verified 7-0 score on 401760417125.
 FOURTH_DOWN_SHORT = {
-    401760417125: (401760417, "ex34/401760417_trimmed.json.gz", 66, -0.9391037225723267),  # "Br. Barnes run for 0 yds"
+    401760417125: (401760417, "ex34/401760417_trimmed.json.gz", 66, -1.1704044342041016),  # "Br. Barnes run for 0 yds"
     401760407697: (401760407, "ex34/401760407_trimmed.json.gz", 73, 0.30066877603530884),  # "L. Avant run for 0 yds"
 }
 
@@ -221,8 +221,8 @@ def test_fourth_down_short_degenerate_end_is_left_alone(play_id):
     Each row is a ghost record on 4th & 1 ("run for 0 yds", degenerate end) sharing its sequenceNumber with the
     same team's real 4th & 1 snap (a rush; a punt) that follows. ``downs_turnover`` reads it from its start and
     statYardage (a turnover on downs) and flips the end margin; with EX-3.4-c's end (that same-team snap) the row
-    was scored from two sides (401760417125: EPA +0.82, 401760407697: +1.30). The rows keep base's values (end
-    down 0, downs_turnover, EPA): a byte-stability pin, NOT an oracle. Making downs_turnover False whenever the
+    was scored from two sides (401760417125: EPA +0.82, 401760407697: +1.30). The rows retain end down 0 and
+    downs_turnover. EPA is pinned at the repaired score. Making downs_turnover False whenever the
     same team snaps next was measured and rejected: it moved 287 rows over the sweep, 164 of them stating
     "turnover on downs" in their own text (2001-2005 feeds file the next row under the same team). The skip also
     covers a 4th-and-short row whose flag converts (penalty_1st_conv True): it keeps base's end, which is safe.
@@ -230,4 +230,8 @@ def test_fourth_down_short_degenerate_end_is_left_alone(play_id):
     game_id, name, ytez, epa = FOURTH_DOWN_SHORT[play_id]
     row = _frame(game_id, name).filter(pl.col("id") == play_id).row(0, named=True)
     assert (row["end.down"], row["end.yardsToEndzone"], row["downs_turnover"]) == (0, ytez, True), row["end.down"]
+    if play_id == 401760417125:
+        # The drive reports 7 to -1. The opening touchdown and kick put Fresno State up 7-0.
+        opening = _summary(name)["scoringPlays"][0]
+        assert (row["homeScore"], row["awayScore"]) == (opening["homeScore"], opening["awayScore"]) == (7, 0)
     assert abs(row["EPA"] - epa) <= 1e-5, row["EPA"]
