@@ -16,6 +16,7 @@ from polars.testing import assert_frame_equal
 
 import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _drop_espn_play_copies, _drop_feed_snapshot_copies
+from sportsdataverse.cfb.cfb_wp_overtime import _params, tie_value
 from sportsdataverse.errors import AssetFetchError, DefaultOddsWarning, PlayOrderWarning
 
 # the default-odds captures processed here warn incidentally; test_default_odds_warn asserts it;
@@ -1411,7 +1412,23 @@ def test_an_overtime_shootout_attempt_is_not_handed_a_touchdowns_board() -> None
     assert first["period"] == 7 and first["pos_score_diff_start"] == 0
     assert first["end.pos_score_diff"] == 2  # good
     prev = plays.filter(pl.col("game_play_number") < first["game_play_number"]).row(-1, named=True)
-    assert abs(first["wp_before"] - prev["wp_after"]) > 0.05  # its own state, not the field goal's end
+    assert (prev["period"], prev["type.text"], prev["end.homeScore"], prev["end.awayScore"]) == (
+        6,
+        "Field Goal Good",
+        20,
+        20,
+    )
+    assert (prev["start.pos_team.id"], first["start.pos_team.id"], first["start.pos_team_spread"]) == (333, 333, 21)
+    # The tying kick hands off to Alabama's shootout state. Compute it independently:
+    # if Auburn matches Alabama's result the game stays tied, otherwise the make wins.
+    p = _params()["p_2pt"]
+    for suffix, tie in (("", tie_value([21.0])[0]), ("_naive", 0.5)):
+        made = (1 - p) + p * tie
+        missed = (1 - p) * tie
+        before = p * made + (1 - p) * missed
+        assert first["wp_before" + suffix] == pytest.approx(before)
+        assert first["wp_after" + suffix] == pytest.approx(made)
+        assert prev["wp_after" + suffix] == pytest.approx(before)
     assert 0.4 < first["wp_before"] < 0.75  # a coin flip; Alabama was favored by 21
     assert 0.15 < first["wpa"] < 0.4
     assert first["wp_after"] < 0.95  # Auburn still has its attempt
