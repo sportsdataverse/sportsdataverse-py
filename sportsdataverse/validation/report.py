@@ -279,6 +279,8 @@ SOURCE_COLUMNS: dict[str, dict[str, pl.Expr]] = {
         # ``poss.end_team_flips_without_change`` is not applicable below.
         "start.pos_team.id": pl.col("pos_team"),
         "end.pos_team.id": pl.col("pos_team"),
+        # WPA uses the same team labels as pos_team to determine the home perspective.
+        "homeTeamId": pl.col("home"),
         # cfbfastR's scores are the offense/defense pair AFTER the play; the
         # rules read home/away before and after. ``pos_team`` resolves to
         # ``home`` or ``away`` on 7,501/7,501 rows of the 40-game ay2025 probe.
@@ -328,7 +330,9 @@ NOT_APPLICABLE: dict[str, dict[str, str]] = {
         "timeouts.timeout_row_charged_both": "stats.ncaa.org carries no timeouts-remaining counters",
         "timeouts.charged_on_non_timeout_row": "stats.ncaa.org carries no timeouts-remaining counters",
         # --- EP / WP: ``add_ep_wp`` scores the frame (ep_before / ep_after / EPA / wp_*). The
-        # range, touchdown-end and home-WP continuity rules evaluate on it; these do not -------
+        # range, touchdown-end, WP continuity, coverage and accounting rules evaluate on it.
+        "ep.mirrored_next_snap": "the mapper has a starting yard line but no independent end yard line "
+        "to compare with the next snap",
         "ep.epa_identity": "add_ep_wp sets EPA = ep_after - ep_before on every row (0 on a dead ball, "
         "which carries its state), so the identity holds by construction; the rule also reads ESPN's "
         "penalty_in_text / end_of_half overlays, which this frame does not carry",
@@ -339,9 +343,11 @@ NOT_APPLICABLE: dict[str, dict[str, str]] = {
         "wp.home_wp_after_complemented": "cfbfastR carries one possession per row (start and end team "
         "are the same column), so the rule's possession-change scope is always empty",
         "wp.final_home_wp_matches_result": "needs the ESPN summary header's final score, which this path never has",
+        "wp.terminal_row": "the mapper has no ESPN summary header to verify the result on the last play",
         "wp.wpa_sums_to_result": "needs the ESPN summary header's final score, which this path never has",
         "epa.team_sum_matches_box": "no box score to sum the team EPA against on this path",
         # --- needs the ESPN summary / box, which this path never has --------
+        "score.event_board": "the mapper has no ESPN scoringPlays events keyed by ESPN play ID",
         "score.final_matches_header": "no ESPN summary header; the NCAA producer checks the final "
         "against the official linescore in its own qa_pbp_vs_linescore artefact",
         "plays.unexplained_drop": "no ESPN summary to diff the processed rows against",
