@@ -20,6 +20,8 @@ ODDS = {
     401856748: {"gameSpread": 13.5, "homeFavorite": True, "overUnder": 47.5, "gameSpreadAvailable": True},
     401856704: {"gameSpread": 5.5, "homeFavorite": False, "overUnder": 54.5, "gameSpreadAvailable": True},
     401856698: {"gameSpread": 10.0, "homeFavorite": True, "overUnder": 54.5, "gameSpreadAvailable": True},
+    401860889: {"gameSpread": 3.0, "homeFavorite": True, "overUnder": 62.5, "gameSpreadAvailable": True},
+    401860893: {"gameSpread": 2.5, "homeFavorite": True, "overUnder": 50.5, "gameSpreadAvailable": True},
 }
 
 
@@ -61,3 +63,13 @@ def test_first_down_after_flagged_sack_or_missed_kick(game, play, spot):
     assert row["end.down"] == snap["start.down"] == 1
     assert row["end.yardsToEndzone"] == snap["start.yardsToEndzone"] == spot
     assert row["end.distance"] == snap["start.distance"] == 10
+
+
+@pytest.mark.parametrize(("game", "play", "spot"), [(401860889, 401860889464, 47), (401860893, 401860893657, 13)])
+def test_enforcement_replays_first_down_behind_the_sticks(game, play, spot):
+    df = _process(game)
+    row = df.filter(df["id"] == play).row(0, named=True)
+    assert row["end.down"] == 1
+    assert row["end.distance"] == 13
+    assert row["end.yardsToEndzone"] == spot
+    assert spot - 13 == row["start.yardsToEndzone"] - row["start.distance"]

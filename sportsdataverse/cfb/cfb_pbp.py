@@ -4090,6 +4090,15 @@ def _restore_confirmed_first_downs(df: pl.DataFrame) -> pl.DataFrame:
     yard = c("end.yardLine")
     team = c("end.pos_team.id")
     oriented = pl.when(team == c("homeTeamId")).then(100 - yard).when(team == c("awayTeamId")).then(yard)
+    # Enforcement can replay first down beyond ten yards. Confirm the
+    # original line to gain as well as the new spot (401860893657).
+    replayed = (
+        (c("start.down") == 1)
+        & c("text").str.contains(r"(?i)\bpenalty\b")
+        & (nxt("start.distance") > 10)
+        & (nxt("start.distance") <= oriented)
+        & (c("start.yardsToEndzone") - c("start.distance") == oriented - nxt("start.distance"))
+    )
     mirror = (
         ~c("scoringPlay")
         & (c("period.number") <= 4)
@@ -4099,7 +4108,7 @@ def _restore_confirmed_first_downs(df: pl.DataFrame) -> pl.DataFrame:
         & ~nxt("type.text").str.contains(_ADMIN_ROW_RE)
         & (team == nxt("start.pos_team.id"))
         & (nxt("start.down") == 1)
-        & nxt("start.distance").is_between(1, 10)
+        & (nxt("start.distance").is_between(1, 10) | replayed)
         & yard.is_between(1, 99)
         & (yard == nxt("start.yardLine"))
         & (oriented == nxt("start.yardsToEndzone"))
