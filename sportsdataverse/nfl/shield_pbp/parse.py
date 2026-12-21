@@ -20,6 +20,7 @@ import polars as pl
 from sportsdataverse.nfl.model_vars import (
     NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON,
     NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON,
+    NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON,
 )
 from sportsdataverse.nfl.shield_pbp.game_id import _RELOCATED, _nflverse_abbr, _team_abbr, nflverse_game_id
 
@@ -225,7 +226,7 @@ def _play_type(
     if shield_play_type == "UNSPECIFIED":
         # The empty-stat fallback changes at 2001 in nflverse. Most of these are
         # standalone declined penalties. GAME and period markers have other feed types.
-        if not row and (season is None or season < 2001):
+        if not row and (season is None or season < NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON):
             return None
         return next((label for col, label in _UNSPECIFIED_PLAY_TYPES if row.get(col) == 1), "no_play")
     return next((label for col, label in _STAT_PLAY_TYPES if row.get(col) == 1), None)
