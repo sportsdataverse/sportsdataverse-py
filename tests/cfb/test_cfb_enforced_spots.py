@@ -1,0 +1,50 @@
+"""Real ESPN summaries from sportsdataverse/cfbfastR-cfb-raw@6a95852148, cfb/json/raw.
+
+Captures retain boxscore, drives, gameInfo, header, pickcenter and scoringPlays.
+Pregame odds are pinned to the archived game inputs.
+"""
+
+import gzip
+import json
+from pathlib import Path
+
+import pytest
+
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+FIX = Path(__file__).parent / "fixtures" / "enforced_spots"
+ODDS = {
+    401871045: {"gameSpread": 11.5, "homeFavorite": True, "overUnder": 56.5, "gameSpreadAvailable": True},
+    401860906: {"gameSpread": 14.5, "homeFavorite": True, "overUnder": 58.5, "gameSpreadAvailable": True},
+    401856694: {"gameSpread": 16.5, "homeFavorite": True, "overUnder": 48.5, "gameSpreadAvailable": True},
+    401856748: {"gameSpread": 13.5, "homeFavorite": True, "overUnder": 47.5, "gameSpreadAvailable": True},
+}
+
+
+def _process(game):
+    with gzip.open(FIX / f"{game}.json.gz", "rt", encoding="utf8") as f:
+        summary = json.load(f)
+    proc = CFBPlayProcess(gameId=game, odds_override=ODDS[game])
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    return proc.plays_frame.sort("game_play_number")
+
+
+@pytest.mark.parametrize(("play", "spot"), [(401871045721, 2), (401860906459, 3), (401856694697, 5)])
+def test_enforced_first_and_goal(play, spot):
+    df = _process(play // 1000)
+    row = df.filter(df["id"] == play).row(0, named=True)
+    assert row["end.down"] == 1
+    assert row["down_1_end"]
+    assert row["end.distance"] == row["end.yardsToEndzone"] == spot
+    if play == 401871045721:
+        next_snap = df.filter(df["id"] == 401871045732).row(0, named=True)
+        assert row["EP_end"] == pytest.approx(-next_snap["EP_start"])
+        assert row["EPA"] == pytest.approx(-6.63823, abs=1e-4)
+
+
+def test_overturned_goal_line_placeholder_is_not_a_spot():
+    df = _process(401856748)
+    row = df.filter(df["id"] == 401856748247).row(0, named=True)
+    assert row["end.yardLine"] == 100
+    assert row["end.down"] == 2
