@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from tools.codegen import capture_fixtures as cf
+from tools.codegen import espn_captures
 
 
 def test_missing_schema_endpoints_lists_endpoint_shorts():
@@ -22,6 +23,16 @@ def test_representative_league_prefers_the_big_leagues_and_can_reach_the_endpoin
 def test_fixture_path_for_an_espn_api_is_short_league_json():
     p = cf.fixture_path("espn_core_v2", "venues", "nba")
     assert (p.parent.name, p.name) == ("espn", "venues_nba.json")
+    assert p == espn_captures.capture_path("venues", "nba")
+
+
+def test_schema_capture_order_and_nested_paths():
+    leagues = espn_captures.league_order()
+    assert leagues[:8] == ["nba", "wnba", "mbb", "wbb", "cfb", "nfl", "mlb", "nhl"]
+    assert len(leagues) == len(set(leagues))
+    for group in espn_captures.SPORT_SCHEMAS:
+        for key in group.endpoints:
+            assert any(espn_captures.sport_path(group.sport, league, key).is_file() for league in group.leagues)
 
 
 def test_fixture_path_for_a_flat_api_is_under_its_own_dir():

@@ -11,6 +11,7 @@ from __future__ import annotations
 import gzip
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 import polars as pl
 import pytest
@@ -113,6 +114,10 @@ def cle_jax_shield() -> dict:
 @pytest.fixture(scope="module")
 def cle_jax_summary(cle_jax_shield) -> tuple[dict, list[str]]:
     return shield_to_espn_summary(cle_jax_shield, CLE_JAX_ROW)
+
+
+def test_read_only_game_detail_matches_dict(cle_jax_shield, cle_jax_summary):
+    assert shield_to_espn_summary(MappingProxyType(cle_jax_shield), CLE_JAX_ROW) == cle_jax_summary
 
 
 @pytest.fixture(scope="module")

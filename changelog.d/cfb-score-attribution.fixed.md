@@ -1,0 +1,1 @@
+- **CFB:** Reconcile delayed score credits and recover crossed regulation scoring drives. (#1738)

@@ -188,7 +188,13 @@ def test_a_second_overtime_filed_as_the_first_is_valued_as_the_second():
     """Kennesaw State's second-overtime possession, 8 down after UTEP's touchdown and try. Read as the
     first overtime, it was the second team level with the first team's score on the board, a state
     the rules can't produce: flat at the tie value (0.5) and the whole swing, -0.5, on the last snap."""
+    ot = _plays(401641021).filter(pl.col("period.number") >= 5)
+    for suffix in ("", "_naive"):
+        assert ot["home_wp_after" + suffix][:-1].to_list() == pytest.approx(ot["home_wp_before" + suffix][1:].to_list())
+        assert ot["home_wp_after" + suffix][-1] == 1
     ksu = _rows(401641021, _KSU_OT2).filter(pl.col("type.text") != "Timeout")
+    assert ksu["period.number"].to_list() == [5] * 9
+    assert ksu["period"].to_list() == [6] * 9
     assert (ksu["start.pos_team.id"] == 338).all() and (ksu["pos_score_diff_start"] == -8).all()
     assert (ksu["wp_before"] < 0.2).all()
     last = ksu.row(-1, named=True)

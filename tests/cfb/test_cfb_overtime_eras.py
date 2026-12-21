@@ -41,13 +41,16 @@ _TWO_POINT = ["Two Point Pass", "Two Point Rush"]
 
 
 @functools.lru_cache(maxsize=None)
-def _plays(game_id: int) -> pl.DataFrame:
+def _plays(game_id: int, *, with_summary_scores: bool = True) -> pl.DataFrame:
     trimmed = FIX / f"summary_{game_id}_trimmed.json.gz"
     if trimmed.exists():
         with gzip.open(trimmed, "rt", encoding="utf-8") as fh:
             summary = json.load(fh)
     else:
         summary = json.loads((FIX / f"summary_{game_id}.json").read_text(encoding="utf-8"))
+    if not with_summary_scores:
+        # Replay the original impossible board without the independent repair input.
+        summary.pop("scoringPlays")
     proc = CFBPlayProcess(gameId=game_id, join_participants=False)
     proc.espn_cfb_pbp(summary=summary)
     proc.run_processing_pipeline()
@@ -202,6 +205,35 @@ def test_a_shootout_attempt_on_impossible_espn_scores_has_no_win_probability() -
         assert attempts[col][-1] == 1.0  # Georgia's winning attempt ends the game
 
 
+def test_standalone_overtime_try_is_not_part_of_the_previous_field_goal():
+    plays = _plays(401866418)
+    assert plays.filter(pl.col("id") == 401866418846).select("homeScore", "awayScore").row(0) == (27, 27)
+    assert plays.filter(pl.col("id") == 401866418877)["pos_score_diff_start"].item() == 0
+    assert plays["homeScore"][-1] == 29
+    made = plays.filter(pl.col("id") == 401866418877).row(0, named=True)
+    penalty = plays.filter(pl.col("id") == 401866418884).row(0, named=True)
+    attempt = plays.filter(pl.col("id") == 401866418888).row(0, named=True)
+    for suffix in ("", "_naive"):
+        assert made[f"wpa{suffix}"] > 0
+        assert made[f"wp_after{suffix}"] == pytest.approx(1 - attempt[f"wp_before{suffix}"])
+        assert penalty[f"wpa{suffix}"] == 0
+
+
+@pytest.mark.parametrize("game_id", [401866418, 401677180])
+def test_rebuilt_shootout_matches_the_independent_linescore(game_id: int) -> None:
+    """Both teams must enter every shootout tied and finish each period on the official totals."""
+    plays = _plays(game_id)
+    lines = _linescores(game_id)
+    for period in range(7, len(lines["home"]) + 1):
+        attempts = plays.filter((pl.col("period") == period) & pl.col("type.text").is_in(_TWO_POINT))
+        assert attempts.height > 0
+        assert attempts["pos_score_diff_start"][0] == 0
+        for side in ("home", "away"):
+            assert attempts[f"end.{side}Score"][-1] == sum(lines[side][:period])
+        for col in ("wp_before", "wp_before_naive", "wp_after", "wp_after_naive"):
+            assert attempts[col].null_count() == 0
+
+
 def test_a_shootout_attempt_left_unknown_does_not_borrow_a_later_board() -> None:
     """401866418, Jacksonville State @ Ohio 2026, four overtimes: tied 27-27 entering the third, the
     shootout (linescore), four attempts. ESPN's period-6 "End of OT." marker carries 17-34, and the
@@ -211,7 +243,7 @@ def test_a_shootout_attempt_left_unknown_does_not_borrow_a_later_board() -> None
     wp_before either; its miss ends the game, so its wp_after is the result (0.0)."""
     ls = _linescores(401866418)
     assert sum(ls["home"][:6]) == sum(ls["away"][:6]) == 27
-    plays = _plays(401866418)
+    plays = _plays(401866418, with_summary_scores=False)
     attempts = plays.filter((pl.col("period") >= 5) & pl.col("type.text").is_in(_TWO_POINT))
     assert attempts.height == _shootout_attempts_expected(401866418, from_overtime=3) == 4
     for col in ("wp_before", "wp_before_naive"):
@@ -231,7 +263,7 @@ def test_a_shootout_period_that_does_not_open_tied_has_no_win_probability() -> N
     ls = _linescores(401677180)
     assert sum(ls["home"][:7]) == sum(ls["away"][:7]) == 42
     assert sum(ls["home"][:9]) == sum(ls["away"][:9]) == 46
-    plays = _plays(401677180)
+    plays = _plays(401677180, with_summary_scores=False)
     attempts = plays.filter((pl.col("period") >= 5) & pl.col("type.text").is_in(_TWO_POINT))
     assert attempts.height == 7  # of 8 by the linescore: Pittsburgh's sixth-overtime miss is not in the feed
     ot3_second = attempts.filter(pl.col("text").str.starts_with("Tucker Gleason Pass to Terrell")).row(0, named=True)

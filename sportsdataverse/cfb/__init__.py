@@ -6,6 +6,7 @@ from sportsdataverse.cfb.cfb_game_rosters import *
 from sportsdataverse.cfb.cfb_loaders import *
 from sportsdataverse.cfb.cfb_loaders import load_cfb_game_rosters as load_cfb_game_rosters
 from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule as load_cfb_schedule
+from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule_crosswalk as load_cfb_schedule_crosswalk
 from sportsdataverse.cfb.cfb_loaders_extra import *
 from sportsdataverse.cfb.cfb_pbp import *
 from sportsdataverse.cfb.cfb_ncaa_pbp import *

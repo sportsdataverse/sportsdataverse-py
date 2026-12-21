@@ -12,6 +12,9 @@ from pathlib import Path
 
 import pytest
 
+# Keep counts and public API claims in the same pre-push and PR checks as the other docs guards.
+pytestmark = pytest.mark.guard
+
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "claude": ROOT / "CLAUDE.md",

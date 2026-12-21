@@ -17,6 +17,31 @@ from sportsdataverse.football import espn_text
 from sportsdataverse.football.espn_text import ABBREVIATED_NAME
 
 
+def test_pass_names_at_the_boundary_between_league_specific_steps():
+    """Stage inputs and outputs from CFB 242972641, NFL 221013007 and CFB 401866418, in order."""
+    plays = pl.DataFrame(
+        {
+            "text": [
+                "Vince Young (TEX) pass right side complete to David Thomas (TEX) for a 9 yard touchdown.",
+                "Brian Griese (DEN) pass left side complete to Mike Anderson (DEN) for a 1 yard touchdown.",
+                "Brian Griese (DEN) sacked for a loss of 17 yards.",
+                "Luke Gilbert 82 Yd pass from Caden Creel (Garrison Rippa Kick)",
+            ],
+            "type.text": ["Passing Touchdown", "Passing Touchdown", "Sack", "Passing Touchdown"],
+            "pass": [True, True, True, True],
+            "pass_player": [None, None, None, " Caden Creel"],
+        }
+    )
+    # Whitespace and missing names here matter to the league-specific cleanup that follows.
+    result = espn_text.add_pass_names(plays)
+    assert result.select("pass_player", "receiver_player").rows() == [
+        ("Vince Young (TEX) ", "David Thomas (TEX) "),
+        ("Brian Griese (DEN) ", "Mike Anderson (DEN) "),
+        ("TEAM", None),
+        (" Caden Creel", None),
+    ]
+
+
 def _read(template: str, text: str) -> str | None:
     pattern = template.replace("NAME", "(" + ABBREVIATED_NAME + ")")
     return pl.DataFrame({"text": [text]}).select(pl.col("text").str.extract(pattern, 1)).item()
