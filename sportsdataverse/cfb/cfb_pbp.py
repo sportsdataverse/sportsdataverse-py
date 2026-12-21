@@ -3909,21 +3909,36 @@ def _restore_detached_ot_scores(df: pl.DataFrame, summary: list | None) -> pl.Da
     rounds = [[i for i in snaps if team[i] == side] for side in offenses]
     if rounds[0] + rounds[1] != snaps:
         return df
-    for group in rounds:
-        if not group or len({drive[i] for i in group}) != 1:
-            return df
-        first = group[0]
-        if df["start.down"][first] != 1 or df["start.yardsToEndzone"][first] != 25:
-            return df
+    if not all(_full_ot_possession(df, drive, group) for group in rounds):
+        return df
 
+    regulation = _anchor_regulation_kicks(df, ot[0], period, drive, team, scoring)
+    if regulation is None:
+        return df
+    order = [*regulation, *rounds[0], scores[0], *rounds[1], scores[1]]
+    if [period[i] for i in order] != sorted(period):
+        return df
+    if not _verified_ot_ledger(df, summary, order, scoring, offenses):
+        return df
+    return df[order]
+
+
+def _full_ot_possession(df, drive, group) -> bool:
+    if not group or len({drive[i] for i in group}) != 1:
+        return False
+    first = group[0]
+    return df["start.down"][first] == 1 and df["start.yardsToEndzone"][first] == 25
+
+
+def _anchor_regulation_kicks(df, stop, period, drive, team, scoring) -> list[int] | None:
     # Keep within-drive order. In this clock-encoded feed a kickoff
     # follows a unique score within ten seconds or opens a half.
     clock = df["start.adj_TimeSecsRem"].to_list()
-    kicks = [i for i in range(ot[0]) if df["type.text"][i] in kickoff_vec]
-    regulation = sorted((i for i in range(ot[0]) if i not in kicks), key=lambda i: (period[i], drive[i], df["id"][i]))
+    kicks = [i for i in range(stop) if df["type.text"][i] in kickoff_vec]
+    regulation = sorted((i for i in range(stop) if i not in kicks), key=lambda i: (period[i], drive[i], df["id"][i]))
     for i in kicks:
         if clock[i] is None or scoring[i]:
-            return df
+            return None
         if period[i] in (1, 3) and clock[i] == (5 - period[i]) * 900:
             slot = next((k for k, j in enumerate(regulation) if period[j] == period[i]), None)
         else:
@@ -3938,32 +3953,31 @@ def _restore_detached_ot_scores(df: pl.DataFrame, summary: list | None) -> pl.Da
             ]
             slot = anchors[0] if len(anchors) == 1 else None
         if slot is None:
-            return df
+            return None
         regulation.insert(slot, i)
-    order = [*regulation, *rounds[0], scores[0], *rounds[1], scores[1]]
-    if [period[i] for i in order] != sorted(period):
-        return df
+    return regulation
+
+
+def _verified_ot_ledger(df, summary, order, scoring, offenses) -> bool:
     ids = df["id"].to_list()
     events = [i for i in order if scoring[i]]
     if len(set(ids)) != len(ids) or [str(ids[i]) for i in events] != [str(s.get("id")) for s in summary]:
-        return df
+        return False
     teams = [str(df[key][0]) for key in ("homeTeamId", "awayTeamId")]
     if set(map(str, offenses)) != set(teams):
-        return df
+        return False
     board = (0, 0)
     for index, event in enumerate(summary):
         if index == len(summary) - 2 and board[0] != board[1]:
-            return df
+            return False
         scorer = str((event.get("team") or {}).get("id"))
         kind = (event.get("scoringType") or {}).get("abbreviation")
         if scorer not in teams or kind not in ("TD", "FG"):
-            return df
+            return False
         if _summary_gain(event, board, teams.index(scorer), 3, kind == "TD") is None:
-            return df
+            return False
         board = (event["homeScore"], event["awayScore"])
-    if board != (df["homeFinalScore"][0], df["awayFinalScore"][0]):
-        return df
-    return df[order]
+    return board == (df["homeFinalScore"][0], df["awayFinalScore"][0])
 
 
 def _order_game_plays(plays: pl.DataFrame, summary: list | None = None) -> pl.DataFrame:
@@ -4619,7 +4633,7 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
     )
 
 
-def _overtime_period(columns: "list[str]") -> pl.Expr:
+def _overtime_period(columns: list[str]) -> pl.Expr:
     """The overtime period a play belongs to, for feeds that number every overtime 5 (401112081, 3OT; #505).
 
     Two possessions per period, each starting at the 25, so the overtime drives are paired; a split
@@ -4705,7 +4719,7 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     penalty_typed = (pl.col("type.text") == "Penalty") & (credited <= gain) & (credited >= -30)
     take = ((pl.col("rush") == True) & credited.is_not_null() & (agrees | penalty_typed)).fill_null(False)
     yds_rushed = pl.when(take).then(credited).otherwise(pl.col("yds_rushed"))
-    if _YARDLINE_SPOT_COLS <= set(play_df.columns):
+    if set(play_df.columns) >= _YARDLINE_SPOT_COLS:
         # Before the parenthetical the text names no spot, but ESPN's yard lines do: a foul enforced from the spot
         # ends the play `penalty` yards behind it, so the run reached (start - end) - penalty. "Trelon Smith run for
         # 16 yds ... Penalty, Offensive Holding ... to the Misso 21" (401282145, 16 to go -> 21): 5, ESPN's box.
@@ -5019,7 +5033,7 @@ def _scoring_team_frame(pat: pl.DataFrame, mask: pl.Expr) -> list[pl.Expr]:
     return out
 
 
-class CFBPlayProcess(object):
+class CFBPlayProcess:
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``playbyplay`` / ``summary`` endpoints (or a local JSON dump)
@@ -9553,7 +9567,7 @@ class CFBPlayProcess(object):
                 .otherwise(None),
             )
             .with_columns(
-                punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
+                punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
                 .then(
                     pl.col("text")
                     .str.extract(r"(?i)(.+) yd return of blocked")
@@ -11328,7 +11342,7 @@ class CFBPlayProcess(object):
                 EPA_pass=pl.when(pl.col("pass") == True).then(pl.col("EPA")).otherwise(None),
                 EPA_explosive=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4))
                 .then(True)
-                .when(((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)))
+                .when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8))
                 .then(True)
                 .otherwise(False),
             )
@@ -12447,7 +12461,7 @@ class CFBPlayProcess(object):
         )
 
         team_rush_base_box = (
-            play_df.filter((pl.col("scrimmage_play") == True))
+            play_df.filter(pl.col("scrimmage_play") == True)
             .pipe(_fill_missing)
             .group_by(["pos_team"])
             .agg(
