@@ -3869,16 +3869,143 @@ def _restore_late_quarter_rows(df: pl.DataFrame) -> pl.DataFrame:
     return df[order]
 
 
-def _order_game_plays(plays: pl.DataFrame) -> pl.DataFrame:
+def _restore_detached_ot_scores(df: pl.DataFrame, summary: list | None) -> pl.DataFrame:
+    """Rejoin detached overtime scores only with a complete, legal scoring ledger.
+
+    Kansas at West Virginia (401404065) has two singleton scoring drives, one
+    under drive zero, and all the kicks collected under the first drive. The
+    untimed regulation snaps sort before their opening kick. The OT scores
+    sort inside the first possession, ahead of both teams' remaining snaps.
+    """
+    required = {
+        "drive.id",
+        "scoringPlay",
+        "start.team.id",
+        "start.down",
+        "start.yardsToEndzone",
+        "homeTeamId",
+        "awayTeamId",
+        "homeFinalScore",
+        "awayFinalScore",
+    }
+    if not summary or not required <= set(df.columns):
+        return df
+    period = df["period.number"].to_list()
+    ot = [i for i, q in enumerate(period) if q is not None and q >= 5]
+    scoring = df["scoringPlay"].to_list()
+    scores = [i for i in ot if scoring[i]]
+    if len(scores) != 2 or scores[-1] == ot[-1] or any(q is None or q > 5 for q in period):
+        return df
+    drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    team = df["start.team.id"].to_list()
+    snaps = [i for i in ot if not scoring[i]]
+    if None in drive or len({drive[i] for i in snaps}) != 2 or any(drive.count(drive[i]) != 1 for i in scores):
+        return df
+    # Require two uninterrupted possessions from the 25, one for each
+    # offense, and exactly one detached score snapped by each offense.
+    offenses = [team[i] for i in scores]
+    if None in offenses or offenses[0] == offenses[1]:
+        return df
+    rounds = [[i for i in snaps if team[i] == side] for side in offenses]
+    if rounds[0] + rounds[1] != snaps:
+        return df
+    if not all(_full_ot_possession(df, drive, group) for group in rounds):
+        return df
+
+    regulation = _anchor_regulation_kicks(df, ot[0], period, drive, team, scoring)
+    if regulation is None:
+        return df
+    order = [*regulation, *rounds[0], scores[0], *rounds[1], scores[1]]
+    if [period[i] for i in order] != sorted(period):
+        return df
+    if not _verified_ot_ledger(df, summary, order, scoring, offenses):
+        return df
+    # Reordering alone leaves four six-point rises on ordinary plays in
+    # 401404065. The verified ledger matches every scoring ID in this order.
+    return _apply_ot_ledger(df[order], summary)
+
+
+def _apply_ot_ledger(ordered: pl.DataFrame, summary: list) -> pl.DataFrame:
+    """Carry each validated score from its event until the next one."""
+    events = iter(summary)
+    board = {"homeScore": 0, "awayScore": 0}
+    boards = []
+    for scored in ordered["scoringPlay"]:
+        if scored:
+            board = next(events)
+        boards.append(board)
+    return ordered.with_columns(
+        pl.Series(key, [row[key] for row in boards], dtype=ordered.schema[key]) for key in ("homeScore", "awayScore")
+    )
+
+
+def _full_ot_possession(df, drive, group) -> bool:
+    if not group or len({drive[i] for i in group}) != 1:
+        return False
+    first = group[0]
+    return df["start.down"][first] == 1 and df["start.yardsToEndzone"][first] == 25
+
+
+def _anchor_regulation_kicks(df, stop, period, drive, team, scoring) -> list[int] | None:
+    # Keep within-drive order. In this clock-encoded feed a kickoff
+    # follows a unique score within ten seconds or opens a half.
+    clock = df["start.adj_TimeSecsRem"].to_list()
+    kicks = [i for i in range(stop) if df["type.text"][i] in kickoff_vec]
+    regulation = sorted((i for i in range(stop) if i not in kicks), key=lambda i: (period[i], drive[i], df["id"][i]))
+    for i in kicks:
+        if clock[i] is None or scoring[i]:
+            return None
+        if period[i] in (1, 3) and clock[i] == (5 - period[i]) * 900:
+            slot = next((k for k, j in enumerate(regulation) if period[j] == period[i]), None)
+        else:
+            anchors = [
+                k + 1
+                for k, j in enumerate(regulation)
+                if scoring[j]
+                and period[j] == period[i]
+                and team[j] == team[i]
+                and clock[j] is not None
+                and 0 <= clock[j] - clock[i] <= 10
+            ]
+            slot = anchors[0] if len(anchors) == 1 else None
+        if slot is None:
+            return None
+        regulation.insert(slot, i)
+    return regulation
+
+
+def _verified_ot_ledger(df, summary, order, scoring, offenses) -> bool:
+    ids = df["id"].to_list()
+    events = [i for i in order if scoring[i]]
+    if len(set(ids)) != len(ids) or [str(ids[i]) for i in events] != [str(s.get("id")) for s in summary]:
+        return False
+    teams = [str(df[key][0]) for key in ("homeTeamId", "awayTeamId")]
+    if set(map(str, offenses)) != set(teams):
+        return False
+    board = (0, 0)
+    for index, event in enumerate(summary):
+        if index == len(summary) - 2 and board[0] != board[1]:
+            return False
+        scorer = str((event.get("team") or {}).get("id"))
+        kind = (event.get("scoringType") or {}).get("abbreviation")
+        if scorer not in teams or kind not in ("TD", "FG"):
+            return False
+        if _summary_gain(event, board, teams.index(scorer), 3, kind == "TD") is None:
+            return False
+        board = (event["homeScore"], event["awayScore"])
+    return board == (df["homeFinalScore"][0], df["awayFinalScore"][0])
+
+
+def _order_game_plays(plays: pl.DataFrame, summary: list | None = None) -> pl.DataFrame:
     """Repair the feed before assigning a stable number to each surviving play."""
     # An untyped marker can anchor a play in the wrong place (401752914's extra point).
     untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
-    ordered = _sort_plays_ot_aware(plays.filter(~untyped_admin))
+    ordered = _sort_plays_ot_aware(plays.filter(~untyped_admin), summary)
     unique = _drop_refiled_plays(_drop_espn_play_copies(ordered))
     return _number_unique_plays(_restore_failed_shootout_attempts(unique))
 
 
-def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
+def _sort_plays_ot_aware(plays_df: pl.DataFrame, summary: list | None = None) -> pl.DataFrame:
     """Chronological play sort with an overtime correction.
 
     Regulation plays sort by ``(id, start.adj_TimeSecsRem)``. ESPN slots overtime
@@ -3936,7 +4063,7 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
             ot = merged if backsteps(merged.filter(snaps)) <= backsteps(ot.filter(snaps)) else ot
     else:
         ot = by_seq
-    return pl.concat([non_ot, ot])
+    return _restore_detached_ot_scores(pl.concat([non_ot, ot]), summary)
 
 
 # The ESPN team-box helpers are shared with the NFL processor; the private
@@ -5197,7 +5324,7 @@ class CFBPlayProcess(object):
             pbp_txt["plays"] = pbp_txt["plays"].with_columns(_missing)
         contextual = _add_game_context(pbp_txt["plays"], self.gameId, pbp_txt["header"], init, _odds_columns(init))
         pbp_txt["plays"] = _add_game_clock(contextual)
-        pbp_txt["plays"] = _order_game_plays(pbp_txt["plays"])
+        pbp_txt["plays"] = _order_game_plays(pbp_txt["plays"], pbp_txt.get("scoringPlays"))
         home_match = _timeout_team_match_len(
             [init["homeTeamAbbrev"], init["homeTeamName"], init["homeTeamMascot"], init["homeTeamNameAlt"]]
         )
@@ -6623,7 +6750,7 @@ class CFBPlayProcess(object):
             * id, drive_id, game_id
             * down, ydstogo (distance), game_half, period
         """
-        play_df = _sort_plays_ot_aware(play_df)
+        play_df = _sort_plays_ot_aware(play_df, (self.json or {}).get("scoringPlays"))
 
         play_df = play_df.unique(
             subset=["text", "id", "type.text", "start.down", "sequenceNumber"],
