@@ -4537,7 +4537,7 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
     )
 
 
-def _overtime_period(columns: list[str]) -> pl.Expr:
+def _overtime_period(columns: "list[str]") -> pl.Expr:
     """The overtime period a play belongs to, for feeds that number every overtime 5 (401112081, 3OT; #505).
 
     Two possessions per period, each starting at the 25, so the overtime drives are paired; a split
@@ -4623,7 +4623,7 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     penalty_typed = (pl.col("type.text") == "Penalty") & (credited <= gain) & (credited >= -30)
     take = ((pl.col("rush") == True) & credited.is_not_null() & (agrees | penalty_typed)).fill_null(False)
     yds_rushed = pl.when(take).then(credited).otherwise(pl.col("yds_rushed"))
-    if set(play_df.columns) >= _YARDLINE_SPOT_COLS:
+    if _YARDLINE_SPOT_COLS <= set(play_df.columns):
         # Before the parenthetical the text names no spot, but ESPN's yard lines do: a foul enforced from the spot
         # ends the play `penalty` yards behind it, so the run reached (start - end) - penalty. "Trelon Smith run for
         # 16 yds ... Penalty, Offensive Holding ... to the Misso 21" (401282145, 16 to go -> 21): 5, ESPN's box.
@@ -4937,7 +4937,7 @@ def _scoring_team_frame(pat: pl.DataFrame, mask: pl.Expr) -> list[pl.Expr]:
     return out
 
 
-class CFBPlayProcess:
+class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``playbyplay`` / ``summary`` endpoints (or a local JSON dump)
@@ -9471,7 +9471,7 @@ class CFBPlayProcess:
                 .otherwise(None),
             )
             .with_columns(
-                punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
+                punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
                 .then(
                     pl.col("text")
                     .str.extract(r"(?i)(.+) yd return of blocked")
@@ -11246,7 +11246,7 @@ class CFBPlayProcess:
                 EPA_pass=pl.when(pl.col("pass") == True).then(pl.col("EPA")).otherwise(None),
                 EPA_explosive=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4))
                 .then(True)
-                .when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8))
+                .when(((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)))
                 .then(True)
                 .otherwise(False),
             )
@@ -12365,7 +12365,7 @@ class CFBPlayProcess:
         )
 
         team_rush_base_box = (
-            play_df.filter(pl.col("scrimmage_play") == True)
+            play_df.filter((pl.col("scrimmage_play") == True))
             .pipe(_fill_missing)
             .group_by(["pos_team"])
             .agg(
