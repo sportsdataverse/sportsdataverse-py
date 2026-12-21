@@ -400,6 +400,7 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 files = [
     "sportsdataverse/discover.py",
+    "sportsdataverse/cache.py",
     "tools/codegen/build_docs_index.py",
     "sportsdataverse/_espn_schedule.py",
     "sportsdataverse/_espn_game_rosters.py",
