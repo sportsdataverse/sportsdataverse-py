@@ -645,16 +645,18 @@ def _needs_score_attribution(df, home, away, scoring):
 
 
 def _verified_event_scores(df, summary, finals):
-    """Recompute a complete regulation ledger when off-event credits split or combine scores.
+    """Recompute a complete ledger when off-event credits split or combine scores.
 
     Require every scoring row exactly once in summary order. Use event
     values throughout, never a mixture of points and cumulative boards.
     """
-    if not summary or df["period.number"].max() > 4 or "pointAfterAttempt.value" not in df.columns:
+    if not summary or "pointAfterAttempt.value" not in df.columns:
         return None
     ids = df["id"].to_list()
     rows = [i for i, flag in enumerate(df["scoringPlay"]) if flag]
     if len(set(ids)) != len(ids) or [str(ids[i]) for i in rows] != [str(e.get("id")) for e in summary]:
+        return None
+    if df["period.number"].max() > 4 and not _single_ot_field_goal(df, rows, summary, finals):
         return None
     teams = [str(df[key][0]) for key in ("homeTeamId", "awayTeamId")]
     events = []
@@ -665,6 +667,23 @@ def _verified_event_scores(df, summary, finals):
             return None
         events.append((i, teams.index(team), points, None))
     return _score_timeline(ids, events, finals, use_board=False)
+
+
+def _single_ot_field_goal(df, rows, summary, finals):
+    """Allow regulation credit repairs if a lone OT field goal breaks a verified tie (401866454)."""
+    periods = df["period.number"]
+    if len(rows) < 2 or periods.max() != 5 or [i for i in rows if periods[i] == 5] != rows[-1:]:
+        return False
+    previous = summary[-2]
+    winner = "homeTeamId" if finals[0] > finals[1] else "awayTeamId"
+    return (
+        str((summary[-1].get("team") or {}).get("id")) == str(df[winner][0])
+        and (summary[-1].get("homeScore"), summary[-1].get("awayScore")) == finals
+        and (summary[-1].get("scoringType") or {}).get("abbreviation") == "FG"
+        and abs(finals[0] - finals[1]) == 3
+        and previous.get("homeScore") == previous.get("awayScore") == min(finals)
+        and df["type.text"][rows[-1]] == "Field Goal Good"
+    )
 
 
 def _confirmed_score_value(df, i, event):
@@ -678,6 +697,9 @@ def _confirmed_score_value(df, i, event):
     # appended to a made kick. Only count the kick when the play text
     # explicitly records it and the complete ledger balances.
     pat = df["pointAfterAttempt.value"][i]
+    # A failed conversion can carry the attempted value in the PAT field.
+    if pat == 2 and re.search(r"(?i)\bconversion failed\)", text):
+        return 6
     if pat == 2 and re.search(r"(?i)\bkick attempt good\b.*\bpass attempt successful\b", text):
         return 7
     if pat not in (0, 1, 2):
