@@ -377,21 +377,24 @@ NCAA_EP_WP_RULES = {
     "wp.wp_before_range",
     "wp.wp_after_range",
     "wp.home_wp_continuity",
+    "wp.play_coverage",
+    "wp.play_accounting",
 }
 
 
 def test_ncaa_ep_wp_rules_evaluate_on_the_scored_frame():
-    """add_ep_wp's columns are judged for source="ncaa": these six rules check rows and pass, the
-    other seven of the family stay not applicable, and an unscored frame leaves all six unevaluated."""
+    """Check each applicable rule on scored NCAA plays and require model inputs for evaluation."""
     from sportsdataverse.cfb import add_ep_wp
 
     family = {r for r in NOT_APPLICABLE["ncaa"] if r.split(".")[0] in ("ep", "wp", "epa")}
     assert family == {
         "ep.epa_identity",
+        "ep.mirrored_next_snap",
         "ep.offense_td_pat_in_text_unresolved",
         "ep.offense_td_failed_try_scored_as_made",
         "wp.home_wp_after_complemented",
         "wp.final_home_wp_matches_result",
+        "wp.terminal_row",
         "wp.wpa_sums_to_result",
         "epa.team_sum_matches_box",
     }
@@ -404,6 +407,7 @@ def test_ncaa_ep_wp_rules_evaluate_on_the_scored_frame():
     assert view["EP_start"].to_list() == scored["ep_before"].to_list()
     assert view["EP_end"].to_list() == scored["ep_after"].to_list()
     checked = {r.rule: r for r in inv.evaluate(view, league="cfb")}
+    assert checked["wp.play_coverage"].n_checked == checked["wp.play_accounting"].n_checked == scored.height
     for rule in NCAA_EP_WP_RULES:
         assert checked[rule].n_checked > 0 and checked[rule].n_violations == 0, (rule, checked[rule])
     unscored = {r.rule for r in inv.evaluate(_as_source(_ncaa_frame(), "ncaa"), league="cfb")}
