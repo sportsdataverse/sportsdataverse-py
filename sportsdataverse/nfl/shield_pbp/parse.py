@@ -199,7 +199,7 @@ def _play_type_nfl(shield_play_type: Optional[str], row: Dict[str, Any]) -> Opti
 
 
 def _play_type(
-    row: Dict[str, Any], shield_play_type: Optional[str], desc: Optional[str] = None, *, season: Optional[int] = None
+    row: Dict[str, Any], shield_play_type: Optional[str], desc: Optional[str] = None, *, season: int | None = None
 ) -> Optional[str]:
     """nflverse-style play_type from the summed stat outcomes + the feed's playType.
 
