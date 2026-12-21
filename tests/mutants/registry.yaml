@@ -17292,7 +17292,7 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "fifth_starts += int(rows.labels[i] == 5 and rows.may_open(i))"
+  snippet: "fifth_starts += int(rows.labels[i] == 5 and rows.fresh(i))"
   mutant: "fifth_starts += int(rows.labels[i] == 5)"
   test: tests/cfb/test_cfb_overtime_feed.py -k "no_evidence_of_a_misfiled"
   expected: kill
@@ -17395,7 +17395,7 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "    if attempts and first_team in other:"
+  snippet: "    if attempts and first_team in other and shootout_from is not None:"
   mutant: "    if False:"
   test: tests/cfb/test_cfb_overtime_feed.py -k "period_of_their_possession"
   expected: kill
@@ -17438,8 +17438,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: ".filter(pl.col(\"_ot_later\") > pl.col(\"_ot_period\"))"
-  mutant: ".filter(pl.lit(False))"
+  snippet: "if state[0] == filing[0] and label > filing[1]]"
+  mutant: "if state[0] == filing[0] and False]"
   test: tests/cfb/test_cfb_overtime_feed.py -k "stale_overtime_filing or twins_only"
   expected: kill
   note: >-
@@ -17448,8 +17448,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: ".filter(pl.col(\"_ot_twins\") >= pl.min_horizontal(pl.col(\"_ot_snaps\"), 2))"
-  mutant: ".filter(pl.col(\"_ot_twins\") >= 1)"
+  snippet: "(w := witnesses(f, by_words, min(len(own), 2)))"
+  mutant: "(w := witnesses(f, by_words, 1))"
   test: tests/cfb/test_cfb_overtime_feed.py -k "one_twin"
   expected: kill
   note: >-
@@ -17459,9 +17459,9 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "how=\"semi\").filter(~scoring)[\"_ot_pos\"]"
-  mutant: "how=\"semi\")[\"_ot_pos\"]"
-  test: tests/cfb/test_cfb_overtime_feed.py -k "one_twin"
+  snippet: "if (drive, label) == filing and not scoring], seen)"
+  mutant: "if (drive, label) == filing], seen)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "repeat_their"
   expected: kill
   note: >-
     A stale filing's scoring row is dropped too.
@@ -17558,3 +17558,97 @@
     The first row that opens a possession is the first possession even when the other team ran one before it:
     272860096's flag-opened and 252600228's misspotted first possessions are skipped, and every later overtime
     shifts by one possession.
+- id: cfb-ot-period-guard-null-spot-same-team
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "            return possession + 1, team, self.labels[i] == 5 and self.fresh(i)"
+  mutant: "            return possession + 1, team, self.labels[i] == 5 and self.may_open(i)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "null_spot"
+  expected: kill
+  note: >-
+    A same-team possession that opens with no spot counts toward the three openings at the 25, so a period 5 with
+    two of them is re-counted.
+- id: cfb-ot-period-guard-null-spot-first
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "fifth_starts += int(rows.labels[i] == 5 and rows.fresh(i))"
+  mutant: "fifth_starts += int(rows.labels[i] == 5 and rows.may_open(i))"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "null_spot"
+  expected: kill
+  note: >-
+    A first possession that opens with no spot counts toward the three openings at the 25 (possessions A, B, B).
+- id: cfb-ot-shootout-floor
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "    floor = max(min(derived[i] for i in attempts), first)"
+  mutant: "    floor = min(derived[i] for i in attempts)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "shootout_period"
+  expected: kill
+  note: >-
+    A made attempt labeled 5 in a feed that numbers its overtimes sets the floor, and a 2024 shootout's misses land
+    in period 5.
+- id: cfb-ot-stale-filing-state-alone
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "by_words = {pos: (*state, w) if w is not None else None"
+  mutant: "by_words = {pos: tuple(state) if w is not None else None"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "repeat_their"
+  expected: kill
+  note: >-
+    Matching states alone make a filing a copy: two real possessions in one ESPN drive that repeat the 2nd and 10
+    and 3rd and 10 incompletions at the 25 lose the first, its opening snap included.
+- id: cfb-ot-stale-filing-score-any-label
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "if f not in stale and f[1] in copied_labels and"
+  mutant: "if f not in stale and"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "copied_label"
+  expected: kill
+  note: >-
+    A snap that matches a later one on state and score alone is dropped in a game with no copy matched on words.
+- id: cfb-ot-stale-filing-invariant-nfl
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/validation/pbp_invariants.py
+  snippet: "if league == \"cfb\" and any(u[\"_ot\"] for u in unexplained)"
+  mutant: "if any(u[\"_ot\"] for u in unexplained)"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "only_for_cfb"
+  expected: kill
+  note: >-
+    The NFL gate excuses missing overtime plays by a CFB-only processor drop.
+- id: cfb-ot-stale-filing-invariant-witness
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/validation/pbp_invariants.py
+  snippet: "if all(ids[i].isdigit() and int(ids[i]) in processed for i in witnesses):"
+  mutant: "if True:"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "only_for_cfb"
+  expected: kill
+  note: >-
+    A stale filing is excused although the frame lost the later snaps it copies.
+- id: cfb-ot-stale-filing-invariant-null-team
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/validation/pbp_invariants.py
+  snippet: "\"start.team.id\": _id_or_none((start.get(\"team\") or {}).get(\"id\")),"
+  mutant: "\"start.team.id\": str((start.get(\"team\") or {}).get(\"id\")),"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "missing_team"
+  expected: kill
+  note: >-
+    A missing team id becomes "None" and pairs two snaps the processor never pairs.
+- id: cfb-ot-drive-summary-dropped-first-play
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_drive_summary.py
+  snippet: "    return next(surviving, label)"
+  mutant: "    return (ot_periods or {}).get(str(drive[\"plays\"][0].get(\"id\")), label)"
+  test: tests/cfb/test_cfb_drive_summary.py -k "surviving"
+  expected: kill
+  note: >-
+    An overtime drive whose first play processing dropped books to that play's ESPN label, not the overtime the
+    frame counts its plays in.

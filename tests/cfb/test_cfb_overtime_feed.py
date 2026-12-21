@@ -265,8 +265,8 @@ def test_an_overtime_snap_that_twins_only_a_possessions_opening_is_kept():
 
 def test_one_twin_among_an_overtimes_snaps_drops_nothing():
     """One ESPN drive holds a team's first- and second-overtime possessions (as 400869820's does), and each has
-    a 2nd and 10 incompletion at the 25. That one twin is no stale filing: the first possession and its touchdown
-    stay."""
+    a 2nd and 10 incompletion at the 25, here in the same words. That one twin is no stale filing: the first
+    possession and its touchdown stay."""
     rows = {
         "drive.id": ["d"] * 6,
         "start.team.id": [1] * 6,
@@ -277,16 +277,82 @@ def test_one_twin_among_an_overtimes_snaps_drops_nothing():
         "end.yardsToEndzone": [25, 25, 0, 25, 25, 25],
         "period.number": [5, 5, 5, 6, 6, 6],
         "type.text": ["Pass Incompletion", "Pass Incompletion", "Passing Touchdown"] + ["Pass Incompletion"] * 3,
-        "text": ["a pass incomplete", "b pass incomplete", "c pass for a touchdown", "d", "e", "f"],
+        "text": ["a pass incomplete", "b pass incomplete", "c pass for a touchdown", "d", "b pass incomplete", "f"],
         "scoringPlay": [False, False, True, False, False, False],
     }
     assert _drop_overtime_refilings(pl.DataFrame(rows)).height == 6
-    # two twins make the first-overtime rows a stale copy, all but the score
-    stale = dict(rows, **{"start.down": [1, 2, 3, 1, 2, 3], "end.down": [2, 3, 0, 2, 3, 0]})
-    stale["end.yardsToEndzone"] = [25, 25, 0, 25, 25, 0]
-    stale["type.text"] = ["Pass Incompletion", "Pass Incompletion", "Passing Touchdown"] * 2
-    kept = _drop_overtime_refilings(pl.DataFrame(stale))
-    assert kept["text"].to_list() == ["c pass for a touchdown", "d", "e", "f"]
+
+
+def _one_drive_two_overtimes(texts: list[str]) -> pl.DataFrame:
+    """Team 1's possessions of the first and second overtimes in one ESPN drive, each three incompletions from
+    the 25 and a missed field goal, at the same score."""
+    return pl.DataFrame(
+        {
+            "drive.id": ["d"] * 8,
+            "start.team.id": [1] * 8,
+            "start.down": [1, 2, 3, 4] * 2,
+            "start.distance": [10] * 8,
+            "start.yardsToEndzone": [25] * 8,
+            "end.down": [2, 3, 4, 1] * 2,
+            "end.yardsToEndzone": [25, 25, 25, 75] * 2,
+            "period.number": [5] * 4 + [6] * 4,
+            "type.text": ["Pass Incompletion"] * 3
+            + ["Field Goal Missed"]
+            + ["Pass Incompletion"] * 3
+            + ["Field Goal Missed"],
+            "text": texts,
+            "awayScore": [17] * 8,
+            "homeScore": [17] * 8,
+            "scoringPlay": [False] * 8,
+        }
+    )
+
+
+def test_two_possessions_in_one_drive_that_repeat_their_states_are_both_kept():
+    """Two real possessions can repeat every state, the 2nd and 10 and 3rd and 10 incompletions at the 25 included,
+    and the scoreboard with them; their words differ. Matched on state alone the first-overtime possession, its
+    opening snap included, was dropped as a stale copy."""
+    texts = ["A pass incomplete to B", "A pass incomplete to C", "A pass incomplete to D", "E 42 yd FG MISSED"]
+    texts += ["A pass incomplete to F", "A pass incomplete to B", "A pass incomplete", "E 42 yd FG BLOCKED"]
+    real = _one_drive_two_overtimes(texts)
+    assert _drop_overtime_refilings(real).equals(real)
+    # the same plays in the same words twice: the first-overtime rows are a copy of the second's
+    copy = _one_drive_two_overtimes(texts[4:] * 2)
+    assert _drop_overtime_refilings(copy)["period.number"].to_list() == [6] * 4
+    # a copy keeps its scoring row
+    scored = copy.with_columns(scoringPlay=pl.Series([False, False, True, False] * 2))
+    assert _drop_overtime_refilings(scored)["period.number"].to_list() == [5, 6, 6, 6, 6]
+
+
+def test_a_copied_label_takes_a_one_snap_filing_on_state_and_score():
+    """401282717's one-snap copy (an untyped row in another passer's words) goes because the same label holds a
+    copy matched on words; with no such copy in the game, a snap that matches on state and score alone stays."""
+    one = {
+        "drive.id": ["e", "e"],
+        "start.team.id": [2, 2],
+        "start.down": [3, 3],
+        "start.distance": [4, 4],
+        "start.yardsToEndzone": [4, 4],
+        "end.down": [4, 4],
+        "end.yardsToEndzone": [4, 4],
+        "period.number": [5, 6],
+        "type.text": [None, "Pass Incompletion"],
+        "text": ["G pass incomplete", "H pass incomplete"],
+        "awayScore": [17, 17],
+        "homeScore": [17, 17],
+        "scoringPlay": [False, False],
+    }
+    alone = pl.DataFrame(one)
+    assert _drop_overtime_refilings(alone).height == 2
+    copied = _one_drive_two_overtimes(
+        ["A pass incomplete to F", "A pass incomplete to B", "A pass incomplete", "x"] * 2
+    )
+    both = pl.concat([copied, alone], how="diagonal_relaxed")
+    assert _drop_overtime_refilings(both)["text"].to_list()[-1:] == ["H pass incomplete"]
+    assert _drop_overtime_refilings(both).height == 5
+    # a different score is no match
+    other = alone.with_columns(homeScore=pl.Series([17, 20]))
+    assert _drop_overtime_refilings(pl.concat([copied, other], how="diagonal_relaxed")).height == 6
 
 
 @pytest.mark.parametrize(
@@ -474,6 +540,55 @@ def test_a_stale_overtime_filing_is_a_documented_drop():
     assert unexplained(summary) <= unexplained(without)
 
 
+def _unexplained_drops(frame: pl.DataFrame, summary: dict, league: str) -> int:
+    from sportsdataverse.validation.pbp_invariants import evaluate
+
+    (rule,) = [r for r in evaluate(frame, summary=summary, league=league) if r.rule == "plays.unexplained_drop"]
+    return rule.n_violations
+
+
+def test_a_stale_overtime_filing_is_documented_only_for_cfb_and_while_its_witnesses_stay():
+    """NFLPlayProcess drops no stale overtime filing, so the NFL gate excuses none; and a CFB frame that lost the
+    later filing the copy matched is not excused either."""
+    frame, summary = _plays(401282717), _summary(401282717)
+    cfb = _unexplained_drops(frame, summary, "cfb")
+    assert _unexplained_drops(frame, summary, "nfl") == cfb + 5
+    # 401282717106000227 witnesses Penn State's copied drive: without it, it and the four copied snaps count
+    witness_gone = frame.filter(pl.col("id") != 401282717106000227)
+    assert _unexplained_drops(witness_gone, summary, "cfb") == cfb + 1 + 4
+
+
+def _raw_drive(team: str | None) -> dict:
+    """One drive, a snap filed under period 5 and again under 6 in the same words, ``team`` as start team."""
+
+    def play(pid: str, period: int, down: int) -> dict:
+        start = {"down": down, "distance": 10, "yardsToEndzone": 25}
+        if team is not None:
+            start["team"] = {"id": team}
+        return {
+            "id": pid,
+            "period": {"number": period},
+            "type": {"text": "Pass Incompletion"},
+            "text": f"A pass incomplete on {down}",
+            "start": start,
+            "end": {"down": down + 1, "yardsToEndzone": 25},
+            "awayScore": 7,
+            "homeScore": 7,
+            "scoringPlay": False,
+        }
+
+    plays = [play("15", 5, 2), play("16", 5, 3), play("25", 6, 2), play("26", 6, 3)]
+    return {"drives": {"previous": [{"id": "9", "plays": plays}]}}
+
+
+def test_a_missing_team_id_matches_no_snap_when_the_invariant_rebuilds_the_filing():
+    """The processor never pairs a snap with a null team; the invariant's rebuilt key keeps it null, not "None"."""
+    from sportsdataverse.validation.pbp_invariants import _stale_overtime_filings
+
+    assert _stale_overtime_filings(_raw_drive("1"), {15, 16}, {25, 26}) == {15, 16}
+    assert _stale_overtime_filings(_raw_drive(None), {15, 16}, {25, 26}) == set()
+
+
 def test_the_header_names_the_overtime_count_or_nothing():
     def header(linescores: int, status: str) -> dict:
         competitor = {"linescores": [{"value": 0}] * linescores}
@@ -484,16 +599,16 @@ def test_the_header_names_the_overtime_count_or_nothing():
     assert _linescore_overtimes(header(5, "Final/OT")) is None  # folded both ways: says nothing
 
 
-def _ot_frame(plays: list[tuple]) -> pl.DataFrame:
-    """Overtime rows of a 2015 game, team 1 at home: ``(label, team, type, down, distance, to go, end down, end to
-    go, scoring)`` each."""
+def _ot_frame(plays: list[tuple], season: int = 2015) -> pl.DataFrame:
+    """Overtime rows of a ``season`` game, team 1 at home: ``(label, team, type, down, distance, to go, end down,
+    end to go, scoring)`` each."""
     cols = ["period.number", "start.pos_team.id", "type.text", "start.down", "start.distance"]
     cols += ["start.yardsToEndzone", "end.down", "end.yardsToEndzone", "scoringPlay"]
     frame = pl.DataFrame([dict(zip(cols, p, strict=True)) for p in plays], infer_schema_length=None)
     return frame.with_columns(
         id=pl.int_range(1, frame.height + 1, dtype=pl.Int64),
         text=pl.col("type.text"),
-        season=pl.lit(2015),
+        season=pl.lit(season),
         homeTeamId=pl.lit(1),
         awayTeamId=pl.lit(2),
     )
@@ -532,3 +647,55 @@ def test_a_possession_opened_by_a_flag_is_no_evidence_of_a_misfiled_overtime():
         (5, 1, "Field Goal Missed", 1, 15, 30, None, None, False),
     ]
     assert _ot_possession_periods(_ot_frame(_FLAG_FIRST_OT + second)) is None
+
+
+def test_a_possession_with_a_null_spot_is_no_evidence_of_a_misfiled_overtime():
+    """Possessions A, B, B under period 5, A's first snap with no spot: two open at the 25, too few to re-count
+    (a first down with no spot may open a possession, but it is no evidence the feed misfiles overtimes)."""
+    plays = [
+        (5, 1, "Rush", 1, 10, None, 2, 5, False),
+        (5, 1, "Passing Touchdown", 2, 5, 5, None, None, True),
+        (5, 1, "Extra Point Good", None, None, None, None, None, True),
+        (5, 2, "Rush", 1, 10, 25, 2, 8, False),
+        (5, 2, "Rushing Touchdown", 2, 8, 8, None, None, True),
+        (5, 2, "Extra Point Good", None, None, None, None, None, True),
+        (5, 2, "Rush", 1, 10, 25, 2, 8, False),
+        (5, 2, "Rushing Touchdown", 2, 8, 8, None, None, True),
+        (5, 2, "Extra Point Good", None, None, None, None, None, True),
+    ]
+    assert _ot_possession_periods(_ot_frame(plays)) is None
+    # with A at the 25 the three openings re-count: B's second possession is the second overtime's
+    at_25 = [(5, 1, "Rush", 1, 10, 25, 2, 5, False), *plays[1:]]
+    periods = _ot_possession_periods(_ot_frame(at_25))
+    assert periods is not None and periods.to_list() == [5] * 6 + [6] * 3
+    # B's second possession with no spot is no evidence either
+    b_null = [*at_25[:6], (5, 2, "Rush", 1, 10, None, 2, 8, False), *at_25[7:]]
+    assert _ot_possession_periods(_ot_frame(b_null)) is None
+
+
+def test_no_shootout_attempt_goes_before_the_seasons_first_shootout_period():
+    """2024: the shootout starts in the third overtime (period 7). The feed numbers an eighth-period attempt, so its
+    made attempt labeled 5 keeps that label while the count runs; it no longer sets the floor the other attempts
+    are placed from, which put the third overtime's two misses in period 5."""
+    tie = [
+        (5, 1, "Rush", 1, 10, 25, 2, 5, False),
+        (5, 1, "Passing Touchdown", 2, 5, 5, None, None, True),
+        (5, 1, "Extra Point Good", None, None, None, None, None, True),
+        (5, 2, "Rush", 1, 10, 25, 2, 8, False),
+        (5, 2, "Rushing Touchdown", 2, 8, 8, None, None, True),
+        (5, 2, "Extra Point Good", None, None, None, None, None, True),
+        (5, 2, "Rush", 1, 10, 25, 2, 5, False),
+        (5, 2, "Passing Touchdown", 2, 5, 5, None, None, True),
+        (5, 2, "Two Point Pass", None, None, None, None, None, True),
+        (5, 1, "Rush", 1, 10, 25, 2, 8, False),
+        (5, 1, "Rushing Touchdown", 2, 8, 8, None, None, True),
+        (5, 1, "Two Point Rush", None, None, None, None, None, True),
+    ]
+    shootout = [
+        (5, 1, "Two-Point Conversion Missed", None, None, None, None, None, False),
+        (5, 2, "Two-Point Conversion Missed", None, None, None, None, None, False),
+        (8, 2, "Two Point Pass", None, None, None, None, None, True),
+        (5, 1, "Two Point Rush", None, None, None, None, None, True),
+    ]
+    periods = _ot_possession_periods(_ot_frame(tie + shootout, season=2024))
+    assert periods is not None and periods.to_list()[-4:] == [7, 7, 8, 8]

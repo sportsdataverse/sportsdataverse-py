@@ -68,15 +68,19 @@ def _overtime_only(drive) -> bool:
 def _drive_period(drive, ot_periods: dict | None = None):
     """The drive's period: ESPN's start period, or for an overtime-only drive the overtime of its first play.
 
-    That is the play's ``period`` in the plays frame (``ot_periods``, play id to period), which counts
-    possessions where ESPN files later overtimes under period 5 (401112081 files all three under 5), else its
-    label. ESPN can also start such a drive in regulation: 401112489 starts Virginia Tech's second-overtime
-    touchdown drive and its third- and fourth-overtime field goal tries in periods 2, 3 and 4.
+    That is the ``period`` of its first play still in the plays frame (``ot_periods``, play id to period), which
+    counts possessions where ESPN files later overtimes under period 5 (401112081 files all three under 5). A
+    play processing dropped (a stale copy, an end-of-period row) says nothing about it. A drive with no play in
+    the frame (an "END OF GAME" drive of one end-of-period row), or a frame without periods, takes its first
+    play's label: the frame counts none of its snaps in any overtime. ESPN can also start such a drive in
+    regulation: 401112489 starts Virginia Tech's second-overtime touchdown drive and its third- and
+    fourth-overtime field goal tries in periods 2, 3 and 4.
     """
     if not _overtime_only(drive):
         return _period(drive)
-    periods = [(ot_periods or {}).get(str(p.get("id")), (p.get("period") or {}).get("number")) for p in drive["plays"]]
-    return periods[0] if periods[0] is not None else _period(drive)
+    label = (drive["plays"][0].get("period") or {}).get("number")
+    surviving = (ot_periods[str(p.get("id"))] for p in drive["plays"] if str(p.get("id")) in (ot_periods or {}))
+    return next(surviving, label)
 
 
 def _drive_top_seconds(drive):

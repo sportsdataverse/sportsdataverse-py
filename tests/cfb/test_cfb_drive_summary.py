@@ -378,6 +378,35 @@ def test_an_overtime_only_drive_books_to_overtime_with_no_time_of_possession():
     assert first["teams"][HOME]["top_seconds"] == 250 and first["teams"][AWAY]["total_drives"] == 0
 
 
+def test_an_overtime_drive_books_to_its_surviving_plays_overtime():
+    """The overtime comes from the drive's first play still in the plays frame: a first play processing dropped (a
+    stale copy filed under period 5) said period 5 for a possession the frame counts in the sixth. A drive with no
+    play left in the frame (an end-of-period row alone) keeps its label."""
+    frame = pl.concat(
+        [
+            _clock_frame().with_columns(id=pl.int_range(1, 9).cast(pl.Utf8), **{"period.number": pl.col("period")}),
+            pl.DataFrame({"id": ["62", "63"], "period": [6, 6], "period.number": [5, 5]}),
+        ],
+        how="diagonal_relaxed",
+    )
+    ot_periods = {"62": 6, "63": 6}
+
+    def drive(tid, drive_id, *ids):
+        filed = _filed(_drive(tid, drive_id, "FG", 3, 3, "0:00", 25, 5, is_score=True, last_score=(7, 10)), 5, 5, 5)
+        return {**filed, "plays": [{**p, "id": i} for p, i in zip(filed["plays"], ids, strict=True)]}
+
+    copied = drive(AWAY, "o1", "61", "62", "63")
+    gone = drive(HOME, "o2", "71", "72", "73")
+    assert drive_summary._drive_period(copied, ot_periods) == 6
+    assert drive_summary._drive_period(gone, ot_periods) == 5
+    assert drive_summary._drive_period(copied) == 5  # no frame periods: the first play's label
+    drives = [*_clock_drives(), copied, gone]
+    sixth = drive_summary.create_drive_summary(drives, frame, HOME, AWAY, periods={6})
+    assert {t: sixth["teams"][t]["total_drives"] for t in (HOME, AWAY)} == {HOME: 0, AWAY: 1}
+    fifth = drive_summary.create_drive_summary(drives, frame, HOME, AWAY, periods={5})
+    assert {t: fifth["teams"][t]["total_drives"] for t in (HOME, AWAY)} == {HOME: 1, AWAY: 0}
+
+
 def test_clock_intervals_table():
     assert drive_summary._clock_intervals(None) == [(3600, 0)]
     assert drive_summary._clock_intervals({1}) == [(3600, 2700)]
