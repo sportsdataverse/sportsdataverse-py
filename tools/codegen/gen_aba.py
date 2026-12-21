@@ -26,14 +26,18 @@ import copy
 import json
 import re
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 
 import polars as pl
-from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
 
 from sportsdataverse.basketball.aba import aba_parsers as P
 from sportsdataverse.basketball.aba.aba_runtime import HOSTS, REQUEST_KEY
 from sportsdataverse.dl_utils import underscore
+
+if __package__:
+    from .gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
+else:
+    from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
 
 HOST = HOSTS["aba"]
 SPEC = "aba-liga.openapi.yaml"
@@ -121,25 +125,33 @@ def _json(name: str) -> Any:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
-def _match() -> Dict[str, Any]:
-    return _json("full/match_6_25_1.json")
+class Fixture(NamedTuple):
+    """Expose the schema input to replay while retaining the callable loader."""
+
+    name: str
+    request: Optional[Dict[str, Any]] = None
+
+    def __call__(self) -> Dict[str, Any]:
+        body = _json(self.name)
+        if self.request is not None:
+            return {"rows": body, REQUEST_KEY: self.request.copy()}
+        return body
 
 
-def _helper(name: str) -> Callable[[], Dict[str, Any]]:
-    def load() -> Dict[str, Any]:
-        stamp = {"kind": "x", "game_no": 6, "season": 2026, "sez": 25, "league": "aba", "league_id": 1}
-        return {"rows": _json(name), REQUEST_KEY: stamp}
-
-    return load
+_match = Fixture("full/match_6_25_1.json")
 
 
-def _capture(name: str) -> Callable[[], Dict[str, Any]]:
-    return lambda: _json(f"captures/{name}.json")
+def _helper(name: str) -> Fixture:
+    return Fixture(name, {"kind": "x", "game_no": 6, "season": 2026, "sez": 25, "league": "aba", "league_id": 1})
+
+
+def _capture(name: str) -> Fixture:
+    return Fixture(f"captures/{name}.json")
 
 
 # short -> (spec path, wrapper path, parser, fixture loader, md sources, summary, fields)
 Source = Tuple[str, str]  # (returns-md section, record-path prefix)
-Entry = Tuple[str, str, Callable[..., Any], Callable[[], Dict[str, Any]], Tuple[Source, ...], str, Dict[str, Any]]
+Entry = Tuple[str, str, Callable[..., Any], Fixture, Tuple[Source, ...], str, Dict[str, Any]]
 _MATCH = "/match/{gameNo}/{sez}/{lea}/Overview"
 _MATCH_W = "/match/{game_no}/{season}/Overview"
 ENDPOINTS: Dict[str, Entry] = {

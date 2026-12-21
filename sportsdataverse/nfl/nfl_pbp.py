@@ -70,6 +70,7 @@ from sportsdataverse._xgb import xgb_threads as _xgb_threads
 from sportsdataverse.football.espn_text import ABBREVIATED_NAME as _ABBREVIATED_NAME
 from sportsdataverse.football.espn_text import PASS_DEPTH_RE as _PASS_DEPTH_RE
 from sportsdataverse.football.espn_text import PASS_DIRECTION_RE as _PASS_DIRECTION_RE
+from sportsdataverse.football.espn_text import add_pass_names as _add_pass_names
 from sportsdataverse.football.espn_text import before_turnover as _before_turnover
 from sportsdataverse.football.espn_text import returned_for_touchdown as _returned_for_touchdown
 from sportsdataverse.football.espn_text import rush_direction as _rush_direction
@@ -5347,82 +5348,7 @@ class NFLPlayProcess(object):
                 )
                 .otherwise(None),
             )
-            .with_columns(
-                pass_player=pl.when((pl.col("type.text") == "Passing Touchdown").and_(pl.col("pass_player").is_null()))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(.+)pass(.+)? complete to")
-                    .str.replace(r" pass complete to(.+)", "")
-                    .str.replace(r" pass complete to", ""),
-                )
-                .otherwise(pl.col("pass_player")),
-            )
-            .with_columns(
-                pass_player=pl.when((pl.col("type.text") == "Passing Touchdown").and_(pl.col("pass_player").is_null()))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(.+)pass,to")
-                    .str.replace(r" pass,to(.+)", "")
-                    .str.replace(r" pass,to", "")
-                    .str.replace(r" \((.+)\)", ""),
-                )
-                .otherwise(pl.col("pass_player")),
-            )
-            .with_columns(
-                pass_player=pl.when(
-                    (pl.col("pass") == True).and_(
-                        (
-                            (pl.col("pass_player").str.strip_chars().str.len_chars() == 0).or_(
-                                pl.col("pass_player").is_null(),
-                            )
-                        ),
-                    ),
-                )
-                .then(pl.lit("TEAM"))
-                .otherwise(pl.col("pass_player")),
-                # --- WR Names -----
-                receiver_player=pl.when(
-                    (pl.col("pass") == True).and_(pl.col("text").str.contains(r"(?i)sacked") == False),
-                )
-                .then(pl.col("text").str.extract(r"(?i)to (.+)"))
-                .when(pl.col("text").str.contains(r"(?i)Yd pass"))
-                .then(pl.col("text").str.extract(r"(?i)(.{0,25} )\d{0,2} Yd pass"))
-                .when(pl.col("text").str.contains(r"(?i)Yd TD pass"))
-                .then(pl.col("text").str.extract(r"(?i)(.{0,25} )\d{0,2} Yd TD pass"))
-                .otherwise(None),
-            )
-            .with_columns(
-                receiver_player=pl.when(
-                    (pl.col("type.text") == "Sack")
-                    .or_(pl.col("type.text") == "Interception Return")
-                    .or_(pl.col("type.text") == "Interception Return Touchdown")
-                    .or_(
-                        (
-                            pl.col("type.text").is_in(
-                                ["Fumble Recovery (Opponent) Touchdown", "Fumble Recovery (Opponent)"],
-                            )
-                        ).and_(pl.col("text").str.contains(r"(?i)sacked")),
-                    ),
-                )
-                .then(None)
-                .otherwise(
-                    pl.col("receiver_player")
-                    .str.replace(r"to ", "")
-                    .str.replace(r"(?i)\\,.+", "")
-                    .str.replace(r"(?i)for (.+)", "")
-                    .str.replace(r"(?i) (\d{1,2})", "")
-                    .str.replace(r"(?i) Yd pass", "")
-                    .str.replace(r"(?i) Yd TD pass", "")
-                    .str.replace(r"(?i)pass complete to", "")
-                    .str.replace(r"(?i)penalty", "")
-                    .str.replace(r'(?i) "', ""),
-                ),
-            )
-            .with_columns(
-                receiver_player=pl.when(pl.col("receiver_player").str.contains(r"(?i)III") == True)
-                .then(pl.col("receiver_player").str.replace(r"(?i)[A-Z]{3,}", ""))
-                .otherwise(pl.col("receiver_player")),
-            )
+            .pipe(_add_pass_names)
             .with_columns(
                 receiver_player=pl.col("receiver_player")
                 .str.replace(r"(?i) &", "")
