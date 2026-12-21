@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1050,
+      "value": 1051,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1017,
+      "value": 1018,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -614,6 +614,7 @@
       "sportsdataverse/cache.py",
       "sportsdataverse/cfb/__init__.py",
       "sportsdataverse/cfb/_play_prep.py",
+      "sportsdataverse/cfb/_scores.py",
       "sportsdataverse/cfb/_season_type.py",
       "sportsdataverse/cfb/_team_codes.py",
       "sportsdataverse/cfb/cbs_pbp/__init__.py",
@@ -1455,7 +1456,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,050 explicit mypy targets, including 1,017 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,051 explicit mypy targets, including 1,018 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

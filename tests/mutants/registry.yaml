@@ -14901,7 +14901,7 @@
 - id: cfb-final-score-seed-the-final
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: 'out = _repair_pass(scores, scoring, final, final)'
   mutant: 'out = _repair_pass(scores, scoring, final, None)'
   test: tests/cfb/test_cfb_final_score_gaps.py -k kickoff_is_not_kept
@@ -14911,7 +14911,7 @@
 - id: cfb-final-score-seed-only-when-it-lands
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: '        if out[-1] == final:'
   mutant: '        if True:'
   test: tests/cfb/test_cfb_final_score_gaps.py -k seeded_repair_that_misses
@@ -14921,9 +14921,9 @@
 - id: cfb-final-score-rebuild-applied
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '                home, away = rebuilt'
-  mutant: '                pass'
+  file: sportsdataverse/cfb/_scores.py
+  snippet: '            home, away = rebuilt'
+  mutant: '            pass'
   test: tests/cfb/test_cfb_final_score_gaps.py -k rebuilt_from_the_scoring_plays
   expected: kill
   note: >-
@@ -14931,7 +14931,7 @@
 - id: cfb-final-score-rebuild-must-add-up
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: 'return (home, away) if ids and (h, a) == finals else None'
   mutant: 'return (home, away) if ids else None'
   test: tests/cfb/test_cfb_final_score_gaps.py -k does_not_add_up
@@ -15014,7 +15014,7 @@
 - id: cfb-final-score-try-two-point-note
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: 'return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1'
   mutant: 'return 1'
   test: tests/cfb/test_cfb_final_score_gaps.py -k try_points
@@ -15024,7 +15024,7 @@
 - id: cfb-final-score-safety-and-defensive-two
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: '_SCORE_POINTS = {"FG": 3, "SF": 2, "D2P": 2}'
   mutant: '_SCORE_POINTS = {"FG": 3}'
   test: tests/cfb/test_cfb_final_score_gaps.py -k scoring_summary_rebuild
