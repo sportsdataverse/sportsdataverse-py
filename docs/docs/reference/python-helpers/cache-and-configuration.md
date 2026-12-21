@@ -72,7 +72,7 @@ Switch the global cache mode.
 
 ### set_default_ttl {#set_default_ttl}
 
-`set_default_ttl(ttl: 'Optional[Union[timedelta, int]]') -> 'None'`
+`set_default_ttl(ttl: 'timedelta | float | None') -> 'None'`
 
 Override the default TTL for endpoints not matched by the tier rules.
 
@@ -80,4 +80,4 @@ Override the default TTL for endpoints not matched by the tier rules.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `ttl` | `Optional[Union[timedelta, int]]` |  | A `timedelta`, an integer (interpreted as seconds), or `None` to reset to the built-in `DEFAULT_TTL` (`MODERATE` = 1 hour). |
+| `ttl` | `timedelta \| float \| None` |  | A `timedelta`, a duration in seconds (excluding booleans), or `None` to reset to the built-in `DEFAULT_TTL` (`MODERATE` = 1 hour). |
