@@ -4742,6 +4742,18 @@ def load_cfb_team_summaries(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_rank                   |Float64 |
         |turnover_luck_def_rank                   |Float64 |
         |turnover_luck_rank                       |Float64 |
+        |fumbles_off                              |Int64   |
+        |luck_fumble_rec_pct_off                  |Float64 |
+        |luck_fumble_rec_pct_off_n                |Int64   |
+        |fumbles_forced_def                       |Int64   |
+        |luck_fumble_rec_pct_def                  |Float64 |
+        |luck_fumble_rec_pct_def_n                |Int64   |
+        |opp_fg_att_def                           |Int64   |
+        |luck_opp_fg_pct_def                      |Float64 |
+        |luck_opp_fg_pct_def_n                    |Int64   |
+        |luck_fumble_rec_pct_off_rank             |Float64 |
+        |luck_fumble_rec_pct_def_rank             |Float64 |
+        |luck_opp_fg_pct_def_rank                 |Float64 |
         |fbs_class                                |String  |
         |valid_games                              |UInt32  |
         |adj_off_epa                              |Float64 |
@@ -4953,6 +4965,9 @@ def load_cfb_team_summaries(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_conf_pct               |Float64 |
         |turnover_luck_def_conf_pct               |Float64 |
         |turnover_luck_conf_pct                   |Float64 |
+        |luck_fumble_rec_pct_off_conf_pct         |Float64 |
+        |luck_fumble_rec_pct_def_conf_pct         |Float64 |
+        |luck_opp_fg_pct_def_conf_pct             |Float64 |
         |adj_off_epa_conf_pct                     |Float64 |
         |adj_def_epa_conf_pct                     |Float64 |
         |net_adj_epa_conf_pct                     |Float64 |
@@ -5794,6 +5809,18 @@ def load_cfb_team_summaries_weekly(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_rank                   |Float64 |
         |turnover_luck_def_rank                   |Float64 |
         |turnover_luck_rank                       |Float64 |
+        |fumbles_off                              |Int64   |
+        |luck_fumble_rec_pct_off                  |Float64 |
+        |luck_fumble_rec_pct_off_n                |Int64   |
+        |fumbles_forced_def                       |Int64   |
+        |luck_fumble_rec_pct_def                  |Float64 |
+        |luck_fumble_rec_pct_def_n                |Int64   |
+        |opp_fg_att_def                           |Int64   |
+        |luck_opp_fg_pct_def                      |Float64 |
+        |luck_opp_fg_pct_def_n                    |Int64   |
+        |luck_fumble_rec_pct_off_rank             |Float64 |
+        |luck_fumble_rec_pct_def_rank             |Float64 |
+        |luck_opp_fg_pct_def_rank                 |Float64 |
         |fbs_class                                |String  |
         |valid_games                              |UInt32  |
         |adj_off_epa                              |Float64 |
@@ -6005,6 +6032,9 @@ def load_cfb_team_summaries_weekly(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_conf_pct               |Float64 |
         |turnover_luck_def_conf_pct               |Float64 |
         |turnover_luck_conf_pct                   |Float64 |
+        |luck_fumble_rec_pct_off_conf_pct         |Float64 |
+        |luck_fumble_rec_pct_def_conf_pct         |Float64 |
+        |luck_opp_fg_pct_def_conf_pct             |Float64 |
         |adj_off_epa_conf_pct                     |Float64 |
         |adj_def_epa_conf_pct                     |Float64 |
         |net_adj_epa_conf_pct                     |Float64 |

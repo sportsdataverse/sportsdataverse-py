@@ -403,7 +403,7 @@ out
 Two more first-party surfaces round out the kit:
 
 - **Stats-REST** (`api.nhle.com/stats/rest`) — clean leaderboard frames.
-  [`nhl_stats_rest_leaders_skaters(attribute=...)`](../nhl/reference/nhl_stats_rest.md#nhl_stats_rest_leaders_skaters)
+  [`nhl_stats_rest_leaders_skaters(attribute=..., season=...)`](../nhl/reference/nhl_stats_rest.md#nhl_stats_rest_leaders_skaters)
   returns a tidy top-10 for any attribute (`goals`, `points`, `assists`, …);
   [`nhl_stats_rest_leaders_goalies`](../nhl/reference/nhl_stats_rest.md#nhl_stats_rest_leaders_goalies)
   is the goalie twin.
@@ -413,7 +413,7 @@ Two more first-party surfaces round out the kit:
 
 ```python
 leaders = safe('stats-rest goal leaders',
-               lambda: nhl.nhl_stats_rest_leaders_skaters(attribute='goals'))
+               lambda: nhl.nhl_stats_rest_leaders_skaters(attribute='goals', season=SEASON))
 if leaders is not None:
     keep = ['player_full_name', 'player_position_code', 'team_tri_code', 'goals']
     out = leaders.select([c for c in keep if c in leaders.columns]).head(10)

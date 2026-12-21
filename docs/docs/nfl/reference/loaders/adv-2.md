@@ -7,6 +7,35 @@ toc_max_heading_level: 2
 ---
 # NFL dataset loaders — Advanced stats: st–turnover
 
+## load_nfl_adv_st_blocks
+
+Release: [espn_nfl_adv_st_blocks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_st_blocks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_st_blocks/adv_st_blocks_{season}.parquet`
+
+:::caution[Coverage]
+One row per (game, blocking team, player) for every named punt or field-goal block: the st_blocks section of sdv-py's football.usage_box.create_usage_box. A game with no named block has no row, so a season holds a few dozen rows. player_id is cast to Int64. Published 2005-2026 (no 2002-2004 asset); a season with no asset raises NoDataError.
+:::
+
+### Returns {#load_nfl_adv_st_blocks-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `def_pos_team_id` | Int64 | ESPN team id of the team that made the block (Int64): the punt's return team for a punt block, the play's defense for a field-goal block. |
+| `def_pos_team` | String | Display name of the team in def_pos_team_id, resolved by the producer from the game header's competitors. |
+| `player_id` | Int64 | ESPN athlete id of the blocker, cast to Int64 by the loader (published as a numeric String); null when the play named him without an id, the row then keyed on the name. |
+| `player_name` | String | Blocker's name as the play carries it (abbreviated text names such as "G.Rousseau" are common). |
+| `punt_blocks` | Int64 | Punts the player blocked in the game (credited as the punt-block player). |
+| `fg_blocks` | Int64 | Field-goal attempts the player blocked in the game (credited as the field-goal-block player). |
+| `blocks` | Int64 | punt_blocks plus fg_blocks. |
+| `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
+| `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
+| `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
+| `season_type` | Int64 | ESPN season-type code of the game (Int64): 1 preseason (only the 2026 asset carries preseason games), 2 regular season, 3 postseason, which in 2007-2019 and 2021 includes the Pro Bowl. |
+| `nflverse_game_id` | String | nflverse game id of the game (String), season_week_away_home such as "2026_06_NO_NYG" (preseason games read like "2026_PRE2_NO_LA"), from the producer's ESPN-to-nflverse crosswalk; null on Pro Bowl rows. |
+
+```python
+load_nfl_adv_st_blocks(seasons=2026)
+```
+
 ## load_nfl_adv_st_kickers
 
 Release: [espn_nfl_adv_st_kickers](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_st_kickers) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_st_kickers/adv_st_kickers_{season}.parquet`
@@ -254,6 +283,7 @@ One row per (game, offense): the team_usage section of sdv-py's football.usage_b
 | `rushes` | Int64 | Rush plays among the standing scrimmage plays. |
 | `targets` | Int64 | Pass plays with a targeted receiver (the target flag), named or not. |
 | `completions` | Int64 | Completed passes among the standing scrimmage plays. |
+| `touches` | Int64 | Standing scrimmage plays that were a rush or a completed pass, a play flagged as both counting once; the team_touches of the game's player rows. |
 | `first_downs` | Int64 | Standing scrimmage plays that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Standing scrimmage plays that scored an offensive touchdown (defensive return scores excluded). |
 | `explosive_plays` | Int64 | Plays flagged EPA_explosive: a pass with EPA of 2.4 or more, a rush with 1.8 or more. |
@@ -268,6 +298,7 @@ One row per (game, offense): the team_usage section of sdv-py's football.usage_b
 | `rz_touchdowns` | Int64 | Red-zone plays that scored an offensive touchdown. Null when the offense ran no red-zone play in the game. |
 | `rz_targets` | Int64 | Red-zone pass plays with a targeted receiver. Null when the offense ran no red-zone play in the game. |
 | `rz_rushes` | Int64 | Red-zone rush plays. Null when the offense ran no red-zone play in the game. |
+| `rz_touches` | Int64 | Red-zone rushes plus completions; the team_rz_touches of the game's player rows. 0, not null, when the offense ran no red-zone play in the game. |
 | `rz_trips` | Int64 | Drives with at least one standing red-zone scrimmage play. Null when the offense ran no red-zone play in the game. |
 | `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, from ESPN's drive result) summed over the drives that reached the red zone. Null when the offense ran no red-zone play in the game. 0 on every 2002-2004 row (ESPN's terse early feed lacks it). |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_trips, touchdowns per red-zone trip. Null when the offense ran no red-zone play in the game. |
@@ -280,6 +311,7 @@ One row per (game, offense): the team_usage section of sdv-py's football.usage_b
 | `so_touchdowns` | Int64 | Scoring-opportunity plays that scored an offensive touchdown. Null when the offense ran no play in scoring-opportunity territory in the game. |
 | `so_targets` | Int64 | Scoring-opportunity pass plays with a targeted receiver. Null when the offense ran no play in scoring-opportunity territory in the game. |
 | `so_rushes` | Int64 | Scoring-opportunity rush plays. Null when the offense ran no play in scoring-opportunity territory in the game. |
+| `so_touches` | Int64 | Scoring-opportunity rushes plus completions. 0, not null, when the offense ran no play in scoring-opportunity territory in the game. |
 | `so_trips` | Int64 | Drives with at least one standing scrimmage play snapped at the opponent's 40 or closer. Null when the offense ran no play in scoring-opportunity territory in the game. |
 | `so_points` | Float64 | Drive points (touchdown 7, field goal 3, from ESPN's drive result) summed over the drives that reached the opponent's 40. Null when the offense ran no play in scoring-opportunity territory in the game. 0 on every 2002-2004 row (ESPN's terse early feed lacks it). |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_trips, touchdowns per scoring-opportunity trip. Null when the offense ran no play in scoring-opportunity territory in the game. |

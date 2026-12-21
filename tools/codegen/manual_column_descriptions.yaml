@@ -14161,6 +14161,10 @@ load_cfb_team_summaries:
   havoc_EPAgame_off_rank: 'National rank of the team''s EPA per game on havoc-flagged plays -- the EPA cost of the disruption
     to the offense on those snaps with the team on offense, where 1 is best. Null when the metric is null or the column holds
     fewer than two distinct values: unranked, not last.'
+  fumbles_forced_def: The opponents' fumbles and muffs over every play of the team's games, special teams included, less plays
+    a penalty wiped out. Counts every opponent fumble, forced or not. A season total, not per game.
+  fumbles_off: The team's own fumbles and muffs over every play of the team's games, special teams included, less plays a
+    penalty wiped out. A season total, not per game.
   havoc_def: Havoc rate -- the share of plays carrying the defensive-disruption flag, with the team on defense (i.e. allowed
     to opponents).
   havoc_def_conf_pct: Percentile (0-100) of havoc rate -- the share of plays carrying the defensive-disruption flag with the
@@ -14377,6 +14381,33 @@ load_cfb_team_summaries:
   line_yards_off_rush_rank: 'National rank of the team''s average line yards credited to the offensive line on rushes on rush
     plays with the team on offense, where 1 is best. Null when the metric is null or the column holds fewer than two distinct
     values: unranked, not last.'
+  luck_fumble_rec_pct_def: 'Share (0 to 1) of the opponents'' fumbles they lost to the team: opponents'' fumbles lost / fumbles_forced_def.
+    Null with no opponent fumbles. Higher is luckier.'
+  luck_fumble_rec_pct_def_conf_pct: Percentile (0-100) of luck_fumble_rec_pct_def among teams in the same conference, where
+    100 is best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best.
+    Null when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference
+    have the metric. Rows with a null metric are excluded from the denominator.
+  luck_fumble_rec_pct_def_n: 'Sample size behind luck_fumble_rec_pct_def: the opponents'' fumbles, equal to fumbles_forced_def.'
+  luck_fumble_rec_pct_def_rank: 'National rank of luck_fumble_rec_pct_def, 1 = luckiest (took the largest share of the opponents''
+    fumbles). Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
+  luck_fumble_rec_pct_off: 'Share (0 to 1) of the team''s own fumbles it kept: 1 minus fumbles lost / fumbles_off. Null with
+    no fumbles. Higher is luckier.'
+  luck_fumble_rec_pct_off_conf_pct: Percentile (0-100) of luck_fumble_rec_pct_off among teams in the same conference, where
+    100 is best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best.
+    Null when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference
+    have the metric. Rows with a null metric are excluded from the denominator.
+  luck_fumble_rec_pct_off_n: 'Sample size behind luck_fumble_rec_pct_off: the team''s own fumbles, equal to fumbles_off.'
+  luck_fumble_rec_pct_off_rank: 'National rank of luck_fumble_rec_pct_off, 1 = luckiest (kept the largest share of its own
+    fumbles). Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
+  luck_opp_fg_pct_def: 'Opponents'' field-goal percentage against the team, as a share (0 to 1): makes / opp_fg_att_def. Null
+    with no attempts. Lower is luckier.'
+  luck_opp_fg_pct_def_conf_pct: Percentile (0-100) of luck_opp_fg_pct_def among teams in the same conference, where 100 is
+    best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null
+    when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have
+    the metric. Rows with a null metric are excluded from the denominator.
+  luck_opp_fg_pct_def_n: 'Sample size behind luck_opp_fg_pct_def: the opponents'' field-goal attempts, equal to opp_fg_att_def.'
+  luck_opp_fg_pct_def_rank: 'National rank of luck_opp_fg_pct_def, 1 = luckiest (opponents made the smallest share of their
+    field goals). Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
   luck_wins: wins minus deserved_wins; positive means the team won more games than its play deserved.
   luck_wins_rank: 'National rank of luck_wins, 1 = the most wins above what its play deserved. Null when luck_wins is null:
     unranked, not last.'
@@ -14471,6 +14502,8 @@ load_cfb_team_summaries:
     Rows with a null metric are excluded from the denominator.
   off_strength_faced_rank: 'National rank of off_strength_faced, where 1 = toughest slate (the strongest opposing offenses).
     Ties share the best place (1, 2, 2, 4). Null when off_strength_faced is null: unranked, not last.'
+  opp_fg_att_def: Opponents' field-goal attempts against the team, less attempts a penalty nullified. A season total, not
+    per game.
   opportunity_rate_def: Opportunity rate -- the share of rushes gaining 4 or more yards, with the team on defense (i.e. allowed
     to opponents).
   opportunity_rate_def_conf_pct: Percentile (0-100) of opportunity rate -- the share of rushes gaining 4 or more yards with
@@ -16461,6 +16494,10 @@ load_cfb_team_summaries_weekly:
   havoc_EPAgame_off_rank: 'National rank of the team''s EPA per game on havoc-flagged plays -- the EPA cost of the disruption
     to the offense on those snaps with the team on offense, where 1 is best. Null when the metric is null or the column holds
     fewer than two distinct values: unranked, not last.'
+  fumbles_forced_def: The opponents' fumbles and muffs over every play of the team's games, special teams included, less plays
+    a penalty wiped out. Counts every opponent fumble, forced or not. A season total, not per game.
+  fumbles_off: The team's own fumbles and muffs over every play of the team's games, special teams included, less plays a
+    penalty wiped out. A season total, not per game.
   havoc_def: Havoc rate -- the share of plays carrying the defensive-disruption flag, with the team on defense (i.e. allowed
     to opponents).
   havoc_def_conf_pct: Percentile (0-100) of havoc rate -- the share of plays carrying the defensive-disruption flag with the
@@ -16677,6 +16714,33 @@ load_cfb_team_summaries_weekly:
   line_yards_off_rush_rank: 'National rank of the team''s average line yards credited to the offensive line on rushes on rush
     plays with the team on offense, where 1 is best. Null when the metric is null or the column holds fewer than two distinct
     values: unranked, not last.'
+  luck_fumble_rec_pct_def: 'Share (0 to 1) of the opponents'' fumbles they lost to the team: opponents'' fumbles lost / fumbles_forced_def.
+    Null with no opponent fumbles. Higher is luckier.'
+  luck_fumble_rec_pct_def_conf_pct: Percentile (0-100) of luck_fumble_rec_pct_def among teams in the same conference, where
+    100 is best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best.
+    Null when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference
+    have the metric. Rows with a null metric are excluded from the denominator.
+  luck_fumble_rec_pct_def_n: 'Sample size behind luck_fumble_rec_pct_def: the opponents'' fumbles, equal to fumbles_forced_def.'
+  luck_fumble_rec_pct_def_rank: 'National rank of luck_fumble_rec_pct_def, 1 = luckiest (took the largest share of the opponents''
+    fumbles). Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
+  luck_fumble_rec_pct_off: 'Share (0 to 1) of the team''s own fumbles it kept: 1 minus fumbles lost / fumbles_off. Null with
+    no fumbles. Higher is luckier.'
+  luck_fumble_rec_pct_off_conf_pct: Percentile (0-100) of luck_fumble_rec_pct_off among teams in the same conference, where
+    100 is best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best.
+    Null when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference
+    have the metric. Rows with a null metric are excluded from the denominator.
+  luck_fumble_rec_pct_off_n: 'Sample size behind luck_fumble_rec_pct_off: the team''s own fumbles, equal to fumbles_off.'
+  luck_fumble_rec_pct_off_rank: 'National rank of luck_fumble_rec_pct_off, 1 = luckiest (kept the largest share of its own
+    fumbles). Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
+  luck_opp_fg_pct_def: 'Opponents'' field-goal percentage against the team, as a share (0 to 1): makes / opp_fg_att_def. Null
+    with no attempts. Lower is luckier.'
+  luck_opp_fg_pct_def_conf_pct: Percentile (0-100) of luck_opp_fg_pct_def among teams in the same conference, where 100 is
+    best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null
+    when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have
+    the metric. Rows with a null metric are excluded from the denominator.
+  luck_opp_fg_pct_def_n: 'Sample size behind luck_opp_fg_pct_def: the opponents'' field-goal attempts, equal to opp_fg_att_def.'
+  luck_opp_fg_pct_def_rank: 'National rank of luck_opp_fg_pct_def, 1 = luckiest (opponents made the smallest share of their
+    field goals). Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
   luck_wins: wins minus deserved_wins; positive means the team won more games than its play deserved.
   luck_wins_rank: 'National rank of luck_wins, 1 = the most wins above what its play deserved. Null when luck_wins is null:
     unranked, not last.'
@@ -16771,6 +16835,8 @@ load_cfb_team_summaries_weekly:
     Rows with a null metric are excluded from the denominator.
   off_strength_faced_rank: 'National rank of off_strength_faced, where 1 = toughest slate (the strongest opposing offenses).
     Ties share the best place (1, 2, 2, 4). Null when off_strength_faced is null: unranked, not last.'
+  opp_fg_att_def: Opponents' field-goal attempts against the team, less attempts a penalty nullified. A season total, not
+    per game.
   opportunity_rate_def: Opportunity rate -- the share of rushes gaining 4 or more yards, with the team on defense (i.e. allowed
     to opponents).
   opportunity_rate_def_conf_pct: Percentile (0-100) of opportunity rate -- the share of rushes gaining 4 or more yards with
@@ -96209,6 +96275,12 @@ load_nfl_adv_player_usage:
   rz_targets: Targets of the player snapped in the red zone.
   rz_touches: Touches (rushes plus receptions) by the player snapped in the red zone.
   rz_touchdowns: Red-zone rushes and targets of the player that scored an offensive touchdown.
+  air_yards: 'Air yards summed over the player''s targets, the numerator of adot. Null on every row: the NFL play-by-play
+    charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves
+    it empty.'
+  air_yards_targets: 'The player''s targets that carry air yards, the denominator of adot. Null on every row: the NFL play-by-play
+    charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves
+    it empty.'
   so_rushes: Rushes by the player snapped in scoring-opportunity territory (40 or fewer yards to the end zone).
   so_targets: Targets of the player snapped in scoring-opportunity territory.
   so_touches: Touches by the player snapped in scoring-opportunity territory.
@@ -96226,6 +96298,8 @@ load_nfl_adv_player_usage:
   epa_per_rush: rush_epa / rushes; null with no rushes.
   epa_per_target: target_epa / targets; null with no targets. It counts only targets with a named receiver, so it can run
     above a rate over all of the team's targets.
+  adot: 'Average depth of target: air_yards / air_yards_targets. Null on every row: the NFL play-by-play charts air yards
+    on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty.'
   rz_touchdown_rate: rz_touchdowns / rz_touches; null with no red-zone touches.
   so_touchdown_rate: so_touchdowns / so_touches; null with no scoring-opportunity touches.
   third_down_rate: third_down_conversions / third_down_opportunities; null with no third-down opportunity.
@@ -96235,9 +96309,17 @@ load_nfl_adv_player_usage:
     denominator of target_share.
   team_first_downs: The offense's first downs created on standing scrimmage plays in the game; the denominator of first_down_share.
   team_touches: The offense's rushes plus completions in the game; the denominator of touch_share.
+  team_rz_touches: The offense's red-zone rushes plus completions in the game (standing scrimmage plays snapped 20 or fewer
+    yards from the end zone), whether or not a player was named; the denominator of rz_touch_share.
+  team_rz_targets: The offense's red-zone targets in the game (standing scrimmage plays snapped 20 or fewer yards from the
+    end zone), whether or not a receiver was named; the denominator of rz_target_share.
   target_share: targets / team_targets, the player's share of the team's targets in the game.
   first_down_share: first_downs / team_first_downs, the player's share of the team's first downs in the game.
   touch_share: touches / team_touches, the player's share of the team's touches in the game.
+  rz_touch_share: rz_touches / team_rz_touches, the player's share of the team's red-zone touches in the game; null when the
+    team had none.
+  rz_target_share: rz_targets / team_rz_targets, the player's share of the team's red-zone targets in the game; null when
+    the team had none.
   player_id: ESPN athlete id of the rusher or receiver, cast to Int64 by the loader (published as a numeric String); null
     when the play-by-play named the player without an id (most often in 2005-2013, up to 9% of rows), the row then keyed on
     the name.
@@ -96315,6 +96397,12 @@ load_nfl_adv_position_group_usage:
   rz_targets: Targets of the position group snapped in the red zone.
   rz_touches: Touches (rushes plus receptions) by the position group snapped in the red zone.
   rz_touchdowns: Red-zone rushes and targets of the position group that scored an offensive touchdown.
+  air_yards: 'Air yards summed over the position group''s targets, the numerator of adot. Null on every row: the NFL play-by-play
+    charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves
+    it empty.'
+  air_yards_targets: 'The position group''s targets that carry air yards, the denominator of adot. Null on every row: the
+    NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and
+    the producer leaves it empty.'
   so_rushes: Rushes by the position group snapped in scoring-opportunity territory (40 or fewer yards to the end zone).
   so_targets: Targets of the position group snapped in scoring-opportunity territory.
   so_touches: Touches by the position group snapped in scoring-opportunity territory.
@@ -96333,6 +96421,8 @@ load_nfl_adv_position_group_usage:
   epa_per_rush: rush_epa / rushes; null with no rushes.
   epa_per_target: target_epa / targets; null with no targets. It counts only targets with a named receiver whose player has
     a position group, so it can run above a rate over all of the team's targets.
+  adot: 'Average depth of target: air_yards / air_yards_targets. Null on every row: the NFL play-by-play charts air yards
+    on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty.'
   rz_touchdown_rate: rz_touchdowns / rz_touches; null with no red-zone touches.
   so_touchdown_rate: so_touchdowns / so_touches; null with no scoring-opportunity touches.
   third_down_rate: third_down_conversions / third_down_opportunities; null with no third-down opportunity.
@@ -96342,9 +96432,17 @@ load_nfl_adv_position_group_usage:
     denominator of target_share.
   team_first_downs: The offense's first downs created on standing scrimmage plays in the game; the denominator of first_down_share.
   team_touches: The offense's rushes plus completions in the game; the denominator of touch_share.
+  team_rz_touches: The offense's red-zone rushes plus completions in the game (standing scrimmage plays snapped 20 or fewer
+    yards from the end zone), whether or not a player was named; the denominator of rz_touch_share.
+  team_rz_targets: The offense's red-zone targets in the game (standing scrimmage plays snapped 20 or fewer yards from the
+    end zone), whether or not a receiver was named; the denominator of rz_target_share.
   target_share: targets / team_targets, the position group's share of the team's targets in the game.
   first_down_share: first_downs / team_first_downs, the position group's share of the team's first downs in the game.
   touch_share: touches / team_touches, the position group's share of the team's touches in the game.
+  rz_touch_share: rz_touches / team_rz_touches, the position group's share of the team's red-zone touches in the game; null
+    when the team had none.
+  rz_target_share: rz_targets / team_rz_targets, the position group's share of the team's red-zone targets in the game; null
+    when the team had none.
   game_id: ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to
     the ESPN NFL schedule and play-by-play.
   season: Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game
@@ -96805,6 +96903,8 @@ load_nfl_adv_team_usage:
   rushes: Rush plays among the standing scrimmage plays.
   targets: Pass plays with a targeted receiver (the target flag), named or not.
   completions: Completed passes among the standing scrimmage plays.
+  touches: Standing scrimmage plays that were a rush or a completed pass, a play flagged as both counting once; the team_touches
+    of the game's player rows.
   first_downs: Standing scrimmage plays that created a first down (first_down_created); every touchdown run or catch is
     one.
   touchdowns: Standing scrimmage plays that scored an offensive touchdown (defensive return scores excluded).
@@ -96823,6 +96923,8 @@ load_nfl_adv_team_usage:
   rz_touchdowns: Red-zone plays that scored an offensive touchdown. Null when the offense ran no red-zone play in the game.
   rz_targets: Red-zone pass plays with a targeted receiver. Null when the offense ran no red-zone play in the game.
   rz_rushes: Red-zone rush plays. Null when the offense ran no red-zone play in the game.
+  rz_touches: Red-zone rushes plus completions; the team_rz_touches of the game's player rows. 0, not null, when the offense
+    ran no red-zone play in the game.
   rz_trips: Drives with at least one standing red-zone scrimmage play. Null when the offense ran no red-zone play in the game.
   rz_points: Drive points (touchdown 7, field goal 3, from ESPN's drive result) summed over the drives that reached the red
     zone. Null when the offense ran no red-zone play in the game. 0 on every 2002-2004 row (ESPN's terse early feed lacks
@@ -96844,6 +96946,8 @@ load_nfl_adv_team_usage:
   so_targets: Scoring-opportunity pass plays with a targeted receiver. Null when the offense ran no play in scoring-opportunity
     territory in the game.
   so_rushes: Scoring-opportunity rush plays. Null when the offense ran no play in scoring-opportunity territory in the game.
+  so_touches: Scoring-opportunity rushes plus completions. 0, not null, when the offense ran no play in scoring-opportunity
+    territory in the game.
   so_trips: Drives with at least one standing scrimmage play snapped at the opponent's 40 or closer. Null when the offense
     ran no play in scoring-opportunity territory in the game.
   so_points: Drive points (touchdown 7, field goal 3, from ESPN's drive result) summed over the drives that reached the opponent's

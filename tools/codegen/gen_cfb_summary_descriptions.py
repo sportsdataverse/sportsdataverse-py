@@ -349,6 +349,50 @@ EXTRA |= {
     "havoc_margin_rank": "National rank of havoc_margin, 1 = largest margin.",
 }
 
+# rbsdm.com's luck columns (team_summaries.py::_luck): season totals over every play of the team's
+# games, special teams included. Off the grid: the ranks run high-first except the field-goal one,
+# and each ``_n`` repeats its share's count column.
+_LUCK_FUMBLES = (
+    "fumbles and muffs over every play of the team's games, special teams included, less plays a penalty wiped out"
+)
+EXTRA |= {
+    "fumbles_off": f"The team's own {_LUCK_FUMBLES}. A season total, not per game.",
+    "fumbles_forced_def": (
+        f"The opponents' {_LUCK_FUMBLES}. Counts every opponent fumble, forced or not. A season total, not per game."
+    ),
+    "opp_fg_att_def": (
+        "Opponents' field-goal attempts against the team, less attempts a penalty nullified. A season total, not per game."
+    ),
+    "luck_fumble_rec_pct_off": (
+        "Share (0 to 1) of the team's own fumbles it kept: 1 minus fumbles lost / fumbles_off. Null with no "
+        "fumbles. Higher is luckier."
+    ),
+    "luck_fumble_rec_pct_def": (
+        "Share (0 to 1) of the opponents' fumbles they lost to the team: opponents' fumbles lost / "
+        "fumbles_forced_def. Null with no opponent fumbles. Higher is luckier."
+    ),
+    "luck_opp_fg_pct_def": (
+        "Opponents' field-goal percentage against the team, as a share (0 to 1): makes / opp_fg_att_def. Null "
+        "with no attempts. Lower is luckier."
+    ),
+    "luck_fumble_rec_pct_off_n": "Sample size behind luck_fumble_rec_pct_off: the team's own fumbles, equal to fumbles_off.",
+    "luck_fumble_rec_pct_def_n": (
+        "Sample size behind luck_fumble_rec_pct_def: the opponents' fumbles, equal to fumbles_forced_def."
+    ),
+    "luck_opp_fg_pct_def_n": (
+        "Sample size behind luck_opp_fg_pct_def: the opponents' field-goal attempts, equal to opp_fg_att_def."
+    ),
+    "luck_fumble_rec_pct_off_rank": (
+        "National rank of luck_fumble_rec_pct_off, 1 = luckiest (kept the largest share of its own fumbles)."
+    ),
+    "luck_fumble_rec_pct_def_rank": (
+        "National rank of luck_fumble_rec_pct_def, 1 = luckiest (took the largest share of the opponents' fumbles)."
+    ),
+    "luck_opp_fg_pct_def_rank": (
+        "National rank of luck_opp_fg_pct_def, 1 = luckiest (opponents made the smallest share of their field goals)."
+    ),
+}
+
 # Drive efficiency (CFBE-1d). Whole-team only. Same owner rule and points from the plays as pts_per_opp.
 _PPD = (
     "Points per drive: 7 for a touchdown (whatever the try), 3 for a field goal and 0 otherwise, read from the "
