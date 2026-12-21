@@ -197,14 +197,16 @@ def _play_type_nfl(shield_play_type: Optional[str], row: Dict[str, Any]) -> Opti
     return shield_play_type
 
 
-def _play_type(row: Dict[str, Any], shield_play_type: Optional[str], desc: Optional[str] = None) -> Optional[str]:
+def _play_type(
+    row: Dict[str, Any], shield_play_type: Optional[str], desc: Optional[str] = None, *, season: Optional[int] = None
+) -> Optional[str]:
     """nflverse-style play_type from the summed stat outcomes + the feed's playType.
 
     Follows nflfastR's ``translate_play_type_nfl``: the feed's kick types win outright (a blocked-kick
     recovery pass or a nullified kickoff keeps its kick class), and a ``PENALTY`` play is ``no_play``
     unless the penalty was enforced between downs on a pass or run. An ``UNSPECIFIED`` play is ``no_play``
-    when it carries a penalty or no pass / rush / punt / field-goal attempt; one with no stats at all (a
-    declined penalty) stays null, as nflverse publishes it. Other feed types fall back to the stat outcomes.
+    when it carries a penalty or no pass / rush / punt / field-goal attempt; the 1999 and 2000 releases leave stat-less
+    UNSPECIFIED rows untyped. Preserve that behavior for an unknown season too. Other feed types fall back to the stat outcomes.
     qb_kneel / qb_spike are refined later from the description; this assigns the base class
     (pass/run/punt/field_goal/kickoff/extra_point/no_play).
     """
@@ -221,8 +223,9 @@ def _play_type(row: Dict[str, Any], shield_play_type: Optional[str], desc: Optio
             return "run"
         return "no_play"
     if shield_play_type == "UNSPECIFIED":
-        # nflverse 2025: all 10 stat-less UNSPECIFIED plays are null (all 111 with stats match nflfastR's branch).
-        if not row:
+        # The empty-stat fallback changes at 2001 in nflverse. Most of these are
+        # standalone declined penalties. GAME and period markers have other feed types.
+        if not row and (season is None or season < 2001):
             return None
         return next((label for col, label in _UNSPECIFIED_PLAY_TYPES if row.get(col) == 1), "no_play")
     return next((label for col, label in _STAT_PLAY_TYPES if row.get(col) == 1), None)
@@ -703,7 +706,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
             "quarter_seconds_remaining": qsr,
             "half_seconds_remaining": half_sr,
             "game_seconds_remaining": game_sr,
-            "play_type": _play_type(stat_row, p.get("playType"), p.get("playDescription")),
+            "play_type": _play_type(stat_row, p.get("playType"), p.get("playDescription"), season=season),
             "yards_gained": yards_gained,
             "desc": p.get("playDescription"),
             # SDV extension: the same text with each player's jersey number ("31-Da.Johnson"), which nflfastR's
