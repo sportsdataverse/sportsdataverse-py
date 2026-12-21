@@ -118,6 +118,7 @@ modules, with 762 in the mypy list. Regenerate the inventory at your checkout be
 | Football | `sportsdataverse/cfb/_play_prep.py`, `football/espn_drives.py`, `football/usage_box.py` | Repair feeds before ordering. Share box rules only where league definitions match. |
 | Data frames | `sportsdataverse/_parser_common.py`, league parser modules | Test native dtypes and nulls before converting between pandas and Polars. |
 | Generation | `tools/codegen/endpoint_views.py`, `generate.py`, `autodoc.py` | Edit the source spec or renderer. Check generated wrappers and documentation together. |
+| ESPN captures | `tools/codegen/espn_captures.py` | Schema generation and PR replay share parser selection, league order and fixture paths. Keep the curated league order stable when adding leagues. |
 | Consumers | `tools/codegen/build_docs_index.py`, `sdv_docs/`, `sdv_cli/` | Compare offline index rows and public signatures before shipping. |
 
 ### Adding a parser capture
@@ -169,9 +170,9 @@ Keep the collected test IDs and game-level grouping intact when adjusting schedu
    cleanup. Exercise the whole-game oracles and retain feed-specific order, null and dtype rules.
 2. **Check the callers.** The type gate skips imported modules outside its list. Promote the remaining league
    adapters incrementally so the callback annotations are checked at the call sites as well.
-3. **Reduce private generator dependencies.** The SQLite builder still uses private endpoint and schema helpers.
-   Move those behind typed interfaces when both consumers need the same change. Compare all index tables and run
-   `generate.py --check` before accepting a move.
+3. **Keep shared capture selection independent of rendering.** Update `espn_captures.py` when both
+   the schema generator and replay need the same change. Check the replay plan, compare all offline
+   SQLite index tables and run `generate.py --check` before accepting a move.
 4. **Expand explicit exports one league at a time.** Record the names, defining modules and aliases before
    editing. Preserve the [early thread setup](../../sportsdataverse/_xgb.py) and check import order in fresh
    processes. Measure the benefit before introducing lazy imports.

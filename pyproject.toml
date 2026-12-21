@@ -1436,6 +1436,7 @@ files = [
     "sportsdataverse/wnba/wnba_team_stats.py",
     # Extend the 1,000-module gate to the generator, scoreboard and worktree preview
     "tools/codegen/call_timeout.py",
+    "tools/codegen/espn_captures.py",
     "tools/codegen/generate.py",
     "tools/preview_worktrees.py",
     "tools/quality_scoreboard.py",

@@ -30,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.codegen import generate, spec  # noqa: E402
+from tools.codegen import espn_captures, generate, spec  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -118,7 +118,7 @@ def fixture_path(api: str, short: str, league: str = "") -> Path:
     names (``table__standing__2026__1.json``), so a re-capture refreshes its schema instead of
     leaving an orphan ``<short>.json`` nothing reads; anything else is ``<short>.json``."""
     if api in generate.ESPN_APIS:
-        return FIXTURES / "espn" / f"{short}_{league}.json"
+        return espn_captures.capture_path(short, league, FIXTURES / "espn")
     return FIXTURES / api / (_registered_fixture(api, short) or f"{short}.json")
 
 
