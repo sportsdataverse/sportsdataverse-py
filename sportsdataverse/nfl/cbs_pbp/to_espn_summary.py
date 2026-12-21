@@ -941,6 +941,7 @@ def _cbs_nfl_to_espn_summary(
             to_endzone = None if yard_line is None else ((100 - yard_line) if is_home else yard_line)
         else:
             last_yard_line = yard_line
+        distance: int | None
         if str(distance_raw) != "Goal":
             distance = _int(distance_raw) or 0
         else:
