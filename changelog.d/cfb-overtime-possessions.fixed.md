@@ -5,8 +5,9 @@
   5 of 762 overtime games 2004-26 credited a try to the wrong team (401426542: Houston's winning try, UTSA's). (#1731)
 - **CFB:** `two_point_attempt` counts every two-point shootout attempt; matching text and period label dropped 9 of
   401628439's 12. (#1731)
-- **CFB:** a stale copy of an overtime drive filed under an earlier period is dropped (401282717: a false start,
-  a completion and a run that never happened, ahead of the first overtime). (#1731)
+- **CFB:** a stale copy of an overtime drive filed under an earlier period, its snaps repeating the drive's later
+  snaps word for word, is dropped (401282717: a false start, a completion and a run that never happened, ahead of
+  the first overtime). (#1731)
 - **CFB:** an offense's own fumble recovered for a touchdown that ESPN types as the defense's return is the offense's
   "Fumble Recovery (Own) Touchdown" (400869820's tying overtime score read EPA -12.06; it reads 1.94). (#1731)
 - **CFB:** in overtime a touchdown, field goal try or try ends the fixed drive, so the team that went second in one
