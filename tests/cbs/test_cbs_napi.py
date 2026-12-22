@@ -495,3 +495,17 @@ def test_boolean_flags_stay_boolean_and_never_read_nan(stem):
     flags = [c for c in df.columns if c.endswith(("_clinched", "_eliminated"))]
     assert flags and {df.schema[c] for c in flags} <= {pl.Boolean, pl.Null}
     assert [c for c, t in df.schema.items() if t == pl.String and "nan" in df[c].to_list()] == []
+
+
+def test_the_captured_401_says_cbs_closed_the_api(monkeypatch):
+    """Since December 2026 NAPI serves CBS's own apps only: the error says so and that a retry will not help."""
+    from sportsdataverse.errors import AssetFetchError
+    from sportsdataverse.providers.cbs.cbs_napi import cbs_game_scoring_plays
+    from tests.codegen.test_runtime_errors import _serve
+
+    body = (Path(__file__).resolve().parents[1] / "fixtures" / "cbs_napi" / "auth_401.json").read_text(encoding="utf-8")
+    assert json.loads(body)["meta"]["authSettings"]["requireAuth"] is True
+    _serve(monkeypatch, 401, body)
+    with pytest.raises(AssetFetchError, match=r"HTTP 401.*CBS's own apps") as caught:
+        cbs_game_scoring_plays(1)
+    assert "/resource/game/scoring/plays/1" in str(caught.value)

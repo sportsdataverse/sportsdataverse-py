@@ -1,0 +1,982 @@
+{
+ "title": "PASSING",
+ "selectionList": [
+  {
+   "id": "pass_comp",
+   "name": "COMP",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/0?groupId=2"
+  },
+  {
+   "id": "pass_att",
+   "name": "PATT",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/0?groupId=2"
+  },
+  {
+   "id": "pass_attg",
+   "name": "ATT/G",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/0?groupId=2"
+  },
+  {
+   "id": "pass_comppct",
+   "name": "PCT"
+  },
+  {
+   "id": "pass_yds",
+   "name": "PYDS"
+  },
+  {
+   "id": "pass_ydsatt",
+   "name": "PYDS/ATT"
+  },
+  {
+   "id": "pass_ydsg",
+   "name": "PYDS/G"
+  },
+  {
+   "id": "pass_td",
+   "name": "PTD",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/2?groupId=2"
+  },
+  {
+   "id": "pass_long",
+   "name": "LNG",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/2?groupId=2"
+  },
+  {
+   "id": "pass_300g",
+   "name": "300+",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/2?groupId=2"
+  },
+  {
+   "id": "pass_int",
+   "name": "INT",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/2?groupId=2"
+  },
+  {
+   "id": "pass_sack",
+   "name": "SCK",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/3?groupId=2"
+  },
+  {
+   "id": "pass_sackyds",
+   "name": "SCK YDS",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/3?groupId=2"
+  },
+  {
+   "id": "pass_qbr",
+   "name": "QBR",
+   "uri": "https://api.foxsports.com/bifrost/v1/cfb/league/stats-con/player/passing/3?groupId=2"
+  }
+ ],
+ "sectionList": [
+  {
+   "id": "pass_comppct",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "PCT",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 3,
+        "text": "PATT",
+        "priority": 4,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 4,
+        "text": "COMP",
+        "priority": 5,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "A. Odom",
+        "superscript": "SYR",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "77.1",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "48",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "37",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "AMARI ODOM",
+       "webUrl": "/college-football/amari-odom-player",
+       "color": "1, 255, 104, 53",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Syracuse-alternate.vresize.200.200.medium.2.png",
+       "imageType": "image-logo",
+       "imageAltText": "Syracuse Orange",
+       "contentUri": "football/cfb/athletes/214265",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "214265",
+         "contentUri": "football/cfb/athletes/214265"
+        }
+       },
+       "analyticsName": "amari-odom",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Mensah",
+        "superscript": "MIA",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "76.4",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "478",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "365",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DARIAN MENSAH",
+       "webUrl": "/college-football/darian-mensah-player",
+       "color": "1, 0, 156, 26",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Miami(FL).vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Miami (FL) Hurricanes",
+       "contentUri": "football/cfb/athletes/210786",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "210786",
+         "contentUri": "football/cfb/athletes/210786"
+        }
+       },
+       "analyticsName": "darian-mensah",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "G. Stockton",
+        "superscript": "UGA",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "73.5",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "294",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "216",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "GUNNER STOCKTON",
+       "webUrl": "/college-football/gunner-stockton-player",
+       "color": "1, 240, 31, 65",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Georgia.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Georgia Bulldogs",
+       "contentUri": "football/cfb/athletes/196523",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "196523",
+         "contentUri": "football/cfb/athletes/196523"
+        }
+       },
+       "analyticsName": "gunner-stockton",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "PCT",
+      "text": " - Completion Pct"
+     },
+     {
+      "key": "PATT",
+      "text": " - Passing Attempts"
+     },
+     {
+      "key": "COMP",
+      "text": " - Completions"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pass_yds",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "PYDS",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 3,
+        "text": "GP",
+        "priority": 4,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Mensah",
+        "superscript": "MIA",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "4,330",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "14",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DARIAN MENSAH",
+       "webUrl": "/college-football/darian-mensah-player",
+       "color": "1, 0, 156, 26",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Miami(FL).vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Miami (FL) Hurricanes",
+       "contentUri": "football/cfb/athletes/210786",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "210786",
+         "contentUri": "football/cfb/athletes/210786"
+        }
+       },
+       "analyticsName": "darian-mensah",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "C. Veltkamp",
+        "superscript": "FAU",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "4,013",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "13",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "CADEN VELTKAMP",
+       "webUrl": "/college-football/caden-veltkamp-player",
+       "color": "1, 0, 87, 244",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/FloridaAtlantic.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Florida Atlantic Owls",
+       "contentUri": "football/cfb/athletes/195564",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "195564",
+         "contentUri": "football/cfb/athletes/195564"
+        }
+       },
+       "analyticsName": "caden-veltkamp",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Mestemaker",
+        "superscript": "OKST",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "3,926",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "12",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DREW MESTEMAKER",
+       "webUrl": "/college-football/drew-mestemaker-player",
+       "color": "1, 255, 104, 53",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/OklahomaState-alternate.vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Oklahoma State Cowboys",
+       "contentUri": "football/cfb/athletes/228850",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "228850",
+         "contentUri": "football/cfb/athletes/228850"
+        }
+       },
+       "analyticsName": "drew-mestemaker",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "PYDS",
+      "text": " - Passing Yards"
+     },
+     {
+      "key": "GP",
+      "text": " - Games Played"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pass_ydsatt",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "PYDS/ATT",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 3,
+        "text": "PATT",
+        "priority": 4,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 4,
+        "text": "PYDS",
+        "priority": 5,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. McComb",
+        "superscript": "M-OH",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "10.9",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "103",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "1,121",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DAVID MCCOMB",
+       "webUrl": "/college-football/david-mccomb-player",
+       "color": "1, 240, 31, 65",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Miami(OH).vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Miami (OH) RedHawks",
+       "contentUri": "football/cfb/athletes/235054",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "235054",
+         "contentUri": "football/cfb/athletes/235054"
+        }
+       },
+       "analyticsName": "david-mccomb",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "J. Sayin",
+        "superscript": "OSU",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "10.5",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "192",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "2,007",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "JULIAN SAYIN",
+       "webUrl": "/college-football/julian-sayin-player",
+       "color": "1, 240, 31, 65",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/OhioState.vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Ohio State Buckeyes",
+       "contentUri": "football/cfb/athletes/223080",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "223080",
+         "contentUri": "football/cfb/athletes/223080"
+        }
+       },
+       "analyticsName": "julian-sayin",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "G. Lopez",
+        "superscript": "WAKE",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "9.9",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "316",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "3,123",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "GIO LOPEZ",
+       "webUrl": "/college-football/giovanni-lopez-player",
+       "color": "1, 222, 190, 103",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/WakeForest-alternate.vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Wake Forest Demon Deacons",
+       "contentUri": "football/cfb/athletes/211431",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "211431",
+         "contentUri": "football/cfb/athletes/211431"
+        }
+       },
+       "analyticsName": "giovanni-lopez",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "PYDS/ATT",
+      "text": " - Yards Per Attempt"
+     },
+     {
+      "key": "PATT",
+      "text": " - Passing Attempts"
+     },
+     {
+      "key": "PYDS",
+      "text": " - Passing Yards"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pass_ydsg",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "PYDS/G",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 3,
+        "text": "GP",
+        "priority": 4,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 4,
+        "text": "PYDS",
+        "priority": 5,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "B. Atkinson",
+        "superscript": "ORST",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "352.1",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "9",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "3,169",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "BRADEN ATKINSON",
+       "webUrl": "/college-football/braden-atkinson-2-player",
+       "color": "1, 255, 104, 53",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/OregonState.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Oregon State Beavers",
+       "contentUri": "football/cfb/athletes/236148",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "236148",
+         "contentUri": "football/cfb/athletes/236148"
+        }
+       },
+       "analyticsName": "braden-atkinson-2",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Mestemaker",
+        "superscript": "OKST",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "327.2",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "12",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "3,926",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DREW MESTEMAKER",
+       "webUrl": "/college-football/drew-mestemaker-player",
+       "color": "1, 255, 104, 53",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/OklahomaState-alternate.vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Oklahoma State Cowboys",
+       "contentUri": "football/cfb/athletes/228850",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "228850",
+         "contentUri": "football/cfb/athletes/228850"
+        }
+       },
+       "analyticsName": "drew-mestemaker",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Mensah",
+        "superscript": "MIA",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "309.3",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "14",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "4,330",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DARIAN MENSAH",
+       "webUrl": "/college-football/darian-mensah-player",
+       "color": "1, 0, 156, 26",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Miami(FL).vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Miami (FL) Hurricanes",
+       "contentUri": "football/cfb/athletes/210786",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cfb",
+        "tokens": {
+         "id": "210786",
+         "contentUri": "football/cfb/athletes/210786"
+        }
+       },
+       "analyticsName": "darian-mensah",
+       "analyticsSport": "college-football",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "PYDS/G",
+      "text": " - Passing Yards / Game"
+     },
+     {
+      "key": "GP",
+      "text": " - Games Played"
+     },
+     {
+      "key": "PYDS",
+      "text": " - Passing Yards"
+     }
+    ]
+   }
+  }
+ ],
+ "segmentId": 1
+}

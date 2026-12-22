@@ -162,13 +162,16 @@ df = fox_wnba_league_header()
 
 WNBA statistical leaders (`stats-con`); who=player|team.
 
+One page stacks several top-25 leaderboards, and `leaderboard` names the stat each row is ranked
+by. A stat is filled only on the boards that show it, so filter to one board before reading a column.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `category` | `str` | `'scoring'` | Stat category. Defaults to `"scoring"`. |
 | `who` | `str` | `'player'` | `"player"` or `"team"`. Defaults to `"player"`. |
-| `page` | `int` | `0` | 0-based result page. Defaults to `0`. |
+| `page` | `int` | `0` | 0-based group of leaderboards, not a further page of the same one. Defaults to `0`. The category's other stats are on `1` and up. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -178,6 +181,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
+| `leaderboard` | String |  |
 | `players` | String | Nested list of per-player box scores. |
 | `v1` | String | Leader's name as Fox abbreviates it, first initial plus surname ('F. Lastname'); the column is named v1 because its table header cell is blank. |
 | `gp` | String | Games played. |
@@ -197,6 +201,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 ```python
 from sportsdataverse.wnba import fox_wnba_league_leaders
 df = fox_wnba_league_leaders("scoring")
+
+# Which leaderboards the page holds
+
+df["leaderboard"].unique(maintain_order=True).to_list()
 ```
 
 ### fox_wnba_league_odds {#fox_wnba_league_odds}

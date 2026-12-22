@@ -1,6 +1,9 @@
 schema: fox_mbb_league_leaders
 kind: dataframe
 columns:
+- name: leaderboard
+  type: character
+  description: ''
 - name: players
   type: character
   description: ''

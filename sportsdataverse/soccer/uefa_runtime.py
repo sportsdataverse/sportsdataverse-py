@@ -8,16 +8,25 @@ droplet). This thin wrapper therefore sends a browser User-Agent plus the
 ``Accept`` / ``Origin`` pair the reference captures were taken with, and otherwise
 defers to :func:`sportsdataverse.dl_utils.download` -- same retry budget, same
 error vocabulary, no second HTTP path. A caller's ``headers=`` wins key-by-key.
+
+``matches``, ``players`` and ``teams`` answer 404 unless the request carries both
+``limit`` and ``offset``, so the wrappers default them to ``500`` and ``0``. A
+Champions League season has 281 matches and 82 teams but more than 500 players
+(checked 2026-12-22), so a full first page warns that more may follow.
 """
 
 from __future__ import annotations
 
+import warnings
 from typing import Any, Dict, List, Optional, Union
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _json_body, _transport_errors
 from sportsdataverse.dl_utils import download
 
 __all__ = ["UEFA_HEADERS", "_get"]
+
+# The default ``limit`` in ``tools/codegen/endpoints/uefa.yaml``.
+_DEFAULT_LIMIT = 500
 
 UEFA_HEADERS: Dict[str, str] = {
     "User-Agent": _CHROME_UA,
@@ -45,6 +54,9 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict[s
             edge rejected the client) or a connection failure after retries, or a
             2xx whose body is empty or not JSON.
 
+    Warns:
+        UserWarning: a request for the default first page came back full, so more rows may follow.
+
     Example:
         Basic use::
 
@@ -57,4 +69,13 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict[s
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     with _transport_errors(url):
         resp = download(url=url, params=clean, headers=headers, **kwargs)
-    return _json_body(resp, url)
+    body = _json_body(resp, url)
+    first_page = str(clean.get("limit")) == str(_DEFAULT_LIMIT) and str(clean.get("offset")) == "0"
+    if first_page and isinstance(body, list) and len(body) == _DEFAULT_LIMIT:
+        warnings.warn(
+            f"UEFA answered the first {_DEFAULT_LIMIT} rows of {url}; more may follow. "
+            f"Call again with offset='{_DEFAULT_LIMIT}' for the next page.",
+            UserWarning,
+            stacklevel=3,
+        )
+    return body

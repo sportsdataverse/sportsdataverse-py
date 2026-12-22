@@ -230,6 +230,33 @@ def test_parse_league_leaders_unchanged():
     _ids_are_clean(rows, "entity_id")
 
 
+def test_league_leaders_rows_name_the_board_they_come_from():
+    """A page stacks several top-25 boards; a points-per-game value exists only on the PPG board's rows (NM-0581)."""
+    df = fox_layout.frame(parse_league_leaders(_load("cbk_league_stats_con_scoring_0.json")), False)
+    assert df["leaderboard"].unique(maintain_order=True).to_list() == ["gp", "gs", "mpg", "ppg"]
+    ppg = df.filter(pl.col("leaderboard") == "ppg")
+    assert ppg.select("players", "v1", "ppg", "gp", "pts").row(0) == ("1", "L. Johnson", "26.7", "12", "320")
+    assert ppg["ppg"].null_count() == 0
+    assert df.filter(pl.col("leaderboard") != "ppg")["ppg"].drop_nulls().is_empty()
+
+
+def test_league_leaders_yards_are_on_the_second_page():
+    """CFB passing: page 0 ranks completions and attempts, page 1 ranks yards (NM-0587)."""
+    first = parse_league_leaders(_load("cfb_league_stats_con_passing_0.json"))
+    second = parse_league_leaders(_load("cfb_league_stats_con_passing_1.json"))
+    assert list(dict.fromkeys(r["leaderboard"] for r in first)) == ["comp", "patt", "att_g"]
+    assert list(dict.fromkeys(r["leaderboard"] for r in second)) == ["pct", "pyds", "pyds_att", "pyds_g"]
+    leader = next(r for r in second if r["leaderboard"] == "pyds")
+    assert (leader["v1"], leader["pyds"]) == ("D. Mensah", "4,330")
+
+
+def test_segment_events_take_the_week_from_the_title_prefix():
+    """Fox titles only a segment's first day; every day carries the week in ``menuTitlePrefix``."""
+    raw = json.loads((Path(__file__).parent / "fixtures/fox_api/league_scores_segment.json").read_text("utf-8"))
+    assert [s.get("title") for s in raw["sectionList"]][:2] == ["Week 3", None]
+    assert {r["section_title"] for r in parse_segment_events(raw, "2026-3-1")} == {"Week 3"}
+
+
 def test_parse_standings_unchanged():
     rows = parse_standings(_load("wcbk_team_11_standings.json"), 11)
     assert len(rows) > 0

@@ -76,7 +76,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [fox_cfb_event_standings](additional/fox-sports-api.md#fox_cfb_event_standings) | Fox Sports cfb the two teams' standings context. |
 | [fox_cfb_league_conferences](additional/fox-sports-api.md#fox_cfb_league_conferences) | Fox Sports cfb conference / group directory. |
 | [fox_cfb_league_header](additional/fox-sports-api.md#fox_cfb_league_header) | Fox Sports cfb league header (one row). |
-| [fox_cfb_league_leaders](additional/fox-sports-api.md#fox_cfb_league_leaders) | Fox Sports CFB statistical leaders (one row per player/team). |
+| [fox_cfb_league_leaders](additional/fox-sports-api.md#fox_cfb_league_leaders) | Fox Sports CFB statistical leaders (one row per player/team and leaderboard). |
 | [fox_cfb_league_odds](additional/fox-sports-api.md#fox_cfb_league_odds) | Fox Sports cfb league odds board (one row per team per game). |
 | [fox_cfb_league_player_news](additional/fox-sports-api.md#fox_cfb_league_player_news) | Fox Sports cfb league-wide player news feed. |
 | [fox_cfb_league_polls](additional/fox-sports-api.md#fox_cfb_league_polls) | Fox Sports cfb rankings / polls rendered as standings tables. |

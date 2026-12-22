@@ -105,6 +105,8 @@ def parse_soccer_scoreboard(payload: Any, *, return_as_pandas: bool = False) -> 
     events = (payload or {}).get("events") if isinstance(payload, dict) else None
     rows = []
     for ev in events or []:
+        if not ev.get("id"):  # an empty board can be [{}], not []
+            continue
         comp = (ev.get("competitions") or [{}])[0]
         home, away = _competitor(comp, "home"), _competitor(comp, "away")
         season = ev.get("season") or {}
@@ -175,7 +177,9 @@ def _build_header(payload: dict) -> pl.DataFrame:
             status_type = status.get("type") or {}
             row["status_name"] = status_type.get("name")
             row["status_description"] = status_type.get("description")
-            row["is_final"] = comp.get("isFinal")
+            row["status_state"] = status_type.get("state")
+            row["status_completed"] = status_type.get("completed")
+            row["is_final"] = comp.get("isFinal")  # "is this the competition's final", not "is it over"
         return pl.DataFrame([row])
     except _SECTION_ERRORS as exc:
         _warn_schema_drift("soccer.header", exc)

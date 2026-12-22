@@ -81,6 +81,17 @@ def test_players_map_rows_carry_player_id() -> None:
     assert {"first_name", "last_name", "position"} <= set(df.columns)
 
 
+def test_players_map_strips_padded_ids_and_nulls_blanks() -> None:
+    """Sleeper pads some players' ``gsis_id`` with a leading space (NM-0587), so a join on it finds nothing."""
+    raw = _load("variants/players__nfl_gsis")
+    assert raw["6462"]["gsis_id"] == " 00-0035057"
+    df = parse_sleeper(raw)
+    ids = dict(zip(df["player_id"].to_list(), df["gsis_id"].to_list()))
+    assert ids == {"6462": "00-0035057", "2091": "00-0031052", "1875": "00-0031296", "11255": None}
+    text = [c for c, t in df.schema.items() if t == pl.String]
+    assert [c for c in text if any(v is not None and (v != v.strip() or not v) for v in df[c].to_list())] == []
+
+
 def test_page_object_is_one_row() -> None:
     """``/league/{league_id}`` is one wide object -> one row, not one row per key."""
     raw = _load("league__league_id")

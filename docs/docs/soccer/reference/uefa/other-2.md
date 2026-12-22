@@ -24,8 +24,8 @@ Players registered in a UEFA competition season.
 |---|---|:---:|:---:|:---:|---|
 | `competitionId` | `competition_id` |  |  | `Y` | Required. 1 = Champions League, 3 = Europa League, 2019 = Conference League (see /v2/competitions). |
 | `seasonYear` | `season_year` |  |  | `Y` | The season's end year (2026 = 2025-26). |
-| `limit` | `limit` |  |  | `Y` | Page size. |
-| `offset` | `offset` |  |  | `Y` | Page offset. |
+| `limit` | `limit` |  |  | `Y` | Rows per page. UEFA answers 404 when limit or offset is missing. |
+| `offset` | `offset` |  |  | `Y` | Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on. |
 
 ### Returns {#uefa_players-returns}
 
@@ -301,8 +301,8 @@ Teams entered in a UEFA competition season.
 |---|---|:---:|:---:|:---:|---|
 | `competitionId` | `competition_id` |  |  | `Y` | Required. 1 = Champions League, 3 = Europa League, 2019 = Conference League (see /v2/competitions). |
 | `seasonYear` | `season_year` |  |  | `Y` | The season's end year (2026 = 2025-26). |
-| `limit` | `limit` |  |  | `Y` | Page size. |
-| `offset` | `offset` |  |  | `Y` | Page offset. |
+| `limit` | `limit` |  |  | `Y` | Rows per page. UEFA answers 404 when limit or offset is missing. |
+| `offset` | `offset` |  |  | `Y` | Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on. |
 
 ### Returns {#uefa_teams-returns}
 

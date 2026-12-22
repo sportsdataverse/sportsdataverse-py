@@ -120,13 +120,16 @@ df = fox_mlb_league_header()
 
 MLB statistical leaders (`stats-con`); who=player|team.
 
+One page stacks several top-25 leaderboards, and `leaderboard` names the stat each row is ranked
+by. A stat is filled only on the boards that show it, so filter to one board before reading a column.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `category` | `str` | `'batting'` | Stat category. Defaults to `"batting"`. |
 | `who` | `str` | `'player'` | `"player"` or `"team"`. Defaults to `"player"`. |
-| `page` | `int` | `0` | 0-based result page. Defaults to `0`. |
+| `page` | `int` | `0` | 0-based group of leaderboards, not a further page of the same one. Defaults to `0`. The category's other stats are on `1` and up. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -136,6 +139,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
+| `leaderboard` | String |  |
 | `players` | String |  |
 | `v1` | String | Abbreviated player name (e.g., 'M. Olson'), from the leader table's unlabeled second column. |
 | `g` | String | Games played from the leader table's G column, as a string. Null on rows whose leader table has no G column. |
@@ -149,6 +153,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 ```python
 from sportsdataverse.mlb import fox_mlb_league_leaders
 df = fox_mlb_league_leaders("batting")
+
+# Which leaderboards the page holds
+
+df["leaderboard"].unique(maintain_order=True).to_list()
 ```
 
 ### fox_mlb_league_odds {#fox_mlb_league_odds}

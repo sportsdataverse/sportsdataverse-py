@@ -50,11 +50,13 @@ endpoints:
     name: season_year
     query_key: seasonYear
     type: str
-  - description: Page size.
+  - default: '500'
+    description: Rows per page. UEFA answers 404 when limit or offset is missing.
     name: limit
     query_key: limit
     type: str
-  - description: Page offset.
+  - default: '0'
+    description: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
     name: offset
     query_key: offset
     type: str
@@ -79,11 +81,13 @@ endpoints:
     name: season_year
     query_key: seasonYear
     type: str
-  - description: Page size.
+  - default: '500'
+    description: Rows per page. UEFA answers 404 when limit or offset is missing.
     name: limit
     query_key: limit
     type: str
-  - description: Page offset.
+  - default: '0'
+    description: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
     name: offset
     query_key: offset
     type: str
@@ -139,11 +143,13 @@ endpoints:
     name: season_year
     query_key: seasonYear
     type: str
-  - description: Page size.
+  - default: '500'
+    description: Rows per page. UEFA answers 404 when limit or offset is missing.
     name: limit
     query_key: limit
     type: str
-  - description: Page offset.
+  - default: '0'
+    description: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
     name: offset
     query_key: offset
     type: str

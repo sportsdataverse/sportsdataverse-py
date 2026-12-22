@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 FIX = Path(__file__).parent / "fixtures" / "espn" / "soccer"
 
@@ -374,3 +375,22 @@ def test_tournament_helper_reads_slugs_and_names() -> None:
     assert _tournament("Clausura 2025 - Finals") == "clausura"
     assert _tournament("2025-26 English Premier League") is None
     assert _tournament(None) is None
+
+
+@pytest.mark.parametrize(
+    "slug, name, final_round",
+    [
+        ("eng.1", "summary", False),
+        ("usa.1", "summary", False),
+        ("usa.nwsl", "summary_445418", False),
+        ("uefa.champions", "summary", True),
+    ],
+)
+def test_soccer_header_says_the_match_is_over(slug, name, final_round):
+    """``is_final`` marks the competition's final, not a finished match: all four are over, one is a final."""
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    header = parse_soccer_summary(_load(slug, "site-v2", name), section="header")
+    assert header["is_final"].item() is final_round
+    assert header["status_state"].item() == "post"
+    assert header["status_completed"].item() is True
