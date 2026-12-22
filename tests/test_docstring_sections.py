@@ -90,3 +90,34 @@ def test_checker_reports_a_missing_example(tmp_path):
     lines, missing, prompts = check_file(f)
     assert (missing, prompts) == (2, 0)  # Raises: (the body raises) and Example:
     assert "Raises:" in lines[0] and "Example:" in lines[0]
+
+
+def test_rebinding_an_overload_alias_restores_the_audit(tmp_path):
+    path = tmp_path / "rebound.py"
+    path.write_text(
+        """from typing import overload
+from other import overload
+@overload
+def custom(x): ...
+def custom(x): return x
+import typing as t
+t = other
+@t.overload
+def assigned(x): ...
+def assigned(x): return x
+from typing import overload as stub
+def stub(x): return x
+@stub
+def decorated(x): ...
+def decorated(x): return x
+import typing_extensions as t
+@t.overload
+def genuine(x: int) -> int: ...
+@t.overload
+def genuine(x: str) -> str: ...
+def genuine(x): return x
+""",
+        encoding="utf-8",
+    )
+    lines, missing, prompts = check_file(path)
+    assert (len(lines), missing, prompts) == (8, 32, 0)

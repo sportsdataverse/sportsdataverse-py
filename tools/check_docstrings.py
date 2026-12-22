@@ -56,24 +56,45 @@ def _required(node: ast.AST) -> list[str]:
     return need + ["Example:", "See Also:"]
 
 
+def _update_overloads(node: ast.stmt, aliases: dict[str, str]) -> None:
+    """Track the name bound by each import, invalidating aliases when rebound."""
+    typing_modules = {"typing", "typing_extensions"}
+    if isinstance(node, (ast.Import, ast.ImportFrom)):
+        for item in node.names:
+            name = item.asname or item.name.split(".")[0]
+            aliases.pop(name, None)
+            if isinstance(node, ast.Import):
+                if item.name in typing_modules:
+                    aliases[name] = f"{name}.overload"
+            elif item.name == "*":
+                aliases.clear()
+            elif not node.level and node.module in typing_modules and item.name == "overload":
+                aliases[name] = name
+    elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        aliases.pop(node.name, None)
+    elif aliases:
+        for target in ast.walk(node):
+            if isinstance(target, ast.Name) and isinstance(target.ctx, (ast.Store, ast.Del)):
+                aliases.pop(target.id, None)
+
+
 def _overload_stubs(tree: ast.Module) -> set[ast.stmt]:
     """Recognize typing aliases, leaving orphan stubs and concrete bodies in the audit."""
-    decorators: set[str] = set()
+    aliases: dict[str, str] = {}
     pending: list[ast.FunctionDef | ast.AsyncFunctionDef] = []
     stubs: set[ast.stmt] = set()
     for node in tree.body:
-        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module in {"typing", "typing_extensions"}:
-            decorators.update(a.asname or a.name for a in node.names if a.name == "overload")
-        if isinstance(node, ast.Import):
-            decorators.update(
-                f"{a.asname or a.name}.overload" for a in node.names if a.name in {"typing", "typing_extensions"}
-            )
+        # Decorators resolve before the function binds its own name.
+        overloaded = isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and any(
+            ast.unparse(d) in aliases.values() for d in node.decorator_list
+        )
+        _update_overloads(node, aliases)
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             pending.clear()
             continue
         if pending and node.name != pending[-1].name:
             pending.clear()
-        if not any(ast.unparse(d) in decorators for d in node.decorator_list):
+        if not overloaded:
             stubs.update(pending)
             pending.clear()
             continue
