@@ -184,6 +184,8 @@ jobs:
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
+      - name: Follow provider and loader imports without skipping their return types
+        run: uv run --frozen mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
       - name: Enable root binding diagnostics on public API changes
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         env:
