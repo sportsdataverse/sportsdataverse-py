@@ -62,6 +62,25 @@ __all__ = ["build_mbb_season_wp"]
 # columns, original dtypes) with exactly these two columns and :data:`_PACE_PRIOR_COL` added.
 _WP_COLS: tuple[str, str] = ("pregame_home_prob", "home_win_prob")
 
+# Every play column the scoring in _compile_season_wp reads (order, clock, score, possession). Only these go through the
+# per-game loop: carrying a full season's 160-odd columns through it took more than 15 GB on the men's 2026 file.
+_SCORING_COLS = (
+    "game_id",
+    "game_play_number",
+    "order_index",
+    "period_number",
+    "start_quarter_seconds_remaining",
+    "start_period_seconds_remaining",
+    "start_game_seconds_remaining",
+    "home_score",
+    "away_score",
+    "team_id",
+    "home_team_id",
+    "type_text",
+    "scoring_play",
+    "shooting_play",
+)
+
 # Boolean appended with them: True on every row of a game whose pregame_home_prob comes from ratings built on the
 # pace prior (:func:`_pace_prior_poss`), because the season's box carries no turnovers (WBB 2004-2008).
 _PACE_PRIOR_COL = "wp_pace_prior"
@@ -238,7 +257,9 @@ def _compile_season_wp(
     )
     frames: list[pl.DataFrame] = []
     # every per-game step below (score carry-forward, the possession lag, the clock) reads rows in this order
-    for (gid,), sub in _sort_in_play_order(pbp).group_by("game_id", maintain_order=True):
+    ordered = _sort_in_play_order(pbp)
+    scoring = ordered.select([c for c in _SCORING_COLS if c in ordered.columns])
+    for (gid,), sub in scoring.group_by("game_id", maintain_order=True):
         p0 = pmap.get(str(gid), fallback)
         rated = str(gid) in pmap and math.isfinite(p0)
         if not math.isfinite(p0):  # never publish a non-finite anchor (belt-and-suspenders vs _pregame_probs)
@@ -248,14 +269,15 @@ def _compile_season_wp(
             model_in = ot_adjusted_seconds(model_in, regulation_periods=reg)
         wp = mbb_in_game_win_prob(model_in, p0, league=league)  # row-aligned with sub
         frames.append(
-            sub.with_columns(
-                pl.lit(p0, dtype=pl.Float64).alias("pregame_home_prob"),
+            sub.select(
+                pl.repeat(p0, pl.len(), dtype=pl.Float64).alias("pregame_home_prob"),
                 wp.get_column("home_win_prob").cast(pl.Float64),
                 pl.lit(rated and pace is not None, dtype=pl.Boolean).alias(_PACE_PRIOR_COL),
             )
         )
 
-    return _sort_in_play_order(pl.concat(frames))
+    # ordered is sorted by game_id and the groups keep that order, so the scored rows line up with it
+    return ordered.with_columns(pl.concat(frames).get_columns())
 
 
 def _load_league_frames(season: int, league: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:

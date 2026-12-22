@@ -28,6 +28,13 @@ WBB's int32 tuple here. The payload-first-seen column union (the core's
 generic mechanism) handles the vintage split with no per-era branching --
 whichever key set a given game's payload carries is what gets unioned in.
 
+**The quarters-shape clock is rebuilt (NM-0527).** The stored pre-2023 payloads baked the
+quarters formula (four 600-second quarters) onto a game of two 1200-second halves:
+``start.game_seconds_remaining`` is the period clock plus 1800 in the first half, plus 1200 in
+the second and plus 600 in the first overtime, instead of plus 1200, 0 and 0. The period clock itself is right, so
+:func:`_repair_halves_clock` rebuilds the wider clocks and the half columns from it, in the
+convention the WBB halves-era files (2015 and earlier) carry. 2023+ payloads are untouched.
+
 The R-released ``espn_mens_college_basketball_pbp`` parquet is the parity
 oracle, with the same ONE deliberate dtype improvement as WBB/WNBA/NBA (#245):
 the play ``id`` is emitted Int64 rather than R's precision-losing Float64. MBB
@@ -61,6 +68,69 @@ _INT32_COLS: tuple[str, ...] = _WBB_INT32_COLS + (
     "lag_period",
     "lead_period",
 )
+
+
+# A men's college half, in seconds: what the first half adds to the period clock.
+_HALF_SECONDS = 1200
+
+
+def _repair_halves_clock(df: pl.DataFrame) -> pl.DataFrame:
+    """Rebuild the game and half clocks of men's plays stored in the quarters shape (NM-0527).
+
+    ``start_quarter_seconds_remaining`` is the period clock and is right in every published
+    season. From it and ``period_number``:
+
+    * ``start_half_*`` is the period clock, and ``start_game_*`` adds the second half's 1200
+      seconds in the first half (nothing in overtime);
+    * ``end_*`` is the next row's ``start_*``. The last row of a period ends at 0:00 on the
+      period clock (``_espn_basketball_pbp.period_end_seconds``) and the game's last row is null.
+      The stored values were the PREVIOUS row's start;
+    * ``half`` / ``game_half`` is 1 in the first half and 2 from then on (it was 1 in both
+      halves), and ``lag_game_half`` / ``lead_game_half`` follow it.
+
+    Rows are read in the order given, per ``game_id``. Inside one clock tick every row has the
+    same clock and period, so a frame already in the repaired event order gives the same columns.
+    Column order and dtypes are kept, and a second call changes nothing.
+
+    Args:
+        df: Plays of one or more games as released, rows in play order.
+
+    Returns:
+        pl.DataFrame: ``df`` with those columns rebuilt; ``df`` itself when it is not in the
+        quarters shape (2023+ payloads, or an empty frame). In a frame that spans both shapes
+        the 2023+ games keep their values.
+
+    Example:
+        Correct a published season in place::
+
+            fixed = _repair_halves_clock(load_mbb_pbp([2022]))
+    """
+    if "start_quarter_seconds_remaining" not in df.columns:
+        return df
+    period, clock = pl.col("period_number"), pl.col("start_quarter_seconds_remaining")
+    period_base = pl.when(period == 1).then(_HALF_SECONDS).otherwise(0)
+    half = period.clip(1, 2)
+    ends_period = (period != period.shift(-1)).over("game_id")
+    clock_next = pl.when(ends_period).then(0).otherwise(clock.shift(-1).over("game_id"))
+    # null on the game's last row, where there is no next row to compare with
+    clock_end = pl.when(period.shift(-1).over("game_id").is_not_null()).then(clock_next)
+    rebuilt = {
+        "start_half_seconds_remaining": clock,
+        "start_game_seconds_remaining": clock + period_base,
+        "end_quarter_seconds_remaining": clock_end,
+        "end_half_seconds_remaining": clock_end,
+        "end_game_seconds_remaining": clock_end + period_base,
+        "half": half,
+        "game_half": half,
+        "lag_game_half": half.shift(1).over("game_id"),
+        "lead_game_half": half.shift(-1).over("game_id"),
+    }
+    stored_quarters = clock.is_not_null()  # null on the 2023+ games of a frame that spans both shapes
+    return df.with_columns(
+        pl.when(stored_quarters).then(e.cast(df.schema[c])).otherwise(pl.col(c)).alias(c)
+        for c, e in rebuilt.items()
+        if c in df.columns
+    )
 
 
 def helper_mbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.DataFrame:
@@ -99,6 +169,8 @@ def helper_mbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.D
         ESPN's per-play values; the last column, ``score_source``
         (``"rebuilt"`` / ``"espn"``), says which. Select it by name: a
         release built from this frame can carry columns after it.
+        A game stored in the pre-2023 quarters shape has its game and half clocks rebuilt
+        from the period clock (the stored ones ran 600 to 1200 seconds high).
         With ``order_repairs``, the rows come in the repaired order (``game_play_number``
         still the ESPN array position) and the empty frame carries the three order columns.
 
@@ -120,6 +192,7 @@ def helper_mbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.D
 
     .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    return _basketball_play_by_play(
+    df = _basketball_play_by_play(
         final, int32_cols=_INT32_COLS, float64_cols=_FLOAT64_COLS, order_repairs=order_repairs
     )
+    return _repair_halves_clock(df)

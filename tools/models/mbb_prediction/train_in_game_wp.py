@@ -31,6 +31,9 @@ metrics are the NBA script's, imported rather than re-implemented. College speci
    game page serves with that same prior.
 2. Clock. Halves for MBB, quarters for WBB from 2016 (``game_regulation_periods``); overtime plays
    carry the period clock (``ot_adjusted_seconds``), as at serve time.
+   The men's 2022 release carried a quarters clock (600 to 1200 s high, NM-0527) when the shipped booster was
+   fit; ``_load_pbp`` now repairs it. The 2026-12-22 refit on the repaired clock failed its holdout gates and was
+   not adopted (``in_game_wp_mbb_clock_refit.json``), so a rerun does not reproduce the shipped men's booster.
 3. Two serving priors. A seeded random share of the rated training games (``HFA_PRIOR_SHARE``) is fit
    with the game page's prior instead: uninformative but, unlike the unrated games, not a biased
    subset. ``KEEP_UNRATED`` says whether unrated games are trained on. Both are picked per league by
@@ -93,6 +96,7 @@ if str(REPO) not in sys.path:
 
 from sportsdataverse.mbb import mbb_game_predict  # noqa: E402
 from sportsdataverse.mbb.mbb_game_predict import in_game_features  # noqa: E402
+from sportsdataverse.mbb.mbb_play_by_play import _repair_halves_clock  # noqa: E402
 from sportsdataverse.mbb.mbb_prediction_constants import calibration_table, get_constants  # noqa: E402
 from sportsdataverse.nba import nba_game_page  # noqa: E402
 from sportsdataverse.nba.nba_game_page import game_regulation_periods, ot_adjusted_seconds, score_win_prob  # noqa: E402
@@ -152,6 +156,8 @@ def _load_pbp(lg: str, season: int) -> pl.DataFrame:
     else:
         from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp as load
     raw = load([season])
+    if lg == "mbb":  # a 2003-2022 release built before NM-0527 carries the quarters clock; a right one is unchanged
+        raw = _repair_halves_clock(raw)
     missing = [c for c in ("type_text", *_PLAY_COLS) if c not in raw.columns]
     if missing:  # home_possession would be 0 on every play: a possession-blind fit
         raise ValueError(f"{lg} {season} pbp has no {missing}: the possession input needs them")
