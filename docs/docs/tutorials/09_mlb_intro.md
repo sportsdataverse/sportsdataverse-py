@@ -1,6 +1,6 @@
 ---
 title: MLB tutorial
-description: "Welcome to the ballpark! In just a few lines of Python you're about to pull official MLB data — schedules, standings, rosters, box scores, play-by-play — straight from the league's own MLB Stats…"
+description: "Every pitch since 2015 with its speed, movement and result, every game's plays, official rosters and stats from MLB, and Baseball Savant's leaderboards. No key needed."
 sidebar_label: MLB
 sidebar_position: 8
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/09_mlb_intro.ipynb

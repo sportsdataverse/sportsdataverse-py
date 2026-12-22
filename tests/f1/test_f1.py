@@ -4,7 +4,7 @@ Asserts the parser against the real trimmed captures in ``tests/fixtures/f1/`` (
 copies of the recon captures, never synthetic payloads), the generated endpoint YAML +
 returns-schemas, the empty/malformed contract, the generated wrappers' URL building and
 the hand-written ``f1_laps`` paging loop through a fake transport. No network except the
-``@skip_if_no_live`` smoke (2 requests against a 500/hour shared budget).
+``@skip_if_no_live`` smoke (7 requests against a 500/hour shared budget).
 """
 
 from __future__ import annotations
@@ -316,7 +316,7 @@ def test_package_keeps_its_name_and_exports_only_the_public_surface() -> None:
 
     assert pkg.__name__ == "sportsdataverse.f1"
     assert sportsdataverse.f1 is pkg and sportsdataverse.f1 is not f1_mod
-    assert set(pkg.__all__) == set(f1_mod.__all__) | {"f1_laps", "parse_f1_mrdata"}
+    assert set(pkg.__all__) == set(f1_mod.__all__) | {"f1_laps", "f1_season_results", "parse_f1_mrdata"}
     modules = (f1_mod, laps_mod, pkg.f1_parsers)
     assert pkg.__all__ == [name for module in modules for name in module.__all__]
     for module in modules:
@@ -391,3 +391,50 @@ def test_live_2024_round_1_results_and_schedule() -> None:
     sched = f1_mod.f1_schedule(2024)
     assert sched.height == 24
     assert sched["round"].to_list() == list(range(1, 25))
+    season = laps_mod.f1_season_results(2024)
+    assert season["round"].unique().sort().to_list() == list(range(1, 25))
+    assert season.unique(["round", "driver_id"]).height == season.height
+
+
+def _season_pages(monkeypatch: pytest.MonkeyPatch, limit: int, drop_from: int | None = None) -> List[Dict[str, str]]:
+    """Serve the captured 2024 round 1 results as ``/2024/results.json`` pages of ``limit`` finishes.
+
+    The season route's ``RaceTable`` has no ``round`` of its own, only each race does (live run, 2026-12-22).
+    """
+    calls: List[Dict[str, str]] = []
+
+    def get(url: str, params: Any = None, **_: Any) -> Any:
+        assert url == "https://api.jolpi.ca/ergast/f1/2024/results.json"
+        calls.append(dict(params))
+        body = _load("2024__1__results")
+        race = body["MRData"]["RaceTable"]["Races"][0]
+        del body["MRData"]["RaceTable"]["round"]
+        body["MRData"] |= {"total": str(len(race["Results"])), "limit": str(limit), "offset": params["offset"]}
+        start = int(params["offset"])
+        race["Results"] = race["Results"][start : start + limit]
+        if drop_from is not None and start >= drop_from:
+            body["MRData"]["RaceTable"]["Races"] = []
+        return body
+
+    monkeypatch.setattr(f1_mod, "_get", get)
+    monkeypatch.setattr(laps_mod, "_PAGE_PAUSE_S", 0)
+    return calls
+
+
+def test_f1_season_results_joins_a_race_split_across_pages(monkeypatch: pytest.MonkeyPatch) -> None:
+    whole = parse_f1_mrdata(_load("2024__1__results"))
+    limit = whole.height // 2 + 1  # the race straddles the page boundary
+    calls = _season_pages(monkeypatch, limit)
+    df = laps_mod.f1_season_results(2024)
+    assert calls == [{"limit": "100", "offset": "0"}, {"limit": "100", "offset": str(limit)}]
+    assert df.columns == _schema_columns("results")
+    assert df["driver_id"].to_list() == whole["driver_id"].to_list()
+    assert df["position"].to_list() == whole["position"].to_list()
+    assert df.schema == whole.schema
+    assert df["round"].unique().to_list() == [1]
+
+
+def test_f1_season_results_raises_on_an_empty_page_before_total(monkeypatch: pytest.MonkeyPatch) -> None:
+    _season_pages(monkeypatch, limit=2, drop_from=2)
+    with pytest.raises(AssetFetchError, match="offset 2 of"):
+        laps_mod.f1_season_results(2024)

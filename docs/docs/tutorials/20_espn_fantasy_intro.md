@@ -1,6 +1,6 @@
 ---
 title: ESPN Fantasy tutorial
-description: "ESPN runs five fantasy games on one platform: football (ffl), men's basketball (fba), baseball (flb), hockey (fhl) and women's basketball (wfba)."
+description: "ESPN runs fantasy games for football, men's and women's basketball, baseball and hockey."
 sidebar_label: ESPN Fantasy
 sidebar_position: 20
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/20_espn_fantasy_intro.ipynb

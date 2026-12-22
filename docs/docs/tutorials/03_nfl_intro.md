@@ -1,6 +1,6 @@
 ---
 title: NFL tutorial
-description: "Welcome to gridiron data! In a handful of lines you're about to pull standings, rosters, weekly injury reports, NextGen Stats tracking leaderboards, and full play-by-play — straight from the source."
+description: "Standings, injury reports and player tracking from NFL.com, and every play since 1999 from nflverse. The functions on this page need no key unless it says so."
 sidebar_label: NFL
 sidebar_position: 6
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/03_nfl_intro.ipynb

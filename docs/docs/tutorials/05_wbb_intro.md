@@ -1,6 +1,6 @@
 ---
 title: WBB tutorial
-description: "Welcome to the women's college hoops corner of the SportsDataverse!"
+description: "Every Division I game since 2003-04 from the SportsDataverse releases, opponent-adjusted team ratings, and scores, polls and win probability from ESPN. No key needed."
 sidebar_label: WBB
 sidebar_position: 5
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/05_wbb_intro.ipynb
