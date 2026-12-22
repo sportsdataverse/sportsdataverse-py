@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from sportsdataverse.pwhl.pwhl_api import *  # noqa: F401,F403
-from sportsdataverse.pwhl.pwhl_espn_ext import *  # noqa: F401,F403
+from sportsdataverse.pwhl.pwhl_espn_ext import *
 from sportsdataverse.pwhl.pwhl_analytics import pwhl_game_corsi, pwhl_game_shifts, pwhl_player_toi
 from sportsdataverse.pwhl.pwhl_loaders import *
 from sportsdataverse.pwhl.pwhl_loaders_extra import *

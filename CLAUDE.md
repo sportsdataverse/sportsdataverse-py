@@ -264,10 +264,10 @@ last remnants (`_common_espn.py`, the `extract*.py` bootstraps and the committed
 description of that pattern anywhere, it predates 0.1.x.
 
 Total cross-league surface: **129 short names** (from the five ESPN
-endpoint YAMLs in `generate.ESPN_APIS`) emitted across 42 league modules
-= **4,717 wrappers** (an endpoint's `scope` and `exclude_leagues`, ESPN slugs in the endpoint
+endpoint YAMLs in `generate.ESPN_APIS`) emitted across 43 league modules
+= **4,721 wrappers** (an endpoint's `scope` and `exclude_leagues`, ESPN slugs in the endpoint
 YAML, and a league's `endpoints:` allowlist in `leagues.yaml`, among others, narrow a league's set: cfl emits
-113, cfb 127, lacrosse 35, golf 46). The `espn_cdn` family (`cdn.espn.com/core`, shorts
+113, cfb 127, lacrosse 35, golf 46, pwhl 4). The `espn_cdn` family (`cdn.espn.com/core`, shorts
 `cdn_playbyplay` / `cdn_boxscore` / `cdn_schedule` / `cdn_scoreboard` /
 `cdn_rankings`) is the one family whose per-league reach was live-probed:
 each endpoint carries an `include_prefixes` allowlist (league prefixes, so
