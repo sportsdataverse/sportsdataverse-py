@@ -277,8 +277,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [box_features](additional/analytics.md#box_features) | Aggregate per-player per-100-possession box features over a set of games. |
 | [build_play_context_shots](additional/analytics.md#build_play_context_shots) | Build the per-shot frame carrying CTG's play context. |
 | [build_possession_shooting](additional/analytics.md#build_possession_shooting) | Build the per-shooter companion frame from an enhanced play-by-play DataFrame. |
-| [clutch_delta](additional/analytics.md#clutch_delta) | Clutch net-rating delta vs a full-game baseline, per (season, team_id). |
-| [flag_garbage_time](additional/analytics.md#flag_garbage_time) | Flag CTG garbage time (excluded from CTG stats by default). |
+| [calculate_nba_player_stats](additional/analytics.md#calculate_nba_player_stats) | Add up box-score stats for each NBA player from play-by-play. |
+| [calculate_nba_team_stats](additional/analytics-2.md#calculate_nba_team_stats) | Add up box-score stats, possessions, ratings and the four factors for each NBA team from play-by-play. |
+| [clutch_delta](additional/analytics-2.md#clutch_delta) | Clutch net-rating delta vs a full-game baseline, per (season, team_id). |
+| [flag_garbage_time](additional/analytics-2.md#flag_garbage_time) | Flag CTG garbage time (excluded from CTG stats by default). |
 | [flag_heave_possessions](additional/analytics-2.md#flag_heave_possessions) | Flag CTG's "projected heave possessions" (excluded from CTG stats by default). |
 | [hoopshype_salaries](additional/analytics-2.md#hoopshype_salaries) | League-wide NBA player salaries from HoopsHype. |
 | [lineup_play_context](additional/analytics-2.md#lineup_play_context) | Roll possessions up into a per-5-man-lineup Play-Context table. |
@@ -294,10 +296,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_cup_standings](additional/analytics-2.md#nba_cup_standings) | NBA Cup Group Play standings as of a date, with the official tiebreak order and wild cards. |
 | [nba_draft_lottery_odds](additional/analytics-2.md#nba_draft_lottery_odds) | Exact draft-lottery odds by pre-lottery slot: the chance each slot gets each pick. |
 | [nba_epv_lineup_games](additional/analytics-2.md#nba_epv_lineup_games) | Per five-man unit and game: the EPV added with the unit on the floor. |
-| [nba_epv_player_games](additional/analytics-2.md#nba_epv_player_games) | Per player and game: EPV added on the player's own actions and on-court EPV +/-. |
-| [nba_epv_plays](additional/analytics-2.md#nba_epv_plays) | EPV and EPV added on every play-by-play event inside a possession. |
-| [nba_epv_team_games](additional/analytics-2.md#nba_epv_team_games) | Per team and game: EPV added on offense and allowed on defense. |
-| [nba_foul_drawing](additional/analytics-2.md#nba_foul_drawing) | Expected FTA + residual foul-drawing skill from Synergy play-type mix. |
+| [nba_epv_player_games](additional/analytics-3.md#nba_epv_player_games) | Per player and game: EPV added on the player's own actions and on-court EPV +/-. |
+| [nba_epv_plays](additional/analytics-3.md#nba_epv_plays) | EPV and EPV added on every play-by-play event inside a possession. |
+| [nba_epv_team_games](additional/analytics-3.md#nba_epv_team_games) | Per team and game: EPV added on offense and allowed on defense. |
+| [nba_foul_drawing](additional/analytics-3.md#nba_foul_drawing) | Expected FTA + residual foul-drawing skill from Synergy play-type mix. |
 | [nba_game_flow](additional/analytics-3.md#nba_game_flow) | Game flow per team and game: runs, droughts, kills, lead changes, time leading and game control. |
 | [nba_game_lineups_used](additional/analytics-3.md#nba_game_lineups_used) | The lineups used: per five-man unit and game, minutes, possessions, +/- and ratings. |
 | [nba_game_on_off](additional/analytics-3.md#nba_game_on_off) | In-game on/off: per player and game, the team with him on the floor and the rest of its game. |
@@ -309,7 +311,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_impact_rows](additional/analytics-3.md#nba_impact_rows) | Map the stats.nba.com releases onto the game-impact row frame. |
 | [nba_l2m](additional/analytics-3.md#nba_l2m) | Fetch and parse an NBA Last Two Minute report from official.nba.com. |
 | [nba_l2m_games](additional/analytics-3.md#nba_l2m_games) | Fetch the list of games with Last Two Minute reports for an NBA season. |
-| [nba_lineup_count_rows](additional/analytics-3.md#nba_lineup_count_rows) | Map `nba_stats_possessions` rows onto the lineup-seasons count frame. |
+| [nba_lineup_count_rows](additional/analytics-4.md#nba_lineup_count_rows) | Map `nba_stats_possessions` rows onto the lineup-seasons count frame. |
 | [nba_lineup_seasons](additional/analytics-4.md#nba_lineup_seasons) | Lineup seasons: 2-, 3- and 5-man units with possessions, minutes, ratings, four factors and shot zones. |
 | [nba_matchup_stints](additional/analytics-4.md#nba_matchup_stints) | Matchup stints: per game, each stretch with the same ten players on the floor. |
 | [nba_neutral_site_games](additional/analytics-4.md#nba_neutral_site_games) | The curated NBA / WNBA neutral-site games: played abroad, or NBA Cup knockout games in Las Vegas. |
@@ -317,7 +319,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_play_context](additional/analytics-4.md#nba_play_context) | Fetch one game and return its possessions with the full CTG play-context surface. |
 | [nba_play_style_features](additional/analytics-4.md#nba_play_style_features) | The play-style clustering features, one row per qualifying player- or team-season. |
 | [nba_player_ages](additional/analytics-4.md#nba_player_ages) | Per-player age for a season (bulk), for the DARKO aging curve. |
-| [nba_player_factor_rapm](additional/analytics-4.md#nba_player_factor_rapm) | Player RAPM split into Dean Oliver's four factors, offense and defense, per player-season. |
+| [nba_player_factor_rapm](additional/analytics-5.md#nba_player_factor_rapm) | Player RAPM split into Dean Oliver's four factors, offense and defense, per player-season. |
 | [nba_player_game_expected_box](additional/analytics-5.md#nba_player_game_expected_box) | NBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
 | [nba_player_identity](additional/analytics-5.md#nba_player_identity) | Human-readable identity for every player in a season's box logs. |
 | [nba_player_on_off](additional/analytics-5.md#nba_player_on_off) | Player on/off: each player's team with him on the floor and without him, per team-season. |
@@ -326,9 +328,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_player_props](additional/analytics-5.md#nba_player_props) | Per-player expected prop lines + team pace projection for a matchup. |
 | [nba_player_season_box_rates](additional/analytics-5.md#nba_player_season_box_rates) | NBA per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
 | [nba_player_shot_zones](additional/analytics-5.md#nba_player_shot_zones) | Season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
-| [nba_player_war](additional/analytics-5.md#nba_player_war) | WAR and VORP per player-season, from our BPM, RAPM and BOBAN (regular season). |
-| [nba_player_wowy](additional/analytics-5.md#nba_player_wowy) | WOWY pairs: a team's season with two teammates together, apart and both off, per pair. |
-| [nba_playoff_series](additional/analytics-5.md#nba_playoff_series) | Every postseason game keyed to its series, with the series score after it. |
+| [nba_player_war](additional/analytics-6.md#nba_player_war) | WAR and VORP per player-season, from our BPM, RAPM and BOBAN (regular season). |
+| [nba_player_wowy](additional/analytics-6.md#nba_player_wowy) | WOWY pairs: a team's season with two teammates together, apart and both off, per pair. |
+| [nba_playoff_series](additional/analytics-6.md#nba_playoff_series) | Every postseason game keyed to its series, with the series score after it. |
 | [nba_playoff_series_players](additional/analytics-6.md#nba_playoff_series_players) | Each player's totals and per-game line in each playoff series, against the player's regular season. |
 | [nba_playoff_series_teams](additional/analytics-6.md#nba_playoff_series_teams) | Each team's record and box totals in each playoff series: the sum of its game boxes. |
 | [nba_playtype_ratings](additional/analytics-6.md#nba_playtype_ratings) | Season play-type-adjusted offensive/defensive team ratings. |
@@ -339,13 +341,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_raw_store_season_frame](additional/analytics-6.md#nba_raw_store_season_frame) | Read a committed SEASON-LEVEL capture from the raw store, parsed to a frame. |
 | [nba_referee_assignments](additional/analytics-6.md#nba_referee_assignments) | Fetch and parse NBA referee assignments for a given date from official.nba.com. |
 | [nba_score_rows](additional/analytics-6.md#nba_score_rows) | Map the stats.nba.com play-by-play onto the game-flow score rows. |
-| [nba_season_sim](additional/analytics-6.md#nba_season_sim) | Season sim as of a date: projected W-L, division, seed, play-in, playoff and lottery odds. |
-| [nba_season_standings](additional/analytics-6.md#nba_season_standings) | Standings with the league's tiebreakers from completed regular-season games. |
-| [nba_shot_value](additional/analytics-6.md#nba_shot_value) | One-call shot-value spine: fetch, score, and run all five models. |
-| [nba_shot_value_lineups](additional/analytics-6.md#nba_shot_value_lineups) | Scored per-shot frame for one 5-man lineup (`shotchartlineupdetail`). |
-| [nba_situation_rows](additional/analytics-6.md#nba_situation_rows) | Map the stats.nba.com releases onto the situational-splits possession frame. |
-| [nba_situational_lineup](additional/analytics-6.md#nba_situational_lineup) | Five-man unit splits by situation: the team splits over the possessions each unit started. |
-| [nba_situational_player](additional/analytics-6.md#nba_situational_player) | Player on-floor splits by situation: the team splits over the possessions each player started on the floor. |
+| [nba_season_sim](additional/analytics-7.md#nba_season_sim) | Season sim as of a date: projected W-L, division, seed, play-in, playoff and lottery odds. |
+| [nba_season_standings](additional/analytics-7.md#nba_season_standings) | Standings with the league's tiebreakers from completed regular-season games. |
+| [nba_shot_value](additional/analytics-7.md#nba_shot_value) | One-call shot-value spine: fetch, score, and run all five models. |
+| [nba_shot_value_lineups](additional/analytics-7.md#nba_shot_value_lineups) | Scored per-shot frame for one 5-man lineup (`shotchartlineupdetail`). |
+| [nba_situation_rows](additional/analytics-7.md#nba_situation_rows) | Map the stats.nba.com releases onto the situational-splits possession frame. |
+| [nba_situational_lineup](additional/analytics-7.md#nba_situational_lineup) | Five-man unit splits by situation: the team splits over the possessions each unit started. |
+| [nba_situational_player](additional/analytics-7.md#nba_situational_player) | Player on-floor splits by situation: the team splits over the possessions each player started on the floor. |
 | [nba_situational_team](additional/analytics-7.md#nba_situational_team) | Team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type, chance. |
 | [nba_situational_team_games](additional/analytics-7.md#nba_situational_team_games) | Team splits by situation, one game at a time: `nba_situational_team` per game. |
 | [nba_stint_rows](additional/analytics-7.md#nba_stint_rows) | Map the stats.nba.com releases onto the stint-row frame. |
@@ -354,14 +356,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_team_game_possessions](additional/analytics-7.md#nba_team_game_possessions) | Per team and game: the possession counts behind `nba_team_season_rates`. |
 | [nba_team_luck](additional/analytics-7.md#nba_team_luck) | Luck and close-game record: Pythagorean expected wins vs actual wins, and close-game W-L. |
 | [nba_team_play_styles](additional/analytics-7.md#nba_team_play_styles) | Defensive play-style archetypes per team-season (BB-D20); team offense has none (see the module). |
-| [nba_team_season_flow](additional/analytics-7.md#nba_team_season_flow) | Game flow per team and season, with ranks, percentiles and `_n`. |
-| [nba_team_season_rates](additional/analytics-7.md#nba_team_season_rates) | Season team rates from possessions: ORtg/DRtg/net, pace and the four factors, with splits. |
+| [nba_team_season_flow](additional/analytics-8.md#nba_team_season_flow) | Game flow per team and season, with ranks, percentiles and `_n`. |
+| [nba_team_season_rates](additional/analytics-8.md#nba_team_season_rates) | Season team rates from possessions: ORtg/DRtg/net, pace and the four factors, with splits. |
 | [nba_team_shot_zones](additional/analytics-8.md#nba_team_shot_zones) | Season shot profile by zone per team, for and allowed: rim / mid / corner 3 / above-the-break 3. |
-| [nba_team_strength](additional/analytics-8.md#nba_team_strength) | Team strength from possessions: adjusted ratings, SOS, SOV, pace and the four factors. |
-| [nba_team_strength_from_frames](additional/analytics-8.md#nba_team_strength_from_frames) | The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the |
-| [nba_tracking_drive_value](additional/analytics-8.md#nba_tracking_drive_value) | Drive value over expected + rim-pressure, per player-season. |
-| [nba_tracking_pass_value](additional/analytics-8.md#nba_tracking_pass_value) | Expected-assists / passer value: `ast_oe` per player-season. |
-| [nba_tracking_reb_oe](additional/analytics-8.md#nba_tracking_reb_oe) | Rebounding-over-expected: `reb_oe` plus OREB/DREB splits, per player-season. |
+| [nba_team_strength](additional/analytics-9.md#nba_team_strength) | Team strength from possessions: adjusted ratings, SOS, SOV, pace and the four factors. |
+| [nba_team_strength_from_frames](additional/analytics-9.md#nba_team_strength_from_frames) | The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the |
+| [nba_tracking_drive_value](additional/analytics-9.md#nba_tracking_drive_value) | Drive value over expected + rim-pressure, per player-season. |
+| [nba_tracking_pass_value](additional/analytics-9.md#nba_tracking_pass_value) | Expected-assists / passer value: `ast_oe` per player-season. |
+| [nba_tracking_reb_oe](additional/analytics-9.md#nba_tracking_reb_oe) | Rebounding-over-expected: `reb_oe` plus OREB/DREB splits, per player-season. |
 | [nba_tracking_rim_protect_value](additional/analytics-9.md#nba_tracking_rim_protect_value) | Rim-protection / shot-defend points-saved over expected, per player-season. |
 | [nba_tracking_shot_diet_value](additional/analytics-9.md#nba_tracking_shot_diet_value) | Catch-&-shoot vs pull-up points-over-expected, per player-season. |
 | [nba_tracking_touch_value](additional/analytics-9.md#nba_tracking_touch_value) | Touch / possession-time value over expected, per player-season. |
@@ -369,24 +371,24 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [player_play_context](additional/analytics-9.md#player_play_context) | Per-player offensive On/Off Play-Context table (CTG's On/Off page, offense half). |
 | [player_rates](additional/analytics-9.md#player_rates) | Per-player per-minute rate stats from box logs, shrunk toward a tier prior in the NBA. |
 | [players_on_court_from_pbp](additional/analytics-9.md#players_on_court_from_pbp) | Reconstruct the 5-on-5 on-court lineup from pbp subs + boxscore starters. |
-| [players_on_court_from_quarter_boxscores](additional/analytics-9.md#players_on_court_from_quarter_boxscores) | Reconstruct the 5-on-5 on-court lineup, seeding each period exactly where possible. |
-| [players_on_court_from_rotation](additional/analytics-9.md#players_on_court_from_rotation) | Reconstruct the 5-on-5 on-court lineup via the rotation (gamerotation) algorithm. |
-| [prob_over](additional/analytics-9.md#prob_over) | Probability a stat finishes strictly above `line`. |
-| [project_player_line](additional/analytics-9.md#project_player_line) | Project a player's expected counting line from per-minute rates. |
-| [prop_distribution](additional/analytics-9.md#prop_distribution) | Distribution family + parameters for a projected stat mean. |
-| [ratings_as_of](additional/analytics-9.md#ratings_as_of) | Fit `model` on every possession dated on or before `asof` and return ratings. |
-| [rotowire_injuries](additional/analytics-9.md#rotowire_injuries) | The current NBA injury report from RotoWire. |
-| [score_shot_xpoints](additional/analytics-9.md#score_shot_xpoints) | Score each shot with its make chance and expected points. |
-| [shooter_talent](additional/analytics-9.md#shooter_talent) | Regressed shooter true-talent: make%-above-expected, shrunk to the mean. |
-| [shot_selection_quality](additional/analytics-9.md#shot_selection_quality) | Player shot-selection quality: mean expected value vs the league mean. |
-| [shrink_clutch](additional/analytics-9.md#shrink_clutch) | Empirical-Bayes / James-Stein shrinkage of `clutch_delta` toward zero. |
-| [spotrac_team_cap](additional/analytics-9.md#spotrac_team_cap) | Team salary-cap allocations from Spotrac. |
-| [starters_on_court_counts](additional/analytics-9.md#starters_on_court_counts) | Count, per possession, how many **starters** are on the floor across BOTH teams. |
-| [team_pace_projection](additional/analytics-9.md#team_pace_projection) | Expected possessions for a matchup (Phase-3 `expected_possessions`). |
-| [team_play_context](additional/analytics-9.md#team_play_context) | Roll possessions up into CTG's team Play-Context table. |
-| [two_for_one_summary](additional/analytics-9.md#two_for_one_summary) | How often teams go 2-for-1, how often it pays the extra possession, and clock-matched net points. |
-| [xpoints_baseline](additional/analytics-9.md#xpoints_baseline) | League-average FG% baseline table keyed by the three shot-zone columns. |
-| [zone_value_map](additional/analytics-9.md#zone_value_map) | Per-player per-zone value map: points and expected points per shot. |
+| [players_on_court_from_quarter_boxscores](additional/analytics-10.md#players_on_court_from_quarter_boxscores) | Reconstruct the 5-on-5 on-court lineup, seeding each period exactly where possible. |
+| [players_on_court_from_rotation](additional/analytics-10.md#players_on_court_from_rotation) | Reconstruct the 5-on-5 on-court lineup via the rotation (gamerotation) algorithm. |
+| [prob_over](additional/analytics-10.md#prob_over) | Probability a stat finishes strictly above `line`. |
+| [project_player_line](additional/analytics-10.md#project_player_line) | Project a player's expected counting line from per-minute rates. |
+| [prop_distribution](additional/analytics-10.md#prop_distribution) | Distribution family + parameters for a projected stat mean. |
+| [ratings_as_of](additional/analytics-10.md#ratings_as_of) | Fit `model` on every possession dated on or before `asof` and return ratings. |
+| [rotowire_injuries](additional/analytics-10.md#rotowire_injuries) | The current NBA injury report from RotoWire. |
+| [score_shot_xpoints](additional/analytics-10.md#score_shot_xpoints) | Score each shot with its make chance and expected points. |
+| [shooter_talent](additional/analytics-10.md#shooter_talent) | Regressed shooter true-talent: make%-above-expected, shrunk to the mean. |
+| [shot_selection_quality](additional/analytics-10.md#shot_selection_quality) | Player shot-selection quality: mean expected value vs the league mean. |
+| [shrink_clutch](additional/analytics-10.md#shrink_clutch) | Empirical-Bayes / James-Stein shrinkage of `clutch_delta` toward zero. |
+| [spotrac_team_cap](additional/analytics-10.md#spotrac_team_cap) | Team salary-cap allocations from Spotrac. |
+| [starters_on_court_counts](additional/analytics-10.md#starters_on_court_counts) | Count, per possession, how many **starters** are on the floor across BOTH teams. |
+| [team_pace_projection](additional/analytics-10.md#team_pace_projection) | Expected possessions for a matchup (Phase-3 `expected_possessions`). |
+| [team_play_context](additional/analytics-10.md#team_play_context) | Roll possessions up into CTG's team Play-Context table. |
+| [two_for_one_summary](additional/analytics-10.md#two_for_one_summary) | How often teams go 2-for-1, how often it pays the extra possession, and clock-matched net points. |
+| [xpoints_baseline](additional/analytics-10.md#xpoints_baseline) | League-average FG% baseline table keyed by the three shot-zone columns. |
+| [zone_value_map](additional/analytics-10.md#zone_value_map) | Per-player per-zone value map: points and expected points per shot. |
 
 ## Dates and seasons
 

@@ -16,7 +16,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 413 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 415 | — |
 
 ## ESPN {#espn}
 
@@ -206,6 +206,8 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`calc_off_player_luck_adj`](reference/additional/analytics#calc_off_player_luck_adj)
 - [`calc_off_team_luck_adj`](reference/additional/analytics#calc_off_team_luck_adj)
 - [`calculate_aggregated_lineup_stats`](reference/additional/analytics#calculate_aggregated_lineup_stats)
+- [`calculate_mbb_player_stats`](reference/additional/analytics#calculate_mbb_player_stats)
+- [`calculate_mbb_team_stats`](reference/additional/analytics#calculate_mbb_team_stats)
 - [`calculate_possessions`](reference/additional/analytics#calculate_possessions)
 - [`calculate_possessions_by_event`](reference/additional/analytics#calculate_possessions_by_event)
 - [`calculate_stats`](reference/additional/analytics#calculate_stats)
@@ -222,7 +224,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`lineup_to_team_report`](reference/additional/analytics#lineup_to_team_report)
 - [`mbb_archetypes`](reference/additional/analytics#mbb_archetypes)
 - [`mbb_bracketology`](reference/additional/analytics#mbb_bracketology)
-- [`mbb_coach_careers`](reference/additional/analytics#mbb_coach_careers)
+- [`mbb_coach_careers`](reference/additional/analytics-2#mbb_coach_careers)
 - [`mbb_coach_seasons`](reference/additional/analytics-2#mbb_coach_seasons)
 - [`mbb_epv_lineup_games`](reference/additional/analytics-2#mbb_epv_lineup_games)
 - [`mbb_epv_player_games`](reference/additional/analytics-2#mbb_epv_player_games)
@@ -234,7 +236,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_game_player_box_splits`](reference/additional/analytics-2#mbb_game_player_box_splits)
 - [`mbb_game_player_impact`](reference/additional/analytics-2#mbb_game_player_impact)
 - [`mbb_game_stints`](reference/additional/analytics-2#mbb_game_stints)
-- [`mbb_game_units`](reference/additional/analytics-2#mbb_game_units)
+- [`mbb_game_units`](reference/additional/analytics-3#mbb_game_units)
 - [`mbb_lineup_seasons`](reference/additional/analytics-3#mbb_lineup_seasons)
 - [`mbb_matchup_stints`](reference/additional/analytics-3#mbb_matchup_stints)
 - [`mbb_official_seasons`](reference/additional/analytics-3#mbb_official_seasons)

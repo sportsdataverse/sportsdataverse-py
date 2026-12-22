@@ -152,6 +152,8 @@ from sportsdataverse.wnba import fox_wnba_team_stats as _raw_fox_wnba_team_stats
 from sportsdataverse.wnba import fox_wnba_teams as _raw_fox_wnba_teams
 from sportsdataverse.wnba import build_athlete_identity_lookup as build_athlete_identity_lookup  # noqa: F401
 from sportsdataverse.wnba import build_wnba_season_wp as build_wnba_season_wp  # noqa: F401
+from sportsdataverse.wnba import calculate_wnba_player_stats as calculate_wnba_player_stats  # noqa: F401
+from sportsdataverse.wnba import calculate_wnba_team_stats as calculate_wnba_team_stats  # noqa: F401
 from sportsdataverse.wnba import download as download  # noqa: F401
 from sportsdataverse.wnba import espn_wnba_calendar as espn_wnba_calendar  # noqa: F401
 from sportsdataverse.wnba import espn_wnba_draft as espn_wnba_draft  # noqa: F401
@@ -351,6 +353,8 @@ from sportsdataverse.wnba import zone_value_map as zone_value_map  # noqa: F401
 __all__ = [
     "build_athlete_identity_lookup",
     "build_wnba_season_wp",
+    "calculate_wnba_player_stats",
+    "calculate_wnba_team_stats",
     "download",
     "espn_wnba_award",
     "espn_wnba_awards",

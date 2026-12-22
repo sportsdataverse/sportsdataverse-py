@@ -14,7 +14,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 115 | none (curl_cffi chrome TLS impersonation) |
 | [WNBA Official Injury Report](#wnba-official-injury-report) | `www.wnba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 138 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 140 | — |
 
 ## ESPN {#espn}
 
@@ -84,6 +84,8 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 
 ### Analytics {#analytics}
 
+- [`calculate_wnba_player_stats`](reference/additional/analytics#calculate_wnba_player_stats)
+- [`calculate_wnba_team_stats`](reference/additional/analytics#calculate_wnba_team_stats)
 - [`make_prob_by_context`](reference/additional/analytics#make_prob_by_context)
 - [`make_prob_joint`](reference/additional/analytics#make_prob_joint)
 - [`score_shot_xpoints`](reference/additional/analytics#score_shot_xpoints)
@@ -102,9 +104,9 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 - [`wnba_game_flow`](reference/additional/analytics#wnba_game_flow)
 - [`wnba_game_lineups_used`](reference/additional/analytics#wnba_game_lineups_used)
 - [`wnba_game_on_off`](reference/additional/analytics#wnba_game_on_off)
-- [`wnba_game_player_box_splits`](reference/additional/analytics#wnba_game_player_box_splits)
-- [`wnba_game_player_impact`](reference/additional/analytics#wnba_game_player_impact)
-- [`wnba_game_stints`](reference/additional/analytics#wnba_game_stints)
+- [`wnba_game_player_box_splits`](reference/additional/analytics-2#wnba_game_player_box_splits)
+- [`wnba_game_player_impact`](reference/additional/analytics-2#wnba_game_player_impact)
+- [`wnba_game_stints`](reference/additional/analytics-2#wnba_game_stints)
 - [`wnba_game_units`](reference/additional/analytics-2#wnba_game_units)
 - [`wnba_lineup_seasons`](reference/additional/analytics-2#wnba_lineup_seasons)
 - [`wnba_matchup_drapm`](reference/additional/analytics-2#wnba_matchup_drapm)
