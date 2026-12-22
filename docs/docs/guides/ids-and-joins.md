@@ -44,21 +44,25 @@ print({c: str(roster.schema[c]) for c in ("athlete_id", "team_id", "game_id")})
 
 ## The exceptions
 
-### Release loaders keep their published dtypes
+### Check the release loader's ID types {#release-loaders-keep-their-published-dtypes}
 
-The `load_*` functions read parquet files published to GitHub releases, and they
-return the dtypes those files were written with. Some of those files still carry
-String ids while the live parsers now emit Int64:
+Release loaders read Parquet files from GitHub Releases. Some return String
+IDs where a live parser would emit Int64.
 
-| Loader | String id columns |
+| Loader | String ID columns |
 |---|---|
 | `load_pwhl_pbp` | `team_id`, `player_team_id`, `home_team_id`, `away_team_id`, `game_season_id` |
 | PWHL box scores | `player_id` |
-| `load_{mbb,nba,wbb,wnba}_rosters` | `athlete_id`, `position_id`, `status_id` |
-| `load_{mbb,nba,wnba}_game_rosters` | `game_id` |
+| `load_wbb_rosters` | `athlete_id` |
+
+The MBB, NBA and WNBA roster loaders normalize `athlete_id` to Int32. Their
+game roster loaders and `load_wbb_game_rosters` normalize `game_id` to Int32.
+When connecting providers, check which ID each side uses. For example, the
+[NBA player crosswalk](recipes.md#match-nba-stats-players-to-espn) maps an
+Int64 NBA Stats player ID to an Int32 ESPN athlete ID.
 
 Joining one of those String columns to an Int64 column raises `SchemaError`. Cast
-the release side first. An Int32 id (such as `team_id` in those rosters or
+the release side first. An Int32 id (such as `team_id` in the NBA rosters or
 `load_pwhl_xg_pbp`) joins an Int64 one as it is. Some loaders
 already canonicalize their ids to Int64 at the loader boundary (the CFB loaders, for
 example), so check the schema rather than assuming either way.
