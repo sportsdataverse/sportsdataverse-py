@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import sys
 from pathlib import Path
 
-from sportsdataverse.scrape.ncaa.bundle import read_bundle
+from sportsdataverse.scrape.ncaa import parse
+from sportsdataverse.scrape.ncaa.bundle import read_bundle, read_bundle_with_tabs, tab_tree, write_bundle
 from sportsdataverse.scrape.ncaa.parse import PER_GAME_FAMILIES, parse_bundle
 
 FIX = Path(__file__).resolve().parents[2] / "fixtures"
@@ -74,3 +77,28 @@ def test_tab_families_are_stamped_with_team_ids_from_the_teams_index(tmp_path):
     assert rec["team_stats"] and all(
         r["away_team_ncaa_team_id"] and r["home_team_ncaa_team_id"] for r in rec["team_stats"]
     )
+
+
+def _with_sidecars(root: Path, pages: dict, tabs: dict) -> Path:
+    path = write_bundle(root, "wbb", "2015", "385627", pages, urls={}, captured_at="2026-07-13T00:00:00Z")
+    for tab, html in tabs.items():
+        write_bundle(root, "wbb", "2015", "385627", {tab: html}, {}, "2026-12-22T00:00:00Z", tree=tab_tree(tab))
+    return path
+
+
+def test_the_parse_stage_reads_backfilled_tabs(tmp_path, monkeypatch):
+    _with_sidecars(tmp_path, BUNDLE["pages"], {"team_stats": TEAM_STATS, "officials": OFFICIALS})
+    monkeypatch.setattr(sys, "argv", ["parse", "--season", "2015"])
+    parse._main("wbb", str(tmp_path))
+    rec = json.loads((tmp_path / "wbb" / "json" / "385627.json").read_text(encoding="utf-8"))
+    assert len(rec["officials"]) == 3 and rec["team_stats"] and rec["linescore"]
+
+
+def test_the_bundles_own_tab_wins_and_an_absent_or_empty_backfill_is_no_rows(tmp_path):
+    path = _with_sidecars(tmp_path, {**BUNDLE["pages"], "officials": OFFICIALS}, {"officials": OFFICIALS_BLANK})
+    merged = read_bundle_with_tabs(path, ("team_stats", "officials"))
+    assert merged["pages"]["officials"] == OFFICIALS and "team_stats" not in merged["pages"]
+    path = _with_sidecars(tmp_path, BUNDLE["pages"], {"officials": ""})  # the site has no such page
+    rec = parse_bundle(read_bundle_with_tabs(path, ("officials",)), league="wbb", root=tmp_path)
+    assert rec["officials"] == []
+    assert not any(e["family"] == "officials" for e in rec.get("parse_errors", []))
