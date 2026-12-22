@@ -1,0 +1,27 @@
+schema: afl_venues
+kind: dataframe
+columns:
+- name: venue_id
+  type: integer
+  description: ''
+- name: venue_name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: location
+  type: character
+  description: ''
+- name: state
+  type: character
+  description: ''
+- name: timezone
+  type: character
+  description: ''
+- name: land_owner
+  type: character
+  description: ''
+- name: provider_id
+  type: character
+  description: ''

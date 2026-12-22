@@ -168,9 +168,12 @@ df = fox_cfb_league_header()
 
 `fox_cfb_league_leaders(category: 'str' = 'passing', who: 'str' = 'player', page: 'int' = 0, group_id: 'Union[int, str]' = '2', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
 
-Fox Sports CFB statistical leaders (one row per player/team).
+Fox Sports CFB statistical leaders (one row per player/team and leaderboard).
 
 Endpoint: `GET .../bifrost/v1/cfb/league/stats-con/{who}/{category}/{page}`
+
+One page stacks several top-25 leaderboards, and `leaderboard` names the stat each row is ranked
+by. A stat is filled only on the boards that show it, so filter to one board before reading a column.
 
 **Parameters**
 
@@ -178,7 +181,7 @@ Endpoint: `GET .../bifrost/v1/cfb/league/stats-con/{who}/{category}/{page}`
 |---|---|---|---|
 | `category` | `str` | `'passing'` | Stat category -- passing, rushing, receiving, defense, kicking, returning, scoring, yardage (team adds downs, turnovers). Defaults to `"passing"`. |
 | `who` | `str` | `'player'` | `"player"` or `"team"`. Defaults to `"player"`. |
-| `page` | `int` | `0` | 0-based result page. Defaults to `0`. |
+| `page` | `int` | `0` | 0-based group of leaderboards, not a further page of the same one. Defaults to `0`. The category's other stats are on `1` and up. |
 | `group_id` | `Union[int, str]` | `'2'` | Conference/group filter. Defaults to `"2"`. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
@@ -189,6 +192,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
+| `leaderboard` | String | Which of Fox's boards the row is from, named after the stat it ranks (e.g. 'pyds', 'att_g'). Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first. |
 | `players` | String |  |
 | `v1` | String | Abbreviated player name, first initial plus surname (e.g. 'M. Alejado'), from Fox's untitled second column; the players column beside it holds the rank. |
 | `comp` | String | Pass completions as a string (e.g. '81'). Filled only on the 25 rows of Fox's COMP table; null on the rows of the other two top-25 tables stacked into the default passing frame. |
@@ -202,6 +206,11 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 ```python
 from sportsdataverse.cfb import fox_cfb_league_leaders
 df = fox_cfb_league_leaders("passing")
+
+# Passing yards are ranked on the second page
+
+df = fox_cfb_league_leaders("passing", page=1)
+df.filter(df["leaderboard"] == "pyds").select("players", "v1", "pyds")
 ```
 
 ### fox_cfb_league_odds {#fox_cfb_league_odds}
@@ -483,7 +492,7 @@ df = fox_cfb_pbp("41616")
 
 ### fox_cfb_play_process {#fox_cfb_play_process}
 
-`fox_cfb_play_process(event_id, odds_override: 'Optional[Dict[str, Any]]' = None, process: 'bool' = True, raw: 'bool' = False, **kwargs) -> 'Dict[str, Any]'`
+`fox_cfb_play_process(event_id: 'str | int', odds_override: 'Optional[Dict[str, Any]]' = None, process: 'bool' = True, raw: 'bool' = False, **kwargs: 'Any') -> 'Dict[str, Any]'`
 
 Build a *processed* CFB play-by-play game from FoxSports as a backup to ESPN.
 
@@ -500,7 +509,7 @@ text-derived columns are lower fidelity than the ESPN path).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `event_id` |  |  | FoxSports CFB event id (e.g. `41616`). |
+| `event_id` | `str \| int` |  | FoxSports CFB event id (e.g. `41616`). |
 | `odds_override` | `Optional[Dict[str, Any]]` | `None` | Optional `{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}` dict. Fox does not expose a clean pre-game spread, so when omitted a neutral pick'em line is used (EPA is unaffected; only the WP model's spread term is neutralized). |
 | `process` | `bool` | `True` | If `True` (default) run the full `~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess.run_processing_pipeline` (EPA/WPA/box). If `False` run the lighter `~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess.run_cleaning_pipeline`. |
 | `raw` | `bool` | `False` | If `True` skip the processor entirely and return the adapted ESPN-summary dict (the input the processor would consume). |
@@ -542,7 +551,10 @@ the bowls, `"{season}-cfp-2"` for the CFP (conference championships fall in
 the final regular-season week). Pass `segment_id` to fetch just one of them.
 
 The numeric `game_id` is the Fox Bifrost event id that `fox_cfb_pbp` /
-`fox_cfb_odds` accept; `week_label` is the section title.
+`fox_cfb_odds` accept; `week_label` is Fox's week title (`"WEEK 10"`),
+`"Playoffs"` for a College Football Playoff game and `"Bowls"` for the other
+postseason games. The bowls segment lists the playoff games too, so fetched on its
+own (`segment_id="2025-bowls-2"`) it labels all of them `"Bowls"`.
 
 **Parameters**
 
@@ -550,7 +562,7 @@ The numeric `game_id` is the Fox Bifrost event id that `fox_cfb_pbp` /
 |---|---|---|---|
 | `season` | `Optional[int]` | `None` | Season year -> scrape the full season. Ignored when `segment_id` is given; if both are `None` the current segment is returned. |
 | `segment_id` | `Optional[str]` | `None` | Explicit Fox segment id (e.g. `"2025-5-1"`, `"2025-cfp-2"`) -> fetch just that segment. |
-| `group_id` | `Union[int, str]` | `'2'` | Conference/division group filter. Defaults to `"2"` (FBS). |
+| `group_id` | `Union[int, str]` | `'2'` | Conference/division group filter. Defaults to `"2"` (FBS). The playoff segment is asked for under Fox's `cfp` group when this is `"2"`. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to a DataFrame; if `False` return the raw JSON (a single segment's `dict`, or a `{segment_id: dict}` map in full-season mode). |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -563,7 +575,7 @@ A polars DataFrame (default) with columns `game_id`, `date`, `status`, `week_lab
 | `game_id` | String | ESPN game identifier. |
 | `date` | String | Date of the poll release. |
 | `status` | String | Game status (e.g. "scheduled", "in_progress", "completed"). |
-| `week_label` | String | Title of the Fox segment section that listed the game (e.g. 'WEEK 3'); often null because Fox leaves most section titles blank. |
+| `week_label` | String | Label of the Fox section that listed the game, e.g. 'WEEK 3', 'Bowls' or 'Playoffs'. |
 | `home_team` | String | Home team name. |
 | `home_team_id` | String | ESPN home team id (parsed from `home_team_ref`). |
 | `away_team` | String | Away team name. |

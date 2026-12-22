@@ -29,7 +29,15 @@ the tool runs head's list, and the report says so. The case list covers these so
 - the soccer/cricket ESPN parsers on their ``site-v2`` captures (``espn_captures.SPORT_SCHEMAS``);
 - ACB schema inputs with their request metadata and compressed play-by-play body;
 - basketball schema captures in both modes, including ABA helper rows with game metadata;
+- offline CFB cleaning and scoring, WBB bundle persistence and stamped NCAA-to-ESPN game IDs;
 - both output modes on the four provider capture directories below, including nested captures.
+
+Each profile records its fixture checkout revision, SHA-256 digest per input and the case IDs and
+transforms that consume it, including the crosswalk schedule. For the scoring, storage and direct
+provider inputs, tests/fixtures/replay_sources.json pins reviewed sources. Rebuild a file from its
+Git object with git show REVISION:PATH (binary-safe output for gzip). A first_commit date is the
+first known repository snapshot when no capture timestamp was recorded. Refresh the reviewed digest
+and source notes only after validating a replacement against the corresponding parser or oracle.
 
 A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
 report is informational) and nonzero when the tool fails or no frame could be compared. Every report
@@ -56,6 +64,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from unittest.mock import patch
 
 import polars as pl
 import yaml
@@ -64,7 +73,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 6  # SCB stamps each record of an array instead of wrapping the response
+PLAN_VERSION = 7  # invoke adapters for multi-step offline producers
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -123,6 +132,69 @@ def _basketball_cases(fixtures: Path, mapped: Dict[str, str]) -> Iterable[Dict[s
             case["transform"] = capture.transform
         for mode in ("polars", "pandas"):
             yield {**case, "mode": mode}
+
+
+@dataclass(frozen=True)
+class _Producer:
+    """Entrypoint and offline inputs for a producer that does not accept a single response body."""
+
+    module: str
+    attr: str
+    captures: tuple[str, ...]
+    gaps: tuple[str, ...]
+
+
+_XWALK_SCHEDULE = "tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_espn_schedule.json"
+_CFB_SUMMARIES = ("tests/cfb/fixtures/summary_401856682.json", "tests/cfb/fixtures/summary_401112081.json")
+_PRODUCERS = {
+    "cfb.clean_plays": _Producer(
+        "sportsdataverse.cfb.cfb_pbp",
+        "CFBPlayProcess",
+        _CFB_SUMMARIES,
+        (),
+    ),
+    "cfb.score_plays": _Producer(
+        "sportsdataverse.cfb.cfb_pbp",
+        "CFBPlayProcess",
+        _CFB_SUMMARIES,
+        (),
+    ),
+    "ncaa.parse_bundle": _Producer(
+        "sportsdataverse.scrape.ncaa.parse",
+        "parse_bundle",
+        ("tests/fixtures/ncaa/wbb_raw/wbb/raw/2015/385627.json.gz",),
+        (),
+    ),
+    "ncaa.build_season_xwalk": _Producer(
+        "sportsdataverse.scrape.ncaa.espn_game_xwalk",
+        "build_season_xwalk",
+        ("tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_parsed.json",),
+        ("espn_schedule_side",),
+    ),
+}
+
+
+def _producer_cases(fixtures: Path) -> Iterable[dict[str, str]]:
+    for label, producer in _PRODUCERS.items():
+        if label == "ncaa.build_season_xwalk" and not (fixtures / _XWALK_SCHEDULE).is_file():
+            continue
+        for path in producer.captures:
+            if (fixtures / path).is_file():
+                yield {
+                    "parser": label,
+                    "module": producer.module,
+                    "attr": producer.attr,
+                    "fixture": path,
+                    "invoke": label,
+                }
+
+
+def _validate_producer(case: dict[str, str], version: int) -> None:
+    label = case["invoke"]
+    if version < 7 or not isinstance(label, str) or label not in _PRODUCERS:
+        raise ValueError(f"unsupported producer {label!r} for plan version {version}")
+    if any(key in case for key in ("mode", "transform", "metadata", "registry")):
+        raise ValueError(f"producer {label} cannot use endpoint parser options")
 
 
 def build_plan(fixtures: Path) -> Dict[str, Any]:
@@ -220,6 +292,16 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for case in _provider_cases(fixtures):
         covered.add(case["parser"])
         cases.append(case)
+    for label, producer in _PRODUCERS.items():
+        mapped[label] = f"{producer.module}:{producer.attr}"
+    for case in _producer_cases(fixtures):
+        covered.add(case["parser"])
+        cases.append(case)
+    return _complete_plan(cases, mapped, covered)
+
+
+def _complete_plan(cases: list[dict[str, str]], mapped: dict[str, str], covered: set[str]) -> dict[str, Any]:
+    """Assign stable comparison keys. A parser alias may be covered by a case with a different label."""
     for c in cases:
         c["id"] = f"{c['parser']} @ {c['fixture']}"
         if "mode" in c:
@@ -240,7 +322,7 @@ def _read_plan(path: Path) -> Dict[str, Any]:
         raise ValueError("expected a JSON plan object")
     # Unversioned explicit subsets used the same case format as v4.
     version = plan.get("version", 4)
-    if type(version) is not int or version not in (2, 3, 4, 5, PLAN_VERSION):
+    if type(version) is not int or version not in (2, 3, 4, 5, 6, PLAN_VERSION):
         raise ValueError(f"unsupported replay plan version {version!r}")
     field = "replay_cases" if version >= 5 else "cases"
     cases = plan.get(field)
@@ -249,6 +331,8 @@ def _read_plan(path: Path) -> Dict[str, Any]:
     for case in cases:
         if not isinstance(case, dict):
             raise ValueError("expected a replay case object")
+        if "invoke" in case:
+            _validate_producer(case, version)
         if "mode" in case and case["mode"] not in ("polars", "pandas"):
             raise ValueError(f"unsupported capture mode {case['mode']!r}")
         if case.get("transform") == "scb_request" and version >= 6:
@@ -288,7 +372,7 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
             for case in own["replay_cases"]:
                 head = merged.get(case["id"])
                 if head is not None:
-                    for key in ("metadata", "transform"):
+                    for key in ("metadata", "transform", "invoke"):
                         case.pop(key, None)
                         if key in head:
                             case[key] = head[key]
@@ -410,6 +494,96 @@ def _capture_body(payload: Any, transform: str) -> Any:
     raise ValueError(f"unknown capture transform: {transform}")
 
 
+def _crosswalk(parser: Callable[..., pl.DataFrame], contests: dict, fixtures: Path) -> dict[str, pl.DataFrame]:
+    """Rebuild 2027's parsed NCAA tree and supply the captured ESPN schedule at the network boundary."""
+    schedule = pl.DataFrame(
+        json.loads((fixtures / _XWALK_SCHEDULE).read_text(encoding="utf-8")),
+        schema={
+            "espn_game_id": pl.String,
+            "game_date": pl.String,
+            "home_espn_team_id": pl.String,
+            "away_espn_team_id": pl.String,
+        },
+    ).with_columns(pl.col("game_date").str.to_date())
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        league = root / "mbb"
+        (league / "json").mkdir(parents=True)
+        for contest_id, parsed in contests.items():
+            if not contest_id.isdecimal():
+                raise ValueError(f"invalid NCAA contest id {contest_id!r}")
+            (league / "json" / f"{contest_id}.json").write_text(json.dumps(parsed), encoding="utf-8")
+        pl.DataFrame({"contest_id": list(contests), "season": ["2027"] * len(contests)}).write_parquet(
+            league / "schedule_master.parquet"
+        )
+        module = sys.modules[parser.__module__]
+        with patch.object(module, "espn_schedule_side", return_value=schedule):
+            frame = parser(root, "mbb", 2027)
+        module.write_season_xwalk(root, "mbb", 2027, frame)
+        module.stamp_parsed(root, "mbb", 2027)
+        # Read the files, including null IDs for unmatched games. A correct in-memory
+        # crosswalk does not guarantee that existing contests were actually updated.
+        stored = []
+        for contest_id in sorted(contests):
+            path = league / "json" / f"{contest_id}.json"
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+            for family in ("teams", "linescore"):
+                for index, row in enumerate(parsed[family]):
+                    stored.append((contest_id, family, index, row["espn_game_id"]))
+        return {
+            "crosswalk": frame,
+            "stamped": pl.DataFrame(
+                stored,
+                schema=["contest_id", "family", "row_index", "espn_game_id"],
+                orient="row",
+                infer_schema_length=None,
+            ),
+        }
+
+
+def _invoke_producer(label: str, parser: Callable[..., Any], payload: dict, fixtures: Path) -> dict[str, pl.DataFrame]:
+    """Use the profiled checkout's code with the launcher's shared capture inputs."""
+    if label == "cfb.clean_plays":
+        processor = parser(gameId=int(payload["header"]["id"]))
+        processor.espn_cfb_pbp(summary=payload)  # supplied summaries never fetch odds or rosters
+        rows = processor.run_cleaning_pipeline()["plays"]
+        return {"plays": pl.DataFrame(rows, infer_schema_length=None)}
+    if label == "cfb.score_plays":
+        # Keep the scored run separate so a scoring failure cannot hide cleaning drift.
+        processor = parser(gameId=int(payload["header"]["id"]), join_participants=False)
+        processor.espn_cfb_pbp(summary=payload)
+        processor.run_processing_pipeline()
+        return {
+            "scored": processor.plays_frame.select(
+                "game_id", "id", "period", "start.TimeSecsRem", "EPA", "wp_before", "wp_after", "home_wp_after"
+            )
+        }
+    if label == "ncaa.parse_bundle":
+        with tempfile.TemporaryDirectory() as root:
+            parsed = parser(payload, league="wbb", root=root)
+            module = sys.modules[parser.__module__]
+            path = module.write_parsed(root, "wbb", str(parsed["contest_id"]), parsed)
+            stored = json.loads(module.read_parsed_text(path))
+        # Keep empty datasets and parse_errors visible in both representations.
+        return {
+            prefix + name: pl.DataFrame(rows, infer_schema_length=None)
+            for prefix, record in (("", parsed), ("stored_", stored))
+            for name, rows in record.items()
+            if isinstance(rows, list)
+        }
+    if label == "ncaa.build_season_xwalk":
+        return _crosswalk(parser, payload, fixtures)
+    raise ValueError(f"unknown producer {label!r}")
+
+
+def _read_capture(path: Path) -> Any:
+    if path.name.endswith(".json.gz"):
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            return json.load(stream)
+    text = path.read_text(encoding="utf-8")
+    return json.loads(text) if path.suffix == ".json" else text
+
+
 def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dict[str, Dict[str, Any]]:
     """Run each case on ``src``'s code: ``{case id: {"case", "frames", "error", "parser", "skipped"}}``.
 
@@ -420,14 +594,7 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
         try:
             parser = _resolve(case, src)
             res["parser"] = f"{parser.__module__}:{parser.__qualname__}"
-            path = fixtures / case["fixture"]
-            if path.name.endswith(".json.gz"):
-                with gzip.open(path, "rt", encoding="utf-8") as stream:
-                    payload = json.load(stream)
-            else:
-                text = path.read_text(encoding="utf-8")
-                payload = json.loads(text) if path.suffix == ".json" else text
-            payload = _prepare_capture(payload, case)
+            payload = _prepare_capture(_read_capture(fixtures / case["fixture"]), case)
             if "mode" in case:
                 pandas = case["mode"] == "pandas"
                 with warnings.catch_warnings(record=True) as caught:
@@ -439,7 +606,10 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             else:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
-                    output = parser(payload)
+                    if "invoke" in case:
+                        output = _invoke_producer(case["invoke"], parser, payload, fixtures)
+                    else:
+                        output = parser(payload)
             res["frames"], res["skipped"] = _as_frames(output)
         except _RAISES as exc:  # noqa: BLE001 -- a parser that raises is a finding to report, not a crash
             res["error"] = _error(exc)
@@ -519,6 +689,77 @@ def _git_sha(src: Path) -> Optional[str]:
     return out.stdout.strip() or None
 
 
+def _capture_digest(path: Path) -> str:
+    """Fingerprint text as committed (LF) and compressed bundles byte for byte."""
+    content = path.read_bytes()
+    if path.suffix == ".json":
+        content = content.replace(b"\r\n", b"\n")
+    return hashlib.sha256(content).hexdigest()
+
+
+def _fixture_index(fixtures: Path, cases: list[dict[str, str]]) -> dict[str, Any]:
+    """Record each input once, even when multiple parsers or return modes consume it."""
+    index: dict[str, Any] = {}
+    for case in cases:
+        paths = [case["fixture"]]
+        if case.get("invoke") == "ncaa.build_season_xwalk":
+            paths.append(_XWALK_SCHEDULE)
+        for path in paths:
+            if path not in index:
+                try:
+                    digest = _capture_digest(fixtures / path)
+                except OSError:
+                    # Preserve the case-level read error from run_cases in the report.
+                    digest = None
+                index[path] = {"sha256": digest, "uses": []}
+            index[path]["uses"].append(
+                {
+                    "case": case["id"],
+                    "transform": case.get("transform") or case.get("invoke"),
+                }
+            )
+    return index
+
+
+def verify_replay_sources(root: Path, manifest: dict[str, Any]) -> None:
+    """Verify the reviewed scoring, storage and provider inputs against their pinned digests."""
+    from datetime import date
+
+    if not re.fullmatch(r"[0-9a-f]{40}", manifest["revision"]) or not (root / manifest["expected"]).is_file():
+        raise ValueError("missing replay revision or expected results")
+    paths: set[str] = set()
+    first: dict[str, str] = {}
+    for group in manifest["groups"]:
+        date.fromisoformat(group["date"])
+        if (
+            group["date_kind"] not in ("captured", "first_commit")
+            or not group["provider"]
+            or not group["transformation"]
+        ):
+            raise ValueError("incomplete source metadata")
+        if not (root / group["source"]).is_file():
+            raise ValueError(f"missing source reference: {group['source']}")
+        for capture in group["captures"]:
+            path = capture["file"]
+            if path in paths:
+                raise ValueError(f"duplicate replay path: {path}")
+            paths.add(path)
+            if not capture["event"] or not (root / path).is_file():
+                raise ValueError(f"missing replay input: {path}")
+            actual = _capture_digest(root / path)
+            if actual != capture["sha256"]:
+                raise ValueError(f"replay digest mismatch: {path}")
+            # Two Polymarket routes returned the same market. Require an explicit reference.
+            if first.get(actual) != capture.get("same_payload_as"):
+                raise ValueError(f"unrecorded duplicate or incorrect alias: {path}")
+            first.setdefault(actual, path)
+    required = {case["fixture"] for case in _provider_cases(root)}
+    required.update(path for producer in _PRODUCERS.values() for path in producer.captures)
+    required.add(_XWALK_SCHEDULE)
+    if paths != required:
+        raise ValueError(f"unmatched replay inputs: {sorted(paths ^ required)}")
+
+
 def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None) -> Dict[str, Any]:
     """Profile ``src``'s parsers on the cases of ``plan_file`` (default: :func:`_plan_for`) into ``out``."""
     t0 = time.perf_counter()
@@ -541,6 +782,8 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
         results = run_cases(cases, fixtures, src)
     meta = {
         "src": str(src),
+        "fixture_revision": _git_sha(fixtures),
+        "fixture_index": _fixture_index(fixtures, cases),
         "git_sha": _git_sha(src),
         "sportsdataverse_file": sdv_file,
         "import_error": import_error,
@@ -885,6 +1128,15 @@ def _yaml_labels(path: str, text: str, r: Report) -> Tuple[List[str], List[str]]
     ]
 
 
+def _parser_names(module: str, text: str) -> list[str]:
+    """Include known uncovered producers whose names fall outside the parse* convention."""
+    names = _PARSE_FN.findall(text)
+    for producer in _PRODUCERS.values():
+        if module == producer.module:
+            names.extend(name for name in producer.gaps if f"def {name.rsplit('.', 1)[-1]}(" in text)
+    return names
+
+
 def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int]) -> List[str]:
     """The files this PR changes whose output no case, or not every case, checks."""
     none: List[str] = []
@@ -904,7 +1156,7 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
         elif f.endswith(".py"):
             mod = f[: -len(".py")].replace("/", ".").removesuffix(".__init__")
             gaps = [k for k in r.uncovered if r.mapped[k].partition(":")[0] == mod]
-            fns = _PARSE_FN.findall(text)
+            fns = _parser_names(mod, text)
             unrun = [fn for fn in dict.fromkeys(fns) if fn[0] != "_" and f"{mod}:{fn}" not in r.ran]
             ran, is_parser = mod in r.ran, bool(gaps or fns or "parser" in f.rpartition("/")[2])
         else:
@@ -913,7 +1165,7 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
             (none if is_parser else other).append(name)
         elif gaps or unrun:
             why = [f"{len(gaps)} endpoints without a case"] if gaps else []
-            why += [f"no case calls {_listed([_tick(fn) for fn in unrun], cap, ', ')}"] if unrun else []
+            why += [f"no case calls {_listed([_tick(fn) for fn in unrun], cap, ', ')} directly"] if unrun else []
             partly.append(f"{name} ({'; '.join(why)})")
     lines = []
     if none:

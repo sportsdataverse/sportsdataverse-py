@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.football.sources import dispatch
 from sportsdataverse.football.sources.contract import KNOWN_LOSSY
 from sportsdataverse.football.sources.dispatch import (
@@ -448,3 +449,38 @@ def test_both_dispatchers_share_failure_types_and_budget():
 
     for name in ("Attempt", "SourceUnavailable", "AllSourcesFailed", "_Budget", "_call_adapter"):
         assert getattr(dispatch, name) is getattr(source_budget, name) is getattr(basketball, name)
+
+
+@pytest.mark.parametrize("failure", [TimeoutError("read timed out"), PermissionError("forbidden")])
+def test_exhausted_source_preserves_provider_error(monkeypatch, failure):
+    def unavailable(*args, **kwargs):
+        raise failure
+
+    monkeypatch.setattr(dispatch, "_adapter_for", lambda league, source: unavailable)
+    with pytest.raises(AllSourcesFailed) as err:
+        _process_game("nfl", NFL_GAME_ID, fallthrough=False)
+    assert err.value.__cause__ is failure
+    assert type(failure).__name__ in err.value.attempts[0].error
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        NoDataError("game unavailable"),
+        AssetFetchError("HTTP 403"),
+        TimeoutError("read timed out"),
+        ValueError("malformed summary"),
+    ],
+)
+def test_espn_fetch_preserves_the_terminal_provider_error(monkeypatch, failure):
+    cls, method = dispatch._processor_class("nfl")
+
+    def fail(self):
+        raise failure
+
+    monkeypatch.setattr(cls, method, fail)
+    with pytest.raises(AllSourcesFailed) as caught:
+        _process_game("nfl", NFL_GAME_ID, fallthrough=False)
+    assert caught.value.__cause__ is failure
+    assert len(caught.value.attempts) == 1
+    assert caught.value.attempts[0].error == f"{type(failure).__name__}: {failure}"

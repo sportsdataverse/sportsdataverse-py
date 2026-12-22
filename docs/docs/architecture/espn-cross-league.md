@@ -2,12 +2,12 @@
 title: ESPN cross-league architecture
 sidebar_label: ESPN cross-league architecture
 sidebar_position: 1
-description: "How sportsdataverse-py generates one ESPN wrapper per endpoint for 44 leagues, how the names are chosen and what each wrapper returns."
+description: "How sportsdataverse-py generates one ESPN wrapper per endpoint for 52 leagues, how the names are chosen and what each wrapper returns."
 ---
 
 # ESPN cross-league architecture
 
-`sportsdataverse-py` wraps **138 short names across 44 leagues** of ESPN endpoints
+`sportsdataverse-py` wraps **148 short names across 52 leagues** of ESPN endpoints
 (NBA, MBB, WNBA, WBB, CFB, NFL, MLB, NHL, plus college hockey, baseball and softball,
 spring football, soccer, cricket and international basketball — *NHL also has its own modern
 api-web.nhle.com path; see the [NHL section](../nhl/index.md)*) from a
@@ -40,7 +40,10 @@ https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{a
 | Football-only extras | (2 wrappers — QBR) | enabled for `nfl`, `cfb` |
 | MLB-only extras | (1 wrapper — `athlete_hotzones`) | enabled for `mlb` |
 | Golf-only extras | (1 wrapper — `leaderboard`) | enabled for `golf` |
-| Tennis-only extras | (9 wrappers — `tourschedule`, tournaments, a week's ranking, a player's season) | enabled for `tennis` |
+| Individual-sport extras | (3 wrappers — `event_competitions`, `season_athlete`, `season_athlete_eventlog`) | enabled for `tennis`, `racing`, `mma` |
+| Tennis-only extras | (6 wrappers — `tourschedule`, tournaments, a week's ranking, a player's season statistics) | enabled for `tennis` |
+| Racing-only extras | (8 wrappers — circuits, manufacturers, season standings, race statistics, a driver's status) | enabled for `racing` |
+| MMA-only extras | (2 wrappers — `athlete_fights`, `athlete_record`) | enabled for `mma` |
 | CDN extras | (up to 5 — `cdn_*`) | per-endpoint `include_prefixes` allowlist in `espn_cdn.yaml` |
 
 A few leagues drop an endpoint ESPN does not serve for them (`exclude_leagues`), so a
@@ -49,7 +52,8 @@ allowlist in `leagues.yaml`, which keeps only the listed shorts: lacrosse, whose
 surface has no athletes, rosters or play-by-play, emits the 35 a live probe saw return data; golf,
 whose stroke-play events are a field of players with no teams, emits 46 (15 of them team shorts that
 only the TGL and WTGL team match-play leagues answer); tennis, whose events are whole tournaments with one
-competition per match and no teams, standings or summary, emits 34.
+competition per match and no teams, standings or summary, emits 34. The newest eight work the same way: racing 35, MMA 30,
+rugby union 38, rugby league 43, Australian football 36, volleyball 46, water polo 22 and field hockey 29.
 
 ## The implementation: declarative codegen
 
@@ -173,7 +177,7 @@ vocabulary, applied to **every** league:
 
 ## Per-league function counts
 
-138 ESPN short names, expanded across the 44 leagues. The eight major leagues,
+148 ESPN short names, expanded across the 52 leagues. The eight major leagues,
 as `generate._espn_league_views` resolves them today:
 
 | League | `espn_*` wrappers |

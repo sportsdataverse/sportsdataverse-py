@@ -1,0 +1,33 @@
+schema: nll_match_goals
+kind: dataframe
+columns:
+- name: match_id
+  type: integer
+  description: ''
+- name: period
+  type: integer
+  description: ''
+- name: time_remaining
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: power_play_goal
+  type: logical
+  description: ''
+- name: home_score
+  type: integer
+  description: ''
+- name: away_score
+  type: integer
+  description: ''

@@ -1,0 +1,36 @@
+schema: lpga_past_winners
+kind: dataframe
+columns:
+- name: tour
+  type: character
+  description: ''
+- name: tournament_code
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: total
+  type: integer
+  description: ''
+- name: to_par
+  type: integer
+  description: ''
+- name: prize_money
+  type: integer
+  description: ''
+- name: profile
+  type: character
+  description: ''

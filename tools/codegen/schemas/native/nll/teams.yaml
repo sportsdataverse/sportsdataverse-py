@@ -1,0 +1,30 @@
+schema: nll_teams
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: nickname
+  type: character
+  description: ''
+- name: code
+  type: character
+  description: ''
+- name: first_season
+  type: integer
+  description: ''
+- name: website
+  type: character
+  description: ''
+- name: logo
+  type: character
+  description: ''

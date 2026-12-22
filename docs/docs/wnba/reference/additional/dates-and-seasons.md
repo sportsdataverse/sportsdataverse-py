@@ -8,7 +8,7 @@ description: "WNBA — additional Python functions — Dates and seasons — fun
 
 ### most_recent_wnba_season {#most_recent_wnba_season}
 
-`most_recent_wnba_season()`
+`most_recent_wnba_season() -> 'int'`
 
 most_recent_wnba_season - return the most recent (likely-completed) WNBA season year.
 

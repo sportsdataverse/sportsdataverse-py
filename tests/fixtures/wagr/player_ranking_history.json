@@ -1,0 +1,59 @@
+{
+ "items": [
+  {
+   "playerId": 34568,
+   "fullName": "Preston Stout",
+   "rank": 3,
+   "week": 202604,
+   "eventId": null,
+   "eventName": null,
+   "finishPosition": null,
+   "points": null
+  },
+  {
+   "playerId": 34568,
+   "fullName": "Preston Stout",
+   "rank": 3,
+   "week": 202605,
+   "eventId": null,
+   "eventName": null,
+   "finishPosition": null,
+   "points": null
+  },
+  {
+   "playerId": 34568,
+   "fullName": "Preston Stout",
+   "rank": 3,
+   "week": 202606,
+   "eventId": 268461,
+   "eventName": "Amer Ari Invitational                            ",
+   "finishPosition": "14",
+   "points": 9.5942
+  },
+  {
+   "playerId": 34568,
+   "fullName": "Preston Stout",
+   "rank": 3,
+   "week": 202607,
+   "eventId": 268472,
+   "eventName": "Gators Invitational",
+   "finishPosition": "7",
+   "points": 10.7133
+  },
+  {
+   "playerId": 34568,
+   "fullName": "Preston Stout",
+   "rank": 3,
+   "week": 202608,
+   "eventId": null,
+   "eventName": null,
+   "finishPosition": null,
+   "points": null
+  }
+ ],
+ "_request": {
+  "playerId": 34568,
+  "minYear": 2026,
+  "maxYear": 2026
+ }
+}

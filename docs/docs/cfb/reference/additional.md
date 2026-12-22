@@ -76,7 +76,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [fox_cfb_event_standings](additional/fox-sports-api.md#fox_cfb_event_standings) | Fox Sports cfb the two teams' standings context. |
 | [fox_cfb_league_conferences](additional/fox-sports-api.md#fox_cfb_league_conferences) | Fox Sports cfb conference / group directory. |
 | [fox_cfb_league_header](additional/fox-sports-api.md#fox_cfb_league_header) | Fox Sports cfb league header (one row). |
-| [fox_cfb_league_leaders](additional/fox-sports-api.md#fox_cfb_league_leaders) | Fox Sports CFB statistical leaders (one row per player/team). |
+| [fox_cfb_league_leaders](additional/fox-sports-api.md#fox_cfb_league_leaders) | Fox Sports CFB statistical leaders (one row per player/team and leaderboard). |
 | [fox_cfb_league_odds](additional/fox-sports-api.md#fox_cfb_league_odds) | Fox Sports cfb league odds board (one row per team per game). |
 | [fox_cfb_league_player_news](additional/fox-sports-api.md#fox_cfb_league_player_news) | Fox Sports cfb league-wide player news feed. |
 | [fox_cfb_league_polls](additional/fox-sports-api.md#fox_cfb_league_polls) | Fox Sports cfb rankings / polls rendered as standings tables. |
@@ -118,8 +118,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [calculate_expected_points](additional/models-and-calculators.md#calculate_expected_points) | Expected points for each row. |
 | [calculate_field_goal_probability](additional/models-and-calculators.md#calculate_field_goal_probability) | Field-goal make probability for each row. |
 | [calculate_fourth_down](additional/models-and-calculators.md#calculate_fourth_down) | Fourth-down conversion model output for each row. |
-| [calculate_qbr](additional/models-and-calculators.md#calculate_qbr) | Model QBR for each row. |
-| [calculate_two_point_probability](additional/models-and-calculators.md#calculate_two_point_probability) | Two-point conversion success probability. |
+| [calculate_qbr](additional/models-and-calculators-2.md#calculate_qbr) | Model QBR for each row. |
+| [calculate_two_point_probability](additional/models-and-calculators-2.md#calculate_two_point_probability) | Two-point conversion success probability. |
 | [calculate_win_probability](additional/models-and-calculators-2.md#calculate_win_probability) | Win probability for each row. |
 | [calculate_wpa](additional/models-and-calculators-2.md#calculate_wpa) | Win probability added: the change in WP across a play. |
 | [calculate_xpass](additional/models-and-calculators-2.md#calculate_xpass) | Expected pass probability for each row. |

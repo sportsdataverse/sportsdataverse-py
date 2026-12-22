@@ -10,4 +10,4 @@ from sportsdataverse.basketball import kzs, lba, lkl, nbasl_ca  # noqa: F401,E40
 from sportsdataverse.basketball import nbasl_gs, nbasl_lv, nbasl_orl, nbasl_sac  # noqa: F401,E402
 from sportsdataverse.basketball import nbasl_ut, nbl, nbl_au, olympics_mbk  # noqa: F401,E402
 from sportsdataverse.basketball import olympics_wbk, plg, scb, tbf  # noqa: F401,E402
-from sportsdataverse.basketball import tpbl, vtb, wjbl  # noqa: F401,E402
+from sportsdataverse.basketball import tpbl, unrivaled, vtb, wjbl  # noqa: F401,E402

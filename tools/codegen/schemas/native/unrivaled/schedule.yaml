@@ -1,0 +1,39 @@
+schema: unrivaled_schedule
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: game_id
+  type: character
+  description: ''
+- name: game_date
+  type: date
+  description: ''
+- name: start_time
+  type: datetime
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: venue
+  type: character
+  description: ''
+- name: playoffs
+  type: logical
+  description: ''
+- name: away_team
+  type: character
+  description: ''
+- name: away_score
+  type: integer
+  description: ''
+- name: home_team
+  type: character
+  description: ''
+- name: home_score
+  type: integer
+  description: ''
+- name: final
+  type: logical
+  description: ''

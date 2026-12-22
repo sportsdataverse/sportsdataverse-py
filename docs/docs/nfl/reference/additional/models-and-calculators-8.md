@@ -647,7 +647,7 @@ bundled artifact was produced; re-run it on newer seasons to refresh it.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | plays in the released `espn_nfl_pbp` shape (any number of seasons concatenated). Needs the drive fields (`drive.id`, `drive.result`, `drive.start.yardLine`), `homeTeamId`, `period` and `start.pos_team.id` / `start.def_pos_team.id`. |
+| `pbp` | `DataFrame` |  | plays in the released `espn_nfl_pbp` shape (any number of seasons concatenated). Needs the drive fields (`drive.id`, `drive.result`, `drive.start.yardLine`), `homeTeamId`, `period` and `start.pos_team.id` / `start.def_pos_team.id`. Preseason plays (`season_type` 1, in the release from 2026) are dropped. |
 | `exclude_garbage` | `bool` | `True` | drop drives that start in garbage time. |
 
 **Returns**

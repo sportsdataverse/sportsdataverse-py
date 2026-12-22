@@ -47,6 +47,7 @@ _LEAGUES: Dict[str, str] = {
     "nbasl_gs": "basketball.nbasl_gs",
     "mbb": "mbb",
     "wbb": "wbb",
+    "unrivaled": "basketball.unrivaled",
     "euroleague": "basketball.euroleague",
     "fiba_hub": "basketball.fiba_hub",
     "genius": "basketball.genius",
@@ -128,6 +129,14 @@ _LEAGUES: Dict[str, str] = {
     "lacrosse": "lacrosse",
     "golf": "golf",
     "tennis": "tennis",
+    "racing": "racing",
+    "mma": "mma",
+    "rugby": "rugby",
+    "rugby_league": "rugby_league",
+    "australian_football": "australian_football",
+    "volleyball": "volleyball",
+    "water_polo": "water_polo",
+    "field_hockey": "field_hockey",
     "odds": "odds",
     "cbs": "providers.cbs",
     "yahoo": "providers.yahoo",
@@ -136,6 +145,9 @@ _LEAGUES: Dict[str, str] = {
     "espn_content": "providers.espn_content",
     "espn_fantasy": "providers.espn_fantasy",
     "thesportsdb": "providers.thesportsdb",
+    "boxing": "boxing",
+    "champion_data": "providers.champion_data",
+    "ncaa_gql": "providers.ncaa_gql",
 }
 # END generated: league homes
 

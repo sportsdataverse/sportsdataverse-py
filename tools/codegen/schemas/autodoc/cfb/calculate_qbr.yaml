@@ -1,0 +1,8 @@
+# Outputs on captured ESPN game 401856682. Other columns come from the caller.
+schema: calculate_qbr
+kind: dataframe
+hand_authored: true
+columns:
+- name: qbr
+  type: double
+  description: Model estimate of quarterback rating for this row.

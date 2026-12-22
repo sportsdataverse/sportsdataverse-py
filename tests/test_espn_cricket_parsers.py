@@ -161,3 +161,21 @@ def test_parse_cricket_summary_pandas_flag():
         return_as_pandas=True,
     )
     assert isinstance(batting, pd.DataFrame)
+
+
+def test_parse_cricket_scoreboard_off_season_has_no_rows():
+    """Out of season ESPN sends ``"events": [{}]`` (IPL, December 2026): no match, so no all-null row (NM-0581)."""
+    from sportsdataverse.cricket.cricket_espn_parsers import parse_cricket_scoreboard
+
+    payload = _load("8048", "site-v2", "scoreboard_offseason")
+    assert payload["events"] == [{}]
+    assert parse_cricket_scoreboard(payload).height == 0
+
+
+def test_cricket_header_says_the_match_is_over():
+    """``is_final`` is ESPN's ``isFinal``, null for a finished IPL match; ``status_state`` answers "is it over"."""
+    from sportsdataverse.cricket.cricket_espn_parsers import parse_cricket_summary
+
+    header = parse_cricket_summary(_load("8048", "site-v2", "summary"), section="header")
+    assert header["status_description"].item() == "Result"
+    assert header["status_state"].item() == "post"

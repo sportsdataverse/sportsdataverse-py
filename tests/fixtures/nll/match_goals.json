@@ -1,0 +1,809 @@
+{
+ "details": {
+  "id": 720098339,
+  "name": "Oshawa v Saskatchewan",
+  "code": "OSH v SSK",
+  "phaseId": 13219,
+  "seasonId": 226,
+  "competitionId": 1226013219,
+  "competitionName": "2026-27 National Lacrosse League Season",
+  "weekNumber": 1,
+  "phaseName": "NLL 2026-2027 Regular Season",
+  "phaseWeekNumber": 1,
+  "result": "Oshawa by 1 point.",
+  "resultCode": "OSH by 1pt",
+  "winningSquadId": 548,
+  "attendance": 5049,
+  "type": {
+   "id": 1,
+   "name": "Regular Season",
+   "code": "REG"
+  },
+  "date": {
+   "startDate": "2026-11-27",
+   "startTime": "19:30:00",
+   "utcMatchStart": "2026-11-28T00:30:00.000Z"
+  },
+  "time": {
+   "elapsedSecs": 8204,
+   "periodSecs": 3600,
+   "elapsed": "136:44",
+   "utcMatchStartActual": "2026-11-28T00:36:57.0756305Z",
+   "utcMatchEndActual": "2026-11-28T02:53:41.7924904Z",
+   "duration": "60:00"
+  },
+  "venue": {
+   "id": 4235,
+   "code": "TCC",
+   "name": "Tribute Communities Centre",
+   "timeZone": "Canada/Eastern"
+  },
+  "status": {
+   "period": 4,
+   "periodSecs": 900,
+   "periodDisplay": "Full Time",
+   "periodTime": "15:00",
+   "remainingSecs": 0,
+   "remainingDisplay": "Full Time",
+   "remainingTime": "00:00",
+   "id": 22,
+   "name": "Complete",
+   "code": "COMP",
+   "typeId": 4,
+   "typeName": "Complete"
+  },
+  "home": {
+   "score": {
+    "result": "Win",
+    "goals": 12,
+    "score": 12
+   },
+   "id": 548,
+   "code": "OSH",
+   "name": "Oshawa",
+   "nickname": "Firewolves",
+   "displayName": "Oshawa Firewolves"
+  },
+  "away": {
+   "score": {
+    "result": "Loss",
+    "goals": 11,
+    "score": 11
+   },
+   "id": 540,
+   "code": "SSK",
+   "name": "Saskatchewan",
+   "nickname": "Rush",
+   "displayName": "Saskatchewan Rush"
+  },
+  "periods": [
+   {
+    "period": 1,
+    "utcPeriodStart": "2026-11-28T00:36:57.108Z",
+    "utcPeriodEnd": "2026-11-28T01:05:06.100Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 2,
+    "utcPeriodStart": "2026-11-28T01:07:57.413Z",
+    "utcPeriodEnd": "2026-11-28T01:39:18.118Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 3,
+    "utcPeriodStart": "2026-11-28T01:56:02.501Z",
+    "utcPeriodEnd": "2026-11-28T02:17:52.568Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 4,
+    "utcPeriodStart": "2026-11-28T02:21:08.445Z",
+    "utcPeriodEnd": "2026-11-28T02:53:39.821Z",
+    "periodSecs": 900
+   }
+  ],
+  "lastModified": {
+   "statisticUpdate": "2026-12-01T18:22:37.190Z"
+  }
+ },
+ "box_score": {
+  "away": {
+   "q1": 4,
+   "q2": 2,
+   "q3": 3,
+   "q4": 2,
+   "ot1": "-",
+   "ot2": "-",
+   "total": 11,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://www.saskrush.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Saskatchewan-Rush_Icon_RGB.svg' alt='Rush logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://www.saskrush.com' target='_blank'><span class='location'>Saskatchewan</span><span class='name'>Rush</span></a></div></div>"
+  },
+  "home": {
+   "q1": 3,
+   "q2": 4,
+   "q3": 1,
+   "q4": 4,
+   "ot1": "-",
+   "ot2": "-",
+   "total": 12,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://oshawafirewolves.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Albany-FireWolves_Icon_RGB.svg' alt='FireWolves logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://oshawafirewolves.com' target='_blank'><span class='location'>Oshawa</span><span class='name'>FireWolves</span></a></div></div>"
+  }
+ },
+ "stats_squad": {
+  "home": {
+   "SHOT_ON_GOAL": 48,
+   "FACEOFF": 27,
+   "FACEOFF_WIN": 19,
+   "POWER_PLAY": 1,
+   "GOAL_POWER_PLAY": 1,
+   "PENALTY_MINUTES": 15,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://oshawafirewolves.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Albany-FireWolves_Icon_RGB.svg' alt='FireWolves logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://oshawafirewolves.com' target='_blank'><span class='location'>Oshawa</span><span class='name'>FireWolves</span></a></div></div>"
+  },
+  "away": {
+   "SHOT_ON_GOAL": 59,
+   "FACEOFF": 27,
+   "FACEOFF_WIN": 8,
+   "POWER_PLAY": 4,
+   "GOAL_POWER_PLAY": 1,
+   "PENALTY_MINUTES": 8,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://www.saskrush.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Saskatchewan-Rush_Icon_RGB.svg' alt='Rush logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://www.saskrush.com' target='_blank'><span class='location'>Saskatchewan</span><span class='name'>Rush</span></a></div></div>"
+  }
+ },
+ "goals": {
+  "1": [
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "08:41",
+    "player": {
+     "displayName": "R.Church",
+     "fullname": "Robert Church",
+     "firstname": "Robert",
+     "surname": "Church",
+     "id": 13508
+    },
+    "current_score": {
+     "home": 0,
+     "away": 1
+    },
+    "power_play_goal": false
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "07:54",
+    "player": {
+     "displayName": "M.Hossack",
+     "fullname": "Matt Hossack",
+     "firstname": "Matt",
+     "surname": "Hossack",
+     "id": 14222
+    },
+    "current_score": {
+     "home": 0,
+     "away": 2
+    },
+    "power_play_goal": false
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "06:59",
+    "player": {
+     "displayName": "B.Haley",
+     "fullname": "Brock Haley",
+     "firstname": "Brock",
+     "surname": "Haley",
+     "id": 1039198
+    },
+    "current_score": {
+     "home": 0,
+     "away": 3
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "Z.Manns",
+      "fullname": "Zach Manns",
+      "firstname": "Zach",
+      "surname": "Manns",
+      "id": 14390
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "05:11",
+    "player": {
+     "displayName": "T.Kurtz",
+     "fullname": "Tye Kurtz",
+     "firstname": "Tye",
+     "surname": "Kurtz",
+     "id": 1034688
+    },
+    "current_score": {
+     "home": 1,
+     "away": 3
+    },
+    "power_play_goal": true,
+    "assists": [
+     {
+      "displayName": "A.Simmons",
+      "fullname": "Alex Simmons",
+      "firstname": "Alex",
+      "surname": "Simmons",
+      "id": 1033766
+     },
+     {
+      "displayName": "E.Walker",
+      "fullname": "Ethan Walker",
+      "firstname": "Ethan",
+      "surname": "Walker",
+      "id": 14656
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "04:50",
+    "player": {
+     "displayName": "R.Hellyer",
+     "fullname": "Rob Hellyer",
+     "firstname": "Rob",
+     "surname": "Hellyer",
+     "id": 13233
+    },
+    "current_score": {
+     "home": 2,
+     "away": 3
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "D.Williams",
+      "fullname": "Dyson Williams",
+      "firstname": "Dyson",
+      "surname": "Williams",
+      "id": 1039123
+     },
+     {
+      "displayName": "T.Kurtz",
+      "fullname": "Tye Kurtz",
+      "firstname": "Tye",
+      "surname": "Kurtz",
+      "id": 1034688
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "03:43",
+    "player": {
+     "displayName": "D.Theede",
+     "fullname": "Dawson Theede",
+     "firstname": "Dawson",
+     "surname": "Theede",
+     "id": 14335
+    },
+    "current_score": {
+     "home": 3,
+     "away": 3
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "A.Simmons",
+      "fullname": "Alex Simmons",
+      "firstname": "Alex",
+      "surname": "Simmons",
+      "id": 1033766
+     },
+     {
+      "displayName": "R.Hellyer",
+      "fullname": "Rob Hellyer",
+      "firstname": "Rob",
+      "surname": "Hellyer",
+      "id": 13233
+     }
+    ]
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "02:55",
+    "player": {
+     "displayName": "R.Church",
+     "fullname": "Robert Church",
+     "firstname": "Robert",
+     "surname": "Church",
+     "id": 13508
+    },
+    "current_score": {
+     "home": 3,
+     "away": 4
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "Z.Manns",
+      "fullname": "Zach Manns",
+      "firstname": "Zach",
+      "surname": "Manns",
+      "id": 14390
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "13:58",
+    "player": {
+     "displayName": "T.Kurtz",
+     "fullname": "Tye Kurtz",
+     "firstname": "Tye",
+     "surname": "Kurtz",
+     "id": 1034688
+    },
+    "current_score": {
+     "home": 4,
+     "away": 4
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "R.Hellyer",
+      "fullname": "Rob Hellyer",
+      "firstname": "Rob",
+      "surname": "Hellyer",
+      "id": 13233
+     }
+    ]
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "12:50",
+    "player": {
+     "displayName": "R.Barnable",
+     "fullname": "Ryan Barnable",
+     "firstname": "Ryan",
+     "surname": "Barnable",
+     "id": 1030855
+    },
+    "current_score": {
+     "home": 4,
+     "away": 5
+    },
+    "power_play_goal": false
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "08:38",
+    "player": {
+     "displayName": "R.Church",
+     "fullname": "Robert Church",
+     "firstname": "Robert",
+     "surname": "Church",
+     "id": 13508
+    },
+    "current_score": {
+     "home": 4,
+     "away": 6
+    },
+    "power_play_goal": true,
+    "assists": [
+     {
+      "displayName": "Z.Manns",
+      "fullname": "Zach Manns",
+      "firstname": "Zach",
+      "surname": "Manns",
+      "id": 14390
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "03:30",
+    "player": {
+     "displayName": "C.Watkinson",
+     "fullname": "Colton Watkinson",
+     "firstname": "Colton",
+     "surname": "Watkinson",
+     "id": 14252
+    },
+    "current_score": {
+     "home": 5,
+     "away": 6
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "N.Chaykowsky",
+      "fullname": "Nick Chaykowsky",
+      "firstname": "Nick",
+      "surname": "Chaykowsky",
+      "id": 14277
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "01:26",
+    "player": {
+     "displayName": "D.Williams",
+     "fullname": "Dyson Williams",
+     "firstname": "Dyson",
+     "surname": "Williams",
+     "id": 1039123
+    },
+    "current_score": {
+     "home": 6,
+     "away": 6
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "A.Simmons",
+      "fullname": "Alex Simmons",
+      "firstname": "Alex",
+      "surname": "Simmons",
+      "id": 1033766
+     },
+     {
+      "displayName": "R.Hellyer",
+      "fullname": "Rob Hellyer",
+      "firstname": "Rob",
+      "surname": "Hellyer",
+      "id": 13233
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "00:03",
+    "player": {
+     "displayName": "D.Williams",
+     "fullname": "Dyson Williams",
+     "firstname": "Dyson",
+     "surname": "Williams",
+     "id": 1039123
+    },
+    "current_score": {
+     "home": 7,
+     "away": 6
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "A.Simmons",
+      "fullname": "Alex Simmons",
+      "firstname": "Alex",
+      "surname": "Simmons",
+      "id": 1033766
+     },
+     {
+      "displayName": "E.Walker",
+      "fullname": "Ethan Walker",
+      "firstname": "Ethan",
+      "surname": "Walker",
+      "id": 14656
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "11:00",
+    "player": {
+     "displayName": "Z.Manns",
+     "fullname": "Zach Manns",
+     "firstname": "Zach",
+     "surname": "Manns",
+     "id": 14390
+    },
+    "current_score": {
+     "home": 7,
+     "away": 7
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "B.Haley",
+      "fullname": "Brock Haley",
+      "firstname": "Brock",
+      "surname": "Haley",
+      "id": 1039198
+     },
+     {
+      "displayName": "C.Kearnan",
+      "fullname": "Connor Kearnan",
+      "firstname": "Connor",
+      "surname": "Kearnan",
+      "id": 14306
+     }
+    ]
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "07:06",
+    "player": {
+     "displayName": "B.Haley",
+     "fullname": "Brock Haley",
+     "firstname": "Brock",
+     "surname": "Haley",
+     "id": 1039198
+    },
+    "current_score": {
+     "home": 7,
+     "away": 8
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "Z.Manns",
+      "fullname": "Zach Manns",
+      "firstname": "Zach",
+      "surname": "Manns",
+      "id": 14390
+     },
+     {
+      "displayName": "C.Kearnan",
+      "fullname": "Connor Kearnan",
+      "firstname": "Connor",
+      "surname": "Kearnan",
+      "id": 14306
+     }
+    ]
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "00:57",
+    "player": {
+     "displayName": "R.O'Connor",
+     "fullname": "Reilly O'Connor",
+     "firstname": "Reilly",
+     "surname": "O'Connor",
+     "id": 14098
+    },
+    "current_score": {
+     "home": 7,
+     "away": 9
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "R.Keenan",
+      "fullname": "Ryan Keenan",
+      "firstname": "Ryan",
+      "surname": "Keenan",
+      "id": 14199
+     },
+     {
+      "displayName": "R.Kurtz",
+      "fullname": "Reed Kurtz",
+      "firstname": "Reed",
+      "surname": "Kurtz",
+      "id": 1038766
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "00:30",
+    "player": {
+     "displayName": "A.Simmons",
+     "fullname": "Alex Simmons",
+     "firstname": "Alex",
+     "surname": "Simmons",
+     "id": 1033766
+    },
+    "current_score": {
+     "home": 8,
+     "away": 9
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "R.Hellyer",
+      "fullname": "Rob Hellyer",
+      "firstname": "Rob",
+      "surname": "Hellyer",
+      "id": 13233
+     },
+     {
+      "displayName": "T.Kurtz",
+      "fullname": "Tye Kurtz",
+      "firstname": "Tye",
+      "surname": "Kurtz",
+      "id": 1034688
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "14:01",
+    "player": {
+     "displayName": "T.Kurtz",
+     "fullname": "Tye Kurtz",
+     "firstname": "Tye",
+     "surname": "Kurtz",
+     "id": 1034688
+    },
+    "current_score": {
+     "home": 9,
+     "away": 9
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "D.Williams",
+      "fullname": "Dyson Williams",
+      "firstname": "Dyson",
+      "surname": "Williams",
+      "id": 1039123
+     },
+     {
+      "displayName": "E.Walker",
+      "fullname": "Ethan Walker",
+      "firstname": "Ethan",
+      "surname": "Walker",
+      "id": 14656
+     }
+    ]
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "08:43",
+    "player": {
+     "displayName": "R.Church",
+     "fullname": "Robert Church",
+     "firstname": "Robert",
+     "surname": "Church",
+     "id": 13508
+    },
+    "current_score": {
+     "home": 9,
+     "away": 10
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "S.Firth",
+      "fullname": "Sam Firth",
+      "firstname": "Sam",
+      "surname": "Firth",
+      "id": 14727
+     },
+     {
+      "displayName": "M.Acchione",
+      "fullname": "Matt Acchione",
+      "firstname": "Matt",
+      "surname": "Acchione",
+      "id": 1039212
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "08:36",
+    "player": {
+     "displayName": "J.Nardella",
+     "fullname": "Joe Nardella",
+     "firstname": "Joe",
+     "surname": "Nardella",
+     "id": 14397
+    },
+    "current_score": {
+     "home": 10,
+     "away": 10
+    },
+    "power_play_goal": false
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "07:35",
+    "player": {
+     "displayName": "T.Kurtz",
+     "fullname": "Tye Kurtz",
+     "firstname": "Tye",
+     "surname": "Kurtz",
+     "id": 1034688
+    },
+    "current_score": {
+     "home": 11,
+     "away": 10
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "R.Hellyer",
+      "fullname": "Rob Hellyer",
+      "firstname": "Rob",
+      "surname": "Hellyer",
+      "id": 13233
+     },
+     {
+      "displayName": "A.Simmons",
+      "fullname": "Alex Simmons",
+      "firstname": "Alex",
+      "surname": "Simmons",
+      "id": 1033766
+     }
+    ]
+   },
+   {
+    "team_id": 548,
+    "team_name": "Oshawa",
+    "remaining_time": "01:10",
+    "player": {
+     "displayName": "N.Chaykowsky",
+     "fullname": "Nick Chaykowsky",
+     "firstname": "Nick",
+     "surname": "Chaykowsky",
+     "id": 14277
+    },
+    "current_score": {
+     "home": 12,
+     "away": 10
+    },
+    "power_play_goal": false
+   },
+   {
+    "team_id": 540,
+    "team_name": "Saskatchewan",
+    "remaining_time": "00:50",
+    "player": {
+     "displayName": "R.Keenan",
+     "fullname": "Ryan Keenan",
+     "firstname": "Ryan",
+     "surname": "Keenan",
+     "id": 14199
+    },
+    "current_score": {
+     "home": 12,
+     "away": 11
+    },
+    "power_play_goal": false,
+    "assists": [
+     {
+      "displayName": "R.Church",
+      "fullname": "Robert Church",
+      "firstname": "Robert",
+      "surname": "Church",
+      "id": 13508
+     },
+     {
+      "displayName": "Z.Manns",
+      "fullname": "Zach Manns",
+      "firstname": "Zach",
+      "surname": "Manns",
+      "id": 14390
+     }
+    ]
+   }
+  ]
+ },
+ "_request": {
+  "data_type": "match",
+  "match_id": 720098339
+ }
+}

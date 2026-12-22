@@ -117,6 +117,11 @@ from sportsdataverse._codegen_runtime import (
     _pandas_ids,
     _str_or_null,
 )
+from sportsdataverse._common.espn_scoreboard import (
+    _broadcast_names as _broadcast_names,
+    _scoreboard_event_parsing as _scoreboard_event_parsing,
+    scoreboard_rows as _scoreboard_rows,
+)
 from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.espn_snapshots import parse_depthchart_snapshot
@@ -219,110 +224,6 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame:
 # ===========================================================================
 
 
-def _broadcast_names(comp: dict) -> str:
-    """Every network name of a competition, feed order, deduped, ", "-joined ("ESPNU, ESPN+").
-
-    A broadcast entry without ``names`` contributes its ``market``; ``names`` sent as one string counts as
-    one name; anything that is not a string (a ``market`` object) is skipped. No broadcasts gives ``""``.
-    """
-    out: list = []
-    for b in comp.get("broadcasts") or []:
-        if not isinstance(b, dict):
-            continue
-        names = b.get("names")
-        for n in [names] if isinstance(names, str) else (names or [b.get("market")]):
-            if isinstance(n, str) and n and n not in out:
-                out.append(n)
-    return ", ".join(out)
-
-
-def _scoreboard_event_parsing(event: dict) -> dict:
-    """Flatten one ESPN scoreboard event into a single row keyed by game_id.
-
-    Mirrors the prototype in :mod:`sportsdataverse.mlb.mlb_schedule` with
-    additional ``home_color``/``away_color`` and ``notes`` fields.
-    """
-    comp = (event.get("competitions") or [{}])[0]
-    competitors = comp.get("competitors") or []
-    home = next((c for c in competitors if c.get("homeAway") == "home"), {})
-    away = next((c for c in competitors if c.get("homeAway") == "away"), {})
-    status = (event.get("status") or {}).get("type") or {}
-    venue = comp.get("venue") or {}
-    notes = comp.get("notes") or []
-    note_text = notes[0].get("headline", "") if notes else ""
-
-    def _team(side: dict) -> dict:
-        team = side.get("team") or {}
-        return {
-            "id": team.get("id"),
-            "name": team.get("name"),
-            "abbreviation": team.get("abbreviation"),
-            "display_name": team.get("displayName"),
-            "location": team.get("location"),
-            "color": team.get("color"),
-            "alternate_color": team.get("alternateColor"),
-            "logo": (team.get("logos") or [{}])[0].get("href") if team.get("logos") else team.get("logo"),
-            "score": side.get("score"),
-            "winner": side.get("winner"),
-            "home_away": side.get("homeAway"),
-            "rank": side.get("curatedRank", {}).get("current"),
-        }
-
-    h, a = _team(home), _team(away)
-    return {
-        "game_id": event.get("id"),
-        "uid": event.get("uid"),
-        "date": event.get("date"),
-        "name": event.get("name"),
-        "short_name": event.get("shortName"),
-        "season_year": (event.get("season") or {}).get("year"),
-        "season_type": (event.get("season") or {}).get("type"),
-        "season_slug": (event.get("season") or {}).get("slug"),
-        "status_type_id": status.get("id"),
-        "status_type_name": status.get("name"),
-        "status_type_state": status.get("state"),
-        "status_type_completed": status.get("completed"),
-        "status_type_description": status.get("description"),
-        "status_type_detail": status.get("detail"),
-        "status_type_short_detail": status.get("shortDetail"),
-        "status_clock": (event.get("status") or {}).get("clock"),
-        "status_display_clock": (event.get("status") or {}).get("displayClock"),
-        "status_period": (event.get("status") or {}).get("period"),
-        "neutral_site": comp.get("neutralSite"),
-        "conference_competition": comp.get("conferenceCompetition"),
-        "attendance": comp.get("attendance"),
-        "venue_id": venue.get("id"),
-        "venue_full_name": venue.get("fullName"),
-        "venue_city": (venue.get("address") or {}).get("city"),
-        "venue_state": (venue.get("address") or {}).get("state"),
-        "venue_indoor": venue.get("indoor"),
-        "broadcast": _broadcast_names(comp),
-        "note": note_text,
-        "home_id": h["id"],
-        "home_name": h["name"],
-        "home_abbreviation": h["abbreviation"],
-        "home_display_name": h["display_name"],
-        "home_location": h["location"],
-        "home_color": h["color"],
-        "home_alternate_color": h["alternate_color"],
-        "home_logo": h["logo"],
-        "home_score": h["score"],
-        "home_winner": h["winner"],
-        "home_rank": h["rank"],
-        "away_id": a["id"],
-        "away_name": a["name"],
-        "away_abbreviation": a["abbreviation"],
-        "away_display_name": a["display_name"],
-        "away_location": a["location"],
-        "away_color": a["color"],
-        "away_alternate_color": a["alternate_color"],
-        "away_logo": a["logo"],
-        "away_score": a["score"],
-        "away_winner": a["winner"],
-        "away_rank": a["rank"],
-    }
-
-
 @_documented_empty("scoreboard")
 @_zero_rows_unless_dict
 def parse_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
@@ -351,12 +252,9 @@ def parse_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
             df = parse_scoreboard(raw)
             print(df.shape)
     """
-    if not payload:
+    rows = _scoreboard_rows(payload)
+    if not rows:
         return _empty_frame(return_as_pandas)
-    events = payload.get("events") or []
-    if not events:
-        return _empty_frame(return_as_pandas)
-    rows = [_scoreboard_event_parsing(ev) for ev in events]
     df = pd.DataFrame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
@@ -1040,14 +938,14 @@ def parse_athlete_splits(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 # ===========================================================================
 
 
-def _leaders_stat_columns(categories: List[dict]) -> Dict[str, List[str]]:
+def _leaders_stat_columns(categories: List[dict]) -> Dict[str | None, List[str]]:
     """``{category name: [column per values[] slot]}`` from the payload's top-level ``categories``.
 
     ``names[i]`` labels ``values[i]`` (``labels`` only where a category ships no ``names``). Labels repeat inside a
     category (``PTS`` is both points and points per game), so a name already taken falls back to ``stat_{i}``
     rather than letting the second value overwrite the first.
     """
-    columns: Dict[str, List[str]] = {}
+    columns: Dict[str | None, List[str]] = {}
     for cat in categories:
         if not isinstance(cat, dict):
             continue
@@ -2006,7 +1904,7 @@ def parse_event_competitor_linescores(payload: Dict, return_as_pandas: bool = Fa
 
     rows: List[dict] = []
     for i, item in enumerate(items):
-        row = {"period": i + 1}
+        row: dict[str, str | int | float | None] = {"period": i + 1}
         for k, v in item.items():
             if isinstance(v, (str, int, float, bool)) or v is None:
                 row[k] = v
@@ -2427,6 +2325,28 @@ def parse_injuries(payload: Dict, return_as_pandas: bool = False) -> pl.DataFram
 # to be zipped per athlete to produce a tidy long-form frame.
 
 
+def _label_keys(stat_block: Dict, team_stats: List[Dict]) -> List[str]:
+    """Column names for a player block that ships ``labels`` and ``descriptions`` but no ``keys`` (the AFL).
+
+    A label takes the name the team statistics give the same abbreviation or label (``K`` -> ``kicks``); one the
+    team list lacks takes its own description (``FA`` -> ``free_kicks_against``).
+    """
+    labels = stat_block.get("labels") or []
+    descriptions = stat_block.get("descriptions") or []
+    named = {str(s.get(k)): str(s["name"]) for k in ("label", "abbreviation") for s in team_stats if s.get("name")}
+    out = []
+    for i, label in enumerate(labels):
+        text = str(descriptions[i]) if i < len(descriptions) else str(label)
+        out.append(named.get(str(label)) or named.get(text) or text.strip().lower().replace(" ", "_"))
+    return out
+
+
+def _athlete_named_stats(athlete_row: Dict) -> Dict:
+    """The named statistics an athlete carries in its own blocks (rugby union and league), by ESPN name."""
+    blocks = athlete_row.get("statistics") or []
+    return {s["name"]: s.get("value") for b in blocks for s in b.get("stats") or [] if s.get("name")}
+
+
 @_documented_empty("summary:boxscore_player")
 def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
     """Extract per-athlete boxscore stats from a Site v2 summary payload.
@@ -2436,6 +2356,10 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
     arrays into one row per athlete with stat columns named by the
     block's ``keys`` (e.g. ``min``, ``fg``, ``3pt``, ``ft``, ``reb``,
     ``ast``, ``stl``, ``blk``, ``to``, ``pf``, ``pm``, ``pts``).
+
+    Rugby and rugby league nest named statistics under each athlete
+    instead, and the AFL sends labels without ``keys``; both come out as
+    the same one-column-per-statistic row.
 
     Args:
         payload: Raw JSON dict from any ``espn_{league}_summary()``
@@ -2454,6 +2378,7 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
     teams = bs.get("players") or []
     if not isinstance(teams, list) or not teams:
         return _empty_frame(return_as_pandas)
+    team_stats = [s for t in bs.get("teams") or [] for s in (t or {}).get("statistics") or []]
 
     rows = []
     for entry in teams:
@@ -2465,7 +2390,7 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
             "team_location": team.get("location"),
         }
         for stat_block in entry.get("statistics") or []:
-            keys = stat_block.get("keys") or stat_block.get("names") or []
+            keys = stat_block.get("keys") or stat_block.get("names") or _label_keys(stat_block, team_stats)
             for athlete_row in stat_block.get("athletes") or []:
                 ath = athlete_row.get("athlete") or {}
                 row = dict(team_row_base)
@@ -2486,6 +2411,7 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
                 stats = athlete_row.get("stats") or []
                 for k, v in zip(keys, stats):
                     row[k] = v
+                row.update(_athlete_named_stats(athlete_row))
                 rows.append(row)
 
     if not rows:
@@ -2502,7 +2428,8 @@ def parse_summary_boxscore_team(payload: Dict, return_as_pandas: bool = False) -
     Walks ``payload["boxscore"]["teams"]`` (one entry per team) and
     unrolls each team's ``statistics`` array into one row per
     (team × stat) with ``team_*`` identifiers plus ``stat_name``,
-    ``stat_label``, ``stat_display_value``.
+    ``stat_label``, ``stat_display_value``. Rugby and rugby league nest
+    the list under one block named ``general``, which is unrolled.
 
     Args:
         payload: Raw JSON dict from any ``espn_{league}_summary()`` wrapper.
@@ -2528,12 +2455,15 @@ def parse_summary_boxscore_team(payload: Dict, return_as_pandas: bool = False) -
             "home_away": entry.get("homeAway"),
             "display_order": entry.get("displayOrder"),
         }
-        for stat in entry.get("statistics") or []:
+        team_stats = entry.get("statistics") or []
+        if len(team_stats) == 1 and team_stats[0].get("name") == "general":
+            team_stats = team_stats[0].get("stats") or []
+        for stat in team_stats:
             row = dict(team_row_base)
             row.update(
                 {
                     "stat_name": stat.get("name"),
-                    "stat_label": stat.get("label"),
+                    "stat_label": stat.get("label") or stat.get("shortDisplayName"),
                     "stat_display_value": stat.get("displayValue"),
                     "stat_value": stat.get("value"),
                 },
@@ -2670,7 +2600,7 @@ def parse_summary_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.D
     return _to_output(df, return_as_pandas)
 
 
-def _single_row(payload_dict: Dict, return_as_pandas: bool):
+def _single_row(payload_dict: object, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Flatten a dict to a single-row frame; zero-row frame on empty."""
     if not isinstance(payload_dict, dict) or not payload_dict:
         return _empty_frame(return_as_pandas)
@@ -2683,7 +2613,7 @@ def _single_row(payload_dict: Dict, return_as_pandas: bool):
     return _to_output(df, return_as_pandas)
 
 
-def _row_per_item(items, return_as_pandas: bool, where: str):
+def _row_per_item(items: object, return_as_pandas: bool, where: str) -> pl.DataFrame | pd.DataFrame:
     """Flatten a list-of-dicts to one row per item; zero-row on empty."""
     if not isinstance(items, list) or not items:
         return _empty_frame(return_as_pandas)
@@ -3019,8 +2949,10 @@ def parse_league_calendar(payload: dict, return_as_pandas: bool = False) -> dict
         ``start_date`` / ``end_date``); ``sections``, one row per week of each section, or one row with null week
         columns for a section without weeks. Both keep their columns and dtypes at zero rows.
     """
-    event_date = payload.get("eventDate") if isinstance(payload.get("eventDate"), dict) else {}
-    raw_dates = event_date.get("dates") if isinstance(event_date.get("dates"), list) else []
+    event_date = _dict(payload.get("eventDate"))
+    raw_dates = event_date.get("dates")
+    if not isinstance(raw_dates, list):
+        raw_dates = []
     window = {
         "calendar_type": event_date.get("type"),
         "start_date": payload.get("startDate"),
@@ -3090,7 +3022,7 @@ def parse_draft_rounds(payload: dict, return_as_pandas: bool = False) -> pl.Data
     rows = []
     for rnd in _dicts(payload.get("items")):
         for pick in _dicts(rnd.get("picks")):
-            status = pick.get("status") if isinstance(pick.get("status"), dict) else {}
+            status = _dict(pick.get("status"))
             rows.append(
                 {
                     "round_number": _int_or_none(rnd.get("number")),
@@ -3232,7 +3164,7 @@ def parse_summary_drive_plays(payload: Dict, return_as_pandas: bool = False) -> 
 @_zero_rows_unless_dict
 def parse_summary(
     payload: Dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
-):
+) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
     """Dispatcher: parse one section of a Site v2 summary payload.
 
     With ``section=None`` (default), returns a ``dict`` of every parsable
@@ -3270,7 +3202,9 @@ def parse_summary(
     }
 
 
-def _summary_section(name: str, payload: Dict, return_as_pandas: bool, documented_table: str | None = None):
+def _summary_section(
+    name: str, payload: Dict, return_as_pandas: bool, documented_table: str | None = None
+) -> pl.DataFrame | pd.DataFrame:
     """One section, passed its league's table (``summary/mbb:plays``) when the wrapper named one (R978-1)."""
     kwargs = {"documented_table": f"{documented_table}:{name}"} if documented_table else {}
     return SUMMARY_SECTION_PARSERS[name](payload, return_as_pandas=return_as_pandas, **kwargs)
@@ -3317,7 +3251,7 @@ def _cdn_content(payload: Any) -> dict:
 
 def parse_cdn_game(
     payload: Dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
-):
+) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse a CDN ``playbyplay`` / ``boxscore`` page through :func:`parse_summary`.
 
     The page's ``gamepackageJSON`` block is a Site v2 summary payload, so this is
@@ -3612,7 +3546,7 @@ def parse_rankings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFram
 # through as raw Dict.
 
 
-def parse_leaderboard(payload: Any, return_as_pandas: bool = False):
+def parse_leaderboard(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Golf leaderboard / scoreboard field: one row per player per event (the ``leaderboard`` registry entry).
 
     Delegates to :func:`sportsdataverse.golf.golf_espn_parsers.parse_golf_leaderboard`, imported on
@@ -3631,7 +3565,7 @@ def parse_leaderboard(payload: Any, return_as_pandas: bool = False):
     return parse_golf_leaderboard(payload, return_as_pandas=return_as_pandas)
 
 
-def parse_tourschedule(payload: Any, return_as_pandas: bool = False):
+def parse_tourschedule(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Tennis tour calendar: one row per tournament of a season (the ``tourschedule`` registry entry).
 
     Delegates to :func:`sportsdataverse.tennis.tennis_espn_parsers.parse_tennis_tourschedule`, imported on
@@ -3649,12 +3583,13 @@ def parse_tourschedule(payload: Any, return_as_pandas: bool = False):
     return parse_tennis_tourschedule(payload, return_as_pandas=return_as_pandas)
 
 
-ENDPOINT_PARSERS = {
+ENDPOINT_PARSERS: dict[str, Callable[..., object]] = {
     # Site v2 (rich nested)
     "scoreboard": parse_scoreboard,
     # golf-only (scope: golf): the golf field-of-players parser, imported on first use
     "leaderboard": parse_leaderboard,
-    # tennis-only (scope: tennis): the wrappers of the reshaped payloads call the parse_tennis_* functions
+    # tennis-only (scope: tennis), or tennis, MMA and racing (scope: individual): the wrappers of the reshaped
+    # payloads call the sport's own parse_<sport>_* functions
     # (generate._SPORT_PARSER_OVERRIDES); these are the generic shapes behind them
     "tourschedule": parse_tourschedule,
     "event_competitions": parse_items,
@@ -3665,6 +3600,17 @@ ENDPOINT_PARSERS = {
     "season_athlete": parse_single_entity,
     "season_athlete_eventlog": parse_athlete_eventlog,
     "season_athlete_statistics": parse_athlete_career_stats,
+    # racing-only (scope: racing) and MMA-only (scope: mma), likewise
+    "circuits": parse_items,
+    "circuit": parse_single_entity,
+    "season_manufacturers": parse_items,
+    "season_manufacturer": parse_single_entity,
+    "season_type_standings": parse_items,
+    "season_type_standing": parse_single_entity,
+    "event_statistics": parse_event_competitor_statistics,
+    "event_competitor_status": parse_single_entity,
+    "athlete_fights": parse_single_entity,
+    "athlete_record": parse_items,
     "teams_site": parse_teams,
     # summary is the dispatcher — returns dict of sub-frames by default
     "summary": parse_summary,
@@ -3819,7 +3765,7 @@ ENDPOINT_PARSERS = {
 }
 
 
-def parser_for(short_name):
+def parser_for(short_name: str) -> Callable[..., object] | None:
     """Return the registered parser for an endpoint short name, or None.
 
     Args:

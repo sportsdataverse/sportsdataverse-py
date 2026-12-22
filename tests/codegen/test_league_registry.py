@@ -53,10 +53,21 @@ def test_registry_sports_and_labels():
         "lacrosse": "Lacrosse",
         "golf": "Golf",
         "tennis": "Tennis",
+        "racing": "Racing (F1, IndyCar, NASCAR)",
+        "mma": "MMA",
+        "boxing": "Boxing",
+        "rugby": "Rugby union",
+        "rugby_league": "Rugby league",
+        "australian_football": "Australian football",
+        "volleyball": "Volleyball",
+        "water_polo": "Water polo",
+        "field_hockey": "Field hockey",
         "odds": "Betting odds",
         "cbs": "CBS Sports",
         "yahoo": "Yahoo Sports",
         "fox": "Fox Sports",
+        "champion_data": "Champion Data (netball, rugby league)",
+        "ncaa_gql": "NCAA.com scoreboards",
     }
 
 
@@ -102,7 +113,9 @@ def test_basketball_homes_nest_under_basketball_and_register_every_stem():
     assert not taken & set(generate._BASKETBALL_HOMES)
     assert len(generate._BASKETBALL_HOMES) == len(set(generate._BASKETBALL_HOMES))
     basketball = generate._container_groups({})["basketball"]
-    assert basketball == sorted([*generate._BASKETBALL_HOMES, "euroleague"])  # EuroLeague moved in from the top level
+    assert basketball == sorted(
+        [*generate._BASKETBALL_HOMES, "euroleague", "unrivaled"]
+    )  # neither is in _BASKETBALL_HOMES
     # the container also holds the ESPN leagues grouped under basketball in leagues.yaml (nbl, fiba, ...)
     groups = {lg.prefix: lg.group for lg in generate.spec.load_leagues(generate.ENDPOINTS / "leagues.yaml").leagues}
     members = generate._container_groups(groups)["basketball"]

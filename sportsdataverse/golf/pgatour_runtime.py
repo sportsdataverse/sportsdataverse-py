@@ -27,6 +27,7 @@ import gzip
 import json as _json
 import os
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -132,10 +133,10 @@ def decode_payload(value: Any) -> Any:
 
 
 #: Variables the API types as ``Int``. ``schedule(year:)`` is the one ``String`` year.
-_INT_VARS = frozenset({"year", "round", "hole"})
+_INT_VARS = frozenset({"year", "round", "hole", "season", "week"})
 _STRING_VARS = {"schedule": frozenset({"year"})}
 #: ``ID`` / ``String`` variables: a caller's ``120`` or ``28237`` is sent as text.
-_TEXT_VARS = frozenset({"id", "tournamentId", "playerId", "statId", "tourCode", "courseId"})
+_TEXT_VARS = frozenset({"id", "tournamentId", "playerId", "statId", "tourCode", "tour", "courseId"})
 #: ``[ID!]`` variables: one id or a list of them, each sent as text.
 _LIST_VARS = frozenset({"ids"})
 #: ``tournamentPastResults(year:)`` names an edition by its five-digit season (``20250`` is 2025): a
@@ -143,6 +144,8 @@ _LIST_VARS = frozenset({"ids"})
 _EDITION_YEAR_OPS = frozenset({"tournamentPastResults"})
 #: Answers that do not repeat the tournament id they were asked for: it is stamped in as ``tournamentId``.
 _STAMP_TOURNAMENT_OPS = frozenset({"tournamentOverview"})
+#: ``tourCups(year:)`` is required but not read (every year answers the current races): this year is sent.
+_THIS_YEAR_OPS = frozenset({"tourCups"})
 #: A tournament id: tour code, four-digit season, event number (``R2026014``).
 _TOURNAMENT_ID = re.compile(r"[A-Z]\d{4}")
 
@@ -212,6 +215,8 @@ def graphql_body(body: dict[str, Any]) -> dict[str, Any]:
     """
     body = dict(body)
     operation = str(body.pop("operation"))
+    if operation in _THIS_YEAR_OPS and body.get("year") is None:
+        body["year"] = datetime.now(timezone.utc).year
     return {
         "operationName": operation[0].upper() + operation[1:],
         "query": query_document(operation),

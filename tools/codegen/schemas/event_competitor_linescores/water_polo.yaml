@@ -1,0 +1,24 @@
+schema: event_competitor_linescores
+kind: dataframe
+columns:
+- name: period
+  type: integer
+  description: ''
+- name: $ref
+  type: character
+  description: ''
+- name: value
+  type: numeric
+  description: ''
+- name: display_value
+  type: character
+  description: ''
+- name: source_id
+  type: integer
+  description: ''
+- name: source_description
+  type: character
+  description: ''
+- name: source_state
+  type: character
+  description: ''

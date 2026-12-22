@@ -1,0 +1,30 @@
+schema: nll_match_penalties
+kind: dataframe
+columns:
+- name: match_id
+  type: integer
+  description: ''
+- name: period
+  type: integer
+  description: ''
+- name: time_remaining
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: penalty
+  type: character
+  description: ''
+- name: length
+  type: character
+  description: ''

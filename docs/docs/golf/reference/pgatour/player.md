@@ -80,7 +80,7 @@ A tour's player directory: one row per player (id, name, country, age, college, 
 
 | API Parameter | Python | In | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|:---:|---|
-| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour). |
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
 | `active` | `active` | body |  |  | `Y` | True for active players only; omitted, every player in the directory. |
 
 ### Returns {#pgatour_player_directory-returns}
@@ -129,7 +129,7 @@ A player's career results on a tour: one row per tournament edition played (fini
 | API Parameter | Python | In | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|:---:|---|
 | `playerId` | `player_id` | body |  | `Y` |  | PGA TOUR player id, e.g. 28237. |
-| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour). |
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
 
 ### Returns {#pgatour_player_results-returns}
 

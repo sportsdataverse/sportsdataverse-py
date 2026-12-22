@@ -1,0 +1,955 @@
+{
+ "event": {
+  "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+  "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+  "label": "World Rugby Nations Cup 2026",
+  "sport": "mru",
+  "start": {
+   "millis": 1780272000000,
+   "gmtOffset": 0.0,
+   "label": "2026-06-01"
+  },
+  "end": {
+   "millis": 1795996800000,
+   "gmtOffset": 0.0,
+   "label": "2026-11-30"
+  },
+  "abbr": "",
+  "winningTeam": null,
+  "eventStatus": {
+   "eventStatusID": 1,
+   "eventStatusName": "Scheduled"
+  },
+  "seriesId": null,
+  "seriesAltId": null,
+  "rankingsWeight": 0.0,
+  "metadata": {},
+  "impactPlayers": null,
+  "teamPerformances": []
+ },
+ "team": {
+  "id": "52",
+  "altId": "37f427f7-a268-4be3-9a2b-3764c8272eca",
+  "name": "Romania",
+  "abbreviation": "ROU",
+  "countryCode": null,
+  "annotations": null,
+  "metadata": {}
+ },
+ "players": [
+  {
+   "player": {
+    "id": "b527038e-419f-41b8-b3ea-95018f6c2233",
+    "altId": "b527038e-419f-41b8-b3ea-95018f6c2233",
+    "name": {
+     "initials": "L",
+     "first": {
+      "known": "Lukas",
+      "official": "Lukas"
+     },
+     "last": {
+      "known": "Mitu",
+      "official": "Mitu"
+     },
+     "display": "Lukas Mitu"
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": null,
+    "dob": {
+     "millis": 1080259200000,
+     "gmtOffset": 0.0,
+     "label": "2004-03-26"
+    },
+    "dod": null,
+    "age": {
+     "years": 22,
+     "months": 8,
+     "days": 26
+    },
+    "country": "France",
+    "height": null,
+    "weight": null,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": {
+     "millis": 1752343200000,
+     "gmtOffset": -3.0,
+     "label": "2025-07-12"
+    },
+    "lastMatch": {
+     "millis": 1752343200000,
+     "gmtOffset": -3.0,
+     "label": "2025-07-12"
+    },
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": true,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": 1,
+    "role": null
+   },
+   "number": "2",
+   "position": "HK",
+   "positionLabel": "2",
+   "order": 4,
+   "history": {
+    "debut": {
+     "millis": 1752343200000,
+     "gmtOffset": -3.0,
+     "label": "2025-07-12"
+    },
+    "matches": 1,
+    "teamsRepresented": []
+   }
+  },
+  {
+   "player": {
+    "id": "8fd4b914-3b34-47f0-b0f7-4d668337f1f7",
+    "altId": "8fd4b914-3b34-47f0-b0f7-4d668337f1f7",
+    "name": {
+     "initials": "DJCJ",
+     "first": {
+      "known": "Damian",
+      "official": "Damian Jean Claude Jr"
+     },
+     "last": {
+      "known": "Bonaparte",
+      "official": "Bonaparte"
+     },
+     "display": "Damian Bonaparte"
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": null,
+    "dob": {
+     "millis": 904694400000,
+     "gmtOffset": 0.0,
+     "label": "1998-09-02"
+    },
+    "dod": null,
+    "age": {
+     "years": 28,
+     "months": 3,
+     "days": 20
+    },
+    "country": "South Africa",
+    "height": null,
+    "weight": null,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": {
+     "millis": 1772967600000,
+     "gmtOffset": 4.0,
+     "label": "2026-03-08"
+    },
+    "lastMatch": {
+     "millis": 1795192200000,
+     "gmtOffset": 2.0,
+     "label": "2026-11-20"
+    },
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": false,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": 4,
+    "role": null
+   },
+   "number": "14",
+   "position": "WI",
+   "positionLabel": "14",
+   "order": 25,
+   "history": {
+    "debut": {
+     "millis": 1772967600000,
+     "gmtOffset": 4.0,
+     "label": "2026-03-08"
+    },
+    "matches": 4,
+    "teamsRepresented": []
+   }
+  },
+  {
+   "player": {
+    "id": "48893",
+    "altId": "f05eb129-d4f8-4cf0-99b6-46f1eb470af2",
+    "name": {
+     "initials": "T",
+     "first": {
+      "known": "Tevita",
+      "official": "Tevita"
+     },
+     "last": {
+      "known": "Manumua",
+      "official": "Manumua"
+     },
+     "display": "Tevita Manumua"
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": null,
+    "dob": {
+     "millis": 729475200000,
+     "gmtOffset": 0.0,
+     "label": "1993-02-12"
+    },
+    "dod": null,
+    "age": {
+     "years": 33,
+     "months": 10,
+     "days": 10
+    },
+    "country": "Romania",
+    "height": 189,
+    "weight": 118,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": {
+     "millis": 1369771200000,
+     "gmtOffset": -4.0,
+     "label": "2013-05-28"
+    },
+    "lastMatch": {
+     "millis": 1794673800000,
+     "gmtOffset": 2.0,
+     "label": "2026-11-14"
+    },
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": false,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": 29,
+    "role": null
+   },
+   "number": "11",
+   "position": "WI",
+   "positionLabel": "11",
+   "order": 18,
+   "history": {
+    "debut": {
+     "millis": 1369771200000,
+     "gmtOffset": -4.0,
+     "label": "2013-05-28"
+    },
+    "matches": 29,
+    "teamsRepresented": []
+   }
+  },
+  {
+   "player": {
+    "id": "61105",
+    "altId": "228495ee-ae3c-4af5-8dfc-68ca4634be53",
+    "name": {
+     "initials": "MM",
+     "first": {
+      "known": "Marius",
+      "official": "Marius-Mihai"
+     },
+     "last": {
+      "known": "Simionescu",
+      "official": "Simionescu"
+     },
+     "display": "Marius Simionescu"
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": null,
+    "dob": {
+     "millis": 873417600000,
+     "gmtOffset": 0.0,
+     "label": "1997-09-05"
+    },
+    "dod": null,
+    "age": {
+     "years": 29,
+     "months": 3,
+     "days": 17
+    },
+    "country": "Romania",
+    "height": 187,
+    "weight": 88,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": {
+     "millis": 1497733200000,
+     "gmtOffset": -6.0,
+     "label": "2017-06-17"
+    },
+    "lastMatch": {
+     "millis": 1795192200000,
+     "gmtOffset": 2.0,
+     "label": "2026-11-20"
+    },
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": false,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": 51,
+    "role": null
+   },
+   "number": "15",
+   "position": "FB",
+   "positionLabel": "15",
+   "order": 26,
+   "history": {
+    "debut": {
+     "millis": 1497733200000,
+     "gmtOffset": -6.0,
+     "label": "2017-06-17"
+    },
+    "matches": 51,
+    "teamsRepresented": []
+   }
+  },
+  {
+   "player": {
+    "id": "103cda83-d5fd-4a05-81f6-a0ff4b5a4312",
+    "altId": "103cda83-d5fd-4a05-81f6-a0ff4b5a4312",
+    "name": {
+     "initials": "AM",
+     "first": {
+      "known": "Antonio Mihai",
+      "official": "Antonio Mihai"
+     },
+     "last": {
+      "known": "Mitrea",
+      "official": "Mitrea"
+     },
+     "display": "Antonio Mihai Mitrea"
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": null,
+    "dob": {
+     "millis": 1138320000000,
+     "gmtOffset": 0.0,
+     "label": "2006-01-27"
+    },
+    "dod": null,
+    "age": {
+     "years": 20,
+     "months": 10,
+     "days": 25
+    },
+    "country": "Romania",
+    "height": null,
+    "weight": null,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": {
+     "millis": 1751742000000,
+     "gmtOffset": -4.0,
+     "label": "2025-07-05"
+    },
+    "lastMatch": {
+     "millis": 1792263600000,
+     "gmtOffset": -3.0,
+     "label": "2026-10-17"
+    },
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": false,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": 5,
+    "role": null
+   },
+   "number": "12",
+   "position": "CE",
+   "positionLabel": "12",
+   "order": 19,
+   "history": {
+    "debut": {
+     "millis": 1751742000000,
+     "gmtOffset": -4.0,
+     "label": "2025-07-05"
+    },
+    "matches": 5,
+    "teamsRepresented": []
+   }
+  },
+  {
+   "player": {
+    "id": "ca6bf2d9-f1ef-48bc-9ed4-ea9883b0a4f3",
+    "altId": "ca6bf2d9-f1ef-48bc-9ed4-ea9883b0a4f3",
+    "name": {
+     "initials": "EN",
+     "first": {
+      "known": "Eduard Nicolae",
+      "official": "Eduard Nicolae"
+     },
+     "last": {
+      "known": "Cioroaba",
+      "official": "Cioroaba"
+     },
+     "display": "Eduard Nicolae Cioroaba"
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": null,
+    "dob": {
+     "millis": 1044921600000,
+     "gmtOffset": 0.0,
+     "label": "2003-02-11"
+    },
+    "dod": null,
+    "age": {
+     "years": 23,
+     "months": 10,
+     "days": 11
+    },
+    "country": "Romania",
+    "height": null,
+    "weight": null,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": {
+     "millis": 1771174800000,
+     "gmtOffset": 2.0,
+     "label": "2026-02-15"
+    },
+    "lastMatch": {
+     "millis": 1771174800000,
+     "gmtOffset": 2.0,
+     "label": "2026-02-15"
+    },
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": true,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": 1,
+    "role": null
+   },
+   "number": "8",
+   "position": "N8",
+   "positionLabel": "8",
+   "order": 12,
+   "history": {
+    "debut": {
+     "millis": 1771174800000,
+     "gmtOffset": 2.0,
+     "label": "2026-02-15"
+    },
+    "matches": 1,
+    "teamsRepresented": []
+   }
+  },
+  {
+   "player": {
+    "id": "efd7c0af-0650-4336-bad9-b040606da3f1",
+    "altId": "efd7c0af-0650-4336-bad9-b040606da3f1",
+    "name": {
+     "initials": "MP",
+     "first": {
+      "known": "Mihai Miloud",
+      "official": "Mihai Miloud"
+     },
+     "last": {
+      "known": "Popescu",
+      "official": "Popescu "
+     },
+     "display": "Mihai Miloud Popescu "
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": "Venezia, Italy",
+    "dob": {
+     "millis": 1033257600000,
+     "gmtOffset": 0.0,
+     "label": "2002-09-29"
+    },
+    "dod": null,
+    "age": {
+     "years": 24,
+     "months": 2,
+     "days": 23
+    },
+    "country": "Italy",
+    "height": null,
+    "weight": null,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": null,
+    "lastMatch": null,
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": true,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": null,
+    "role": null
+   },
+   "number": "6",
+   "position": "FL",
+   "positionLabel": "6",
+   "order": 9,
+   "history": {
+    "debut": null,
+    "matches": 0,
+    "teamsRepresented": []
+   }
+  },
+  {
+   "player": {
+    "id": "50816",
+    "altId": "441c1b79-177b-44c8-a6ef-05633f3a995b",
+    "name": {
+     "initials": "MC",
+     "first": {
+      "known": "Marius",
+      "official": "Marius-Constantin"
+     },
+     "last": {
+      "known": "Antonescu",
+      "official": "Antonescu"
+     },
+     "display": "Marius Antonescu"
+    },
+    "nickname": null,
+    "maiden": null,
+    "pob": "Mangalia, Romania",
+    "dob": {
+     "millis": 713318400000,
+     "gmtOffset": 0.0,
+     "label": "1992-08-09"
+    },
+    "dod": null,
+    "age": {
+     "years": 34,
+     "months": 4,
+     "days": 13
+    },
+    "country": "Romania",
+    "height": 198,
+    "weight": 112,
+    "gender": "M",
+    "hallOfFameInducted": null,
+    "firstMatch": {
+     "millis": 1403452800000,
+     "gmtOffset": 3.0,
+     "label": "2014-06-22"
+    },
+    "lastMatch": {
+     "millis": 1772967600000,
+     "gmtOffset": 4.0,
+     "label": "2026-03-08"
+    },
+    "hasBeenImpactPlayer": false,
+    "hasBeenPlayerOfFinal": false,
+    "isPlayerOfTheMatchNominee": null,
+    "isPlayerOfTheMatch": null,
+    "isForward": true,
+    "isReplacement": false,
+    "hasLeftSquad": false,
+    "caps": 57,
+    "role": null
+   },
+   "number": "4",
+   "position": "SR",
+   "positionLabel": "4",
+   "order": 6,
+   "history": {
+    "debut": {
+     "millis": 1403452800000,
+     "gmtOffset": 3.0,
+     "label": "2014-06-22"
+    },
+    "matches": 57,
+    "teamsRepresented": []
+   }
+  }
+ ],
+ "management": [
+  {
+   "id": "420a6a8c-9625-4351-99c8-cd074332ddf7",
+   "altId": "420a6a8c-9625-4351-99c8-cd074332ddf7",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "Isabelle",
+     "official": "Isabelle Jennifer"
+    },
+    "last": {
+     "known": "Turroques",
+     "official": "Turroques"
+    },
+    "display": "Isabelle Turroques"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 420336000000,
+    "gmtOffset": 0.0,
+    "label": "1983-04-28"
+   },
+   "dod": null,
+   "age": {
+    "years": 43,
+    "months": 7,
+    "days": 24
+   },
+   "country": "France",
+   "height": null,
+   "weight": null,
+   "gender": "F",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  },
+  {
+   "id": "47315",
+   "altId": "e730ef83-5b19-4e79-acbf-56ba27699561",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "Raphael",
+     "official": "Raphael Francois"
+    },
+    "last": {
+     "known": "Saint-Andre",
+     "official": "Saint-Andre"
+    },
+    "display": "Raphael Saint-Andre"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 42768000000,
+    "gmtOffset": 0.0,
+    "label": "1971-05-11"
+   },
+   "dod": null,
+   "age": {
+    "years": 55,
+    "months": 7,
+    "days": 11
+   },
+   "country": "France",
+   "height": 0,
+   "weight": 0,
+   "gender": "M",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  },
+  {
+   "id": "44347",
+   "altId": "e934323f-4f42-4690-b3cc-0cf2edbde609",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "Bogdan",
+     "official": "Bogdan-Ion"
+    },
+    "last": {
+     "known": "Gherghiceanu",
+     "official": "Gherghiceanu"
+    },
+    "display": "Bogdan Gherghiceanu"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 481248000000,
+    "gmtOffset": 0.0,
+    "label": "1985-04-02"
+   },
+   "dod": null,
+   "age": {
+    "years": 41,
+    "months": 8,
+    "days": 20
+   },
+   "country": "Romania",
+   "height": 0,
+   "weight": 0,
+   "gender": "M",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  },
+  {
+   "id": "64599",
+   "altId": "531d1485-31b4-46e0-910f-6e7e05cae404",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "Andrei",
+     "official": "Andrei Alexe"
+    },
+    "last": {
+     "known": "Diaconeasa",
+     "official": "Diaconeasa"
+    },
+    "display": "Andrei Diaconeasa"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 666576000000,
+    "gmtOffset": 0.0,
+    "label": "1991-02-15"
+   },
+   "dod": null,
+   "age": {
+    "years": 35,
+    "months": 10,
+    "days": 7
+   },
+   "country": "Romania",
+   "height": 0,
+   "weight": 0,
+   "gender": "M",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  },
+  {
+   "id": "0103c522-2658-4e11-a700-64ac8427d7fe",
+   "altId": "0103c522-2658-4e11-a700-64ac8427d7fe",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "David",
+     "official": "David"
+    },
+    "last": {
+     "known": "Popa",
+     "official": "Popa"
+    },
+    "display": "David Popa"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 986947200000,
+    "gmtOffset": 0.0,
+    "label": "2001-04-11"
+   },
+   "dod": null,
+   "age": {
+    "years": 25,
+    "months": 8,
+    "days": 11
+   },
+   "country": "Romania",
+   "height": null,
+   "weight": null,
+   "gender": "M",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  },
+  {
+   "id": "44294",
+   "altId": "ee94da1b-0796-4519-8864-697caad7bb3e",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "Gareth",
+     "official": "Gareth Edward"
+    },
+    "last": {
+     "known": "Adamson",
+     "official": "Adamson"
+    },
+    "display": "Gareth Adamson"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 75772800000,
+    "gmtOffset": 0.0,
+    "label": "1972-05-27"
+   },
+   "dod": null,
+   "age": {
+    "years": 54,
+    "months": 6,
+    "days": 25
+   },
+   "country": "Australia",
+   "height": 0,
+   "weight": 0,
+   "gender": "M",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  },
+  {
+   "id": "a132b270-8343-412a-b1c4-80c8a010e9c0",
+   "altId": "a132b270-8343-412a-b1c4-80c8a010e9c0",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "David",
+     "official": "David"
+    },
+    "last": {
+     "known": "Gerard",
+     "official": "Gerard"
+    },
+    "display": "David Gerard"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 249350400000,
+    "gmtOffset": 0.0,
+    "label": "1977-11-26"
+   },
+   "dod": null,
+   "age": {
+    "years": 49,
+    "months": 0,
+    "days": 26
+   },
+   "country": "France",
+   "height": 0,
+   "weight": 0,
+   "gender": "M",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  },
+  {
+   "id": "73fa7f8e-1ff3-49c3-9b5a-359951f7eecd",
+   "altId": "73fa7f8e-1ff3-49c3-9b5a-359951f7eecd",
+   "name": {
+    "initials": null,
+    "first": {
+     "known": "Petra",
+     "official": "Raluca-Petra"
+    },
+    "last": {
+     "known": "Melinte",
+     "official": "Melinte"
+    },
+    "display": "Petra Melinte"
+   },
+   "nickname": null,
+   "maiden": null,
+   "pob": null,
+   "dob": {
+    "millis": 741398400000,
+    "gmtOffset": 0.0,
+    "label": "1993-06-30"
+   },
+   "dod": null,
+   "age": {
+    "years": 33,
+    "months": 5,
+    "days": 22
+   },
+   "country": "Romania",
+   "height": null,
+   "weight": null,
+   "gender": "F",
+   "hallOfFameInducted": null,
+   "firstMatch": null,
+   "lastMatch": null,
+   "hasBeenImpactPlayer": false,
+   "hasBeenPlayerOfFinal": false,
+   "isPlayerOfTheMatchNominee": null,
+   "isPlayerOfTheMatch": null,
+   "isForward": null,
+   "isReplacement": null,
+   "hasLeftSquad": null,
+   "caps": null,
+   "role": null
+  }
+ ],
+ "_request": {
+  "event_id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+  "team_id": "52"
+ }
+}

@@ -18,6 +18,7 @@ the registry — they pass through as raw ``Dict``.
 
 from __future__ import annotations
 
+from collections.abc import Callable as _Callable
 from typing import Dict
 
 import pandas as pd
@@ -28,13 +29,13 @@ from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _s
 from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_drift
 
 
-def _text_ids(columns) -> set:
+def _text_ids(columns: pd.Index) -> set[str]:
     """Id columns that are text by design: the season label ``"1971-72"`` and the country endpoint's ISO code
     ``"DEU"`` (its ``id`` repeats ``country3_code``). Any other id that is not an integer warns (R986-2)."""
     return {"formatted_season_id"} | ({"id"} if "country3_code" in columns else set())
 
 
-def _to_output(df: pd.DataFrame, return_as_pandas: bool):
+def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     try:
         out = _cast_id_columns(pl.from_pandas(df), "NHL Stats REST parser", _text_ids(df.columns))
     except _FROM_PANDAS_ERRORS:
@@ -47,7 +48,7 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool):
     return _pandas_ids(out, df) if return_as_pandas else out
 
 
-def parse_nhl_stats_rest(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+def parse_nhl_stats_rest(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse any NHL Stats REST response into a tidy frame.
 
     Every Stats REST endpoint ships ``{data: [{...}, ...], total: N}``.
@@ -106,7 +107,7 @@ NHL_STATS_REST_ENDPOINT_PARSERS = {
 }
 
 
-def parser_for_nhl_stats_rest(fn_name: str):
+def parser_for_nhl_stats_rest(fn_name: str) -> _Callable[..., pl.DataFrame | pd.DataFrame]:
     """Return the registered parser for an ``nhl_stats_rest_*`` wrapper.
 
     Falls back to :func:`parse_nhl_stats_rest` (the generic ``data``-

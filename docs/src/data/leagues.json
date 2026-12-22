@@ -104,6 +104,10 @@
           "label": "Women's college basketball"
         },
         {
+          "prefix": "unrivaled",
+          "label": "Unrivaled (3-on-3)"
+        },
+        {
           "prefix": "euroleague",
           "label": "EuroLeague",
           "group": "International leagues"
@@ -529,6 +533,46 @@
           "group": "Tennis"
         },
         {
+          "prefix": "racing",
+          "label": "Racing (F1, IndyCar, NASCAR)",
+          "group": "Motorsport"
+        },
+        {
+          "prefix": "mma",
+          "label": "MMA",
+          "group": "Combat sports"
+        },
+        {
+          "prefix": "rugby",
+          "label": "Rugby union",
+          "group": "Rugby & Australian football"
+        },
+        {
+          "prefix": "rugby_league",
+          "label": "Rugby league",
+          "group": "Rugby & Australian football"
+        },
+        {
+          "prefix": "australian_football",
+          "label": "Australian football",
+          "group": "Rugby & Australian football"
+        },
+        {
+          "prefix": "volleyball",
+          "label": "Volleyball",
+          "group": "Volleyball, field hockey & water polo"
+        },
+        {
+          "prefix": "water_polo",
+          "label": "Water polo",
+          "group": "Volleyball, field hockey & water polo"
+        },
+        {
+          "prefix": "field_hockey",
+          "label": "Field hockey",
+          "group": "Volleyball, field hockey & water polo"
+        },
+        {
           "prefix": "odds",
           "label": "Betting odds",
           "group": "Betting & prediction markets"
@@ -566,6 +610,21 @@
         {
           "prefix": "thesportsdb",
           "label": "TheSportsDB",
+          "group": "Cross-sport providers"
+        },
+        {
+          "prefix": "boxing",
+          "label": "Boxing",
+          "group": "Combat sports"
+        },
+        {
+          "prefix": "champion_data",
+          "label": "Champion Data (netball, rugby league)",
+          "group": "Cross-sport providers"
+        },
+        {
+          "prefix": "ncaa_gql",
+          "label": "NCAA.com scoreboards",
           "group": "Cross-sport providers"
         }
       ]

@@ -1,0 +1,30 @@
+schema: wagr_player_ranking_history
+kind: dataframe
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: ranking_year
+  type: integer
+  description: ''
+- name: ranking_week
+  type: integer
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: event_id
+  type: integer
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: finish_position
+  type: character
+  description: ''
+- name: ranking_points
+  type: number
+  description: ''

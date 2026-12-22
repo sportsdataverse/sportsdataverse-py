@@ -358,6 +358,9 @@ def parse_pll_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl.DataF
     ``shot_on_goal`` / ``shot_saved`` / ``save_type`` are null wherever the log's ``details`` object is
     empty (every play of the 2021 game checked; the 2026 logs fill it on shots).
 
+    The two win probabilities are the league's own. Through 2023 they are null on almost every play; from
+    2024 most shots, goals, faceoffs and turnovers have them, ground balls and penalties never do.
+
     Args:
         raw: The ``events/{event_slug}/playlogs`` answer.
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -611,7 +614,7 @@ def parse_pll_player_advanced_stats(raw: Any, return_as_pandas: bool = False) ->
 
 def _leaderboards(raw: Any) -> list[tuple[str, int, dict[str, Any]]]:
     """(stat, 1-based rank, row) for every ranked player of every stat in a leaders answer."""
-    out = []
+    out: list[tuple[str, int, dict[str, Any]]] = []
     for stat, rows in _d(raw).items():
         if stat != "_request":
             out.extend((stat, i, r) for i, r in enumerate(_l(rows), start=1))

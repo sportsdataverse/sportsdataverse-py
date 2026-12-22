@@ -1,0 +1,36 @@
+schema: ncaa_gql_pbp
+kind: dataframe
+columns:
+- name: contest_id
+  type: integer
+  description: ''
+- name: play_number
+  type: integer
+  description: ''
+- name: period
+  type: integer
+  description: ''
+- name: period_name
+  type: character
+  description: ''
+- name: clock
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: play_text
+  type: character
+  description: ''
+- name: down_distance
+  type: character
+  description: ''
+- name: home_score
+  type: integer
+  description: ''
+- name: away_score
+  type: integer
+  description: ''

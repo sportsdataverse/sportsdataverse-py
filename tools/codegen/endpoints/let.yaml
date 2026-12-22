@@ -1,0 +1,186 @@
+api: let
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented.
+    sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are
+    spaced at least half a second apart. No key.'
+  - The files also hold staff and club contacts and keys of the site. They are removed before anything
+    is returned, with ``return_parsed=False`` too.
+  - Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are
+    recorded for some recent tournaments only, and are null elsewhere.
+  - 'The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee
+    time functions return no rows for it.'
+  - Player ids and tournament codes are the tour's own.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such season, tournament, table or player, or a round without
+    published tee times.'
+  - 'ValueError: the site rejected the request (HTTP 400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit or a server
+    error.'
+  see_also:
+  - name: Ladies European Tour
+    note: schedule, leaderboards and players
+    url: https://ladieseuropeantour.com/
+  - name: lpga_leaderboard
+    note: the LPGA and Epson Tour
+    url: https://py.sportsdataverse.org/docs/golf/
+endpoints:
+- example_args:
+    season: 2026
+  parser: parse_let_schedule
+  path: /{season}/tmticx
+  path_params:
+  - &id001
+    description: Season (YYYY), from 1979.
+    name: season
+    type: int
+  returns_schema: native/let/schedule
+  short: schedule
+  summary: 'A season''s tournaments: dates, course, par and length by hole, purse, field size and winner.'
+- example_args:
+    season: 2026
+  parser: parse_let_players
+  path: /{season}/tmticx
+  path_params:
+  - *id001
+  returns_schema: native/let/players
+  short: players
+  summary: 'The players of a season: name, country, and when each turned professional and joined the tour.'
+- example_args:
+    season: 2026
+  parser: parse_let_tables
+  path: /{season}/tmticx
+  path_params:
+  - *id001
+  returns_schema: native/let/tables
+  short: tables
+  summary: The standings and statistics a season has, with the code that asks for each.
+- example_args:
+    season: 2026
+  parser: parse_let_standings
+  path: /{season}/{season}-ooms-oom-{table_id}.json
+  path_params:
+  - *id001
+  - default: PT
+    description: 'Code of the table, from ``let_tables``: ``PT`` Order of Merit, ``OM`` Money List, ``RK``
+      Rookie of the Year.'
+    name: table_id
+    required: false
+    type: str
+  returns_schema: native/let/standings
+  short: standings
+  summary: 'One table of a season''s standings: position, points or money, wins and top tens.'
+- example_args:
+    season: 2026
+    statistic_id: Z2
+  parser: parse_let_statistics
+  path: /{season}/{season}-stats-stats-{statistic_id}.json
+  path_params:
+  - *id001
+  - default: X1
+    description: 'Code of the statistic, from ``let_tables``: ``X1`` stroke average, ``Z2`` driving distance,
+      ``Z3`` greens in regulation, ``Z5`` putts a round.'
+    name: statistic_id
+    required: false
+    type: str
+  returns_schema: native/let/statistics
+  short: statistics
+  summary: 'One statistic for a season: every ranked player''s position and value.'
+- example_args: &id002
+    event_id: '1918'
+    season: 2026
+  parser: parse_let_prize_money
+  path: /{season}/{season}-{event_id}-tmticx.json
+  path_params:
+  - *id001
+  - &id003
+    description: 'Tournament code, from ``let_schedule``. It is text: older ones look like ``TM01``.'
+    name: event_id
+    type: str
+  returns_schema: native/let/prize_money
+  short: prize_money
+  summary: What a tournament pays each finishing place.
+- example_args: *id002
+  parser: parse_let_results
+  path: /{season}/{season}-{event_id}-result-result-PF.json
+  path_params:
+  - *id001
+  - *id003
+  returns_schema: native/let/results
+  short: results
+  summary: 'A tournament''s final result: finish, score by round, the cut, points and prize money.'
+- example_args: *id002
+  parser: parse_let_leaderboard
+  path: /{season}/{season}-{event_id}-scores-latest.json
+  path_params:
+  - *id001
+  - *id003
+  returns_schema: native/let/leaderboard
+  short: leaderboard
+  summary: 'A tournament''s leaderboard, live or final: position, score and to par by round.'
+- example_args: *id002
+  parser: parse_let_hole_scores
+  path: /{season}/{season}-{event_id}-scores-latest.json
+  path_params:
+  - *id001
+  - *id003
+  returns_schema: native/let/hole_scores
+  short: hole_scores
+  summary: 'Every hole of a tournament: score, par, putts, fairway, green, sand save and driving distance.'
+- example_args: *id002
+  parser: parse_let_tee_times
+  path: /{season}/{season}-{event_id}-draw-R{round}-draw.json
+  path_params:
+  - *id001
+  - *id003
+  - default: 1
+    description: Round, from 1.
+    name: round
+    required: false
+    type: int
+  returns_schema: native/let/tee_times
+  short: tee_times
+  summary: 'A round''s tee times: group, time, starting hole and players.'
+- example_args: &id004
+    player_id: 912606
+    season: 2026
+  parser: parse_let_player_events
+  path: /{season}/{season}-players-{player_id}
+  path_params:
+  - *id001
+  - &id005
+    description: Player id (six digits), from ``let_players``.
+    name: player_id
+    type: int
+  returns_schema: native/let/player_events
+  short: player_events
+  summary: 'A player''s season, a tournament a row: finish, score by round and prize money.'
+- example_args: *id004
+  parser: parse_let_player_standings
+  path: /{season}/{season}-players-{player_id}
+  path_params:
+  - *id001
+  - *id005
+  returns_schema: native/let/player_standings
+  short: player_standings
+  summary: A player's place in each of a season's standings.
+- example_args: *id004
+  parser: parse_let_player_statistics
+  path: /{season}/{season}-players-{player_id}
+  path_params:
+  - *id001
+  - *id005
+  returns_schema: native/let/player_statistics
+  short: player_statistics
+  summary: A player's place and value in each of a season's statistics.
+getter_module: sportsdataverse.golf.let_runtime
+host: https://api.euro.ocs-software.com/let/cache/let
+module: let
+name_pattern: let_{short}
+parser_module: golf.let_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: let_

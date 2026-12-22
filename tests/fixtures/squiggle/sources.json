@@ -1,0 +1,79 @@
+{
+ "sources": [
+  {
+   "name": "Spline",
+   "url": "https://live.squiggle.com.au/",
+   "id": 1,
+   "icon": "/wp-content/themes/squiggle/assets/images/Spline.png"
+  },
+  {
+   "name": "The Arc",
+   "url": "https://thearcfooty.com/",
+   "id": 2,
+   "icon": "/wp-content/themes/squiggle/assets/images/TheArc.jpg"
+  },
+  {
+   "name": "Figuring Footy",
+   "url": "http://figuringfooty.com/",
+   "id": 3,
+   "icon": "/wp-content/themes/squiggle/assets/images/FiguringFooty.gif"
+  },
+  {
+   "name": "Matter of Stats",
+   "url": "http://www.matterofstats.com/",
+   "id": 4,
+   "icon": "/wp-content/themes/squiggle/assets/images/MoS.png"
+  },
+  {
+   "name": "Punters",
+   "url": "",
+   "id": 5,
+   "icon": ""
+  },
+  {
+   "name": "FMI",
+   "url": "https://footymaths.blogspot.com",
+   "id": 6,
+   "icon": "/wp-content/themes/squiggle/assets/images/FMI.png"
+  },
+  {
+   "name": "PlusSixOne",
+   "url": "https://www.plussixoneblog.com/",
+   "id": 7,
+   "icon": "/wp-content/themes/squiggle/assets/images/p61.png"
+  },
+  {
+   "name": "Aggregate",
+   "url": "/introducing-s10/",
+   "id": 8,
+   "icon": ""
+  },
+  {
+   "name": "Graft",
+   "url": "http://graftratings.com/afl/",
+   "id": 9,
+   "icon": "/wp-content/themes/squiggle/assets/images/Graft.png"
+  },
+  {
+   "name": "Stattraction",
+   "url": "https://stattraction.au/",
+   "id": 10,
+   "icon": "/wp-content/themes/squiggle/assets/images/stattraction.png"
+  },
+  {
+   "name": "Live Ladders",
+   "url": "http://www.liveladders.com/",
+   "id": 11,
+   "icon": "/wp-content/themes/squiggle/assets/images/liveladders.png"
+  },
+  {
+   "name": "Swinburne",
+   "url": "https://www.swinburne.edu.au/footy-tips/",
+   "id": 12,
+   "icon": "/wp-content/themes/squiggle/assets/images/swinburne.png"
+  }
+ ],
+ "_request": {
+  "q": "sources"
+ }
+}

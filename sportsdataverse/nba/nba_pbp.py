@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from typing import Any as _Any
 
 import numpy as np
 import pandas as pd
@@ -27,8 +28,8 @@ def espn_nba_pbp(
     return_as_pandas: bool = False,
     order_repairs: bool = False,
     v3_placement: bool = False,
-    **kwargs,
-):
+    **kwargs: object,
+) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """espn_nba_pbp() - Pull one game's play-by-play from ESPN's `nba/summary` endpoint.
 
     By default the plays come back as the frame the ``espn_nba_pbp`` release publishes (what
@@ -121,14 +122,14 @@ def espn_nba_pbp(
     )
 
 
-def _espn_nba_summary_json(game_id, **kwargs) -> dict:
+def _espn_nba_summary_json(game_id: int | str, **kwargs: object) -> dict:
     """The raw ESPN ``summary`` payload for one game (the one request every per-game wrapper makes)."""
     summary_url = f"http://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={game_id}"
     return _download_json(download, summary_url, **kwargs)
 
 
 def _nba_pbp_from_summary(
-    game_id,
+    game_id: int | str,
     summary: dict,
     *,
     raw: bool,
@@ -136,9 +137,9 @@ def _nba_pbp_from_summary(
     return_as_pandas: bool,
     order_repairs: bool = False,
     v3_placement: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """``espn_nba_pbp``'s processing of an already-fetched ``summary`` payload."""
-    pbp_txt = {"timeouts": {}}
+    pbp_txt: dict[str, _Any] = {"timeouts": {}}
 
     incoming_keys_expected = [
         "boxscore",
@@ -180,7 +181,7 @@ def _nba_pbp_from_summary(
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 
 
-def espn_nba_team_box(game_id: int, return_as_pandas: bool = False, **kwargs):
+def espn_nba_team_box(game_id: int, return_as_pandas: bool = False, **kwargs: object) -> pl.DataFrame | pd.DataFrame:
     """espn_nba_team_box() - Pull one game's team box score from ESPN's `nba/summary` endpoint.
 
     The hoopR name for this request (``hoopR::espn_nba_team_box``): one ``summary`` fetch run
@@ -218,7 +219,7 @@ def espn_nba_team_box(game_id: int, return_as_pandas: bool = False, **kwargs):
     return box.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else box
 
 
-def espn_nba_player_box(game_id: int, return_as_pandas: bool = False, **kwargs):
+def espn_nba_player_box(game_id: int, return_as_pandas: bool = False, **kwargs: object) -> pl.DataFrame | pd.DataFrame:
     """espn_nba_player_box() - Pull one game's player box score from ESPN's `nba/summary` endpoint.
 
     The hoopR name for this request (``hoopR::espn_nba_player_box``): one ``summary`` fetch run
@@ -257,7 +258,9 @@ def espn_nba_player_box(game_id: int, return_as_pandas: bool = False, **kwargs):
     return box.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else box
 
 
-def espn_nba_game_all(game_id: int, return_as_pandas: bool = False, **kwargs):
+def espn_nba_game_all(
+    game_id: int, return_as_pandas: bool = False, **kwargs: object
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """espn_nba_game_all() - Pull one game's plays, team box and player box from one ESPN request.
 
     The hoopR name for this request (``hoopR::espn_nba_game_all``): a single `nba/summary`
@@ -300,7 +303,7 @@ def espn_nba_game_all(game_id: int, return_as_pandas: bool = False, **kwargs):
     return {"Plays": plays, "Team": team, "Player": player}
 
 
-def nba_pbp_disk(game_id, path_to_json):
+def nba_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict[str, _Any]:
     """Load a previously cached ESPN NBA summary JSON for a game from disk.
 
     Reads ``{path_to_json}/{game_id}.json``.
@@ -324,7 +327,7 @@ def nba_pbp_disk(game_id, path_to_json):
     return pbp_txt
 
 
-def helper_nba_pbp(game_id, pbp_txt):
+def helper_nba_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     """Internal helper that runs the ESPN summary payload through pickcenter,
     game-data, and feature pipelines and returns the cleaned dictionary
     consumed by :func:`espn_nba_pbp`.
@@ -380,7 +383,7 @@ def helper_nba_pbp(game_id, pbp_txt):
     }
 
 
-def helper_nba_game_data(pbp_txt, init):
+def helper_nba_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tuple[dict[str, _Any], dict[str, _Any]]:
     """Internal helper that lifts home/away team identification fields from the
     ESPN summary payload onto the cleaned ``pbp_txt`` and ``init`` dictionaries.
 
@@ -449,7 +452,7 @@ def helper_nba_game_data(pbp_txt, init):
     return pbp_txt, init
 
 
-def helper_nba_pbp_features(game_id, pbp_txt, init):
+def helper_nba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> dict[str, _Any]:
     """Internal helper that builds the polars play-by-play frame and timeout
     metadata from the ESPN summary payload.
 
@@ -606,7 +609,7 @@ def helper_nba_pbp_features(game_id, pbp_txt, init):
     return pbp_txt
 
 
-def helper_nba_pickcenter(pbp_txt):
+def helper_nba_pickcenter(pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     """Internal helper that extracts spread / over-under / home-favorite info
     from the ESPN ``pickcenter`` array.
 

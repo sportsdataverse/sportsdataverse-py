@@ -1,0 +1,171 @@
+api: world_rugby
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: calls go to the API behind world.rugby when you run a function. It is undocumented
+    and the site''s terms do not allow bulk collection, so sdv-py publishes no data from it and ships
+    no bulk tooling. Requests from one process are spaced at least half a second apart. No key.'
+  - Match, event and player ids are strings, most of them UUIDs. ``world_rugby_matches`` follows every
+    page of its date range; past 40 pages it raises ``ValueError`` rather than return part of the answer.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such match, event, team or player.'
+  - 'ValueError: also more pages than one call may fetch; narrow the arguments or pass ``page``.'
+  see_also:
+  - name: World Rugby
+    note: rankings, fixtures and results pages
+    url: https://www.world.rugby/
+  - name: espn_rugby_scoreboard
+    note: ESPN's rugby union scoreboards
+    url: https://py.sportsdataverse.org/docs/rugby/
+endpoints:
+- parser: parse_world_rugby_rankings
+  path: /rankings/{sport}
+  path_params:
+  - choices:
+    - mru
+    - wru
+    default: mru
+    description: '``mru`` for men, ``wru`` for women.'
+    name: sport
+    required: false
+    type: str
+  returns_schema: native/world_rugby/rankings
+  short: rankings
+  summary: 'The current World Rugby rankings: position, points and the previous position and points.'
+- example_args:
+    end_date: '2026-11-22'
+    sport: mru
+    start_date: '2026-11-20'
+  extra_params:
+  - description: First day (YYYY-MM-DD).
+    name: start_date
+    query_key: startDate
+    required: true
+    type: str
+  - description: Last day (YYYY-MM-DD).
+    name: end_date
+    query_key: endDate
+    required: true
+    type: str
+  - description: '``mru`` men, ``wru`` women, ``mrs`` men''s sevens, ``wrs`` women''s sevens; omitted,
+      all.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: One page (from 0) instead of all.
+    name: page
+    query_key: page
+    type: int
+  fixed_params:
+    pageSize: 100
+    sort: asc
+  parser: parse_world_rugby_matches
+  path: /match
+  returns_schema: native/world_rugby/matches
+  short: matches
+  summary: Fixtures and results between two dates.
+- example_args:
+    match_id: 9cc660b2-da6d-432e-95c2-6826b9119d22
+  parser: parse_world_rugby_match_lineups
+  path: /match/{match_id}/summary
+  path_params:
+  - description: Match id, from ``world_rugby_matches``.
+    name: match_id
+    type: str
+  returns_schema: native/world_rugby/match_lineups
+  short: match_lineups
+  summary: 'Both team sheets of a match: one row per player with position, jersey, captaincy and caps.'
+- example_args:
+    match_id: 9cc660b2-da6d-432e-95c2-6826b9119d22
+  parser: parse_world_rugby_match_timeline
+  path: /match/{match_id}/timeline
+  path_params:
+  - description: Match id, from ``world_rugby_matches``.
+    name: match_id
+    type: str
+  returns_schema: native/world_rugby/match_timeline
+  short: match_timeline
+  summary: A match's scores, cards and substitutions in order.
+- example_args:
+    match_id: 9cc660b2-da6d-432e-95c2-6826b9119d22
+  parser: parse_world_rugby_match_stats
+  path: /match/{match_id}/stats
+  path_params:
+  - description: Match id, from ``world_rugby_matches``.
+    name: match_id
+    type: str
+  returns_schema: native/world_rugby/match_stats
+  short: match_stats
+  summary: Team and player statistics of a covered match, one row per statistic.
+- extra_params:
+  - default: 0
+    description: Page number, from 0; 100 events a page, newest first.
+    name: page
+    query_key: page
+    type: int
+  fixed_params:
+    pageSize: 100
+    sort: desc
+  parser: parse_world_rugby_events
+  path: /event
+  returns_schema: native/world_rugby/events
+  short: events
+  summary: Tournaments and tours, newest first, with the event_id the other event functions take.
+- example_args:
+    event_id: 795ee1f0-cbee-4c72-b0b2-aadf1546a18e
+  parser: parse_world_rugby_matches
+  path: /event/{event_id}/schedule
+  path_params:
+  - description: Event id, from ``world_rugby_events``.
+    name: event_id
+    type: str
+  returns_schema: native/world_rugby/event_schedule
+  short: event_schedule
+  summary: An event's matches.
+- example_args:
+    event_id: 795ee1f0-cbee-4c72-b0b2-aadf1546a18e
+  parser: parse_world_rugby_event_standings
+  path: /event/{event_id}/standings
+  path_params:
+  - description: Event id, from ``world_rugby_events``.
+    name: event_id
+    type: str
+  returns_schema: native/world_rugby/event_standings
+  short: event_standings
+  summary: An event's pool tables.
+- example_args:
+    event_id: 795ee1f0-cbee-4c72-b0b2-aadf1546a18e
+    team_id: '52'
+  parser: parse_world_rugby_event_squad
+  path: /event/{event_id}/squad/{team_id}
+  path_params:
+  - description: Event id, from ``world_rugby_events``.
+    name: event_id
+    type: str
+  - description: Team id, from ``world_rugby_event_schedule``.
+    name: team_id
+    type: str
+  returns_schema: native/world_rugby/event_squad
+  short: event_squad
+  summary: One team's squad at an event.
+- example_args:
+    player_id: 8fd4b914-3b34-47f0-b0f7-4d668337f1f7
+  parser: parse_world_rugby_player
+  path: /player/{player_id}
+  path_params:
+  - description: Player id, from ``world_rugby_match_lineups``.
+    name: player_id
+    type: str
+  returns_schema: native/world_rugby/player
+  short: player
+  summary: 'One player''s record: names, birth date, country and measurements.'
+getter_module: sportsdataverse.rugby.world_rugby_runtime
+host: https://api.wr-rims-prod.pulselive.com/rugby/v3
+module: world_rugby
+name_pattern: world_rugby_{short}
+parser_module: rugby.world_rugby_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: world_rugby_

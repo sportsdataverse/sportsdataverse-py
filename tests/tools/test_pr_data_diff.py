@@ -764,7 +764,7 @@ def test_acb_plan_matches_every_schema_fixture():
         assert_frame_equal(result["frames"][""], gen_acb._frame(case["parser"].split(".")[1]))
 
 
-@pytest.mark.parametrize("version", [2, 3, 4, 5, dd.PLAN_VERSION])
+@pytest.mark.parametrize("version", [2, 3, 4, 5, 6, dd.PLAN_VERSION])
 @pytest.mark.parametrize("request_metadata", [None, '{"_request": {"match_id": 105401}}'])
 def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, monkeypatch, version, request_metadata):
     head = _checkout(tmp_path / "head", {"game": "new"})
@@ -868,6 +868,9 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     "plan",
     [
         {"version": dd.PLAN_VERSION + 1, "replay_cases": []},
+        {"version": 6, "replay_cases": [{"invoke": "cfb.clean_plays"}]},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"invoke": "unknown"}]},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"invoke": "ncaa.parse_bundle", "mode": "polars"}]},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"transform": "unknown"}]},
         {"version": 5, "replay_cases": [{"transform": "scb_request", "metadata": '{"_request": {}}'}]},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"transform": "scb_request"}]},
@@ -885,3 +888,128 @@ def test_explicit_plan_rejects_unsupported_replay_before_writing(tmp_path, plan)
     with pytest.raises(SystemExit, match="invalid plan"):
         dd.profile(ROOT, ROOT, tmp_path / "profile", path)
     assert not (tmp_path / "profile").exists()
+
+
+def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_path):
+    """Profile real summaries and the raw NCAA tree, then perturb one value per producer frame type."""
+    from sportsdataverse.scrape.ncaa import espn_game_xwalk
+
+    original = espn_game_xwalk.espn_schedule_side
+    plan = dd.build_plan(ROOT)
+    cases = [c for c in plan["replay_cases"] if "invoke" in c]
+    assert len(cases) == 6
+    results = dd.run_cases(cases, ROOT, ROOT)
+    assert espn_game_xwalk.espn_schedule_side is original
+    by_game = {}
+    for result in results.values():
+        assert result["error"] is None
+        by_game.setdefault(Path(result["case"]["fixture"]).name, {}).update(result["frames"])
+    plays = by_game["summary_401856682.json"]["plays"]
+    assert plays.height == 185 and plays["game_id"].unique().to_list() == [401856682]
+    assert by_game["summary_401112081.json"]["plays"].height == 205
+    wbb = by_game["385627.json.gz"]
+    assert wbb["pbp"].height == 520 and wbb["possessions"].height == 150
+    assert wbb["linescore"].select("team", "points").head(2).rows() == [("Alabama A&M", 22), ("Alabama A&M", 16)]
+    assert "parse_errors" not in wbb and wbb["officials"].is_empty()
+    assert by_game["mbb_2027_parsed.json"]["crosswalk"].sort("contest_id").rows() == [
+        ("6615603", "401920865", "exact"),
+        ("6626395", "401920355", "single_team"),
+        ("6640165", None, None),
+    ]
+
+    assert by_game["summary_401112081.json"]["scored"]["period"].max() > 4
+    assert by_game["summary_401856682.json"]["scored"]["period"].max() == 4
+    assert wbb["stored_pbp"].equals(wbb["pbp"])
+    stamped = by_game["mbb_2027_parsed.json"]["stamped"]
+    assert stamped["family"].unique().sort().to_list() == ["linescore", "teams"]
+    assert stamped.select("contest_id", "espn_game_id").unique().sort("contest_id").rows() == [
+        ("6615603", "401920865"),
+        ("6626395", "401920355"),
+        ("6640165", None),
+    ]
+    meta = {"mapped": plan["mapped"], "uncovered": plan["uncovered"]}
+    base, head = tmp_path / "base", tmp_path / "head"
+    dd.write_profile(base, results, meta)
+    dd.write_profile(head, results, meta)
+    clean = dd.diff_profiles(base, head)
+    assert clean.n_compared == 26 and not clean.not_compared and not clean.changed
+    expected = {}
+    reordered = None
+    for cid, result in results.items():
+        frames = result["frames"]
+        if "stored_pbp" in frames:
+            frames["stored_pbp"] = frames["stored_pbp"].reverse()
+            reordered = dd._frame_key(cid, "stored_pbp")
+        for section, column in (
+            ("plays", "text"),
+            ("linescore", "points"),
+            ("crosswalk", "match_method"),
+            ("stamped", "espn_game_id"),
+            ("scored", "home_wp_after"),
+        ):
+            if section not in result["frames"]:
+                continue
+            frame = result["frames"][section]
+            changed = pl.col(column) + 1 if column == "points" else pl.lit("changed")
+            if section == "scored":
+                changed = pl.lit(0.123456789)
+            result["frames"][section] = frame.with_columns(
+                pl.when(pl.int_range(pl.len()) == 0).then(changed).otherwise(pl.col(column)).alias(column)
+            )
+            expected[dd._frame_key(cid, section)] = column
+    dd.write_profile(head, results, meta)
+    report = dd.diff_profiles(base, head)
+    assert report.n_compared == clean.n_compared and not report.not_compared
+    assert {f.key for f in report.changed} == set(expected) | {reordered}
+    assert reordered and "(row order)" in _rows(report, reordered)
+    for key, col in expected.items():
+        assert "of rows changed" in _rows(report, key)[f"`{col}`"]
+    paths = [p.module.replace(".", "/") + ".py" for p in dd._PRODUCERS.values()]
+    md = dd.render(report, changed_files=paths)
+    assert "only partly covered" in md
+    assert "espn_schedule_side" in md
+    for covered in ("CFBPlayProcess.run_processing_pipeline", "write_parsed", "stamp_parsed"):
+        assert covered not in md
+
+
+def test_a_crosswalk_needs_both_captures(tmp_path):
+    relative = Path("tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_parsed.json")
+    (tmp_path / relative).parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / relative, tmp_path / relative)
+    assert not list(dd._producer_cases(tmp_path))
+    assert "ncaa.build_season_xwalk" in dd.build_plan(tmp_path)["uncovered"]
+    shutil.copyfile(ROOT / dd._XWALK_SCHEDULE, tmp_path / dd._XWALK_SCHEDULE)
+    (case,) = dd._producer_cases(tmp_path)
+    assert case["fixture"] == relative.as_posix()
+
+
+def test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes():
+    sources = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_text(encoding="utf-8"))
+    dd.verify_replay_sources(ROOT, sources)
+    cases = [*dd._provider_cases(ROOT), *dd._producer_cases(ROOT)]
+    plan = dd._complete_plan(cases, {}, set())
+    index = dd._fixture_index(ROOT, plan["replay_cases"])
+    assert index[dd._XWALK_SCHEDULE]["uses"][0]["transform"] == "ncaa.build_season_xwalk"
+    assert len(index["tests/fixtures/kalshi/events.json"]["uses"]) == 2
+    expected = {row["file"]: row["sha256"] for group in sources["groups"] for row in group["captures"]}
+    assert {path: entry["sha256"] for path, entry in index.items()} == expected
+
+
+@pytest.mark.parametrize(
+    "issue", ["missing source reference", "duplicate replay path", "replay digest mismatch", "unrecorded duplicate"]
+)
+def test_replay_provenance_rejects_broken_references_and_drift(issue):
+    sources = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_text(encoding="utf-8"))
+    group = sources["groups"][0]
+    row = group["captures"][0]
+    if issue == "missing source reference":
+        group["source"] = "missing.md"
+    elif issue == "duplicate replay path":
+        group["captures"].append(row)
+    elif issue == "replay digest mismatch":
+        row["sha256"] = "0" * 64
+    else:
+        alias = next(c for g in sources["groups"] for c in g["captures"] if "same_payload_as" in c)
+        del alias["same_payload_as"]
+    with pytest.raises(ValueError, match=issue):
+        dd.verify_replay_sources(ROOT, sources)

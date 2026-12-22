@@ -1,0 +1,126 @@
+api: indycar
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the JSON routes behind indycar.com''s Results and Standings
+    pages. The routes are undocumented and the site''s terms do not allow bulk collection, so sdv-py publishes
+    no data from them and ships no bulk tooling. Requests from one process are spaced at least half a
+    second apart. No key.'
+  - 'Start at ``indycar_sessions``: its ``session_id`` is what ``indycar_session_results`` takes. Seasons
+    start in 1996; ``indycar_race_winners`` goes back further.'
+  see_also:
+  - name: IndyCar results
+    note: the league's results and standings pages
+    url: https://www.indycar.com/results
+  - name: espn_racing_scoreboard
+    note: ESPN's racing scoreboards (league irl)
+    url: https://py.sportsdataverse.org/docs/racing/
+endpoints:
+- extra_params:
+  - default: b856a4f1-e85c-4fac-8c36-fd58d962227a
+    description: Series id; the default is the NTT IndyCar Series.
+    name: series_id
+    query_key: id
+    type: str
+  parser: parse_indycar_sessions
+  path: /SeasonDropDown
+  returns_schema: native/indycar/sessions
+  short: sessions
+  summary: Every practice, qualifying and race session since 1996 with its event and the session_id the
+    results function takes.
+- example_args:
+    session_id: 6732
+  extra_params:
+  - description: Session id, from ``indycar_sessions``.
+    name: session_id
+    query_key: id
+    required: true
+    type: int
+  parser: parse_indycar_session_results
+  path: /EventsSessionDetails
+  returns_schema: native/indycar/session_results
+  short: session_results
+  summary: 'One session''s classification: one row per car with laps, speeds, laps led, pit stops, status
+    and points.'
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: b856a4f1-e85c-4fac-8c36-fd58d962227a
+    description: Series id; the default is the NTT IndyCar Series.
+    name: series_id
+    query_key: id
+    type: str
+  parser: parse_indycar_drivers
+  path: /DriversByYear
+  returns_schema: native/indycar/drivers
+  short: drivers
+  summary: A season's drivers with wins, poles, top fives, best finish and points position.
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: b856a4f1-e85c-4fac-8c36-fd58d962227a
+    description: Series id; the default is the NTT IndyCar Series.
+    name: series_id
+    query_key: id
+    type: str
+  parser: parse_indycar_standings
+  path: /YearPointSummary
+  returns_schema: native/indycar/standings
+  short: standings
+  summary: 'A season''s points standings: one row per driver.'
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: b856a4f1-e85c-4fac-8c36-fd58d962227a
+    description: Series id; the default is the NTT IndyCar Series.
+    name: series_id
+    query_key: id
+    type: str
+  parser: parse_indycar_race_points
+  path: /YearPointSummary
+  returns_schema: native/indycar/race_points
+  short: race_points
+  summary: The points each driver scored in each race of a season.
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: 55
+    description: Numeric series number, not the series id; 55 is the NTT IndyCar Series.
+    name: series_number
+    query_key: series
+    type: int
+  parser: parse_indycar_race_winners
+  path: /AllTimeWinnersByYearSeries
+  returns_schema: native/indycar/race_winners
+  short: race_winners
+  summary: 'Every race winner of a season: date, track, driver, team, start position and average speed.'
+getter_module: sportsdataverse.racing.indycar_runtime
+host: https://www.indycar.com/api/results
+module: indycar
+name_pattern: indycar_{short}
+parser_module: racing.indycar_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: indycar_

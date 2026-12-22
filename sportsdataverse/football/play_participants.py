@@ -629,6 +629,42 @@ def _id_as_text(play_df: pl.DataFrame, id_col: str) -> pl.Expr:
     return (col.cast(pl.Int64, strict=False) if play_df.schema[id_col].is_float() else col).cast(pl.Utf8)
 
 
+def _join_participant_roles(
+    play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_ids: bool
+) -> tuple[pl.DataFrame, list[str]]:
+    """Attach names, IDs and the second sacker in one many-to-one left join."""
+    parts = _pin_part_dtypes(parts, play_df.schema["id"])
+    available_part_cols = [c for c in _PARTICIPANT_NAME_COLS if c in parts.columns]
+    # every id column the frame carries, whether or not its name column came too (CodeRabbit, #1398)
+    id_part_cols = [c.replace("_name", "_id") for c in _PARTICIPANT_NAME_COLS] if prefer_ids else []
+    id_part_cols = [c for c in id_part_cols if c in parts.columns]
+    role_cols = available_part_cols + id_part_cols
+    fields = [pl.col(c).alias(f"{c}_part") for c in role_cols]
+    if (
+        prefer_ids
+        and "sacked_by_player_names" in parts.columns
+        # a caller-supplied row list can carry the list family as text: no second sacker to read then
+        and isinstance(parts.schema["sacked_by_player_names"], pl.List)
+        and "sack_player_name2" in play_df.columns
+    ):
+        # a split sack ships two ``sackedBy`` participants; the scalar column above
+        # carries only the first, so the second name comes from the list family
+        fields.extend(
+            [
+                pl.col("sacked_by_player_names").list.get(1, null_on_oob=True).alias("_sack2_part"),
+                (
+                    pl.col("sacked_by_player_ids").list.get(1, null_on_oob=True)
+                    if isinstance(parts.schema.get("sacked_by_player_ids"), pl.List)
+                    else pl.lit(None, dtype=pl.Utf8)
+                ).alias("_sack2_id_part"),
+            ]
+        )
+    # Validate the normalized key. A missing or uncastable ID cannot match any play.
+    roles = parts.filter(pl.col("play_id").is_not_null()).select("play_id", *fields)
+    joined = play_df.join(roles, how="left", left_on="id", right_on="play_id", validate="m:1", maintain_order="left")
+    return joined, [name for name in roles.columns if name != "play_id"]
+
+
 def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_ids: bool = False) -> pl.DataFrame:
     """Overwrite the regex-extracted player names with ESPN's participant names.
 
@@ -641,17 +677,14 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
     precedence over any existing ``*_player_id`` (the NFL path, whose ids are
     otherwise resolved from the box score). Returns ``play_df`` unchanged when
     ``parts`` is empty or the frame carries no ``id``.
+
+    Repeated play IDs in ``play_df`` retain their order and multiplicity. Each
+    non-null ``parts.play_id`` must be unique after conversion to the play ID
+    dtype. A duplicate would multiply plays and raises a Polars join error.
     """
     if parts is None or parts.height == 0 or "id" not in play_df.columns:
         return play_df
-    parts = _pin_part_dtypes(parts, play_df.schema["id"])
-    available_part_cols = [c for c in _PARTICIPANT_NAME_COLS if c in parts.columns]
-    # every id column the frame carries, whether or not its name column came too (CodeRabbit, #1398)
-    id_part_cols = [c.replace("_name", "_id") for c in _PARTICIPANT_NAME_COLS] if prefer_ids else []
-    id_part_cols = [c for c in id_part_cols if c in parts.columns]
-    take = ["play_id", *available_part_cols, *id_part_cols]
-    parts_slim = parts.select(take).rename({c: f"{c}_part" for c in available_part_cols + id_part_cols})
-    play_df = play_df.join(parts_slim, how="left", left_on="id", right_on="play_id")
+    play_df, temporary_cols = _join_participant_roles(play_df, parts, prefer_ids=prefer_ids)
     if "fg_attempt" in play_df.columns:
         # ESPN's "kicker" also kicks off and tries PATs; only a field-goal attempt
         # makes him the FG kicker (fg_kicker_player_name / _id are fed from it).
@@ -690,25 +723,7 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 .otherwise(pl.coalesce(pl.col(pd_part).str.strip_chars(), pl.col("pass_breakup_player_name")))
                 .alias("pass_breakup_player_name"),
             )
-    if (
-        prefer_ids
-        and "sacked_by_player_names" in parts.columns
-        # a caller-supplied row list can carry the list family as text: no second sacker to read then
-        and isinstance(parts.schema["sacked_by_player_names"], pl.List)
-        and "sack_player_name2" in play_df.columns
-    ):
-        # a split sack ships two ``sackedBy`` participants; the scalar column above
-        # carries only the first, so the second name comes from the list family
-        second = parts.select(
-            pl.col("play_id"),
-            pl.col("sacked_by_player_names").list.get(1, null_on_oob=True).alias("_sack2_part"),
-            (
-                pl.col("sacked_by_player_ids").list.get(1, null_on_oob=True).alias("_sack2_id_part")
-                if isinstance(parts.schema.get("sacked_by_player_ids"), pl.List)
-                else pl.lit(None, dtype=pl.Utf8).alias("_sack2_id_part")
-            ),
-        )
-        play_df = play_df.join(second, how="left", left_on="id", right_on="play_id")
+    if "_sack2_part" in temporary_cols:
         coalesce_exprs.append(
             pl.coalesce(pl.col("_sack2_part").str.strip_chars(), pl.col("sack_player_name2")).alias(
                 "sack_player_name2"
@@ -732,5 +747,4 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
             coalesce_exprs.append(pl.coalesce(src, existing).alias(id_col))
     if coalesce_exprs:
         play_df = play_df.with_columns(coalesce_exprs)
-    drop = [f"{c}_part" for c in available_part_cols + id_part_cols] + ["_sack2_part", "_sack2_id_part"]
-    return play_df.drop([c for c in drop if c in play_df.columns])
+    return play_df.drop(temporary_cols)

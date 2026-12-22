@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any as _Any
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json
@@ -9,7 +11,13 @@ from sportsdataverse._espn_schedule import _extract_home_away_nba, _schedule_fra
 from sportsdataverse.dl_utils import download
 
 
-def espn_wnba_schedule(dates=None, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_wnba_schedule(
+    dates: int | str | None = None,
+    season_type: int | None = None,
+    limit: int = 500,
+    return_as_pandas: bool = False,
+    **kwargs: object,
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_wnba_schedule - look up the WNBA schedule for a given season
 
     Args:
@@ -55,7 +63,7 @@ def espn_wnba_schedule(dates=None, season_type=None, limit=500, return_as_pandas
     )
 
 
-def scoreboard_event_parsing(event):
+def scoreboard_event_parsing(event: dict[str, _Any]) -> dict[str, _Any]:
     """Flatten one ESPN scoreboard event for the schedule frame, in place.
 
     Args:
@@ -74,7 +82,9 @@ def scoreboard_event_parsing(event):
 __extract_home_away = _extract_home_away_nba
 
 
-def espn_wnba_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_wnba_calendar(
+    season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_wnba_calendar - look up the WNBA calendar for a given season
 
     Args:
@@ -136,7 +146,7 @@ def espn_wnba_calendar(season=None, ondays=None, return_as_pandas=False, **kwarg
     return full_schedule.to_pandas() if return_as_pandas else full_schedule
 
 
-def __ondays_wnba_calendar(season, **kwargs):
+def __ondays_wnba_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/seasons/{season}/types/2/calendar/ondays"
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
     result = pl.DataFrame(txt, schema=["dates"])
@@ -148,7 +158,7 @@ def __ondays_wnba_calendar(season, **kwargs):
     return result
 
 
-def most_recent_wnba_season():
+def most_recent_wnba_season() -> int:
     """most_recent_wnba_season - return the most recent (likely-completed) WNBA season year.
 
     Returns the current calendar year if it's May or later (the WNBA regular

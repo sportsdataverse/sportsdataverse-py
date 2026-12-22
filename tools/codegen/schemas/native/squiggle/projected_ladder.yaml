@@ -1,0 +1,33 @@
+schema: squiggle_projected_ladder
+kind: dataframe
+columns:
+- name: source_id
+  type: integer
+  description: ''
+- name: source
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: round
+  type: integer
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: mean_rank
+  type: number
+  description: ''
+- name: wins
+  type: number
+  description: ''
+- name: percentage
+  type: number
+  description: ''

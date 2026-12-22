@@ -1,0 +1,309 @@
+{
+ "initialRankingData": {
+  "TourId": 1,
+  "Season": 2027,
+  "Groups": [
+   {
+    "Group": 405,
+    "Name": "Race to Dubai",
+    "MainGroup": true,
+    "ShowSeasonAttribute": true,
+    "ShowPGACard": false,
+    "ShowBonusPool": false,
+    "ShowDPWTCard": false,
+    "Markers": [
+     {
+      "Position": 100,
+      "Message": "Provisional cut-off to secure DP World Tour Category 10"
+     },
+     {
+      "Position": 110,
+      "Message": "Provisional cut-off to secure DP World Tour Category 18 and HotelPlanner Tour Category 5"
+     },
+     {
+      "Position": 125,
+      "Message": "Provisional cut-off to secure DP World Tour Category 19 and HotelPlanner Tour Category 6"
+     },
+     {
+      "Position": 145,
+      "Message": "Provisional cut-off to secure DP World Tour Category 20 and HotelPlanner Tour Category 7"
+     },
+     {
+      "Position": 170,
+      "Message": "Provisional cut-off to secure HotelPlanner Tour Category 10"
+     }
+    ]
+   },
+   {
+    "Group": 407,
+    "Name": "Opening Swing",
+    "MainGroup": false,
+    "ShowSeasonAttribute": true,
+    "ShowPGACard": false,
+    "ShowBonusPool": false,
+    "ShowDPWTCard": false
+   }
+  ],
+  "IsGroupRanking": true,
+  "LastEventId": 2027103,
+  "LastEventName": "AfrAsia Bank Mauritius Open",
+  "LastUpdated": "2026-12-14T10:08:31.417+00:00",
+  "Players": [
+   {
+    "PlayerId": 1941,
+    "FirstName": "Justin",
+    "LastName": "ROSE",
+    "CountryCode": "ENG",
+    "Country": "England",
+    "DateOfBirth": "1980-07-30T00:00:00+00:00",
+    "RankingGroups": [
+     {
+      "Group": 405,
+      "EventsPlayed": 1,
+      "CurrentPoints": 445,
+      "CurrentRank": 5,
+      "CurrentRankDesc": "5",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -1,
+      "EventWins": 0,
+      "PlacedSecond": 1,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": true,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     },
+     {
+      "Group": 407,
+      "EventsPlayed": 1,
+      "CurrentPoints": 445,
+      "CurrentRank": 5,
+      "CurrentRankDesc": "5",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -1,
+      "EventWins": 0,
+      "PlacedSecond": 1,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": true,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     }
+    ]
+   },
+   {
+    "PlayerId": 25994,
+    "FirstName": "Edoardo",
+    "LastName": "MOLINARI",
+    "CountryCode": "ITA",
+    "Country": "Italy",
+    "DateOfBirth": "1981-02-11T00:00:00+00:00",
+    "RankingGroups": [
+     {
+      "Group": 405,
+      "EventsPlayed": 3,
+      "CurrentPoints": 6.9,
+      "CurrentRank": 126,
+      "CurrentRankDesc": "126T",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -16,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     },
+     {
+      "Group": 407,
+      "EventsPlayed": 3,
+      "CurrentPoints": 6.9,
+      "CurrentRank": 126,
+      "CurrentRankDesc": "126T",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -16,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     }
+    ]
+   },
+   {
+    "PlayerId": 30715,
+    "FirstName": "Richard",
+    "LastName": "STERNE",
+    "CountryCode": "RSA",
+    "Country": "South Africa",
+    "DateOfBirth": "1981-08-27T00:00:00+00:00",
+    "RankingGroups": [
+     {
+      "Group": 405,
+      "EventsPlayed": 1,
+      "CurrentPoints": 46.8,
+      "CurrentRank": 53,
+      "CurrentRankDesc": "53T",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -19,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     },
+     {
+      "Group": 407,
+      "EventsPlayed": 1,
+      "CurrentPoints": 46.8,
+      "CurrentRank": 53,
+      "CurrentRankDesc": "53T",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -19,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     }
+    ]
+   },
+   {
+    "PlayerId": 30717,
+    "FirstName": "Adam",
+    "LastName": "SCOTT",
+    "CountryCode": "AUS",
+    "Country": "Australia",
+    "DateOfBirth": "1980-07-16T00:00:00+00:00",
+    "RankingGroups": [
+     {
+      "Group": 405,
+      "EventsPlayed": 2,
+      "CurrentPoints": 99.25,
+      "CurrentRank": 25,
+      "CurrentRankDesc": "25",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -5,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 1,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     },
+     {
+      "Group": 407,
+      "EventsPlayed": 2,
+      "CurrentPoints": 99.25,
+      "CurrentRank": 25,
+      "CurrentRankDesc": "25",
+      "EquipmentSponsor": "Titleist",
+      "RankMoved": -5,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 1,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     }
+    ]
+   },
+   {
+    "PlayerId": 31575,
+    "FirstName": "Alex",
+    "LastName": "NOREN",
+    "CountryCode": "SWE",
+    "Country": "Sweden",
+    "DateOfBirth": "1982-07-12T00:00:00+00:00",
+    "RankingGroups": [
+     {
+      "Group": 405,
+      "EventsPlayed": 2,
+      "CurrentPoints": 147.03,
+      "CurrentRank": 16,
+      "CurrentRankDesc": "16",
+      "RankMoved": -5,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 1,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     },
+     {
+      "Group": 407,
+      "EventsPlayed": 2,
+      "CurrentPoints": 147.03,
+      "CurrentRank": 16,
+      "CurrentRankDesc": "16",
+      "RankMoved": -5,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 1,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     }
+    ]
+   },
+   {
+    "PlayerId": 31724,
+    "FirstName": "Marc",
+    "LastName": "WARREN",
+    "CountryCode": "SCO",
+    "Country": "Scotland",
+    "DateOfBirth": "1981-04-01T00:00:00+00:00",
+    "RankingGroups": [
+     {
+      "Group": 405,
+      "EventsPlayed": 3,
+      "CurrentPoints": 6.3,
+      "CurrentRank": 128,
+      "CurrentRankDesc": "128",
+      "RankingKeyColour": "#00c7fe",
+      "RankingKeyDesc": "HotelPlanner Tour graduate",
+      "RankMoved": -16,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     },
+     {
+      "Group": 407,
+      "EventsPlayed": 3,
+      "CurrentPoints": 6.3,
+      "CurrentRank": 128,
+      "CurrentRankDesc": "128",
+      "RankingKeyColour": "#00c7fe",
+      "RankingKeyDesc": "HotelPlanner Tour graduate",
+      "RankMoved": -16,
+      "EventWins": 0,
+      "PlacedSecond": 0,
+      "PlacedThird": 0,
+      "PlacedFourToTen": 0,
+      "PGATourCard": false,
+      "BonusPoolEligible": false,
+      "DPWTCard": false
+     }
+    ]
+   }
+  ]
+ },
+ "_request": {
+  "tour": "dpworld-tour"
+ }
+}

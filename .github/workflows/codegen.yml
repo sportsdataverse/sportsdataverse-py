@@ -49,6 +49,8 @@ jobs:
           tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_example_args_or_takes_none
           tests/codegen/test_manual_descriptions.py
           tests/test_no_private_references.py
+          tests/test_docstring_sections.py
+          tests/hockeytech/test_parsers.py::test_every_hockeytech_returns_table_documents_its_ids_as_integer
 
   codegen-tests:
     # Runs on pull requests too (owner decision 2026-12-15, partly reversing 2026-11-03): three PRs in a

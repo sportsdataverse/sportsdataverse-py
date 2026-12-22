@@ -22,6 +22,7 @@ from sportsdataverse._common.game_excitement import rank_excitement
 from sportsdataverse._common.game_excitement import winner_low as _winner_low
 from sportsdataverse._common.game_story import drop_rows_without_game_id
 from sportsdataverse._common.possessions import TS_FT_WEIGHT, ft_possession_weight
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba.nba_game_predict import nba_in_game_win_prob, win_prob_from_margin
 from sportsdataverse.nba.nba_prediction_constants import get_constants
 
@@ -627,7 +628,9 @@ def season_game_excitement(
     Args:
         pbp: Plays of one league in the basketball pbp schema (a season's ``load_<league>_pbp``
             release, or any set of games), the columns :func:`score_win_prob` needs plus
-            ``game_id`` and ``season``.
+            ``game_id`` and ``season``. Each game is read in its corrected play order,
+            ``order_index``, where every row has a distinct one, else by ``game_play_number``;
+            without a ``game_play_number`` column, in the order given.
         league_id: Legacy alias: ``"00"`` NBA / ``"10"`` WNBA.
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"`` (default NBA).
         schedule: Optional ``load_<league>_schedule`` frame; its ``game_id`` / ``neutral_site``
@@ -679,7 +682,7 @@ def season_game_excitement(
         sched = schedule.select(pl.col("game_id").cast(pl.Int64), pl.col("neutral_site").cast(pl.Boolean))
         neutral = dict(zip(sched["game_id"].to_list(), sched["neutral_site"].to_list(), strict=True))
     if "game_play_number" in pbp.columns:  # score_win_prob reads each game in play order
-        pbp = pbp.sort("game_id", "game_play_number", maintain_order=True)
+        pbp = _sort_in_play_order(pbp)
     rows = []
     for (gid,), game in pbp.group_by("game_id", maintain_order=True):
         game_id = int(gid)

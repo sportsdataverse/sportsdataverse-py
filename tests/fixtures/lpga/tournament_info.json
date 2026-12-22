@@ -1,0 +1,118 @@
+{
+ "processingTime": 6.0825000000000005,
+ "result": {
+  "title": null,
+  "description": null,
+  "columns": [
+   {
+    "text": "Par",
+    "fieldName": null,
+    "width": null,
+    "mobileWidth": null,
+    "hideMobile": false
+   },
+   {
+    "text": "Yardage",
+    "fieldName": null,
+    "width": null,
+    "mobileWidth": null,
+    "hideMobile": false
+   },
+   {
+    "text": "CME Points",
+    "fieldName": null,
+    "width": null,
+    "mobileWidth": null,
+    "hideMobile": false
+   },
+   {
+    "text": "Purse",
+    "fieldName": null,
+    "width": null,
+    "mobileWidth": null,
+    "hideMobile": false
+   }
+  ],
+  "rows": [
+   {
+    "fields": [
+     {
+      "sortValue": null,
+      "valueFormat": "72",
+      "shortValueFormat": null,
+      "isTournament": false,
+      "isCareer": false,
+      "isPlayer": false,
+      "isPlayers": false,
+      "isRankField": false,
+      "currentRank": 0,
+      "currentRankFormat": null,
+      "previousRank": 0,
+      "previousRankFormat": null,
+      "rankMovement": 0,
+      "rankMovementSign": 0,
+      "isNull": false
+     },
+     {
+      "sortValue": null,
+      "valueFormat": "6762",
+      "shortValueFormat": null,
+      "isTournament": false,
+      "isCareer": false,
+      "isPlayer": false,
+      "isPlayers": false,
+      "isRankField": false,
+      "currentRank": 0,
+      "currentRankFormat": null,
+      "previousRank": 0,
+      "previousRankFormat": null,
+      "rankMovement": 0,
+      "rankMovementSign": 0,
+      "isNull": false
+     },
+     {
+      "sortValue": null,
+      "valueFormat": "500",
+      "shortValueFormat": null,
+      "isTournament": false,
+      "isCareer": false,
+      "isPlayer": false,
+      "isPlayers": false,
+      "isRankField": false,
+      "currentRank": 0,
+      "currentRankFormat": null,
+      "previousRank": 0,
+      "previousRankFormat": null,
+      "rankMovement": 0,
+      "rankMovementSign": 0,
+      "isNull": false
+     },
+     {
+      "sortValue": null,
+      "valueFormat": "11000000",
+      "shortValueFormat": "$11.00 M",
+      "isTournament": false,
+      "isCareer": false,
+      "isPlayer": false,
+      "isPlayers": false,
+      "isRankField": false,
+      "currentRank": 0,
+      "currentRankFormat": null,
+      "previousRank": 0,
+      "previousRankFormat": null,
+      "rankMovement": 0,
+      "rankMovementSign": 0,
+      "isNull": false
+     }
+    ]
+   }
+  ],
+  "sponsorshipText": null,
+  "sponsorshipLogo": null
+ },
+ "_request": {
+  "code": "CMET",
+  "year": 2026,
+  "tour": "lpga"
+ }
+}

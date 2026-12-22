@@ -1,0 +1,39 @@
+schema: nrl_match_team_stats
+kind: dataframe
+columns:
+- name: match_id
+  type: integer
+  description: ''
+- name: home_away
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: stat_group
+  type: character
+  description: ''
+- name: stat
+  type: character
+  description: ''
+- name: stat_type
+  type: character
+  description: ''
+- name: units
+  type: character
+  description: ''
+- name: value
+  type: number
+  description: ''
+- name: numerator
+  type: integer
+  description: ''
+- name: denominator
+  type: integer
+  description: ''
+- name: leader
+  type: logical
+  description: ''

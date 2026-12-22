@@ -1,0 +1,332 @@
+{
+ "player": {
+  "id": 324166,
+  "firstName": "Elena",
+  "lastName": "Rybakina",
+  "fullName": "Elena Rybakina",
+  "countryCode": "KAZ",
+  "dateOfBirth": "1999-06-17",
+  "metadata": null
+ },
+ "weeklyRankings": [
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-12-21T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 9999,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-12-14T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 9999,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-12-07T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 9999,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-11-30T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 9999,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-11-23T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 9999,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-11-16T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-11-09T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-11-02T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-10-26T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-10-19T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 2,
+   "doublesRanking": 378,
+   "rankedAt": "2026-07-20T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 3,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 17,
+   "doublesRanking": 359,
+   "rankedAt": "2020-03-16T00:00:00Z",
+   "yearEnd": false,
+   "champSinglesRanking": 5,
+   "champDoublesRanking": 144
+  }
+ ],
+ "yearlyRankings": [
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 9999,
+   "rankedAt": "2026-11-16T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 5,
+   "doublesRanking": 266,
+   "rankedAt": "2025-11-10T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 6,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 6,
+   "doublesRanking": 9999,
+   "rankedAt": "2024-11-11T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 5,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 4,
+   "doublesRanking": 119,
+   "rankedAt": "2023-11-06T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 4,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 22,
+   "doublesRanking": 442,
+   "rankedAt": "2022-11-07T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 21,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 14,
+   "doublesRanking": 49,
+   "rankedAt": "2021-11-15T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 26,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 19,
+   "doublesRanking": 362,
+   "rankedAt": "2020-11-16T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 10,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 37,
+   "doublesRanking": 516,
+   "rankedAt": "2019-11-04T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 37,
+   "champDoublesRanking": 526
+  },
+  {
+   "singlesRanking": 191,
+   "doublesRanking": 484,
+   "rankedAt": "2018-11-05T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 191,
+   "champDoublesRanking": 492
+  },
+  {
+   "singlesRanking": 425,
+   "doublesRanking": 682,
+   "rankedAt": "2017-11-06T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 9999,
+   "champDoublesRanking": 9999
+  },
+  {
+   "singlesRanking": 616,
+   "doublesRanking": 1166,
+   "rankedAt": "2016-11-07T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 614,
+   "champDoublesRanking": 1152
+  },
+  {
+   "singlesRanking": 9999,
+   "doublesRanking": 9999,
+   "rankedAt": "2015-11-09T00:00:00Z",
+   "yearEnd": true,
+   "champSinglesRanking": 9999,
+   "champDoublesRanking": 9999
+  }
+ ],
+ "topRankingsYearByYear": [
+  {
+   "singlesRanking": 1,
+   "doublesRanking": 262,
+   "rankedAtSingles": "2026-09-14T00:00:00Z",
+   "rankedAtDoubles": "2026-03-02T00:00:00Z",
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999,
+   "rankedAtChampSingles": "2026-02-02T00:00:00Z",
+   "rankedAtChampDoubles": "2026-01-05T00:00:00Z"
+  },
+  {
+   "singlesRanking": 5,
+   "doublesRanking": 262,
+   "rankedAtSingles": "2025-01-27T00:00:00Z",
+   "rankedAtDoubles": "2025-10-20T00:00:00Z",
+   "champSinglesRanking": 5,
+   "champDoublesRanking": 9999,
+   "rankedAtChampSingles": "2025-03-17T00:00:00Z",
+   "rankedAtChampDoubles": "2025-01-06T00:00:00Z"
+  },
+  {
+   "singlesRanking": 3,
+   "doublesRanking": 124,
+   "rankedAtSingles": "2024-01-08T00:00:00Z",
+   "rankedAtDoubles": "2024-01-01T00:00:00Z",
+   "champSinglesRanking": 1,
+   "champDoublesRanking": 9999,
+   "rankedAtChampSingles": "2024-01-15T00:00:00Z",
+   "rankedAtChampDoubles": "2024-01-01T00:00:00Z"
+  },
+  {
+   "singlesRanking": 3,
+   "doublesRanking": 82,
+   "rankedAtSingles": "2023-06-12T00:00:00Z",
+   "rankedAtDoubles": "2023-05-08T00:00:00Z",
+   "champSinglesRanking": 2,
+   "champDoublesRanking": 9999,
+   "rankedAtChampSingles": "2023-01-30T00:00:00Z",
+   "rankedAtChampDoubles": "2023-01-02T00:00:00Z"
+  },
+  {
+   "singlesRanking": 12,
+   "doublesRanking": 48,
+   "rankedAtSingles": "2022-01-17T00:00:00Z",
+   "rankedAtDoubles": "2022-02-21T00:00:00Z",
+   "champSinglesRanking": 2,
+   "champDoublesRanking": 9999,
+   "rankedAtChampSingles": "2022-01-10T00:00:00Z",
+   "rankedAtChampDoubles": "2022-01-03T00:00:00Z"
+  },
+  {
+   "singlesRanking": 14,
+   "doublesRanking": 48,
+   "rankedAtSingles": "2021-11-08T00:00:00Z",
+   "rankedAtDoubles": "2021-10-18T00:00:00Z",
+   "champSinglesRanking": 7,
+   "champDoublesRanking": 9999,
+   "rankedAtChampSingles": "2021-01-18T00:00:00Z",
+   "rankedAtChampDoubles": "2021-01-04T00:00:00Z"
+  },
+  {
+   "singlesRanking": 17,
+   "doublesRanking": 344,
+   "rankedAtSingles": "2020-02-24T00:00:00Z",
+   "rankedAtDoubles": "2020-02-03T00:00:00Z",
+   "champSinglesRanking": 3,
+   "champDoublesRanking": 86,
+   "rankedAtChampSingles": "2020-01-20T00:00:00Z",
+   "rankedAtChampDoubles": "2020-02-03T00:00:00Z"
+  },
+  {
+   "singlesRanking": 36,
+   "doublesRanking": 351,
+   "rankedAtSingles": "2019-11-11T00:00:00Z",
+   "rankedAtDoubles": "2019-07-01T00:00:00Z",
+   "champSinglesRanking": 37,
+   "champDoublesRanking": 200,
+   "rankedAtChampSingles": "2019-09-30T00:00:00Z",
+   "rankedAtChampDoubles": "2019-03-18T00:00:00Z"
+  },
+  {
+   "singlesRanking": 175,
+   "doublesRanking": 468,
+   "rankedAtSingles": "2018-12-10T00:00:00Z",
+   "rankedAtDoubles": "2018-12-31T00:00:00Z",
+   "champSinglesRanking": 56,
+   "champDoublesRanking": 492,
+   "rankedAtChampSingles": "2018-11-19T00:00:00Z",
+   "rankedAtChampDoubles": "2018-11-05T00:00:00Z"
+  },
+  {
+   "singlesRanking": 420,
+   "doublesRanking": 634,
+   "rankedAtSingles": "2017-10-23T00:00:00Z",
+   "rankedAtDoubles": "2017-07-17T00:00:00Z",
+   "champSinglesRanking": 260,
+   "champDoublesRanking": 444,
+   "rankedAtChampSingles": "2017-01-02T00:00:00Z",
+   "rankedAtChampDoubles": "2017-05-15T00:00:00Z"
+  },
+  {
+   "singlesRanking": 606,
+   "doublesRanking": 1140,
+   "rankedAtSingles": "2016-11-28T00:00:00Z",
+   "rankedAtDoubles": "2016-09-26T00:00:00Z",
+   "champSinglesRanking": 161,
+   "champDoublesRanking": 1007,
+   "rankedAtChampSingles": "2016-11-28T00:00:00Z",
+   "rankedAtChampDoubles": "2016-08-29T00:00:00Z"
+  },
+  {
+   "singlesRanking": 9999,
+   "doublesRanking": 9999,
+   "rankedAtSingles": "2015-10-26T00:00:00Z",
+   "rankedAtDoubles": "2015-10-26T00:00:00Z",
+   "champSinglesRanking": 221,
+   "champDoublesRanking": 9999,
+   "rankedAtChampSingles": "2015-11-30T00:00:00Z",
+   "rankedAtChampDoubles": "2015-10-26T00:00:00Z"
+  }
+ ],
+ "_request": {
+  "player_id": "324166"
+ }
+}

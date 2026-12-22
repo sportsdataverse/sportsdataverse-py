@@ -1,0 +1,143 @@
+{
+ "responses": [
+  {
+   "data": [
+    {
+     "no": 2,
+     "code": "BVISTEST",
+     "name": "Officials training Test event 00",
+     "season": "2026",
+     "gender": 2,
+     "startDateMainDraw": "2026-05-08",
+     "endDateMainDraw": "2026-05-10",
+     "countryCode": "CH",
+     "type": 35
+    },
+    {
+     "no": 6559,
+     "code": "CEV_Test",
+     "name": "CEV Test Competition",
+     "season": "2026",
+     "gender": 0,
+     "startDateMainDraw": "2026-04-17",
+     "endDateMainDraw": "2026-07-12",
+     "countryCode": "LU",
+     "type": 35
+    },
+    {
+     "no": 8162,
+     "code": "MU192026",
+     "name": "FIVB BVB U18 WCHs The Hague",
+     "season": "2026",
+     "gender": 0,
+     "startDateMainDraw": "2026-07-09",
+     "endDateMainDraw": "2026-07-12",
+     "countryCode": "NL",
+     "type": 14
+    },
+    {
+     "no": 8163,
+     "code": "WU192026",
+     "name": "FIVB BVB U18 WCHs The Hague",
+     "season": "2026",
+     "gender": 1,
+     "startDateMainDraw": "2026-07-09",
+     "endDateMainDraw": "2026-07-12",
+     "countryCode": "NL",
+     "type": 14
+    },
+    {
+     "no": 8699,
+     "code": "MFISU26",
+     "name": "2026 FISU World University Championship",
+     "season": "2026",
+     "gender": 0,
+     "startDateMainDraw": "2026-09-17",
+     "endDateMainDraw": "2026-09-21",
+     "countryCode": "PT",
+     "type": 44
+    },
+    {
+     "no": 8700,
+     "code": "WFISU26",
+     "name": "2026 FISU World University Championship",
+     "season": "2026",
+     "gender": 1,
+     "startDateMainDraw": "2026-09-17",
+     "endDateMainDraw": "2026-09-21",
+     "countryCode": "PT",
+     "type": 44
+    },
+    {
+     "no": 8784,
+     "code": "MAUS0126",
+     "name": "Glenelg Beach, Glenelg SA",
+     "season": "2026",
+     "gender": 0,
+     "startDateMainDraw": "2026-02-20",
+     "endDateMainDraw": "2026-02-22",
+     "countryCode": "AU",
+     "type": 15
+    },
+    {
+     "no": 8785,
+     "code": "WAUS0126",
+     "name": "Glenelg Beach, Glenelg SA",
+     "season": "2026",
+     "gender": 1,
+     "startDateMainDraw": "2026-02-20",
+     "endDateMainDraw": "2026-02-22",
+     "countryCode": "AU",
+     "type": 15
+    },
+    {
+     "no": 8786,
+     "code": "MAUS0226",
+     "name": "Coolangatta Beach, Gold Coast QLD",
+     "season": "2026",
+     "gender": 0,
+     "startDateMainDraw": "2026-03-06",
+     "endDateMainDraw": "2026-03-08",
+     "countryCode": "AU",
+     "type": 15
+    },
+    {
+     "no": 8787,
+     "code": "WAUS0226",
+     "name": "Coolangatta Beach, Gold Coast QLD",
+     "season": "2026",
+     "gender": 1,
+     "startDateMainDraw": "2026-03-06",
+     "endDateMainDraw": "2026-03-08",
+     "countryCode": "AU",
+     "type": 15
+    },
+    {
+     "no": 8788,
+     "code": "MAUS0326",
+     "name": "Thompsons Beach, Cobram VIC",
+     "season": "2026",
+     "gender": 0,
+     "startDateMainDraw": "2026-04-10",
+     "endDateMainDraw": "2026-04-12",
+     "countryCode": "AU",
+     "type": 15
+    },
+    {
+     "no": 8789,
+     "code": "WAUS0326",
+     "name": "Thompsons Beach, Cobram VIC",
+     "season": "2026",
+     "gender": 1,
+     "startDateMainDraw": "2026-04-10",
+     "endDateMainDraw": "2026-04-12",
+     "countryCode": "AU",
+     "type": 15
+    }
+   ],
+   "nbItems": 681,
+   "version": 116575
+  }
+ ],
+ "_request": {}
+}

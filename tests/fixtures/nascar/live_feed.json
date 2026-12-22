@@ -1,0 +1,502 @@
+{
+ "lap_number": 200,
+ "elapsed_time": 12235,
+ "flag_state": 9,
+ "race_id": 5596,
+ "laps_in_race": 200,
+ "laps_to_go": 0,
+ "vehicles": [
+  {
+   "average_restart_speed": 182.314,
+   "average_running_position": 17.896,
+   "average_speed": 147.11,
+   "best_lap": 113,
+   "best_lap_speed": 193.636,
+   "best_lap_time": 46.479,
+   "vehicle_manufacturer": "Tyt",
+   "vehicle_number": "45",
+   "driver": {
+    "driver_id": 4065,
+    "full_name": "Tyler Reddick",
+    "first_name": "Tyler",
+    "last_name": "Reddick",
+    "is_in_chase": false
+   },
+   "vehicle_elapsed_time": 12235.75,
+   "fastest_laps_run": 3,
+   "laps_position_improved": 80,
+   "laps_completed": 200,
+   "laps_led": [
+    {
+     "start_lap": 200,
+     "end_lap": 200
+    }
+   ],
+   "last_lap_speed": 187.939,
+   "last_lap_time": 47.888,
+   "passes_made": 486,
+   "passing_differential": 12,
+   "position_differential_last_10_percent": 12,
+   "pit_stops": [
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 600.648,
+     "pit_in_lap_count": 7,
+     "pit_in_leader_lap": 7,
+     "pit_out_elapsed_time": 643.218,
+     "pit_stop_type": "TWO_WHEEL_CHANGE_RIGHT",
+     "pit_stop_duration": 18.6
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 869.944,
+     "pit_in_lap_count": 9,
+     "pit_in_leader_lap": 10,
+     "pit_out_elapsed_time": 895.303,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 2.64
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 3241.496,
+     "pit_in_lap_count": 57,
+     "pit_in_leader_lap": 58,
+     "pit_out_elapsed_time": 3266.614,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 2.26
+    }
+   ],
+   "qualifying_status": 0,
+   "running_position": 1,
+   "status": 1,
+   "delta": 0,
+   "sponsor_name": "Chumba Casino",
+   "starting_position": 26,
+   "times_passed": 474,
+   "quality_passes": 202,
+   "is_on_track": true,
+   "is_on_dvp": false
+  },
+  {
+   "average_restart_speed": 183.465,
+   "average_running_position": 28.781,
+   "average_speed": 147.106,
+   "best_lap": 110,
+   "best_lap_speed": 196.777,
+   "best_lap_time": 45.737,
+   "vehicle_manufacturer": "Chv",
+   "vehicle_number": "47",
+   "driver": {
+    "driver_id": 3888,
+    "full_name": "Ricky Stenhouse Jr.",
+    "first_name": "Ricky",
+    "last_name": "Stenhouse Jr.",
+    "is_in_chase": false
+   },
+   "vehicle_elapsed_time": 12236.058,
+   "fastest_laps_run": 9,
+   "laps_position_improved": 57,
+   "laps_completed": 200,
+   "laps_led": [
+    {
+     "start_lap": 89,
+     "end_lap": 89
+    },
+    {
+     "start_lap": 131,
+     "end_lap": 133
+    }
+   ],
+   "last_lap_speed": 186.873,
+   "last_lap_time": 48.161,
+   "passes_made": 216,
+   "passing_differential": -6,
+   "position_differential_last_10_percent": 27,
+   "pit_stops": [
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 857.078,
+     "pit_in_lap_count": 9,
+     "pit_in_leader_lap": 9,
+     "pit_out_elapsed_time": 890.099,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 7.18
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 3430.02,
+     "pit_in_lap_count": 61,
+     "pit_in_leader_lap": 62,
+     "pit_out_elapsed_time": 3455.471,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 2.8
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 4023.012,
+     "pit_in_lap_count": 68,
+     "pit_in_leader_lap": 68,
+     "pit_out_elapsed_time": 4067.502,
+     "pit_stop_type": "FOUR_WHEEL_CHANGE",
+     "pit_stop_duration": 19.5
+    }
+   ],
+   "qualifying_status": 0,
+   "running_position": 2,
+   "status": 1,
+   "delta": 0.308,
+   "sponsor_name": "Chef Boyardee",
+   "starting_position": 16,
+   "times_passed": 222,
+   "quality_passes": 45,
+   "is_on_track": true,
+   "is_on_dvp": false
+  },
+  {
+   "average_restart_speed": 183.313,
+   "average_running_position": 15.796,
+   "average_speed": 147.105,
+   "best_lap": 62,
+   "best_lap_speed": 195.147,
+   "best_lap_time": 46.119,
+   "vehicle_manufacturer": "Frd",
+   "vehicle_number": "22",
+   "driver": {
+    "driver_id": 3859,
+    "full_name": "Joey Logano",
+    "first_name": "Joey",
+    "last_name": "Logano",
+    "is_in_chase": false
+   },
+   "vehicle_elapsed_time": 12236.192,
+   "fastest_laps_run": 7,
+   "laps_position_improved": 76,
+   "laps_completed": 200,
+   "laps_led": [
+    {
+     "start_lap": 12,
+     "end_lap": 13
+    },
+    {
+     "start_lap": 19,
+     "end_lap": 19
+    },
+    {
+     "start_lap": 29,
+     "end_lap": 29
+    },
+    {
+     "start_lap": 31,
+     "end_lap": 34
+    },
+    {
+     "start_lap": 188,
+     "end_lap": 188
+    }
+   ],
+   "last_lap_speed": 186.478,
+   "last_lap_time": 48.263,
+   "passes_made": 486,
+   "passing_differential": -3,
+   "position_differential_last_10_percent": 18,
+   "pit_stops": [
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 596.105,
+     "pit_in_lap_count": 7,
+     "pit_in_leader_lap": 7,
+     "pit_out_elapsed_time": 619.944,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 1.56
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 3145.637,
+     "pit_in_lap_count": 55,
+     "pit_in_leader_lap": 56,
+     "pit_out_elapsed_time": 3170.509,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 2.32
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 3900.158,
+     "pit_in_lap_count": 67,
+     "pit_in_leader_lap": 67,
+     "pit_out_elapsed_time": 3938.865,
+     "pit_stop_type": "FOUR_WHEEL_CHANGE",
+     "pit_stop_duration": 16.2
+    }
+   ],
+   "qualifying_status": 0,
+   "running_position": 3,
+   "status": 1,
+   "delta": 0.442,
+   "sponsor_name": "Shell Pennzoil",
+   "starting_position": 3,
+   "times_passed": 489,
+   "quality_passes": 160,
+   "is_on_track": true,
+   "is_on_dvp": false
+  },
+  {
+   "average_restart_speed": 182.12,
+   "average_running_position": 12.532,
+   "average_speed": 147.104,
+   "best_lap": 117,
+   "best_lap_speed": 193.936,
+   "best_lap_time": 46.407,
+   "vehicle_manufacturer": "Chv",
+   "vehicle_number": "9",
+   "driver": {
+    "driver_id": 4062,
+    "full_name": "Chase Elliott",
+    "first_name": "Chase",
+    "last_name": "Elliott",
+    "is_in_chase": false
+   },
+   "vehicle_elapsed_time": 12236.227,
+   "fastest_laps_run": 2,
+   "laps_position_improved": 74,
+   "laps_completed": 200,
+   "laps_led": [
+    {
+     "start_lap": 58,
+     "end_lap": 58
+    },
+    {
+     "start_lap": 187,
+     "end_lap": 187
+    }
+   ],
+   "last_lap_speed": 186.575,
+   "last_lap_time": 48.238,
+   "passes_made": 474,
+   "passing_differential": -23,
+   "position_differential_last_10_percent": 7,
+   "pit_stops": [
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 596.349,
+     "pit_in_lap_count": 7,
+     "pit_in_leader_lap": 7,
+     "pit_out_elapsed_time": 621.841,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 2.86
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 3286.65,
+     "pit_in_lap_count": 58,
+     "pit_in_leader_lap": 59,
+     "pit_out_elapsed_time": 3311.401,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 2.5
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 3896.156,
+     "pit_in_lap_count": 67,
+     "pit_in_leader_lap": 67,
+     "pit_out_elapsed_time": 3935.386,
+     "pit_stop_type": "FOUR_WHEEL_CHANGE",
+     "pit_stop_duration": 16.52
+    }
+   ],
+   "qualifying_status": 0,
+   "running_position": 4,
+   "status": 1,
+   "delta": 0.477,
+   "sponsor_name": "NAPA Auto Parts",
+   "starting_position": 4,
+   "times_passed": 497,
+   "quality_passes": 328,
+   "is_on_track": true,
+   "is_on_dvp": false
+  },
+  {
+   "average_restart_speed": 182.014,
+   "average_running_position": 11.861,
+   "average_speed": 147.103,
+   "best_lap": 93,
+   "best_lap_speed": 193.419,
+   "best_lap_time": 46.531,
+   "vehicle_manufacturer": "Frd",
+   "vehicle_number": "17",
+   "driver": {
+    "driver_id": 3989,
+    "full_name": "Chris Buescher",
+    "first_name": "Chris",
+    "last_name": "Buescher",
+    "is_in_chase": false
+   },
+   "vehicle_elapsed_time": 12236.36,
+   "fastest_laps_run": 4,
+   "laps_position_improved": 72,
+   "laps_completed": 200,
+   "laps_led": [
+    {
+     "start_lap": 181,
+     "end_lap": 184
+    }
+   ],
+   "last_lap_speed": 186.386,
+   "last_lap_time": 48.287,
+   "passes_made": 413,
+   "passing_differential": 2,
+   "position_differential_last_10_percent": -5,
+   "pit_stops": [
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 0,
+     "pit_in_lap_count": 0,
+     "pit_in_leader_lap": 0,
+     "pit_out_elapsed_time": 0,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": -1
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 725.949,
+     "pit_in_lap_count": 8,
+     "pit_in_leader_lap": 8,
+     "pit_out_elapsed_time": 772.756,
+     "pit_stop_type": "FOUR_WHEEL_CHANGE",
+     "pit_stop_duration": 23.72
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 3893.381,
+     "pit_in_lap_count": 67,
+     "pit_in_leader_lap": 67,
+     "pit_out_elapsed_time": 3930.464,
+     "pit_stop_type": "FOUR_WHEEL_CHANGE",
+     "pit_stop_duration": 14.7
+    },
+    {
+     "positions_gained_lossed": 0,
+     "pit_in_elapsed_time": 5295.098,
+     "pit_in_lap_count": 87,
+     "pit_in_leader_lap": 87,
+     "pit_out_elapsed_time": 5321.17,
+     "pit_stop_type": "OTHER",
+     "pit_stop_duration": 3.08
+    }
+   ],
+   "qualifying_status": 0,
+   "running_position": 7,
+   "status": 1,
+   "delta": 0.61,
+   "sponsor_name": "Body Guard",
+   "starting_position": 41,
+   "times_passed": 411,
+   "quality_passes": 289,
+   "is_on_track": true,
+   "is_on_dvp": false
+  }
+ ],
+ "run_id": 7,
+ "run_name": "DAYTONA 500",
+ "series_id": 1,
+ "time_of_day": 37960,
+ "time_of_day_os": "0001-01-01T00:00:00+00:00",
+ "track_id": 105,
+ "track_length": 2.5,
+ "track_name": "Daytona International Speedway",
+ "run_type": 3,
+ "number_of_caution_segments": 5,
+ "number_of_caution_laps": 32,
+ "number_of_lead_changes": 65,
+ "number_of_leaders": 25,
+ "avg_diff_1to3": 995,
+ "stage": {
+  "stage_num": 3,
+  "finish_at_lap": 200,
+  "laps_in_stage": 70
+ },
+ "_request": {
+  "series_id": "1",
+  "race_id": "5596"
+ }
+}

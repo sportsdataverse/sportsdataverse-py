@@ -1,0 +1,155 @@
+{
+ "players": [
+  {
+   "id": "3z8uacbqmewp",
+   "firstName": "Shakira",
+   "lastName": "Austin",
+   "headshot": "players/shakira-austin/images/2027/rose-headshot.1793838163956.webp",
+   "headshotAsset": {
+    "key": "image/3492bd76e745a73fad7f0dbe45913cadad2b69edb388c69856ff1ee762aa4a2b.png",
+    "width": 1688,
+    "height": 1266,
+    "alt": null,
+    "focalX": 0.5,
+    "focalY": 0.5,
+    "thumbhash": "1ImCDII0uIxgeZy4p8oHm32QYFiHOLeJBg==",
+    "hasAlpha": true
+   },
+   "position": "F",
+   "height": "6-5",
+   "jerseyNumber": null,
+   "team": {
+    "kind": "club",
+    "name": "Rose",
+    "slug": "rose",
+    "logo": "teams/rose/images/logo/primary.png?v=1729749982569"
+   }
+  },
+  {
+   "id": "3i2p8x364hv1",
+   "firstName": "Monique",
+   "lastName": "Billings",
+   "headshot": "players/monique-billings/images/2027/breeze-headshot.1793838163956.webp",
+   "headshotAsset": {
+    "key": "image/74c53cc6181e5afd8551f76b7166d5cc91510485829124883a8f291da0cc82a0.png",
+    "width": 1911,
+    "height": 1433,
+    "alt": null,
+    "focalX": 0.5,
+    "focalY": 0.5,
+    "thumbhash": "kjiCDIA0jMBlmXh5mMgHbWlwgEqXaKiIBQ==",
+    "hasAlpha": true
+   },
+   "position": "F",
+   "height": "6-4",
+   "jerseyNumber": null,
+   "team": {
+    "kind": "club",
+    "name": "Breeze",
+    "slug": "breeze",
+    "logo": "teams/breeze/images/logo/primary.png?v=1757509054167"
+   }
+  },
+  {
+   "id": "9z9kphgbukqm",
+   "firstName": "Cameron",
+   "lastName": "Brink",
+   "headshot": "players/cameron-brink/images/2027/hive-headshot.1793838163956.webp",
+   "headshotAsset": {
+    "key": "image/389577a25ddd801854f796115ef440710ab63a087ef8eaf757c5edc2c0877120.png",
+    "width": 1436,
+    "height": 1077,
+    "alt": null,
+    "focalX": 0.5,
+    "focalY": 0.5,
+    "thumbhash": "YEmCBIA1zlEwqp0GdQXYJKSAcDmYh5d2Bw==",
+    "hasAlpha": true
+   },
+   "position": "F",
+   "height": "6-4",
+   "jerseyNumber": null,
+   "team": {
+    "kind": "club",
+    "name": "Hive",
+    "slug": "hive",
+    "logo": "teams/hive/images/logo/primary.png?v=1757509068699"
+   }
+  },
+  {
+   "id": "osz1lblmgodi",
+   "firstName": "Paige",
+   "lastName": "Bueckers",
+   "headshot": "players/paige-bueckers/images/2027/breeze-headshot.1793838163956.webp",
+   "headshotAsset": {
+    "key": "image/32013992f12556ab3268ed685f7aed4dfe8be62800455faa837a8c433cd1ed27.png",
+    "width": 1740,
+    "height": 1305,
+    "alt": null,
+    "focalX": 0.5,
+    "focalY": 0.5,
+    "thumbhash": "nziCDIA1m4BnpoablsgGeWtggCmph5eGBw==",
+    "hasAlpha": true
+   },
+   "position": "G",
+   "height": "6-0",
+   "jerseyNumber": null,
+   "team": {
+    "kind": "club",
+    "name": "Breeze",
+    "slug": "breeze",
+    "logo": "teams/breeze/images/logo/primary.png?v=1757509054167"
+   }
+  },
+  {
+   "id": "2pg47b3qi9z6",
+   "firstName": "Rae",
+   "lastName": "Burrell",
+   "headshot": "players/rae-burrell/images/2027/hive-headshot.1793838163956.webp",
+   "headshotAsset": {
+    "key": "image/b397787cec6d7b2f7d922e139d35438be89cff93549d3c8b168b3ca8a4d9f6f3.png",
+    "width": 1419,
+    "height": 1064,
+    "alt": null,
+    "focalX": 0.5,
+    "focalY": 0.5,
+    "thumbhash": "FzmCBIA1yKKgSFwqVgu8trhgkDqYeJd3Bg==",
+    "hasAlpha": true
+   },
+   "position": "W",
+   "height": "6-2",
+   "jerseyNumber": null,
+   "team": {
+    "kind": "club",
+    "name": "Hive",
+    "slug": "hive",
+    "logo": "teams/hive/images/logo/primary.png?v=1757509068699"
+   }
+  },
+  {
+   "id": "1zy3eeoe1a2m",
+   "firstName": "Veronica",
+   "lastName": "Burton",
+   "headshot": "players/veronica-burton/images/2027/mist-headshot.1793838163956.webp",
+   "headshotAsset": {
+    "key": "image/a9ecba252e576cd284af686848c06d385ce7ad73d36053fe7fcdb6375cd316d4.png",
+    "width": 1560,
+    "height": 1170,
+    "alt": null,
+    "focalX": 0.5,
+    "focalY": 0.5,
+    "thumbhash": "lyiCDII0jMBUmHiKmNkHiX2AcDqXeJiHBg==",
+    "hasAlpha": true
+   },
+   "position": "G",
+   "height": "5-9",
+   "jerseyNumber": null,
+   "team": {
+    "kind": "club",
+    "name": "Mist",
+    "slug": "mist",
+    "logo": "teams/mist/images/logo/primary.png?v=1729749920740"
+   }
+  }
+ ],
+ "_request": {}
+}

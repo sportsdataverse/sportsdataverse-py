@@ -8,8 +8,10 @@ pass breakup, forced fumble, penalized player, holder and long snapper among the
 play-type labels, and the flag family. Model outputs (EPA/WP/...) and ESPN athlete
 ids are out of scope by design: NCAA states no ESPN id, and none is invented.
 
-Stateful derivations (period from quarter markers, running scores, play
-numbering) run in one ordered pass; window/lag columns are polars ops on top.
+The private _ncaa_game module reconciles page evidence without multiplying
+plays. Here we walk one contest in page order, credit each play, repair end
+spots, then append any omitted overtime possessions. Window columns use this
+final order. Season denotes the fall year, including bowls played in January.
 
 Input: the frame from :func:`sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_pbp`.
 Optional ``drives`` / ``linescore`` frames (from
@@ -28,26 +30,43 @@ from __future__ import annotations
 
 import math
 import re
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Optional, Union
 
 import polars as pl
 
+from sportsdataverse.cfb._ncaa_game import (
+    _TRY_ON_ROW_RE as _TRY_ON_ROW_RE,
+)
+from sportsdataverse.cfb._ncaa_game import (
+    Game,
+    GameClock,
+    Scoreboard,
+    _exact_side,
+    decode_game,
+    ruling,
+)
+from sportsdataverse.cfb._ncaa_game import (
+    _end_code_aliases as _end_code_aliases,
+)
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr_extras import (
     _FLAGS as _FLAGS,  # re-exported: the tests read it from here
+)
+from sportsdataverse.cfb.cfb_ncaa_cfbfastr_extras import (
     _actor_names,
     _first_last,
     _native_extras,
-    _norm_team,
+)
+from sportsdataverse.cfb.cfb_ncaa_cfbfastr_extras import (
+    _norm_team as _norm_team,
 )
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _NAME,
     _RECOVERED_BY_RE,
     _REVIEW_RE,
     _YL_TOKEN,
-    _end_yard_line,
     _match_code,
     _norm_code,
-    _own_side_codes,
     _split_yard_line,
     _yl_candidates,
 )
@@ -65,22 +84,8 @@ _TRAILING_CLOCK_RE = re.compile(r"clock (\d{1,2}:\d{2})")
 # Holding 10 yards from FIU49 to IND41"). Older pages write "10 yards to the VU32",
 # which the parser's own end-yard-line rule already reads.
 _PENALTY_SPOT_RE = re.compile(rf"\d+ yards? from {_YL_TOKEN} to ({_YL_TOKEN})(?!\w)", re.I)
-_QTR_MARKER_RE = re.compile(r"start of (\d)(?:st|nd|rd|th) quarter", re.I)
-# Pages through 2021 print overtime snaps after ONE "Start of OT quarter" line for the whole
-# overtime (sometimes riding an "End of game" line), not one per overtime period.
-_OT_MARKER_RE = re.compile(r"start of ot quarter", re.I)
-# Row types that are not a snap (None: a line the parser cannot classify, such as "Change of
-# possession, ..."): a drive holding only these (the empty drive a page opens after the last
-# overtime possession) is not an overtime possession.
-_NON_SNAP_TYPES = frozenset({None, "unknown", "drive_start", "period_marker", "timeout", "coin_toss"})
 _INT_BY_RE = re.compile(rf"intercepted by ({_NAME})")
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
-_END_OF_GAME_RE = re.compile(r"end of game", re.I)
-# a printed clock: "..., clock 00:07." or the 2024 pages' leading "(00:44) ..." (a row printing
-# both, "(00:03) ... GOOD, clock 00:00.", ends at the trailing one)
-_PRINTED_CLOCK_RE = re.compile(r"clock (\d+):(\d+)|^\((\d+):(\d+)\)", re.I)
-#: a try attempted on the touchdown's own row, made or not ("..., TOUCHDOWN. X kick attempt failed.")
-_TRY_ON_ROW_RE = re.compile(r"touchdown.*\b(?:kick|pass|run|rush) attempt\b", re.I)
 # XP result. Anchored on the attempt (NC13): a bare "good" also reads out of a
 # tackler's name -- "kick attempt failed ( blocked by Yeoman,Corey) ... (Gooden,Darius)"
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
@@ -318,48 +323,6 @@ def _clock_secs(clock: "str | None") -> "int | None":
         return None
 
 
-def _exact_side(token: "str | None", codes: "list[str]") -> "tuple[str, int] | None":
-    """(game side code, yard) when a token names one of the game's codes outright."""
-    lookup = {_norm_code(c): c for c in codes}
-    for code, num in _yl_candidates(token or ""):
-        if _norm_code(code) in lookup:
-            return lookup[_norm_code(code)], num
-    return None
-
-
-def _end_code_aliases(df: pl.DataFrame, own_side: "dict[str, str]") -> "dict[str, str]":
-    """Map play-text side codes the drive headers never use ("OU" for "OKL") onto a game code.
-
-    A clean gain of ``g`` yards from ``yards_to_goal`` ends ``yards_to_goal - g`` from
-    the goal, so an unresolved text end token "X n" with ``n`` equal to that is the
-    defense's side and with ``n`` equal to 100 minus it the offense's own side.
-    Majority vote per text code.
-    """
-    codes = list(own_side.values())
-    votes: "dict[str, dict[str, int]]" = {}
-    clean = df.filter(
-        pl.col("play_type").is_in(["rush", "pass", "sack"])
-        & pl.col("yards_gained").is_not_null()
-        & pl.col("end_yard_line").is_not_null()
-        & (pl.col("penalty_flag") != True)  # noqa: E712
-        & (pl.col("is_fumble") != True)  # noqa: E712
-    )
-    for r in clean.select("offense", "yard_line_side", "yard_line_number", "yards_gained", "end_yard_line").to_dicts():
-        off, side, num = r["offense"], r["yard_line_side"], r["yard_line_number"]
-        if off not in own_side or side is None or num is None or _exact_side(r["end_yard_line"], codes):
-            continue
-        to_go = (100 - num if own_side[off] == side else num) - r["yards_gained"]
-        if not 0 < to_go < 100 or to_go == 50:
-            continue
-        opp = next(c for c in codes if c != own_side[off])
-        for code, n in _yl_candidates(r["end_yard_line"]):
-            owner = opp if n == to_go else own_side[off] if n == 100 - to_go else None
-            if owner:
-                tally = votes.setdefault(_norm_code(code), {})
-                tally[owner] = tally.get(owner, 0) + 1
-    return {k: max(v, key=lambda c: v[c]) for k, v in votes.items()}
-
-
 def _split_end_yard_line(
     token: "str | None", codes: "list[str]", aliases: "dict[str, str]"
 ) -> "tuple[str | None, int] | None":
@@ -553,6 +516,572 @@ def _play_type_label(r: "dict[str, Any]", return_td: bool = False) -> str:
     return "Unknown"
 
 
+_Row = dict[str, Any]
+
+
+@dataclass
+class _Numbers:
+    """Counts of emitted rows, independent of the page's marker positions."""
+
+    game_play_number: int = 0
+    half_play_number: int = 0
+    half: int = 1
+    drive_counts: dict[int | None, int] = field(default_factory=dict)
+
+    def observe_half(self, half: int) -> None:
+        if half != self.half:
+            self.half_play_number = 0
+            self.half = half
+
+    def advance(self, drive: int | None) -> None:
+        self.game_play_number += 1
+        self.half_play_number += 1
+        self.drive_counts[drive] = self.drive_counts.get(drive, 0) + 1
+
+
+@dataclass(frozen=True)
+class _Play:
+    """Scoring and field position after resolving the possession on this row."""
+
+    offense: str | None
+    defense: str | None
+    pts_off: int
+    pts_def: int
+    kicker: str | None
+    return_td: bool
+    end: tuple[str | None, int] | None
+
+
+def _try_points(kind: str, text: str) -> int:
+    if kind == "extra_point" and _KICK_GOOD_RE.search(text):
+        return 1
+    if kind == "two_point" and _two_point_good(text):
+        return 2
+    return 0
+
+
+def _same_row_try(kind: str, text: str) -> int:
+    if kind in ("extra_point", "two_point"):
+        return 0
+    tm = _SAME_ROW_TRY_RE.search(text)
+    if tm is None:
+        return 0
+    if tm.group(0).lower().startswith("kick"):
+        return 1
+    return 2 if _two_point_good(text[tm.start() :]) else 0
+
+
+def _points(
+    r: _Row, offense: str | None, defense: str | None, def_td: bool, try_team: str | None, board: Scoreboard
+) -> tuple[int, int]:
+    # A wiped attempt is reprinted on its own row (NC13).
+    kind = r["play_type"]
+    if r["no_play"] or kind in ("timeout", "period_marker", "drive_start", "coin_toss"):
+        return 0, 0
+    text = r["play_text"] or ""
+    pts_off = pts_def = 0
+    if r["is_touchdown"]:
+        if def_td:
+            pts_def += 6
+            board.last_td_team = defense
+        else:
+            pts_off += 6
+            board.last_td_team = offense
+        extra = _same_row_try(kind, text)
+        if board.last_td_team == defense:
+            pts_def += extra
+        else:
+            pts_off += extra
+    if kind == "field_goal" and r["fg_made"]:
+        pts_off += 3
+    attempt = _try_points(kind, text)
+    if try_team == defense:
+        pts_def += attempt
+    else:
+        pts_off += attempt
+    if r["is_safety"]:
+        pts_def += 2
+    return pts_off, pts_def
+
+
+def _credit_play(r: _Row, game: Game, board: Scoreboard) -> _Play:
+    """Award points before orienting the play to cfbfastR's possession convention."""
+    text = r["play_text"] or ""
+    offense = game.title_team.get(r["drive_number"]) or r["offense"]
+    defense = next((t for t in game.teams if t != offense), None) if offense else None
+
+    # running score -- award points to the right side of the ball
+    end = _split_end_yard_line(r["end_yard_line"], game.side_codes, game.end_aliases)
+    recovered = _recovering_team(text, game.own_side, game.end_aliases) if r["is_fumble"] else None
+    def_td = bool(r["is_touchdown"]) and _td_by_defense(r, offense, game.own_side, end, recovered)
+    return_td = def_td
+    # the kicking team owns the kickoff spot's side (the row sits in either drive)
+    kicker = (
+        next((t for t, sd in game.own_side.items() if sd == r["yard_line_side"]), defense)
+        if r["play_type"] == "kickoff"
+        else None
+    )
+    if kicker and r["is_touchdown"]:
+        # a kickoff's return TD is the RECEIVING team's
+        return_td = (defense if def_td else offense) != kicker
+    # NC16: a try belongs to the team that scored the touchdown, not to the drive's
+    # offense -- and when the page prints both teams' tries in one block, the drive
+    # offense is wrong for one of the pair. The kicker names the team when the page
+    # knows him; the touchdown he is kicking for otherwise (a defensive TD's try is
+    # the drive DEFENSE's). Resolved for every try, made or missed, so the row's
+    # ``pos_team``/``def_pos_team`` agree with where the point lands.
+    try_team = None
+    if r["play_type"] in ("extra_point", "two_point"):
+        try_team = game.kicker_team.get(r["kicker"] or "") if r["play_type"] == "extra_point" else None
+        if try_team not in (offense, defense):
+            try_team = board.last_td_team or offense
+    pts_off, pts_def = _points(r, offense, defense, def_td, try_team, board)
+    board.award(offense, pts_off)
+    board.award(defense, pts_def)
+    # cfbfastR attributes tries to the kicking team (NC16) and kickoffs to
+    # the receiver (NC19), even on an onside kick recovered by the kicker.
+    if try_team == defense or (kicker is not None and offense == kicker and defense is not None):
+        offense, defense = defense, offense
+        pts_off, pts_def = pts_def, pts_off
+    return _Play(offense, defense, pts_off, pts_def, kicker, return_td, end)
+
+
+def _play_columns(r: _Row, return_td: bool, teams: list[str], season: int | None) -> _Row:
+    """Map the ruling to play-type, penalty, participant and yardage fields."""
+    text = r["play_text"] or ""
+    pt = r["play_type"]
+    is_rush = pt in ("rush", "kneel")
+    is_pass_att = pt == "pass"
+    is_sack = pt == "sack"
+    completion = bool(r["pass_complete"]) if is_pass_att else False
+    interception = r["turnover_type"] == "interception"
+    int_m = _INT_BY_RE.search(text)
+    ret_m = _RET_YDS_RE.search(text)
+    return {
+        # typing
+        "play_type": _play_type_label(r, return_td),
+        "orig_play_type": pt,
+        "play_text": r["play_text"],
+        "rush": is_rush,
+        "rush_td": is_rush and bool(r["is_touchdown"]) and not return_td,
+        "pass": is_pass_att or is_sack,
+        "pass_td": is_pass_att and completion and bool(r["is_touchdown"]) and not return_td,
+        "pass_attempt": is_pass_att,
+        "completion": completion,
+        "target": is_pass_att and r["receiver"] is not None,
+        "sack": is_sack,
+        "sack_vec": is_sack,
+        "int": interception,
+        "int_td": interception and bool(r["is_touchdown"]),
+        "turnover_vec": bool(r["is_turnover"]) or r["turnover_type"] == "fumble",
+        "downs_turnover": r["turnover_type"] == "downs",
+        "touchdown": bool(r["is_touchdown"]),
+        "td_play": bool(r["is_touchdown"]),
+        "safety": bool(r["is_safety"]),
+        "fumble_vec": bool(r["is_fumble"]),
+        "punt": pt == "punt",
+        "punt_play": pt == "punt",
+        "kickoff_play": pt == "kickoff",
+        "kick_play": pt == "field_goal" or pt == "extra_point",
+        "fg_inds": pt == "field_goal",
+        "fg_made": r["fg_made"],
+        "punt_blocked": pt == "punt" and "blocked" in text.lower(),
+        "punt_fair_catch": pt == "punt" and bool(r["fair_catch"]),
+        "firstD_by_yards": bool(r["is_first_down"]) and not bool(r["penalty_flag"]),
+        "firstD_by_penalty": bool(r["is_first_down"]) and bool(r["penalty_flag"]),
+        # penalties
+        "penalty_flag": bool(r["penalty_flag"]),
+        "penalty_no_play": bool(r["no_play"]),
+        # the parser's flags read the ruling only (a review's reprinted original play is not the play);
+        # a frame parsed before they existed falls back to the text
+        "penalty_declined": bool(r["penalty_declined"])
+        if r.get("penalty_declined") is not None
+        else "declined" in text.lower(),
+        "penalty_offset": bool(r["penalty_offset"])
+        if r.get("penalty_offset") is not None
+        else "off-setting" in text.lower() or "offsetting" in text.lower(),
+        "penalty_text": r["penalty_type"],
+        "yds_penalty": r["penalty_yards"],
+        # participants (cfbfastR "First Last")
+        "rusher_player_name": _first_last(r["rusher"], teams=teams) if is_rush else None,
+        "passer_player_name": _first_last(r["passer"]) if (is_pass_att or is_sack) else None,
+        "receiver_player_name": _first_last(r["receiver"]),
+        "interception_player_name": _first_last(int_m.group(1)) if int_m and interception else None,
+        "punter_player_name": _first_last(r["punter"]),
+        "punt_returner_player_name": _first_last(r["returner"]) if pt == "punt" else None,
+        "fg_kicker_player_name": _first_last(r["kicker"]) if pt in ("field_goal", "extra_point") else None,
+        "kickoff_player_name": _first_last(r["kicker"]) if pt == "kickoff" else None,
+        "kickoff_returner_player_name": _first_last(r["returner"]) if pt == "kickoff" else None,
+        **_actor_names(r, is_sack, teams),
+        **_native_extras(r, pt, season, teams),
+        "yds_rushed": r["yards_gained"] if is_rush else None,
+        "yds_receiving": r["yards_gained"] if completion else None,
+        "yds_sacked": -r["yards_gained"] if is_sack and r["yards_gained"] is not None else None,
+        "yds_punted": r["punt_yards"],
+        "yds_punt_return": r["return_yards"] if pt == "punt" else None,
+        "yds_kickoff": r["kick_yards"],
+        "yds_kickoff_return": r["return_yards"] if pt == "kickoff" else None,
+        "yds_int_return": int(ret_m.group(1)) if ret_m and interception else None,
+        "yds_fg": r["fg_distance"],
+        "drive_result": r["drive_result"],
+        "drive_scoring": r["drive_scored"],
+        "ot_synthesized": False,
+    }
+
+
+def _situation(r: _Row, game: Game, play: _Play) -> _Row:
+    """Spots are yards from goal. Missing side or yard number leaves the start spot unknown."""
+    offense, kicker, end = play.offense, play.kicker, play.end
+    own_side = game.own_side
+    side, num = r["yard_line_side"], r["yard_line_number"]
+    ytg = None
+    # cfbfastR keeps a kickoff on the RECEIVING team (``pos_team`` == ESPN's
+    # ``return_team``) but measures its spot in the KICKING team's direction -- 65
+    # from the kicking team's own 35 -- so the kicker, not possession, sets the frame.
+    ref = kicker or offense
+    if side is not None and num is not None and ref in own_side:
+        ytg = 100 - num if own_side[ref] == side else num
+    end_ytg = None
+    if end and offense in own_side:
+        end_side, end_num = end
+        end_ytg = 100 - end_num if end_side is not None and own_side[offense] == end_side else end_num
+    return {
+        # situation
+        "down": r["down"],
+        "distance": r["distance"],
+        "yard_line": r["yard_line"],
+        "yards_to_goal": ytg,
+        "yards_to_goal_end": end_ytg,
+        "Goal_To_Go": (r["distance"] is not None and ytg is not None and ytg <= r["distance"]),
+        "log_ydstogo": math.log(r["distance"]) if r["distance"] else None,
+        "yards_gained": r["yards_gained"],
+    }
+
+
+def _identifiers(game: Game, numbers: _Numbers, dn: int | None) -> _Row:
+    """Derive per-game identifiers in emission order. Missing contest IDs stay null."""
+    gid = game.game_id
+    return {
+        "game_id": gid,
+        "id_play": gid * 10_000 + numbers.game_play_number if gid else None,
+        "drive_id": gid * 100 + dn if gid and dn else None,
+        "game_play_number": numbers.game_play_number,
+        "half_play_number": numbers.half_play_number,
+        "drive_play_number": numbers.drive_counts[dn],
+        "drive_number": dn,
+        "season": game.season,
+        "year": game.season,
+        "week": game.week,
+    }
+
+
+def _score_columns(
+    game: Game, offense: str | None, defense: str | None, pos_score: int | None, def_score: int | None
+) -> _Row:
+    """Project the post-play score in possession coordinates."""
+    return {
+        "pos_team": offense,
+        "def_pos_team": defense,
+        "offense_play": offense,
+        "defense_play": defense,
+        "home": game.home,
+        "away": game.away,
+        "pos_team_score": pos_score,
+        "def_pos_team_score": def_score,
+        "offense_score": pos_score,
+        "defense_score": def_score,
+        "pos_score_diff": pos_score - def_score if pos_score is not None and def_score is not None else None,
+    }
+
+
+def _project_play(r: _Row, period: int, game: Game, numbers: _Numbers, play: _Play, score: dict[str, int]) -> _Row:
+    """Use regulation seconds remaining. Overtime displays 0:00 but has null TimeSecsRem."""
+    text = r["play_text"] or ""
+    dn = r["drive_number"]
+    offense, defense = play.offense, play.defense
+    clock = r["clock"]
+    if not clock:
+        cm = _TRAILING_CLOCK_RE.search(text)
+        clock = cm.group(1) if cm else None
+    secs = _clock_secs(clock) if period <= 4 else 0
+    time_secs_rem = (4 - period) * 900 + secs if secs is not None and period <= 4 else None
+    scoring_play = bool(play.pts_off or play.pts_def)
+    pos_score = score.get(offense, 0) if offense else None
+    def_score = score.get(defense, 0) if defense else None
+    row: _Row = {
+        **_identifiers(game, numbers, dn),
+        "period": period,
+        "half": numbers.half,
+        "clock.minutes": secs // 60 if secs is not None else None,
+        "clock.seconds": secs % 60 if secs is not None else None,
+        "TimeSecsRem": time_secs_rem,
+        "Under_two": time_secs_rem is not None and time_secs_rem <= 120,
+        **_score_columns(game, offense, defense, pos_score, def_score),
+        "score_pts": play.pts_off - play.pts_def,
+        "scoring_play": scoring_play,
+        "scoring": scoring_play,
+        **_situation(r, game, play),
+        **_play_columns(r, play.return_td, game.teams, game.season),
+    }
+    if r["no_play"]:
+        # NC17: the page prints the whole nullified attempt ("... rush for 7 yards
+        # ... PENALTY ... NO PLAY."), so every outcome the text states belongs to a
+        # play that did not happen. Same cut the ESPN processor makes with
+        # ``_PENALTY_NEGATED_TEXT`` (``cfb_pbp.py``): the row becomes a "Penalty"
+        # play whose outcome flags are all False and whose yardage columns are all
+        # null. It keeps its participants, its ``penalty_*`` columns, its spot and
+        # its first-down marks -- measured on the published espn_cfb 2025 pbp, all
+        # 7,382 "Penalty"-typed no-play rows carry 0 True in each of these flags and
+        # 100% null in each of these yardage columns, with names still populated.
+        row.update(dict.fromkeys(_NO_PLAY_FALSE, False))
+        row.update(dict.fromkeys(_NO_PLAY_NULL, None))
+        row["play_type"] = "Penalty"
+    return row
+
+
+def _walk_plays(game: Game, all_rows: list[_Row], clock: GameClock, board: Scoreboard, numbers: _Numbers) -> list[_Row]:
+    """Read page order once. Markers change state but have no target row."""
+    rows: list[_Row] = []
+    prev_drive: int | None = None
+    for i, source in enumerate(all_rows):
+        r, ruled = ruling(source)
+        period = clock.observe(game, i, r, ruled)
+        numbers.observe_half(1 if period <= 2 else 2 if period <= 4 else 3)
+        dn = r["drive_number"]
+        if dn != prev_drive:
+            board.snap(prev_drive)
+            prev_drive = dn
+        play = _credit_play(r, game, board)
+        if game.last_play_of_drive.get(dn) == i:
+            board.snap(dn)
+        if r["play_type"] in _MARKER_TYPES:
+            continue
+        numbers.advance(dn)
+        rows.append(_project_play(r, period, game, numbers, play, board.score))
+    return rows
+
+
+def _kickoff_end(cur: _Row, nxt: _Row | None, pen_end: int | None) -> None:
+    # the row already sits with the receiving team, so a returned kickoff's end
+    # spot needs no flip; only a touchback leaves no spot in the text
+    if pen_end is None and "touchback" in (cur["play_text"] or "").lower():
+        # 75 is right for every season this serves: stats.ncaa.org football starts 2013, after
+        # the 2012 rule (cfb/model_vars.py TOUCHBACK_YARDLINE_BY_SEASON: 80 through 2011)
+        cur["yards_to_goal_end"] = 75
+    elif cur["yards_to_goal_end"] is None and nxt is not None and nxt["half"] == cur["half"]:
+        cur["yards_to_goal_end"] = nxt["yards_to_goal"]
+    elif nxt is not None and nxt["half"] == cur["half"] and nxt["pos_team"] == cur["def_pos_team"]:
+        # the kicking team kept the ball (an onside kick it recovered): its direction
+        cur["yards_to_goal_end"] = 100 - cur["yards_to_goal_end"]
+
+
+def _possession_end(cur: _Row, nxt: _Row, pen_end: int | None) -> None:
+    if nxt["pos_team"] == cur["pos_team"]:
+        return
+    if pen_end is None and "touchback" in (cur["play_text"] or "").lower():
+        cur["yards_to_goal_end"] = 80
+    elif cur["yards_to_goal_end"] is not None:
+        # a SAFETY hands over the ball but its end spot is already the old
+        # offense's own goal line, which is the frame cfbfastR keeps (~99)
+        if not cur["safety"]:
+            cur["yards_to_goal_end"] = 100 - cur["yards_to_goal_end"]
+    elif nxt["orig_play_type"] in ("rush", "pass", "sack", "kneel"):
+        cur["yards_to_goal_end"] = nxt["yards_to_goal"]
+
+
+def _repair_end_spots(rows: list[_Row], game: Game) -> None:
+    """Resolve end spots in the next possessor's coordinates before synthesizing OT."""
+    # cfbfastR end state: yards_to_goal_end is measured for the team holding the ball
+    # AFTER the play -- 0 on a touchdown; flipped to the new offense when possession
+    # changes (kickoff, punt, turnover, downs); a touchback puts it at the receiver's 25
+    # (kickoff) or 20; an unknown end spot takes the next snap's yards_to_goal. A penalty
+    # enforced on the row's own play beats the play's end spot AND the touchback default,
+    # since the page states where the ball was actually walked to; a touchdown still wins.
+    chain = [x for x in rows if x["orig_play_type"] not in ("timeout", "period_marker")]
+    for cur, nxt in zip(chain, [*chain[1:], None], strict=True):
+        # a penalty enforced on the play's OWN row moves the ball after the play, so the
+        # play's end yard line is the PRE-enforcement spot and the next snap disagrees
+        # with it. Measured in this offense's frame, so the change-of-possession arm
+        # below still flips it.
+        pen_end = (
+            _penalty_end_ytg(cur["play_text"], cur["pos_team"], game.own_side, game.side_codes, game.end_aliases)
+            if cur["penalty_flag"]
+            else None
+        )
+        if pen_end is not None:
+            cur["yards_to_goal_end"] = pen_end
+        if cur["touchdown"]:
+            cur["yards_to_goal_end"] = 0
+        elif cur["orig_play_type"] == "kickoff":
+            _kickoff_end(cur, nxt, pen_end)
+        elif nxt is not None and nxt["half"] == cur["half"] and None not in (cur["pos_team"], nxt["pos_team"]):
+            _possession_end(cur, nxt, pen_end)
+
+
+def _overtime_row(
+    od: _Row,
+    game: Game,
+    numbers: _Numbers,
+    score: dict[str, int],
+    scoring: bool,
+    summary_text: str | None,
+) -> _Row:
+    """Project one drive summary, leaving unobserved play-level outcomes null."""
+    offense = od["team"]
+    defense = next((t for t in game.teams if t != offense), None)
+    pos_s = score.get(offense) if offense else None
+    def_s = score.get(defense) if defense else None
+    # an overtime possession starts 1st & 10 at the 25, so a ONE-play drive's
+    # summary row IS that snap and its down/distance are known (a 3OT+ two-point
+    # try starts at the 3 and is not a down, which the yard-line check excludes).
+    opening_snap = od["n_plays"] == 1 and str(od["start_yard_line"] or "").endswith("25")
+    row: _Row = dict.fromkeys(_ROW_SCHEMA)
+    row.update(
+        {
+            **_identifiers(game, numbers, od["drive_number"]),
+            "period": od["period"],
+            "half": 3,
+            **_score_columns(game, offense, defense, pos_s, def_s),
+            "scoring_play": scoring,
+            "scoring": scoring,
+            "yard_line": od["start_yard_line"],
+            "down": 1 if opening_snap else None,
+            "distance": 10 if opening_snap else None,
+            "play_type": _OT_END_HOW_LABEL.get(od["end_how"], "Unknown"),
+            "orig_play_type": "ot_drive",
+            "play_text": summary_text
+            or (
+                f"{offense} OT drive ({od['end_how']}): "
+                f"{od['n_plays']} plays, {od['yards']} yards, "
+                f"{od['start_yard_line']} to {od['end_yard_line']}"
+            ),
+            "touchdown": od["end_how"] == "TD",
+            "td_play": od["end_how"] == "TD",
+            "fg_inds": od["end_how"] in ("FG", "FGA"),
+            "fg_made": od["end_how"] == "FG" if od["end_how"] in ("FG", "FGA") else None,
+            "punt": od["end_how"] == "PUNT",
+            "punt_play": od["end_how"] == "PUNT",
+            # NC14: the drive ended on an intercepted pass, so the synthesized
+            # row is a pass play -- cfbfastR's "Interception Return" label and
+            # ``int`` never stand without it.
+            "pass": od["end_how"] == "INT",
+            "pass_attempt": od["end_how"] == "INT",
+            "int": od["end_how"] == "INT",
+            "turnover_vec": od["end_how"] in ("INT", "FUMB", "DOWNS"),
+            "downs_turnover": od["end_how"] == "DOWNS",
+            "drive_result": od["end_how"],
+            "drive_scoring": scoring,
+            "ot_synthesized": True,
+        }
+    )
+    return row
+
+
+def _settle_overtime(rows: list[_Row], official_final: dict[str, int], score: dict[str, int]) -> None:
+    # mop-up: OT tails no surface checkpoints (3OT+ two-point shootouts,
+    # walk-off return TDs) leave the last synthesized row short of the
+    # official final -- reconcile it against the linescore per-team finals.
+    if (
+        rows
+        and rows[-1].get("ot_synthesized")
+        and official_final
+        and rows[-1]["pos_team"] in official_final
+        and rows[-1]["def_pos_team"] in official_final
+    ):
+        last = rows[-1]
+        want_pos = official_final[last["pos_team"]]
+        want_def = official_final[last["def_pos_team"]]
+        if (last["pos_team_score"], last["def_pos_team_score"]) != (
+            want_pos,
+            want_def,
+        ):
+            last["pos_team_score"], last["def_pos_team_score"] = want_pos, want_def
+            last["offense_score"], last["defense_score"] = want_pos, want_def
+            last["pos_score_diff"] = want_pos - want_def
+            last["scoring_play"] = last["scoring"] = True
+            score[last["pos_team"]] = want_pos
+            score[last["def_pos_team"]] = want_def
+
+
+def _append_overtime(
+    rows: list[_Row],
+    game: Game,
+    numbers: _Numbers,
+    score: dict[str, int],
+    ot_drives: pl.DataFrame | None,
+    scoring_summary: pl.DataFrame | None,
+) -> None:
+    """Append only omitted overtime possessions, preserving the printed plays."""
+    checkpoint, official_final = game.sources.checkpoint, game.sources.final
+    snap_first, snap_second = game.sources.slots
+    # --- OT synthesis: stats.ncaa.org pbp pages omit OT drives. Rebuild them
+    # (one row per drive) from the drives tab, with scores walked through the
+    # scoring-summary running-score checkpoints. Rows are flagged
+    # ot_synthesized=True; play_text is the summary's real description when it
+    # ships one, else an honest synthesized descriptor.
+    max_pbp_drive = max((r["drive_number"] for r in rows if r["drive_number"]), default=0)
+    # official_final (built above, name-normalized) also serves as the mop-up
+    # for OT tails no surface checkpoints (2-pt shootouts, walk-off return TDs).
+    # Page-wise: does the pbp already reach the final (its titles include OT,
+    # like some FBS pages do)? Then synthesize nothing. Drive numbers can NOT
+    # be compared across the pbp and drives tabs (they misalign by one on some
+    # pages), so the decision is score-based and synthesized drives renumber
+    # from max_pbp_drive + 1.
+    pbp_reaches_final = bool(
+        checkpoint and official_final and sum(checkpoint[max(checkpoint)]) >= sum(official_final.values())
+    )
+    # the graduated parse_cfb_ncaa_drives frame carries the whole game; only
+    # its overtime rows (period 5+) feed the synthesis.
+    ot_rows = ot_drives.filter(pl.col("period") > 4) if ot_drives is not None and ot_drives.height else None
+    # NC21: only a page that prints no overtime snap is rebuilt (2022+ pages); one that prints
+    # them was walked above, and rebuilding it counted every OT possession twice.
+    # A page printing only part of its overtime keeps the gap.
+    if rows and not pbp_reaches_final and not game.sources.printed_overtime and ot_rows is not None and ot_rows.height:
+        ot_checkpoints = (
+            scoring_summary.filter(pl.col("period") > 4).to_dicts()
+            if scoring_summary is not None and scoring_summary.height
+            else []
+        )
+        ordered = sorted(ot_rows.to_dicts(), key=lambda d: d["drive_number"])
+        for dn, od in enumerate(ordered, start=max_pbp_drive + 1):
+            od["drive_number"] = dn
+            offense = od["team"]
+            scoring = od["end_how"] in ("TD", "FG", "SAF")
+            summary_text = None
+            if scoring and ot_checkpoints:
+                cp = ot_checkpoints.pop(0)
+                summary_text = cp["play_text"]
+                if snap_first in score and snap_second in score and cp["score_away"] is not None:
+                    # scoring-summary slots follow the same per-page order
+                    score[snap_first], score[snap_second] = (
+                        cp["score_away"],
+                        cp["score_home"],
+                    )
+            elif scoring and offense in score:
+                score[offense] += 3 if od["end_how"] == "FG" else 6
+            numbers.advance(od["drive_number"])
+            rows.append(_overtime_row(od, game, numbers, score, scoring, summary_text))
+        _settle_overtime(rows, official_final, score)
+
+
+def _project_frame(rows: list[_Row], game_completed: bool) -> pl.DataFrame:
+    """Window over a single ordered game. The first lag and last lead remain null."""
+    df = pl.DataFrame(rows, schema=_ROW_SCHEMA)
+    # window/lag bookkeeping over the ordered game
+    return df.with_columns(
+        pl.lit(game_completed).alias("game_completed"),
+        pl.col("pos_team").shift(1).alias("lag_pos_team"),
+        pl.col("pos_team").shift(-1).alias("lead_pos_team"),
+        pl.col("play_type").shift(1).alias("lag_play_type"),
+        pl.col("play_type").shift(-1).alias("lead_play_type"),
+        pl.col("play_text").shift(1).alias("lag_play_text"),
+        pl.col("play_text").shift(-1).alias("lead_play_text"),
+        (pl.col("pos_team") != pl.col("pos_team").shift(1)).alias("change_of_pos_team"),
+        (pl.col("turnover_vec").shift(1) == True).alias("play_after_turnover"),  # noqa: E712
+        pl.len().alias("n_plays_in_game"),
+    )
+
+
 def to_cfbfastr(
     pbp: pl.DataFrame,
     *,
@@ -652,790 +1181,19 @@ def to_cfbfastr(
     if pbp.height == 0:
         empty = pl.DataFrame(schema=CFBFASTR_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty
-    title_team: "dict[int, str]" = {}
-    checkpoint: "dict[int, tuple[int, int]]" = {}  # drive -> (score_away, score_home)
-    title_result: "dict[int, str]" = {}
-    if drive_titles is not None and drive_titles.height:
-        for t in drive_titles.to_dicts():
-            dn = t["drive_number"]
-            if t["team"]:
-                title_team[dn] = t["team"]
-            if t["result"]:
-                title_result[dn] = t["result"]
-            if t["score_away"] is not None and t["score_home"] is not None:
-                checkpoint[dn] = (t["score_away"], t["score_home"])
-    # Some (FCS) pages label every drive h5 with the DEFENSE. The per-drive
-    # "X drive start at MM:SS" markers name the true offense, so majority-vote
-    # the markers against the titles (prefix-matched -- markers use name
-    # variants like "Southern (La.)" for title "Southern U.") and flip the
-    # whole page's title assignment when the majority disagree.
-    if title_team and len(set(title_team.values())) == 2:
-        two = sorted(set(title_team.values()))
-
-        def _match(marker: str) -> "Optional[str]":
-            scores = {t: 0 for t in two}
-            for t in two:
-                n = 0
-                for a, b in zip(marker.lower(), t.lower()):
-                    if a != b:
-                        break
-                    n += 1
-                scores[t] = n
-            best = max(two, key=lambda t: scores[t])
-            other = next(t for t in two if t != best)
-            return best if scores[best] >= 4 and scores[best] > scores[other] else None
-
-        agree = disagree = 0
-        for r in pbp.filter(pl.col("play_type") == "drive_start").to_dicts():
-            m = re.match(r"^(.+?) drive start at", r["play_text"] or "")
-            marker_team = _match(m.group(1)) if m else None
-            titled = title_team.get(r["drive_number"])
-            if marker_team and titled in two:
-                agree += marker_team == titled
-                disagree += marker_team != titled
-        if disagree > agree:
-            flip = {two[0]: two[1], two[1]: two[0]}
-            title_team = {dn: flip[t] for dn, t in title_team.items()}
-    if title_team:
-        # authoritative per-drive team labels fix truncated offense values
-        pbp = pbp.with_columns(
-            pl.col("drive_number")
-            .replace_strict(title_team, default=None, return_dtype=pl.Utf8)
-            .fill_null(pl.col("offense"))
-            .alias("offense")
-        )
-    own_side = _own_side_codes(pbp.to_dicts())
-    side_codes = list(own_side.values())
-    end_aliases = _end_code_aliases(pbp, own_side) if own_side else {}
-    teams = (
-        sorted(set(title_team.values()))
-        if len(set(title_team.values())) == 2
-        else sorted(t for t in pbp.get_column("offense").unique().to_list() if t)
+    game, source = decode_game(
+        pbp,
+        season=season,
+        week=week,
+        drives=drives,
+        linescore=linescore,
+        drive_titles=drive_titles,
+        scoring_summary=scoring_summary,
     )
-    home = away = None
-    if linescore is not None and linescore.height:
-        ls = linescore.group_by("team", "home_away").len()
-        for r in ls.to_dicts():
-            if r["home_away"] == "home":
-                home = r["team"]
-            elif r["home_away"] == "away":
-                away = r["team"]
-    # Checkpoint slot -> team mapping. The title score pair is USUALLY
-    # "away - home", but some (mostly FCS) pages emit it "home - away", so
-    # trusting the linescore's away/home for SNAPPING swaps the whole game.
-    # MAJORITY VOTE over every scoring drive whose checkpoint moved exactly one
-    # slot (the mover is almost always the drive's own team; defensive TDs are
-    # rare) decides which team owns the first slot. The linescore still
-    # supplies the emitted home/away columns.
-    snap_first, snap_second = away, home
-    if checkpoint and len(teams) == 2:
-        tally = dict.fromkeys(teams, 0)
-        prev = (0, 0)
-        for dn in sorted(checkpoint):
-            ca, ch = checkpoint[dn]
-            team = title_team.get(dn)
-            if team in teams and title_result.get(dn) in ("TD", "FG"):
-                if ca > prev[0] and ch == prev[1]:
-                    tally[team] += 1
-                elif ch > prev[1] and ca == prev[0]:
-                    tally[team] -= 1
-            prev = (ca, ch)
-        if any(tally.values()):
-            snap_first = max(teams, key=lambda t: tally[t])
-            snap_second = next(t for t in teams if t != snap_first)
-    if away not in teams or home not in teams:
-        away, home = snap_first, snap_second
-    drive_period: "dict[int, int]" = {}
-    if drives is not None and drives.height:
-        drive_period = {
-            r["drive_number"]: r["quarter"]
-            for r in drives.select("drive_number", "quarter").to_dicts()
-            if r["drive_number"] is not None and r["quarter"] is not None
-        }
-
-    game_id = pbp.get_column("contest_id")[0]
-    gid = int(game_id) if game_id and str(game_id).isdigit() else None
-
-    # NC12: a "Start of Nth quarter" row OPENS the period it names (its clock is that
-    # quarter's 15:00), and a drive that straddles the break keeps the drives tab's
-    # starting quarter -- so the marker, not the drive, sets the period from there on.
-    # ``drive_period`` only moves the period FORWARD (a page can print quarter 0).
-    marker_period = 1
-    last_td_team: "Optional[str]" = None
-    score: "dict[str, int]" = {t: 0 for t in teams}
-    game_play_number = 0
-    half_play_number = 0
-    prev_half = 1
-    # completion evidence (settled after the walk): an "End of game" line in the fourth quarter
-    # or later (pages from 2021 also print it at halftime), and the last printed clock's period
-    end_line, clock_period, last_clock = False, 0, -1
-    prev_drive: "Optional[int]" = None
-    rows: "list[dict[str, Any]]" = []
-    drive_play_counter: "dict[int, int]" = {}
-
-    # the scoring summary is a SUPERSET of the drive-title checkpoints (some
-    # pages score plays the final drive title never checkpoints -- e.g. a late
-    # TD after the last titled drive), so the game's last drive snaps to its
-    # final regulation running-score instead.
-    last_reg_summary: "Optional[tuple[int, int]]" = None
-    last_summary: "Optional[tuple[int, int]]" = None  # overtime included
-    if scoring_summary is not None and scoring_summary.height:
-        reg = scoring_summary.filter(
-            (pl.col("period") <= 4) & pl.col("score_away").is_not_null() & pl.col("score_home").is_not_null()
-        )
-        if reg.height:
-            last_reg_summary = (reg["score_away"][-1], reg["score_home"][-1])
-        scored = scoring_summary.filter(pl.col("score_away").is_not_null() & pl.col("score_home").is_not_null())
-        if scored.height:
-            last_summary = (scored["score_away"][-1], scored["score_home"][-1])
-    last_drive_number = max(checkpoint) if checkpoint else None
-    # official per-team finals from the linescore (name-normalized onto the
-    # title team labels) -- the arbiter when the titles and the scoring
-    # summary disagree at game end (source self-inconsistencies exist:
-    # Mercyhurst 5366186 titles say 55, the official book says 48).
-    official_final: "dict[str, int]" = {}
-    if linescore is not None and linescore.height and len(teams) == 2:
-        for r in linescore.group_by("team").agg(pl.col("final").max()).to_dicts():
-            if r["final"] is None or not r["team"]:
-                continue
-            match = next((t for t in teams if _norm_team(t) == _norm_team(r["team"])), None)
-            if match:
-                official_final[match] = r["final"]
-        if len(official_final) != 2:
-            official_final = {}
-
-    def _final_matches(cand: "tuple[int, int]") -> bool:
-        return (
-            bool(official_final)
-            and (
-                official_final.get(snap_first or ""),
-                official_final.get(snap_second or ""),
-            )
-            == cand
-        )
-
-    # NC13: a checkpoint that runs AHEAD of the plays walked so far counts a score twice
-    # -- the page books the points a return touchdown scores on the ensuing kickoff into
-    # the title of the drive BEFORE it, so snapping to it and then walking the return row
-    # overshot, and the next checkpoint pulled the score back down. A checkpoint ahead of
-    # the walk is therefore held as a target: the next drive's rows fill it (capped, so
-    # they cannot pass it) and whatever they leave is applied at the next boundary. A
-    # checkpoint behind the walk only ever raises -- the stated final, arbitrated below,
-    # is the one checkpoint allowed to set the score outright.
-    pending: "Optional[tuple[int, int]]" = None
-    snapped: "set[Optional[int]]" = set()
-
-    def _cap(team: "Optional[str]") -> "Optional[int]":
-        """The outstanding checkpoint's level for ``team``, past which the walk may not go."""
-        if pending is None or team is None:
-            return None
-        return pending[0] if team == snap_first else pending[1] if team == snap_second else None
-
-    def _award(team: "Optional[str]", pts: int) -> None:
-        if not team or not pts:
-            return
-        cap = _cap(team)
-        current = score.get(team, 0)
-        walked = current + pts
-        # the cap is a ceiling, never a floor: a checkpoint can be AHEAD for one team
-        # and BEHIND for the other, and the walk must not take points off the board
-        score[team] = walked if cap is None else max(current, min(walked, cap))
-
-    def _raise_to(cp: "tuple[int, int]") -> None:
-        for team, level in ((snap_first, cp[0]), (snap_second, cp[1])):
-            if team is not None:
-                score[team] = max(score[team], level)
-
-    def _snap(drive: "Optional[int]") -> None:
-        """Settle the running score against the checkpoint of a finished drive."""
-        nonlocal pending
-        if snap_first not in score or snap_second not in score or drive in snapped:
-            return
-        snapped.add(drive)
-        if pending is not None:
-            # the previous drive's checkpoint is due: the plays had their chance to reach it
-            _raise_to(pending)
-            pending = None
-        if drive == last_drive_number and last_reg_summary is not None:
-            cp = checkpoint.get(drive) if drive is not None else None
-            # candidates: title checkpoint vs summary final. The official
-            # linescore arbitrates; without its vote, take the further-along
-            # one (the summary trails on OT pages).
-            if cp is not None and _final_matches(cp):
-                score[snap_first], score[snap_second] = cp
-                return
-            # NC21: an overtime game's last titled drive is an OT drive, and 2014 pages title
-            # OT drives "0 - 0": the regulation summary set the final back to the tie. The
-            # summary's own last running score is the final when the linescore agrees.
-            if ot_drive_period and last_summary is not None and _final_matches(last_summary):
-                score[snap_first], score[snap_second] = last_summary
-                return
-            if _final_matches(last_reg_summary) or sum(last_reg_summary) >= sum(cp or (0, 0)):
-                score[snap_first], score[snap_second] = last_reg_summary
-                return
-        if drive in checkpoint:
-            cp = checkpoint[drive]
-            if cp[0] > score[snap_first] or cp[1] > score[snap_second]:
-                pending = cp
-            else:
-                _raise_to(cp)
-
-    all_rows = pbp.to_dicts()
-    # NC13: which team a kicker kicks for. A page can print both teams' tries in one
-    # block after a touchdown ("Dalmas,Jonah kick attempt good." then "Sappington,Atticus
-    # kick attempt good.", 5361987), and only the name says whose try is whose -- crediting
-    # both to the drive's offense put Boise St. one point past its own final. The
-    # unambiguous rows vote: a kickoff is kicked from the kicking team's own side, and a
-    # field goal by the drive's offense.
-    kicker_votes: "dict[str, dict[str, int]]" = {}
-    for r in all_rows:
-        who = r["kicker"]
-        if not who:
-            continue
-        if r["play_type"] == "kickoff":
-            team = next((t for t, sd in own_side.items() if sd == r["yard_line_side"]), None)
-        elif r["play_type"] == "field_goal":
-            team = title_team.get(r["drive_number"]) or r["offense"]
-        else:
-            continue
-        if team is None or team not in teams:
-            continue
-        votes = kicker_votes.setdefault(who, {})
-        votes[team] = votes.get(team, 0) + 1
-    kicker_team = {
-        who: max(votes, key=lambda t: (votes[t], t)) for who, votes in kicker_votes.items() if len(votes) == 1
-    }
-    # the checkpoint is the score AFTER a drive, so the drive's LAST play must
-    # emit exactly it (event-sourcing can't see OT-shootout scoring rules).
-    last_play_of_drive: "dict[int, int]" = {
-        r["drive_number"]: i for i, r in enumerate(all_rows) if r["drive_number"] is not None
-    }
-    # NC18: overtime on pages that print its snaps. Each period is two possessions, so
-    # the k-th overtime drive with a snap (k from 0) plays in period 5 + k // 2, and the
-    # clock reads 0:00 there as on ESPN (the page reprints the 15:00 it opened with).
-    ot_start = next((i for i, r in enumerate(all_rows) if _OT_MARKER_RE.search(r["play_text"] or "")), None)
-    ot_drive_period: "dict[int, int]" = {}
-    if ot_start is not None:
-        for r in all_rows[ot_start + 1 :]:
-            dn = r["drive_number"]
-            if dn is not None and dn not in ot_drive_period and r["play_type"] not in _NON_SNAP_TYPES:
-                ot_drive_period[dn] = 5 + len(ot_drive_period) // 2
-    ot_period = 5
-
-    for i, r in enumerate(all_rows):
-        text = r["play_text"] or ""
-        # NC15: a replay review reprints the call it took away ("... PLAY OVERTURNED.
-        # (Original Play: ... TOUCHDOWN ...)") and a penalty can wipe a touchdown off the
-        # board ("TOUCHDOWN nullified by penalty"). The RULING -- the text before the
-        # review note, the NC5 cut this module already applies to penalty spots and
-        # fumble recoveries -- also governs whether the play scored and where it ended,
-        # so a frame parsed before that cut does not score, label or measure a play the
-        # review reversed.
-        ruled = _REVIEW_RE.split(text, 1)[0]
-        if r["is_touchdown"] and ("TOUCHDOWN" not in ruled or "TOUCHDOWN nullified" in ruled):
-            r = {**r, "is_touchdown": False, "end_yard_line": _end_yard_line(ruled)}
-        # the same cut settles "NO PLAY": a review can OVERTURN the call that was wiped
-        # out, and the reprint -- not the ruling -- is the text carrying "NO PLAY", so a
-        # bundle parsed before this cut marks a play that stands as a no-play (NC17).
-        if r["no_play"] and "NO PLAY" not in ruled:
-            r = {**r, "no_play": False}
-        qm = _QTR_MARKER_RE.search(text.lower())
-        if qm:
-            marker_period = int(qm.group(1))
-        period = max(drive_period.get(r["drive_number"]) or 0, marker_period)
-        if ot_start is not None and i >= ot_start:
-            # a drive with no snap (the trailing empty one) stays in the period before it
-            ot_period = ot_drive_period.get(r["drive_number"], ot_period)
-            period = ot_period
-        half = 1 if period <= 2 else 2 if period <= 4 else 3
-        end_line = end_line or (period >= 4 and _END_OF_GAME_RE.search(text) is not None)
-        # overtime has no game clock (its timeouts print "clock 15:00")
-        # the ruling's clock, not an overturned call's reprinted one
-        cm = next(reversed(list(_PRINTED_CLOCK_RE.finditer(ruled))), None) if period <= 4 else None
-        if cm:
-            clock_period, last_clock = period, sum(int(g) for g in cm.groups() if g is not None)  # 0 at 0:00
-        if half != prev_half:
-            half_play_number = 0
-            prev_half = half
-
-        if r["drive_number"] != prev_drive:
-            _snap(prev_drive)
-            prev_drive = r["drive_number"]
-
-        offense = title_team.get(r["drive_number"]) or r["offense"]
-        defense = next((t for t in teams if t != offense), None) if offense else None
-
-        # running score -- award points to the right side of the ball
-        end = _split_end_yard_line(r["end_yard_line"], side_codes, end_aliases)
-        recovered = _recovering_team(text, own_side, end_aliases) if r["is_fumble"] else None
-        def_td = bool(r["is_touchdown"]) and _td_by_defense(r, offense, own_side, end, recovered)
-        return_td = def_td
-        # the kicking team owns the kickoff spot's side (the row sits in either drive)
-        kicker = (
-            next((t for t, sd in own_side.items() if sd == r["yard_line_side"]), defense)
-            if r["play_type"] == "kickoff"
-            else None
-        )
-        if kicker and r["is_touchdown"]:
-            # a kickoff's return TD is the RECEIVING team's
-            return_td = (defense if def_td else offense) != kicker
-        pts_off = pts_def = 0
-        # NC16: a try belongs to the team that scored the touchdown, not to the drive's
-        # offense -- and when the page prints both teams' tries in one block, the drive
-        # offense is wrong for one of the pair. The kicker names the team when the page
-        # knows him; the touchdown he is kicking for otherwise (a defensive TD's try is
-        # the drive DEFENSE's). Resolved for every try, made or missed, so the row's
-        # ``pos_team``/``def_pos_team`` agree with where the point lands.
-        try_team = None
-        if r["play_type"] in ("extra_point", "two_point"):
-            try_team = kicker_team.get(r["kicker"] or "") if r["play_type"] == "extra_point" else None
-            if try_team not in (offense, defense):
-                try_team = last_td_team or offense
-        # a play walked back by a penalty ("... NO PLAY.") never scored -- the page
-        # reprints the attempt that replaces it on its own row (NC13)
-        if not r["no_play"] and r["play_type"] not in (
-            "timeout",
-            "period_marker",
-            "drive_start",
-            "coin_toss",
-        ):
-            if r["is_touchdown"]:
-                if def_td:
-                    pts_def += 6
-                    last_td_team = defense
-                else:
-                    pts_off += 6
-                    last_td_team = offense
-                if r["play_type"] not in ("extra_point", "two_point"):
-                    tm = _SAME_ROW_TRY_RE.search(text)
-                    if tm and (tm.group(0).lower().startswith("kick") or _two_point_good(text[tm.start() :])):
-                        try_pts = 1 if tm.group(0).lower().startswith("kick") else 2
-                        if last_td_team == defense:
-                            pts_def += try_pts
-                        else:
-                            pts_off += try_pts
-            if r["play_type"] == "field_goal" and r["fg_made"]:
-                pts_off += 3
-            # XP/2pt belong to whoever scored the preceding TD (a defensive TD's
-            # try is kicked by the drive's DEFENSE, so drive offense is wrong).
-            if r["play_type"] == "extra_point" and _KICK_GOOD_RE.search(text):
-                if try_team == defense:
-                    pts_def += 1
-                else:
-                    pts_off += 1
-            if r["play_type"] == "two_point" and _two_point_good(text):
-                if try_team == defense:
-                    pts_def += 2
-                else:
-                    pts_off += 2
-            if r["is_safety"]:
-                pts_def += 2
-        _award(offense, pts_off)
-        _award(defense, pts_def)
-        if try_team == defense:
-            # the kicking team owns the try row: swap possession so the row's labels
-            # agree with the side the point was awarded to (NC16)
-            offense, defense = defense, offense
-            pts_off, pts_def = pts_def, pts_off
-        elif kicker is not None and offense == kicker and defense is not None:
-            # NC19: cfbfastR, like ESPN, keeps every kickoff on the RECEIVING team. A page files
-            # some in the kicking team's drive: an onside kick the kicker recovers (which then
-            # reads as the change of possession it is), or a kickoff printed at the end of the
-            # scoring drive or the half's opening drive.
-            offense, defense = defense, offense
-            pts_off, pts_def = pts_def, pts_off
-        if last_play_of_drive.get(r["drive_number"]) == i:
-            _snap(r["drive_number"])
-
-        if r["play_type"] in _MARKER_TYPES:
-            continue
-        game_play_number += 1
-        half_play_number += 1
-        dn = r["drive_number"]
-        drive_play_counter[dn] = drive_play_counter.get(dn, 0) + 1
-
-        clock = r["clock"]
-        if not clock:
-            cm = _TRAILING_CLOCK_RE.search(text)
-            clock = cm.group(1) if cm else None
-        secs = _clock_secs(clock) if period <= 4 else 0
-        time_secs_rem = (4 - period) * 900 + secs if secs is not None and period <= 4 else None
-
-        side, num = r["yard_line_side"], r["yard_line_number"]
-        ytg = None
-        # cfbfastR keeps a kickoff on the RECEIVING team (``pos_team`` == ESPN's
-        # ``return_team``) but measures its spot in the KICKING team's direction -- 65
-        # from the kicking team's own 35 -- so the kicker, not possession, sets the frame.
-        ref = kicker or offense
-        if side is not None and num is not None and ref in own_side:
-            ytg = 100 - num if own_side[ref] == side else num
-        end_ytg = None
-        if end and offense in own_side:
-            end_side, end_num = end
-            end_ytg = 100 - end_num if end_side is not None and own_side[offense] == end_side else end_num
-
-        pt = r["play_type"]
-        is_rush = pt in ("rush", "kneel")
-        is_pass_att = pt == "pass"
-        is_sack = pt == "sack"
-        completion = bool(r["pass_complete"]) if is_pass_att else False
-        interception = r["turnover_type"] == "interception"
-        scoring_play = bool(pts_off or pts_def)
-        int_m = _INT_BY_RE.search(text)
-        ret_m = _RET_YDS_RE.search(text)
-
-        pos_score = score.get(offense, 0) if offense else None
-        def_score = score.get(defense, 0) if defense else None
-        rows.append(
-            {
-                # ids / context
-                "game_id": gid,
-                "id_play": gid * 10_000 + game_play_number if gid else None,
-                "drive_id": gid * 100 + dn if gid and dn else None,
-                "game_play_number": game_play_number,
-                "half_play_number": half_play_number,
-                "drive_play_number": drive_play_counter[dn],
-                "drive_number": dn,
-                "season": season,
-                "year": season,
-                "week": week,
-                "period": period,
-                "half": half,
-                "clock.minutes": secs // 60 if secs is not None else None,
-                "clock.seconds": secs % 60 if secs is not None else None,
-                "TimeSecsRem": time_secs_rem,
-                "Under_two": time_secs_rem is not None and time_secs_rem <= 120,
-                # teams
-                "pos_team": offense,
-                "def_pos_team": defense,
-                "offense_play": offense,
-                "defense_play": defense,
-                "home": home,
-                "away": away,
-                # score (after the play, cfbfastR convention for offense/defense_score)
-                "pos_team_score": pos_score,
-                "def_pos_team_score": def_score,
-                "offense_score": pos_score,
-                "defense_score": def_score,
-                "pos_score_diff": pos_score - def_score if pos_score is not None and def_score is not None else None,
-                "score_pts": pts_off - pts_def,
-                "scoring_play": scoring_play,
-                "scoring": scoring_play,
-                # situation
-                "down": r["down"],
-                "distance": r["distance"],
-                "yard_line": r["yard_line"],
-                "yards_to_goal": ytg,
-                "yards_to_goal_end": end_ytg,
-                "Goal_To_Go": (r["distance"] is not None and ytg is not None and ytg <= r["distance"]),
-                "log_ydstogo": math.log(r["distance"]) if r["distance"] else None,
-                "yards_gained": r["yards_gained"],
-                # typing
-                "play_type": _play_type_label(r, return_td),
-                "orig_play_type": pt,
-                "play_text": r["play_text"],
-                "rush": is_rush,
-                "rush_td": is_rush and bool(r["is_touchdown"]) and not return_td,
-                "pass": is_pass_att or is_sack,
-                "pass_td": is_pass_att and completion and bool(r["is_touchdown"]) and not return_td,
-                "pass_attempt": is_pass_att,
-                "completion": completion,
-                "target": is_pass_att and r["receiver"] is not None,
-                "sack": is_sack,
-                "sack_vec": is_sack,
-                "int": interception,
-                "int_td": interception and bool(r["is_touchdown"]),
-                "turnover_vec": bool(r["is_turnover"]) or r["turnover_type"] == "fumble",
-                "downs_turnover": r["turnover_type"] == "downs",
-                "touchdown": bool(r["is_touchdown"]),
-                "td_play": bool(r["is_touchdown"]),
-                "safety": bool(r["is_safety"]),
-                "fumble_vec": bool(r["is_fumble"]),
-                "punt": pt == "punt",
-                "punt_play": pt == "punt",
-                "kickoff_play": pt == "kickoff",
-                "kick_play": pt == "field_goal" or pt == "extra_point",
-                "fg_inds": pt == "field_goal",
-                "fg_made": r["fg_made"],
-                "punt_blocked": pt == "punt" and "blocked" in text.lower(),
-                "punt_fair_catch": pt == "punt" and bool(r["fair_catch"]),
-                "firstD_by_yards": bool(r["is_first_down"]) and not bool(r["penalty_flag"]),
-                "firstD_by_penalty": bool(r["is_first_down"]) and bool(r["penalty_flag"]),
-                # penalties
-                "penalty_flag": bool(r["penalty_flag"]),
-                "penalty_no_play": bool(r["no_play"]),
-                # the parser's flags read the ruling only (a review's reprinted original play is not the play);
-                # a frame parsed before they existed falls back to the text
-                "penalty_declined": bool(r["penalty_declined"])
-                if r.get("penalty_declined") is not None
-                else "declined" in text.lower(),
-                "penalty_offset": bool(r["penalty_offset"])
-                if r.get("penalty_offset") is not None
-                else "off-setting" in text.lower() or "offsetting" in text.lower(),
-                "penalty_text": r["penalty_type"],
-                "yds_penalty": r["penalty_yards"],
-                # participants (cfbfastR "First Last")
-                "rusher_player_name": _first_last(r["rusher"], teams=teams) if is_rush else None,
-                "passer_player_name": _first_last(r["passer"]) if (is_pass_att or is_sack) else None,
-                "receiver_player_name": _first_last(r["receiver"]),
-                "interception_player_name": _first_last(int_m.group(1)) if int_m and interception else None,
-                "punter_player_name": _first_last(r["punter"]),
-                "punt_returner_player_name": _first_last(r["returner"]) if pt == "punt" else None,
-                "fg_kicker_player_name": _first_last(r["kicker"]) if pt in ("field_goal", "extra_point") else None,
-                "kickoff_player_name": _first_last(r["kicker"]) if pt == "kickoff" else None,
-                "kickoff_returner_player_name": _first_last(r["returner"]) if pt == "kickoff" else None,
-                **_actor_names(r, is_sack, teams),
-                **_native_extras(r, pt, season, teams),
-                "yds_rushed": r["yards_gained"] if is_rush else None,
-                "yds_receiving": r["yards_gained"] if completion else None,
-                "yds_sacked": -r["yards_gained"] if is_sack and r["yards_gained"] is not None else None,
-                "yds_punted": r["punt_yards"],
-                "yds_punt_return": r["return_yards"] if pt == "punt" else None,
-                "yds_kickoff": r["kick_yards"],
-                "yds_kickoff_return": r["return_yards"] if pt == "kickoff" else None,
-                "yds_int_return": int(ret_m.group(1)) if ret_m and interception else None,
-                "yds_fg": r["fg_distance"],
-                "drive_result": r["drive_result"],
-                "drive_scoring": r["drive_scored"],
-                "ot_synthesized": False,
-            }
-        )
-        if r["no_play"]:
-            # NC17: the page prints the whole nullified attempt ("... rush for 7 yards
-            # ... PENALTY ... NO PLAY."), so every outcome the text states belongs to a
-            # play that did not happen. Same cut the ESPN processor makes with
-            # ``_PENALTY_NEGATED_TEXT`` (``cfb_pbp.py``): the row becomes a "Penalty"
-            # play whose outcome flags are all False and whose yardage columns are all
-            # null. It keeps its participants, its ``penalty_*`` columns, its spot and
-            # its first-down marks -- measured on the published espn_cfb 2025 pbp, all
-            # 7,382 "Penalty"-typed no-play rows carry 0 True in each of these flags and
-            # 100% null in each of these yardage columns, with names still populated.
-            rows[-1].update(dict.fromkeys(_NO_PLAY_FALSE, False))
-            rows[-1].update(dict.fromkeys(_NO_PLAY_NULL, None))
-            rows[-1]["play_type"] = "Penalty"
-
-    # cfbfastR end state: yards_to_goal_end is measured for the team holding the ball
-    # AFTER the play -- 0 on a touchdown; flipped to the new offense when possession
-    # changes (kickoff, punt, turnover, downs); a touchback puts it at the receiver's 25
-    # (kickoff) or 20; an unknown end spot takes the next snap's yards_to_goal. A penalty
-    # enforced on the row's own play beats the play's end spot AND the touchback default,
-    # since the page states where the ball was actually walked to; a touchdown still wins.
-    chain = [x for x in rows if x["orig_play_type"] not in ("timeout", "period_marker")]
-    for cur, nxt in zip(chain, [*chain[1:], None]):
-        # a penalty enforced on the play's OWN row moves the ball after the play, so the
-        # play's end yard line is the PRE-enforcement spot and the next snap disagrees
-        # with it. Measured in this offense's frame, so the change-of-possession arm
-        # below still flips it.
-        pen_end = (
-            _penalty_end_ytg(cur["play_text"], cur["pos_team"], own_side, side_codes, end_aliases)
-            if cur["penalty_flag"]
-            else None
-        )
-        if pen_end is not None:
-            cur["yards_to_goal_end"] = pen_end
-        if cur["touchdown"]:
-            cur["yards_to_goal_end"] = 0
-        elif cur["orig_play_type"] == "kickoff":
-            # the row already sits with the receiving team, so a returned kickoff's end
-            # spot needs no flip; only a touchback leaves no spot in the text
-            if pen_end is None and "touchback" in (cur["play_text"] or "").lower():
-                # 75 is right for every season this serves: stats.ncaa.org football starts 2013, after
-                # the 2012 rule (cfb/model_vars.py TOUCHBACK_YARDLINE_BY_SEASON: 80 through 2011)
-                cur["yards_to_goal_end"] = 75
-            elif cur["yards_to_goal_end"] is None and nxt is not None and nxt["half"] == cur["half"]:
-                cur["yards_to_goal_end"] = nxt["yards_to_goal"]
-            elif nxt is not None and nxt["half"] == cur["half"] and nxt["pos_team"] == cur["def_pos_team"]:
-                # the kicking team kept the ball (an onside kick it recovered): its direction
-                cur["yards_to_goal_end"] = 100 - cur["yards_to_goal_end"]
-        elif nxt is not None and nxt["half"] == cur["half"] and None not in (cur["pos_team"], nxt["pos_team"]):
-            if nxt["pos_team"] == cur["pos_team"]:
-                continue
-            if pen_end is None and "touchback" in (cur["play_text"] or "").lower():
-                cur["yards_to_goal_end"] = 75 if cur["orig_play_type"] == "kickoff" else 80
-            elif cur["yards_to_goal_end"] is not None:
-                # a SAFETY hands over the ball but its end spot is already the old
-                # offense's own goal line, which is the frame cfbfastR keeps (~99)
-                if not cur["safety"]:
-                    cur["yards_to_goal_end"] = 100 - cur["yards_to_goal_end"]
-            elif nxt["orig_play_type"] in ("rush", "pass", "sack", "kneel"):
-                cur["yards_to_goal_end"] = nxt["yards_to_goal"]
-
-    # --- OT synthesis: stats.ncaa.org pbp pages omit OT drives. Rebuild them
-    # (one row per drive) from the drives tab, with scores walked through the
-    # scoring-summary running-score checkpoints. Rows are flagged
-    # ot_synthesized=True; play_text is the summary's real description when it
-    # ships one, else an honest synthesized descriptor.
-    max_pbp_drive = max((r["drive_number"] for r in rows if r["drive_number"]), default=0)
-    # official_final (built above, name-normalized) also serves as the mop-up
-    # for OT tails no surface checkpoints (2-pt shootouts, walk-off return TDs).
-    # Page-wise: does the pbp already reach the final (its titles include OT,
-    # like some FBS pages do)? Then synthesize nothing. Drive numbers can NOT
-    # be compared across the pbp and drives tabs (they misalign by one on some
-    # pages), so the decision is score-based and synthesized drives renumber
-    # from max_pbp_drive + 1.
-    pbp_reaches_final = bool(
-        checkpoint and official_final and sum(checkpoint[max(checkpoint)]) >= sum(official_final.values())
-    )
-    # the graduated parse_cfb_ncaa_drives frame carries the whole game; only
-    # its overtime rows (period 5+) feed the synthesis.
-    ot_rows = ot_drives.filter(pl.col("period") > 4) if ot_drives is not None and ot_drives.height else None
-    # NC21: only a page that prints no overtime snap is rebuilt (2022+ pages); one that prints
-    # them was walked above, and rebuilding it counted every OT possession twice.
-    # ponytail: page-level, not per possession; a page printing only part of its OT keeps the gap.
-    if rows and not pbp_reaches_final and not ot_drive_period and ot_rows is not None and ot_rows.height:
-        ot_checkpoints = (
-            scoring_summary.filter(pl.col("period") > 4).to_dicts()
-            if scoring_summary is not None and scoring_summary.height
-            else []
-        )
-        template = dict.fromkeys(rows[-1].keys())
-        n_synth = 0
-        for od in sorted(ot_rows.to_dicts(), key=lambda d: d["drive_number"]):
-            n_synth += 1
-            od = dict(od)
-            od["drive_number"] = max_pbp_drive + n_synth
-            offense = od["team"]
-            defense = next((t for t in teams if t != offense), None)
-            scoring = od["end_how"] in ("TD", "FG", "SAF")
-            summary_text = None
-            if scoring and ot_checkpoints:
-                cp = ot_checkpoints.pop(0)
-                summary_text = cp["play_text"]
-                if snap_first in score and snap_second in score and cp["score_away"] is not None:
-                    # scoring-summary slots follow the same per-page order
-                    score[snap_first], score[snap_second] = (
-                        cp["score_away"],
-                        cp["score_home"],
-                    )
-            elif scoring and offense in score:
-                score[offense] += 3 if od["end_how"] == "FG" else 6
-            game_play_number += 1
-            half_play_number += 1
-            pos_s = score.get(offense) if offense else None
-            def_s = score.get(defense) if defense else None
-            # an overtime possession starts 1st & 10 at the 25, so a ONE-play drive's
-            # summary row IS that snap and its down/distance are known (a 3OT+ two-point
-            # try starts at the 3 and is not a down, which the yard-line check excludes).
-            opening_snap = od["n_plays"] == 1 and str(od["start_yard_line"] or "").endswith("25")
-            row = dict(template)
-            row.update(
-                {
-                    "game_id": gid,
-                    "id_play": gid * 10_000 + game_play_number if gid else None,
-                    "drive_id": gid * 100 + od["drive_number"] if gid else None,
-                    "game_play_number": game_play_number,
-                    "half_play_number": half_play_number,
-                    "drive_play_number": 1,
-                    "drive_number": od["drive_number"],
-                    "season": season,
-                    "year": season,
-                    "week": week,
-                    "period": od["period"],
-                    "half": 3,
-                    "pos_team": offense,
-                    "def_pos_team": defense,
-                    "offense_play": offense,
-                    "defense_play": defense,
-                    "home": home,
-                    "away": away,
-                    "pos_team_score": pos_s,
-                    "def_pos_team_score": def_s,
-                    "offense_score": pos_s,
-                    "defense_score": def_s,
-                    "pos_score_diff": pos_s - def_s if pos_s is not None and def_s is not None else None,
-                    "scoring_play": scoring,
-                    "scoring": scoring,
-                    "yard_line": od["start_yard_line"],
-                    "down": 1 if opening_snap else None,
-                    "distance": 10 if opening_snap else None,
-                    "play_type": _OT_END_HOW_LABEL.get(od["end_how"], "Unknown"),
-                    "orig_play_type": "ot_drive",
-                    "play_text": summary_text
-                    or (
-                        f"{offense} OT drive ({od['end_how']}): "
-                        f"{od['n_plays']} plays, {od['yards']} yards, "
-                        f"{od['start_yard_line']} to {od['end_yard_line']}"
-                    ),
-                    "touchdown": od["end_how"] == "TD",
-                    "td_play": od["end_how"] == "TD",
-                    "fg_inds": od["end_how"] in ("FG", "FGA"),
-                    "fg_made": od["end_how"] == "FG" if od["end_how"] in ("FG", "FGA") else None,
-                    "punt": od["end_how"] == "PUNT",
-                    "punt_play": od["end_how"] == "PUNT",
-                    # NC14: the drive ended on an intercepted pass, so the synthesized
-                    # row is a pass play -- cfbfastR's "Interception Return" label and
-                    # ``int`` never stand without it.
-                    "pass": od["end_how"] == "INT",
-                    "pass_attempt": od["end_how"] == "INT",
-                    "int": od["end_how"] == "INT",
-                    "turnover_vec": od["end_how"] in ("INT", "FUMB", "DOWNS"),
-                    "downs_turnover": od["end_how"] == "DOWNS",
-                    "drive_result": od["end_how"],
-                    "drive_scoring": scoring,
-                    "ot_synthesized": True,
-                }
-            )
-            rows.append(row)
-
-        # mop-up: OT tails no surface checkpoints (3OT+ two-point shootouts,
-        # walk-off return TDs) leave the last synthesized row short of the
-        # official final -- reconcile it against the linescore per-team finals.
-        if (
-            rows
-            and rows[-1].get("ot_synthesized")
-            and official_final
-            and rows[-1]["pos_team"] in official_final
-            and rows[-1]["def_pos_team"] in official_final
-        ):
-            last = rows[-1]
-            want_pos = official_final[last["pos_team"]]
-            want_def = official_final[last["def_pos_team"]]
-            if (last["pos_team_score"], last["def_pos_team_score"]) != (
-                want_pos,
-                want_def,
-            ):
-                last["pos_team_score"], last["def_pos_team_score"] = want_pos, want_def
-                last["offense_score"], last["defense_score"] = want_pos, want_def
-                last["pos_score_diff"] = want_pos - want_def
-                last["scoring_play"] = last["scoring"] = True
-                score[last["pos_team"]] = want_pos
-                score[last["def_pos_team"]] = want_def
-
-    # Over when the score is not tied and the page printed "End of game" in the fourth quarter or
-    # later, or (no such line, about 2% of pages) its last printed clock reads 0:00 there with no
-    # touchdown waiting on its try. ponytail: an overtime game whose score is untied after any
-    # possession reads complete (the line that ended regulation counts), as does an untimed down owed
-    # after a defensive foul at 0:00 (the page cannot tell); add_ep_wp(completed=) overrides it.
-    # (regulation only: an overtime touchdown that wins it has no try; a penalty-only row between
-    # the touchdown and its try leaves it waiting)
-    final_row = next(
-        (
-            x
-            for x in reversed(rows)
-            if x["orig_play_type"] not in ("timeout", "period_marker") and x["play_type"] != "Penalty"
-        ),
-        None,
-    )
-    try_due = (
-        final_row is not None
-        and final_row["period"] <= 4
-        and bool(final_row["touchdown"])
-        and not _TRY_ON_ROW_RE.search(final_row["play_text"] or "")
-    )
-    clock_end = clock_period >= 4 and last_clock == 0 and not try_due
-    game_completed = len(set(score.values())) > 1 and (end_line or clock_end)
-    df = pl.DataFrame(rows, schema=_ROW_SCHEMA)
-    # window/lag bookkeeping over the ordered game
-    df = df.with_columns(
-        pl.lit(game_completed).alias("game_completed"),
-        pl.col("pos_team").shift(1).alias("lag_pos_team"),
-        pl.col("pos_team").shift(-1).alias("lead_pos_team"),
-        pl.col("play_type").shift(1).alias("lag_play_type"),
-        pl.col("play_type").shift(-1).alias("lead_play_type"),
-        pl.col("play_text").shift(1).alias("lag_play_text"),
-        pl.col("play_text").shift(-1).alias("lead_play_text"),
-        (pl.col("pos_team") != pl.col("pos_team").shift(1)).alias("change_of_pos_team"),
-        (pl.col("turnover_vec").shift(1) == True).alias("play_after_turnover"),  # noqa: E712
-        pl.len().alias("n_plays_in_game"),
-    )
+    board = Scoreboard(game.sources, dict.fromkeys(game.teams, 0))
+    numbers, clock = _Numbers(), GameClock()
+    rows = _walk_plays(game, source, clock, board, numbers)
+    _repair_end_spots(rows, game)
+    _append_overtime(rows, game, numbers, board.score, ot_drives, scoring_summary)
+    df = _project_frame(rows, clock.completed(rows, board.score))
     return df.to_pandas() if return_as_pandas else df

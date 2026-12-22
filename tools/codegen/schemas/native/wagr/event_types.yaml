@@ -1,0 +1,9 @@
+schema: wagr_event_types
+kind: dataframe
+columns:
+- name: event_type_id
+  type: integer
+  description: ''
+- name: event_type
+  type: character
+  description: ''

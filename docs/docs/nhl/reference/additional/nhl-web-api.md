@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — NHL Web API — function r
 
 ### nhl_scoreboard {#nhl_scoreboard}
 
-`nhl_scoreboard(date: 'Optional[str]' = None, team: 'Optional[str]' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs) -> 'Dict'`
+`nhl_scoreboard(date: 'Optional[str]' = None, team: 'Optional[str]' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithParams]') -> 'Dict | _pl.DataFrame | _pd.DataFrame'`
 
 In-game scoreboard payload (renamed from `nhl_web_scoreboard`).
 

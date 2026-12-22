@@ -1,0 +1,1 @@
+{"code":401,"type":"AuthException","message":"Not Authorized","meta":{"authSettings":{"requireAuth":true,"allowOnly":["qaeng","mweb","cbs","mobile","prism","highlander","primpy","stephenohproject","fantasy"]},"query":{}},"level":null}

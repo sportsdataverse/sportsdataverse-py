@@ -1,0 +1,202 @@
+{
+ "rankingLandingModels": [
+  {
+   "playerId": 35026,
+   "gender": "F",
+   "rankThisWeek": 1,
+   "rankLastWeek": 1,
+   "change": 0,
+   "nationality": "United States",
+   "firstName": "Farah",
+   "lastName": "O'Keefe",
+   "divisor": 25.7358,
+   "pointsAverage": 1506.0926,
+   "bestRanking": 0,
+   "totalWins": 0,
+   "top20Finishes": 0,
+   "countingEvents": 0,
+   "playerProfileLink": "farah-o'keefe-35026",
+   "playerFullName": "Farah O'Keefe",
+   "imageId": null
+  },
+  {
+   "playerId": 35136,
+   "gender": "F",
+   "rankThisWeek": 2,
+   "rankLastWeek": 2,
+   "change": 0,
+   "nationality": "United States",
+   "firstName": "Asterisk",
+   "lastName": "Talley",
+   "divisor": 20.0377,
+   "pointsAverage": 1428.7964,
+   "bestRanking": 0,
+   "totalWins": 0,
+   "top20Finishes": 0,
+   "countingEvents": 0,
+   "playerProfileLink": "asterisk-talley-35136",
+   "playerFullName": "Asterisk Talley",
+   "imageId": null
+  },
+  {
+   "playerId": 31793,
+   "gender": "F",
+   "rankThisWeek": 3,
+   "rankLastWeek": 3,
+   "change": 0,
+   "nationality": "Sweden",
+   "firstName": "Meja",
+   "lastName": "Ortengren",
+   "divisor": 21.8301,
+   "pointsAverage": 1416.8326,
+   "bestRanking": 0,
+   "totalWins": 0,
+   "top20Finishes": 0,
+   "countingEvents": 0,
+   "playerProfileLink": "meja-ortengren-31793",
+   "playerFullName": "Meja Ortengren",
+   "imageId": null
+  },
+  {
+   "playerId": 31348,
+   "gender": "F",
+   "rankThisWeek": 4,
+   "rankLastWeek": 4,
+   "change": 0,
+   "nationality": "Spain",
+   "firstName": "Andrea Revuelta",
+   "lastName": "Goicoechea",
+   "divisor": 19.5471,
+   "pointsAverage": 1396.9477,
+   "bestRanking": 0,
+   "totalWins": 0,
+   "top20Finishes": 0,
+   "countingEvents": 0,
+   "playerProfileLink": "andrea-revuelta-goicoechea-31348",
+   "playerFullName": "Andrea Revuelta Goicoechea",
+   "imageId": null
+  },
+  {
+   "playerId": 39758,
+   "gender": "F",
+   "rankThisWeek": 5,
+   "rankLastWeek": 5,
+   "change": 0,
+   "nationality": "Canada",
+   "firstName": "Aphrodite",
+   "lastName": "Deng",
+   "divisor": 14.9811,
+   "pointsAverage": 1349.12,
+   "bestRanking": 0,
+   "totalWins": 0,
+   "top20Finishes": 0,
+   "countingEvents": 0,
+   "playerProfileLink": "aphrodite-deng-39758",
+   "playerFullName": "Aphrodite Deng",
+   "imageId": null
+  }
+ ],
+ "rankingsTableSettings": {
+  "totalRecords": 3397,
+  "headers": [
+   {
+    "key": "Date",
+    "value": [
+     "Tue, 22 Dec 2026 17:02:33 GMT"
+    ]
+   },
+   {
+    "key": "Cache-Control",
+    "value": [
+     "no-cache"
+    ]
+   },
+   {
+    "key": "Pragma",
+    "value": [
+     "no-cache"
+    ]
+   },
+   {
+    "key": "Set-Cookie",
+    "value": [
+     "ARRAffinity=b8df62e02e94e284300599e0608327232e2118fa1baad03a3073556ca6163f8e;Path=/;HttpOnly;Secure;Domain=powerapi.randa.org",
+     "ARRAffinitySameSite=b8df62e02e94e284300599e0608327232e2118fa1baad03a3073556ca6163f8e;Path=/;HttpOnly;SameSite=None;Secure;Domain=powerapi.randa.org"
+    ]
+   },
+   {
+    "key": "RankingsLastUpdated",
+    "value": [
+     "2026-12-16T09:28:18"
+    ]
+   },
+   {
+    "key": "X-TotalCount",
+    "value": [
+     "3397"
+    ]
+   },
+   {
+    "key": "X-TotalPages",
+    "value": [
+     "136"
+    ]
+   },
+   {
+    "key": "X-SortString",
+    "value": [
+     "RankThisWeek Asc"
+    ]
+   },
+   {
+    "key": "X-PageSize",
+    "value": [
+     "25"
+    ]
+   },
+   {
+    "key": "X-PageNumber",
+    "value": [
+     "1"
+    ]
+   },
+   {
+    "key": "X-Skip",
+    "value": [
+     "0"
+    ]
+   },
+   {
+    "key": "X-CurrentWagrWeek",
+    "value": [
+     "202650"
+    ]
+   },
+   {
+    "key": "X-WagrWeekFilter",
+    "value": [
+     "202650"
+    ]
+   },
+   {
+    "key": "X-CountingPeriodStart",
+    "value": [
+     "202451"
+    ]
+   },
+   {
+    "key": "Request-Context",
+    "value": [
+     "appId=cid-v1:67a98eb8-902f-4537-b762-ea45d934495b"
+    ]
+   }
+  ],
+  "totalNumberOfPages": 136
+ },
+ "_request": {
+  "pageNumber": 1,
+  "pageSize": 25,
+  "rankingsType": 1,
+  "gender": "women"
+ }
+}

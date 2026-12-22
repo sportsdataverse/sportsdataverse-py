@@ -1,0 +1,12 @@
+schema: ncaa_gql_schedule_dates
+kind: dataframe
+columns:
+- name: date
+  type: date
+  description: ''
+- name: week
+  type: integer
+  description: ''
+- name: games
+  type: integer
+  description: ''

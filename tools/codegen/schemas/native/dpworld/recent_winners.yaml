@@ -1,0 +1,30 @@
+schema: dpworld_recent_winners
+kind: dataframe
+columns:
+- name: tour
+  type: character
+  description: ''
+- name: order
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: world_rank
+  type: integer
+  description: ''
+- name: career_wins
+  type: integer
+  description: ''

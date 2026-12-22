@@ -1,0 +1,21 @@
+schema: open_boxing_champions
+kind: dataframe
+columns:
+- name: champion_id
+  type: integer
+  description: ''
+- name: champion_name
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: short_name
+  type: character
+  description: ''
+- name: birth_date
+  type: date
+  description: ''

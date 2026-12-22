@@ -1,0 +1,49 @@
+{
+ "ooms": {
+  "ooms_entry": [
+   {
+    "code": "OM",
+    "short_name": "Money List",
+    "full_name": "Money List",
+    "tour": "LET"
+   },
+   {
+    "code": "PT",
+    "short_name": "Order of Merit",
+    "full_name": "Order of Merit",
+    "tour": "LET"
+   },
+   {
+    "code": "RK",
+    "short_name": "Rookie of the Year",
+    "full_name": "Rookie of the Year",
+    "tour": "LET"
+   }
+  ]
+ },
+ "stats": {
+  "stats_entry": [
+   {
+    "code": "X1",
+    "short_name": "Stroke Averages",
+    "full_name": "Stroke Averages",
+    "tour": "LET"
+   },
+   {
+    "code": "Z2",
+    "short_name": "Driving Distance",
+    "full_name": "Average Driving Distance (Yds)",
+    "tour": "LET"
+   },
+   {
+    "code": "Z3",
+    "short_name": "Green In Regulation",
+    "full_name": "Greens in Regulation (%)",
+    "tour": "LET"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026"
+ }
+}

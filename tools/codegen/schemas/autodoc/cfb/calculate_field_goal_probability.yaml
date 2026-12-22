@@ -1,0 +1,8 @@
+# Outputs on captured ESPN game 401856682. Other columns come from the caller.
+schema: calculate_field_goal_probability
+kind: dataframe
+hand_authored: true
+columns:
+- name: fg_make_prob
+  type: double
+  description: Estimated probability that a field goal attempt succeeds.

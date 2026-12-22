@@ -1,0 +1,29 @@
+# Outputs on captured ESPN game 401856682. Other columns come from the caller.
+schema: calculate_expected_points
+kind: dataframe
+hand_authored: true
+columns:
+- name: td_prob
+  type: double
+  description: Probability that the next score is a touchdown by the team in possession.
+- name: opp_td_prob
+  type: double
+  description: Probability that the next score is a touchdown by the opposing team.
+- name: fg_prob
+  type: double
+  description: Probability that the next score is a field goal by the team in possession.
+- name: opp_fg_prob
+  type: double
+  description: Probability that the next score is a field goal by the opposing team.
+- name: safety_prob
+  type: double
+  description: Probability that the next score is a safety by the team in possession.
+- name: opp_safety_prob
+  type: double
+  description: Probability that the next score is a safety by the opposing team.
+- name: no_score_prob
+  type: double
+  description: Probability that the half ends without another score.
+- name: ep
+  type: double
+  description: Expected points for the possession team from the seven next-score probabilities.

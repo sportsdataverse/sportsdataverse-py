@@ -170,7 +170,12 @@ def test_a_page_without_shared_links_gets_none_on_its_family_pages():
 
 @pytest.mark.parametrize(
     ("prefix", "fn"),
-    [("soccer", "espn_soccer_scoreboard"), ("golf", "espn_golf_leaderboard"), ("tennis", "espn_tennis_tourschedule")],
+    [
+        ("soccer", "espn_soccer_scoreboard"),
+        ("golf", "espn_golf_leaderboard"),
+        ("tennis", "espn_tennis_tourschedule"),
+        ("racing", "espn_racing_standings"),
+    ],
 )
 def test_a_league_param_wrapper_documents_league_as_its_first_parameter(prefix, fn):
     import importlib

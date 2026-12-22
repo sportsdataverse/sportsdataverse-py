@@ -132,8 +132,8 @@ def uefa_livescore(
 def uefa_matches(
     competition_id: Optional[str] = None,
     season_year: Optional[str] = None,
-    limit: Optional[str] = None,
-    offset: Optional[str] = None,
+    limit: Optional[str] = "500",
+    offset: Optional[str] = "0",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -147,8 +147,8 @@ def uefa_matches(
     Args:
         competition_id: Required. 1 = Champions League, 3 = Europa League, 2019 = Conference League (see /v2/competitions).
         season_year: The season's end year (2026 = 2025-26).
-        limit: Page size.
-        offset: Page offset.
+        limit: Rows per page. UEFA answers 404 when limit or offset is missing.
+        offset: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
         return_parsed: parse the payload through parse_uefa -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -195,8 +195,8 @@ def uefa_matches(
 def uefa_players(
     competition_id: Optional[str] = None,
     season_year: Optional[str] = None,
-    limit: Optional[str] = None,
-    offset: Optional[str] = None,
+    limit: Optional[str] = "500",
+    offset: Optional[str] = "0",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -210,8 +210,8 @@ def uefa_players(
     Args:
         competition_id: Required. 1 = Champions League, 3 = Europa League, 2019 = Conference League (see /v2/competitions).
         season_year: The season's end year (2026 = 2025-26).
-        limit: Page size.
-        offset: Page offset.
+        limit: Rows per page. UEFA answers 404 when limit or offset is missing.
+        offset: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
         return_parsed: parse the payload through parse_uefa -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -367,8 +367,8 @@ def uefa_team_statistics(
 def uefa_teams(
     competition_id: Optional[str] = None,
     season_year: Optional[str] = None,
-    limit: Optional[str] = None,
-    offset: Optional[str] = None,
+    limit: Optional[str] = "500",
+    offset: Optional[str] = "0",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -382,8 +382,8 @@ def uefa_teams(
     Args:
         competition_id: Required. 1 = Champions League, 3 = Europa League, 2019 = Conference League (see /v2/competitions).
         season_year: The season's end year (2026 = 2025-26).
-        limit: Page size.
-        offset: Page offset.
+        limit: Rows per page. UEFA answers 404 when limit or offset is missing.
+        offset: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
         return_parsed: parse the payload through parse_uefa -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

@@ -88,6 +88,7 @@ def _games_and_ratings(hier: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         pl.lit(70.0).alias("off_pace"),
         pl.lit(9).alias("games"),
         pl.lit(70.0).alias("prior_off_pace"),
+        pl.lit("adj-epa-margin-2026-11-25").alias("ratings_engine"),
     )
     return games, ratings
 

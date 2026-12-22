@@ -33,6 +33,11 @@ pytestmark = skip_if_no_live
         ("hole_details", {"tournament_id": "R2026014", "course_id": "014", "hole": 12}, 1),
         ("scorecard_stats", {"tournament_id": "R2026014", "player_id": "28237"}, 15),
         ("player_results", {"player_id": "28237"}, 300),
+        ("priority_ranking", {"tour_code": "H"}, 300),
+        ("tour_cups", {"tour_code": "S"}, 5),
+        ("university_ranking", {"year": 2026}, 100),
+        ("university_results", {"year": 2026}, 1000),
+        ("university_points", {"season": 2026}, 20),
     ],
 )
 def test_pgatour_graphql_live(short, kwargs, min_rows):

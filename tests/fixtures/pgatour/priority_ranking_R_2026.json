@@ -1,0 +1,431 @@
+{
+ "tourCode": "R",
+ "year": 2026,
+ "throughText": "Through Week Ending: 12-21-2026",
+ "categories": [
+  {
+   "displayName": "1. Winners of PGA Championship or U.S. Open",
+   "detail": "Winners prior to 1970 and in the last five seasons and current season",
+   "players": [
+    {
+     "playerId": "51766",
+     "displayName": "Wyndham Clark"
+    },
+    {
+     "playerId": "40098",
+     "displayName": "Matt Fitzpatrick"
+    },
+    {
+     "playerId": "01355",
+     "displayName": "Raymond Floyd"
+    },
+    {
+     "playerId": "01401",
+     "displayName": "Al Geiberger"
+    },
+    {
+     "playerId": "36689",
+     "displayName": "Brooks Koepka"
+    },
+    {
+     "playerId": "50525",
+     "displayName": "Collin Morikawa"
+    },
+    {
+     "playerId": "01867",
+     "displayName": "Bobby Nichols"
+    },
+    {
+     "playerId": "01869",
+     "displayName": "Jack Nicklaus"
+    },
+    {
+     "playerId": "01955",
+     "displayName": "Gary Player"
+    },
+    {
+     "playerId": "46414",
+     "displayName": "Aaron Rai"
+    },
+    {
+     "playerId": "48081",
+     "displayName": "Xander Schauffele"
+    },
+    {
+     "playerId": "46046",
+     "displayName": "Scottie Scheffler"
+    },
+    {
+     "playerId": "39324",
+     "displayName": "J.J. Spaun"
+    },
+    {
+     "playerId": "33448",
+     "displayName": "Justin Thomas"
+    },
+    {
+     "playerId": "02213",
+     "displayName": "Lee Trevino"
+    }
+   ]
+  },
+  {
+   "displayName": "2. Winner of The Players Championship",
+   "detail": "In the last five seasons and current season",
+   "players": [
+    {
+     "playerId": "28237",
+     "displayName": "Rory McIlroy"
+    },
+    {
+     "playerId": "57366",
+     "displayName": "Cameron Young"
+    }
+   ]
+  },
+  {
+   "displayName": "3. Winners of the Masters Tournament",
+   "detail": "In the last five seasons and the current season",
+   "players": [
+    {
+     "playerId": "32839",
+     "displayName": "Hideki Matsuyama"
+    }
+   ]
+  },
+  {
+   "displayName": "4. Winners of The Open Championship",
+   "detail": "In the last five seasons and current season",
+   "players": [
+    {
+     "playerId": "29936",
+     "displayName": "Ryan Fox"
+    },
+    {
+     "playerId": "27644",
+     "displayName": "Brian Harman"
+    }
+   ]
+  },
+  {
+   "displayName": "6. Winners of World Golf Championships events",
+   "detail": "In the last three seasons and the current season",
+   "players": [
+    {
+     "playerId": "47504",
+     "displayName": "Sam Burns"
+    }
+   ]
+  },
+  {
+   "displayName": "6a. Winners of the Memorial Tournament",
+   "detail": "Winners of the Memorial Tournament in the last 3 years",
+   "players": [
+    {
+     "playerId": "46717",
+     "displayName": "Viktor Hovland"
+    },
+    {
+     "playerId": "49771",
+     "displayName": "J.T. Poston"
+    }
+   ]
+  },
+  {
+   "displayName": "6a. Winners of the Arnold Palmer Invitational",
+   "detail": "Winners of the Arnold Palmer Invitational presented by Mastercard in the last 3 years",
+   "players": [
+    {
+     "playerId": "56630",
+     "displayName": "Akshay Bhatia"
+    },
+    {
+     "playerId": "34098",
+     "displayName": "Russell Henley"
+    },
+    {
+     "playerId": "48117",
+     "displayName": "Kurt Kitayama"
+    }
+   ]
+  },
+  {
+   "displayName": "6a. Winner - The Genesis Invitational",
+   "detail": "Winner of The Genesis Invitational in the last three years",
+   "players": [
+    {
+     "playerId": "52955",
+     "displayName": "Ludvig Åberg"
+    },
+    {
+     "playerId": "60004",
+     "displayName": "Jacob Bridgeman"
+    }
+   ]
+  },
+  {
+   "displayName": "7. Winner of the FedExCup in each of the last five seasons",
+   "detail": null,
+   "players": [
+    {
+     "playerId": "35450",
+     "displayName": "Patrick Cantlay"
+    },
+    {
+     "playerId": "30911",
+     "displayName": "Tommy Fleetwood"
+    }
+   ]
+  },
+  {
+   "displayName": "9. Winners of PGA TOUR co-sponsored or approved tournaments",
+   "detail": "Winners of PGA TOUR co-sponsored or approved tournaments, whose victories are considered official, within the last two seasons, or during the current season; winners receive an additional season of exemption for each additional win, up to five seasons:",
+   "players": [
+    {
+     "playerId": "33141",
+     "displayName": "Keegan Bradley"
+    },
+    {
+     "playerId": "61522",
+     "displayName": "Michael Brennan"
+    },
+    {
+     "playerId": "66417",
+     "displayName": "Blades Brown"
+    },
+    {
+     "playerId": "46443",
+     "displayName": "Brian Campbell"
+    },
+    {
+     "playerId": "32070",
+     "displayName": "Rafael Campos"
+    },
+    {
+     "playerId": "59440",
+     "displayName": "Ricky Castillo"
+    },
+    {
+     "playerId": "34021",
+     "displayName": "Bud Cauley"
+    },
+    {
+     "playerId": "45157",
+     "displayName": "Cam Davis"
+    },
+    {
+     "playerId": "59866",
+     "displayName": "Nick Dunlap"
+    },
+    {
+     "playerId": "51349",
+     "displayName": "Nico Echavarria"
+    },
+    {
+     "playerId": "57362",
+     "displayName": "Austin Eckroat"
+    },
+    {
+     "playerId": "34099",
+     "displayName": "Harris English"
+    },
+    {
+     "playerId": "29725",
+     "displayName": "Tony Finau"
+    },
+    {
+     "playerId": "57123",
+     "displayName": "Steven Fisk"
+    },
+    {
+     "playerId": "55721",
+     "displayName": "Alex Fitzpatrick"
+    },
+    {
+     "playerId": "29535",
+     "displayName": "Brice Garnett"
+    },
+    {
+     "playerId": "59018",
+     "displayName": "Ryan Gerard"
+    },
+    {
+     "playerId": "25900",
+     "displayName": "Lucas Glover"
+    },
+    {
+     "playerId": "59095",
+     "displayName": "Chris Gotterup"
+    },
+    {
+     "playerId": "54591",
+     "displayName": "Ben Griffin"
+    },
+    {
+     "playerId": "57975",
+     "displayName": "Harry Hall"
+    },
+    {
+     "playerId": "54421",
+     "displayName": "Garrick Higgo"
+    },
+    {
+     "playerId": "60067",
+     "displayName": "Joe Highsmith"
+    },
+    {
+     "playerId": "39977",
+     "displayName": "Max Homa"
+    },
+    {
+     "playerId": "29420",
+     "displayName": "Billy Horschel"
+    },
+    {
+     "playerId": "36799",
+     "displayName": "Stephan Jaeger"
+    },
+    {
+     "playerId": "55182",
+     "displayName": "Tom Kim"
+    },
+    {
+     "playerId": "30926",
+     "displayName": "Chris Kirk"
+    },
+    {
+     "playerId": "32757",
+     "displayName": "Patton Kizzire"
+    },
+    {
+     "playerId": "47420",
+     "displayName": "Jake Knapp"
+    },
+    {
+     "playerId": "66701",
+     "displayName": "Jackson Koivun"
+    },
+    {
+     "playerId": "37378",
+     "displayName": "Min Woo Lee"
+    },
+    {
+     "playerId": "33204",
+     "displayName": "Shane Lowry"
+    },
+    {
+     "playerId": "52215",
+     "displayName": "Robert MacIntyre"
+    },
+    {
+     "playerId": "34466",
+     "displayName": "Peter Malnati"
+    },
+    {
+     "playerId": "49037",
+     "displayName": "Stefano Mazzoli"
+    },
+    {
+     "playerId": "59141",
+     "displayName": "Matt McCarty"
+    },
+    {
+     "playerId": "46442",
+     "displayName": "Maverick McNealy"
+    },
+    {
+     "playerId": "63121",
+     "displayName": "William Mouw"
+    },
+    {
+     "playerId": "51997",
+     "displayName": "Andrew Novak"
+    },
+    {
+     "playerId": "48153",
+     "displayName": "Matthieu Pavon"
+    },
+    {
+     "playerId": "40250",
+     "displayName": "Taylor Pendrith"
+    },
+    {
+     "playerId": "51003",
+     "displayName": "Marco Penge"
+    },
+    {
+     "playerId": "63343",
+     "displayName": "Aldrich Potgieter"
+    },
+    {
+     "playerId": "47983",
+     "displayName": "Chad Ramey"
+    },
+    {
+     "playerId": "49855",
+     "displayName": "Kristoffer Reitan"
+    },
+    {
+     "playerId": "47995",
+     "displayName": "Davis Riley"
+    },
+    {
+     "playerId": "22405",
+     "displayName": "Justin Rose"
+    },
+    {
+     "playerId": "47347",
+     "displayName": "Adam Schenk"
+    },
+    {
+     "playerId": "29221",
+     "displayName": "Webb Simpson"
+    },
+    {
+     "playerId": "50095",
+     "displayName": "Austin Smotherman"
+    },
+    {
+     "playerId": "27649",
+     "displayName": "Brandt Snedeker"
+    },
+    {
+     "playerId": "49960",
+     "displayName": "Sepp Straka"
+    },
+    {
+     "playerId": "25493",
+     "displayName": "Nick Taylor"
+    },
+    {
+     "playerId": "58168",
+     "displayName": "Davis Thompson"
+    },
+    {
+     "playerId": "57364",
+     "displayName": "Michael Thorbjornsen"
+    },
+    {
+     "playerId": "52666",
+     "displayName": "Sami Valimaki"
+    },
+    {
+     "playerId": "54304",
+     "displayName": "Karl Vilips"
+    },
+    {
+     "playerId": "31323",
+     "displayName": "Gary Woodland"
+    },
+    {
+     "playerId": "08793",
+     "displayName": "Tiger Woods"
+    },
+    {
+     "playerId": "45242",
+     "displayName": "Kevin Yu"
+    }
+   ]
+  }
+ ]
+}

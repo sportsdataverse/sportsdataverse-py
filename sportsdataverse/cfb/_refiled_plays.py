@@ -553,14 +553,19 @@ class _Copies:
             return False
         before = next((r for r in reversed(self.rows[:a]) if not r["admin"]), None)
         after = next((r for r in self.rows[b + 1 :] if not r["admin"]), None)
-        own = [r is not None and r["drive"] == first["drive"] for r in (before, after)]
         flagged = (
-            own[0]
+            before is not None
+            and before["drive"] == first["drive"]
             and before["penalty"]
             and 0 < before["down"] == first["down"] - 1
             and (first["distance"] or 0) > (before["distance"] or 0)
         )
-        twice = own[1] and after["team"] == first["team"] and after["down"] == first["down"] + 2
+        twice = (
+            after is not None
+            and after["drive"] == first["drive"]
+            and after["team"] == first["team"]
+            and after["down"] == first["down"] + 2
+        )
         return flagged or twice or any(row["down"] == first["down"] + 1 for row in between)
 
     def two_stretches(self, link: _Link) -> bool:
@@ -642,7 +647,7 @@ class _Copies:
         both = pairs.filter(~pl.col("same_period") & pl.col("same_clock") & pl.col("exact"))
         shared = list(both.select("i", "i_b").iter_rows())
         for (wrong, right), whole in self.quarters.items():
-            events = {}
+            events: dict[tuple, int] = {}
             for row in self.rows:
                 if row["period"] == right and (row["kick"] or row["admin"]):
                     events.setdefault(_event(row, whole), row["i"])
@@ -825,7 +830,8 @@ class _Copies:
         out = []
         # stamped: the score the filing kept shows while its copy's runs on
         last, stamped = (0, 0), None
-        later, following = {}, None
+        later: dict[int, tuple | None] = {}
+        following: tuple | None = None
         for row in reversed(self.rows):
             later[row["i"]] = following
             following = self.other_score.get(row["i"], following)

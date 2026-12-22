@@ -1,0 +1,472 @@
+{
+ "meta": {
+  "code": 200,
+  "pagination": {
+   "page": 0,
+   "numPages": 1,
+   "pageSize": 30,
+   "numEntries": 30
+  }
+ },
+ "rounds": [
+  {
+   "id": 1343,
+   "providerId": "CD_R202601400",
+   "abbreviation": "OR",
+   "name": "Opening Round",
+   "roundNumber": 0,
+   "byes": [
+    {
+     "id": 1,
+     "providerId": "CD_T10",
+     "name": "Adelaide Crows",
+     "abbreviation": "ADEL",
+     "nickname": "Crows",
+     "club": {
+      "id": 3,
+      "providerId": "CD_O1",
+      "name": "Adelaide Crows",
+      "abbreviation": "Crows",
+      "nickname": "Crows"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 6,
+     "providerId": "CD_T100",
+     "name": "North Melbourne",
+     "abbreviation": "NMFC",
+     "nickname": "Kangaroos",
+     "club": {
+      "id": 20,
+      "providerId": "CD_O20",
+      "name": "North Melbourne",
+      "abbreviation": "Kangaroos",
+      "nickname": "Kangaroos"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 7,
+     "providerId": "CD_T110",
+     "name": "Port Adelaide",
+     "abbreviation": "PORT",
+     "nickname": "Power",
+     "club": {
+      "id": 19,
+      "providerId": "CD_O24",
+      "name": "Port Adelaide",
+      "abbreviation": "Power",
+      "nickname": "Power"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 12,
+     "providerId": "CD_T50",
+     "name": "Essendon",
+     "abbreviation": "ESS",
+     "nickname": "Bombers",
+     "club": {
+      "id": 10,
+      "providerId": "CD_O9",
+      "name": "Essendon",
+      "abbreviation": "Bombers",
+      "nickname": "Bombers"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 14,
+     "providerId": "CD_T60",
+     "name": "Fremantle",
+     "abbreviation": "FRE",
+     "nickname": "Dockers",
+     "club": {
+      "id": 6,
+      "providerId": "CD_O10",
+      "name": "Fremantle",
+      "abbreviation": "Dockers",
+      "nickname": "Dockers"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 16,
+     "providerId": "CD_T120",
+     "name": "Richmond",
+     "abbreviation": "RICH",
+     "nickname": "Tigers",
+     "club": {
+      "id": 22,
+      "providerId": "CD_O25",
+      "name": "Richmond",
+      "abbreviation": "Tigers",
+      "nickname": "Tigers"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 17,
+     "providerId": "CD_T90",
+     "name": "Melbourne",
+     "abbreviation": "MELB",
+     "nickname": "Demons",
+     "club": {
+      "id": 14,
+      "providerId": "CD_O18",
+      "name": "Melbourne",
+      "abbreviation": "Demons",
+      "nickname": "Demons"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 18,
+     "providerId": "CD_T150",
+     "name": "West Coast Eagles",
+     "abbreviation": "WCE",
+     "nickname": "Eagles",
+     "club": {
+      "id": 23,
+      "providerId": "CD_O30",
+      "name": "West Coast Eagles",
+      "abbreviation": "Eagles",
+      "nickname": "Eagles"
+     },
+     "teamType": "MEN"
+    }
+   ],
+   "utcStartTime": "2026-03-05T08:30:00.000+0000",
+   "utcEndTime": "2026-03-08T08:20:00.000+0000"
+  },
+  {
+   "id": 1344,
+   "providerId": "CD_R202601401",
+   "abbreviation": "Rd 1",
+   "name": "Round 1",
+   "roundNumber": 1,
+   "byes": [],
+   "utcStartTime": "2026-03-12T08:30:00.000+0000",
+   "utcEndTime": "2026-03-15T07:10:00.000+0000"
+  },
+  {
+   "id": 1345,
+   "providerId": "CD_R202601402",
+   "abbreviation": "Rd 2",
+   "name": "Round 2",
+   "roundNumber": 2,
+   "byes": [
+    {
+     "id": 2,
+     "providerId": "CD_T20",
+     "name": "Brisbane Lions",
+     "abbreviation": "BL",
+     "nickname": "Lions",
+     "club": {
+      "id": 13,
+      "providerId": "CD_O3",
+      "name": "Brisbane Lions",
+      "abbreviation": "Lions",
+      "nickname": "Lions"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 3,
+     "providerId": "CD_T40",
+     "name": "Collingwood",
+     "abbreviation": "COLL",
+     "nickname": "Magpies",
+     "club": {
+      "id": 12,
+      "providerId": "CD_O6",
+      "name": "Collingwood",
+      "abbreviation": "Magpies",
+      "nickname": "Magpies"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 5,
+     "providerId": "CD_T30",
+     "name": "Carlton",
+     "abbreviation": "CARL",
+     "nickname": "Blues",
+     "club": {
+      "id": 1,
+      "providerId": "CD_O5",
+      "name": "Carlton",
+      "abbreviation": "Blues",
+      "nickname": "Blues"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 10,
+     "providerId": "CD_T70",
+     "name": "Geelong Cats",
+     "abbreviation": "GEEL",
+     "nickname": "Cats",
+     "club": {
+      "id": 15,
+      "providerId": "CD_O11",
+      "name": "Geelong Cats",
+      "abbreviation": "Cats",
+      "nickname": "Cats"
+     },
+     "teamType": "MEN"
+    }
+   ],
+   "utcStartTime": "2026-03-19T08:30:00.000+0000",
+   "utcEndTime": "2026-03-22T07:10:00.000+0000"
+  },
+  {
+   "id": 1346,
+   "providerId": "CD_R202601403",
+   "abbreviation": "Rd 3",
+   "name": "Round 3",
+   "roundNumber": 3,
+   "byes": [
+    {
+     "id": 4,
+     "providerId": "CD_T1000",
+     "name": "Gold Coast SUNS",
+     "abbreviation": "GCFC",
+     "nickname": "SUNS",
+     "club": {
+      "id": 9,
+      "providerId": "CD_O14",
+      "name": "Gold Coast SUNS",
+      "abbreviation": "SUNS",
+      "nickname": "SUNS"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 8,
+     "providerId": "CD_T140",
+     "name": "Western Bulldogs",
+     "abbreviation": "WB",
+     "nickname": "Bulldogs",
+     "club": {
+      "id": 25,
+      "providerId": "CD_O31",
+      "name": "Western Bulldogs",
+      "abbreviation": "Bulldogs",
+      "nickname": "Bulldogs"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 9,
+     "providerId": "CD_T80",
+     "name": "Hawthorn",
+     "abbreviation": "HAW",
+     "nickname": "Hawks",
+     "club": {
+      "id": 16,
+      "providerId": "CD_O17",
+      "name": "Hawthorn",
+      "abbreviation": "Hawks",
+      "nickname": "Hawks"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 13,
+     "providerId": "CD_T160",
+     "name": "Sydney Swans",
+     "abbreviation": "SYD",
+     "nickname": "Swans",
+     "club": {
+      "id": 24,
+      "providerId": "CD_O28",
+      "name": "Sydney Swans",
+      "abbreviation": "Swans",
+      "nickname": "Swans"
+     },
+     "teamType": "MEN"
+    }
+   ],
+   "utcStartTime": "2026-03-26T08:30:00.000+0000",
+   "utcEndTime": "2026-03-29T04:15:00.000+0000"
+  },
+  {
+   "id": 1347,
+   "providerId": "CD_R202601404",
+   "abbreviation": "Rd 4",
+   "name": "Round 4",
+   "roundNumber": 4,
+   "byes": [
+    {
+     "id": 11,
+     "providerId": "CD_T130",
+     "name": "St Kilda",
+     "abbreviation": "STK",
+     "nickname": "Saints",
+     "club": {
+      "id": 21,
+      "providerId": "CD_O27",
+      "name": "St Kilda",
+      "abbreviation": "Saints",
+      "nickname": "Saints"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 15,
+     "providerId": "CD_T1010",
+     "name": "GWS GIANTS",
+     "abbreviation": "GWS",
+     "nickname": "GIANTS",
+     "club": {
+      "id": 5,
+      "providerId": "CD_O16",
+      "name": "GWS GIANTS",
+      "abbreviation": "GIANTS",
+      "nickname": "GIANTS"
+     },
+     "teamType": "MEN"
+    }
+   ],
+   "utcStartTime": "2026-04-02T08:30:00.000+0000",
+   "utcEndTime": "2026-04-06T05:15:00.000+0000"
+  },
+  {
+   "id": 1348,
+   "providerId": "CD_R202601405",
+   "abbreviation": "Rd 5",
+   "name": "Round 5",
+   "roundNumber": 5,
+   "byes": [],
+   "utcStartTime": "2026-04-09T09:40:00.000+0000",
+   "utcEndTime": "2026-04-12T09:15:00.000+0000"
+  },
+  {
+   "id": 1349,
+   "providerId": "CD_R202601406",
+   "abbreviation": "Rd 6",
+   "name": "Round 6",
+   "roundNumber": 6,
+   "byes": [],
+   "utcStartTime": "2026-04-16T09:30:00.000+0000",
+   "utcEndTime": "2026-04-19T07:10:00.000+0000"
+  },
+  {
+   "id": 1350,
+   "providerId": "CD_R202601407",
+   "abbreviation": "Rd 7",
+   "name": "Round 7",
+   "roundNumber": 7,
+   "byes": [],
+   "utcStartTime": "2026-04-23T09:30:00.000+0000",
+   "utcEndTime": "2026-04-26T06:40:00.000+0000"
+  },
+  {
+   "id": 1351,
+   "providerId": "CD_R202601408",
+   "abbreviation": "Rd 8",
+   "name": "Round 8",
+   "roundNumber": 8,
+   "byes": [],
+   "utcStartTime": "2026-04-30T09:30:00.000+0000",
+   "utcEndTime": "2026-05-03T09:20:00.000+0000"
+  },
+  {
+   "id": 1352,
+   "providerId": "CD_R202601409",
+   "abbreviation": "Rd 9",
+   "name": "Round 9",
+   "roundNumber": 9,
+   "byes": [],
+   "utcStartTime": "2026-05-07T10:10:00.000+0000",
+   "utcEndTime": "2026-05-10T05:15:00.000+0000"
+  },
+  {
+   "id": 1353,
+   "providerId": "CD_R202601410",
+   "abbreviation": "Rd 10",
+   "name": "Round 10",
+   "roundNumber": 10,
+   "byes": [],
+   "utcStartTime": "2026-05-14T09:30:00.000+0000",
+   "utcEndTime": "2026-05-17T08:15:00.000+0000"
+  },
+  {
+   "id": 1355,
+   "providerId": "CD_R202601412",
+   "abbreviation": "Rd 12",
+   "name": "Round 12",
+   "roundNumber": 12,
+   "byes": [
+    {
+     "id": 1,
+     "providerId": "CD_T10",
+     "name": "Adelaide Crows",
+     "abbreviation": "ADEL",
+     "nickname": "Crows",
+     "club": {
+      "id": 3,
+      "providerId": "CD_O1",
+      "name": "Adelaide Crows",
+      "abbreviation": "Crows",
+      "nickname": "Crows"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 4,
+     "providerId": "CD_T1000",
+     "name": "Gold Coast SUNS",
+     "abbreviation": "GCFC",
+     "nickname": "SUNS",
+     "club": {
+      "id": 9,
+      "providerId": "CD_O14",
+      "name": "Gold Coast SUNS",
+      "abbreviation": "SUNS",
+      "nickname": "SUNS"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 6,
+     "providerId": "CD_T100",
+     "name": "North Melbourne",
+     "abbreviation": "NMFC",
+     "nickname": "Kangaroos",
+     "club": {
+      "id": 20,
+      "providerId": "CD_O20",
+      "name": "North Melbourne",
+      "abbreviation": "Kangaroos",
+      "nickname": "Kangaroos"
+     },
+     "teamType": "MEN"
+    },
+    {
+     "id": 7,
+     "providerId": "CD_T110",
+     "name": "Port Adelaide",
+     "abbreviation": "PORT",
+     "nickname": "Power",
+     "club": {
+      "id": 19,
+      "providerId": "CD_O24",
+      "name": "Port Adelaide",
+      "abbreviation": "Power",
+      "nickname": "Power"
+     },
+     "teamType": "MEN"
+    }
+   ],
+   "utcStartTime": "2026-05-28T09:30:00.000+0000",
+   "utcEndTime": "2026-05-31T09:20:00.000+0000"
+  }
+ ],
+ "_request": {
+  "comp_season_id": "85",
+  "pageSize": "100"
+ }
+}

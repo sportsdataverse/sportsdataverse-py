@@ -13,7 +13,7 @@ from sportsdataverse.dl_utils import (  # noqa: F401 -- normalize_team_roster_co
 
 
 def espn_nhl_game_rosters(
-    game_id: int, raw=False, return_as_pandas=False, **kwargs
+    game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs: object
 ) -> pl.DataFrame | pd.DataFrame | dict:
     """espn_nhl_game_rosters() - Pull the game by id.
 
@@ -106,7 +106,7 @@ helper_nhl_game_items = _espn_game_rosters.game_items
 helper_nhl_team_items = _espn_game_rosters.team_items
 
 
-def helper_nhl_roster_items(items, summary_url, **kwargs):
+def helper_nhl_roster_items(items: pl.DataFrame, summary_url: str, **kwargs: object) -> pl.DataFrame:
     from sportsdataverse.errors import NoDataError
 
     team_ids = list(items["team_id"])

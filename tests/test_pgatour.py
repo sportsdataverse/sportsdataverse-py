@@ -39,6 +39,11 @@ CASES = [
     ("hole_details", "hole_details_R2026014_014_12.json", P.HOLE_DETAILS_SCHEMA, 1),
     ("scorecard_stats", "scorecard_stats_R2026014_28237.json", P.SCORECARD_STATS_SCHEMA, 15),
     ("player_results", "player_results_28237_R.json", P.PLAYER_RESULTS_SCHEMA, 300),
+    ("priority_ranking", "priority_ranking_R_2026.json", P.PRIORITY_RANKING_SCHEMA, 91),
+    ("tour_cups", "tour_cups_R.json", P.TOUR_CUPS_SCHEMA, 25),
+    ("university_ranking", "university_rankings.json", P.UNIVERSITY_RANKING_SCHEMA, 8),
+    ("university_results", "university_rankings.json", P.UNIVERSITY_RESULTS_SCHEMA, 145),
+    ("university_points", "university_total_points.json", P.UNIVERSITY_POINTS_SCHEMA, 24),
 ]
 
 
@@ -58,6 +63,7 @@ def test_parser_rows_and_schema(short, fixture, schema, min_rows):
 NEW_SHORTS = (
     "schedule_years", "tournaments", "past_champions", "hole_by_hole", "leaderboard_stats", "field",
     "past_results", "course_stats", "hole_details", "scorecard_stats", "player_results",
+    "priority_ranking", "tour_cups", "university_ranking", "university_results", "university_points",
 )  # fmt: skip
 
 
@@ -68,7 +74,9 @@ def test_every_column_is_read_from_the_fixture(short, fixture, schema, min_rows)
     if short == "past_champions":  # the runtime's stamp (test_past_champions_carry_the_asked_tournament)
         raw = {"tournamentId": "R2026014", **raw}
     df = getattr(P, f"parse_pgatour_{short}")(raw)
-    assert not [c for c in df.columns if df[c].null_count() == df.height]
+    # no race was split into segments on the capture date
+    unread = {"segment"} if short == "tour_cups" else set()
+    assert {c for c in df.columns if df[c].null_count() == df.height} == unread
 
 
 @pytest.mark.parametrize("short", ["tournaments", "past_champions", "field", "schedule_years"])
@@ -96,6 +104,51 @@ def test_ids_are_strings_and_join():
     assert sc["tournament_id"].unique().to_list() == lb["tournament_id"].unique().to_list() == ["R2026014"]
     assert sc.join(lb, on=["tournament_id", "player_id"]).height == sc.height
     assert set(sc["player_id"]) <= set(lb["player_id"]) and set(tt["player_id"]) >= set(lb["player_id"])
+
+
+def test_tour_cups_rows_name_their_race():
+    cups = P.parse_pgatour_tour_cups(_load("tour_cups_R.json"))
+    assert cups["cup_id"].unique(maintain_order=True).to_list() == ["02671", "02698", "2700", "140", "187"]
+    assert cups.select("tour_code", "season").unique().rows() == [("R", 2026)]
+    # the id is the one tour_cup takes; tour_cup's own column wraps it in the tour and the season
+    whole = P.parse_pgatour_tour_cup(_load("tour_cup_02671_R_2025.json"))["cup_id"].unique().to_list()
+    assert whole == [f"R-{cups['cup_id'][0]}-2025"]
+
+
+def test_tour_cups_split_into_segments_keep_the_segment():
+    cup = _load("tour_cups_R.json")[0]
+    whole = cup["standings"]["rankings"]
+    split = {
+        **cup,
+        "standings": {
+            "segments": [{"title": "Top 2", "rankings": whole[:2]}, {"title": "Rest", "rankings": whole[2:]}]
+        },
+    }
+    df = P.parse_pgatour_tour_cups([split])
+    assert df["segment"].to_list() == ["Top 2"] * 2 + ["Rest"] * (len(whole) - 2)
+    assert df.drop("segment").equals(P.parse_pgatour_tour_cups([cup]).drop("segment"))
+
+
+def test_university_results_belong_to_ranked_players():
+    ranking, results = (
+        getattr(P, f"parse_pgatour_university_{s}")(_load("university_rankings.json")) for s in ("ranking", "results")
+    )
+    assert set(results["player_id"]) == set(ranking["player_id"]) and ranking["rank"].is_sorted()
+    events = results.group_by("player_id").len("listed").join(ranking, on="player_id")
+    assert (events["listed"] == events["events"]).all()
+
+
+def test_university_points_add_up():
+    points = P.parse_pgatour_university_points(_load("university_total_points.json"))
+    parts = points["fedexcup_points"].fill_null(0) + points["korn_ferry_points"].fill_null(0)
+    assert (parts - points["combined_points"]).abs().max() < 0.002
+
+
+def test_priority_ranking_counts_within_a_category():
+    df = P.parse_pgatour_priority_ranking(_load("priority_ranking_R_2026.json"))
+    for _, part in df.group_by("category_number"):
+        assert part["category_order"].to_list() == list(range(1, part.height + 1))
+        assert part["category"].n_unique() == 1
 
 
 def test_leaderboard_winner_and_cut_rows():
@@ -151,7 +204,7 @@ def test_every_wrapper_has_a_query_document():
     from sportsdataverse.golf import pgatour
 
     names = [n for n in pgatour.__all__ if n.startswith("pgatour_")]
-    assert len(names) == 21
+    assert len(names) == 26
     for name in names:
         src = inspect.getsource(getattr(pgatour, name))
         assert '"https://orchestrator.pgatour.com/graphql"' in src

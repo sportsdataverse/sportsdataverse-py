@@ -9,10 +9,32 @@ can validate the play-by-play derivation against ESPN's own numbers.
 
 from __future__ import annotations
 
+from typing import TypedDict, cast
+
 __all__ = ["espn_num", "espn_passes_defended", "parse_espn_player_box", "parse_espn_team_box"]
 
 
-def espn_num(value):
+class _Status(TypedDict):
+    type: dict[str, bool | str]
+
+
+class _Competition(TypedDict):
+    status: _Status
+
+
+class _SummaryHeader(TypedDict):
+    """Fields required of an ESPN summary by the football processors."""
+
+    competitions: list[_Competition]
+    season: dict[str, int]
+
+
+def summary_header(summary: dict) -> _SummaryHeader:
+    """Type the shared feed boundary without manufacturing missing competitions."""
+    return cast(_SummaryHeader, summary.get("header"))
+
+
+def espn_num(value: str | int | float | None) -> str | int | float | None:
     """Best-effort numeric cast of an ESPN ``displayValue``.
 
     Returns ``int`` for whole numbers, ``float`` for decimals, ``None`` for ESPN's "no value"
@@ -35,7 +57,7 @@ def espn_num(value):
     return f if (f == f and f not in (float("inf"), float("-inf"))) else value
 
 
-def parse_espn_team_box(boxscore):
+def parse_espn_team_box(boxscore: dict | None) -> dict[int, dict]:
     """Parse ESPN's official team box statistics into a per-team dict keyed by team id.
 
     ESPN's team box (``summary['boxscore']['teams']``) is the authoritative source for
@@ -79,7 +101,7 @@ def parse_espn_team_box(boxscore):
     return out
 
 
-def parse_espn_player_box(boxscore):
+def parse_espn_player_box(boxscore: dict | None) -> list[dict]:
     """Parse ESPN's official per-player box into a flat list of rows.
 
     Each row carries ``team_id`` / ``team_abbreviation`` / ``category`` / ``athlete_id`` /
@@ -113,7 +135,7 @@ def parse_espn_player_box(boxscore):
     return rows
 
 
-def espn_passes_defended(boxscore):
+def espn_passes_defended(boxscore: dict | None) -> dict[int, int]:
     """ESPN's passes defended (``PD``) per defending team id, from the player box.
 
     Sums the ``passesDefended`` column of each team's ``defensive`` category. A team whose
@@ -121,7 +143,7 @@ def espn_passes_defended(boxscore):
     "ESPN publishes no PD here" from a real zero. ESPN's NFL PD counts a player's
     interceptions; its college PD does not.
     """
-    out = {}
+    out: dict[int, int] = {}
     for r in parse_espn_player_box(boxscore):
         pd = r.get("passesDefended")
         if r["category"] == "defensive" and isinstance(pd, int) and r["team_id"] is not None:

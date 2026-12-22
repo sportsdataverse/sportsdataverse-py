@@ -1,0 +1,247 @@
+{
+ "initialPlayerListingData": {
+  "data": {
+   "playerFilterList": [
+    {
+     "TourId": 1,
+     "PlayerId": 43010,
+     "CountryCode": "CAN",
+     "Country": "Canada",
+     "FirstName": "Aaron",
+     "LastName": "COCKERILL",
+     "CurrentPoints": 0,
+     "CurrentRank": 0,
+     "Category": null,
+     "CareerWins": 0,
+     "EventsPlayed": 0,
+     "EventWins": 0,
+     "SeasonsPlayed": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2019,
+      2022
+     ],
+     "WorldRanking": 721,
+     "__typename": "feeds_playerLists"
+    },
+    {
+     "TourId": 1,
+     "PlayerId": 39583,
+     "CountryCode": "ENG",
+     "Country": "England",
+     "FirstName": "Aaron",
+     "LastName": "RAI",
+     "CurrentPoints": 0,
+     "CurrentRank": 0,
+     "Category": null,
+     "CareerWins": 4,
+     "EventsPlayed": 0,
+     "EventWins": 0,
+     "SeasonsPlayed": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2014,
+      2015,
+      2016,
+      2017
+     ],
+     "WorldRanking": 20,
+     "__typename": "feeds_playerLists"
+    },
+    {
+     "TourId": 1,
+     "PlayerId": 34549,
+     "CountryCode": "AUS",
+     "Country": "Australia",
+     "FirstName": "Adam",
+     "LastName": "BLAND",
+     "CurrentPoints": 0,
+     "CurrentRank": 0,
+     "Category": null,
+     "CareerWins": 0,
+     "EventsPlayed": 2,
+     "EventWins": 0,
+     "SeasonsPlayed": [
+      2006,
+      2007,
+      2008,
+      2009,
+      2011,
+      2012,
+      2013,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+     ],
+     "WorldRanking": 713,
+     "__typename": "feeds_playerLists"
+    },
+    {
+     "TourId": 1,
+     "PlayerId": 41975,
+     "CountryCode": "SWE",
+     "Country": "Sweden",
+     "FirstName": "Adam",
+     "LastName": "BLOMME",
+     "CurrentPoints": 35.7,
+     "CurrentRank": 65,
+     "Category": null,
+     "CareerWins": 0,
+     "EventsPlayed": 1,
+     "EventWins": 0,
+     "SeasonsPlayed": [
+      2018,
+      2024,
+      2025,
+      2026,
+      2027,
+      2017,
+      2018,
+      2021,
+      2022,
+      2023,
+      2025,
+      2026
+     ],
+     "WorldRanking": 607,
+     "__typename": "feeds_playerLists"
+    },
+    {
+     "TourId": 1,
+     "PlayerId": 30717,
+     "CountryCode": "AUS",
+     "Country": "Australia",
+     "FirstName": "Adam",
+     "LastName": "SCOTT",
+     "CurrentPoints": 99.25,
+     "CurrentRank": 25,
+     "Category": null,
+     "CareerWins": 11,
+     "EventsPlayed": 2,
+     "EventWins": 0,
+     "SeasonsPlayed": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+     ],
+     "WorldRanking": 42,
+     "__typename": "feeds_playerLists"
+    }
+   ],
+   "exemptionCategories": [
+    {
+     "Category": "1",
+     "CategoryDescription": "Winners of the Race to Dubai Rankings in 2022-2026, and winners of Major Championships in 2022-2027",
+     "Players": [
+      {
+       "CategoryRank": 1,
+       "PlayerId": 34024,
+       "FirstName": "Rory",
+       "LastName": "MCILROY",
+       "CountryCode": "NIR",
+       "Country": "Northern Ireland"
+      },
+      {
+       "CategoryRank": 2,
+       "PlayerId": 35122,
+       "FirstName": "Ryan",
+       "LastName": "FOX",
+       "CountryCode": "NZL",
+       "Country": "New Zealand"
+      }
+     ]
+    }
+   ],
+   "countryList": [
+    {
+     "CountryCode": "AIN",
+     "Country": "Individual Neutral Athletes"
+    },
+    {
+     "CountryCode": "ALB",
+     "Country": "Albania"
+    }
+   ]
+  },
+  "loading": false,
+  "error": null
+ },
+ "initialRecentWinnersData": {
+  "data": [
+   {
+    "PlayerId": 43746,
+    "FirstName": "Julien",
+    "LastName": "SALE",
+    "CountryCode": "FRA",
+    "Country": "France",
+    "Rank": 2,
+    "WorldRanking": 142,
+    "CareerWins": 1,
+    "SortOrder": 1
+   },
+   {
+    "PlayerId": 100554,
+    "FirstName": "David",
+    "LastName": "PUIG",
+    "CountryCode": "ESP",
+    "Country": "Spain",
+    "Rank": 1,
+    "WorldRanking": 49,
+    "CareerWins": 2,
+    "SortOrder": 2
+   }
+  ],
+  "loading": false,
+  "error": null
+ },
+ "_request": {
+  "tour": "dpworld-tour"
+ }
+}

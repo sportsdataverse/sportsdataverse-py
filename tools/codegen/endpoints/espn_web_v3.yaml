@@ -34,6 +34,9 @@ endpoints:
   parser: parse_athlete_overview
   example_args:
     athlete_id: '4239'
+  league_example_args:
+    volleyball:
+      athlete_id: '3928874'
 - short: athlete_stats
   returns_schema: athlete_stats
   scope: universal
@@ -132,3 +135,18 @@ endpoints:
       `offensive.avgPoints:desc`). A stat without its category is rejected with HTTP 400 (ValueError)."
   parser: parse_leaders
   returns_schema: leaders
+# MMA only. The profile page's ``events`` list with ``eventsMap``: a fighter's whole record, which the generic
+# ``athlete_overview`` cannot show (its ``fightHistory`` is a list of uids). Probed 2026-12-22.
+- short: athlete_fights
+  returns_schema: athlete_fights
+  scope: mma
+  summary: A fighter's record bout by bout, across every promotion ESPN covers.
+  path: /{sport}/{league}/athletes/{athlete_id}
+  path_params:
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN fighter id, as ``fighter_1_id`` gives it.'
+  parser: parse_single_entity
+  example_args:
+    athlete_id: '4049391'

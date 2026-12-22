@@ -1,0 +1,33 @@
+schema: event_competitor
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: uid
+  type: character
+  description: ''
+- name: type
+  type: character
+  description: ''
+- name: order
+  type: integer
+  description: ''
+- name: winner
+  type: logical
+  description: ''
+- name: athlete_$ref
+  type: character
+  description: ''
+- name: linescores_$ref
+  type: character
+  description: ''
+- name: statistics_$ref
+  type: character
+  description: ''
+- name: record_$ref
+  type: character
+  description: ''

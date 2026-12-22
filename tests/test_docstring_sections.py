@@ -30,6 +30,44 @@ def test_every_audited_path_holds_python():
         assert path.is_file() or any(path.rglob("*.py")), f"{p} holds no .py file"
 
 
+def test_overload_group_still_requires_documented_implementation(tmp_path):
+    path = tmp_path / "overloads.py"
+    path.write_text(
+        """from typing import overload as _overload
+@_overload
+def lookup(x: int) -> int: ...
+@_overload
+def lookup(x: str) -> str: ...
+def lookup(x):
+    raise ValueError
+""",
+        encoding="utf-8",
+    )
+    lines, missing, prompts = check_file(path)
+    assert (missing, prompts) == (5, 0)
+    assert lines == [f"{path}:6 lookup: missing Args:, Returns:, Raises:, Example:, See Also:"]
+
+
+def test_orphan_overloads_and_unrelated_decorators_stay_in_audit(tmp_path):
+    path = tmp_path / "orphan.py"
+    path.write_text(
+        """import typing as t
+from other import overload
+@t.overload
+def lost(x): ...
+@overload
+def custom(x): ...
+def custom(x): return x
+@t.overload
+def concrete(x): return x
+def concrete(x): return x
+""",
+        encoding="utf-8",
+    )
+    lines, missing, prompts = check_file(path)
+    assert (len(lines), missing, prompts) == (5, 20, 0)
+
+
 def test_checker_wants_a_literal_block_in_example(tmp_path):
     """R1000-1: an ``Example:`` with prose only (no ``::`` literal block) is a gap."""
     f = tmp_path / "m.py"
@@ -52,3 +90,72 @@ def test_checker_reports_a_missing_example(tmp_path):
     lines, missing, prompts = check_file(f)
     assert (missing, prompts) == (2, 0)  # Raises: (the body raises) and Example:
     assert "Raises:" in lines[0] and "Example:" in lines[0]
+
+
+def test_rebinding_an_overload_alias_restores_the_audit(tmp_path):
+    path = tmp_path / "rebound.py"
+    path.write_text(
+        """from typing import overload
+from other import overload
+@overload
+def custom(x): ...
+def custom(x): return x
+import typing as t
+t = other
+@t.overload
+def assigned(x): ...
+def assigned(x): return x
+from typing import overload as stub
+def stub(x): return x
+@stub
+def decorated(x): ...
+def decorated(x): return x
+import typing_extensions as t
+@t.overload
+def genuine(x: int) -> int: ...
+@t.overload
+def genuine(x: str) -> str: ...
+def genuine(x): return x
+""",
+        encoding="utf-8",
+    )
+    lines, missing, prompts = check_file(path)
+    assert (len(lines), missing, prompts) == (8, 32, 0)
+
+
+def test_module_alias_survives_local_targets_and_bare_annotations(tmp_path):
+    path = tmp_path / "scopes.py"
+    path.write_text(
+        """import typing as t
+from typing import overload
+values = [t for t in (1, 2)]
+overload: t.Any
+@t.overload
+def lookup(x: int) -> int: ...
+@overload
+def lookup(x: str) -> str: ...
+def lookup(x): raise ValueError
+overload: t.Any = other
+@overload
+def changed(x): ...
+def changed(x): return x
+""",
+        encoding="utf-8",
+    )
+    lines, missing, prompts = check_file(path)
+    assert (len(lines), missing, prompts) == (3, 13, 0)
+    assert lines[0].startswith(f"{path}:9 lookup:")
+    assert all(" changed:" in line for line in lines[1:])
+
+
+def test_checker_skips_overload_stubs_but_not_the_function(tmp_path):
+    """The documented function sits under its ``@overload`` stubs, which carry no docstring by design."""
+    f = tmp_path / "m.py"
+    f.write_text(
+        "import typing\nfrom typing import overload\n\n"
+        "@overload\ndef f(x: int) -> int: ...\n@typing.overload\ndef f(x: str) -> str: ...\n"
+        "def f(x):\n    return x\n",
+        encoding="utf-8",
+    )
+    lines, missing, _ = check_file(f)
+    assert missing == 4 and len(lines) == 1 and ":8 f:" in lines[0]

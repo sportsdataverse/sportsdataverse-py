@@ -155,6 +155,9 @@ def cbs_bulk(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -223,6 +226,9 @@ def cbs_client_config(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -279,6 +285,9 @@ def cbs_coach_rankings(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -332,6 +341,9 @@ def cbs_coach_team_associations(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -389,6 +401,9 @@ def cbs_division_subdivisions(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -442,6 +457,9 @@ def cbs_endpoint_registry(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -497,6 +515,9 @@ def cbs_event(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -551,6 +572,9 @@ def cbs_event_entrants(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -602,6 +626,9 @@ def cbs_event_leaderboard(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -653,6 +680,9 @@ def cbs_event_seasons(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -704,6 +734,9 @@ def cbs_event_venues(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -759,6 +792,9 @@ def cbs_game(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -813,6 +849,9 @@ def cbs_game_betting_splits(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -864,6 +903,9 @@ def cbs_game_boxscore(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -915,6 +957,9 @@ def cbs_game_content_preview(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -966,6 +1011,9 @@ def cbs_game_content_recap(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1019,6 +1067,9 @@ def cbs_game_content_story(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1072,6 +1123,9 @@ def cbs_game_featured(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1125,6 +1179,9 @@ def cbs_game_lineup(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1188,6 +1245,9 @@ def cbs_game_odds(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1245,6 +1305,9 @@ def cbs_game_odds_hq(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1296,6 +1359,9 @@ def cbs_game_outcomes(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1351,6 +1417,9 @@ def cbs_game_probable_players(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1415,6 +1484,9 @@ def cbs_game_props(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1472,6 +1544,9 @@ def cbs_game_rtwp(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1523,6 +1598,9 @@ def cbs_game_ruwt_highlights(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1574,6 +1652,9 @@ def cbs_game_scoring_boxscores(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1625,6 +1706,9 @@ def cbs_game_scoring_drives(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1676,6 +1760,9 @@ def cbs_game_scoring_leaders(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1727,6 +1814,9 @@ def cbs_game_scoring_player_stats(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1778,6 +1868,9 @@ def cbs_game_scoring_plays(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1829,6 +1922,9 @@ def cbs_game_scoring_rosters(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1880,6 +1976,9 @@ def cbs_game_scoring_scoreboard(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1931,6 +2030,9 @@ def cbs_game_scoring_scores(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1982,6 +2084,9 @@ def cbs_game_scoring_team_stats(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2033,6 +2138,9 @@ def cbs_game_scoring_winprob(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2084,6 +2192,9 @@ def cbs_game_scoring_ytd_player_stats(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2135,6 +2246,9 @@ def cbs_game_scoring_ytd_team_stats(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2186,6 +2300,9 @@ def cbs_game_ticket(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2237,6 +2354,9 @@ def cbs_game_weather(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2288,6 +2408,9 @@ def cbs_golf_event_markets(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2342,6 +2465,9 @@ def cbs_golf_player_markets(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2400,6 +2526,9 @@ def cbs_golfer_results(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2457,6 +2586,9 @@ def cbs_league(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2513,6 +2645,9 @@ def cbs_league_teams(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2566,6 +2701,9 @@ def cbs_odds(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2624,6 +2762,9 @@ def cbs_player(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2680,6 +2821,9 @@ def cbs_player_combine_data(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2736,6 +2880,9 @@ def cbs_player_depth_charts(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2797,6 +2944,9 @@ def cbs_player_draft_info(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2857,6 +3007,9 @@ def cbs_player_encyclopedia(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2912,6 +3065,9 @@ def cbs_player_futures(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2970,6 +3126,9 @@ def cbs_player_game_stats(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3026,6 +3185,9 @@ def cbs_player_hockey_meta(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3080,6 +3242,9 @@ def cbs_player_injuries(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3134,6 +3299,9 @@ def cbs_player_meta_baseball(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3186,6 +3354,9 @@ def cbs_player_meta_golf(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3240,6 +3411,9 @@ def cbs_player_outlook(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3296,6 +3470,9 @@ def cbs_player_position_rankings(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3360,6 +3537,9 @@ def cbs_player_rankings(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3420,6 +3600,9 @@ def cbs_player_recruit_associations(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3484,6 +3667,9 @@ def cbs_player_standings(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3556,6 +3742,9 @@ def cbs_player_stats(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3622,6 +3811,9 @@ def cbs_player_team_associations(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3688,6 +3880,9 @@ def cbs_player_transactions(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3746,6 +3941,9 @@ def cbs_recruit_rankings(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3802,6 +4000,9 @@ def cbs_season(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3859,6 +4060,9 @@ def cbs_season_teams(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3915,6 +4119,9 @@ def cbs_sport(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3969,6 +4176,9 @@ def cbs_sport_leagues(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -4021,6 +4231,9 @@ def cbs_team_futures(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -4075,6 +4288,9 @@ def cbs_team_metadata(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4131,6 +4347,9 @@ def cbs_team_players(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4189,6 +4408,9 @@ def cbs_team_polls(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4250,6 +4472,9 @@ def cbs_team_rankings(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4306,6 +4531,9 @@ def cbs_team_rankings_sportsline(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -4368,6 +4596,9 @@ def cbs_team_seasons(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4432,6 +4663,9 @@ def cbs_team_standings(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4490,6 +4724,9 @@ def cbs_team_standings_sportsline(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4552,6 +4789,9 @@ def cbs_team_stats(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4610,6 +4850,9 @@ def cbs_venue(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4663,6 +4906,9 @@ def cbs_venue_metadata(
 
         .. _CBS Sports NAPI registry: https://api.cbssports.com/napi/resource/endpoint/registry
         .. _nflfastR: https://www.nflfastr.com
+
+    Notes:
+        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}

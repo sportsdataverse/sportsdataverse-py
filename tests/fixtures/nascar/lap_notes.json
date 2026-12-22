@@ -1,0 +1,1262 @@
+{
+ "laps": {
+  "0": [
+   {
+    "FlagState": 1,
+    "Note": "Practice 1: #71, #34 did not practice",
+    "NoteID": 62221,
+    "DriverIDs": [
+     3832,
+     4231
+    ]
+   },
+   {
+    "FlagState": 1,
+    "Note": "Qualifying: #4 time disallowed for deflecting air off the window net ",
+    "NoteID": 62222,
+    "DriverIDs": [
+     4224
+    ]
+   },
+   {
+    "FlagState": 1,
+    "Note": "To the rear:  #1, #7, #17, #24 (all backup cars)",
+    "NoteID": 62410,
+    "DriverIDs": [
+     4001,
+     4113,
+     3989,
+     4184
+    ]
+   }
+  ],
+  "1": [
+   {
+    "FlagState": 1,
+    "Note": "#8 leads the field to green from the outside, #19 inside.  #8 initially gets a jump before #19 fights back on the backstretch.  ",
+    "NoteID": 62411,
+    "DriverIDs": [
+     454,
+     4228,
+     454,
+     4228
+    ]
+   }
+  ],
+  "2": [
+   {
+    "FlagState": 1,
+    "Note": "A third lane forms on the outside led by #20 near 12th, it is able to make some progress and #20 runs 6th at the line",
+    "NoteID": 62412,
+    "DriverIDs": [
+     4153,
+     4153
+    ]
+   }
+  ],
+  "3": [
+   {
+    "FlagState": 1,
+    "Note": "#6 gets a big run on the inside and shoots up to a 3-wide battle for 2nd alongside #22 and #19.",
+    "NoteID": 62413,
+    "DriverIDs": [
+     1816,
+     3859,
+     4228
+    ]
+   }
+  ],
+  "4": [
+   {
+    "FlagState": 1,
+    "Note": "Inside lane has now shrunk to just two cars, #42 and #97.  #42 is able to get a big run off turn 4 and takes the lead, clearing in front of #8",
+    "NoteID": 62414,
+    "DriverIDs": [
+     4092,
+     4469,
+     4092,
+     454
+    ]
+   }
+  ],
+  "5": [
+   {
+    "FlagState": 2,
+    "Note": "Caution:  #78 spins in turn 4 from 24th and makes contact with #45.  #40 and #24 also make wall contact, while #66 and #4 hit each other avoiding the accident.",
+    "NoteID": 62415,
+    "DriverIDs": [
+     3973,
+     4065,
+     34,
+     4184,
+     2215,
+     4224
+    ]
+   }
+  ],
+  "6": [
+   {
+    "FlagState": 2,
+    "Note": "#24, #4, #40 come to pit road for repairs",
+    "NoteID": 62416,
+    "DriverIDs": [
+     4184,
+     4224,
+     34
+    ]
+   }
+  ],
+  "8": [
+   {
+    "FlagState": 2,
+    "Note": "All lead lap cars except #8 (2nd), #77, #71, #1, #23, #51, #7, #41, #16, #84, #47 pit.  #22 gets off pit road first followed by #42 and #19.",
+    "NoteID": 62417,
+    "DriverIDs": [
+     454,
+     4326,
+     3832,
+     4001,
+     4025,
+     4125,
+     4113,
+     4104,
+     3774,
+     1717,
+     3888,
+     3859
+    ]
+   }
+  ],
+  "9": [
+   {
+    "FlagState": 2,
+    "Note": "#77, #71, #17, #23, #7, #41, #16 pit.  ",
+    "NoteID": 62418,
+    "DriverIDs": [
+     4326,
+     3832,
+     3989,
+     4025,
+     4113,
+     4104,
+     3774
+    ]
+   }
+  ],
+  "10": [
+   {
+    "FlagState": 2,
+    "Note": "Sixteen cars come to pit road to top off.  The only car who did not pit during that caution was the leader #8.",
+    "NoteID": 62419,
+    "DriverIDs": [
+     454
+    ]
+   }
+  ],
+  "12": [
+   {
+    "FlagState": 1,
+    "Note": "Restart:  #8 leads from the outside, #22 inside.  #22 gets a push on the backstretch, allowing him to clear #8 for the lead.  He then jumps in front of #8 in the outside lane.",
+    "NoteID": 62420,
+    "DriverIDs": [
+     454,
+     3859,
+     3859,
+     454,
+     454
+    ]
+   }
+  ],
+  "13": [
+   {
+    "FlagState": 1,
+    "Note": "#22 drops to block the lower lane, allowing #8 to pull alongside in a battle for the lead.",
+    "NoteID": 62421,
+    "DriverIDs": [
+     3859,
+     454
+    ]
+   }
+  ],
+  "14": [
+   {
+    "FlagState": 1,
+    "Note": "#22 jumps to the outside lane, allowing #42 to get under him",
+    "NoteID": 62422,
+    "DriverIDs": [
+     3859,
+     4092
+    ]
+   }
+  ],
+  "17": [
+   {
+    "FlagState": 1,
+    "Note": "Inside lane has slowly inched forward, with both #42 and #6 clear of the field.  #21 battles #22 for 3rd",
+    "NoteID": 62423,
+    "DriverIDs": [
+     4092,
+     1816,
+     4123,
+     3859
+    ]
+   }
+  ],
+  "19": [
+   {
+    "FlagState": 1,
+    "Note": "#22 pulls alongside #42 to battle for the lead.  The entire field is running at approximately 50-75% throttle.",
+    "NoteID": 62424,
+    "DriverIDs": [
+     3859,
+     4092
+    ]
+   }
+  ],
+  "27": [
+   {
+    "FlagState": 1,
+    "Note": "#42 continues to lead as #6 and #22 battle for 2nd.",
+    "NoteID": 62425,
+    "DriverIDs": [
+     4092,
+     1816,
+     3859
+    ]
+   }
+  ],
+  "33": [
+   {
+    "FlagState": 1,
+    "Note": "#42 and #22 have been exchanging the lead as the field continues to mostly run double file",
+    "NoteID": 62426,
+    "DriverIDs": [
+     4092,
+     3859
+    ]
+   }
+  ],
+  "34": [
+   {
+    "FlagState": 1,
+    "Note": "A 3rd lane on top begins forming led by #97 near 10th in turn 1.  #54 and #19 join the chain allowing #19 to go three-wide for the lead off turn 4",
+    "NoteID": 62427,
+    "DriverIDs": [
+     4469,
+     4368,
+     4228,
+     4228
+    ]
+   }
+  ],
+  "35": [
+   {
+    "FlagState": 1,
+    "Note": "#22 drops to the bottom lane in front of #42, middle lane led by #8 has slightly faded back to 5th",
+    "NoteID": 62428,
+    "DriverIDs": [
+     3859,
+     4092,
+     454
+    ]
+   }
+  ],
+  "37": [
+   {
+    "FlagState": 1,
+    "Note": "#8 gets sideways near 8th off turn 4 and touches #6.  #6 is forced off track but both cars recover and continue",
+    "NoteID": 62429,
+    "DriverIDs": [
+     454,
+     1816,
+     1816
+    ]
+   }
+  ],
+  "39": [
+   {
+    "FlagState": 1,
+    "Note": "#19 and #22 have cleared the field while #42 and #54 run side-by-side for 2nd",
+    "NoteID": 62430,
+    "DriverIDs": [
+     4228,
+     3859,
+     4092,
+     4368
+    ]
+   }
+  ],
+  "45": [
+   {
+    "FlagState": 1,
+    "Note": "#19 and #22 try to block each of the three lanes.  #6 has recovered from his save to battle for 3rd in between #42 and #45",
+    "NoteID": 62431,
+    "DriverIDs": [
+     4228,
+     3859,
+     1816,
+     4092,
+     4065
+    ]
+   }
+  ],
+  "48": [
+   {
+    "FlagState": 1,
+    "Note": "Outside lane has begin to slowly pull ahead, with top 4 running single file (#19, #54, #97, #9)",
+    "NoteID": 62432,
+    "DriverIDs": [
+     4228,
+     4368,
+     4469,
+     4062
+    ]
+   }
+  ],
+  "50": [
+   {
+    "FlagState": 1,
+    "Note": "#8, #10, #21, #16 pit.  #16 lightly taps #10 exiting pit road as both avoid #8 exiting his stall but all continue without trouble.",
+    "NoteID": 62433,
+    "DriverIDs": [
+     454,
+     4013,
+     4123,
+     3774,
+     3774,
+     4013,
+     454
+    ]
+   }
+  ],
+  "53": [
+   {
+    "FlagState": 1,
+    "Note": "Field shuffles behind #19, with the top 9 now running single file on the inside lane",
+    "NoteID": 62434,
+    "DriverIDs": [
+     4228
+    ]
+   }
+  ],
+  "56": [
+   {
+    "FlagState": 1,
+    "Note": "#22, #6, #40, #42 pit.",
+    "NoteID": 62435,
+    "DriverIDs": [
+     3859,
+     1816,
+     34,
+     4092
+    ]
+   }
+  ],
+  "57": [
+   {
+    "FlagState": 1,
+    "Note": "#24 gets a bad push from #97 while running 7th on the backstretch and bounces off the outside wall.  He continues but falls back to 15th.",
+    "NoteID": 62436,
+    "DriverIDs": [
+     4184,
+     4469
+    ]
+   }
+  ],
+  "58": [
+   {
+    "FlagState": 1,
+    "Note": "#19, #11, #23, #35, #54, #43, #67, #20, #45, #84 pit.  #84 spins coming to pit road but is able to keep going.",
+    "NoteID": 62437,
+    "DriverIDs": [
+     4228,
+     1361,
+     4025,
+     4269,
+     4368,
+     4059,
+     4387,
+     4153,
+     4065,
+     1717,
+     1717
+    ]
+   }
+  ],
+  "59": [
+   {
+    "FlagState": 1,
+    "Note": "#9, #24, #97, #1, #5, 41 pit.",
+    "NoteID": 62438,
+    "DriverIDs": [
+     4062,
+     4184,
+     4469,
+     4001,
+     4030
+    ]
+   }
+  ],
+  "60": [
+   {
+    "FlagState": 1,
+    "Note": "#3, #88, #51 pit",
+    "NoteID": 62439,
+    "DriverIDs": [
+     3873,
+     4481,
+     4125
+    ]
+   }
+  ],
+  "61": [
+   {
+    "FlagState": 1,
+    "Note": "#23 hits the back of #5 in turn 4 causing #5 to get sideways, but everyone saves it and continues.",
+    "NoteID": 62440,
+    "DriverIDs": [
+     4025,
+     4030,
+     4030
+    ]
+   }
+  ],
+  "62": [
+   {
+    "FlagState": 1,
+    "Note": "#34, #47 pit",
+    "NoteID": 62441,
+    "DriverIDs": [
+     4231,
+     3888
+    ]
+   }
+  ],
+  "65": [
+   {
+    "FlagState": 2,
+    "Note": "#38 wins stage 1 followed by #2, #12, #77, #17.  This is the first career stage win for #38",
+    "NoteID": 62442,
+    "DriverIDs": [
+     4272,
+     4180,
+     4023,
+     4326,
+     3989,
+     4272
+    ]
+   }
+  ],
+  "66": [
+   {
+    "FlagState": 2,
+    "Note": "#51 free pass.  #21 comes to pit road",
+    "NoteID": 62443,
+    "DriverIDs": [
+     4125,
+     4123
+    ]
+   }
+  ],
+  "67": [
+   {
+    "FlagState": 2,
+    "Note": "#4, who finished stage 1 in 10th, slows and appears to be out of fuel on the backstretch but makes it back to pit road with help from #21",
+    "NoteID": 62444,
+    "DriverIDs": [
+     4224,
+     4123
+    ]
+   }
+  ],
+  "68": [
+   {
+    "FlagState": 2,
+    "Note": "All lead lap cars except #43, #47, #16 pit.  #77 gets off pit road first followed by #12 and #17.  #42 locks his tires and gets sideways into his stall.  #54 stops in the #11 pit after leaving his stall to tighten a left front lugnut,  #38 leaves his stall with a wrench stuck in his grill.  Two penalties:  #35 over the wall too soon, #54 pitting outside his box",
+    "NoteID": 62445,
+    "DriverIDs": [
+     4059,
+     3888,
+     3774,
+     4326,
+     4023,
+     3989,
+     4092,
+     4368,
+     1361,
+     4272,
+     4269,
+     4368
+    ]
+   },
+   {
+    "FlagState": 1,
+    "Note": "#23 and #11 now run side-by-side for the lead as #38 leads the top lane near 9th",
+    "NoteID": 62448,
+    "DriverIDs": [
+     4025,
+     1361,
+     4272
+    ]
+   }
+  ],
+  "72": [
+   {
+    "FlagState": 1,
+    "Note": "Restart:  #12 leads from the outside, #2 inside.  #2 gets a push and clears #12 to take the lead.  ",
+    "NoteID": 62446,
+    "DriverIDs": [
+     4023,
+     4180,
+     4180,
+     4023
+    ]
+   }
+  ],
+  "75": [
+   {
+    "FlagState": 1,
+    "Note": "#11 gets a push to take the lead and jumps in front of #2 off turn 2.  #23 leads the inside lane and gets alongside #2 to battle for 2nd",
+    "NoteID": 62447,
+    "DriverIDs": [
+     1361,
+     4180,
+     4025,
+     4180
+    ]
+   }
+  ],
+  "78": [
+   {
+    "FlagState": 1,
+    "Note": "#23 and #11 now run side-by-side for the lead",
+    "NoteID": 62449,
+    "DriverIDs": [
+     4025,
+     1361
+    ]
+   }
+  ],
+  "80": [
+   {
+    "FlagState": 1,
+    "Note": "#51 gets a push from #5 to take the lead.",
+    "NoteID": 62450,
+    "DriverIDs": [
+     4125,
+     4030
+    ]
+   }
+  ],
+  "81": [
+   {
+    "FlagState": 1,
+    "Note": "#1 gets alongside #51 to battle for the lead",
+    "NoteID": 62451,
+    "DriverIDs": [
+     4001,
+     4125
+    ]
+   }
+  ],
+  "82": [
+   {
+    "FlagState": 1,
+    "Note": "#23, #51 and #1 battle three-wide for the lead before #1 is able to clear the field and block all three lanes.",
+    "NoteID": 62452,
+    "DriverIDs": [
+     4025,
+     4125,
+     4001,
+     4001
+    ]
+   }
+  ],
+  "83": [
+   {
+    "FlagState": 1,
+    "Note": "#40 gets alongside #1 to battle for the lead.",
+    "NoteID": 62453,
+    "DriverIDs": [
+     34,
+     4001
+    ]
+   }
+  ],
+  "85": [
+   {
+    "FlagState": 2,
+    "Note": "Caution:  #88 and #40 make contact off turn 4 battling for 2nd and a chain reaction occurs.  #51 gets sideways and hits #88 who spins.  #19 and #54 also spin, #19 gets hit by #3 on pit road.  Cars involved:  #1, #3, #19, #34, #40, #51, #54, #67, #88.",
+    "NoteID": 62454,
+    "DriverIDs": [
+     4481,
+     34,
+     4125,
+     4481,
+     4228,
+     4368,
+     4228,
+     3873,
+     4001,
+     3873,
+     4228,
+     4231
+    ]
+   }
+  ],
+  "86": [
+   {
+    "FlagState": 2,
+    "Note": "#21 free pass",
+    "NoteID": 62455,
+    "DriverIDs": [
+     4123
+    ]
+   }
+  ],
+  "88": [
+   {
+    "FlagState": 2,
+    "Note": "All lead lap cars pit.  #1 gets off pit road first followed by #5 and #11.  #48 has to back up in his stall, #2 gets forced halfway onto the grass exiting pit road.",
+    "NoteID": 62456,
+    "DriverIDs": [
+     4001,
+     4030,
+     1361,
+     4045,
+     4180
+    ]
+   }
+  ],
+  "89": [
+   {
+    "FlagState": 2,
+    "Note": "#84, #34, #7, #16, #41, #60, #77, #66, #51, #21, #71 top off on fuel",
+    "NoteID": 62457,
+    "DriverIDs": [
+     1717,
+     4231,
+     4113,
+     3774,
+     4104,
+     4070,
+     4326,
+     2215,
+     4125,
+     4123,
+     3832
+    ]
+   }
+  ],
+  "90": [
+   {
+    "FlagState": 2,
+    "Note": "#47, #42, #16 pit to top off on fuel",
+    "NoteID": 62458,
+    "DriverIDs": [
+     3888,
+     4092,
+     3774
+    ]
+   }
+  ],
+  "92": [
+   {
+    "FlagState": 1,
+    "Note": "Restart:  #1 leads from the outside, #5 inside.  #1 and #11 both clear for the lead and 2nd.",
+    "NoteID": 62459,
+    "DriverIDs": [
+     4001,
+     4030,
+     4001,
+     1361
+    ]
+   }
+  ],
+  "94": [
+   {
+    "FlagState": 1,
+    "Note": "#2 gets a push on the inside lane and briefly leads before #1 shoots back.  #38 leads the top lane to make it 3-wide for 2nd.",
+    "NoteID": 62460,
+    "DriverIDs": [
+     4180,
+     4001,
+     4272
+    ]
+   }
+  ],
+  "95": [
+   {
+    "FlagState": 1,
+    "Note": "#2 and #1 jump in front of #38 in the top lane",
+    "NoteID": 62461,
+    "DriverIDs": [
+     4180,
+     4001,
+     4272
+    ]
+   }
+  ],
+  "96": [
+   {
+    "FlagState": 1,
+    "Note": "#2 leads #17 and #12 who have all cleared the field",
+    "NoteID": 62462,
+    "DriverIDs": [
+     4180,
+     3989,
+     4023
+    ]
+   }
+  ],
+  "98": [
+   {
+    "FlagState": 1,
+    "Note": "#97 gets under #1 to battle for the lead",
+    "NoteID": 62463,
+    "DriverIDs": [
+     4469,
+     4001
+    ]
+   }
+  ],
+  "100": [
+   {
+    "FlagState": 1000,
+    "Note": "#1 leads at halfway.  Only twice in the last 33 Daytona 500s has the halfway leader gone on to win (Denny Hamlin - 2016 & 2020)",
+    "NoteID": 62464,
+    "DriverIDs": [
+     4001
+    ]
+   }
+  ],
+  "103": [
+   {
+    "FlagState": 1,
+    "Note": "#5 gets a push from #8 on the inside lane and gets alongside #97 to battle for the lead",
+    "NoteID": 62465,
+    "DriverIDs": [
+     4030,
+     454,
+     4469
+    ]
+   }
+  ],
+  "106": [
+   {
+    "FlagState": 1,
+    "Note": "#8 gets the lead on the inside lane after #5 goes up in front of #97",
+    "NoteID": 62466,
+    "DriverIDs": [
+     454,
+     4030,
+     4469
+    ]
+   }
+  ],
+  "108": [
+   {
+    "FlagState": 1000,
+    "Note": "Richard Childress Racing has passed 1,000 career laps led in the Daytona 500, the third team in history to do so",
+    "NoteID": 62468,
+    "DriverIDs": []
+   }
+  ],
+  "109": [
+   {
+    "FlagState": 1,
+    "Note": "#8 and #5 lead both lanes and remain side-by-side for the lead",
+    "NoteID": 62467,
+    "DriverIDs": [
+     454,
+     4030
+    ]
+   }
+  ],
+  "113": [
+   {
+    "FlagState": 1,
+    "Note": "#8 has been consistently edging ahead of #5 for most of the lap before #5 charges back.",
+    "NoteID": 62469,
+    "DriverIDs": [
+     454,
+     4030,
+     4030
+    ]
+   }
+  ],
+  "118": [
+   {
+    "FlagState": 1,
+    "Note": "#8 and #12 both clear #5 and move to the top lane",
+    "NoteID": 62470,
+    "DriverIDs": [
+     454,
+     4023,
+     4030
+    ]
+   }
+  ],
+  "120": [
+   {
+    "FlagState": 1,
+    "Note": "#11 gets alongside #12 briefly to battle for 2nd before #12 fights back",
+    "NoteID": 62471,
+    "DriverIDs": [
+     1361,
+     4023,
+     4023
+    ]
+   }
+  ],
+  "121": [
+   {
+    "FlagState": 1,
+    "Note": "#11 gets alongside #8 to challenge for the lead in turn 1 before fading",
+    "NoteID": 62472,
+    "DriverIDs": [
+     1361,
+     454
+    ]
+   }
+  ],
+  "122": [
+   {
+    "FlagState": 1,
+    "Note": "#11 clears #8 for the lead off turn 4 and moves up in front of him in the outside lane.",
+    "NoteID": 62473,
+    "DriverIDs": [
+     1361,
+     454
+    ]
+   }
+  ],
+  "123": [
+   {
+    "FlagState": 1,
+    "Note": "#40 gets gets under #11 and passes for the lead in turn 3.",
+    "NoteID": 62474,
+    "DriverIDs": [
+     34,
+     1361
+    ]
+   }
+  ],
+  "124": [
+   {
+    "FlagState": 2,
+    "Note": "Caution:  #11 and #40 make contact and spin in the tri-oval battling for the lead, triggering a multi-car crash.  Total cars involved:  #1, #2, #5, #8, #11, #12, #22, #24, #34, #35, #38, #40, #41, #42, #43, #48, #54, #67, #71, #97",
+    "NoteID": 62475,
+    "DriverIDs": [
+     1361,
+     34,
+     4001,
+     4180,
+     4030,
+     454,
+     1361,
+     4023,
+     3859,
+     4184,
+     4231,
+     4269
+    ]
+   }
+  ],
+  "125": [
+   {
+    "FlagState": 2,
+    "Note": "#84 free pass",
+    "NoteID": 62476,
+    "DriverIDs": [
+     1717
+    ]
+   }
+  ],
+  "130": [
+   {
+    "FlagState": 2,
+    "Note": "#23 wins stage 2, followed by #12, #8, #42 and #35",
+    "NoteID": 62477,
+    "DriverIDs": [
+     4025,
+     4023,
+     454,
+     4092,
+     4269
+    ]
+   }
+  ],
+  "131": [
+   {
+    "FlagState": 2,
+    "Note": "All lead lap cars pit.  #23 gets off pit road first followed by #67 and #17.  Penalties:  #51 pitting outside his box, #16 too fast exiting",
+    "NoteID": 62478,
+    "DriverIDs": [
+     4025,
+     4387,
+     3989,
+     4125,
+     3774
+    ]
+   }
+  ],
+  "134": [
+   {
+    "FlagState": 2,
+    "Note": "#47, #38, #1, #43, #10, #7, #12, #24, #51, #16, #22, #5, #71 all pit to top off.",
+    "NoteID": 62479,
+    "DriverIDs": [
+     3888,
+     4272,
+     4001,
+     4059,
+     4013,
+     4113,
+     4023,
+     4184,
+     4125,
+     3774,
+     3859,
+     4030
+    ]
+   }
+  ],
+  "136": [
+   {
+    "FlagState": 1,
+    "Note": "Restart:  #23 leads from the outside, #67 inside.  #23 gets a push ahead off turn 4.",
+    "NoteID": 62480,
+    "DriverIDs": [
+     4025,
+     4387,
+     4025
+    ]
+   }
+  ],
+  "138": [
+   {
+    "FlagState": 1,
+    "Note": "#20 tries to lead a 3rd lane on the outside from near 5th in turn 1 but can't make any progress.  #67 and #23 remain side-by-side",
+    "NoteID": 62481,
+    "DriverIDs": [
+     4153,
+     4387,
+     4025
+    ]
+   }
+  ],
+  "139": [
+   {
+    "FlagState": 1,
+    "Note": "#20 finally gets alongside #23 and #67 to battle for the lead",
+    "NoteID": 62482,
+    "DriverIDs": [
+     4153,
+     4025,
+     4387
+    ]
+   }
+  ],
+  "142": [
+   {
+    "FlagState": 1,
+    "Note": "Field continues in a 3-wide formation, led by #20 (top lane) #23 (middle lane) and #67 (inside lane)",
+    "NoteID": 62483,
+    "DriverIDs": [
+     4153,
+     4025,
+     4387
+    ]
+   }
+  ],
+  "144": [
+   {
+    "FlagState": 1,
+    "Note": "#23 and #67 have pulled ahead of #20, who now runs alongside #17 and #35 battling for 3rd",
+    "NoteID": 62484,
+    "DriverIDs": [
+     4025,
+     4387,
+     4153,
+     3989,
+     4269
+    ]
+   }
+  ],
+  "145": [
+   {
+    "FlagState": 1,
+    "Note": "#20 gets back alongside #23 and #67 in a 3-wide battle for the lead",
+    "NoteID": 62485,
+    "DriverIDs": [
+     4153,
+     4025,
+     4387
+    ]
+   }
+  ],
+  "158": [
+   {
+    "FlagState": 1,
+    "Note": "#20, #23 and #67 continue to run three-wide for the lead as the field runs mostly in fuel save mode",
+    "NoteID": 62486,
+    "DriverIDs": [
+     4153,
+     4025,
+     4387
+    ]
+   }
+  ],
+  "164": [
+   {
+    "FlagState": 1000,
+    "Note": "#67 has led 8 laps so far today.  The last time a car numbered 67 led this many laps:  Jim Reed at Thompson, CT - 1951",
+    "NoteID": 62487,
+    "DriverIDs": [
+     4387
+    ]
+   }
+  ],
+  "165": [
+   {
+    "FlagState": 1,
+    "Note": "#20 moves to the bottom lane, allowing #41 to lead the outside lane. #23 leads the middle lane and is clear of the other two lanes",
+    "NoteID": 62488,
+    "DriverIDs": [
+     4153,
+     4104,
+     4025
+    ]
+   }
+  ],
+  "175": [
+   {
+    "FlagState": 1,
+    "Note": "#23 drops down to the bottom lane in front of #20.  #17 now leads the middle lane and runs 3-wide with #23 and #41",
+    "NoteID": 62489,
+    "DriverIDs": [
+     4025,
+     4153,
+     3989,
+     4025,
+     4104
+    ]
+   }
+  ],
+  "180": [
+   {
+    "FlagState": 1,
+    "Note": "#17 pulls alongside #23 to battle for the lead as green flag stops are imminent",
+    "NoteID": 62490,
+    "DriverIDs": [
+     3989,
+     4025
+    ]
+   }
+  ],
+  "181": [
+   {
+    "FlagState": 1,
+    "Note": "#23, #20, #67, #35 pit.  #17 now leads",
+    "NoteID": 62491,
+    "DriverIDs": [
+     4025,
+     4153,
+     4387,
+     4269,
+     3989
+    ]
+   }
+  ],
+  "183": [
+   {
+    "FlagState": 1,
+    "Note": "#11, #84, #43 pit",
+    "NoteID": 62492,
+    "DriverIDs": [
+     1361,
+     1717,
+     4059
+    ]
+   }
+  ],
+  "185": [
+   {
+    "FlagState": 1,
+    "Note": "#41 runs out of gas on the backstretch running 4th.  #17, #21, #4, #6, #45, #60, #42, #16 all pit.  #1 now leads",
+    "NoteID": 62493,
+    "DriverIDs": [
+     4104,
+     3989,
+     4123,
+     4224,
+     1816,
+     4065,
+     4070,
+     4092,
+     3774,
+     4001
+    ]
+   }
+  ],
+  "187": [
+   {
+    "FlagState": 1,
+    "Note": "#1, #77, #47, #51 pit.  #9 now leads",
+    "NoteID": 62494,
+    "DriverIDs": [
+     4001,
+     4326,
+     3888,
+     4125,
+     4062
+    ]
+   }
+  ],
+  "188": [
+   {
+    "FlagState": 1,
+    "Note": "#9, #8, #24, #10, #54, #7, #5 all pit.",
+    "NoteID": 62495,
+    "DriverIDs": [
+     4062,
+     454,
+     4184,
+     4013,
+     4368,
+     4113,
+     4030
+    ]
+   }
+  ],
+  "189": [
+   {
+    "FlagState": 1,
+    "Note": "#22, #12, #38 pit.  #6 leads the cars that have pitted so far, followed by #4 and #17",
+    "NoteID": 62496,
+    "DriverIDs": [
+     3859,
+     4023,
+     4272,
+     1816,
+     4224,
+     3989
+    ]
+   }
+  ],
+  "191": [
+   {
+    "FlagState": 1,
+    "Note": "#6 and #17 now lead the cars that have pitted",
+    "NoteID": 62497,
+    "DriverIDs": [
+     1816,
+     3989
+    ]
+   }
+  ],
+  "192": [
+   {
+    "FlagState": 2,
+    "Note": "Caution:  #20 and #11 make contact battling near 11th exiting turn 4, causing both to hit the outside wall.  #67, #43 and #60 also make wall contact behind them.",
+    "NoteID": 62498,
+    "DriverIDs": [
+     4153,
+     1361,
+     4387,
+     4059,
+     4070
+    ]
+   }
+  ],
+  "193": [
+   {
+    "FlagState": 1000,
+    "Note": "We have had 23 leaders today, a new record for the Daytona 500",
+    "NoteID": 62499,
+    "DriverIDs": []
+   }
+  ],
+  "195": [
+   {
+    "FlagState": 2,
+    "Note": "#71, the only car yet to pit, states they are not pitting under the yellow",
+    "NoteID": 62500,
+    "DriverIDs": [
+     3832
+    ]
+   }
+  ],
+  "197": [
+   {
+    "FlagState": 1,
+    "Note": "Restart:  #71 leads from the outside, #45 inside.  #45 gets the lead in turn 1 and he and #24 clear the field in turn 2.  #45 tries to block both lanes allowing #71 to go outside.  #24, #45 and #71 run 3-wide for the lead off turn 4",
+    "NoteID": 62501,
+    "DriverIDs": [
+     3832,
+     4065,
+     4065,
+     4184,
+     4065,
+     3832,
+     4184,
+     4065,
+     3832
+    ]
+   }
+  ],
+  "198": [
+   {
+    "FlagState": 1,
+    "Note": "#71 and #77 clear the field in turn 1.  #22, who restarted 14th, surges to 4th on the backstretch.  #71 and #77 lead the field off turn 4.",
+    "NoteID": 62502,
+    "DriverIDs": [
+     3832,
+     4326,
+     3859,
+     3832,
+     4326
+    ]
+   }
+  ],
+  "199": [
+   {
+    "FlagState": 1,
+    "Note": "#77 gets a great run on the backstretch and passes #71 for the lead.  #77 leads at the white flag.",
+    "NoteID": 62503,
+    "DriverIDs": [
+     4326,
+     3832,
+     4326
+    ]
+   }
+  ],
+  "200": [
+   {
+    "FlagState": 4,
+    "Note": "Exiting the tri-oval, #43 bumps #77, causing #77 to spin which triggers a multi-car crash that collects #77, #43, #71, #42, #10, #12, #41, #67, #84, #1, #60, #16, #54.  #9 emerges as the leader on the backstretch but #45 gets a huge run in turn 4 and moves from 3rd to 2nd, then gets alongside #9 for the lead entering the tri-oval.  Coming to the checkered flag, #45 pulls ahead as a crash collects #6, #35, #22, #9, #47.  #45 wins by 0.308 seconds over #47.",
+    "NoteID": 62504,
+    "DriverIDs": [
+     4059,
+     4326,
+     4326,
+     4326,
+     4059,
+     3832,
+     4092,
+     4013,
+     4023,
+     4104,
+     4387,
+     1717
+    ]
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "series_id": "1",
+  "race_id": "5596"
+ }
+}

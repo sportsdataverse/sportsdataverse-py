@@ -1,0 +1,27 @@
+schema: indycar_race_points
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: driver_name
+  type: character
+  description: ''
+- name: race_number
+  type: integer
+  description: ''
+- name: session_id
+  type: integer
+  description: ''
+- name: track_abbreviation
+  type: character
+  description: ''
+- name: track_type
+  type: character
+  description: ''
+- name: points
+  type: integer
+  description: ''

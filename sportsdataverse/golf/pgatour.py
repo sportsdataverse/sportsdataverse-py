@@ -24,6 +24,7 @@ from sportsdataverse.golf.pgatour_parsers import (
     parse_pgatour_player,
     parse_pgatour_player_directory,
     parse_pgatour_player_results,
+    parse_pgatour_priority_ranking,
     parse_pgatour_schedule,
     parse_pgatour_schedule_years,
     parse_pgatour_scorecard,
@@ -33,7 +34,11 @@ from sportsdataverse.golf.pgatour_parsers import (
     parse_pgatour_stat_details,
     parse_pgatour_tee_times,
     parse_pgatour_tour_cup,
+    parse_pgatour_tour_cups,
     parse_pgatour_tournaments,
+    parse_pgatour_university_points,
+    parse_pgatour_university_ranking,
+    parse_pgatour_university_results,
 )
 
 __all__ = [
@@ -58,6 +63,11 @@ __all__ = [
     "pgatour_hole_details",
     "pgatour_scorecard_stats",
     "pgatour_player_results",
+    "pgatour_priority_ranking",
+    "pgatour_tour_cups",
+    "pgatour_university_ranking",
+    "pgatour_university_results",
+    "pgatour_university_points",
 ]
 
 
@@ -75,7 +85,7 @@ def pgatour_schedule(
     Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "Schedule", "query": "query Schedule($tourCode: String!, $year: String) {\\n  schedule(tourCode: $tourCode, year: $year) {\\n    tour\\n    seasonYear\\n    completed { ...ScheduleMonthFields }\\n    upcoming { ...ScheduleMonthFields }\\n  }\\n}\\n\\nfragment ScheduleMonthFields on ScheduleMonth {\\n  month\\n  year\\n  tournaments {\\n    id\\n    tournamentName\\n    date\\n    startDate\\n    sequenceNumber\\n    tournamentStatus\\n    courseName\\n    city\\n    state\\n    stateCode\\n    country\\n    countryCode\\n    purse\\n    champion\\n    championId\\n    championEarnings\\n    tourStandingHeading\\n    tourStandingValue\\n  }\\n}\\n", "variables": {"tourCode": "R", "year": "2026"}}'``
 
     Args:
-        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
         year: Season year, e.g. 2026; omitted, the current season.
         return_parsed: parse the payload through parse_pgatour_schedule -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -105,7 +115,7 @@ def pgatour_schedule(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -171,7 +181,7 @@ def pgatour_leaderboard(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -238,7 +248,7 @@ def pgatour_scorecard(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -304,7 +314,7 @@ def pgatour_tee_times(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -369,7 +379,7 @@ def pgatour_player(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -406,7 +416,7 @@ def pgatour_player_directory(
     Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "PlayerDirectory", "query": "query PlayerDirectory($tourCode: TourCode!, $active: Boolean) {\\n  playerDirectory(tourCode: $tourCode, active: $active) {\\n    tourCode\\n    players {\\n      id\\n      isActive\\n      firstName\\n      lastName\\n      shortName\\n      displayName\\n      country\\n      countryFlag\\n      playerBio { age education turnedPro }\\n    }\\n  }\\n}\\n", "variables": {"tourCode": "R"}}'``
 
     Args:
-        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
         active: True for active players only; omitted, every player in the directory.
         return_parsed: parse the payload through parse_pgatour_player_directory -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -436,7 +446,7 @@ def pgatour_player_directory(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -474,7 +484,7 @@ def pgatour_stat_catalog(
     Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "StatOverview", "query": "query StatOverview($tourCode: TourCode!, $year: Int) {\\n  statOverview(tourCode: $tourCode, year: $year) {\\n    tourCode\\n    year\\n    categories {\\n      category\\n      displayName\\n      subCategories {\\n        displayName\\n        stats { statId statTitle }\\n      }\\n    }\\n  }\\n}\\n", "variables": {"tourCode": "R", "year": 2026}}'``
 
     Args:
-        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
         year: Season year; omitted, the current season.
         return_parsed: parse the payload through parse_pgatour_stat_catalog -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -504,7 +514,7 @@ def pgatour_stat_catalog(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -544,7 +554,7 @@ def pgatour_stat_details(
 
     Args:
         stat_id: Stat id (stat_id in pgatour_stat_catalog), as a string (leading zeros matter), e.g. '120' (scoring average) or '02675' (SG Total).
-        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
         year: Season year; omitted, the current season.
         return_parsed: parse the payload through parse_pgatour_stat_details -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -574,7 +584,7 @@ def pgatour_stat_details(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -614,8 +624,8 @@ def pgatour_tour_cup(
     Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "TourCupCombined", "query": "query TourCupCombined($tourCode: TourCode!, $id: String, $year: Int) {\\n  tourCupCombined(tourCode: $tourCode, id: $id, year: $year) {\\n    id\\n    title\\n    season\\n    description\\n    players {\\n      __typename\\n      ... on TourCupCombinedPlayer {\\n        id\\n        firstName\\n        lastName\\n        displayName\\n        shortName\\n        country\\n        countryFlag\\n        rankingData { projected official event movement movementAmount }\\n        pointData { projected official event movement movementAmount }\\n      }\\n    }\\n  }\\n}\\n", "variables": {"tourCode": "R", "id": "02671", "year": 2025}}'``
 
     Args:
-        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
-        cup_id: Points race id, as a string (leading zeros matter); 02671 (the default) is the FedExCup, 02698 the FedExCup Fall.
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
+        cup_id: Points race id, as a string (leading zeros matter); 02671 (the default) is the FedExCup, 02698 the FedExCup Fall. Another tour needs its own id, such as 193 (Champions, Charles Schwab Cup) or 02668 (Korn Ferry points list); pgatour_tour_cups lists them. Another tour needs its own id, such as 193 (Champions, Charles Schwab Cup) or 02668 (Korn Ferry points list); pgatour_tour_cups lists them.
         year: Season year; omitted, the current season.
         return_parsed: parse the payload through parse_pgatour_tour_cup -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -645,7 +655,7 @@ def pgatour_tour_cup(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -716,7 +726,7 @@ def pgatour_shot_details(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -754,7 +764,7 @@ def pgatour_schedule_years(
     Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "ScheduleYears", "query": "query ScheduleYears($tourCode: TourCode!) {\\n  scheduleYears(tourCode: $tourCode) {\\n    years {\\n      default\\n      displayValue\\n      queryValue\\n    }\\n  }\\n}\\n", "variables": {"tourCode": "R"}}'``
 
     Args:
-        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
         return_parsed: parse the payload through parse_pgatour_schedule_years -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -783,7 +793,7 @@ def pgatour_schedule_years(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -848,7 +858,7 @@ def pgatour_tournaments(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -913,7 +923,7 @@ def pgatour_past_champions(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -980,7 +990,7 @@ def pgatour_hole_by_hole(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1048,7 +1058,7 @@ def pgatour_leaderboard_stats(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1116,7 +1126,7 @@ def pgatour_field(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1184,7 +1194,7 @@ def pgatour_past_results(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1250,7 +1260,7 @@ def pgatour_course_stats(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1319,7 +1329,7 @@ def pgatour_hole_details(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1388,7 +1398,7 @@ def pgatour_scorecard_stats(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1427,7 +1437,7 @@ def pgatour_player_results(
 
     Args:
         player_id: PGA TOUR player id, e.g. 28237.
-        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
         return_parsed: parse the payload through parse_pgatour_player_results -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1456,7 +1466,7 @@ def pgatour_player_results(
     Notes:
         * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
         * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
-        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1477,4 +1487,341 @@ def pgatour_player_results(
     )
     if return_parsed:
         return parse_pgatour_player_results(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def pgatour_priority_ranking(
+    tour_code: Optional[str] = "R",
+    year: Optional[Union[int, str]] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """A tour's priority ranking: one row per player in each eligibility category, in the order places in a field are filled.
+
+    Endpoint: ``POST https://orchestrator.pgatour.com/graphql``
+    Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "PriorityRankings", "query": "query PriorityRankings($tourCode: TourCode!, $year: Int) {\\n  priorityRankings(tourCode: $tourCode, year: $year) {\\n    tourCode\\n    year\\n    throughText\\n    categories {\\n      displayName\\n      detail\\n      players {\\n        playerId\\n        displayName\\n      }\\n    }\\n  }\\n}\\n", "variables": {"tourCode": "H", "year": 2026}}'``
+
+    Args:
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
+        year: Season year, e.g. 2026; omitted, the current season.
+        return_parsed: parse the payload through parse_pgatour_priority_ranking -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The API answered null for the request (an unknown tournament, player or stat id), or ``pgatour_past_results`` was asked for a season the tournament has no edition in.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. The API rejected the query variables, or a variable is not of its type (a year that is not a season).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other GraphQL error, or a compressed payload that does not decode.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import pgatour_priority_ranking
+            pgatour_priority_ranking(tour_code='H', year=2026)
+
+        See Also:
+            * `PGA TOUR`_ - the site whose own GraphQL API these wrappers read
+            * `espn_golf_leaderboard`_ - ESPN's leaderboard for the PGA TOUR, LPGA, LIV, DP World Tour and Champions
+
+        .. _PGA TOUR: https://www.pgatour.com/
+        .. _espn_golf_leaderboard: https://py.sportsdataverse.org/docs/golf/
+
+    Notes:
+        * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
+        * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    _body = {
+        "operation": "priorityRankings",
+        "tourCode": tour_code,
+        "year": year,
+    }
+    for _k in [_k for _k in _caller_params if _k in _body]:  # a caller override of a body field stays in the body
+        _body[_k] = _params.pop(_k)
+    _body = graphql_body(_body)
+    raw = _get(
+        "https://orchestrator.pgatour.com/graphql",
+        params=_params,
+        json=_body,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_pgatour_priority_ranking(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def pgatour_tour_cups(
+    tour_code: Optional[str] = "R",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """The leaders of each of a tour's current points races (FedExCup, Charles Schwab Cup, Korn Ferry Tour and Americas points lists), with the race ids ``pgatour_tour_cup`` takes.
+
+    Endpoint: ``POST https://orchestrator.pgatour.com/graphql``
+    Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "TourCups", "query": "query TourCups($tour: TourCode!, $year: Int!) {\\n  tourCups(tour: $tour, year: $year) {\\n    id\\n    title\\n    description\\n    options\\n    live\\n    rankingsHeader\\n    standings {\\n      __typename\\n      ... on SegmentedCupRankingWrapper {\\n        segments {\\n          title\\n          rankings {\\n            id\\n            name\\n            playerCountry\\n            position\\n            movement\\n            movementDirection\\n            totals {\\n              display\\n              value\\n            }\\n          }\\n        }\\n      }\\n      ... on StandardCupRanking {\\n        rankings {\\n          id\\n          name\\n          playerCountry\\n          position\\n          movement\\n          movementDirection\\n          totals {\\n            display\\n            value\\n          }\\n        }\\n      }\\n    }\\n  }\\n}\\n", "variables": {"tour": "S", "year": 2026}}'``
+
+    Args:
+        tour_code: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
+        return_parsed: parse the payload through parse_pgatour_tour_cups -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The API answered null for the request (an unknown tournament, player or stat id), or ``pgatour_past_results`` was asked for a season the tournament has no edition in.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. The API rejected the query variables, or a variable is not of its type (a year that is not a season).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other GraphQL error, or a compressed payload that does not decode.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import pgatour_tour_cups
+            pgatour_tour_cups(tour_code='S')
+
+        See Also:
+            * `PGA TOUR`_ - the site whose own GraphQL API these wrappers read
+            * `espn_golf_leaderboard`_ - ESPN's leaderboard for the PGA TOUR, LPGA, LIV, DP World Tour and Champions
+
+        .. _PGA TOUR: https://www.pgatour.com/
+        .. _espn_golf_leaderboard: https://py.sportsdataverse.org/docs/golf/
+
+    Notes:
+        * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
+        * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    _body = {
+        "operation": "tourCups",
+        "tour": tour_code,
+    }
+    for _k in [_k for _k in _caller_params if _k in _body]:  # a caller override of a body field stays in the body
+        _body[_k] = _params.pop(_k)
+    _body = graphql_body(_body)
+    raw = _get(
+        "https://orchestrator.pgatour.com/graphql",
+        params=_params,
+        json=_body,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_pgatour_tour_cups(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def pgatour_university_ranking(
+    year: Optional[Union[int, str]] = None,
+    week: Optional[Union[int, str]] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """The PGA TOUR University Ranking: one row per college player, with the points average, events, wins and top tens behind it.
+
+    Endpoint: ``POST https://orchestrator.pgatour.com/graphql``
+    Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "UniversityRankings", "query": "query UniversityRankings($year: Int, $week: Int) {\\n  universityRankings(year: $year, week: $week) {\\n    title\\n    year\\n    weekNum\\n    description\\n    throughText\\n    players {\\n      playerId\\n      displayName\\n      country\\n      schoolName\\n      rank\\n      rankingMovement\\n      rankingMovementAmount\\n      avg\\n      events\\n      wins\\n      top10\\n      tournaments {\\n        name\\n        playedYear\\n        week\\n        finishPosition\\n        points\\n      }\\n    }\\n  }\\n}\\n", "variables": {"year": 2026}}'``
+
+    Args:
+        year: Graduating class, e.g. 2027 (from 2021); omitted, the current class.
+        week: Week number of the list, as the tour counts them; omitted, the latest.
+        return_parsed: parse the payload through parse_pgatour_university_ranking -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The API answered null for the request (an unknown tournament, player or stat id), or ``pgatour_past_results`` was asked for a season the tournament has no edition in.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. The API rejected the query variables, or a variable is not of its type (a year that is not a season).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other GraphQL error, or a compressed payload that does not decode.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import pgatour_university_ranking
+            pgatour_university_ranking(year=2026)
+
+        See Also:
+            * `PGA TOUR`_ - the site whose own GraphQL API these wrappers read
+            * `espn_golf_leaderboard`_ - ESPN's leaderboard for the PGA TOUR, LPGA, LIV, DP World Tour and Champions
+
+        .. _PGA TOUR: https://www.pgatour.com/
+        .. _espn_golf_leaderboard: https://py.sportsdataverse.org/docs/golf/
+
+    Notes:
+        * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
+        * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    _body = {
+        "operation": "universityRankings",
+        "year": year,
+        "week": week,
+    }
+    for _k in [_k for _k in _caller_params if _k in _body]:  # a caller override of a body field stays in the body
+        _body[_k] = _params.pop(_k)
+    _body = graphql_body(_body)
+    raw = _get(
+        "https://orchestrator.pgatour.com/graphql",
+        params=_params,
+        json=_body,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_pgatour_university_ranking(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def pgatour_university_results(
+    year: Optional[Union[int, str]] = None,
+    week: Optional[Union[int, str]] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Event results of the players in the PGA TOUR University Ranking: one row per event (college events and the tour events they played), with finish and points.
+
+    Endpoint: ``POST https://orchestrator.pgatour.com/graphql``
+    Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "UniversityRankings", "query": "query UniversityRankings($year: Int, $week: Int) {\\n  universityRankings(year: $year, week: $week) {\\n    title\\n    year\\n    weekNum\\n    description\\n    throughText\\n    players {\\n      playerId\\n      displayName\\n      country\\n      schoolName\\n      rank\\n      rankingMovement\\n      rankingMovementAmount\\n      avg\\n      events\\n      wins\\n      top10\\n      tournaments {\\n        name\\n        playedYear\\n        week\\n        finishPosition\\n        points\\n      }\\n    }\\n  }\\n}\\n", "variables": {"year": 2026}}'``
+
+    Args:
+        year: Graduating class, e.g. 2027 (from 2021); omitted, the current class.
+        week: Week number of the list, as the tour counts them; omitted, the latest.
+        return_parsed: parse the payload through parse_pgatour_university_results -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The API answered null for the request (an unknown tournament, player or stat id), or ``pgatour_past_results`` was asked for a season the tournament has no edition in.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. The API rejected the query variables, or a variable is not of its type (a year that is not a season).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other GraphQL error, or a compressed payload that does not decode.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import pgatour_university_results
+            pgatour_university_results(year=2026)
+
+        See Also:
+            * `PGA TOUR`_ - the site whose own GraphQL API these wrappers read
+            * `espn_golf_leaderboard`_ - ESPN's leaderboard for the PGA TOUR, LPGA, LIV, DP World Tour and Champions
+
+        .. _PGA TOUR: https://www.pgatour.com/
+        .. _espn_golf_leaderboard: https://py.sportsdataverse.org/docs/golf/
+
+    Notes:
+        * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
+        * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    _body = {
+        "operation": "universityRankings",
+        "year": year,
+        "week": week,
+    }
+    for _k in [_k for _k in _caller_params if _k in _body]:  # a caller override of a body field stays in the body
+        _body[_k] = _params.pop(_k)
+    _body = graphql_body(_body)
+    raw = _get(
+        "https://orchestrator.pgatour.com/graphql",
+        params=_params,
+        json=_body,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_pgatour_university_results(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def pgatour_university_points(
+    season: Optional[Union[int, str]] = None,
+    week: Optional[Union[int, str]] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """The summer points list of a PGA TOUR University class: FedExCup and Korn Ferry Tour points each graduate earned.
+
+    Endpoint: ``POST https://orchestrator.pgatour.com/graphql``
+    Example request: ``curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "UniversityTotalPoints", "query": "query UniversityTotalPoints($season: Int, $week: Int) {\\n  universityTotalPoints(season: $season, week: $week) {\\n    title\\n    season\\n    week\\n    description\\n    headers\\n    players {\\n      playerId\\n      playerName\\n      rank\\n      rankingMovement\\n      rankingMovementAmount\\n      data\\n    }\\n  }\\n}\\n", "variables": {"season": 2026}}'``
+
+    Args:
+        season: Graduating class, e.g. 2026 (from 2024); omitted, the latest class.
+        week: Week number of the list, as the tour counts them; omitted, the latest.
+        return_parsed: parse the payload through parse_pgatour_university_points -> polars DataFrame (default True). Pass return_parsed=False for the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the operation's answer (``dict``), its compressed ``payload`` decoded; ``pgatour_past_champions`` adds the ``tournamentId`` it was asked for, which the answer does not repeat when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The API answered null for the request (an unknown tournament, player or stat id), or ``pgatour_past_results`` was asked for a season the tournament has no edition in.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. The API rejected the query variables, or a variable is not of its type (a year that is not a season).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other GraphQL error, or a compressed payload that does not decode.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import pgatour_university_points
+            pgatour_university_points(season=2026)
+
+        See Also:
+            * `PGA TOUR`_ - the site whose own GraphQL API these wrappers read
+            * `espn_golf_leaderboard`_ - ESPN's leaderboard for the PGA TOUR, LPGA, LIV, DP World Tour and Champions
+
+        .. _PGA TOUR: https://www.pgatour.com/
+        .. _espn_golf_leaderboard: https://py.sportsdataverse.org/docs/golf/
+
+    Notes:
+        * Runtime only: each call sends one GraphQL query to ``orchestrator.pgatour.com/graphql``. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
+        * The request body is ``{operationName, query, variables}``; the query document ships in ``sportsdataverse/golf/pgatour_queries/``. Every request also carries an ``x-api-key`` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable to supply a key yourself.
+        * Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR Americas, ``U`` PGA TOUR University (a player directory only; the college lists are ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``). Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters): read them from ``pgatour_schedule``.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    _body = {
+        "operation": "universityTotalPoints",
+        "season": season,
+        "week": week,
+    }
+    for _k in [_k for _k in _caller_params if _k in _body]:  # a caller override of a body field stays in the body
+        _body[_k] = _params.pop(_k)
+    _body = graphql_body(_body)
+    raw = _get(
+        "https://orchestrator.pgatour.com/graphql",
+        params=_params,
+        json=_body,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_pgatour_university_points(raw, return_as_pandas=return_as_pandas)
     return raw

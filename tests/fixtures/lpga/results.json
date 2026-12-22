@@ -1,0 +1,455 @@
+{
+ "processingTime": 298.7948,
+ "result": {
+  "headers": [
+   {
+    "text": "Pos",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": false
+   },
+   {
+    "text": "Athlete",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": false
+   },
+   {
+    "text": "To Par",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": false
+   },
+   {
+    "text": "R1",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": true
+   },
+   {
+    "text": "R2",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": true
+   },
+   {
+    "text": "R3",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": true
+   },
+   {
+    "text": "R4",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": true
+   },
+   {
+    "text": "Strokes",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": true
+   },
+   {
+    "text": "Points",
+    "tooltip": {
+     "title": "Race to CME Globe Points",
+     "body": "<p>Points will be awarded to Members at all Official Tournaments. <strong><a href=\"/stats-and-rankings/race-to-cme-globe/how-it-works\">Click here to learn more</a></strong>.</p>"
+    },
+    "tags": [
+     "cme"
+    ],
+    "hideMobile": false
+   },
+   {
+    "text": "Prize Money",
+    "tooltip": null,
+    "tags": null,
+    "hideMobile": true
+   }
+  ],
+  "tournament": {
+   "tournamentId": 2026077,
+   "totalRounds": 4,
+   "rounds": [
+    {
+     "roundNum": 1,
+     "selected": false,
+     "name": "Round 1",
+     "roundFormat": "Stroke Play"
+    },
+    {
+     "roundNum": 2,
+     "selected": false,
+     "name": "Round 2",
+     "roundFormat": "Stroke Play"
+    },
+    {
+     "roundNum": 3,
+     "selected": false,
+     "name": "Round 3",
+     "roundFormat": "Stroke Play"
+    },
+    {
+     "roundNum": 4,
+     "selected": true,
+     "name": "Round 4",
+     "roundFormat": "Stroke Play"
+    }
+   ],
+   "startDate": "2026-11-19T00:00:00",
+   "endDate": "2026-11-22T00:00:00",
+   "availableYears": [
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021,
+    2020,
+    2019,
+    2018,
+    2017,
+    2016,
+    2015,
+    2014
+   ],
+   "year": 2026
+  },
+  "entries": [
+   {
+    "entryId": 208960,
+    "position": "1",
+    "player": {
+     "playerId": 99069,
+     "firstName": "Jeeno",
+     "lastName": "Thitikul",
+     "shortName": "Jeeno Thitikul",
+     "countryAbbr": "THA",
+     "profileLink": {
+      "href": "/athletes/jeeno-thitikul/99069/overview",
+      "text": "jeeno-thitikul",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+      "altText": "Jeeno Thitikul",
+      "width": 486,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/tha?c=1",
+      "altText": "THA",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "atthaya-thitikul"
+     ]
+    },
+    "players": null,
+    "scores": [
+     "65",
+     "67",
+     "67",
+     "65"
+    ],
+    "total": 264,
+    "toPar": "-24",
+    "prizeMoney": "$4,000,000",
+    "points": "500.000",
+    "noScorecards": false
+   },
+   {
+    "entryId": 209260,
+    "position": "2",
+    "player": {
+     "playerId": 102175,
+     "firstName": "Aki",
+     "lastName": "Iwai",
+     "shortName": "Aki Iwai",
+     "countryAbbr": "JPN",
+     "profileLink": {
+      "href": "/athletes/aki-iwai/102175/overview",
+      "text": "aki-iwai",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/i/iwai/akie/iwai_akie_hs26_486x486.jpg",
+      "altText": "Akie Iwai",
+      "width": 486,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/jpn?c=1",
+      "altText": "JPN",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "aki-iwai"
+     ]
+    },
+    "players": null,
+    "scores": [
+     "68",
+     "66",
+     "67",
+     "65"
+    ],
+    "total": 266,
+    "toPar": "-22",
+    "prizeMoney": "$1,000,000",
+    "points": "320.000",
+    "noScorecards": false
+   },
+   {
+    "entryId": 207898,
+    "position": "3",
+    "player": {
+     "playerId": 98350,
+     "firstName": "Nelly",
+     "lastName": "Korda",
+     "shortName": "Nelly Korda",
+     "countryAbbr": "USA",
+     "profileLink": {
+      "href": "/athletes/nelly-korda/98350/overview",
+      "text": "nelly-korda",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/k/korda/nelly/korda_nelly_hs26_486x486.jpg",
+      "altText": "Nelly Korda",
+      "width": 486,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/usa?c=1",
+      "altText": "USA",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "nelly-korda"
+     ]
+    },
+    "players": null,
+    "scores": [
+     "68",
+     "67",
+     "65",
+     "68"
+    ],
+    "total": 268,
+    "toPar": "-20",
+    "prizeMoney": "$550,000",
+    "points": "230.000",
+    "noScorecards": false
+   },
+   {
+    "entryId": 208437,
+    "position": "T4",
+    "player": {
+     "playerId": 98659,
+     "firstName": "Yan",
+     "lastName": "Liu",
+     "shortName": "Yan Liu",
+     "countryAbbr": "CHN",
+     "profileLink": {
+      "href": "/athletes/yan-liu/98659/overview",
+      "text": "yan-liu",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/l/liu/yan/liu_yan_hs24_470x486.jpg",
+      "altText": "liu_yan_hs24_470x486.jpg",
+      "width": 470,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/chn?c=1",
+      "altText": "CHN",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "yan-liu"
+     ]
+    },
+    "players": null,
+    "scores": [
+     "67",
+     "66",
+     "70",
+     "66"
+    ],
+    "total": 269,
+    "toPar": "-19",
+    "prizeMoney": "$268,333",
+    "points": "148.333",
+    "noScorecards": false
+   },
+   {
+    "entryId": 204714,
+    "position": "60",
+    "player": {
+     "playerId": 98109,
+     "firstName": "Lydia",
+     "lastName": "Ko",
+     "shortName": "Lydia Ko",
+     "countryAbbr": "NZL",
+     "profileLink": {
+      "href": "/athletes/lydia-ko/98109/overview",
+      "text": "lydia-ko",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/k/ko/lydia/ko-lydia-hs-15.jpg",
+      "altText": "ko-lydia-hs-15.jpg",
+      "width": 470,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/nzl?c=1",
+      "altText": "NZL",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": true,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "lydia-ko"
+     ]
+    },
+    "players": null,
+    "scores": [
+     "77",
+     "78",
+     "72",
+     "69"
+    ],
+    "total": 296,
+    "toPar": "+8",
+    "prizeMoney": "$55,000",
+    "points": "4.000",
+    "noScorecards": false
+   }
+  ],
+  "noScorecards": false,
+  "compact": false,
+  "includePoints": true,
+  "playoffs": null,
+  "labels": {
+   "favorites": "Favorites",
+   "allPlayers": "Full Leaderboard",
+   "playoff": "Playoff",
+   "playoffHole": "Playoff Hole",
+   "playoffCourseHole": "Course Hole",
+   "playoffHolePar": "Par"
+  },
+  "showPointsRaceLogo": false,
+  "showPointsRaceColumn": true,
+  "showLeaderboardSponsorLogo": true,
+  "showPlayerSponsors": true,
+  "pointsRaceLogo": {
+   "url": "/-/media/images/replace_me/table-logo-cme.png",
+   "altText": "cme",
+   "width": 126,
+   "height": 72,
+   "description": null,
+   "copyright": null
+  },
+  "leaderboardPresentedByText": "presented by",
+  "leaderboardSponsorLogo": {
+   "url": "/-/media/images/site-logos/presented-by-titleistv2.png",
+   "altText": "Leaderboard presented by Titleist",
+   "width": 229,
+   "height": 45,
+   "description": null,
+   "copyright": null
+  },
+  "indicatesGolfBallUsageLogo": {
+   "url": "/-/media/images/replace_me/titleist-indicates-usage.png",
+   "altText": "Titleist Indicates Golf Ball Usage",
+   "width": 229,
+   "height": 46,
+   "description": null,
+   "copyright": null
+  },
+  "showIndicatesGolfBallUsageLogo": false,
+  "playerSponsorLogo": {
+   "url": "/-/media/images/replace_me/titleist-black-transparent-86x26.png",
+   "altText": "titleist",
+   "width": 86,
+   "height": 26,
+   "description": null,
+   "copyright": null
+  },
+  "altPlayerSponsorLogo": {
+   "url": "/-/media/images/replace_me/lb-logo-titleist-white.png",
+   "altText": "titleist",
+   "width": 86,
+   "height": 23,
+   "description": null,
+   "copyright": null
+  }
+ },
+ "_request": {
+  "code": "CMET",
+  "year": 2026,
+  "tour": "lpga"
+ }
+}

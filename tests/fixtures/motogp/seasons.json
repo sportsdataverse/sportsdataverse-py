@@ -1,0 +1,77 @@
+{
+ "items": [
+  {
+   "id": "961b11ab-74b6-4eef-948f-e58568631d14",
+   "name": null,
+   "year": 2027,
+   "current": true
+  },
+  {
+   "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+   "name": null,
+   "year": 2026,
+   "current": false
+  },
+  {
+   "id": "ae6c6f0d-c652-44f8-94aa-420fc5b3dab4",
+   "name": null,
+   "year": 2025,
+   "current": false
+  },
+  {
+   "id": "dd12382e-1d9f-46ee-a5f7-c5104db28e43",
+   "name": null,
+   "year": 2024,
+   "current": false
+  },
+  {
+   "id": "db8dc197-c7b2-4c1b-b3a4-6dc534c023ef",
+   "name": null,
+   "year": 2023,
+   "current": false
+  },
+  {
+   "id": "db8dc197-c7b2-4c1b-b3a4-6dc534c014ef",
+   "name": null,
+   "year": 2022,
+   "current": false
+  },
+  {
+   "id": "db8dc197-c7b2-4c1b-b3a4-7dc723c087ed",
+   "name": null,
+   "year": 2021,
+   "current": false
+  },
+  {
+   "id": "fa729c5c-a34a-40b9-8ebf-2578d9433517",
+   "name": null,
+   "year": 2020,
+   "current": false
+  },
+  {
+   "id": "cbc5dc8d-3aae-4327-bd88-d1cdeea9b654",
+   "name": null,
+   "year": 2019,
+   "current": false
+  },
+  {
+   "id": "c0844c71-783c-4f86-abce-a9a67adcc1a9",
+   "name": null,
+   "year": 2018,
+   "current": false
+  },
+  {
+   "id": "e24e8a8c-4673-498d-86e0-731581d7c586",
+   "name": null,
+   "year": 2017,
+   "current": false
+  },
+  {
+   "id": "ba354746-c4da-4dc8-8b8e-776fcc43287d",
+   "name": null,
+   "year": 2016,
+   "current": false
+  }
+ ],
+ "_request": {}
+}

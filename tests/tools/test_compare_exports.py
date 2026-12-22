@@ -1,9 +1,10 @@
 """Exercise signature comparisons against the public download helper."""
 
 import inspect
+from pathlib import Path
 
 from sportsdataverse import download
-from tools.compare_exports import _signature
+from tools.compare_exports import _changes, _collisions, _read, _read_probes, _signature
 
 
 def test_unordered_retry_codes_compare_by_value(monkeypatch):
@@ -19,3 +20,120 @@ def test_unordered_retry_codes_compare_by_value(monkeypatch):
     assert with_default(frozenset(reversed(sorted(statuses)))) == original
     assert with_default(statuses - {408}) != original
     assert with_default(set(statuses)) != original
+
+
+def test_fresh_import_orders_preserve_aliases_and_public_helpers():
+    checkout = Path(__file__).resolve().parents[2]
+    bindings = _read(checkout, "nfl")
+    assert _read(checkout, "nfl", league_first=True) == bindings
+    for name in ("cache", "find", "discover"):
+        assert bindings[f"sportsdataverse.{name}"][2] == f"sportsdataverse.{name}"
+    assert bindings["sportsdataverse.clear_cache"][1] == "sportsdataverse.cache"
+    assert bindings["sportsdataverse.find_team"][1] == "sportsdataverse.find"
+
+
+def test_reports_binding_signature_and_alias_drift_separately():
+    name = "sportsdataverse.calculate_epa"
+    league = "sportsdataverse.cfb.calculate_epa"
+    original = ["function", "cfb", "calculate_epa", "(frame)", league, "(frame)"]
+    current = ["function", "nfl", "calculate_epa", "(frame, strict=True)", name, "(frame, strict=True)"]
+    before = {name: original, league: original, "old": original}
+    after = {name: current, league: original, "new": current}
+    assert _collisions(before, "cfb") == []
+    assert _collisions(after, "cfb") == ["calculate_epa"]
+    assert _changes(before, after) == {
+        "added": ["new"],
+        "removed": ["old"],
+        "signature": [name],
+        "rebound": [name],
+        "alias": [name],
+        "call_shape": [name],
+    }
+
+
+def test_behavior_probe_uses_real_scoreboards_and_captures_lookup_errors():
+    checkout = Path(__file__).resolve().parents[2]
+    probes = _read_probes(checkout, checkout / "tests/fixtures/espn")
+    assert probes["find_team.unknown_league"] == {"raises": "ValueError"}
+    for name in ("scoreboard_nba.json", "scoreboard_nfl.json"):
+        assert probes[name]["rows"] > 0
+        assert ["game_id", "Int64"] in probes[name]["schema"]
+
+
+def test_loader_contracts_cover_captured_and_absent_releases():
+    from tools.compare_exports import _loader_cases
+
+    probes = _loader_cases(Path(__file__).resolve().parents[2] / "tests/fixtures/espn")
+    for backend in ("polars", "pandas"):
+        filled = probes[f"load_mbb_pbp.release.{backend}"]
+        assert filled["rows"] == 284
+        assert set(filled["keys"]["game_id"]) == {401574445}
+        empty = probes[f"load_mbb_pbp.absent.{backend}"]
+        assert empty["rows"] == 0 and empty["schema"]
+        assert "UserWarning" in empty["warnings"]
+    arrow = dict(probes["load_mbb_pbp.release.polars.arrow"])
+    assert arrow["game_id"] == "int32"
+    assert arrow["play_id"] == "int64"
+
+
+def test_unstamped_or_ambiguous_nba_releases_are_never_verified():
+    import pytest
+    from tools.verified_nba_release import alignment
+
+    for count in (0, 1, 2):
+        with pytest.raises(ValueError):
+            alignment({"dataset": "nba_player_impact", "seasons": [{"season": 2025}] * count}, 2025)
+
+
+def test_loader_domain_error_is_compared_instead_of_stopping_the_report():
+    from unittest.mock import patch
+
+    from sportsdataverse.errors import NoDataError
+    from tools.compare_exports import _loader_cases
+
+    with patch("sportsdataverse.load_mbb_pbp", side_effect=NoDataError("No games")):
+        cases = _loader_cases(Path(__file__).resolve().parents[2] / "tests/fixtures/espn")
+    assert len(cases) == 4
+    assert all(record == {"raises": "NoDataError"} for record in cases.values())
+
+
+def test_report_records_id_and_empty_schema_drift(tmp_path, monkeypatch):
+    import json
+    import sys
+
+    import polars as pl
+    import sportsdataverse as sdv
+    from tools import compare_exports
+
+    fixtures = Path(__file__).resolve().parents[2] / "tests/fixtures/espn"
+    baseline = compare_exports._loader_cases(fixtures)
+    load = sdv.load_mbb_pbp
+
+    def changed(*args, **kwargs):
+        frame = load(*args, **kwargs)
+        if isinstance(frame, pl.DataFrame):
+            return frame.drop("play_id") if frame.is_empty() else frame.with_columns(pl.col("game_id").cast(pl.Int64))
+        return frame
+
+    monkeypatch.setattr(sdv, "load_mbb_pbp", changed)
+    candidate = compare_exports._loader_cases(fixtures)
+    report = tmp_path / "compatibility.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["compare_exports", "mbb", "--base", "before", "--fixtures", str(fixtures), "--report", str(report)],
+    )
+    monkeypatch.setattr(compare_exports, "_read", lambda *args: {})
+    monkeypatch.setattr(
+        compare_exports, "_read_probes", lambda root, _: baseline if root == Path("before") else candidate
+    )
+    assert compare_exports.main() == 1
+    changes = json.loads(report.read_text(encoding="utf8"))["behavior"]
+    assert set(changes) == {
+        "load_mbb_pbp.release.polars",
+        "load_mbb_pbp.release.polars.arrow",
+        "load_mbb_pbp.absent.polars",
+        "load_mbb_pbp.absent.polars.arrow",
+    }
+    assert [dict(schema)["game_id"] for schema in changes["load_mbb_pbp.release.polars.arrow"]] == ["int32", "int64"]
+    assert ["play_id" in dict(record["schema"]) for record in changes["load_mbb_pbp.absent.polars"]] == [True, False]

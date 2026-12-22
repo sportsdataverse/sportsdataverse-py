@@ -1,0 +1,30 @@
+schema: nascar_stage_results
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: series_id
+  type: integer
+  description: ''
+- name: race_id
+  type: integer
+  description: ''
+- name: stage_number
+  type: integer
+  description: ''
+- name: finishing_position
+  type: integer
+  description: ''
+- name: driver_id
+  type: integer
+  description: ''
+- name: driver_name
+  type: character
+  description: ''
+- name: car_number
+  type: character
+  description: ''
+- name: stage_points
+  type: integer
+  description: ''

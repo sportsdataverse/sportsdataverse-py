@@ -18,7 +18,7 @@ from polars.testing import assert_frame_equal
 
 from sportsdataverse.cfb import cfb_pbp
 from sportsdataverse.football import drive_points, usage_box
-from sportsdataverse.football.box import fill_missing, fill_numbers, group_totals
+from sportsdataverse.football.box import _team_rush_tables, fill_missing, fill_numbers, group_totals
 from sportsdataverse.nfl import nfl_pbp
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
@@ -122,6 +122,42 @@ def test_drive_points_keep_every_column(games, league):
 @pytest.mark.parametrize("league", ["cfb", "nfl"])
 def test_special_teams_frame_is_narrow(games, league):
     assert usage_box._st_frame(games[league].plays_frame, league).width <= _ST_WIDTH
+
+
+@pytest.mark.parametrize(
+    "league, expected",
+    [
+        ("cfb", [(152, 41, 120, 37, 9, 7 / 9, 2.92, 2.44), (52, 34, 180, 34, 2, 1.0, 4.0, 2.07)]),
+        ("nfl", [(30, 32, 126, 29, 3, 1.0, 3.29, 2.17), (5, 22, 87, 22, None, None, 3.3, 1.12)]),
+    ],
+)
+def test_team_rushing_tables_keep_attempts_rates_and_order(games, league, expected):
+    """Captured boxes before sharing the aggregations, home first. NFL team 5 had no power attempts."""
+    proc = games[league]
+    teams = proc.create_box_score(proc.plays_frame)["team"]
+    fields = (
+        "pos_team",
+        "rushing_attempts",
+        "rushing_yards",
+        "rushes",
+        "rushing_power",
+        "rushing_power_success_rate",
+        "line_yards_per_carry",
+        "rushing_highlight_yards_per_opp",
+    )
+    assert [tuple(team[field] for field in fields) for team in teams] == expected
+
+
+@pytest.mark.parametrize("league, fill", [("cfb", fill_missing), ("nfl", fill_numbers)])
+def test_team_rushing_tables_on_pass_only_window(games, league, fill):
+    """A pass-only window has scrimmage rates but no credited attempts or designed rushes."""
+    plays = games[league].plays_frame
+    passes = plays.filter(pl.col("scrimmage_play") & pl.col("completion") & ~pl.col("rush"))
+    tables = _team_rush_tables(passes, passes.clear(), yards=pl.col("yds_rushed"), fill=fill)
+    assert tables.scrimmage["rushes_rate"].to_list() == [0.0, 0.0]
+    for table in (tables.counts, tables.power, tables.rushing, tables.opportunity):
+        assert table.is_empty()
+        assert table.schema["pos_team"] == pl.Int32
 
 
 def test_penalty_rule_on_no_rows(games):

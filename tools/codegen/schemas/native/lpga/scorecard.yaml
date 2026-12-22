@@ -1,0 +1,42 @@
+schema: lpga_scorecard
+kind: dataframe
+columns:
+- name: tour
+  type: character
+  description: ''
+- name: tournament_id
+  type: integer
+  description: ''
+- name: entry_id
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: round
+  type: integer
+  description: ''
+- name: hole
+  type: integer
+  description: ''
+- name: par
+  type: integer
+  description: ''
+- name: yardage
+  type: integer
+  description: ''
+- name: score
+  type: integer
+  description: ''
+- name: to_par
+  type: integer
+  description: ''
+- name: result
+  type: character
+  description: ''

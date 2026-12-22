@@ -1,0 +1,34 @@
+{
+ "eventDetailsData": {
+  "eventDetails": {
+   "power": "960.9122",
+   "eventEndDate": "2026-09-29T00:00:00",
+   "eventStartDate": "2026-09-28T00:00:00",
+   "eventName": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+   "eventType": "Collegiate",
+   "format": "Strokeplay",
+   "country": "United States",
+   "region": "North America",
+   "city": null,
+   "wagrWeek": "202640",
+   "gender": "M",
+   "organiserName": "US Collegiate Golf",
+   "strokeplayRounds": 3,
+   "matchplayRounds": 0
+  },
+  "error": {
+   "isEmpty": true
+  }
+ },
+ "eventResultsData": {
+  "eventResults": {
+   "results": []
+  },
+  "error": {
+   "isEmpty": true
+  }
+ },
+ "_request": {
+  "event_id": "272227"
+ }
+}

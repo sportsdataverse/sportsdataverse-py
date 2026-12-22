@@ -1,0 +1,11 @@
+# Outputs on captured ESPN game 401856682. Other columns come from the caller.
+schema: calculate_fourth_down
+kind: dataframe
+hand_authored: true
+columns:
+- name: fd_conversion_prob
+  type: double
+  description: Probability that the modeled gain reaches the distance needed to convert on fourth down.
+- name: fd_expected_yards
+  type: double
+  description: "Mean gain in yards across the fourth-down model\u2019s predicted gain distribution."

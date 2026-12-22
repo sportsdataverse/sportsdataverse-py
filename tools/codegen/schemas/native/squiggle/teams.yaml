@@ -1,0 +1,18 @@
+schema: squiggle_teams
+kind: dataframe
+columns:
+- name: team_id
+  type: integer
+  description: ''
+- name: team_name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: debut_year
+  type: integer
+  description: ''
+- name: retirement_year
+  type: integer
+  description: ''

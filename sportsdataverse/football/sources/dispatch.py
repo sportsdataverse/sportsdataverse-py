@@ -250,10 +250,9 @@ def _espn_adapter(league: str, espn_id: int, ctx: SourceContext) -> AdaptedGame:
         summary = ctx.payload
     else:
         cls, fetch = _processor_class(league)
-        try:
-            summary = getattr(cls(gameId=espn_id, raw=True), fetch)()
-        except Exception as exc:  # network / JSON / NoDataError -> the next source
-            raise SourceUnavailable(f"espn summary fetch failed: {type(exc).__name__}: {exc}") from exc
+        # Dispatch records failures and owns fall-through. Keep the actual
+        # provider exception as the terminal cause, including NoDataError.
+        summary = getattr(cls(gameId=espn_id, raw=True), fetch)()
     return AdaptedGame(
         summary=summary,
         participants=ctx.participants,
@@ -383,6 +382,7 @@ def _process_game(
     order = _fallthrough_order(league, source, fallthrough)
     payloads = payloads or {}
     attempts: list[Attempt] = []
+    last_failure: Exception | None = None
     budget = _Budget(enabled=fallthrough)
     # GOP passes the ESPN event id and nothing else, so the id map is resolved here rather than
     # per adapter -- but only once, and only when a non-ESPN source is actually *reached*. The
@@ -412,6 +412,7 @@ def _process_game(
                 raise SourceUnavailable(f"adapter returned {type(adapted).__name__}, expected AdaptedGame")
             adapted.source = src
         except Exception as exc:
+            last_failure = exc
             attempts.append(Attempt(src, False, f"{type(exc).__name__}: {exc}", time.perf_counter() - t0))
             continue
         report: ContractReport = _validate_summary(adapted.summary, league, source=src)
@@ -429,6 +430,7 @@ def _process_game(
         try:
             proc, game = _run_processor(league, espn_id, adapted)
         except Exception as exc:
+            last_failure = exc
             attempts.append(Attempt(src, False, f"processor: {type(exc).__name__}: {exc}", time.perf_counter() - t0))
             continue
         attempts.append(Attempt(src, True, None, time.perf_counter() - t0))
@@ -464,4 +466,4 @@ def _process_game(
             provenance=provenance,
             health={a.source: ("ok" if a.ok else a.error or "failed") for a in attempts},
         )
-    raise AllSourcesFailed(league, espn_id, attempts)
+    raise AllSourcesFailed(league, espn_id, attempts) from last_failure

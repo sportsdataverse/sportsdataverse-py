@@ -1,0 +1,91 @@
+{
+ "full_name": "Andalucia Costa del Sol Open de Espana",
+ "draw_date": "26/11/26",
+ "draw": {
+  "draw_entry": [
+   {
+    "match": "1",
+    "time": "9:30",
+    "tee": "1",
+    "place": "1",
+    "playerno": "910144",
+    "surname": "MacLaren",
+    "forename": "Meghan",
+    "playing_name": "Meghan MacLaren",
+    "pro_ind": "Pro",
+    "owgr_ranking": "351",
+    "nationality": "ENG"
+   },
+   {
+    "match": "1",
+    "time": "9:30",
+    "tee": "1",
+    "place": "2",
+    "playerno": "911036",
+    "surname": "Navarrosa",
+    "forename": "Brianna",
+    "playing_name": "Brianna Navarrosa",
+    "pro_ind": "Pro",
+    "owgr_ranking": "274",
+    "nationality": "USA"
+   },
+   {
+    "match": "1",
+    "time": "9:30",
+    "tee": "1",
+    "place": "3",
+    "playerno": "912070",
+    "surname": "Foster",
+    "forename": "Anna",
+    "playing_name": "Anna Foster",
+    "pro_ind": "Pro",
+    "owgr_ranking": "315",
+    "nationality": "IRL"
+   },
+   {
+    "match": "2",
+    "time": "9:41",
+    "tee": "1",
+    "place": "1",
+    "playerno": "913309",
+    "surname": "Balanzategui",
+    "forename": "Paula",
+    "playing_name": "Paula Balanzategui",
+    "pro_ind": "Am",
+    "owgr_ranking": "0",
+    "nationality": "ESP"
+   },
+   {
+    "match": "2",
+    "time": "9:41",
+    "tee": "1",
+    "place": "2",
+    "playerno": "911236",
+    "surname": "Toscano Borrero",
+    "forename": "Maria Teresa",
+    "playing_name": "Teresa Toscano",
+    "pro_ind": "Pro",
+    "owgr_ranking": "808",
+    "nationality": "ESP"
+   },
+   {
+    "match": "2",
+    "time": "9:41",
+    "tee": "1",
+    "place": "3",
+    "playerno": "130065",
+    "surname": "Pace",
+    "forename": "Lee-Anne",
+    "playing_name": "Lee-Anne Pace",
+    "pro_ind": "Pro",
+    "owgr_ranking": "395",
+    "nationality": "RSA"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "event": "1918",
+  "round": "1"
+ }
+}

@@ -231,7 +231,10 @@ _WHEN = re.compile(
 
 
 def _when(text: str) -> Dict[str, Optional[str]]:
-    """``'Monday, 06.10.2025 17:00 CET (19:00 Dubai local time)'`` -> date / time fields. ``'TBA'`` -> all null."""
+    """``'Monday, 06.10.2025 17:00 CET (19:00 Dubai local time)'`` -> date / time fields.
+
+    ``'TBA'`` and ``'Match cancelled'`` -> all null but ``when``.
+    """
     text = re.sub(r"\s+", " ", text or "").strip()
     out: Dict[str, Optional[str]] = {
         "when": text,
@@ -242,7 +245,7 @@ def _when(text: str) -> Dict[str, Optional[str]]:
         "local_time": None,
         "local_place": None,
     }
-    if text == "TBA":
+    if text in ("TBA", "Match cancelled"):
         return out
     m = _WHEN.match(text)
     _need(m, f"unreadable date/time {text!r}")
@@ -729,8 +732,8 @@ def _calendar_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
             full = cells[0].find("p", cls="hidden-xs")
             short = cells[0].find("p", cls="visible-xs")
             a = full.find("a") if full else None
-            m = re.search(r"/match/(\d+)/(\d+)/(\d+)/Overview", a.attrs.get("href") or "") if a else None
-            _need(m, "calendar: no match link")
+            m = re.search(r"/match/(\d+)/(\d+)/(\d+)/(?:Overview|Preview)", a.attrs.get("href") or "") if a else None
+            _need(m, "calendar: no match link")  # a cancelled ABA League 2 game links its Preview page
             assert m is not None and a is not None
             gno, sez, lea = (int(x) for x in m.groups())
             _need((sez, lea) == (want["sez"], want["lea"]), f"calendar: game link {sez}/{lea} outside the season")
@@ -740,7 +743,7 @@ def _calendar_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
             assert sa is not None
             abbr = _pair(sa, "abbreviations")
             res = cells[1].text()
-            rm = re.fullmatch(r"(\d+) : (\d+)", res)
+            rm = re.fullmatch(r"(\d+) : (\d+)(?: \(\*\))?", res)  # (*): a forfeit "waiting for official registration"
             _need(rm or res == "", f"calendar: result {res!r}")
             g: Dict[str, Any] = {
                 "round": rnd,
@@ -754,7 +757,9 @@ def _calendar_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
                 "home_score": int(rm.group(1)) if rm else None,
                 "away_score": int(rm.group(2)) if rm else None,
             }
-            g.update(_when(cells[2].text()))
+            when = cells[2].text()
+            # The games a club forfeited after leaving mid-season (2020-21) have a result and a blank date cell.
+            g.update(_when(when) if when.strip() or not rm else {**_when("TBA"), "when": None})
             if len(head) == 5:
                 g["group"] = cells[4].text() or None
             games.append(g)
@@ -813,7 +818,7 @@ def _standings_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
                     "points_for": int(pm.group(1)),
                     "points_against": int(pm.group(2)),
                     "point_diff": _int_text(cells[6].text()),
-                    "standing_points": _int_text(cells[7].text()),
+                    "standing_points": _int_text(cells[7].text().removesuffix(" (*)")),  # (*): a result pending
                 }
                 keys = ("rank", "games", "wins", "losses", "point_diff", "standing_points")
                 _need(all(r[k] is not None for k in keys), "standings: non-numeric cell")
@@ -829,9 +834,13 @@ def _standings_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
     for key in dict.fromkeys((r["table"], r["group"]) for r in rows):
         grp = [r for r in rows if (r["table"], r["group"]) == key]
         if (key[0] or "").startswith("Regular Season"):  # a closed round robin; Top 8 / Play-out carry points over
+            gap = abs(sum(r["points_for"] - r["points_against"] for r in grp))
+            # A forfeit is worth 0 table points, not 1, and scores 20-0. The site can leave those 20 out of one side
+            # (ABA League 2 2017-18), so a gap of 20 per forfeit the table shows is its own, not a missing row.
+            forfeits = sum(2 * r["wins"] + r["losses"] - r["standing_points"] for r in grp)
             _need(
                 sum(r["wins"] for r in grp) == sum(r["losses"] for r in grp)
-                and sum(r["points_for"] for r in grp) == sum(r["points_against"] for r in grp),
+                and (gap == 0 or (gap % 20 == 0 and gap <= 20 * forfeits)),
                 f"standings: {key} wins/losses or points for/against do not balance (a row is missing)",
             )
     return {
@@ -1584,12 +1593,13 @@ def parse_aba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
     Returns:
         One row per game in page order (one accordion panel per ``round``), keyed by (``game_no``, ``season``,
-        ``league_id``). Scores are null for a game not played yet. The calendar carries club NAMES and
+        ``league_id``). Scores are null for a game not played yet. A forfeit is 20-0; the games a club forfeited
+        after leaving mid-season (2020-21) have no date and a null ``when``. The calendar carries club NAMES and
         three-letter codes only (no team ids): join to the box score on ``game_no``. ``when`` is the cell verbatim;
-        ``date`` / ``date_to`` / ``time`` are split from it (null for ``TBA`` or a date window). ``time_zone`` is
-        ``CET`` (Central European wall-clock time including summer time) or ``local`` (ABA League 2). ``group`` is
-        the group letter, null after the groups and absent on seasons without a Group column. Zero rows for an empty
-        or malformed input.
+        ``date`` / ``date_to`` / ``time`` are split from it (null for ``TBA``, ``Match cancelled`` or a date
+        window). ``time_zone`` is ``CET`` (Central European wall-clock time including summer time) or ``local``
+        (ABA League 2). ``group`` is the group letter, null after the groups and absent on seasons without a Group
+        column. Zero rows for an empty or malformed input.
 
     Raises:
         This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
@@ -1651,9 +1661,10 @@ def parse_aba_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
     Returns:
         One row per team per table, in page order. A season has several tables: ``table`` is the phase heading
         (``Regular Season 2025/26``, ``Top 8 Season 2025/26``, ``Play-out Season 2025/26``) and ``group`` the group
-        under it (``Group A``, null without one). ``standing_points`` are table points, 2 per win and 1 per loss.
-        ``points_for`` / ``points_against`` are the two sides of the page's ``Overall`` column; Top 8 and Play-out
-        tables carry points over from the regular season. Zero rows for an empty or malformed input.
+        under it (``Group A``, null without one). ``standing_points`` are table points, 2 per win and 1 per loss
+        (0 for a forfeit). ``points_for`` / ``points_against`` are the two sides of the page's ``Overall`` column;
+        Top 8 and Play-out tables carry points over from the regular season. Zero rows for an empty or malformed
+        input.
 
     Raises:
         This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.

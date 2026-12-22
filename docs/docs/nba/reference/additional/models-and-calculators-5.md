@@ -1,10 +1,57 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: stat_line–wp_variants"
-sidebar_label: "Models and calculators: stat_line–wp_variants"
+title: "NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants"
+sidebar_label: "Models and calculators: shot_coordinates–wp_variants"
 sidebar_position: 17
-description: "NBA — additional Python functions — Models and calculators: stat_line–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: stat_line–wp_variants
+# NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants
+
+### shot_coordinates {#shot_coordinates}
+
+`shot_coordinates(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Shot locations in the court frame the Game on Paper hex chart uses.
+
+ESPN's play coordinates are feet across the court with the hoop at `(25, 0)` and `y`
+growing toward half court (measured on 401766458: dunks at `y` about 2, a 22-foot corner
+three at `(3, 0)`). The chart wants tenths of a foot with the hoop at the origin, so
+`x_legacy = (x - 25) * 10` and `y_legacy = y * 10`. Free throws carry no real location
+(the NBA frame pins them to `(25, 13.75)`, the college frames to the rim, `(25, 0)`;
+`(?i)free ?throw` matches `Free Throw - 1 of 2` and college `MadeFreeThrow`) and ESPN's
+missing-coordinate sentinel is a large negative number; both become `null`, as does every
+non-shooting play.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays in the `load_nba_pbp` schema (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
+
+**Returns**
+
+The input plus `x_legacy` and `y_legacy` (Float64).
+
+| col_name | type | description |
+|---|---|---|
+| `x_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, x across the court; null for free throws, unlocated shots and non-shooting plays. |
+| `y_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, y toward half court; null for free throws, unlocated shots and non-shooting plays. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If a required column is missing (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_game_page import shot_coordinates
+from sportsdataverse.nba.nba_loaders import load_nba_pbp
+pbp = load_nba_pbp([2025]).filter(pl.col("game_id") == 401766458)
+shots = shot_coordinates(pbp).filter(pl.col("x_legacy").is_not_null())
+shots.select("text", "x_legacy", "y_legacy").head()
+```
 
 ### stat_line {#stat_line}
 

@@ -1,0 +1,21 @@
+schema: wta_players
+kind: dataframe
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: birth_date
+  type: date
+  description: ''

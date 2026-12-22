@@ -186,7 +186,9 @@ endpoints:
   returns_schema: native/euroleague/game_points
   short: game_points
   summary: 'Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COORD_Y
-    in cm from the hoop (the shot-chart source).'
+    in cm from the hoop (the shot-chart source). The fastbreak, second_chance and
+    points_off_turnover flags are set on made shots and free throws only, so they
+    count points and cannot give a shooting percentage.'
 - docstring:
     example_import: true
     raises:

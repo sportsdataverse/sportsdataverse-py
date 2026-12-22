@@ -6512,6 +6512,8 @@ load_cfb_ratings:
   type: Int64
 - name: fei_net_rank
   type: Int64
+- name: ratings_engine
+  type: String
 load_cfb_ratings_weekly:
 - name: season
   type: Int64
@@ -6549,6 +6551,8 @@ load_cfb_ratings_weekly:
   type: Int64
 - name: fei_net_rank
   type: Int64
+- name: ratings_engine
+  type: String
 - name: through_week
   type: Int32
 load_cfb_receiving:
@@ -34589,6 +34593,8 @@ load_wnba_rosters:
 - name: status_name
   type: String
 - name: status_type
+  type: String
+- name: roster_source
   type: String
 load_wnba_schedule:
 - name: id

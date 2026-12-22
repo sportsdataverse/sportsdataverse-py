@@ -11,14 +11,14 @@ from sportsdataverse.dl_utils import download
 
 
 def espn_cfb_schedule(
-    dates=None,
-    week=None,
-    season_type=None,
-    groups=None,
-    limit=500,
-    return_as_pandas=False,
-    **kwargs,
-) -> pl.DataFrame:
+    dates: str | int | None = None,
+    week: int | None = None,
+    season_type: int | None = None,
+    groups: str | int | None = None,
+    limit: int = 500,
+    return_as_pandas: bool = False,
+    **kwargs: object,
+) -> pl.DataFrame | pd.DataFrame:
     """espn_cfb_schedule - look up the college football schedule for a given season
 
 
@@ -84,7 +84,7 @@ def espn_cfb_schedule(
     )
 
 
-def scoreboard_event_parsing(event):
+def scoreboard_event_parsing(event: dict) -> dict:
     """Internal helper that flattens an ESPN scoreboard event dict into a shape
     suitable for ``pd.json_normalize``.
 
@@ -108,7 +108,13 @@ def scoreboard_event_parsing(event):
 __extract_home_away = _extract_home_away_college
 
 
-def espn_cfb_calendar(season=None, groups=None, ondays=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_cfb_calendar(
+    season: int | None = None,
+    groups: str | int | None = None,
+    ondays: bool | None = None,
+    return_as_pandas: bool = False,
+    **kwargs: object,
+) -> pl.DataFrame | pd.DataFrame:
     """espn_cfb_calendar - look up the men's college football calendar for a given season
 
 
@@ -197,7 +203,7 @@ def espn_cfb_calendar(season=None, groups=None, ondays=None, return_as_pandas=Fa
     return full_schedule.to_pandas() if return_as_pandas else full_schedule
 
 
-def __ondays_cfb_calendar(season, **kwargs):
+def __ondays_cfb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/types/2/calendar/ondays"
 
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
@@ -214,7 +220,7 @@ def __ondays_cfb_calendar(season, **kwargs):
     return result
 
 
-def most_recent_cfb_season():
+def most_recent_cfb_season() -> int:
     """Return the most recent college football season year based on today's date.
 
     The college football season starts in mid-August. If today is on or after

@@ -1,0 +1,410 @@
+{
+ "scheduleData": {
+  "pageTitle": {
+   "tourId": 1,
+   "season": 2027,
+   "totalEvents": 42,
+   "currentEventIndex": 4,
+   "progressLabel": "This Week Event 4/42"
+  },
+  "seasonFilter": {
+   "selectedSeason": 2027,
+   "currentSeason": 2027,
+   "availableSeasons": [
+    {
+     "season": 2027,
+     "label": "2027",
+     "isCurrent": true
+    },
+    {
+     "season": 2026,
+     "label": "2026",
+     "isCurrent": false
+    }
+   ],
+   "defaultTab": "upcoming",
+   "tabs": [
+    {
+     "key": "upcoming",
+     "label": "Upcoming"
+    },
+    {
+     "key": "completed",
+     "label": "Completed"
+    }
+   ]
+  },
+  "scheduleData": {
+   "LastUpdated": "2026-12-22T03:23:30.577+00:00",
+   "IsGroupSchedule": true,
+   "TourId": 1,
+   "Season": 2027,
+   "completed": [
+    {
+     "Group": 1,
+     "Name": "Opening Swing",
+     "WinnerPlayerId": 100554,
+     "WinnerFirstName": "David",
+     "WinnerLastName": "PUIG",
+     "Events": [
+      {
+       "EventName": "BMW Australian PGA Championship",
+       "CountryCode": "AUS",
+       "Country": "Australia",
+       "EventId": 2027100,
+       "IsRanking": true,
+       "Points": 3000,
+       "PrizeCurrencyCode": "AUD",
+       "PrizeMoney": 2500000,
+       "RyderCupPoints": 1000,
+       "StartDate": "2026-11-26T00:00:00+11:00",
+       "StartTime": "2026-11-26T06:55:00+11:00",
+       "EndDate": "2026-11-29T00:00:00+11:00",
+       "Status": 3,
+       "FirstName": "Nicolai",
+       "LastName": "VON DELLINGSHAUSEN",
+       "PlayerId": 41420,
+       "Courses": [
+        {
+         "CourseId": 4871,
+         "CountryCode": "AUS",
+         "Name": "The Lakes GC",
+         "Location": "The Lakes GC, Sydney, Australia",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "The Lakes GC",
+            "addressRegion": "Sydney",
+            "addressCountry": "AU"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "EventName": "Capital.com Australian Open",
+       "CountryCode": "AUS",
+       "Country": "Australia",
+       "EventId": 2027101,
+       "IsRanking": true,
+       "Points": 3000,
+       "PrizeCurrencyCode": "AUD",
+       "PrizeMoney": 2000000,
+       "RyderCupPoints": 1000,
+       "StartDate": "2026-12-03T00:00:00+11:00",
+       "StartTime": "2026-12-03T06:45:00+11:00",
+       "EndDate": "2026-12-06T00:00:00+11:00",
+       "Status": 3,
+       "FirstName": "Joaquin",
+       "LastName": "NIEMANN",
+       "PlayerId": 41763,
+       "Courses": [
+        {
+         "CourseId": 4872,
+         "CountryCode": "AUS",
+         "Name": "Kingston Heath GC",
+         "Location": "Kingston Heath GC, Melbourne, Australia",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "Kingston Heath GC",
+            "addressRegion": "Melbourne",
+            "addressCountry": "AU"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upcoming": [
+    {
+     "Group": 2,
+     "Name": "International Swing",
+     "Events": [
+      {
+       "EventName": "Team Cup",
+       "CountryCode": "UAE",
+       "Country": "UAE",
+       "EventId": 2027104,
+       "IsRanking": false,
+       "Points": 0,
+       "PrizeCurrencyCode": "USD",
+       "StartDate": "2027-01-15T00:00:00+04:00",
+       "StartTime": "2027-01-15T07:00:00+04:00",
+       "EndDate": "2027-01-17T00:00:00+04:00",
+       "Status": 4,
+       "Courses": [
+        {
+         "CourseId": 4877,
+         "CountryCode": "UAE",
+         "Name": "Abu Dhabi Golf Resort",
+         "Location": "Abu Dhabi Golf Resort, Abu Dhabi, UAE",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "Abu Dhabi Golf Resort",
+            "addressRegion": "Abu Dhabi",
+            "addressCountry": "AE"
+           }
+          ]
+         }
+        }
+       ],
+       "primary_button": {
+        "display_name": "Tickets",
+        "selected_option": "link",
+        "link_url": "https://www.europeantour.com/dpworld-tour/tickets/team-cup-2027104",
+        "page_id": "",
+        "content": null,
+        "function_name": "",
+        "open_in_new_tab": true
+       },
+       "secondary_button": {}
+      }
+     ]
+    },
+    {
+     "Group": 3,
+     "Name": "Asian Swing",
+     "Events": [
+      {
+       "EventName": "Hero Indian Open",
+       "CountryCode": "IND",
+       "Country": "India",
+       "EventId": 2027112,
+       "IsRanking": false,
+       "Points": 3500,
+       "PrizeCurrencyCode": "EUR",
+       "StartDate": "2027-03-18T00:00:00+05:30",
+       "StartTime": "2027-03-18T07:00:00+05:30",
+       "EndDate": "2027-03-21T00:00:00+05:30",
+       "Status": 4,
+       "Courses": [
+        {
+         "CourseId": 4927,
+         "CountryCode": "IND",
+         "Name": "DLF G&CC",
+         "Location": "DLF G&CC, Gurugram, India",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "DLF G&CC",
+            "addressRegion": "Gurugram",
+            "addressCountry": "IN"
+           }
+          ]
+         }
+        }
+       ],
+       "primary_button": {
+        "display_name": "Tickets",
+        "selected_option": "link",
+        "link_url": "https://e.europeantour.com/p/73AP-OVU/dpwt27roi?&src=dpwtweb&event=dpwtevents&campaign=2027roi&_gl=1*k9b0qi*_gcl_au*MTM4MDcwNDUzMi4xNzkzMTk2NTE1*_ga*MTQ1Mzc4MDgwLjE3OTI1Nzg1MzQ.*_ga_2Z1KRCE5HY*czE3OTU1MzczNzMkbzk4JGcxJHQxNzk1NTM3NDUxJGo2MCRsMCRoMA..*_fplc*VG5kMnMwenFiUm1ob215NmJBWUZxR09NVTJKNFJWT3pKMENYQlRRSUtvNFZJaHpzakpWSEtQOWZESG94NjM0VzlVT0ZyTTZWZ013QlNmMjVhanFLY2hnNllkZ3ZqVmp2YjVOWWRyNHZnQXA4azZVJTJCZFBQcUlnQ1JVRXlCRkElM0QlM0Q.",
+        "page_id": "",
+        "content": null,
+        "function_name": "",
+        "open_in_new_tab": true
+       },
+       "secondary_button": {}
+      }
+     ]
+    },
+    {
+     "Group": 4,
+     "Name": "European Swing",
+     "Events": [
+      {
+       "EventName": "Estrella Damm Catalunya Championship",
+       "CountryCode": "ESP",
+       "Country": "Spain",
+       "EventId": 2027118,
+       "IsRanking": true,
+       "Points": 3500,
+       "PrizeCurrencyCode": "EUR",
+       "RyderCupPoints": 1000,
+       "StartDate": "2027-05-06T00:00:00+01:00",
+       "StartTime": "2027-05-06T07:00:00+01:00",
+       "EndDate": "2027-05-09T00:00:00+01:00",
+       "Status": 4,
+       "Courses": [
+        {
+         "CourseId": 4889,
+         "CountryCode": "ESP",
+         "Name": "Empordà Golf",
+         "Location": "Empordà Golf, Girona, Spain",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "Empordà Golf",
+            "addressRegion": "Girona",
+            "addressCountry": "ES"
+           }
+          ]
+         }
+        }
+       ],
+       "primary_button": {
+        "display_name": "Tickets",
+        "selected_option": "link",
+        "link_url": "https://tickets.europeantour.com/eut/go/6c06f6ff-4715-4299-9fe5-3f16599a31c7/shop/product-first?fac=EUT&locale=en&skin=pgaetedcc&utm_source=DPWTWebsite&utm_medium=Web&utm_campaign=EDCC&utm_content=OnSale&utm_term=ENG",
+        "page_id": "",
+        "content": null,
+        "function_name": "",
+        "open_in_new_tab": true
+       },
+       "secondary_button": {}
+      }
+     ]
+    },
+    {
+     "Group": 5,
+     "Name": "Closing Swing",
+     "Events": [
+      {
+       "EventName": "Amgen Irish Open",
+       "CountryCode": "IRL",
+       "Country": "Ireland",
+       "EventId": 2027126,
+       "IsRanking": true,
+       "Points": 3500,
+       "PrizeCurrencyCode": "EUR",
+       "RyderCupPoints": 1000,
+       "StartDate": "2027-07-01T00:00:00+00:00",
+       "StartTime": "2027-07-01T07:00:00+00:00",
+       "EndDate": "2027-07-04T00:00:00+00:00",
+       "Status": 4,
+       "Courses": [
+        {
+         "CourseId": 4896,
+         "CountryCode": "IRL",
+         "Name": "The K Club",
+         "Location": "The K Club, Straffan, Co. Kildare, Ireland",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "The K Club",
+            "addressRegion": "Straffan, Co. Kildare",
+            "addressCountry": "IE"
+           }
+          ]
+         }
+        }
+       ],
+       "primary_button": {
+        "display_name": "Tickets",
+        "selected_option": "link",
+        "link_url": "https://www.europeantour.com/dpworld-tour/tickets/amgen-irish-open-2027126",
+        "page_id": "",
+        "content": null,
+        "function_name": "",
+        "open_in_new_tab": false
+       },
+       "secondary_button": {}
+      }
+     ]
+    },
+    {
+     "Group": 6,
+     "Name": "Back 9",
+     "Events": [
+      {
+       "EventName": "Husqvarna British Masters hosted by Sir Nick Faldo",
+       "CountryCode": "ENG",
+       "Country": "England",
+       "EventId": 2027132,
+       "IsRanking": true,
+       "Points": 5000,
+       "PrizeCurrencyCode": "EUR",
+       "RyderCupPoints": 1500,
+       "StartDate": "2027-08-19T00:00:00+00:00",
+       "StartTime": "2027-08-19T07:00:00+00:00",
+       "EndDate": "2027-08-22T00:00:00+00:00",
+       "Status": 4,
+       "Courses": [
+        {
+         "CourseId": 4901,
+         "CountryCode": "ENG",
+         "Name": "The Belfry Hotel & Resort",
+         "Location": "The Belfry Hotel & Resort, Sutton Coldfield, England",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "The Belfry Hotel & Resort",
+            "addressRegion": "Sutton Coldfield",
+            "addressCountry": "GB"
+           }
+          ]
+         }
+        }
+       ],
+       "primary_button": {
+        "display_name": "Tickets",
+        "selected_option": "link",
+        "link_url": "https://www.europeantour.com/dpworld-tour/tickets/husqvarna-british-masters-2027132",
+        "page_id": "",
+        "content": null,
+        "function_name": "",
+        "open_in_new_tab": true
+       },
+       "secondary_button": {}
+      }
+     ]
+    },
+    {
+     "Group": 7,
+     "Name": "DP World Tour Play-Offs",
+     "Events": [
+      {
+       "EventName": "Abu Dhabi Championship",
+       "CountryCode": "UAE",
+       "Country": "UAE",
+       "EventId": 2027143,
+       "IsRanking": true,
+       "Points": 9000,
+       "PrizeCurrencyCode": "EUR",
+       "Sponsor": "Rolex",
+       "StartDate": "2027-11-04T00:00:00+04:00",
+       "StartTime": "2027-11-04T07:00:00+04:00",
+       "EndDate": "2027-11-07T00:00:00+04:00",
+       "Status": 4,
+       "Courses": [
+        {
+         "CourseId": 4910,
+         "CountryCode": "UAE",
+         "Name": "Yas Links",
+         "Location": "Yas Links GC, Abu Dhabi, UAE",
+         "SEO": {
+          "address": [
+           {
+            "streetAddress": "Yas Links GC",
+            "addressRegion": "Abu Dhabi",
+            "addressCountry": "AE"
+           }
+          ]
+         }
+        }
+       ],
+       "primary_button": {
+        "display_name": "Tickets",
+        "selected_option": "link",
+        "link_url": "https://e.europeantour.com/p/73AP-OVU/dpwt27roi?&src=dpwtweb&event=dpwtevents&campaign=2027roi&_gl=1*1sp0k2i*_gcl_au*MTM4MDcwNDUzMi4xNzkzMTk2NTE1LjU4MzAxMjA5Ni4xNzk3MzIwMDAyLjE3OTczMjAwNDQ.*_ga*MTQ1Mzc4MDgwLjE3OTI1Nzg1MzQ.*_ga_2Z1KRCE5HY*czE3OTczMTc3NTkkbzE2MyRnMSR0MTc5NzMzMjA0MCRqNSRsMCRoMjA2MTA3OTUyMQ..*_fplc*ciUyRm5xZEFBbHYyc2xUcSUyQkg1Q1lzeGVTJTJGSjZEdXNKSVNNOXdYSENhaHVBZUtoVWt6QVhRckFvVjJ1WUlLSm1ReVNxeWVoeDB2RWtXQmt0QTRCTCUyQklLak9Cc2NuUERLVFBMenZ3SWNxREtsc2p4RHR4JTJCaExsU3JZRXh4Vzc0ZyUzRCUzRA..",
+        "page_id": "",
+        "content": null,
+        "function_name": "",
+        "open_in_new_tab": true
+       },
+       "secondary_button": {}
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "_request": {
+  "tour": "dpworld-tour"
+ }
+}

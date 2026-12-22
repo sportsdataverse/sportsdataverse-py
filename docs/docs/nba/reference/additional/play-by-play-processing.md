@@ -44,7 +44,7 @@ athlete_id (str) -> identity fields for `helper_nba_player_season_stats`. When a
 
 ### nba_pbp_disk {#nba_pbp_disk}
 
-`nba_pbp_disk(game_id, path_to_json)`
+`nba_pbp_disk(game_id: 'int | str', path_to_json: 'str | os.PathLike[str]') -> 'dict[str, _Any]'`
 
 Load a previously cached ESPN NBA summary JSON for a game from disk.
 

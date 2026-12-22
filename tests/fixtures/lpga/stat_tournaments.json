@@ -1,0 +1,39 @@
+{
+ "processingTime": 0.6672,
+ "result": [
+  {
+   "value": "2026092",
+   "text": "Hilton Grand Vacations Tournament of Champions",
+   "selected": false
+  },
+  {
+   "value": "2026093",
+   "text": "Honda LPGA Thailand",
+   "selected": false
+  },
+  {
+   "value": "2026094",
+   "text": "HSBC Women's World Championship",
+   "selected": false
+  },
+  {
+   "value": "2026095",
+   "text": "Blue Bay LPGA",
+   "selected": false
+  },
+  {
+   "value": "2026003",
+   "text": "Fortinet Founders Cup",
+   "selected": false
+  },
+  {
+   "value": "2026013",
+   "text": "Ford Championship presented by Wild Horse Pass",
+   "selected": false
+  }
+ ],
+ "_request": {
+  "year": 2026,
+  "tour": "lpga"
+ }
+}

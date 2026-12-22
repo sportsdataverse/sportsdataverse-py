@@ -1,0 +1,42 @@
+schema: let_player_events
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: event_id
+  type: character
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: start_date
+  type: date
+  description: ''
+- name: entry_status
+  type: character
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: tied
+  type: logical
+  description: ''
+- name: score
+  type: integer
+  description: ''
+- name: to_par
+  type: integer
+  description: ''
+- name: round_scores
+  type: list
+  description: ''
+- name: missed_cut
+  type: logical
+  description: ''
+- name: prize_money
+  type: number
+  description: ''

@@ -1,0 +1,618 @@
+{
+ "items": [
+  {
+   "Year": "2026",
+   "Events": [
+    {
+     "EventID": 5519,
+     "EventName": "Mission Foods Grand Prix of Monterey",
+     "Sessions": [
+      {
+       "EventsSessionID": "6736",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6946",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6945",
+       "SessionName": "Combined Qualifying"
+      },
+      {
+       "EventsSessionID": "6944",
+       "SessionName": "Qualifying - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6943",
+       "SessionName": "Qualifying - Round 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5522,
+     "EventName": "Snap-on Makers and Fixers 250",
+     "Sessions": [
+      {
+       "EventsSessionID": "6739",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6937",
+       "SessionName": "Qualifying - Race 1"
+      },
+      {
+       "EventsSessionID": "6936",
+       "SessionName": "Practice"
+      }
+     ]
+    },
+    {
+     "EventID": 5521,
+     "EventName": "Snap-on Milwaukee Mile 250",
+     "Sessions": [
+      {
+       "EventsSessionID": "6738",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6938",
+       "SessionName": "Qualifying - Race 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5549,
+     "EventName": "Freedom 250 Grand Prix of Washington DC",
+     "Sessions": [
+      {
+       "EventsSessionID": "6796",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6933",
+       "SessionName": "Warmup"
+      },
+      {
+       "EventsSessionID": "6932",
+       "SessionName": "Combined Qualifying"
+      },
+      {
+       "EventsSessionID": "6931",
+       "SessionName": "Qualifying - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6930",
+       "SessionName": "Qualifying - Round 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5520,
+     "EventName": "Ontario Honda Dealers Indy at Markham",
+     "Sessions": [
+      {
+       "EventsSessionID": "6737",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6918",
+       "SessionName": "Warmup"
+      },
+      {
+       "EventsSessionID": "6917",
+       "SessionName": "Combined Qualifying"
+      },
+      {
+       "EventsSessionID": "6916",
+       "SessionName": "Qualifying - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6915",
+       "SessionName": "Qualifying - Round 2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "Year": "2025",
+   "Events": [
+    {
+     "EventID": 5498,
+     "EventName": "Borchetta Bourbon Music City Grand Prix",
+     "Sessions": [
+      {
+       "EventsSessionID": "6456",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6730",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6626",
+       "SessionName": "Qualifications"
+      },
+      {
+       "EventsSessionID": "6728",
+       "SessionName": "Practice 1"
+      }
+     ]
+    },
+    {
+     "EventID": 5512,
+     "EventName": "Snap-on Milwaukee Mile 250",
+     "Sessions": [
+      {
+       "EventsSessionID": "6470",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6726",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6625",
+       "SessionName": "Qualifications"
+      },
+      {
+       "EventsSessionID": "6724",
+       "SessionName": "Practice 1"
+      }
+     ]
+    },
+    {
+     "EventID": 5511,
+     "EventName": "BITNILE.com Grand Prix of Portland",
+     "Sessions": [
+      {
+       "EventsSessionID": "6469",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6723",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6624",
+       "SessionName": "Combined Qualifications"
+      },
+      {
+       "EventsSessionID": "6722",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6721",
+       "SessionName": "Qualifications - Round 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5510,
+     "EventName": "Java House Grand Prix of Monterey",
+     "Sessions": [
+      {
+       "EventsSessionID": "6468",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6706",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6623",
+       "SessionName": "Combined Qualifications"
+      },
+      {
+       "EventsSessionID": "6705",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6704",
+       "SessionName": "Qualifications - Round 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5509,
+     "EventName": "Ontario Honda Dealers Indy Toronto",
+     "Sessions": [
+      {
+       "EventsSessionID": "6467",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6699",
+       "SessionName": "Warmup"
+      },
+      {
+       "EventsSessionID": "6622",
+       "SessionName": "Combined Qualifications"
+      },
+      {
+       "EventsSessionID": "6698",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6697",
+       "SessionName": "Qualifications - Round 2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "Year": "2024",
+   "Events": [
+    {
+     "EventID": 5460,
+     "EventName": "Big Machine Music City Grand Prix",
+     "Sessions": [
+      {
+       "EventsSessionID": "6304",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6493",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6492",
+       "SessionName": "Qualifications"
+      },
+      {
+       "EventsSessionID": "6491",
+       "SessionName": "Practice 1"
+      }
+     ]
+    },
+    {
+     "EventID": 5469,
+     "EventName": "Hy-Vee Milwaukee Mile 250 - Race 2",
+     "Sessions": [
+      {
+       "EventsSessionID": "6313",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6510",
+       "SessionName": "Qualifications - Race 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5455,
+     "EventName": "Hy-Vee Milwaukee Mile 250 - Race 1",
+     "Sessions": [
+      {
+       "EventsSessionID": "6299",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6509",
+       "SessionName": "Qualifications - Race 1"
+      },
+      {
+       "EventsSessionID": "6508",
+       "SessionName": "Practice"
+      }
+     ]
+    },
+    {
+     "EventID": 5461,
+     "EventName": "BITNILE.COM Grand Prix of Portland",
+     "Sessions": [
+      {
+       "EventsSessionID": "6305",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6503",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6535",
+       "SessionName": "Combined Qualifications"
+      },
+      {
+       "EventsSessionID": "6502",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6501",
+       "SessionName": "Qualifications - Round 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5458,
+     "EventName": "Bommarito Automotive Group 500",
+     "Sessions": [
+      {
+       "EventsSessionID": "6302",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6484",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6483",
+       "SessionName": "Qualifications"
+      },
+      {
+       "EventsSessionID": "6482",
+       "SessionName": "Practice 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "Year": "2023",
+   "Events": [
+    {
+     "EventID": 5437,
+     "EventName": "Firestone Grand Prix of Monterey",
+     "Sessions": [
+      {
+       "EventsSessionID": "6141",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6295",
+       "SessionName": "Warmup"
+      },
+      {
+       "EventsSessionID": "6294",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6293",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6292",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5428,
+     "EventName": "BITNILE.COM Grand Prix of Portland",
+     "Sessions": [
+      {
+       "EventsSessionID": "6132",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6285",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6284",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6283",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6282",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5422,
+     "EventName": "Bommarito Automotive Group 500",
+     "Sessions": [
+      {
+       "EventsSessionID": "6126",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6273",
+       "SessionName": "Qualifications"
+      },
+      {
+       "EventsSessionID": "6272",
+       "SessionName": "Practice"
+      }
+     ]
+    },
+    {
+     "EventID": 5424,
+     "EventName": "Gallagher Grand Prix",
+     "Sessions": [
+      {
+       "EventsSessionID": "6128",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6269",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6268",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6267",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6266",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5423,
+     "EventName": "Big Machine Music City Grand Prix",
+     "Sessions": [
+      {
+       "EventsSessionID": "6127",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6259",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6258",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6257",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      },
+      {
+       "EventsSessionID": "6256",
+       "SessionName": "Qualifications - Round 1 Group 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "Year": "2022",
+   "Events": [
+    {
+     "EventID": 5370,
+     "EventName": "Firestone Grand Prix of Monterey",
+     "Sessions": [
+      {
+       "EventsSessionID": "5905",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6124",
+       "SessionName": "Warmup"
+      },
+      {
+       "EventsSessionID": "6123",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6122",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6121",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5384,
+     "EventName": "Grand Prix of Portland",
+     "Sessions": [
+      {
+       "EventsSessionID": "5919",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6108",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6111",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6110",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6109",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5383,
+     "EventName": "Bommarito Automotive Group 500",
+     "Sessions": [
+      {
+       "EventsSessionID": "5918",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6104",
+       "SessionName": "Final Practice"
+      },
+      {
+       "EventsSessionID": "6102",
+       "SessionName": "Practice 2"
+      },
+      {
+       "EventsSessionID": "6103",
+       "SessionName": "Qualifications"
+      },
+      {
+       "EventsSessionID": "6101",
+       "SessionName": "Practice 1"
+      }
+     ]
+    },
+    {
+     "EventID": 5382,
+     "EventName": "Big Machine Music City Grand Prix",
+     "Sessions": [
+      {
+       "EventsSessionID": "5917",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6098",
+       "SessionName": "Warmup"
+      },
+      {
+       "EventsSessionID": "6097",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6096",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6095",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      }
+     ]
+    },
+    {
+     "EventID": 5381,
+     "EventName": "Gallagher Grand Prix",
+     "Sessions": [
+      {
+       "EventsSessionID": "5916",
+       "SessionName": "Race"
+      },
+      {
+       "EventsSessionID": "6088",
+       "SessionName": "Warmup"
+      },
+      {
+       "EventsSessionID": "6087",
+       "SessionName": "Qualifications - Firestone Fast 6"
+      },
+      {
+       "EventsSessionID": "6086",
+       "SessionName": "Qualifications - Round 2"
+      },
+      {
+       "EventsSessionID": "6085",
+       "SessionName": "Qualifications - Round 1 Group 2"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "id": "b856a4f1-e85c-4fac-8c36-fd58d962227a"
+ }
+}

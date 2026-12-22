@@ -80,7 +80,7 @@ def _parse_title(title: Optional[str]) -> Dict[str, Any]:
     Handles ``"1st & 10 . FSU 35"`` (modern) and admin titles
     (Timeout / Two Minute Warning / Period End / Game End).
     """
-    out = {"down": None, "distance": None, "side": None, "yl": None, "admin": None}
+    out: dict[str, str | int | None] = {"down": None, "distance": None, "side": None, "yl": None, "admin": None}
     if not title:
         return out
     # Fox titles separate down/distance from field position with a middle dot
@@ -439,11 +439,11 @@ def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
 # public loader
 # --------------------------------------------------------------------------- #
 def fox_cfb_play_process(
-    event_id,
+    event_id: str | int,
     odds_override: Optional[Dict[str, Any]] = None,
     process: bool = True,
     raw: bool = False,
-    **kwargs,
+    **kwargs: Any,
 ) -> Dict[str, Any]:
     """Build a *processed* CFB play-by-play game from FoxSports as a backup to ESPN.
 

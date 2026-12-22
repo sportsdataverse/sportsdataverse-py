@@ -1,0 +1,30 @@
+schema: wta_rankings
+kind: dataframe
+columns:
+- name: rank
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: player_country
+  type: character
+  description: ''
+- name: birth_date
+  type: date
+  description: ''
+- name: points
+  type: integer
+  description: ''
+- name: tournaments_played
+  type: integer
+  description: ''
+- name: movement
+  type: integer
+  description: ''
+- name: ranked_at
+  type: date
+  description: ''

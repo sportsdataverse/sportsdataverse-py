@@ -536,18 +536,26 @@ def test_every_hockeytech_returns_table_documents_its_ids_as_integer():
     from sportsdataverse.hockeytech._leagues import LEAGUES
     from tests.conftest import _REPO_ROOT as ROOT
 
+    # These three aliases read published parquet. Pin all ID types from the 2025 assets
+    # separately so a missing table or a new non-integer parser ID still fails.
+    boxes = {f"pwhl/load_pwhl_{role}_box" for role in ("goalie", "player", "skater")}
+    release_ids = {}
     wrong = {}
     for lg in {*LEAGUES, "pwhl"}:
         for path in sorted((ROOT / "tools" / "codegen" / "schemas" / "autodoc" / lg).glob("*.yaml")):
             if path.stem in _RELEASE_TABLES:
                 continue
             cols = yaml.safe_load(path.read_text(encoding="utf-8")).get("columns") or []
-            bad = [
-                c["name"] for c in cols if (c["name"] == "id" or c["name"].endswith("_id")) and c["type"] != "integer"
-            ]
-            if bad:
-                wrong[f"{lg}/{path.stem}"] = bad
+            table = f"{lg}/{path.stem}"
+            ids = [c for c in cols if c["name"] == "id" or c["name"].endswith("_id")]
+            if table in boxes:
+                release_ids[table] = sorted((c["name"], c["type"]) for c in ids)
+            elif bad := [c["name"] for c in ids if c["type"] != "integer"]:
+                wrong[table] = bad
     assert wrong == {}
+    assert release_ids == {
+        table: [("game_id", "integer"), ("player_id", "character"), ("team_id", "integer")] for table in boxes
+    }
 
 
 @pytest.mark.parametrize(

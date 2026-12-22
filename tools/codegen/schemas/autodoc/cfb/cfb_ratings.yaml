@@ -55,3 +55,6 @@ columns:
 - name: fei_net_rank
   type: integer
   description: ''
+- name: ratings_engine
+  type: character
+  description: ''

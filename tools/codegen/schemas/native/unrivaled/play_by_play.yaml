@@ -1,0 +1,30 @@
+schema: unrivaled_play_by_play
+kind: dataframe
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: play
+  type: integer
+  description: ''
+- name: quarter
+  type: integer
+  description: ''
+- name: clock
+  type: character
+  description: ''
+- name: clock_counts_up
+  type: logical
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: text
+  type: character
+  description: ''
+- name: away_score
+  type: integer
+  description: ''
+- name: home_score
+  type: integer
+  description: ''

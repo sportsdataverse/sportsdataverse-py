@@ -1,0 +1,1031 @@
+{
+ "laps": [
+  {
+   "Number": "45",
+   "FullName": "Tyler Reddick",
+   "Manufacturer": "Tyt",
+   "RunningPos": 1,
+   "NASCARDriverID": 4065,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 26
+    },
+    {
+     "Lap": 1,
+     "LapTime": 52.593,
+     "LapSpeed": "171.125",
+     "RunningPos": 26
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.624,
+     "LapSpeed": "185.094",
+     "RunningPos": 23
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.705,
+     "LapSpeed": "184.786",
+     "RunningPos": 23
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.668,
+     "LapSpeed": "184.926",
+     "RunningPos": 24
+    },
+    {
+     "Lap": 5,
+     "LapTime": 49.75,
+     "LapSpeed": "180.905",
+     "RunningPos": 23
+    },
+    {
+     "Lap": 6,
+     "LapTime": 107.062,
+     "LapSpeed": "84.063",
+     "RunningPos": 23
+    },
+    {
+     "Lap": 7,
+     "LapTime": 123.812,
+     "LapSpeed": "72.691",
+     "RunningPos": 23
+    },
+    {
+     "Lap": 8,
+     "LapTime": 151.782,
+     "LapSpeed": "59.296",
+     "RunningPos": 36
+    },
+    {
+     "Lap": 9,
+     "LapTime": 122.53,
+     "LapSpeed": "73.451",
+     "RunningPos": 35
+    },
+    {
+     "Lap": 10,
+     "LapTime": 129.551,
+     "LapSpeed": "69.471",
+     "RunningPos": 33
+    },
+    {
+     "Lap": 11,
+     "LapTime": 109.134,
+     "LapSpeed": "82.467",
+     "RunningPos": 31
+    }
+   ]
+  },
+  {
+   "Number": "47",
+   "FullName": "Ricky Stenhouse Jr.",
+   "Manufacturer": "Chv",
+   "RunningPos": 2,
+   "NASCARDriverID": 3888,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 16
+    },
+    {
+     "Lap": 1,
+     "LapTime": 54.586,
+     "LapSpeed": "164.877",
+     "RunningPos": 41
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.832,
+     "LapSpeed": "184.305",
+     "RunningPos": 41
+    },
+    {
+     "Lap": 3,
+     "LapTime": 49.031,
+     "LapSpeed": "183.557",
+     "RunningPos": 41
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.674,
+     "LapSpeed": "184.904",
+     "RunningPos": 41
+    },
+    {
+     "Lap": 5,
+     "LapTime": 61.225,
+     "LapSpeed": "146.999",
+     "RunningPos": 40
+    },
+    {
+     "Lap": 6,
+     "LapTime": 107.23,
+     "LapSpeed": "83.932",
+     "RunningPos": 39
+    },
+    {
+     "Lap": 7,
+     "LapTime": 121.373,
+     "LapSpeed": "74.152",
+     "RunningPos": 36
+    },
+    {
+     "Lap": 8,
+     "LapTime": 124.242,
+     "LapSpeed": "72.439",
+     "RunningPos": 30
+    },
+    {
+     "Lap": 9,
+     "LapTime": 118.78,
+     "LapSpeed": "75.770",
+     "RunningPos": 9
+    },
+    {
+     "Lap": 10,
+     "LapTime": 143.087,
+     "LapSpeed": "62.899",
+     "RunningPos": 26
+    },
+    {
+     "Lap": 11,
+     "LapTime": 116.728,
+     "LapSpeed": "77.102",
+     "RunningPos": 35
+    }
+   ]
+  },
+  {
+   "Number": "22",
+   "FullName": "Joey Logano",
+   "Manufacturer": "Frd",
+   "RunningPos": 3,
+   "NASCARDriverID": 3859,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 3
+    },
+    {
+     "Lap": 1,
+     "LapTime": 53.314,
+     "LapSpeed": "168.811",
+     "RunningPos": 3
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.976,
+     "LapSpeed": "183.763",
+     "RunningPos": 2
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.615,
+     "LapSpeed": "185.128",
+     "RunningPos": 5
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.524,
+     "LapSpeed": "185.475",
+     "RunningPos": 7
+    },
+    {
+     "Lap": 5,
+     "LapTime": 48.745,
+     "LapSpeed": "184.634",
+     "RunningPos": 7
+    },
+    {
+     "Lap": 6,
+     "LapTime": 97.049,
+     "LapSpeed": "92.737",
+     "RunningPos": 6
+    },
+    {
+     "Lap": 7,
+     "LapTime": 124.641,
+     "LapSpeed": "72.207",
+     "RunningPos": 6
+    },
+    {
+     "Lap": 8,
+     "LapTime": 139.88,
+     "LapSpeed": "64.341",
+     "RunningPos": 18
+    },
+    {
+     "Lap": 9,
+     "LapTime": 127.993,
+     "LapSpeed": "70.316",
+     "RunningPos": 12
+    },
+    {
+     "Lap": 10,
+     "LapTime": 126.059,
+     "LapSpeed": "71.395",
+     "RunningPos": 2
+    },
+    {
+     "Lap": 11,
+     "LapTime": 126.685,
+     "LapSpeed": "71.042",
+     "RunningPos": 2
+    }
+   ]
+  },
+  {
+   "Number": "9",
+   "FullName": "Chase Elliott",
+   "Manufacturer": "Chv",
+   "RunningPos": 4,
+   "NASCARDriverID": 4062,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 4
+    },
+    {
+     "Lap": 1,
+     "LapTime": 53.432,
+     "LapSpeed": "168.438",
+     "RunningPos": 4
+    },
+    {
+     "Lap": 2,
+     "LapTime": 49.044,
+     "LapSpeed": "183.509",
+     "RunningPos": 5
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.531,
+     "LapSpeed": "185.448",
+     "RunningPos": 6
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.499,
+     "LapSpeed": "185.571",
+     "RunningPos": 6
+    },
+    {
+     "Lap": 5,
+     "LapTime": 48.748,
+     "LapSpeed": "184.623",
+     "RunningPos": 6
+    },
+    {
+     "Lap": 6,
+     "LapTime": 97.95,
+     "LapSpeed": "91.884",
+     "RunningPos": 7
+    },
+    {
+     "Lap": 7,
+     "LapTime": 124.915,
+     "LapSpeed": "72.049",
+     "RunningPos": 7
+    },
+    {
+     "Lap": 8,
+     "LapTime": 133.682,
+     "LapSpeed": "67.324",
+     "RunningPos": 6
+    },
+    {
+     "Lap": 9,
+     "LapTime": 139.514,
+     "LapSpeed": "64.510",
+     "RunningPos": 20
+    },
+    {
+     "Lap": 10,
+     "LapTime": 123.973,
+     "LapSpeed": "72.596",
+     "RunningPos": 11
+    },
+    {
+     "Lap": 11,
+     "LapTime": 122.64,
+     "LapSpeed": "73.386",
+     "RunningPos": 7
+    }
+   ]
+  },
+  {
+   "Number": "6",
+   "FullName": "Brad Keselowski",
+   "Manufacturer": "Frd",
+   "RunningPos": 5,
+   "NASCARDriverID": 1816,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 9
+    },
+    {
+     "Lap": 1,
+     "LapTime": 53.074,
+     "LapSpeed": "169.575",
+     "RunningPos": 9
+    },
+    {
+     "Lap": 2,
+     "LapTime": 49.046,
+     "LapSpeed": "183.501",
+     "RunningPos": 11
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.101,
+     "LapSpeed": "187.106",
+     "RunningPos": 2
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.513,
+     "LapSpeed": "185.517",
+     "RunningPos": 3
+    },
+    {
+     "Lap": 5,
+     "LapTime": 48.533,
+     "LapSpeed": "185.441",
+     "RunningPos": 3
+    },
+    {
+     "Lap": 6,
+     "LapTime": 93.61,
+     "LapSpeed": "96.144",
+     "RunningPos": 3
+    },
+    {
+     "Lap": 7,
+     "LapTime": 126.504,
+     "LapSpeed": "71.144",
+     "RunningPos": 4
+    },
+    {
+     "Lap": 8,
+     "LapTime": 143.01,
+     "LapSpeed": "62.933",
+     "RunningPos": 21
+    },
+    {
+     "Lap": 9,
+     "LapTime": 130.608,
+     "LapSpeed": "68.908",
+     "RunningPos": 15
+    },
+    {
+     "Lap": 10,
+     "LapTime": 124.401,
+     "LapSpeed": "72.347",
+     "RunningPos": 8
+    },
+    {
+     "Lap": 11,
+     "LapTime": 124.835,
+     "LapSpeed": "72.095",
+     "RunningPos": 6
+    }
+   ]
+  },
+  {
+   "Number": "38",
+   "FullName": "Zane Smith",
+   "Manufacturer": "Frd",
+   "RunningPos": 6,
+   "NASCARDriverID": 4272,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 30
+    },
+    {
+     "Lap": 1,
+     "LapTime": 52.406,
+     "LapSpeed": "171.736",
+     "RunningPos": 27
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.457,
+     "LapSpeed": "185.732",
+     "RunningPos": 20
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.641,
+     "LapSpeed": "185.029",
+     "RunningPos": 21
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.574,
+     "LapSpeed": "185.284",
+     "RunningPos": 19
+    },
+    {
+     "Lap": 5,
+     "LapTime": 49.39,
+     "LapSpeed": "182.223",
+     "RunningPos": 19
+    },
+    {
+     "Lap": 6,
+     "LapTime": 106.557,
+     "LapSpeed": "84.462",
+     "RunningPos": 20
+    },
+    {
+     "Lap": 7,
+     "LapTime": 122.705,
+     "LapSpeed": "73.347",
+     "RunningPos": 20
+    },
+    {
+     "Lap": 8,
+     "LapTime": 129.168,
+     "LapSpeed": "69.677",
+     "RunningPos": 13
+    },
+    {
+     "Lap": 9,
+     "LapTime": 142.489,
+     "LapSpeed": "63.163",
+     "RunningPos": 28
+    },
+    {
+     "Lap": 10,
+     "LapTime": 123.123,
+     "LapSpeed": "73.098",
+     "RunningPos": 17
+    },
+    {
+     "Lap": 11,
+     "LapTime": 117.75,
+     "LapSpeed": "76.433",
+     "RunningPos": 14
+    }
+   ]
+  },
+  {
+   "Number": "17",
+   "FullName": "Chris Buescher",
+   "Manufacturer": "Frd",
+   "RunningPos": 7,
+   "NASCARDriverID": 3989,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 41
+    },
+    {
+     "Lap": 1,
+     "LapTime": 51.709,
+     "LapSpeed": "174.051",
+     "RunningPos": 39
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.273,
+     "LapSpeed": "186.440",
+     "RunningPos": 32
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.642,
+     "LapSpeed": "185.025",
+     "RunningPos": 29
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.553,
+     "LapSpeed": "185.364",
+     "RunningPos": 29
+    },
+    {
+     "Lap": 5,
+     "LapTime": 56.438,
+     "LapSpeed": "159.467",
+     "RunningPos": 33
+    },
+    {
+     "Lap": 6,
+     "LapTime": 108.178,
+     "LapSpeed": "83.196",
+     "RunningPos": 32
+    },
+    {
+     "Lap": 7,
+     "LapTime": 118.233,
+     "LapSpeed": "76.121",
+     "RunningPos": 27
+    },
+    {
+     "Lap": 8,
+     "LapTime": 122.975,
+     "LapSpeed": "73.186",
+     "RunningPos": 11
+    },
+    {
+     "Lap": 9,
+     "LapTime": 127.491,
+     "LapSpeed": "70.593",
+     "RunningPos": 5
+    },
+    {
+     "Lap": 10,
+     "LapTime": 151.189,
+     "LapSpeed": "59.528",
+     "RunningPos": 34
+    },
+    {
+     "Lap": 11,
+     "LapTime": 106.816,
+     "LapSpeed": "84.257",
+     "RunningPos": 23
+    }
+   ]
+  },
+  {
+   "Number": "35",
+   "FullName": "Riley Herbst",
+   "Manufacturer": "Tyt",
+   "RunningPos": 8,
+   "NASCARDriverID": 4269,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 28
+    },
+    {
+     "Lap": 1,
+     "LapTime": 52.577,
+     "LapSpeed": "171.178",
+     "RunningPos": 28
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.609,
+     "LapSpeed": "185.151",
+     "RunningPos": 24
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.763,
+     "LapSpeed": "184.566",
+     "RunningPos": 26
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.654,
+     "LapSpeed": "184.980",
+     "RunningPos": 26
+    },
+    {
+     "Lap": 5,
+     "LapTime": 50.564,
+     "LapSpeed": "177.992",
+     "RunningPos": 24
+    },
+    {
+     "Lap": 6,
+     "LapTime": 106.904,
+     "LapSpeed": "84.188",
+     "RunningPos": 24
+    },
+    {
+     "Lap": 7,
+     "LapTime": 123.489,
+     "LapSpeed": "72.881",
+     "RunningPos": 24
+    },
+    {
+     "Lap": 8,
+     "LapTime": 166.759,
+     "LapSpeed": "53.970",
+     "RunningPos": 37
+    },
+    {
+     "Lap": 9,
+     "LapTime": 108.535,
+     "LapSpeed": "82.923",
+     "RunningPos": 37
+    },
+    {
+     "Lap": 10,
+     "LapTime": 141.256,
+     "LapSpeed": "63.714",
+     "RunningPos": 38
+    },
+    {
+     "Lap": 11,
+     "LapTime": 97.336,
+     "LapSpeed": "92.463",
+     "RunningPos": 37
+    }
+   ]
+  },
+  {
+   "Number": "21",
+   "FullName": "Josh Berry",
+   "Manufacturer": "Frd",
+   "RunningPos": 9,
+   "NASCARDriverID": 4123,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 14
+    },
+    {
+     "Lap": 1,
+     "LapTime": 52.976,
+     "LapSpeed": "169.888",
+     "RunningPos": 14
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.658,
+     "LapSpeed": "184.964",
+     "RunningPos": 8
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.561,
+     "LapSpeed": "185.334",
+     "RunningPos": 11
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.511,
+     "LapSpeed": "185.525",
+     "RunningPos": 10
+    },
+    {
+     "Lap": 5,
+     "LapTime": 49.005,
+     "LapSpeed": "183.655",
+     "RunningPos": 11
+    },
+    {
+     "Lap": 6,
+     "LapTime": 100.691,
+     "LapSpeed": "89.382",
+     "RunningPos": 11
+    },
+    {
+     "Lap": 7,
+     "LapTime": 124.338,
+     "LapSpeed": "72.383",
+     "RunningPos": 11
+    },
+    {
+     "Lap": 8,
+     "LapTime": 131.98,
+     "LapSpeed": "68.192",
+     "RunningPos": 7
+    },
+    {
+     "Lap": 9,
+     "LapTime": 137.619,
+     "LapSpeed": "65.398",
+     "RunningPos": 19
+    },
+    {
+     "Lap": 10,
+     "LapTime": 124.381,
+     "LapSpeed": "72.358",
+     "RunningPos": 10
+    },
+    {
+     "Lap": 11,
+     "LapTime": 123.253,
+     "LapSpeed": "73.021",
+     "RunningPos": 8
+    }
+   ]
+  },
+  {
+   "Number": "23",
+   "FullName": "Bubba Wallace",
+   "Manufacturer": "Tyt",
+   "RunningPos": 10,
+   "NASCARDriverID": 4025,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 27
+    },
+    {
+     "Lap": 1,
+     "LapTime": 52.446,
+     "LapSpeed": "171.605",
+     "RunningPos": 25
+    },
+    {
+     "Lap": 2,
+     "LapTime": 49.219,
+     "LapSpeed": "182.856",
+     "RunningPos": 33
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.841,
+     "LapSpeed": "184.271",
+     "RunningPos": 33
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.674,
+     "LapSpeed": "184.904",
+     "RunningPos": 33
+    },
+    {
+     "Lap": 5,
+     "LapTime": 53.866,
+     "LapSpeed": "167.081",
+     "RunningPos": 30
+    },
+    {
+     "Lap": 6,
+     "LapTime": 108.038,
+     "LapSpeed": "83.304",
+     "RunningPos": 29
+    },
+    {
+     "Lap": 7,
+     "LapTime": 122.501,
+     "LapSpeed": "73.469",
+     "RunningPos": 29
+    },
+    {
+     "Lap": 8,
+     "LapTime": 123.345,
+     "LapSpeed": "72.966",
+     "RunningPos": 16
+    },
+    {
+     "Lap": 9,
+     "LapTime": 125.655,
+     "LapSpeed": "71.625",
+     "RunningPos": 7
+    },
+    {
+     "Lap": 10,
+     "LapTime": 149.834,
+     "LapSpeed": "60.066",
+     "RunningPos": 31
+    },
+    {
+     "Lap": 11,
+     "LapTime": 107.379,
+     "LapSpeed": "83.815",
+     "RunningPos": 20
+    }
+   ]
+  },
+  {
+   "Number": "4",
+   "FullName": "Noah Gragson",
+   "Manufacturer": "Frd",
+   "RunningPos": 11,
+   "NASCARDriverID": 4224,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 25
+    },
+    {
+     "Lap": 1,
+     "LapTime": 52.525,
+     "LapSpeed": "171.347",
+     "RunningPos": 22
+    },
+    {
+     "Lap": 2,
+     "LapTime": 49.826,
+     "LapSpeed": "180.629",
+     "RunningPos": 38
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.59,
+     "LapSpeed": "185.223",
+     "RunningPos": 35
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.603,
+     "LapSpeed": "185.174",
+     "RunningPos": 35
+    },
+    {
+     "Lap": 5,
+     "LapTime": 54.979,
+     "LapSpeed": "163.699",
+     "RunningPos": 32
+    },
+    {
+     "Lap": 6,
+     "LapTime": 109.642,
+     "LapSpeed": "82.085",
+     "RunningPos": 33
+    },
+    {
+     "Lap": 7,
+     "LapTime": 158.115,
+     "LapSpeed": "56.921",
+     "RunningPos": 38
+    },
+    {
+     "Lap": 8,
+     "LapTime": 131.545,
+     "LapSpeed": "68.418",
+     "RunningPos": 38
+    },
+    {
+     "Lap": 9,
+     "LapTime": 102.4,
+     "LapSpeed": "87.891",
+     "RunningPos": 38
+    },
+    {
+     "Lap": 10,
+     "LapTime": 159.475,
+     "LapSpeed": "56.435",
+     "RunningPos": 40
+    },
+    {
+     "Lap": 11,
+     "LapTime": 78.719,
+     "LapSpeed": "114.331",
+     "RunningPos": 39
+    }
+   ]
+  },
+  {
+   "Number": "24",
+   "FullName": "William Byron",
+   "Manufacturer": "Chv",
+   "RunningPos": 12,
+   "NASCARDriverID": 4184,
+   "Laps": [
+    {
+     "Lap": 0,
+     "LapTime": null,
+     "LapSpeed": null,
+     "RunningPos": 39
+    },
+    {
+     "Lap": 1,
+     "LapTime": 51.716,
+     "LapSpeed": "174.027",
+     "RunningPos": 38
+    },
+    {
+     "Lap": 2,
+     "LapTime": 48.301,
+     "LapSpeed": "186.332",
+     "RunningPos": 30
+    },
+    {
+     "Lap": 3,
+     "LapTime": 48.6,
+     "LapSpeed": "185.185",
+     "RunningPos": 27
+    },
+    {
+     "Lap": 4,
+     "LapTime": 48.613,
+     "LapSpeed": "185.136",
+     "RunningPos": 27
+    },
+    {
+     "Lap": 5,
+     "LapTime": 55.359,
+     "LapSpeed": "162.575",
+     "RunningPos": 31
+    },
+    {
+     "Lap": 6,
+     "LapTime": 180.053,
+     "LapSpeed": "49.985",
+     "RunningPos": 40
+    },
+    {
+     "Lap": 7,
+     "LapTime": 139.7,
+     "LapSpeed": "64.424",
+     "RunningPos": 39
+    },
+    {
+     "Lap": 8,
+     "LapTime": 125.778,
+     "LapSpeed": "71.555",
+     "RunningPos": 39
+    },
+    {
+     "Lap": 9,
+     "LapTime": 64.083,
+     "LapSpeed": "140.443",
+     "RunningPos": 39
+    },
+    {
+     "Lap": 10,
+     "LapTime": 134.385,
+     "LapSpeed": "66.972",
+     "RunningPos": 39
+    },
+    {
+     "Lap": 11,
+     "LapTime": 95.613,
+     "LapSpeed": "94.129",
+     "RunningPos": 38
+    }
+   ]
+  }
+ ],
+ "flags": [
+  {
+   "LapsCompleted": 0,
+   "FlagState": 8
+  },
+  {
+   "LapsCompleted": 1,
+   "FlagState": 1
+  },
+  {
+   "LapsCompleted": 2,
+   "FlagState": 1
+  },
+  {
+   "LapsCompleted": 3,
+   "FlagState": 1
+  },
+  {
+   "LapsCompleted": 4,
+   "FlagState": 1
+  },
+  {
+   "LapsCompleted": 5,
+   "FlagState": 2
+  },
+  {
+   "LapsCompleted": 6,
+   "FlagState": 2
+  },
+  {
+   "LapsCompleted": 7,
+   "FlagState": 2
+  },
+  {
+   "LapsCompleted": 8,
+   "FlagState": 2
+  },
+  {
+   "LapsCompleted": 9,
+   "FlagState": 2
+  },
+  {
+   "LapsCompleted": 10,
+   "FlagState": 2
+  },
+  {
+   "LapsCompleted": 11,
+   "FlagState": 1
+  }
+ ],
+ "_request": {
+  "season": "2026",
+  "series_id": "1",
+  "race_id": "5596"
+ }
+}

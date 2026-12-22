@@ -1,0 +1,522 @@
+{
+ "classification": {
+  "rider": [
+   {
+    "id": "5cb4ca48-9249-4bd9-8cae-07b7b50b10ed",
+    "position": 1,
+    "rider": {
+     "id": "f55b433d-38b8-4d1d-bb3a-a709c82a0260",
+     "full_name": "Marc Marquez",
+     "country": {
+      "iso": "ES",
+      "name": "Spain",
+      "region_iso": ""
+     },
+     "legacy_id": 7444,
+     "riders_id": "23e50438-a657-4fb0-a190-3262b5472f29",
+     "number": 93,
+     "riders_api_uuid": "23e50438-a657-4fb0-a190-3262b5472f29"
+    },
+    "constructor": {
+     "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+     "name": "Ducati",
+     "legacy_id": 110
+    },
+    "team_name": "Ducati Lenovo Team",
+    "session": "RAC",
+    "points": 459,
+    "pointsFromFirst": 0,
+    "pointsFromPrevious": 0,
+    "race_wins": 7,
+    "podiums": 9,
+    "last_positions": {
+     "VAL": 2,
+     "POR": 8,
+     "QAT": 2
+    },
+    "sprint_wins": 10,
+    "sprint_podiums": 14,
+    "sprint_last_positions": {
+     "VAL": 13,
+     "POR": null,
+     "QAT": 1
+    },
+    "position_change": 0
+   },
+   {
+    "id": "ae93b94a-b789-419d-8887-86da549b97e1",
+    "position": 2,
+    "rider": {
+     "id": "ab06dbae-7d6e-47c3-b63f-b7ac6b7d3bcd",
+     "full_name": "Marco Bezzecchi",
+     "country": {
+      "iso": "IT",
+      "name": "Italy",
+      "region_iso": ""
+     },
+     "legacy_id": 8688,
+     "riders_id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e",
+     "number": 72,
+     "riders_api_uuid": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e"
+    },
+    "constructor": {
+     "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+     "name": "Aprilia",
+     "legacy_id": 7
+    },
+    "team_name": "Aprilia Racing",
+    "session": "RAC",
+    "points": 419,
+    "pointsFromFirst": 40,
+    "pointsFromPrevious": 40,
+    "race_wins": 7,
+    "podiums": 13,
+    "last_positions": {
+     "VAL": 4,
+     "POR": 1,
+     "QAT": 1
+    },
+    "sprint_wins": 2,
+    "sprint_podiums": 9,
+    "sprint_last_positions": {
+     "VAL": 1,
+     "POR": 1,
+     "QAT": null
+    },
+    "position_change": 0
+   },
+   {
+    "id": "38a4d5d4-df52-4966-b4e8-4f79a2dad974",
+    "position": 3,
+    "rider": {
+     "id": "5cbd7eb6-ccfc-4b9f-aad1-ede25d394f7b",
+     "full_name": "Jorge Martin",
+     "country": {
+      "iso": "ES",
+      "name": "Spain",
+      "region_iso": ""
+     },
+     "legacy_id": 8146,
+     "riders_id": "5b9af34e-da94-4ca2-9c4c-6be0fc8b1bbc",
+     "number": 89,
+     "riders_api_uuid": "5b9af34e-da94-4ca2-9c4c-6be0fc8b1bbc"
+    },
+    "constructor": {
+     "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+     "name": "Aprilia",
+     "legacy_id": 7
+    },
+    "team_name": "Aprilia Racing",
+    "session": "RAC",
+    "points": 416,
+    "pointsFromFirst": 43,
+    "pointsFromPrevious": 3,
+    "race_wins": 1,
+    "podiums": 10,
+    "last_positions": {
+     "VAL": 5,
+     "POR": 2,
+     "QAT": 7
+    },
+    "sprint_wins": 4,
+    "sprint_podiums": 10,
+    "sprint_last_positions": {
+     "VAL": 2,
+     "POR": 5,
+     "QAT": 3
+    },
+    "position_change": 0
+   },
+   {
+    "id": "df532acf-401f-4177-b58c-c7a75344499f",
+    "position": 4,
+    "rider": {
+     "id": "a6108385-dd4c-490d-b02e-542ed0275f79",
+     "full_name": "Pedro Acosta",
+     "country": {
+      "iso": "ES",
+      "name": "Spain",
+      "region_iso": ""
+     },
+     "legacy_id": 8658,
+     "riders_id": "ea39a0af-95d3-4a37-81a7-f332efdb9216",
+     "number": 37,
+     "riders_api_uuid": "ea39a0af-95d3-4a37-81a7-f332efdb9216"
+    },
+    "constructor": {
+     "id": "be77c017-cc37-41eb-aa09-2977f1789b0f",
+     "name": "KTM",
+     "legacy_id": 298
+    },
+    "team_name": "Red Bull KTM Factory Racing",
+    "session": "RAC",
+    "points": 334,
+    "pointsFromFirst": 125,
+    "pointsFromPrevious": 82,
+    "race_wins": 1,
+    "podiums": 8,
+    "last_positions": {
+     "VAL": 3,
+     "POR": null,
+     "QAT": 6
+    },
+    "sprint_wins": 2,
+    "sprint_podiums": 4,
+    "sprint_last_positions": {
+     "VAL": 7,
+     "POR": 4,
+     "QAT": 6
+    },
+    "position_change": 0
+   },
+   {
+    "id": "547f27ba-52d5-40cc-8408-3acd6dbd1cc7",
+    "position": 5,
+    "rider": {
+     "id": "eb47c439-e136-40ff-9534-5c612853f529",
+     "full_name": "Ai Ogura",
+     "country": {
+      "iso": "JP",
+      "name": "Japan",
+      "region_iso": ""
+     },
+     "legacy_id": 8680,
+     "riders_id": "244b6f51-ac33-40ee-876d-9401dc9d1346",
+     "number": 79,
+     "riders_api_uuid": "244b6f51-ac33-40ee-876d-9401dc9d1346"
+    },
+    "constructor": {
+     "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+     "name": "Aprilia",
+     "legacy_id": 7
+    },
+    "team_name": "SuperFile Trackhouse MotoGP Team",
+    "session": "RAC",
+    "points": 325,
+    "pointsFromFirst": 134,
+    "pointsFromPrevious": 9,
+    "race_wins": 1,
+    "podiums": 4,
+    "last_positions": {
+     "VAL": 6,
+     "POR": 5,
+     "QAT": 4
+    },
+    "sprint_wins": 0,
+    "sprint_podiums": 4,
+    "sprint_last_positions": {
+     "VAL": 4,
+     "POR": 6,
+     "QAT": 7
+    },
+    "position_change": 0
+   },
+   {
+    "id": "32fe7ce6-faa6-4618-9761-e9003995eade",
+    "position": 6,
+    "rider": {
+     "id": "6c33de41-f014-4f17-8dc9-e6f36e61026a",
+     "full_name": "Fabio Di Giannantonio",
+     "country": {
+      "iso": "IT",
+      "name": "Italy",
+      "region_iso": ""
+     },
+     "legacy_id": 8539,
+     "riders_id": "525b1551-f10b-4cfd-9b43-59af6fca654b",
+     "number": 49,
+     "riders_api_uuid": "525b1551-f10b-4cfd-9b43-59af6fca654b"
+    },
+    "constructor": {
+     "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+     "name": "Ducati",
+     "legacy_id": 110
+    },
+    "team_name": "Pertamina Enduro VR46 Racing Team",
+    "session": "RAC",
+    "points": 310,
+    "pointsFromFirst": 149,
+    "pointsFromPrevious": 15,
+    "race_wins": 1,
+    "podiums": 3,
+    "last_positions": {
+     "VAL": 9,
+     "POR": 4,
+     "QAT": 8
+    },
+    "sprint_wins": 0,
+    "sprint_podiums": 8,
+    "sprint_last_positions": {
+     "VAL": 5,
+     "POR": 7,
+     "QAT": 2
+    },
+    "position_change": 0
+   },
+   {
+    "id": "79e59c12-d2a4-4007-a3a0-27d3e624b850",
+    "position": 7,
+    "rider": {
+     "id": "58448742-f520-466a-a1a1-bf3286cce9c3",
+     "full_name": "Raul Fernandez",
+     "country": {
+      "iso": "ES",
+      "name": "Spain",
+      "region_iso": ""
+     },
+     "legacy_id": 8269,
+     "riders_id": "eec1f7dc-b115-44f6-82aa-73130e5c92cf",
+     "number": 25,
+     "riders_api_uuid": "eec1f7dc-b115-44f6-82aa-73130e5c92cf"
+    },
+    "constructor": {
+     "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+     "name": "Aprilia",
+     "legacy_id": 7
+    },
+    "team_name": "SuperFile Trackhouse MotoGP Team",
+    "session": "RAC",
+    "points": 308,
+    "pointsFromFirst": 151,
+    "pointsFromPrevious": 2,
+    "race_wins": 2,
+    "podiums": 8,
+    "last_positions": {
+     "VAL": 1,
+     "POR": 3,
+     "QAT": 3
+    },
+    "sprint_wins": 2,
+    "sprint_podiums": 4,
+    "sprint_last_positions": {
+     "VAL": 21,
+     "POR": 2,
+     "QAT": 4
+    },
+    "position_change": 0
+   },
+   {
+    "id": "827bb6a3-392c-448e-8b1c-0de21e6b60fc",
+    "position": 8,
+    "rider": {
+     "id": "e7e4c72e-952e-4f64-8e8a-a47ff590fade",
+     "full_name": "Alex Marquez",
+     "country": {
+      "iso": "ES",
+      "name": "Spain",
+      "region_iso": ""
+     },
+     "legacy_id": 8173,
+     "riders_id": "41195f0f-9817-4a4d-913e-c1fbbb351d9b",
+     "number": 73,
+     "riders_api_uuid": "41195f0f-9817-4a4d-913e-c1fbbb351d9b"
+    },
+    "constructor": {
+     "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+     "name": "Ducati",
+     "legacy_id": 110
+    },
+    "team_name": "BK8 Gresini Racing MotoGP",
+    "session": "RAC",
+    "points": 208,
+    "pointsFromFirst": 251,
+    "pointsFromPrevious": 100,
+    "race_wins": 1,
+    "podiums": 3,
+    "last_positions": {
+     "VAL": null,
+     "POR": null,
+     "QAT": null
+    },
+    "sprint_wins": 1,
+    "sprint_podiums": 5,
+    "sprint_last_positions": {
+     "VAL": 6,
+     "POR": 3,
+     "QAT": null
+    },
+    "position_change": 0
+   },
+   {
+    "id": "f06d8320-8311-4c7a-a6a0-d95d79ab9a4a",
+    "position": 9,
+    "rider": {
+     "id": "9cb55304-0ac1-401c-beb6-1a4f445018a4",
+     "full_name": "Francesco Bagnaia",
+     "country": {
+      "iso": "IT",
+      "name": "Italy",
+      "region_iso": ""
+     },
+     "legacy_id": 8273,
+     "riders_id": "66b78301-5826-4986-b11e-fa68a7bd77a7",
+     "number": 63,
+     "riders_api_uuid": "66b78301-5826-4986-b11e-fa68a7bd77a7"
+    },
+    "constructor": {
+     "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+     "name": "Ducati",
+     "legacy_id": 110
+    },
+    "team_name": "Ducati Lenovo Team",
+    "session": "RAC",
+    "points": 173,
+    "pointsFromFirst": 286,
+    "pointsFromPrevious": 35,
+    "race_wins": 0,
+    "podiums": 4,
+    "last_positions": {
+     "VAL": null,
+     "POR": null,
+     "QAT": null
+    },
+    "sprint_wins": 1,
+    "sprint_podiums": 4,
+    "sprint_last_positions": {
+     "VAL": null,
+     "POR": null,
+     "QAT": null
+    },
+    "position_change": 0
+   },
+   {
+    "id": "6e0f130b-6229-4409-a701-0e8c03f78db3",
+    "position": 10,
+    "rider": {
+     "id": "ff225c9d-64a2-43ac-a70e-62cf385a85a1",
+     "full_name": "Enea Bastianini",
+     "country": {
+      "iso": "IT",
+      "name": "Italy",
+      "region_iso": ""
+     },
+     "legacy_id": 8295,
+     "riders_id": "00db2312-15f2-4333-be5c-4bbff9d17aec",
+     "number": 23,
+     "riders_api_uuid": "00db2312-15f2-4333-be5c-4bbff9d17aec"
+    },
+    "constructor": {
+     "id": "be77c017-cc37-41eb-aa09-2977f1789b0f",
+     "name": "KTM",
+     "legacy_id": 298
+    },
+    "team_name": "Red Bull KTM Tech3",
+    "session": "RAC",
+    "points": 167,
+    "pointsFromFirst": 292,
+    "pointsFromPrevious": 6,
+    "race_wins": 0,
+    "podiums": 0,
+    "last_positions": {
+     "VAL": 8,
+     "POR": 11,
+     "QAT": 5
+    },
+    "sprint_wins": 0,
+    "sprint_podiums": 2,
+    "sprint_last_positions": {
+     "VAL": 3,
+     "POR": 11,
+     "QAT": 8
+    },
+    "position_change": 0
+   },
+   {
+    "id": "fc0184c2-05b0-4364-beda-e73a10cbc6e2",
+    "position": 11,
+    "rider": {
+     "id": "2614e0f6-7e02-4076-a746-50f43fe3143c",
+     "full_name": "Fermin Aldeguer",
+     "country": {
+      "iso": "ES",
+      "name": "Spain",
+      "region_iso": ""
+     },
+     "legacy_id": 9867,
+     "riders_id": "71052114-5bce-4307-908c-4cc2bd387aac",
+     "number": 54,
+     "riders_api_uuid": "71052114-5bce-4307-908c-4cc2bd387aac"
+    },
+    "constructor": {
+     "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+     "name": "Ducati",
+     "legacy_id": 110
+    },
+    "team_name": "BK8 Gresini Racing MotoGP",
+    "session": "RAC",
+    "points": 148,
+    "pointsFromFirst": 311,
+    "pointsFromPrevious": 19,
+    "race_wins": 0,
+    "podiums": 1,
+    "last_positions": {
+     "VAL": 7,
+     "POR": 6,
+     "QAT": 12
+    },
+    "sprint_wins": 0,
+    "sprint_podiums": 0,
+    "sprint_last_positions": {
+     "VAL": null,
+     "POR": null,
+     "QAT": 11
+    },
+    "position_change": 0
+   },
+   {
+    "id": "720a8b06-cbc1-4717-a6c5-a0b645dee5a1",
+    "position": 16,
+    "rider": {
+     "id": "a73f8ef2-784f-4f52-8511-1d315fd3a459",
+     "full_name": "Franco Morbidelli",
+     "country": {
+      "iso": "IT",
+      "name": "Italy",
+      "region_iso": ""
+     },
+     "legacy_id": 7741,
+     "riders_id": "4113c5f7-33c5-4246-b05b-3f81f4ddbd8f",
+     "number": 21,
+     "riders_api_uuid": "4113c5f7-33c5-4246-b05b-3f81f4ddbd8f"
+    },
+    "constructor": {
+     "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+     "name": "Ducati",
+     "legacy_id": 110
+    },
+    "team_name": "Pertamina Enduro VR46 Racing Team",
+    "session": "RAC",
+    "points": 71,
+    "pointsFromFirst": 388,
+    "pointsFromPrevious": 11,
+    "race_wins": 0,
+    "podiums": 0,
+    "last_positions": {
+     "VAL": 16,
+     "POR": 15,
+     "QAT": 11
+    },
+    "sprint_wins": 0,
+    "sprint_podiums": 1,
+    "sprint_last_positions": {
+     "VAL": 19,
+     "POR": 16,
+     "QAT": 14
+    },
+    "position_change": 0
+   }
+  ],
+  "constructor": null,
+  "team": null
+ },
+ "files": {
+  "pdf": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/worldstanding.pdf",
+  "xml": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/worldstanding.XML"
+ },
+ "official": true,
+ "_request": {
+  "season": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+  "category": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+  "type": "rider"
+ }
+}

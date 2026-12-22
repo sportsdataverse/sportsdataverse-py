@@ -1,0 +1,25 @@
+schema: season_manufacturer
+kind: dataframe
+description: "One row, the manufacturer."
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: display_name
+  type: character
+  description: ''
+- name: short_display_name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: event_log_$ref
+  type: character
+  description: ''

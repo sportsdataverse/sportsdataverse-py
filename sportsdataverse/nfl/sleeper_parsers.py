@@ -7,7 +7,9 @@ of three JSON shapes. One parser covers all fifteen routes with this row rule:
   ``drafts``, ``draft_picks``, ``winners_bracket``, ``user_leagues``,
   ``trending_adds``) -> one row per element;
 * **id-keyed map** (``/players/nfl`` is ``{player_id: {...}}``, ~5 MB live) -> one
-  row per value, with the key written to ``player_id``;
+  row per value, with the key written to ``player_id``. Sleeper pads some text fields
+  with a space (``gsis_id``, ``college``, ...) and leaves others blank; both are
+  cleaned here, so an id joins and a missing value is null;
 * **page object** (``user``, ``league``, ``state``, ``draft``) -> exactly one row,
   nested fixed-key objects (``settings``, ``scoring_settings``, ``metadata``)
   flattened to ``settings_num_teams``-style columns;
@@ -55,6 +57,11 @@ _ID = re.compile(r"(^|_)(id|code)$")
 _ID_KEYED_MAPS = frozenset({"players_points", "draft_order", "slot_to_roster_id", "adds", "drops", "player_map"})
 
 
+def _clean_text(value: Any) -> Any:
+    """A player field without the padding Sleeper leaves on some (`` 00-0035057``); a blank one is null."""
+    return (value.strip() or None) if isinstance(value, str) else value
+
+
 def _as_rows(raw: Any) -> List[Dict[str, Any]]:
     """Apply the module row rule; ``[]`` for anything unusable."""
     if isinstance(raw, list):
@@ -62,7 +69,7 @@ def _as_rows(raw: Any) -> List[Dict[str, Any]]:
     if not isinstance(raw, dict) or not raw:
         return []
     if len(raw) >= 2 and all(isinstance(v, dict) for v in raw.values()):
-        return [{ID_KEY: k, **v} for k, v in raw.items()]
+        return [{ID_KEY: k, **{c: _clean_text(x) for c, x in v.items()}} for k, v in raw.items()]
     return [raw]
 
 

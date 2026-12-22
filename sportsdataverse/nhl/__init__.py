@@ -57,7 +57,15 @@ from sportsdataverse.nhl.nhl_teams import *
 from sportsdataverse.nhl.nhl_espn_ext import *
 from sportsdataverse.nhl.nhl_fox_ext import *
 from sportsdataverse.nhl.nhl_player_stats import *
-from sportsdataverse.nhl.nhl_player_impact_constants import *
+
+# The prediction module below owns LEAGUE_CONSTANTS and get_constants in this namespace.
+from sportsdataverse.nhl.nhl_player_impact_constants import (
+    NHL_TEAM_FULLNAME_TO_ABBR,
+    ImpactConfig,
+    booster_cache_dir,
+    team_fullname_to_abbr,
+    weighted_ridge,
+)
 from sportsdataverse.nhl.nhl_xg import *
 from sportsdataverse.nhl.nhl_gsax import *
 from sportsdataverse.nhl.nhl_rapm import *

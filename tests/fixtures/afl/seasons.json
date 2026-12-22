@@ -1,0 +1,101 @@
+{
+ "meta": {
+  "code": 200,
+  "pagination": {
+   "page": 0,
+   "numPages": 1,
+   "pageSize": 16,
+   "numEntries": 16
+  }
+ },
+ "compSeasons": [
+  {
+   "id": 102,
+   "providerId": "CD_S2027014",
+   "name": "2027 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 1
+  },
+  {
+   "id": 85,
+   "providerId": "CD_S2026014",
+   "name": "2026 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 29
+  },
+  {
+   "id": 73,
+   "providerId": "CD_S2025014",
+   "name": "2025 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 28
+  },
+  {
+   "id": 62,
+   "providerId": "CD_S2024014",
+   "name": "2024 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 28
+  },
+  {
+   "id": 52,
+   "providerId": "CD_S2023014",
+   "name": "2023 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 28
+  },
+  {
+   "id": 43,
+   "providerId": "CD_S2022014",
+   "name": "2022 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 27
+  },
+  {
+   "id": 34,
+   "providerId": "CD_S2021014",
+   "name": "2021 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 27
+  },
+  {
+   "id": 20,
+   "providerId": "CD_S2020014",
+   "name": "2020 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 22
+  },
+  {
+   "id": 18,
+   "providerId": "CD_S2019014",
+   "name": "2019 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 27
+  },
+  {
+   "id": 14,
+   "providerId": "CD_S2018014",
+   "name": "2018 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 27
+  },
+  {
+   "id": 11,
+   "providerId": "CD_S2017014",
+   "name": "2017 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 27
+  },
+  {
+   "id": 9,
+   "providerId": "CD_S2016014",
+   "name": "2016 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 27
+  }
+ ],
+ "_request": {
+  "competition_id": "1",
+  "pageSize": "100"
+ }
+}

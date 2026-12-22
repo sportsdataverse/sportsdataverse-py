@@ -1,0 +1,44 @@
+query TourCups($tour: TourCode!, $year: Int!) {
+  tourCups(tour: $tour, year: $year) {
+    id
+    title
+    description
+    options
+    live
+    rankingsHeader
+    standings {
+      __typename
+      ... on SegmentedCupRankingWrapper {
+        segments {
+          title
+          rankings {
+            id
+            name
+            playerCountry
+            position
+            movement
+            movementDirection
+            totals {
+              display
+              value
+            }
+          }
+        }
+      }
+      ... on StandardCupRanking {
+        rankings {
+          id
+          name
+          playerCountry
+          position
+          movement
+          movementDirection
+          totals {
+            display
+            value
+          }
+        }
+      }
+    }
+  }
+}

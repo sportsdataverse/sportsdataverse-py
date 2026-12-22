@@ -1,0 +1,33 @@
+schema: wagr_turned_pro
+kind: dataframe
+columns:
+- name: gender
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: best_rank
+  type: integer
+  description: ''
+- name: turned_pro_date
+  type: date
+  description: ''
+- name: first_ranked_year
+  type: integer
+  description: ''
+- name: first_ranked_week
+  type: integer
+  description: ''

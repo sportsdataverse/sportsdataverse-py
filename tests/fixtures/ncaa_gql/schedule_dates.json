@@ -1,0 +1,66 @@
+{
+ "data": {
+  "schedules": {
+   "games": [
+    {
+     "count": 2,
+     "contestDate": "08/21/2026"
+    },
+    {
+     "count": 2,
+     "contestDate": "08/22/2026"
+    },
+    {
+     "count": 2,
+     "contestDate": "08/23/2026"
+    },
+    {
+     "count": 2,
+     "contestDate": "08/24/2026"
+    },
+    {
+     "count": 195,
+     "contestDate": "08/28/2026"
+    },
+    {
+     "count": 184,
+     "contestDate": "08/29/2026"
+    },
+    {
+     "count": 88,
+     "contestDate": "08/30/2026"
+    },
+    {
+     "count": 1,
+     "contestDate": "08/31/2026"
+    },
+    {
+     "count": 23,
+     "contestDate": "09/01/2026"
+    },
+    {
+     "count": 23,
+     "contestDate": "09/02/2026"
+    },
+    {
+     "count": 59,
+     "contestDate": "09/03/2026"
+    },
+    {
+     "count": 176,
+     "contestDate": "09/04/2026"
+    }
+   ],
+   "today": {
+    "date": "12/20/2026",
+    "week": null,
+    "season": 2026
+   }
+  }
+ },
+ "_request": {
+  "sport_code": "WVB",
+  "division": "1",
+  "season": "2026"
+ }
+}

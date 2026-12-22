@@ -705,7 +705,7 @@ df = shot_events_to_frame(events, season=2025)
 
 ### wbb_pbp_disk {#wbb_pbp_disk}
 
-`wbb_pbp_disk(game_id, path_to_json)`
+`wbb_pbp_disk(game_id: 'int | str', path_to_json: 'str | os.PathLike[str]') -> 'dict[str, _Any]'`
 
 Read a saved ESPN WBB play-by-play payload from disk.
 
@@ -713,8 +713,8 @@ Read a saved ESPN WBB play-by-play payload from disk.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` |  |  | The ESPN game id; the file read is `{game_id}.json`. |
-| `path_to_json` |  |  | The directory holding the saved payloads. |
+| `game_id` | `int \| str` |  | The ESPN game id; the file read is `{game_id}.json`. |
+| `path_to_json` | `str \| PathLike[str]` |  | The directory holding the saved payloads. |
 
 **Returns**
 

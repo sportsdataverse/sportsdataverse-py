@@ -1399,8 +1399,8 @@ def _x_standings(raw: Any) -> Pairs:
         return
     teams = _team_index(raw)
     sel = _dct(raw.get("selectedFilters"))
-    for s in _lst(raw["standings"]):
-        s = _dct(s)
+    # The route lists the clubs in no order; a row without a position goes last.
+    for s in sorted(map(_dct, _lst(raw["standings"])), key=lambda s: _i(s.get("position")) or 10**6):
         t = teams.get(_i(s.get("teamId")) or -1, {})
         yield (
             s,
@@ -2283,7 +2283,7 @@ def parse_acb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         columns: documented columns to guarantee (added as null strings when the parser lacks them).
 
     Returns:
-        One row per team: position, record, points for and against, home and away records. ``round_id``
+        One row per team, in table order: position, record, points for and against, home and away records. ``round_id``
         is the round the table is as of; ``total_rounds`` the rounds in the phase.
         A body that is empty or not this route's gives a zero-row frame with the documented columns and dtypes.
         The parser never raises on data; the wrapper raises NoDataError / AssetFetchError before
