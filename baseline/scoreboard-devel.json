@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1216,
+      "value": 1217,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1173,
+      "value": 1174,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -414,6 +414,7 @@
       "sdv_docs/index.py",
       "sdv_docs/schema.py",
       "sdv_docs/server.py",
+      "sportsdataverse/__init__.py",
       "sportsdataverse/_basketball_game_state.py",
       "sportsdataverse/_basketball_pbp_flags.py",
       "sportsdataverse/_basketball_possession_context.py",
@@ -1621,7 +1622,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,216 explicit mypy targets, including 1,173 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,217 explicit mypy targets, including 1,174 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

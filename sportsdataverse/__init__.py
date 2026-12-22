@@ -80,14 +80,47 @@ _logging.getLogger("sportsdataverse").addHandler(_logging.NullHandler())
 # top-level modules, then star-import their public names. The trailing
 # fully qualified imports ensure ``sportsdataverse.cache`` /
 # ``.find`` / ``.discover`` resolve to the QoL modules in dotted access.
-from sportsdataverse.cfb import *
+# Python keeps the last binding from the ordered exports below. Mypy keeps
+# the first definition when assignments conflict. Declare each winning type
+# first for the checker only. tests/contracts/test_root_exports.py checks these
+# against the runtime owners and inventories the collisions on ignored lines.
+if _TYPE_CHECKING:
+    from datetime import datetime
+    from sportsdataverse.cache import clear_cache
+    from sportsdataverse.nfl import (
+        calculate_completion_probability,
+        calculate_epa,
+        calculate_expected_points,
+        calculate_win_probability,
+        calculate_wpa,
+        calculate_xpass,
+        efficiency_ratings,
+        fei_ratings,
+        special_teams_ratings,
+    )
+    from sportsdataverse.wbb import (
+        LEAGUE_CONSTANTS,
+        LeagueConstants,
+        adjust_efficiency,
+        as_of_ratings_split,
+        get_config,
+        get_constants,
+        predict_margin,
+        predict_total,
+        reset_config,
+        update_config,
+        win_prob_from_margin,
+    )
+    from sportsdataverse.wnba import score_shot_xpoints, shooter_talent
+
+from sportsdataverse.cfb import *  # type: ignore[assignment]
 from sportsdataverse.mbb import *
-from sportsdataverse.mlb import *
-from sportsdataverse.nba import *
-from sportsdataverse.nfl import *
-from sportsdataverse.nhl import *
-from sportsdataverse.pwhl import *
-from sportsdataverse.wbb import *
+from sportsdataverse.mlb import *  # type: ignore[assignment]
+from sportsdataverse.nba import *  # type: ignore[assignment]
+from sportsdataverse.nfl import *  # type: ignore[assignment]
+from sportsdataverse.nhl import *  # type: ignore[assignment]
+from sportsdataverse.pwhl import *  # type: ignore[assignment]
+from sportsdataverse.wbb import *  # type: ignore[assignment]
 from sportsdataverse.wnba import *
 from sportsdataverse.nbagl import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.nbl import *  # noqa: F401,F403,E402
