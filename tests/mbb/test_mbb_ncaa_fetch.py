@@ -296,19 +296,23 @@ def test_failed_solve_is_retried_not_latched() -> None:
     assert page.gotos == 2  # re-solved on the unsolved response
 
 
-def test_solve_gives_up_after_solve_attempts_so_the_fetcher_can_rotate() -> None:
+def test_solve_gives_up_after_solve_attempts_so_the_fetcher_can_rotate(monkeypatch: pytest.MonkeyPatch) -> None:
     """Bounded: after solve_attempts the transport RAISES, which the fetch
     layer's rotate-on-transport-error path turns into a fresh proxy (= fresh
     browser + a genuinely fresh sensor run). It must never hand the stub back
     as if it were a page -- that is what made the fetcher think it succeeded."""
     page = _FakePage([_STUB, _STUB])
     t = _transport_with(page)
+    t.relaunch_backoff = 2.0
+    slept: "list[float]" = []
+    monkeypatch.setattr("sportsdataverse.mbb.mbb_ncaa_fetch.time.sleep", slept.append)
 
     with pytest.raises(RuntimeError, match="bm-verify not passed after 2 attempts"):
         t("https://stats.ncaa.org/contests/1/play_by_play", {"http": _POOL[0]}, {})
 
     assert page.gotos == 2  # exactly solve_attempts sensor runs, then stop
     assert t._page is None  # a one-proxy pool has no other proxy to force a fresh session
+    assert slept == [2.0]  # back-to-back relaunches crash patchright (EPIPE)
 
 
 #: The whole bodies stats.ncaa.org served on 2026-11-03 for scheduled-but-unplayed MBB contests
@@ -716,14 +720,18 @@ def test_a_dead_port_is_tried_once_per_round_not_on_every_page(tmp_path: Path, s
     assert 5 <= len(timeouts) <= 7
 
 
-def test_a_banned_session_entry_is_not_retired(tmp_path: Path) -> None:
-    """Its next browser launch gets another IP, so retiring it would drain a pool of session entries for nothing."""
-    pool = [f"http://user-u-session-{i}-sessionduration-30:p@gate:7000" for i in "ab"]
-    transport = FakeTransport([(403, "Access Denied"), (200, _CLEAN)])
+@pytest.mark.parametrize("size", [1, 2])
+def test_a_banned_session_entry_comes_back_with_a_new_ip(tmp_path: Path, size: int) -> None:
+    """The banned IP is never asked again, even by a one-entry pool, whose unchanged entry would not relaunch the
+    browser. Retiring the entry instead would drain the pool for nothing."""
+    pool = [f"http://user-u-session-{i}-sessionduration-30:x-session-y@gate:7000" for i in "ab"[:size]]
+    transport = FakeTransport([(403, "Access Denied")] * size + [(200, _CLEAN)])
     cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0)
     fetcher = NcaaFetcher(cfg, proxy_pool=pool)
     assert fetcher.fetch_html("contests/1/play_by_play") == _CLEAN
-    assert _proxies_used(transport) == pool and fetcher._dead == set()
+    used = _proxies_used(transport)
+    assert used[:size] == pool and used[size] not in pool and fetcher._dead == set()
+    assert used[size].endswith("-sessionduration-30:x-session-y@gate:7000")  # only the id changes
 
 
 @pytest.mark.parametrize("seed", range(5))

@@ -12695,11 +12695,21 @@
   group: ncaa-denial-rotation
   finding: ncaa-denied-proxy-reuse
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: 'if proxy and "-session-" in proxy and (status == 403'
-  mutant: 'if False and (status == 403'
+  snippet: 'if "-session-" in username:'
+  mutant: 'if False:'
   test: tests/mbb/test_mbb_ncaa_fetch.py -k "banned_session_entry"
   expected: kill
   note: A session entry gets a new IP at the next launch; retiring it drains the pool.
+
+- id: ncaa-banned-session-entry-keeps-its-ip
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: '_fresh_session(username) or ""'
+  mutant: 'username'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "banned_session_entry"
+  expected: kill
+  note: A one-entry pool never relaunches on an unchanged entry, so it kept asking on the banned IP.
 
 - id: ncaa-unsolved-session-kept
   group: ncaa-denial-rotation

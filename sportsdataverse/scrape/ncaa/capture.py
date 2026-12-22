@@ -339,6 +339,7 @@ def refresh_officials(
                 candidates.append(p)
         except (OSError, EOFError, ValueError, zlib.error) as exc:
             logger.warning("%s is unreadable -- officials refresh skipped it: %s", p.name, exc)
+            counts["failed"] += 1
     if not candidates:
         return counts
     random.shuffle(candidates)  # two bad pages side by side would halt every night's pass at the same place

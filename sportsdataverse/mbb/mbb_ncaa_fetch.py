@@ -1062,6 +1062,8 @@ class _PlaywrightTransport:
         # relaunches the browser and runs a genuinely fresh sensor. Returning
         # the stub instead is what let the fetcher mistake it for a success.
         self._close_context()  # with one proxy in the pool, only this makes the retry a fresh session
+        if self.relaunch_backoff:  # same settle as a rotation relaunch (patchright EPIPE)
+            time.sleep(self.relaunch_backoff)
         raise RuntimeError(
             f"bm-verify not passed after {self.solve_attempts} attempts ({len(text)}-byte response): {url}"
         )
@@ -1322,21 +1324,24 @@ class NcaaFetcher:
                 return text
             marker = _ban_check(text)
             last_err = f"status={status} {marker}"
-            if proxy and "-session-" in proxy and (status == 403 or marker != "clean"):
-                # The IP is burned, the entry is not: its next browser launch gets another IP.
+            if proxy and (status == 403 or marker != "clean"):
                 last_err = f"ban suspected: {last_err}"
-                logger.warning("proxy %s looks banned (%s) -- new exit IP next", _redact_proxy_url(proxy), last_err)
-            elif proxy and (status == 403 or marker != "clean"):
-                # Burned: never hand this IP out again this session.
-                last_err = f"ban suspected: {last_err}"
-                self._dead.add(proxy)
-                logger.warning(
-                    "proxy %s looks banned (%s) -- retiring it for this session (%d/%d dead)",
-                    _redact_proxy_url(proxy),
-                    last_err,
-                    len(self._dead),
-                    len(pool),
-                )
+                username = urlsplit(proxy).username or ""
+                if "-session-" in username:
+                    # The IP is burned, the entry is not: a new session id is another IP. Changing the entry
+                    # itself also makes a browser relaunch when it is the only one in the pool.
+                    pool[self._proxy_idx % len(pool)] = proxy.replace(username, _fresh_session(username) or "", 1)
+                    logger.warning("proxy %s looks banned (%s) -- new exit IP next", _redact_proxy_url(proxy), last_err)
+                else:
+                    # Burned: never hand this IP out again this session.
+                    self._dead.add(proxy)
+                    logger.warning(
+                        "proxy %s looks banned (%s) -- retiring it for this session (%d/%d dead)",
+                        _redact_proxy_url(proxy),
+                        last_err,
+                        len(self._dead),
+                        len(pool),
+                    )
             self._rotate("ban/failed response")
         raise AssetFetchError(
             f"NCAA fetch failed after rotating proxies (pool exhausted, {attempts} attempts): {url}: {last_err}"

@@ -773,7 +773,7 @@ def test_refresh_officials_asks_in_random_order_and_skips_an_unreadable_bundle(t
     f = _PerContestOfficials({"6634732": OFFICIALS, "6635843": OFFICIALS})
     counts = capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
     assert f.paths == ["contests/6635843/officials", "contests/6634732/officials"]
-    assert counts == {"checked": 3, "refreshed": 2, "still_blank": 0, "failed": 0}
+    assert counts == {"checked": 3, "refreshed": 2, "still_blank": 0, "failed": 1}
 
 
 def test_capture_main_tab_mode_reports_what_is_left_of_its_own_shard(tmp_path, monkeypatch, capsys):
