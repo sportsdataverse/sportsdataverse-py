@@ -1,11 +1,12 @@
 """Full-season live oracle gates for the T6.3 fielding/catching models.
 
-These pull the **full 2024 regular season** pitch-by-pitch from Baseball
-Savant once and correlate each model's full-season output against the
+These take the **full 2024 regular season** pitch-by-pitch from Baseball
+Savant (one pull, shared with the hitting gates through ``tests/mlb/conftest.py``)
+and correlate each model's full-season output against the
 committed full-season leaderboards, like-for-like -- closing the month-vs-season
 scope gap the offline gates carry (see each offline test's docstring). Gated by
-``@skip_if_no_live`` (env ``SDV_PY_LIVE_TESTS=1``); the pull takes ~1 hour, so
-these run only when a contributor explicitly enables the live suite.
+``@skip_if_no_live`` (env ``SDV_PY_LIVE_TESTS=1``); the pull takes 20 to 60
+minutes, so these run only when a contributor explicitly enables the live suite.
 
 FLOORS are the **observed full-season Pearson**, rounded down with margin --
 NOT the design targets (which need Savant's proprietary tracking data this
@@ -29,22 +30,24 @@ real SB/CS attempts: the ones narrated in the ``des`` text this feed exposes
 from __future__ import annotations
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_throwing
 from sportsdataverse.mlb.mlb_catcher_framing import mlb_catcher_framing
 from sportsdataverse.mlb.mlb_fielding_oaa import mlb_fielding_oaa
 from sportsdataverse.mlb.mlb_run_values import pearson_corr
-from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_pitches
 from tests.conftest import skip_if_no_live
+from tests.mlb.conftest import SeasonPull
 
 FIXTURE_DIR = "tests/fixtures/mlb_fielding"
 SEASON_START, SEASON_END = "2024-03-28", "2024-09-29"
 
 
 @skip_if_no_live
-def test_fielding_models_full_season_concurrent_validity_live() -> None:
-    pitches = mlb_statcast_search(SEASON_START, SEASON_END, season=2024)
+@pytest.mark.xdist_group("mlb_statcast_2024")
+def test_fielding_models_full_season_concurrent_validity_live(statcast_2024: SeasonPull) -> None:
+    pitches = statcast_2024(SEASON_START, SEASON_END)
     assert pitches.height > 500_000, f"full-season pull returned only {pitches.height} pitches"
 
     # -- OAA: per-position catch-probability logistic vs Savant OAA -----------
