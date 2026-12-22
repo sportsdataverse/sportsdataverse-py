@@ -8,7 +8,7 @@ description: "WNBA — additional Python functions — Analytics: calculate_wnba
 
 ### calculate_wnba_player_stats {#calculate_wnba_player_stats}
 
-`calculate_wnba_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_wnba_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up box-score stats for each WNBA player from play-by-play.
 
@@ -86,7 +86,7 @@ stats.filter(pl.col("field_goals_attempted") >= 200).sort("true_shooting_pct", d
 
 ### calculate_wnba_team_stats {#calculate_wnba_team_stats}
 
-`calculate_wnba_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_wnba_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up box-score stats, possessions, ratings and the four factors for each WNBA team from play-by-play.
 

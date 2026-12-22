@@ -638,7 +638,7 @@ A `~sportsdataverse.mbb.mbb_ncaa_models.PossCalcFragment` for this clump/directi
 
 ### calculate_wbb_player_stats {#calculate_wbb_player_stats}
 
-`calculate_wbb_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_wbb_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up box-score stats for each women's college basketball player from play-by-play.
 
@@ -719,7 +719,7 @@ stats.filter(pl.col("field_goals_attempted") >= 200).sort("true_shooting_pct", d
 
 ### calculate_wbb_team_stats {#calculate_wbb_team_stats}
 
-`calculate_wbb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_wbb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up box-score stats, possessions, ratings and the four factors for each women's college basketball team from play-by-play.
 

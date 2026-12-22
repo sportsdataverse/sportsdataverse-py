@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Analytics: calculate_nba�
 
 ### calculate_nba_team_stats {#calculate_nba_team_stats}
 
-`calculate_nba_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_nba_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up box-score stats, possessions, ratings and the four factors for each NBA team from play-by-play.
 
