@@ -63,7 +63,7 @@ from sportsdataverse.mbb.mbb_shot_quality_constants import get_constants
 from sportsdataverse.nba.nba_game_page import _box_season, _ratio, _resolve_league, game_regulation_periods
 from sportsdataverse._common.possessions import TS_FT_WEIGHT
 from sportsdataverse.nba.nba_game_splits import _final_points, _possessions, _split_events
-from sportsdataverse.nba.nba_shot_zones import add_shot_zones
+from sportsdataverse.nba.nba_shot_zones import _CORNER_MIN_ABS_X, add_shot_zones
 
 __all__ = [
     "SHOT_QUALITY_K",
@@ -97,8 +97,6 @@ _PRO_ZONE = {
     "corner_3": "corner3",
     "above_the_break_3": "above_break3",
 }
-#: The WNBA keeps the corner band test alone (BB-D35's ``_CORNER_MIN_ABS_X``).
-_CORNER_MIN_ABS_X = {"nba": 220.0, "wnba": 0.0}
 _COLLEGE = {"mbb": "mens", "wbb": "womens"}
 
 CELLS_SCHEMA: dict[str, pl.DataType] = {
@@ -320,7 +318,7 @@ def _scored_shots(rows: pl.DataFrame, lg: str, cells: pl.DataFrame | None) -> pl
         ).alias("shot_distance")
     )
     if lg not in _COLLEGE:
-        shots = add_shot_zones(shots, corner_min_abs_x=_CORNER_MIN_ABS_X[lg])
+        shots = add_shot_zones(shots, corner_min_abs_x=_CORNER_MIN_ABS_X["10" if lg == "wnba" else "00"])
     shots = shots.with_columns(
         _zone(shots, lg, located),
         pl.when(pl.col("_made")).then(pl.col("shot_value")).otherwise(0).cast(pl.Int64).alias("pts"),

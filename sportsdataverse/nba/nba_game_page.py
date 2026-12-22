@@ -1163,6 +1163,11 @@ def game_page_tables(
     reg = regulation_periods if regulation_periods is not None else game_regulation_periods(lg, season=season)
     periods = int(pbp["period_number"].max() or reg) if pbp.height else reg
     if pbp.height:  # a game with 10 or fewer plays parses to a zero-column frame; nothing to score yet
+        # the builder makes a participant column only once a play fills it: a live college game can run past 30
+        # plays before one names a second player, and the player splits read both
+        pbp = pbp.with_columns(
+            pl.lit(None, dtype=pl.Int32).alias(c) for c in ("athlete_id_1", "athlete_id_2") if c not in pbp.columns
+        )
         pbp = shot_coordinates(
             score_win_prob(
                 pbp, league=lg, regulation_periods=reg, neutral_site=neutral_site, rated_home_prob=rated_home_prob

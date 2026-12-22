@@ -197,7 +197,7 @@ def helper_wbb_pbp(game_id, pbp_txt):
     init = helper_wbb_pickcenter(pbp_txt)
     pbp_txt, init = helper_wbb_game_data(pbp_txt, init)
 
-    if "plays" in pbp_txt.keys() and pbp_txt.get("header").get("competitions")[0].get("playByPlaySource") != "none":
+    if pbp_txt.get("plays") and pbp_txt["header"]["competitions"][0].get("playByPlaySource") != "none":
         pbp_txt = helper_wbb_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()

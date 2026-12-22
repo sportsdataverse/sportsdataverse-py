@@ -5,7 +5,8 @@ The shim is a thin binding of the league-agnostic
 ``stats.wnba.com`` fetcher — so the tests prove two things:
 
 1. **Delegation is byte-identical.** ``wnba_play_context(gid)`` must equal
-   ``add_play_context(enhanced_pbp)`` on the same fixture. If it ever diverges,
+   ``add_play_context(enhanced_pbp, corner_min_abs_x=0.0)`` on the same fixture (the corner
+   line is the one league difference). If it ever diverges,
    a WNBA-specific code path has been introduced, which is exactly what the
    shim exists to prevent.
 
@@ -23,6 +24,7 @@ committed ``tests/fixtures/wnba_engine`` payloads.
 
 from __future__ import annotations
 
+import importlib
 import json
 import pathlib
 
@@ -76,10 +78,10 @@ def test_shim_emits_the_play_context_columns(monkeypatch, gid: str) -> None:
 
 @pytest.mark.parametrize("gid", GAMES)
 def test_shim_delegates_to_the_nba_core(monkeypatch, gid: str) -> None:
-    """The shim must add NO WNBA-specific logic — output equals the core's."""
+    """The shim must add NO WNBA-specific logic: it equals the core on the WNBA corner line."""
     _patch(monkeypatch, gid)
     shim = W.wnba_play_context(gid)
-    core = add_play_context(_enh(gid))
+    core = add_play_context(_enh(gid), corner_min_abs_x=0.0)
     assert shim.equals(core)
 
 
@@ -129,3 +131,17 @@ def test_start_types_are_the_full_taxonomy(monkeypatch, gid: str) -> None:
     assert zoned, f"{gid}: no zone-qualified start types — shot-zone classification failed on WNBA coords"
     buckets = set(poss["possession_start_type_ctg"].drop_nulls().to_list())
     assert {"off_made", "off_live_rebound"} <= buckets, f"{gid}: CTG buckets missing: {buckets}"
+
+
+@pytest.mark.parametrize("gid", GAMES)
+def test_a_miss_from_the_wnba_corner_starts_a_corner_possession(monkeypatch: pytest.MonkeyPatch, gid: str) -> None:
+    """Observed: one possession a game starts from a corner miss under the NBA's 22 ft line."""
+    P = importlib.import_module("sportsdataverse.nba.nba_play_context")
+    _patch(monkeypatch, gid)
+    raw = json.loads((FXR / gid / "playbyplayv3.json").read_text())
+    monkeypatch.setattr(P, "_fetch_pbp", lambda g, lg: raw)
+    col = "possession_start_type_detail"
+    wnba = W.wnba_play_context(gid)[col].to_list()
+    assert P.nba_play_context(gid, "10")[col].to_list() == wnba
+    nba_line = add_play_context(enhanced_pbp_from_payload(raw, league_id="10"))[col].to_list()
+    assert [(a, b) for a, b in zip(nba_line, wnba) if a != b] == [("OffArc3Miss", "OffCorner3Miss")]
