@@ -58,6 +58,10 @@ from sportsdataverse.wbb.wbb_lineup_stats import (
     get_stats_diff,
 )
 from sportsdataverse.wbb.wbb_loaders import *
+
+# The generated modules are skipped by mypy. Name the bindings used by typed callers.
+from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_team_box, load_wbb_player_boxscore, load_wbb_schedule
+from sportsdataverse.wbb.wbb_espn_ext import espn_wbb_season_recruits
 from sportsdataverse.wbb.wbb_luck import (
     LUCK_AFFECTED_FIELDS,
     build_exp_3p,

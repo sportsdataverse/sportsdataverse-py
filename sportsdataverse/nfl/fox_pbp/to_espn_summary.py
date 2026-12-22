@@ -121,8 +121,6 @@ def _fox_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     row = dict(ctx.idmap_row or {})
     row.setdefault("espn_event_id", str(espn_id))
     payload, odds_payload = ctx.payload, None
-    if isinstance(payload, Mapping) and "data" in payload and "header" not in payload:
-        payload, odds_payload = payload.get("data"), payload.get("odds")
     fox_event_id, resolved_by = None, "payload"
     if payload is None:
         # Resolution runs only on the fetch path: an injected payload already IS the game, and
@@ -134,6 +132,11 @@ def _fox_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             payload = _fox_event_data("nfl", fox_event_id)
         except Exception as exc:  # network / JSON -> the next source
             raise SourceUnavailable(f"fox event data fetch failed: {type(exc).__name__}: {exc}") from exc
+    elif isinstance(payload, Mapping) and "data" in payload and "header" not in payload:
+        # Only an absent context payload requests a fetch. A null event in an
+        # injected envelope is unavailable and must stay on the offline path.
+        odds_payload = payload.get("odds")
+        payload = payload.get("data")
     if not isinstance(payload, Mapping) or not payload.get("header"):
         # the getter raises on a failed request, so this is an empty or headerless payload --
         # deliberately a different message from "Fox does not cover this game", below.
