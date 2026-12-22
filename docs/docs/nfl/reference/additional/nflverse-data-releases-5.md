@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — nflverse data releases: ro
 
 ### load_rosters_weekly {#load_rosters_weekly}
 
-`load_rosters_weekly(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_rosters_weekly(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL weekly roster data for the requested seasons.
 
@@ -97,7 +97,7 @@ wk1 = (
 
 ### load_schedules {#load_schedules}
 
-`load_schedules(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_schedules(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL schedule data
 
@@ -191,7 +191,7 @@ schedule_pd[["game_id", "home_team", "away_team", "week"]].head()
 
 ### load_snap_counts {#load_snap_counts}
 
-`load_snap_counts(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_snap_counts(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL snap counts data for selected seasons
 
@@ -242,7 +242,7 @@ offense = (
 
 ### load_team_stats {#load_team_stats}
 
-`load_team_stats(seasons: 'List[int]', summary_level: 'str' = 'week', return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_team_stats(seasons: 'List[int]', summary_level: 'str' = 'week', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL team stats data going back to 1999
 
@@ -423,7 +423,7 @@ sdv = load_nfl_team_stats(seasons=[2024], source="sdv")
 
 ### load_teams {#load_teams}
 
-`load_teams(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_teams(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL team ID information and logos
 
@@ -471,7 +471,7 @@ teams_pd[["team_abbr", "team_name", "team_conf", "team_division"]].head()
 
 ### load_trades {#load_trades}
 
-`load_trades(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_trades(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL trades data
 

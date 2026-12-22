@@ -15,6 +15,11 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _documented_empty
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import _SHAPE_ERRORS, _warn_schema_drift
+
+# One malformed section can be empty while the rest of the summary remains
+# usable. Operational failures must reach the caller for retry or diagnosis.
+_SECTION_ERRORS = (*_SHAPE_ERRORS, pl.exceptions.PolarsError, OverflowError)
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
@@ -28,7 +33,7 @@ def _competitor(comp: dict, home_away: str) -> dict:
     return {}
 
 
-def parse_soccer_standings(payload: Any, *, return_as_pandas: bool = False):
+def parse_soccer_standings(payload: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN soccer standings payload into a tidy flat DataFrame.
 
     Each row is one team in one group/conference. The ``group`` column holds
@@ -96,7 +101,7 @@ def _tournament(season_label: Optional[str]) -> Optional[str]:
 
 
 @_documented_empty("scoreboard")
-def parse_soccer_scoreboard(payload: Any, *, return_as_pandas: bool = False):
+def parse_soccer_scoreboard(payload: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     events = (payload or {}).get("events") if isinstance(payload, dict) else None
     rows = []
     for ev in events or []:
@@ -172,7 +177,8 @@ def _build_header(payload: dict) -> pl.DataFrame:
             row["status_description"] = status_type.get("description")
             row["is_final"] = comp.get("isFinal")
         return pl.DataFrame([row])
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.header", exc)
         return pl.DataFrame()
 
 
@@ -204,7 +210,8 @@ def _build_lineups(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.lineups", exc)
         return pl.DataFrame()
 
 
@@ -296,7 +303,8 @@ def _build_key_events(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return _float_coords(pl.DataFrame(_stringify_lists(rows)))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.key_events", exc)
         return pl.DataFrame()
 
 
@@ -323,7 +331,8 @@ def _build_team_stats(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows), infer_schema_length=None)
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.team_stats", exc)
         return pl.DataFrame()
 
 
@@ -364,7 +373,8 @@ def _build_commentary(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return _float_coords(pl.DataFrame(_stringify_lists(rows))).with_columns(pl.col("scoring_play").cast(pl.Boolean))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.commentary", exc)
         return pl.DataFrame()
 
 
@@ -405,7 +415,8 @@ def _build_leaders(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.leaders", exc)
         return pl.DataFrame()
 
 
@@ -441,7 +452,8 @@ def _build_standings_summary(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows), infer_schema_length=None)
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.standings_summary", exc)
         return pl.DataFrame()
 
 
@@ -487,7 +499,8 @@ def _build_head_to_head(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.head_to_head", exc)
         return pl.DataFrame()
 
 
@@ -525,7 +538,8 @@ def _build_last_five(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.last_five", exc)
         return pl.DataFrame()
 
 
@@ -554,7 +568,8 @@ def _build_game_info(payload: dict) -> pl.DataFrame:
             "officials": officials_str,
         }
         return pl.DataFrame([row])
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.game_info", exc)
         return pl.DataFrame()
 
 
@@ -585,11 +600,12 @@ def _build_shootout(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.shootout", exc)
         return pl.DataFrame()
 
 
-def parse_soccer_teams(payload: Any, *, return_as_pandas: bool = False):
+def parse_soccer_teams(payload: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN soccer teams payload into a tidy flat DataFrame.
 
     Each row is one team in the league. The ``team_id``, ``display_name``,
@@ -642,11 +658,12 @@ def parse_soccer_teams(payload: Any, *, return_as_pandas: bool = False):
         if not rows:
             return _out(pl.DataFrame(), return_as_pandas)
         return _out(pl.DataFrame(_stringify_lists(rows)), return_as_pandas)
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.parse_soccer_teams", exc)
         return _out(pl.DataFrame(), return_as_pandas)
 
 
-def parse_soccer_team_roster(payload: Any, *, return_as_pandas: bool = False):
+def parse_soccer_team_roster(payload: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN soccer team roster payload into a tidy flat DataFrame.
 
     Each row is one athlete on the roster. The ``athlete_id`` and
@@ -704,7 +721,8 @@ def parse_soccer_team_roster(payload: Any, *, return_as_pandas: bool = False):
         if not rows:
             return _out(pl.DataFrame(), return_as_pandas)
         return _out(pl.DataFrame(_stringify_lists(rows)), return_as_pandas)
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("soccer.parse_soccer_team_roster", exc)
         return _out(pl.DataFrame(), return_as_pandas)
 
 

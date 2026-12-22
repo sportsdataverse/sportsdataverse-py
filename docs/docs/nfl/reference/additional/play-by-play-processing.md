@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — Play-by-play processing: N
 
 ### NFLPlayProcess {#NFLPlayProcess}
 
-`NFLPlayProcess(gameId=0, raw=False, path_to_json='/', return_keys=None, **kwargs)`
+`NFLPlayProcess(gameId: 'str | int' = 0, raw: 'bool' = False, path_to_json: 'str | os.PathLike[str]' = '/', return_keys: 'list[str] | None' = None, **kwargs: 'object') -> 'None'`
 
 Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
@@ -54,7 +54,7 @@ sorted(slim.keys())  # ['boxscore', 'plays']
 
 #### NFLPlayProcess.corrupt_pbp_check
 
-`NFLPlayProcess.corrupt_pbp_check()`
+`NFLPlayProcess.corrupt_pbp_check() -> 'bool'`
 
 Detect ESPN payloads that look corrupt or partial.
 
@@ -83,7 +83,7 @@ if not proc.corrupt_pbp_check():
 
 #### NFLPlayProcess.create_box_score
 
-`NFLPlayProcess.create_box_score(play_df)`
+`NFLPlayProcess.create_box_score(play_df: 'pl.DataFrame') -> 'dict'`
 
 Build the advanced box score (passer / rusher / receiver / team / situational / defensive / turnover / drives)
 
@@ -137,7 +137,7 @@ sorted(box.keys())
 
 #### NFLPlayProcess.espn_nfl_pbp
 
-`NFLPlayProcess.espn_nfl_pbp(summary=None, **kwargs)`
+`NFLPlayProcess.espn_nfl_pbp(summary: 'dict | None' = None, **kwargs: 'object') -> 'dict'`
 
 espn_nfl_pbp() - Pull the game by id. Data from API endpoints: `nfl/playbyplay`, `nfl/summary`
 
@@ -173,7 +173,7 @@ result = proc.run_processing_pipeline()
 
 #### NFLPlayProcess.nfl_pbp_disk
 
-`NFLPlayProcess.nfl_pbp_disk()`
+`NFLPlayProcess.nfl_pbp_disk() -> 'dict'`
 
 Load a previously-saved ESPN payload from `{path_to_json}/{gameId}.json`.
 
@@ -199,7 +199,7 @@ result = proc.run_processing_pipeline()
 
 #### NFLPlayProcess.nfl_pbp_json
 
-`NFLPlayProcess.nfl_pbp_json(**kwargs)`
+`NFLPlayProcess.nfl_pbp_json(**kwargs: 'object') -> 'dict | None'`
 
 Return the JSON payload currently attached to this `NFLPlayProcess` instance.
 
@@ -221,7 +221,7 @@ payload = proc.nfl_pbp_json()
 
 #### NFLPlayProcess.run_cleaning_pipeline
 
-`NFLPlayProcess.run_cleaning_pipeline()`
+`NFLPlayProcess.run_cleaning_pipeline() -> 'dict'`
 
 Run the lighter cleaning pipeline against `self.json`.
 
@@ -246,7 +246,7 @@ cleaned = proc.run_cleaning_pipeline()
 
 #### NFLPlayProcess.run_processing_pipeline
 
-`NFLPlayProcess.run_processing_pipeline(validate: 'bool' = False)`
+`NFLPlayProcess.run_processing_pipeline(validate: 'bool' = False) -> 'dict'`
 
 Run the full feature-engineering pipeline against `self.json`.
 

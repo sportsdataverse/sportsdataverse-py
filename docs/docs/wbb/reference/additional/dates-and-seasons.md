@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — Dat
 
 ### most_recent_wbb_season {#most_recent_wbb_season}
 
-`most_recent_wbb_season()`
+`most_recent_wbb_season() -> 'int'`
 
 Return the most recent women's college basketball season year.
 

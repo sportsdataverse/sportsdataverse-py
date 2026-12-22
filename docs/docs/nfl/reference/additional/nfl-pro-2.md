@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — NFL Pro: nfl_ngs–scrape_
 
 ### nfl_ngs_statboard_leaders {#nfl_ngs_statboard_leaders}
 
-`nfl_ngs_statboard_leaders(season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False)`
+`nfl_ngs_statboard_leaders(season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS cross-stat "leaders" board, stacked long with a `category` column.
 
@@ -218,7 +218,7 @@ df_pd = nfl_ngs_yac_oe(2023, return_as_pandas=True)
 
 ### scrape_ngs_season {#scrape_ngs_season}
 
-`scrape_ngs_season(stat_type: 'str', season: 'int', *, include_season_totals: 'bool' = True, return_as_pandas: 'bool' = False)`
+`scrape_ngs_season(stat_type: 'str', season: 'int', *, include_season_totals: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape a full season of NGS statboard data, shaped like the nflverse parquet.
 
@@ -322,7 +322,7 @@ shared = set(pas.columns) & set(published.columns)
 
 ### scrape_ngs_week {#scrape_ngs_week}
 
-`scrape_ngs_week(stat_type: 'str', season: 'int', week: 'int', season_type: 'str' = 'REG', *, return_as_pandas: 'bool' = False)`
+`scrape_ngs_week(stat_type: 'str', season: 'int', week: 'int', season_type: 'str' = 'REG', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape one (season, week) NGS statboard slice, shaped like the nflverse parquet.
 

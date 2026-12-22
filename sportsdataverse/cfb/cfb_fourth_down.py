@@ -275,7 +275,7 @@ def _require_season(st: pd.DataFrame, model: str) -> np.ndarray:
     return st["season"].to_numpy().astype(float)
 
 
-def _to_pandas(df) -> pd.DataFrame:
+def _to_pandas(df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Accept polars or pandas; return a pandas copy with the cfb4th-named state cols.
 
     Raises:
@@ -388,7 +388,7 @@ def _ot_forced(st: pd.DataFrame) -> np.ndarray:
     return _ot_forced_two_point(season, st["period"].to_numpy().astype(float))
 
 
-def _ot_rows(st: pd.DataFrame):
+def _ot_rows(st: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
     """Overtime rows of ``st`` with their margin, tie value, possession order, forced-try flag and
     whether the period's first team has already scored (None when the frame does not say)."""
     ot = st["period"].to_numpy().astype(float) >= 5
@@ -468,7 +468,7 @@ def _flip_team_state(state: pd.DataFrame) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # GO path (faithful port of cfb4th get_go_wp)
 # --------------------------------------------------------------------------- #
-def get_go_wp(pbp_df) -> pd.DataFrame:
+def get_go_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Expected win probability of going for it on 4th down (cfb4th ``get_go_wp``).
 
     Args:
@@ -565,8 +565,8 @@ def get_go_wp(pbp_df) -> pd.DataFrame:
         fd_probs = fd_probs.reshape(n_plays, FD_NUM_CLASS)
 
     # step 2: expand to long (play x gain)
-    gains = np.arange(FD_NUM_CLASS) - 10  # -10..65
-    play_idx = np.repeat(np.arange(n_plays), FD_NUM_CLASS)
+    gains: np.ndarray = np.arange(FD_NUM_CLASS) - 10  # -10..65
+    play_idx: np.ndarray = np.repeat(np.arange(n_plays), FD_NUM_CLASS)
     gain = np.tile(gains, n_plays).astype(np.int64)
     prob = fd_probs.reshape(-1).astype(np.float64)
 
@@ -696,7 +696,7 @@ def get_go_wp(pbp_df) -> pd.DataFrame:
     wp1 = piv["wp"].get(1)
     report = pd.DataFrame({"play_idx": piv.index})
 
-    def _bucket(col, fill):
+    def _bucket(col: pd.Series | None, fill: float) -> np.ndarray:
         """A turnover bucket that no outcome landed in, as a full-length column.
 
         `.to_numpy()` used to be applied to the scalar fallback rather than to
@@ -727,7 +727,7 @@ def get_go_wp(pbp_df) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # PUNT path (faithful port of cfb4th get_punt_wp)
 # --------------------------------------------------------------------------- #
-def get_punt_wp(pbp_df) -> pd.DataFrame:
+def get_punt_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Expected win probability of punting on 4th down (cfb4th ``get_punt_wp``).
 
     Args:
@@ -938,7 +938,7 @@ def _fg_make_prob(st: pd.DataFrame) -> np.ndarray:
     return prob
 
 
-def get_fg_wp(pbp_df) -> pd.DataFrame:
+def get_fg_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Expected win probability of attempting a field goal (cfb4th ``get_fg_wp``).
 
     Args:
@@ -1072,7 +1072,7 @@ def get_fg_wp(pbp_df) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # combiner (faithful port of cfb4th add_4th_probs) + recommendation
 # --------------------------------------------------------------------------- #
-def get_4th_down_probs(pbp_df) -> pd.DataFrame:
+def get_4th_down_probs(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Full 4th-down decision surface (cfb4th ``add_4th_probs``) + recommendation.
 
     Runs :func:`get_go_wp`, :func:`get_fg_wp`, :func:`get_punt_wp` on the

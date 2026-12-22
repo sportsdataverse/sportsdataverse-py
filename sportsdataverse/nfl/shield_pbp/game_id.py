@@ -54,7 +54,7 @@ def _team_abbr(team: dict) -> str:
     return raw
 
 
-def _nflverse_abbr(raw: str, season: int) -> str:
+def _nflverse_abbr(raw: str, season: int | None) -> str:
     """Normalize a modern club abbreviation to nflverse's for a given season.
 
     Applies the season-independent rename (``AZ`` -> ``ARI``) and then the
@@ -63,15 +63,21 @@ def _nflverse_abbr(raw: str, season: int) -> str:
 
     Args:
         raw: The present-day abbreviation from :func:`_team_abbr`.
-        season: NFL season year (used to pick the era-correct abbreviation).
+        season: NFL season year. Only relocated clubs require this value.
 
     Returns:
         The nflverse club abbreviation for that season.
+
+    Raises:
+        TypeError: A relocated club has no season to disambiguate its abbreviation.
     """
     abbr = _NFLVERSE_ABBR_FIXUPS.get(raw, raw)
     reloc = _RELOCATIONS.get(abbr)
-    if reloc is not None and season <= reloc[0]:
-        return reloc[1]
+    if reloc is not None:
+        if season is None:
+            raise TypeError(f"A season is required to resolve the relocation of {abbr}")
+        if season <= reloc[0]:
+            return reloc[1]
     return abbr
 
 

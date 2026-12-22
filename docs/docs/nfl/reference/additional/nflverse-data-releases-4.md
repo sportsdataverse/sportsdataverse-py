@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — nflverse data releases: pb
 
 ### load_pbp {#load_pbp}
 
-`load_pbp(seasons: 'List[int]', return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_pbp(seasons: 'List[int]', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL play by play data going back to 1999
 
@@ -435,7 +435,7 @@ pbp_pd.head()
 
 ### load_pfr_advstats {#load_pfr_advstats}
 
-`load_pfr_advstats(seasons: 'List[int]', stat_type: 'str' = 'pass', summary_level: 'str' = 'week', return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_pfr_advstats(seasons: 'List[int]', stat_type: 'str' = 'pass', summary_level: 'str' = 'week', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load Pro-Football Reference advanced statistics going back to 2018.
 
@@ -524,7 +524,7 @@ rec_pd = load_nfl_pfr_advstats(
 
 ### load_player_stats {#load_player_stats}
 
-`load_player_stats(seasons: 'List[int] | None' = None, kicking=False, return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_player_stats(seasons: 'List[int] | None' = None, kicking: 'bool' = False, return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL player stats data
 
@@ -651,7 +651,7 @@ stats_2025 = load_nfl_player_stats(seasons=[2025])
 
 ### load_players {#load_players}
 
-`load_players(return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_players(return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load the nflverse NFL player-identity master.
 
@@ -754,7 +754,7 @@ load_nfl_players().select(["gsis_id", "display_name", "position"]).head()
 
 ### load_rosters {#load_rosters}
 
-`load_rosters(seasons: 'List[int]', return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_rosters(seasons: 'List[int]', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL season roster data for the requested seasons.
 

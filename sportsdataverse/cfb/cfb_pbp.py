@@ -13,9 +13,11 @@ import re
 import time
 import unicodedata
 import warnings
+from collections.abc import Callable as _Callable
 from collections.abc import Collection as _Collection
 from collections.abc import Mapping as _Mapping
 from functools import reduce
+from typing import Literal as _Literal, overload as _overload
 from importlib.resources import files as _resource_files
 from itertools import pairwise
 
@@ -760,7 +762,7 @@ _PLAYER_NAME_TAIL = re.compile(
 )
 
 
-def _norm_player_name(name) -> str:
+def _norm_player_name(name: str | None) -> str:
     """Normalize a player name for roster matching.
 
     ASCII-folds, lowercases, drops punctuation + generational suffixes
@@ -928,7 +930,7 @@ def _summary_with_defaults(summary: dict) -> dict:
     return {k: summary[k] if k in summary else ({} if k in _SUMMARY_DICT_KEYS else []) for k in _SUMMARY_KEYS}
 
 
-def _pipeline_payload(game_id, pbp_txt: dict, plays: list, adv_box_score=None) -> dict:
+def _pipeline_payload(game_id: str | int, pbp_txt: dict, plays: list, adv_box_score: dict | None = None) -> dict:
     """The game payload both pipelines return (``advBoxScore`` follows ``boxscore`` once the box is built)."""
     header = pbp_txt["header"]
     payload = {
@@ -967,7 +969,7 @@ def _pipeline_payload(game_id, pbp_txt: dict, plays: list, adv_box_score=None) -
     return payload
 
 
-def _warn_default_odds(game_id, odds_source, spread, total) -> None:
+def _warn_default_odds(game_id: str | int, odds_source: str, spread: float, total: float) -> None:
     """Warn that a game's EPA/WP inputs carry no market spread (W-M14): an unknown recorded as a number."""
     warnings.warn(
         f"CFB game {game_id}: no pregame spread is available (odds_source={odds_source!r}, "
@@ -1089,7 +1091,7 @@ def _odds_columns(init: dict) -> dict[str, pl.Expr]:
     }
 
 
-def _warn_default_total(game_id, odds_source, total) -> None:
+def _warn_default_total(game_id: str | int, odds_source: str, total: float) -> None:
     """Warn that a game with a market spread has no market total (R828-3): the total is a default.
 
     The ``overUnderAvailable`` play column records it per game (R837-2). The fourth-down surface keeps
@@ -1105,7 +1107,7 @@ def _warn_default_total(game_id, odds_source, total) -> None:
     )
 
 
-def _warn_period_steps_back(play_df: pl.DataFrame, game_id) -> None:
+def _warn_period_steps_back(play_df: pl.DataFrame, game_id: str | int) -> None:
     """Warn when ``period.number`` decreases along the final row order (C-M18): a wrong id or label."""
     if "period.number" not in play_df.columns:
         return
@@ -1157,7 +1159,7 @@ def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _ot_second(play_df, team_col: str):
+def _ot_second(play_df: pl.DataFrame, team_col: str) -> np.ndarray | None:
     """Per row: is ``team_col`` second in its overtime period? Null where unknown."""
     if not {"period", "start.pos_team.id", team_col}.issubset(play_df.columns):
         return None
@@ -1167,7 +1169,7 @@ def _ot_second(play_df, team_col: str):
     )["s"].to_numpy()
 
 
-def _ot_first_scored(play_df, inclusive: bool = False):
+def _ot_first_scored(play_df: pl.DataFrame, inclusive: bool = False) -> np.ndarray | None:
     """Per row: has the period's first team scored on an earlier row (this one too when ``inclusive``)?
 
     None when the frame lacks the columns. A second-team snap at level after that score is a feed defect
@@ -1189,7 +1191,7 @@ def _ot_first_scored(play_df, inclusive: bool = False):
     return flags.select(pl.col("s") | (pl.col("any").any().over(keys) & pl.col("second")))["s"].to_numpy()
 
 
-def _ot_forced(play_df):
+def _ot_forced(play_df: pl.DataFrame) -> np.ndarray | None:
     """Per row: must a touchdown in this period be followed by a two-point try? None when unknown."""
     if not {"season", "period"}.issubset(play_df.columns):
         return None
@@ -1199,7 +1201,7 @@ def _ot_forced(play_df):
     )
 
 
-def _with_ot_second(play_df):
+def _with_ot_second(play_df: pl.DataFrame) -> pl.DataFrame:
     """``play_df`` plus ``ot_second_possession`` and ``ot_first_scored`` (the fourth-down and two-point surfaces read them)."""
     second = _ot_second(play_df, "start.pos_team.id")
     if second is None:
@@ -1210,7 +1212,14 @@ def _with_ot_second(play_df):
     return out if first_scored is None else out.with_columns(pl.Series("ot_first_scored", first_scored))
 
 
-def _wp_predict(play_df, model, names, tb_cols, start_cols, end_cols):
+def _wp_predict(
+    play_df: pl.DataFrame,
+    model: Booster,
+    names: list[str],
+    tb_cols: list[str],
+    start_cols: list[str],
+    end_cols: list[str],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Project the WP feature columns, rename to the booster's feature names, and
     predict the start-touchback / start / end win-probabilities. Shared by the
     spread (13-feat) and naive (12-feat) models — the only differences are the
@@ -1247,7 +1256,7 @@ def _wp_predict(play_df, model, names, tb_cols, start_cols, end_cols):
     )
 
 
-def _ot_end_state_wp(play_df, naive: bool):
+def _ot_end_state_wp(play_df: pl.DataFrame, naive: bool) -> tuple[np.ndarray, np.ndarray]:
     """Overtime end states no snap follows from: ``(mask, wp)`` for the start team.
 
     Within a possession the chain keeps the end-state prediction, and in overtime
@@ -1431,7 +1440,7 @@ def _first_shootout_period() -> pl.Expr:
     return shootout_from
 
 
-def _ot_no_touchdown_before(columns) -> pl.Expr:
+def _ot_no_touchdown_before(columns: _Collection[str]) -> pl.Expr:
     """Overtime rows where a try row is a two-point shootout attempt, not a touchdown's try.
 
     The season's rule set (:data:`~sportsdataverse.cfb.model_vars.OT_SHOOTOUT_FROM_PERIOD`)
@@ -1586,7 +1595,7 @@ def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _ot_shootout_state_wp(play_df, naive: bool):
+def _ot_shootout_state_wp(play_df: pl.DataFrame, naive: bool) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
     """Two-point shootout attempts: ``(mask, wp_before, wp_after)`` for the row's team.
 
     The booster scored an attempt's placeholder start (the 3) as a live overtime snap, and
@@ -1662,7 +1671,14 @@ def _tied_ot_handoff(df: pl.DataFrame) -> pl.Expr:
     ).fill_null(False)
 
 
-def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw, suffix="", wp_after_flip_raw=None):
+def _apply_wp_derivation(
+    play_df: pl.DataFrame,
+    wp_before_raw: np.ndarray,
+    wp_touchback_raw: np.ndarray,
+    wp_after_raw: np.ndarray,
+    suffix: str = "",
+    wp_after_flip_raw: np.ndarray | None = None,
+) -> pl.DataFrame:
     """Apply the win-probability game-logic derivation to a set of raw model
     predictions, writing suffixed output columns. With ``suffix=""`` this emits
     the canonical ``wp_before`` / ``wp_after`` / ``wpa`` (+ home/away/def) columns;
@@ -2126,7 +2142,7 @@ def _timeout_team_token() -> pl.Expr:
     )
 
 
-def _timeout_initials_side(row) -> str | None:
+def _timeout_initials_side(row: dict) -> str | None:
     """ "home" / "away" when the timeout token's initialism is exactly one team's abbreviation, else None.
 
     Older feeds spell a team out where the header abbreviates it: "SOUTHERN CAL" (USC), "BRIGHAM
@@ -2152,7 +2168,7 @@ def _timeout_initials_side(row) -> str | None:
     return "home" if home else "away"
 
 
-def _timeout_team_side(row) -> str | None:
+def _timeout_team_side(row: dict) -> str | None:
     """ "home" / "away" for a timeout token that no team name part contains, else None.
 
     Older feeds shorten the name -- "CENTRAL MICH", "WESTRN MICHIGAN", "NORTHERNIL", "UL LAFAYETTE",
@@ -2163,7 +2179,7 @@ def _timeout_team_side(row) -> str | None:
     return _token_side(_squash_team(row["_timeout_token"]), row)
 
 
-def _timeout_team_match_len(names) -> pl.Expr:
+def _timeout_team_match_len(names: list[object]) -> pl.Expr:
     """Length of the longest of *names* found in a Timeout row's team token (0 when none is).
 
     The token is the lower-cased text without the word "timeout" and the clock tail ("Timeout
@@ -2179,7 +2195,7 @@ def _timeout_team_match_len(names) -> pl.Expr:
     return pl.max_horizontal(hits) if hits else pl.lit(0)
 
 
-def _squash_team(s):
+def _squash_team(s: str | None) -> str:
     """Uppercase and strip non-alphanumerics for team-token comparison."""
     return _SQUASH_RE.sub("", s.upper()) if s else ""
 
@@ -2217,7 +2233,7 @@ def _score_team_match(tok: str, cands: list) -> int:
 _FEED_TEAM_ALIASES = {"UTSANANTONIO": "TEXASSAN", "UTSA": "TEXASSAN", "MERRIMACK": "MC"}
 
 
-def _team_alias_initialisms(name):
+def _team_alias_initialisms(name: str | None) -> list[str]:
     """Derived initialism aliases for a school name (weak-tier candidates).
 
     Vendor texts use university-style initialisms the payload never carries:
@@ -2246,7 +2262,7 @@ def _team_alias_initialisms(name):
     return out
 
 
-def _team_candidates(row):
+def _team_candidates(row: _TextRow) -> tuple[list[str], list[str], list[str], list[str]]:
     """The home/away candidate strings a text team token is scored against.
 
     Shared by the penalized-team resolver and the enforcement-spot resolver so the
@@ -2267,7 +2283,9 @@ def _team_candidates(row):
     return home, away, _team_alias_initialisms(row["homeTeamName"]), _team_alias_initialisms(row["awayTeamName"])
 
 
-def _resolve_team_side(tok, home, away, home_alias, away_alias):
+def _resolve_team_side(
+    tok: str, home: list[str], away: list[str], home_alias: list[str], away_alias: list[str]
+) -> _Side | None:
     """Score one squashed team token against both sides; "home" / "away" / None.
 
     Attribution is a binary choice per game, so the token only has to match one
@@ -2298,7 +2316,7 @@ def _school_spellings(tok: str) -> set[str]:
     return {tok, tok[:-2] + "STATE"} if tok.endswith("ST") else {tok}
 
 
-def _spelled_side(tok: str, row: dict) -> str | None:
+def _spelled_side(tok: str, row: _TextRow) -> _Side | _Literal["both"] | None:
     """ "home" / "away" for a token that is one school's payload spelling, letter for letter ("FLORIDAST" is Florida
     State's), else None. "both" when it spells both."""
     home, away, _, _ = _team_candidates(row)
@@ -2307,7 +2325,7 @@ def _spelled_side(tok: str, row: dict) -> str | None:
     return "both" if hit_h and hit_a else "home" if hit_h else "away" if hit_a else None
 
 
-def _code_side(tok: str, row: dict) -> str | None:
+def _code_side(tok: str, row: _TextRow) -> _Side | None:
     """ "home" / "away" for a token that is one school's whole :data:`EXACT_TEAM_CODES` code, else None.
 
     "GS" is not Georgia State's "GSU". A code that is also the opponent's initials or the start of its name ("UT" for
@@ -2326,13 +2344,13 @@ def _code_side(tok: str, row: dict) -> str | None:
     return None if hit_h == hit_a else "home" if hit_h else "away"
 
 
-def _exact_side(tok: str, row: dict) -> str | None:
+def _exact_side(tok: str, row: _TextRow) -> _Side | None:
     """ "home" / "away" for a token that spells one school or, failing that, is its code; else None."""
     side = _spelled_side(tok, row) or _code_side(tok, row)
     return None if side == "both" else side
 
 
-def _run_side(words: list[str], row: dict) -> str | None:
+def _run_side(words: list[str], row: _TextRow) -> _Side | None:
     """The side of the longest leading run of two or more ``words`` that names one school exactly, else None."""
     for k in range(len(words), 1, -1):
         if side := _exact_side(_squash_team(" ".join(words[:k])), row):
@@ -2340,7 +2358,7 @@ def _run_side(words: list[str], row: dict) -> str | None:
     return None
 
 
-def _token_side(tok: str, row: dict) -> str | None:
+def _token_side(tok: str, row: _TextRow) -> _Side | None:
     """ "home" / "away" / None for one squashed team token: an exact spelling or code first, else the scored match."""
     return _exact_side(tok, row) or _resolve_team_side(tok, *_team_candidates(row))
 
@@ -2354,7 +2372,7 @@ _PENALTY_SPOT_RE = re.compile(r"(?i)\bto\s+(?:the\s+)?([A-Za-z][A-Za-z.'&-]*)\s*
 _PENALTY_SPOT_MID_RE = re.compile(r"(?i)\bto\s+the\s+50\s+yard\s+line\b")
 
 
-def _spot_from_text(txt, row):
+def _spot_from_text(txt: str | None, row: _TextRow) -> str | None:
     """The LAST "to the <TEAM> <NN>" in ``txt``, as ``"<side>:<yardline>"`` or None.
 
     Shared by the penalty-enforcement and kick-return resolvers. The last mention is
@@ -2735,7 +2753,7 @@ _RETURN_CLASS_RE = re.compile(r"(?i)kickoff")
 _RETURN_EXCLUDE_RE = re.compile(r"(?i)touchdown|nullif")
 
 
-def _parse_return_spot(row):
+def _parse_return_spot(row: dict) -> str | None:
     """Resolve where a kick return finished, as ``"<side>:<yardline>"`` or None.
 
     Same contract as :func:`_parse_penalty_spot`, reading ``text`` rather than
@@ -2751,7 +2769,7 @@ def _parse_return_spot(row):
     return _spot_from_text(txt, row)
 
 
-def _parse_penalty_spot(row):
+def _parse_penalty_spot(row: _TextRow) -> str | None:
     """Resolve the penalty's enforcement spot to ``"<side>:<yardline>"`` or None.
 
     ``side`` is "home", "away", or "mid" for the 50. The caller turns that into a
@@ -2775,12 +2793,12 @@ _CAPITALISED_RUN_RE = re.compile(r"[A-Z][A-Za-z&.'\-]*(?:\s+[A-Z][A-Za-z&.'\-]*)
 _RECOVERER_TEAM_PAREN_RE = re.compile(r"[A-Za-z.' \-]{0,40}?\(([A-Za-z&.]{2,10})\)")
 
 
-def _is_plain_word(tok):
+def _is_plain_word(tok: str) -> bool:
     """A capitalized lower-case word ("Omar", "Tenn"), as opposed to a vendor code ("AlbSt", "SFLA")."""
     return len(tok) > 1 and tok[0].isupper() and tok[1:].islower()
 
 
-def _recovery_abbrev_side(token: str, row: dict, *, plain: bool, paren: bool) -> str | None:
+def _recovery_abbrev_side(token: str, row: _TextRow, *, plain: bool, paren: bool) -> _Side | None:
     """Resolve an unambiguous prefix match in either direction against the two team codes."""
 
     if paren or (plain and len(token) < 3):  # "Al" is a name, not ALA's prefix.
@@ -2797,7 +2815,7 @@ def _recovery_abbrev_side(token: str, row: dict, *, plain: bool, paren: bool) ->
     return "home" if home else "away"
 
 
-def _recovery_token_side(tok, row, *, paren=False):
+def _recovery_token_side(tok: str, row: _TextRow, *, paren: bool = False) -> _Side | None:
     """ "home" / "away" for one "recovered by" token, or None.
 
     An abbreviation match (equal, or either a prefix of the other) wins when it
@@ -2828,7 +2846,7 @@ def _recovery_token_side(tok, row, *, paren=False):
     if not (plain or paren):
         return _resolve_team_side(u, home, away, home_alias, away_alias)
 
-    def score(cands, mascot):
+    def score(cands: list[str], mascot: str | None) -> int:
         prefix = not paren or len(u) >= 3
         best = (
             3 if u in cands else 2 if prefix and any(x and (x.startswith(u) or u.startswith(x)) for x in cands) else 0
@@ -2854,7 +2872,7 @@ _CATCH_INTERFERENCE_RE = re.compile(
 )
 
 
-def _interference_side(row: dict, text: str, start: int) -> str | None:
+def _interference_side(row: _TextRow, text: str, start: int) -> _Side | None:
     """Attribute only the foul containing the interference, including team-first penalty text."""
     # Strip the ball recovery before reading team-first text like "recovered by LSU ARKANSAS Penalty".
     text = _RECOVERY_TOKEN_RE.sub("", text[:start])
@@ -2874,7 +2892,7 @@ def _interference_side(row: dict, text: str, start: int) -> str | None:
     return _parse_penalty_team_side({**row, "text": text})
 
 
-def _standing_recoveries(sides: list[str | None], row: dict) -> list[str | None]:
+def _standing_recoveries(sides: list[_Side | None], row: _TextRow) -> list[_Side | None]:
     """``sides`` without the recoveries of the team penalized for kick-catch interference."""
     text = row["_clean_text"]
     if not text or not (match := _CATCH_INTERFERENCE_RE.search(text)):
@@ -2883,7 +2901,7 @@ def _standing_recoveries(sides: list[str | None], row: dict) -> list[str | None]
     return [None if side == penalized else side for side in sides]
 
 
-def _parse_recovery_sides(row):
+def _parse_recovery_sides(row: _TextRow) -> list[_Side | None]:
     """The ordered recovering sides of a play's "recovered by <TEAM>" clauses.
 
     One entry per clause (a ball that changes hands twice has two), each
@@ -2897,7 +2915,7 @@ def _parse_recovery_sides(row):
     text = row["_clean_text"]
     if not text:
         return []
-    sides = []
+    sides: list[_Side | None] = []
     for m in _RECOVERY_TOKEN_RE.finditer(text):
         paren = _RECOVERER_TEAM_PAREN_RE.match(text, m.end(1))
         tok = m.group(1)
@@ -2931,7 +2949,7 @@ _RECOVERER_RUN_RE = re.compile(r"[A-Za-z&][A-Za-z&.'\-]*(?:\s+[A-Z][A-Za-z.'\-]*
 _RECOVERER_JERSEY_RE = re.compile(r"(?:[A-Za-z&][A-Za-z&.'\-]*\s+)?#(\d{1,2})\s+([A-Za-z])\.\s?([A-Za-z][A-Za-z'\-]*)")
 
 
-def _jersey_key(jersey, first, last, *, initial=True):
+def _jersey_key(jersey: str | int | None, first: str | None, last: str | None, *, initial: bool = True) -> str | None:
     """``"#91 j williams"``: jersey, first initial, first word of the surname, as box and text both spell it.
 
     ``initial=False`` gives ``"#91 williams"``, jersey + surname only (the hurrier match: a nickname's
@@ -2967,7 +2985,7 @@ _QB_HURRY_JERSEY_RE = (
 _QB_HURRY_FULL_NAME_RE = r"(?i:hurried by)\s+(?P<name>[A-Z][A-Za-z.'\-]*(?:\s[A-Z][a-z][A-Za-z'\-]*){1,3})"
 
 
-def _qb_hurrier_cols():
+def _qb_hurrier_cols() -> list[pl.Expr]:
     """``qb_hurry_player_name`` / ``_jersey`` (and ``...2`` for a second hurrier), read from the play text.
 
     The ids come later, in ``__attach_player_ids``, from the defense's roster and box score.
@@ -2985,7 +3003,7 @@ def _qb_hurrier_cols():
     ]
 
 
-def _box_recoverer_side(text, start, box_sides):
+def _box_recoverer_side(text: str, start: int, box_sides: dict) -> _Side | None:
     """ "home" / "away" for the recoverer named at ``text[start:]``, from the box score, or None.
 
     Reads the jersey form ("UKY #91 J.Williams") first, then a full name: the longest run of
@@ -3007,7 +3025,7 @@ def _box_recoverer_side(text, start, box_sides):
     return None
 
 
-def _recovery_sides_by_recoverer(box_sides):
+def _recovery_sides_by_recoverer(box_sides: dict) -> _Callable[[_TextRow], list[_Side | None]]:
     """``_parse_recovery_sides``, with each clause's side taken from its recoverer's box-score team.
 
     ESPN's "recovered by <TEAM> <Name>" token is not reliable: on 401752674 (2025) it reads CARK for
@@ -3017,7 +3035,7 @@ def _recovery_sides_by_recoverer(box_sides):
     recoverer the box score does not list, or lists on both sides.
     """
 
-    def parse(row):
+    def parse(row: _TextRow) -> list[_Side | None]:
         sides = _parse_recovery_sides(row)
         text = row["_clean_text"]
         if not text or not box_sides:
@@ -3031,7 +3049,7 @@ def _recovery_sides_by_recoverer(box_sides):
     return parse
 
 
-def _two_word_school_side(run, row):
+def _two_word_school_side(run: str, row: _TextRow) -> _Side | None:
     """ "home" / "away" when a two-word run spells one side's school name, else None.
 
     The run must fit inside the school name -- as a prefix, or letter by letter with the
@@ -3040,7 +3058,7 @@ def _two_word_school_side(run, row):
     u = _squash_team(run)
     home, away, _, _ = _team_candidates(row)
 
-    def fits(cands):
+    def fits(cands: list[str]) -> bool:
         return any(x and x[0] == u[0] and (x.startswith(u) or _is_char_subseq(u, x)) for x in cands[1:3])
 
     hit_h, hit_a = fits(home), fits(away)
@@ -3049,7 +3067,7 @@ def _two_word_school_side(run, row):
     return "home" if hit_h else "away"
 
 
-def _penalty_run_side(words: list[str], direction: str, row: dict) -> str | None:
+def _penalty_run_side(words: list[str], direction: str, row: _TextRow) -> _Side | None:
     """Resolve the longest school spelling or code in the words next to a penalty."""
     runs = [words[:k] if direction == "prefix" else words[-k:] for k in range(len(words), 0, -1)]
     toks = [t for t in (_squash_team(" ".join(run)) for run in runs) if len(t) >= 2]
@@ -3066,7 +3084,7 @@ def _penalty_run_side(words: list[str], direction: str, row: dict) -> str | None
     return None
 
 
-def _parse_penalty_team_side(row):
+def _parse_penalty_team_side(row: _TextRow) -> _Side | None:
     """Resolve the PENALIZED team from play text to ``"home"`` / ``"away"`` / None.
 
     Attribution is a binary choice per game, so the extracted team token only
@@ -3498,16 +3516,16 @@ _OT_REFILING_KEY = [
 ]
 
 
-def _ot_glued_sources(filings, by_words):
+def _ot_glued_sources(filings: dict, by_words: dict) -> dict:
     """A concatenated ESPN row can repeat a snap from another drive (401282717105000004).
 
     Only accept a full repeated prefix at the same team, down, start and end spots.
     The original must belong to a drive with a single filing, so it cannot itself be removed.
     """
-    drives = {}
+    drives: dict[str, set[int]] = {}
     for drive, label in filings:
         drives.setdefault(drive, set()).add(label)
-    sources = {}
+    sources: dict[int, dict[tuple, list[int]]] = {}
     for (drive, label), positions in filings.items():
         if len(drives[drive]) == 1:
             for pos in positions:
@@ -3517,7 +3535,7 @@ def _ot_glued_sources(filings, by_words):
     return sources
 
 
-def _ot_witnesses(own, later, key, needed, sources):
+def _ot_witnesses(own: list[int], later: list[int], key: dict, needed: int, sources: dict | None) -> list[int] | None:
     """Pair each earlier snap with a distinct retained play. A partial filing never suffices."""
     matched = []
     unmatched = []
@@ -3536,7 +3554,7 @@ def _ot_witnesses(own, later, key, needed, sources):
     return matched if len(matched) >= needed else None
 
 
-def _glued_witness(value, key, sources):
+def _glued_witness(value: tuple, key: dict, sources: dict) -> int | None:
     for j in sources.get((*value[1:3], *value[4:7]), []):
         words = key[j][-1]
         if value[-1].startswith(words + " ") and value[-1].count(words) >= 2:
@@ -3544,13 +3562,13 @@ def _glued_witness(value, key, sources):
     return None
 
 
-def _stale_ot_witnesses(filings, by_words, by_score):
+def _stale_ot_witnesses(filings: dict, by_words: dict, by_score: dict) -> dict:
     """Work backwards so an intermediate copy can never witness a removal."""
-    retained = {}
-    stale = {}
+    retained: dict[str, list[list[int]]] = {}
+    stale: dict[tuple[str, int], list[int]] = {}
     sources = _ot_glued_sources(filings, by_words)
 
-    def witnesses(f, key, needed):
+    def witnesses(f: tuple, key: dict, needed: int) -> list[int] | None:
         for later in retained.get(f[0], []):
             extra = sources.get(f[1]) if key is by_words and len(filings[f]) > 1 else None
             matched = _ot_witnesses(filings[f], later, key, needed, extra)
@@ -3679,7 +3697,7 @@ def _drop_stranded_copies(df: pl.DataFrame, same: list[str], marker: pl.Expr) ->
 _DD_SPOT_RE = re.compile(r"at (.+)$")
 
 
-def _dd_key(text) -> tuple | None:
+def _dd_key(text: str | None) -> tuple | None:
     """Down and spot of an ESPN down-and-distance text: "4th & 0 at KENT 14" -> ("4th", "KENT 14")."""
     if not isinstance(text, str) or not text:
         return None
@@ -3882,7 +3900,7 @@ def _restore_crossed_scoring_drives(df: pl.DataFrame) -> pl.DataFrame:
     return df if order == list(range(df.height)) else df[order]
 
 
-def _ordered_scoring_span(order, drive, period, time, a, b):
+def _ordered_scoring_span(order: list[int], drive: list, period: list, time: list, a: int, b: int) -> list[int] | None:
     """Move only complete drives with non-overlapping live clocks."""
     span = [i for i in order if period[i] == period[a] and drive[i] is not None and drive[b] <= drive[i] <= drive[a]]
     left, right = order.index(span[0]), order.index(span[-1]) + 1
@@ -4016,14 +4034,16 @@ def _apply_ot_ledger(ordered: pl.DataFrame, summary: list) -> pl.DataFrame:
     )
 
 
-def _full_ot_possession(df, drive, group) -> bool:
+def _full_ot_possession(df: pl.DataFrame, drive: list, group: list[int]) -> bool:
     if not group or len({drive[i] for i in group}) != 1:
         return False
     first = group[0]
     return df["start.down"][first] == 1 and df["start.yardsToEndzone"][first] == 25
 
 
-def _anchor_regulation_kicks(df, stop, period, drive, team, scoring) -> list[int] | None:
+def _anchor_regulation_kicks(
+    df: pl.DataFrame, stop: int, period: list, drive: list, team: list, scoring: list
+) -> list[int] | None:
     # Keep within-drive order. In this clock-encoded feed a kickoff
     # follows a unique score within ten seconds or opens a half.
     clock = df["start.adj_TimeSecsRem"].to_list()
@@ -4051,7 +4071,7 @@ def _anchor_regulation_kicks(df, stop, period, drive, team, scoring) -> list[int
     return regulation
 
 
-def _verified_ot_ledger(df, summary, order, scoring, offenses) -> bool:
+def _verified_ot_ledger(df: pl.DataFrame, summary: list, order: list[int], scoring: list, offenses: list) -> bool:
     ids = df["id"].to_list()
     events = [i for i in order if scoring[i]]
     if len(set(ids)) != len(ids) or [str(ids[i]) for i in events] != [str(s.get("id")) for s in summary]:
@@ -4188,6 +4208,8 @@ from sportsdataverse.football.box import build_defensive_players_box as _build_d
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box  # noqa: E402
 from sportsdataverse.football.box import fill_missing as _fill_missing  # noqa: E402
 from sportsdataverse.football.box import group_totals as _group_totals  # noqa: E402
+from sportsdataverse.football.attribution import _Side, _TextRow
+from sportsdataverse.football.espn_box import summary_header as _summary_header
 from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended  # noqa: E402
 from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_espn_player_box  # noqa: E402
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
@@ -4968,7 +4990,10 @@ class _OvertimeRows:
         j = self.before.get(i)
         while j is not None and self.scoring[j]:
             j = self.before.get(j)
-        return j is not None and self.ids[i] is not None and self.ids[j] is not None and self.ids[i] < self.ids[j]
+        if j is None:
+            return False
+        current, previous = self.ids[i], self.ids[j]
+        return current is not None and previous is not None and current < previous
 
     def ends(self, i: int) -> bool:
         """The snap ends its possession: a score, a try, a fourth down, a turnover or a field goal try."""
@@ -5023,7 +5048,7 @@ class _OvertimeRows:
     ) -> tuple[int, object, bool]:
         """``(possession, team, opens a possession filed as period 5 at the 25)`` after snap ``i``."""
         if self.types[i] in _OT_ATTEMPT_TYPES:
-            if self.shootout_attempt(i, prev, shootout_from):
+            if shootout_from is not None and self.shootout_attempt(i, prev, shootout_from):
                 return max(possession + 1, shootout_from), self.teams[i], False
             # outside the shootout a try is its touchdown's, wherever ESPN files it: 262430066 files Toledo's
             # third-overtime PAT after the other team's first snap
@@ -6086,22 +6111,24 @@ class CFBPlayProcess(object):
     ran_pipeline = False
     ran_cleaning_pipeline = False
     raw = False
-    path_to_json = "/"
+    path_to_json: str | os.PathLike[str] = "/"
     return_keys = None
+
+    source: str
 
     def __init__(
         self,
-        gameId=0,
-        raw=False,
-        path_to_json="/",
-        return_keys=None,
-        odds_override=None,
-        game_roster=None,
-        participants=None,
-        join_participants=True,
-        resolve_missing=True,
-        **kwargs,
-    ):
+        gameId: str | int = 0,
+        raw: bool = False,
+        path_to_json: str | os.PathLike[str] = "/",
+        return_keys: list[str] | None = None,
+        odds_override: dict | None = None,
+        game_roster: dict | list | pl.DataFrame | None = None,
+        participants: dict | list | pl.DataFrame | None = None,
+        join_participants: bool = True,
+        resolve_missing: bool = True,
+        **kwargs: object,
+    ) -> None:
         """CFBPlayProcess.
 
         Args:
@@ -6166,14 +6193,14 @@ class CFBPlayProcess(object):
         self.raw = raw
         self.path_to_json = path_to_json
         self.return_keys = return_keys
-        self.odds_source = None
+        self.odds_source: str | None = None
         self.odds_override = odds_override
         self.game_roster = game_roster
         self.participants = participants
         self.join_participants = bool(join_participants)
         self.resolve_missing = bool(resolve_missing)
 
-    def espn_cfb_pbp(self, summary=None, **kwargs):
+    def espn_cfb_pbp(self, summary: dict | None = None, **kwargs: object) -> dict:
         """espn_cfb_pbp() - Pull the game by id. Data from API endpoints: `college-football/playbyplay`,
         `college-football/summary`
 
@@ -6214,7 +6241,7 @@ class CFBPlayProcess(object):
                 * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- R sister package for CFB PBP
                 * `nflverse <https://nflverse.nflverse.com>`_ -- companion data ecosystem for the NFL
         """
-        pbp_txt = {"timeouts": {}}
+        pbp_txt: dict = {"timeouts": {}}
         self._offline = summary is not None
         if summary is not None and self.participants is None:
             # a supplied summary is the offline path: the pipeline must not reach
@@ -6235,7 +6262,7 @@ class CFBPlayProcess(object):
 
         return self.json
 
-    def cfb_pbp_disk(self):
+    def cfb_pbp_disk(self) -> dict:
         """Load a previously cached ESPN summary JSON for this game from disk.
 
         Reads ``{path_to_json}/{gameId}.json`` where ``path_to_json`` was passed
@@ -6273,7 +6300,7 @@ class CFBPlayProcess(object):
         self.json = {**_summary_with_defaults(pbp_txt), **pbp_txt}
         return self.json
 
-    def cfb_pbp_json(self, **kwargs):
+    def cfb_pbp_json(self, **kwargs: object) -> dict:
         """Return the JSON payload currently attached to this :class:`CFBPlayProcess`
         instance.
 
@@ -6290,7 +6317,7 @@ class CFBPlayProcess(object):
         """
         return self.json
 
-    def __helper_cfb_pbp_drives(self, pbp_txt):
+    def __helper_cfb_pbp_drives(self, pbp_txt: dict) -> dict:
         pbp_txt, init = self.__helper_cfb_pbp(pbp_txt)
 
         pbp_txt["plays"] = pl.DataFrame()
@@ -6298,14 +6325,14 @@ class CFBPlayProcess(object):
         # concatenating the previous and current drives categories when necessary
         if (
             "drives" in pbp_txt.keys()
-            and pbp_txt.get("header").get("competitions")[0].get("playByPlaySource") != "none"
+            and _summary_header(pbp_txt).get("competitions")[0].get("playByPlaySource") != "none"
         ):
             pbp_txt = self.__helper_cfb_pbp_features(pbp_txt, init)
         else:
             pbp_txt["drives"] = {}
         return pbp_txt
 
-    def __helper_cfb_pbp_features(self, pbp_txt, init):
+    def __helper_cfb_pbp_features(self, pbp_txt: dict, init: dict) -> dict:
         pbp_txt["plays"] = _prepare_plays(pbp_txt["drives"])
         pbp_txt["timeouts"] = {
             init["homeTeamId"]: {"1": [], "2": []},
@@ -6317,7 +6344,7 @@ class CFBPlayProcess(object):
             return pbp_txt
         n_plays = len(pbp_txt["plays"])
         if (n_plays < 50 or n_plays > 500) and (
-            pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
+            _summary_header(pbp_txt).get("competitions")[0].get("status").get("type").get("completed") == True
         ):
             many = "many" if n_plays > 500 else "few"
             logger.debug(f"{self.gameId}: appear to be too {many} plays ({n_plays}) for a completed game")
@@ -7078,7 +7105,7 @@ class CFBPlayProcess(object):
 
         return pbp_txt
 
-    def __helper_cfb_pbp(self, pbp_txt):
+    def __helper_cfb_pbp(self, pbp_txt: dict) -> tuple[dict, dict]:
         # ESPN's summary endpoint intermittently returns a payload with no
         # `header.competitions` (transient gap / a game not yet ingested).
         # Short-circuit with a clear, catchable NoDataError *before* pickcenter
@@ -7107,7 +7134,7 @@ class CFBPlayProcess(object):
         init = self.__helper_cfb_pickcenter(pbp_txt)
         return self.__helper_cfb_game_data(pbp_txt, init)
 
-    def __helper__espn_cfb_odds_information__(self):
+    def __helper__espn_cfb_odds_information__(self) -> tuple[float, float, bool, bool, bool]:
         """Fetch pre-game spread/total from ESPN's modern core odds endpoint.
 
         Returns ``(gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable)``.
@@ -7166,7 +7193,7 @@ class CFBPlayProcess(object):
         homeFavorite = bool(home_fav_raw) if home_fav_raw is not None else True
         return (gameSpread, overUnder, homeFavorite, gameSpreadAvailable, ou_raw is not None)
 
-    def __helper_cfb_pickcenter(self, pbp_txt):
+    def __helper_cfb_pickcenter(self, pbp_txt: dict) -> dict:
         # Spread definition
         if self.odds_override is not None:
             o = self.odds_override
@@ -7200,16 +7227,24 @@ class CFBPlayProcess(object):
             # one provider live: the core odds API is asked first (it carries more books), and that one
             # provider's line beats the defaults when the request fails (audit #25)
             core = self.__helper__espn_cfb_odds_information__()
-        if n_pick > 1 or (n_pick == 1 and (offline or not core[3])):
+        if n_pick > 1 or (n_pick == 1 and (core is None or not core[3])):
             pickcenter = pd.json_normalize(data=pbp_txt, record_path="pickcenter")
             pickcenter = pickcenter.sort_values(by=["provider.id"])
 
-        def _first(column, default):
+        @_overload
+        def _first(column: str, default: float) -> float: ...
+
+        @_overload
+        def _first(column: str, default: None) -> float | None: ...
+
+        def _first(column: str, default: float | None) -> float | None:
             """The first provider's non-null ``column`` (``provider.id`` order), else ``default``.
 
             An all-null column used to raise IndexError on the empty filter (C-NF-10(b), R828-3).
             """
-            values = pickcenter[column].dropna() if column in pickcenter.columns else ()
+            if pickcenter is None or column not in pickcenter.columns:
+                return default
+            values = pickcenter[column].dropna()
             return values.iloc[0] if len(values) else default
 
         # a pickcenter whose providers carry no spread is no spread: it takes the path below, as an
@@ -7263,7 +7298,7 @@ class CFBPlayProcess(object):
             "overUnderAvailable": overUnderAvailable,
         }
 
-    def __helper_cfb_game_data(self, pbp_txt, init):
+    def __helper_cfb_game_data(self, pbp_txt: dict, init: dict) -> tuple[dict, dict]:
         pbp_txt["timeouts"] = {}
         pbp_txt["teamInfo"] = pbp_txt["header"]["competitions"][0]
         pbp_txt["season"] = pbp_txt["header"]["season"]
@@ -7319,7 +7354,7 @@ class CFBPlayProcess(object):
         # The header's final score (null while the game is live): the only statement of the end
         # state that does not come from a play row, used to anchor the last row's score repair.
         for side in ("home", "away"):
-            comp = next(
+            comp: dict = next(
                 (c for c in pbp_txt["header"]["competitions"][0]["competitors"] if c.get("homeAway") == side), {}
             )
             score = str(comp.get("score") or "")
@@ -7349,7 +7384,7 @@ class CFBPlayProcess(object):
         self.awayTeamNameAlt = awayTeamNameAlt
         return pbp_txt, init
 
-    def __add_downs_data(self, play_df):
+    def __add_downs_data(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """
         Creates the following columns in play_df:
             * id, drive_id, game_id
@@ -7447,7 +7482,7 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def __add_play_type_flags(self, play_df):
+    def __add_play_type_flags(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """
         Creates the following columns in play_df:
             * Flags for fumbles, scores, kickoffs, punts, field goals
@@ -7561,7 +7596,7 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def __add_rush_pass_flags(self, play_df):
+    def __add_rush_pass_flags(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """
         Creates the following columns in play_df:
             * Rush, Pass, Sacks
@@ -7759,7 +7794,7 @@ class CFBPlayProcess(object):
     def _repaired_running_scores(self, play_df: pl.DataFrame) -> tuple[list, list]:
         return _scores.repaired_running_scores(play_df, (self.json or {}).get("scoringPlays"), self.gameId)
 
-    def __add_team_score_variables(self, play_df):
+    def __add_team_score_variables(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """
         Creates the following columns in play_df:
             * Team Score variables
@@ -7936,7 +7971,7 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def __add_new_play_types(self, play_df):
+    def __add_new_play_types(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """
         Creates the following columns in play_df:
             * Fix play types
@@ -8533,7 +8568,7 @@ class CFBPlayProcess(object):
         )
         return play_df.drop("_own_fumble_td", strict=False)
 
-    def __setup_penalty_data(self, play_df):
+    def __setup_penalty_data(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """
         Creates the following columns in play_df:
             * Penalty flag
@@ -8809,7 +8844,7 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def __add_play_category_flags(self, play_df):
+    def __add_play_category_flags(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
             # A completion on a Penalty-typed play that stood counts below (``completion``), and so
             # does a touchdown ``_type_espn_scored_rows`` retyped "Passing Touchdown" after the rush /
@@ -9382,7 +9417,7 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def __add_yardage_cols(self, play_df):
+    def __add_yardage_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         # A5 (0.36-live): some ESPN feeds (the 2024 Week 1 batch) report
         # statYardage==0 on completions that actually gained yards (the text carries
         # no "for N yards"). Rebuild the yardage from the yardline delta -- on RAW
@@ -9791,7 +9826,7 @@ class CFBPlayProcess(object):
         )
         return _unmirror_kick_landings(_derive_special_teams_from_field_position(play_df))
 
-    def __add_air_yards_cols(self, play_df):
+    def __add_air_yards_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Derive air yards / yards-after-catch from the ESPN play text.
 
         ESPN annotates pass plays with the on-field catch/target point as
@@ -9893,7 +9928,7 @@ class CFBPlayProcess(object):
         )
         return play_df.drop("_catch_abbr", "_catch_yardline", "_catch_team")
 
-    def __add_player_cols(self, play_df):
+    def __add_player_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
             play_df.with_columns(
                 # --- RB Names -----
@@ -10487,13 +10522,13 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __add_text_features(self, play_df):
+    def __add_text_features(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Formation, out of bounds, spots, review, kick crew and text tacklers (``cfb_text_features``)."""
         from sportsdataverse.cfb.cfb_text_features import _add_text_features  # it imports this module
 
         return _add_text_features(play_df)
 
-    def __add_xp_suffix_cols(self, play_df):
+    def __add_xp_suffix_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Extra points 2014+ -- parsed from the TD play's parenthetical suffix.
 
         Through 2013 an extra point is its own row (``Extra Point Good/Missed``,
@@ -10545,7 +10580,7 @@ class CFBPlayProcess(object):
         # lower-cased: 2007-13 writes "kick attempt GOOD" (2014+ always "good")
         ncaa_result = pl.col("text").str.extract(xp_ncaa_re, 2).str.to_lowercase()
 
-        def _guard(e):
+        def _guard(e: pl.Expr) -> pl.Expr:
             # a captured "name" that is really a 2pt phrase is nulled
             return pl.when(e.str.contains("(?i)two|conversion")).then(pl.lit(None, dtype=pl.Utf8)).otherwise(e)
 
@@ -10604,7 +10639,7 @@ class CFBPlayProcess(object):
             .alias("xp_kicker_player_name"),
         )
 
-    def __add_attribution_cols(self, play_df):
+    def __add_attribution_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Resolve the credited team per play (shared football attribution, CFB text parsers)."""
         play_df = _add_attribution_cols(
             play_df,
@@ -10627,7 +10662,7 @@ class CFBPlayProcess(object):
             )
         return play_df
 
-    def __add_two_point_cols(self, play_df):
+    def __add_two_point_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """nflfastR's ``two_point_attempt`` / ``two_point_pass`` / ``two_point_rush`` (Boolean), one row per try.
 
         The offense's try is on its own row (a ``_TWO_POINT_TRY_TYPES`` row: 2004-13, 2020+, overtime) or folded
@@ -10727,17 +10762,17 @@ class CFBPlayProcess(object):
             (attempt & (kind == "rush")).fill_null(False).alias("two_point_rush"),
         ).drop("_two_folded")
 
-    def __refine_play_types_post_attribution(self, play_df):
+    def __refine_play_types_post_attribution(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Correct two play-type labels that need the post-attribution turnover signal."""
         return _refine_play_types_post_attribution(play_df, normalplay=normalplay, end_change_vec=end_change_vec)
 
-    def __add_series_data(self, play_df, series_start=None):
+    def __add_series_data(self, play_df: pl.DataFrame, series_start: str | None = None) -> pl.DataFrame:
         """cfbfastR's series / first-down decomposition (shared football series module)."""
         return _add_series_data(
             play_df, penalty=penalty, normalplay=normalplay, series_start=series_start, wiped_can_convert=False
         )
 
-    def __after_cols(self, play_df):
+    def __after_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
             play_df.with_columns(
                 new_down=pl.when(pl.col("type.text") == "Timeout")
@@ -11106,7 +11141,7 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __add_spread_time(self, play_df):
+    def __add_spread_time(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
             play_df.with_columns(
                 pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId"))
@@ -11163,7 +11198,7 @@ class CFBPlayProcess(object):
         scored = _attach_ep(play_df, touchback=touchback, start=start, end=end, penalty=penalty)
         return _epa.adjust_epa(scored, _ot_drive_rows(pl.col("period"), pl.col("season")))
 
-    def __process_cpoe(self, play_df):
+    def __process_cpoe(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Completion probability + CPOE (nflfastR ``cp`` / ``cpoe`` analogue).
 
         Scores ``cp`` = P(complete pass) on pass plays, then
@@ -11284,7 +11319,7 @@ class CFBPlayProcess(object):
             )
         return play_df
 
-    def __process_xpass(self, play_df):
+    def __process_xpass(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Expected pass + pass-over-expected (nflfastR ``xpass`` / ``pass_oe``).
 
         Scores ``xpass`` = P(pass) on scrimmage rush-or-pass plays via the bundled
@@ -11350,7 +11385,7 @@ class CFBPlayProcess(object):
             )
         return play_df
 
-    def __process_qb_epa(self, play_df):
+    def __process_qb_epa(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """nflfastR's ``qb_epa`` (``add_qb_epa``): EPA without the receiver's lost fumble after a catch.
 
         Equal to ``EPA`` except on a completion the receiver then fumbled away (``fumble_lost``): that play is
@@ -11432,7 +11467,7 @@ class CFBPlayProcess(object):
             .drop("_qb_row", "_qb_epa")
         )
 
-    def __process_wpa(self, play_df):
+    def __process_wpa(self, play_df: pl.DataFrame) -> pl.DataFrame:
         # ---- prepare variables for wp_before calculations ----
         play_df = (
             play_df.with_columns(
@@ -11642,7 +11677,7 @@ class CFBPlayProcess(object):
             .alias("_two"),
         ).with_columns([_next(pl.col(c), ~kick).alias(c) for c in wp_start_touchback_columns])
 
-        def _view(pos_pts, exp_pts):
+        def _view(pos_pts: float, exp_pts: float) -> pl.DataFrame:
             sign = pl.when(pl.col("_ko_is_end")).then(1.0).otherwise(-1.0)
             return _ko_df.with_columns(
                 (sign * (pl.col("_lead") + pos_pts)).alias("pos_score_diff_start"),
@@ -11665,7 +11700,9 @@ class CFBPlayProcess(object):
             (wp_naive_model, wp_naive_final_names, wp_naive_start_touchback_columns, (WP_end_naive, WP_end_flip_naive)),
         ):
 
-            def _board_at(pos_pts: float, exp_pts: float, model=model, names=names, cols=cols):
+            def _board_at(
+                pos_pts: float, exp_pts: float, model: Booster = model, names: list[str] = names, cols: list[str] = cols
+            ) -> np.ndarray:
                 ko = _view(pos_pts, exp_pts).select(cols)
                 ko.columns = names
                 return _adjust_wp(model.predict(DMatrix(ko)), ko).astype(np.float32)
@@ -11689,7 +11726,7 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __add_drive_data(self, play_df):
+    def __add_drive_data(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
             play_df.with_columns(
                 (
@@ -11740,7 +11777,7 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __documented_dtypes(self, play_df):
+    def __documented_dtypes(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Widen the Float32 columns the XGBoost scorers leave (the WP family, ``first_down_prob``,
         ``prob_2pt``, ``drive_start``) to their documented Float64, after every consumer has run.
 
@@ -11752,7 +11789,7 @@ class CFBPlayProcess(object):
         self._widened_float32 = tuple(dict.fromkeys((*getattr(self, "_widened_float32", ()), *widened)))
         return play_df.with_columns(pl.col(pl.Float32).cast(pl.Float64))
 
-    def create_box_score(self, play_df):
+    def create_box_score(self, play_df: pl.DataFrame) -> dict:
         """Build a per-team and per-player advanced box score from a processed
         plays frame.
 
@@ -12516,7 +12553,9 @@ class CFBPlayProcess(object):
             box.update({k: [] for k in _USAGE_SECTIONS})
         return box
 
-    def create_drive_summary(self, play_df, drives, periods=None) -> dict | None:
+    def create_drive_summary(
+        self, play_df: pl.DataFrame, drives: dict, periods: set[int] | str | None = None
+    ) -> dict | None:
         """Build the StatBroadcast-style drive summary for this game.
 
         Thin delegate to
@@ -12545,7 +12584,7 @@ class CFBPlayProcess(object):
             drives, play_df, play_df["homeTeamId"][0], play_df["awayTeamId"][0], periods=periods
         )
 
-    def create_situational_stats(self, play_df, window_expr=None) -> dict | None:
+    def create_situational_stats(self, play_df: pl.DataFrame, window_expr: pl.Expr | None = None) -> dict | None:
         """Build the situational team-stats block for this game.
 
         Thin delegate to
@@ -12574,7 +12613,7 @@ class CFBPlayProcess(object):
             play_df, play_df["homeTeamId"][0], play_df["awayTeamId"][0], window_expr=window_expr
         )
 
-    def __join_participants(self, play_df):
+    def __join_participants(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Join ESPN play participants to overwrite regex-extracted player names with clean display names.
 
         Fetches participant data from :func:`~sportsdataverse.cfb.cfb_play_participants.espn_cfb_play_participants`
@@ -12655,7 +12694,7 @@ class CFBPlayProcess(object):
             log(f"{self.gameId}: participants unavailable, names fall back to the play text -- {exc}")
             return original_play_df
 
-    def __add_player_slots(self, play_df):
+    def __add_player_slots(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """The nflverse-named tackle, penalty, touchdown, two-point and XP-kicker slots from ESPN participants.
 
         See :func:`~sportsdataverse.cfb.cfb_player_slots._add_cfb_player_slots`; it reads the participants frame
@@ -12709,7 +12748,7 @@ class CFBPlayProcess(object):
     )
 
     @staticmethod
-    def __roster_rows(roster):
+    def __roster_rows(roster: dict | list | pl.DataFrame | None) -> list[dict]:
         """A roster (list / ``{"data": [...]}`` / DataFrame) as a list of dicts."""
         if roster is None:
             return []
@@ -12724,7 +12763,7 @@ class CFBPlayProcess(object):
         return [a for a in rows if isinstance(a, dict)]
 
     @classmethod
-    def __roster_records(cls, roster):
+    def __roster_records(cls, roster: dict | list | pl.DataFrame | None) -> list[tuple[str, int, str]]:
         """Normalize a roster (list / ``{"data": [...]}`` / DataFrame) into a list
         of ``(normalized_full_name, athlete_id:int, team_id:str)`` tuples."""
         out = []
@@ -12741,7 +12780,7 @@ class CFBPlayProcess(object):
                 continue
         return out
 
-    def __jersey_ids(self, roster):
+    def __jersey_ids(self, roster: dict | list | pl.DataFrame | None) -> dict:
         """``(jersey + surname key, team_id) -> athlete_id`` from the roster and the box score.
 
         The key is ``_jersey_key(..., initial=False)``. The roster's surname is ``last_name`` when it has one,
@@ -12752,7 +12791,9 @@ class CFBPlayProcess(object):
 
         keys = defaultdict(set)
 
-        def add(jersey, last, team_id, athlete_id):
+        def add(
+            jersey: str | int | None, last: str | None, team_id: str | int | None, athlete_id: str | int | None
+        ) -> None:
             key = _jersey_key(jersey, None, last, initial=False)
             try:
                 if key and athlete_id is not None:
@@ -12777,7 +12818,7 @@ class CFBPlayProcess(object):
                     add(a.get("jersey"), a.get("lastName"), team_id, a.get("id"))
         return {k: next(iter(v)) for k, v in keys.items() if len(v) == 1}
 
-    def __boxscore_records(self):
+    def __boxscore_records(self) -> list[tuple[str, int, str]]:
         """Secondary id source: ESPN's per-player box score, same tuple shape as
         ``__roster_records``.
 
@@ -12806,7 +12847,7 @@ class CFBPlayProcess(object):
                 continue
         return out
 
-    def __box_sides(self, play_df):
+    def __box_sides(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Box-score player -> ``"home"`` / ``"away"``, for players on exactly one side.
 
         Keyed by the normalized full name and by the jersey key (``_jersey_key``), the two ways
@@ -12817,7 +12858,7 @@ class CFBPlayProcess(object):
         if play_df.height == 0 or not {"homeTeamId", "awayTeamId"} <= set(play_df.columns):
             return {}
         side_of = {str(play_df["homeTeamId"][0]): "home", str(play_df["awayTeamId"][0]): "away"}
-        sides = {}
+        sides: dict[str, set[str | None]] = {}
         box = (getattr(self, "json", None) or {}).get("boxscore") or {}
         for team in box.get("players") or []:
             side = side_of.get(str((team.get("team") or {}).get("id")))
@@ -12832,7 +12873,7 @@ class CFBPlayProcess(object):
                         sides.setdefault(key, set()).add(side)
         return {k: s.pop() for k, s in sides.items() if len(s) == 1 and None not in s}
 
-    def __attach_player_ids(self, play_df):
+    def __attach_player_ids(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Null garbage names, then attach a roster-resolved ``{type}_player_id``
         for each extracted ``{type}_player_name``.
 
@@ -12943,7 +12984,9 @@ class CFBPlayProcess(object):
         last_lu = {k: next(iter(v)) for k, v in by_last.items() if len(v) == 1}
         full_named = {aid for nn, aid, _ in records if len(nn.split()[0]) > 1}  # not just "B. Glenn"
 
-        def _match(name, team_id, *, allow_fallback=True, prefer_local=True):
+        def _match(
+            name: str | None, team_id: str | int | None, *, allow_fallback: bool = True, prefer_local: bool = True
+        ) -> int | None:
             """Exact tiers always; the fuzzy tiers only when ``allow_fallback``.
 
             The fuzzy tiers key on a bare surname, so they must NOT be run on a
@@ -12969,7 +13012,7 @@ class CFBPlayProcess(object):
                 return None
             return local if local is not None else last_lu.get((parts[-1], tid))
 
-        def _resolve(name, team_id, prefer_local=True):
+        def _resolve(name: str | None, team_id: str | int | None, prefer_local: bool = True) -> dict:
             """Resolve a captured name to (display_name, athlete_id).
 
             The narrative-tail strip is applied HERE rather than blanket-applied
@@ -13033,7 +13076,7 @@ class CFBPlayProcess(object):
         play_df = _drop_contradicted_ids(play_df, given, self._PLAYER_ID_TEAM_MAP, records, box, _norm_player_name)
         return _fill_sole_passer(self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster), box)
 
-    def __attach_jersey_ids(self, play_df, roster):
+    def __attach_jersey_ids(self, play_df: pl.DataFrame, roster: dict | list | pl.DataFrame | None) -> pl.DataFrame:
         """Step 6 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
         defense's athlete with that jersey and surname, ahead of the name tiers of step 4 (which stay the
         fallback, and the only match for a pre-2014 full name)."""
@@ -13056,7 +13099,7 @@ class CFBPlayProcess(object):
             play_df = play_df.with_columns(pl.coalesce(by_jersey, pl.col(id_col)).alias(id_col))
         return play_df
 
-    def __add_actor_jersey_position(self, play_df):
+    def __add_actor_jersey_position(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """``{role}_player_jersey`` / ``_position`` for every actor slot, and the ids a jersey recovers.
 
         Text jersey first, then the game roster and box score by athlete id; positions from the play
@@ -13089,7 +13132,7 @@ class CFBPlayProcess(object):
         "fourth_down_recommendation",
     ]
 
-    def __add_fourth_down_probs(self, play_df):
+    def __add_fourth_down_probs(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Append the cfb4th 4th-down decision columns to 4th-down plays.
 
         Runs the decision surface (:func:`sportsdataverse.cfb.cfb_fourth_down.get_4th_down_probs`
@@ -13115,7 +13158,7 @@ class CFBPlayProcess(object):
         dec = pl.from_pandas(scored[keep]).with_columns(pl.col("id").cast(play_df.schema["id"]))
         return play_df.join(dec, on="id", how="left")
 
-    def __add_two_pt_probs(self, play_df):
+    def __add_two_pt_probs(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Append the cfb4th two-point (XP vs go-for-2) decision columns to PAT rows.
 
         Runs :func:`sportsdataverse.cfb.cfb_two_point.get_2pt_probs` on the
@@ -13188,7 +13231,7 @@ class CFBPlayProcess(object):
 
     def run_processing_pipeline(
         self, fourth_down_probs: bool = True, two_pt_probs: bool = True, validate: bool = False
-    ):
+    ) -> dict:
         """Run the full play-by-play processing pipeline.
 
         Applies every scoring/feature step in order: down detection, play type
@@ -13268,7 +13311,7 @@ class CFBPlayProcess(object):
                 self.ran_pipeline = True
                 return self.json if self.return_keys is None else {k: self.json.get(f"{k}") for k in self.return_keys}
 
-            if (pbp_json.get("header").get("competitions")[0].get("playByPlaySource") != "none") and (
+            if (_summary_header(pbp_json).get("competitions")[0].get("playByPlaySource") != "none") and (
                 len(pbp_txt["drives"]) > 0
             ):
                 self.plays_json = (
@@ -13349,7 +13392,7 @@ class CFBPlayProcess(object):
             box=self.json.get("advBoxScore"),
         ).to_dict()
 
-    def add_fourth_down_probs(self):
+    def add_fourth_down_probs(self) -> pl.DataFrame:
         """Add the cfb4th 4th-down decision surface to the processed plays.
 
         Runs :meth:`run_processing_pipeline` first if it hasn't already, then
@@ -13425,7 +13468,7 @@ class CFBPlayProcess(object):
         self.json["plays"] = self.plays_json
         return plays
 
-    def add_2pt_probs(self):
+    def add_2pt_probs(self) -> pl.DataFrame:
         """Add the cfb4th two-point-conversion decision surface to the processed plays.
 
         Runs :meth:`run_processing_pipeline` first if it hasn't already, then
@@ -13474,7 +13517,7 @@ class CFBPlayProcess(object):
         self.json["plays"] = self.plays_json
         return plays
 
-    def run_cleaning_pipeline(self):
+    def run_cleaning_pipeline(self) -> dict:
         """Run the lighter cleaning pipeline (no EPA/WPA/QBR/box-score).
 
         Same per-play feature engineering as :meth:`run_processing_pipeline`
@@ -13513,7 +13556,7 @@ class CFBPlayProcess(object):
                 return self.json if self.return_keys is None else {k: self.json.get(f"{k}") for k in self.return_keys}
 
             if (
-                pbp_json.get("header").get("competitions")[0].get("playByPlaySource") != "none"
+                _summary_header(pbp_json).get("competitions")[0].get("playByPlaySource") != "none"
                 and len(pbp_txt["drives"]) > 0
             ):
                 self.plays_json = (
@@ -13542,7 +13585,7 @@ class CFBPlayProcess(object):
             self.ran_cleaning_pipeline = True
         return self.json
 
-    def corrupt_pbp_check(self):
+    def corrupt_pbp_check(self) -> bool:
         """Heuristic check for corrupt or incomplete play-by-play.
 
         Flags games with zero plays, fewer than 50 plays for a completed game,
@@ -13569,14 +13612,14 @@ class CFBPlayProcess(object):
             )
             return True
         if (len(self.json["plays"]) < 50) and (
-            self.json.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
+            _summary_header(self.json).get("competitions")[0].get("status").get("type").get("completed") == True
         ):
             logger.debug(
                 f"{self.gameId}: appear to be too few plays ({len(self.json['plays'])}) for a completed game. run_processing_pipeline did not run",
             )
             return True
         if (len(self.json["plays"]) > 500) and (
-            self.json.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
+            _summary_header(self.json).get("competitions")[0].get("status").get("type").get("completed") == True
         ):
             logger.debug(
                 f"{self.gameId}: appear to be too many plays ({len(self.json['plays'])}) for a completed game. run_processing_pipeline did not run",

@@ -1,0 +1,8 @@
+# Outputs on captured ESPN game 401856682. Other columns come from the caller.
+schema: calculate_epa
+kind: dataframe
+hand_authored: true
+columns:
+- name: epa
+  type: double
+  description: Expected points after the play minus expected points before it.

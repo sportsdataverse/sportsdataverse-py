@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — Dates and seasons — func
 
 ### most_recent_nhl_season {#most_recent_nhl_season}
 
-`most_recent_nhl_season()`
+`most_recent_nhl_season() -> 'int'`
 
 most_recent_nhl_season - return the season year for "today".
 
@@ -31,7 +31,7 @@ print(season, cal.height)
 
 ### year_to_season {#year_to_season}
 
-`year_to_season(year)`
+`year_to_season(year: 'int | str') -> 'str'`
 
 year_to_season - format a starting year as the canonical `YYYY-YY` season string.
 
@@ -42,7 +42,7 @@ NHL season strings (used by `statsapi` / `api-web.nhle.com`) are of the form
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` |  |  | Starting calendar year of the season (e.g. `2023`). |
+| `year` | `int \| str` |  | Starting calendar year of the season (e.g. `2023`). |
 
 **Returns**
 

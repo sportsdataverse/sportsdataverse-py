@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import List  # noqa: F401
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _fetch_release_parquet
@@ -19,7 +20,7 @@ from sportsdataverse.config import (
 __all__ = ["load_cfb_betting_lines", "get_cfb_teams", "load_cfb_rosters_crosswalk"]
 
 
-def load_cfb_betting_lines(return_as_pandas=False) -> pl.DataFrame:
+def load_cfb_betting_lines(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load college football betting lines information
 
     Args:
@@ -61,7 +62,7 @@ def load_cfb_betting_lines(return_as_pandas=False) -> pl.DataFrame:
     )
 
 
-def get_cfb_teams(return_as_pandas=False) -> pl.DataFrame:
+def get_cfb_teams(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load college football team ID information and logos
 
     Args:
@@ -98,7 +99,7 @@ def get_cfb_teams(return_as_pandas=False) -> pl.DataFrame:
     )
 
 
-def load_cfb_rosters_crosswalk(return_as_pandas: bool = False) -> pl.DataFrame:
+def load_cfb_rosters_crosswalk(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the current ESPN x Fox CFB rosters crosswalk (single snapshot).
 
     Unlike the per-season ``load_cfb_teams_crosswalk`` / ``load_cfb_schedule_crosswalk``

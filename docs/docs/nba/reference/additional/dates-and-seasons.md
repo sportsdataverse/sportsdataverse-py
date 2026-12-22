@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Dates and seasons — func
 
 ### year_to_season {#year_to_season}
 
-`year_to_season(year)`
+`year_to_season(year: 'int') -> 'str'`
 
 Convert a season START year (e.g. 2023) to the NBA's hyphenated label
 

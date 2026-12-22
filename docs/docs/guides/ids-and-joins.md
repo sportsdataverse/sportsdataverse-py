@@ -78,6 +78,49 @@ home = pbp.join(sched.select("game_id", "home_team_id"), on="game_id").filter(
 )
 ```
 
+### Play-by-play releases and join keys
+
+Each loader reads the current season files from GitHub Releases when called.
+The publisher controls refresh timing. A game can appear on the live scoreboard
+before the next file update, and a reissued file can include corrections. Keep a
+copy of the input files and the retrieval date for a reproducible analysis.
+
+| Loader | First accepted season | Release and row grain |
+|---|---|---|
+| `load_mbb_pbp` | 2003 | [ESPN men's college basketball](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_pbp), one event |
+| `load_wbb_pbp` | 2004 | [ESPN women's college basketball](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_pbp), one event |
+| `load_cfb_pbp` | 2004 | [ESPN college football](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_pbp), one play record |
+| `load_nfl_pbp` | 1999 | [nflverse](https://github.com/nflverse/nflverse-data/releases/tag/pbp), one play record including administrative events |
+| `load_nfl_pbp` with `source="sdv"` | 1999 | [SportsDataverse NFL](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_model_pbp), one modeled play, excluding timeouts and administrative rows |
+
+Use the **ending year** for college basketball (2025–26 is `2026`) and the
+**starting year** for football. The earliest accepted year does not guarantee
+coverage for every team or game.
+
+- Join a schedule on `game_id` within the same league and source. For individual
+  plays, use `game_id` and `play_id` together. Check uniqueness before a one-to-one
+  join. Repeated events and missing actor IDs can occur in the published rows.
+- The college loaders copy ESPN's `id` to an Int64 `play_id` when the file has
+  only `id`. They preserve an existing `play_id`. CFB also fills missing season
+  classifications from the schedule when available.
+- NFL game IDs such as `2022_01_BUF_LA` and GSIS player IDs such as `00-0034857`
+  are strings. Keep the leading zeros. The nflverse `id` column is distinct from
+  `play_id`. Match the key dtypes before comparing the two releases, since
+  nflverse can publish `play_id` as Float64 and SportsDataverse as Int64.
+
+A multi-season request stacks rows in request order and fills columns absent
+from some seasons with nulls. The default result is Polars. Call `.to_arrow()`
+on it for an Arrow table or pass `return_as_pandas=True` for Arrow-backed
+pandas columns that retain nullable integers.
+
+With `seasons=[]` these loaders skip the download. College results have the
+documented columns and zero rows. NFL returns zero rows and zero columns.
+The college loaders warn and skip missing season files, returning the same
+typed empty result if none resolve. An explicitly requested missing NFL file
+raises `NoDataError`. When requesting every NFL season with `seasons=True`,
+the latest season may still be unpublished and is skipped in that case.
+Transport failures propagate.
+
 ### Name resolvers return raw ESPN strings
 
 `find_team`, `find_athlete` and `find_event` return ESPN's own JSON record for the

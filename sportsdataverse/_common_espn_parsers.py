@@ -938,14 +938,14 @@ def parse_athlete_splits(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 # ===========================================================================
 
 
-def _leaders_stat_columns(categories: List[dict]) -> Dict[str, List[str]]:
+def _leaders_stat_columns(categories: List[dict]) -> Dict[str | None, List[str]]:
     """``{category name: [column per values[] slot]}`` from the payload's top-level ``categories``.
 
     ``names[i]`` labels ``values[i]`` (``labels`` only where a category ships no ``names``). Labels repeat inside a
     category (``PTS`` is both points and points per game), so a name already taken falls back to ``stat_{i}``
     rather than letting the second value overwrite the first.
     """
-    columns: Dict[str, List[str]] = {}
+    columns: Dict[str | None, List[str]] = {}
     for cat in categories:
         if not isinstance(cat, dict):
             continue
@@ -1904,7 +1904,7 @@ def parse_event_competitor_linescores(payload: Dict, return_as_pandas: bool = Fa
 
     rows: List[dict] = []
     for i, item in enumerate(items):
-        row = {"period": i + 1}
+        row: dict[str, str | int | float | None] = {"period": i + 1}
         for k, v in item.items():
             if isinstance(v, (str, int, float, bool)) or v is None:
                 row[k] = v
@@ -2600,7 +2600,7 @@ def parse_summary_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.D
     return _to_output(df, return_as_pandas)
 
 
-def _single_row(payload_dict: Dict, return_as_pandas: bool):
+def _single_row(payload_dict: object, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Flatten a dict to a single-row frame; zero-row frame on empty."""
     if not isinstance(payload_dict, dict) or not payload_dict:
         return _empty_frame(return_as_pandas)
@@ -2613,7 +2613,7 @@ def _single_row(payload_dict: Dict, return_as_pandas: bool):
     return _to_output(df, return_as_pandas)
 
 
-def _row_per_item(items, return_as_pandas: bool, where: str):
+def _row_per_item(items: object, return_as_pandas: bool, where: str) -> pl.DataFrame | pd.DataFrame:
     """Flatten a list-of-dicts to one row per item; zero-row on empty."""
     if not isinstance(items, list) or not items:
         return _empty_frame(return_as_pandas)
@@ -2949,8 +2949,10 @@ def parse_league_calendar(payload: dict, return_as_pandas: bool = False) -> dict
         ``start_date`` / ``end_date``); ``sections``, one row per week of each section, or one row with null week
         columns for a section without weeks. Both keep their columns and dtypes at zero rows.
     """
-    event_date = payload.get("eventDate") if isinstance(payload.get("eventDate"), dict) else {}
-    raw_dates = event_date.get("dates") if isinstance(event_date.get("dates"), list) else []
+    event_date = _dict(payload.get("eventDate"))
+    raw_dates = event_date.get("dates")
+    if not isinstance(raw_dates, list):
+        raw_dates = []
     window = {
         "calendar_type": event_date.get("type"),
         "start_date": payload.get("startDate"),
@@ -3020,7 +3022,7 @@ def parse_draft_rounds(payload: dict, return_as_pandas: bool = False) -> pl.Data
     rows = []
     for rnd in _dicts(payload.get("items")):
         for pick in _dicts(rnd.get("picks")):
-            status = pick.get("status") if isinstance(pick.get("status"), dict) else {}
+            status = _dict(pick.get("status"))
             rows.append(
                 {
                     "round_number": _int_or_none(rnd.get("number")),
@@ -3162,7 +3164,7 @@ def parse_summary_drive_plays(payload: Dict, return_as_pandas: bool = False) -> 
 @_zero_rows_unless_dict
 def parse_summary(
     payload: Dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
-):
+) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
     """Dispatcher: parse one section of a Site v2 summary payload.
 
     With ``section=None`` (default), returns a ``dict`` of every parsable
@@ -3200,7 +3202,9 @@ def parse_summary(
     }
 
 
-def _summary_section(name: str, payload: Dict, return_as_pandas: bool, documented_table: str | None = None):
+def _summary_section(
+    name: str, payload: Dict, return_as_pandas: bool, documented_table: str | None = None
+) -> pl.DataFrame | pd.DataFrame:
     """One section, passed its league's table (``summary/mbb:plays``) when the wrapper named one (R978-1)."""
     kwargs = {"documented_table": f"{documented_table}:{name}"} if documented_table else {}
     return SUMMARY_SECTION_PARSERS[name](payload, return_as_pandas=return_as_pandas, **kwargs)
@@ -3247,7 +3251,7 @@ def _cdn_content(payload: Any) -> dict:
 
 def parse_cdn_game(
     payload: Dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
-):
+) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse a CDN ``playbyplay`` / ``boxscore`` page through :func:`parse_summary`.
 
     The page's ``gamepackageJSON`` block is a Site v2 summary payload, so this is
@@ -3542,7 +3546,7 @@ def parse_rankings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFram
 # through as raw Dict.
 
 
-def parse_leaderboard(payload: Any, return_as_pandas: bool = False):
+def parse_leaderboard(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Golf leaderboard / scoreboard field: one row per player per event (the ``leaderboard`` registry entry).
 
     Delegates to :func:`sportsdataverse.golf.golf_espn_parsers.parse_golf_leaderboard`, imported on
@@ -3561,7 +3565,7 @@ def parse_leaderboard(payload: Any, return_as_pandas: bool = False):
     return parse_golf_leaderboard(payload, return_as_pandas=return_as_pandas)
 
 
-def parse_tourschedule(payload: Any, return_as_pandas: bool = False):
+def parse_tourschedule(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Tennis tour calendar: one row per tournament of a season (the ``tourschedule`` registry entry).
 
     Delegates to :func:`sportsdataverse.tennis.tennis_espn_parsers.parse_tennis_tourschedule`, imported on
@@ -3579,7 +3583,7 @@ def parse_tourschedule(payload: Any, return_as_pandas: bool = False):
     return parse_tennis_tourschedule(payload, return_as_pandas=return_as_pandas)
 
 
-ENDPOINT_PARSERS = {
+ENDPOINT_PARSERS: dict[str, Callable[..., object]] = {
     # Site v2 (rich nested)
     "scoreboard": parse_scoreboard,
     # golf-only (scope: golf): the golf field-of-players parser, imported on first use
@@ -3761,7 +3765,7 @@ ENDPOINT_PARSERS = {
 }
 
 
-def parser_for(short_name):
+def parser_for(short_name: str) -> Callable[..., object] | None:
     """Return the registered parser for an endpoint short name, or None.
 
     Args:
