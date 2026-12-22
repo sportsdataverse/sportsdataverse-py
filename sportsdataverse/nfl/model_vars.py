@@ -718,6 +718,11 @@ NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON = 2000
 #: by the feed's endedWithScore (from 2003 totalEndedWithScore, which also counts the defense's score on it).
 NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON = 2002
 
+#: Shield regular and postseason window verified against nflverse for uncredited tries.
+#: Recheck the raw XP board, formation and penalty stats before extending either bound.
+SHIELD_PENALTY_TRY_FIRST_SEASON = 2003
+SHIELD_PENALTY_TRY_LAST_SEASON = 2025
+
 #: First season where nflverse classifies UNSPECIFIED plays without stats as no_play.
 #: Measured against the 1999-2026 releases, including the 2000/2001 boundary games.
 NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON = 2001

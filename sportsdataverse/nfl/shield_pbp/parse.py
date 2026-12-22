@@ -21,6 +21,8 @@ from sportsdataverse.nfl.model_vars import (
     NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON,
     NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON,
     NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON,
+    SHIELD_PENALTY_TRY_FIRST_SEASON,
+    SHIELD_PENALTY_TRY_LAST_SEASON,
 )
 from sportsdataverse.nfl.shield_pbp.game_id import _RELOCATED, _nflverse_abbr, _team_abbr, nflverse_game_id
 
@@ -708,7 +710,11 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
     last_td_team: str | None = None
     pending_try: str | None = None
     # Earlier backfills and the 1999 correction live in nfl-data. Limit this to the replayed seasons.
-    recover_penalties = season is not None and 2003 <= season <= 2025 and season_type in ("REG", "POST")
+    recover_penalties = (
+        season is not None
+        and SHIELD_PENALTY_TRY_FIRST_SEASON <= season <= SHIELD_PENALTY_TRY_LAST_SEASON
+        and season_type in ("REG", "POST")
+    )
     for p in plays:
         if p.get("playDeleted"):
             continue
