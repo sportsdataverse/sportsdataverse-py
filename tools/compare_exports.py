@@ -131,6 +131,48 @@ def _collisions(snapshot: dict[str, list[str]], league: str) -> list[str]:
     return sorted(collisions)
 
 
+def _loader_cases(fixtures: Path) -> dict[str, object]:
+    """Exercise the public loader against an identical release and its empty path."""
+    import warnings
+    from unittest.mock import patch
+
+    import polars as pl
+    import sportsdataverse as sdv
+    from sportsdataverse.mbb import mbb_loaders
+
+    capture = fixtures / "basketball_pbp/release_mbb_2024_401574445.parquet"
+    if not capture.is_file():
+        return {}
+    cases = {}
+    for case, raw in (("release", pl.read_parquet(capture)), ("absent", None)):
+        with patch.object(mbb_loaders, "_read_release_parquet", return_value=raw):
+            for pandas in (False, True):
+                key = f"load_mbb_pbp.{case}.{'pandas' if pandas else 'polars'}"
+                try:
+                    with warnings.catch_warnings(record=True) as messages:
+                        warnings.simplefilter("always", UserWarning)
+                        result = sdv.load_mbb_pbp([2024], return_as_pandas=pandas)
+                    columns = list(result.columns)
+                    cases[key] = {
+                        "rows": len(result),
+                        "warnings": [m.category.__name__ for m in messages],
+                        "schema": [(c, str(t)) for c, t in zip(columns, result.dtypes)],
+                        "keys": {c: result[c].to_list() for c in ("game_id", "play_id") if c in columns},
+                    }
+                    if not pandas:
+                        cases[key + ".arrow"] = [(f.name, str(f.type)) for f in result.to_arrow().schema]
+                except (
+                    TypeError,
+                    ValueError,
+                    KeyError,
+                    AttributeError,
+                    RuntimeError,
+                    pl.exceptions.PolarsError,
+                ) as exc:
+                    cases[key] = {"raises": type(exc).__name__}
+    return cases
+
+
 def _probe(root: Path, fixtures: Path) -> dict[str, object]:
     """Replay identical captured bodies and a missing lookup in each isolated interpreter."""
     sys.path.insert(0, str(root))
@@ -150,6 +192,7 @@ def _probe(root: Path, fixtures: Path) -> dict[str, object]:
             results[path.name] = {"rows": frame.height, "schema": [(k, str(v)) for k, v in frame.schema.items()]}
     if not results:
         raise ValueError(f"no scoreboard captures under {fixtures}")
+    results.update(_loader_cases(fixtures))
     try:
         sdv.find_team("", league="__unknown__")
     except (TypeError, ValueError, AttributeError, KeyError, IndexError, RuntimeError) as exc:

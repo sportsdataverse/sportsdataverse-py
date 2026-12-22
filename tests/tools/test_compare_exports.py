@@ -58,3 +58,28 @@ def test_behavior_probe_uses_real_scoreboards_and_captures_lookup_errors():
     for name in ("scoreboard_nba.json", "scoreboard_nfl.json"):
         assert probes[name]["rows"] > 0
         assert ["game_id", "Int64"] in probes[name]["schema"]
+
+
+def test_loader_contracts_cover_captured_and_absent_releases():
+    from tools.compare_exports import _loader_cases
+
+    probes = _loader_cases(Path(__file__).resolve().parents[2] / "tests/fixtures/espn")
+    for backend in ("polars", "pandas"):
+        filled = probes[f"load_mbb_pbp.release.{backend}"]
+        assert filled["rows"] == 284
+        assert set(filled["keys"]["game_id"]) == {401574445}
+        empty = probes[f"load_mbb_pbp.absent.{backend}"]
+        assert empty["rows"] == 0 and empty["schema"]
+        assert "UserWarning" in empty["warnings"]
+    arrow = dict(probes["load_mbb_pbp.release.polars.arrow"])
+    assert arrow["game_id"] == "int32"
+    assert arrow["play_id"] == "int64"
+
+
+def test_unstamped_or_ambiguous_nba_releases_are_never_verified():
+    import pytest
+    from tools.verified_nba_release import alignment
+
+    for count in (0, 1, 2):
+        with pytest.raises(ValueError):
+            alignment({"dataset": "nba_player_impact", "seasons": [{"season": 2025}] * count}, 2025)
