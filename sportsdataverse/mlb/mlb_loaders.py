@@ -444,7 +444,7 @@ def load_mlb_officials(seasons, return_as_pandas: bool = False):
         |official_position |String |
 
     Note:
-        One row per umpire per game, with the position worked; regular season and postseason. Every game from 2000 on has its crew. The 1988 to 1999 feeds often name only part of a crew, and some of those games name nobody and have no row, so don't count an umpire's games across those seasons.
+        One row per umpire per game, with the position worked; regular season and postseason. From 2000 on all but 37 of 65,077 games name umpires (35 missing in 2000, 2 in 2026). The 1988 to 1999 feeds often name only part of a crew, and some of those games name nobody and have no row, so don't count an umpire's games across those seasons.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.

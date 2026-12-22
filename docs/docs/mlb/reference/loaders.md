@@ -19,6 +19,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mlb_leverage_index` | [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) | — |
 | `load_mlb_pbp` | [mlb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pbp) | — |
 | `load_mlb_pitches` | [mlb_pitches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitches) | — |
+| `load_mlb_officials` | [mlb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_officials) | — |
 | `load_mlb_runners` | [mlb_runners](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_runners) | — |
 | `load_mlb_statcast` | [mlb_statcast](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_statcast) | — |
 | `load_mlb_schedule` | [mlb_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_schedules) | — |
@@ -84,6 +85,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mlb_leverage_index](loaders/other.md#load_mlb_leverage_index) | Release: mlb_game_state · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_leverage_index_{season}.parquet` |
 | [load_mlb_pbp](loaders/other.md#load_mlb_pbp) | Release: mlb_pbp · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pbp/mlb_pbp_{season}.parquet` |
 | [load_mlb_pitches](loaders/other.md#load_mlb_pitches) | Release: mlb_pitches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitches/mlb_pitches_{season}.parquet` |
+| [load_mlb_officials](loaders/other.md#load_mlb_officials) | Release: mlb_officials · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_officials/mlb_officials_{season}.parquet` |
 | [load_mlb_runners](loaders/other.md#load_mlb_runners) | Release: mlb_runners · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_runners/mlb_runners_{season}.parquet` |
 | [load_mlb_statcast](loaders/other.md#load_mlb_statcast) | Release: mlb_statcast · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_statcast/mlb_statcast_{season}.parquet` |
 | [load_mlb_schedule](loaders/other.md#load_mlb_schedule) | Release: mlb_schedules · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_schedules/mlb_schedule_{season}.parquet` |

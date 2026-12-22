@@ -170,6 +170,30 @@ Release: [mlb_pitches](https://github.com/sportsdataverse/sportsdataverse-data/r
 load_mlb_pitches(seasons=2024)
 ```
 
+## load_mlb_officials
+
+Release: [mlb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_officials) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_officials/mlb_officials_{season}.parquet`
+
+:::caution[Coverage]
+One row per umpire per game, with the position worked; regular season and postseason. From 2000 on all but 37 of 65,077 games name umpires (35 missing in 2000, 2 in 2026). The 1988 to 1999 feeds often name only part of a crew, and some of those games name nobody and have no row, so don't count an umpire's games across those seasons.
+:::
+
+### Returns {#load_mlb_officials-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | MLB season year the game belongs to. |
+| `game_date` | String | Official game date (YYYY-MM-DD, local to the venue). |
+| `game_type` | String | statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship series, `W` World Series). |
+| `game_pk` | Int64 | statsapi game identifier; the join key to every other MLB release. |
+| `official_id` | Int64 | statsapi person id of the umpire. |
+| `official_name` | String | Umpire's full name. |
+| `official_position` | String | Position worked (`Home Plate`, `First Base`, `Second Base`, `Third Base`, and `Left Field` / `Right Field` in six-umpire crews). |
+
+```python
+load_mlb_officials(seasons=2024)
+```
+
 ## load_mlb_runners
 
 Release: [mlb_runners](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_runners) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_runners/mlb_runners_{season}.parquet`

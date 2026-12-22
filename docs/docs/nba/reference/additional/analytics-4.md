@@ -351,8 +351,8 @@ Fetch one game and return its possessions with the full CTG play-context surface
 
 Single live call to `nba_stats_playbyplayv3`, then
 `add_play_context`. Works for NBA (`league_id="00"`), WNBA and the
-G-League — `stats.wnba.com` ships the same play-by-play shapes, and every
-threshold here is league-agnostic.
+G-League — `stats.wnba.com` ships the same play-by-play shapes, and only the
+corner-three line differs (the WNBA's is nearer than the NBA's 22 ft).
 
 **Parameters**
 

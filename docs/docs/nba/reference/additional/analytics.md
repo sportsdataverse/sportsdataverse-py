@@ -1,14 +1,14 @@
 ---
-title: "NBA — additional Python functions — Analytics: add_ctg–flag_heave"
-sidebar_label: "Analytics: add_ctg–flag_heave"
+title: "NBA — additional Python functions — Analytics: add_ctg–flag_garbage"
+sidebar_label: "Analytics: add_ctg–flag_garbage"
 sidebar_position: 18
-description: "NBA — additional Python functions — Analytics: add_ctg–flag_heave — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: add_ctg–flag_garbage — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: add_ctg–flag_heave
+# NBA — additional Python functions — Analytics: add_ctg–flag_garbage
 
 ### add_ctg_shot_zones {#add_ctg_shot_zones}
 
-`add_ctg_shot_zones(enhanced_pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+`add_ctg_shot_zones(enhanced_pbp: 'pl.DataFrame', *, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
 
 Append CTG's shot-location zone (`ctg_shot_zone`) to an enhanced PBP frame.
 
@@ -29,6 +29,7 @@ midrange at the free-throw-line distance rather than at the paint boundary.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `enhanced_pbp` | `DataFrame` |  | Frame from `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. |
+| `corner_min_abs_x` | `float` | `220.0` | The `\|x_legacy\|` a corner three must reach (`220`, the NBA's 22 ft corner). `0` for the WNBA, whose corner line is nearer. |
 
 **Returns**
 
@@ -135,7 +136,7 @@ print(pbp.filter(pl.col("ctg_shot_zone").is_not_null())["ctg_shot_zone"].value_c
 
 ### add_play_context {#add_play_context}
 
-`add_play_context(enhanced_pbp: 'pl.DataFrame', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', starters_on_court: 'Optional[dict[int, int]]' = None) -> 'pl.DataFrame'`
+`add_play_context(enhanced_pbp: 'pl.DataFrame', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', starters_on_court: 'Optional[dict[int, int]]' = None, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
 
 Build possessions and enrich them with the full CTG play-context surface.
 
@@ -153,6 +154,7 @@ The CTG filter columns are **flags, not filters** — nothing is dropped. Apply
 | `transition_seconds` | `float` | `6.0` | Transition initial-play cutoff (default 6.0). |
 | `transition_variant` | `str` | `'hoop_math'` | See `add_transition`. |
 | `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional starters-on-floor counts; see `flag_garbage_time`. |
+| `corner_min_abs_x` | `float` | `220.0` | See `add_ctg_shot_zones`. |
 
 **Returns**
 
@@ -413,7 +415,7 @@ pbp.group_by("team_id").agg((pl.col("xfg") * pl.col("shot_value")).sum().alias("
 
 ### add_start_type_detail {#add_start_type_detail}
 
-`add_start_type_detail(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+`add_start_type_detail(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
 
 Append the full pbpstats start-type taxonomy to a possession frame.
 
@@ -438,6 +440,7 @@ possession is `OffTimeout`, not `OffMadeShot`).
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame from `~sportsdataverse.nba.nba_possessions.build_possessions`. |
 | `enhanced_pbp` | `DataFrame` |  | The enhanced PBP frame those possessions were built from. |
+| `corner_min_abs_x` | `float` | `220.0` |  |
 
 **Returns**
 
@@ -735,7 +738,7 @@ One row per player: `player_id`, the `_STATS` per-100 rates, `min` (total), `gp`
 
 ### build_play_context_shots {#build_play_context_shots}
 
-`build_play_context_shots(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, putback_seconds: 'float' = 2.0) -> 'pl.DataFrame'`
+`build_play_context_shots(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, putback_seconds: 'float' = 2.0, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
 
 Build the per-shot frame carrying CTG's play context.
 
@@ -760,6 +763,7 @@ play-level view — one row per field-goal attempt.
 | `possessions` | `DataFrame` |  | Frame from `add_transition` (needs `is_transition_ctg`). |
 | `enhanced_pbp` | `DataFrame` |  | The enhanced PBP frame the possessions were built from. |
 | `putback_seconds` | `float` | `2.0` | Rebound-to-shot window. Default 2.0 (pbpstats). |
+| `corner_min_abs_x` | `float` | `220.0` | See `add_ctg_shot_zones`. |
 
 **Returns**
 
@@ -954,69 +958,4 @@ print(poss.filter(pl.col("is_garbage_time_ctg") == True).height)
 # CTG-exact, with the starters clause
 
 poss = flag_garbage_time(poss, pbp, starters_on_court=starters_by_possession)
-```
-
-### flag_heave_possessions {#flag_heave_possessions}
-
-`flag_heave_possessions(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Flag CTG's "projected heave possessions" (excluded from CTG stats by default).
-
-CTG (exact): "possessions that start with **4 or fewer seconds on the game
-clock at the end of one of the first three quarters**." Q4/OT are exempt — a
-late Q4 possession is a real possession.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Any frame with `period` and `start_seconds_remaining`. |
-
-**Returns**
-
-`possessions` with a Boolean `is_heave_possession` column appended.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `possession_number` | Int64 | Possession number. |
-| `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 |  |
-| `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 | Seconds left on the period's game clock when the possession began. |
-| `end_seconds_remaining` | Float64 |  |
-| `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
-| `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
-| `fg3a` | Int64 | Three-point field goal attempts. |
-| `fg3m` | Int64 | Three-point field goals made. |
-| `fta` | Int64 | Free throw attempts. |
-| `ftm` | Int64 | Free throws made. |
-| `oreb` | Int64 | Offensive rebounds. |
-| `dreb` | Int64 | Defensive rebounds. |
-| `tov` | Int64 | Turnovers. |
-| `off_player_1` | Int64 |  |
-| `off_player_2` | Int64 |  |
-| `off_player_3` | Int64 |  |
-| `off_player_4` | Int64 |  |
-| `off_player_5` | Int64 |  |
-| `def_player_1` | Int64 |  |
-| `def_player_2` | Int64 |  |
-| `def_player_3` | Int64 |  |
-| `def_player_4` | Int64 |  |
-| `def_player_5` | Int64 |  |
-| `lineup_source` | String |  |
-| `is_heave_possession` | Boolean | True when the possession starts with 4 or fewer seconds left on the clock in one of the first three quarters (Cleaning the Glass's projected heave possessions). Fourth-quarter and overtime possessions are always False, and rows with a missing period or clock value are False. |
-
-**Example**
-
-```python
-poss = flag_heave_possessions(poss)
-clean = poss.filter(pl.col("is_heave_possession") == False)
 ```

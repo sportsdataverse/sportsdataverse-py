@@ -1,10 +1,75 @@
 ---
-title: "NBA — additional Python functions — Analytics: hoopshype_salaries–nba_foul"
-sidebar_label: "Analytics: hoopshype_salaries–nba_foul"
+title: "NBA — additional Python functions — Analytics: flag_heave–nba_foul"
+sidebar_label: "Analytics: flag_heave–nba_foul"
 sidebar_position: 19
-description: "NBA — additional Python functions — Analytics: hoopshype_salaries–nba_foul — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: flag_heave–nba_foul — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: hoopshype_salaries–nba_foul
+# NBA — additional Python functions — Analytics: flag_heave–nba_foul
+
+### flag_heave_possessions {#flag_heave_possessions}
+
+`flag_heave_possessions(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Flag CTG's "projected heave possessions" (excluded from CTG stats by default).
+
+CTG (exact): "possessions that start with **4 or fewer seconds on the game
+clock at the end of one of the first three quarters**." Q4/OT are exempt — a
+late Q4 possession is a real possession.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Any frame with `period` and `start_seconds_remaining`. |
+
+**Returns**
+
+`possessions` with a Boolean `is_heave_possession` column appended.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `possession_number` | Int64 | Possession number. |
+| `offense_team_id` | Int64 | Unique identifier for offense team. |
+| `defense_team_id` | Int64 |  |
+| `start_order_index` | Int64 |  |
+| `end_order_index` | Int64 |  |
+| `start_seconds_remaining` | Float64 | Seconds left on the period's game clock when the possession began. |
+| `end_seconds_remaining` | Float64 |  |
+| `points` | Int64 | Points scored. |
+| `is_second_chance` | Boolean |  |
+| `number_in_period` | Int64 |  |
+| `possession_start_type` | String |  |
+| `count_as_possession` | Boolean |  |
+| `fg2a` | Int64 |  |
+| `fg2m` | Int64 |  |
+| `fg3a` | Int64 | Three-point field goal attempts. |
+| `fg3m` | Int64 | Three-point field goals made. |
+| `fta` | Int64 | Free throw attempts. |
+| `ftm` | Int64 | Free throws made. |
+| `oreb` | Int64 | Offensive rebounds. |
+| `dreb` | Int64 | Defensive rebounds. |
+| `tov` | Int64 | Turnovers. |
+| `off_player_1` | Int64 |  |
+| `off_player_2` | Int64 |  |
+| `off_player_3` | Int64 |  |
+| `off_player_4` | Int64 |  |
+| `off_player_5` | Int64 |  |
+| `def_player_1` | Int64 |  |
+| `def_player_2` | Int64 |  |
+| `def_player_3` | Int64 |  |
+| `def_player_4` | Int64 |  |
+| `def_player_5` | Int64 |  |
+| `lineup_source` | String |  |
+| `is_heave_possession` | Boolean | True when the possession starts with 4 or fewer seconds left on the clock in one of the first three quarters (Cleaning the Glass's projected heave possessions). Fourth-quarter and overtime possessions are always False, and rows with a missing period or clock value are False. |
+
+**Example**
+
+```python
+poss = flag_heave_possessions(poss)
+clean = poss.filter(pl.col("is_heave_possession") == False)
+```
 
 ### hoopshype_salaries {#hoopshype_salaries}
 
