@@ -472,285 +472,6 @@ def _points_on_row(score_col: str) -> pl.Expr:
     return best - best.shift(1, fill_value=0)
 
 
-def _repair_scores(scores: list, scoring: list, final) -> list:
-    """One team's per-row score with ESPN's feed errors replaced by the last accepted score (see the call site).
-
-    A change is confirmed when the next two rows repeat it; past the last row the header's final
-    score stands in, and a missing value on either side does not count against it. An unconfirmed
-    drop is reverted, and so is a rise on a non-scoring row that is unconfirmed or that the feed
-    takes back later (its next change is a drop below it). Each row is judged against the last
-    accepted score, not the feed's previous row, so a reverted row never re-seeds the error.
-
-    When the feed ends off the final, the final also counts as the change after the last row, so
-    a rise that lasts to the end of the game above it is taken back (401752730: a field goal booked
-    again on the next kickoff, 34-9 on every later row of a 31-9 game). That repair is kept only
-    when it ends on the final: a feed that missed a scoring flag as well would otherwise lose a
-    real score too (400934543 ends 35-49 in a 35-42 game and would end 35-35).
-    """
-    if scores and final is not None and scores[-1] is not None and scores[-1] != final:
-        out = _repair_pass(scores, scoring, final, final)
-        if out[-1] == final:
-            return out
-    return _repair_pass(scores, scoring, final, None)
-
-
-def _repair_pass(scores: list, scoring: list, final, after_last) -> list:
-    """One pass of :func:`_repair_scores`; ``after_last`` is the feed's change after its last row, if any."""
-    n = len(scores)
-    # the feed's next value that differs from each row's (None when it never changes again)
-    next_change = [None] * n
-    if n:
-        next_change[-1] = after_last
-    for i in range(n - 2, -1, -1):
-        next_change[i] = scores[i + 1] if scores[i + 1] != scores[i] else next_change[i + 1]
-    ahead = [*scores[1:], final, final]
-    out, prev = [], None
-    for i, (cur, is_scoring) in enumerate(zip(scores, scoring)):
-        if cur is not None and prev is not None:
-            confirmed = all(a is None or a == cur for a in ahead[i : i + 2])
-            taken_back = next_change[i] is not None and next_change[i] < cur
-            if (cur < prev and not confirmed) or (cur > prev and is_scoring is False and (not confirmed or taken_back)):
-                cur = prev
-        out.append(cur)
-        if cur is not None:
-            prev = cur
-    return out
-
-
-_SCORE_POINTS = {"FG": 3, "SF": 2, "D2P": 2}
-
-
-def _try_points(value, text: str) -> int:
-    """A touchdown's try: ESPN's pointAfterAttempt value, else the scoring summary's "(... Kick)" note."""
-    if value is not None:
-        return int(value)
-    note = text[text.rfind("(") :] if "(" in text else ""
-    if not note or re.search(r"(?i)\b(?:fail(?:ed)?|block(?:ed)?|miss(?:ed)?|no good)\b", note):
-        return 0
-    return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1
-
-
-def _score_dropped(scores: list) -> bool:
-    """Detect a rollback left by the short-glitch repair, ignoring missing rows."""
-    previous = None
-    for value in scores:
-        if value is not None:
-            if previous is not None and value < previous:
-                return True
-            previous = value
-    return False
-
-
-def _summary_gain(play: dict, previous: tuple, side: int, points: int, touchdown: bool) -> int | None:
-    """Validate one cumulative scoring transition against its credited team and play type."""
-    current = (play.get("homeScore"), play.get("awayScore"))
-    if not all(type(score) is int for score in current) or current[1 - side] != previous[1 - side]:
-        return None
-    gain = current[side] - previous[side]
-    return gain if gain in ((6, 7, 8) if touchdown else (points,)) else None
-
-
-def _misplaced_scores(home: list, away: list, scoring: list) -> set[int]:
-    """Find persistent FG/TD-sized changes booked on non-scoring rows."""
-    return {
-        i
-        for scores in (home, away)
-        for i, (before, after) in enumerate(zip([0, *scores[:-1]], scores, strict=True))
-        if scoring[i] is False and before is not None and after is not None and after - before in (3, 6, 7, 8)
-    }
-
-
-def _same_events(home: list, away: list, rebuilt: tuple, misplaced: set[int], scoring: list) -> bool:
-    """Only change timing. Both timelines must visit exactly the same boards in order."""
-
-    def events(h, a):
-        boards = [(0, 0), *zip(h, a, strict=True)]
-        return [(i, board) for i, board in enumerate(boards[1:]) if board != boards[i]]
-
-    old, new = events(home, away), events(*rebuilt)
-    return len(old) == len(new) and all(
-        before == after and (i == j or (i in misplaced and scoring[j] is True))
-        for (i, before), (j, after) in zip(old, new, strict=True)
-    )
-
-
-def _scores_from_scoring_plays(
-    ids: list, pat_values: list, scoring_plays: list, home_id, away_id, finals: tuple, *, rulings: list | None = None
-):
-    """Rebuild the running scores only when the summary accounts for both header totals.
-
-    For a midgame drop (rulings supplied), require one-to-one events in play order. Prefer
-    the cumulative summary if every transition is legal. Otherwise rely on the event points
-    for the whole game, as in the existing off-final repair. Never mix the two timelines.
-    """
-    if not scoring_plays or home_id is None or away_id is None or str(home_id) == str(away_id):
-        return None
-    pos = {str(i): k for k, i in enumerate(ids)}
-    teams = {str(home_id): 0, str(away_id): 1}
-    events = []
-    previous = (0, 0)
-    valid_board = rulings is not None
-    for sp in scoring_plays:
-        k, side = pos.get(str(sp.get("id"))), teams.get(str((sp.get("team") or {}).get("id")))
-        if k is None or side is None:
-            return None
-        kind = (sp.get("scoringType") or {}).get("abbreviation")
-        text = sp.get("text") or ""
-        points = 6 + _try_points(pat_values[k], text) if kind == "TD" else _SCORE_POINTS.get(kind)
-        if rulings is not None:
-            if len(pos) != len(ids) or (events and k <= events[-1][0]):
-                return None
-            if kind == "TD" and re.search(r"(?i)touchdown nullified\b.*\bno play\b", rulings[k] or ""):
-                points = 0  # overturned TD still listed in the summary (401866447638)
-                valid_board = False
-            elif kind == "TD" and re.search(r"(?i)\bconversion failed\)", text):
-                points = 6  # pointAfterAttempt.value can be the attempted two (401858308397)
-            elif kind is None and (sp.get("type") or {}).get("text") in ("Two Point Rush", "Two Point Pass"):
-                points = 2  # standalone overtime try (401866418877)
-        if points is None:
-            return None
-        gain = _summary_gain(sp, previous, side, points, kind == "TD") if valid_board else None
-        valid_board = gain is not None
-        previous = (sp.get("homeScore"), sp.get("awayScore"))
-        events.append((k, side, points, gain))
-    return _score_timeline(ids, events, finals, use_board=valid_board and previous == finals)
-
-
-def _score_timeline(
-    ids: list, events: list[tuple[int, int, int, int | None]], finals: tuple, *, use_board: bool
-) -> tuple[list[int], list[int]] | None:
-    """Apply one scoring source to every event and verify both final totals."""
-    gains = [[0, 0] for _ in ids]
-    for k, side, points, gain in events:
-        if use_board:
-            assert gain is not None  # Every transition was validated by _summary_gain.
-            points = gain
-        gains[k][side] += points
-    home, away, h, a = [], [], 0, 0
-    for gh, ga in gains:
-        h, a = h + gh, a + ga
-        home.append(h)
-        away.append(a)
-    return (home, away) if ids and (h, a) == finals else None
-
-
-def _needs_score_attribution(df, home, away, scoring):
-    """Flag delayed credits and scoring rows without any score change."""
-    if "period.number" not in df.columns or df["period.number"].max() is None:
-        return False
-    return any(
-        (flag is True and (h, a) == (prev_h, prev_a)) or (flag is False and (h, a) != (prev_h, prev_a))
-        for flag, h, a, prev_h, prev_a in zip(scoring, home, away, [0, *home[:-1]], [0, *away[:-1]], strict=True)
-    )
-
-
-def _verified_event_scores(df, summary, finals):
-    """Recompute a complete ledger when off-event credits split or combine scores.
-
-    Require every scoring row exactly once in summary order. Use event
-    values throughout, never a mixture of points and cumulative boards.
-    """
-    if not summary or "pointAfterAttempt.value" not in df.columns:
-        return None
-    ids = df["id"].to_list()
-    rows = [i for i, flag in enumerate(df["scoringPlay"]) if flag]
-    if len(set(ids)) != len(ids) or [str(ids[i]) for i in rows] != [str(e.get("id")) for e in summary]:
-        return None
-    if df["period.number"].max() > 4 and not _single_ot_field_goal(df, rows, summary, finals):
-        return None
-    teams = [str(df[key][0]) for key in ("homeTeamId", "awayTeamId")]
-    events = []
-    for i, event in zip(rows, summary, strict=True):
-        team = str((event.get("team") or {}).get("id"))
-        points = _confirmed_score_value(df, i, event)
-        if team not in teams or points is None:
-            return None
-        events.append((i, teams.index(team), points, None))
-    return _score_timeline(ids, events, finals, use_board=False)
-
-
-def _single_ot_field_goal(df, rows, summary, finals):
-    """Allow regulation credit repairs if a lone OT field goal breaks a verified tie (401866454)."""
-    periods = df["period.number"]
-    if len(rows) < 2 or periods.max() != 5 or [i for i in rows if periods[i] == 5] != rows[-1:]:
-        return False
-    previous = summary[-2]
-    winner = "homeTeamId" if finals[0] > finals[1] else "awayTeamId"
-    return (
-        str((summary[-1].get("team") or {}).get("id")) == str(df[winner][0])
-        and (summary[-1].get("homeScore"), summary[-1].get("awayScore")) == finals
-        and (summary[-1].get("scoringType") or {}).get("abbreviation") == "FG"
-        and abs(finals[0] - finals[1]) == 3
-        and previous.get("homeScore") == previous.get("awayScore") == min(finals)
-        and df["type.text"][rows[-1]] == "Field Goal Good"
-    )
-
-
-def _confirmed_score_value(df, i, event):
-    kind = (event.get("scoringType") or {}).get("abbreviation")
-    text = df["text"][i] or ""
-    if re.search(r"(?i)\b(nullified|no play|overturned)\b", text):
-        return None
-    if kind != "TD":
-        return _SCORE_POINTS.get(kind)
-    # SMU at Syracuse (401858278499): a later pass conversion was
-    # appended to a made kick. Only count the kick when the play text
-    # explicitly records it and the complete ledger balances.
-    pat = df["pointAfterAttempt.value"][i]
-    # A failed conversion can carry the attempted value in the PAT field.
-    if pat == 2 and re.search(r"(?i)\bconversion failed\)", text):
-        return 6
-    if pat == 2 and re.search(r"(?i)\bkick attempt good\b.*\bpass attempt successful\b", text):
-        return 7
-    if pat not in (0, 1, 2):
-        return None
-    return 6 + int(pat)
-
-
-def _credit_bundled_conversion(df: pl.DataFrame, home: list, away: list) -> None:
-    """Move a delayed two from kickoff onto an explicitly successful bundled TD.
-
-    UAB-ECU (401862800748) carries six through a timeout, then eight on the kick.
-    Attempt value alone is insufficient: ESPN also records two on failed tries.
-    """
-    if "pointAfterAttempt.value" not in df.columns:
-        return
-    made = (
-        (pl.col("pointAfterAttempt.value") == 2)
-        & pl.col("scoringPlay")
-        & pl.col("type.text").is_in(["Passing Touchdown", "Rushing Touchdown"])
-        & pl.col("text").str.contains(r"(?i)for two-point conversion\)\s*$")
-        & ~pl.col("text").str.contains(r"(?i)failed|no good|no play|nullified")
-    )
-    for i in df.select(made.arg_true()).to_series():
-        team = df["start.team.id"][i]
-        if team is None:
-            continue
-        j = i + 1
-        while j < df.height and df["type.text"][j] == "Timeout":
-            j += 1
-        if (
-            j == df.height
-            or df["type.text"][j] != "Kickoff"
-            or df["scoringPlay"][j] is not False
-            or df["period.number"][j] != df["period.number"][i]
-            or str(df["start.team.id"][j]) != str(team)
-        ):
-            continue
-        for side, scores, other in (("home", home, away), ("away", away, home)):
-            previous = scores[i - 1] if i else 0
-            opponent = other[i - 1] if i else 0
-            if (
-                str(team) == str(df[side + "TeamId"][i])
-                and previous is not None
-                and opponent is not None
-                and scores[j] == previous + 8
-                and all(x == previous + 6 for x in scores[i:j])
-                and all(x == opponent for x in other[i : j + 1])
-            ):
-                scores[i:j] = [scores[j]] * (j - i)
-
-
 def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
     """The first stated yardage in *tail*, before any penalty clause; 0 for "no gain", negative for "-N" / "a loss of N".
 
@@ -1024,6 +745,7 @@ def _norm_player_name(name) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+from sportsdataverse.cfb import _scores
 from sportsdataverse.cfb.model_vars import (
     CFB_KICKOFF_START_IS_KICK_SPOT_FROM,
     defense_score_vec,
@@ -4125,7 +3847,7 @@ def _verified_ot_ledger(df, summary, order, scoring, offenses) -> bool:
         kind = (event.get("scoringType") or {}).get("abbreviation")
         if scorer not in teams or kind not in ("TD", "FG"):
             return False
-        if _summary_gain(event, board, teams.index(scorer), 3, kind == "TD") is None:
+        if _scores._summary_gain(event, board, teams.index(scorer), 3, kind == "TD") is None:
             return False
         board = (event["homeScore"], event["awayScore"])
     return board == (df["homeFinalScore"][0], df["awayFinalScore"][0])
@@ -7331,57 +7053,8 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def _repaired_running_scores(self, play_df) -> tuple:
-        """Return the (home, away) running-score lists, repaired against the header final.
-
-        ``_repair_scores`` first; when the result drops, ends off the final or misplaces a score, rebuild from ESPN's
-        ``scoringPlays`` only if they account for the final. Otherwise retain the repaired feed.
-        """
-        finals = (play_df["homeFinalScore"].max(), play_df["awayFinalScore"].max())
-        scoring = play_df["scoringPlay"].to_list()
-        home = _repair_scores(play_df["homeScore"].to_list(), scoring, finals[0])
-        away = _repair_scores(play_df["awayScore"].to_list(), scoring, finals[1])
-        if home and None not in finals:
-            # 401864537 ends correctly, but a penalty undoes a TD for seven rows.
-            # A running maximum would also keep phantom points on overturned scores.
-            off_final = (home[-1], away[-1]) != finals
-            dropped = _score_dropped(home) or _score_dropped(away)
-            timing_only = not off_final and not dropped
-            misplaced = _misplaced_scores(home, away, scoring) if timing_only else set()
-            if timing_only and _needs_score_attribution(play_df, home, away, scoring):
-                verified = _verified_event_scores(play_df, (self.json or {}).get("scoringPlays"), finals)
-                if verified is not None:
-                    return verified
-            if timing_only and not misplaced:
-                return home, away
-            pat = (
-                play_df["pointAfterAttempt.value"].to_list()
-                if "pointAfterAttempt.value" in play_df.columns
-                else [None] * play_df.height
-            )
-            rebuilt = _scores_from_scoring_plays(
-                play_df["id"].to_list(),
-                pat,
-                (self.json or {}).get("scoringPlays"),
-                play_df["homeTeamId"].max(),
-                play_df["awayTeamId"].max(),
-                finals,
-                rulings=play_df["text"].to_list() if dropped or timing_only else None,
-            )
-            if timing_only and rebuilt is not None and not _same_events(home, away, rebuilt, misplaced, scoring):
-                return home, away
-            if rebuilt is not None:
-                home, away = rebuilt
-            elif off_final:
-                logger.warning(
-                    "CFB game %s: play-by-play ends %s-%s, not the final %s-%s; the scoring summary "
-                    "does not add up to the final either, so the feed's score stands",
-                    self.gameId,
-                    home[-1],
-                    away[-1],
-                    *finals,
-                )
-        return home, away
+    def _repaired_running_scores(self, play_df: pl.DataFrame) -> tuple[list, list]:
+        return _scores.repaired_running_scores(play_df, (self.json or {}).get("scoringPlays"), self.gameId)
 
     def __add_team_score_variables(self, play_df):
         """
@@ -7390,7 +7063,7 @@ class CFBPlayProcess(object):
             * Fix change of poss variables
         """
         home, away = self._repaired_running_scores(play_df)
-        _credit_bundled_conversion(play_df, home, away)
+        _scores._credit_bundled_conversion(play_df, home, away)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
