@@ -637,7 +637,7 @@ def _merge_base_stats(row: dict[str, Any], stat_row: dict[str, Any]) -> None:
         row[col] = stat_row.get(col)
 
 
-def _penalty_try(play: Dict[str, Any], team: str) -> bool:
+def _penalty_try(play: dict[str, Any], team: str) -> bool:
     """Match an uncredited try between a touchdown and the live attempt.
 
     The XP board is also used for between-downs notices. Require evidence
@@ -705,8 +705,8 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
     drive_by_seq = {d.get("sequence"): d for d in dc.get("drives") or [] if d.get("sequence") is not None}
 
     rows: List[Dict[str, Any]] = []
-    last_td_team: Optional[str] = None
-    pending_try: Optional[str] = None
+    last_td_team: str | None = None
+    pending_try: str | None = None
     # Earlier backfills and the 1999 correction live in nfl-data. Limit this to the replayed seasons.
     recover_penalties = season is not None and 2003 <= season <= 2025 and season_type in ("REG", "POST")
     for p in plays:
