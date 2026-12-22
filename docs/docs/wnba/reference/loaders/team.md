@@ -111,14 +111,14 @@ load_wnba_team_season_stats(seasons=2024)
 Release: [espn_wnba_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_team_power_index/team_power_index_{season}.parquet`
 
 :::caution[Coverage]
-ESPN's WNBA Basketball Power Index table, one row per team: the rating, its offense and defense parts, projected record, playoff odds and draft slot. A finished season keeps the last table ESPN computed and the current one is refreshed daily; last_updated says when.
+ESPN's WNBA Basketball Power Index table, one row per team and read date (as_of_date): the rating, its offense and defense parts, projected record, playoff odds and draft slot. Seasons to 2025 were read once and hold the last table ESPN computed; from 2026 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
 :::
 
 ### Returns {#load_wnba_team_power_index-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date | Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated` for the age of its ratings. |
+| `as_of_date` | Date | UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily reads began has one. Use `last_updated` for the age of the ratings. |
 | `league` | String | League of the table, always `wnba` here. |
 | `season` | Int64 | Season, the calendar year it is played in. |
 | `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December 2022 beside a full-season record. |

@@ -12461,8 +12461,8 @@ load_nba_shot_xfg:
     regular-season make rate. Every season type gets the same shift.'
   xpoints: 'Expected points of the attempt: xfg x shot_value.'
 load_nba_team_power_index:
-  as_of_date: Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated`
-    for the age of its ratings.
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
   league: League of the table, always `nba` here.
   season: Season, named by the year it ends (2024 is 2023-24).
   last_updated: 'UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December
@@ -45684,8 +45684,8 @@ load_mbb_team_group_seasons:
   team_id_source: 'Id space of team_id (in this table: espn).'
   team_name: Team name as of that season, not today's.
 load_mbb_team_power_index:
-  as_of_date: Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated`
-    for the age of its ratings.
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
   league: League of the table, always `mbb` here.
   season: Season, named by the year it ends (2024 is 2023-24).
   last_updated: UTC time ESPN stamps on the table. The 2014 to 2016 tables are stamped the morning of the title game, so
@@ -51532,8 +51532,8 @@ load_nfl_team_group_seasons:
   team_id_source: 'Id space of team_id (in this table: espn).'
   team_name: Team name as of that season, not today's.
 load_nfl_team_power_index:
-  as_of_date: Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated`
-    for the age of its ratings.
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
   league: League of the table, always `nfl` here.
   season: Season, named by the year it starts.
   last_updated: 'UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December
@@ -54755,8 +54755,8 @@ load_wnba_team_group_seasons:
   team_id_source: 'Id space of team_id (in this table: espn).'
   team_name: Team name as of that season, not today's.
 load_wnba_team_power_index:
-  as_of_date: Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated`
-    for the age of its ratings.
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
   league: League of the table, always `wnba` here.
   season: Season, the calendar year it is played in.
   last_updated: 'UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December

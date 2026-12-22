@@ -4605,7 +4605,7 @@ def load_nba_team_power_index(seasons, return_as_pandas: bool = False):
         |probwintitle              |Float64                                   |
 
     Note:
-        ESPN's Basketball Power Index table, one row per team: the rating, its offense and defense parts, projected record, playoff odds and draft slot. Season is the ending year, so 2025 is 2024-25. ESPN has no usable 2021 table, so that season is not published. Don't read 2017 to 2020 (all computed in October 2020) and later seasons as one series: 2018 to 2020 follow opponent-adjusted regular-season results almost exactly (correlation 0.99), 2022 on less closely (0.84 to 0.97). The current season is refreshed daily; last_updated says when ESPN computed a table.
+        ESPN's Basketball Power Index table, one row per team and read date (as_of_date): the rating, its offense and defense parts, projected record, playoff odds and draft slot. Season is the ending year, so 2025 is 2024-25. ESPN has no usable 2021 table, so that season is not published. Don't read 2017 to 2020 (all computed in October 2020) and later seasons as one series: 2018 to 2020 follow opponent-adjusted regular-season results almost exactly (correlation 0.99), 2022 on less closely (0.84 to 0.97). Seasons to 2026 were read once; from 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2017.

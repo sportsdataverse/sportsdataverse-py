@@ -149,14 +149,14 @@ load_nba_team_crosswalk(seasons=2026)
 Release: [espn_nba_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_team_power_index/team_power_index_{season}.parquet`
 
 :::caution[Coverage]
-ESPN's Basketball Power Index table, one row per team: the rating, its offense and defense parts, projected record, playoff odds and draft slot. Season is the ending year, so 2025 is 2024-25. ESPN has no usable 2021 table, so that season is not published. Don't read 2017 to 2020 (all computed in October 2020) and later seasons as one series: 2018 to 2020 follow opponent-adjusted regular-season results almost exactly (correlation 0.99), 2022 on less closely (0.84 to 0.97). The current season is refreshed daily; last_updated says when ESPN computed a table.
+ESPN's Basketball Power Index table, one row per team and read date (as_of_date): the rating, its offense and defense parts, projected record, playoff odds and draft slot. Season is the ending year, so 2025 is 2024-25. ESPN has no usable 2021 table, so that season is not published. Don't read 2017 to 2020 (all computed in October 2020) and later seasons as one series: 2018 to 2020 follow opponent-adjusted regular-season results almost exactly (correlation 0.99), 2022 on less closely (0.84 to 0.97). Seasons to 2026 were read once; from 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
 :::
 
 ### Returns {#load_nba_team_power_index-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date | Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated` for the age of its ratings. |
+| `as_of_date` | Date | UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily reads began has one. Use `last_updated` for the age of the ratings. |
 | `league` | String | League of the table, always `nba` here. |
 | `season` | Int64 | Season, named by the year it ends (2024 is 2023-24). |
 | `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December 2022 beside a full-season record. |

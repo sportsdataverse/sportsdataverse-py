@@ -111,14 +111,14 @@ load_mbb_team_season_stats(seasons=2025)
 Release: [espn_mbb_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_team_power_index/team_power_index_{season}.parquet`
 
 :::caution[Coverage]
-ESPN's men's college Basketball Power Index table, one row per Division I team: the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. A finished season keeps the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. The current season is refreshed daily; last_updated says when ESPN computed a table.
+ESPN's men's college Basketball Power Index table, one row per Division I team and read date (as_of_date): the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. Seasons to 2026 were read once and hold the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. From 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
 :::
 
 ### Returns {#load_mbb_team_power_index-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date | Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated` for the age of its ratings. |
+| `as_of_date` | Date | UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily reads began has one. Use `last_updated` for the age of the ratings. |
 | `league` | String | League of the table, always `mbb` here. |
 | `season` | Int64 | Season, named by the year it ends (2024 is 2023-24). |
 | `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. The 2014 to 2016 tables are stamped the morning of the title game, so they leave that game out. |

@@ -1318,7 +1318,7 @@ def load_mbb_team_power_index(seasons, return_as_pandas: bool = False):
         |chanceroundof32                    |Float64                                   |
 
     Note:
-        ESPN's men's college Basketball Power Index table, one row per Division I team: the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. A finished season keeps the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. The current season is refreshed daily; last_updated says when ESPN computed a table.
+        ESPN's men's college Basketball Power Index table, one row per Division I team and read date (as_of_date): the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. Seasons to 2026 were read once and hold the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. From 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2008.

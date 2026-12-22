@@ -494,10 +494,11 @@ def load_nfl_team_opponent_splits(
 def load_nfl_team_power_index(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
     """Load ESPN's NFL Football Power Index table (``espn_nfl_team_power_index`` release).
 
-    One row per team: the rating, its offense, defense and special teams parts, efficiencies, schedule ranks and
-    season odds. A season's file holds its latest table, so a finished season keeps the last one ESPN computed.
-    ``last_updated`` says when, and it is not always the end: 2015 to 2019 were all computed in October 2020 and 2022
-    says December 2022. The current season is refreshed daily. Published 2015-2026; a season with no asset raises
+    One row per team and read date (``as_of_date``): the rating, its offense, defense and special teams parts,
+    efficiencies, schedule ranks and season odds. Seasons to 2025 were read once and hold the last table ESPN
+    computed; from 2026 a row per team is added every day, so keep the last ``as_of_date`` for the newest table.
+    ``last_updated`` says when ESPN computed it, and that is not always the end of a season: 2015 to 2019 were all
+    computed in October 2020 and 2022 says December 2022. Published 2015-2026; a season with no asset raises
     NoDataError.
 
     Args:

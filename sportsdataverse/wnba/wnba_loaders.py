@@ -1302,7 +1302,7 @@ def load_wnba_team_power_index(seasons, return_as_pandas: bool = False):
         |chancechampion              |Float64                                   |
 
     Note:
-        ESPN's WNBA Basketball Power Index table, one row per team: the rating, its offense and defense parts, projected record, playoff odds and draft slot. A finished season keeps the last table ESPN computed and the current one is refreshed daily; last_updated says when.
+        ESPN's WNBA Basketball Power Index table, one row per team and read date (as_of_date): the rating, its offense and defense parts, projected record, playoff odds and draft slot. Seasons to 2025 were read once and hold the last table ESPN computed; from 2026 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2023.

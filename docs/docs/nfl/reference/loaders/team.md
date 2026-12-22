@@ -12,14 +12,14 @@ toc_max_heading_level: 2
 Release: [espn_nfl_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_team_power_index/team_power_index_{season}.parquet`
 
 :::caution[Coverage]
-ESPN's Football Power Index table, one row per team: the rating, its offense, defense and special teams parts, efficiencies, schedule ranks and season odds. A season's file holds its latest table, so a finished season keeps the last one ESPN computed; last_updated says when, and it is not always the end: 2015 to 2019 were all computed in October 2020 and 2022 says December 2022. The current season is refreshed daily. For college football use load_cfb_fpi_weekly.
+ESPN's Football Power Index table, one row per team and read date (as_of_date): the rating, its offense, defense and special teams parts, efficiencies, schedule ranks and season odds. Seasons to 2025 were read once and hold the last table ESPN computed; from 2026 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it, and that is not always the end of a season: 2015 to 2019 were all computed in October 2020 and 2022 says December 2022. For college football use load_cfb_fpi_weekly.
 :::
 
 ### Returns {#load_nfl_team_power_index-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date | Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated` for the age of its ratings. |
+| `as_of_date` | Date | UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily reads began has one. Use `last_updated` for the age of the ratings. |
 | `league` | String | League of the table, always `nfl` here. |
 | `season` | Int64 | Season, named by the year it starts. |
 | `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December 2022 beside a full-season record. |
