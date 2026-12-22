@@ -60,6 +60,9 @@ jobs:
         id: run-pytest
         env:
           SDV_PY_LIVE_TESTS: "1"
+          # Only the single 2025 bundle test enables a proxy, inside its test scope.
+          SDV_TORVIK_USER: ${{ secrets.DECODO_USER_NAME }}
+          SDV_TORVIK_PASSWORD: ${{ secrets.DECODO_PASSWORD }}
         # --maxfail=10 keeps the report focused on the first cluster of
         # failures rather than running through 30+ flaky timeouts.
         # tee the output so the next step can grep it for the failure

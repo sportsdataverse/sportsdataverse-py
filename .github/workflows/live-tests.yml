@@ -55,6 +55,9 @@ jobs:
         if: inputs.torvik_only
         env:
           SDV_PY_LIVE_TESTS: "1"
+          # Only the single 2025 bundle test enables a proxy, inside its test scope.
+          SDV_TORVIK_USER: ${{ secrets.DECODO_USER_NAME }}
+          SDV_TORVIK_PASSWORD: ${{ secrets.DECODO_PASSWORD }}
         run: uv run --frozen pytest -q tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025
       - name: Run tests (live API tests included)
         if: ${{ !inputs.torvik_only }}

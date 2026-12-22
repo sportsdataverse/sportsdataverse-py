@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import datetime
+import os
 from pathlib import Path
+from urllib.parse import quote
 
 import polars as pl
 import pytest
@@ -75,7 +77,15 @@ def test_a_non_zip_answer_a_missing_season_and_an_early_season_raise(monkeypatch
 
 
 @skip_if_no_live
-def test_live_bundle_2025() -> None:
+def test_live_bundle_2025(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Hosted CI routes only this public ZIP through the existing US Decodo endpoint.
+    # Keep local live runs direct and never expose a proxy to the next test.
+    username, password = os.getenv("SDV_TORVIK_USER"), os.getenv("SDV_TORVIK_PASSWORD")
+    if username or password:
+        if not (username and password):
+            pytest.fail("Incomplete Torvik proxy configuration")
+        proxy = f"http://{quote(username, safe='')}:{quote(password, safe='')}@us.decodo.com:10001"
+        monkeypatch.setenv("https_proxy", proxy)
     out = tm.torvik_ratings_daily(2025)
     assert out.height > 50_000 and out.width == 46
     assert out.group_by("date").len()["len"].max() == 364
