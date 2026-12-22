@@ -92,48 +92,105 @@ def calibration_table(y_true: np.ndarray, p_pred: np.ndarray, n_bins: int = 10) 
 # constants tables (league-specific numbers live here, not in algorithms)
 # --------------------------------------------------------------------------- #
 
-#: Stadium altitude (feet above sea level) per current home-team abbreviation.
-#: Non-trivial venues: Denver (Empower Field ~5280 ft) and Arizona (State Farm
-#: Stadium, Glendale ~1070 ft, retractable roof).  Mexico City / international
-#: one-offs are ignored (they carry the home team's abbr).  Source:
-#: https://en.wikipedia.org/wiki/List_of_current_NFL_stadiums (elevations).
+#: Stadium altitude (feet above sea level) by nflverse ``stadium_id``, 2010 on: the elevation of the matching venue in
+#: ``load_espn_venues()``.  Built by ``tools/models/nfl_scheme/build_stadium_altitude.py`` (run 2026-12-22).  nflverse
+#: keeps the home club's own id on seven 2025-26 games abroad, so those kicks read the club's stadium.
+STADIUM_ID_ALTITUDE: Dict[str, float] = {
+    "ATL00": 997.0,
+    "ATL97": 1017.0,
+    "BAL00": 10.0,
+    "BOS00": 260.0,
+    "BUF00": 720.0,
+    "BUF01": 266.0,
+    "CAR00": 708.0,
+    "CHI98": 586.0,
+    "CIN00": 480.0,
+    "CLE00": 583.0,
+    "DAL00": 569.0,
+    "DEN00": 5195.0,
+    "DET00": 603.0,
+    "FRA00": 358.0,
+    "GER00": 1608.0,
+    "GNB00": 620.0,
+    "HOU00": 51.0,
+    "IND00": 709.0,
+    "JAX00": 4.0,
+    "KAN00": 886.0,
+    "LAX01": 103.0,
+    "LAX97": 49.0,
+    "LAX99": 177.0,
+    "LON00": 157.0,
+    "LON01": 52.0,
+    "LON02": 43.0,
+    "MAD01": 2323.0,
+    "MEL00": 46.0,
+    "MEX00": 7441.0,
+    "MIA00": 9.0,
+    "MIN00": 845.0,
+    "MIN01": 845.0,
+    "MIN98": 827.0,
+    "MUN01": 1608.0,
+    "NAS00": 397.0,
+    "NOR00": 2.0,
+    "NYC01": 6.0,
+    "OAK00": -17.0,
+    "PAR00": 157.0,
+    "PHI00": 12.0,
+    "PHO00": 1078.0,
+    "PIT00": 723.0,
+    "RIO00": 56.0,
+    "SAO00": 2552.0,
+    "SDG00": 65.0,
+    "SEA00": 18.0,
+    "SFO00": 32.0,
+    "SFO01": 13.0,
+    "STL00": 463.0,
+    "TAM00": 36.0,
+    "VEG00": 2180.0,
+    "WAS00": 196.0,
+}
+
+#: The same altitude for each club's latest home stadium: the fallback for a play without a known ``stadium_id``.
 STADIUM_ALTITUDE: Dict[str, float] = {
-    "ARI": 1070.0,
-    "ATL": 0.0,
-    "BAL": 0.0,
-    "BUF": 0.0,
-    "CAR": 0.0,
-    "CHI": 0.0,
-    "CIN": 0.0,
-    "CLE": 0.0,
-    "DAL": 0.0,
-    "DEN": 5280.0,
-    "DET": 0.0,
-    "GB": 0.0,
-    "HOU": 0.0,
-    "IND": 0.0,
-    "JAX": 0.0,
-    "KC": 0.0,
-    "LA": 0.0,
-    "LAC": 0.0,
-    "LV": 0.0,
-    "MIA": 0.0,
-    "MIN": 0.0,
-    "NE": 0.0,
-    "NO": 0.0,
-    "NYG": 0.0,
-    "NYJ": 0.0,
-    "PHI": 0.0,
-    "PIT": 0.0,
-    "SEA": 0.0,
-    "SF": 0.0,
-    "TB": 0.0,
-    "TEN": 0.0,
-    "WAS": 0.0,
+    "ARI": 1078.0,
+    "ATL": 1017.0,
+    "BAL": 10.0,
+    "BUF": 720.0,
+    "CAR": 708.0,
+    "CHI": 586.0,
+    "CIN": 480.0,
+    "CLE": 583.0,
+    "DAL": 569.0,
+    "DEN": 5195.0,
+    "DET": 603.0,
+    "GB": 620.0,
+    "HOU": 51.0,
+    "IND": 709.0,
+    "JAX": 4.0,
+    "KC": 886.0,
+    "LA": 103.0,
+    "LAC": 103.0,
+    "LV": 2180.0,
+    "MIA": 9.0,
+    "MIN": 845.0,
+    "NE": 260.0,
+    "NO": 2.0,
+    "NYG": 6.0,
+    "NYJ": 6.0,
+    "OAK": -17.0,
+    "PHI": 12.0,
+    "PIT": 723.0,
+    "SD": 65.0,
+    "SEA": 18.0,
+    "SF": 13.0,
+    "STL": 463.0,
+    "TB": 36.0,
+    "TEN": 397.0,
+    "WAS": 196.0,
 }
 
 #: Environment FG make-prob logit slopes, fitted by
-#: ``tools/models/nfl_scheme/fit_env_fg_coef.py`` (run 2026-07-08): logistic fit of
+#: ``tools/models/nfl_scheme/fit_env_fg_coef.py`` (run 2026-12-22): logistic fit of
 #: made ~ offset(logit(base_make_prob)) + long_kick + wind + (temp-60) +
 #: altitude_kft on **2010-2018** attempts (n=9277, BFGS converged; wind
 #: hurts, warmth/altitude help), so the committed 2019-2023 fixture stays a
@@ -142,11 +199,11 @@ STADIUM_ALTITUDE: Dict[str, float] = {
 #: corrects the clamp's selection-bias over-shrink on attempted 56+ yard
 #: kicks.
 ENVIRONMENT_FG_COEF: Dict[str, float] = {
-    "long_kick": 0.5289668026388715,
+    "long_kick": 0.49521601966896656,
     "long_kick_yardline": 38.0,
-    "wind": -0.004379389467948603,
-    "temp": 0.0038511560058912134,
-    "altitude_kft": 0.0144462611511537,
+    "wind": -0.0064661120252096985,
+    "temp": 0.004291623875221772,
+    "altitude_kft": 0.06141603197372682,
     "temp_baseline": 60.0,
 }
 
@@ -165,12 +222,12 @@ PACE_CONSTANTS: Dict[str, float] = {
 }
 
 #: Empirical-Bayes shrinkage pseudo-counts, fitted by
-#: ``tools/models/nfl_scheme/fit_eb_priors.py`` (run 2026-07-08) on the committed
+#: ``tools/models/nfl_scheme/fit_eb_priors.py`` (K_fg run 2026-12-22, K_pressure 2026-07-08) on the committed
 #: fixtures: K_fg via kicker-season split-half MSE (n=170, attempts scale);
 #: K_pressure via 2021->2022 / 2022->2023 season-to-season MSE (dropback
 #: scale).  Kicker-season FGOE is noisy, hence the heavy K_fg.
 EB_PRIOR: Dict[str, float] = {
-    "K_fg": 137.0,
+    "K_fg": 147.0,
     "K_pressure": 1000.0,
 }
 

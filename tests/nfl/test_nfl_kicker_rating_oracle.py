@@ -30,7 +30,8 @@ def test_env_adjusted_calibration_deciles(fg19):
     """Gate: |mean_pred - mean_actual| <= 0.04 per exp_make_prob decile,
     on the HELD-OUT 2019-2023 fixture (n=5321; ~532 attempts per decile).
 
-    Observed at gate time (2026-07-08, 2010-2018 fit): max decile gap 0.0378
+    Observed 2026-12-22 (venue-table altitudes): max decile gap 0.0336; before that
+    2026-07-08, 2010-2018 fit with sea level everywhere but Denver and Glendale: 0.0378
     (single decile near p~0.72; every other decile <= 0.026).  Gate derived
     from the out-of-sample observed value: at n=532 the binomial 2-sigma
     noise band at p~0.72 is ~0.039, and the outlier decile's mean_actual is

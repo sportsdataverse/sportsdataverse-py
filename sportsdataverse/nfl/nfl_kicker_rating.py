@@ -20,6 +20,7 @@ from sportsdataverse.nfl.nfl_scheme_constants import (
     EB_PRIOR,
     ENVIRONMENT_FG_COEF,
     STADIUM_ALTITUDE,
+    STADIUM_ID_ALTITUDE,
     as_of_split,
 )
 
@@ -60,19 +61,30 @@ def _with_era_and_roof(pbp: pl.DataFrame) -> pl.DataFrame:
     return df
 
 
+def _altitude_kft(df: pl.DataFrame) -> pl.Series:
+    """Altitude of each kick in thousands of feet: by ``stadium_id``, else by ``home_team``, else 0."""
+    club = pl.col("home_team").replace_strict(STADIUM_ALTITUDE, default=0.0, return_dtype=pl.Float64)
+    if "stadium_id" in df.columns:
+        site = pl.col("stadium_id").replace_strict(STADIUM_ID_ALTITUDE, default=None, return_dtype=pl.Float64)
+        club = pl.coalesce(site, club)
+    return df.select((club / 1000.0).alias("altitude_kft"))["altitude_kft"]
+
+
 def env_adjusted_make_prob(pbp: pl.DataFrame) -> pl.DataFrame:
     """Add ``base_make_prob`` + environment-adjusted ``exp_make_prob``.
 
     ``exp_make_prob = sigmoid(logit(base) + b_wind*wind + b_temp*(temp-baseline)
     + b_alt*altitude_kft)`` with coefficients from
     :data:`sportsdataverse.nfl.nfl_scheme_constants.ENVIRONMENT_FG_COEF` and
-    altitude from ``STADIUM_ALTITUDE[home_team]``.  Dome / closed-roof kicks
-    (and missing readings) are treated as neutral (wind 0, temp = baseline).
+    altitude from ``STADIUM_ID_ALTITUDE[stadium_id]``, or from
+    ``STADIUM_ALTITUDE[home_team]`` when the play has no known ``stadium_id``.
+    Dome / closed-roof kicks (and missing readings) are treated as neutral
+    (wind 0, temp = baseline); altitude counts indoors too.
 
     Args:
         pbp: FG-attempt rows with ``yardline_100`` / ``roof`` / ``temp`` /
             ``wind`` / ``home_team`` (+ ``season`` or ``era0..era4`` /
-            ``fg_roof``).
+            ``fg_roof``, and ``stadium_id`` when known).
 
     Returns:
         The input plus ``base_make_prob`` and ``exp_make_prob`` (Float64).
@@ -108,10 +120,7 @@ def env_adjusted_make_prob(pbp: pl.DataFrame) -> pl.DataFrame:
     wind = np.where(indoor, 0.0, df["wind"].fill_null(0.0).to_numpy().astype(float))
     temp_raw = df["temp"].fill_null(coef["temp_baseline"]).to_numpy().astype(float)
     temp = np.where(indoor, coef["temp_baseline"], temp_raw) - coef["temp_baseline"]
-    alt_kft = (
-        df["home_team"].replace_strict(STADIUM_ALTITUDE, default=0.0, return_dtype=pl.Float64).to_numpy().astype(float)
-        / 1000.0
-    )
+    alt_kft = _altitude_kft(df).to_numpy().astype(float)
     # long_kick corrects the nfl4th decision clamp's selection-bias over-shrink
     # on attempted 56+ yard kicks (see fit_env_fg_coef.py); .get keeps older /
     # test-injected coefficient tables working.

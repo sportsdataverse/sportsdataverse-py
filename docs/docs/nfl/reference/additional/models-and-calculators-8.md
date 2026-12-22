@@ -506,14 +506,16 @@ Add `base_make_prob` + environment-adjusted `exp_make_prob`.
 `exp_make_prob = sigmoid(logit(base) + b_wind*wind + b_temp*(temp-baseline)
 + b_alt*altitude_kft)` with coefficients from
 `sportsdataverse.nfl.nfl_scheme_constants.ENVIRONMENT_FG_COEF` and
-altitude from `STADIUM_ALTITUDE[home_team]`.  Dome / closed-roof kicks
-(and missing readings) are treated as neutral (wind 0, temp = baseline).
+altitude from `STADIUM_ID_ALTITUDE[stadium_id]`, or from
+`STADIUM_ALTITUDE[home_team]` when the play has no known `stadium_id`.
+Dome / closed-roof kicks (and missing readings) are treated as neutral
+(wind 0, temp = baseline); altitude counts indoors too.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | FG-attempt rows with `yardline_100` / `roof` / `temp` / `wind` / `home_team` (+ `season` or `era0..era4` / `fg_roof`). |
+| `pbp` | `DataFrame` |  | FG-attempt rows with `yardline_100` / `roof` / `temp` / `wind` / `home_team` (+ `season` or `era0..era4` / `fg_roof`, and `stadium_id` when known). |
 
 **Returns**
 
