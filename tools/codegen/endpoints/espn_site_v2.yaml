@@ -40,6 +40,12 @@ endpoints:
   returns_schema: scoreboard
   example_args:
     dates: '20240115'
+  # The PWHL allowlist (leagues.yaml) has no Core v2 ``events`` wrapper to point to.
+  league_param_docs:
+    pwhl:
+      dates: >-
+        One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is
+        rejected with HTTP 400; request each day.
   league_example_args:
     pwhl:
       dates: '20261217'

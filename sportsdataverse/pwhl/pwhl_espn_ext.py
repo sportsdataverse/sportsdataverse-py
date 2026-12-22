@@ -41,7 +41,7 @@ def espn_pwhl_scoreboard(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/hockey/pwhl/scoreboard?dates=20261217&limit=500
 
     Args:
-        dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
+        dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day.
         week: Week number within the season.
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
         groups: Conference or group id filter (e.g. an ESPN conference id).
@@ -129,7 +129,7 @@ def espn_pwhl_summary(
         **kwargs,
     )
     if return_parsed:
-        return parse_summary(raw, return_as_pandas=return_as_pandas, documented_table="summary")
+        return parse_summary(raw, return_as_pandas=return_as_pandas, documented_table="summary/pwhl")
     return raw
 
 
@@ -178,7 +178,7 @@ def espn_pwhl_teams_site(
         **kwargs,
     )
     if return_parsed:
-        return parse_teams(raw, return_as_pandas=return_as_pandas, documented_table="teams")
+        return parse_teams(raw, return_as_pandas=return_as_pandas, documented_table="teams/pwhl")
     return raw
 
 
@@ -233,5 +233,5 @@ def espn_pwhl_standings(
         **kwargs,
     )
     if return_parsed:
-        return parse_standings(raw, return_as_pandas=return_as_pandas, documented_table="standings")
+        return parse_standings(raw, return_as_pandas=return_as_pandas, documented_table="standings/pwhl")
     return raw

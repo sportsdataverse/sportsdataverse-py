@@ -19,7 +19,7 @@ Scoreboard.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper. |
+| `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day. |
 | `week` | `week` |  |  | `Y` | Week number within the season. |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
 | `groups` | `groups` |  |  | `Y` | Conference or group id filter (e.g. an ESPN conference id). |
@@ -36,7 +36,7 @@ Scoreboard.
 | `date` | String | Match start timestamp (ISO 8601, UTC). |
 | `name` | String | Full event name (e.g. 'Team A at Team B'). |
 | `short_name` | String | Abbreviated event name (e.g. 'TA @ TB'). |
-| `season_year` | Int64 | Integer season year ESPN assigns the event (e.g. 2025 for the 2025-26 season). |
+| `season_year` | Int64 | ESPN's season year for the event, the END year of the season (e.g. 2027 for the 2026-27 season). |
 | `season_type` | Int64 | ESPN season-type id of the event's season: 1 preseason, 2 regular season, 3 postseason, 4 offseason for the US leagues; soccer competitions carry their own competition-specific ids (e.g. 13481). |
 | `season_slug` | String | ESPN slug of the event's season type (e.g. 'regular-season', 'post-season'; soccer competitions use their own, such as 'final' or 'torneo-apertura'). |
 | `status_type_id` | Int64 | ESPN status-type id for the game's state, stored as an integer (e.g., 3 for final). |
@@ -114,125 +114,11 @@ Summary.
 
 **`return_parsed=True`** (default) — a dict of `polars.DataFrame`s keyed by summary section (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
 
-**boxscore_player**
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | Int64 | Team id. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_display_name` | String | Team display name. |
-| `team_location` | String | Team location. |
-| `athlete_id` | Int64 | Athlete id. |
-| `athlete_display_name` | String | Athlete display name. |
-| `athlete_short_name` | String | Athlete short name. |
-| `athlete_jersey` | String | Athlete jersey. |
-| `athlete_position` | String | Athlete position. |
-| `starter` | Boolean | Starter. |
-| `active` | Boolean | Active. |
-| `did_not_play` | Boolean | Did not play. |
-| `ejected` | Boolean | Ejected. |
-| `reason` | String | Reason. |
-| `minutes` | String | Minutes. |
-| `points` | String | Points. |
-| `field_goals_made_field_goals_attempted` | String | Field goals made field goals attempted. |
-| `three_point_field_goals_made_three_point_field_goals_attempted` | String | Three point field goals made three point field goals attempted. |
-| `free_throws_made_free_throws_attempted` | String | Free throws made free throws attempted. |
-| `rebounds` | String | Rebounds. |
-| `assists` | String | Assists. |
-| `turnovers` | String | Turnovers. |
-| `steals` | String | Steals. |
-| `blocks` | String | Blocks. |
-| `offensive_rebounds` | String | Offensive rebounds. |
-| `defensive_rebounds` | String | Defensive rebounds. |
-| `fouls` | String | Fouls. |
-| `plus_minus` | String | Plus minus. |
-
-**boxscore_team**
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | Int64 | Team id. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_display_name` | String | Team display name. |
-| `home_away` | String | Home away. |
-| `display_order` | Int64 | Display order. |
-| `stat_name` | String | Stat name. |
-| `stat_label` | String | Stat label. |
-| `stat_display_value` | String | Stat display value. |
-| `stat_value` | String | Stat value. |
-
-**plays**
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Id. |
-| `sequence_number` | String | Sequence number. |
-| `text` | String | Text. |
-| `away_score` | Int64 | Away score. |
-| `home_score` | Int64 | Home score. |
-| `scoring_play` | Boolean | Scoring play. |
-| `score_value` | Int64 | Score value. |
-| `participants` | String | Participants. |
-| `wallclock` | String | Wallclock. |
-| `shooting_play` | Boolean | Shooting play. |
-| `points_attempted` | Int64 | Points attempted. |
-| `short_description` | String | Short description. |
-| `type_id` | Int64 | Type id. |
-| `type_text` | String | Type text. |
-| `period_number` | Int64 | Period number. |
-| `period_display_value` | String | Period display value. |
-| `clock_display_value` | String | Clock display value. |
-| `team_id` | Int64 | Team id. |
-| `coordinate_x` | Int64 | Coordinate x. |
-| `coordinate_y` | Int64 | Coordinate y. |
-
-**winprobability**
-
-| col_name | type | description |
-|---|---|---|
-| `home_win_percentage` | Float64 | Home win percentage. |
-| `tie_percentage` | Float64 | Tie percentage. |
-| `play_id` | Int64 | Play id. |
-
-**leaders**
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | Int64 | Team id. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `category_name` | String | Category name. |
-| `category_display_name` | String | Category display name. |
-| `athlete_id` | Int64 | Athlete id. |
-| `athlete_display_name` | String | Athlete display name. |
-| `athlete_position` | String | Athlete position. |
-| `value` | Float64 | Value. |
-| `display_value` | String | Display value. |
-| `main_stat` | String | Main stat. |
-| `summary` | String | Summary. |
-
 **game_info**
 
 | col_name | type | description |
 |---|---|---|
 | `attendance` | Int64 | Attendance. |
-| `venue_id` | Int64 | Venue id. |
-| `venue_guid` | String | Venue guid. |
-| `venue_full_name` | String | Venue full name. |
-| `venue_short_name` | String | Venue short name. |
-| `venue_address_city` | String | Venue address city. |
-| `venue_address_state` | String | Venue address state. |
-| `venue_grass` | Boolean | Venue grass. |
-
-**officials**
-
-| col_name | type | description |
-|---|---|---|
-| `full_name` | String | Full name. |
-| `display_name` | String | Display name. |
-| `order` | Int64 | Order. |
-| `position_name` | String | Position name. |
-| `position_display_name` | String | Position display name. |
-| `position_id` | Int64 | Position id. |
 
 **header**
 
@@ -242,7 +128,6 @@ Summary.
 | `uid` | String | Uid. |
 | `time_valid` | Boolean | Time valid. |
 | `competitions` | String | Competitions. |
-| `links` | String | Links. |
 | `season_year` | Int64 | Season year. |
 | `season_current` | Boolean | Season current. |
 | `season_type` | Int64 | Season type. |
@@ -250,25 +135,11 @@ Summary.
 | `league_uid` | String | League uid. |
 | `league_name` | String | League name. |
 | `league_abbreviation` | String | League abbreviation. |
+| `league_short_name` | String | Short name of the league (e.g. "PWHL"). |
 | `league_slug` | String | League slug. |
 | `league_is_tournament` | Boolean | League is tournament. |
 | `league_links` | String | League links. |
 | `league_logos` | String | League logos. |
-
-**season_series**
-
-| col_name | type | description |
-|---|---|---|
-| `type` | String | Type. |
-| `title` | String | Title. |
-| `description` | String | Description. |
-| `summary` | String | Summary. |
-| `completed` | Boolean | Completed. |
-| `total_competitions` | Int64 | Total competitions. |
-| `series_label` | String | Series label. |
-| `series_score` | String | Series score. |
-| `short_summary` | String | Short summary. |
-| `events` | String | Events. |
 
 **standings**
 
@@ -280,11 +151,6 @@ Summary.
 | `team_id` | Int64 | Team id. |
 | `team_uid` | String | Team uid. |
 | `team_location` | String | Team location. |
-| `games_behind` | String | Games behind. |
-| `losses` | String | Losses. |
-| `streak` | String | Streak. |
-| `win_percent` | String | Win percent. |
-| `wins` | String | Wins. |
 
 **format**
 
@@ -294,57 +160,15 @@ Summary.
 | `regulation_display_name` | String | Regulation display name. |
 | `regulation_slug` | String | Regulation slug. |
 | `regulation_clock` | Float64 | Regulation clock. |
+| `overtime_periods` | Int64 | Number of overtime periods in the league's game format. |
 | `overtime_display_name` | String | Overtime display name. |
 | `overtime_slug` | String | Overtime slug. |
 | `overtime_clock` | Float64 | Overtime clock. |
-
-**article**
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Id. |
-| `now_id` | String | Now id. |
-| `content_key` | String | Content key. |
-| `data_source_identifier` | String | Data source identifier. |
-| `publishedkey` | String | Publishedkey. |
-| `type` | String | Type. |
-| `game_id` | Int64 | Game id. |
-| `headline` | String | Headline. |
-| `description` | String | Description. |
-| `link_text` | String | Link text. |
-| `categorized` | String | Categorized. |
-| `originally_posted` | String | Originally posted. |
-| `last_modified` | String | Last modified. |
-| `published` | String | Published. |
-| `section` | String | Section. |
-| `source` | String | Source. |
-| `images` | String | Images. |
-| `video` | String | Video. |
-| `categories` | String | Categories. |
-| `keywords` | String | Keywords. |
-| `story` | String | Story. |
-| `premium` | Boolean | Premium. |
-| `is_live_blog` | Boolean | Is live blog. |
-| `allow_comments` | Boolean | Allow comments. |
-| `allow_search` | Boolean | Allow search. |
-| `allow_content_reactions` | Boolean | Allow content reactions. |
-| `links_web_href` | String | Links web href. |
-| `links_mobile_href` | String | Links mobile href. |
-| `links_api_self_href` | String | Links api self href. |
-| `links_app_sportscenter_href` | String | Links app sportscenter href. |
-
-**injuries**
-
-| col_name | type | description |
-|---|---|---|
-| `injuries` | String | Injuries. |
-| `team_id` | Int64 | Team id. |
-| `team_uid` | String | Team uid. |
-| `team_display_name` | String | Team display name. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_links` | String | Team links. |
-| `team_logo` | String | Team logo. |
-| `team_logos` | String | Team logos. |
+| `sudden_death_periods` | Int64 | Number of sudden-death periods in the league's game format. |
+| `sudden_death_clock` | Float64 | Length of the sudden-death period in seconds. |
+| `shootout_periods` | Int64 | Number of shootout periods in the league's game format. |
+| `shootout_display_name` | String | Display name of the shootout. |
+| `shootout_slug` | String | URL-safe slug of the shootout. |
 
 **news**
 
@@ -362,11 +186,11 @@ Summary.
 | `images` | String | Images. |
 | `categories` | String | Categories. |
 | `premium` | Boolean | Premium. |
-| `byline` | String | Byline. |
-| `links_web_href` | String | Links web href. |
-| `links_mobile_href` | String | Links mobile href. |
 | `links_api_self_href` | String | Links api self href. |
 | `links_app_sportscenter_href` | String | Links app sportscenter href. |
+| `links_mobile_href` | String | Links mobile href. |
+| `links_web_href` | String | Links web href. |
+| `byline` | String | Byline. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -403,8 +227,6 @@ Teams site.
 | col_name | type | description |
 |---|---|---|
 | `team_abbreviation` | String | Short team abbreviation (e.g. "BOS"). |
-| `team_alternate_color` | String | Secondary team color as a hex string (no leading '#'). |
-| `team_color` | String | Primary team color as a hex string (no leading '#'). |
 | `team_display_name` | String | Full team display name (location + nickname). |
 | `team_id` | Int64 | ESPN team id (stable join key across ESPN endpoints). |
 | `team_is_active` | Boolean | Whether the team is currently active. |
@@ -461,29 +283,16 @@ Standings.
 | `team_display_name` | String | Team display name. |
 | `team_location` | String | Team location. |
 | `team_logo` | String | Team logo. |
-| `avg_points_against` | Float64 | Avg points against. |
-| `avg_points_for` | Float64 | Avg points for. |
-| `clincher` | Float64 | Clincher. |
-| `differential` | Float64 | Differential. |
-| `division_win_percent` | Float64 | Division win percent. |
-| `games_behind` | Float64 | Games behind. |
-| `league_win_percent` | Float64 | League win percent. |
-| `losses` | Float64 | Losses. |
-| `playoff_seed` | Float64 | Playoff seed. |
-| `point_differential` | Float64 | Point differential. |
-| `points` | Float64 | Points. |
-| `points_against` | Float64 | Points against. |
-| `points_for` | Float64 | Points for. |
-| `streak` | Float64 | Streak. |
-| `win_percent` | Float64 | Win percent. |
-| `wins` | Float64 | Wins. |
-| `games_ahead` | Float64 | Games ahead. |
-| `overall` | String | Overall. |
-| `home` | String | Home. |
-| `road` | String | Road. |
-| `vs. div.` | String | Vs. div.. |
-| `vs. conf.` | String | Vs. conf.. |
-| `last ten games` | String | Last ten games. |
+| `games_played` | Float64 | Games played. |
+| `points` | Float64 | Standings points. |
+| `wins` | Float64 | Regulation wins (ESPN counts overtime and shootout wins in `ot_wins`). |
+| `ot_wins` | Float64 | Overtime and shootout wins. |
+| `ot_losses` | Float64 | Overtime and shootout losses. |
+| `losses` | Float64 | Regulation losses (ESPN counts overtime and shootout losses in `ot_losses`). |
+| `points_for` | Float64 | Goals for. |
+| `points_against` | Float64 | Goals against. |
+| `point_differential` | Float64 | Goal difference (goals for minus goals against). |
+| `streak` | Float64 | Current streak, positive for wins and negative for losses (e.g. 3 for three straight wins, -2 for two straight losses). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

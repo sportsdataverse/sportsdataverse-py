@@ -12,7 +12,7 @@ import pytest
 import sportsdataverse
 from sportsdataverse import pwhl
 from sportsdataverse.pwhl import pwhl_analytics, pwhl_api, pwhl_espn_ext
-from tools.codegen import sources
+from tools.codegen import generate, sources
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "espn"
 
@@ -85,8 +85,40 @@ def test_pwhl_summary_parses_the_game_and_keeps_the_detail_frames_empty():
     assert frames["header"].select("id", "season_year", "league_slug").rows() == [(401935222, 2027, "pwhl")]
     assert frames["standings"].height == 6
     for section in ("boxscore_player", "boxscore_team", "plays"):
-        assert frames[section].height == 0, section
-        assert frames[section].width > 0, section
+        # No columns either: ESPN has shown none for this league, and the shared table's are basketball's.
+        assert frames[section].shape == (0, 0), section
+
+
+_TYPES = {"character": "String", "integer": "Int64", "double": "Float64", "logical": "Boolean"}
+
+
+@pytest.mark.parametrize("name", ["scoreboard", "teams", "standings", "summary"])
+def test_pwhl_documented_columns_are_the_parsed_ones(name):
+    """The reference page lists what the parser returns for this league, not another sport's columns."""
+    function = {"teams": "teams_site"}.get(name, name)
+    parsed = _parsed(f"espn_pwhl_{function}", name)
+    schema = generate.reference_schema(name, "pwhl")
+    if name == "summary":
+        documented = {frame["section"]: frame["columns"] for frame in schema["frames"]}
+    else:
+        documented = {name: schema["columns"]}
+    frames = parsed if name == "summary" else {name: parsed}
+    assert set(documented) == set(frames)
+    for section, columns in documented.items():
+        frame = frames[section]
+        assert [c["name"] for c in columns] == frame.columns, section
+        for column in columns:
+            values = frame[column["name"]]
+            # The shared scoreboard parser types a column ESPN never fills (all null) as String.
+            if values.null_count() < frame.height:
+                assert _TYPES[column["type"]] == str(values.dtype), (section, column["name"])
+
+
+def test_pwhl_docs_name_no_missing_wrapper_and_the_end_year_season():
+    assert "events" not in pwhl.espn_pwhl_scoreboard.__doc__
+    assert "events" in sportsdataverse.nhl.espn_nhl_scoreboard.__doc__  # the shared text is untouched
+    assert "2027 for the 2026-27 season" in generate._manual_col_desc("scoreboard", "season_year", "pwhl")
+    assert "2027" not in generate._manual_col_desc("scoreboard", "season_year", "nhl")
 
 
 def test_pwhl_teams_and_standings_agree_on_the_twelve_teams():

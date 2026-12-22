@@ -1148,15 +1148,15 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
 
 
 def _manual_col_desc(schema: str | None, col: str, league: str | None = None) -> str:
-    """Hand-curated description for ``col``: schema-keyed, then each schema up its
-    :data:`_DESC_INHERITS` chain (league-scoped), then ``_global``."""
+    """Hand-curated description for ``col``: the league's own ``schema/league`` key, then schema-keyed,
+    then each schema up its :data:`_DESC_INHERITS` chain (league-scoped), then ``_global``."""
     if not col:
         return ""
     d = _manual_col_descs()
     for _ in range(len(_DESC_INHERITS) + 1):  # bounded: a cyclic entry cannot hang the build
         if not schema:
             break
-        v = (d.get(schema) or {}).get(col)
+        v = (d.get(f"{schema}/{league}") or {}).get(col) or (d.get(schema) or {}).get(col)
         if v:
             return v
         src = _DESC_INHERITS.get(f"{league}/{schema}")
@@ -1538,6 +1538,16 @@ class _EndpointView:
         # A league-specific example (spec.Endpoint.league_example_args) replaces the default.
         if league.prefix in ep.league_example_args:
             ep = dataclasses.replace(ep, example_args=ep.league_example_args[league.prefix])
+        # So does a league-specific param description (spec.Endpoint.league_param_docs).
+        if docs := ep.league_param_docs.get(league.prefix):
+            described = {
+                kind: [
+                    dataclasses.replace(p, description=docs.get(p.python_name, p.description))
+                    for p in getattr(ep, kind)
+                ]
+                for kind in ("query_params", "path_params")
+            }
+            ep = dataclasses.replace(ep, **described)
         # Raw (``return_parsed=False``) payload types: JSON-only unless the family's
         # getter is content-type aware (Torvik CSV data files -> ``Dict | str``).
         rt = list(raw_types or ["Dict"])
