@@ -92,6 +92,8 @@ _SHEET_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+/teams/\d+/team_
 _LIST_RE = re.compile(r"/(rankings/national_ranking\?academic_year=[^\"']+&stat_seq=[\d.]+)[\"']")
 _FINAL_RE = re.compile(r'<option value="([\d.]+)"[^>]*>[^<]*-Final Statistics')
 _TEAM_RE = re.compile(r"/teams/(\d+)[\"']")
+#: A coach of several sports has a tab for each in place of the sport's name; the one shown is not a link.
+_SPORT_TAB_RE = re.compile(r"> (Head Coaching Positions)</div>(?:(?!<table).)*?[>|]\s*(\w[^<>|]*?)\s*\|", re.DOTALL)
 _COACH_RE = re.compile(r"/people/(\d+)")
 #: A schedule page's season list: the school's team id in each season it played.
 _SEASON_RE = re.compile(r'<option (?:selected="selected" )?value="(\d+)">(\d{4})-\d\d<')
@@ -314,6 +316,7 @@ def capture_pages(
 
 
 def _is_whole(html: str, marker: str) -> bool:
+    html = _SPORT_TAB_RE.sub(r">\2 \1<", html, count=1)
     found = all(part in html for part in marker.split("|"))
     return found and len(html) > _MIN_BYTES // 2 and html.rstrip().endswith("</html>")
 

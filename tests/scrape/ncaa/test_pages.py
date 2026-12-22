@@ -240,6 +240,44 @@ def test_only_a_large_page_of_its_own_kind_is_stored(tmp_path, path):
     assert stores(_page(path))
 
 
+def _coach_page(*tabs: str) -> str:
+    """A coach of several sports, copied from people/12690 (2026-12-22): every tab but the shown one is a link."""
+    card = '<div class="card-header"> Head Coaching Positions</div>\n  <div class="card-body">\n         \n         '
+    table = '\n    <table id="coach_history_data_table" class="mytbl dataTable"><td>Baseball | Football |</td>'
+    return f"<html>{_FILLER}{card}{chr(10).join(f'{tab}{chr(10)}          | ' for tab in tabs[:-1])}{tabs[-1]}{table}</html>"
+
+
+def _tab(code: str, name: str) -> str:
+    return f'<a href="/people/12690?sport_code={code}">{name}</a>'
+
+
+def _stores(tmp_path, path: str, page: str) -> bool:
+    return P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))["captured"] == 1
+
+
+_MEN, _WOMEN, _ALL = "Men&#39;s Basketball", "Women&#39;s Basketball", '<a href="/people/12690">All</a>'
+
+
+@pytest.mark.parametrize(
+    ("code", "tabs"),
+    [
+        ("MBB", (_tab("MFB", "Football"), _MEN, _tab("WBB", _WOMEN), _tab("MBA", "Baseball"), _ALL)),
+        ("MBB", (_MEN, _tab("MBA", "Baseball"), _ALL)),
+        ("MBA", (_tab("MBB", _MEN), "Baseball", _ALL)),
+        ("MFB", ("Football", _tab("MBB", _MEN), _ALL)),
+        ("WBB", (_tab("MBB", _MEN), _WOMEN, _ALL)),
+    ],
+)
+def test_a_coach_of_several_sports_is_stored_only_for_the_sport_shown(tmp_path, code, tabs):
+    for sport in ("MBB", "WBB", "MBA", "MFB"):
+        assert _stores(tmp_path, f"people/12690?sport_code={sport}", _coach_page(*tabs)) == (sport == code), sport
+
+
+def test_a_coach_page_of_all_sports_together_is_refused(tmp_path):
+    page = _coach_page(_tab("MBB", _MEN), _tab("MBA", "Baseball"), "All")
+    assert not _stores(tmp_path, "people/12690?sport_code=MBB", page)
+
+
 def test_two_failures_in_a_row_halt_the_run_and_close_the_browser(tmp_path):
     paths = [f"teams/history/MBB/{i}" for i in range(5)]
     site = _Site(dict.fromkeys(paths, AssetFetchError("denied")))
