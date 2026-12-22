@@ -524,7 +524,13 @@ def test_a_hockeytech_id_that_is_not_an_integer_stays_as_it_came_and_warns():
 
 
 #: Release loaders read a parquet the producer wrote, not a parser frame; their ids keep the release's dtype.
-_RELEASE_TABLES = {"load_pwhl_games", "as_of_ratings_split"}
+_RELEASE_TABLES = {
+    "load_pwhl_games",
+    "load_pwhl_goalie_box",
+    "load_pwhl_player_box",
+    "load_pwhl_skater_box",
+    "as_of_ratings_split",
+}
 
 
 def test_every_hockeytech_returns_table_documents_its_ids_as_integer():
