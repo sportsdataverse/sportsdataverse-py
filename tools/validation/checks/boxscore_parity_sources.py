@@ -14,8 +14,9 @@ unlabeled is a miss here, because that is what the check is for. What each one r
 it applies:
 
   * :func:`stats_v3_box` -- ``nba_stats_pbp`` / ``wnba_stats_pbp`` (playbyplayv3). An assist names its passer by
-    last name or by initial and last name, so it is resolved to the one player of that team and game with the
-    name; when two teammates share it the assist stays unresolved. A double personal foul is one row with the
+    last name, by initial, or by a longer prefix ("Jal. Williams"), so it is resolved to the one player of that
+    team and game with the name. It stays unresolved when two teammates share the name or when the passer's
+    own rows spell it another way. A double personal foul is one row with the
     first player's id; the second player is read from its text. A block with no player id (29 in the NBA's
     2025-26 season) counts for nobody. Technical fouls are not personal fouls, and the league's team
     line leaves out rebounds and turnovers charged to the team, so those rows count for nobody.
@@ -23,9 +24,10 @@ it applies:
     play wiped out by a penalty counts for nobody, and a sack is not a pass attempt.
   * :func:`nhl_box` -- ``nhl_pbp_full``. Shootout rows never count, so a shootout win's extra team goal is
     missing by design. A goal with no shot type (put in by a defender) is not a shot on goal. A block by
-    the shooter's own teammate is no block (the feed names the reason only since 2023-24). A match penalty is 15 minutes, not the 5 the row carries. The
-    league's team line for giveaways and penalty minutes adds up its skaters, so a goalie's giveaway and a
-    bench minor count for nobody. Teams are abbreviations.
+    the shooter's own teammate is no block (the feed names the reason only since 2023-24). A ``match-penalty``
+    is 15 minutes (since 2025-26 its row carries 5). The league's team line for hits, giveaways, takeaways
+    and penalty minutes adds up its skaters, so a goalie's and a bench minor count for nobody. Teams are
+    abbreviations.
   * :func:`pwhl_box` -- ``pwhl_pbp`` (HockeyTech), one row per event with a type and up to three players. A
     goal is also a ``shot`` row, so shots are the ``shot`` rows alone. ``player_id`` of a penalty is who
     served it; the box charges ``player_two_id``, who took it. Blocks are absent: the rows name the shooter.
@@ -34,7 +36,9 @@ it applies:
     :func:`mlb_official_box` reads the same payload's ``liveData.boxscore``.
   * :func:`ncaa_baseball_box` -- ``ncaa_baseball_pbp`` (stats.ncaa.org text). Batters are names in whatever
     form the scorer typed, so players are keyed by last name and teams by school name. Only the row's own
-    subject gets a steal or a caught stealing in the player box, so those two run low by design.
+    subject gets a steal or a caught stealing in the player box, so those two run low by design. At bats and
+    sacrifices are only as good as the parser's play types: in 2025 team at bats are exact in about half the
+    rows, because many ways of writing an out are left unlabeled.
     :func:`ncaa_baseball_official_box` puts the individual stats page on the same keys.
 """
 
@@ -64,7 +68,7 @@ def compare(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: I
     """Grade a rebuilt box against the official one, over the official rows.
 
     An official row the plays never produced is a miss on every stat it has a non-zero value for, and a match
-    where the official value is 0 (nothing happened and nothing was rebuilt).
+    where the official value is 0 (nothing happened and nothing was rebuilt). Stats are whole numbers.
 
     Args:
         ours: Rebuilt box, one row per ``key``.
@@ -73,19 +77,20 @@ def compare(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: I
         stats: Stat columns to grade.
 
     Returns:
-        One row per stat: ``n`` (official rows with the value), ``joined_pct``, ``exact`` and ``exact_pct``,
+        One row per stat that has an official value: ``n`` (official rows with the value), ``joined_pct``, ``exact`` and ``exact_pct``,
         ``nonzero_n`` / ``nonzero_exact_pct`` (rows where either side is above 0: the honest rate for rare
         player stats), ``off_by_1_pct`` (of the misses), ``mean_abs_miss``, ``ours_high`` / ``ours_low``
         (misses by sign) and ``bias_pct`` (our total over the official total, minus 1; null when that is 0).
-        Rebuilt rows with no official row are not graded: a stat credited to a wrong name shows once, as the
-        right player's shortfall.
+        Rebuilt rows with no official row are not graded, only counted: ``ours_only`` is how many of them
+        have the stat.
 
     Raises:
         TypeError: If a join key has a different dtype on each side.
-        ValueError: If either side repeats a key.
+        ValueError: If either side repeats a key or holds a fraction.
     """
     stats = list(stats)
     joined = _join(ours, official, key, stats)
+    extra = ours.join(official, on=key, how="anti")
     out = []
     for s in stats:
         d = c(f"ours_{s}") - c(s)
@@ -106,6 +111,7 @@ def compare(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: I
                 ours_high=(d > 0).sum(),
                 ours_low=(d < 0).sum(),
                 bias_pct=pl.when(c(s).sum() != 0).then(100.0 * (c(f"ours_{s}").sum() / c(s).sum() - 1)),
+                ours_only=pl.lit(extra.filter(c(s).fill_null(0) != 0).height),
             )
         )
     return pl.concat(out, how="vertical_relaxed") if out else pl.DataFrame()
@@ -126,7 +132,7 @@ def misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: It
 
     Raises:
         TypeError: If a join key has a different dtype on each side.
-        ValueError: If either side repeats a key.
+        ValueError: If either side repeats a key or holds a fraction.
     """
     stats = list(stats)
     joined = _join(ours, official, key, stats)
@@ -152,6 +158,8 @@ def _join(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: Ite
     for name, f in (("ours", ours), ("official", official)):
         if f.select(key).is_duplicated().any():
             raise ValueError(f"{name}: repeated {key}")
+        if fractions := [s for s in stats if f.filter(c(s).cast(pl.Float64) % 1 != 0).height]:
+            raise ValueError(f"{name}: fractions in {fractions}")
     mine = ours.select(*key, *[c(s).cast(pl.Int64).alias(f"ours_{s}") for s in stats], __ours=pl.lit(True))
     return (
         official.select(*key, *[c(s).cast(pl.Int64) for s in stats])
@@ -225,9 +233,12 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     team = p.group_by(**who).agg(**count, **reb, ast=_n(c("made") & c("assist_player_name").is_not_null()))
     player = p.filter(~c("team_play")).group_by(**who, player_id=c("person_id")).agg(**count, **reb)
     people = p.filter(~c("team_play") & (c("person_id") > 0))
+    # The play text opens with the player's name, prefixed when the last name is not enough: "Jal. Williams 3PT ...".
+    prefixed = c("description").str.extract(r"^\s*(?:MISS )?([A-Z][a-z]+\. [\w'-]+(?: (?:Jr\.|Sr\.|II|III|IV))?)")
     names = (
         pl.concat(
-            people.select(**who, name=_fold(c(k)), player_id=c("person_id")) for k in ("player_name", "player_name_i")
+            people.select(**who, name=_fold(name), player_id=c("person_id"))
+            for name in (c("player_name"), c("player_name_i"), prefixed)
         )
         .drop_nulls()
         .unique()
@@ -246,7 +257,7 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         p.filter(personal & c("description").str.contains("(?i)double personal"))
         .select(**who, name=_fold(c("description").str.extract(r"\),\s*(.+?)\s*\(")))
         .rename({"team_id": "first"})
-        .join(team.select(_TEAM), on="game_id")
+        .join(people.select(**who).unique(), on="game_id")
         .filter(c("team_id") != c("first"))
         .join(names, on=["game_id", "team_id", "name"], how="left")
     )
@@ -342,12 +353,12 @@ def nhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
                 ((kind == "GOAL") & (c("event_player_3_type") == "Assist"), "team", three),
             ],
             "shots_on_goal": [((kind == "SHOT") | ((kind == "GOAL") & c("secondary_type").is_not_null()), "team", one)],
-            "hits": [(kind == "HIT", "team", one)],
+            "hits": [((kind == "HIT") & skater, "team", one)],
             "blocked_shots": [
                 ((kind == "BLOCKED_SHOT") & (c("reason").fill_null("blocked") == "blocked"), "team", two)
             ],
             "giveaways": [((kind == "GIVEAWAY") & skater, "team", one)],
-            "takeaways": [(kind == "TAKEAWAY", "team", one)],
+            "takeaways": [((kind == "TAKEAWAY") & skater, "team", one)],
             "pim": [((kind == "PENALTY") & skater, "team", one)],
         },
         {"pim": pl.when(c("secondary_type") == "match-penalty").then(15).otherwise(c("penalty_minutes"))},
