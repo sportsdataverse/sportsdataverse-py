@@ -195,6 +195,54 @@ leagues:
       - season_week_events
       - teams_core
       - team_core
+  # --- Tennis: param-mode family over league=atp | wta, the two https://sports.core.api.espn.com/v2/sports/tennis/leagues
+  # lists. An event is a tournament (``189-2026``) and a competition is one match, so ``event_id`` and ``cid``
+  # differ. ``endpoints`` allowlists the shorts a live probe (2026-12-22, both tours) saw return data; the
+  # tennis-scoped ones add the calendar, tournament history, weekly rankings and per-season player routes.
+  # ESPN carries no tennis odds, match statistics or point-by-point. ---
+  - prefix: tennis
+    sport: tennis
+    league: atp
+    league_param: true
+    scopes: [universal, ncaa, tennis]
+    slug_doc: >-
+      ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A
+      combined tournament returns both tours' draws under either.
+    endpoints:
+      - scoreboard
+      - rankings
+      - tourschedule
+      - news
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_athletes
+      - athletes_index
+      - athlete_core
+      - athlete_career_stats
+      - athlete_eventlog
+      - events
+      - event
+      - event_competitions
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_competitor_roster
+      - event_status
+      - event_broadcasts
+      - tournaments
+      - tournament
+      - tournament_seasons
+      - tournament_season
+      - season_week_rankings
+      - season_week_ranking
+      - season_athlete
+      - season_athlete_eventlog
+      - season_athlete_statistics
   # Keep the existing flat PWHL namespace and HockeyTech loaders. ESPN's
   # summary has game headers; its PWHL play and box score detail is not reliable.
   - prefix: pwhl

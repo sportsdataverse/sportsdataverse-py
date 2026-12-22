@@ -1,0 +1,1 @@
+{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/leagues/wta/tournaments/998?lang=en&region=us","id":"998","displayName":"Montreux Nestlé Open","major":false,"seasons":{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/leagues/wta/tournaments/998/seasons?lang=en&region=us"}}

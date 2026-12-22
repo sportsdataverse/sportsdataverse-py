@@ -1176,6 +1176,59 @@ def test_espn_golf_team_format_teams_and_standings(league, min_teams):
     assert espn_golf_standings(league=league).height >= min_teams
 
 
+@pytest.mark.parametrize("league, ranking_id", [("atp", 1), ("wta", 2)])
+def test_espn_tennis_tour_answers(league, ranking_id):
+    import polars as pl
+
+    from sportsdataverse.tennis import (
+        espn_tennis_rankings,
+        espn_tennis_scoreboard,
+        espn_tennis_season_week_ranking,
+        espn_tennis_tourschedule,
+    )
+
+    ranking = espn_tennis_rankings(league=league)
+    assert ranking.height >= 100
+    assert ranking["ranking_id"].unique().to_list() == [ranking_id]
+    week = espn_tennis_season_week_ranking(league=league, season=2026, season_type=2, week=51, ranking_id=ranking_id)
+    assert week.height >= 100
+    calendar = espn_tennis_tourschedule(league=league, season=2026)
+    assert calendar.height >= 40
+    assert calendar["season"].unique().to_list() == [2026]
+    # A day returns every tournament under way, a range only those that start or end inside it (documented).
+    day, week_two = (espn_tennis_scoreboard(league=league, dates=d) for d in ("20260907", "20260907-20260913"))
+    assert day.filter(pl.col("event_id") == "189-2026").height > 0  # US Open, Aug 24 to Sep 13
+    assert week_two.filter(pl.col("event_id") == "189-2026").height == 0
+
+
+def _espn_tennis_examples() -> list[tuple[str, str]]:
+    import inspect
+    import re
+
+    from sportsdataverse.tennis import tennis_espn_ext as ext
+
+    out = []
+    for name, fn in inspect.getmembers(ext, inspect.isfunction):
+        if name.startswith("espn_tennis_"):
+            call = re.search(r"Quick start::\s+(espn_tennis_\w+\(.*\))", fn.__doc__ or "")
+            assert call, f"{name} has no Quick start example"
+            out.append((name, call.group(1)))
+    return out
+
+
+@pytest.mark.filterwarnings("ignore:ESPN returned page 1 of:UserWarning")  # paging: test_espn_tennis_parsers.py
+@pytest.mark.parametrize(("name", "call"), _espn_tennis_examples())
+def test_espn_tennis_docstring_example_answers(name, call):
+    # Every espn_tennis_* Quick start must run as written against ESPN and parse to rows (probed 2026-12-22).
+    import ast
+
+    from sportsdataverse.tennis import tennis_espn_ext as ext
+
+    node = ast.parse(call, mode="eval").body
+    df = getattr(ext, name)(**{k.arg: ast.literal_eval(k.value) for k in node.keywords})
+    assert df.height > 0, f"{call} came back empty"
+
+
 def _lacrosse_examples() -> list[tuple[str, str]]:
     import inspect
     import re

@@ -119,6 +119,7 @@ _LEAGUES: Dict[str, str] = {
     "cricket": "cricket",
     "lacrosse": "lacrosse",
     "golf": "golf",
+    "tennis": "tennis",
     "odds": "odds",
     "cbs": "providers.cbs",
     "yahoo": "providers.yahoo",

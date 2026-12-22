@@ -36,6 +36,8 @@ endpoints:
   league_example_args:
     lacrosse:
       season: 2026
+    tennis:
+      season: 2026
 - short: season_types
   returns_schema: season_types
   scope: universal
@@ -49,6 +51,8 @@ endpoints:
     season: 2024
   league_example_args:
     lacrosse:
+      season: 2026
+    tennis:
       season: 2026
 - short: season_type
   returns_schema: season_type
@@ -67,6 +71,9 @@ endpoints:
     season_type: 2
   league_example_args:
     lacrosse:
+      season: 2026
+      season_type: 2
+    tennis:
       season: 2026
       season_type: 2
 - short: season_group
@@ -367,6 +374,9 @@ endpoints:
   parser: parse_items
   example_args:
     season: 2024
+  league_example_args:
+    tennis:
+      season: 2026
 - short: season_coaches
   returns_schema: season_coaches
   scope: universal
@@ -582,6 +592,9 @@ endpoints:
   parser: parse_single_entity
   example_args:
     athlete_id: '4239'
+  league_example_args:
+    tennis:
+      athlete_id: '9250'
 - short: athlete_career_stats
   returns_schema: athlete_career_stats
   scope: universal
@@ -612,6 +625,8 @@ endpoints:
       athlete_id: '4611413'
     wbb:
       athlete_id: '4703591'
+    tennis:
+      athlete_id: '9250'
 - short: athlete_statisticslog
   returns_schema: athlete_statisticslog
   scope: universal
@@ -635,6 +650,9 @@ endpoints:
   # 4239 answered 404 (no current-season log); 3945274 answered 20 games (2026-12-05).
   example_args:
     athlete_id: '3945274'
+  league_example_args:
+    tennis:
+      athlete_id: '9250'
 - short: athlete_contracts
   returns_schema: athlete_contracts
   scope: universal
@@ -924,6 +942,11 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
 - short: event_competition
   returns_schema: event_competition
   scope: universal
@@ -942,6 +965,15 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
 - short: event_competitors
   returns_schema: event_competitors
   scope: universal
@@ -960,6 +992,15 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
 - short: event_competitor
   returns_schema: event_competitor
   scope: universal
@@ -986,6 +1027,18 @@ endpoints:
     nba:
       event_id: '401584793'
       team_id: '15'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+      team_id: '9250'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+      team_id: >-
+        Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
 - short: event_competitor_roster
   returns_schema: event_competitor_roster
   scope: universal
@@ -1009,6 +1062,18 @@ endpoints:
     nba:
       event_id: '401584793'
       team_id: '15'
+    tennis:  # a doubles pair; a singles player has no roster
+      event_id: '189-2026'
+      cid: '182906'
+      team_id: '1627-2695'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+      team_id: >-
+        Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
 - short: event_competitor_linescores
   returns_schema: event_competitor_linescores
   scope: universal
@@ -1035,6 +1100,18 @@ endpoints:
     lacrosse:
       event_id: '401867221'
       team_id: '122896'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+      team_id: '9250'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+      team_id: >-
+        Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
 - short: event_competitor_statistics
   returns_schema: event_competitor_statistics
   scope: universal
@@ -1312,6 +1389,15 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
 - short: event_officials
   returns_schema: event_officials
   scope: universal
@@ -1345,6 +1431,15 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
 - short: event_predictor
   returns_schema: event_predictor
   scope: universal
@@ -1828,6 +1923,10 @@ endpoints:
       season: 2026
       season_type: 2
       week: 1
+    tennis:
+      season: 2026
+      season_type: 2
+      week: 51
 - short: season_qbr
   returns_schema: season_qbr
   scope: football
@@ -1905,3 +2004,162 @@ endpoints:
   parser: parse_single_entity
   example_args:
     athlete_id: '4239'
+# Tennis only, down to ``season_athlete_statistics``. Probed 2026-12-22 for atp and wta (the 2026 US Open and
+# WTA 998-2026). An event is a whole tournament (``<tournament id>-<season>``) with one competition per match, so
+# the list of competitions is a data route of its own; other sports have one competition per event.
+- short: event_competitions
+  returns_schema: event_competitions
+  scope: tennis
+  summary: Every match of one tournament, all draws.
+  path: /{sport}/leagues/{league}/events/{event_id}/competitions
+  path_params:
+  - name: event_id
+    type: int|str
+    required: true
+    description: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 1000
+  - name: page
+    query_key: page
+    type: int
+    default: 1
+  parser: parse_items
+  example_args:
+    event_id: '189-2026'
+- short: tournament
+  returns_schema: tournament
+  scope: tennis
+  path: /{sport}/leagues/{league}/tournaments/{tournament_id}
+  path_params:
+  - name: tournament_id
+    type: int|str
+    required: true
+    description: 'ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.'
+  parser: parse_single_entity
+  example_args:
+    tournament_id: '189'
+- short: tournament_seasons
+  returns_schema: tournament_seasons
+  scope: tennis
+  path: /{sport}/leagues/{league}/tournaments/{tournament_id}/seasons
+  path_params:
+  - name: tournament_id
+    type: int|str
+    required: true
+    description: 'ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.'
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 200
+  parser: parse_items
+  example_args:
+    tournament_id: '189'
+- short: tournament_season
+  returns_schema: tournament_season
+  scope: tennis
+  summary: Champions and runners-up of one tournament in one season, by draw.
+  path: /{sport}/leagues/{league}/tournaments/{tournament_id}/seasons/{season}
+  path_params:
+  - name: tournament_id
+    type: int|str
+    required: true
+    description: 'ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.'
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  parser: parse_single_entity
+  example_args:
+    tournament_id: '189'
+    season: 2026
+# A week with no new list is a 404 (atp 2026: weeks 1, 10, 12 and 52).
+- short: season_week_ranking
+  returns_schema: season_week_ranking
+  scope: tennis
+  summary: The tour ranking of one season week, back to at least 2015.
+  path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/rankings/{ranking_id}
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: season_type
+    type: int|str
+    required: true
+    description: 'Season phase; tennis has one, 2.'
+  - name: week
+    type: int|str
+    required: true
+    description: 'Week of the season, from 1. A week with no new list is a 404.'
+  - name: ranking_id
+    type: int|str
+    required: true
+    description: 'ESPN ranking id: 1 for ``atp``, 2 for ``wta``.'
+  parser: parse_single_entity
+  example_args:
+    season: 2026
+    season_type: 2
+    week: 51
+    ranking_id: 1
+- short: season_athlete
+  returns_schema: season_athlete
+  scope: tennis
+  path: /{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN athlete id, e.g. from the rankings.'
+  parser: parse_single_entity
+  example_args:
+    season: 2026
+    athlete_id: '9250'
+- short: season_athlete_eventlog
+  returns_schema: season_athlete_eventlog
+  scope: tennis
+  summary: The matches one player was entered in during one season.
+  path: /{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/eventlog
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN athlete id, e.g. from the rankings.'
+  parser: parse_athlete_eventlog
+  example_args:
+    season: 2026
+    athlete_id: '9250'
+- short: season_athlete_statistics
+  returns_schema: season_athlete_statistics
+  scope: tennis
+  summary: One player's season totals (singles won and lost, titles, prize money).
+  path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/athletes/{athlete_id}/statistics
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: season_type
+    type: int|str
+    required: true
+    description: 'Season phase; tennis has one, 2.'
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN athlete id, e.g. from the rankings.'
+  parser: parse_athlete_career_stats
+  example_args:
+    season: 2026
+    season_type: 2
+    athlete_id: '9250'

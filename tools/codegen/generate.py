@@ -1078,6 +1078,12 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
         for s in ("add_play_type_canonical", "add_era_columns", "normalize_pbp_columns", "get_2pt_probs", "get_fg_wp")
     },
     "cfb/clean_cfb_pbp": ("load_cfb_pbp_r", frozenset()),
+    # Tennis: one parser per pair, or (the last two) the season-scoped twin of an all-sport endpoint.
+    "tennis/event_competitions": ("event_competition", frozenset()),
+    "tennis/event_competitor": ("event_competitors", frozenset()),
+    "tennis/season_athlete_eventlog": ("athlete_eventlog", frozenset()),
+    "tennis/season_athlete_statistics": ("athlete_career_stats", frozenset()),
+    "tennis/season_athlete": ("athlete_core", frozenset()),
     # NFL and CFB play-by-play come out of the same ESPN football construction pipeline. Three
     # load_cfb_pbp descriptions name college-only models, and the CFB play-text features (shotgun,
     # out_of_bounds, ...) describe the college vendor text and its FBS rates, so they are not inherited.
@@ -1850,6 +1856,21 @@ _SPORT_PARSER_OVERRIDES: dict[str, dict[str, str]] = {
         "scoreboard": "parse_golf_scoreboard",
         "leaderboard": "parse_golf_leaderboard",
     },
+    "tennis": {
+        "scoreboard": "parse_tennis_scoreboard",
+        "rankings": "parse_tennis_rankings",
+        "tourschedule": "parse_tennis_tourschedule",
+        "event": "parse_tennis_event",
+        "event_competitions": "parse_tennis_matches",
+        "event_competition": "parse_tennis_matches",
+        "event_competitors": "parse_tennis_competitors",
+        "event_competitor": "parse_tennis_competitors",
+        "event_competitor_roster": "parse_tennis_roster",
+        "athlete_eventlog": "parse_tennis_eventlog",
+        "season_athlete_eventlog": "parse_tennis_eventlog",
+        "season_week_ranking": "parse_tennis_week_ranking",
+        "tournament_season": "parse_tennis_tournament_season",
+    },
 }
 
 
@@ -1865,6 +1886,7 @@ _SPORT_PARSER_MODULE: dict[str, str] = {
     "soccer": "sportsdataverse.soccer.soccer_espn_parsers",
     "cricket": "sportsdataverse.cricket.cricket_espn_parsers",
     "golf": "sportsdataverse.golf.golf_espn_parsers",
+    "tennis": "sportsdataverse.tennis.tennis_espn_parsers",
 }
 
 
@@ -3676,6 +3698,7 @@ _COVERAGE_LEAGUES = [
     # Joined in 0.2.0 (A-32): every public name already has a reference block on its own league pages.
     "golf",
     "lacrosse",
+    "tennis",
     *_SUBPACKAGE_HOMES,
 ]
 
@@ -5656,6 +5679,7 @@ _LEAGUE_GROUPS: dict[str, str] = {
     "cricket": "Cricket",
     "lacrosse": "Lacrosse",
     "golf": "Golf",
+    "tennis": "Tennis",
     "f1": "Motorsport",
     "odds": "Betting & prediction markets",
     **dict.fromkeys(("cbs", "fox", "yahoo", "espn_content", "espn_fantasy", "thesportsdb"), "Cross-sport providers"),
@@ -5686,6 +5710,7 @@ _LEAGUE_LABELS = {
     "cricket": "Cricket",
     "golf": "Golf",
     "lacrosse": "Lacrosse",
+    "tennis": "Tennis",
     "fox": "Fox Sports",
     "laliga": "LaLiga",
     "ligamx": "Liga MX",

@@ -1,0 +1,22 @@
+schema: event_competitor_roster
+kind: dataframe
+description: "Tennis: one row per player of a doubles pair."
+columns:
+- name: event_id
+  type: character
+  description: ''
+- name: tournament_id
+  type: integer
+  description: ''
+- name: match_id
+  type: integer
+  description: ''
+- name: competitor_id
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: active
+  type: logical
+  description: ''

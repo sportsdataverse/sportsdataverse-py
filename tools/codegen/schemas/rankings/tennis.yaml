@@ -1,0 +1,46 @@
+schema: rankings
+kind: dataframe
+description: "Tennis: one row per player in the tour's current singles ranking (the top 150)."
+columns:
+- name: ranking_id
+  type: integer
+  description: ''
+- name: ranking_name
+  type: character
+  description: ''
+- name: last_updated
+  type: character
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: previous_rank
+  type: integer
+  description: ''
+- name: points
+  type: numeric
+  description: ''
+- name: trend
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: player_short_name
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: age
+  type: integer
+  description: ''
+- name: birth_place
+  type: character
+  description: ''
+- name: active
+  type: logical
+  description: ''
