@@ -187,6 +187,7 @@ def test_efficiency_ratings_empty_input_returns_documented_schema() -> None:
         "adj_net": pl.Float64,
         "games": pl.Int64,
         "off_pace": pl.Float64,
+        "ratings_engine": pl.Utf8,
     }
 
 
@@ -486,6 +487,7 @@ _RATINGS_COLUMNS = [
     "fei_off_rank",
     "fei_def_rank",
     "fei_net_rank",
+    "ratings_engine",
 ]
 
 _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
@@ -507,6 +509,7 @@ _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
     "fei_off_rank": pl.Int64,
     "fei_def_rank": pl.Int64,
     "fei_net_rank": pl.Int64,
+    "ratings_engine": pl.Utf8,
 }
 
 
@@ -616,6 +619,7 @@ def test_cfb_ratings_full_schema_and_ranks(monkeypatch: pytest.MonkeyPatch) -> N
 
     assert out.columns == _RATINGS_COLUMNS
     assert out.schema == _RATINGS_SCHEMA
+    assert out["ratings_engine"].unique().to_list() == ["adj-epa-margin-2026-11-25"]
     assert out.schema["team_id"] == pl.Utf8
     assert set(out["team_id"].to_list()) == {"A", "B"}
     assert out["season"].to_list() == [_SEASON, _SEASON]
@@ -867,3 +871,30 @@ def test_drop_kneel_downs_prefers_flag_and_validates() -> None:
 
     slim = pl.DataFrame({"pass": [0], "EPA": [0.1]})
     assert_frame_equal(_drop_kneel_downs(slim), slim)  # no flag, no text -> pass-through
+
+
+@pytest.mark.parametrize(
+    ("engine", "expected"),
+    [
+        ("current", "adj-epa-margin-2026-11-25"),
+        ("pre", "spread-aware-pre-2026-11-25"),
+    ],
+)
+def test_weekly_rebuild_replaces_published_engine(monkeypatch, engine, expected):
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    plays = _mini_plays()
+    published = efficiency_ratings(plays).with_columns(
+        season=pl.lit(2024, pl.Int64),
+        through_week=pl.lit(1, pl.Int32),
+        ratings_engine=pl.lit("stale-published-engine"),
+    )
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: published)
+    monkeypatch.setattr(rebuild_tool, "_season_plays", lambda season: plays)
+    out = rebuild_tool.rebuild([2024], engine=engine)
+    assert out.height == published.height
+    assert out["ratings_engine"].unique().to_list() == [expected]
+    assert_frame_equal(
+        out.select("team_id", "adj_net_pre").sort("team_id"),
+        published.select("team_id", pl.col("adj_net").alias("adj_net_pre")).sort("team_id"),
+    )

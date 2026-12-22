@@ -139,6 +139,8 @@ class PredictConfig:
             "8-20": 49.6115,
         }
     )
+    # Provenance of the fitted margin coefficients, not the installed engine.
+    ratings_engine: str | None = None
 
 
 CFB_CONSTANTS: dict[str, PredictConfig] = {
@@ -199,6 +201,7 @@ CFB_CONSTANTS: dict[str, PredictConfig] = {
     # played (`slope_by_games`). `net_points_scale` is the flat slope over all
     # games, the fallback when games played is unknown.
     "modern": PredictConfig(
+        ratings_engine="adj-epa-margin-2026-11-25",
         hfa_epa=0.01848,  # retained for back-compat; the fit uses hfa_points
         hfa_points=2.7625,
         margin_sd=17.0386,

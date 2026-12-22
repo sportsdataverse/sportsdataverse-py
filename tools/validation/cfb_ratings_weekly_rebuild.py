@@ -3,8 +3,8 @@
 The input the 2026-11-25 ``CFB_CONSTANTS`` refit and the ``ratings_weekly_2024`` test fixture were
 built from. For every published (season, through_week) snapshot it refits ``efficiency_ratings`` on
 the plays that snapshot saw -- FBS-vs-FBS, kneels dropped, regular-season weeks ``<= through_week``
--- and replaces ``adj_off_epa`` / ``adj_def_epa`` / ``adj_net``; every other column is kept as
-published. ``--engine pre`` refits with the pre-2026-11-25 engine instead (spread-aware
+-- and replaces ``adj_off_epa`` / ``adj_def_epa`` / ``adj_net``; the corresponding
+``ratings_engine`` provenance is replaced as well. Other columns are kept as published. ``--engine pre`` refits with the pre-2026-11-25 engine instead (spread-aware
 ``0.1 <= wp_before <= 0.9`` band, standardized ridge, lambda 0.035), which reproduces the
 published values to ~6e-14 and so validates the rebuild.
 
@@ -41,6 +41,7 @@ from sportsdataverse.cfb.cfb_ratings import (
 
 _KEY = ["team_id", "season", "through_week"]
 _EFF = ["adj_off_epa", "adj_def_epa", "adj_net"]
+_REBUILT = [*_EFF, "ratings_engine"]
 
 
 def _pre_engine(plays: pl.DataFrame) -> pl.DataFrame:
@@ -53,7 +54,10 @@ def _pre_engine(plays: pl.DataFrame) -> pl.DataFrame:
         .agg(adj_off_epa=pl.col("adj_off_epa").mean(), adj_def_epa=pl.col("adj_def_epa").mean())
         .rename({"pos_team_id": "team_id"})
         .with_columns(pl.col(_EFF[:2]).fill_null(0.0))
-        .with_columns(adj_net=pl.col("adj_off_epa") - pl.col("adj_def_epa"))
+        .with_columns(
+            adj_net=pl.col("adj_off_epa") - pl.col("adj_def_epa"),
+            ratings_engine=pl.lit("spread-aware-pre-2026-11-25"),
+        )
     )
 
 
@@ -80,13 +84,15 @@ def rebuild(seasons: list[int], *, engine: str = "current") -> pl.DataFrame:
     fit = _pre_engine if engine == "pre" else efficiency_ratings
     pub = pl.from_pandas(p) if not isinstance(p := load_cfb_ratings_weekly(seasons), pl.DataFrame) else p
     pub = pub.with_columns(pl.col("team_id").cast(pl.Utf8), pl.col("season").cast(pl.Int64))
+    if "ratings_engine" in pub.columns:
+        pub = pub.drop("ratings_engine")  # never retain provenance of overwritten ratings
     if pub.is_empty():
         raise ValueError(f"no published cfb_ratings_weekly snapshots for {seasons}")
     parts = []
     for season in seasons:
         plays = _season_plays(season)
         for week in sorted(pub.filter(pl.col("season") == season)["through_week"].unique().to_list()):
-            e = fit(plays.filter(pl.col("week") <= week)).select("team_id", *_EFF)
+            e = fit(plays.filter(pl.col("week") <= week)).select("team_id", *_REBUILT)
             parts.append(
                 e.with_columns(season=pl.lit(season, pl.Int64), through_week=pl.lit(week, pub.schema["through_week"]))
             )

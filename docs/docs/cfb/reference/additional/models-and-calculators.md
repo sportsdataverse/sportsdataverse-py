@@ -552,7 +552,7 @@ add_era_columns(pl.DataFrame({"season": [2018]}), "xpass_model")
 
 ### assert_rating_scale {#assert_rating_scale}
 
-`assert_rating_scale(ratings: 'pl.DataFrame', *, era: 'str' = 'modern', tol: 'float' = 1.6) -> 'float'`
+`assert_rating_scale(ratings: 'pl.DataFrame', *, era: 'str' = 'modern', tol: 'float' = 1.6, strict: 'bool' = False) -> 'float'`
 
 Warn if the ratings have drifted off the scale the constants were fit on.
 
@@ -570,9 +570,10 @@ reality -- for two days, undetected.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `ratings` | `DataFrame` |  | Team ratings frame carrying an `adj_net` column, as returned by `cfb_ratings.efficiency_ratings`. Frames without that column, or with fewer than 30 rows, are too thin to judge and return `1.0` unchecked. |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`, used only to name the era in the warning text. |
+| `ratings` | `DataFrame` |  | Team ratings frame carrying an `adj_net` column, as returned by `cfb_ratings.efficiency_ratings`. Frames without that column, or with fewer than 30 rows, are too thin to judge and return `1.0` without a numeric check. Engine provenance is checked even on small snapshots. |
+| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`, used to look up the fitted engine and name the era. |
 | `tol` | `float` | `1.6` | Fold-change tolerance. The check fires outside `[1/tol, tol]`. |
+| `strict` | `bool` | `False` | Raise ValueError on known engine mismatch instead of warning. Missing provenance and numeric scale drift still warn. |
 
 **Returns**
 
