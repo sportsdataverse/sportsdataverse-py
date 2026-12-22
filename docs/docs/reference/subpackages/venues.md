@@ -1,12 +1,71 @@
 ---
-title: Venues and weather
-sidebar_label: Venues and weather
-description: "Venues and weather: reference for the sdv-py `sportsdataverse.venues` subpackage."
+title: Venues, travel and weather
+sidebar_label: Venues, travel and weather
+description: "Venues, travel and weather: reference for the sdv-py `sportsdataverse.venues` subpackage."
 sidebar_position: 50
 ---
-# Venues and weather
+# Venues, travel and weather
 
-Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.
+Where games are played. `load_espn_venues` loads one row per ESPN venue with its coordinates, elevation and time zone, and `team_game_locations` puts a schedule on it: each team's distance, elevation and clock against home, its rest, and its travel since the previous game. The weather fetchers return observed weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.
+
+## sportsdataverse-data releases
+
+### load_espn_venues {#load_espn_venues}
+
+`load_espn_venues(*, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every ESPN venue that has hosted a college basketball game, with its location, elevation and time zone.
+
+One row per venue named by a men's or women's schedule since 2002. ESPN uses one `venue_id` across its
+sports, so the NBA and WNBA arenas that have hosted a college game are here too; a venue that never has
+(Accor Arena in Paris) is not. `geo_source` says how a venue was placed: the building's own coordinates,
+or the center of its city, which can be several km away (18 km for the Smoothie King Center in New Orleans).
+`leagues`, the two seasons and the two game counts describe college basketball only.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per `venue_id`. If the file is not published, an empty frame and a warning.
+
+| col_name | type | description |
+|---|---|---|
+| `venue_id` | Int64 | ESPN venue id; joins to venue_id in the ESPN schedule loaders. One id space across ESPN's sports. |
+| `venue_name` | String | Venue name as ESPN lists it. |
+| `city` | String | City of the venue. |
+| `state` | String | State or province code of the venue; abroad often the country's name. |
+| `country` | String | ISO 3166-1 alpha-2 country code of the venue ("US", "BS"). |
+| `latitude` | Float64 | Latitude in decimal degrees at the point geo_source names. |
+| `longitude` | Float64 | Longitude in decimal degrees at the point geo_source names. |
+| `geo_source` | String | How the venue was placed: "wikidata" (the building), "curated_venue" (the building, placed by hand), "census_place" or "census_cousub" (the Census point of its city or township) or "curated_place" (its city, placed by hand). |
+| `wikidata_id` | String | Wikidata item of the building; null when geo_source is not "wikidata". |
+| `elevation_m` | Float64 | Ground elevation in meters at the latitude and longitude. |
+| `elev_source` | String | "usgs_epqs" (USGS 3DEP Elevation Point Query Service) or "curated" (by hand, outside its coverage). |
+| `tz` | String | IANA time zone of the venue ("America/Denver"). |
+| `indoor` | Boolean | Whether ESPN lists the venue as indoor. |
+| `leagues` | String | College basketball leagues that played there, comma separated ("mbb", "wbb" or "mbb,wbb"). |
+| `first_season` | Int64 | First college basketball season with a game there (ending year). |
+| `last_season` | Int64 | Last college basketball season with a game there (ending year). |
+| `n_games` | Int64 | College basketball games played there in those seasons. |
+| `n_neutral_games` | Int64 | How many of n_games were at a neutral site. |
+| `notes` | String | Null unless a curated placement needs an explanation. |
+
+**Example**
+
+```python
+from sportsdataverse.venues import load_espn_venues
+
+venues = load_espn_venues()
+print(venues.shape)
+
+# The highest arenas
+
+venues.sort("elevation_m", descending=True).select("venue_name", "city", "elevation_m").head()
+```
 
 ## Iowa Environmental Mesonet (NWS METAR and MOS)
 
@@ -366,4 +425,74 @@ from datetime import datetime, timezone
 from sportsdataverse.venues import weather_reanalysis
 df = weather_reanalysis(51.6043, -0.0664, datetime(2023, 10, 8, 13, tzinfo=timezone.utc),
                         datetime(2023, 10, 8, 15, tzinfo=timezone.utc))
+```
+
+## Analytics
+
+### team_game_locations {#team_game_locations}
+
+`team_game_locations(games: 'pl.DataFrame', venues: 'pl.DataFrame | None' = None, *, home_venues: 'pl.DataFrame | None' = None, rest_cap: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Site, distance and elevation against home, rest and travel, for each team in each game.
+
+Rest and travel run over a team's games of a season in date order, every season type passed in: a
+postseason game rests on the last regular-season one. Filter `games` first to leave the preseason
+or an exhibition out. Canceled, postponed and forfeited games (`status_type_name`) are dropped.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | An ESPN schedule, one row per game, with `game_id`, `season`, `game_date`, `home_id`, `away_id`, `neutral_site` and `venue_id` (as `load_nba_schedule`, `load_wnba_schedule`, `load_mbb_schedule` and `load_wbb_schedule` return). `season_type`, `date` (the UTC start), `home_venue_id`, `away_venue_id` and `status_type_name` are used when present. Pass whole seasons: a missing game changes the next one's rest and travel. |
+| `venues` | `DataFrame \| None` | `None` | The venue table; `None` loads `~sportsdataverse.venues.load_espn_venues`. |
+| `home_venues` | `DataFrame \| None` | `None` | Home venues to use instead of the ones worked out here: `team_id`, `season`, `venue_id`, one row per team and season. |
+| `rest_cap` | `int \| None` | `None` | Cap `rest_days` here, and give a season opener the cap. `None` leaves the days as they are, and an opener null. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+Two rows per game, sorted by season, team and date. | col_name | type | description | |---|---|---| | game_id | Int64 | ESPN game id | | season | Int64 | Season, as the schedule numbers it | | season_type | Int64 | ESPN season type (2 regular season, 3 postseason) | | game_date | Date | Game date, as the schedule gives it | | start_utc | Datetime | Scheduled start in UTC; null when the schedule has no `date` | | team_id | Int64 | ESPN team id | | opponent_id | Int64 | ESPN team id of the opponent | | is_home | Boolean | Whether the team is listed as the home team | | neutral_site | Boolean | Whether ESPN calls the site neutral | | venue_id | Int64 | ESPN venue id where the game is played; null when unplaced | | venue_source | String | `schedule`, or `home_venue` when the schedule named no venue | | home_venue_id | Int64 | ESPN venue id of the team's home that season | | home_venue_source | String | `override`, `schedule` or `listed` (see the module docs) | | dist_from_home_km | Float64 | Great-circle distance from the team's home venue | | elev_diff_m | Float64 | Elevation of the game's venue minus the home venue's, in meters | | tz_shift_from_home | Float64 | Hours the clock moves from home to the game (east is positive) | | prev_game_id | Int64 | The team's previous game that season; null for its opener | | rest_days | Int64 | Days off since the previous game (0 on a back-to-back) | | b2b | Boolean | Whether the previous game was the day before (or the same day) | | travel_km | Float64 | Great-circle distance from the previous game's venue (an opener: from home) | | tz_shift | Float64 | Hours the clock moves from the previous game's venue (an opener: from home) |
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | ESPN game id. |
+| `season` | Int64 | Season, as the schedule numbers it. |
+| `season_type` | Int64 | ESPN season type (2 regular season, 3 postseason). |
+| `game_date` | Date | Game date, as the schedule gives it. |
+| `start_utc` | Datetime | Scheduled start in UTC; null when the schedule has no date. |
+| `team_id` | Int64 | ESPN team id. |
+| `opponent_id` | Int64 | ESPN team id of the opponent. |
+| `is_home` | Boolean | Whether the team is listed as the home team. |
+| `neutral_site` | Boolean | Whether ESPN calls the site neutral. |
+| `venue_id` | Int64 | ESPN venue id where the game is played; null when unplaced. |
+| `venue_source` | String | "schedule", or "home_venue" when the schedule named no venue. |
+| `home_venue_id` | Int64 | ESPN venue id of the team's home that season. |
+| `home_venue_source` | String | "override", "schedule" or "listed" (see the module docs). |
+| `dist_from_home_km` | Float64 | Great-circle distance from the team's home venue. |
+| `elev_diff_m` | Float64 | Elevation of the game's venue minus the home venue's, in meters. |
+| `tz_shift_from_home` | Float64 | Hours the clock moves from home to the game (east is positive). |
+| `prev_game_id` | Int64 | The team's previous game that season; null for its opener. |
+| `rest_days` | Int64 | Days off since the previous game (0 on a back-to-back). |
+| `b2b` | Boolean | Whether the previous game was the day before (or the same day). |
+| `travel_km` | Float64 | Great-circle distance from the previous game's venue (an opener: from home). |
+| `tz_shift` | Float64 | Hours the clock moves from the previous game's venue (an opener: from home). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `games` lacks a required column or repeats a game. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import load_nba_schedule
+from sportsdataverse.venues import team_game_locations
+
+sites = team_game_locations(load_nba_schedule([2025]))
+print(sites.shape)
+
+# Teams a long way above home on short rest
+
+sites.filter((pl.col("elev_diff_m") > 1000) & pl.col("b2b"))
 ```

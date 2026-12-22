@@ -873,8 +873,9 @@ wexp:
   cfb_continuity_shifts: {oracle: {$call: wexp.build_cfb_market_oracle, args: {seasons: [2024]}}, talent: {$call: cfb.load_cfb_team_talent, args: {seasons: [2024]}}, returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}, beta_talent: 50.0, beta_returning: 100.0}  # 321 rows x 3 cols
   carry_forward_weights: {returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}}  # 1145 rows x 4 cols
 
-# --- venue weather (docs/docs/reference/subpackages/venues.md): Buffalo, 2023-01-15, and London abroad ---
+# --- venues (docs/docs/reference/subpackages/venues.md); weather: Buffalo, 2023-01-15, and London abroad ---
 venues:
+  team_game_locations: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}}  # 2648 rows x 21 cols
   weather_stations_nearest: {lat: 42.774, lon: -78.787}
   weather_observed: {station: KBUF, start: 2023-01-15T15:00:00Z, end: 2023-01-15T21:00:00Z}
   weather_observed_at_venue: {lat: 42.774, lon: -78.787, start: 2023-01-15T15:00:00Z, end: 2023-01-15T21:00:00Z, country_iso: US}

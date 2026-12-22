@@ -1,0 +1,14 @@
+# venues_locations fixtures
+
+Real release assets of `sportsdataverse/sportsdataverse-data`, downloaded 2026-12-22. Rows are untouched;
+the schedules keep only the 12 columns `team_game_locations` reads.
+
+| File | Source asset | Rows |
+|---|---|---|
+| `espn_venues.parquet` | `venues/espn_venues.parquet` (every column) | 905 venues |
+| `nba_schedule_2025.parquet` | `espn_nba_schedules/nba_schedule_2025.parquet` | 1,329 games, 5 postponed |
+| `wbb_schedule_2005.parquet` | `espn_womens_college_basketball_schedules/wbb_schedule_2005.parquet` | 4,856 games, 48 with a venue id |
+
+The oracle for the NBA season's rest and travel is `sportsdataverse.nba.nba_rest_travel`, run on the
+stats.nba.com schedule in `tests/fixtures/bb_pro_season`: another provider's schedule, and arena
+coordinates collected separately.
