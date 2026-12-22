@@ -1032,13 +1032,13 @@ season that holds them. A game always lies inside one group, so the teams kept k
 | `season` | Int64 | Season year. |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `team_id` | String | Unique team identifier. |
-| `opp_team_id` | String |  |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
 | `is_home` | Boolean | Whether the team was home. |
 | `neutral_site` | Boolean | Neutral site. |
 | `poss` | Float64 | Poss. |
-| `off_eff` | Float64 | Off eff. |
-| `def_eff` | Float64 | Def eff. |
-| `ot_periods` | Int64 |  |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `ot_periods` | Int64 | Overtimes the game went to, 0 when the schedule does not say. |
 
 **Example**
 

@@ -95353,6 +95353,11 @@ adjustment_ledger:
   adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
   loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
     from the graph-Laplacian form). Null for a team whose only game it is.'
+main_schedule_group:
+  def_eff: Points allowed per 100 possessions in the game.
+  off_eff: Points scored per 100 possessions in the game.
+  opp_team_id: ESPN team id (text) of its opponent.
+  ot_periods: Overtimes the game went to, 0 when the schedule does not say.
 mbb_adjustment_ledger:
   season: Season, named by the year it ends (2025 = 2024-25).
   game_id: ESPN game id (text).
