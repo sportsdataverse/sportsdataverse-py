@@ -28,12 +28,13 @@ import io
 import zipfile
 import zlib
 from typing import Union
+from urllib.parse import urlsplit
 
 import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _check_response, _transport_errors
-from sportsdataverse.dl_utils import download
+from sportsdataverse.dl_utils import _RETRYABLE_STATUS, download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mbb.torvik_runtime import _UA
 
@@ -42,6 +43,9 @@ __all__ = ["torvik_ratings_daily"]
 _URL = "https://barttorvik.com/timemachine/bundles/{year}_team_results_daily.zip"
 # The first season the host bundles.
 _FIRST_SEASON = 2010
+# A denial from this bundle endpoint has persisted across scheduled runs.
+# Keep transient status and connection retries without repeating the denial.
+_BUNDLE_RETRIES = _RETRYABLE_STATUS - {403}
 
 
 def _read_bundle(raw: bytes, url: str) -> pl.DataFrame:
@@ -120,7 +124,13 @@ def torvik_ratings_daily(
         raise ValueError(f"torvik_ratings_daily: the time machine starts in {_FIRST_SEASON}, got {year}")
     url = _URL.format(year=year)
     with _transport_errors(url):
-        resp = download(url=url, headers={"User-Agent": _UA})
+        resp = download(url=url, headers={"User-Agent": _UA}, retry_statuses=_BUNDLE_RETRIES)
+    if resp is not None and resp.status_code == 403:
+        # Redirects can include query tokens. Report only the serving host and response metadata.
+        host = urlsplit(resp.url or url).hostname
+        mime = resp.headers.get("Content-Type", "unknown").split(";")[0]
+        cache = resp.headers.get("X-Cache") or resp.headers.get("CF-Cache-Status") or "unknown"
+        raise AssetFetchError(f"torvik_ratings_daily: {host} answered HTTP 403 (content-type={mime}, cache={cache})")
     _check_response(resp, url)
     redirected = bool(getattr(resp, "history", None)) or (getattr(resp, "url", url) or url) != url
     if redirected and not resp.content.startswith(b"PK"):

@@ -26,7 +26,7 @@ def _response(body: bytes, status: int = 200, url: str | None = None) -> request
 
 @pytest.fixture
 def bundle(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(tm, "download", lambda url, headers: _response(FIX.read_bytes()))
+    monkeypatch.setattr(tm, "download", lambda url, headers, **kwargs: _response(FIX.read_bytes()))
 
 
 def test_every_day_with_a_date_column(bundle: None) -> None:
@@ -61,11 +61,13 @@ def test_as_of_keeps_each_teams_latest_row_on_or_before_the_date(bundle: None) -
 
 
 def test_a_non_zip_answer_a_missing_season_and_an_early_season_raise(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(tm, "download", lambda url, headers: _response(b"<html>outage</html>"))
+    monkeypatch.setattr(tm, "download", lambda url, headers, **kwargs: _response(b"<html>outage</html>"))
     with pytest.raises(AssetFetchError, match="zip"):
         tm.torvik_ratings_daily(2025)
     # a season with no bundle redirects to the front page (observed for 2009 and 2031)
-    monkeypatch.setattr(tm, "download", lambda url, headers: _response(b"<html>", url="https://barttorvik.com/"))
+    monkeypatch.setattr(
+        tm, "download", lambda url, headers, **kwargs: _response(b"<html>", url="https://barttorvik.com/")
+    )
     with pytest.raises(NoDataError, match="no time-machine bundle"):
         tm.torvik_ratings_daily(2031)
     with pytest.raises(ValueError, match="starts in 2010"):
@@ -81,7 +83,7 @@ def test_live_bundle_2025() -> None:
 
 def test_a_corrupt_zip_is_a_fetch_error(monkeypatch: pytest.MonkeyPatch) -> None:
     truncated = FIX.read_bytes()[:200]  # starts with PK, cut short: a half-written file
-    monkeypatch.setattr(tm, "download", lambda url, headers: _response(truncated))
+    monkeypatch.setattr(tm, "download", lambda url, headers, **kwargs: _response(truncated))
     with pytest.raises(AssetFetchError, match="readable zip"):
         tm.torvik_ratings_daily(2025)
 
@@ -89,6 +91,38 @@ def test_a_corrupt_zip_is_a_fetch_error(monkeypatch: pytest.MonkeyPatch) -> None
 def test_a_redirected_zip_is_still_read(monkeypatch: pytest.MonkeyPatch) -> None:
     # a bundle served from another URL (a CDN, a query string) is a bundle, not a missing season
     monkeypatch.setattr(
-        tm, "download", lambda url, headers: _response(FIX.read_bytes(), url=tm._URL.format(year=2025) + "?v=2")
+        tm,
+        "download",
+        lambda url, headers, **kwargs: _response(FIX.read_bytes(), url=tm._URL.format(year=2025) + "?v=2"),
     )
     assert tm.torvik_ratings_daily(2025).height == 11
+
+
+@pytest.mark.parametrize("cache", [None, "Error from cloudfront"])
+def test_bundle_denial_is_not_retried_or_treated_as_a_missing_season(
+    monkeypatch: pytest.MonkeyPatch, cache: str | None
+) -> None:
+    # Recorded error excerpt from the scheduled run 50501209224.
+    denied = _response(
+        b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <HTML><HEAD><META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1"> <TITLE>ERROR',
+        status=403,
+        url=tm._URL.format(year=2025) + "?token=private",
+    )
+    denied.headers["Content-Type"] = "text/html; charset=iso-8859-1"
+
+    if cache:
+        denied.headers["X-Cache"] = cache
+    calls = []
+
+    def respond(session, url, **kwargs):
+        calls.append(url)
+        return denied
+
+    monkeypatch.setattr(requests.Session, "get", respond)
+    assert {408, 429, 500, 502, 503, 504} <= tm._BUNDLE_RETRIES
+    with pytest.raises(AssetFetchError, match=r"barttorvik\.com answered HTTP 403") as error:
+        tm.torvik_ratings_daily(2025)
+    assert calls == [tm._URL.format(year=2025)]
+    message = str(error.value)
+    assert "content-type=text/html" in message and f"cache={cache or 'unknown'}" in message
+    assert "private" not in message and "<HTML>" not in message
