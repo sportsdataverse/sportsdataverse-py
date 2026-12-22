@@ -292,6 +292,14 @@ def college_teams(schedule: pl.DataFrame, ineligible: Iterable[str] = ()) -> pl.
     )
 
 
+def _division_one_ids(raw: pl.DataFrame) -> pl.DataFrame:
+    """The Division I ``(season, team_id)`` pairs of a raw ``load_{mbb,wbb}_schedule`` frame, ids Int64.
+
+    :func:`college_teams` on the release rows, for callers that join on the release's integer ids.
+    """
+    return college_teams(normalize_college_schedule(raw)).select("season", pl.col("team_id").cast(pl.Int64))
+
+
 def split_season(schedule: pl.DataFrame, as_of_date: datetime.date | None = None) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Split a season into the games played before ``as_of_date`` and the ones left to simulate.
 

@@ -5,7 +5,8 @@ One league-agnostic core, :func:`metric_curves`, over a long *attempts* frame
 (one row per attempt, ``ATTEMPT_SCHEMA``), and the adapters that build it:
 :func:`football_attempts` from released ``espn_{cfb,nfl}_pbp`` plays,
 :func:`nflfastr_attempts` from ``nfl_model_pbp`` (the nflfastR shape -- the ESPN NFL
-pbp has no air yards) and :func:`shot_attempts` from ``{nba,wnba}_stats_shots``.
+pbp has no air yards), :func:`shot_attempts` from ``{nba,wnba}_stats_shots`` and
+:func:`college_shot_attempts` from ``ncaa_{mbb,wbb}_shots``.
 
 Every attempt is binned by the fixed :data:`BUCKET_EDGES` of its metric (``x_lo``
 inclusive, ``x_hi`` exclusive; an attempt outside every bucket is dropped). Each
@@ -36,11 +37,13 @@ from sportsdataverse.analytics.rolling_windows import _STATS_SEASON_TYPES, _as_i
 __all__ = [
     "ATTEMPT_SCHEMA",
     "BUCKET_EDGES",
+    "COLLEGE_SHOT_ATTEMPT_COLUMNS",
     "FOOTBALL_ATTEMPT_COLUMNS",
     "ID_SOURCE",
     "NFLFASTR_ATTEMPT_COLUMNS",
     "OUTPUT_SCHEMA",
     "SHOT_ATTEMPT_COLUMNS",
+    "college_shot_attempts",
     "football_attempts",
     "metric_curves",
     "nflfastr_attempts",
@@ -57,8 +60,16 @@ BUCKET_EDGES: dict[str, tuple[float, ...]] = {
     "fg_pct_by_shot_distance": tuple(range(36)) + (50, 95),
 }
 
-#: what the ids in a league's attempts are; the NFL producer re-keys players to ESPN
-ID_SOURCE: dict[str, str] = {"cfb": "espn", "nfl": "gsis", "nba": "nba_stats", "wnba": "wnba_stats"}
+#: what the player ids in a league's attempts are; the NFL producer re-keys players to ESPN. The college
+#: team ids are ESPN's (see :func:`college_shot_attempts`).
+ID_SOURCE: dict[str, str] = {
+    "cfb": "espn",
+    "nfl": "gsis",
+    "nba": "nba_stats",
+    "wnba": "wnba_stats",
+    "mbb": "ncaa",
+    "wbb": "ncaa",
+}
 
 ATTEMPT_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64,
@@ -158,6 +169,17 @@ SHOT_ATTEMPT_COLUMNS: tuple[str, ...] = (
     "shot_distance",
     "x_legacy",
     "y_legacy",
+)
+
+#: the ``ncaa_{mbb,wbb}_shots`` columns :func:`college_shot_attempts` reads (project to these)
+COLLEGE_SHOT_ATTEMPT_COLUMNS: tuple[str, ...] = (
+    "season",
+    "team_id",
+    "espn_team_id",
+    "shooter_player_id",
+    "shooter_clean_name",
+    "made",
+    "dist_ft",
 )
 
 #: ESPN season types that count: regular season (2) and postseason (3)
@@ -508,6 +530,74 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
     )
 
 
+def college_shot_attempts(shots: pl.DataFrame, league: str) -> pl.DataFrame:
+    """``fg_pct_by_shot_distance`` attempts from released ``ncaa_{mbb,wbb}_shots``.
+
+    The source is the stats.ncaa.org shot chart (2019 on), whose ``dist_ft`` is never null. ESPN's
+    college play-by-play is not used: it has almost no shot coordinates before 2025-26.
+
+    Only shots by Division I teams count (rows with an ``espn_team_id``; the others are the
+    lower-division side of a non-conference game). The NCAA files one id per player per SEASON, so a
+    ``player`` curve belongs to one season: join seasons on the name, not on the id.
+
+    Args:
+        shots: ``load_ncaa_{mbb,wbb}_shots`` rows, any number of seasons (project to
+            ``COLLEGE_SHOT_ATTEMPT_COLUMNS``).
+        league: ``"mbb"`` or ``"wbb"``.
+
+    Returns:
+        pl.DataFrame: one row per shot, ``ATTEMPT_SCHEMA``: ``season`` is the END year, ``player_id`` the
+        stats.ncaa.org player id (null where the chart names no shooter; the shot still counts for the
+        team and league), ``team_id`` the ESPN team id, ``team_name`` the NCAA team name and
+        ``id_source`` ``ncaa``. No EPA.
+
+    Raises:
+        TypeError: an id column is float.
+        ValueError: ``league`` is not ``"mbb"`` or ``"wbb"``.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.wbb import load_ncaa_wbb_shots
+            from sportsdataverse.analytics.metric_curves import college_shot_attempts, metric_curves
+
+            curves = metric_curves(college_shot_attempts(load_ncaa_wbb_shots([2026]), "wbb"), "wbb")
+
+        Pipeline next step (one line)::
+
+            curves.filter(pl.col("entity_type") == "league").select("x_lo", "attempts", "rate")
+
+        See Also:
+            * :func:`shot_attempts` -- the NBA and WNBA adapter.
+            * `hoopR`_ -- men's college data in R.
+            * `wehoop`_ -- women's college data in R.
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    if league not in ("mbb", "wbb"):
+        raise ValueError(f"league must be 'mbb' or 'wbb', got {league!r}")
+    if shots.height == 0:
+        return pl.DataFrame(schema=ATTEMPT_SCHEMA)
+    ours = shots.filter(pl.col("espn_team_id").is_not_null())
+    return _finish(
+        [
+            _attempts(
+                ours,
+                "fg_pct_by_shot_distance",
+                x=pl.col("dist_ft"),
+                success=pl.col("made"),
+                player_id=_as_id(ours, "shooter_player_id"),
+                player_name=pl.col("shooter_clean_name"),
+                team_id=_as_id(ours, "espn_team_id"),
+                team_name=pl.col("team_id"),
+                id_source=ID_SOURCE[league],
+            )
+        ]
+    )
+
+
 def _edges() -> pl.DataFrame:
     rows = [(m, float(lo), float(hi)) for m, e in BUCKET_EDGES.items() for lo, hi in zip(e[:-1], e[1:])]
     return pl.DataFrame(rows, schema={"metric": pl.Utf8, "x_lo": pl.Float64, "x_hi": pl.Float64}, orient="row")
@@ -549,7 +639,7 @@ def metric_curves(attempts: pl.DataFrame, league: str) -> pl.DataFrame:
 
     Args:
         attempts: one row per attempt x metric (from an adapter), any number of seasons.
-        league: ``"cfb"``, ``"nfl"``, ``"nba"`` or ``"wnba"``. The curves are league-agnostic;
+        league: ``"cfb"``, ``"nfl"``, ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``. The curves are league-agnostic;
             ``league`` only supplies the default ``id_source`` (:data:`ID_SOURCE`) when the
             attempts frame carries no ``id_source`` column. An adapter's column wins, so the
             ESPN adapter on NFL pbp keeps ``espn`` whatever ``league`` says.
@@ -587,8 +677,8 @@ def metric_curves(attempts: pl.DataFrame, league: str) -> pl.DataFrame:
             curves.filter((pl.col("entity_type") == "player") & (pl.col("attempts") >= 10)).sort("rate", descending=True)
 
         See Also:
-            * :func:`football_attempts`, :func:`nflfastr_attempts`, :func:`shot_attempts` -- the
-              adapters that build ``attempts`` and stamp its ``id_source``.
+            * :func:`football_attempts`, :func:`nflfastr_attempts`, :func:`shot_attempts`,
+              :func:`college_shot_attempts` -- the adapters that build ``attempts`` and stamp its ``id_source``.
             * :func:`sportsdataverse.analytics.rolling_windows.rolling_windows` -- the sibling event-window
               derivation with the same id discipline and entity labels.
             * `nflfastR`_ -- the success and air-yards conventions the football curves mirror.

@@ -5,6 +5,7 @@
 - [metric_curves fixtures](#metric_curves-fixtures)
   - [`nfl_model_pbp_BUF_2024.parquet`](#nfl_model_pbp_buf_2024parquet)
   - [`nba_stats_shots_2026_slice.parquet` and `wnba_stats_shots_2025_slice.parquet`](#nba_stats_shots_2026_sliceparquet-and-wnba_stats_shots_2025_sliceparquet)
+  - [`ncaa_wbb_shots_2026_slice.parquet`](#ncaa_wbb_shots_2026_sliceparquet)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -74,3 +75,20 @@ under 23.5 ft (the NBA corner); the rows below pin that defect.
 - No sampled published season (NBA 1997/2001/2005/2010/2016/2020/2026, WNBA
   1997/2005/2015/2025) has a null coordinate, so the fallback test nulls
   coordinates on these real rows.
+
+## `ncaa_wbb_shots_2026_slice.parquet`
+
+Real stats.ncaa.org shot-chart rows, for `college_shot_attempts()`.
+
+- Source: `sportsdataverse-data` release `ncaa_wbb_shots`, file `ncaa_wbb_shots_2026.parquet`, downloaded 2026-12-22.
+- Selection: every row of the first contest with a shot by a non-Division I team (null `espn_team_id`) and of the
+  first two contests with a shot that names no shooter; columns `COLLEGE_SHOT_ATTEMPT_COLUMNS` plus the ids. 353 rows.
+- Oracle: ESPN's box scores of the same games, field goals made-attempted. All five Division I teams match exactly.
+
+| Contest | Team (ESPN id) | Made-attempted |
+|---|---|---|
+| 6387146 | George Washington (45) | 32-61; its opponent's 46 shots have no ESPN id and are left out |
+| 6390109 | Idaho (70) | 29-81, 9 without a shooter |
+| 6390109 | UC Davis (302) | 31-66 |
+| 6391794 | Milwaukee (270) | 22-48 |
+| 6391794 | Western Michigan (2711) | 19-51, 3 without a shooter |
