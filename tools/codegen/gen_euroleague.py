@@ -83,7 +83,7 @@ _LIVE_PARSERS = {
     "game_pbp": "parse_euroleague_pbp",
     "game_boxscore": "parse_euroleague_boxscore",
 }
-_SCHEMAS_MODULE = ROOT / "sportsdataverse" / "euroleague" / "_euroleague_schemas.py"
+_SCHEMAS_MODULE = ROOT / "sportsdataverse" / "basketball" / "euroleague" / "_euroleague_schemas.py"
 
 # One wrapper over sibling routes: ``members`` are the (unmerged) shorts in the order
 # the values are documented, the first being the default of the ``token`` argument.
@@ -126,6 +126,13 @@ _TOKEN = re.compile(r"\{([^}]+)\}")
 _QUERY_NAMES = {"gamecode": "game_code", "seasoncode": "season_code"}
 # The spec's paging params carry no description.
 _QUERY_FALLBACK = {"limit": "Page size (number of rows to return).", "offset": "Row offset into the full list."}
+# Added to the spec's summary: what a caller has to know that the spec does not say.
+_SUMMARY_NOTES: Dict[str, str] = {
+    "game_points": (
+        "The fastbreak, second_chance and points_off_turnover flags are set on made shots and free throws only, "
+        "so they count points and cannot give a shooting percentage."
+    ),
+}
 # Required query params with a capture-verified default, so a stats call needs only
 # the competition + season (other values are unverified -- see the recon README).
 _QUERY_DEFAULTS = {"SeasonMode": "Single", "statisticMode": "PerGame"}
@@ -310,9 +317,9 @@ _LEAF: Dict[str, str] = {
         "y is behind the hoop. Made free throws (FTM) carry the -1 sentinel."
     ),
     "zone": "Court zone letter: A rim, B/C close left/right, D/E mid, F/G long two, H/I three; blank on free throws.",
-    "fastbreak": "Whether the shot came on a fast break (0 / 1 as a string).",
-    "second_chance": "Whether the shot was a second-chance attempt (0 / 1 as a string).",
-    "points_off_turnover": "Whether the shot came off a turnover (0 / 1 as a string).",
+    "fastbreak": "Whether a made shot came on a fast break (0 / 1 as a string). A miss is always 0.",
+    "second_chance": "Whether a made shot was a second-chance one (0 / 1 as a string). A miss is always 0.",
+    "points_off_turnover": "Whether a made shot came off a turnover (0 / 1 as a string). A miss is always 0.",
     "minute": "Game minute of the event (1-based; 41+ in overtime).",
     "console": "Game clock at the event (mm:ss remaining in the period).",
     "points_a": "Running score of team A (= the home side, measured on one game) after the event.",
@@ -585,7 +592,9 @@ def _endpoint_entry(spec: dict, path: str, op: dict) -> Dict[str, Any]:
     assert {underscore(t) for t in _TOKEN.findall(path)} == names, path
     entry: Dict[str, Any] = {
         "short": short,
-        "summary": (op.get("summary") or f"Fetch {path}").rstrip(".") + ".",
+        "summary": " ".join(
+            filter(None, [(op.get("summary") or f"Fetch {path}").rstrip(".") + ".", _SUMMARY_NOTES.get(short)])
+        ),
         "path": snake_path(path),
         "parser": _LIVE_PARSERS.get(short, "parse_euroleague"),
         "returns_schema": f"native/{STEM}/{short}",

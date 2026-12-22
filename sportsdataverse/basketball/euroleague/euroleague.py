@@ -322,7 +322,7 @@ def euroleague_game_points(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COORD_Y in cm from the hoop (the shot-chart source).
+    """Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COORD_Y in cm from the hoop (the shot-chart source). The fastbreak, second_chance and points_off_turnover flags are set on made shots and free throws only, so they count points and cannot give a shooting percentage.
 
     Endpoint: ``GET https://live.euroleague.net/api/Points``
     Example URL: https://live.euroleague.net/api/Points?gamecode=1&seasoncode=E2025

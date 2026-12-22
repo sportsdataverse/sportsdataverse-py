@@ -224,7 +224,7 @@ euroleague_game_pbp(game_code=1, season_code='E2025')
 
 ## euroleague_game_points
 
-Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COORD_Y in cm from the hoop (the shot-chart source).
+Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COORD_Y in cm from the hoop (the shot-chart source). The fastbreak, second_chance and points_off_turnover flags are set on made shots and free throws only, so they count points and cannot give a shooting percentage.
 
 **Endpoint URL:** `GET https://live.euroleague.net/api/Points`
 
@@ -251,9 +251,9 @@ Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COO
 | `coord_x` | Int64 | Shot x in integer centimeters from the hoop, signed left/right of it (-683 to 696 cm measured): both teams are mapped onto one basket; 3-point zone H is x < 0 and I is x > 0; which sideline is positive (from the shooter's view or from the scorer's table) is UNVERIFIED from the data alone. Made free throws (FTM) carry the -1 sentinel. |
 | `coord_y` | Int64 | Shot y in integer centimeters from the hoop, growing away from the baseline toward the court (-6 to 865 cm measured; 3FG rows at 414-865): both teams are mapped onto one basket, negative y is behind the hoop. Made free throws (FTM) carry the -1 sentinel. |
 | `zone` | String | Court zone letter: A rim, B/C close left/right, D/E mid, F/G long two, H/I three; blank on free throws. |
-| `fastbreak` | String | Whether the shot came on a fast break (0 / 1 as a string). |
-| `second_chance` | String | Whether the shot was a second-chance attempt (0 / 1 as a string). |
-| `points_off_turnover` | String | Whether the shot came off a turnover (0 / 1 as a string). |
+| `fastbreak` | String | Whether a made shot came on a fast break (0 / 1 as a string). A miss is always 0. |
+| `second_chance` | String | Whether a made shot was a second-chance one (0 / 1 as a string). A miss is always 0. |
+| `points_off_turnover` | String | Whether a made shot came off a turnover (0 / 1 as a string). A miss is always 0. |
 | `minute` | Int64 | Game minute of the event (1-based; 41+ in overtime). |
 | `console` | String | Game clock at the event (mm:ss remaining in the period). |
 | `points_a` | Int64 | Running score of team A (= the home side, measured on one game) after the event. |

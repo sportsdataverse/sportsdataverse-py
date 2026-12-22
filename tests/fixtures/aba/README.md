@@ -18,6 +18,8 @@ the maintainers' capture tool, plus one full page fetched
 | `match_6_25_1.html`, `match_1_8_1.html` | `/match/6/25/1/Overview`, `/match/1/8/1/Overview` (2008-09, box only) | Maintainers' cut-down copies (head, scripts and other tabs dropped; each play-by-play table keeps its first 4 and last 13 rows plus one scoring, timeout and team-only row) |
 | `calendar_25_1.html` | `/calendar/25/1/` | Maintainers' cut-down copy: 3 rounds, at most 2 games each |
 | `standings_25_1.html` | `/standings/25/1/` | Every table whole (the balance checks need every row) |
+| `calendar_19_1.html`, `calendar_20_1.html`, `calendar_19_2.html` | `/calendar/19/1/`, `/calendar/20/1/` and ABA League 2's `/calendar/19/2/`, captured 2026-12-22 from a GitHub runner | Cut to the rounds with a forfeit or a cancelled game: those rows plus the round's first other game (2020-21 keeps two of its 15 undated forfeits) |
+| `standings_19_1.html`, `standings_17_2.html` | `/standings/19/1/` and ABA League 2's `/standings/17/2/`, captured 2026-12-22 from a GitHub runner | Every table whole: provisional points marked `(*)`, and a table 20 points out because of a forfeit |
 | `player_4807_25_1.html` | `/player/4807/25/1/carlik-jones/` | Maintainers' cut-down copy: info box and Clubs box whole, game log cut to two games and the Average row |
 | `create_shooting_chart_6_25_1.json`, `create_json_6_25_1.json` | `/live-match/rezultati-1718/create_shooting_chart.php?id=6&sez=25&lea=1`, `create_json.php?id=6&sez=25&lea=1` | Whole bodies (the scope checks need every row) |
 | `create_scoredifference_unknown.json` | `create_scoredifference.php?id=9999&sez=25&lea=1` | The 40-row zero placeholder an unknown id gets (refused) |

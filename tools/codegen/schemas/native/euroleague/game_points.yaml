@@ -38,13 +38,16 @@ columns:
     two, H/I three; blank on free throws.'
   name: zone
   type: character
-- description: Whether the shot came on a fast break (0 / 1 as a string).
+- description: Whether a made shot came on a fast break (0 / 1 as a string). A miss
+    is always 0.
   name: fastbreak
   type: character
-- description: Whether the shot was a second-chance attempt (0 / 1 as a string).
+- description: Whether a made shot was a second-chance one (0 / 1 as a string). A
+    miss is always 0.
   name: second_chance
   type: character
-- description: Whether the shot came off a turnover (0 / 1 as a string).
+- description: Whether a made shot came off a turnover (0 / 1 as a string). A miss
+    is always 0.
   name: points_off_turnover
   type: character
 - description: Game minute of the event (1-based; 41+ in overtime).

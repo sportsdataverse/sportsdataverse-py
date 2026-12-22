@@ -295,3 +295,38 @@ def test_curated_uefa_columns_are_described():
         for c in yaml.safe_load((root / "matches.yaml").read_text(encoding="utf-8"))["columns"]
     }
     assert "TOURNAMENT" in matches["competition_phase"], matches["competition_phase"]
+
+
+@pytest.mark.parametrize("fn", ["uefa_matches", "uefa_players", "uefa_teams"])
+def test_paged_routes_always_send_limit_and_offset(recorder: Tuple[Any, _Recorder], fn: str) -> None:
+    """These three routes answer 404 unless the request carries BOTH ``limit`` and ``offset`` (NM-0587)."""
+    uefa, rec = recorder
+    getattr(uefa, fn)(competition_id="1", season_year="2026")
+    assert (rec.params["limit"], rec.params["offset"]) == ("500", "0")
+    getattr(uefa, fn)(competition_id="1", season_year="2026", limit="3", offset="6")
+    assert (rec.params["limit"], rec.params["offset"]) == ("3", "6")
+
+
+def test_a_full_default_page_warns_that_more_may_follow(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``/v2/players`` answers exactly 500 rows to ``limit=500``: the rest must not go missing silently."""
+    row = _load("players")[0]
+    bodies = {"n": 500}
+
+    class _Resp:
+        status_code = 200
+
+        @property
+        def text(self) -> str:
+            return json.dumps([row] * bodies["n"])
+
+        def json(self) -> Any:
+            return json.loads(self.text)
+
+    monkeypatch.setattr(uefa_runtime, "download", lambda **kwargs: _Resp())
+    url = "https://comp.uefa.com/v2/players"
+    with pytest.warns(UserWarning, match=r"first 500 rows.*offset='500'"):
+        assert len(uefa_runtime._get(url, {"limit": "500", "offset": "0"})) == 500
+    # An explicit page, and a short one, say nothing (a warning is an error under pytest.ini).
+    uefa_runtime._get(url, {"limit": "500", "offset": "500"})
+    bodies["n"] = 82
+    uefa_runtime._get(url, {"limit": "500", "offset": "0"})

@@ -18,5 +18,6 @@ Captured for offline parser tests. Each league slug gets a subdirectory.
 ## Endpoints captured per league
 
 - `site-v2/scoreboard.json` — `GET /sports/cricket/{league}/scoreboard`
+- `site-v2/scoreboard_offseason.json` — the same route on 2026-12-22, out of season: `"events": [{}]` (NM-0581)
 - `site-v2/standings.json` — `GET /sports/cricket/{league}/standings`
 - `site-v2/summary.json` — `GET /sports/cricket/{league}/summary?event={id}`

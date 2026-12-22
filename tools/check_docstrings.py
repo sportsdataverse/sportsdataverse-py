@@ -8,6 +8,7 @@ An ``Example:`` section must hold a napoleon literal block (a ``::``). No docstr
 
 Only module-level functions and classes are walked: the methods of a public class are not
 checked (the audited modules' dataclass helpers such as ``to_dict`` carry one-line docstrings).
+``@overload`` stubs are skipped: the function they describe carries the docstring.
 
     uv run python tools/check_docstrings.py sportsdataverse/find.py sportsdataverse/validation
 
@@ -53,6 +54,10 @@ def _required(node: ast.AST) -> list[str]:
     return need + ["Example:", "See Also:"]
 
 
+def _is_overload(node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> bool:
+    return any(ast.unparse(d) in ("overload", "_overload", "typing.overload") for d in node.decorator_list)
+
+
 def check_file(path: Path) -> tuple[list[str], int, int]:
     """Return ``(gap lines, missing-section count, doctest-prompt count)`` for one module."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -60,6 +65,8 @@ def check_file(path: Path) -> tuple[list[str], int, int]:
     missing = prompts = 0
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or node.name.startswith("_"):
+            continue
+        if _is_overload(node):
             continue
         doc = ast.get_docstring(node) or ""
         gaps = [s for s in _required(node) if s not in doc]

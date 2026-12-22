@@ -5597,6 +5597,8 @@ fox_cfb_league_header:
   logo_url: URL of the league logo image on Fox's image CDN, used as the header logo.
   title: Display title Fox shows in the league's entity header.
 fox_cfb_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks (e.g. 'pyds', 'att_g').
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   att_g: Pass attempts per game with one decimal as a string (e.g. '45.7'). Filled only on the 25 rows of Fox's ATT/G table;
     null on the rows of the other two top-25 tables stacked into the default passing frame.
   comp: Pass completions as a string (e.g. '81'). Filled only on the 25 rows of Fox's COMP table; null on the rows of the other
@@ -5659,8 +5661,7 @@ fox_cfb_pbp:
 fox_cfb_schedule:
   segment_id: 'Fox scoreboard segment the game was fetched from: ''{season}-{week}-1'' for a regular-season week (sampled ''2026-3-1''),
     ''{season}-bowls-2'' or ''{season}-cfp-2'' for the postseason.'
-  week_label: Title of the Fox segment section that listed the game (e.g. 'WEEK 3'); often null because Fox leaves most section
-    titles blank.
+  week_label: Label of the Fox section that listed the game, e.g. 'WEEK 3', 'Bowls' or 'Playoffs'.
 fox_cfb_scoreboard:
   selected: 'Fox''s default-selection flag: True on the one group filter (a groupList row) Fox pre-selects, and null (never
     False) on every other row.'
@@ -5694,6 +5695,8 @@ fox_mbb_league_header:
     in sampled data).
   template: Fox layout template name for the header block; always 'entity-header' in sampled data.
 fox_mbb_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks (e.g. 'ppg').
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   entity_id: 'Fox id of the row''s linked player or team as a string: the trailing number of the row''s entityLink contentUri.'
   v1: Leader's name as Fox abbreviates it, first initial plus surname (e.g. 'T. Moore'); the column is named v1 because its
     table header cell is blank.
@@ -5748,6 +5751,8 @@ fox_mlb_league_header:
   template: Fox layout template name for the header payload; always 'entity-header' in sampled data.
   logo_url: URL of the league's logo image, as served in the Fox league header.
 fox_mlb_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks.
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   entity_id: 'Fox id of the row''s linked player or team as a string: the trailing number of the row''s entityLink contentUri.'
   pa: Plate appearances from the PA leader table, as a string (e.g., '687'); null on rows that come from another stat's leader
     table (G, AB, H).
@@ -5833,6 +5838,8 @@ fox_nba_league_header:
   image_alt_text: Alt text Fox attaches to the header image, which reads as the league's full name.
   template: Fox layout template name for the header block; always 'entity-header' in sampled data.
 fox_nba_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks.
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   entity_id: 'Fox id of the row''s linked player or team as a string: the trailing number of the row''s entityLink contentUri.'
   v1: Leader's name as Fox abbreviates it, first initial plus surname ('F. Lastname'); the column is named v1 because its table
     header cell is blank.
@@ -5903,6 +5910,8 @@ fox_nfl_league_header:
   logo_url: URL of the entity's logo image on Fox's image CDN (e.g., "https://b.fssta.com/uploads/application/leagues/logos/NFL.vresize.200.200...").
   title: Display title Fox shows in the entity header, e.g. the full league name in upper case.
 fox_nfl_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks.
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   entity_id: 'Fox id of the row''s linked player or team as a string: the trailing number of the row''s entityLink contentUri.'
   pts_g: Points per game for the leader, as a one-decimal string (e.g. '24.0'); null on rows stacked in from a leader table
     that has no such column.
@@ -6014,6 +6023,8 @@ fox_nhl_league_header:
   template: Fox layout template name for the header payload; always 'entity-header' in sampled data.
   logo_url: URL of the league logo image returned in the league header.
 fox_nhl_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks.
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   entity_id: 'Fox id of the row''s linked player or team as a string: the trailing number of the row''s entityLink contentUri.'
   v1: Abbreviated player name (e.g., 'A. Ovechkin'), from the leader table's unlabeled second column.
 fox_nhl_league_player_news:
@@ -6101,6 +6112,8 @@ fox_wbb_league_header:
     in sampled data).
   template: Fox layout template name for the header block; always 'entity-header' in sampled data.
 fox_wbb_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks.
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   entity_id: 'Fox id of the row''s linked player or team as a string: the trailing number of the row''s entityLink contentUri.'
   v1: Leader's name as Fox abbreviates it, first initial plus surname (e.g. 'T. Sides'); the column is named v1 because its
     table header cell is blank.
@@ -6164,6 +6177,8 @@ fox_wnba_league_header:
   image_alt_text: Alt text Fox attaches to the header image, which reads as the league's full name.
   template: Fox layout template name for the header block; always 'entity-header' in sampled data.
 fox_wnba_league_leaders:
+  leaderboard: Which of Fox's boards the row is from, named after the stat it ranks.
+    Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first.
   entity_id: 'Fox id of the row''s linked player or team as a string: the trailing number of the row''s entityLink contentUri.'
   v1: Leader's name as Fox abbreviates it, first initial plus surname ('F. Lastname'); the column is named v1 because its table
     header cell is blank.
@@ -21206,7 +21221,7 @@ fox_api_league_scores_segment:
   odds_line: Point-spread line as displayed (e.g. 'KC -3.5'), when listed.
   over_under_line: Over/under total as displayed (e.g. 'O/U 47.5'), when listed.
   section_id: Id of the section within the segment that listed the game.
-  section_title: Title of the section that listed the game (e.g. 'WEEK 3'); often null.
+  section_title: Title of the section that listed the game (e.g. 'WEEK 3').
   segment_id: Fox scoreboard segment the game was fetched from (e.g. '{season}-{week}-1'); null when the segment feed does
     not echo it.
   status: Status line as displayed (e.g. 'FINAL', 'SUN 1:00 PM').
@@ -21293,7 +21308,7 @@ fox_api_topevents_scoreboard_segment:
   odds_line: Point-spread line as displayed, when listed.
   over_under_line: Over/under total as displayed, when listed.
   section_id: Id of the section within the segment that listed the game.
-  section_title: Title of the section that listed the game; often null.
+  section_title: Title of the section that listed the game, or the label of its menu entry when the title is blank.
   segment_id: Fox scoreboard segment the game was fetched from; null when the segment feed does not echo it.
   status: Status line as displayed (e.g. 'FINAL', 'SUN 1:00 PM').
   tv_station: Broadcast network, when listed.
@@ -22992,7 +23007,8 @@ aba_calendar:
   away_abbr: Away club's three-letter code.
   away_score: Away final score; null like home_score for a game not played yet (live 2026-27 page, not banked).
   away_team: Away club name; null like home_team while a pairing is not set (live 2026-27 page, not banked).
-  date: Game date, from the date-and-time line (the first date of a window); null for 'TBA'.
+  date: Game date, from the date-and-time line (the first date of a window); null for 'TBA', for a cancelled
+    game and for a forfeit printed without a date.
   date_to: Last date of a 'dd.mm.yyyy - dd.mm.yyyy' window printed before a game is scheduled; null on a game with a single
     date.
   game_no: 'Game number, per season AND league: it restarts at 1 for every season and league, so a game''s key is (game_no,
@@ -23215,7 +23231,7 @@ aba_standings:
   season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus 2001.'
   season_label: Season label as the page prints it ('2025/26' on the match page, 'Season 2025/26' on the calendar and standings
     pages).
-  standing_points: 'Standings points (Points): 2 per win and 1 per loss (FIBA), e.g. 21-3 = 45.'
+  standing_points: 'Standings points (Points): 2 per win, 1 per loss and 0 per forfeit (FIBA), e.g. 21-3 = 45.'
   table: 'Title of the table''s phase heading (h2): ''Top 8 Season 2025/26'', ''Play-out Season 2025/26'', ''Regular Season
     2025/26''.'
   team_id: 'ABA club id (global: the same id in every season and in both leagues, e.g. Partizan = 22 in 2008-09 and 2025-26).
@@ -70906,6 +70922,9 @@ standings:
   round_translations_short_name_pt: Portuguese short round name (e.g., "Fase da Liga").
   round_translations_short_name_ru: Russian short round name.
   round_translations_short_name_zh: Chinese short round name; may fall back to the English text.
+summary/cricket:
+  is_final: ESPN's isFinal, null on the finished match checked. To tell whether a match is over, use status_state.
+  status_state: ESPN's phase of the match, 'pre', 'in' or 'post'. 'post' means it is over.
 summary/pwhl:
   league_short_name: Short name of the league (e.g. "PWHL").
   overtime_periods: Number of overtime periods in the league's game format.
@@ -70914,6 +70933,11 @@ summary/pwhl:
   shootout_slug: URL-safe slug of the shootout.
   sudden_death_clock: Length of the sudden-death period in seconds.
   sudden_death_periods: Number of sudden-death periods in the league's game format.
+summary/soccer:
+  is_final: Whether this match is the final of its competition (ESPN's isFinal). It does not say whether the match is
+    over; see status_state.
+  status_completed: Whether the match has been played to a finish.
+  status_state: ESPN's phase of the match, 'pre', 'in' or 'post'. 'post' means it is over.
 summary:
   accurate_crosses: Number of crosses into the opponent's area completed successfully by the team.
   accurate_long_balls: Number of long-ball passes completed successfully by the team during the match.
