@@ -17,6 +17,7 @@ import logging
 import os
 import random
 import re
+import zlib
 from contextlib import suppress
 from datetime import datetime, timezone
 from pathlib import Path
@@ -341,6 +342,8 @@ def refresh_officials(
             cid = str(bundle["contest_id"])
             try:
                 html = fetcher.fetch_html(f"contests/{cid}/officials", force=True)
+                if not _is_tab_page(html, "officials"):  # a cut-off page can name one official of three, for good
+                    raise AssetFetchError(f"not a whole officials page ({len(html)} bytes)")
             except NoDataError:
                 in_a_row = 0
                 counts["still_blank"] += 1
@@ -397,7 +400,11 @@ def _needs_tab(root: "Union[str, Path]", league: str, season: str, contest_id: s
         return False
     if not is_captured(root, league, season, contest_id):
         return True
-    pages = read_bundle_with_tabs(bundle_path(root, league, season, contest_id), ())["pages"]
+    try:
+        pages = read_bundle_with_tabs(bundle_path(root, league, season, contest_id), ())["pages"]
+    except (OSError, EOFError, ValueError, zlib.error) as exc:  # its tab is still worth having, and so is the shard's
+        logger.warning("contest_id=%s bundle unreadable (%s); fetching %s anyway", contest_id, exc, tab)
+        return True
     return not tab_has_rows(tab, pages.get(tab))
 
 
@@ -416,8 +423,8 @@ def capture_tabs(
     Each page is stored in its own file under ``{league}/raw_tabs/{tab}/{season}/`` (see
     :mod:`.bundle`), so an interrupted run resumes by skipping the files on disk; a bundle that
     already holds rows for the tab is skipped too. A tab the site says it does not have is stored as
-    an empty page, so a resume does not ask again, unless it is only "not available" in the season
-    still being played, where it may post later. Contests are fetched in random order, so two bad
+    an empty page, so a resume does not ask again. In the season still being played, "not available" and
+    a page with no rows (a crew not posted yet) are counted but not stored, so the next run asks again. Contests are fetched in random order, so two bad
     ones do not sit next to each other on every run and halt it at the same place.
 
     Contests parsed before the backfill keep their old records until the parse stage runs with ``--force``.
@@ -496,6 +503,9 @@ def capture_tabs(
                     raise SystemExit(f"BAN-SUSPECT: {tab} backfill halted at contest_id={cid}: {error}")
                 continue
             in_a_row = 0
+            if html and _in_progress(season) and not tab_has_rows(tab, html):
+                counts["unavailable"] += 1  # a crew not posted yet: left for the next run
+                continue
             write_bundle(
                 root,
                 league,
@@ -744,7 +754,8 @@ def _capture_tab_cli(args: Any, i: int, n: int) -> None:
         fetcher_factory=_factory,
         max_contests=args.max_contests,
     )
-    print(" ".join(f"{k}={v}" for k, v in counts.items()))
+    remaining = sum(_needs_tab(args.root, args.league, str(args.season), c, args.tab) for c in mine)
+    print(" ".join(f"{k}={v}" for k, v in {**counts, "remaining": remaining}.items()))
 
 
 def _refresh_officials_cli(args: Any) -> None:

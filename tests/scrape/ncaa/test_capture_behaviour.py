@@ -707,3 +707,55 @@ def test_refresh_officials_leaves_a_bundle_whose_crew_was_backfilled(tmp_path):
         raise AssertionError("re-fetched a backfilled crew")
 
     assert capture.refresh_officials(2015, league="wbb", root=tmp_path, fetcher_factory=_never)["checked"] == 1
+
+
+def test_refresh_officials_never_stores_a_cut_off_crew(tmp_path):
+    """A page cut after the first official parses to one row, which would have been kept for good."""
+    path = _bundle_with_officials(tmp_path, "6635843", OFFICIALS_BLANK)
+    before = path.read_bytes()
+    f = _PerContestOfficials({"6635843": OFFICIALS.rstrip()[:-20]})
+    counts = capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert (counts["failed"], counts["refreshed"]) == (1, 0) and path.read_bytes() == before
+
+
+@pytest.mark.parametrize(("current", "stored"), [(2015, False), (2016, True)])
+def test_capture_tabs_leaves_a_blank_crew_for_later_while_the_season_is_on(tmp_path, monkeypatch, current, stored):
+    monkeypatch.setattr("sportsdataverse.mbb.mbb_schedule.most_recent_mbb_season", lambda: current)
+    f = _PerContestOfficials({"1": OFFICIALS_BLANK})
+    counts = capture.capture_tabs(["1"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts["captured"] == int(stored) and counts["unavailable"] == int(not stored)
+    assert _tab_path(tmp_path, "officials", "1").exists() is stored
+
+
+def test_capture_tabs_fetches_past_an_unreadable_bundle(tmp_path):
+    write_bundle(tmp_path, "wbb", "2015", "1", CLEAN, {}, "2026-07-13T00:00:00Z").write_bytes(b"")
+    f = _PerContestOfficials({"1": OFFICIALS})
+    counts = capture.capture_tabs(["1"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts["captured"] == 1
+
+
+def test_capture_tabs_bypasses_the_page_cache_and_closes_its_fetcher(tmp_path):
+    seen: List[object] = []
+
+    class _F(_PerContestOfficials):
+        def fetch_html(self, path, force=False):
+            seen.append(force)
+            return super().fetch_html(path, force=force)
+
+        def __exit__(self, *exc):
+            seen.append("closed")
+
+    f = _F({"1": OFFICIALS})
+    capture.capture_tabs(["1"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert seen == [True, "closed"]
+
+
+def test_capture_main_tab_mode_honors_max_contests_and_reports_what_is_left(tmp_path, monkeypatch, capsys):
+    for cid in ("1", "2", "3"):
+        write_bundle(tmp_path, "wbb", "2015", cid, CLEAN, urls={}, captured_at="2026-07-13T00:00:00Z")
+    f = _PerContestOfficials({c: OFFICIALS for c in "123"})
+    monkeypatch.setattr(capture, "_vendor_fetcher", lambda vendor, root, **kw: f)
+    argv = ["capture", "--season", "2015", "--tab", "officials", "--vendor", "v", "--max-contests", "1"]
+    monkeypatch.setattr(sys, "argv", argv)
+    capture._main("wbb", str(tmp_path))
+    assert "captured=1 skipped=0 unavailable=0 failed=0 remaining=2" in capsys.readouterr().out
