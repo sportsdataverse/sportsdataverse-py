@@ -1,4 +1,4 @@
-"""Search public SportsDataverse callables by league, provider or name.
+"""Search public SportsDataverse callables by league, provider or name, and read what their columns mean.
 
 Use a flat league prefix even when the module is nested. For example,
 ``list_functions("epl", search="roster")`` searches the soccer.epl package.
@@ -8,11 +8,19 @@ exposed only at the package root are outside this index.
 
 from __future__ import annotations
 
+import difflib
 import importlib
 import sys
 from collections.abc import Callable
 from types import ModuleType
-from typing import Dict, overload
+from typing import TYPE_CHECKING, Dict, Literal, overload
+
+import polars as pl
+
+from sportsdataverse._codegen_runtime import _read_release_parquet, cli_warn
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 # Every documented league: its prefix (the dict key and the ``league=`` value) -> its module under
 # ``sportsdataverse``. Written by tools/codegen/generate.py from the league registry the docs site reads
@@ -268,4 +276,88 @@ def function_count(league: str | None = None) -> dict[str, int] | int:
     return {lg: len(names) for lg, names in list_functions().items()}
 
 
-__all__ = ["list_functions", "function_count"]
+# Built by tools/codegen/build_docs_index.py and uploaded by .github/workflows/docs-index.yml.
+_FIELD_DESCRIPTIONS_URL = (
+    "https://github.com/sportsdataverse/sportsdataverse-py/releases/download/docs-index/field_descriptions.parquet"
+)
+_FIELD_DESCRIPTIONS_SCHEMA: dict[str, pl.DataType] = {
+    "function": pl.String(),
+    "kind": pl.String(),
+    "league": pl.String(),
+    "section": pl.String(),
+    "field": pl.String(),
+    "data_type": pl.String(),
+    "description": pl.String(),
+}
+
+
+def _only(df: pl.DataFrame, column: str, value: str) -> pl.DataFrame:
+    """The rows whose ``column`` is ``value``; an unknown value raises and names the closest ones."""
+    out = df.filter(pl.col(column) == value)
+    if out.is_empty():
+        close = difflib.get_close_matches(value, df[column].drop_nulls().unique().sort().to_list(), n=3)
+        hint = f" Closest: {', '.join(close)}." if close else ""
+        raise ValueError(f"No documented columns for {column} {value!r}.{hint}")
+    return out
+
+
+@overload
+def load_field_descriptions(
+    league: str | None = None, function: str | None = None, *, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_field_descriptions(
+    league: str | None = None, function: str | None = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+def load_field_descriptions(
+    league: str | None = None, function: str | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """Load the column descriptions of every documented function, as one table.
+
+    These are the tables under **Returns** on the reference pages: one row per function and column, in the
+    order the page lists them. The file follows the main branch, so it can name a function or column newer
+    than the version you have installed.
+
+    Args:
+        league: League prefix as ``list_functions`` takes it (``"nfl"``, ``"wbb"``, ``"epl"``). ``None``
+            keeps every league, and the cross-sport functions, whose ``league`` is null. A function two
+            leagues share is listed once, under the first by prefix (``mbb`` for one it shares with ``wbb``).
+        function: One function's name (``"load_nfl_pbp"``). ``None`` keeps every function.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        pl.DataFrame: One row per ``function``, ``section`` and ``field``. If the file is not published, an
+            empty frame and a warning. ``description`` is null for a column nobody has described yet.
+
+    Raises:
+        ValueError: ``league`` or ``function`` has no documented columns. The message names the closest matches.
+
+    Example:
+        What the play-by-play columns mean::
+
+            from sportsdataverse import load_field_descriptions
+
+            load_field_descriptions(function="load_nfl_pbp").select("field", "data_type", "description")
+
+        Every WNBA column about rebounds::
+
+            import polars as pl
+
+            wnba = load_field_descriptions("wnba")
+            wnba.filter(pl.col("description").str.contains("(?i)rebound")).select("function", "field", "description")
+    """
+    df = _read_release_parquet(_FIELD_DESCRIPTIONS_URL)
+    if df is None:
+        cli_warn("load_field_descriptions: no published asset (returning an empty frame)")
+        df = pl.DataFrame(schema=_FIELD_DESCRIPTIONS_SCHEMA)
+    else:
+        df = df if league is None else _only(df, "league", league.lower())
+        df = df if function is None else _only(df, "function", function)
+    return df.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else df
+
+
+__all__ = ["list_functions", "function_count", "load_field_descriptions"]

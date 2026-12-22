@@ -211,6 +211,7 @@ from sportsdataverse.basketball.dbl import *  # noqa: F401,F403,E402
 # Top-level QoL helpers (0.0.51+).
 #   * find_team / find_athlete / find_event — name-to-ID resolvers
 #   * list_functions / function_count       — searchable function index
+#   * load_field_descriptions               — what every returned column means
 #   * set_cache_mode + clear_cache + cache_stats — tiered TTL response cache
 from sportsdataverse.cache import (
     cache_stats,
@@ -219,7 +220,7 @@ from sportsdataverse.cache import (
     set_cache_mode,
     set_default_ttl,
 )
-from sportsdataverse.discover import function_count, list_functions
+from sportsdataverse.discover import function_count, list_functions, load_field_descriptions
 
 # The per-game data-integrity gate (0.1.5+): one pure function every consumer --
 # a release build stage, the Data API, Game on Paper -- calls on a processed game.

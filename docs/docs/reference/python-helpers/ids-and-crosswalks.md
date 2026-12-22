@@ -170,3 +170,56 @@ submodule. For example, access `nbagl_stats_leaguedashplayerstats` through
 **Returns**
 
 Dict (no league) or list (one league) of function names. Names are sorted alphabetically within each league.
+
+### load_field_descriptions {#load_field_descriptions}
+
+`load_field_descriptions(league: 'str | None' = None, function: 'str | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load the column descriptions of every documented function, as one table.
+
+These are the tables under **Returns** on the reference pages: one row per function and column, in the
+order the page lists them. The file follows the main branch, so it can name a function or column newer
+than the version you have installed.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `league` | `str \| None` | `None` | League prefix as `list_functions` takes it (`"nfl"`, `"wbb"`, `"epl"`). `None` keeps every league, and the cross-sport functions, whose `league` is null. A function two leagues share is listed once, under the first by prefix (`mbb` for one it shares with `wbb`). |
+| `function` | `str \| None` | `None` | One function's name (`"load_nfl_pbp"`). `None` keeps every function. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per `function`, `section` and `field`. If the file is not published, an empty frame and a warning. `description` is null for a column nobody has described yet.
+
+| col_name | type | description |
+|---|---|---|
+| `function` | String | Name of the function that returns the column. |
+| `kind` | String | loader (released data), espn or flat (generated API wrappers), or function (everything else). |
+| `league` | String | League prefix, as list_functions takes it; null for a cross-sport function. A function two leagues share is listed once, under the first by prefix (mbb for one it shares with wbb). |
+| `section` | String | Which table the column is in, for a function that returns several; null for a single table. |
+| `field` | String | Name of the returned column, as the function spells it. |
+| `data_type` | String | Polars type of the column. |
+| `description` | String | What the column holds; null when nobody has described it yet. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `league` or `function` has no documented columns. The message names the closest matches. |
+
+**Example**
+
+```python
+from sportsdataverse import load_field_descriptions
+
+load_field_descriptions(function="load_nfl_pbp").select("field", "data_type", "description")
+
+# Every WNBA column about rebounds
+
+import polars as pl
+
+wnba = load_field_descriptions("wnba")
+wnba.filter(pl.col("description").str.contains("(?i)rebound")).select("function", "field", "description")
+```
