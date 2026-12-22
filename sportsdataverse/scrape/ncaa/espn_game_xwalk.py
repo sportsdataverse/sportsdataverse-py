@@ -59,6 +59,8 @@ from typing import Dict, List, Union
 
 import polars as pl
 
+from ._storage import atomic_output
+
 from sportsdataverse._temporal import as_date
 
 logger = logging.getLogger(__name__)
@@ -405,10 +407,8 @@ def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.D
 def write_season_xwalk(root: Union[str, Path], league: str, season: int, frame: pl.DataFrame) -> Path:
     """Write *frame* to :func:`xwalk_path` as plain utf-8 JSON (atomic)."""
     path = xwalk_path(root, league, season)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(frame.to_dicts()), encoding="utf-8")
-    tmp.replace(path)
+    with atomic_output(path) as tmp:
+        tmp.write_text(json.dumps(frame.to_dicts()), encoding="utf-8")
     # The index is lru_cached, including the {} a missing file gave: drop it so this
     # process reads the crosswalk just written instead of emitting null ids.
     load_espn_game_index.cache_clear()

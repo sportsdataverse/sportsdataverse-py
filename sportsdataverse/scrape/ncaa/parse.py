@@ -59,6 +59,7 @@ from typing import Any, Callable, Optional, Union
 
 import polars as pl
 
+from ._storage import atomic_output
 from .capture import _parse_shard  # B-L46: one body, the capture CLI's
 from .identity import _rosters_dir, enrich_parsed
 from sportsdataverse.mbb.mbb_ncaa_box_tabs import (
@@ -593,11 +594,13 @@ def write_parsed(
     if compress or packed.is_file():
         # mtime=0: the same record gives the same bytes, so a re-parse that changes nothing is no git diff.
         path, data = packed, gzip.compress(data, compresslevel=6, mtime=0)
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    tmp_path.write_bytes(data)
-    os.replace(tmp_path, path)
-    if path == packed:
+    with atomic_output(path) as tmp:
+        tmp.write_bytes(data)
+    # A compressor may have published while this writer staged a plain file.
+    # Compression is one-way. The packed record wins an overlapping write.
+    if path == packed or packed.is_file():
         plain.unlink(missing_ok=True)
+        return packed
     return path
 
 

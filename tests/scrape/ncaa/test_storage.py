@@ -1,0 +1,142 @@
+"""Exercise the NCAA filesystem protocol with captured HTML, independent of site availability."""
+
+from __future__ import annotations
+
+import multiprocessing
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from sportsdataverse.scrape.ncaa import _storage, bundle, pages
+
+_PATH = "reports/attendance?id=5"
+_FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
+
+
+def _html():
+    # Only the storage layer sees this payload. The report parser is not involved.
+    return (_FIXTURES / "bb_coach_seasons/ncaa_tree/mbb/rosters/html/2018/110938.html").read_text(encoding="utf-8")
+
+
+def _capture(out, positive, ready, release, results):
+    def response(*args):
+        ready.set()
+        assert release.wait(90)
+        return ("page", _html()) if positive else ("no_page", "")
+
+    with patch.object(pages, "_ask_page", response):
+        results.put(pages.capture_pages([_PATH], out=out, fetcher_factory=object))
+
+
+@pytest.mark.parametrize("page_first", [True, False])
+def test_both_fetches_start_before_either_publishes(tmp_path, page_first):
+    ctx = multiprocessing.get_context("spawn")
+    results = ctx.Queue()
+    workers = []
+    try:
+        for positive in (page_first, not page_first):
+            ready, release = ctx.Event(), ctx.Event()
+            worker = ctx.Process(target=_capture, args=(tmp_path, positive, ready, release, results))
+            worker.start()
+            workers.append((worker, ready, release))
+        assert all(ready.wait(90) for _, ready, _ in workers)
+        for i, (worker, _, release) in enumerate(workers):
+            release.set()
+            counts = results.get(timeout=90)
+            worker.join(90)
+            assert worker.exitcode == 0
+            outcome = ("captured", "skipped") if page_first else ("unavailable", "captured")
+            assert counts[outcome[i]] == 1 and sum(counts.values()) == 1
+        assert pages.stored_page(tmp_path, _PATH) == _html()
+        assert (
+            pages.capture_pages([_PATH], out=tmp_path, fetcher_factory=lambda: pytest.fail("refetched"))["skipped"] == 1
+        )
+    finally:
+        for worker, _, release in workers:
+            release.set()
+            worker.join(5)
+            if worker.is_alive():
+                worker.terminate()
+                worker.join()
+        results.close()
+
+
+def test_stale_damage_report_cannot_delete_replacement(tmp_path, monkeypatch):
+    file = pages.page_file(tmp_path, _PATH)
+    pages._store(file, _html())
+    file.write_bytes(file.read_bytes()[:-4])
+    read = pages._read_page
+
+    def repair_after_read(path):
+        monkeypatch.setattr(pages, "_read_page", read)
+        try:
+            return read(path)
+        finally:
+            pages._store(path, _html())
+
+    monkeypatch.setattr(pages, "_read_page", repair_after_read)
+    assert pages.stored_page(tmp_path, _PATH) == _html()
+    assert pages.stored_page(tmp_path, _PATH) == _html()
+
+
+def test_failed_publication_keeps_previous_file(tmp_path, monkeypatch):
+    file = pages.page_file(tmp_path, _PATH)
+    pages._store(file, _html())
+    with monkeypatch.context() as mp:
+        mp.setattr(pages.os, "replace", lambda *_: (_ for _ in ()).throw(OSError("interrupted")))
+        with pytest.raises(OSError, match="interrupted"):
+            pages._store(file, _html())
+    assert pages.stored_page(tmp_path, _PATH) == _html()
+    assert not list(file.parent.glob("*.tmp"))
+
+
+def test_retry_only_explicitly_selected_empty_capture(tmp_path, monkeypatch):
+    file = pages.page_file(tmp_path, _PATH)
+    pages._store(file, "")
+    monkeypatch.setattr(pages, "_ask_page", lambda *_: ("page", _html()))
+    assert list(pages.empty_pages([_PATH], out=tmp_path)) == [_PATH]
+    assert pages.capture_pages([_PATH], out=tmp_path, fetcher_factory=object)["skipped"] == 1
+    assert pages.capture_pages([_PATH], out=tmp_path, fetcher_factory=object, retry_empty=True)["captured"] == 1
+    assert pages.stored_page(tmp_path, _PATH) == _html()
+    assert not list(pages.empty_pages([_PATH], out=tmp_path))
+
+
+def test_contest_writers_finish_staging_before_either_publishes(tmp_path, monkeypatch):
+    # Hold the writers at the publication boundary, not at the start of the fetch.
+    gate = Barrier(2, timeout=30)
+    publish = _storage.publish
+    names = []
+
+    def overlap(tmp, path):
+        names.append(tmp)
+        gate.wait()
+        publish(tmp, path)
+
+    monkeypatch.setattr(_storage, "publish", overlap)
+    captured = {
+        tab: (_FIXTURES / f"cfb_ncaa/mfb_{tab}_5362283.html").read_text(encoding="utf8")
+        for tab in ("box_score", "individual_stats")
+    }
+
+    def write(stamp):
+        return bundle.write_bundle(tmp_path, "cfb", "2025", "5362283", captured, {}, stamp)
+
+    with ThreadPoolExecutor(2) as pool:
+        a, b = pool.map(write, ("first", "second"))
+    assert a == b and len(set(names)) == 2
+    assert bundle.read_bundle(a)["pages"] == captured
+    assert not list(a.parent.glob("*.tmp"))
+
+
+def test_interrupted_output_never_publishes_a_partial_file(tmp_path):
+    path = tmp_path / "capture.html"
+    path.write_text(_html(), encoding="utf8")
+    with pytest.raises(OSError, match="interrupted"):
+        with _storage.atomic_output(path) as tmp:
+            tmp.write_text(_html()[:400], encoding="utf8")
+            raise OSError("interrupted")
+    assert not tmp.exists()
+    assert path.read_text(encoding="utf8") == _html()

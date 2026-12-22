@@ -777,7 +777,7 @@ def _norm_player_name(name) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-from sportsdataverse.cfb import _scores
+from sportsdataverse.cfb import _end_state, _scores
 from sportsdataverse.cfb.model_vars import (
     CFB_KICKOFF_START_IS_KICK_SPOT_FROM,
     defense_score_vec,
@@ -4225,6 +4225,7 @@ from sportsdataverse.cfb._play_prep import (  # noqa: E402
 )
 from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features  # noqa: E402
 from sportsdataverse.football.box import build_situation_box as _build_situation_box  # noqa: E402
+from sportsdataverse.football.box import _receiver_box  # noqa: E402
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_created  # noqa: E402
@@ -4522,6 +4523,67 @@ def _in_same_half(other: Callable[[str], pl.Expr]) -> pl.Expr:
         (other("period.number") == pl.col("period.number"))
         | ((pl.col("period.number") < 5) & (other("period.number") < 5) & (other("half") == pl.col("half")))
     ).fill_null(False)
+
+
+def _repair_degenerate_ends(plays: pl.DataFrame) -> pl.DataFrame:
+    """Repair a scrimmage end first, then handle fumble returns using the recoverer's next snap."""
+    return (
+        plays.with_columns(
+            # EX-3.4-c: the degenerate end block {down 0, yardLine 0, yardsToEndzone 0} on
+            # a scrimmage play that is not a fumble (supp-002's rule below owns those): a
+            # rush, a pass, a sack or a penalty, accepted or declined. ESPN kept the distance
+            # (or dropped the team), so B13 above does not see it; the down stayed 0 and the
+            # <= 0 clamp stored the own 99 (401754585 "pass incomplete" on 2nd & 5 at the
+            # 70: EPA -1.85, where the next snap, 3rd & 5 at the 70, gives -0.5). When the
+            # same team snaps next in the same period (or regulation half), that snap's
+            # start IS this play's end: an incompletion or a declined flag leaves the spot,
+            # a gain or an enforced flag moves it there. Not a score, a kick, a try or a
+            # fumble (supp-002's rule below); the next row must be a snap, not a kickoff or a
+            # try. An interception the same team snaps after was wiped out by a flag
+            # (401761639's "pass intercepted ... PENALTY", then 2nd & 1 at the 3): the rule
+            # applies (R905-3: 14 such rows in the 2,591-game sweep, 8 with EPA moved).
+            _ex34c=pl.col("_end_degenerate")
+            .and_(pl.col("scoringPlay") == False)
+            .and_(pl.col("type.text").str.contains(_DEGENERATE_END_TYPES_RE))
+            .and_(pl.col("text").str.contains(r"(?i)fumbl") == False)
+            # R905-1: not a 4th-down play short of the line to gain. downs_turnover reads it
+            # as a turnover from the start state and statYardage alone and flips the end
+            # margin, so an end taken from the same team's next snap would be scored from
+            # two sides (401760417's ghost "Br. Barnes run for 0 yds": -1.07 -> +0.82).
+            .and_(
+                ((pl.col("type.text") != "Penalty") & (pl.col("start.down") == 4))
+                .and_(pl.col("statYardage") < pl.col("start.distance"))
+                .fill_null(False)
+                == False
+            )
+            .and_(_next_real_play("start.pos_team.id") == pl.col("start.pos_team.id"))
+            .and_(_next_real_play("start.down").is_between(1, 4))
+            .and_(_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE) == False)
+            .and_(_in_same_half(_next_real_play))
+            .fill_null(False),
+        )
+        .with_columns(
+            *[
+                pl.when(pl.col("_ex34c"))
+                .then(_next_real_play(f"start.{c}"))
+                .otherwise(pl.col(f"end.{c}"))
+                .alias(f"end.{c}")
+                for c in ("down", "distance", "yardsToEndzone", "yardLine", "yard")
+            ],
+        )
+        .drop(["_ex34c", "_end_degenerate"])
+        .with_columns(_fumble_return_ends_at_next_snap().alias("_fum_ret"))
+        .with_columns(
+            *[
+                pl.when(pl.col("_fum_ret") == True)  # noqa: E712
+                .then(_next_real_play(f"start.{c}"))
+                .otherwise(pl.col(f"end.{c}"))
+                .alias(f"end.{c}")
+                for c in ("down", "distance", "yardsToEndzone", "yardLine", "yard")
+            ],
+        )
+        .drop("_fum_ret")
+    )
 
 
 def _mirror_next(col: str) -> pl.Expr:
@@ -6266,204 +6328,9 @@ class CFBPlayProcess(object):
                 .otherwise(pl.col("end.yardsToEndzone"))
                 .alias("end.yardsToEndzone"),
             )
-            .with_columns(
-                # B3 part (b) (0.36-live dc4224b): for end-state-missing plays whose NEXT
-                # play is the same possessing team, backfill end.yardsToEndzone from that
-                # next play's start yardline -- the actual resulting field position.
-                # Pairs with the end.team.id next-play fill above.
-                # The next REAL play, not the next row. A Timeout between this play and
-                # the next snap carries stale state on the 2025 template -- "R.Sharpe
-                # rush for 41 yards to the MSU20" was backfilled with 61, the Timeout
-                # row's start, when the ensuing snap starts at 20. Same lookahead part
-                # (d.ii) and part (e) use.
-                pl.when(
-                    (pl.col("end_state_missing") == True).and_(
-                        pl.when(pl.col("type.text").shift(-1).str.contains(_ADMIN_ROW_RE))
-                        .then(
-                            pl.when(pl.col("type.text").shift(-2).str.contains(_ADMIN_ROW_RE))
-                            .then(pl.col("start.pos_team.id").shift(-3))
-                            .otherwise(pl.col("start.pos_team.id").shift(-2)),
-                        )
-                        .otherwise(pl.col("start.pos_team.id").shift(-1))
-                        == pl.col("end.pos_team.id"),
-                    ),
-                )
-                .then(
-                    pl.when(pl.col("type.text").shift(-1).str.contains(_ADMIN_ROW_RE))
-                    .then(
-                        pl.when(pl.col("type.text").shift(-2).str.contains(_ADMIN_ROW_RE))
-                        .then(pl.col("start.yardsToEndzone").shift(-3))
-                        .otherwise(pl.col("start.yardsToEndzone").shift(-2)),
-                    )
-                    .otherwise(pl.col("start.yardsToEndzone").shift(-1)),
-                )
-                .otherwise(pl.col("end.yardsToEndzone"))
-                .alias("end.yardsToEndzone"),
-            )
-            .with_columns(
-                # The all-zero shape (B13) zeroed the down and distance too, and the EP
-                # model reads its end-state down flags from end.down: with all four
-                # False it scored the 41-yard run's end at 3.53 where the identical
-                # state at the next snap scored 4.72. Backfill both from the next real
-                # play so the row's end IS the next row's start.
-                _b_zero=(pl.col("end_state_missing") == True)
-                .and_(pl.col("end.down") == 0)
-                .and_(pl.col("end.distance") == 0),
-                _b_nxt_down=pl.when(pl.col("type.text").shift(-1).str.contains(_ADMIN_ROW_RE))
-                .then(
-                    pl.when(pl.col("type.text").shift(-2).str.contains(_ADMIN_ROW_RE))
-                    .then(pl.col("start.down").shift(-3))
-                    .otherwise(pl.col("start.down").shift(-2)),
-                )
-                .otherwise(pl.col("start.down").shift(-1)),
-                _b_nxt_dist=pl.when(pl.col("type.text").shift(-1).str.contains(_ADMIN_ROW_RE))
-                .then(
-                    pl.when(pl.col("type.text").shift(-2).str.contains(_ADMIN_ROW_RE))
-                    .then(pl.col("start.distance").shift(-3))
-                    .otherwise(pl.col("start.distance").shift(-2)),
-                )
-                .otherwise(pl.col("start.distance").shift(-1)),
-            )
-            .with_columns(
-                pl.when(pl.col("_b_zero").and_(pl.col("_b_nxt_down").is_not_null()))
-                .then(pl.col("_b_nxt_down"))
-                .otherwise(pl.col("end.down"))
-                .alias("end.down"),
-                pl.when(pl.col("_b_zero").and_(pl.col("_b_nxt_dist").is_not_null()))
-                .then(pl.col("_b_nxt_dist"))
-                .otherwise(pl.col("end.distance"))
-                .alias("end.distance"),
-            )
-            .drop(["_b_zero", "_b_nxt_down", "_b_nxt_dist"])
-            .with_columns(
-                # EX-3.4-c: the degenerate end block {down 0, yardLine 0, yardsToEndzone 0} on
-                # a scrimmage play that is not a fumble (supp-002's rule below owns those): a
-                # rush, a pass, a sack or a penalty, accepted or declined. ESPN kept the distance
-                # (or dropped the team), so B13 above does not see it; the down stayed 0 and the
-                # <= 0 clamp stored the own 99 (401754585 "pass incomplete" on 2nd & 5 at the
-                # 70: EPA -1.85, where the next snap, 3rd & 5 at the 70, gives -0.5). When the
-                # same team snaps next in the same period (or regulation half), that snap's
-                # start IS this play's end: an incompletion or a declined flag leaves the spot,
-                # a gain or an enforced flag moves it there. Not a score, a kick, a try or a
-                # fumble (supp-002's rule below); the next row must be a snap, not a kickoff or a
-                # try. An interception the same team snaps after was wiped out by a flag
-                # (401761639's "pass intercepted ... PENALTY", then 2nd & 1 at the 3): the rule
-                # applies (R905-3: 14 such rows in the 2,591-game sweep, 8 with EPA moved).
-                _ex34c=pl.col("_end_degenerate")
-                .and_(pl.col("scoringPlay") == False)
-                .and_(pl.col("type.text").str.contains(_DEGENERATE_END_TYPES_RE))
-                .and_(pl.col("text").str.contains(r"(?i)fumbl") == False)
-                # R905-1: not a 4th-down play short of the line to gain. downs_turnover reads it
-                # as a turnover from the start state and statYardage alone and flips the end
-                # margin, so an end taken from the same team's next snap would be scored from
-                # two sides (401760417's ghost "Br. Barnes run for 0 yds": -1.07 -> +0.82).
-                .and_(
-                    ((pl.col("type.text") != "Penalty") & (pl.col("start.down") == 4))
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .fill_null(False)
-                    == False
-                )
-                .and_(_next_real_play("start.pos_team.id") == pl.col("start.pos_team.id"))
-                .and_(_next_real_play("start.down").is_between(1, 4))
-                .and_(_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE) == False)
-                .and_(_in_same_half(_next_real_play))
-                .fill_null(False),
-            )
-            .with_columns(
-                *[
-                    pl.when(pl.col("_ex34c"))
-                    .then(_next_real_play(f"start.{c}"))
-                    .otherwise(pl.col(f"end.{c}"))
-                    .alias(f"end.{c}")
-                    for c in ("down", "distance", "yardsToEndzone", "yardLine", "yard")
-                ],
-            )
-            .drop(["_ex34c", "_end_degenerate"])
-            .with_columns(_fumble_return_ends_at_next_snap().alias("_fum_ret"))
-            .with_columns(
-                *[
-                    pl.when(pl.col("_fum_ret") == True)  # noqa: E712
-                    .then(_next_real_play(f"start.{c}"))
-                    .otherwise(pl.col(f"end.{c}"))
-                    .alias(f"end.{c}")
-                    for c in ("down", "distance", "yardsToEndzone", "yardLine", "yard")
-                ],
-            )
-            .drop("_fum_ret")
-            .with_columns(
-                # B3 part (c): the same repair for end states that are PRESENT but
-                # mirrored. ESPN sometimes reports end.yardsToEndzone from the wrong
-                # side of the field while its own end.yardLine and the next play's
-                # start agree with each other -- e.g. game 401868040, "pass complete
-                # ... for 34 yards to the VIL05" carries end.yardLine=5 with
-                # end.yardsToEndzone=95. Part (b) cannot catch it because the end
-                # state is not missing, and there is no same-row test that can:
-                # yardsToEndzone equals yardLine on roughly half of plays and its
-                # complement on the other half, depending which side of the fifty the
-                # ball is on, so the pair alone proves nothing.
-                #
-                # Fed to the EP model, 95 scores the offense as if it were backed up
-                # on its own 5 instead of at the goal line. That one input cost the
-                # play about 6 points of EP, and the following play -- a penalty,
-                # whose EPA deliberately folds in EP_between, the discontinuity since
-                # the previous play ended -- inherited the whole error as a +6.45 EPA.
-                #
-                # The trigger is deliberately narrow. Possession must be unchanged
-                # across the pair, so the two values describe the same ball; the value
-                # must be the EXACT complement of the next start, which is the flip
-                # signature (375 pairs in the captured corpus disagree at all, only 54
-                # are mirrored); and the play must not be a kick or carry a penalty of
-                # its own, since both legitimately move the ball between snaps. A
-                # penalty on the NEXT play is fine -- it is enforced from that play's
-                # own result and cannot move its starting spot.
-                #
-                # EX-3.4-a: "next" is the next real play when only administrative rows (a
-                # Timeout, an End Period) sit in between, in the same period or regulation
-                # half, and that play starts where this one's statYardage ends it
-                # (``_mirror_next``). An End Period row repeats the previous play's START, so
-                # the mirror test read the wrong spot: 401856797's Q3-closing "rush for 4 yards
-                # gain to the CIN01" kept end.yardsToEndzone 99 (EPA -4.62) though Q4 opens
-                # 2nd & 1 at 1.
-                pl.when(
-                    (pl.col("end.yardsToEndzone").is_null() == False)
-                    .and_(_mirror_next("start.yardsToEndzone").is_null() == False)
-                    .and_(_mirror_next("start.pos_team.id") == pl.col("end.pos_team.id"))
-                    .and_(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
-                    .and_(pl.col("type.text").is_in(kickoff_vec) == False)
-                    .and_(
-                        # Era vocabulary again: "field goal" is the 2004-2013 spelling and
-                        # modern text writes "23 yd FG GOOD", while the extra point moved
-                        # from its own "extra point" wording into the scoring play's
-                        # trailing "(Kicker Name Kick)". Without the modern forms this
-                        # exclusion let part (c) rewrite the end state of made field goals
-                        # and PATs -- 4 rows across 2014-2022, none before 2014.
-                        pl.col("text").str.contains(
-                            r"(?i)kickoff|punt|field goal|extra point|touchback|kick attempt"
-                            r"|\bFG\b|\bPAT\b|\(.*\bkick\b.*\)"
-                        )
-                        == False
-                    )
-                    # Part (c) once excluded rows carrying a penalty, on the reasoning
-                    # that a flag legitimately moves the ball between snaps. That
-                    # reasoning guards a DISAGREEMENT between end and next start; it
-                    # does not touch the EXACT-COMPLEMENT test, which with possession
-                    # unchanged is the mirror signature whether or not a flag was
-                    # thrown -- end and next start describe the same ball either way.
-                    # Measured with possession continuing into the next real play:
-                    # 2024 has 1 such scrimmage-penalty row, 2025 has 229 of 2,045
-                    # (11.2%), and the 362-game validation surfaced them as
-                    # counterfactual sign disagreements ("Personal Foul 11 yard from
-                    # NEV21 to NEV1" stored as 90). Kicks stay excluded; their end
-                    # states are parts (d) and (e).
-                    .and_(pl.col("end.yardsToEndzone") != _mirror_next("start.yardsToEndzone"))
-                    .and_(
-                        pl.col("end.yardsToEndzone") == (pl.lit(100) - _mirror_next("start.yardsToEndzone")),
-                    ),
-                )
-                .then(_mirror_next("start.yardsToEndzone"))
-                .otherwise(pl.col("end.yardsToEndzone"))
-                .alias("end.yardsToEndzone"),
-            )
+            .pipe(_end_state.repair_missing_end, _next_real_play)
+            .pipe(_repair_degenerate_ends)
+            .pipe(_end_state.repair_mirrored_end, _mirror_next)
             .with_columns(
                 # B3 part (d): a kickoff row that carries a penalty but describes no kick
                 # outcome at all -- no yardage, no return, no touchback, no recovery --
@@ -12842,27 +12709,8 @@ class CFBPlayProcess(object):
             .sort("Car", descending=True)  # 0.36-live: box tables sorted by volume
         )
 
-        receiver_box = (
-            _group_totals(
-                pass_box,
-                ["pos_team", "receiver_player_name"],
-                fill=_fill_missing,
-                Rec=pl.col("completion").sum(),
-                Tar=pl.col("target").sum(),
-                Yds=pl.col("yds_receiving").sum(),
-                Rec_TD=pl.col("pass_td").sum(),
-                YPT=pl.col("yds_receiving").mean(),
-                EPA=pl.col("EPA").sum(),
-                EPA_per_Play=pl.col("EPA").mean(),
-                WPA=pl.col("wpa").sum(),
-                SR=pl.col("EPA_success").mean(),
-                Fum=pl.col("fumble_vec").sum(),
-                Fum_Lost=pl.col("fumble_lost").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-            .join(_air_yards_box(pass_box, "receiver_player_name"), on=["pos_team", "receiver_player_name"], how="left")
-            .sort("Tar", descending=True)  # 0.36-live: box tables sorted by volume
+        receiver_box = _receiver_box(pass_box, yards=pl.col("yds_receiving"), fill=_fill_missing).sort(
+            "Tar", descending=True
         )
 
         team_base_box = (

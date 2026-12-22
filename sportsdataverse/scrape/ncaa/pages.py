@@ -17,12 +17,13 @@ import os
 import random
 import re
 import zlib
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from functools import partial
 from html import unescape
 from pathlib import Path
 from typing import Any
 
+from ._storage import page_lock, publish, staged_file
 from .capture import (
     _FAILURES_IN_A_ROW,
     _MIN_BYTES,
@@ -37,7 +38,7 @@ from .seasons import ncaa_season_divisions
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["capture_pages", "page_file", "season_page_paths", "stored_page", "team_page_paths"]
+__all__ = ["capture_pages", "empty_pages", "page_file", "season_page_paths", "stored_page", "team_page_paths"]
 
 #: The sport as a coach's page names it.
 _SPORT_NAMES = {"MBB": "Men&#39;s Basketball", "WBB": "Women&#39;s Basketball", "MBA": "Baseball", "MFB": "Football"}
@@ -121,21 +122,38 @@ def stored_page(out: str | Path, path: str) -> str | None:
     """
     file = page_file(out, path)
     try:
+        return _read_page(file)
+    except _DAMAGED:
+        # The original handle may refer to an older generation. Only delete
+        # if the current path is still bad while publication is excluded.
+        with page_lock(file):
+            try:
+                return _read_page(file)
+            except _DAMAGED as exc:
+                file.unlink(missing_ok=True)
+                logger.warning("%s is damaged, deleted: %s", file, exc)
+                return None
+
+
+_DAMAGED = (gzip.BadGzipFile, EOFError, ValueError, zlib.error)
+
+
+def _read_page(file: Path) -> str | None:
+    try:
         with gzip.open(file) as stream:
-            html = stream.read().decode("utf-8")
-        if html or _stored(file):  # gzip reads a zero-byte file as empty text; "the site has none" is 20 bytes
-            return html
-        raise EOFError("zero bytes")
+            # Check this handle, never a replacement at the same path.
+            if os.fstat(stream.fileno()).st_size == 0:
+                raise EOFError("zero bytes")
+            return stream.read().decode("utf-8")
     except FileNotFoundError:
-        return None
-    except (gzip.BadGzipFile, EOFError, ValueError, zlib.error) as exc:
-        logger.warning("%s is damaged, deleted: %s", file, exc)
-        file.unlink(missing_ok=True)
         return None
 
 
 def _stored(file: Path) -> bool:
-    return file.exists() and file.stat().st_size > 0
+    try:
+        return file.stat().st_size > 0
+    except FileNotFoundError:
+        return False
 
 
 def season_page_paths(out: str | Path, sport: str, academic_years: Iterable[int], org_ids: Iterable[str]) -> list[str]:
@@ -246,25 +264,51 @@ def _schedule_links(schedule_html: str | Path, sport: str) -> tuple[list[str], d
     return sorted(orgs, key=int), stats
 
 
+def empty_pages(paths: Iterable[str], *, out: str | Path) -> Iterator[str]:
+    """List stored negatives for a read-only audit. Empty does not imply a lost capture.
+
+    Pass selected paths to capture_pages with retry_empty=True to recheck them.
+    Damaged files are left untouched, as are genuine absences and valid pages.
+    """
+    for path in paths:
+        try:
+            if _read_page(page_file(out, path)) == "":
+                yield path
+        except _DAMAGED:
+            continue
+
+
+def _pending(file: Path, retry_empty: bool) -> bool:
+    if not retry_empty:
+        return not _stored(file)
+    try:
+        return not _read_page(file)
+    except _DAMAGED:
+        return True
+
+
 def capture_pages(
     paths: Iterable[str],
     *,
     out: str | Path,
     fetcher_factory: Callable[[], Any],
     max_pages: int | None = None,
+    retry_empty: bool = False,
 ) -> dict[str, int]:
     """Fetch and store every page of *paths* that is not on disk yet.
 
     A page the site says it does not have is stored empty, so a resume does not ask again. A cut-off page is
     not stored. Pages are fetched in random order, so two bad ones do not halt every run at the same place. Once
     only bad ones are left every run halts: a caller that restarts it must stop when a run stores nothing new.
-    Each page is looked up on disk again just before its turn, so several processes can work through one list.
+    Workers can share a directory. A late negative result counts as skipped if another worker published
+    a page first. A successful response always supersedes a negative result.
 
     Args:
         paths: Site paths, e.g. from :func:`season_page_paths` or :func:`team_page_paths`.
         out: The directory to store under.
         fetcher_factory: ``() -> fetcher`` (with ``fetch_html(path, force=...)``), called once, only if
             something is left to fetch; closed on exit.
+        retry_empty: Also retry negative or damaged entries among the supplied paths.
         max_pages: Stop cleanly after storing this many pages; ``None`` is no limit.
 
     Returns:
@@ -286,7 +330,7 @@ def capture_pages(
         :func:`~sportsdataverse.scrape.ncaa.capture.capture_contests`: The game pages.
     """
     markers = {path: _marker(path) for path in paths}
-    todo = [path for path in markers if not _stored(page_file(out, path))]
+    todo = [path for path in markers if _pending(page_file(out, path), retry_empty)]
     counts = {"captured": 0, "skipped": len(markers) - len(todo), "unavailable": 0, "failed": 0}
     if not todo:
         return counts
@@ -296,7 +340,7 @@ def capture_pages(
         for path in todo:
             if max_pages is not None and counts["captured"] + counts["unavailable"] >= max_pages:
                 break
-            if _stored(page_file(out, path)):  # another process got it meanwhile
+            if not _pending(page_file(out, path), retry_empty):  # another process got it meanwhile
                 counts["skipped"] += 1
                 continue
             outcome, html = _ask_page(fetcher, path, partial(_is_whole, marker=markers[path]))
@@ -308,7 +352,9 @@ def capture_pages(
             if outcome in ("failed", "not_served", "not_yet") or (outcome == "no_page" and _INDEX_RE.fullmatch(path)):
                 counts["failed"] += 1
                 continue
-            _store(page_file(out, path), html if outcome == "page" else "")
+            if not _store(page_file(out, path), html if outcome == "page" else ""):
+                counts["skipped"] += 1
+                continue
             counts["captured" if outcome == "page" else "unavailable"] += 1
     return counts
 
@@ -318,11 +364,19 @@ def _is_whole(html: str, marker: str) -> bool:
     return found and len(html) > _MIN_BYTES // 2 and html.rstrip().endswith("</html>")
 
 
-def _store(file: Path, html: str) -> None:
-    file.parent.mkdir(parents=True, exist_ok=True)
-    tmp = file.with_name(f"{file.name}.{os.getpid()}.tmp")  # two processes may store the same page
-    tmp.write_bytes(gzip.compress(html.encode("utf-8"), mtime=0))
-    os.replace(tmp, file)
+def _store(file: Path, html: str) -> bool:
+    """Publish a response. A late negative cannot invalidate a concurrent capture."""
+    with staged_file(file) as tmp:
+        tmp.write_bytes(gzip.compress(html.encode("utf-8"), mtime=0))
+        with page_lock(file):
+            if not html and _stored(file):
+                try:
+                    if _read_page(file):
+                        return False
+                except _DAMAGED:
+                    pass  # No usable capture to preserve.
+            publish(tmp, file)
+    return True
 
 
 def _main(argv: list[str] | None = None) -> None:

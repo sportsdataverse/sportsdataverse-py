@@ -53,7 +53,7 @@ git fetch --no-tags --quiet "${unshallow[@]}" origin \
 
 git merge-base --is-ancestor "origin/$upstream" HEAD
 in_head=$?
-git merge-base --is-ancestor "origin/$upstream" "origin/$base"
+git merge-base --is-ancestor "origin/$upstream" "${BASE_SHA:-origin/$base}"
 in_base=$?
 tip="$(git rev-parse --short "origin/$upstream")"
 case "$in_head:$in_base" in
