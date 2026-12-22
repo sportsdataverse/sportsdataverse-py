@@ -1,1 +1,1 @@
-- **ACB:** `acb_standings` rows are in table order. (#PR)
+- **ACB:** `acb_standings` rows are in table order. (#1822)
