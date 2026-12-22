@@ -28,6 +28,7 @@ import importlib
 
 import polars as pl
 
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba.nba_game_page import _game_end, game_regulation_periods
 
 #: The three most recent complete seasons of each league (as of 2026-11).
@@ -56,8 +57,17 @@ def main() -> dict[str, float]:
         load = getattr(importlib.import_module(f"sportsdataverse.{lg}.{lg}_loaders"), f"load_{lg}_pbp")
         counts = []
         for s in seasons:
-            cols = ("game_id", "game_play_number", "type_text", "period_number", "home_score", "away_score")
-            pbp = load([s]).select(cols).sort("game_id", "game_play_number")
+            cols = (
+                "game_id",
+                "game_play_number",
+                "order_index",
+                "type_text",
+                "period_number",
+                "home_score",
+                "away_score",
+            )
+            raw = load([s])
+            pbp = _sort_in_play_order(raw.select([c for c in cols if c in raw.columns]))
             games = plays_per_game(pbp, game_regulation_periods(lg, season=s))
             dropped = pbp["game_id"].n_unique() - games.height
             print(f"{lg} {s}: {games.height} final games ({dropped} with a truncated pbp dropped)")

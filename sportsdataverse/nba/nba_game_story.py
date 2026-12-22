@@ -44,6 +44,7 @@ import polars as pl
 from sportsdataverse._common.factor_points import _parts, _side, league_prices
 from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 from sportsdataverse._common.possessions import ft_possession_weight
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba.nba_game_page import (
     _repair_shifted_rebounds,
     _team_tov,
@@ -211,10 +212,11 @@ def _second_chance(pbp: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
 
 
 def _wp(pbp: pl.DataFrame, league: str, regs: dict[int, int]) -> pl.DataFrame:
-    """``pbp`` with ``wp_delta``: the pbp's own, else :func:`score_win_prob` per game on its regulation (``regs``)."""
+    """``pbp`` with ``wp_delta``: the pbp's own, else :func:`score_win_prob` per game on its regulation (``regs``).
+
+    ``pbp`` comes in play order (:func:`_plays` sorts it), which is the order :func:`score_win_prob` reads."""
     if "wp_delta" in pbp.columns:
         return pbp
-    pbp = pbp.sort("game_id", "game_play_number", maintain_order=True)  # score_win_prob reads plays in order
     parts = []
     for (gid,), one in pbp.group_by("game_id", maintain_order=True):
         reg = regs[int(gid)]
@@ -261,13 +263,20 @@ def _games(rows: pl.DataFrame, pbp: pl.DataFrame, league: str, regulation_period
 
 
 def _plays(pbp: pl.DataFrame, games: pl.DataFrame, league: str) -> pl.DataFrame:
-    """The games' plays with their win-probability change, in the core's play schema."""
+    """The games' plays with their win-probability change, in the core's play schema.
+
+    ``order`` is the play's place in the corrected play order (``order_index`` where the game has one, see
+    :func:`~sportsdataverse.basketball.espn_order_repairs._sort_in_play_order`): the running score fits that order,
+    not ESPN's, so runs, periods and lead changes read off ``game_play_number`` would see it step back. The k-th play
+    takes the game's k-th ``game_play_number``, so ``order`` is ``game_play_number`` itself in a game no repair moved.
+    """
     pbp = pbp.with_columns(pl.col("game_id").cast(pl.Int64)).join(games.select("game_id"), on="game_id", how="semi")
+    pbp = _sort_in_play_order(pbp)
     regs = dict(zip(games["game_id"].to_list(), games["regulation_periods"].to_list(), strict=True))
     return _wp(pbp, league, regs).select(
         "game_id",
         pl.col("id").cast(pl.Int64).alias("play_id"),
-        pl.col("game_play_number").cast(pl.Int64).alias("order"),
+        pl.col("game_play_number").cast(pl.Int64).sort().over("game_id").alias("order"),
         pl.col("period_number").cast(pl.Int64).alias("period"),
         pl.col("clock_display_value").cast(pl.Utf8).alias("clock"),
         pl.col("team_id").cast(pl.Int64),
@@ -309,7 +318,9 @@ def nba_game_story(
         pbp: Plays in the hoopR / wehoop pbp schema (``load_<lg>_pbp`` or ``game_page_frames(...)["pbp"]``),
             one or many games. With ``wp_delta`` (the game page's scored plays) it is used as given;
             without, each game is scored with :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`
-            (a ``neutral_site`` column is honored; otherwise home court counts).
+            (a ``neutral_site`` column is honored; otherwise home court counts). Plays are read in the
+            corrected play order, ``order_index``, in a game where every row has a distinct one, else by
+            ``game_play_number``.
         team_box: The games' team box rows (``load_<lg>_team_boxscore``); a game needs both rows for edges.
         player_box: The games' player box rows (``load_<lg>_player_boxscore``).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``.

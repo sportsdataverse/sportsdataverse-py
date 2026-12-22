@@ -16,6 +16,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse._common.game_story import (
     EDGE_ROWS_SCHEMA,
@@ -581,6 +582,48 @@ def test_basketball_box_with_a_null_total_turnovers() -> None:
     assert acct.height == 4 and acct["points_worth"].null_count() == 0
     assert acct["points_worth"].sum() == pytest.approx(s["margin"], abs=1e-9)
     assert s["periods_agree"]
+
+
+def test_basketball_story_reads_the_corrected_play_order() -> None:
+    """Released NBA 401909281 (ORL 121 at TOR 114): the scores fit ``order_index``, not ``game_play_number``.
+
+    Read in ESPN's order 13 plays drop a side's score, and the win probability those false drops move makes
+    Quickley's three (4th, 8:38) the biggest moment. In the corrected order it is Black's three (4th, 6:56).
+    """
+    pbp, tb, pb = _bb_fixture("nba_401909281")
+    drops = (pl.col("home_score").diff() < 0).sum() + (pl.col("away_score").diff() < 0).sum()
+    assert pbp.sort("game_play_number").select(drops).item() == 13
+    assert pbp.sort("order_index").select(drops).item() == 0
+
+    story = nba_game_story(pbp, tb, pb)
+    m = story["moment"].row(0, named=True)
+    assert (m["play_id"], m["period"], m["clock"]) == (401909281631, 4, "6:56")
+    assert m["text"].startswith("Anthony Black makes 28-foot three point jumper")
+    assert m["wpa"] == pytest.approx(-0.157663, abs=1e-5)
+    # order is the play's place in the corrected order, on game_play_number's scale (it starts at 1)
+    assert m["order"] == pbp.filter(pl.col("id") == 401909281631)["order_index"][0] + 1
+
+    # the rows' own order never matters
+    shuffled = nba_game_story(pbp.sample(fraction=1.0, shuffle=True, seed=7), tb, pb)
+    for k in story:
+        assert_frame_equal(shuffled[k], story[k])
+
+
+@pytest.mark.parametrize("index", ["absent", "null", "one null", "duplicated"])
+def test_basketball_story_without_a_whole_corrected_order_keeps_espns(index: str) -> None:
+    """A file without ``order_index``, or a game it does not order completely, is told as before: ESPN's order."""
+    pbp, tb, pb = _bb_fixture("nba_401909281")
+    first = pl.int_range(pl.len()) == 0
+    idx = {
+        "absent": None,
+        "null": pl.lit(None, dtype=pl.Int64),
+        "one null": pl.when(first).then(None).otherwise(pl.col("order_index")),
+        "duplicated": pl.when(first).then(pl.col("order_index").max()).otherwise(pl.col("order_index")),
+    }[index]
+    bad = pbp.drop("order_index") if idx is None else pbp.with_columns(idx.alias("order_index"))
+    m = nba_game_story(bad, tb, pb)["moment"].row(0, named=True)
+    assert (m["play_id"], m["period"], m["clock"]) == (401909281598, 4, "8:38")
+    assert m["order"] == pbp.filter(pl.col("id") == 401909281598)["game_play_number"][0]
 
 
 def test_basketball_accounting_unpriced_when_a_side_lacks_a_count(monkeypatch: pytest.MonkeyPatch) -> None:

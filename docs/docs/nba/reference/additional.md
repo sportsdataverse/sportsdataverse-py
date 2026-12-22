@@ -254,7 +254,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [season_game_excitement](additional/models-and-calculators-4.md#season_game_excitement) | Every game's excitement index, lead changes and biggest swing, ranked within its season. |
 | [season_gram](additional/models-and-calculators-4.md#season_gram) | The `SeasonGram` of a possession frame (rows with a full lineup). |
 | [second_chance_plays](additional/models-and-calculators-4.md#second_chance_plays) | The plays with their possession, chance number and second-chance flags (works mid-game). |
-| [shot_coordinates](additional/models-and-calculators-4.md#shot_coordinates) | Shot locations in the court frame the Game on Paper hex chart uses. |
+| [shot_coordinates](additional/models-and-calculators-5.md#shot_coordinates) | Shot locations in the court frame the Game on Paper hex chart uses. |
 | [stat_line](additional/models-and-calculators-5.md#stat_line) | Every player's filtered, league-relative box line as of a date. |
 | [team_game_rates](additional/models-and-calculators-5.md#team_game_rates) | Four factors, possessions, ratings and pace for both teams of one game. |
 | [team_second_chance_box](additional/models-and-calculators-5.md#team_second_chance_box) | Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game). |
