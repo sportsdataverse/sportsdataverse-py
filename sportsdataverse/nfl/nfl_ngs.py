@@ -45,6 +45,7 @@ from sportsdataverse._codegen_runtime import _CHROME_UA, _download_json
 from sportsdataverse.dl_utils import _ENV_TIMEOUT, _env_int, download
 
 if TYPE_CHECKING:
+    import pandas as pd
     import polars as pl
 
 API_HOST = "https://nextgenstats.nfl.com/api"
@@ -135,7 +136,7 @@ def _ngs_get(path: str, params: Optional[dict] = None) -> dict:
     )
 
 
-def _to_frame(records, return_as_pandas: bool):
+def _to_frame(records: list[dict] | dict, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Flatten a list of (possibly nested) dicts into a polars/pandas DataFrame.
 
     Uses ``separator="_"`` and ``max_level=2`` so nested ``leader``/``play``
@@ -162,7 +163,7 @@ def nfl_ngs_statboard(
     season_type: str = "REG",
     week: Optional[int] = None,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """NGS season/week statboard leaderboard for a stat family (one row per player).
 
     Wraps ``/api/statboard/{passing,receiving,rushing}``. Each record is a flat
@@ -201,7 +202,7 @@ def nfl_ngs_statboard_leaders(
     season_type: str = "REG",
     week: Optional[int] = None,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """NGS cross-stat "leaders" board, stacked long with a ``category`` column.
 
     Wraps ``/api/statboard/leaders``, which bundles several short top-N lists of
@@ -274,7 +275,7 @@ def nfl_ngs_leaders(
     season_type: str = "REG",
     week: Optional[int] = None,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """NGS top-N "leaders" board for a single category (one row per leader play).
 
     One parameterized wrapper over the single-list leader endpoints. Each record
@@ -334,7 +335,7 @@ def nfl_ngs_league_schedule(
     season_type: str = "REG",
     week: Optional[int] = None,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """NGS league schedule -- one row per game; source of NGS ``gameId`` values.
 
     Wraps ``/api/league/schedule`` (which returns a top-level list of games).
@@ -367,7 +368,7 @@ def nfl_ngs_league_schedule(
     return _to_frame(payload, return_as_pandas)
 
 
-def nfl_ngs_league_schedule_current(return_as_pandas: bool = False):
+def nfl_ngs_league_schedule_current(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """NGS schedule for the *current* week -- one row per game.
 
     Wraps ``/api/league/schedule/current``; the games are under the ``games`` key
@@ -390,7 +391,7 @@ def nfl_ngs_league_schedule_current(return_as_pandas: bool = False):
     return _to_frame(payload.get("games", []), return_as_pandas)
 
 
-def nfl_ngs_league_teams(return_as_pandas: bool = False):
+def nfl_ngs_league_teams(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """NGS team directory -- one row per team.
 
     Wraps ``/api/league/teams`` (top-level list). Each row carries ``teamId``,
@@ -426,10 +427,10 @@ _GAMECENTER_GROUPS = {
 
 
 def nfl_ngs_gamecenter_overview(
-    game_id,
+    game_id: str | int,
     group: str = "passers",
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """NGS gamecenter overview for one game -- one row per player on a side.
 
     Wraps ``/api/gamecenter/overview`` (keyed by NGS ``gameId``). The payload
@@ -492,13 +493,13 @@ def nfl_ngs_gamecenter_overview(
 def nfl_ngs_microsite_chart(
     season: int = 2024,
     season_type: str = "REG",
-    week=None,
-    chart_type=None,
-    team_id=None,
+    week: int | None = None,
+    chart_type: str | None = None,
+    team_id: str | int | None = None,
     limit: int = 100,
     offset: int = 0,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """NGS microsite chart catalog -- one row per rendered player chart image.
 
     Wraps ``/api/content/microsite/chart``; records live under ``charts`` and each
@@ -541,7 +542,7 @@ def nfl_ngs_microsite_chart_players(
     season: int = 2024,
     season_type: str = "REG",
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """NGS microsite chart player index -- one row per player with a chart.
 
     Wraps ``/api/content/microsite/chart/players``; records live under ``players``
@@ -574,10 +575,10 @@ def nfl_ngs_microsite_chart_players(
 # per-play highlight lookup
 # --------------------------------------------------------------------------- #
 def nfl_ngs_play_is_highlight(
-    game_id,
-    play_id,
+    game_id: str | int,
+    play_id: str | int,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """Look up whether a single play is an NGS highlight -- one-row frame.
 
     Wraps ``/api/plays/isHighlight`` (keyed by NGS ``gameId`` + ``playId``). When
@@ -717,7 +718,7 @@ def _snake_rename(df: "pl.DataFrame") -> "pl.DataFrame":
 _NGS_KEY_COLS = ("season", "season_type", "week", "player_display_name", "player_gsis_id", "team_abbr")
 
 
-def _empty_ngs_frame(stat_type: str, return_as_pandas: bool):
+def _empty_ngs_frame(stat_type: str, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Return a zero-row frame carrying the stable NGS key columns."""
     import polars as pl
 
@@ -735,7 +736,7 @@ def scrape_ngs_week(
     season_type: str = "REG",
     *,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape one (season, week) NGS statboard slice, shaped like the nflverse parquet.
 
     Port of nflverse ngs-data's R ``load_week_ngs``: fetch a single statboard
@@ -812,7 +813,7 @@ def scrape_ngs_season(
     *,
     include_season_totals: bool = True,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape a full season of NGS statboard data, shaped like the nflverse parquet.
 
     Port of nflverse ngs-data's R ``save_ngs_type``: loop the regular-season weeks

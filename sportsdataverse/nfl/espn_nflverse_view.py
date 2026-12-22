@@ -1020,8 +1020,8 @@ def _build_view(
     ]
     df = df.with_columns(mid)
     last = _yards_and_types(df)
-    names = [e.meta.output_name() for e in (*keys, *mid, *last)]
-    view = df.with_columns(last).select([*names, *(["pat_of_id"] if "pat_of_id" in df.columns else [])])
+    column_names = [e.meta.output_name() for e in (*keys, *mid, *last)]
+    view = df.with_columns(last).select([*column_names, *(["pat_of_id"] if "pat_of_id" in df.columns else [])])
     view = _timeout_rows(_pat_field(_pat_scores(view)) if "pat_of_id" in view.columns else view)
     if players is not None or espn_player_ids:
         e2n = _espn_names(df, participants)

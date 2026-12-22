@@ -39,6 +39,9 @@ from sportsdataverse.odds.the_odds_api_parsers import (
 )
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports (PEP 563 defers eval)
+    from typing import Unpack as _Unpack
+    from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders
+
     import pandas as pd
     import polars as pl
 
@@ -85,7 +88,12 @@ def _bool_str(value: Optional[bool]) -> Optional[str]:
     return str(value)
 
 
-def _toa_get(path: str, params: Optional[Dict] = None, api_key: Optional[str] = None, **kwargs) -> Union[Dict, List]:
+def _toa_get(
+    path: str,
+    params: Optional[Dict] = None,
+    api_key: Optional[str] = None,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
+) -> Union[Dict, List]:
     """GET a JSON payload from ``api.the-odds-api.com``, injecting the API key.
 
     Args:
@@ -113,12 +121,15 @@ def _toa_get(path: str, params: Optional[Dict] = None, api_key: Optional[str] = 
     headers = getattr(resp, "headers", None) or {}
     for hdr, slot in (("x-requests-remaining", "requests_remaining"), ("x-requests-used", "requests_used")):
         try:
-            _USAGE[slot] = int(headers.get(hdr))
+            value = headers.get(hdr)
+            if value is not None:
+                _USAGE[slot] = int(value)
         except (TypeError, ValueError):
             pass
     cost = headers.get("x-requests-last") if hasattr(headers, "get") else None
     try:
-        _USAGE["last_cost"] = int(cost)
+        if cost is not None:
+            _USAGE["last_cost"] = int(cost)
     except (TypeError, ValueError):
         pass
     # 422 is how this API rejects bad params: ValueError; any other non-2xx: AssetFetchError.
@@ -160,7 +171,7 @@ def toa_sports(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, List]:
     """List the sports/leagues available from The Odds API (``/v4/sports``). Quota: free.
 
@@ -204,7 +215,7 @@ def toa_sports_odds(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, List]:
     """Current odds for a sport (``/v4/sports/{sport}/odds``), one row per outcome.
 
@@ -265,7 +276,7 @@ def toa_sports_scores(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, List]:
     """Live + recently-completed scores for a sport (``/v4/sports/{sport}/scores``).
 
@@ -308,7 +319,7 @@ def toa_sports_events(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, List]:
     """Upcoming + live events for a sport (``/v4/sports/{sport}/events``). Quota: free.
 
@@ -362,7 +373,7 @@ def toa_event_odds(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, Dict]:
     """Odds for a single event, incl. player-prop markets
     (``/v4/sports/{sport}/events/{eventId}/odds``).
@@ -423,7 +434,7 @@ def toa_event_markets(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, Dict]:
     """Markets available for a single event
     (``/v4/sports/{sport}/events/{eventId}/markets``). Quota: 1 credit per call.
@@ -461,7 +472,7 @@ def toa_sports_participants(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, List]:
     """Teams / participants for a sport (``/v4/sports/{sport}/participants``). Quota: 1 credit.
 
@@ -499,7 +510,7 @@ def toa_sports_odds_history(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, Dict]:
     """Historical odds snapshot for a sport
     (``/v4/historical/sports/{sport}/odds``). Paid plans only.
@@ -555,7 +566,7 @@ def toa_sports_events_history(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, Dict]:
     """Historical events snapshot for a sport
     (``/v4/historical/sports/{sport}/events``). Paid plans only.
@@ -611,7 +622,7 @@ def toa_event_odds_history(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Union[DataFrameT, Dict]:
     """Historical odds snapshot for a single event
     (``/v4/historical/sports/{sport}/events/{eventId}/odds``). Paid plans only.

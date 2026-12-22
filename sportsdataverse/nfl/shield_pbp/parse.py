@@ -733,7 +733,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
         play_type, and the summed per-play stat columns. Empty payloads return a
         zero-row frame.
     """
-    season = int(game.get("season")) if game.get("season") is not None else None
+    season = int(game["season"]) if game.get("season") is not None else None
     season_type = game.get("seasonType")
     week = _nflverse_week(game.get("week"), season, season_type)
     dc = game.get("driveChart") or {}
@@ -896,7 +896,7 @@ def _add_feed_columns(df: pl.DataFrame) -> pl.DataFrame:
     raw = yard_line.str.replace(r"^(?:[A-Z]+ )?50$", "MID 50")
     side = pl.when(pl.col("season") == 1999).then(raw).otherwise(yard_line)
     # cast even when a game has no value (a pregame payload has no drive record, most games no lateral)
-    text = ("time", "time_of_day", "end_clock_time", "drive_real_start_time")
+    text: tuple[str, ...] = ("time", "time_of_day", "end_clock_time", "drive_real_start_time")
     text += tuple(c for c in _BASE_PLAYERS if c.endswith(("_player_id", "_player_name")))
     return df.with_columns(
         [pl.col(c).cast(pl.Utf8) for c in text],

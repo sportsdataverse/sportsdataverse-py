@@ -17,8 +17,10 @@ convention used elsewhere for cfb/nhl/pwhl).
 
 from __future__ import annotations
 
+from collections.abc import Iterable as _Iterable
 from typing import Callable, Dict, Optional, Tuple
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_season_list, _read_release_parquet, cli_warn
@@ -74,9 +76,9 @@ _WNBA_MIN_SEASON = 1997
 
 def load_wnba_stats_leaguedash(
     family: str,
-    seasons,
+    seasons: int | _Iterable[int],
     return_as_pandas: bool = False,
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load one asset family of the ``wnba_stats_leaguedash`` release.
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_leaguedash
@@ -184,7 +186,7 @@ def _stack_measures(
     fn_name: str,
     table_prefix: str,
     measures: Dict[str, str],
-    seasons,
+    seasons: int | _Iterable[int],
     *,
     row_filter: Optional[Callable[[pl.DataFrame], pl.DataFrame]] = None,
 ) -> pl.DataFrame:
@@ -222,7 +224,9 @@ def _stack_measures(
     return pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
 
 
-def load_wnba_stats_player_season_stats(seasons, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_wnba_stats_player_season_stats(
+    seasons: int | _Iterable[int], return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load season-level WNBA player statistics (deprecated).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_leaguedash
@@ -263,7 +267,9 @@ def load_wnba_stats_player_season_stats(seasons, return_as_pandas: bool = False)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_wnba_stats_lineups(seasons, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_wnba_stats_lineups(
+    seasons: int | _Iterable[int], return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load season-level WNBA 5-man lineup statistics (deprecated).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_leaguedash
@@ -305,7 +311,9 @@ def load_wnba_stats_lineups(seasons, return_as_pandas: bool = False) -> pl.DataF
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_wnba_stats_team_season_stats(seasons, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_wnba_stats_team_season_stats(
+    seasons: int | _Iterable[int], return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load season-level WNBA team statistics (deprecated).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_leaguedash
@@ -340,7 +348,9 @@ def load_wnba_stats_team_season_stats(seasons, return_as_pandas: bool = False) -
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_wnba_stats_standings(seasons, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_wnba_stats_standings(
+    seasons: int | _Iterable[int], return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load season-level WNBA standings (deprecated).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_leaguedash

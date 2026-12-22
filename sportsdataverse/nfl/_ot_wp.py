@@ -113,7 +113,7 @@ def _tables() -> _Tables:
 
 def _find_interval(x: np.ndarray, breaks: np.ndarray) -> np.ndarray:
     """R ``findInterval(x, breaks)``: how many breaks are <= x (NaN stays NaN)."""
-    out = np.searchsorted(breaks, x, side="right").astype(np.float64)
+    out: np.ndarray = np.searchsorted(breaks, x, side="right").astype(np.float64)
     out[np.isnan(x)] = np.nan
     return out
 
@@ -131,7 +131,7 @@ def _ot_rule_key(season: np.ndarray, post: np.ndarray) -> np.ndarray:
     rule = _ot_rule(season, post)
     with np.errstate(invalid="ignore"):
         length = np.where(~post & (season >= _TEN_MINUTES_FROM), 600, 900)
-    kick = _find_interval(season, OT_KICK_FIRST) + 1
+    kick: np.ndarray = _find_interval(season, OT_KICK_FIRST) + 1
     return np.array(
         [None if np.isnan(k) else f"{r}|{n}|{int(k)}" for r, n, k in zip(rule, length, kick, strict=True)],
         dtype=object,
@@ -370,18 +370,18 @@ def _two_point_prob(yardline_100: np.ndarray) -> np.ndarray:
 def _wp_kickoff_start(season: np.ndarray) -> np.ndarray:
     """``wp_kickoff_start()`` (helper_add_vegas_wp.R): the receiving team's typical first snap."""
     kick_start = _tables().kick_start
-    regime = _find_interval(season, OT_KICK_FIRST) + 1
+    regime: np.ndarray = _find_interval(season, OT_KICK_FIRST) + 1
     regime[np.isnan(regime)] = kick_start.size  # without a season use the current rules
     return kick_start[regime.astype(np.intp) - 1]
 
 
-def fg_make_prob(season: np.ndarray, roof: np.ndarray, yardline_100: np.ndarray) -> np.ndarray:
+def fg_make_prob(season: np.ndarray, roof: np.ndarray | Sequence[str | None], yardline_100: np.ndarray) -> np.ndarray:
     """``fg_make_prob()`` (helper_fg_model.R): probability that a field goal from ``yardline_100`` is good.
 
     A missing season is the most recent kicking era, a missing roof is outdoors.
     """
     t = _tables()
-    era = _find_interval(season, FG_ERA_BREAKS) + 1
+    era: np.ndarray = _find_interval(season, FG_ERA_BREAKS) + 1
     era[np.isnan(era)] = FG_ERA_BREAKS.size + 1
     outdoors = np.array([r is None or r == "outdoors" for r in roof])
     names = [f"era{int(e)}_{'outdoors' if o else 'indoors'}" for e, o in zip(era, outdoors, strict=True)]
@@ -453,8 +453,8 @@ def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = False) 
         ids[i] = dr[i] + state[1] / 1000
     out = np.full(n, np.nan)
     by_game: dict[str, list[int]] = {}
-    for i in np.flatnonzero(~np.isnan(ids)):
-        by_game.setdefault(games[i], []).append(int(i))
+    for idx in np.flatnonzero(~np.isnan(ids)):
+        by_game.setdefault(games[idx], []).append(int(idx))
     for rows in by_game.values():
         uniq = np.unique(ids[rows])
         out[rows] = np.searchsorted(uniq, ids[rows]) + 1
@@ -497,10 +497,10 @@ def _ot_sanitize(st: dict[str, np.ndarray], use_spread: bool) -> _OtState:
     p[(p == 3) & (di != 0)] = 2
 
     kind = st["kind"].copy()
-    yardline = st["yardline_100"].astype(np.float64).copy()
-    down = st["down"].astype(np.float64).copy()
-    ydstogo = st["ydstogo"].astype(np.float64).copy()
-    p_fg = st["p_fg"].astype(np.float64).copy()
+    yardline: np.ndarray = st["yardline_100"].astype(np.float64).copy()
+    down: np.ndarray = st["down"].astype(np.float64).copy()
+    ydstogo: np.ndarray = st["ydstogo"].astype(np.float64).copy()
+    p_fg: np.ndarray = st["p_fg"].astype(np.float64).copy()
     # A kickoff is valued as the receiving team's 1st and 10 at the typical start after a kickoff.
     ko = kind == "kickoff"
     if ko.any():
@@ -567,7 +567,9 @@ def _ot_value_scrimmage(out: np.ndarray, x: _OtState, valid: np.ndarray, scrim: 
     """Value the scrimmage rows in place, in groups that share the rules, possession and score."""
     t = _tables()
     probs, mu = _ot_scrimmage_outcomes(x, st["season"], scrim)
-    pos_in_scrim = np.full(out.size, -1, dtype=np.intp)
+    if probs is None or mu is None:
+        return  # no scrimmage rows
+    pos_in_scrim: np.ndarray = np.full(out.size, -1, dtype=np.intp)
     pos_in_scrim[scrim] = np.arange(scrim.size)
     groups: dict[tuple[str, int, int], list[int]] = {}
     for i in np.flatnonzero(valid & (x.kind == "scrimmage")):

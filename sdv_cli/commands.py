@@ -93,7 +93,7 @@ def find_team(
         _print_json(result)
     elif not result:
         _err.print(render.miss(f"{league} team", name, _team_suggestions(name, league)))
-    elif multi:
+    elif isinstance(result, list):
         _out.print(render.team_table(result, league))
     else:
         _out.print(render.team_card(result, league))
@@ -132,7 +132,7 @@ def find_athlete(
         _print_json(result)
     elif not result:
         _err.print(render.miss(f"{league} athlete", name, []))
-    elif multi:
+    elif isinstance(result, list):
         _out.print(render.athlete_table(result, league))
     else:
         _out.print(render.athlete_card(result, league))
@@ -165,7 +165,7 @@ def find_event(
     elif not result:
         _err.print(render.miss(f"{league} game on", date, []))
     else:
-        _out.print(render.event_table(result if multi else [result], league))
+        _out.print(render.event_table(result if isinstance(result, list) else [result], league))
     return _found(result)
 
 

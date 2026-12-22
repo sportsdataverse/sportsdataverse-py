@@ -42,7 +42,7 @@ from __future__ import annotations
 import json
 from functools import cache
 from importlib.resources import files
-from typing import Final
+from typing import Final, TypedDict as _TypedDict
 
 import pandas as pd
 import polars as pl
@@ -490,12 +490,17 @@ def _seasons(seasons: int | list[int], side: str, entity: str) -> list[int]:
     return [int(s) for s in wanted if int(s) >= first]
 
 
+class _SeasonOptions(_TypedDict):
+    season_type: str
+    per_mode: str
+
+
 def _load_season(season: int, side: str, entity: str) -> pl.DataFrame:
     """Load one season's releases (``season`` = end year) and build its features."""
     from sportsdataverse.nba import nba_loaders_extra as X
 
     start = season - 1  # the multi-asset nba_stats loaders take the start year
-    rs = {"season_type": "regular-season", "per_mode": "totals"}
+    rs: _SeasonOptions = {"season_type": "regular-season", "per_mode": "totals"}
     dash = lambda fam: X.load_nba_stats_leaguedash(fam, season)  # noqa: E731
     grouping = "offensive" if side == "offense" else "defensive"
     syn = X.load_nba_stats_synergy(start, type_grouping=grouping, **rs)

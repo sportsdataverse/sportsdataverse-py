@@ -412,7 +412,7 @@ def _json_data(url: str, status: Any, body: Any) -> Any:
             f"{_excerpt(json.dumps(body))}"
         )
     code = _error_envelope_code(body)
-    if code is not None:
+    if code is not None and isinstance(body, dict):
         _check_status(url, code, str(body["message"]), label=f"{_where(url)} (a 2xx error envelope)")
     return body
 
@@ -638,7 +638,7 @@ def _get(
     json: Any = None,
     *,
     transport: Optional[Callable[..., Any]] = None,
-    **kwargs,
+    **kwargs: Any,
 ) -> Any:
     """GET ``url`` as JSON, or POST it when a ``data`` (form) or ``json`` body is given.
 

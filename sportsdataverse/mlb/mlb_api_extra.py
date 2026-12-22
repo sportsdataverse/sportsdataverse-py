@@ -7,14 +7,19 @@ override. ``tests/codegen/test_native_families_cut_over.py`` checks this module 
 
 from __future__ import annotations
 
+import sys as _sys
+from collections.abc import Mapping as _Mapping
 from typing import Dict, List, Optional, Union  # noqa: F401
 
 import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _csv, _json_body, _transport_errors
-from sportsdataverse.dl_utils import download
+from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders, _DownloadOptionsWithParams, download
 from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_officials
+
+if _sys.version_info >= (3, 11):
+    from typing import Unpack as _Unpack
 
 _BASE = "https://statsapi.mlb.com"
 
@@ -38,7 +43,9 @@ __all__ = [
 ]
 
 
-def _get(path: str, params: Optional[dict] = None, **kwargs) -> Dict:
+def _get(
+    path: str, params: _Mapping[str, object] | None = None, **kwargs: _Unpack[_DownloadOptionsWithHeaders]
+) -> Dict:
     """GET ``{_BASE}{path}`` as JSON.
 
     Strips ``None`` values from ``params`` before sending so caller wrappers can
@@ -69,7 +76,7 @@ def mlb_schedule(
     league_id: Optional[Union[int, str]] = None,
     hydrate: Optional[str] = None,
     fields: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/schedule — schedule of games for a date, range, team, or season.
 
@@ -111,7 +118,7 @@ def mlb_pbp_live(
     timecode: Optional[str] = None,
     hydrate: Optional[str] = None,
     fields: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1).
 
@@ -146,7 +153,7 @@ def mlb_game_officials(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithParams],
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game.
 
@@ -191,7 +198,12 @@ def mlb_game_officials(
     return parse_mlb_api_officials(raw, game_pk=game_pk, return_as_pandas=return_as_pandas)
 
 
-def mlb_pbp_diff(game_pk: int, start_timecode: str, end_timecode: Optional[str] = None, **kwargs) -> Dict:
+def mlb_pbp_diff(
+    game_pk: int,
+    start_timecode: str,
+    end_timecode: Optional[str] = None,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
+) -> Dict:
     """GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed.
 
     Replays of in-game state for low-bandwidth clients.
@@ -224,7 +236,7 @@ def mlb_teams(
     all_star_statuses: Optional[str] = None,
     hydrate: Optional[str] = None,
     fields: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/teams — list teams. ``sport_id=1`` = MLB.
 
@@ -260,7 +272,7 @@ def mlb_team_stats(
     sport_ids: Optional[Union[int, List[int]]] = None,
     game_type: Optional[str] = None,
     fields: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/teams/{teamId}/stats — team-level stats.
 
@@ -297,7 +309,7 @@ def mlb_team_leaders(
     season: Optional[Union[int, str]] = None,
     leader_game_types: Optional[str] = None,
     limit: int = 10,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/teams/{teamId}/leaders — team leaders.
 
@@ -335,7 +347,7 @@ def mlb_person_stats(
     sport_ids: Optional[Union[int, List[int]]] = None,
     game_type: Optional[str] = None,
     fields: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/people/{personId}/stats — player aggregate stats.
 
@@ -374,7 +386,7 @@ def mlb_standings(
     standings_types: Optional[str] = None,
     hydrate: Optional[str] = None,
     fields: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/standings — league standings.
 
@@ -417,7 +429,7 @@ def mlb_stats(
     limit: int = 50,
     offset: int = 0,
     fields: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/stats — generic stats query.
 
@@ -462,7 +474,7 @@ def mlb_stats_leaders(
     league_id: Optional[Union[int, str]] = None,
     sport_id: int = 1,
     limit: int = 10,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/stats/leaders — top-N leaders for a stat category.
 
@@ -498,7 +510,7 @@ def mlb_stats_streaks(
     stat_group: Optional[str] = None,
     active_streak: Optional[bool] = None,
     sport_id: int = 1,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/stats/streaks — active or historical streaks.
 
@@ -532,7 +544,7 @@ def mlb_divisions(
     sport_id: int = 1,
     league_id: Optional[Union[int, str]] = None,
     division_id: Optional[int] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/divisions — list divisions.
 
@@ -560,7 +572,7 @@ def mlb_seasons(
     sport_id: int = 1,
     season: Optional[Union[int, str]] = None,
     all_seasons: bool = False,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/seasons — list of seasons for a sport.
 
@@ -588,7 +600,7 @@ def mlb_draft_prospects(
     year: Union[int, str],
     scouting_report: Optional[bool] = None,
     limit: int = 100,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/draft/prospects/{year} — draft prospect list for a year.
 
@@ -618,7 +630,7 @@ def mlb_attendance(
     season: Optional[Union[int, str]] = None,
     league_list_id: Optional[str] = None,
     game_type: Optional[str] = None,
-    **kwargs,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/attendance — game attendance figures.
 
