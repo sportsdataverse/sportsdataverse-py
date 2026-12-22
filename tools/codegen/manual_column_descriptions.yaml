@@ -12868,6 +12868,7 @@ load_cfb_ratings:
   off_pace: 'Tempo measure: scrimmage plays (pass plus rush) per game, centering near 65 and used as the pace input to the
     totals model.'
   off_rank: Dense rank of adj_off_epa in descending order, so rank 1 is the season's most efficient offense.
+  ratings_engine: Identifier of the efficiency model used for this snapshot. Older releases may omit this column.
 load_cfb_ratings_weekly:
   adj_def_epa: Opponent-adjusted EPA per play allowed as of the snapshot week, netted the same way as the offensive rating,
     so lower is better.
@@ -12894,6 +12895,7 @@ load_cfb_ratings_weekly:
   off_pace: Scrimmage plays per game through the snapshot week, the tempo input consumed by the totals model.
   off_rank: Dense rank of adj_off_epa in descending order within the snapshot week, so rank 1 is the most efficient offense
     at that point.
+  ratings_engine: Identifier of the efficiency model used for this snapshot. Older releases may omit this column.
   through_week: Regular-season week the snapshot runs through; the ratings were refit using only games kicking off on or before
     that week's final kickoff date.
 load_cfb_receiving:

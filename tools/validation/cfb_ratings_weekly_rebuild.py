@@ -3,10 +3,11 @@
 The input the 2026-11-25 ``CFB_CONSTANTS`` refit and the ``ratings_weekly_2024`` test fixture were
 built from. For every published (season, through_week) snapshot it refits ``efficiency_ratings`` on
 the plays that snapshot saw -- FBS-vs-FBS, kneels dropped, regular-season weeks ``<= through_week``
--- and replaces ``adj_off_epa`` / ``adj_def_epa`` / ``adj_net``; the corresponding
-``ratings_engine`` provenance is replaced as well. Other columns are kept as published. ``--engine pre`` refits with the pre-2026-11-25 engine instead (spread-aware
-``0.1 <= wp_before <= 0.9`` band, standardized ridge, lambda 0.035), which reproduces the
-published values to ~6e-14 and so validates the rebuild.
+-- and replaces ``adj_off_epa``, ``adj_def_epa``, ``adj_net`` and ``ratings_engine``.
+The first refit copies the published ``adj_net`` to ``adj_net_pre``. Later refits keep that baseline.
+Use ``--engine pre`` to replay the pre-2026-11-25 engine (spread-aware
+``0.1 <= wp_before <= 0.9`` band, standardized ridge, lambda 0.035).
+Compare only snapshots from the same vintage of the released plays and schedule.
 
 Usage::
 
@@ -78,7 +79,8 @@ def _season_plays(season: int) -> pl.DataFrame:
 def rebuild(seasons: list[int], *, engine: str = "current") -> pl.DataFrame:
     """Published snapshots for ``seasons`` with the efficiency columns refit by ``engine``.
 
-    The published ``adj_net`` is kept as ``adj_net_pre`` (the backtest fixture scores it).
+    Preserve the original ``adj_net_pre`` baseline for backtests across repeated rebuilds.
+    On the first rebuild, seed it from the published ``adj_net``.
     """
     seasons = sorted(set(seasons))  # a repeated season would duplicate every snapshot key
     fit = _pre_engine if engine == "pre" else efficiency_ratings
@@ -105,7 +107,8 @@ def rebuild(seasons: list[int], *, engine: str = "current") -> pl.DataFrame:
     print(
         f"{out.height} snapshot rows refit; max |d adj_net| vs published {(out['adj_net'] - out['adj_net_new']).abs().max()}"
     )
-    out = out.with_columns(adj_net_pre=pl.col("adj_net"))
+    if "adj_net_pre" not in out.columns:
+        out = out.with_columns(adj_net_pre=pl.col("adj_net"))
     return out.with_columns([pl.col(f"{c}_new").alias(c) for c in _EFF]).drop([f"{c}_new" for c in _EFF])
 
 
