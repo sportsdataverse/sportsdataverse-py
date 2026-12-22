@@ -19,11 +19,28 @@ NFL = tuple(
 )
 FOOTBALL = ("tests/football/test_box_column_reads.py",)
 TOOL_TESTS = {
+    "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
+    "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
+    "tools/worktree_audit.py": "tests/tools/test_worktree_audit.py",
+    "tools/main_checks.py": "tests/tools/test_main_checks.py",
+    "tools/check_installed.py": "tests/tools/test_check_installed.py",
+    "tools/run_mutants.py": "tests/tools/test_run_mutants.py",
     "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
     "tools/benchmark_import.py": "tests/tools/test_benchmark_import.py",
     "tools/maintainer_inventory.py": "tests/tools/test_maintainer_inventory.py",
 }
 BROADCAST = ("tests/test_espn_scoreboard_broadcast.py", "tests/test_espn_tennis_parsers.py")
+BASKETBALL = (
+    "tests/test_basketball_pbp_offline.py",
+    "tests/test_basketball_season_stats.py",
+    "tests/test_espn_basketball_pbp_release.py",
+    "tests/test_espn_basketball_box_wrappers.py",
+)
+RUNTIME = (
+    "tests/codegen/test_runtime.py",
+    "tests/codegen/test_runtime_errors.py",
+    "tests/codegen/test_runtime_release.py",
+)
 COMMON = {
     ".github/workflows/quality.yml",
     "tools/hooks/run_provider_regressions.py",
@@ -36,8 +53,18 @@ COMMON = {
 
 def selected_tests(paths: list[str]) -> tuple[str, ...]:
     """Include deleted paths. The fixed test files must survive or pytest will fail."""
-    if COMMON.intersection(paths):
-        return NCAA + NFL + FOOTBALL + BROADCAST + tuple(TOOL_TESTS.values())
+    shared = any(
+        path.startswith(("sportsdataverse/_common/", "sportsdataverse/providers/"))
+        or (
+            path.startswith("sportsdataverse/")
+            and path.count("/") == 1
+            and path.endswith(".py")
+            and not path.startswith(("sportsdataverse/_codegen_runtime", "sportsdataverse/_common_espn"))
+        )
+        for path in paths
+    )
+    if COMMON.intersection(paths) or shared:
+        return NCAA + NFL + FOOTBALL + BROADCAST + BASKETBALL + RUNTIME + tuple(TOOL_TESTS.values())
     tests: tuple[str, ...] = ()
     if any(
         path.startswith(
@@ -73,6 +100,27 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += BROADCAST
+    if any(
+        path in BASKETBALL
+        or path.startswith("sportsdataverse/_common_espn")
+        or path.startswith(("tests/fixtures/espn/basketball", "tests/basketball/"))
+        or (
+            path.startswith(
+                tuple(
+                    f"{base}/{league}/"
+                    for base in ("sportsdataverse", "tests")
+                    for league in ("basketball", "mbb", "wbb", "nba", "wnba")
+                )
+            )
+            and "_ncaa" not in path
+        )
+        for path in paths
+    ):
+        tests += BASKETBALL
+    if any(
+        path in RUNTIME or path.startswith(("sportsdataverse/_codegen_runtime", "tools/codegen/")) for path in paths
+    ):
+        tests += RUNTIME
     return tests + tuple(test for tool, test in TOOL_TESTS.items() if tool in paths or test in paths)
 
 
@@ -95,6 +143,7 @@ def main() -> int:
     if not tests:
         print("No provider regression inputs changed.")
         return 0
+    print("Selected offline suites:", *tests, sep="\n  ", flush=True)
     return subprocess.call([sys.executable, "-m", "pytest", "-q", *tests], cwd=ROOT)
 
 

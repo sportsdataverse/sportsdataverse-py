@@ -151,6 +151,13 @@ jobs:
         # The same command as the guard-tests-prepush hook. These turned main red after merges while the
         # offline suite that holds them ran on main only.
         run: uv run --frozen python tools/hooks/run_guards.py
+      - name: Report changed-file quality alongside the global gate
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: |
+          set -o pipefail
+          uv run --frozen python tools/changed_quality.py "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
         run: uv run --frozen python tools/run_mutants.py --dry-run
       - name: mutation rows this change touches (source, test or registry row edited)
@@ -177,6 +184,18 @@ jobs:
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
+      - name: Enable root binding diagnostics on public API changes
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- sportsdataverse tests/contracts/test_root_exports.py pyproject.toml uv.lock .github/workflows/quality.yml; then
+            echo "No changes to package exports or typing inputs."
+          else
+            status=$?
+            if [ "$status" != 1 ]; then exit "$status"; fi
+            echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
+          fi
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
       - name: Affected NCAA, NFL and scoreboard regressions on Linux

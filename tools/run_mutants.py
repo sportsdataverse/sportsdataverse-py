@@ -85,7 +85,7 @@ SURVIVED_RCS = (0,)  # 5 (nothing collected) is an error: a test that selects no
 class _StrictLoader(yaml.SafeLoader):
     """SafeLoader that rejects a mapping key given twice (safe_load would keep the last one)."""
 
-    def construct_mapping(self, node, deep=False):  # type: ignore[override]
+    def construct_mapping(self, node: yaml.nodes.MappingNode, deep: bool = False) -> dict[Any, Any]:
         keys = [self.construct_object(k, deep=deep) for k, _ in node.value]
         dupes = sorted({k for k in keys if keys.count(k) > 1})
         if dupes:
@@ -299,6 +299,44 @@ def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
     return {"status": status, "rc": rc, "seconds": time.monotonic() - t0, "detail": detail}
 
 
+def prioritize(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Alternate scoring and storage regressions before other capped rows."""
+    scoring = []
+    storage = []
+    others = []
+    for row in rows:
+        source = row["file"]
+        if source.endswith("/_scores.py") or "score" in row["id"] or "scoring" in row["id"]:
+            scoring.append(row)
+        elif source in {"sportsdataverse/scrape/ncaa/capture.py", "sportsdataverse/scrape/ncaa/pages.py"}:
+            storage.append(row)
+        else:
+            others.append(row)
+    paired = [row for pair in zip(scoring, storage) for row in pair]
+    return paired + scoring[len(storage) :] + storage[len(scoring) :] + others
+
+
+def report_selection(
+    selected: list[dict[str, Any]],
+    results: list[tuple[dict[str, Any], dict[str, Any], str]],
+) -> dict[str, int]:
+    """Account for every selected id, including rows deferred to nightly CI."""
+    counts = dict.fromkeys(("killed", "survived", "invalid", "timeout", "untested"), 0)
+    seen = set()
+    for row, result, _ in results:
+        seen.add(row["id"])
+        label = result["status"]
+        if label == "error":
+            label = "timeout" if "rc" in result and result["rc"] is None else "invalid"
+        counts[label] += 1
+    pending = [r["id"] for r in selected if r["id"] not in seen]
+    counts["untested"] = len(pending)
+    print(f"SELECTION: {len(selected)} selected, " + ", ".join(f"{v} {k}" for k, v in counts.items()))
+    if pending:
+        print("Untested (nightly registry): " + ", ".join(pending))
+    return counts
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--registry", type=Path, default=REGISTRY)
@@ -345,10 +383,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             # an edited registry: against a ref, only its new/edited rows; from pre-commit (no ref), every row
             first = changed_rows(rows, base, registry_rel, args.root) if base else rows
         ids = {r["id"] for r in first}
-        rows = first + [r for r in touching(rows, paths) if r["id"] not in ids]
+        touched = [r for r in touching(rows, paths) if r["id"] not in ids]
+        if args.max_rows is not None or args.budget is not None:
+            first, touched = prioritize(first), prioritize(touched)
+        rows = first + touched
         if not rows:  # nothing this change can break; an empty selection is not an error here
+            if not (args.list or args.dry_run):
+                report_selection([], [])
             print(f"REGISTRY: no row touches the {len(paths)} changed path(s)")
             return 0
+    selected = shard(rows, args.shard)
     if args.max_rows is not None and len(rows) > args.max_rows:
         print(
             f"REGISTRY: {len(rows)} rows selected; running the first {args.max_rows} (the nightly run covers the rest)"
@@ -403,6 +447,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     for g, ks in groups.items():
         print(f"{g}: {sum(ks)}/{len(ks)} mutants killed")
 
+    report_selection(selected, results)
     fatal = [r["id"] for r, res, v in results if v == "FAIL"]
     killed = sum(res["status"] == "killed" for _, res, _ in results)
     early = sum(v == "killed early" for _, _, v in results)

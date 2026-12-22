@@ -246,7 +246,7 @@ load_wnba_officials(seasons=2024)
 Release: [espn_wnba_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_rosters) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_rosters/rosters_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/rosters.md)
 
 :::caution[Coverage]
-ESPN serves only current rosters; load_wnba_stats_rosters covers 1997 onward, keyed on WNBA Stats ids, and load_wnba_player_crosswalk maps them to ESPN athlete ids.
+ESPN serves only current rosters, so past seasons come from its box scores: a row per team and player listed for a game, with age, experience and status null. roster_source marks those rows; the 2024 to 2026 files lack that column (2024 and 2025 are box-score rosters too). load_wnba_stats_rosters covers 1997 onward, keyed on WNBA Stats ids, and load_wnba_player_crosswalk maps them to ESPN athlete ids.
 :::
 
 ### Returns {#load_wnba_rosters-returns}
@@ -289,6 +289,7 @@ ESPN serves only current rosters; load_wnba_stats_rosters covers 1997 onward, ke
 | `status_id` | String | Status identifier. |
 | `status_name` | String | Status label. |
 | `status_type` | String | Status type. |
+| `roster_source` | String | Where the row comes from: "derived_from_box_scores" (built from the season's box scores) or "espn_team_page" (ESPN's own roster page). Null or absent for 2024 to 2026, published before the column existed. |
 
 ```python
 load_wnba_rosters(seasons=2024)

@@ -54896,6 +54896,8 @@ load_wnba_player_season_stats:
   stat_label: Short abbreviated label for the statistic on this row (e.g., "GP", "MIN", "PTS").
 load_wnba_rosters:
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
+  roster_source: 'Where the row comes from: "derived_from_box_scores" (built from the season''s box scores) or
+    "espn_team_page" (ESPN''s own roster page). Null or absent for 2024 to 2026, published before the column existed.'
 load_wnba_schedule:
   away_linescores: Stringified list of the away team's period-by-period scores from the ESPN schedule feed.
   away_records: Stringified list of the away team's record summaries (overall/home/away) from the ESPN schedule feed.

@@ -37,6 +37,7 @@ MBB/NBA captured 2026-10-30; WNBA/WBB captured 2026-11-01.
 | `wnba_schedule_2025.parquet` | wehoop-wnba-data @ `dffea434` `wnba/schedules/parquet/wnba_schedule_2025.parquet` | same game |
 | `wnba_player_box_2025.parquet` | wehoop-wnba-data @ `dffea434` `wnba/player_box/parquet/player_box_2025.parquet` | same game |
 | `wnba_rosters_2025.parquet` | wehoop-wnba-data @ `dffea434` `wnba/rosters/parquet/rosters_2025.parquet` | the two teams in that game |
+| `wnba_rosters_2010.parquet` | sportsdataverse-data release `espn_wnba_rosters`, asset `rosters_2010.parquet` (captured 2026-12-22) | Tulsa and Minnesota, who traded two players that season |
 | `wnba_schedule_crosswalk_2025.parquet` | wehoop-wnba-data @ `dffea434` `wnba/crosswalk/parquet/wnba_schedule_crosswalk_2025.parquet` | same game |
 | `wnba_team_crosswalk_2025.parquet` | wehoop-wnba-data @ `dffea434` `wnba/crosswalk/parquet/wnba_team_crosswalk_2025.parquet` | the two teams |
 | `wnba_player_crosswalk_2025.parquet` | wehoop-wnba-data @ `dffea434` `wnba/crosswalk/parquet/wnba_player_crosswalk_2025.parquet` | the athletes in that game's player box |

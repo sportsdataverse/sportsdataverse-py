@@ -107,3 +107,20 @@ def test_the_bundles_own_tab_wins_and_an_absent_or_empty_backfill_is_no_rows(tmp
     rec = parse_bundle(read_bundle_with_tabs(path, ("officials",)), league="wbb", root=tmp_path)
     assert rec["officials"] == []
     assert not any(e["family"] == "officials" for e in rec.get("parse_errors", []))
+
+
+def test_family_failure_preserves_cause_without_copying_nested_payload(tmp_path, monkeypatch):
+    def malformed(html, contest_id):
+        assert html == OFFICIALS
+        try:
+            json.loads(html)
+        except json.JSONDecodeError as exc:
+            raise ValueError("expected JSON") from exc
+
+    monkeypatch.setattr(parse, "parse_ncaa_bb_officials", malformed)
+    bundle = dict(BUNDLE, pages={**BUNDLE["pages"], "officials": OFFICIALS})
+    parsed = parse_bundle(bundle, league="wbb", root=tmp_path)
+    assert parsed["officials"] == [] and parsed["linescore"] and parsed["pbp"]
+    assert parsed["parse_errors"] == [
+        {"family": "officials", "error": "ValueError (caused by JSONDecodeError): expected JSON"}
+    ]

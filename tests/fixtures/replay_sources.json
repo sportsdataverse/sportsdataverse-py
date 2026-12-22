@@ -1,0 +1,434 @@
+{
+  "revision": "e3eabf9d948bc5051607b01ab9bf82f3d036c329",
+  "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON uses LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
+  "expected": "tests/tools/test_pr_data_diff.py",
+  "exclusions": [],
+  "groups": [
+    {
+      "provider": "kalshi",
+      "source": "tests/fixtures/kalshi/book/README.md",
+      "date": "2026-11-26",
+      "transformation": "No transformation",
+      "season": null,
+      "captures": [
+        {
+          "event": "KXNFLGAME-26NOV26CHIDET-DET.market",
+          "file": "tests/fixtures/kalshi/book/KXNFLGAME-26NOV26CHIDET-DET.market.json",
+          "sha256": "512c557d00f4c38240778787182b7ea06e964403c82ef605d268ed68acd5ffe2"
+        },
+        {
+          "event": "KXNFLGAME-26NOV26CHIDET-DET.orderbook",
+          "file": "tests/fixtures/kalshi/book/KXNFLGAME-26NOV26CHIDET-DET.orderbook.json",
+          "sha256": "e177cc9ad77f15a8653f19270916b8a343c5b62deed623a08f4610afcbcb3cc3"
+        },
+        {
+          "event": "KXNFLGAME-26NOV27DENPIT-DEN.market",
+          "file": "tests/fixtures/kalshi/book/KXNFLGAME-26NOV27DENPIT-DEN.market.json",
+          "sha256": "1b6a9552be1efbf25fff75315ea848ade3918242d3235b0680f283a8a00ac64d"
+        },
+        {
+          "event": "KXNFLGAME-26NOV27DENPIT-DEN.orderbook",
+          "file": "tests/fixtures/kalshi/book/KXNFLGAME-26NOV27DENPIT-DEN.orderbook.json",
+          "sha256": "c18b88be1a7afb59ec21e8c2b4073566ddd1fa7b5b1bb98e75fc857d66d7721e"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "kalshi",
+      "source": "tests/fixtures/kalshi/README.md",
+      "date": "2026-10-06",
+      "transformation": "Arrays truncated to three entries at every depth",
+      "season": null,
+      "captures": [
+        {
+          "event": "events",
+          "file": "tests/fixtures/kalshi/events.json",
+          "sha256": "b536a844455b4c3adf538f7d2a23af417c5078b371aac8d6d28dd1a7e42dcf2f"
+        },
+        {
+          "event": "events__event_ticker",
+          "file": "tests/fixtures/kalshi/events__event_ticker.json",
+          "sha256": "5958645e6aa559532412fb7cb2f4f8b7349cfedb4a8e000941b2c17c14eca7d1"
+        },
+        {
+          "event": "exchange__status",
+          "file": "tests/fixtures/kalshi/exchange__status.json",
+          "sha256": "4726920cd516d6c9bccce43ed01824d0e0f83d4355375d411ff1e9fbc2b47749"
+        },
+        {
+          "event": "markets",
+          "file": "tests/fixtures/kalshi/markets.json",
+          "sha256": "a81dfe52e130d845fc03afa9a2c501e206df3053659d4b18e3393b5f87d6d0e2"
+        },
+        {
+          "event": "markets__ticker",
+          "file": "tests/fixtures/kalshi/markets__ticker.json",
+          "sha256": "d31217fa46b1eb335d88b043b9230b7e7f12caa625e776d96ba9e0f90c5bf28c"
+        },
+        {
+          "event": "markets__ticker__orderbook",
+          "file": "tests/fixtures/kalshi/markets__ticker__orderbook.json",
+          "sha256": "7d18e053163b6afa4dd696389621dce8aee4cf4ac63fabbe0ab6acc6d3909acb"
+        },
+        {
+          "event": "markets__trades",
+          "file": "tests/fixtures/kalshi/markets__trades.json",
+          "sha256": "f605f8a1c930830934abd9e3b9e74c9bc746e74c161f986d3ff91a5a966d95b1"
+        },
+        {
+          "event": "series",
+          "file": "tests/fixtures/kalshi/series.json",
+          "sha256": "7235fea1ce87a7b3acd7fff27eece869f64a33dbdbe8a0c86f8ff00c6514319e"
+        },
+        {
+          "event": "series__series_ticker",
+          "file": "tests/fixtures/kalshi/series__series_ticker.json",
+          "sha256": "535aab11451cbecbaffb823e3cb12171a38921ec49c0614cc5af3524f16e817f"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "polymarket",
+      "source": "tests/fixtures/polymarket/README.md",
+      "date": "2026-10-06",
+      "transformation": "Arrays truncated to three entries at every depth",
+      "season": null,
+      "captures": [
+        {
+          "event": "clob__book",
+          "file": "tests/fixtures/polymarket/clob__book.json",
+          "sha256": "590296281dc9927c8c40f9d231a85c418426f301438254ba2112cdb757a18cc4"
+        },
+        {
+          "event": "clob__markets",
+          "file": "tests/fixtures/polymarket/clob__markets.json",
+          "sha256": "b58ceff23b4f777fd943b2d439613f4ce5bb89f6da76e88ede8de02721d60eb6"
+        },
+        {
+          "event": "clob__midpoint",
+          "file": "tests/fixtures/polymarket/clob__midpoint.json",
+          "sha256": "4f654c9c76228fe3b9b6a183768657c51bedc5e60788f230e3d1983226900003"
+        },
+        {
+          "event": "clob__price",
+          "file": "tests/fixtures/polymarket/clob__price.json",
+          "sha256": "80b14053f10c02755d81c0496c2dd6b0a2b0d9aa6c2d8a362331a5f3eb707510"
+        },
+        {
+          "event": "gamma-api__events",
+          "file": "tests/fixtures/polymarket/gamma-api__events.json",
+          "sha256": "c57dd2f0d9f1b3fa7d8a4caa5eb7d654ed9c03c5a33c04ce5e5dd57b289521a3"
+        },
+        {
+          "event": "gamma-api__markets",
+          "file": "tests/fixtures/polymarket/gamma-api__markets.json",
+          "sha256": "9937574b888eb0573f37089be49e068e3aac98de04390f3445daefca6f9942a2"
+        },
+        {
+          "event": "gamma-api__markets__id",
+          "file": "tests/fixtures/polymarket/gamma-api__markets__id.json",
+          "sha256": "610bd81e6a833200a0974f515217226aa361ee2e0e32e5549530b969740ef2d1"
+        },
+        {
+          "event": "gamma-api__tags",
+          "file": "tests/fixtures/polymarket/gamma-api__tags.json",
+          "sha256": "f587b47ae3ca6f9490298125bd6952921577be4f3a2e1b10865eaa7e7d2aba7f"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "polymarket",
+      "source": "tests/fixtures/polymarket/README.md",
+      "date": "2026-11-18",
+      "transformation": "Arrays truncated to three entries at every depth",
+      "season": null,
+      "captures": [
+        {
+          "event": "gateway__v1__market__id__id",
+          "file": "tests/fixtures/polymarket/gateway__v1__market__id__id.json",
+          "sha256": "c27f3aab633f6dad3665463963a54a9d75d3624435d6bc86a2640fff45db8346"
+        },
+        {
+          "event": "gateway__v1__market__slug__slug",
+          "file": "tests/fixtures/polymarket/gateway__v1__market__slug__slug.json",
+          "sha256": "c27f3aab633f6dad3665463963a54a9d75d3624435d6bc86a2640fff45db8346",
+          "same_payload_as": "tests/fixtures/polymarket/gateway__v1__market__id__id.json"
+        },
+        {
+          "event": "gateway__v1__market__slug__slug__expired",
+          "file": "tests/fixtures/polymarket/gateway__v1__market__slug__slug__expired.json",
+          "sha256": "19239058baf37256e9b7ada8f8486b5f5048b3c16a19b9617352056bad304bfb"
+        },
+        {
+          "event": "gateway__v1__markets",
+          "file": "tests/fixtures/polymarket/gateway__v1__markets.json",
+          "sha256": "c03289496a1e505f73856f703610dfffab2e08320e4701909284fd80cfe46a99"
+        },
+        {
+          "event": "gateway__v1__markets__closed",
+          "file": "tests/fixtures/polymarket/gateway__v1__markets__closed.json",
+          "sha256": "cbc4e7298e447ae6f57c148bebc8849eb77ba6873edd84605af9179a24027c55"
+        },
+        {
+          "event": "gateway__v1__markets__slug__bbo",
+          "file": "tests/fixtures/polymarket/gateway__v1__markets__slug__bbo.json",
+          "sha256": "ca8b0d36afe80d46c21d755a745a90ef1f42f3c85bc22c33d3f942e3eb743eab"
+        },
+        {
+          "event": "gateway__v1__markets__slug__bbo__expired",
+          "file": "tests/fixtures/polymarket/gateway__v1__markets__slug__bbo__expired.json",
+          "sha256": "727aef4ced4ffb58fb912cb26067e9caed6b7dea61694738166fe31966710868"
+        },
+        {
+          "event": "gateway__v1__markets__slug__book",
+          "file": "tests/fixtures/polymarket/gateway__v1__markets__slug__book.json",
+          "sha256": "bff07e3b93ac8d58e524fde10c658f23cac83a21a9871c509f9fe3eb937538ee"
+        },
+        {
+          "event": "gateway__v1__markets__slug__book__expired",
+          "file": "tests/fixtures/polymarket/gateway__v1__markets__slug__book__expired.json",
+          "sha256": "57bc674820434f3d787167b06cff6708e928bfdcb54d8bd959654a47182eb003"
+        },
+        {
+          "event": "gateway__v1__markets__slug__settlement",
+          "file": "tests/fixtures/polymarket/gateway__v1__markets__slug__settlement.json",
+          "sha256": "ef6a6022770a73aa6f13558e0fe43efb3854ebf1f9d189935f9d5605cd0930b3"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "openligadb",
+      "source": "tests/fixtures/openligadb/README.md",
+      "date": "2026-10-06",
+      "transformation": "Arrays truncated to three entries at every depth",
+      "season": null,
+      "captures": [
+        {
+          "event": "getavailablegroups__league__season",
+          "file": "tests/fixtures/openligadb/getavailablegroups__league__season.json",
+          "sha256": "d0450be33e7c041fe6bb0ca18018e2bd769e2b95fd56a70370c70b9be47fd9ce"
+        },
+        {
+          "event": "getavailableleagues",
+          "file": "tests/fixtures/openligadb/getavailableleagues.json",
+          "sha256": "0f0915799e749894aae300aa9647a228490e16c102ce06a3de20152fcd0c5535"
+        },
+        {
+          "event": "getavailableteams__league__season",
+          "file": "tests/fixtures/openligadb/getavailableteams__league__season.json",
+          "sha256": "7c52b740a823656b9388f1988b1790942d8d32b1616c85ddf53ffca6334e40f4"
+        },
+        {
+          "event": "getbltable__league__season",
+          "file": "tests/fixtures/openligadb/getbltable__league__season.json",
+          "sha256": "d005b4b1c1c8b82885542bcb8cecd229cb6e32528cf050ecb4cbf351b36de6f1"
+        },
+        {
+          "event": "getcurrentgroup__league",
+          "file": "tests/fixtures/openligadb/getcurrentgroup__league.json",
+          "sha256": "af6f0ba80b7b2a0b166b8322e04cae52116786a65877fdf5e3d87705b5bddac7"
+        },
+        {
+          "event": "getgoalgetters__league__season",
+          "file": "tests/fixtures/openligadb/getgoalgetters__league__season.json",
+          "sha256": "023ca31fd940990d96592941e0dbddb18f10f857e45842ae59cf7f5b531b92a3"
+        },
+        {
+          "event": "getlastchangedate__league__season__group",
+          "file": "tests/fixtures/openligadb/getlastchangedate__league__season__group.json",
+          "sha256": "5700fea572ad6d42158d6e33f1f4cc3c61f4ae12da4c539ebf7aa19681623bc1"
+        },
+        {
+          "event": "getmatchdata__league__season",
+          "file": "tests/fixtures/openligadb/getmatchdata__league__season.json",
+          "sha256": "3e9e703b89a473622befef32123560cc2a7a2548e18273774f138b517a6c6628"
+        },
+        {
+          "event": "getmatchdata__league__season__group",
+          "file": "tests/fixtures/openligadb/getmatchdata__league__season__group.json",
+          "sha256": "29eef46d79e2a5f14156cb229bb3564016f4b2d7a7d67329c8d2cf89f319c41e"
+        },
+        {
+          "event": "getmatchdata__match_id",
+          "file": "tests/fixtures/openligadb/getmatchdata__match_id.json",
+          "sha256": "091159f2cd2013c943a06095b6fa22a239d7eb1cf522a396a2afe56dac7397ad"
+        },
+        {
+          "event": "getnextmatchbyleagueteam__league_id__team_id",
+          "file": "tests/fixtures/openligadb/getnextmatchbyleagueteam__league_id__team_id.json",
+          "sha256": "090ba3bed4cfd87b91687f169ca81c4cb58632ff8a5e56efc26b32fbad477c6f"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "thesportsdb",
+      "source": "tests/fixtures/thesportsdb/README.md",
+      "date": "2026-10-06",
+      "transformation": "Arrays truncated to three entries at every depth",
+      "season": null,
+      "captures": [
+        {
+          "event": "all_leagues",
+          "file": "tests/fixtures/thesportsdb/all_leagues.json",
+          "sha256": "cb32b264292826ffe15d85b40ec89135ab671503fd32eb30b21b1746ca8d059d"
+        },
+        {
+          "event": "all_sports",
+          "file": "tests/fixtures/thesportsdb/all_sports.json",
+          "sha256": "6073009c0f4d16236238e7aeb5aa53aad1cf449237c24d14e047f44208c951a5"
+        },
+        {
+          "event": "eventsnextleague",
+          "file": "tests/fixtures/thesportsdb/eventsnextleague.json",
+          "sha256": "3dd51f8eab9dd3d64f2d45677ca5e9b5512e7cc8748b944d0996132ad11f41aa"
+        },
+        {
+          "event": "eventsseason",
+          "file": "tests/fixtures/thesportsdb/eventsseason.json",
+          "sha256": "6d7fd7b053b25b79591a3a10213b9eaa50042bcf1ff713f029aee1bc1ffdde30"
+        },
+        {
+          "event": "lookup_all_players",
+          "file": "tests/fixtures/thesportsdb/lookup_all_players.json",
+          "sha256": "6ff7560a0614c9814f9d73678b25d22daea579f886037aa1ac89a75cc4cafdda"
+        },
+        {
+          "event": "lookupevent",
+          "file": "tests/fixtures/thesportsdb/lookupevent.json",
+          "sha256": "6171d0308308380d60dbc54efdf8aa23513f7376c2c04f1fe846107b79048cd2"
+        },
+        {
+          "event": "lookupleague",
+          "file": "tests/fixtures/thesportsdb/lookupleague.json",
+          "sha256": "ecd6b0bc5dcbba776bb751253cce367b5d3ee3b224208194417b101364b7fdb1"
+        },
+        {
+          "event": "lookupplayer",
+          "file": "tests/fixtures/thesportsdb/lookupplayer.json",
+          "sha256": "154f374a86596d05f84cca86dfa0011e8995600cc54fa129d08702433bdbbafc"
+        },
+        {
+          "event": "lookuptable",
+          "file": "tests/fixtures/thesportsdb/lookuptable.json",
+          "sha256": "d2ca157b088e67887d1ea43396a639cca87af1e8bcf16bebe047a57b543d786b"
+        },
+        {
+          "event": "lookupteam",
+          "file": "tests/fixtures/thesportsdb/lookupteam.json",
+          "sha256": "07447ce9b61764ec956bf236f1a25f8d5a34a8b6f58dc821f92d27d3aa8388da"
+        },
+        {
+          "event": "search_all_teams",
+          "file": "tests/fixtures/thesportsdb/search_all_teams.json",
+          "sha256": "0f98ff15a42001115cb89fb5df0e2e37b3f241bd46b61d8896fe5bed667cc395"
+        },
+        {
+          "event": "searchplayers",
+          "file": "tests/fixtures/thesportsdb/searchplayers.json",
+          "sha256": "33d56f18ec2c6a164d7b31887c01bb337b053b65ee379420ce7ae1af88427440"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "thesportsdb",
+      "source": "tests/fixtures/thesportsdb/README.md",
+      "date": "2026-10-20",
+      "transformation": "No transformation",
+      "season": null,
+      "captures": [
+        {
+          "event": "all_sports",
+          "file": "tests/fixtures/thesportsdb/free_key_123/all_sports.json",
+          "sha256": "a0b6541c12a8d621895c848b61512eae821a37344f13be73e1b2198f67bf661a"
+        },
+        {
+          "event": "lookuptable",
+          "file": "tests/fixtures/thesportsdb/free_key_123/lookuptable.json",
+          "sha256": "b3afc17abc80918eb83f7911af3944a8becbe334bc48612e2170754034d56f91"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "ESPN CFB",
+      "source": "tests/cfb/fixtures/README.md",
+      "date": "2026-06-08",
+      "transformation": "Raw allowlist",
+      "season": 2019,
+      "captures": [
+        {
+          "event": "summary_401112081",
+          "file": "tests/cfb/fixtures/summary_401112081.json",
+          "sha256": "c7db535b46bb94f59b91bd4a756e47b58cfd69b62403a28d90f76f434c24b58e"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "ESPN CFB",
+      "source": "tests/cfb/fixtures/README.md",
+      "date": "2026-09-15",
+      "transformation": "Full summary",
+      "season": 2026,
+      "captures": [
+        {
+          "event": "summary_401856682",
+          "file": "tests/cfb/fixtures/summary_401856682.json",
+          "sha256": "da1529208bbbe8559e3fa3d2f53062c75366476173e8d599b0d26fbfb6456370"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "NCAA WBB",
+      "source": "tests/fixtures/ncaa/wbb_raw/README.md",
+      "date": "2026-08-14",
+      "transformation": "Producer bundle from ncaa-wbb-hoops-raw at a5c6282709, unchanged",
+      "season": 2015,
+      "captures": [
+        {
+          "event": "385627.json",
+          "file": "tests/fixtures/ncaa/wbb_raw/wbb/raw/2015/385627.json.gz",
+          "sha256": "1e89b63133a70591487907846247871a3b53acf82e446e08345729d8898b410c"
+        }
+      ],
+      "date_kind": "captured"
+    },
+    {
+      "provider": "NCAA MBB",
+      "source": "tests/scrape/ncaa/test_espn_game_xwalk_in_season.py",
+      "date": "2026-11-10",
+      "transformation": "First linescore row and teams for contests 6615603, 6626395 and 6640165",
+      "season": 2027,
+      "captures": [
+        {
+          "event": "mbb_2027_parsed",
+          "file": "tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_parsed.json",
+          "sha256": "bb4ee62968e25b7f216b78d58223012e4729cee9842fc9f4cbf8e34f78b893e0"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "ESPN MBB",
+      "source": "tests/scrape/ncaa/test_espn_game_xwalk_in_season.py",
+      "date": "2026-11-10",
+      "transformation": "Schedule release subset around those three contests",
+      "season": 2027,
+      "captures": [
+        {
+          "event": "mbb_2027_espn_schedule",
+          "file": "tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_espn_schedule.json",
+          "sha256": "481a7b6b267ee0ec0d95a54aa323864d4a453edab3338697eed8833bb45a2d9a"
+        }
+      ],
+      "date_kind": "first_commit"
+    }
+  ]
+}

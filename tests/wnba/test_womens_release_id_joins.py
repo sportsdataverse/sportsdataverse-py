@@ -16,6 +16,7 @@ import pytest
 
 import sportsdataverse.wbb.wbb_loaders as wbb
 import sportsdataverse.wnba.wnba_loaders as wnba
+from sportsdataverse.errors import SeasonNotFoundError
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "basketball_release_ids"
 # release asset (tag/file) -> fixture
@@ -24,6 +25,7 @@ ASSETS = {
     "espn_wnba_officials/officials_2025.parquet": "wnba_officials_2025",
     "espn_wnba_schedules/wnba_schedule_2025.parquet": "wnba_schedule_2025",
     "espn_wnba_player_boxscores/player_box_2025.parquet": "wnba_player_box_2025",
+    "espn_wnba_rosters/rosters_2010.parquet": "wnba_rosters_2010",
     "espn_wnba_rosters/rosters_2025.parquet": "wnba_rosters_2025",
     "wnba_crosswalk/wnba_schedule_crosswalk_2025.parquet": "wnba_schedule_crosswalk_2025",
     "wnba_crosswalk/wnba_team_crosswalk_2025.parquet": "wnba_team_crosswalk_2025",
@@ -76,6 +78,24 @@ def test_wnba_rosters_athlete_id_joins_the_player_box() -> None:
     box, rosters = wnba.load_wnba_player_boxscore(2025), wnba.load_wnba_rosters(2025)
     matched = _join(box.select("athlete_id").unique(), rosters.select("athlete_id"), "athlete_id", "athlete_id")
     assert matched.height == 15  # the season-end roster; 8 of the 23 box athletes had left by then
+
+
+def test_wnba_rosters_before_2024_are_the_box_score_rosters() -> None:
+    """2002 to 2023 rows say they are derived, and stack with a file that has no ``roster_source``."""
+    both = wnba.load_wnba_rosters([2010, 2025])
+    assert both.schema["athlete_id"] == pl.Int32
+    old, new = both.filter(pl.col("season") == 2010), both.filter(pl.col("season") == 2025)
+    assert old["roster_source"].unique().to_list() == ["derived_from_box_scores"]
+    assert new["roster_source"].null_count() == new.height > 0
+    # today's values never stand in for a past season
+    assert old.select(pl.col("age", "experience_years", "status_id").is_null().all()).row(0) == (True, True, True)
+    # a player traded mid-season has a row per team
+    assert old.height == 33
+    traded = old.filter(pl.col("athlete_id").is_duplicated())
+    assert set(traded["full_name"]) == {"Alexis Hornbuckle", "Rashanda McCants"}
+    assert not old.select("athlete_id", "team_id").is_duplicated().any()
+    with pytest.raises(SeasonNotFoundError):
+        wnba.load_wnba_rosters(2001)
 
 
 def test_wnba_crosswalk_bridges_espn_to_wnba_stats() -> None:

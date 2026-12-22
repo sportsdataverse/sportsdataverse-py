@@ -26,6 +26,11 @@ def test_fresh_process_checks_real_load_and_rejects_parity_drift() -> None:
     assert report["median_import_ms"] == round(sample["import_ms"], 3)
     assert report["median_first_load_ms"] == round(sample["first_load_ms"], 3)
 
+    assert sample["parity"]["team_box"]
+    for key in ("box_ms", "peak_rss_bytes"):
+        assert report[f"median_{key}"] > 0
+        assert report["ranges"][key] == [report[f"median_{key}"]] * 2
+
     changed = sample.copy()
     changed["parity"] = {**sample["parity"], "discovery_sha256": ""}
     with pytest.raises(RuntimeError, match="Parity differs"):

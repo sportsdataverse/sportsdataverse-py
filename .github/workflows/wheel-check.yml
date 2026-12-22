@@ -1,0 +1,49 @@
+name: Installed wheel
+on:
+  pull_request:
+    paths:
+      - "tools/check_installed.py"
+      - "tools/benchmark_import.py"
+      - "tests/tools/test_check_installed.py"
+      - "tests/tools/test_benchmark_import.py"
+      - ".github/workflows/wheel-check.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "sdv_cli/**"
+      - "sportsdataverse/**"
+  merge_group:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installed:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'main' }}
+          path: base
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: candidate/uv.lock
+      - name: Install locked dependencies without the checkout
+        working-directory: candidate
+        run: uv sync --all-extras --all-groups --frozen --python 3.13.2 --no-install-project
+      - name: Check wheel and replay captured data
+        working-directory: candidate
+        run: uv run --no-sync python tools/check_installed.py
+      - name: Compare matching base and candidate benchmarks
+        if: github.event_name == 'workflow_dispatch' || hashFiles('candidate/tools/benchmark_import.py') != hashFiles('base/tools/benchmark_import.py')
+        working-directory: candidate
+        run: uv run --no-sync python tools/check_installed.py --base ../base --runs 5
