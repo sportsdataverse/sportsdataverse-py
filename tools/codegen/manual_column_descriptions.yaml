@@ -69988,14 +69988,14 @@ sports247_transfers:
   player_transfer_source_logo: CDN URL of the source program's logo.
   player_weight: Weight in pounds.
 standings/pwhl:
-  games_played: Games played.
+  games_played: Games the team has played this season.
   losses: Regulation losses (ESPN counts overtime and shootout losses in `ot_losses`).
   ot_losses: Overtime and shootout losses.
   ot_wins: Overtime and shootout wins.
   point_differential: Goal difference (goals for minus goals against).
   points: Standings points.
-  points_against: Goals against.
-  points_for: Goals for.
+  points_against: Goals the team has allowed.
+  points_for: Goals the team has scored.
   streak: Current streak, positive for wins and negative for losses (e.g. 3 for three straight wins, -2 for two straight losses).
   wins: Regulation wins (ESPN counts overtime and shootout wins in `ot_wins`).
 standings:

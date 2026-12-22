@@ -283,14 +283,14 @@ Standings.
 | `team_display_name` | String | Team display name. |
 | `team_location` | String | Team location. |
 | `team_logo` | String | Team logo. |
-| `games_played` | Float64 | Games played. |
+| `games_played` | Float64 | Games the team has played this season. |
 | `points` | Float64 | Standings points. |
 | `wins` | Float64 | Regulation wins (ESPN counts overtime and shootout wins in `ot_wins`). |
 | `ot_wins` | Float64 | Overtime and shootout wins. |
 | `ot_losses` | Float64 | Overtime and shootout losses. |
 | `losses` | Float64 | Regulation losses (ESPN counts overtime and shootout losses in `ot_losses`). |
-| `points_for` | Float64 | Goals for. |
-| `points_against` | Float64 | Goals against. |
+| `points_for` | Float64 | Goals the team has scored. |
+| `points_against` | Float64 | Goals the team has allowed. |
 | `point_differential` | Float64 | Goal difference (goals for minus goals against). |
 | `streak` | Float64 | Current streak, positive for wins and negative for losses (e.g. 3 for three straight wins, -2 for two straight losses). |
 
