@@ -92,7 +92,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game.
 
-One row per umpire, with the position he worked. StatsAPI answers its own per-umpire game list
+One row per umpire, with the position worked. StatsAPI answers its own per-umpire game list
 (`mlb_umpire_games`) with HTTP 401, so a game's crew is read from its boxscore.
 See `sportsdataverse.mlb.mlb_api_parsers.parse_mlb_api_officials` for the coverage before 2000.
 

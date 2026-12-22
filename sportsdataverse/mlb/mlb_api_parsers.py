@@ -360,7 +360,7 @@ def parse_mlb_api_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.
 
 
 def parse_mlb_api_officials(
-    payload: Dict, game_pk: Optional[int] = None, return_as_pandas: bool = False
+    payload: Dict, return_as_pandas: bool = False, game_pk: Optional[int] = None
 ) -> Union[pl.DataFrame, pd.DataFrame]:
     """Parse a game's umpires into one row per umpire.
 
@@ -372,9 +372,9 @@ def parse_mlb_api_officials(
 
     Args:
         payload: Raw JSON dict of a boxscore or a live feed.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
         game_pk: MLB game id to stamp on the rows. The live feed carries its own; the boxscore does
             not, so ``game_pk`` is null for a boxscore parsed without it.
-        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:
         ``pl.DataFrame`` (or pandas) with ``game_pk`` (Int64), ``official_id`` (Int64, the MLBAM
