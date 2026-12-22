@@ -37,8 +37,8 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,182 of 1,182 handwritten modules** are checked by mypy.
-The full gate includes 1,225 paths across the library and tooling.
+**1,183 of 1,183 handwritten modules** are checked by mypy.
+The full gate includes 1,226 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
@@ -48,7 +48,7 @@ The full gate includes 1,225 paths across the library and tooling.
 | `baseball` | 13 | 13 |
 | `basketball` | 126 | 126 |
 | `boxing` | 5 | 5 |
-| `cfb` | 92 | 92 |
+| `cfb` | 93 | 93 |
 | `cricket` | 7 | 7 |
 | `f1` | 3 | 3 |
 | `field_hockey` | 1 | 1 |
@@ -165,6 +165,15 @@ League adapters own the casts and the handling of refiled plays.
 [Box-score helpers](../../sportsdataverse/football/box.py) now share the situational sections and the player-event joins.
 Keep the full joins between filtered groups so an absent group produces nulls.
 CFB supplies a filtered mean for late-down pass and rush success. NFL divides the credited successes by the play count.
+
+[CFB table builders](../../sportsdataverse/cfb/_box.py) count sacks as rushing losses and credit kneels to TEAM.
+Drive summaries select one row per drive, preferring the owning offense. A quarter or half box values each drive
+at the start of the full drive. The processor keeps the QBR model and publishes tables in consumer order.
+
+[NFL processing](../../sportsdataverse/nfl/nfl_pbp.py) corrects historical two-minute warning labels before sorting
+and deduplicating plays. It derives kickoff possession from the feed and carries the clock across quarters 1 and 3.
+Each overtime period ends its clock, while all overtime periods share one timeout pool. The rushing box credits
+kneels to the runner, excludes sacks and computes efficiency on designed rushes. Keep those rules league-specific.
 Neither formula has to be inferred from a league flag.
 
 On the original review branch, comparisons against `b6bddda7e3c` covered 133 CFB and 47 NFL captures.

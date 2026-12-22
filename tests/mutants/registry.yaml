@@ -477,8 +477,8 @@
   group: cfb-crash-guards
   finding: C-NF-10
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '        if _missing:'
-  mutant: '        if False:'
+  snippet: '    if _missing:'
+  mutant: '    if False:'
   test: tests/nfl/test_nfl_offline_inputs.py -k "absent_from_every_play"
   expected: kill
   note: an absent start / end block, clock or score raises ColumnNotFoundError
@@ -7040,8 +7040,8 @@
   group: nfl-era-play-order
   finding: R832-10
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '            .pipe(_repair_espn_period)'
-  mutant: '            .pipe(lambda df: df)'
+  snippet: '        .pipe(_repair_espn_period)'
+  mutant: '        .pipe(lambda df: df)'
   test: tests/nfl/test_nfl_era_play_order.py -k "261022011"
   expected: kill
   note: >-
