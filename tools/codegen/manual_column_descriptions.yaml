@@ -96490,8 +96490,9 @@ load_nfl_adv_passing:
     schedule's closing line where the producer found one, else ESPN's).
   exp_qbr: 'Expected QBR: the score of sdv-py''s bundled QBR XGBoost model (nfl/models/qbr_model.ubj) on qbr_epa, pass_epa,
     rush_epa, sack_epa, pen_epa and spread (about 5 to 95 in 2026).'
-  CPOE_att: Pass attempts with a usable native completion probability. Null before 2006. The count remains
-    available when coverage falls below 70% and the estimates are withheld.
+  CPOE_att: Pass attempts with a usable native completion probability. Null before 2006, in preseason games and in
+    Pro Bowls, which have no native probabilities. The count remains available when coverage falls below 70% and the
+    estimates are withheld.
   game_id: ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to
     the ESPN NFL schedule and play-by-play.
   season: Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game
