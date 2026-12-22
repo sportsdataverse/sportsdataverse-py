@@ -588,6 +588,7 @@ files = [
     "sportsdataverse/football/sources/dispatch.py",
     "sportsdataverse/football/sources/idmap.py",
     "sportsdataverse/football/try_scorer.py",
+    "sportsdataverse/football/stat_yardage.py",
     "sportsdataverse/cfb/_play_prep.py",
     "sportsdataverse/odds/__init__.py",
     "sportsdataverse/football/positions.py",
