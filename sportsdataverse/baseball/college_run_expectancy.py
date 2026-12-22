@@ -3,8 +3,8 @@
 League-agnostic core, ported by reference from
 :mod:`sportsdataverse.mlb.mlb_run_expectancy` / ``mlb_win_expectancy`` (T6.4)
 rather than re-implementing the RE24/WE math: the empirical-mean-runs-to-end-
-of-half methodology, the 3-char base-occupancy encoding, and the win-
-expectancy bucketing/sparse-cell fallback are the exact same algorithms,
+of-half methodology, the 3-char base-occupancy encoding, and the
+win-expectancy model are the exact same algorithms,
 fed by a college-specific base-out-state substrate built from ESPN's Core v2
 ``.../plays`` payload instead of MLB statsapi.
 
@@ -37,12 +37,17 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse.baseball.college_baseball_constants import get_college_baseball_constants
+from sportsdataverse.mlb._win_expectancy_model import add_home_win_exp
 from sportsdataverse.mlb.mlb_run_expectancy import run_value as _mlb_run_value
 from sportsdataverse.mlb.mlb_win_expectancy import (
-    _lookup_we,  # deliberate cross-module reuse of the sparse-cell fallback lookup -- see module docstring
-    build_we_table,
+    _one_result_per_game,
+    _terminal_win_exp,
     mlb_win_probability_added,
 )
+
+# PAs the MLB run distribution counts for in each base-out state. Not fitted: low, because college teams
+# score more than MLB ones, so a season's own plays soon outweigh it, while one game still gets a full table.
+_PRIOR_WEIGHT = 100.0
 
 _STATE_SCHEMA = {
     "game_id": pl.Utf8,
@@ -338,15 +343,11 @@ def college_baseball_wpa(
     Reuses the T6.4 machinery by reference: :func:`college_baseball_re24` for
     ``re_before``/``re_after``/``run_value`` (``re_after - re_before +
     runs_on_play`` -- the same formula as :func:`run_value`, computed inline
-    (vectorized) over the frame rather than per-event),
-    and :func:`sportsdataverse.mlb.mlb_win_expectancy.build_we_table` /
-    ``mlb_win_probability_added`` for ``wpa`` -- the empirical win-expectancy
-    bucketing, sparse-cell logistic fallback, and per-play diff are the exact
-    same algorithm as MLB, re-dimensioned to this league's
-    :attr:`CollegeBaseballConstants.innings` only insofar as the RE24
-    half-inning exclusion uses it (MLB's win-expectancy inning cap of 9 is
-    reused as-is for softball too -- 7-inning games essentially never reach
-    it, so forking that cap for a cosmetic edge case isn't worth it).
+    (vectorized) over the frame rather than per-event), and the MLB win
+    expectancy model (:func:`sportsdataverse.mlb.mlb_win_expectancy.mlb_win_expectancy`)
+    for ``wpa``: the runs each base-out state yields in ``state`` itself, played out over
+    this league's :attr:`CollegeBaseballConstants.innings` between two equal teams.
+    Run rules (a game stopped at a ten-run lead) are not modeled.
 
     Args:
         seasons: Unused -- see :func:`college_baseball_re24`.
@@ -354,8 +355,8 @@ def college_baseball_wpa(
         state: Pre-built :func:`college_baseball_state` output, primarily for
             tests / offline reuse.
         results: Game-level ``game_id``/``home_score``/``away_score`` (same
-            ``game_id`` dtype as ``state``) needed to fit the win-expectancy
-            table and pin the per-game terminal WPA anchor. Required
+            ``game_id`` dtype as ``state``) needed to value each game's
+            last PA by the final result. Required
             whenever ``state`` is supplied (the combined-score state frame
             alone can't recover the per-team split needed for win/loss).
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
@@ -370,7 +371,7 @@ def college_baseball_wpa(
         | re_before | Float64 | RE24 of the base-out state before the PA |
         | re_after | Float64 | RE24 of the base-out state after the PA |
         | run_value | Float64 | ``re_after - re_before + runs_on_play`` |
-        | wpa | Float64 | Home-perspective win-probability added |
+        | wpa | Float64 | Home-perspective win-probability added by this PA; null on the last PA of a game missing from ``results`` |
 
     Example:
         Quick start::
@@ -378,7 +379,7 @@ def college_baseball_wpa(
             from sportsdataverse.baseball.college_run_expectancy import college_baseball_wpa
             wpa = college_baseball_wpa(league="college_baseball", state=state, results=results)
     """
-    get_college_baseball_constants(league)
+    innings = get_college_baseball_constants(league).innings
     if state is None or state.height == 0 or results is None or results.height == 0:
         out = pl.DataFrame(schema=_WPA_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
@@ -417,42 +418,27 @@ def college_baseball_wpa(
         pl.Series("run_value", run_val, dtype=pl.Float64),
     )
 
-    # WE bucketing key names differ from this module's state schema
-    # (outs -> outs_start, plus the inning_capped/score_diff_bucket the
-    # shared _bucket() derives) -- rename to match build_we_table's contract
-    # rather than fork its bucketing logic.
-    we_input = out.rename({"outs": "outs_start"}).with_columns(pl.col("play_seq").alias("at_bat_index"))
-    table = build_we_table(we_input, results)
-    looked = _lookup_we(we_input, table).sort(["game_id", "at_bat_index"])
-
-    # Terminal anchor per game so WPA telescopes to +-0.5 (mirrors
-    # mlb_win_expectancy's own terminal-row logic; not reusable verbatim
-    # because that function is fused to statsapi-shaped pbp parsing).
-    last = looked.group_by("game_id").agg(pl.col("at_bat_index").max().alias("at_bat_index"))
-    terminal = last.join(
-        results.select("game_id", (pl.col("home_score") > pl.col("away_score")).cast(pl.Float64).alias("home_win_exp")),
-        on="game_id",
-        how="inner",
-    ).with_columns((pl.col("at_bat_index") + 1).alias("at_bat_index"))
-    we_full = pl.concat(
-        [
-            looked.select("game_id", "at_bat_index", "home_win_exp"),
-            terminal.select("game_id", "at_bat_index", "home_win_exp"),
-        ],
-        how="vertical",
+    half = ["game_id", "inning", "half"]
+    we_input = out.rename({"outs": "outs_start"}).with_columns(
+        pl.col("play_seq").alias("at_bat_index"),
+        (pl.col("runs_on_play").sum().over(half) - pl.col("runs_on_play").cum_sum().over(half) + pl.col("runs_on_play"))
+        .cast(pl.Int64)
+        .alias("runs_rest_of_inning"),
     )
-    wpa = mlb_win_probability_added(we_full).sort(["game_id", "at_bat_index"])
-    # The synthetic terminal row (at_bat_index = last real PA + 1) carries
-    # the final jump to the actual 1.0/0.0 outcome; fold its wpa into the
-    # last real PA before the play_seq join below (which only spans real
-    # PAs) so the game WPA sum genuinely telescopes to final_outcome - 0.5.
-    terminal_idx = pl.col("at_bat_index").max().over("game_id")
-    wpa = wpa.with_columns(
-        pl.when(pl.col("at_bat_index") == terminal_idx - 1)
-        .then(pl.col("wpa") + pl.col("wpa").shift(-1, fill_value=0.0).over("game_id"))
-        .otherwise(pl.col("wpa"))
-        .alias("wpa")
-    ).filter(pl.col("at_bat_index") != terminal_idx)
+    we = add_home_win_exp(we_input, default_innings=innings, prior_weight=_PRIOR_WEIGHT).select(
+        "game_id", "at_bat_index", "home_win_exp"
+    )
+    # One row past each game's last PA carries the result, which is what that PA's WPA is measured against.
+    results = _one_result_per_game(results)
+    assert we.schema["game_id"] == results.schema["game_id"], (
+        f"game_id dtype mismatch: state={we.schema['game_id']} results={results.schema['game_id']}"
+    )
+    terminal = (
+        we.group_by("game_id")
+        .agg(pl.col("at_bat_index").max() + 1)
+        .join(results.select("game_id", _terminal_win_exp()), on="game_id", how="inner")
+    )
+    wpa = mlb_win_probability_added(pl.concat([we, terminal]))
 
     result = out.join(wpa.rename({"at_bat_index": "play_seq"}), on=["game_id", "play_seq"], how="left").select(
         "game_id", "play_seq", "re_before", "re_after", "run_value", "wpa"

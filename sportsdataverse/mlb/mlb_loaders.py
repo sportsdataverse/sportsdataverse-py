@@ -198,7 +198,7 @@ def load_mlb_wpa(seasons, return_as_pandas: bool = False):
         |season       |Int64   |
 
     Note:
-        One row per plate appearance plus one terminal row per game. Each value is the change in home win expectancy read from that season's own load_mlb_we_table; the producer takes each game's result from its own play-by-play, so every play's bucket is in that table and no value falls back to the prior (the published files have no nulls).
+        Known fault in the files published up to December 2026: each value sits on the plate appearance after the one that made it (index 0 holds the opening offset, and one extra row per game holds the last value), and it is read from a one-season win-expectancy table whose rare states are far off, so 169 to 274 plays a season show an impossible swing of more than half a win. Do not rank single plays with those files; compute the values with mlb_win_expectancy and mlb_win_probability_added instead. Files rebuilt with the corrected functions have one row per plate appearance, each value on its own play.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.

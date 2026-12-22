@@ -676,7 +676,7 @@ How the winner won it, for one or many MLB games: edges in runs, the moment, inn
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_mlb_pbp` plate appearances, one or many games. |
 | `schedule` | `DataFrame` |  | `load_mlb_schedule` rows (`game_pk`, `season`, the team ids and the final score). |
-| `wpa` | `DataFrame` |  | `load_mlb_wpa` rows for the same games. |
+| `wpa` | `DataFrame` |  | `load_mlb_wpa` or `mlb_win_probability_added` rows for the same games. |
 | `re24` | `DataFrame` |  | `load_mlb_re24_matrix` rows for the games' seasons. |
 | `return_as_pandas` | `bool` | `False` | Return pandas frames instead of polars. |
 

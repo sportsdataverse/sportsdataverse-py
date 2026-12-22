@@ -724,6 +724,7 @@ files = [
     "sportsdataverse/mlb/mlb_game_state_constants.py",
     "sportsdataverse/mlb/mlb_run_expectancy.py",
     "sportsdataverse/mlb/mlb_win_expectancy.py",
+    "sportsdataverse/mlb/_win_expectancy_model.py",
     "sportsdataverse/mlb/mlb_umpire_zone.py",
     "sportsdataverse/mlb/mlb_team_projection.py",
     "sportsdataverse/mlb/mlb_prop_projection.py",

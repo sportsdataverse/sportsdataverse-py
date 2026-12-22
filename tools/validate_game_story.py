@@ -151,9 +151,18 @@ def _mlb(season: int, data_dir: Path) -> tuple[dict, pl.DataFrame, pl.DataFrame]
     )
     pbp, wpa = _rd(data_dir, f"mlb_pbp_{season}"), _rd(data_dir, f"mlb_wpa_{season}")
     story = mlb_game_story(pbp, sched, wpa, _rd(data_dir, f"mlb_re24_{season}"))
-    # G2 reference: the release's WPA moved back to the PA that made it (index 0 is the pregame step)
-    ref = wpa.filter(pl.col("at_bat_index") > 0).select(
-        pl.col("game_id").cast(pl.Int64), (pl.col("at_bat_index") - 1).cast(pl.Int64).alias("order"), "wpa"
+    # G2 reference: the WPA on the PA that made it. Files up to December 2026 keyed it to the next index, which
+    # leaves a value past the game's last PA.
+    last_pa = pbp.group_by(pl.col("game_pk").cast(pl.Int64).alias("game_id")).agg(
+        pl.col("at_bat_index").cast(pl.Int64).max().alias("last_pa")
+    )
+    ref = (
+        wpa.with_columns(pl.col("game_id", "at_bat_index").cast(pl.Int64))
+        .drop_nulls("wpa")
+        .join(last_pa, on="game_id")
+        .with_columns((pl.col("at_bat_index").max().over("game_id") > pl.col("last_pa")).cast(pl.Int64).alias("late"))
+        .select("game_id", (pl.col("at_bat_index") - pl.col("late")).alias("order"), "wpa")
+        .filter(pl.col("order") >= 0)
     )
     last = (
         pbp.sort("game_pk", "at_bat_index")

@@ -1,6 +1,7 @@
 """Tests for the empirical win-expectancy table, per-play WE, WPA, and leverage."""
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_run_expectancy import pbp_base_out_states
 from sportsdataverse.mlb.mlb_win_expectancy import build_we_table, mlb_win_expectancy, mlb_win_probability_added
@@ -68,16 +69,39 @@ def test_we_table_and_lopsided_state_near_extremes():
     assert set(we.columns) == {"game_id", "at_bat_index", "half", "home_win_exp"}
 
 
-def test_wpa_sums_to_half_for_winner():
-    # synthetic one-game WE path: 0.5 -> 0.6 -> 0.8 -> 1.0 (home won)
+def test_wpa_is_the_change_from_its_own_row_to_the_next():
+    # synthetic one-game WE path (home won); the last row is the terminal one
     we = pl.DataFrame(
         {
             "game_id": ["G"] * 4,
             "at_bat_index": [0, 1, 2, 3],
             "half": ["top"] * 4,
-            "home_win_exp": [0.6, 0.8, 0.9, 1.0],
+            "home_win_exp": [0.5, 0.6, 0.9, 1.0],
         }
     )
     wpa = mlb_win_probability_added(we)
-    # first PA measured vs 0.5 baseline; total = 1.0 - 0.5 = 0.5
+    assert wpa["wpa"].to_list()[:3] == pytest.approx([0.1, 0.3, 0.1])
+    assert wpa["wpa"][3] is None
     assert abs(wpa["wpa"].sum() - 0.5) < 1e-9
+    away = mlb_win_probability_added(we, perspective="away")
+    assert away["wpa"].to_list()[:3] == pytest.approx([-0.1, -0.3, -0.1])
+
+
+def test_win_expectancy_is_null_for_a_pa_with_no_score_or_state():
+    from sportsdataverse.mlb._win_expectancy_model import add_home_win_exp
+
+    states = pl.DataFrame(
+        {
+            "game_id": ["1"] * 4,
+            "inning": [1, None, 1, 1],
+            "half": ["top"] * 4,
+            "at_bat_index": [0, 1, 2, 3],
+            "base_state": ["___", "___", "___", None],
+            "outs_start": [0, 0, 1, 1],
+            "score_diff": [0, 0, None, 0],
+            "runs_rest_of_inning": [0, 0, 0, 0],
+        }
+    )
+    we = add_home_win_exp(states)["home_win_exp"]
+    assert abs(we[0] - 0.5) < 1e-12
+    assert we[1:].to_list() == [None, None, None]
