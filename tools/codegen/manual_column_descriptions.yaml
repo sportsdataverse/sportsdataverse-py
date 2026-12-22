@@ -101319,6 +101319,7 @@ cfb_ratings:
     zero.
   off_pace: Offensive tempo, measured as scrimmage plays per game; this is the pace input the totals model uses.
   off_rank: Dense rank of adj_off_epa among the rated teams, with 1 the highest offensive rating.
+  ratings_engine: Identifier of the efficiency-ratings engine used to produce this snapshot.
 cfb_rosters_crosswalk:
   espn_athlete_id: ESPN athlete id of the player. Null when ESPN's team roster does not list the player or ESPN was not among
     the selected providers.
