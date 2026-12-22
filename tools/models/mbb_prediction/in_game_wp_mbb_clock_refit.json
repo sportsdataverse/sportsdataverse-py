@@ -1,0 +1,282 @@
+{
+  "league": "mbb",
+  "date": "2026-12-22",
+  "adopted": false,
+  "decision": "Not adopted. The rule's pick (HFA share 0) is significantly worse than the shipped booster on 2026 with the game-page prior and fails its fixed calibration ceilings (slope, intercept) and one card gate block (hfa, second half). HFA share 0.25 passes the fixed ceilings but every paired interval against the shipped booster includes 0, and adopting it would have meant changing the validation tie rule after seeing the holdout. Owner decision 2026-12-21 ET: keep the shipped booster.",
+  "what": "Refits of mbb_in_game_wp.ubj with the 2022 training season on the repaired halves clock (NM-0527). The shipped booster was fit on the quarters clock, which ran 600 to 1200 s high. Same seasons, features and params as the shipped fit; scored through train_in_game_wp._score (the serving path) on the releases as read 2026-12-22.",
+  "boosters": {
+    "shipped": {
+      "sha256": "0e1d4924271aa0152c5f83ca2ba397c7e8339861586123e03697b4d84ce42df7"
+    },
+    "share_0": {
+      "rounds": 205,
+      "picked_by_validation_rule": true
+    },
+    "share_0.25": {
+      "rounds": 217,
+      "validation_best_cell": true
+    }
+  },
+  "seasons": {
+    "2026_holdout": {
+      "hfa_prior": {
+        "shipped": {
+          "plays": 2903178,
+          "brier": 0.132188,
+          "log_loss": 0.398837,
+          "calibration_intercept": -0.003622,
+          "calibration_slope": 0.99155,
+          "max_decile_gap": 0.012763,
+          "horn_jump_share": 0.000159,
+          "final_minute_toward_share": 0.475109
+        },
+        "share_0": {
+          "plays": 2903178,
+          "brier": 0.132501,
+          "log_loss": 0.399789,
+          "calibration_intercept": -0.069069,
+          "calibration_slope": 1.068559,
+          "max_decile_gap": 0.045956,
+          "horn_jump_share": 0.000159,
+          "final_minute_toward_share": 0.589049
+        },
+        "share_0.25": {
+          "plays": 2903178,
+          "brier": 0.132029,
+          "log_loss": 0.398647,
+          "calibration_intercept": 0.026288,
+          "calibration_slope": 1.037928,
+          "max_decile_gap": 0.017553,
+          "horn_jump_share": 0.000159,
+          "final_minute_toward_share": 0.571691
+        },
+        "share_0_minus_shipped": {
+          "brier": {
+            "delta": 0.000314,
+            "ci95": [
+              3.8e-05,
+              0.000583
+            ]
+          },
+          "log_loss": {
+            "delta": 0.000952,
+            "ci95": [
+              0.000229,
+              0.001637
+            ]
+          }
+        },
+        "share_0.25_minus_shipped": {
+          "brier": {
+            "delta": -0.000159,
+            "ci95": [
+              -0.000479,
+              0.000171
+            ]
+          },
+          "log_loss": {
+            "delta": -0.00019,
+            "ci95": [
+              -0.001039,
+              0.000661
+            ]
+          }
+        }
+      },
+      "rated_prior": {
+        "shipped": {
+          "plays": 2903178,
+          "brier": 0.119862,
+          "log_loss": 0.367091,
+          "calibration_intercept": 0.057942,
+          "calibration_slope": 0.955513,
+          "max_decile_gap": 0.025813,
+          "horn_jump_share": 0.000478,
+          "final_minute_toward_share": 0.477021
+        },
+        "share_0": {
+          "plays": 2903178,
+          "brier": 0.11958,
+          "log_loss": 0.366382,
+          "calibration_intercept": 0.030338,
+          "calibration_slope": 0.980949,
+          "max_decile_gap": 0.012084,
+          "horn_jump_share": 0.000478,
+          "final_minute_toward_share": 0.585532
+        },
+        "share_0.25": {
+          "plays": 2903178,
+          "brier": 0.119809,
+          "log_loss": 0.367079,
+          "calibration_intercept": 0.041784,
+          "calibration_slope": 0.967711,
+          "max_decile_gap": 0.014886,
+          "horn_jump_share": 0.000478,
+          "final_minute_toward_share": 0.570161
+        },
+        "share_0_minus_shipped": {
+          "brier": {
+            "delta": -0.000281,
+            "ci95": [
+              -0.000619,
+              2.4e-05
+            ]
+          },
+          "log_loss": {
+            "delta": -0.000709,
+            "ci95": [
+              -0.001569,
+              9e-05
+            ]
+          }
+        },
+        "share_0.25_minus_shipped": {
+          "brier": {
+            "delta": -5.3e-05,
+            "ci95": [
+              -0.000403,
+              0.000309
+            ]
+          },
+          "log_loss": {
+            "delta": -1.2e-05,
+            "ci95": [
+              -0.000919,
+              0.000903
+            ]
+          }
+        }
+      }
+    },
+    "2024_confirmation": {
+      "hfa_prior": {
+        "shipped": {
+          "plays": 1993755,
+          "brier": 0.134323,
+          "log_loss": 0.404345,
+          "calibration_intercept": 0.035255,
+          "calibration_slope": 0.975609,
+          "max_decile_gap": 0.020627,
+          "horn_jump_share": 0.000839,
+          "final_minute_toward_share": 0.494872
+        },
+        "share_0": {
+          "plays": 1993755,
+          "brier": 0.134266,
+          "log_loss": 0.404204,
+          "calibration_intercept": -0.02842,
+          "calibration_slope": 1.051977,
+          "max_decile_gap": 0.020309,
+          "horn_jump_share": 0.000839,
+          "final_minute_toward_share": 0.60488
+        },
+        "share_0.25": {
+          "plays": 1993755,
+          "brier": 0.134275,
+          "log_loss": 0.404216,
+          "calibration_intercept": 0.065844,
+          "calibration_slope": 1.018548,
+          "max_decile_gap": 0.01841,
+          "horn_jump_share": 0.000839,
+          "final_minute_toward_share": 0.590074
+        },
+        "share_0_minus_shipped": {
+          "brier": {
+            "delta": -5.8e-05,
+            "ci95": [
+              -0.000332,
+              0.000213
+            ]
+          },
+          "log_loss": {
+            "delta": -0.000141,
+            "ci95": [
+              -0.000858,
+              0.000556
+            ]
+          }
+        },
+        "share_0.25_minus_shipped": {
+          "brier": {
+            "delta": -4.9e-05,
+            "ci95": [
+              -0.000369,
+              0.000261
+            ]
+          },
+          "log_loss": {
+            "delta": -0.000129,
+            "ci95": [
+              -0.000974,
+              0.000698
+            ]
+          }
+        }
+      },
+      "rated_prior": {
+        "shipped": {
+          "plays": 1993755,
+          "brier": 0.123796,
+          "log_loss": 0.3778,
+          "calibration_intercept": 0.112795,
+          "calibration_slope": 0.928974,
+          "max_decile_gap": 0.047298,
+          "horn_jump_share": 0.000839,
+          "final_minute_toward_share": 0.496112
+        },
+        "share_0": {
+          "plays": 1993755,
+          "brier": 0.123338,
+          "log_loss": 0.376338,
+          "calibration_intercept": 0.086996,
+          "calibration_slope": 0.955618,
+          "max_decile_gap": 0.041832,
+          "horn_jump_share": 0.000671,
+          "final_minute_toward_share": 0.601323
+        },
+        "share_0.25": {
+          "plays": 1993755,
+          "brier": 0.123674,
+          "log_loss": 0.377108,
+          "calibration_intercept": 0.099353,
+          "calibration_slope": 0.94223,
+          "max_decile_gap": 0.045477,
+          "horn_jump_share": 0.000671,
+          "final_minute_toward_share": 0.589578
+        },
+        "share_0_minus_shipped": {
+          "brier": {
+            "delta": -0.000458,
+            "ci95": [
+              -0.000772,
+              -0.000141
+            ]
+          },
+          "log_loss": {
+            "delta": -0.001463,
+            "ci95": [
+              -0.00226,
+              -0.000648
+            ]
+          }
+        },
+        "share_0.25_minus_shipped": {
+          "brier": {
+            "delta": -0.000122,
+            "ci95": [
+              -0.00049,
+              0.00025
+            ]
+          },
+          "log_loss": {
+            "delta": -0.000692,
+            "ci95": [
+              -0.001626,
+              0.000257
+            ]
+          }
+        }
+      }
+    }
+  }
+}

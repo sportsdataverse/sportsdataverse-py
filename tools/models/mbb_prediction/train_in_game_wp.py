@@ -31,6 +31,9 @@ metrics are the NBA script's, imported rather than re-implemented. College speci
    game page serves with that same prior.
 2. Clock. Halves for MBB, quarters for WBB from 2016 (``game_regulation_periods``); overtime plays
    carry the period clock (``ot_adjusted_seconds``), as at serve time.
+   The men's 2022 release carried a quarters clock (600 to 1200 s high, NM-0527) when the shipped booster was
+   fit; ``_load_pbp`` now repairs it. The 2026-12-22 refit on the repaired clock failed its holdout gates and was
+   not adopted (``in_game_wp_mbb_clock_refit.json``), so a rerun does not reproduce the shipped men's booster.
 3. Two serving priors. A seeded random share of the rated training games (``HFA_PRIOR_SHARE``) is fit
    with the game page's prior instead: uninformative but, unlike the unrated games, not a biased
    subset. ``KEEP_UNRATED`` says whether unrated games are trained on. Both are picked per league by
