@@ -156,7 +156,25 @@ def test_validate_league_keys_checks_conditional_defaults():
     ):
         with pytest.raises(spec.SpecError, match=match):
             check(raw)
-    with pytest.raises(spec.SpecError, match="cfbb"):
-        spec.validate_league_keys(
-            [_api_with(query_params=query, league_defaults_when={"cfbb": {"season_type": good}})], cfg
+    # not emitted for the league: an unknown prefix, or one the endpoint excludes
+    for prefix, fields in (("cfbb", {}), ("nfl", {"exclude_leagues": ["nfl"]})):
+        ep = _api_with(query_params=query, league_defaults_when={prefix: {"season_type": good}}, **fields)
+        with pytest.raises(spec.SpecError, match=rf"\[{prefix}\]: the endpoint is not emitted"):
+            spec.validate_league_keys([ep], cfg)
+
+
+def test_load_espn_api_keeps_a_falsy_conditional_default_for_validation(tmp_path):
+    """``league_defaults_when: []`` in a YAML reaches the check instead of loading as "no rules"."""
+    import pytest
+
+    cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
+    params = spec.load_parameters(ENDPOINTS / "parameters.yaml")
+    y = tmp_path / "api.yaml"
+    for raw in ("[]", "false", "0", '""', "null"):
+        y.write_text(
+            "api: x\nhost: cdn\nname_pattern: 'espn_{prefix}_{short}'\n"
+            f"endpoints:\n  - short: foo\n    path: '/{{league}}/foo'\n    league_defaults_when: {raw}\n",
+            encoding="utf-8",
         )
+        with pytest.raises(spec.SpecError, match="must map league prefixes"):
+            spec.validate_league_keys([spec.load_espn_api(y, params)], cfg)

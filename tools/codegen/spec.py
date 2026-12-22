@@ -615,7 +615,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
         docstring=_docstring(e.get("docstring"), f"{path.name} {e.get('short')}", scoped_notes=scoped_notes),
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
-        league_defaults_when=e.get("league_defaults_when") or {},  # shape checked by validate_league_keys
+        league_defaults_when=e.get("league_defaults_when", {}),  # shape checked by validate_league_keys
         deprecated=_deprecated(e, f"{path.name} {e.get('short')}"),
         related=_related(e.get("related"), f"{path.name} {e.get('short')}"),
         method=str(e.get("method") or "get").lower(),
@@ -685,7 +685,7 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
     by_short = {e.short: e for a in apis for e in a.endpoints}
     for api in apis:
         for ep in api.endpoints:
-            _validate_defaults_when(api, ep)
+            _validate_defaults_when(api, ep, cfg)
             bad = (
                 set(ep.include_prefixes)
                 | set(ep.league_example_args)
@@ -731,7 +731,7 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
         _validate_deprecated(api.api, api.endpoints, by_short)  # an ESPN replacement may sit in any family
 
 
-def _validate_defaults_when(api: EspnApi, ep: Endpoint) -> None:
+def _validate_defaults_when(api: EspnApi, ep: Endpoint, cfg: "LeaguesConfig") -> None:
     """Every ``league_defaults_when`` rule can fire: ``{league: {query param: {value, when: [other query params]}}}``
     for a league the endpoint is emitted for, with a value of the param's type (None would never be sent)."""
     where = f"{api.api}.{ep.short}: league_defaults_when"
@@ -739,7 +739,7 @@ def _validate_defaults_when(api: EspnApi, ep: Endpoint) -> None:
     if not isinstance(ep.league_defaults_when, dict):
         raise SpecError(f"{where} must map league prefixes to rules")
     for prefix, rules in ep.league_defaults_when.items():
-        if ep.include_prefixes and prefix not in ep.include_prefixes:
+        if not any(lg.prefix == prefix and lg.emits(ep) for lg in cfg.leagues):
             raise SpecError(f"{where}[{prefix}]: the endpoint is not emitted for that league")
         if not isinstance(rules, dict) or not rules:
             raise SpecError(f"{where}[{prefix}] must map query params to {{value: ..., when: [params]}}")

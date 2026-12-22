@@ -137,7 +137,7 @@ endpoints:
     type: int
     description: >-
       Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb
-      and nfl, a `week` without it means the regular season.
+      and nfl, the wrapper sends 2 when `week` is given without it.
   league_defaults_when:
     cfb:
       season_type: {value: 2, when: [week]}
@@ -191,7 +191,7 @@ endpoints:
     type: int
     description: >-
       Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb
-      and nfl, a `week` without it means the regular season.
+      and nfl, the wrapper sends 2 when `week` is given without it.
   league_defaults_when:
     cfb:
       season_type: {value: 2, when: [week]}
@@ -238,8 +238,8 @@ endpoints:
     query_key: seasontype
     type: int
     description: >-
-      Season phase: 1=preseason, 2=regular season, 3=postseason (needs `week`). A `week` or `season`
-      without it means the regular season.
+      Season phase: 1=preseason, 2=regular season, 3=postseason (needs `week`). The wrapper
+      sends 2 when `week` or `season` is given without it.
   league_defaults_when:
     cfb:
       season_type: {value: 2, when: [week, season]}
