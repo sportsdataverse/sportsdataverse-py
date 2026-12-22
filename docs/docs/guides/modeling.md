@@ -132,8 +132,8 @@ print(spread_to_prob(7.0, sigma=13.45))   # a 7-point home favorite
 
 ## Season analytics on the released play-by-play
 
-Five modules turn released play-by-play into season-level tables. Each declares the
-columns it reads as a constant, so you can load only those.
+Five modules turn released play-by-play, shots and box scores into season-level tables. The ones that
+read play-by-play or shots declare the columns they read as a constant, so you can load only those.
 
 | Module | Function | What it returns |
 |---|---|---|
@@ -192,9 +192,9 @@ print(ladder.filter(pl.col("pctile").is_in([0.1, 0.5, 0.9])).select("pctile", "o
 ```
 
 Import from the modules themselves (`from sportsdataverse.analytics.paper_index import ...`):
-the top-level `sportsdataverse` namespace binds `rolling_windows`,
-`metric_curves`, `basketball_percentiles` and `defense_vs_position` to the functions of the same name, not the
-modules.
+the top-level `sportsdataverse` namespace binds `rolling_windows`, `metric_curves`,
+`basketball_percentiles` and `defense_vs_position` to the functions of the same name, not
+the modules.
 
 Paper Index is the model behind Game on Paper's deserved-win numbers; its fitted
 weights and fitting script are listed on the

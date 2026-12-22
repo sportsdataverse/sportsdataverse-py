@@ -4,7 +4,7 @@ One league-agnostic core, :func:`rolling_windows`, over a long *events* frame
 (one row per entity x unit x metric x event), and the adapters that build it:
 :func:`football_events` from released ``espn_{cfb,nfl}_pbp`` plays,
 :func:`shot_events` from released ``{nba,wnba}_stats_shots`` and
-:func:`college_shot_events` from released ``espn_{mbb,wbb}_shots``.
+:func:`college_shot_events` from released ``espn_{mens,womens}_college_basketball_shots``.
 
 Windows count EVENTS (dropbacks, targets, carries, plays, field-goal attempts),
 not games, so a backup's last 100 dropbacks compare fairly with a starter's.

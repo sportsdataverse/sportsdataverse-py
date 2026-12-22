@@ -1,4 +1,4 @@
-"""Cross-sport analytics helpers: rolling form windows, rate curves, basketball percentiles, defense vs position, and the Paper Index.
+"""Cross-sport analytics helpers: form windows, rate curves, percentiles, defense vs position, the Paper Index.
 
 They moved here from the package top level; ``sportsdataverse.rolling_windows`` and the other old paths still
 import, with a DeprecationWarning.
