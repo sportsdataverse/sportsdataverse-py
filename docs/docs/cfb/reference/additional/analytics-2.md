@@ -1,10 +1,120 @@
 ---
-title: "College football — additional Python functions — Analytics: cfb_game–rating_intervals"
-sidebar_label: "Analytics: cfb_game–rating_intervals"
-sidebar_position: 15
-description: "College football — additional Python functions — Analytics: cfb_game–rating_intervals — function reference in sdv-py, the SportsDataverse Python package."
+title: "College football — additional Python functions — Analytics: cfb_adjusted–rating_intervals"
+sidebar_label: "Analytics: cfb_adjusted–rating_intervals"
+sidebar_position: 16
+description: "College football — additional Python functions — Analytics: cfb_adjusted–rating_intervals — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Analytics: cfb_game–rating_intervals
+# College football — additional Python functions — Analytics: cfb_adjusted–rating_intervals
+
+### cfb_adjusted_tempo {#cfb_adjusted_tempo}
+
+`cfb_adjusted_tempo(seasons: 'Union[int, list[int]]', *, exclude_garbage: 'bool' = True, config: 'Optional[AdjustConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Team-season situation-neutral, opponent-adjusted tempo / pace.
+
+Counts scrimmage plays per team-game (garbage time and kneels/spikes
+dropped) and per-play elapsed seconds, then opponent-adjusts both with
+the iterative solver on the per-game values (a fast team facing slow
+defenses gets `adj_plays_game > raw_plays_game`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
+| `exclude_garbage` | `bool` | `True` | drop Connelly garbage-time plays. |
+| `config` | `Optional[AdjustConfig]` | `None` | `AdjustConfig` for the solver. |
+| `return_as_pandas` | `bool` | `False` | return a pandas `DataFrame` instead of polars. |
+
+**Returns**
+
+One row per (season, team_id): `games, raw_plays_game, adj_plays_game, raw_sec_play, adj_sec_play, pace_rank` (rank 1 = fastest adjusted pace). Zero-row frame with the documented schema on empty input.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the pace covers. |
+| `team_id` | String | Team ESPN id (character join key). |
+| `games` | Int64 | Games with situation-neutral offensive snaps in the loaded seasons. |
+| `raw_plays_game` | Float64 | Situation-neutral scrimmage plays per game (garbage time and kneels/spikes excluded). |
+| `adj_plays_game` | Float64 | Opponent-adjusted situation-neutral plays per game (iterative solver; higher = faster). |
+| `raw_sec_play` | Float64 | Mean seconds elapsed per situation-neutral play (season total seconds over total plays). |
+| `adj_sec_play` | Float64 | Opponent-adjusted seconds elapsed per situation-neutral play (lower = faster). |
+| `pace_rank` | Int64 | Dense rank on adj_plays_game descending (fastest adjusted pace = 1). |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import cfb_adjusted_tempo
+df = cfb_adjusted_tempo([2021])
+print(df.shape)
+
+# Pipeline next step (one line)
+
+df.sort("pace_rank").head()
+```
+
+### cfb_game_excitement {#cfb_game_excitement}
+
+`cfb_game_excitement(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every college football game's excitement index, lead changes and biggest swing, ranked within its season.
+
+Game on Paper's GEI on the ESPN-processed play frame, with the columns and ranks of the basketball
+`~sportsdataverse.nba.nba_game_page.season_game_excitement` (the method is in the module
+docstring).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | The ESPN-processed plays of one or many games: `load_cfb_pbp` (the `espn_cfb_pbp` release) or a live game's `CFBPlayProcess.plays_frame` (set by `run_processing_pipeline()`). Needs `game_id`, `season`, `game_play_number`, `period.number`, `homeTeamId`, `awayTeamId`, `homeScore`, `awayScore`, `home_wp_before`, `home_wp_after`, `status_type_completed` and `scoringPlay`; `clock.displayValue` and `homeFinalScore` / `awayFinalScore` are read when present. One row per play: a duplicated row adds a zero swing but counts toward the game's rows, lowering its GEI. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per game, sorted by `season` then `game_id`: `game_id`, `season`, `gei`, `lead_changes`, `max_swing_pts` (the largest of the changes the index sums, in percentage points), `completed`, `gei_rank` (1 = the season's most exciting completed game, ties share the best rank), `gei_pct` (the share of the season's completed games with a GEI at or below this one), `gei_n` (the season's completed games), then the comeback low: `winner_team_id`, `winner_low_wp` (0-1, the winner's lowest WP after any play), `winner_low_period` and `winner_low_clock`. The rank columns are null for a game that is not completed, the winner columns for one that is not completed or ends tied. Rows without a `game_id` are dropped with a `UserWarning`; an empty input returns an empty frame with these columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | ESPN game id, the join key to the play-by-play and schedule frames. |
+| `season` | Int64 | Season year as the pbp release labels it. |
+| `gei` | Float64 | Game excitement index, Game on Paper's calculateGEI: 179.01777401608126 / the game's rows x the sum of the absolute row-to-row home win-probability changes (home_wp_before, each row to the next), the last row of a completed game to the result (1 home win, 0 loss, 0.5 tie) and of a live game to its home_wp_after. |
+| `lead_changes` | Int64 | How often the scoring leader flipped over scoringPlay rows (Game on Paper's football rule); a tie is not a lead, so one side ahead, tied, then the other ahead counts once. |
+| `max_swing_pts` | Float64 | Largest of the home win-probability changes gei sums, in percentage points, with no team named. |
+| `completed` | Boolean | Whether status_type_completed marks the game final and its plays reach the end (the fourth quarter, or the release's homeFinalScore / awayFinalScore; where the frame has that final, the last running score must name its winner), so the last row was taken to the result. |
+| `gei_rank` | Int64 | Rank of gei among the season's completed games, 1 = most exciting, ties share the best rank; null for a game that is not completed. |
+| `gei_pct` | Float64 | Share of the season's completed games with a gei at or below this one (the top game is 1.0); null for a game that is not completed. |
+| `gei_n` | Int64 | Number of completed games in the season the rank and percentile are taken over; null for a game that is not completed. |
+| `winner_team_id` | Int64 | ESPN team id of the eventual winner; null for a game that is not completed or ends tied. |
+| `winner_low_wp` | Float64 | The comeback low: the lowest win probability (0-1) the eventual winner had after any play, from the series gei sums (the next row's home_wp_before); null for a game that is not completed or ends tied. |
+| `winner_low_period` | Int64 | Quarter of the play at the winner's low (5 on for overtime; the earliest play when several share the low); null with no winner. |
+| `winner_low_clock` | String | Game clock (clock.displayValue) of the play at the winner's low; null with no winner. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If `pbp` lacks a required column. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import load_cfb_pbp
+from sportsdataverse.cfb.cfb_game_excitement import cfb_game_excitement
+gei = cfb_game_excitement(load_cfb_pbp([2025]))
+
+# The season's best games
+
+gei.sort("gei_rank", nulls_last=True).head(10)
+
+# A live game
+
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+proc = CFBPlayProcess(gameId=401752873)
+proc.espn_cfb_pbp()
+proc.run_processing_pipeline()
+cfb_game_excitement(proc.plays_frame)
+```
 
 ### cfb_game_story {#cfb_game_story}
 

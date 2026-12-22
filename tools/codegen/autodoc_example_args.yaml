@@ -16,6 +16,9 @@ cfb:
   espn_cfb_play_participants: {game_id: 401636892}
   espn_cfb_player_stats: {athlete_id: 4426335, season: 2024}
   cfb_player_havoc: {seasons: 2025}
+  clean_cfb_pbp: {df: {$call: cfb.load_cfb_pbp_r, args: {seasons: [2023]}}}
+  calculate_cfb_player_stats: {pbp: {$call: cfb.load_cfb_pbp, args: {seasons: [2023]}}}
+  calculate_cfb_team_stats: {pbp: {$call: cfb.load_cfb_pbp, args: {seasons: [2023]}}}
   espn_cfb_schedule: {}
   espn_cfb_teams: {}
   get_cfb_teams: {}

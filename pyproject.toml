@@ -1290,6 +1290,8 @@ files = [
     "sportsdataverse/cfb/cbs_pbp/teams.py",
     "sportsdataverse/cfb/cfb_play_participants.py",
     "sportsdataverse/cfb/cfb_play_types.py",
+    "sportsdataverse/cfb/cfb_clean.py",
+    "sportsdataverse/cfb/cfb_season_stats.py",
     "sportsdataverse/cfb/cfb_player_stats.py",
     "sportsdataverse/cfb/cfb_player_war.py",
     "sportsdataverse/cfb/cfb_two_point.py",
