@@ -1,6 +1,6 @@
 ---
 title: ESPN Core v2 players tutorial
-description: "ESPN's Core v2 API is the deep, athlete-keyed side of its data: a player's bio, career statistics, the games they appeared in, and their injury reports."
+description: "ESPN's Core v2 feed is organised by athlete: who they are, their career totals, every game of their season, and their injury reports."
 sidebar_label: ESPN Core v2 players
 sidebar_position: 22
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/22_espn_core_v2_players.ipynb

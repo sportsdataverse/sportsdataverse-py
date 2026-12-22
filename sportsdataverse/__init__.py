@@ -117,6 +117,7 @@ from sportsdataverse.f1 import (  # noqa: F401,E402
     f1_sprint,
     f1_status,
     f1_laps,
+    f1_season_results,
     parse_f1_mrdata,
 )
 

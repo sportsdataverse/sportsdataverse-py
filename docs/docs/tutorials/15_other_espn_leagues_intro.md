@@ -1,6 +1,6 @@
 ---
 title: Other ESPN leagues tutorial
-description: "Spring pro football is back, college diamonds are packed, and NCAA rinks are full."
+description: "ESPN covers more leagues than the big ones. This page tours seven of them: college baseball and softball, men's and women's college hockey, and pro football in the UFL, the old XFL and Canada's CFL."
 sidebar_label: Other ESPN leagues
 sidebar_position: 14
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/15_other_espn_leagues_intro.ipynb

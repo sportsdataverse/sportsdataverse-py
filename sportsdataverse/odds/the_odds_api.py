@@ -269,6 +269,8 @@ def toa_sports_scores(
 ) -> Union[DataFrameT, List]:
     """Live + recently-completed scores for a sport (``/v4/sports/{sport}/scores``).
 
+    Quota: 1 credit, or 2 with ``days_from``.
+
     Args:
         sport: Sport key from :func:`toa_sports`.
         days_from: Include completed games from this many days ago (1-3). Omit for
@@ -424,7 +426,7 @@ def toa_event_markets(
     **kwargs,
 ) -> Union[DataFrameT, Dict]:
     """Markets available for a single event
-    (``/v4/sports/{sport}/events/{eventId}/markets``). Quota: free.
+    (``/v4/sports/{sport}/events/{eventId}/markets``). Quota: 1 credit per call.
 
     Args:
         sport: Sport key from :func:`toa_sports`.
@@ -461,7 +463,7 @@ def toa_sports_participants(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[DataFrameT, List]:
-    """Teams / participants for a sport (``/v4/sports/{sport}/participants``). Quota: free.
+    """Teams / participants for a sport (``/v4/sports/{sport}/participants``). Quota: 1 credit.
 
     Args:
         sport: Sport key from :func:`toa_sports`.

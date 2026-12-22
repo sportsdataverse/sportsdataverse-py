@@ -75,11 +75,38 @@ TUTORIALS: list[tuple[str, str, int]] = [
 ]
 
 
+class NotebookCellError(RuntimeError):
+    """A notebook has cells that raised or that show the reader an empty table."""
+
+
 def _execute(nb):
-    """Execute a notebook in-memory; raise on the first failing cell."""
+    """Execute a notebook in-memory; raise :class:`NotebookCellError` naming every bad cell, not only the first."""
     from nbclient import NotebookClient
 
-    NotebookClient(nb, timeout=180, kernel_name="python3", allow_errors=False).execute()
+    NotebookClient(nb, timeout=180, kernel_name="python3", allow_errors=True).execute()
+    if problems := _cell_problems(nb):
+        raise NotebookCellError("; ".join(problems))
+
+
+_EMPTY_FRAME = re.compile(r"^shape: \(0, \d+\)", re.M)  # the first line of an empty polars frame
+
+
+def _cell_problems(nb) -> list[str]:
+    """One line per executed cell that raised, or whose output is a table with no rows.
+
+    An empty table is a fault, not a result: it is what a renamed column, a season that has not
+    started or a payload parsed twice looks like, and a green render used to publish it.
+    """
+    problems = []
+    for i, cell in enumerate(nb.cells):
+        for o in cell.get("outputs", []):
+            if o.get("output_type") == "error":
+                problems.append(f"cell {i}: {o.get('ename')}: {str(o.get('evalue'))[:300]}")
+                continue
+            text = o.get("text") or o.get("data", {}).get("text/plain") or ""
+            if _EMPTY_FRAME.search("".join(text)):
+                problems.append(f"cell {i}: shows an empty table")
+    return problems
 
 
 def _to_markdown(nb, stem: str) -> str:
@@ -326,9 +353,7 @@ def main() -> int:
             try:
                 _execute(nb)
             except Exception as e:  # noqa: BLE001 -- surface which notebook broke
-                # A CellExecutionError's text starts with the cell source; the error itself is ename/evalue.
-                err = f"{e.ename}: {e.evalue}" if hasattr(e, "ename") else f"{type(e).__name__}: {e}"
-                print(f"  EXECUTION FAILED for {stem}: {err[:600]}", file=sys.stderr)
+                print(f"  EXECUTION FAILED for {stem}: {type(e).__name__}: {str(e)[:3000]}", file=sys.stderr)
                 failures.append(stem)
                 continue
         _clean_outputs(nb)

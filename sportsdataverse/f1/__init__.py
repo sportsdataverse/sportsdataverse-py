@@ -1,4 +1,4 @@
-"""Jolpica F1 wrappers, lap-time paging and response parsing."""
+"""Jolpica F1 wrappers, lap-time and season-result paging and response parsing."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from sportsdataverse.f1.f1 import (
     f1_sprint as f1_sprint,
     f1_status as f1_status,
 )
-from sportsdataverse.f1.f1_extra import f1_laps as f1_laps
+from sportsdataverse.f1.f1_extra import f1_laps as f1_laps, f1_season_results as f1_season_results
 from sportsdataverse.f1.f1_parsers import parse_f1_mrdata as parse_f1_mrdata
 
 # Preserve provider order, including the pager after the generated wrappers.

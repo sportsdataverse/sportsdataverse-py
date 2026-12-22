@@ -9,15 +9,15 @@ description: "sdv-py Formula 1: endpoint references, dataset loaders and parsers
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [Jolpica F1 API (Ergast-compatible)](#jolpica-f1-api-ergast-compatible) | `api.jolpi.ca` | 16 | none (CC BY-NC-SA 4.0; 4 req/s burst, 500 req/hour) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 1 | — |
+| [Jolpica F1 API (Ergast-compatible)](#jolpica-f1-api-ergast-compatible) | `api.jolpi.ca` | 17 | none (CC BY-NC-SA 4.0; 4 req/s burst, 500 req/hour) |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 2 | — |
 
 ## Jolpica F1 API (Ergast-compatible) {#jolpica-f1-api-ergast-compatible}
 
 | Reference | Functions |
 |---|---:|
 | [Jolpica F1 API (api.jolpi.ca, Ergast-compatible; CC BY-NC-SA 4.0, 500 requests/hour)](reference/f1) | 15 |
-| [Hand-written wrappers](reference/additional) | 1 |
+| [Hand-written wrappers](reference/additional) | 2 |
 
 ## See also
 

@@ -1,6 +1,6 @@
 ---
 title: PWHL tutorial
-description: "Welcome to professional women's hockey! The Professional Women's Hockey League (PWHL) dropped its first puck in January 2024 with six clubs — Boston, Minnesota, Montréal, New York, Ottawa and…"
+description: "The Professional Women's Hockey League from its first game in January 2024: box scores, play-by-play with expected goals, and shifts from the SportsDataverse releases, plus the league's own live…"
 sidebar_label: PWHL
 sidebar_position: 10
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/10_pwhl_intro.ipynb

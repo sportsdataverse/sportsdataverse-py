@@ -4,16 +4,23 @@
 #
 # Triggers:
 #   * schedule          — every Monday 13:00 UTC.
-#   * workflow_dispatch — refresh the tutorials now (from main only; see the render step).
+#   * workflow_dispatch — on main, refresh the tutorials now. On another branch, check that branch's
+#                         notebooks against the live APIs: the pages are uploaded as an artifact, no PR
+#                         is opened, and no secret is used. `only` limits either run to some notebooks.
 name: tutorials-refresh
 on:
   schedule:
     - cron: "0 13 * * 1" # Every Monday at 13:00 UTC
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Notebook stems to render, space separated (empty: all)"
+        required: false
+        default: ""
 permissions:
   contents: read # each job below widens only what it needs
 concurrency:
-  group: tutorials-refresh
+  group: tutorials-refresh-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   render:
@@ -83,21 +90,20 @@ jobs:
           echo "::add-mask::$session"
           echo "SDV_PY_NCAA_PROXY_URL=http://$session:$DECODO_PASSWORD@gate.decodo.com:7000" >> "$GITHUB_ENV"
       - name: Render notebook tutorials
-        # Only from main: a dispatch from another branch would otherwise build the refresh PR
-        # on top of that branch's unmerged commits.
         id: render
-        if: ${{ github.ref == 'refs/heads/main' }}
         env:
           SDV_PY_LIVE_TESTS: "1"
           # Optional: set the ODDS_API_KEY repo secret to refresh the betting-odds tutorial with
           # live outputs; unset -> it re-renders the key-guarded fallback.
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY: ${{ github.ref == 'refs/heads/main' && secrets.ODDS_API_KEY || '' }}
+          ONLY: ${{ inputs.only }}
         run: |
           # render_notebooks.py exits 1 if ANY live notebook flakes, but it still writes
           # the pages that DID render (a failed notebook keeps its prior page). Record the failure
           # and fail the job at the end, after the pages that did render are uploaded for `publish`.
           set -o pipefail
-          if ! uv run --frozen python tools/codegen/render_notebooks.py 2>&1 | tee render-notebooks.log; then
+          read -ra stems <<< "$ONLY"
+          if ! uv run --frozen python tools/codegen/render_notebooks.py "${stems[@]/#/--only=}" 2>&1 | tee render-notebooks.log; then
             echo "failed=1" >> "$GITHUB_OUTPUT"
           fi
       - name: Detect tutorial changes
@@ -116,6 +122,10 @@ jobs:
           path: docs/docs/tutorials
           if-no-files-found: error
           retention-days: 7
+      - name: Print the rendered pages
+        # A branch run publishes nothing, so put its pages in the job log to read there.
+        if: ${{ github.ref != 'refs/heads/main' && steps.tutorial-changes.outputs.has_changes == 'true' }}
+        run: git diff --name-only -- 'docs/docs/tutorials/*.md' | xargs -r cat
       - name: Upload notebook render log
         if: always()
         uses: actions/upload-artifact@v7
@@ -135,7 +145,9 @@ jobs:
     name: tutorials refresh PR
     needs: render
     # !cancelled(): a partly failed render still publishes the pages that did render.
-    if: ${{ !cancelled() && needs.render.outputs.has_changes == 'true' }}
+    # Only from main: a dispatch from another branch would otherwise build the refresh PR
+    # on top of that branch's unmerged commits.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.render.outputs.has_changes == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the tutorials-refresh branch
