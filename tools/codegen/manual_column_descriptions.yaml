@@ -105034,3 +105034,1615 @@ weather_forecast_as_issued:
   qpf_12h_in: NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model.
   weather_kind: Always forecast_as_issued.
   source: Always iem_mos.
+nascar_race_list:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  race_name: Race name, sponsor included.
+  race_type_id: 1 for a points race, 2 for an exhibition.
+  track_id: NASCAR track id; joins nascar_tracks.
+  track_name: Name of the track.
+  race_date: Scheduled date and start of the race, Eastern time, without a time zone.
+  qualifying_date: Scheduled date and start of qualifying, Eastern time, without a time zone.
+  restrictor_plate: True for a race run under the superspeedway power rules.
+  scheduled_distance: Advertised race distance in miles.
+  actual_distance: Distance run in miles, overtime included.
+  scheduled_laps: Laps the race was scheduled for.
+  actual_laps: Laps run, overtime included.
+  stage_1_laps: Length of stage 1 in laps; 0 when the race has no stages.
+  stage_2_laps: Length of stage 2 in laps; 0 when the race has no stages.
+  stage_3_laps: Length of stage 3 in laps; 0 when the race has no stages.
+  number_of_cars_in_field: Cars that started the race.
+  pole_winner_driver_id: driver_id of the pole winner.
+  pole_winner_speed: Pole speed in mph; 0 when there was no timed qualifying.
+  winner_driver_id: driver_id of the race winner.
+  number_of_lead_changes: Lead changes in the race.
+  number_of_leaders: Different drivers who led a lap.
+  number_of_cautions: Caution periods in the race.
+  number_of_caution_laps: Laps run under caution.
+  average_speed: Average speed of the race in mph.
+  total_race_time: Race time as H:MM:SS.
+  margin_of_victory: Winning margin in seconds, or a phrase such as Under Caution.
+  playoff_round: Playoff round the race belongs to; 0 outside the playoffs.
+  television_broadcaster: Television network showing the race.
+  radio_broadcaster: Radio network carrying the race.
+  satellite_radio_broadcaster: Satellite radio service carrying the race.
+  inspection_complete: True once post-race inspection has cleared the result.
+  race_comments: NASCAR's one-paragraph note on the race.
+nascar_schedule:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  race_name: Race name, sponsor included.
+  track_id: NASCAR track id; joins nascar_tracks.
+  track_name: Name of the track.
+  race_state: State of the track, two letters.
+  race_date: Scheduled date and start of the race, Eastern time, without a time zone.
+  race_start: Race start, UTC.
+  television_broadcaster: Television network showing the race.
+  radio_broadcaster: Radio network carrying the race.
+  live_stream: Streaming service carrying the race.
+  practice_1_start: Start of the first practice, UTC.
+  practice_2_start: Start of the second practice, UTC.
+  practice_3_start: Start of the third practice, UTC.
+  qualifying_start: Start of qualifying, UTC.
+  scheduled_laps: Laps the race was scheduled for.
+  actual_laps: Laps run, overtime included.
+  average_speed: Average speed of the race in mph.
+  winner_driver_id: driver_id of the race winner.
+  winner_name: Race winner's name; null before the race.
+  winner_car_number: Race winner's car number.
+  previous_winner_driver_id: driver_id of the last winner of this race.
+  previous_winner_name: Name of the last winner of this race.
+  in_season_challenge: True for a race of the In-Season Challenge bracket.
+  in_season_challenge_round: Round of the In-Season Challenge the race decides.
+nascar_race_results:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  result_id: NASCAR id of the car's result row.
+  finishing_position: Finishing position; 0 for a car that did not make the race.
+  starting_position: Starting position; 0 for a car that did not make the race.
+  car_number: Car number as text (05 and 5 are different cars).
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  driver_name: Driver's full name.
+  driver_hometown: Driver's hometown, city and state.
+  team_id: NASCAR id of the racing team.
+  team_name: Name of the racing team.
+  owner_id: NASCAR id of the car owner.
+  owner_name: Name of the car's listed owner.
+  crew_chief_id: NASCAR id of the crew chief.
+  crew_chief_name: Name of the crew chief.
+  car_make: 'Make of the car: Chevrolet, Ford or Toyota.'
+  car_model: Model of the car, such as Camaro or Mustang.
+  sponsor: Primary sponsor on the car.
+  qualifying_order: Order in which the car went out to qualify.
+  qualifying_position: Qualifying position; 0 when not set.
+  qualifying_speed: Qualifying speed in mph; 0 when not recorded.
+  laps_completed: Laps the car completed.
+  laps_led: Laps the driver led.
+  times_led: Separate times the driver took the lead.
+  finishing_status: Running at the end, or why the car stopped (Accident, Engine).
+  laps_behind: Laps behind the winner at the finish.
+  time_behind_ms: Time behind the winner in milliseconds, for cars on the lead lap.
+  points_earned: Championship points earned in the race.
+  playoff_points_earned: Playoff points earned in the race.
+  points_position: Position in the points standings after the race.
+  disqualified: True when the result was thrown out in inspection.
+nascar_stage_results:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  stage_number: Stage of the race, from 1.
+  finishing_position: Position at the end of the stage.
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  driver_name: Driver's full name.
+  car_number: Car number as text (05 and 5 are different cars).
+  stage_points: Points earned in the stage.
+nascar_cautions:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  caution_number: Order of the caution in the race, from 1.
+  start_lap: First lap of the caution.
+  end_lap: Last lap of the caution.
+  reason: Why the caution was called.
+  comment: Detail of the caution, usually the cars involved.
+  beneficiary_car_number: Car that got its lap back (the free pass).
+  flag_state: 'Flag: 1 green, 2 caution, 8 warm-up laps, 9 checkered.'
+nascar_weekend_runs:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  run_id: NASCAR id of the on-track session.
+  run_type: 'Session type: 1 practice, 2 qualifying, 3 race.'
+  run_name: Name of the on-track session.
+  run_start: Start of the session, UTC.
+  finishing_position: Position in the practice or qualifying session.
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  driver_name: Driver's full name.
+  car_number: Car number as text (05 and 5 are different cars).
+  manufacturer: Manufacturer name, or NASCAR's short code such as Chv, Frd or Tyt.
+  best_lap_time: Best lap of the car in seconds.
+  best_lap_speed: Speed of the best lap in mph.
+  best_lap_number: Lap on which the best lap was set.
+  laps_completed: Laps the car completed.
+  delta_leader: Gap to the fastest car; a negative number of seconds.
+  disqualified: True when the result was thrown out in inspection.
+  comment: NASCAR's note on the car's run, when there is one.
+nascar_lap_times:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  driver_name: Driver's full name.
+  car_number: Car number as text (05 and 5 are different cars).
+  manufacturer: Manufacturer name, or NASCAR's short code such as Chv, Frd or Tyt.
+  lap: Lap number; 0 is the starting grid.
+  lap_time: Lap time in seconds.
+  lap_speed: Lap speed in mph.
+  running_position: Position on the track at the end of the lap.
+  flag_state: 'Flag: 1 green, 2 caution, 8 warm-up laps, 9 checkered.'
+nascar_lap_notes:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  lap: Lap the note belongs to; 0 before the start.
+  note_id: NASCAR id of the note.
+  flag_state: 'Flag: 1 green, 2 caution, 8 warm-up laps, 9 checkered.'
+  note: Text of the race note.
+  driver_ids: driver_id of every driver the note names.
+nascar_pit_stops:
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  car_number: Car number as text (05 and 5 are different cars).
+  driver_name: Driver's full name.
+  manufacturer: Manufacturer name, or NASCAR's short code such as Chv, Frd or Tyt.
+  lap: The car's lap when it came in; 0 before the start.
+  leader_lap: The leader's lap when the car came in.
+  pit_stop_type: FOUR_WHEEL_CHANGE, TWO_WHEEL_CHANGE_LEFT, TWO_WHEEL_CHANGE_RIGHT or OTHER.
+  pit_in_flag_status: Flag when the car entered pit road (1 green, 2 caution, 8 warm-up).
+  pit_out_flag_status: Flag when the car left pit road (1 green, 2 caution, 8 warm-up).
+  pit_in_race_time: Race clock when the car entered pit road, in seconds.
+  pit_out_race_time: Race clock when the car left pit road, in seconds.
+  total_duration: Whole time on pit road in seconds.
+  pit_stop_duration: Time stopped in the pit box in seconds.
+  in_travel_duration: Time from pit entry to the box in seconds.
+  out_travel_duration: Time from the box to pit exit in seconds.
+  left_front_tire_changed: True when the left front tire was changed.
+  left_rear_tire_changed: True when the left rear tire was changed.
+  right_front_tire_changed: True when the right front tire was changed.
+  right_rear_tire_changed: True when the right rear tire was changed.
+  pit_in_position: Running position entering pit road.
+  pit_out_position: Running position leaving pit road.
+  positions_gained: Positions gained on the stop; negative when positions were lost.
+nascar_live_feed:
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  run_id: NASCAR id of the on-track session.
+  run_name: Name of the on-track session.
+  run_type: 'Session type: 1 practice, 2 qualifying, 3 race.'
+  lap_number: Leader's lap at the last update.
+  laps_in_race: Laps the race is scheduled for at the last update.
+  laps_to_go: Laps left at the last update.
+  flag_state: 'Flag: 1 green, 2 caution, 8 warm-up laps, 9 checkered.'
+  stage_number: Stage of the race, from 1.
+  running_position: Position at the last update of the file.
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  driver_name: Driver's full name.
+  car_number: Car number as text (05 and 5 are different cars).
+  manufacturer: Manufacturer name, or NASCAR's short code such as Chv, Frd or Tyt.
+  sponsor: Primary sponsor on the car.
+  starting_position: Starting position; 0 for a car that did not make the race.
+  laps_completed: Laps the car completed.
+  laps_led: Laps the driver led.
+  delta: Seconds behind the leader; a negative whole number is laps down.
+  last_lap_time: Time of the car's last lap in seconds.
+  last_lap_speed: Speed of the car's last lap in mph.
+  best_lap: Lap on which the car set its best time.
+  best_lap_time: Best lap of the car in seconds.
+  best_lap_speed: Speed of the best lap in mph.
+  average_speed: The car's average lap speed in mph.
+  average_restart_speed: Average speed on restarts in mph.
+  average_running_position: Average running position over the race so far.
+  fastest_laps_run: Laps on which the car was the fastest on track.
+  passes_made: Green-flag passes made.
+  times_passed: Times the car was passed under green.
+  passing_differential: Passes made minus times passed.
+  quality_passes: Passes of cars running in the top 15 under green.
+  pit_stop_count: Pit stops made.
+  is_on_track: True when the car was on track at the last update.
+nascar_lap_averages:
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  session_name: Name of the practice session.
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  driver_name: Driver's full name.
+  car_number: Car number as text (05 and 5 are different cars).
+  manufacturer: Manufacturer name, or NASCAR's short code such as Chv, Frd or Tyt.
+  sponsor: Primary sponsor on the car.
+  overall_average: Average of all the car's laps in the session, in seconds.
+  overall_average_rank: Rank of the overall average in the session.
+  best_lap_time: Best lap of the car in seconds.
+  best_lap_rank: Rank of the car's best single lap.
+  best_5_lap_average: Best average over 5 consecutive laps, in seconds.
+  best_5_lap_rank: Rank of the 5-lap average.
+  best_10_lap_average: Best average over 10 consecutive laps, in seconds.
+  best_10_lap_rank: Rank of the 10-lap average.
+  best_15_lap_average: Best average over 15 consecutive laps, in seconds.
+  best_15_lap_rank: Rank of the 15-lap average.
+  best_20_lap_average: Best average over 20 consecutive laps, in seconds.
+  best_20_lap_rank: Rank of the 20-lap average.
+  best_25_lap_average: Best average over 25 consecutive laps, in seconds.
+  best_25_lap_rank: Rank of the 25-lap average.
+  best_30_lap_average: Best average over 30 consecutive laps, in seconds.
+  best_30_lap_rank: Rank of the 30-lap average.
+nascar_loop_stats:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  race_id: NASCAR race id, the key every race function takes.
+  race_name: Race name, sponsor included.
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  start_position: Starting position in the race.
+  mid_race_position: Running position at half distance.
+  finish_position: Finishing position in the race.
+  closing_position: Running position with 10 percent of the race left.
+  closing_laps_differential: Positions gained from closing_position to the finish; negative when lost.
+  best_position: Best running position in the race.
+  worst_position: Worst running position in the race.
+  average_position: Average running position over the race.
+  green_flag_passes: Passes made under green.
+  green_flag_times_passed: Times passed under green.
+  pass_differential: Green-flag passes minus times passed.
+  quality_passes: Passes of cars running in the top 15 under green.
+  fastest_laps: Laps on which the driver was the fastest on track.
+  top_15_laps: Laps run in the top 15.
+  laps_led: Laps the driver led.
+  laps: Laps the driver completed.
+  driver_rating: NASCAR driver rating for the race, 150 at most.
+nascar_driver_points:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  position: Position in the standings.
+  driver_id: NASCAR driver id; joins nascar_drivers.
+  driver_name: Driver's full name.
+  car_number: Car number as text (05 and 5 are different cars).
+  manufacturer: Manufacturer name, or NASCAR's short code such as Chv, Frd or Tyt.
+  points: Championship points.
+  points_earned: Championship points earned in the latest race.
+  delta_leader: Points behind the leader, as a negative number.
+  delta_next: Points behind the next position up, as a negative number.
+  starts: Races started this season.
+  wins: Races won this season.
+  poles: Poles won this season.
+  top_5: Top-five finishes this season.
+  top_10: Top-ten finishes this season.
+  dnf: Races not finished this season.
+  laps_led: Laps the driver led over the season.
+  stage_points: Stage points earned over the season.
+  stage_1_wins: First stages won this season.
+  stage_2_wins: Second stages won this season.
+  stage_3_wins: Third stages won this season.
+  bonus_points: Bonus points in the total.
+  playoff_points: Playoff points carried by the driver.
+  playoff_rank: Rank by playoff points.
+  playoff_race_wins: Races won in the playoffs.
+  playoff_stage_wins: Stages won in the playoffs.
+  is_clinch: True once the driver has clinched a playoff place.
+nascar_owner_points:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  position: Position in the standings.
+  owner_id: NASCAR id of the car owner.
+  owner_name: Name of the car's listed owner.
+  car_number: Car number as text (05 and 5 are different cars).
+  points: Championship points.
+  delta_leader: Points behind the leader, as a negative number.
+  delta_next: Points behind the next position up, as a negative number.
+  starts: Races started this season.
+  wins: Races won this season.
+  poles: Poles won this season.
+  top_5: Top-five finishes this season.
+  top_10: Top-ten finishes this season.
+  dnf: Races not finished this season.
+  bonus_points: Bonus points in the total.
+nascar_manufacturer_points:
+  season: Season year, such as 2026.
+  series_id: 1 Cup Series, 2 second-tier series (O'Reilly Auto Parts from 2026, Xfinity before), 3 Truck Series.
+  position: Position in the standings.
+  manufacturer: Manufacturer name, or NASCAR's short code such as Chv, Frd or Tyt.
+  points: Championship points.
+  delta_leader: Points behind the leader, as a negative number.
+  wins: Races won this season.
+nascar_drivers:
+  driver_id: NASCAR driver id used by the race functions; null on pages without one.
+  driver_page_id: Id of the driver's page on nascar.com, unique in this table.
+  driver_name: Driver's full name.
+  first_name: Driver's first name.
+  last_name: Driver's last name.
+  series_slug: Series the driver races in, as in nascar.com addresses.
+  birth_date: Driver's date of birth.
+  hometown_city: City the driver comes from.
+  hometown_state: State the driver comes from.
+  hometown_country: Country the driver comes from.
+  residing_city: City the driver lives in.
+  residing_state: State the driver lives in.
+  residing_country: Country the driver lives in.
+  crew_chief_name: Name of the crew chief.
+  rookie_year_series_1: Rookie season in the Cup Series; null for none.
+  rookie_year_series_2: Rookie season in the second-tier series; null for none.
+  rookie_year_series_3: Rookie season in the Truck Series; null for none.
+  twitter_handle: Driver's handle on X (Twitter).
+nascar_tracks:
+  track_id: NASCAR track id; joins nascar_tracks.
+  track_name: Name of the track.
+  track_type: 'Kind of track: Superspeedway, Intermediate, Short Track or Road Course.'
+  track_surface: Racing surface, such as Asphalt or Concrete.
+  length: Track length in miles.
+  track_num_turns: Number of turns, as text.
+  track_banking: Banking of the turns and straights in degrees, as text.
+  frontstretch_length: Length of the frontstretch in feet.
+  backstretch_length: Length of the backstretch in feet.
+  year_built: Year the track opened.
+  capacity: Seating capacity, as text.
+  caution_car_speed: Pace car speed under caution in mph.
+  address: Street address of the track.
+  city: City the track is in.
+  state: State the track is in, two letters.
+  zip: Postal code of the track.
+  track_owner: Company that owns the track.
+  track_description: NASCAR's short description of the track.
+indycar_sessions:
+  season: Season year, such as 2026.
+  event_id: IndyCar event (race weekend) id.
+  event_name: Name of the event.
+  session_id: IndyCar session id, the key of indycar_session_results.
+  session_name: Name of the session, such as Race or Final Practice.
+indycar_session_results:
+  session_id: IndyCar session id, the key of indycar_session_results.
+  event_name: Name of the event.
+  session_name: Name of the session, such as Race or Final Practice.
+  session_type: R race, Q qualifying, P practice.
+  session_date: Date of the session.
+  track_type: S street course, R road course, O oval, I Indianapolis Motor Speedway.
+  position: Finishing position in the session.
+  start_position: Starting position in the race.
+  driver_id: IndyCar id of the driver.
+  driver_name: Driver's full name.
+  car_number: Car number as text.
+  team_name: Name of the racing team.
+  laps_completed: Laps the car completed.
+  laps_down: Laps behind the winner.
+  elapsed_time: Total time as HH:MM:SS.ffff.
+  difference: Gap to the leader in seconds, or in laps, as published.
+  best_lap_time: Best lap as MM:SS.ffff.
+  best_speed: Speed of the best lap in mph.
+  best_lap_number: Lap on which the best lap was set; practice and qualifying only.
+  average_speed: Average speed in mph.
+  qualifying_lap_1: Speed of qualifying lap 1 in mph; Indianapolis-style qualifying only.
+  qualifying_lap_2: Speed of qualifying lap 2 in mph; Indianapolis-style qualifying only.
+  qualifying_lap_3: Speed of qualifying lap 3 in mph; Indianapolis-style qualifying only.
+  qualifying_lap_4: Speed of qualifying lap 4 in mph; Indianapolis-style qualifying only.
+  times_led: Separate times the driver took the lead.
+  laps_led: Laps the driver led.
+  pit_stops: Pit stops made in the race.
+  status: Running at the end, or why the car stopped.
+  points_earned: Championship points earned in the session.
+indycar_drivers:
+  season: Season year, such as 2026.
+  position: Position in the points standings.
+  driver_id: IndyCar id of the driver.
+  first_name: Driver's first name.
+  last_name: Driver's last name.
+  wins: Races won this season.
+  poles: Poles won this season.
+  top_5: Top-five finishes this season.
+  best_finish: Best finish of the season.
+indycar_standings:
+  season: Season year, such as 2026.
+  position: Position in the points standings.
+  driver_name: Driver's full name.
+  points: Championship points for the season.
+  oval_points: Points scored on ovals.
+  road_points: Points scored on road and street courses.
+  wins: Races won this season.
+  poles: Poles won this season.
+  top_5: Top-five finishes this season.
+  best_finish: Best finish of the season.
+indycar_race_points:
+  season: Season year, such as 2026.
+  position: Finishing position in the race.
+  driver_name: Driver's full name.
+  race_number: Order of the race in the season, from 1.
+  session_id: IndyCar session id, the key of indycar_session_results.
+  track_abbreviation: Three-letter code of the race's track.
+  track_type: S street course, R road course, O oval, I Indianapolis Motor Speedway.
+  points: Championship points scored in the race.
+indycar_race_winners:
+  race_date: Date of the race.
+  track_name: Name of the track.
+  track_type: S street course, R road course, O oval, I Indianapolis Motor Speedway.
+  driver_id: IndyCar id of the driver.
+  driver_name: Driver's full name.
+  team_name: Name of the racing team.
+  car: Chassis and engine, such as Dallara/Honda.
+  car_number: Car number as text.
+  start_position: Starting position in the race.
+  average_speed: Average speed in mph.
+motogp_seasons:
+  season_id: Season id (UUID), the key of the season functions.
+  season: Season year, such as 2026.
+  current: True for the season being raced.
+motogp_categories:
+  category_id: Class id (UUID); it changes every season.
+  category_name: Class name, such as MotoGP, Moto2 or Moto3.
+  legacy_id: Older numeric id of the class.
+  season_id: Season id (UUID), the key of the season functions.
+motogp_events:
+  event_id: Event id (UUID), the key of motogp_sessions and motogp_grid.
+  season: Season year, such as 2026.
+  season_id: Season id (UUID), the key of the season functions.
+  event_name: Name of the event.
+  short_name: Three-letter code of the event.
+  sponsored_name: Event name with its title sponsor.
+  date_start: First day of the event.
+  date_end: Last day of the event.
+  status: State of the event or session, such as FINISHED.
+  test: True for a test rather than a Grand Prix.
+  circuit_id: Circuit id (UUID).
+  circuit_name: Name of the circuit.
+  circuit_place: Town the circuit is in.
+  country: Country, two-letter code.
+motogp_sessions:
+  session_id: Session id (UUID), the key of motogp_session_results.
+  event_id: Event id (UUID), the key of motogp_sessions and motogp_grid.
+  category_id: Class id (UUID); it changes every season.
+  category_name: Class name, such as MotoGP, Moto2 or Moto3.
+  session_type: FP free practice, PR practice, Q qualifying, SPR sprint, WUP warm-up, RAC race.
+  session_number: Number within the session type, as in Q1 and Q2; null when there is one.
+  session_start: Start of the session, UTC.
+  status: State of the event or session, such as FINISHED.
+  circuit: Name of the circuit.
+  track_condition: Track condition, such as Dry or Wet.
+  weather: Weather during the session.
+  air_temperature: Air temperature in Celsius, as published with its sign.
+  ground_temperature: Track temperature in Celsius, as published with its sign.
+  humidity: Relative humidity, as published with its percent sign.
+motogp_session_results:
+  session_id: Session id (UUID), the key of motogp_session_results.
+  position: Position in the session; null for an unclassified rider.
+  rider_id: Rider id (UUID).
+  rider_legacy_id: Older numeric rider id; the only one live timing carries.
+  rider_name: Rider's full name.
+  rider_country: Rider's country, two-letter code.
+  rider_number: Number on the rider's bike.
+  team_id: Team id (UUID).
+  team_name: Name of the team.
+  constructor_id: Constructor id (UUID).
+  constructor_name: Constructor, such as Ducati or KTM.
+  total_laps: Laps the rider completed.
+  time: Race time as MM:SS.fff; null outside races.
+  gap_first: Gap to the leader in seconds, as text.
+  gap_previous: Gap to the rider ahead in seconds, as text.
+  laps_behind: Laps behind the winner.
+  average_speed: Average speed in km/h.
+  best_lap_time: Rider's best lap as MM:SS.fff; practice and qualifying.
+  best_lap_number: Lap on which the best lap was set.
+  top_speed: Top speed in km/h; practice and qualifying.
+  points: Championship points scored in the session.
+  status: INSTND for a classified rider, OUTSTND for one who was not.
+motogp_grid:
+  event_id: Event id (UUID), the key of motogp_sessions and motogp_grid.
+  category_id: Class id (UUID); it changes every season.
+  position: Position on the starting grid.
+  rider_id: Rider id (UUID).
+  rider_legacy_id: Older numeric rider id; the only one live timing carries.
+  rider_name: Rider's full name.
+  rider_country: Rider's country, two-letter code.
+  team_name: Name of the team.
+  qualifying_time: Qualifying lap that set the grid place.
+motogp_standings:
+  season_id: Season id (UUID), the key of the season functions.
+  category_id: Class id (UUID); it changes every season.
+  type: 'Which championship the row belongs to: rider, constructor or team.'
+  position: Position in the championship.
+  rider_id: Rider id (UUID).
+  rider_legacy_id: Older numeric rider id; the only one live timing carries.
+  rider_name: Rider's full name.
+  rider_country: Rider's country, two-letter code.
+  constructor_id: Constructor id (UUID).
+  constructor_name: Constructor, such as Ducati or KTM.
+  team_name: Name of the team.
+  points: Championship points for the season.
+  points_behind_first: Points behind the championship leader.
+  points_behind_previous: Points behind the next position up.
+  race_wins: Grands Prix won this season.
+  podiums: Podium finishes in Grands Prix this season.
+  sprint_wins: Sprints won this season.
+  sprint_podiums: Podium finishes in sprints this season.
+  position_change: Places gained since the previous round; negative when lost.
+motogp_riders:
+  rider_id: Rider id (UUID).
+  rider_legacy_id: Older numeric rider id; the only one live timing carries.
+  first_name: Rider's first name.
+  last_name: Rider's last name.
+  nickname: Rider's nickname or short code.
+  birth_date: Rider's date of birth.
+  birth_city: Town the rider was born in.
+  country: Country, two-letter code.
+  rider_number: Number on the rider's bike.
+  category_name: Class name, such as MotoGP, Moto2 or Moto3.
+  team_name: Name of the team.
+  constructor_name: Constructor, such as Ducati or KTM.
+  contract_type: Official, Substitute, Wildcard or Test.
+  in_grid: True for a rider on the permanent grid.
+  start_year: Year of the rider's first championship start.
+  retired: True for a retired rider.
+  retired_year: Year the rider retired; null while active.
+motogp_live_timing:
+  category: Class on the timing board.
+  event_name: Name of the event.
+  circuit_name: Name of the circuit.
+  session_name: Name of the session on the timing board.
+  session_status: Session state code; F is finished.
+  position: Position on the timing board.
+  rider_legacy_id: Older numeric rider id; the only one live timing carries.
+  first_name: Rider's first name.
+  last_name: Rider's last name.
+  rider_number: Number on the rider's bike.
+  rider_nation: Rider's nation, three-letter code.
+  team_name: Name of the team.
+  constructor_name: Constructor, such as Ducati or KTM.
+  best_lap_time: Rider's best lap as MM:SS.fff; practice and qualifying.
+  best_lap_number: Lap on which the best lap was set.
+  last_lap_time: Rider's last lap as M'SS.fff.
+  last_lap_number: Number of the rider's last lap.
+  gap_first: Gap to the leader in seconds, as text.
+  gap_previous: Gap to the rider ahead in seconds, as text.
+  on_pit: True when the rider is in the pits.
+  status: CL for a classified rider, NC for one who is not.
+ufc_event:
+  event_id: UFC id of the event, the key of the event functions.
+  event_name: Name of the card.
+  event_start: Start of the event, UTC.
+  venue: Arena the card is held in.
+  city: City the card is held in.
+  country: Country the card is held in.
+  fight_id: UFC bout id, the key of ufc_fight_stats.
+  bout_order: Place on the card; 1 is the main event.
+  card_segment: 'Part of the card: Main, Prelims1 or Prelims2.'
+  segment_start: Start of that part of the card, UTC.
+  broadcaster: Broadcaster of that part of the card.
+  status: State of the bout, such as Final or Upcoming.
+  weight_class: Weight class of the bout.
+  weight_limits: Weight range of the class in pounds.
+  possible_rounds: Rounds the bout is scheduled for.
+  red_fighter_id: UFC fighter id of the red corner.
+  red_mma_id: Second id of the red corner in the feed.
+  red_name: Fighter in the red corner.
+  red_outcome: Result for the red corner.
+  blue_fighter_id: UFC fighter id of the blue corner.
+  blue_mma_id: Second id of the blue corner in the feed.
+  blue_name: Fighter in the blue corner.
+  blue_outcome: Result for the blue corner.
+  method: How the bout ended, such as KO/TKO, Submission or Decision - Split.
+  ending_round: Round the bout ended in.
+  ending_time: Time in the round when the bout ended, M:SS.
+  ending_strike: Strike that ended the bout.
+  ending_target: Where the ending strike landed.
+  ending_position: Position the ending came from.
+  ending_submission: Submission that ended the bout.
+  ending_notes: Extra note on the ending, such as Corner Stoppage.
+  fight_of_the_night: True when the bout won the Fight of the Night bonus.
+  referee_id: UFC id of the referee.
+  referee_name: Referee's full name.
+ufc_fighters:
+  event_id: UFC id of the event, the key of the event functions.
+  fight_id: UFC bout id, the key of ufc_fight_stats.
+  fighter_id: UFC id of the fighter.
+  mma_id: Second fighter id the UFC's feed carries.
+  fighter_name: Fighter's full name.
+  nickname: Fighter's nickname.
+  corner: Red or Blue corner.
+  outcome: Win, Loss, Draw or No Contest.
+  wins: Career wins listed for the fighter.
+  losses: Career losses listed for the fighter.
+  draws: Career draws listed for the fighter.
+  no_contests: Career no contests listed for the fighter.
+  birth_date: Fighter's date of birth.
+  age: Fighter's age when the file was read, not on fight night.
+  stance: Orthodox, Southpaw or Switch.
+  height: Height in inches.
+  reach: Reach in inches.
+  weight: Weight listed for the fighter in pounds.
+  weigh_in: Weight at the official weigh-in in pounds.
+  born_city: City the fighter was born in.
+  born_country: Country the fighter was born in.
+  fighting_out_of_city: City the fighter represents.
+  fighting_out_of_country: Country the fighter represents.
+  knockout_of_the_night: True when the fighter won a Knockout of the Night bonus.
+  submission_of_the_night: True when the fighter won a Submission of the Night bonus.
+  performance_of_the_night: True when the fighter won a Performance of the Night bonus.
+ufc_scorecards:
+  event_id: UFC id of the event, the key of the event functions.
+  fight_id: UFC bout id, the key of ufc_fight_stats.
+  judge_id: UFC id of the judge.
+  judge_name: Judge's full name.
+  fighter_id: UFC id of the fighter.
+  score: Judge's total for the fighter over the bout.
+ufc_fight_stats:
+  event_id: UFC id of the event, the key of the event functions.
+  fight_id: UFC bout id, the key of ufc_fight_stats.
+  fighter_id: UFC id of the fighter.
+  fighter_name: Fighter's full name.
+  corner: Red or Blue corner.
+  round: Round number; null on the row with the whole bout.
+  knockdowns: Knockdowns scored by the fighter.
+  total_strikes_attempted: All strikes attempted, significant or not.
+  total_strikes_landed: All strikes landed, significant or not.
+  total_head_strikes_attempted: All strikes to the head attempted.
+  total_head_strikes_landed: All strikes to the head landed.
+  total_body_strikes_attempted: All strikes to the body attempted.
+  total_body_strikes_landed: All strikes to the body landed.
+  total_leg_strikes_attempted: All strikes to the leg attempted.
+  total_leg_strikes_landed: All strikes to the leg landed.
+  total_clinch_strikes_attempted: All strikes attempted in the clinch.
+  total_clinch_strikes_landed: All strikes landed in the clinch.
+  total_ground_strikes_attempted: All strikes attempted on the ground.
+  total_ground_strikes_landed: All strikes landed on the ground.
+  sig_strikes_attempted: Significant strikes attempted.
+  sig_strikes_landed: Significant strikes landed.
+  sig_head_strikes_attempted: Significant strikes to the head attempted.
+  sig_head_strikes_landed: Significant strikes to the head landed.
+  sig_body_strikes_attempted: Significant strikes to the body attempted.
+  sig_body_strikes_landed: Significant strikes to the body landed.
+  sig_leg_strikes_attempted: Significant strikes to the leg attempted.
+  sig_leg_strikes_landed: Significant strikes to the leg landed.
+  sig_distance_strikes_attempted: Significant strikes attempted at distance.
+  sig_distance_strikes_landed: Significant strikes landed at distance.
+  sig_clinch_strikes_attempted: Significant strikes attempted in the clinch.
+  sig_clinch_strikes_landed: Significant strikes landed in the clinch.
+  sig_ground_strikes_attempted: Significant strikes attempted on the ground.
+  sig_ground_strikes_landed: Significant strikes landed on the ground.
+  sig_distance_head_strikes_attempted: Significant strikes to the head attempted at distance.
+  sig_distance_head_strikes_landed: Significant strikes to the head landed at distance.
+  sig_distance_body_strikes_attempted: Significant strikes to the body attempted at distance.
+  sig_distance_body_strikes_landed: Significant strikes to the body landed at distance.
+  sig_distance_leg_strikes_attempted: Significant strikes to the leg attempted at distance.
+  sig_distance_leg_strikes_landed: Significant strikes to the leg landed at distance.
+  sig_clinch_head_strikes_attempted: Significant strikes to the head attempted in the clinch.
+  sig_clinch_head_strikes_landed: Significant strikes to the head landed in the clinch.
+  sig_clinch_body_strikes_attempted: Significant strikes to the body attempted in the clinch.
+  sig_clinch_body_strikes_landed: Significant strikes to the body landed in the clinch.
+  sig_clinch_leg_strikes_attempted: Significant strikes to the leg attempted in the clinch.
+  sig_clinch_leg_strikes_landed: Significant strikes to the leg landed in the clinch.
+  sig_ground_head_strikes_attempted: Significant strikes to the head attempted on the ground.
+  sig_ground_head_strikes_landed: Significant strikes to the head landed on the ground.
+  sig_ground_body_strikes_attempted: Significant strikes to the body attempted on the ground.
+  sig_ground_body_strikes_landed: Significant strikes to the body landed on the ground.
+  sig_ground_leg_strikes_attempted: Significant strikes to the leg attempted on the ground.
+  sig_ground_leg_strikes_landed: Significant strikes to the leg landed on the ground.
+  takedowns_attempted: Takedowns the fighter tried.
+  takedowns_landed: Takedowns the fighter completed.
+  reversals: Reversals by the fighter.
+  submissions_attempted: Submissions the fighter tried.
+  neutral_seconds: Seconds in which neither fighter had control.
+  standing_seconds: Seconds the bout was standing.
+  distance_seconds: Seconds the bout was at distance.
+  clinch_seconds: Seconds the bout was in the clinch.
+  ground_seconds: Seconds the bout was on the ground.
+  control_seconds: Seconds the fighter had control.
+  clinch_control_seconds: Seconds of control in the clinch.
+  ground_control_seconds: Seconds of control on the ground.
+  misc_ground_control_seconds: Seconds of ground control in no named position.
+  guard_control_seconds: Seconds of control from inside the guard.
+  half_guard_control_seconds: Seconds of control from half guard.
+  side_control_seconds: Seconds of control from side control.
+  mount_control_seconds: Seconds of control from mount.
+  back_control_seconds: Seconds of control from the back.
+boxerbook_schedule:
+  bout_id: Boxerbook id of the bout.
+  event_id: Boxerbook id of the event.
+  date: Date of the bout.
+  start_time: Start of the event, UTC; null until announced.
+  status: State of the bout, such as scheduled.
+  venue: Venue of the bout.
+  city: City of the bout.
+  country: Country of the bout, two-letter code.
+  promoter: Promoter of the event, as published.
+  broadcasters: Broadcasters showing the event.
+  division: Division code, such as hea or w_atom.
+  scheduled_rounds: Rounds the bout is scheduled for.
+  title_text: Titles at stake, in words.
+  a_id: Boxerbook id of boxer A.
+  a_slug: Boxer A's part of the boxerbook.com address.
+  a_name: Name of boxer A.
+  a_country: Country of boxer A, two-letter code.
+  a_record: Record of boxer A as wins-losses-draws.
+  b_id: Boxerbook id of boxer B.
+  b_slug: Boxer B's part of the boxerbook.com address.
+  b_name: Name of boxer B.
+  b_country: Country of boxer B, two-letter code.
+  b_record: Record of boxer B as wins-losses-draws.
+  forecast_a_win_probability: Boxerbook's probability that boxer A wins, 0 to 1.
+  forecast_date: Date Boxerbook made its forecast.
+  market_a_win_probability: Bookmakers' average probability that boxer A wins, 0 to 1.
+  market_favorite: 'Bookmakers'' favorite: a or b.'
+  market_books: Number of bookmakers in the average.
+  market_time: Time the odds were read, UTC.
+boxerbook_results:
+  bout_id: Boxerbook id of the bout.
+  event_id: Boxerbook id of the event.
+  date: Date of the bout.
+  division: Division code, such as hea or w_atom.
+  title_text: Titles at stake, in words.
+  a_id: Boxerbook id of boxer A.
+  a_slug: Boxer A's part of the boxerbook.com address.
+  a_name: Name of boxer A.
+  a_country: Country of boxer A, two-letter code.
+  a_record: Record of boxer A as wins-losses-draws.
+  b_id: Boxerbook id of boxer B.
+  b_slug: Boxer B's part of the boxerbook.com address.
+  b_name: Name of boxer B.
+  b_country: Country of boxer B, two-letter code.
+  b_record: Record of boxer B as wins-losses-draws.
+  winner: 'Winner: a, b or draw.'
+  method: How the bout ended, such as TKO, UD or MD.
+  round: Round the bout ended in.
+  time: Time in the round when the bout ended, M:SS.
+  confirmation: 'How the result was confirmed: official or single_source.'
+boxerbook_boxer_search:
+  boxer_id: Boxerbook id of the boxer.
+  slug: Boxer's part of the boxerbook.com address.
+  name: Boxer's full name.
+  country: Country the boxer represents, two-letter code.
+  division: Division code, such as hea or w_atom.
+  record: Record as wins-losses-draws.
+boxerbook_rankings:
+  publisher: Whose ranking the row comes from.
+  division: Division code, such as hea or w_atom.
+  division_name: Name of the division.
+  sex: male or female division.
+  list_date: Date of the ranking list.
+  position: Position in the ranking.
+  boxer_id: Boxerbook id of the boxer.
+  slug: Boxer's part of the boxerbook.com address.
+  name: Boxer's full name.
+  record: Record as wins-losses-draws.
+  rating: Boxerbook rating; null in other publishers' lists.
+  rating_deviation: Uncertainty of the Boxerbook rating.
+open_boxing_bouts:
+  bout_id: Open Boxing bout id.
+  date: Date of the bout.
+  status: FINISHED or SCHEDULED.
+  weight_class: Name of the weight class.
+  weight_limit_lb: Class limit in pounds, as text (175+ for heavyweight).
+  boxer_a_id: Open Boxing id of boxer A.
+  boxer_a_name: Name of boxer A.
+  boxer_a_birth_date: Date of birth of boxer A.
+  boxer_b_id: Open Boxing id of boxer B.
+  boxer_b_name: Name of boxer B.
+  boxer_b_birth_date: Date of birth of boxer B.
+  winner: BOXER A, BOXER B, DRAW or NO CONTEST; null before the bout.
+  method: How the bout ended, such as KO, TKO, UD or DQ.
+  total_rounds: Rounds boxed; null for a scheduled bout.
+  scheduled_rounds: Rounds the bout was scheduled for.
+  titles: Organizations whose title was at stake.
+  location_id: Open Boxing id of the place.
+  venue: Venue of the bout.
+  locality: City and region of the bout.
+  country: Country of the bout.
+  latitude: Latitude of the venue in degrees.
+  longitude: Longitude of the venue in degrees.
+open_boxing_scheduled_bouts:
+  bout_id: Open Boxing bout id.
+  date: Date of the bout.
+  status: FINISHED or SCHEDULED.
+  weight_class: Name of the weight class.
+  weight_limit_lb: Class limit in pounds, as text (175+ for heavyweight).
+  boxer_a_id: Open Boxing id of boxer A.
+  boxer_a_name: Name of boxer A.
+  boxer_a_birth_date: Date of birth of boxer A.
+  boxer_b_id: Open Boxing id of boxer B.
+  boxer_b_name: Name of boxer B.
+  boxer_b_birth_date: Date of birth of boxer B.
+  winner: BOXER A, BOXER B, DRAW or NO CONTEST; null before the bout.
+  method: How the bout ended, such as KO, TKO, UD or DQ.
+  total_rounds: Rounds boxed; null for a scheduled bout.
+  scheduled_rounds: Rounds the bout was scheduled for.
+  titles: Organizations whose title was at stake.
+  location_id: Open Boxing id of the place.
+  venue: Venue of the bout.
+  locality: City and region of the bout.
+  country: Country of the bout.
+  latitude: Latitude of the venue in degrees.
+  longitude: Longitude of the venue in degrees.
+open_boxing_reigns:
+  reign_id: Open Boxing id of the reign.
+  champion_id: Open Boxing boxer id of the champion.
+  champion_name: Champion's full name.
+  weight_class: Name of the weight class.
+  organization: Code of the sanctioning organization, such as WBA.
+  organization_name: Full name of the sanctioning organization.
+  title_active: True when the title still exists.
+  begins: First day of the reign.
+  ends: Last day of the reign; null for a current champion.
+  end_reason: How the reign ended, such as lost, stripped or vacated.
+  current: True for a reign that has not ended.
+open_boxing_champions:
+  champion_id: Open Boxing boxer id of the champion.
+  champion_name: Champion's full name.
+  first_name: Champion's first name.
+  last_name: Champion's last name.
+  short_name: Name used in tables, usually the last name.
+  birth_date: Champion's date of birth.
+world_rugby_rankings:
+  ranking: Name of the ranking list.
+  effective_date: Date the list took effect.
+  position: Position in the rankings.
+  previous_position: Position on the previous list.
+  team_id: World Rugby team id.
+  team_name: Name of the team.
+  team_abbreviation: Short code of the team.
+  points: Ranking points.
+  previous_points: Ranking points on the previous list.
+world_rugby_matches:
+  match_id: World Rugby match id.
+  event_id: World Rugby event id.
+  event_name: Name of the tournament or tour.
+  sport: mru or wru for fifteens, mrs or wrs for sevens (men's, women's).
+  competition: Competition the match counts for.
+  description: World Rugby's label for the match, such as Match 32.
+  event_phase: Phase of the event, such as Pool A or Final.
+  match_date: Date of the match at the venue.
+  kickoff: Kick-off time, UTC.
+  status: 'State code: U upcoming, L codes live, C complete, CC canceled.'
+  home_team_id: World Rugby id of the home team.
+  home_team_name: Name of the home team.
+  home_team_abbreviation: Short code of the home team.
+  home_score: Points scored by the home team.
+  away_team_id: World Rugby id of the away team.
+  away_team_name: Name of the away team.
+  away_team_abbreviation: Short code of the away team.
+  away_score: Points scored by the away team.
+  outcome: A home win, B away win, D draw, N no result yet.
+  venue_id: World Rugby venue id.
+  venue_name: Name of the stadium.
+  venue_city: City of the stadium.
+  venue_country: Country of the stadium.
+  attendance: Attendance; often not reported.
+world_rugby_match_lineups:
+  match_id: World Rugby match id.
+  home_away: home or away side of the match.
+  team_id: World Rugby team id.
+  team_name: Name of the team.
+  player_id: World Rugby player id.
+  player_name: Player's full name.
+  jersey: Shirt number of the player.
+  position: Position code or shirt number the player lined up in.
+  position_label: Position in words, such as Scrum Half.
+  lineup_order: Order on the team sheet.
+  captain: True for the captain.
+  replacement: True for a player who started on the bench.
+  caps: Caps won before the match.
+  birth_date: Player's date of birth.
+  country: Country the feed lists for the player; not always the team they play for.
+  height: Height in centimetres; null when not given.
+  weight: Weight in kilograms; null when not given.
+world_rugby_match_timeline:
+  match_id: World Rugby match id.
+  event_number: Order of the event in the match, from 1.
+  phase: 'Phase of play: L1 and L2 halves, C complete.'
+  clock_seconds: Match clock in seconds.
+  clock: Match clock as MM:SS.
+  type: World Rugby's code of the event.
+  type_label: Event in words, such as Try, Conversion or Sub On.
+  group: Event group code, such as Try, Con or Pen.
+  points: Points the event was worth.
+  home_away: home or away side of the match.
+  team_id: World Rugby team id.
+  team_name: Name of the team.
+  player_id: World Rugby player id.
+world_rugby_match_stats:
+  match_id: World Rugby match id.
+  home_away: home or away side of the match.
+  team_id: World Rugby team id.
+  team_name: Name of the team.
+  player_id: World Rugby player id.
+  player_name: Player's full name.
+  jersey: Shirt number of the player.
+  position_label: Position in words, such as Scrum Half.
+  stat: Name of the statistic.
+  value: Value of the statistic.
+world_rugby_events:
+  event_id: World Rugby event id.
+  event_name: Name of the tournament or tour.
+  sport: mru or wru for fifteens, mrs or wrs for sevens (men's, women's).
+  abbreviation: Short name of the event.
+  start_date: First day of the event.
+  end_date: Last day of the event.
+  status: 'State code: U upcoming, L codes live, C complete, CC canceled.'
+world_rugby_event_schedule:
+  match_id: World Rugby match id.
+  event_id: World Rugby event id.
+  event_name: Name of the tournament or tour.
+  sport: mru or wru for fifteens, mrs or wrs for sevens (men's, women's).
+  competition: Competition the match counts for.
+  description: World Rugby's label for the match, such as Match 32.
+  event_phase: Phase of the event, such as Pool A or Final.
+  match_date: Date of the match at the venue.
+  kickoff: Kick-off time, UTC.
+  status: 'State code: U upcoming, L codes live, C complete, CC canceled.'
+  home_team_id: World Rugby id of the home team.
+  home_team_name: Name of the home team.
+  home_team_abbreviation: Short code of the home team.
+  home_score: Points scored by the home team.
+  away_team_id: World Rugby id of the away team.
+  away_team_name: Name of the away team.
+  away_team_abbreviation: Short code of the away team.
+  away_score: Points scored by the away team.
+  outcome: A home win, B away win, D draw, N no result yet.
+  venue_id: World Rugby venue id.
+  venue_name: Name of the stadium.
+  venue_city: City of the stadium.
+  venue_country: Country of the stadium.
+  attendance: Attendance; often not reported.
+world_rugby_event_standings:
+  event_id: World Rugby event id.
+  table: Name of the pool.
+  position: Position in the pool.
+  team_id: World Rugby team id.
+  team_name: Name of the team.
+  team_abbreviation: Short code of the team.
+  played: Matches played in the pool.
+  won: Matches won in the pool.
+  drawn: Matches drawn in the pool.
+  lost: Matches lost in the pool.
+  points_for: Points scored in the pool.
+  points_against: Points conceded in the pool.
+  tries_for: Tries scored in the pool.
+  tries_against: Tries conceded in the pool.
+  bonus_points: Bonus points earned in the pool.
+  points: Table points in the pool.
+world_rugby_event_squad:
+  event_id: World Rugby event id.
+  team_id: World Rugby team id.
+  team_name: Name of the team.
+  player_id: World Rugby player id.
+  player_name: Player's full name.
+  jersey: Shirt number of the player.
+  position: Position code of the player.
+  position_label: Shirt number or position in words, as published.
+  birth_date: Player's date of birth.
+  height: Height in centimetres; null when not given.
+  weight: Weight in kilograms; null when not given.
+  debut_date: Date of the player's Test debut.
+  matches: Tests played by the player.
+world_rugby_player:
+  player_id: World Rugby player id.
+  player_name: Player's full name.
+  first_name: Player's first name.
+  last_name: Player's last name.
+  country: Country the feed lists for the player; not always the team they play for.
+  gender: 'Player''s gender: M or F.'
+  birth_date: Player's date of birth.
+  height: Height in centimetres; null when not given.
+  weight: Weight in kilograms; null when not given.
+  first_match_date: Date of the first match on record.
+  last_match_date: Date of the latest match on record.
+nrl_schedule:
+  competition_id: NRL competition id (111 is the NRL Premiership).
+  season: Season year, such as 2026.
+  round: Name of the round.
+  match_path: Match address, the argument of the match functions.
+  kickoff: Kick-off time, UTC.
+  status: State of the match, such as FullTime.
+  clock: Match clock as MM:SS; past 80:00 is golden point.
+  home_team_id: NRL club id of the home team.
+  home_team: Nickname of the home team.
+  home_score: Points scored by the home team.
+  away_team_id: NRL club id of the away team.
+  away_team: Nickname of the away team.
+  away_score: Points scored by the away team.
+  venue: Name of the ground.
+  venue_city: City of the ground.
+nrl_ladder:
+  competition_id: NRL competition id (111 is the NRL Premiership).
+  season: Season year, such as 2026.
+  position: Position on the ladder.
+  movement: 'Move on the ladder since last round: up, down or none.'
+  team: Nickname of the club.
+  played: Matches played this season.
+  wins: Matches won this season.
+  draws: Matches drawn this season.
+  losses: Matches lost this season.
+  byes: Byes taken this season.
+  points: Competition points.
+  bonus_points: Bonus competition points.
+  points_for: Points scored this season.
+  points_against: Points conceded this season.
+  point_differential: Points scored minus points conceded.
+  home_record: Home record, wins - losses.
+  away_record: Away record, wins - losses.
+  day_record: Record in day matches, as wins-draws-losses.
+  night_record: Record in night matches, as wins-draws-losses.
+  streak: Current run, such as 3W.
+  form: Wins - losses over the last five matches.
+  average_winning_margin: Average margin of the club's wins, in points.
+  average_losing_margin: Average margin of the club's losses, in points.
+  golden_point_games: Matches that went to golden point.
+  close_games: Matches the NRL counts as close.
+  players_used: Players used this season.
+  next_opponent_id: Club id of the next opponent.
+  next_opponent: Nickname of the next opponent.
+nrl_match_lineups:
+  match_id: NRL id of the match.
+  home_away: home or away side of the match.
+  team_id: NRL id of the club.
+  team: Nickname of the club.
+  player_id: NRL id of the player.
+  first_name: Player's first name.
+  last_name: Player's last name.
+  jersey: Jersey number in the match.
+  position: Position the player was named in.
+  captain: True for the captain; null otherwise.
+nrl_match_timeline:
+  match_id: NRL id of the match.
+  event_number: Order of the event in the match, from 1.
+  game_seconds: Match clock in seconds.
+  type: Kind of event, such as Try, Penalty or Interchange.
+  title: Headline of the event.
+  description: Further detail, such as the outcome of a challenge.
+  team_id: NRL id of the club; null for clock events.
+  player_id: NRL id of the player.
+  off_player_id: Player leaving the field in an interchange.
+  home_score: Score of the home team after the event.
+  away_score: Score of the away team after the event.
+nrl_match_team_stats:
+  match_id: NRL id of the match.
+  home_away: home or away side of the match.
+  team_id: NRL id of the club.
+  team: Nickname of the club.
+  stat_group: Heading the statistic is listed under.
+  stat: Name of the statistic.
+  stat_type: How the NRL shows the value, such as Number or PercentageAndFraction.
+  units: Unit of the value when there is one, such as Minutes.
+  value: Value of the statistic.
+  numerator: Count above the line of a percentage.
+  denominator: Count below the line of a percentage.
+  leader: True for the side that leads the statistic.
+nrl_match_player_stats:
+  match_id: NRL id of the match.
+  home_away: home or away side of the match.
+  team_id: NRL id of the club.
+  team: Nickname of the club.
+  player_id: NRL id of the player.
+  all_run_metres: Metres run with the ball.
+  all_runs: Runs with the ball.
+  bomb_kicks: High kicks (bombs) put up.
+  cross_field_kicks: Kicks across the field.
+  conversions: Conversions kicked.
+  conversion_attempts: Conversions tried.
+  dummy_half_runs: Runs from dummy half.
+  dummy_half_run_metres: Metres run from dummy half.
+  dummy_passes: Dummy passes thrown.
+  errors: Errors with the ball.
+  fantasy_points_total: NRL Fantasy points for the match.
+  field_goals: Field goals kicked.
+  forced_drop_out_kicks: Kicks that forced a goal-line drop-out.
+  forty_thirty_kicks: 40/30 kicks made.
+  forty_twenty_kicks: 40/20 kicks made.
+  goals: Goals as the NRL publishes them; 0 even for kickers, so use conversions and penalty_goals.
+  goal_conversion_rate: Percentage of kicks at goal made.
+  grubber_kicks: Grubber kicks along the ground.
+  handling_errors: Errors in handling the ball.
+  hit_ups: Runs straight into the defense.
+  hit_up_run_metres: Metres from hit-ups; the feed has shown 0 for every player.
+  ineffective_tackles: Tackles that failed to stop the ball carrier.
+  intercepts: Passes intercepted by the player.
+  kicks: Kicks in general play.
+  kicks_dead: Kicks that went dead in goal.
+  kicks_defused: Opposition kicks caught or cleaned up.
+  kick_metres: Metres gained by kicking.
+  kick_return_metres: Metres run returning kicks.
+  line_break_assists: Passes or kicks that set up a line break.
+  line_breaks: Breaks through the defensive line.
+  line_engaged_runs: Runs that engaged the defensive line.
+  minutes_played: Minutes on the field.
+  missed_tackles: Tackles missed by the player.
+  offloads: Passes made while being tackled.
+  offside_within_ten_metres: Offsides inside the ten metres.
+  one_on_one_lost: Balls lost in one-on-one strips.
+  one_on_one_steal: Balls won in one-on-one strips.
+  one_point_field_goals: One-point field goals kicked.
+  on_report: Times the player was placed on report.
+  passes_to_run_ratio: Passes made per run.
+  passes: Passes made by the player.
+  play_the_ball_total: Play-the-balls counted by the feed.
+  play_the_ball_average_speed: Average play-the-ball time in seconds.
+  penalties: Penalties conceded by the player.
+  points: Points scored by the player.
+  penalty_goals: Penalty goals kicked.
+  post_contact_metres: Metres made after first contact.
+  receipts: Times the player received the ball.
+  ruck_infringements: Ruck infringements conceded.
+  send_offs: Times the player was sent off.
+  sin_bins: Times the player was sent to the sin bin.
+  stint_one_seconds: Length of the player's first spell on the field in seconds.
+  tackle_breaks: Tackles broken by the player.
+  tackle_efficiency: Percentage of tackles that were effective.
+  tackles_made: Tackles made by the player.
+  tries: Tries scored by the player.
+  try_assists: Passes or kicks that set up a try.
+  twenty_fifty_kicks: 20/50 kicks made.
+  twenty_forty_kicks: 20/40 kicks made.
+  two_point_field_goals: Two-point field goals kicked.
+nrl_season_leaders:
+  competition_id: NRL competition id (111 is the NRL Premiership).
+  season: Season year, such as 2026.
+  leader_type: player for a player's row, team for a club's.
+  stat_group: Heading the statistic is listed under.
+  stat_id: NRL id of the statistic.
+  stat: Name of the statistic.
+  leader_order: Place in the statistic, from 1.
+  player_id: NRL id of the player.
+  first_name: Player's first name; null for a club.
+  last_name: Player's last name; null for a club.
+  team: Nickname of the club.
+  value: Value of the statistic.
+  played: Matches the leader has played this season.
+nrl_players:
+  competition_id: NRL competition id (111 is the NRL Premiership).
+  team_id: NRL id of the club.
+  first_name: Player's first name.
+  last_name: Player's last name.
+  team: Nickname of the club.
+  position: Player's usual position.
+  player_path: Address of the player's page on nrl.com.
+champion_data_competitions:
+  competition_id: Champion Data competition id (one league and season).
+  competition_name: Name of the competition.
+  season: Season year, such as 2026.
+  rounds: Rounds in the competition.
+  regulation_periods: Periods in regulation time.
+  regulation_period_seconds: Length of a regulation period in seconds.
+  extra_time_period_seconds: Length of an extra-time period in seconds.
+champion_data_fixture:
+  match_id: Champion Data match id.
+  round: Round number of the match.
+  match_number: Order of the match in the round.
+  match_type: H for a home-and-away match, F for a final.
+  final_code: Code of the final; null outside the finals.
+  status: State of the match, such as scheduled or complete.
+  start_time: Start of the match, UTC.
+  periods_completed: Periods played so far.
+  home_squad_id: Champion Data id of the home team.
+  home_squad_name: Name of the home team.
+  home_squad_code: Three-letter code of the home team.
+  home_score: Points scored by the home team.
+  away_squad_id: Champion Data id of the away team.
+  away_squad_name: Name of the away team.
+  away_squad_code: Three-letter code of the away team.
+  away_score: Points scored by the away team.
+  venue_id: Champion Data venue id.
+  venue_name: Name of the venue.
+champion_data_player_stats:
+  match_id: Champion Data match id.
+  squad_id: Champion Data team id.
+  squad_name: Name of the team.
+  player_id: Champion Data player id.
+  player_name: Player's name as the feed displays it.
+  jersey: Jersey number; null in netball.
+  position: Position the player started in; null for the bench.
+  period: Period number; null for the whole match.
+  stat: Name of the statistic.
+  value: Value of the statistic.
+champion_data_score_flow:
+  match_id: Champion Data match id.
+  score_number: Order of the score in the match, from 1.
+  period: Period the score came in.
+  period_seconds: Seconds into the period.
+  squad_id: Champion Data team id.
+  player_id: Champion Data player id.
+  score_type: Kind of score, such as goal, miss or 2pt Goal.
+  points: Points scored; 0 for a miss.
+afl_competitions:
+  competition_id: AFL API competition id (1 AFL, 3 AFLW).
+  code: Short code of the competition, such as AFL.
+  competition_name: Name of the competition.
+  provider_id: Champion Data's id for the row, such as CD_C014.
+afl_seasons:
+  season_id: AFL API season id, the comp_season_id argument.
+  season_name: Name of the season.
+  short_name: Short name of the season.
+  current_round: Number of the season's current round.
+  provider_id: Champion Data's id for the row, such as CD_C014.
+afl_rounds:
+  round_id: AFL API round id.
+  round: Round number; 0 is Opening Round.
+  round_name: Name of the round.
+  abbreviation: Short name of the round.
+  start_time: Start time, UTC.
+  end_time: End of the round, UTC.
+  provider_id: Champion Data's id for the row, such as CD_C014.
+afl_ladder:
+  season_id: AFL API season id, the comp_season_id argument.
+  round: Round the ladder stands after.
+  conference: Conference; null unless the season has them.
+  position: Position on the ladder.
+  team_id: AFL API team id; it differs by competition.
+  team_name: Name of the team.
+  team_abbreviation: Short code of the team.
+  played: Matches played this season.
+  wins: Matches won this season.
+  losses: Matches lost this season.
+  draws: Matches drawn this season.
+  points: Premiership points.
+  percentage: Points for divided by points against, times 100.
+  points_for: Points scored this season.
+  points_against: Points conceded this season.
+  highest_score: Highest score of the season.
+  lowest_score: Lowest score of the season.
+  average_winning_margin: Average margin of the team's wins, in points.
+  average_losing_margin: Average margin of the team's losses, in points.
+  players_used: Players used this season.
+  quarters_won: Quarters won this season.
+  home_wins: Wins in home matches.
+  home_losses: Losses in home matches.
+  home_draws: Draws in home matches.
+  interstate_wins: Wins in interstate matches.
+  interstate_losses: Losses in interstate matches.
+  interstate_draws: Draws in interstate matches.
+  day_wins: Wins in day matches.
+  day_losses: Losses in day matches.
+  day_draws: Draws in day matches.
+  night_wins: Wins in night matches.
+  night_losses: Losses in night matches.
+  night_draws: Draws in night matches.
+  form: 'Results by round, first round first: W, L, D, and B for a bye.'
+afl_matches:
+  match_id: AFL API match id.
+  provider_id: Champion Data's id for the row, such as CD_C014.
+  season_id: AFL API season id, the comp_season_id argument.
+  round: Round number; 0 is Opening Round.
+  round_name: Name of the round.
+  start_time: Start time, UTC.
+  status: State of the match, such as CONCLUDED or SCHEDULED.
+  home_team_id: AFL API id of the home team.
+  home_team_name: Name of the home team.
+  home_team_abbreviation: Short code of the home team.
+  home_goals: Goals (six points) by the home team.
+  home_behinds: Behinds (one point) by the home team.
+  home_score: Points scored by the home team.
+  away_team_id: AFL API id of the away team.
+  away_team_name: Name of the away team.
+  away_team_abbreviation: Short code of the away team.
+  away_goals: Goals (six points) by the away team.
+  away_behinds: Behinds (one point) by the away team.
+  away_score: Points scored by the away team.
+  venue_id: AFL API venue id.
+  venue_name: Name of the ground.
+  venue_state: State or territory of the ground.
+afl_teams:
+  team_id: AFL API team id; it differs by competition.
+  team_name: Name of the team.
+  team_abbreviation: Short code of the team.
+  nickname: Nickname of the team.
+  team_type: MEN or WOMEN team.
+  club_id: AFL API club id, shared by the club's teams.
+  club_name: Name of the club.
+  home_venue: Home ground of the team.
+  provider_id: Champion Data's id for the row, such as CD_C014.
+afl_squad:
+  season_id: AFL API season id, the comp_season_id argument.
+  team_id: AFL API team id; it differs by competition.
+  team_name: Name of the team.
+  player_id: AFL API player id.
+  first_name: Player's first name.
+  last_name: Player's last name.
+  jersey: Jumper number of the player.
+  position: Playing position of the player.
+  birth_date: Player's date of birth.
+  height_cm: Height in centimetres.
+  weight_kg: Weight in kilograms; null when not given.
+  recruited_from: Clubs the player came through before the AFL.
+  debut_year: Year of the player's AFL debut.
+  draft_year: Year the player was drafted.
+  draft_type: Draft the player came through, such as National Draft.
+  draft_position: Pick number in that draft.
+  provider_id: Champion Data's id for the row, such as CD_C014.
+afl_venues:
+  venue_id: AFL API venue id.
+  venue_name: Name of the ground.
+  abbreviation: Short name of the ground.
+  location: City or town of the ground.
+  state: State or territory of the ground.
+  timezone: Time zone of the ground, such as Australia/Melbourne.
+  land_owner: Traditional owners of the land the ground is on.
+  provider_id: Champion Data's id for the row, such as CD_C014.
+squiggle_teams:
+  team_id: Squiggle id of the team.
+  team_name: Name of the team.
+  abbreviation: Three-letter code of the team.
+  debut_year: First season of the team.
+  retirement_year: Last season of the team; null for a current one.
+squiggle_games:
+  game_id: Squiggle id of the game.
+  season: Season year, such as 2026.
+  round: Round number of the game.
+  round_name: Name of the round.
+  start_time: Start of the game, UTC.
+  local_start_time: Start of the game at the ground, without a time zone.
+  venue: Name of the ground.
+  home_team_id: Squiggle id of the home team.
+  home_team: Name of the home team.
+  home_goals: Goals (six points) by the home team.
+  home_behinds: Behinds (one point) by the home team.
+  home_score: Points scored by the home team.
+  away_team_id: Squiggle id of the away team.
+  away_team: Name of the away team.
+  away_goals: Goals (six points) by the away team.
+  away_behinds: Behinds (one point) by the away team.
+  away_score: Points scored by the away team.
+  winner: Name of the winner; null before the end and for a draw.
+  winner_team_id: Squiggle team id of the winner.
+  percent_complete: How much of the game is played, 0 to 100.
+  clock: State of the game in words, such as Full Time.
+  is_final: True for a finals game.
+  is_grand_final: True for the Grand Final.
+squiggle_sources:
+  source_id: Squiggle id of the model.
+  source: Name of the forecasting model.
+  url: Address of the model's website.
+squiggle_tips:
+  source_id: Squiggle id of the model.
+  source: Name of the forecasting model.
+  season: Season year, such as 2026.
+  round: Round number of the game.
+  game_id: Squiggle id of the game.
+  date: Start of the game in Melbourne, without a time zone.
+  home_team_id: Squiggle id of the home team.
+  home_team: Name of the home team.
+  away_team_id: Squiggle id of the away team.
+  away_team: Name of the away team.
+  tip_team_id: Squiggle team id of the tipped winner.
+  tip: Name of the tipped winner.
+  confidence: Model's probability for its tip, 50 to 100.
+  margin: Predicted margin for the tipped team, in points.
+  home_confidence: Model's probability of a home win, 0 to 100.
+  home_margin: Predicted home margin in points; negative for an away win.
+  correct: True when the tip was right; null before the end.
+  margin_error: Points between the predicted and the actual margin.
+  bits: 'Information score of the tip: higher is better, negative is worse than a coin flip.'
+squiggle_standings:
+  season: Season year, such as 2026.
+  round: Round the ladder stands after.
+  rank: Position on the ladder.
+  team_id: Squiggle id of the team.
+  team: Name of the team.
+  played: Games played this season.
+  wins: Games won this season.
+  losses: Games lost this season.
+  draws: Games drawn this season.
+  points: Premiership points.
+  percentage: Points for divided by points against, times 100.
+  points_for: Points scored this season.
+  points_against: Points conceded this season.
+  goals_for: Goals kicked this season.
+  behinds_for: Behinds kicked this season.
+  goals_against: Goals conceded this season.
+  behinds_against: Behinds conceded this season.
+squiggle_projected_ladder:
+  source_id: Squiggle id of the model.
+  source: Name of the forecasting model.
+  season: Season year, such as 2026.
+  round: Round the projection was made in.
+  rank: Position on the model's projected ladder.
+  team_id: Squiggle id of the team.
+  team: Name of the team.
+  mean_rank: Average final position over the model's simulations.
+  wins: Wins the model projects for the season.
+  percentage: Percentage the model projects; null when it gives none.
+squiggle_power_rankings:
+  source_id: Squiggle id of the model.
+  source: Name of the forecasting model.
+  season: Season year, such as 2026.
+  round: Round the ranking was made in.
+  rank: Position in the model's ranking.
+  team_id: Squiggle id of the team.
+  team: Name of the team.
+  power: Model's rating of the team, on the model's own scale.
+fivb_volleyball_tournaments:
+  tournament_id: FIVB tournament number, separate for volleyball and beach.
+  tournament_name: Name of the tournament.
+  season: Season year, such as 2026.
+  gender: men, women or mixed tournament.
+  start_date: First day of the tournament.
+  end_date: Last day of the tournament.
+  tournament_type: FIVB code of the kind of tournament.
+fivb_volleyball_matches:
+  match_id: FIVB match number across all tournaments.
+  tournament_id: FIVB tournament number, separate for volleyball and beach.
+  match_number: Number of the match in the tournament.
+  local_date: Date of the match at the venue.
+  local_time: Start of the match at the venue, HH:MM:SS.
+  city: City the match is played in.
+  hall: Name of the hall.
+  team_a_code: Three-letter code of team A.
+  team_a_name: Name of team A.
+  team_b_code: Three-letter code of team B.
+  team_b_name: Name of team B.
+  team_a_sets: Sets won by team A.
+  team_b_sets: Sets won by team B.
+  team_a_set_1: Points of team A in set 1; null when not played.
+  team_b_set_1: Points of team B in set 1; null when not played.
+  team_a_set_2: Points of team A in set 2; null when not played.
+  team_b_set_2: Points of team B in set 2; null when not played.
+  team_a_set_3: Points of team A in set 3; null when not played.
+  team_b_set_3: Points of team B in set 3; null when not played.
+  team_a_set_4: Points of team A in set 4; null when not played.
+  team_b_set_4: Points of team B in set 4; null when not played.
+  team_a_set_5: Points of team A in set 5; null when not played.
+  team_b_set_5: Points of team B in set 5; null when not played.
+  status: FIVB status code; finished matches carry 25 in volleyball and 15 on the beach.
+fivb_beach_tournaments:
+  tournament_id: FIVB tournament number, separate for volleyball and beach.
+  code: FIVB code of the tournament.
+  tournament_name: Name of the tournament.
+  season: Season year, such as 2026.
+  gender: men, women or mixed tournament.
+  main_draw_start: First day of the main draw.
+  main_draw_end: Last day of the main draw.
+  country_code: Host country, two-letter code.
+  tournament_type: FIVB code of the kind of tournament.
+fivb_beach_matches:
+  match_id: FIVB match number across all tournaments.
+  tournament_id: FIVB tournament number, separate for volleyball and beach.
+  match_number: Number of the match in the tournament.
+  round_name: Round or pool of the match.
+  local_date: Date of the match at the venue.
+  local_time: Start of the match at the venue, HH:MM:SS.
+  court: Court the match is played on.
+  team_a_name: Names of the pair, team A.
+  team_b_name: Names of the pair, team B.
+  team_a_sets: Sets won by team A.
+  team_b_sets: Sets won by team B.
+  team_a_set_1: Points of team A in set 1; null when not played.
+  team_b_set_1: Points of team B in set 1; null when not played.
+  team_a_set_2: Points of team A in set 2; null when not played.
+  team_b_set_2: Points of team B in set 2; null when not played.
+  team_a_set_3: Points of team A in set 3; null when not played.
+  team_b_set_3: Points of team B in set 3; null when not played.
+  status: FIVB status code; finished matches carry 25 in volleyball and 15 on the beach.
+ncaa_gql_schedule_dates:
+  date: Date of the games, Eastern time.
+  week: Football week; null in sports scheduled by date.
+  games: Games on that date or in that week.
+ncaa_gql_scoreboard:
+  contest_id: NCAA contest id, the key of the game functions.
+  date: Date of the games, Eastern time.
+  start_time: Start of the game, UTC.
+  time_tba: True when the start time is not set.
+  status: 'State code: P before the game, I in progress, F final, D deleted.'
+  status_detail: State of the game in words.
+  period: Current or last period, or FINAL.
+  clock: Game clock; null in sports without one.
+  home_team: Short name of the home team.
+  home_team_slug: The home team's name in ncaa.com addresses.
+  home_score: Score of the home team.
+  home_rank: National ranking of the home team; null when unranked.
+  home_seed: Tournament seed of the home team.
+  home_winner: True when the home team won.
+  away_team: Short name of the away team.
+  away_team_slug: The away team's name in ncaa.com addresses.
+  away_score: Score of the away team.
+  away_rank: National ranking of the away team; null when unranked.
+  away_seed: Tournament seed of the away team.
+  away_winner: True when the away team won.
+  broadcaster: Network showing the game.
+  championship_id: Id of the NCAA championship the game belongs to.
+  championship_round: Round of the championship, such as Semifinals.
+ncaa_gql_game:
+  contest_id: NCAA contest id, the key of the game functions.
+  sport_code: NCAA sport code, such as WVB.
+  division: 'NCAA division: 1, 2 or 3 (football 11 FBS, 12 FCS).'
+  season: 'Year the academic year starts in: 2026 is 2026-27.'
+  start_time: Start of the game, UTC.
+  status: 'State code: P before the game, I in progress, F final, D deleted.'
+  status_detail: State of the game in words.
+  period: Current or last period, or FINAL.
+  home_team_id: NCAA id of the home team.
+  home_team: Short name of the home team.
+  home_team_slug: The home team's name in ncaa.com addresses.
+  home_score: Score of the home team.
+  home_rank: National ranking of the home team; null when unranked.
+  home_seed: Tournament seed of the home team.
+  home_winner: True when the home team won.
+  home_record: Record of the home team, as published.
+  away_team_id: NCAA id of the away team.
+  away_team: Short name of the away team.
+  away_team_slug: The away team's name in ncaa.com addresses.
+  away_score: Score of the away team.
+  away_rank: National ranking of the away team; null when unranked.
+  away_seed: Tournament seed of the away team.
+  away_winner: True when the away team won.
+  away_record: Record of the away team, as published.
+  network: Network showing the game.
+  venue: Name of the arena or stadium.
+  city: City the game is played in.
+  state: State the game is played in, two letters.
+  championship: Name of the NCAA championship.
+  championship_round: Round of the championship, such as Semifinals.
+  has_boxscore: True when ncaa_gql_boxscore has data for the game.
+  has_pbp: True when ncaa_gql_pbp has data for the game.
+  has_team_stats: True when ncaa_gql_team_stats has data for the game.
+  has_scoring_summary: True when ncaa_gql_scoring_summary has data for the game.
+ncaa_gql_boxscore:
+  contest_id: NCAA contest id, the key of the game functions.
+  sport_code: NCAA sport code, such as WVB.
+  team_id: NCAA id of the team.
+  team: Short name of the team.
+  home_away: home or away side of the game.
+  first_name: Player's first name.
+  last_name: Player's last name.
+  jersey: Jersey number of the player.
+  position: Position of the player.
+  starter: True for a player who started.
+  participated: True for a player who took part.
+  stat_group: Group of the statistic, such as rushing; football and a few others.
+  stat: Name of the statistic.
+  value: Value as text, since some are pairs such as 3-5.
+ncaa_gql_team_stats:
+  contest_id: NCAA contest id, the key of the game functions.
+  sport_code: NCAA sport code, such as WVB.
+  team_id: NCAA id of the team.
+  team: Short name of the team.
+  home_away: home or away side of the game.
+  stat_group: Group of the statistic, such as rushing; football and a few others.
+  stat: Name of the statistic.
+  value: Value as text, since some are pairs such as 3-5.
+ncaa_gql_pbp:
+  contest_id: NCAA contest id, the key of the game functions.
+  play_number: Order of the play in the game, from 1.
+  period: Period number of the play.
+  period_name: Name of the period, such as 1st.
+  clock: Game clock; null in sports without one.
+  team_id: NCAA id of the team.
+  team: Short name of the team.
+  play_text: Description of the play.
+  down_distance: Down, distance and spot; football only.
+  home_score: Score of the home team after the play.
+  away_score: Score of the away team after the play.
+ncaa_gql_scoring_summary:
+  contest_id: NCAA contest id, the key of the game functions.
+  period_name: Name of the period, such as 1st.
+  clock: Game clock; null in sports without one.
+  team_id: NCAA id of the team.
+  team: Short name of the team.
+  score_type: Kind of score, such as TD or FG; football only.
+  score_text: Description of the score.
+  home_score: Score of the home team after the score.
+  away_score: Score of the away team after the score.
+ncaa_gql_championship:
+  championship_id: Id of the NCAA championship the game belongs to.
+  championship: Name of the NCAA championship.
+  season: Season of the championship as the gateway numbers it.
+  bracket_position_id: Place in the bracket; the first digit is the round.
+  next_bracket_position_id: Place in the bracket the winner moves to.
+  contest_id: NCAA contest id, the key of the game functions.
+  date: Date of the games, Eastern time.
+  start_time: Start of the game, UTC.
+  status: 'State code: P before the game, I in progress, F final, D deleted.'
+  status_detail: State of the game in words.
+  period: Current or last period, or FINAL.
+  home_team: Short name of the home team.
+  home_team_slug: The home team's name in ncaa.com addresses.
+  home_score: Score of the home team.
+  home_seed: Tournament seed of the home team.
+  home_winner: True when the home team won.
+  away_team: Short name of the away team.
+  away_team_slug: The away team's name in ncaa.com addresses.
+  away_score: Score of the away team.
+  away_seed: Tournament seed of the away team.
+  away_winner: True when the away team won.
+  broadcaster: Network showing the game.

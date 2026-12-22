@@ -1,0 +1,97 @@
+{
+ "data": {
+  "boxscore": {
+   "__typename": "Boxscore",
+   "contestId": 6645228,
+   "title": "WVB Boxscore",
+   "description": "Louisville vs Penn St.",
+   "sportCode": "WVB",
+   "divisionName": "d1",
+   "gameType": null,
+   "period": "FINAL",
+   "status": "F",
+   "minutes": null,
+   "seconds": null,
+   "teams": [
+    {
+     "__typename": "ContestTeam",
+     "isHome": true,
+     "teamId": "46061",
+     "seoname": "louisville",
+     "name6Char": "LOUIS",
+     "nameFull": "University of Louisville",
+     "nameShort": "Louisville",
+     "teamName": "Cardinals",
+     "color": "#EE2722"
+    },
+    {
+     "__typename": "ContestTeam",
+     "isHome": false,
+     "teamId": "46614",
+     "seoname": "penn-st",
+     "name6Char": "PENNST",
+     "nameFull": "Pennsylvania State University",
+     "nameShort": "Penn St.",
+     "teamName": "Nittany Lions",
+     "color": "#041E42"
+    }
+   ],
+   "teamBoxscore": [
+    {
+     "__typename": "BoxscoreDetails",
+     "teamId": 46061,
+     "teamStats": {
+      "__typename": "TeamStatsVolleyball",
+      "points": "80",
+      "kills": "49",
+      "attackErrors": "13",
+      "attackAttempts": "121",
+      "hittingPercentage": "0.298",
+      "assists": "48",
+      "setErrors": "1",
+      "setAttempts": "123",
+      "serviceAces": "3",
+      "serviceErrors": "5",
+      "serveAttempts": "78",
+      "digs": "54",
+      "receptionAttempts": "68",
+      "receptionErrors": "4",
+      "blockSolos": "2",
+      "blockAssists": "10",
+      "blockingErrors": "1",
+      "totalBlocks": "12"
+     }
+    },
+    {
+     "__typename": "BoxscoreDetails",
+     "teamId": 46614,
+     "teamStats": {
+      "__typename": "TeamStatsVolleyball",
+      "points": "72",
+      "kills": "49",
+      "attackErrors": "22",
+      "attackAttempts": "134",
+      "hittingPercentage": "0.201",
+      "assists": "41",
+      "setErrors": "0",
+      "setAttempts": "128",
+      "serviceAces": "4",
+      "serviceErrors": "6",
+      "serveAttempts": "74",
+      "digs": "49",
+      "receptionAttempts": "73",
+      "receptionErrors": "3",
+      "blockSolos": "0",
+      "blockAssists": "8",
+      "blockingErrors": "1",
+      "totalBlocks": "8"
+     }
+    }
+   ]
+  }
+ },
+ "_request": {
+  "contest_id": "6645228",
+  "sport_code": "WVB"
+ }
+}

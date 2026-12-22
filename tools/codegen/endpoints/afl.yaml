@@ -1,0 +1,136 @@
+api: afl
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: calls go to the API behind afl.com.au when you run a function. It is undocumented,
+    so sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced
+    at least half a second apart. No key.'
+  - 'Every season has a ``comp_season_id``: read it from ``afl_seasons`` (competition 1 is the AFL, 3
+    the AFLW). Paged routes are followed to the end.'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such season or team, or a ladder before the season starts.'
+  - 'ValueError: also more pages than one call may fetch; narrow the arguments or pass ``page``.'
+  see_also:
+  - name: AFL
+    note: fixture, ladder and match pages
+    url: https://www.afl.com.au/fixture
+  - name: espn_australian_football_scoreboard
+    note: ESPN's AFL scoreboards
+    url: https://py.sportsdataverse.org/docs/australian_football/
+endpoints:
+- fixed_params:
+    pageSize: 100
+  parser: parse_afl_competitions
+  path: /competitions
+  returns_schema: native/afl/competitions
+  short: competitions
+  summary: 'Every competition the API covers: AFL, AFLW and state leagues.'
+- fixed_params:
+    pageSize: 100
+  parser: parse_afl_seasons
+  path: /competitions/{competition_id}/compseasons
+  path_params:
+  - default: 1
+    description: 'Competition id, from ``afl_competitions``: 1 AFL, 3 AFLW.'
+    name: competition_id
+    required: false
+    type: int
+  returns_schema: native/afl/seasons
+  short: seasons
+  summary: A competition's seasons with the comp_season_id the other functions take.
+- example_args:
+    comp_season_id: 85
+  fixed_params:
+    pageSize: 100
+  parser: parse_afl_rounds
+  path: /compseasons/{comp_season_id}/rounds
+  path_params:
+  - description: Season id, from ``afl_seasons`` (85 is the 2026 AFL Premiership).
+    name: comp_season_id
+    type: int
+  returns_schema: native/afl/rounds
+  short: rounds
+  summary: A season's rounds with their dates.
+- example_args:
+    comp_season_id: 85
+  parser: parse_afl_ladder
+  path: /compseasons/{comp_season_id}/ladders
+  path_params:
+  - description: Season id, from ``afl_seasons`` (85 is the 2026 AFL Premiership).
+    name: comp_season_id
+    type: int
+  returns_schema: native/afl/ladder
+  short: ladder
+  summary: 'The ladder: season, home and away records, percentage and form. A season that has not started
+    has none (``NoDataError``).'
+- example_args:
+    comp_season_id: 85
+    round: 1
+  extra_params:
+  - description: Season id, from ``afl_seasons`` (85 is the 2026 AFL Premiership).
+    name: comp_season_id
+    query_key: compSeasonId
+    required: true
+    type: int
+  - description: Round number; omitted, the whole season.
+    name: round
+    query_key: roundNumber
+    type: int
+  fixed_params:
+    pageSize: 100
+  parser: parse_afl_matches
+  path: /matches
+  returns_schema: native/afl/matches
+  short: matches
+  summary: 'Fixtures and results: teams, goals, behinds, score, venue, start time and status.'
+- example_args:
+    comp_season_id: 85
+  extra_params:
+  - description: Season id, from ``afl_seasons`` (85 is the 2026 AFL Premiership).
+    name: comp_season_id
+    query_key: compSeasonId
+    required: true
+    type: int
+  fixed_params:
+    pageSize: 100
+  parser: parse_afl_teams
+  path: /teams
+  returns_schema: native/afl/teams
+  short: teams
+  summary: A season's teams with club, nickname and home ground.
+- example_args:
+    comp_season_id: 85
+    team_id: 1
+  extra_params:
+  - description: Team id, from ``afl_teams``.
+    name: team_id
+    query_key: teamId
+    required: true
+    type: int
+  - description: Season id, from ``afl_seasons`` (85 is the 2026 AFL Premiership).
+    name: comp_season_id
+    query_key: compSeasonId
+    required: true
+    type: int
+  parser: parse_afl_squad
+  path: /squads
+  returns_schema: native/afl/squad
+  short: squad
+  summary: 'One team''s list: jumper number, position, measurements and draft details.'
+- fixed_params:
+    pageSize: 100
+  parser: parse_afl_venues
+  path: /venues
+  returns_schema: native/afl/venues
+  short: venues
+  summary: Grounds with city, state and time zone.
+getter_module: sportsdataverse.australian_football.afl_runtime
+host: https://aflapi.afl.com.au/afl/v2
+module: afl
+name_pattern: afl_{short}
+parser_module: australian_football.afl_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: afl_

@@ -1,0 +1,30 @@
+schema: fivb_beach_tournaments
+kind: dataframe
+columns:
+- name: tournament_id
+  type: integer
+  description: ''
+- name: code
+  type: character
+  description: ''
+- name: tournament_name
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: gender
+  type: character
+  description: ''
+- name: main_draw_start
+  type: date
+  description: ''
+- name: main_draw_end
+  type: date
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: tournament_type
+  type: integer
+  description: ''

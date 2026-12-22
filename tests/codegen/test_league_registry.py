@@ -55,6 +55,7 @@ def test_registry_sports_and_labels():
         "tennis": "Tennis",
         "racing": "Racing (F1, IndyCar, NASCAR)",
         "mma": "MMA",
+        "boxing": "Boxing",
         "rugby": "Rugby union",
         "rugby_league": "Rugby league",
         "australian_football": "Australian football",
@@ -65,6 +66,8 @@ def test_registry_sports_and_labels():
         "cbs": "CBS Sports",
         "yahoo": "Yahoo Sports",
         "fox": "Fox Sports",
+        "champion_data": "Champion Data (netball, rugby league)",
+        "ncaa_gql": "NCAA.com scoreboards",
     }
 
 

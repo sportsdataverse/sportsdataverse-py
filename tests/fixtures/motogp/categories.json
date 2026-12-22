@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+   "name": "MotoGP™",
+   "legacy_id": 3
+  },
+  {
+   "id": "549640b8-fd9c-4245-acfd-60e4bc38b25c",
+   "name": "Moto2™",
+   "legacy_id": 2
+  },
+  {
+   "id": "954f7e65-2ef2-4423-b949-4961cc603e45",
+   "name": "Moto3™",
+   "legacy_id": 1
+  }
+ ],
+ "_request": {
+  "seasonUuid": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e"
+ }
+}

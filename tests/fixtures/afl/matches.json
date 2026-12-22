@@ -1,0 +1,738 @@
+{
+ "meta": {
+  "code": 200,
+  "pagination": {
+   "page": 0,
+   "numPages": 1,
+   "pageSize": 100,
+   "numEntries": 9
+  }
+ },
+ "matches": [
+  {
+   "id": 8045,
+   "providerId": "CD_M20260140101",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 5,
+     "providerId": "CD_T30",
+     "name": "Carlton",
+     "abbreviation": "CARL",
+     "nickname": "Blues",
+     "club": {
+      "id": 1,
+      "providerId": "CD_O5",
+      "name": "Carlton",
+      "abbreviation": "Blues",
+      "nickname": "Blues"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 10,
+     "behinds": 15,
+     "totalScore": 75,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 16,
+     "providerId": "CD_T120",
+     "name": "Richmond",
+     "abbreviation": "RICH",
+     "nickname": "Tigers",
+     "club": {
+      "id": 22,
+      "providerId": "CD_O25",
+      "name": "Richmond",
+      "abbreviation": "Tigers",
+      "nickname": "Tigers"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 9,
+     "behinds": 17,
+     "totalScore": 71,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 13,
+    "providerId": "CD_V40",
+    "name": "MCG",
+    "abbreviation": "MCG",
+    "location": "Melbourne",
+    "state": "VIC",
+    "timezone": "Australia/Melbourne",
+    "landOwner": "Wurundjeri"
+   },
+   "utcStartTime": "2026-03-12T08:30:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://hotshow5.ticketek.com.au/shows/show.aspx?sh=CARLT0126"
+   }
+  },
+  {
+   "id": 8044,
+   "providerId": "CD_M20260140102",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 12,
+     "providerId": "CD_T50",
+     "name": "Essendon",
+     "abbreviation": "ESS",
+     "nickname": "Bombers",
+     "club": {
+      "id": 10,
+      "providerId": "CD_O9",
+      "name": "Essendon",
+      "abbreviation": "Bombers",
+      "nickname": "Bombers"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 13,
+     "behinds": 5,
+     "totalScore": 83,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 9,
+     "providerId": "CD_T80",
+     "name": "Hawthorn",
+     "abbreviation": "HAW",
+     "nickname": "Hawks",
+     "club": {
+      "id": 16,
+      "providerId": "CD_O17",
+      "name": "Hawthorn",
+      "abbreviation": "Hawks",
+      "nickname": "Hawks"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 21,
+     "behinds": 19,
+     "totalScore": 145,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 13,
+    "providerId": "CD_V40",
+    "name": "MCG",
+    "abbreviation": "MCG",
+    "location": "Melbourne",
+    "state": "VIC",
+    "timezone": "Australia/Melbourne",
+    "landOwner": "Wurundjeri"
+   },
+   "utcStartTime": "2026-03-13T08:40:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://hotshow5.ticketek.com.au/shows/show.aspx?sh=ESSEN0126"
+   }
+  },
+  {
+   "id": 8047,
+   "providerId": "CD_M20260140103",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 8,
+     "providerId": "CD_T140",
+     "name": "Western Bulldogs",
+     "abbreviation": "WB",
+     "nickname": "Bulldogs",
+     "club": {
+      "id": 25,
+      "providerId": "CD_O31",
+      "name": "Western Bulldogs",
+      "abbreviation": "Bulldogs",
+      "nickname": "Bulldogs"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 21,
+     "behinds": 8,
+     "totalScore": 134,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 15,
+     "providerId": "CD_T1010",
+     "name": "GWS GIANTS",
+     "abbreviation": "GWS",
+     "nickname": "GIANTS",
+     "club": {
+      "id": 5,
+      "providerId": "CD_O16",
+      "name": "GWS GIANTS",
+      "abbreviation": "GIANTS",
+      "nickname": "GIANTS"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 7,
+     "behinds": 11,
+     "totalScore": 53,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 3,
+    "providerId": "CD_V190",
+    "name": "Marvel Stadium",
+    "abbreviation": "MRVL",
+    "location": "Melbourne",
+    "state": "VIC",
+    "timezone": "Australia/Melbourne",
+    "landOwner": "Wurundjeri"
+   },
+   "utcStartTime": "2026-03-14T02:15:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://www.ticketmaster.com.au/event/2500643CC1CAEE6E"
+   }
+  },
+  {
+   "id": 8049,
+   "providerId": "CD_M20260140104",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 10,
+     "providerId": "CD_T70",
+     "name": "Geelong Cats",
+     "abbreviation": "GEEL",
+     "nickname": "Cats",
+     "club": {
+      "id": 15,
+      "providerId": "CD_O11",
+      "name": "Geelong Cats",
+      "abbreviation": "Cats",
+      "nickname": "Cats"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 16,
+     "behinds": 14,
+     "totalScore": 110,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 14,
+     "providerId": "CD_T60",
+     "name": "Fremantle",
+     "abbreviation": "FRE",
+     "nickname": "Dockers",
+     "club": {
+      "id": 6,
+      "providerId": "CD_O10",
+      "name": "Fremantle",
+      "abbreviation": "Dockers",
+      "nickname": "Dockers"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 14,
+     "behinds": 16,
+     "totalScore": 100,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 15,
+    "providerId": "CD_V30",
+    "name": "GMHBA Stadium",
+    "abbreviation": "GMHBA",
+    "location": "Geelong",
+    "state": "VIC",
+    "timezone": "Australia/Melbourne",
+    "landOwner": "Wadawurrung"
+   },
+   "utcStartTime": "2026-03-14T05:15:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://www.ticketmaster.com.au/event/25006436853983BB"
+   }
+  },
+  {
+   "id": 8048,
+   "providerId": "CD_M20260140105",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 13,
+     "providerId": "CD_T160",
+     "name": "Sydney Swans",
+     "abbreviation": "SYD",
+     "nickname": "Swans",
+     "club": {
+      "id": 24,
+      "providerId": "CD_O28",
+      "name": "Sydney Swans",
+      "abbreviation": "Swans",
+      "nickname": "Swans"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 15,
+     "behinds": 14,
+     "totalScore": 104,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 2,
+     "providerId": "CD_T20",
+     "name": "Brisbane Lions",
+     "abbreviation": "BL",
+     "nickname": "Lions",
+     "club": {
+      "id": 13,
+      "providerId": "CD_O3",
+      "name": "Brisbane Lions",
+      "abbreviation": "Lions",
+      "nickname": "Lions"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 8,
+     "behinds": 12,
+     "totalScore": 60,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 9,
+    "providerId": "CD_V60",
+    "name": "SCG",
+    "abbreviation": "SCG",
+    "location": "Sydney",
+    "state": "NSW",
+    "timezone": "Australia/Sydney",
+    "landOwner": "Gadigal"
+   },
+   "utcStartTime": "2026-03-14T08:10:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://www.ticketmaster.com.au/event/250064369C71FA16"
+   }
+  },
+  {
+   "id": 8051,
+   "providerId": "CD_M20260140106",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 3,
+     "providerId": "CD_T40",
+     "name": "Collingwood",
+     "abbreviation": "COLL",
+     "nickname": "Magpies",
+     "club": {
+      "id": 12,
+      "providerId": "CD_O6",
+      "name": "Collingwood",
+      "abbreviation": "Magpies",
+      "nickname": "Magpies"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 11,
+     "behinds": 13,
+     "totalScore": 79,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 1,
+     "providerId": "CD_T10",
+     "name": "Adelaide Crows",
+     "abbreviation": "ADEL",
+     "nickname": "Crows",
+     "club": {
+      "id": 3,
+      "providerId": "CD_O1",
+      "name": "Adelaide Crows",
+      "abbreviation": "Crows",
+      "nickname": "Crows"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 13,
+     "behinds": 15,
+     "totalScore": 93,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 13,
+    "providerId": "CD_V40",
+    "name": "MCG",
+    "abbreviation": "MCG",
+    "location": "Melbourne",
+    "state": "VIC",
+    "timezone": "Australia/Melbourne",
+    "landOwner": "Wurundjeri"
+   },
+   "utcStartTime": "2026-03-14T08:35:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://hotshow5.ticketek.com.au/shows/show.aspx?sh=COLLI0126"
+   }
+  },
+  {
+   "id": 8056,
+   "providerId": "CD_M20260140107",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 6,
+     "providerId": "CD_T100",
+     "name": "North Melbourne",
+     "abbreviation": "NMFC",
+     "nickname": "Kangaroos",
+     "club": {
+      "id": 20,
+      "providerId": "CD_O20",
+      "name": "North Melbourne",
+      "abbreviation": "Kangaroos",
+      "nickname": "Kangaroos"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 17,
+     "behinds": 11,
+     "totalScore": 113,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 7,
+     "providerId": "CD_T110",
+     "name": "Port Adelaide",
+     "abbreviation": "PORT",
+     "nickname": "Power",
+     "club": {
+      "id": 19,
+      "providerId": "CD_O24",
+      "name": "Port Adelaide",
+      "abbreviation": "Power",
+      "nickname": "Power"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 9,
+     "behinds": 13,
+     "totalScore": 67,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 3,
+    "providerId": "CD_V190",
+    "name": "Marvel Stadium",
+    "abbreviation": "MRVL",
+    "location": "Melbourne",
+    "state": "VIC",
+    "timezone": "Australia/Melbourne",
+    "landOwner": "Wurundjeri"
+   },
+   "utcStartTime": "2026-03-15T02:10:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://www.ticketmaster.com.au/event/2500643CC1D5EE9A"
+   }
+  },
+  {
+   "id": 8055,
+   "providerId": "CD_M20260140108",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 17,
+     "providerId": "CD_T90",
+     "name": "Melbourne",
+     "abbreviation": "MELB",
+     "nickname": "Demons",
+     "club": {
+      "id": 14,
+      "providerId": "CD_O18",
+      "name": "Melbourne",
+      "abbreviation": "Demons",
+      "nickname": "Demons"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 18,
+     "behinds": 12,
+     "totalScore": 120,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 11,
+     "providerId": "CD_T130",
+     "name": "St Kilda",
+     "abbreviation": "STK",
+     "nickname": "Saints",
+     "club": {
+      "id": 21,
+      "providerId": "CD_O27",
+      "name": "St Kilda",
+      "abbreviation": "Saints",
+      "nickname": "Saints"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 15,
+     "behinds": 17,
+     "totalScore": 107,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 13,
+    "providerId": "CD_V40",
+    "name": "MCG",
+    "abbreviation": "MCG",
+    "location": "Melbourne",
+    "state": "VIC",
+    "timezone": "Australia/Melbourne",
+    "landOwner": "Wurundjeri"
+   },
+   "utcStartTime": "2026-03-15T04:15:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://hotshow5.ticketek.com.au/shows/show.aspx?sh=MELBO0126"
+   }
+  },
+  {
+   "id": 8050,
+   "providerId": "CD_M20260140109",
+   "compSeason": {
+    "id": 85,
+    "providerId": "CD_S2026014",
+    "name": "2026 Toyota AFL Premiership",
+    "shortName": "Premiership",
+    "currentRoundNumber": 29
+   },
+   "round": {
+    "id": 1344,
+    "providerId": "CD_R202601401",
+    "abbreviation": "Rd 1",
+    "name": "Round 1",
+    "roundNumber": 1,
+    "byes": []
+   },
+   "home": {
+    "team": {
+     "id": 4,
+     "providerId": "CD_T1000",
+     "name": "Gold Coast SUNS",
+     "abbreviation": "GCFC",
+     "nickname": "SUNS",
+     "club": {
+      "id": 9,
+      "providerId": "CD_O14",
+      "name": "Gold Coast SUNS",
+      "abbreviation": "SUNS",
+      "nickname": "SUNS"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 20,
+     "behinds": 11,
+     "totalScore": 131,
+     "superGoals": 0
+    }
+   },
+   "away": {
+    "team": {
+     "id": 18,
+     "providerId": "CD_T150",
+     "name": "West Coast Eagles",
+     "abbreviation": "WCE",
+     "nickname": "Eagles",
+     "club": {
+      "id": 23,
+      "providerId": "CD_O30",
+      "name": "West Coast Eagles",
+      "abbreviation": "Eagles",
+      "nickname": "Eagles"
+     },
+     "teamType": "MEN"
+    },
+    "score": {
+     "goals": 10,
+     "behinds": 12,
+     "totalScore": 72,
+     "superGoals": 0
+    }
+   },
+   "venue": {
+    "id": 11,
+    "providerId": "CD_V81",
+    "name": "People First Stadium",
+    "abbreviation": "PFS",
+    "location": "Gold Coast",
+    "state": "QLD",
+    "timezone": "Australia/Brisbane",
+    "landOwner": "Yugambeh"
+   },
+   "utcStartTime": "2026-03-15T07:10:00.000+0000",
+   "status": "CONCLUDED",
+   "metadata": {
+    "ticket_link": "https://premier.ticketek.com.au/shows/show.aspx?sh=SUNS0126"
+   }
+  }
+ ],
+ "_request": {
+  "pageSize": "100",
+  "compSeasonId": "85",
+  "roundNumber": "1"
+ }
+}

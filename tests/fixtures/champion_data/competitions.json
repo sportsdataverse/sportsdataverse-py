@@ -1,0 +1,104 @@
+{
+ "competitionDetails": {
+  "competition": [
+   {
+    "id": 8005,
+    "name": "ANZ Championship",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 14,
+    "season": 2009
+   },
+   {
+    "id": 8006,
+    "name": "ANZ Finals",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 3,
+    "season": 2009
+   },
+   {
+    "id": 8012,
+    "name": "ANZ Championship",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 14,
+    "season": 2010
+   },
+   {
+    "id": 8013,
+    "name": "ANZ Finals",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 1,
+    "season": 2010
+   },
+   {
+    "id": 8018,
+    "name": "ANZ Championship",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 12,
+    "season": 2011
+   },
+   {
+    "id": 8019,
+    "name": "ANZ Finals",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 1,
+    "season": 2011
+   },
+   {
+    "id": 8028,
+    "name": "ANZ Championship",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 14,
+    "season": 2012
+   },
+   {
+    "id": 8029,
+    "name": "ANZ Finals",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 1,
+    "season": 2012
+   },
+   {
+    "id": 8035,
+    "name": "ANZ Championship",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 14,
+    "season": 2013
+   },
+   {
+    "id": 8036,
+    "name": "ANZ Finals",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 1,
+    "season": 2013
+   },
+   {
+    "id": 9084,
+    "name": "ANZ Championship",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "rounds": 14,
+    "season": 2014
+   },
+   {
+    "id": 10064,
+    "name": "2017 AFL Womens",
+    "regulationPeriodLength": 900,
+    "regulationPeriods": 4,
+    "extraTimePeriodLength": 300,
+    "rounds": 7,
+    "season": 2017
+   }
+  ]
+ },
+ "_request": {}
+}

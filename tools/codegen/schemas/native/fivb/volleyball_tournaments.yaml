@@ -1,0 +1,24 @@
+schema: fivb_volleyball_tournaments
+kind: dataframe
+columns:
+- name: tournament_id
+  type: integer
+  description: ''
+- name: tournament_name
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: gender
+  type: character
+  description: ''
+- name: start_date
+  type: date
+  description: ''
+- name: end_date
+  type: date
+  description: ''
+- name: tournament_type
+  type: integer
+  description: ''

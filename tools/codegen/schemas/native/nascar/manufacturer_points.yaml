@@ -1,0 +1,24 @@
+schema: nascar_manufacturer_points
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: series_id
+  type: integer
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: manufacturer
+  type: character
+  description: ''
+- name: points
+  type: integer
+  description: ''
+- name: delta_leader
+  type: integer
+  description: ''
+- name: wins
+  type: integer
+  description: ''

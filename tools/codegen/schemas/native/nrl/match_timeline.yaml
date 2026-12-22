@@ -1,0 +1,36 @@
+schema: nrl_match_timeline
+kind: dataframe
+columns:
+- name: match_id
+  type: integer
+  description: ''
+- name: event_number
+  type: integer
+  description: ''
+- name: game_seconds
+  type: integer
+  description: ''
+- name: type
+  type: character
+  description: ''
+- name: title
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: off_player_id
+  type: integer
+  description: ''
+- name: home_score
+  type: integer
+  description: ''
+- name: away_score
+  type: integer
+  description: ''

@@ -1,0 +1,611 @@
+{
+ "when": "30d",
+ "from": "2026-12-22",
+ "to": "2027-01-20",
+ "country": null,
+ "division": null,
+ "truncated": false,
+ "events": [
+  {
+   "id": 21250,
+   "date": "2026-12-23",
+   "venue": "Sakai City Industrial Promotion Center",
+   "city": null,
+   "country": "JP",
+   "promoter": "グリーンツダプロモーション",
+   "broadcasts": [
+    {
+     "platform": "YouTube",
+     "region": null,
+     "url": null
+    }
+   ],
+   "url": "https://boxerbook.com/events/21250/2026-12-23",
+   "bouts": [
+    {
+     "id": 210172,
+     "date": "2026-12-23",
+     "status": "scheduled",
+     "a": {
+      "name": "Yu Urasaki",
+      "record": null
+     },
+     "b": {
+      "name": "Takahiro Morishita",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 6,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210172/yu-urasaki-vs-takahiro-morishita"
+    },
+    {
+     "id": 210173,
+     "date": "2026-12-23",
+     "status": "scheduled",
+     "a": {
+      "name": "Riku Hashimoto",
+      "record": null
+     },
+     "b": {
+      "name": "Kaema Uno",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210173/riku-hashimoto-vs-kaema-uno"
+    },
+    {
+     "id": 210174,
+     "date": "2026-12-23",
+     "status": "scheduled",
+     "a": {
+      "name": "Takafumi Shibata",
+      "record": null
+     },
+     "b": {
+      "name": "Takahiko Kobayashi",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210174/takafumi-shibata-vs-takahiko-kobayashi"
+    }
+   ]
+  },
+  {
+   "id": 23469,
+   "date": "2026-12-23",
+   "venue": null,
+   "city": "Bangkok",
+   "country": "TH",
+   "promoter": null,
+   "broadcasts": [],
+   "url": "https://boxerbook.com/events/23469/2026-12-23-bangkok",
+   "bouts": [
+    {
+     "id": 209443,
+     "date": "2026-12-23",
+     "status": "scheduled",
+     "a": {
+      "name": "Aisha Kamaleldin",
+      "record": null
+     },
+     "b": {
+      "id": 36617,
+      "name": "Sothita Sitthichai",
+      "slug": "sothita-sitthichai-b36617",
+      "record": "0-1-0"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "w_atom",
+     "scheduled_rounds": null,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/209443/aisha-kamaleldin-vs-sothita-sitthichai",
+     "forecast": {
+      "p_a": 0.6392,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     }
+    }
+   ]
+  },
+  {
+   "id": 12895,
+   "date": "2026-12-24",
+   "start_utc": "2026-12-24T15:15Z",
+   "venue": "Coca-Cola Arena",
+   "city": "Dubai",
+   "country": "AE",
+   "promoter": "Most Valuable Promotions (MVP)",
+   "broadcasts": [
+    {
+     "platform": "DAZN",
+     "region": "US",
+     "url": "https://boxerbook.com/go/dazn?s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "ES",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-ES%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "US-es",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fes-US%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "UK",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-GB%2Fschedule&s=ai",
+     "partner": true
+    },
+    {
+     "platform": "DAZN",
+     "region": "IE",
+     "url": "https://boxerbook.com/go/dazn?u=https%3A%2F%2Fwww.dazn.com%2Fen-IE%2Fschedule&s=ai",
+     "partner": true
+    }
+   ],
+   "url": "https://boxerbook.com/events/12895/2026-12-24-dubai",
+   "bouts": [
+    {
+     "id": 194105,
+     "date": "2026-12-24",
+     "start_utc": "2026-12-24T15:15Z",
+     "status": "scheduled",
+     "a": {
+      "id": 34532,
+      "name": "Cédric Doumbé",
+      "slug": "cedric-doumbe-b34532",
+      "record": null
+     },
+     "b": {
+      "id": 9418,
+      "name": "Jake Paul",
+      "slug": "jake-paul-q25714026",
+      "record": "12-2-0",
+      "country": "US"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "hea",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/194105/cedric-doumbe-vs-jake-paul",
+     "forecast": {
+      "p_a": 0.049,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     },
+     "market": {
+      "favourite": "b",
+      "p_a": 0.31,
+      "books": 21,
+      "snapshot_at": "2026-12-22T12:30Z",
+      "via": "The Odds API consensus"
+     }
+    },
+    {
+     "id": 204422,
+     "date": "2026-12-24",
+     "start_utc": "2026-12-24T15:15Z",
+     "status": "scheduled",
+     "a": {
+      "id": 20607,
+      "name": "Chantelle Cameron",
+      "slug": "chantelle-cameron-q71631323",
+      "record": "23-1-0",
+      "country": "GB"
+     },
+     "b": {
+      "id": 6978,
+      "name": "Mikaela Mayer",
+      "slug": "mikaela-mayer-q16980062",
+      "record": "23-3-0",
+      "country": "US"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "w_swel",
+     "scheduled_rounds": 10,
+     "title_text": "WBO, WBA and WBC women's junior middleweight titles",
+     "url": "https://boxerbook.com/bouts/204422/chantelle-cameron-vs-mikaela-mayer",
+     "forecast": {
+      "p_a": 0.8311,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     },
+     "market": {
+      "favourite": "a",
+      "p_a": 0.652,
+      "books": 24,
+      "snapshot_at": "2026-12-22T12:30Z",
+      "via": "The Odds API consensus"
+     }
+    },
+    {
+     "id": 204424,
+     "date": "2026-12-24",
+     "start_utc": "2026-12-24T15:15Z",
+     "status": "scheduled",
+     "a": {
+      "name": "Craig Morgan",
+      "record": null
+     },
+     "b": {
+      "id": 637,
+      "name": "Jahmal Harvey",
+      "slug": "jahmal-harvey-q109588329",
+      "record": "6-0-0",
+      "country": "US"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "lig",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/204424/craig-morgan-vs-jahmal-harvey",
+     "forecast": {
+      "p_a": 0.0288,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     },
+     "market": {
+      "favourite": "b",
+      "p_a": 0.0679,
+      "books": 17,
+      "snapshot_at": "2026-12-22T12:30Z",
+      "via": "The Odds API consensus"
+     }
+    },
+    {
+     "id": 209893,
+     "date": "2026-12-24",
+     "start_utc": "2026-12-24T15:15Z",
+     "status": "scheduled",
+     "a": {
+      "id": 17326,
+      "name": "Yokasta Valle",
+      "slug": "yokasta-valle-q69916067",
+      "record": "34-4-0",
+      "country": "NI"
+     },
+     "b": {
+      "id": 21821,
+      "name": "Brook Sibrian",
+      "slug": "brook-sibrian-b21821",
+      "record": "2-2-0"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "w_min",
+     "scheduled_rounds": 10,
+     "title_text": "WBC women's strawweight title",
+     "url": "https://boxerbook.com/bouts/209893/yokasta-valle-vs-brook-sibrian",
+     "forecast": {
+      "p_a": 0.8774,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     },
+     "market": {
+      "favourite": "a",
+      "p_a": 0.8035,
+      "books": 21,
+      "snapshot_at": "2026-12-22T12:30Z",
+      "via": "The Odds API consensus"
+     }
+    },
+    {
+     "id": 210007,
+     "date": "2026-12-24",
+     "start_utc": "2026-12-24T15:15Z",
+     "status": "scheduled",
+     "a": {
+      "id": 13191,
+      "name": "Tammara Thibeault",
+      "slug": "tammara-thibeault-q52736016",
+      "record": "5-0-0",
+      "country": "CA"
+     },
+     "b": {
+      "id": 3814,
+      "name": "Melinda Watpool",
+      "slug": "melinda-watpool-q134580501",
+      "record": "7-1-0",
+      "country": "CA"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "w_mid",
+     "scheduled_rounds": 10,
+     "title_text": "WBO and IBF women's middleweight titles",
+     "url": "https://boxerbook.com/bouts/210007/tammara-thibeault-vs-melinda-watpool",
+     "forecast": {
+      "p_a": 0.8996,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     },
+     "market": {
+      "favourite": "a",
+      "p_a": 0.8952,
+      "books": 18,
+      "snapshot_at": "2026-12-22T12:30Z",
+      "via": "The Odds API consensus"
+     }
+    }
+   ]
+  },
+  {
+   "id": 23879,
+   "date": "2026-12-27",
+   "venue": null,
+   "city": "Lusaka",
+   "country": null,
+   "promoter": null,
+   "broadcasts": [],
+   "url": "https://boxerbook.com/events/23879/2026-12-27-lusaka",
+   "bouts": [
+    {
+     "id": 210161,
+     "date": "2026-12-27",
+     "status": "scheduled",
+     "a": {
+      "name": "Hassan Tiamiyu",
+      "record": null
+     },
+     "b": {
+      "name": "Jacques Tshikubu Muvuud",
+      "record": null
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "other",
+     "scheduled_rounds": null,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210161/hassan-tiamiyu-vs-jacques-tshikubu-muvuud"
+    }
+   ]
+  },
+  {
+   "id": 11954,
+   "date": "2027-01-09",
+   "start_utc": "2027-01-10T03:00Z",
+   "venue": null,
+   "city": "San Juan",
+   "country": "PR",
+   "promoter": "Most Valuable Promotions (MVP)",
+   "broadcasts": [
+    {
+     "platform": "TNT Sports",
+     "region": "US",
+     "url": null
+    },
+    {
+     "platform": "DAZN",
+     "region": "US",
+     "url": "https://boxerbook.com/go/dazn?s=ai",
+     "partner": true
+    },
+    {
+     "platform": "truTV",
+     "region": "US",
+     "url": null
+    }
+   ],
+   "url": "https://boxerbook.com/events/11954/2027-01-09-san-juan",
+   "bouts": [
+    {
+     "id": 193262,
+     "date": "2027-01-09",
+     "start_utc": "2027-01-10T03:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 30057,
+      "name": "Skye Falzon",
+      "slug": "skye-falzon-b30057",
+      "record": "5-0-0"
+     },
+     "b": {
+      "id": 12343,
+      "name": "Amanda Serrano",
+      "slug": "amanda-serrano-q4739763",
+      "record": "54-4-1",
+      "country": "US"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "w_fea",
+     "scheduled_rounds": 12,
+     "title_text": "WBA and WBO women's featherweight titles",
+     "url": "https://boxerbook.com/bouts/193262/skye-falzon-vs-amanda-serrano",
+     "forecast": {
+      "p_a": 0.4953,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     },
+     "market": {
+      "favourite": "b",
+      "p_a": 0.0799,
+      "books": 15,
+      "snapshot_at": "2026-12-22T12:30Z",
+      "via": "The Odds API consensus"
+     }
+    },
+    {
+     "id": 204477,
+     "date": "2027-01-09",
+     "start_utc": "2027-01-10T03:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 16848,
+      "name": "Oscar Collazo",
+      "slug": "oscar-collazo-q66144957",
+      "record": "15-0-0",
+      "country": "US"
+     },
+     "b": {
+      "id": 2769,
+      "name": "Joey Canoy",
+      "slug": "joey-canoy-q125400463",
+      "record": "26-5-2",
+      "country": "PH"
+     },
+     "display": [
+      "a",
+      "b"
+     ],
+     "division": "min",
+     "scheduled_rounds": 12,
+     "title_text": "WBA strawweight title",
+     "url": "https://boxerbook.com/bouts/204477/oscar-collazo-vs-joey-canoy",
+     "forecast": {
+      "p_a": 0.9175,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     }
+    },
+    {
+     "id": 204478,
+     "date": "2027-01-09",
+     "start_utc": "2027-01-10T03:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 21285,
+      "name": "Krystal Rosado",
+      "slug": "krystal-rosado-b21285",
+      "record": "5-0-0"
+     },
+     "b": {
+      "id": 3427,
+      "name": "Shurretta Metcalf",
+      "slug": "shurretta-metcalf-q130631833",
+      "record": "15-6-1",
+      "country": "US"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "w_ban",
+     "scheduled_rounds": 8,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/204478/krystal-rosado-vs-shurretta-metcalf",
+     "forecast": {
+      "p_a": 0.9614,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     }
+    },
+    {
+     "id": 210201,
+     "date": "2027-01-09",
+     "start_utc": "2027-01-10T03:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 35313,
+      "name": "Leanna Cruz",
+      "slug": "leanna-cruz-b35313",
+      "record": "5-0-0"
+     },
+     "b": {
+      "id": 547,
+      "name": "Adelaida Ruiz",
+      "slug": "adelaida-ruiz-q109289378",
+      "record": "19-1-1",
+      "country": "US"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "w_sfly",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210201/leanna-cruz-vs-adelaida-ruiz",
+     "forecast": {
+      "p_a": 0.6446,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     }
+    },
+    {
+     "id": 210202,
+     "date": "2027-01-09",
+     "start_utc": "2027-01-10T03:00Z",
+     "status": "scheduled",
+     "a": {
+      "id": 28199,
+      "name": "Mia Ellis",
+      "slug": "mia-ellis-b28199",
+      "record": "1-1-0"
+     },
+     "b": {
+      "id": 35605,
+      "name": "Elise Soto",
+      "slug": "elise-soto-b35605",
+      "record": "1-0-0"
+     },
+     "display": [
+      "b",
+      "a"
+     ],
+     "division": "w_sfea",
+     "scheduled_rounds": 10,
+     "title_text": null,
+     "url": "https://boxerbook.com/bouts/210202/mia-ellis-vs-elise-soto",
+     "forecast": {
+      "p_a": 0.1987,
+      "as_of": "2026-12-21",
+      "run_id": 22
+     }
+    }
+   ]
+  }
+ ],
+ "url": "https://boxerbook.com/schedule",
+ "attribution": {
+  "source": "Boxerbook",
+  "license": "Boxerbook data terms",
+  "terms": "https://boxerbook.com/terms#data",
+  "url": "https://boxerbook.com/schedule"
+ },
+ "as_of": "2026-12-22T13:48:43Z",
+ "_request": {
+  "when": "30d"
+ }
+}

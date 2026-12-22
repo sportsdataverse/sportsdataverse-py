@@ -1,0 +1,559 @@
+{
+ "Year": 2026,
+ "SeriesTitle": "NTT INDYCAR SERIES",
+ "SortTitle": "Championship Points Standings",
+ "UpdatedDate": "Tuesday, December 22, 2026",
+ "RaceAbbreviations": [
+  {
+   "Track": "STP",
+   "TrackType": "S",
+   "EventsSessionsID": 6732,
+   "Points": 0
+  },
+  {
+   "Track": "PHX",
+   "TrackType": "O",
+   "EventsSessionsID": 6735,
+   "Points": 0
+  },
+  {
+   "Track": "ARL",
+   "TrackType": "S",
+   "EventsSessionsID": 6734,
+   "Points": 0
+  },
+  {
+   "Track": "BAR",
+   "TrackType": "R",
+   "EventsSessionsID": 6745,
+   "Points": 0
+  },
+  {
+   "Track": "LB",
+   "TrackType": "S",
+   "EventsSessionsID": 6746,
+   "Points": 0
+  },
+  {
+   "Track": "GPI",
+   "TrackType": "R",
+   "EventsSessionsID": 6744,
+   "Points": 0
+  },
+  {
+   "Track": "IND",
+   "TrackType": "O",
+   "EventsSessionsID": 6743,
+   "Points": 0
+  },
+  {
+   "Track": "DET",
+   "TrackType": "S",
+   "EventsSessionsID": 6742,
+   "Points": 0
+  }
+ ],
+ "DriverList": [
+  {
+   "DriverName": "Alex Palou",
+   "Rookie": null,
+   "OverallPosition": 1,
+   "TotalPoints": 631,
+   "OvalPoints": 164,
+   "RoadPoints": 467,
+   "TotalWins": 6,
+   "TotalPoles": 8,
+   "TotalTop5s": 12,
+   "BestFinish": 1,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 53
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 6
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 41
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 54
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 51
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 32
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 36
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 54
+    }
+   ]
+  },
+  {
+   "DriverName": "Kyle Kirkwood",
+   "Rookie": null,
+   "OverallPosition": 2,
+   "TotalPoints": 545,
+   "OvalPoints": 148,
+   "RoadPoints": 397,
+   "TotalWins": 2,
+   "TotalPoles": 1,
+   "TotalTop5s": 10,
+   "BestFinish": 1,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 32
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 41
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 53
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 30
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 32
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 22
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 14
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 41
+    }
+   ]
+  },
+  {
+   "DriverName": "Christian Lundgaard",
+   "Rookie": null,
+   "OverallPosition": 3,
+   "TotalPoints": 535,
+   "OvalPoints": 129,
+   "RoadPoints": 406,
+   "TotalWins": 2,
+   "TotalPoles": 1,
+   "TotalTop5s": 8,
+   "BestFinish": 1,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 36
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 18
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 26
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 41
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 10
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 51
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 13
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 31
+    }
+   ]
+  },
+  {
+   "DriverName": "Pato O'Ward",
+   "Rookie": null,
+   "OverallPosition": 4,
+   "TotalPoints": 522,
+   "OvalPoints": 222,
+   "RoadPoints": 300,
+   "TotalWins": 3,
+   "TotalPoles": 0,
+   "TotalTop5s": 10,
+   "BestFinish": 1,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 30
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 33
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 30
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 13
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 30
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 12
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 40
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 32
+    }
+   ]
+  },
+  {
+   "DriverName": "David Malukas",
+   "Rookie": null,
+   "OverallPosition": 5,
+   "TotalPoints": 514,
+   "OvalPoints": 225,
+   "RoadPoints": 289,
+   "TotalWins": 0,
+   "TotalPoles": 1,
+   "TotalTop5s": 9,
+   "BestFinish": 2,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 17
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 39
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 28
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 32
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 26
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 43
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 51
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 12
+    }
+   ]
+  },
+  {
+   "DriverName": "Scott McLaughlin",
+   "Rookie": null,
+   "OverallPosition": 6,
+   "TotalPoints": 482,
+   "OvalPoints": 201,
+   "RoadPoints": 281,
+   "TotalWins": 1,
+   "TotalPoles": 3,
+   "TotalTop5s": 7,
+   "BestFinish": 1,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 42
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 24
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 19
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 14
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 28
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 14
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 40
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 11
+    }
+   ]
+  },
+  {
+   "DriverName": "Marcus Ericsson",
+   "Rookie": null,
+   "OverallPosition": 7,
+   "TotalPoints": 429,
+   "OvalPoints": 148,
+   "RoadPoints": 281,
+   "TotalWins": 1,
+   "TotalPoles": 1,
+   "TotalTop5s": 4,
+   "BestFinish": 1,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 29
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 14
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 34
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 22
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 5
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 8
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 17
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 24
+    }
+   ]
+  },
+  {
+   "DriverName": "Felix Rosenqvist",
+   "Rookie": null,
+   "OverallPosition": 9,
+   "TotalPoints": 412,
+   "OvalPoints": 149,
+   "RoadPoints": 263,
+   "TotalWins": 1,
+   "TotalPoles": 2,
+   "TotalTop5s": 5,
+   "BestFinish": 1,
+   "Points": [
+    {
+     "Track": "STP",
+     "TrackType": "S",
+     "EventsSessionsID": 6732,
+     "Points": 18
+    },
+    {
+     "Track": "PHX",
+     "TrackType": "O",
+     "EventsSessionsID": 6735,
+     "Points": 18
+    },
+    {
+     "Track": "ARL",
+     "TrackType": "S",
+     "EventsSessionsID": 6734,
+     "Points": 12
+    },
+    {
+     "Track": "BAR",
+     "TrackType": "R",
+     "EventsSessionsID": 6745,
+     "Points": 17
+    },
+    {
+     "Track": "LB",
+     "TrackType": "S",
+     "EventsSessionsID": 6746,
+     "Points": 44
+    },
+    {
+     "Track": "GPI",
+     "TrackType": "R",
+     "EventsSessionsID": 6744,
+     "Points": 7
+    },
+    {
+     "Track": "IND",
+     "TrackType": "O",
+     "EventsSessionsID": 6743,
+     "Points": 60
+    },
+    {
+     "Track": "DET",
+     "TrackType": "S",
+     "EventsSessionsID": 6742,
+     "Points": 29
+    }
+   ]
+  }
+ ],
+ "AltDriverList": "{\"DriverName\":\"Alex Palou\",\"OverallPosition\":1,\"TotalWins\":6,\"TotalPoles\":8,\"TotalTop5s\":12,\"BestFinish\":1,\"stp\":\"53\",\"phx\":\"6\",\"arl\":\"41\",\"bar\":\"54\",\"lb\":\"51\",\"gpi\":\"32\",\"ind\":\"36\",\"det\":\"54\",\"stl\":\"15\",\"r-am\":\"32\",\"moh\":\"30\",\"nas\":\"53\",\"por\":\"53\",\"mrkm\":\"32\",\"wash\":\"11\",\"mil\":\"34\",\"mil2\":\"20\",\"wrls\":\"24\",\"total\":631},{\"DriverName\":\"Kyle Kirkwood\",\"OverallPosition\":2,\"TotalWins\":2,\"TotalPoles\":1,\"TotalTop5s\":10,\"BestFinish\":1,\"stp\":\"32\",\"phx\":\"41\",\"arl\":\"53\",\"bar\":\"30\",\"lb\":\"32\",\"gpi\":\"22\",\"ind\":\"14\",\"det\":\"41\",\"stl\":\"28\",\"r-am\":\"20\",\"moh\":\"35\",\"nas\":\"22\",\"por\":\"30\",\"mrkm\":\"9\",\"wash\":\"53\",\"mil\":\"28\",\"mil2\":\"15\",\"wrls\":\"40\",\"total\":545},{\"DriverName\":\"Christian Lundgaard\",\"OverallPosition\":3,\"TotalWins\":2,\"TotalPoles\":1,\"TotalTop5s\":8,\"BestFinish\":1,\"stp\":\"36\",\"phx\":\"18\",\"arl\":\"26\",\"bar\":\"41\",\"lb\":\"10\",\"gpi\":\"51\",\"ind\":\"13\",\"det\":\"31\",\"stl\":\"20\",\"r-am\":\"51\",\"moh\":\"42\",\"nas\":\"14\",\"por\":\"22\",\"mrkm\":\"28\",\"wash\":\"40\",\"mil\":\"35\",\"mil2\":\"29\",\"wrls\":\"28\",\"total\":535},{\"DriverName\":\"Pato O'Ward\",\"OverallPosition\":4,\"TotalWins\":3,\"TotalPoles\":0,\"TotalTop5s\":10,\"BestFinish\":1,\"stp\":\"30\",\"phx\":\"33\",\"arl\":\"30\",\"bar\":\"13\",\"lb\":\"30\",\"gpi\":\"12\",\"ind\":\"40\",\"det\":\"32\",\"stl\":\"19\",\"r-am\":\"18\",\"moh\":\"53\",\"nas\":\"26\",\"por\":\"19\",\"mrkm\":\"30\",\"wash\":\"14\",\"mil\":\"51\",\"mil2\":\"53\",\"wrls\":\"19\",\"total\":522},{\"DriverName\":\"David Malukas\",\"OverallPosition\":5,\"TotalWins\":0,\"TotalPoles\":1,\"TotalTop5s\":9,\"BestFinish\":2,\"stp\":\"17\",\"phx\":\"39\",\"arl\":\"28\",\"bar\":\"32\",\"lb\":\"26\",\"gpi\":\"43\",\"ind\":\"51\",\"det\":\"12\",\"stl\":\"26\",\"r-am\":\"40\",\"moh\":\"24\",\"nas\":\"36\",\"por\":\"18\",\"mrkm\":\"13\",\"wash\":\"6\",\"mil\":\"32\",\"mil2\":\"41\",\"wrls\":\"30\",\"total\":514},{\"DriverName\":\"Scott McLaughlin\",\"OverallPosition\":6,\"TotalWins\":1,\"TotalPoles\":3,\"TotalTop5s\":7,\"BestFinish\":1,\"stp\":\"42\",\"phx\":\"24\",\"arl\":\"19\",\"bar\":\"14\",\"lb\":\"28\",\"gpi\":\"14\",\"ind\":\"40\",\"det\":\"11\",\"stl\":\"30\",\"r-am\":\"26\",\"moh\":\"14\",\"nas\":\"33\",\"por\":\"26\",\"mrkm\":\"24\",\"wash\":\"9\",\"mil\":\"41\",\"mil2\":\"33\",\"wrls\":\"54\",\"total\":482},{\"DriverName\":\"Marcus Ericsson\",\"OverallPosition\":7,\"TotalWins\":1,\"TotalPoles\":1,\"TotalTop5s\":4,\"BestFinish\":1,\"stp\":\"29\",\"phx\":\"14\",\"arl\":\"34\",\"bar\":\"22\",\"lb\":\"5\",\"gpi\":\"8\",\"ind\":\"17\",\"det\":\"24\",\"stl\":\"43\",\"r-am\":\"17\",\"moh\":\"9\",\"nas\":\"28\",\"por\":\"28\",\"mrkm\":\"51\",\"wash\":\"32\",\"mil\":\"22\",\"mil2\":\"24\",\"wrls\":\"22\",\"total\":429},{\"DriverName\":\"Josef Newgarden\",\"OverallPosition\":8,\"TotalWins\":2,\"TotalPoles\":0,\"TotalTop5s\":4,\"BestFinish\":1,\"stp\":\"27\",\"phx\":\"51\",\"arl\":\"15\",\"bar\":\"20\",\"lb\":\"17\",\"gpi\":\"32\",\"ind\":\"5\",\"det\":\"20\",\"stl\":\"51\",\"r-am\":\"9\",\"moh\":\"23\",\"nas\":\"40\",\"por\":\"25\",\"mrkm\":\"17\",\"wash\":\"24\",\"mil\":\"6\",\"mil2\":\"26\",\"wrls\":\"15\",\"total\":423},{\"DriverName\":\"Felix Rosenqvist\",\"OverallPosition\":9,\"TotalWins\":1,\"TotalPoles\":2,\"TotalTop5s\":5,\"BestFinish\":1,\"stp\":\"18\",\"phx\":\"18\",\"arl\":\"12\",\"bar\":\"17\",\"lb\":\"44\",\"gpi\":\"7\",\"ind\":\"60\",\"det\":\"29\",\"stl\":\"16\",\"r-am\":\"27\",\"moh\":\"17\",\"nas\":\"31\",\"por\":\"42\",\"mrkm\":\"6\",\"wash\":\"11\",\"mil\":\"10\",\"mil2\":\"14\",\"wrls\":\"33\",\"total\":412},{\"DriverName\":\"Rinus VeeKay\",\"OverallPosition\":10,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":4,\"BestFinish\":3,\"stp\":\"22\",\"phx\":\"8\",\"arl\":\"16\",\"bar\":\"16\",\"lb\":\"17\",\"gpi\":\"15\",\"ind\":\"31\",\"det\":\"18\",\"stl\":\"32\",\"r-am\":\"12\",\"moh\":\"32\",\"nas\":\"18\",\"por\":\"32\",\"mrkm\":\"26\",\"wash\":\"7\",\"mil\":\"27\",\"mil2\":\"35\",\"wrls\":\"14\",\"total\":378},{\"DriverName\":\"Will Power\",\"OverallPosition\":11,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":5,\"BestFinish\":3,\"stp\":\"8\",\"phx\":\"15\",\"arl\":\"36\",\"bar\":\"18\",\"lb\":\"12\",\"gpi\":\"18\",\"ind\":\"5\",\"det\":\"9\",\"stl\":\"24\",\"r-am\":\"35\",\"moh\":\"29\",\"nas\":\"11\",\"por\":\"36\",\"mrkm\":\"36\",\"wash\":\"36\",\"mil\":\"17\",\"mil2\":\"6\",\"wrls\":\"17\",\"total\":368},{\"DriverName\":\"Scott Dixon\",\"OverallPosition\":12,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":1,\"BestFinish\":3,\"stp\":\"8\",\"phx\":\"27\",\"arl\":\"24\",\"bar\":\"26\",\"lb\":\"35\",\"gpi\":\"28\",\"ind\":\"19\",\"det\":\"6\",\"stl\":\"19\",\"r-am\":\"19\",\"moh\":\"13\",\"nas\":\"12\",\"por\":\"16\",\"mrkm\":\"12\",\"wash\":\"26\",\"mil\":\"16\",\"mil2\":\"12\",\"wrls\":\"13\",\"total\":331},{\"DriverName\":\"Kyffin Simpson\",\"OverallPosition\":13,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":2,\"BestFinish\":4,\"stp\":\"15\",\"phx\":\"20\",\"arl\":\"10\",\"bar\":\"10\",\"lb\":\"20\",\"gpi\":\"18\",\"ind\":\"23\",\"det\":\"22\",\"stl\":\"9\",\"r-am\":\"32\",\"moh\":\"15\",\"nas\":\"22\",\"por\":\"20\",\"mrkm\":\"16\",\"wash\":\"30\",\"mil\":\"11\",\"mil2\":\"14\",\"wrls\":\"20\",\"total\":327},{\"DriverName\":\"Marcus Armstrong\",\"OverallPosition\":14,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":2,\"BestFinish\":5,\"stp\":\"19\",\"phx\":\"31\",\"arl\":\"20\",\"bar\":\"28\",\"lb\":\"6\",\"gpi\":\"19\",\"ind\":\"31\",\"det\":\"20\",\"stl\":\"22\",\"r-am\":\"7\",\"moh\":\"16\",\"nas\":\"6\",\"por\":\"5\",\"mrkm\":\"14\",\"wash\":\"13\",\"mil\":\"14\",\"mil2\":\"22\",\"wrls\":\"27\",\"total\":320},{\"DriverName\":\"Alexander Rossi\",\"OverallPosition\":15,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":1,\"BestFinish\":3,\"stp\":\"14\",\"phx\":\"28\",\"arl\":\"22\",\"bar\":\"19\",\"lb\":\"22\",\"gpi\":\"5\",\"ind\":\"17\",\"det\":\"13\",\"stl\":\"12\",\"r-am\":\"28\",\"moh\":\"10\",\"nas\":\"7\",\"por\":\"11\",\"mrkm\":\"10\",\"wash\":\"18\",\"mil\":\"19\",\"mil2\":\"16\",\"wrls\":\"36\",\"total\":307},{\"DriverName\":\"Graham Rahal\",\"OverallPosition\":16,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":3,\"BestFinish\":3,\"stp\":\"12\",\"phx\":\"22\",\"arl\":\"12\",\"bar\":\"36\",\"lb\":\"24\",\"gpi\":\"35\",\"ind\":\"10\",\"det\":\"35\",\"stl\":\"7\",\"r-am\":\"7\",\"moh\":\"18\",\"nas\":\"11\",\"por\":\"7\",\"mrkm\":\"22\",\"wash\":\"18\",\"mil\":\"8\",\"mil2\":\"7\",\"wrls\":\"11\",\"total\":302},{\"DriverName\":\"Santino Ferrucci\",\"OverallPosition\":17,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":8,\"stp\":\"6\",\"phx\":\"19\",\"arl\":\"13\",\"bar\":\"24\",\"lb\":\"12\",\"gpi\":\"16\",\"ind\":\"32\",\"det\":\"7\",\"stl\":\"17\",\"r-am\":\"22\",\"moh\":\"11\",\"nas\":\"17\",\"por\":\"9\",\"mrkm\":\"20\",\"wash\":\"9\",\"mil\":\"18\",\"mil2\":\"10\",\"wrls\":\"18\",\"total\":280},{\"DriverName\":\"Louis Foster\",\"OverallPosition\":18,\"TotalWins\":0,\"TotalPoles\":1,\"TotalTop5s\":0,\"BestFinish\":7,\"stp\":\"17\",\"phx\":\"7\",\"arl\":\"17\",\"bar\":\"5\",\"lb\":\"14\",\"gpi\":\"26\",\"ind\":\"9\",\"det\":\"26\",\"stl\":\"10\",\"r-am\":\"16\",\"moh\":\"12\",\"nas\":\"14\",\"por\":\"15\",\"mrkm\":\"12\",\"wash\":\"12\",\"mil\":\"20\",\"mil2\":\"19\",\"wrls\":\"16\",\"total\":267},{\"DriverName\":\"Romain Grosjean\",\"OverallPosition\":19,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":1,\"BestFinish\":2,\"stp\":\"24\",\"phx\":\"5\",\"arl\":\"7\",\"bar\":\"15\",\"lb\":\"9\",\"gpi\":\"9\",\"ind\":\"23\",\"det\":\"10\",\"stl\":\"15\",\"r-am\":\"15\",\"moh\":\"7\",\"nas\":\"16\",\"por\":\"13\",\"mrkm\":\"41\",\"wash\":\"20\",\"mil\":\"6\",\"mil2\":\"12\",\"wrls\":\"12\",\"total\":259},{\"DriverName\":\"Nolan Siegel\",\"OverallPosition\":20,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":6,\"stp\":\"10\",\"phx\":\"10\",\"arl\":\"6\",\"bar\":\"12\",\"lb\":\"18\",\"gpi\":\"20\",\"ind\":\"19\",\"det\":\"15\",\"stl\":\"6\",\"r-am\":\"9\",\"moh\":\"20\",\"nas\":\"19\",\"por\":\"12\",\"mrkm\":\"19\",\"wash\":\"28\",\"mil\":\"13\",\"mil2\":\"17\",\"wrls\":\"6\",\"total\":259},{\"DriverName\":\"Christian Rasmussen\",\"OverallPosition\":21,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":2,\"BestFinish\":3,\"stp\":\"11\",\"phx\":\"17\",\"arl\":\"5\",\"bar\":\"11\",\"lb\":\"15\",\"gpi\":\"6\",\"ind\":\"6\",\"det\":\"5\",\"stl\":\"36\",\"r-am\":\"5\",\"moh\":\"26\",\"nas\":\"8\",\"por\":\"6\",\"mrkm\":\"7\",\"wash\":\"16\",\"mil\":\"25\",\"mil2\":\"31\",\"wrls\":\"9\",\"total\":245},{\"DriverName\":\"Dennis Hauger\",\"OverallPosition\":22,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":8,\"stp\":\"20\",\"phx\":\"16\",\"arl\":\"14\",\"bar\":\"7\",\"lb\":\"19\",\"gpi\":\"24\",\"ind\":\"11\",\"det\":\"17\",\"stl\":\"5\",\"r-am\":\"10\",\"moh\":\"5\",\"nas\":\"9\",\"por\":\"17\",\"mrkm\":\"15\",\"wash\":\"15\",\"mil\":\"9\",\"mil2\":\"10\",\"wrls\":\"5\",\"total\":228},{\"DriverName\":\"Mick Schumacher\",\"OverallPosition\":23,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":8,\"stp\":\"5\",\"phx\":\"12\",\"arl\":\"8\",\"bar\":\"6\",\"lb\":\"13\",\"gpi\":\"10\",\"ind\":\"12\",\"det\":\"9\",\"stl\":\"14\",\"r-am\":\"13\",\"moh\":\"6\",\"nas\":\"24\",\"por\":\"14\",\"mrkm\":\"5\",\"wash\":\"19\",\"mil\":\"17\",\"mil2\":\"18\",\"wrls\":\"8\",\"total\":213},{\"DriverName\":\"Caio Collet\",\"OverallPosition\":24,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":9,\"stp\":\"13\",\"phx\":\"11\",\"arl\":\"18\",\"bar\":\"9\",\"lb\":\"8\",\"gpi\":\"11\",\"ind\":\"6\",\"det\":\"14\",\"stl\":\"9\",\"r-am\":\"14\",\"moh\":\"19\",\"nas\":\"5\",\"por\":\"10\",\"mrkm\":\"11\",\"wash\":\"22\",\"mil\":\"7\",\"mil2\":\"6\",\"wrls\":\"10\",\"total\":203},{\"DriverName\":\"Sting Ray Robb\",\"OverallPosition\":25,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":11,\"stp\":\"9\",\"phx\":\"9\",\"arl\":\"9\",\"bar\":\"8\",\"lb\":\"7\",\"gpi\":\"13\",\"ind\":\"7\",\"det\":\"16\",\"stl\":\"11\",\"r-am\":\"11\",\"moh\":\"8\",\"nas\":\"15\",\"por\":\"8\",\"mrkm\":\"19\",\"wash\":\"5\",\"mil\":\"12\",\"mil2\":\"8\",\"wrls\":\"7\",\"total\":182},{\"DriverName\":\"Conor Daly\",\"OverallPosition\":26,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":12,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"24\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":24},{\"DriverName\":\"Takuma Sato\",\"OverallPosition\":27,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":10,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"20\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":20},{\"DriverName\":\"Jack Harvey\",\"OverallPosition\":28,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":22,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"8\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":8},{\"DriverName\":\"Jacob Abel\",\"OverallPosition\":29,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":24,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"6\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":6},{\"DriverName\":\"Helio Castroneves\",\"OverallPosition\":30,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":25,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"5\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":5},{\"DriverName\":\"Ed Carpenter\",\"OverallPosition\":31,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":31,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"5\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":5},{\"DriverName\":\"Ryan Hunter-Reay\",\"OverallPosition\":32,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":32,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"5\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":5},{\"DriverName\":\"Katherine Legge\",\"OverallPosition\":33,\"TotalWins\":0,\"TotalPoles\":0,\"TotalTop5s\":0,\"BestFinish\":33,\"stp\":\"0\",\"phx\":\"0\",\"arl\":\"0\",\"bar\":\"0\",\"lb\":\"0\",\"gpi\":\"0\",\"ind\":\"5\",\"det\":\"0\",\"stl\":\"0\",\"r-am\":\"0\",\"moh\":\"0\",\"nas\":\"0\",\"por\":\"0\",\"mrkm\":\"0\",\"wash\":\"0\",\"mil\":\"0\",\"mil2\":\"0\",\"wrls\":\"0\",\"total\":5}",
+ "_request": {
+  "year": "2026",
+  "id": "b856a4f1-e85c-4fac-8c36-fd58d962227a"
+ }
+}

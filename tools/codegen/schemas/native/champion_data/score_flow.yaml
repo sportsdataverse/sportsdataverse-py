@@ -1,0 +1,27 @@
+schema: champion_data_score_flow
+kind: dataframe
+columns:
+- name: match_id
+  type: integer
+  description: ''
+- name: score_number
+  type: integer
+  description: ''
+- name: period
+  type: integer
+  description: ''
+- name: period_seconds
+  type: integer
+  description: ''
+- name: squad_id
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: score_type
+  type: character
+  description: ''
+- name: points
+  type: integer
+  description: ''

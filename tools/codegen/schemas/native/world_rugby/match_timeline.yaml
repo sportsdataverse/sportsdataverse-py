@@ -1,0 +1,42 @@
+schema: world_rugby_match_timeline
+kind: dataframe
+columns:
+- name: match_id
+  type: character
+  description: ''
+- name: event_number
+  type: integer
+  description: ''
+- name: phase
+  type: character
+  description: ''
+- name: clock_seconds
+  type: integer
+  description: ''
+- name: clock
+  type: character
+  description: ''
+- name: type
+  type: character
+  description: ''
+- name: type_label
+  type: character
+  description: ''
+- name: group
+  type: character
+  description: ''
+- name: points
+  type: integer
+  description: ''
+- name: home_away
+  type: character
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: team_name
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''

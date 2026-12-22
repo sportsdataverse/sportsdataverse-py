@@ -1,0 +1,113 @@
+{
+ "items": [
+  {
+   "championId": 1,
+   "name": {
+    "first": "Jack",
+    "last": "Johnson",
+    "short": "Johnson"
+   },
+   "born": "1878-03-31"
+  },
+  {
+   "championId": 2,
+   "name": {
+    "first": "Frank",
+    "last": "Klaus",
+    "short": "Klaus"
+   },
+   "born": "1887-12-30"
+  },
+  {
+   "championId": 3,
+   "name": {
+    "first": "Bob",
+    "last": "Moha",
+    "short": "Moha"
+   },
+   "born": "1890-06-06"
+  },
+  {
+   "championId": 4,
+   "name": {
+    "first": "Sid",
+    "last": "Smith",
+    "short": "Smith"
+   },
+   "born": "1889-02-02"
+  },
+  {
+   "championId": 5,
+   "name": {
+    "first": "Sam",
+    "last": "Langford",
+    "short": "Langford"
+   },
+   "born": "1886-03-04"
+  },
+  {
+   "championId": 6,
+   "name": {
+    "first": "Johnny",
+    "last": "Coulon",
+    "short": "Coulon"
+   },
+   "born": "1889-02-12"
+  },
+  {
+   "championId": 7,
+   "name": {
+    "first": "Willie",
+    "last": "Ritchie",
+    "short": "Ritchie"
+   },
+   "born": "1891-02-13"
+  },
+  {
+   "championId": 8,
+   "name": {
+    "first": "Johnny",
+    "last": "Kilbane",
+    "short": "Kilbane"
+   },
+   "born": "1889-04-09"
+  },
+  {
+   "championId": 9,
+   "name": {
+    "first": "Bill",
+    "last": "Ladbury",
+    "short": "Ladbury"
+   },
+   "born": "1891-10-14"
+  },
+  {
+   "championId": 10,
+   "name": {
+    "first": "George",
+    "last": "Chip",
+    "short": "Chip"
+   },
+   "born": "1888-08-25"
+  },
+  {
+   "championId": 11,
+   "name": {
+    "first": "Percy",
+    "last": "Jones",
+    "short": "Jones"
+   },
+   "born": "1892-12-26"
+  },
+  {
+   "championId": 12,
+   "name": {
+    "first": "Al",
+    "last": "McCoy",
+    "short": "McCoy"
+   },
+   "born": "1894-10-23"
+  }
+ ],
+ "_request": {}
+}

@@ -1,0 +1,45 @@
+schema: motogp_events
+kind: dataframe
+columns:
+- name: event_id
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: season_id
+  type: character
+  description: ''
+- name: event_name
+  type: character
+  description: ''
+- name: short_name
+  type: character
+  description: ''
+- name: sponsored_name
+  type: character
+  description: ''
+- name: date_start
+  type: date
+  description: ''
+- name: date_end
+  type: date
+  description: ''
+- name: status
+  type: character
+  description: ''
+- name: test
+  type: logical
+  description: ''
+- name: circuit_id
+  type: character
+  description: ''
+- name: circuit_name
+  type: character
+  description: ''
+- name: circuit_place
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''

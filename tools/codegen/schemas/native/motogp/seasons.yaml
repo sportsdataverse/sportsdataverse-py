@@ -1,0 +1,12 @@
+schema: motogp_seasons
+kind: dataframe
+columns:
+- name: season_id
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: current
+  type: logical
+  description: ''

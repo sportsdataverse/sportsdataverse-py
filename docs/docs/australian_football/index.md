@@ -10,6 +10,8 @@ description: "sdv-py Australian football: endpoint references, dataset loaders a
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `sports.core.api.espn.com` | 36 | none |
+| [AFL API v2](#afl-api-v2) | `aflapi.afl.com.au` | 8 | none (undocumented API behind afl.com.au) |
+| [Squiggle API](#squiggle-api) | `api.squiggle.com.au` | 7 | none (identify yourself in the User-Agent when you call often) |
 
 ## ESPN {#espn}
 
@@ -17,6 +19,18 @@ description: "sdv-py Australian football: endpoint references, dataset loaders a
 |---|---:|
 | [ESPN site API (v2)](reference/site) | 7 |
 | [ESPN core API (v2)](reference/core) | 29 |
+
+## AFL API v2 {#afl-api-v2}
+
+| Reference | Functions |
+|---|---:|
+| [AFL API v2 (aflapi.afl.com.au; runtime only, no key)](reference/afl) | 8 |
+
+## Squiggle API {#squiggle-api}
+
+| Reference | Functions |
+|---|---:|
+| [Squiggle API (api.squiggle.com.au; tips, ladders and models)](reference/squiggle) | 7 |
 
 ## Examples
 

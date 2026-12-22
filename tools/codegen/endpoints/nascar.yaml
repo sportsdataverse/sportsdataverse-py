@@ -1,0 +1,337 @@
+api: nascar
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to ``cf.nascar.com``, the files nascar.com and its live leaderboard
+    read. The files are undocumented and NASCAR''s terms do not allow bulk collection, so sdv-py publishes
+    no data from them and ships no bulk tooling. Requests from one process are spaced at least half a
+    second apart. No key.'
+  - 'Ids: ``race_id`` comes from ``nascar_race_list``; ``driver_id`` joins every frame and ``nascar_drivers``;
+    ``track_id`` joins ``nascar_tracks``. ESPN uses other ids.'
+  - The pit stop, leaderboard and lap average files keep a race's last state after it ends.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: a race that has not run, or a season the feed does not hold.'
+  see_also:
+  - name: NASCAR.com
+    note: NASCAR's own schedule, results and leaderboard pages
+    url: https://www.nascar.com/
+  - name: espn_racing_scoreboard
+    note: ESPN's racing scoreboards (NASCAR, IndyCar, F1)
+    url: https://py.sportsdataverse.org/docs/racing/
+endpoints:
+- example_args:
+    season: 2026
+  parser: parse_nascar_race_list
+  path: /cacher/{season}/race_list_basic.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/nascar/race_list
+  short: race_list
+  summary: 'Every race of a season in the three national series: track, distance, stages, pole, winner,
+    margin of victory and the race_id the other functions take.'
+- example_args:
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_schedule
+  path: /cacher/{season}/{series_id}/schedule-combined-feed.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/schedule
+  short: schedule
+  summary: One series' season schedule with track, start time, broadcasters and, once run, the winner.
+- example_args:
+    race_id: 5596
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_race_results
+  path: /cacher/{season}/{series_id}/{race_id}/weekend-feed.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/race_results
+  short: race_results
+  summary: 'A race''s finishing order: one row per car with start, finish, laps led, status and points.'
+- example_args:
+    race_id: 5596
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_stage_results
+  path: /cacher/{season}/{series_id}/{race_id}/weekend-feed.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/stage_results
+  short: stage_results
+  summary: The top ten of each stage of a race, with the stage points.
+- example_args:
+    race_id: 5596
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_cautions
+  path: /cacher/{season}/{series_id}/{race_id}/weekend-feed.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/cautions
+  short: cautions
+  summary: 'One row per caution period of a race: laps, reason, and the car that got the free pass.'
+- example_args:
+    race_id: 5596
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_weekend_runs
+  path: /cacher/{season}/{series_id}/{race_id}/weekend-feed.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/weekend_runs
+  short: weekend_runs
+  summary: 'Practice and qualifying results of a race weekend: one row per car per session with its best
+    lap.'
+- example_args:
+    race_id: 5596
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_lap_times
+  path: /cacher/{season}/{series_id}/{race_id}/lap-times.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/lap_times
+  short: lap_times
+  summary: 'Every lap of every car in a race: lap time, speed, running position and the lap''s flag.'
+- example_args:
+    race_id: 5596
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_lap_notes
+  path: /cacher/{season}/{series_id}/{race_id}/lap-notes.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/lap_notes
+  short: lap_notes
+  summary: The race's written notes, one row per note with the lap and the flag.
+- example_args:
+    race_id: 5596
+    series_id: 1
+  parser: parse_nascar_pit_stops
+  path: /cacher/live/series_{series_id}/{race_id}/live-pit-data.json
+  path_params:
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/pit_stops
+  short: pit_stops
+  summary: 'One row per pit stop of a race: durations, tires changed and positions gained or lost.'
+- example_args:
+    race_id: 5596
+    series_id: 1
+  parser: parse_nascar_live_feed
+  path: /cacher/live/series_{series_id}/{race_id}/live-feed.json
+  path_params:
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/live_feed
+  short: live_feed
+  summary: 'The leaderboard at its last update: one row per car with running position, speeds, laps led
+    and passes.'
+- example_args:
+    race_id: 5596
+    series_id: 1
+  parser: parse_nascar_lap_averages
+  path: /cacher/live/series_{series_id}/{race_id}/lap-averages.json
+  path_params:
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/lap_averages
+  short: lap_averages
+  summary: Best consecutive-lap averages (5 to 30 laps) of each car in each practice session.
+- example_args:
+    race_id: 5596
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_loop_stats
+  path: /loopstats/prod/{season}/{series_id}/{race_id}.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - description: NASCAR race id, from ``nascar_race_list``.
+    name: race_id
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/loop_stats
+  short: loop_stats
+  summary: 'Loop data of a race: average running position, passes, quality passes, laps in the top 15
+    and driver rating.'
+- example_args:
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_driver_points
+  path: /cacher/{season}/{series_id}/final/{series_id}-drivers-points.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/driver_points
+  short: driver_points
+  summary: Driver points standings of a season.
+- example_args:
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_owner_points
+  path: /cacher/{season}/{series_id}/final/{series_id}-owners-points.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/owner_points
+  short: owner_points
+  summary: Owner points standings of a season.
+- example_args:
+    season: 2026
+    series_id: 1
+  parser: parse_nascar_manufacturer_points
+  path: /cacher/{season}/{series_id}/final/{series_id}-manufacturer-points.json
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  - default: 1
+    description: 1 for the Cup Series, 2 for the second-tier series (O'Reilly Auto Parts Series from 2026,
+      Xfinity Series before), 3 for the Truck Series.
+    name: series_id
+    required: false
+    type: int
+  returns_schema: native/nascar/manufacturer_points
+  short: manufacturer_points
+  summary: Manufacturer points standings of a season.
+- parser: parse_nascar_drivers
+  path: /cacher/drivers.json
+  returns_schema: native/nascar/drivers
+  short: drivers
+  summary: 'The driver directory of nascar.com: ids, names, hometown, birth date and crew chief. A driver can
+    have several pages, so deduplicate on driver_id before a join.'
+- parser: parse_nascar_tracks
+  path: /cacher/tracks.json
+  returns_schema: native/nascar/tracks
+  short: tracks
+  summary: 'The track directory: length, banking, surface, city and opening year.'
+getter_module: sportsdataverse.racing.nascar_runtime
+host: https://cf.nascar.com
+module: nascar
+name_pattern: nascar_{short}
+parser_module: racing.nascar_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: nascar_
