@@ -175,7 +175,7 @@ load_mlb_pitches(seasons=2024)
 Release: [mlb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_officials) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_officials/mlb_officials_{season}.parquet`
 
 :::caution[Coverage]
-One row per umpire per game, with the position worked; regular season and postseason. From 2000 on all but 37 of 65,077 games name umpires (35 missing in 2000, 2 in 2026). The 1988 to 1999 feeds often name only part of a crew, and some of those games name nobody and have no row, so don't count an umpire's games across those seasons.
+One row per umpire per game, with the position worked; regular season and postseason. From 2000 on all but 35 of 65,077 games name umpires (the 35 are in 2000). The 1988 to 1999 feeds often name only part of a crew, and some of those games name nobody and have no row, so don't count an umpire's games across those seasons.
 :::
 
 ### Returns {#load_mlb_officials-returns}
