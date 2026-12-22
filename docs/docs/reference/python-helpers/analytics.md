@@ -149,6 +149,132 @@ games = basketball_team_games(load_wbb_team_boxscore([2026]), load_wbb_schedule(
 games.sort("off_rtg", descending=True).select("game_id", "team_id", "off_rtg", "pts").head()
 ```
 
+### chain_game_check {#chain_game_check}
+
+`chain_game_check(steps: 'pl.DataFrame', finals: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Game by game: points on the chain, points known to be off it, and the final score.
+
+Points that match do not prove the units are right: ESPN college basketball before 2013-14 rebuilds its scores with
+about 16% too many possessions. Compare `units` with another source too.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `steps` | `DataFrame` |  | a steps frame whose points are points, runs or goals (not run values). |
+| `finals` | `DataFrame` |  | `game_id` and `final_points` (both teams' final scores added together, less one for each NHL shootout). Take it from a box score or schedule, not from the play-by-play being checked. |
+
+**Returns**
+
+`game_id`, `units`, `on_chain`, `off_chain`, `final_points` and `gap` (final less both), one row per game in either frame.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game, as text. |
+| `units` | Int64 | Units on the chain in the game. |
+| `on_chain` | Float64 | Points both teams score on the chain. |
+| `off_chain` | Float64 | Points known to be off the chain, such as technical free throws by the team without the ball. |
+| `final_points` | Float64 | Both teams' final scores added together, as passed in. |
+| `gap` | Float64 | final_points less on_chain and off_chain; 0 when the game rebuilds. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import chain_game_check
+chain_game_check(steps, finals).filter(pl.col("gap") != 0)
+```
+
+### chain_starts {#chain_starts}
+
+`chain_starts(steps: 'pl.DataFrame', by: 'str | None' = None) -> 'pl.DataFrame'`
+
+Where units start and what one is worth: the first draw of a simulator.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `steps` | `DataFrame` |  | a steps frame from one of this module's league functions. |
+| `by` | `str \| None` | `None` | a split column of `steps`, or None for every unit together. |
+
+**Returns**
+
+`split`, `split_value`, `node`, `n`, `share` (of the split's units), `units`, `points_per_unit` and `against_per_unit`.
+
+| col_name | type | description |
+|---|---|---|
+| `split` | String | Name of the split, or All. |
+| `split_value` | String | Value of the split, or All. |
+| `node` | String | State a unit starts in. |
+| `n` | Int64 | Units that start here. |
+| `share` | Float64 | Share of the split's units that start here. |
+| `units` | Int64 | Units in the split. |
+| `points_per_unit` | Float64 | Mean points per unit in the split. |
+| `against_per_unit` | Float64 | Mean points per unit for the other team in the split. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import chain_starts
+chain_starts(steps, by="how_started")
+```
+
+### chain_transitions {#chain_transitions}
+
+`chain_transitions(steps: 'pl.DataFrame', *, league: 'str', season: 'str', provider: 'str', producer: 'str', by: 'str | None' = None) -> 'pl.DataFrame'`
+
+From each node: what happens, where it goes, how often, and what it is worth.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `steps` | `DataFrame` |  | a steps frame from one of this module's league functions. |
+| `league` | `str` |  | label for the table, such as `"NBA"`. |
+| `season` | `str` |  | label for the season. One season per table: feeds and rules change. |
+| `provider` | `str` |  | whose play-by-play it is, such as `"ESPN"`. |
+| `producer` | `str` |  | the code or release that parsed it. |
+| `by` | `str \| None` | `None` | a split column of `steps` (such as `"how_started"`), or None for every unit together. |
+
+**Returns**
+
+`TRANSITION_SCHEMA`, one row per split value, node, edge and next node. `share` sums to 1 over a node. `value_chain` is null for a split that changes inside a unit, which has no closed chain.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | The league label passed in. |
+| `season` | String | The season label passed in. |
+| `provider` | String | The provider label passed in: whose play-by-play it is. |
+| `producer` | String | The producer label passed in: the code or release that parsed it. |
+| `split` | String | Name of the split, or All. |
+| `split_value` | String | Value of the split, or All. |
+| `node` | String | State before the step. |
+| `edge` | String | What happens on the step. |
+| `next_node` | String | State after the step, or END: and the ending. |
+| `n` | Int64 | Times this step was taken. |
+| `share` | Float64 | Share of the node's exits that take this step; sums to 1 over a node. |
+| `points_on_edge` | Float64 | Mean points the acting team scores on the step. |
+| `points_against_on_edge` | Float64 | Mean points the other team scores on the step. |
+| `node_visits` | Int64 | Times the node was visited. |
+| `value_from_node` | Float64 | Observed mean points from a visit to the node to the end of the unit. |
+| `against_from_node` | Float64 | Observed mean points for the other team from the node to the end of the unit. |
+| `value_chain` | Float64 | Expected points from the node when each step forgets the ones before it. Null for a split that changes inside a unit. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a unit does not end exactly once, or `by` is not a split of `steps`. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import chain_transitions
+labels = {"league": "NBA", "season": "2025-26", "provider": "NBA Stats", "producer": "sdv-py"}
+chain_transitions(steps, by="how_started", **labels)
+```
+
 ### college_shot_attempts {#college_shot_attempts}
 
 `college_shot_attempts(shots: 'pl.DataFrame', league: 'str') -> 'pl.DataFrame'`
@@ -428,6 +554,55 @@ att.filter(pl.col("metric") == "fg_pct_by_distance").head()
 att.group_by("metric").agg(pl.len(), pl.col("success").mean())
 ```
 
+### football_chain_steps {#football_chain_steps}
+
+`football_chain_steps(pbp: 'pl.DataFrame', league: 'str', nodes: 'str' = 'zone') -> 'pl.DataFrame'`
+
+Drive steps for the NFL or college football from the ESPN releases.
+
+Kickoffs, snaps with no down and (in college) overtime drives are not on the chain; their points come back as rows
+with a null `unit`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | rows of the `espn_nfl_pbp` or `espn_cfb_pbp` release with `FOOTBALL_COLUMNS[league]`. `load_cfb_pbp` reads the college one. `load_nfl_pbp` does not read the NFL one: its rows are nflverse's. |
+| `league` | `str` |  | `"nfl"` or `"cfb"`. |
+| `nodes` | `str` | `'zone'` | what a state knows. `"zone"` is down and field zone (red zone, midfield, own end); `"distance"` is down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; `"distance_zone"` is down, distance and zone. |
+
+**Returns**
+
+`STEP_SCHEMA` plus `how_started`, `where_started`, `score_state` and `distance_at_snap` (which changes from step to step).
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game the row belongs to, as text. |
+| `unit` | Int64 | Number of the drive, counted from 0 over the whole frame. Null on a row that holds points scored off the chain. |
+| `step` | Int64 | Place of the step in the drive, counted from 0. |
+| `node` | String | State of the drive before the step. |
+| `edge` | String | What happens on the step; on a row off the chain, why the points are there. |
+| `next_node` | String | State after the step, or END: and the ending. |
+| `points` | Float64 | Points the offense gains on the step. |
+| `points_against` | Float64 | Points the other team scores on the step. |
+| `how_started` | String | What gave the offense the ball: a kickoff, a punt, a takeaway or other. |
+| `where_started` | String | Field position at the first snap: Own 1 to 20, Own 21 to 40 or Past the own 40. |
+| `score_state` | String | Score at the first snap, for the offense: Trailing by 9+, One-score game or Leading by 9+. |
+| `distance_at_snap` | String | Yards to go at this snap: 1 to 3, 4 to 7, or 8 or more. It changes from step to step. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.analytics.chain_maps import FOOTBALL_COLUMNS, football_chain_steps
+url = (
+    "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+    "espn_nfl_pbp/play_by_play_2025.parquet"
+)
+pbp = pl.read_parquet(url, columns=list(FOOTBALL_COLUMNS["nfl"]), use_pyarrow=True)
+steps = football_chain_steps(pbp, "nfl")
+```
+
 ### football_events {#football_events}
 
 `football_events(pbp: 'pl.DataFrame', game_dates: 'pl.DataFrame') -> 'pl.DataFrame'`
@@ -540,6 +715,169 @@ curves.filter((pl.col("metric") == "fg_pct_by_distance") & (pl.col("entity_type"
 curves.filter((pl.col("entity_type") == "player") & (pl.col("attempts") >= 10)).sort("rate", descending=True)
 ```
 
+### mlb_count_chain_steps {#mlb_count_chain_steps}
+
+`mlb_count_chain_steps(pbp: 'pl.DataFrame', pitches: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Plate-appearance steps for MLB: the count, pitch by pitch, then the ball in play.
+
+Points are run values: the runs that score plus the change in run expectancy, with run expectancy taken from the
+half-innings in `pbp` itself. Pass at least a season, or those expectancies are noise. A plate appearance with no
+pitches, or whose pitches do not reach the logged result, is left out.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games. |
+| `pitches` | `DataFrame` |  | the same games' `load_mlb_pitches` rows. |
+
+**Returns**
+
+`STEP_SCHEMA` plus `outs` and `runners`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game the row belongs to, as text. |
+| `unit` | Int64 | Number of the plate appearance, counted from 0 over the whole frame. |
+| `step` | Int64 | Place of the step in the plate appearance, counted from 0. |
+| `node` | String | State of the plate appearance before the step. |
+| `edge` | String | What happens on the step. |
+| `next_node` | String | State after the step, or END: and the ending. |
+| `points` | Float64 | Run value the batting team gains on the step. |
+| `points_against` | Float64 | Runs the other team scores on the step; always 0 here. |
+| `outs` | String | Outs when the plate appearance starts. |
+| `runners` | String | Runners when the plate appearance starts: Bases empty, Runner on 1st only or Runner in scoring position. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import mlb_count_chain_steps
+steps = mlb_count_chain_steps(pbp, pitches)
+```
+
+### mlb_inning_chain_steps {#mlb_inning_chain_steps}
+
+`mlb_inning_chain_steps(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Half-inning steps for MLB: 24 base-out states, one step per plate appearance, points are runs.
+
+The bottom of the 9th and later, and halves that never reach three outs, are not on the chain (they can end
+early); their runs come back as rows with a null `unit`. `value_chain` on the result is the same run
+expectancy as `sportsdataverse.mlb.mlb_markov_run_expectancy`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games. |
+
+**Returns**
+
+`STEP_SCHEMA` plus `innings`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game the row belongs to, as text. |
+| `unit` | Int64 | Number of the half-inning, counted from 0 over the whole frame. Null on a row that holds points scored off the chain. |
+| `step` | Int64 | Place of the step in the half-inning, counted from 0. |
+| `node` | String | State of the half-inning before the step. |
+| `edge` | String | What happens on the step; on a row off the chain, why the points are there. |
+| `next_node` | String | State after the step, or END: and the ending. |
+| `points` | Float64 | Runs the batting team gains on the step. |
+| `points_against` | Float64 | Runs the other team scores on the step; always 0 here. |
+| `innings` | String | Innings 1 to 3, Innings 4 to 6 or Inning 7 on. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import mlb_inning_chain_steps
+steps = mlb_inning_chain_steps(pbp)
+```
+
+### nba_chain_steps {#nba_chain_steps}
+
+`nba_chain_steps(pbp: 'pl.DataFrame', possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Possession steps for the NBA or WNBA from the stats.nba.com / stats.wnba.com releases.
+
+Possessions are the ones `nba_possessions` counts (`count_as_possession`). Technical free throws shot by the
+team without the ball come back as rows with a null `unit`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` or `load_wnba_stats_pbp` rows. Keep one season type: playoff and preseason possessions are different games. |
+| `possessions` | `DataFrame` |  | the same games' `load_nba_stats_possessions` or `load_wnba_stats_possessions` rows. |
+
+**Returns**
+
+`STEP_SCHEMA` plus `how_started`, `score_state` and `late_and_close`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game the row belongs to, as text. |
+| `unit` | Int64 | Number of the possession, counted from 0 over the whole frame. Null on a row that holds points scored off the chain. |
+| `step` | Int64 | Place of the step in the possession, counted from 0. |
+| `node` | String | State of the possession before the step. |
+| `edge` | String | What happens on the step; on a row off the chain, why the points are there. |
+| `next_node` | String | State after the step, or END: and the ending. |
+| `points` | Float64 | Points the offense gains on the step. |
+| `points_against` | Float64 | Points the other team scores on the step; always 0 here. |
+| `how_started` | String | How the possession before it ended: after a make, a defensive rebound, a live turnover or a dead ball. |
+| `score_state` | String | Score when the possession starts, for the offense: Trailing by 10+, Within 9 or Leading by 10+. |
+| `late_and_close` | String | Whether it starts in the last 5 minutes of the final period or later, within 5 points. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import nba_chain_steps
+steps = nba_chain_steps(pbp, possessions)
+```
+
+### ncaa_basketball_chain_steps {#ncaa_basketball_chain_steps}
+
+`ncaa_basketball_chain_steps(pbp: 'pl.DataFrame', league: 'str') -> 'pl.DataFrame'`
+
+Possession steps for men's or women's college basketball from the stats.ncaa.org releases.
+
+The feed does not mark technical free throws, so those shot by the team with the ball look like ordinary trips.
+Before the 2019-20 season 13% to 20% of possessions have a step the feed never logged, and the 2009-10 file has no
+usable event types: do not pool across those lines.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` or `load_ncaa_wbb_pbp` rows, in file order. |
+| `league` | `str` |  | `"mbb"` or `"wbb"`. Men play halves and shoot one-and-ones. |
+
+**Returns**
+
+`STEP_SCHEMA` plus `how_started`, `score_state` and `late_and_close`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game the row belongs to, as text. |
+| `unit` | Int64 | Number of the possession, counted from 0 over the whole frame. Null on a row that holds points scored off the chain. |
+| `step` | Int64 | Place of the step in the possession, counted from 0. |
+| `node` | String | State of the possession before the step. |
+| `edge` | String | What happens on the step; on a row off the chain, why the points are there. |
+| `next_node` | String | State after the step, or END: and the ending. |
+| `points` | Float64 | Points the offense gains on the step. |
+| `points_against` | Float64 | Points the other team scores on the step; always 0 here. |
+| `how_started` | String | How the possession before it ended: after a make, a defensive rebound, a live turnover or a dead ball. |
+| `score_state` | String | Score when the possession starts, for the offense: Trailing by 10+, Within 9 or Leading by 10+. |
+| `late_and_close` | String | Whether it starts in the last 5 minutes of the final period or later, within 5 points. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import ncaa_basketball_chain_steps
+steps = ncaa_basketball_chain_steps(pbp, "mbb")
+```
+
 ### nflfastr_attempts {#nflfastr_attempts}
 
 `nflfastr_attempts(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
@@ -603,6 +941,46 @@ from sportsdataverse.analytics.metric_curves import NFLFASTR_ATTEMPT_COLUMNS, me
 pbp = load_nfl_model_pbp([2024]).select(NFLFASTR_ATTEMPT_COLUMNS)
 curves = metric_curves(nflfastr_attempts(pbp), "nfl")
 curves.filter((pl.col("metric") == "cmp_pct_by_air_yards") & (pl.col("entity_type") == "league"))
+```
+
+### nhl_chain_steps {#nhl_chain_steps}
+
+`nhl_chain_steps(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Steps between whistles for the NHL, seen from the team that won the faceoff.
+
+Not a true possession: the feed has shots, hits, giveaways, takeaways and faceoffs, but no passes or zone entries.
+A giveaway or takeaway counts as the other team winning the puck; a hit means the team taking it had the puck.
+Shootouts are left out (a shootout win adds one goal to a final score and none here).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_nhl_pbp_full` rows, in file order. Keep one season type. |
+
+**Returns**
+
+`STEP_SCHEMA` plus `skaters` and `score_state` at the draw. `points` are goals.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game the row belongs to, as text. |
+| `unit` | Int64 | Number of the stretch between whistles, counted from 0 over the whole frame. Null on a row that holds points scored off the chain. |
+| `step` | Int64 | Place of the step in the stretch between whistles, counted from 0. |
+| `node` | String | State of the stretch between whistles before the step. |
+| `edge` | String | What happens on the step; on a row off the chain, why the points are there. |
+| `next_node` | String | State after the step, or END: and the ending. |
+| `points` | Float64 | Goals the team that won the faceoff gains on the step. |
+| `points_against` | Float64 | Goals the other team scores on the step. |
+| `skaters` | String | Skaters at the faceoff, for the team that won it: 5 on 5, a power play for either side, or anything else. |
+| `score_state` | String | Score at the faceoff, for the team that won it: Trailing, Tied or Leading. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_maps import nhl_chain_steps
+steps = nhl_chain_steps(pbp)
 ```
 
 ### rolling_windows {#rolling_windows}

@@ -1,0 +1,1102 @@
+"""Chain maps: how a possession, drive, stretch, half-inning or at-bat moves from step to step.
+
+One table layout for every sport. A league function turns released play-by-play into STEPS, one row per state
+visited (:func:`nba_chain_steps`, :func:`ncaa_basketball_chain_steps`, :func:`football_chain_steps`,
+:func:`nhl_chain_steps`, :func:`mlb_inning_chain_steps`, :func:`mlb_count_chain_steps`). Everything after that is shared:
+
+* :func:`chain_transitions` -- from each node, what happens, where it goes, how often, and what it is worth;
+* :func:`chain_starts` -- where units start and what a unit is worth, the first draw of a simulator;
+* :func:`chain_game_check` -- game by game, do the steps add up to the final score.
+
+Units by sport:
+
+* **basketball**: a possession, as ``nba_possessions`` and the NCAA parser's ``poss_num`` define it;
+* **football**: a drive;
+* **hockey**: the stretch between whistles, seen from the team that won the faceoff. The feed has no passes or zone
+  entries, so a true possession cannot be built from it;
+* **baseball**: a half-inning (24 base-out states), or a plate appearance (the count), whose points are run values.
+
+Two values sit side by side on every row. ``value_from_node`` is observed: the mean points from this visit to the end
+of the unit. ``value_chain`` is what the shares imply when each step forgets the ones before it. Where they differ,
+a simulator that knows only the node is wrong by that much. Football on down and distance alone misses by about 0.6
+points; with field position it misses by about 0.2.
+
+Do not pool seasons whose feed or rules differ: the labels on :func:`chain_transitions` are required for that reason.
+
+Example:
+    Quick start::
+
+        import polars as pl
+        from sportsdataverse.cfb import load_cfb_pbp
+        from sportsdataverse.analytics.chain_maps import FOOTBALL_COLUMNS, chain_transitions, football_chain_steps
+
+        pbp = load_cfb_pbp([2024]).select(FOOTBALL_COLUMNS["cfb"])
+        steps = football_chain_steps(pbp, "cfb")
+        table = chain_transitions(steps, league="CFB", season="2024", provider="ESPN", producer="sdv-py")
+        table.filter(pl.col("node") == "4th down, red zone").select("edge", "next_node", "share", "value_from_node")
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Iterator
+from itertools import groupby
+from typing import Any
+
+import numpy as np
+import polars as pl
+
+__all__ = [
+    "END",
+    "FOOTBALL_COLUMNS",
+    "RIM_DISTANCE_FT",
+    "STEP_SCHEMA",
+    "TRANSITION_SCHEMA",
+    "chain_game_check",
+    "chain_starts",
+    "chain_transitions",
+    "football_chain_steps",
+    "mlb_count_chain_steps",
+    "mlb_inning_chain_steps",
+    "nba_chain_steps",
+    "ncaa_basketball_chain_steps",
+    "nhl_chain_steps",
+]
+
+#: ``next_node`` starts with this when the unit is over; the rest is the ending
+END = "END:"
+
+#: the columns every steps frame has; a league's splits follow them. ``unit`` is null on points scored off the chain
+STEP_SCHEMA: dict[str, Any] = {
+    "game_id": pl.String,
+    "unit": pl.Int64,
+    "step": pl.Int64,
+    "node": pl.String,
+    "edge": pl.String,
+    "next_node": pl.String,
+    "points": pl.Float64,
+    "points_against": pl.Float64,
+}
+
+TRANSITION_SCHEMA: dict[str, Any] = {
+    "league": pl.String,
+    "season": pl.String,
+    "provider": pl.String,
+    "producer": pl.String,
+    "split": pl.String,
+    "split_value": pl.String,
+    "node": pl.String,
+    "edge": pl.String,
+    "next_node": pl.String,
+    "n": pl.Int64,
+    "share": pl.Float64,
+    "points_on_edge": pl.Float64,
+    "points_against_on_edge": pl.Float64,
+    "node_visits": pl.Int64,
+    "value_from_node": pl.Float64,
+    "against_from_node": pl.Float64,
+    "value_chain": pl.Float64,
+}
+
+
+class _Steps:
+    """Collects one league's units, then hands back the steps frame."""
+
+    def __init__(self, splits: dict[str, Any]) -> None:
+        self.splits, self.unit = splits, 0
+        self.rows: list[tuple] = []
+
+    def add(self, game: str, steps: list[tuple], end: str, splits: dict[str, str]) -> None:
+        """steps: ``(node, edge, points, points_against, *step-level split values)``."""
+        for i, (node, edge, pts, opp, *own) in enumerate(steps):
+            nxt = steps[i + 1][0] if i + 1 < len(steps) else END + end
+            self.rows.append((game, self.unit, i, node, edge, nxt, float(pts), float(opp), *splits.values(), *own))
+        self.unit += 1
+
+    def off(self, game: str, why: str, points: float) -> None:
+        """Points the final score has and no unit does."""
+        if points:
+            self.rows.append((game, None, None, None, why, None, float(points), 0.0, *[None] * len(self.splits)))
+
+    def frame(self) -> pl.DataFrame:
+        return pl.DataFrame(self.rows, schema=STEP_SCHEMA | self.splits, orient="row")
+
+
+def _groups(df: pl.DataFrame, keys: list[str]) -> Iterator[tuple[tuple, list[dict]]]:
+    """Consecutive groups of an already ordered frame, as lists of dicts."""
+    for k, rows in groupby(df.iter_rows(named=True), key=lambda r: tuple(r[c] for c in keys)):
+        yield k, list(rows)
+
+
+def _margin(d: float, k: int) -> str:
+    return f"Trailing by {k}+" if d <= -k else f"Leading by {k}+" if d >= k else f"Within {k - 1}"
+
+
+# ---------------------------------------------------------------- basketball
+#: a two at or inside this many feet is a rim shot
+RIM_DISTANCE_FT = 4.0
+_NEW, _AGAIN, _LOOSE = "New possession", "Second chance", "Miss, ball loose"
+_BB_START = {
+    "Basket": "After a make",
+    "Free throw": "After a make",
+    "Defensive rebound": "After a defensive rebound",
+    "Live-ball turnover": "After a live turnover",
+}
+_BB_SPLITS = {"how_started": pl.String, "score_state": pl.String, "late_and_close": pl.String}
+_LINE = {1: "Last free throw", 2: "Two free throws left"}
+
+
+def _in_order(rows: list[dict]) -> list[dict]:
+    """Drop rows the chain does not use and put each trip's free throws in shot order (some feeds shuffle them)."""
+    rows = [r for r in rows if r["kind"] != "x"]
+    late = [b["kind"] == "ft" and b["num"] > 1 and a["secs"] == b["secs"] for a, b in zip(rows, rows[1:])] + [False]
+    rows = [r for r, x in zip(rows, late) if not (x and r["kind"] == "dead")]  # deadball rebounds inside a trip
+    i = 0
+    while i < len(rows):
+        j = i
+        while (
+            j < len(rows) and rows[j]["kind"] == "ft" and all(rows[j][c] == rows[i][c] for c in ("team", "of", "secs"))
+        ):
+            j += 1
+        rows[i:j] = sorted(rows[i:j], key=lambda r: r["num"])
+        i = max(j, i + 1)
+    return rows
+
+
+def _basketball_unit(ev: list[tuple]) -> tuple[list[tuple], str]:
+    """The offense's events in order -> (steps, ending)."""
+    steps: list[tuple] = []
+    live, i, n = _NEW, 0, len(ev)
+    loose, alive, end = False, True, None  # loose: a miss is up for grabs; alive: the offense holds the ball
+    while i < n:
+        e = ev[i]
+        k = e[0]
+        if k == "dead":  # an NCAA deadball rebound changes the state only when a miss is loose
+            if not loose:
+                i += 1
+                continue
+            k = "oreb" if e[1] else "dreb"
+        if loose:
+            if k in ("oreb", "dreb"):
+                steps.append((_LOOSE, "offensive rebound" if k == "oreb" else "defensive rebound", 0, 0))
+                loose, alive = False, k == "oreb"
+                live, end = _AGAIN, "Defensive rebound"
+                i += 1
+                continue
+            steps.append((_LOOSE, "offense keeps it, no rebound logged", 0, 0))
+            loose, alive, live = False, True, _AGAIN
+        if not alive and k in ("shot", "to", "ft") and not (k == "ft" and (e[1] > 1 or e[4] == "and1")):
+            live, alive = (
+                _AGAIN,
+                True,
+            )  # the offense keeps it after a finished trip or basket (lane violation, flagrant)
+        if k == "shot":
+            _, zone, made, val, and1 = e
+            steps.append((live, f"{zone.lower()} attempt", 0, 0))
+            alive = False
+            if made:
+                steps.append((zone, "made and fouled" if and1 else "made", val, 0))
+                end = "Basket"
+            else:
+                steps.append((zone, "missed", 0, 0))
+                loose = True
+        elif k == "ft":
+            _, num, of, made, kind = e
+            if kind == "tech":
+                pts = 0
+                while i < n and ev[i][0] == "ft" and ev[i][4] == "tech":
+                    pts += ev[i][3]
+                    i += 1
+                steps.append((live, "technical or flagrant free throws", pts, 0))
+                alive = True
+                continue
+            left = max(of - num + 1, 1)
+            node = "One-and-one" if kind == "1and1" and num == 1 else _LINE.get(left, "Three free throws left")
+            if alive and kind != "and1":
+                steps.append((live, "fouled, to the line", 0, 0))
+            steps.append((node, "made" if made else "missed", made, 0))
+            alive = False
+            if left == 1 or (node == "One-and-one" and not made):
+                loose, end = not made, "Free throw"
+        elif k == "to":
+            steps.append((live, "turnover, live ball" if e[1] else "turnover, dead ball", 0, 0))
+            alive, end = False, "Live-ball turnover" if e[1] else "Dead-ball turnover"
+        i += 1
+    if loose:
+        steps.append((_LOOSE, "no rebound logged", 0, 0))
+        end = "Clock runs out"
+    elif alive or end is None:
+        steps.append((live, "clock runs out or nothing logged", 0, 0))
+        end = "Clock runs out"
+    return steps, end
+
+
+def _basketball(frame: pl.DataFrame, final_period: int, one_and_one: bool) -> pl.DataFrame:
+    """frame: game, poss, period, secs, off_team, team, kind, zone, made, val, and1, num, of, ftkind, live, in order."""
+    out, game = _Steps(_BB_SPLITS), None
+    score: Counter = Counter()
+    prev_end = prev_period = None
+    for (g, _poss), raw in _groups(frame, ["game", "poss"]):
+        if g != game:
+            game, score, prev_end, prev_period = g, Counter(), None, None
+        period, team, secs = raw[0]["period"], raw[0]["off_team"], raw[0]["secs"]
+        lead = score[team] - sum(v for t, v in score.items() if t != team)
+        ev: list[tuple] = []
+        rows = _in_order(raw)
+        for j, r in enumerate(rows):
+            k = r["kind"]
+            # a shot-clock or five-second turnover is charged to no team: it is the offense's
+            if k in ("shot", "ft", "to") and r["team"] != team and (r["team"] or k != "to"):
+                pts = 0 if k == "to" else r["made"] * (1 if k == "ft" else r["val"] or 0)
+                out.off(g, "team without the ball scores", pts)
+                score[r["team"]] += pts
+            elif k == "shot":
+                a1 = r["and1"]
+                if a1 is None:  # NCAA: a one-shot free throw by the same team is the next thing after the make
+                    nx = next((x for x in rows[j + 1 :] if x["team"] == team and x["kind"] != "dead"), None)
+                    a1 = bool(r["made"] and nx and nx["kind"] == "ft" and nx["of"] == 1)
+                ev.append(("shot", r["zone"], r["made"], r["val"], a1))
+            elif k == "ft":
+                kind = r["ftkind"]
+                if ev and ev[-1][0] == "shot" and ev[-1][2] and ev[-1][4] and r["of"] == 1:
+                    kind = "and1"
+                elif one_and_one and r["of"] == 1 and not r["made"]:
+                    kind = "1and1"  # a missed front end is logged as one shot of one
+                ev.append(("ft", r["num"], r["of"], r["made"], kind or "trip"))
+            elif k == "to":
+                ev.append(("to", r["live"]))
+            elif k in ("oreb", "dreb"):
+                ev.append((k,))
+            elif k == "dead":
+                ev.append((k, r["team"] == team))
+        steps, end = _basketball_unit(ev)
+        late = period >= final_period and secs <= 300 and abs(lead) <= 5
+        out.add(
+            g,
+            steps,
+            end,
+            {
+                "how_started": _BB_START.get(prev_end or "", "After a dead ball")
+                if prev_period == period
+                else "After a dead ball",
+                "score_state": _margin(lead, 10),
+                "late_and_close": "Last 5 minutes, within 5" if late else "Rest of the game",
+            },
+        )
+        score[team] += sum(s[2] for s in steps)
+        prev_end, prev_period = end, period
+    return out.frame()
+
+
+def nba_chain_steps(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFrame:
+    """Possession steps for the NBA or WNBA from the stats.nba.com / stats.wnba.com releases.
+
+    Possessions are the ones ``nba_possessions`` counts (``count_as_possession``). Technical free throws shot by the
+    team without the ball come back as rows with a null ``unit``.
+
+    Args:
+        pbp: ``load_nba_stats_pbp`` or ``load_wnba_stats_pbp`` rows. Keep one season type: playoff and preseason
+            possessions are different games.
+        possessions: the same games' ``load_nba_stats_possessions`` or ``load_wnba_stats_possessions`` rows.
+
+    Returns:
+        polars.DataFrame: ``STEP_SCHEMA`` plus ``how_started``, ``score_state`` and ``late_and_close``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import nba_chain_steps
+            steps = nba_chain_steps(pbp, possessions)
+    """
+    p = pbp.with_columns(pl.col("game_id").cast(pl.String))
+    q = possessions.with_columns(pl.col("game_id").cast(pl.String))
+    if "possession_number" not in p.columns:  # the WNBA release: place each row in the possession that started last
+        order = pl.col("order_index").cast(pl.Int64)
+        span = q.select("game_id", "possession_number", order_index=pl.col("start_order_index").cast(pl.Int64))
+        p = (
+            p.with_columns(order)
+            .sort("order_index")
+            .join_asof(span.sort("order_index"), on="order_index", by="game_id", check_sortedness=False)
+        )
+    q = q.filter("count_as_possession").select("game_id", "possession_number", "offense_team_id")
+    e, ft, trip = pl.col("event_type"), pl.col("event_type") == "free_throw", pl.col("ft_trip_kind")
+    f = (
+        p.join(q, on=["game_id", "possession_number"], how="inner")
+        .select(
+            pl.col("game_id").alias("game"),
+            pl.col("possession_number").alias("poss"),
+            "period",
+            pl.col("seconds_remaining").alias("secs"),
+            pl.col("offense_team_id").cast(pl.Int64).alias("off_team"),
+            pl.col("team_id").cast(pl.Int64).alias("team"),
+            pl.when(e.is_in(["made_shot", "missed_shot"]))
+            .then(pl.lit("shot"))
+            .when(ft)
+            .then(pl.lit("ft"))
+            .when(e == "turnover")
+            .then(pl.lit("to"))
+            .when((e == "rebound") & pl.col("is_offensive_rebound"))
+            .then(pl.lit("oreb"))
+            .when(e == "rebound")
+            .then(pl.lit("dreb"))
+            .otherwise(pl.lit("x"))
+            .alias("kind"),
+            pl.when(pl.col("shot_value") == 3)
+            .then(pl.lit("Three"))
+            .when(pl.col("shot_distance") <= RIM_DISTANCE_FT)
+            .then(pl.lit("Rim shot"))
+            .otherwise(pl.lit("Midrange"))
+            .alias("zone"),
+            pl.when(ft)
+            .then(~pl.col("description").str.starts_with("MISS"))
+            .otherwise(e == "made_shot")
+            .cast(pl.Int64)
+            .alias("made"),
+            pl.col("shot_value").alias("val"),
+            pl.col("is_and_one").alias("and1"),
+            pl.col("ft_number").fill_null(1).alias("num"),
+            pl.col("ft_attempts").fill_null(1).alias("of"),
+            pl.when(trip.is_in(["technical", "flagrant"]))
+            .then(pl.lit("tech"))
+            .when(trip == "and_one")
+            .then(pl.lit("and1"))
+            .otherwise(pl.lit("trip"))
+            .alias("ftkind"),
+            pl.col("is_live_ball_turnover").fill_null(False).alias("live"),
+            "order_index",
+        )
+        .sort("game", "poss", "order_index")
+    )
+    return _basketball(f, final_period=4, one_and_one=False)
+
+
+def ncaa_basketball_chain_steps(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
+    """Possession steps for men's or women's college basketball from the stats.ncaa.org releases.
+
+    The feed does not mark technical free throws, so those shot by the team with the ball look like ordinary trips.
+    Before the 2019-20 season 13% to 20% of possessions have a step the feed never logged, and the 2009-10 file has no
+    usable event types: do not pool across those lines.
+
+    Args:
+        pbp: ``load_ncaa_mbb_pbp`` or ``load_ncaa_wbb_pbp`` rows, in file order.
+        league: ``"mbb"`` or ``"wbb"``. Men play halves and shoot one-and-ones.
+
+    Returns:
+        polars.DataFrame: ``STEP_SCHEMA`` plus ``how_started``, ``score_state`` and ``late_and_close``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import ncaa_basketball_chain_steps
+            steps = ncaa_basketball_chain_steps(pbp, "mbb")
+    """
+    if league not in ("mbb", "wbb"):
+        raise ValueError(f"league must be 'mbb' or 'wbb', not {league!r}")
+    e = pl.col("event_type")
+    rim = ["Layup", "Dunk", "Hook", "Tip In"]
+    kinds = {
+        "Free Throw": "ft",
+        "Turnover": "to",
+        "Offensive Rebound": "oreb",
+        "Defensive Rebound": "dreb",
+        "Deadball Rebound": "dead",
+        **dict.fromkeys([*rim, "Two Point Jumper", "Three Point Jumper"], "shot"),
+    }
+    clock = pl.col("clock").str.split(":")
+    f = (
+        pbp.with_row_index("ord")
+        .filter(~e.is_in(["Enters Game", "Leaves Game"]))
+        .with_columns(
+            live=(e == "Steal").any().over("contest_id", "poss_num", "game_seconds"),
+            oao=((e == "Commits Foul") & pl.col("is_one_and_one").fill_null(False))
+            .any()
+            .over("contest_id", "game_seconds"),
+        )
+        .select(
+            pl.col("contest_id").cast(pl.String).alias("game"),
+            pl.col("poss_num").alias("poss"),
+            "period",
+            (clock.list.get(0).cast(pl.Float64, strict=False) * 60 + clock.list.get(1).cast(pl.Float64, strict=False))
+            .fill_null(1200)
+            .alias("secs"),
+            pl.col("poss_team").alias("off_team"),
+            pl.col("event_team").alias("team"),
+            e.replace_strict(kinds, default="x", return_dtype=pl.String).alias("kind"),
+            pl.when(e == "Three Point Jumper")
+            .then(pl.lit("Three"))
+            .when(e.is_in(rim))
+            .then(pl.lit("Rim shot"))
+            .otherwise(pl.lit("Midrange"))
+            .alias("zone"),
+            (pl.col("event_result") == "made").fill_null(False).cast(pl.Int64).alias("made"),
+            pl.col("shot_value").cast(pl.Int64).alias("val"),
+            pl.lit(None, dtype=pl.Boolean).alias("and1"),
+            pl.col("ft_number").fill_null(1).cast(pl.Int64).alias("num"),
+            pl.col("ft_attempts").fill_null(1).cast(pl.Int64).alias("of"),
+            pl.when("oao").then(pl.lit("1and1")).otherwise(None).alias("ftkind"),
+            "live",
+            "ord",
+        )
+        .sort("game", "ord")
+    )
+    return _basketball(f, final_period=2 if league == "mbb" else 4, one_and_one=league == "mbb")
+
+
+# ---------------------------------------------------------------- football
+_FB_COMMON = (
+    "game_id",
+    "game_play_number",
+    "drive.id",
+    "drive.result",
+    "drive_start_transition",
+    "type.text",
+    "start.down",
+    "start.distance",
+    "start.yardsToEndzone",
+    "start.pos_team.id",
+    "period.number",
+    "pos_score_pts",
+    "start.pos_score_diff",
+    "rush",
+    "pass",
+    "int",
+    "completion",
+    "fumble_lost",
+    "two_point_conv_result",
+    "is_turnover",
+)
+#: the released ESPN pbp columns :func:`football_chain_steps` reads (project to these)
+FOOTBALL_COLUMNS: dict[str, tuple[str, ...]] = {"nfl": (*_FB_COMMON, "sack_vec"), "cfb": (*_FB_COMMON, "sack")}
+_FB_SPLITS = {
+    "how_started": pl.String,
+    "where_started": pl.String,
+    "score_state": pl.String,
+    "distance_at_snap": pl.String,
+}
+_DOWN = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
+_TO_GO = {"short": "1 to 3 to go", "medium": "4 to 7 to go", "long": "8 or more to go"}
+_DRIVE_START = {
+    "KICKOFF": "After a kickoff",
+    "PUNT": "After a punt",
+    "INTERCEPTION": "After a takeaway",
+    "FUMBLE": "After a takeaway",
+    "MUFFED_PUNT": "After a takeaway",
+}
+_GIVEN_UP = ("punt", "interception", "fumble lost")
+
+
+def _snap(r: dict, last: bool) -> str:
+    ty = r["type.text"]
+    if "Punt" in ty and "Penalty" not in ty:
+        return "punt"
+    if ty.startswith("Penalty"):
+        return "penalty"
+    if r["int"]:
+        return "interception"
+    returned = ty.startswith("Fumble Recovery (Opponent)") or ty == "Fumble Return Touchdown"
+    if returned or (last and r["fumble_lost"] and r["is_turnover"]):
+        return "fumble lost"
+    if r["sacked"]:
+        return "sack"
+    if r["rush"]:
+        return "run"
+    if r["completion"]:
+        return "completed pass"
+    return "incomplete pass" if r["pass"] else "other"
+
+
+def _try(points: float, result: str | None) -> str:
+    if points == 2:
+        return "two-point try good"
+    if points == 1:
+        return "kick good"
+    return "two-point try failed" if result == "failure" else "kick missed or no try"
+
+
+def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") -> pl.DataFrame:
+    """Drive steps for the NFL or college football from the ESPN releases.
+
+    Kickoffs, snaps with no down and (in college) overtime drives are not on the chain; their points come back as rows
+    with a null ``unit``.
+
+    Args:
+        pbp: rows of the ``espn_nfl_pbp`` or ``espn_cfb_pbp`` release with ``FOOTBALL_COLUMNS[league]``. ``load_cfb_pbp``
+            reads the college one. ``load_nfl_pbp`` does not read the NFL one: its rows are nflverse's.
+        league: ``"nfl"`` or ``"cfb"``.
+        nodes: what a state knows. ``"zone"`` is down and field zone (red zone, midfield, own end); ``"distance"`` is
+            down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; ``"distance_zone"`` is
+            down, distance and zone.
+
+    Returns:
+        polars.DataFrame: ``STEP_SCHEMA`` plus ``how_started``, ``where_started``, ``score_state`` and
+        ``distance_at_snap`` (which changes from step to step).
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.analytics.chain_maps import FOOTBALL_COLUMNS, football_chain_steps
+            url = (
+                "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+                "espn_nfl_pbp/play_by_play_2025.parquet"
+            )
+            pbp = pl.read_parquet(url, columns=list(FOOTBALL_COLUMNS["nfl"]), use_pyarrow=True)
+            steps = football_chain_steps(pbp, "nfl")
+    """
+    if league not in FOOTBALL_COLUMNS:
+        raise ValueError(f"league must be 'nfl' or 'cfb', not {league!r}")
+    if nodes not in ("zone", "distance", "distance_zone"):
+        raise ValueError(f"nodes must be 'zone', 'distance' or 'distance_zone', not {nodes!r}")
+    out = _Steps(_FB_SPLITS)
+    p = (
+        pbp.select(FOOTBALL_COLUMNS[league])
+        .rename({"sack_vec" if league == "nfl" else "sack": "sacked"})
+        .with_columns(pl.col("game_id").cast(pl.String))
+        .sort("game_id", "game_play_number")
+    )
+    t = pl.col("type.text")
+    overtime = pl.col("period.number") > 4 if league == "cfb" else pl.lit(False)
+    dead = t.str.contains("Kickoff") | t.is_in(["Timeout", "Official Timeout", "Two-minute warning", "Unknown"])
+    p = p.with_columns(
+        why=pl.when(overtime)
+        .then(pl.lit("overtime"))
+        .when(dead)
+        .then(pl.lit("kickoff or dead row"))
+        .when(~pl.col("start.down").is_between(1, 4).fill_null(False))
+        .then(pl.lit("no down logged"))
+    )
+    gone = p.filter(pl.col("why").is_not_null()).group_by("game_id", "why", maintain_order=True)
+    for g, why, pts in gone.agg(pl.col("pos_score_pts").abs().sum()).rows():
+        out.off(g, why, pts)
+    for (g, _drive), rows in _groups(p.filter(pl.col("why").is_null()), ["game_id", "drive.id"]):
+        team = rows[0]["start.pos_team.id"]
+        keep = [r for r in rows if r["start.pos_team.id"] == team]
+        stray = sum(abs(r["pos_score_pts"] or 0) for r in rows if r["start.pos_team.id"] != team)
+        out.off(g, "another offense inside the drive", stray)
+        steps, end = [], ""
+        for i, r in enumerate(keep):
+            ty, down, yards = r["type.text"], r["start.down"], r["start.yardsToEndzone"]
+            size = "short" if r["start.distance"] <= 3 else "medium" if r["start.distance"] <= 7 else "long"
+            zone = "red zone" if yards <= 20 else "midfield" if yards <= 60 else "own end"
+            node = {
+                "zone": f"{_DOWN[down]} down, {zone}",
+                "distance": f"{_DOWN[down]} and {size}",
+                "distance_zone": f"{_DOWN[down]} and {size}, {zone}",
+            }[nodes]
+            pts, res, go = r["pos_score_pts"] or 0, r["drive.result"] or "", _TO_GO[size]
+            opp = max(-pts, 0)
+            if "Field Goal" in ty:
+                steps += [
+                    (node, "field goal try", 0, 0, go),
+                    ("Field goal try", "good" if pts == 3 else "missed or blocked", max(pts, 0), opp, go),
+                ]
+                end = "Field goal" if pts == 3 else "Missed field goal"
+                continue
+            how = _snap(r, i == len(keep) - 1)
+            if pts >= 6 and how not in _GIVEN_UP:
+                extra = _try(pts - 6, r["two_point_conv_result"])
+                steps += [(node, how, 6, 0, go), ("Try after touchdown", extra, pts - 6, 0, go)]
+                end = "Touchdown"
+                continue
+            steps.append((node, how, max(pts, 0), opp, go))
+            if how in _GIVEN_UP:
+                end = how.capitalize()
+            elif opp == 2 or "Safety" in ty:
+                end = "Safety"
+            elif "END OF" in res or res == "KICKOFF":
+                end = "Half or game ends"
+            elif res.startswith("FUMBLE"):
+                end = "Fumble lost"
+            elif down == 4 or res.startswith("DOWNS"):
+                end = "Turned over on downs"
+            else:
+                end = "Next play not logged"
+        far, lead = keep[0]["start.yardsToEndzone"], _margin(keep[0]["start.pos_score_diff"] or 0, 9)
+        out.add(
+            g,
+            steps,
+            end,
+            {
+                "how_started": _DRIVE_START.get(keep[0]["drive_start_transition"], "Other"),
+                "where_started": "Own 1 to 20" if far >= 80 else "Own 21 to 40" if far >= 60 else "Past the own 40",
+                "score_state": "One-score game" if lead.startswith("Within") else lead,
+            },
+        )
+    return out.frame()
+
+
+# ---------------------------------------------------------------- hockey
+_NHL_KIND = {
+    "FACEOFF": "faceoff",
+    "SHOT": "shot on goal",
+    "MISSED_SHOT": "shot missed or blocked",
+    "BLOCKED_SHOT": "shot missed or blocked",
+    "GOAL": "goal",
+    "PENALTY": "penalty",
+    "STOP": "stop",
+    "GIVEAWAY": "win the puck",
+    "TAKEAWAY": "win the puck",
+    "HIT": "take a hit",
+    "PERIOD_END": "period",
+}
+#: logged to the blocker, to the team that loses the puck, and to the hitter: the row belongs to the other team
+_NHL_FLIP = {"BLOCKED_SHOT", "GIVEAWAY", "HIT"}
+
+
+def _stretch(out: _Steps, game: str, seg: list[dict], period_end: bool) -> None:
+    us, node, end, penalty, goal = seg[0]["home"], f"Draw won, {seg[0]['zone']}", None, None, None
+    steps: list[tuple] = []
+    for e in seg[1:]:
+        k, ours = e["kind"], e["home"] == us
+        if k == "goal":
+            goal = ours
+            break
+        if k == "penalty":
+            penalty = penalty or f"Penalty on {'us' if ours else 'them'}"
+        elif k == "stop":
+            end = end or e["whistle"]
+        elif not (end or penalty):  # nothing after the whistle belongs to the stretch
+            whose = (
+                ("We " if ours else "They ") if k in ("win the puck", "take a hit") else "Our " if ours else "Their "
+            )
+            steps.append((node, (whose + k)[0].lower() + (whose + k)[1:], 0, 0))
+            node = whose + k
+    if goal is not None:
+        end = "We score" if goal else "They score"
+        steps.append((node, end.lower(), int(goal), int(not goal)))
+    else:
+        end = penalty or end or ("Period ends" if period_end else "Whistle")
+        steps.append((node, end.lower(), 0, 0))
+    out.add(game, steps, end, seg[0]["splits"])
+
+
+def nhl_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Steps between whistles for the NHL, seen from the team that won the faceoff.
+
+    Not a true possession: the feed has shots, hits, giveaways, takeaways and faceoffs, but no passes or zone entries.
+    A giveaway or takeaway counts as the other team winning the puck; a hit means the team taking it had the puck.
+    Shootouts are left out (a shootout win adds one goal to a final score and none here).
+
+    Args:
+        pbp: ``load_nhl_pbp_full`` rows, in file order. Keep one season type.
+
+    Returns:
+        polars.DataFrame: ``STEP_SCHEMA`` plus ``skaters`` and ``score_state`` at the draw. ``points`` are goals.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import nhl_chain_steps
+            steps = nhl_chain_steps(pbp)
+    """
+    out = _Steps({"skaters": pl.String, "score_state": pl.String})
+    p = pbp.filter(
+        pl.col("game_id").is_not_null() & (pl.col("event_type") != "CHANGE") & (pl.col("period_type") != "SHOOTOUT")
+    ).select("game_id", "event_type", "event_team_type", "reason", "x_fixed", "home_skaters", "away_skaters")
+    for (gid,), rows in _groups(p, ["game_id"]):
+        game, seg = str(gid), None
+        goals: Counter[bool] = Counter()
+        for r in [*rows, {"event_type": "PERIOD_END", "event_team_type": None}]:
+            kind = _NHL_KIND.get(r["event_type"])
+            if kind is None:
+                continue
+            home = (r["event_team_type"] == "home") != (r["event_type"] in _NHL_FLIP)
+            if kind in ("faceoff", "period"):
+                if seg:
+                    _stretch(out, game, seg, kind == "period")
+                seg = None
+            if kind == "faceoff":
+                x = (r["x_fixed"] or 0) * (1 if home else -1)
+                own, opp = (r["home_skaters"] or 0, r["away_skaters"] or 0)[:: 1 if home else -1]
+                lead = goals[home] - goals[not home]
+                seg = [
+                    {
+                        "home": home,
+                        "zone": "offensive zone" if x > 25 else "defensive zone" if x < -25 else "neutral zone",
+                        "splits": {
+                            "skaters": "5 on 5"
+                            if own == opp == 5
+                            else "Our power play"
+                            if opp < own <= 5
+                            else "Their power play"
+                            if own < opp <= 5
+                            else "Even, short sides or empty net",
+                            "score_state": "Trailing" if lead < 0 else "Leading" if lead > 0 else "Tied",
+                        },
+                    }
+                ]
+                continue
+            if kind == "goal":
+                goals[home] += 1
+            why = r.get("reason") or ""
+            frozen = "goalie" in why or why == "puck-frozen"
+            whistle = (
+                "Icing"
+                if "icing" in why
+                else "Offside"
+                if "offside" in why
+                else "Goalie freezes it"
+                if frozen
+                else "Other whistle"
+            )
+            if seg:
+                seg.append({"kind": kind, "home": home, "whistle": whistle})
+            elif kind == "goal":
+                out.off(game, "goal with no faceoff before it", 1)
+    return out.frame()
+
+
+# ---------------------------------------------------------------- baseball
+_BASES = {
+    "___": "Bases empty",
+    "1__": "Runner on 1st",
+    "_2_": "Runner on 2nd",
+    "__3": "Runner on 3rd",
+    "12_": "1st and 2nd",
+    "1_3": "1st and 3rd",
+    "_23": "2nd and 3rd",
+    "123": "Bases loaded",
+}
+_MLB_EVENT = {
+    "strikeout": "strikeout",
+    "strikeout_double_play": "strikeout",
+    "walk": "walk",
+    "intent_walk": "walk",
+    "hit_by_pitch": "hit by pitch",
+    "single": "single",
+    "double": "double",
+    "triple": "triple",
+    "home_run": "home run",
+    "grounded_into_double_play": "double play",
+    "double_play": "double play",
+    "sac_fly_double_play": "double play",
+    "triple_play": "double play",
+    "field_error": "error or fielder's choice",
+    "fielders_choice": "error or fielder's choice",
+    "catcher_interf": "error or fielder's choice",
+    "sac_fly": "sacrifice",
+    "sac_bunt": "sacrifice",
+    "field_out": "out in play",
+    "force_out": "out in play",
+    "fielders_choice_out": "out in play",
+}
+_ON_BASE = {"single": "Single", "double": "Double", "triple": "Triple", "home run": "Home run"}
+#: MLB pitch call codes that are not already B, C, S, F, H or X
+_CALL = {"*B": "B", "P": "B", "V": "B", "L": "F", "R": "F", "D": "X", "E": "X", **dict.fromkeys("WTMQO", "S")}
+
+
+def _mlb_halves(pbp: pl.DataFrame) -> Iterator[tuple[str, int, bool, list[dict]]]:
+    """(game, inning, reaches three outs under sdv-py's rule, plate appearances) for each half-inning."""
+    from sportsdataverse.mlb.mlb_run_expectancy import pbp_base_out_states
+
+    raw = pbp.with_columns(pl.col("game_pk").cast(pl.String).alias("game_id"))
+    names = {
+        "inning": "about_inning",
+        "half_inning": "about_half_inning",
+        "at_bat_index": "about_at_bat_index",
+        "outs": "count_outs",
+        "home_score": "result_home_score",
+        "away_score": "result_away_score",
+        "batter_id": "matchup_batter_id",
+        **{f"post_on_{b}_id": f"matchup_post_on_{b}_id" for b in ("first", "second", "third")},
+    }
+    states = (
+        pbp_base_out_states(raw.rename(names))
+        .join(raw.select("game_id", "at_bat_index", "event_type", "outs"), on=["game_id", "at_bat_index"])
+        .sort("game_id", "at_bat_index")
+    )
+    for (game, inning, half), rows in _groups(states, ["game_id", "inning", "half"]):
+        for r, after in zip(rows, [*rows[1:], None]):
+            r["what"] = _MLB_EVENT.get(r["event_type"], "runner play")
+            r["bases_after"] = after["base_state"] if after else "___"
+        # mlb_base_out_transitions' rule: no bottom of the 9th or later, and only halves that reach three outs
+        whole = rows[-1]["outs"] == 3 and all(r["outs_start"] < 3 for r in rows)
+        yield game, inning, whole and not (half == "bottom" and inning >= 9), rows
+
+
+def mlb_inning_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Half-inning steps for MLB: 24 base-out states, one step per plate appearance, points are runs.
+
+    The bottom of the 9th and later, and halves that never reach three outs, are not on the chain (they can end
+    early); their runs come back as rows with a null ``unit``. ``value_chain`` on the result is the same run
+    expectancy as :func:`sportsdataverse.mlb.mlb_markov_run_expectancy`.
+
+    Args:
+        pbp: ``load_mlb_pbp`` rows. Keep regular-season games.
+
+    Returns:
+        polars.DataFrame: ``STEP_SCHEMA`` plus ``innings``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import mlb_inning_chain_steps
+            steps = mlb_inning_chain_steps(pbp)
+    """
+    out = _Steps({"innings": pl.String})
+    for game, inning, whole, rows in _mlb_halves(pbp):
+        if not whole:
+            out.off(game, "half-inning that can end early", sum(r["runs_on_play"] for r in rows))
+            continue
+        when = "Innings 1 to 3" if inning <= 3 else "Innings 4 to 6" if inning <= 6 else "Inning 7 on"
+        steps = [(f"{_BASES[r['base_state']]}, {r['outs_start']} out", r["what"], r["runs_on_play"], 0) for r in rows]
+        out.add(game, steps, "Three outs", {"innings": when})
+    return out.frame()
+
+
+def mlb_count_chain_steps(pbp: pl.DataFrame, pitches: pl.DataFrame) -> pl.DataFrame:
+    """Plate-appearance steps for MLB: the count, pitch by pitch, then the ball in play.
+
+    Points are run values: the runs that score plus the change in run expectancy, with run expectancy taken from the
+    half-innings in ``pbp`` itself. Pass at least a season, or those expectancies are noise. A plate appearance with no
+    pitches, or whose pitches do not reach the logged result, is left out.
+
+    Args:
+        pbp: ``load_mlb_pbp`` rows. Keep regular-season games.
+        pitches: the same games' ``load_mlb_pitches`` rows.
+
+    Returns:
+        polars.DataFrame: ``STEP_SCHEMA`` plus ``outs`` and ``runners``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import mlb_count_chain_steps
+            steps = mlb_count_chain_steps(pbp, pitches)
+    """
+    halves = list(_mlb_halves(pbp))
+    total: defaultdict[tuple[str, int], float] = defaultdict(float)
+    seen: Counter[tuple[str, int]] = Counter()
+    for *_, whole, rows in halves:
+        rest = sum(r["runs_on_play"] for r in rows)
+        for r in rows if whole else []:
+            total[r["base_state"], r["outs_start"]] += rest
+            seen[r["base_state"], r["outs_start"]] += 1
+            rest -= r["runs_on_play"]
+    worth = {k: total[k] / n for k, n in seen.items()}
+    calls = defaultdict(list)
+    cols = [pl.col("game_pk").cast(pl.String), "at_bat_index", "call_code", "strikes"]
+    for g, a, c, strikes in pitches.sort("game_pk", "at_bat_index", "pitch_number").select(cols).iter_rows():
+        calls[g, a].append("S" if c == "L" and strikes == 3 else _CALL.get(c, c))  # a two-strike foul bunt is an out
+    out = _Steps({"outs": pl.String, "runners": pl.String})
+    for game, _inning, _whole, rows in halves:
+        for r in rows:
+            state, seq = (r["base_state"], r["outs_start"]), calls.get((game, r["at_bat_index"]))
+            if not seq or state not in worth:
+                continue
+            after = 0.0 if r["outs"] >= 3 else worth.get((r["bases_after"], r["outs"]), 0.0)
+            steps, end = _count_steps(seq, r["what"], r["runs_on_play"] + after - worth[state])
+            by_pitch = {"strikeout": "Strikeout", "walk": "Walk", "hit by pitch": "Hit by pitch"}
+            if (
+                end is None
+                or r["what"] == "runner play"
+                or by_pitch.get(r["what"]) != (end if end in by_pitch.values() else None)
+            ):
+                continue
+            runners = {"___": "Bases empty", "1__": "Runner on 1st only"}.get(
+                r["base_state"], "Runner in scoring position"
+            )
+            out.add(game, steps, end, {"outs": f"{r['outs_start']} out", "runners": runners})
+    return out.frame()
+
+
+def _count_steps(calls: list[str], what: str, value: float) -> tuple[list[tuple], str | None]:
+    """One plate appearance's pitches -> (steps, ending), with the run value on the last step."""
+    steps: list[tuple] = []
+    balls = strikes = 0
+    for c in calls:
+        node, end = f"{balls}-{strikes}", None
+        if c == "B":
+            balls += 1
+            end, edge = "Walk" if balls == 4 else None, "ball"
+        elif c in ("C", "S"):
+            strikes += 1
+            end, edge = "Strikeout" if strikes == 3 else None, "called strike" if c == "C" else "swinging strike"
+        elif c == "F":
+            strikes, edge = min(strikes + 1, 2), "foul"
+        elif c == "H":
+            end = edge = "Hit by pitch"
+        else:
+            steps += [(node, "ball in play", 0, 0), ("Ball in play", what, value, 0)]
+            return steps, _ON_BASE.get(
+                what, "Reached on error" if what.startswith("error") else "Out on a ball in play"
+            )
+        steps.append((node, edge.lower(), value if end else 0, 0))
+        if end:
+            return steps, end
+    return steps, None
+
+
+# ---------------------------------------------------------------- the shared tables
+def _on_chain(steps: pl.DataFrame) -> pl.DataFrame:
+    """The rows on the chain, in order, with points still to come; raises if a unit is broken."""
+    s = steps.filter(pl.col("unit").is_not_null()).sort("unit", "step")
+    follows = pl.col("node").shift(-1).over("unit")
+    ended = pl.col("next_node").str.starts_with(END)
+    broken = s.filter(
+        pl.when(follows.is_null()).then(~ended).otherwise(pl.col("next_node") != follows)
+        | (pl.col("step") != pl.int_range(pl.len()).over("unit"))
+    )
+    if broken.height:
+        r = broken.row(0, named=True)
+        raise ValueError(f"unit {r['unit']} (game {r['game_id']}) breaks at step {r['step']}: every unit must end once")
+    return s.with_columns(
+        tail=pl.col("points").cum_sum(reverse=True).over("unit"),
+        tail_against=pl.col("points_against").cum_sum(reverse=True).over("unit"),
+    )
+
+
+def _split(s: pl.DataFrame, by: str | None) -> pl.DataFrame:
+    if by is not None and (by in STEP_SCHEMA or by not in s.columns):
+        raise ValueError(f"by must be a split column of the steps frame, not {by!r}")
+    return s.with_columns(split=pl.lit(by or "All"), split_value=pl.lit("All") if by is None else pl.col(by))
+
+
+def _solve(rows: list[tuple]) -> dict[str, float]:
+    """rows: (node, next_node, mean points, n) -> each node's value when steps are independent."""
+    at = {k: i for i, k in enumerate(sorted({r[0] for r in rows}))}
+    moves, gain, visits = np.zeros((len(at), len(at))), np.zeros(len(at)), np.zeros(len(at))
+    for node, nxt, pts, n in rows:
+        i = at[node]
+        visits[i] += n
+        gain[i] += pts * n
+        if not nxt.startswith(END):
+            moves[i, at[nxt]] += n
+    values = np.linalg.solve(np.eye(len(at)) - moves / visits[:, None], gain / visits)
+    return {k: float(values[i]) for k, i in at.items()}
+
+
+def chain_transitions(
+    steps: pl.DataFrame,
+    *,
+    league: str,
+    season: str,
+    provider: str,
+    producer: str,
+    by: str | None = None,
+) -> pl.DataFrame:
+    """From each node: what happens, where it goes, how often, and what it is worth.
+
+    Args:
+        steps: a steps frame from one of this module's league functions.
+        league: label for the table, such as ``"NBA"``.
+        season: label for the season. One season per table: feeds and rules change.
+        provider: whose play-by-play it is, such as ``"ESPN"``.
+        producer: the code or release that parsed it.
+        by: a split column of ``steps`` (such as ``"how_started"``), or None for every unit together.
+
+    Returns:
+        polars.DataFrame: ``TRANSITION_SCHEMA``, one row per split value, node, edge and next node. ``share`` sums to 1
+        over a node. ``value_chain`` is null for a split that changes inside a unit, which has no closed chain.
+
+    Raises:
+        ValueError: if a unit does not end exactly once, or ``by`` is not a split of ``steps``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import chain_transitions
+            labels = {"league": "NBA", "season": "2025-26", "provider": "NBA Stats", "producer": "sdv-py"}
+            chain_transitions(steps, by="how_started", **labels)
+    """
+    s = _split(_on_chain(steps), by)
+    at = ["split", "split_value", "node"]
+    visits = s.group_by(at).agg(
+        pl.len().cast(pl.Int64).alias("node_visits"),
+        pl.col("tail").mean().alias("value_from_node"),
+        pl.col("tail_against").mean().alias("against_from_node"),
+    )
+    out = (
+        s.group_by(*at, "edge", "next_node")
+        .agg(
+            pl.len().cast(pl.Int64).alias("n"),
+            pl.col("points").mean().alias("points_on_edge"),
+            pl.col("points_against").mean().alias("points_against_on_edge"),
+        )
+        .join(visits, on=at)
+        .with_columns(
+            share=pl.col("n") / pl.col("node_visits"),
+            league=pl.lit(league),
+            season=pl.lit(season),
+            provider=pl.lit(provider),
+            producer=pl.lit(producer),
+        )
+    )
+    values = []
+    if s.group_by("unit").agg(pl.col("split_value").n_unique())["split_value"].max() == 1:
+        for (value,), part in out.group_by("split_value"):
+            solved = _solve(part.select("node", "next_node", "points_on_edge", "n").rows())
+            values += [(value, node, v) for node, v in solved.items()]
+    schema = {"split_value": pl.String, "node": pl.String, "value_chain": pl.Float64}
+    return (
+        out.join(pl.DataFrame(values, schema=schema, orient="row"), on=["split_value", "node"], how="left")
+        .select([pl.col(c).cast(t) for c, t in TRANSITION_SCHEMA.items()])
+        .sort("split_value", "node", "n", "edge", "next_node", descending=[False, False, True, False, False])
+    )
+
+
+def chain_starts(steps: pl.DataFrame, by: str | None = None) -> pl.DataFrame:
+    """Where units start and what one is worth: the first draw of a simulator.
+
+    Args:
+        steps: a steps frame from one of this module's league functions.
+        by: a split column of ``steps``, or None for every unit together.
+
+    Returns:
+        polars.DataFrame: ``split``, ``split_value``, ``node``, ``n``, ``share`` (of the split's units), ``units``,
+        ``points_per_unit`` and ``against_per_unit``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import chain_starts
+            chain_starts(steps, by="how_started")
+    """
+    first = _split(_on_chain(steps), by).filter(pl.col("step") == 0)
+    return (
+        first.with_columns(
+            units=pl.len().over("split_value").cast(pl.Int64),
+            points_per_unit=pl.col("tail").mean().over("split_value"),
+            against_per_unit=pl.col("tail_against").mean().over("split_value"),
+        )
+        .group_by("split", "split_value", "node", "units", "points_per_unit", "against_per_unit")
+        .agg(pl.len().cast(pl.Int64).alias("n"))
+        .with_columns(share=pl.col("n") / pl.col("units"))
+        .select("split", "split_value", "node", "n", "share", "units", "points_per_unit", "against_per_unit")
+        .sort("split_value", "n", "node", descending=[False, True, False])
+    )
+
+
+def chain_game_check(steps: pl.DataFrame, finals: pl.DataFrame) -> pl.DataFrame:
+    """Game by game: points on the chain, points known to be off it, and the final score.
+
+    Points that match do not prove the units are right: ESPN college basketball before 2013-14 rebuilds its scores with
+    about 16% too many possessions. Compare ``units`` with another source too.
+
+    Args:
+        steps: a steps frame whose points are points, runs or goals (not run values).
+        finals: ``game_id`` and ``final_points`` (both teams' final scores added together, less one for each NHL
+            shootout). Take it from a box score or schedule, not from the play-by-play being checked.
+
+    Returns:
+        polars.DataFrame: ``game_id``, ``units``, ``on_chain``, ``off_chain``, ``final_points`` and ``gap`` (final less
+        both), one row per game in either frame.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.analytics.chain_maps import chain_game_check
+            chain_game_check(steps, finals).filter(pl.col("gap") != 0)
+    """
+    total, on = pl.col("points") + pl.col("points_against"), pl.col("unit").is_not_null()
+    got = steps.group_by("game_id").agg(
+        pl.col("unit").drop_nulls().n_unique().cast(pl.Int64).alias("units"),
+        total.filter(on).sum().alias("on_chain"),
+        total.filter(~on).sum().alias("off_chain"),
+    )
+    want = finals.select(pl.col("game_id").cast(pl.String), pl.col("final_points").cast(pl.Float64))
+    return (
+        got.join(want, on="game_id", how="full", coalesce=True)
+        .with_columns(gap=pl.col("final_points") - pl.col("on_chain") - pl.col("off_chain"))
+        .sort("game_id")
+    )
