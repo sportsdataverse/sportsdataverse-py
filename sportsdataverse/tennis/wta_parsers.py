@@ -335,9 +335,11 @@ DRAW = {
     "player_id": INT,
     "player": STR,
     "player_country": STR,
+    "player_code": STR,
     "partner_id": INT,
     "partner": STR,
     "partner_country": STR,
+    "partner_code": STR,
     "seed": ("Seed", INT),
     "rank": ("Rank", INT),
     "entry": ("EntryType", STR),
@@ -347,10 +349,16 @@ DRAW = {
 
 
 def _pair(people: list[dict[str, Any]], first: str, last: str, country: str) -> dict[str, Any]:
-    """``player`` and ``partner`` columns of an entry's one or two people; id 0 is a bye."""
+    """``player`` and ``partner`` columns of an entry's one or two people; id 0 is a bye.
+
+    A joint event lists the men's draws too, whose ids are the ATP's (``"D643"``): those go to ``_code``.
+    """
     out: dict[str, Any] = {}
     for prefix, person in zip(("player", "partner"), people, strict=False):
-        out[f"{prefix}_id"] = person.get("id") or None
+        found = person.get("id") or None
+        coded = isinstance(found, str) and not found.isdigit()
+        out[f"{prefix}_id"] = None if coded else found
+        out[f"{prefix}_code"] = found if coded else None
         out[prefix] = f"{person.get(first) or ''} {person.get(last) or ''}".strip()
         out[f"{prefix}_country"] = person.get(country)
     return out

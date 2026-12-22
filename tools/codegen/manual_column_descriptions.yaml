@@ -107109,7 +107109,7 @@ wta_tournament_players:
 wta_tournament_draw:
   tournament_id: WTA tournament id, the same in every year.
   year: Year of the edition.
-  event: 'Event code: LS singles, RS singles qualifying, LD doubles, RD doubles qualifying.'
+  event: 'Event code: LS singles, RS singles qualifying, LD doubles, RD doubles qualifying. A joint event adds the men''s: MS, QS, MD.'
   event_name: Name of the event, such as Women's Singles.
   position: Line of the draw, from the top; lines 1 and 2 meet in the first round.
   player_id: The player's WTA id, the same in every wta function.
@@ -107118,6 +107118,8 @@ wta_tournament_draw:
   partner_id: WTA player id of the player's partner; missing in singles.
   partner: Full name of the player's partner; missing in singles.
   partner_country: Partner's country as a three-letter code.
+  player_code: 'Letter-and-number id of a player with no WTA id, such as the ATP id in the men''s draws of a joint event.'
+  partner_code: 'Letter-and-number id of a partner with no WTA id, such as the ATP id in the men''s draws of a joint event.'
   seed: Seed in the event; missing when unseeded.
   rank: Ranking the entry was made with; missing when unranked.
   entry: 'How the entry was made: WC wild card, Q qualifier, LL lucky loser, ALT alternate; missing for a direct entry.'

@@ -193,7 +193,7 @@ endpoints:
     type: int
   returns_schema: native/wta/tournament_matches
   short: tournament_matches
-  summary: 'Every match of an edition: players, seeds, set scores, court, start time, duration and winner.'
+  summary: 'Every match of an edition (larger tour events from 2016, Grand Slams from 2025, no rows before): players, seeds, set scores, court, start time, duration and winner.'
 - example_args:
     match_id: LS122
     tournament_id: 1020
@@ -265,7 +265,7 @@ endpoints:
     type: int
   returns_schema: native/wta/tournament_draw
   short: tournament_draw
-  summary: The draw of each event of an edition, one row per line of the draw.
+  summary: The draw of each event of an edition, one row per line of the draw; a joint event can list the men's draws too.
 - parser: parse_wta_live_matches
   path: /matches/global
   returns_schema: native/wta/live_matches

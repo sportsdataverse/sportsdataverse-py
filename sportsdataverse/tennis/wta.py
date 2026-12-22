@@ -607,7 +607,7 @@ def wta_tournament_matches(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every match of an edition: players, seeds, set scores, court, start time, duration and winner.
+    """Every match of an edition (larger tour events from 2016, Grand Slams from 2025, no rows before): players, seeds, set scores, court, start time, duration and winner.
 
     Endpoint: ``GET https://api.wtatennis.com/tennis/tournaments/{tournament_id}/{year}/matches``
     Example URL: https://api.wtatennis.com/tennis/tournaments/901/2026/matches
@@ -847,7 +847,7 @@ def wta_tournament_draw(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The draw of each event of an edition, one row per line of the draw.
+    """The draw of each event of an edition, one row per line of the draw; a joint event can list the men's draws too.
 
     Endpoint: ``GET https://api.wtatennis.com/tennis/tournaments/{tournament_id}/{year}/draw``
     Example URL: https://api.wtatennis.com/tennis/tournaments/1020/2026/draw

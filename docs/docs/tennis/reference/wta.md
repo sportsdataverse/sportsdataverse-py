@@ -523,7 +523,7 @@ wta_tournament(tournament_id=901, year=2026)
 
 ## wta_tournament_matches
 
-Every match of an edition: players, seeds, set scores, court, start time, duration and winner.
+Every match of an edition (larger tour events from 2016, Grand Slams from 2025, no rows before): players, seeds, set scores, court, start time, duration and winner.
 
 **Endpoint URL:** `GET https://api.wtatennis.com/tennis/tournaments/{tournament_id}/{year}/matches`
 
@@ -791,7 +791,7 @@ wta_tournament_players(tournament_id=1020, year=2026)
 
 ## wta_tournament_draw
 
-The draw of each event of an edition, one row per line of the draw.
+The draw of each event of an edition, one row per line of the draw; a joint event can list the men's draws too.
 
 **Endpoint URL:** `GET https://api.wtatennis.com/tennis/tournaments/{tournament_id}/{year}/draw`
 
@@ -810,15 +810,17 @@ The draw of each event of an edition, one row per line of the draw.
 |---|---|---|
 | `tournament_id` | Int64 | WTA tournament id, the same in every year. |
 | `year` | Int64 | Year of the edition. |
-| `event` | String | Event code: LS singles, RS singles qualifying, LD doubles, RD doubles qualifying. |
+| `event` | String | Event code: LS singles, RS singles qualifying, LD doubles, RD doubles qualifying. A joint event adds the men's: MS, QS, MD. |
 | `event_name` | String | Name of the event, such as Women's Singles. |
 | `position` | Int64 | Line of the draw, from the top; lines 1 and 2 meet in the first round. |
 | `player_id` | Int64 | The player's WTA id, the same in every wta function. |
 | `player` | String | Full name of the player. |
 | `player_country` | String | Player's country as a three-letter code. |
+| `player_code` | String | Letter-and-number id of a player with no WTA id, such as the ATP id in the men's draws of a joint event. |
 | `partner_id` | Int64 | WTA player id of the player's partner; missing in singles. |
 | `partner` | String | Full name of the player's partner; missing in singles. |
 | `partner_country` | String | Partner's country as a three-letter code. |
+| `partner_code` | String | Letter-and-number id of a partner with no WTA id, such as the ATP id in the men's draws of a joint event. |
 | `seed` | Int64 | Seed in the event; missing when unseeded. |
 | `rank` | Int64 | Ranking the entry was made with; missing when unranked. |
 | `entry` | String | How the entry was made: WC wild card, Q qualifier, LL lucky loser, ALT alternate; missing for a direct entry. |

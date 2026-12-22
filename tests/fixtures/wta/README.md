@@ -29,4 +29,5 @@ source's own. No key is involved.
 | `match_stats.json` | `/tournaments/{tournament_id}/{year}/matches/{match_id}/stats` | `tournament_id=1020, year=2026, match_id="LS122"` |
 | `tournament_players.json` | `/tournaments/{tournament_id}/{year}/players` | `tournament_id=1020, year=2026` |
 | `tournament_draw.json` | `/tournaments/{tournament_id}/{year}/draw` | `tournament_id=1020, year=2026` |
+| `tournament_draw_joint_event.json` | `/tournaments/{tournament_id}/{year}/draw` | `tournament_id=609, year=2016`; three events, two lines each, without the results tables |
 | `live_matches.json` | `/matches/global` | none |

@@ -474,6 +474,16 @@ def test_wta_set_statistics_add_up_to_the_match():
         assert sets.select(pl.col(counts).sum()).rows() == match.select(counts).rows(), side
 
 
+def test_wta_joint_event_draw_keeps_the_atp_ids_apart():
+    draw = _parser("wta", "parse_wta_tournament_draw")(_load("wta", "tournament_draw_joint_event"))
+    men, women = draw.filter(pl.col("event") == "MD"), draw.filter(pl.col("event") == "LD")
+    assert men.height == women.height == 2
+    for who in ("player", "partner"):
+        assert men[f"{who}_id"].null_count() == women[f"{who}_code"].null_count() == 2
+        assert men[f"{who}_code"].null_count() == women[f"{who}_id"].null_count() == 0
+    assert draw.filter(pl.col("player") == "Novak Djokovic")["player_code"].to_list() == ["D643"]
+
+
 @pytest.mark.parametrize("short", ["tournament_matches", "match_score"])
 def test_wta_winner_won_more_sets(short):
     done = _frame("wta", short).filter(pl.col("outcome") == "completed")

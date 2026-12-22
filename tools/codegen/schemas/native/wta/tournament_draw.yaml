@@ -25,6 +25,9 @@ columns:
 - name: player_country
   type: character
   description: ''
+- name: player_code
+  type: character
+  description: ''
 - name: partner_id
   type: integer
   description: ''
@@ -32,6 +35,9 @@ columns:
   type: character
   description: ''
 - name: partner_country
+  type: character
+  description: ''
+- name: partner_code
   type: character
   description: ''
 - name: seed
