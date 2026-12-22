@@ -21,7 +21,11 @@ from sportsdataverse.cfb.cfb_loaders import load_cfb_ratings, load_cfb_schedule
 from sportsdataverse.cfb.cfb_resume import _normalize_schedule
 
 # the release ratings carry no prior_off_pace; test_cfb_prediction_backtest asserts that warning
-pytestmark = pytest.mark.filterwarnings(r"ignore:cfb_predict_games\x3a ratings frame has no:UserWarning")
+pytestmark = [
+    pytest.mark.filterwarnings(r"ignore:cfb_predict_games\x3a ratings frame has no:UserWarning"),
+    # This frozen release predates engine stamps; test_cfb_game_predict asserts the warning.
+    pytest.mark.filterwarnings(r"ignore:cfb_game_predict\x3a missing ratings_engine:UserWarning"),
+]
 
 FIX = Path(__file__).parents[1] / "fixtures" / "cfb_package_schedule"
 _ASSETS = {

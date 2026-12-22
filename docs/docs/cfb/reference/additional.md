@@ -118,7 +118,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [calculate_expected_points](additional/models-and-calculators.md#calculate_expected_points) | Expected points for each row. |
 | [calculate_field_goal_probability](additional/models-and-calculators.md#calculate_field_goal_probability) | Field-goal make probability for each row. |
 | [calculate_fourth_down](additional/models-and-calculators.md#calculate_fourth_down) | Fourth-down conversion model output for each row. |
-| [calculate_qbr](additional/models-and-calculators.md#calculate_qbr) | Model QBR for each row. |
+| [calculate_qbr](additional/models-and-calculators-2.md#calculate_qbr) | Model QBR for each row. |
 | [calculate_two_point_probability](additional/models-and-calculators-2.md#calculate_two_point_probability) | Two-point conversion success probability. |
 | [calculate_win_probability](additional/models-and-calculators-2.md#calculate_win_probability) | Win probability for each row. |
 | [calculate_wpa](additional/models-and-calculators-2.md#calculate_wpa) | Win probability added: the change in WP across a play. |

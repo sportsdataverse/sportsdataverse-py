@@ -66,7 +66,13 @@ _FITTED_ADJ_NET_SD = 0.2259
 _SCALE_DRIFT_TOL = 1.6
 
 
-def assert_rating_scale(ratings: pl.DataFrame, *, era: str = "modern", tol: float = _SCALE_DRIFT_TOL) -> float:
+def assert_rating_scale(
+    ratings: pl.DataFrame,
+    *,
+    era: str = "modern",
+    tol: float = _SCALE_DRIFT_TOL,
+    strict: bool = False,
+) -> float:
     """Warn if the ratings have drifted off the scale the constants were fit on.
 
     THE FAILURE THIS PREVENTS. ``net_points_scale`` is a frozen statement about
@@ -83,10 +89,13 @@ def assert_rating_scale(ratings: pl.DataFrame, *, era: str = "modern", tol: floa
         ratings: Team ratings frame carrying an ``adj_net`` column, as returned
             by :func:`cfb_ratings.efficiency_ratings`. Frames without that
             column, or with fewer than 30 rows, are too thin to judge and
-            return ``1.0`` unchecked.
+            return ``1.0`` without a numeric check. Engine provenance is
+            checked even on small snapshots.
         era: Era key into :data:`cfb_prediction_constants.CFB_CONSTANTS`, used
-            only to name the era in the warning text.
+            to look up the fitted engine and name the era.
         tol: Fold-change tolerance. The check fires outside ``[1/tol, tol]``.
+        strict: Raise ValueError on known engine mismatch instead of warning.
+            Missing provenance and numeric scale drift still warn.
 
     Returns:
         The observed/fitted sd ratio. ``1.0`` when the frame is too thin to
@@ -114,7 +123,32 @@ def assert_rating_scale(ratings: pl.DataFrame, *, era: str = "modern", tol: floa
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    import warnings
+    expected = get_constants(era).ratings_engine
+    if "ratings_engine" not in ratings.columns:
+        warnings.warn(
+            f"cfb_game_predict: missing ratings_engine; constants for era {era!r} "
+            f"were fit on {expected!r}. Rating provenance cannot be verified.",
+            UserWarning,
+            stacklevel=2,
+        )
+    else:
+        engines = ratings["ratings_engine"]
+        known = sorted({str(value) for value in engines.drop_nulls() if value != ""})
+        if expected is not None and any(value != expected for value in known):
+            message = (
+                f"cfb_game_predict: ratings_engine mismatch: observed {known!r}, "
+                f"constants for era {era!r} fitted on {expected!r}."
+            )
+            if strict:
+                raise ValueError(message)
+            warnings.warn(message, UserWarning, stacklevel=2)
+        if engines.null_count() or any(value == "" for value in engines) or expected is None:
+            warnings.warn(
+                f"cfb_game_predict: missing ratings_engine provenance; observed {known!r}, "
+                f"constants for era {era!r} fitted on {expected!r}.",
+                UserWarning,
+                stacklevel=2,
+            )
 
     if "adj_net" not in ratings.columns or ratings.height < 30:
         return 1.0
@@ -349,6 +383,7 @@ def cfb_predict_games(
     era: str = ...,
     model: Literal["closed_form", "hierarchical"] = ...,
     hierarchical: pl.DataFrame | None = ...,
+    strict: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 @overload
@@ -359,6 +394,7 @@ def cfb_predict_games(
     era: str = ...,
     model: Literal["closed_form", "hierarchical"] = ...,
     hierarchical: pl.DataFrame | None = ...,
+    strict: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 def cfb_predict_games(
@@ -368,6 +404,7 @@ def cfb_predict_games(
     era: str = "modern",
     model: Literal["closed_form", "hierarchical"] = "closed_form",
     hierarchical: pl.DataFrame | None = None,
+    strict: bool = False,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Predict a whole schedule of games from a ratings frame (vectorized).
@@ -399,6 +436,7 @@ def cfb_predict_games(
             postseason game is slot ``100 + week``), every game must be at or after the fit's
             ``(season, asof_t)``: the fit read every completed game before that slot. Without
             those columns the check cannot run and a ``UserWarning`` says so.
+        strict: Raise ValueError for a known ratings-engine mismatch.
         return_as_pandas: If True, return a pandas DataFrame; otherwise polars.
 
     Returns:
@@ -461,6 +499,8 @@ def cfb_predict_games(
     )
 
     c = get_constants(era)
+    # Reject incompatible provenance before optional pace warnings or joins.
+    assert_rating_scale(ratings, era=era, strict=strict)
     # `games` must be carried through, or the attenuation curve below can never
     # fire: without it the renamed join frames have no home_games/away_games,
     # every row takes the flat-scale fallback, and the games-played slope is
@@ -514,8 +554,6 @@ def cfb_predict_games(
     joined = games.join(home, left_on="home_team_id", right_on="team_id", how="left").join(
         away, left_on="away_team_id", right_on="team_id", how="left"
     )
-
-    assert_rating_scale(ratings, era=era)
 
     # `games` if present selects the attenuation-corrected slope per row; the
     # weaker (smaller) of the two ratings' game counts is the binding one.

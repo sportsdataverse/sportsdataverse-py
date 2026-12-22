@@ -349,8 +349,10 @@ def test_missing_prior_pace_warns_because_constants_assume_the_blend() -> None:
     the change), so silently accepting a frame without `prior_off_pace` hands
     back totals that are wrong in a way nothing else would reveal.
     """
-    rat = _RATINGS.filter(pl.col("through_week") == 8).select(
-        "team_id", "adj_net", "adj_off_epa", "adj_def_epa", "off_pace", "games"
+    rat = (
+        _RATINGS.filter(pl.col("through_week") == 8)
+        .select("team_id", "adj_net", "adj_off_epa", "adj_def_epa", "off_pace", "games")
+        .with_columns(ratings_engine=pl.lit("adj-epa-margin-2026-11-25"))
     )
     g = _RES.filter(pl.col("week") == 9).select("game_id", "home_team_id", "away_team_id", "neutral_site")
     with pytest.warns(UserWarning, match="prior_off_pace"):

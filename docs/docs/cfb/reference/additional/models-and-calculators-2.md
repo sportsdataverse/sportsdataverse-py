@@ -1,10 +1,50 @@
 ---
-title: "College football — additional Python functions — Models and calculators: calculate_two–cfb_predict"
-sidebar_label: "Models and calculators: calculate_two–cfb_predict"
+title: "College football — additional Python functions — Models and calculators: calculate_qbr–cfb_predict"
+sidebar_label: "Models and calculators: calculate_qbr–cfb_predict"
 sidebar_position: 10
-description: "College football — additional Python functions — Models and calculators: calculate_two–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: calculate_qbr–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: calculate_two–cfb_predict
+# College football — additional Python functions — Models and calculators: calculate_qbr–cfb_predict
+
+### calculate_qbr {#calculate_qbr}
+
+`calculate_qbr(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
+
+Model QBR for each row.
+
+Mirrors the shape of `sportsdataverse.nfl`'s calculators. Rows may come
+from a play-by-play frame or be typed by hand to ask a hypothetical; only
+the model card's declared columns are required, and extra columns pass
+through untouched.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `df` | `DataFrame` |  | Frame carrying `qbr_epa`, `sack_epa`, `pass_epa`, `rush_epa`, `pen_epa`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` | `int \| None` | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`df` with a `qbr` column appended. Input columns are preserved, so chaining two calculators is lossless.
+
+| col_name | type | description |
+|---|---|---|
+| `qbr` | Float64 | Model estimate of quarterback rating for this row. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a declared feature is missing; the message names each absent column and the model that wanted it. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_qbr
+calculate_qbr(df, season=2024)
+```
 
 ### calculate_two_point_probability {#calculate_two_point_probability}
 
@@ -826,7 +866,7 @@ war.filter(war["position"] == "QB").head(10)
 
 ### cfb_predict_games {#cfb_predict_games}
 
-`cfb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, era: 'str' = 'modern', model: "Literal['closed_form', 'hierarchical']" = 'closed_form', hierarchical: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`cfb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, era: 'str' = 'modern', model: "Literal['closed_form', 'hierarchical']" = 'closed_form', hierarchical: 'pl.DataFrame | None' = None, strict: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Predict a whole schedule of games from a ratings frame (vectorized).
 
@@ -846,6 +886,7 @@ league average is the mean `off_pace` of the passed ratings frame.
 | `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
 | `model` | `Literal['closed_form', 'hierarchical']` | `'closed_form'` | `"closed_form"` (the default and the served path) or `"hierarchical"` (opt-in). With `"hierarchical"`, `exp_margin` is `theta_home - theta_away + hfa` off neutral sites from `hierarchical`, and `home_win_prob` is `Phi(exp_margin / HIER_MARGIN_SD)`. `exp_total` stays closed-form, since the hierarchical model has no totals. |
 | `hierarchical` | `DataFrame \| None` | `None` | The `~sportsdataverse.cfb.cfb_hierarchical.cfb_hierarchical_ratings` frame for the slot being predicted. Required when `model="hierarchical"`. When `games` carries `season`, `week` and `season_type` (schedule names; a postseason game is slot `100 + week`), every game must be at or after the fit's `(season, asof_t)`: the fit read every completed game before that slot. Without those columns the check cannot run and a `UserWarning` says so. |
+| `strict` | `bool` | `False` | Raise ValueError for a known ratings-engine mismatch. |
 | `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
 
 **Returns**

@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import polars as pl
+import pytest
 import yaml
 
 # Per the NOTE in cfb_ratings.py, `sportsdataverse.cfb` re-exports the
@@ -82,3 +83,18 @@ def test_loader_is_exported() -> None:
     from sportsdataverse.cfb import load_cfb_ratings
 
     assert callable(load_cfb_ratings)
+
+
+@pytest.mark.parametrize("name", ["load_cfb_ratings", "load_cfb_ratings_weekly"])
+def test_empty_ratings_keep_the_published_schema_in_polars_and_pandas(name: str) -> None:
+    """The weekly builder appends through_week to the season rating columns."""
+    from sportsdataverse.cfb import cfb_loaders
+
+    expected = dict(_ratings_mod._RATINGS_OUTPUT_SCHEMA)
+    expected["team_id"] = pl.Int64
+    if name == "load_cfb_ratings_weekly":
+        expected["through_week"] = pl.Int32
+    load = getattr(cfb_loaders, name)
+    for frame in (load([]), pl.from_pandas(load([], return_as_pandas=True))):
+        assert frame.is_empty()
+        assert list(frame.schema.items()) == list(expected.items())

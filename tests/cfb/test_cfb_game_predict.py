@@ -37,6 +37,7 @@ def _ratings_frame() -> pl.DataFrame:
     return pl.DataFrame(
         {
             "team_id": ["1", "2", "3"],
+            "ratings_engine": [_C.ratings_engine] * 3,
             "adj_net": [0.30, 0.10, -0.20],
             "adj_off_epa": [0.20, 0.05, -0.10],
             "adj_def_epa": [-0.10, 0.00, 0.15],
@@ -127,6 +128,9 @@ def test_rating_scale_gate_passes_on_fitted_scale_and_fires_on_a_rescale() -> No
     rng = np.random.default_rng(0)
     ok = pl.DataFrame({"adj_net": rng.normal(0, _FITTED_ADJ_NET_SD, 400)})
     drifted = pl.DataFrame({"adj_net": rng.normal(0, _FITTED_ADJ_NET_SD * 2.2, 400)})
+
+    ok = ok.with_columns(ratings_engine=pl.lit(_C.ratings_engine))
+    drifted = drifted.with_columns(ratings_engine=pl.lit(_C.ratings_engine))
 
     with warnings.catch_warnings():
         warnings.simplefilter("error")  # any warning becomes a failure
@@ -269,3 +273,86 @@ def test_cfb_predict_games_applies_the_attenuation_curve() -> None:
     assert abs(m_early[neutral_i]) < abs(m_late[neutral_i])
     # The late-season row matches the bucket slope exactly (neutral -> no HFA).
     assert m_late[neutral_i] == pytest.approx(slope_for_games(11) * (0.30 - (-0.20)))
+
+
+def test_rating_engine_guard_on_real_2024_snapshot() -> None:
+    from pathlib import Path
+
+    fixture = Path(__file__).parents[1] / "fixtures/cfb_prediction/ratings_weekly_2024.parquet"
+    snapshot = pl.read_parquet(fixture).filter(pl.col("through_week") == 10)
+    assert snapshot.height >= 30
+    current = snapshot.with_columns(
+        ratings_engine=pl.lit("adj-epa-margin-2026-11-25"),
+        prior_off_pace=pl.col("off_pace"),
+    )
+    old = current.with_columns(
+        adj_net=pl.col("adj_net_pre"),
+        ratings_engine=pl.lit("spread-aware-pre-2026-11-25"),
+    )
+    home, away = current["team_id"].head(2).to_list()
+    games = pl.DataFrame(
+        {
+            "game_id": [1],
+            "home_team_id": [home],
+            "away_team_id": [away],
+            "neutral_site": [True],
+        }
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        cfb_predict_games(games, current, strict=True)
+    with pytest.warns(UserWarning, match="spread-aware-pre-2026-11-25.*adj-epa-margin-2026-11-25"):
+        ratio = assert_rating_scale(old)
+        assert 1 / 1.6 < ratio < 1.6
+    with pytest.warns(UserWarning, match="ratings_engine mismatch"):
+        cfb_predict_games(games, old)
+    with pytest.raises(ValueError, match="ratings_engine mismatch"):
+        cfb_predict_games(games, old, strict=True)
+    # Strict provenance checks must precede unrelated warnings, even when
+    # callers promote warnings to exceptions.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(ValueError, match="ratings_engine mismatch"):
+            cfb_predict_games(games, old.drop("prior_off_pace"), strict=True)
+
+
+def test_rating_engine_guard_handles_small_and_legacy_frames() -> None:
+    matching = _ratings_frame().with_columns(ratings_engine=pl.lit(_C.ratings_engine))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert assert_rating_scale(matching, strict=True) == 1.0
+    with pytest.warns(UserWarning, match="missing ratings_engine"):
+        assert assert_rating_scale(matching.drop("ratings_engine")) == 1.0
+    mixed = matching.with_columns(ratings_engine=pl.Series([_C.ratings_engine, "old", None]))
+    with pytest.raises(ValueError, match="ratings_engine mismatch"):
+        assert_rating_scale(mixed, strict=True)
+    partial = matching.with_columns(ratings_engine=pl.Series([_C.ratings_engine, None, _C.ratings_engine]))
+    with pytest.warns(UserWarning, match="missing ratings_engine"):
+        assert_rating_scale(partial)
+
+
+def test_ratings_loaders_preserve_provenance(tmp_path, monkeypatch) -> None:
+    from importlib import import_module
+    from pathlib import Path
+
+    loaders = import_module("sportsdataverse.cfb.cfb_loaders")
+    fixture = Path(__file__).parents[1] / "fixtures/cfb_prediction/ratings_weekly_2024.parquet"
+    legacy = pl.read_parquet(fixture).filter(pl.col("through_week") == 10)
+    new = legacy.with_columns(
+        season=pl.lit(2025, dtype=pl.Int64),
+        ratings_engine=pl.lit("adj-epa-margin-2026-11-25"),
+    )
+    paths = {2024: tmp_path / "2024.parquet", 2025: tmp_path / "2025.parquet"}
+    legacy.write_parquet(paths[2024])
+    new.write_parquet(paths[2025])
+    monkeypatch.setattr(
+        loaders,
+        "_read_release_parquet",
+        lambda url: pl.read_parquet(paths[int(url.rsplit("_", 1)[1].split(".")[0])]),
+    )
+    for load in (loaders.load_cfb_ratings, loaders.load_cfb_ratings_weekly):
+        combined = load([2024, 2025])
+        assert combined.filter(pl.col("season") == 2024)["ratings_engine"].null_count() == legacy.height
+        assert combined.filter(pl.col("season") == 2025)["ratings_engine"].unique().to_list() == [
+            "adj-epa-margin-2026-11-25"
+        ]

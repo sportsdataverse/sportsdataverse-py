@@ -32,6 +32,7 @@ Release: [cfb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `fei_off_rank` | Int64 | Dense rank of fei_off in descending order, so rank 1 is the season's most efficient drive offense. |
 | `fei_def_rank` | Int64 | Dense rank of fei_def in ascending order, so rank 1 is the season's stingiest drive defense. |
 | `fei_net_rank` | Int64 | Dense rank of fei_net in descending order, so rank 1 is the season's strongest overall drive-efficiency team. |
+| `ratings_engine` | String | Identifier of the efficiency model used for this snapshot. Older releases may omit this column. |
 
 ```python
 load_cfb_ratings(seasons=2024)
