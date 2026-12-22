@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_rookie–shot_coordinates"
-sidebar_label: "Models and calculators: nba_rookie–shot_coordinates"
+title: "NBA — additional Python functions — Models and calculators: nba_rookie–second_chance"
+sidebar_label: "Models and calculators: nba_rookie–second_chance"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: nba_rookie–shot_coordinates — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_rookie–second_chance — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_rookie–shot_coordinates
+# NBA — additional Python functions — Models and calculators: nba_rookie–second_chance
 
 ### nba_rookie_projection {#nba_rookie_projection}
 
@@ -898,7 +898,7 @@ schedules carry no such games.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays of one league in the basketball pbp schema (a season's `load_<league>_pbp` release, or any set of games), the columns `score_win_prob` needs plus `game_id` and `season`. |
+| `pbp` | `DataFrame` |  | Plays of one league in the basketball pbp schema (a season's `load_<league>_pbp` release, or any set of games), the columns `score_win_prob` needs plus `game_id` and `season`. Each game is read in its corrected play order, `order_index`, where every row has a distinct one, else by `game_play_number`; without a `game_play_number` column, in the order given. |
 | `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
 | `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
 | `schedule` | `DataFrame \| None` | `None` | Optional `load_<league>_schedule` frame; its `game_id` / `neutral_site` give each game's neutral site for the prior (games it lacks are not neutral), and its `type_abbreviation` / `notes_headline` (when present) the NBA / WNBA exhibitions to drop. Without a schedule nothing is dropped. |
@@ -1011,51 +1011,4 @@ from sportsdataverse.nba.nba_game_page import game_page_frames
 from sportsdataverse.wnba.wnba_pbp import espn_wnba_pbp
 fr = game_page_frames(espn_wnba_pbp(401726992, return_parsed=False), league="wnba")
 second_chance_plays(fr["pbp"], league="wnba")
-```
-
-### shot_coordinates {#shot_coordinates}
-
-`shot_coordinates(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Shot locations in the court frame the Game on Paper hex chart uses.
-
-ESPN's play coordinates are feet across the court with the hoop at `(25, 0)` and `y`
-growing toward half court (measured on 401766458: dunks at `y` about 2, a 22-foot corner
-three at `(3, 0)`). The chart wants tenths of a foot with the hoop at the origin, so
-`x_legacy = (x - 25) * 10` and `y_legacy = y * 10`. Free throws carry no real location
-(the NBA frame pins them to `(25, 13.75)`, the college frames to the rim, `(25, 0)`;
-`(?i)free ?throw` matches `Free Throw - 1 of 2` and college `MadeFreeThrow`) and ESPN's
-missing-coordinate sentinel is a large negative number; both become `null`, as does every
-non-shooting play.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays in the `load_nba_pbp` schema (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
-
-**Returns**
-
-The input plus `x_legacy` and `y_legacy` (Float64).
-
-| col_name | type | description |
-|---|---|---|
-| `x_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, x across the court; null for free throws, unlocated shots and non-shooting plays. |
-| `y_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, y toward half court; null for free throws, unlocated shots and non-shooting plays. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `polars.exceptions.ColumnNotFoundError` | If a required column is missing (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_game_page import shot_coordinates
-from sportsdataverse.nba.nba_loaders import load_nba_pbp
-pbp = load_nba_pbp([2025]).filter(pl.col("game_id") == 401766458)
-shots = shot_coordinates(pbp).filter(pl.col("x_legacy").is_not_null())
-shots.select("text", "x_legacy", "y_legacy").head()
 ```
