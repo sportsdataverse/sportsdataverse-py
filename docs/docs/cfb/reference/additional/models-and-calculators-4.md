@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Models and calculators: get_2pt–get_4th"
 sidebar_label: "Models and calculators: get_2pt–get_4th"
-sidebar_position: 11
+sidebar_position: 12
 description: "College football — additional Python functions — Models and calculators: get_2pt–get_4th — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Models and calculators: get_2pt–get_4th

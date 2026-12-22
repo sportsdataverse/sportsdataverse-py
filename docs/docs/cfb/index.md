@@ -17,7 +17,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 7 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 29 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 121 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 124 | — |
 
 ## ESPN {#espn}
 
@@ -74,6 +74,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 ### Play-by-play processing {#play-by-play-processing}
 
 - [`CFBPlayProcess`](reference/additional/highlights#CFBPlayProcess)
+- [`clean_cfb_pbp`](reference/additional/play-by-play-processing#clean_cfb_pbp)
 
 ### Models and calculators {#models-and-calculators}
 
@@ -130,10 +131,12 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 ### Analytics {#analytics}
 
 - [`add_play_type_canonical`](reference/additional/analytics#add_play_type_canonical)
+- [`calculate_cfb_player_stats`](reference/additional/analytics#calculate_cfb_player_stats)
+- [`calculate_cfb_team_stats`](reference/additional/analytics#calculate_cfb_team_stats)
 - [`canonical_play_type_expr`](reference/additional/analytics#canonical_play_type_expr)
-- [`cfb_adjusted_tempo`](reference/additional/analytics#cfb_adjusted_tempo)
+- [`cfb_adjusted_tempo`](reference/additional/analytics-2#cfb_adjusted_tempo)
 - [`cfb_advanced_stats`](reference/additional/highlights#cfb_advanced_stats)
-- [`cfb_game_excitement`](reference/additional/analytics#cfb_game_excitement)
+- [`cfb_game_excitement`](reference/additional/analytics-2#cfb_game_excitement)
 - [`cfb_game_story`](reference/additional/analytics-2#cfb_game_story)
 - [`cfb_games_from_schedule`](reference/additional/analytics-2#cfb_games_from_schedule)
 - [`cfb_player_havoc`](reference/additional/analytics-2#cfb_player_havoc)

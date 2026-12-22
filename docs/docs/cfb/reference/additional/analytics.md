@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Analytics: add_play–cfb_game"
-sidebar_label: "Analytics: add_play–cfb_game"
-sidebar_position: 14
-description: "College football — additional Python functions — Analytics: add_play–cfb_game — function reference in sdv-py, the SportsDataverse Python package."
+title: "College football — additional Python functions — Analytics: add_play–canonical_play"
+sidebar_label: "Analytics: add_play–canonical_play"
+sidebar_position: 15
+description: "College football — additional Python functions — Analytics: add_play–canonical_play — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Analytics: add_play–cfb_game
+# College football — additional Python functions — Analytics: add_play–canonical_play
 
 ### add_play_type_canonical {#add_play_type_canonical}
 
@@ -545,6 +545,185 @@ out = add_play_type_canonical(pbp)
 out.group_by("play_type_family").agg(pl.len())
 ```
 
+### calculate_cfb_player_stats {#calculate_cfb_player_stats}
+
+`calculate_cfb_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Add up passing, rushing and receiving stats for each college football player from play-by-play.
+
+A sack is not a carry here, unlike in a college box score: the official rushing line is `carries + sacks`
+for `rushing_yards + sack_yards`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.cfb.load_cfb_pbp`, or from `sportsdataverse.cfb.load_cfb_pbp_r` cleaned by `sportsdataverse.cfb.clean_cfb_pbp`. Any subset of plays works. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per player, team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per player, most productive by EPA first. A player with no id in the feed is keyed on the name and has a null `player_id`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the plays are from. |
+| `team_id` | Int64 | ESPN's id of the team on offense. Null for a frame without team ids, such as load_cfb_pbp_r. |
+| `team` | String | Name of the player's team, as the play-by-play has it. |
+| `player_id` | Int64 | ESPN's athlete id. Null when the feed never gives this player one; the row is then keyed on the name. |
+| `player_name` | String | The player's name as the feed spells it most often that season. |
+| `games` | Int64 | Games with at least one play credited to the player. |
+| `completions` | Int64 | Passes completed. |
+| `attempts` | Int64 | Pass attempts: completions, incompletions and interceptions, not sacks. |
+| `passing_yards` | Float64 | Yards gained on completed passes. |
+| `passing_tds` | Int64 | Touchdown passes thrown. |
+| `interceptions` | Int64 | Passes intercepted. The feed names no passer on some, so a season can fall short of the box score. |
+| `sacks` | Int64 | Times sacked. |
+| `sack_yards` | Float64 | Yards lost to sacks, as a negative number. |
+| `passing_first_downs` | Int64 | Completions that gained the distance needed or scored. |
+| `passing_epa` | Float64 | Expected points added over all attempts and sacks. |
+| `carries` | Int64 | Rushing attempts. Sacks are not carries here; a college box score counts them as rushes. |
+| `rushing_yards` | Float64 | Yards gained on carries, sacks left out. |
+| `rushing_tds` | Int64 | Rushing touchdowns. |
+| `rushing_first_downs` | Int64 | Carries that gained the distance needed or scored. |
+| `rushing_epa` | Float64 | Expected points added over all carries. |
+| `receptions` | Int64 | Passes caught. |
+| `targets` | Int64 | Passes thrown to the player where the play text names a target. |
+| `receiving_yards` | Float64 | Yards gained on receptions. |
+| `receiving_tds` | Int64 | Receiving touchdowns. |
+| `receiving_first_downs` | Int64 | Receptions that gained the distance needed or scored. |
+| `receiving_epa` | Float64 | Expected points added over all targets. |
+| `completion_pct` | Float64 | Completions per attempt, as a 0-1 fraction. |
+| `yards_per_attempt` | Float64 | Passing yards per attempt. |
+| `passer_rating` | Float64 | NCAA passing efficiency: (8.4 x yards + 330 x touchdowns + 100 x completions - 200 x interceptions) / attempts. |
+| `epa_per_dropback` | Float64 | Passing EPA per attempt or sack. |
+| `yards_per_carry` | Float64 | Rushing yards per carry, sacks left out. |
+| `epa_per_carry` | Float64 | Rushing EPA per carry. |
+| `yards_per_reception` | Float64 | Receiving yards per reception. |
+| `epa_per_target` | Float64 | Receiving EPA per target. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_cfb_player_stats, load_cfb_pbp
+stats = calculate_cfb_player_stats(load_cfb_pbp([2023]))
+print(stats.sort("passing_yards", descending=True).head())
+
+# Game logs from the regular season
+
+logs = calculate_cfb_player_stats(load_cfb_pbp([2023]), summary_level="game", season_type="regular")
+
+# Passers with 200 attempts (one line)
+
+stats.filter(pl.col("attempts") >= 200).sort("passer_rating", descending=True).head()
+```
+
+### calculate_cfb_team_stats {#calculate_cfb_team_stats}
+
+`calculate_cfb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Add up each college football team's offense, and what its defense allowed, from play-by-play.
+
+Only runs and dropbacks count; kicks, punts and returns are left out. `total_yards` is passing plus rushing
+with sack losses taken off, as in a box score.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.cfb.load_cfb_pbp`, or from `sportsdataverse.cfb.load_cfb_pbp_r` cleaned by `sportsdataverse.cfb.clean_cfb_pbp`. Any subset of plays works. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per team, best offense by EPA first. The offense's columns have plain names and the defense's end in `_allowed`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the plays are from. |
+| `team_id` | Int64 | ESPN's team id. Null for a frame without team ids, such as load_cfb_pbp_r. |
+| `team` | String | Team name, as the play-by-play has it. |
+| `games` | Int64 | Games with at least one run or dropback by either side. |
+| `plays` | Int64 | Runs and dropbacks on offense. |
+| `epa` | Float64 | Expected points added over all runs and dropbacks. |
+| `success_rate` | Float64 | Share of plays with a positive EPA, as a 0-1 fraction. |
+| `completions` | Int64 | Passes completed. |
+| `attempts` | Int64 | Pass attempts: completions, incompletions and interceptions, not sacks. |
+| `passing_yards` | Float64 | Yards gained on completed passes. |
+| `passing_tds` | Int64 | Passing touchdowns. |
+| `interceptions` | Int64 | Interceptions thrown. |
+| `sacks` | Int64 | Sacks taken. |
+| `sack_yards` | Float64 | Yards lost to sacks, as a negative number. |
+| `passing_first_downs` | Int64 | Completions that gained the distance needed or scored. |
+| `passing_epa` | Float64 | Expected points added over all attempts and sacks. |
+| `carries` | Int64 | Rushing attempts. Sacks are not carries here; a college box score counts them as rushes. |
+| `rushing_yards` | Float64 | Yards gained on carries, sacks left out. |
+| `rushing_tds` | Int64 | Rushing touchdowns. |
+| `rushing_first_downs` | Int64 | Carries that gained the distance needed or scored. |
+| `rushing_epa` | Float64 | Expected points added over all carries. |
+| `total_yards` | Float64 | Passing plus rushing yards, less the yards lost to sacks. |
+| `yards_per_attempt` | Float64 | Passing yards per attempt. |
+| `yards_per_carry` | Float64 | Rushing yards per carry, sacks left out. |
+| `epa_per_play` | Float64 | EPA per run or dropback. |
+| `epa_per_dropback` | Float64 | Passing EPA per attempt or sack. |
+| `epa_per_carry` | Float64 | Rushing EPA per carry. |
+| `plays_allowed` | Int64 | The same total for opponents against this defense: runs and dropbacks on offense. |
+| `epa_allowed` | Float64 | The same total for opponents against this defense: expected points added over all runs and dropbacks. |
+| `success_rate_allowed` | Float64 | The same total for opponents against this defense: share of plays with a positive EPA, as a 0-1 fraction. |
+| `completions_allowed` | Int64 | The same total for opponents against this defense: passes completed. |
+| `attempts_allowed` | Int64 | The same total for opponents against this defense: pass attempts: completions, incompletions and interceptions, not sacks. |
+| `passing_yards_allowed` | Float64 | The same total for opponents against this defense: yards gained on completed passes. |
+| `passing_tds_allowed` | Int64 | The same total for opponents against this defense: passing touchdowns. |
+| `interceptions_allowed` | Int64 | Interceptions made by this defense (thrown by opponents). |
+| `sacks_allowed` | Int64 | Sacks made by this defense (the opponents' sacks taken). |
+| `sack_yards_allowed` | Float64 | The same total for opponents against this defense: yards lost to sacks, as a negative number. |
+| `passing_first_downs_allowed` | Int64 | The same total for opponents against this defense: completions that gained the distance needed or scored. |
+| `passing_epa_allowed` | Float64 | The same total for opponents against this defense: expected points added over all attempts and sacks. |
+| `carries_allowed` | Int64 | The same total for opponents against this defense: rushing attempts. Sacks are not carries here; a college box score counts them as rushes. |
+| `rushing_yards_allowed` | Float64 | The same total for opponents against this defense: yards gained on carries, sacks left out. |
+| `rushing_tds_allowed` | Int64 | The same total for opponents against this defense: rushing touchdowns. |
+| `rushing_first_downs_allowed` | Int64 | The same total for opponents against this defense: carries that gained the distance needed or scored. |
+| `rushing_epa_allowed` | Float64 | The same total for opponents against this defense: expected points added over all carries. |
+| `total_yards_allowed` | Float64 | The same total for opponents against this defense: passing plus rushing yards, less the yards lost to sacks. |
+| `yards_per_attempt_allowed` | Float64 | The same total for opponents against this defense: passing yards per attempt. |
+| `yards_per_carry_allowed` | Float64 | The same total for opponents against this defense: rushing yards per carry, sacks left out. |
+| `epa_per_play_allowed` | Float64 | The same total for opponents against this defense: EPA per run or dropback. |
+| `epa_per_dropback_allowed` | Float64 | The same total for opponents against this defense: passing EPA per attempt or sack. |
+| `epa_per_carry_allowed` | Float64 | The same total for opponents against this defense: rushing EPA per carry. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_cfb_team_stats, load_cfb_pbp
+teams = calculate_cfb_team_stats(load_cfb_pbp([2023]))
+print(teams.select("team", "epa_per_play", "epa_per_play_allowed").head())
+
+# Third downs only
+
+pbp = load_cfb_pbp([2023])
+calculate_cfb_team_stats(pbp.filter(pl.col("start.down") == 3))
+
+# Best defenses (one line)
+
+teams.filter(pl.col("games") >= 10).sort("epa_per_play_allowed").head()
+```
+
 ### canonical_play_type_expr {#canonical_play_type_expr}
 
 `canonical_play_type_expr(source: 'str' = 'type.text') -> 'pl.Expr'`
@@ -575,114 +754,4 @@ from sportsdataverse.cfb import canonical_play_type_expr
 
 pbp = pl.DataFrame({"type.text": ["Pass Reception", "Punt Return"]})
 pbp.with_columns(canonical_play_type_expr())
-```
-
-### cfb_adjusted_tempo {#cfb_adjusted_tempo}
-
-`cfb_adjusted_tempo(seasons: 'Union[int, list[int]]', *, exclude_garbage: 'bool' = True, config: 'Optional[AdjustConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Team-season situation-neutral, opponent-adjusted tempo / pace.
-
-Counts scrimmage plays per team-game (garbage time and kneels/spikes
-dropped) and per-play elapsed seconds, then opponent-adjusts both with
-the iterative solver on the per-game values (a fast team facing slow
-defenses gets `adj_plays_game > raw_plays_game`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
-| `exclude_garbage` | `bool` | `True` | drop Connelly garbage-time plays. |
-| `config` | `Optional[AdjustConfig]` | `None` | `AdjustConfig` for the solver. |
-| `return_as_pandas` | `bool` | `False` | return a pandas `DataFrame` instead of polars. |
-
-**Returns**
-
-One row per (season, team_id): `games, raw_plays_game, adj_plays_game, raw_sec_play, adj_sec_play, pace_rank` (rank 1 = fastest adjusted pace). Zero-row frame with the documented schema on empty input.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season the pace covers. |
-| `team_id` | String | Team ESPN id (character join key). |
-| `games` | Int64 | Games with situation-neutral offensive snaps in the loaded seasons. |
-| `raw_plays_game` | Float64 | Situation-neutral scrimmage plays per game (garbage time and kneels/spikes excluded). |
-| `adj_plays_game` | Float64 | Opponent-adjusted situation-neutral plays per game (iterative solver; higher = faster). |
-| `raw_sec_play` | Float64 | Mean seconds elapsed per situation-neutral play (season total seconds over total plays). |
-| `adj_sec_play` | Float64 | Opponent-adjusted seconds elapsed per situation-neutral play (lower = faster). |
-| `pace_rank` | Int64 | Dense rank on adj_plays_game descending (fastest adjusted pace = 1). |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import cfb_adjusted_tempo
-df = cfb_adjusted_tempo([2021])
-print(df.shape)
-
-# Pipeline next step (one line)
-
-df.sort("pace_rank").head()
-```
-
-### cfb_game_excitement {#cfb_game_excitement}
-
-`cfb_game_excitement(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Every college football game's excitement index, lead changes and biggest swing, ranked within its season.
-
-Game on Paper's GEI on the ESPN-processed play frame, with the columns and ranks of the basketball
-`~sportsdataverse.nba.nba_game_page.season_game_excitement` (the method is in the module
-docstring).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | The ESPN-processed plays of one or many games: `load_cfb_pbp` (the `espn_cfb_pbp` release) or a live game's `CFBPlayProcess.plays_frame` (set by `run_processing_pipeline()`). Needs `game_id`, `season`, `game_play_number`, `period.number`, `homeTeamId`, `awayTeamId`, `homeScore`, `awayScore`, `home_wp_before`, `home_wp_after`, `status_type_completed` and `scoringPlay`; `clock.displayValue` and `homeFinalScore` / `awayFinalScore` are read when present. One row per play: a duplicated row adds a zero swing but counts toward the game's rows, lowering its GEI. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per game, sorted by `season` then `game_id`: `game_id`, `season`, `gei`, `lead_changes`, `max_swing_pts` (the largest of the changes the index sums, in percentage points), `completed`, `gei_rank` (1 = the season's most exciting completed game, ties share the best rank), `gei_pct` (the share of the season's completed games with a GEI at or below this one), `gei_n` (the season's completed games), then the comeback low: `winner_team_id`, `winner_low_wp` (0-1, the winner's lowest WP after any play), `winner_low_period` and `winner_low_clock`. The rank columns are null for a game that is not completed, the winner columns for one that is not completed or ends tied. Rows without a `game_id` are dropped with a `UserWarning`; an empty input returns an empty frame with these columns.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | ESPN game id, the join key to the play-by-play and schedule frames. |
-| `season` | Int64 | Season year as the pbp release labels it. |
-| `gei` | Float64 | Game excitement index, Game on Paper's calculateGEI: 179.01777401608126 / the game's rows x the sum of the absolute row-to-row home win-probability changes (home_wp_before, each row to the next), the last row of a completed game to the result (1 home win, 0 loss, 0.5 tie) and of a live game to its home_wp_after. |
-| `lead_changes` | Int64 | How often the scoring leader flipped over scoringPlay rows (Game on Paper's football rule); a tie is not a lead, so one side ahead, tied, then the other ahead counts once. |
-| `max_swing_pts` | Float64 | Largest of the home win-probability changes gei sums, in percentage points, with no team named. |
-| `completed` | Boolean | Whether status_type_completed marks the game final and its plays reach the end (the fourth quarter, or the release's homeFinalScore / awayFinalScore; where the frame has that final, the last running score must name its winner), so the last row was taken to the result. |
-| `gei_rank` | Int64 | Rank of gei among the season's completed games, 1 = most exciting, ties share the best rank; null for a game that is not completed. |
-| `gei_pct` | Float64 | Share of the season's completed games with a gei at or below this one (the top game is 1.0); null for a game that is not completed. |
-| `gei_n` | Int64 | Number of completed games in the season the rank and percentile are taken over; null for a game that is not completed. |
-| `winner_team_id` | Int64 | ESPN team id of the eventual winner; null for a game that is not completed or ends tied. |
-| `winner_low_wp` | Float64 | The comeback low: the lowest win probability (0-1) the eventual winner had after any play, from the series gei sums (the next row's home_wp_before); null for a game that is not completed or ends tied. |
-| `winner_low_period` | Int64 | Quarter of the play at the winner's low (5 on for overtime; the earliest play when several share the low); null with no winner. |
-| `winner_low_clock` | String | Game clock (clock.displayValue) of the play at the winner's low; null with no winner. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `polars.exceptions.ColumnNotFoundError` | If `pbp` lacks a required column. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import load_cfb_pbp
-from sportsdataverse.cfb.cfb_game_excitement import cfb_game_excitement
-gei = cfb_game_excitement(load_cfb_pbp([2025]))
-
-# The season's best games
-
-gei.sort("gei_rank", nulls_last=True).head(10)
-
-# A live game
-
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
-proc = CFBPlayProcess(gameId=401752873)
-proc.espn_cfb_pbp()
-proc.run_processing_pipeline()
-cfb_game_excitement(proc.plays_frame)
 ```

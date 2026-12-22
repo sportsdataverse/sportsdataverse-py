@@ -867,6 +867,7 @@ categories:
       - sportsdataverse.wbb.wbb_pbp
       - sportsdataverse.wnba.wnba_pbp
       - sportsdataverse.nfl.nfl_clean
+      - sportsdataverse.cfb.cfb_clean
       - sportsdataverse.nfl.nfl_build
       - sportsdataverse.football.sources.*
       - sportsdataverse.football.play_participants
@@ -1191,6 +1192,7 @@ categories:
       - sportsdataverse.cfb.cfb_tempo
       - sportsdataverse.cfb.cfb_resume
       - sportsdataverse.cfb.cfb_standings
+      - sportsdataverse.cfb.cfb_season_stats
       - sportsdataverse.nfl.nfl_season_standings
       - sportsdataverse.cfb.cfb_season_odds
       - sportsdataverse.cfb.cfb_drive_summary

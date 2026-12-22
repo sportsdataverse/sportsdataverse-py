@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Models and calculators: get_fg–load_recruit"
 sidebar_label: "Models and calculators: get_fg–load_recruit"
-sidebar_position: 12
+sidebar_position: 13
 description: "College football — additional Python functions — Models and calculators: get_fg–load_recruit — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Models and calculators: get_fg–load_recruit

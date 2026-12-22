@@ -98548,6 +98548,101 @@ calculate_expected_points:
     as outdoors.'
   retractable: 'Roof one-hot for the expected-points model (nflfastR mapping): 1 when the stadium roof is open, closed, retractable
     or missing, otherwise 0.'
+calculate_cfb_player_stats:
+  attempts: 'Pass attempts: completions, incompletions and interceptions, not sacks.'
+  carries: Rushing attempts. Sacks are not carries here; a college box score counts them as rushes.
+  completion_pct: Completions per attempt, as a 0-1 fraction.
+  completions: Passes completed.
+  epa_per_carry: Rushing EPA per carry.
+  epa_per_dropback: Passing EPA per attempt or sack.
+  epa_per_target: Receiving EPA per target.
+  games: Games with at least one play credited to the player.
+  interceptions: Passes intercepted. The feed names no passer on some, so a season can fall short of the box score.
+  passer_rating: 'NCAA passing efficiency: (8.4 x yards + 330 x touchdowns + 100 x completions - 200 x interceptions) / attempts.'
+  passing_epa: Expected points added over all attempts and sacks.
+  passing_first_downs: Completions that gained the distance needed or scored.
+  passing_tds: Touchdown passes thrown.
+  passing_yards: Yards gained on completed passes.
+  player_id: ESPN's athlete id. Null when the feed never gives this player one; the row is then keyed on the name.
+  player_name: The player's name as the feed spells it most often that season.
+  receiving_epa: Expected points added over all targets.
+  receiving_first_downs: Receptions that gained the distance needed or scored.
+  receiving_tds: Receiving touchdowns.
+  receiving_yards: Yards gained on receptions.
+  receptions: Passes caught.
+  rushing_epa: Expected points added over all carries.
+  rushing_first_downs: Carries that gained the distance needed or scored.
+  rushing_tds: Rushing touchdowns.
+  rushing_yards: Yards gained on carries, sacks left out.
+  sack_yards: Yards lost to sacks, as a negative number.
+  sacks: Times sacked.
+  season: Season the plays are from.
+  targets: Passes thrown to the player where the play text names a target.
+  team: Name of the player's team, as the play-by-play has it.
+  team_id: ESPN's id of the team on offense. Null for a frame without team ids, such as load_cfb_pbp_r.
+  yards_per_attempt: Passing yards per attempt.
+  yards_per_carry: Rushing yards per carry, sacks left out.
+  yards_per_reception: Receiving yards per reception.
+calculate_cfb_team_stats:
+  attempts: 'Pass attempts: completions, incompletions and interceptions, not sacks.'
+  attempts_allowed: 'The same total for opponents against this defense: pass attempts: completions, incompletions and interceptions,
+    not sacks.'
+  carries: Rushing attempts. Sacks are not carries here; a college box score counts them as rushes.
+  carries_allowed: 'The same total for opponents against this defense: rushing attempts. Sacks are not carries here; a college
+    box score counts them as rushes.'
+  completions: Passes completed.
+  completions_allowed: 'The same total for opponents against this defense: passes completed.'
+  epa: Expected points added over all runs and dropbacks.
+  epa_allowed: 'The same total for opponents against this defense: expected points added over all runs and dropbacks.'
+  epa_per_carry: Rushing EPA per carry.
+  epa_per_carry_allowed: 'The same total for opponents against this defense: rushing EPA per carry.'
+  epa_per_dropback: Passing EPA per attempt or sack.
+  epa_per_dropback_allowed: 'The same total for opponents against this defense: passing EPA per attempt or sack.'
+  epa_per_play: EPA per run or dropback.
+  epa_per_play_allowed: 'The same total for opponents against this defense: EPA per run or dropback.'
+  games: Games with at least one run or dropback by either side.
+  interceptions: Interceptions thrown.
+  interceptions_allowed: Interceptions made by this defense (thrown by opponents).
+  passing_epa: Expected points added over all attempts and sacks.
+  passing_epa_allowed: 'The same total for opponents against this defense: expected points added over all attempts and sacks.'
+  passing_first_downs: Completions that gained the distance needed or scored.
+  passing_first_downs_allowed: 'The same total for opponents against this defense: completions that gained the distance needed
+    or scored.'
+  passing_tds: Passing touchdowns.
+  passing_tds_allowed: 'The same total for opponents against this defense: passing touchdowns.'
+  passing_yards: Yards gained on completed passes.
+  passing_yards_allowed: 'The same total for opponents against this defense: yards gained on completed passes.'
+  plays: Runs and dropbacks on offense.
+  plays_allowed: 'The same total for opponents against this defense: runs and dropbacks on offense.'
+  rushing_epa: Expected points added over all carries.
+  rushing_epa_allowed: 'The same total for opponents against this defense: expected points added over all carries.'
+  rushing_first_downs: Carries that gained the distance needed or scored.
+  rushing_first_downs_allowed: 'The same total for opponents against this defense: carries that gained the distance needed
+    or scored.'
+  rushing_tds: Rushing touchdowns.
+  rushing_tds_allowed: 'The same total for opponents against this defense: rushing touchdowns.'
+  rushing_yards: Yards gained on carries, sacks left out.
+  rushing_yards_allowed: 'The same total for opponents against this defense: yards gained on carries, sacks left out.'
+  sack_yards: Yards lost to sacks, as a negative number.
+  sack_yards_allowed: 'The same total for opponents against this defense: yards lost to sacks, as a negative number.'
+  sacks: Sacks taken.
+  sacks_allowed: Sacks made by this defense (the opponents' sacks taken).
+  season: Season the plays are from.
+  success_rate: Share of plays with a positive EPA, as a 0-1 fraction.
+  success_rate_allowed: 'The same total for opponents against this defense: share of plays with a positive EPA, as a 0-1 fraction.'
+  team: Team name, as the play-by-play has it.
+  team_id: ESPN's team id. Null for a frame without team ids, such as load_cfb_pbp_r.
+  total_yards: Passing plus rushing yards, less the yards lost to sacks.
+  total_yards_allowed: 'The same total for opponents against this defense: passing plus rushing yards, less the yards lost
+    to sacks.'
+  yards_per_attempt: Passing yards per attempt.
+  yards_per_attempt_allowed: 'The same total for opponents against this defense: passing yards per attempt.'
+  yards_per_carry: Rushing yards per carry, sacks left out.
+  yards_per_carry_allowed: 'The same total for opponents against this defense: rushing yards per carry, sacks left out.'
+clean_cfb_pbp:
+  away_team_division: 'Division of the away team: fbs, fcs, ii or iii.'
+  home_team_division: 'Division of the home team: fbs, fcs, ii or iii.'
+  td_check: 1 when the feed's own play type does not say touchdown, 0 when it does (cfbfastR's working column).
 calculate_nfl_series_conversion_rates:
   def_1st: Share of opponent series against the team whose series result was "First down", as a 0-1 fraction.
   def_fg: Share of opponent series against the team that ended in a field-goal series result, as a 0-1 fraction.

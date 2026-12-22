@@ -1077,6 +1077,7 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
         f"cfb/{s}": ("load_cfb_pbp", frozenset())
         for s in ("add_play_type_canonical", "add_era_columns", "normalize_pbp_columns", "get_2pt_probs", "get_fg_wp")
     },
+    "cfb/clean_cfb_pbp": ("load_cfb_pbp_r", frozenset()),
     # NFL and CFB play-by-play come out of the same ESPN football construction pipeline. Three
     # load_cfb_pbp descriptions name college-only models, and the CFB play-text features (shotgun,
     # out_of_bounds, ...) describe the college vendor text and its FBS rates, so they are not inherited.
