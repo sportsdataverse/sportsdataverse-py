@@ -29,7 +29,7 @@ the tool runs head's list, and the report says so. The case list covers these so
 - the soccer/cricket ESPN parsers on their ``site-v2`` captures (``espn_captures.SPORT_SCHEMAS``);
 - ACB schema inputs with their request metadata and compressed play-by-play body;
 - basketball schema captures in both modes, including ABA helper rows with game metadata;
-- offline CFB play cleaning, NCAA WBB bundle datasets and a 2027 NCAA-to-ESPN MBB crosswalk;
+- offline CFB cleaning and scoring, WBB bundle persistence and stamped NCAA-to-ESPN game IDs;
 - both output modes on the four provider capture directories below, including nested captures.
 
 A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
@@ -138,24 +138,31 @@ class _Producer:
 
 
 _XWALK_SCHEDULE = "tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_espn_schedule.json"
+_CFB_SUMMARIES = ("tests/cfb/fixtures/summary_401856682.json", "tests/cfb/fixtures/summary_401112081.json")
 _PRODUCERS = {
     "cfb.clean_plays": _Producer(
         "sportsdataverse.cfb.cfb_pbp",
         "CFBPlayProcess",
-        ("tests/cfb/fixtures/summary_401856682.json", "tests/cfb/fixtures/summary_401112081.json"),
-        ("CFBPlayProcess.run_processing_pipeline",),
+        _CFB_SUMMARIES,
+        (),
+    ),
+    "cfb.score_plays": _Producer(
+        "sportsdataverse.cfb.cfb_pbp",
+        "CFBPlayProcess",
+        _CFB_SUMMARIES,
+        (),
     ),
     "ncaa.parse_bundle": _Producer(
         "sportsdataverse.scrape.ncaa.parse",
         "parse_bundle",
         ("tests/fixtures/ncaa/wbb_raw/wbb/raw/2015/385627.json.gz",),
-        ("write_parsed",),
+        (),
     ),
     "ncaa.build_season_xwalk": _Producer(
         "sportsdataverse.scrape.ncaa.espn_game_xwalk",
         "build_season_xwalk",
         ("tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_parsed.json",),
-        ("espn_schedule_side", "stamp_parsed"),
+        ("espn_schedule_side",),
     ),
 }
 
@@ -480,7 +487,7 @@ def _capture_body(payload: Any, transform: str) -> Any:
     raise ValueError(f"unknown capture transform: {transform}")
 
 
-def _crosswalk(parser: Callable[..., pl.DataFrame], contests: dict, fixtures: Path) -> pl.DataFrame:
+def _crosswalk(parser: Callable[..., pl.DataFrame], contests: dict, fixtures: Path) -> dict[str, pl.DataFrame]:
     """Rebuild 2027's parsed NCAA tree and supply the captured ESPN schedule at the network boundary."""
     schedule = pl.DataFrame(
         json.loads((fixtures / _XWALK_SCHEDULE).read_text(encoding="utf-8")),
@@ -502,8 +509,29 @@ def _crosswalk(parser: Callable[..., pl.DataFrame], contests: dict, fixtures: Pa
         pl.DataFrame({"contest_id": list(contests), "season": ["2027"] * len(contests)}).write_parquet(
             league / "schedule_master.parquet"
         )
-        with patch.object(sys.modules[parser.__module__], "espn_schedule_side", return_value=schedule):
-            return parser(root, "mbb", 2027)
+        module = sys.modules[parser.__module__]
+        with patch.object(module, "espn_schedule_side", return_value=schedule):
+            frame = parser(root, "mbb", 2027)
+        module.write_season_xwalk(root, "mbb", 2027, frame)
+        module.stamp_parsed(root, "mbb", 2027)
+        # Read the files, including null IDs for unmatched games. A correct in-memory
+        # crosswalk does not guarantee that existing contests were actually updated.
+        stored = []
+        for contest_id in sorted(contests):
+            path = league / "json" / f"{contest_id}.json"
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+            for family in ("teams", "linescore"):
+                for index, row in enumerate(parsed[family]):
+                    stored.append((contest_id, family, index, row["espn_game_id"]))
+        return {
+            "crosswalk": frame,
+            "stamped": pl.DataFrame(
+                stored,
+                schema=["contest_id", "family", "row_index", "espn_game_id"],
+                orient="row",
+                infer_schema_length=None,
+            ),
+        }
 
 
 def _invoke_producer(label: str, parser: Callable[..., Any], payload: dict, fixtures: Path) -> dict[str, pl.DataFrame]:
@@ -513,17 +541,31 @@ def _invoke_producer(label: str, parser: Callable[..., Any], payload: dict, fixt
         processor.espn_cfb_pbp(summary=payload)  # supplied summaries never fetch odds or rosters
         rows = processor.run_cleaning_pipeline()["plays"]
         return {"plays": pl.DataFrame(rows, infer_schema_length=None)}
+    if label == "cfb.score_plays":
+        # Keep the scored run separate so a scoring failure cannot hide cleaning drift.
+        processor = parser(gameId=int(payload["header"]["id"]), join_participants=False)
+        processor.espn_cfb_pbp(summary=payload)
+        processor.run_processing_pipeline()
+        return {
+            "scored": processor.plays_frame.select(
+                "game_id", "id", "period", "start.TimeSecsRem", "EPA", "wp_before", "wp_after", "home_wp_after"
+            )
+        }
     if label == "ncaa.parse_bundle":
         with tempfile.TemporaryDirectory() as root:
             parsed = parser(payload, league="wbb", root=root)
-        # Keep empty datasets and parse_errors visible as separate sections.
+            module = sys.modules[parser.__module__]
+            path = module.write_parsed(root, "wbb", str(parsed["contest_id"]), parsed)
+            stored = json.loads(module.read_parsed_text(path))
+        # Keep empty datasets and parse_errors visible in both representations.
         return {
-            name: pl.DataFrame(rows, infer_schema_length=None)
-            for name, rows in parsed.items()
+            prefix + name: pl.DataFrame(rows, infer_schema_length=None)
+            for prefix, record in (("", parsed), ("stored_", stored))
+            for name, rows in record.items()
             if isinstance(rows, list)
         }
     if label == "ncaa.build_season_xwalk":
-        return {"crosswalk": _crosswalk(parser, payload, fixtures)}
+        return _crosswalk(parser, payload, fixtures)
     raise ValueError(f"unknown producer {label!r}")
 
 

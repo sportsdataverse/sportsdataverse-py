@@ -897,13 +897,13 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
     original = espn_game_xwalk.espn_schedule_side
     plan = dd.build_plan(ROOT)
     cases = [c for c in plan["replay_cases"] if "invoke" in c]
-    assert len(cases) == 4
+    assert len(cases) == 6
     results = dd.run_cases(cases, ROOT, ROOT)
     assert espn_game_xwalk.espn_schedule_side is original
     by_game = {}
     for result in results.values():
         assert result["error"] is None
-        by_game[Path(result["case"]["fixture"]).name] = result["frames"]
+        by_game.setdefault(Path(result["case"]["fixture"]).name, {}).update(result["frames"])
     plays = by_game["summary_401856682.json"]["plays"]
     assert plays.height == 185 and plays["game_id"].unique().to_list() == [401856682]
     assert by_game["summary_401112081.json"]["plays"].height == 205
@@ -917,31 +917,59 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
         ("6640165", None, None),
     ]
 
+    assert by_game["summary_401112081.json"]["scored"]["period"].max() > 4
+    assert by_game["summary_401856682.json"]["scored"]["period"].max() == 4
+    assert wbb["stored_pbp"].equals(wbb["pbp"])
+    stamped = by_game["mbb_2027_parsed.json"]["stamped"]
+    assert stamped["family"].unique().sort().to_list() == ["linescore", "teams"]
+    assert stamped.select("contest_id", "espn_game_id").unique().sort("contest_id").rows() == [
+        ("6615603", "401920865"),
+        ("6626395", "401920355"),
+        ("6640165", None),
+    ]
     meta = {"mapped": plan["mapped"], "uncovered": plan["uncovered"]}
     base, head = tmp_path / "base", tmp_path / "head"
     dd.write_profile(base, results, meta)
+    dd.write_profile(head, results, meta)
+    clean = dd.diff_profiles(base, head)
+    assert clean.n_compared == 26 and not clean.not_compared and not clean.changed
     expected = {}
+    reordered = None
     for cid, result in results.items():
-        for section, column in (("plays", "text"), ("linescore", "points"), ("crosswalk", "match_method")):
+        frames = result["frames"]
+        if "stored_pbp" in frames:
+            frames["stored_pbp"] = frames["stored_pbp"].reverse()
+            reordered = dd._frame_key(cid, "stored_pbp")
+        for section, column in (
+            ("plays", "text"),
+            ("linescore", "points"),
+            ("crosswalk", "match_method"),
+            ("stamped", "espn_game_id"),
+            ("scored", "home_wp_after"),
+        ):
             if section not in result["frames"]:
                 continue
             frame = result["frames"][section]
             changed = pl.col(column) + 1 if column == "points" else pl.lit("changed")
+            if section == "scored":
+                changed = pl.lit(0.123456789)
             result["frames"][section] = frame.with_columns(
                 pl.when(pl.int_range(pl.len()) == 0).then(changed).otherwise(pl.col(column)).alias(column)
             )
             expected[dd._frame_key(cid, section)] = column
     dd.write_profile(head, results, meta)
     report = dd.diff_profiles(base, head)
-    assert report.n_compared == 13 and not report.not_compared
-    assert {f.key for f in report.changed} == set(expected)
+    assert report.n_compared == clean.n_compared and not report.not_compared
+    assert {f.key for f in report.changed} == set(expected) | {reordered}
+    assert reordered and "(row order)" in _rows(report, reordered)
     for key, col in expected.items():
         assert "of rows changed" in _rows(report, key)[f"`{col}`"]
     paths = [p.module.replace(".", "/") + ".py" for p in dd._PRODUCERS.values()]
     md = dd.render(report, changed_files=paths)
     assert "only partly covered" in md
-    for gap in ("CFBPlayProcess.run_processing_pipeline", "write_parsed", "espn_schedule_side", "stamp_parsed"):
-        assert gap in md
+    assert "espn_schedule_side" in md
+    for covered in ("CFBPlayProcess.run_processing_pipeline", "write_parsed", "stamp_parsed"):
+        assert covered not in md
 
 
 def test_a_crosswalk_needs_both_captures(tmp_path):
