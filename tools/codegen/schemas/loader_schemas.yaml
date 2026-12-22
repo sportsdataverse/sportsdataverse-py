@@ -8886,6 +8886,30 @@ load_cfb_team_summaries:
   type: Float64
 - name: turnover_luck_rank
   type: Float64
+- name: fumbles_off
+  type: Int64
+- name: luck_fumble_rec_pct_off
+  type: Float64
+- name: luck_fumble_rec_pct_off_n
+  type: Int64
+- name: fumbles_forced_def
+  type: Int64
+- name: luck_fumble_rec_pct_def
+  type: Float64
+- name: luck_fumble_rec_pct_def_n
+  type: Int64
+- name: opp_fg_att_def
+  type: Int64
+- name: luck_opp_fg_pct_def
+  type: Float64
+- name: luck_opp_fg_pct_def_n
+  type: Int64
+- name: luck_fumble_rec_pct_off_rank
+  type: Float64
+- name: luck_fumble_rec_pct_def_rank
+  type: Float64
+- name: luck_opp_fg_pct_def_rank
+  type: Float64
 - name: fbs_class
   type: String
 - name: valid_games
@@ -9307,6 +9331,12 @@ load_cfb_team_summaries:
 - name: turnover_luck_def_conf_pct
   type: Float64
 - name: turnover_luck_conf_pct
+  type: Float64
+- name: luck_fumble_rec_pct_off_conf_pct
+  type: Float64
+- name: luck_fumble_rec_pct_def_conf_pct
+  type: Float64
+- name: luck_opp_fg_pct_def_conf_pct
   type: Float64
 - name: adj_off_epa_conf_pct
   type: Float64
@@ -10465,6 +10495,30 @@ load_cfb_team_summaries_weekly:
   type: Float64
 - name: turnover_luck_rank
   type: Float64
+- name: fumbles_off
+  type: Int64
+- name: luck_fumble_rec_pct_off
+  type: Float64
+- name: luck_fumble_rec_pct_off_n
+  type: Int64
+- name: fumbles_forced_def
+  type: Int64
+- name: luck_fumble_rec_pct_def
+  type: Float64
+- name: luck_fumble_rec_pct_def_n
+  type: Int64
+- name: opp_fg_att_def
+  type: Int64
+- name: luck_opp_fg_pct_def
+  type: Float64
+- name: luck_opp_fg_pct_def_n
+  type: Int64
+- name: luck_fumble_rec_pct_off_rank
+  type: Float64
+- name: luck_fumble_rec_pct_def_rank
+  type: Float64
+- name: luck_opp_fg_pct_def_rank
+  type: Float64
 - name: fbs_class
   type: String
 - name: valid_games
@@ -10886,6 +10940,12 @@ load_cfb_team_summaries_weekly:
 - name: turnover_luck_def_conf_pct
   type: Float64
 - name: turnover_luck_conf_pct
+  type: Float64
+- name: luck_fumble_rec_pct_off_conf_pct
+  type: Float64
+- name: luck_fumble_rec_pct_def_conf_pct
+  type: Float64
+- name: luck_opp_fg_pct_def_conf_pct
   type: Float64
 - name: adj_off_epa_conf_pct
   type: Float64
@@ -36163,6 +36223,10 @@ load_nfl_adv_player_usage:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: 'Null'
+- name: air_yards_targets
+  type: 'Null'
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -36189,6 +36253,8 @@ load_nfl_adv_player_usage:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: 'Null'
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -36203,11 +36269,19 @@ load_nfl_adv_player_usage:
   type: Int64
 - name: team_touches
   type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
+  type: Int64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 - name: player_id
   type: Int64
@@ -36301,6 +36375,10 @@ load_nfl_adv_position_group_usage:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: 'Null'
+- name: air_yards_targets
+  type: 'Null'
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -36327,6 +36405,8 @@ load_nfl_adv_position_group_usage:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: 'Null'
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -36341,11 +36421,19 @@ load_nfl_adv_position_group_usage:
   type: Int64
 - name: team_touches
   type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
+  type: Int64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 - name: game_id
   type: Int64
@@ -36960,6 +37048,8 @@ load_nfl_adv_team_usage:
   type: Int64
 - name: completions
   type: Int64
+- name: touches
+  type: Int64
 - name: first_downs
   type: Int64
 - name: touchdowns
@@ -36988,6 +37078,8 @@ load_nfl_adv_team_usage:
   type: Int64
 - name: rz_rushes
   type: Int64
+- name: rz_touches
+  type: Int64
 - name: rz_trips
   type: Int64
 - name: rz_points
@@ -37011,6 +37103,8 @@ load_nfl_adv_team_usage:
 - name: so_targets
   type: Int64
 - name: so_rushes
+  type: Int64
+- name: so_touches
   type: Int64
 - name: so_trips
   type: Int64

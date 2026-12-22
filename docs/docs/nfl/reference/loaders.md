@@ -94,7 +94,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nfl_adv_rushing](loaders/adv.md#load_nfl_adv_rushing) | Release: espn_nfl_adv_rushing · asset … |
 | [load_nfl_adv_situational](loaders/adv.md#load_nfl_adv_situational) | Release: espn_nfl_adv_situational · asset … |
 | [load_nfl_adv_specialists](loaders/adv.md#load_nfl_adv_specialists) | Release: espn_nfl_adv_specialists · asset … |
-| [load_nfl_adv_st_blocks](loaders/adv.md#load_nfl_adv_st_blocks) | Release: espn_nfl_adv_st_blocks · asset … |
+| [load_nfl_adv_st_blocks](loaders/adv-2.md#load_nfl_adv_st_blocks) | Release: espn_nfl_adv_st_blocks · asset … |
 | [load_nfl_adv_st_kickers](loaders/adv-2.md#load_nfl_adv_st_kickers) | Release: espn_nfl_adv_st_kickers · asset … |
 | [load_nfl_adv_st_punters](loaders/adv-2.md#load_nfl_adv_st_punters) | Release: espn_nfl_adv_st_punters · asset … |
 | [load_nfl_adv_st_returners](loaders/adv-2.md#load_nfl_adv_st_returners) | Release: espn_nfl_adv_st_returners · asset … |
