@@ -102196,12 +102196,12 @@ weather_stations_nearest:
   elevation_m: Station elevation, meters; null where GHCNh has none.
   distance_km: Great-circle distance from (lat, lon), km.
 team_game_locations:
-  game_id: ESPN game id.
+  game_id: ESPN game id, as the schedule gives it.
   season: Season, as the schedule numbers it.
   season_type: ESPN season type (2 regular season, 3 postseason).
   game_date: Game date, as the schedule gives it.
   start_utc: Scheduled start in UTC; null when the schedule has no date.
-  team_id: ESPN team id.
+  team_id: ESPN team id of the team the row describes.
   opponent_id: ESPN team id of the opponent.
   is_home: Whether the team is listed as the home team.
   neutral_site: Whether ESPN calls the site neutral.

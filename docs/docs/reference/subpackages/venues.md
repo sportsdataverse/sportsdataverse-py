@@ -455,12 +455,12 @@ Two rows per game, sorted by season, team and date. | col_name | type | descript
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | ESPN game id. |
+| `game_id` | Int64 | ESPN game id, as the schedule gives it. |
 | `season` | Int64 | Season, as the schedule numbers it. |
 | `season_type` | Int64 | ESPN season type (2 regular season, 3 postseason). |
 | `game_date` | Date | Game date, as the schedule gives it. |
 | `start_utc` | Datetime | Scheduled start in UTC; null when the schedule has no date. |
-| `team_id` | Int64 | ESPN team id. |
+| `team_id` | Int64 | ESPN team id of the team the row describes. |
 | `opponent_id` | Int64 | ESPN team id of the opponent. |
 | `is_home` | Boolean | Whether the team is listed as the home team. |
 | `neutral_site` | Boolean | Whether ESPN calls the site neutral. |
