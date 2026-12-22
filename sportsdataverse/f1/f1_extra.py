@@ -189,4 +189,9 @@ def f1_season_results(
         what=f"f1_season_results({season!r})",
         rows="finishes",
     )
+    if "race_round" in df.columns:
+        # one race's body names the round in its envelope; a season's only has it on each race
+        df = df.rename({"race_round": "round"}).with_columns(pl.col("round").cast(pl.Int64))
+        documented = [column for column in _PARSER_COLUMNS["results"] if column in df.columns]
+        df = df.select(*documented, pl.exclude(documented))
     return as_output(df, return_as_pandas=return_as_pandas)

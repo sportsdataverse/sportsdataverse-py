@@ -397,7 +397,10 @@ def test_live_2024_round_1_results_and_schedule() -> None:
 
 
 def _season_pages(monkeypatch: pytest.MonkeyPatch, limit: int, drop_from: int | None = None) -> List[Dict[str, str]]:
-    """Serve the captured 2024 round 1 results as ``/2024/results.json`` pages of ``limit`` finishes."""
+    """Serve the captured 2024 round 1 results as ``/2024/results.json`` pages of ``limit`` finishes.
+
+    The season route's ``RaceTable`` has no ``round`` of its own, only each race does (live run, 2026-12-22).
+    """
     calls: List[Dict[str, str]] = []
 
     def get(url: str, params: Any = None, **_: Any) -> Any:
@@ -405,6 +408,7 @@ def _season_pages(monkeypatch: pytest.MonkeyPatch, limit: int, drop_from: int | 
         calls.append(dict(params))
         body = _load("2024__1__results")
         race = body["MRData"]["RaceTable"]["Races"][0]
+        del body["MRData"]["RaceTable"]["round"]
         body["MRData"] |= {"total": str(len(race["Results"])), "limit": str(limit), "offset": params["offset"]}
         start = int(params["offset"])
         race["Results"] = race["Results"][start : start + limit]
@@ -426,6 +430,8 @@ def test_f1_season_results_joins_a_race_split_across_pages(monkeypatch: pytest.M
     assert df.columns == _schema_columns("results")
     assert df["driver_id"].to_list() == whole["driver_id"].to_list()
     assert df["position"].to_list() == whole["position"].to_list()
+    assert df.schema == whole.schema
+    assert df["round"].unique().to_list() == [1]
 
 
 def test_f1_season_results_raises_on_an_empty_page_before_total(monkeypatch: pytest.MonkeyPatch) -> None:
