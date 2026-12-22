@@ -76,14 +76,16 @@ def _probe(target: Path) -> Sample:
     for module in ("find", "discover", "cache"):
         if eager[module] is not sys.modules[f"sportsdataverse.{module}"]:
             raise RuntimeError(f"Wrong root binding for {module}")
-    if eager["load_mbb_pbp"] is not sdv.mbb.load_mbb_pbp or eager["list_functions"] is not sdv.discover.list_functions:
+    # Generated loader names are assembled dynamically by the league's __all__.
+    loader = eager["load_mbb_pbp"]
+    if loader is not vars(sdv.mbb)["load_mbb_pbp"] or eager["list_functions"] is not sdv.discover.list_functions:
         raise RuntimeError("Eager imports no longer match their defining modules")
 
     from sportsdataverse import _codegen_runtime
 
     _codegen_runtime._release_bytes = _capture
     before_load = time.perf_counter()
-    plays = sdv.load_mbb_pbp([2024])
+    plays = loader([2024])
     loaded = time.perf_counter()
 
     import polars as pl
