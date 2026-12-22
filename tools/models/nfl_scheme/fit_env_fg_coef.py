@@ -15,10 +15,9 @@ import polars as pl
 from scipy.optimize import minimize
 from scipy.special import expit, logit
 
-from sportsdataverse.nfl.nfl_kicker_rating import _with_era_and_roof
+from sportsdataverse.nfl.nfl_kicker_rating import _altitude_kft, _with_era_and_roof
 from sportsdataverse.nfl.nfl_fourth_down import fg_make_probability
 from sportsdataverse.nfl.nfl_loaders import load_nfl_pbp
-from sportsdataverse.nfl.nfl_scheme_constants import STADIUM_ALTITUDE
 
 SEASONS = list(range(2010, 2019))  # fit window; 2019-2023 fixture stays the held-out calibration oracle
 TEMP_BASELINE = 60.0
@@ -28,9 +27,9 @@ LONG_KICK_YARDLINE = 38.0  # nfl4th 0.9 decision-clamp boundary; mirrored in ENV
 def main() -> None:
     pbp = load_nfl_pbp(SEASONS).filter(pl.col("play_type") == "field_goal")
     df = _with_era_and_roof(
-        pbp.select("season", "yardline_100", "roof", "temp", "wind", "home_team", "field_goal_result").drop_nulls(
-            ["yardline_100", "field_goal_result"]
-        )
+        pbp.select(
+            "season", "game_id", "yardline_100", "roof", "temp", "wind", "home_team", "stadium_id", "field_goal_result"
+        ).drop_nulls(["yardline_100", "field_goal_result"])
     )
     base = fg_make_probability(
         df["yardline_100"].to_numpy().astype(float),
@@ -46,7 +45,7 @@ def main() -> None:
     wind = np.where(indoor, 0.0, df["wind"].fill_null(0.0).to_numpy().astype(float))
     temp_raw = df["temp"].fill_null(TEMP_BASELINE).to_numpy().astype(float)
     temp = np.where(indoor, TEMP_BASELINE, temp_raw) - TEMP_BASELINE
-    alt = df["home_team"].replace_strict(STADIUM_ALTITUDE, default=0.0, return_dtype=pl.Float64).to_numpy() / 1000.0
+    alt = _altitude_kft(df).to_numpy()
     long_kick = (df["yardline_100"].to_numpy().astype(float) >= LONG_KICK_YARDLINE).astype(float)
     w = np.column_stack([long_kick, wind, temp, alt])
 
@@ -55,7 +54,10 @@ def main() -> None:
         return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
 
     res = minimize(nll, x0=np.zeros(4), method="BFGS")
+    p = expit(offset + w @ res.x)
+    se = np.sqrt(np.diag(np.linalg.inv((w * (p * (1 - p))[:, None]).T @ w)))
     print("n attempts:", df.height, "converged:", res.success)
+    print("standard errors (long_kick, wind, temp, altitude_kft):", se.round(4).tolist())
     print("nll null:", nll(np.zeros(4)), "nll fit:", float(res.fun))
     print(
         {
