@@ -325,6 +325,16 @@ under [`examples/notebooks/`](examples/notebooks):
 | `20_espn_fantasy_intro.ipynb` | ESPN Fantasy: games, player universe, pro schedule, default scoring, a public league |
 | `21_plotting_with_sdvplot.ipynb` | Team logos and colors on charts of nflverse team EPA, with sdvplot |
 | `22_espn_core_v2_players.ipynb` | ESPN Core v2 athletes: lookup, career stats, event log, `player_injuries` |
+| `23_golf_intro.ipynb` | Golf: ESPN leaderboards, PGA TOUR scorecards, hole difficulty and strokes gained |
+| `24_lacrosse_intro.ipynb` | Premier Lacrosse League standings, leaders and win probability, plus college lacrosse |
+| `25_soccer_sources_intro.ipynb` | Soccer beyond ESPN: American Soccer Analysis, UEFA, Football-Data.co.uk, Transfermarkt |
+| `26_analysis_tools_intro.ipynb` | Deserved wins, fair odds, Elo backtests and play-by-play checks |
+| `27_basketball_leagues_intro.ipynb` | Italy, Germany, the ABA League, Korea, Canada and the VTB United League |
+| `28_more_european_hockey_intro.ipynb` | Swiss, Czech, French, Austrian, British and second-tier Swedish hockey |
+| `29_yahoo_fox_intro.ipynb` | Yahoo and Fox: scores, betting lines, 100 college football team stats per season |
+| `30_recruiting_intro.ipynb` | 247Sports recruiting: class rankings, the transfer portal, expert predictions |
+| `31_ratings_and_fantasy_intro.ipynb` | Published NBA and college ratings, and Sleeper fantasy football |
+| `32_injuries_weather_intro.ipynb` | NBA and WNBA injury reports, game weather, Summer League and Olympic basketball |
 
 ## **Using with AI agents**
 
