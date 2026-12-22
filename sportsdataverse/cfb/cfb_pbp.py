@@ -16,6 +16,7 @@ import warnings
 from collections.abc import Callable as _Callable
 from collections.abc import Collection as _Collection
 from collections.abc import Mapping as _Mapping
+from functools import reduce as reduce  # Re-exported through cfb.__init__.
 from typing import Literal as _Literal, overload as _overload
 from importlib.resources import files as _resource_files
 from itertools import pairwise
