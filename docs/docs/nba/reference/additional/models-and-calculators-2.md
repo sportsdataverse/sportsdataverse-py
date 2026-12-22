@@ -538,7 +538,7 @@ print(ratings.sort("adj_rapm", descending=True).head())
 
 ### nba_aging_curve {#nba_aging_curve}
 
-`nba_aging_curve(*, league: 'str' = 'nba', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nba_aging_curve(*, league: 'str' = 'nba', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Load the bundled per-age value-multiplier curve.
 
@@ -640,7 +640,7 @@ bpm_pd = nba_bpm(logs["player"], logs["team"], pos, return_as_pandas=True)
 
 ### nba_career_trajectory {#nba_career_trajectory}
 
-`nba_career_trajectory(player_values: 'pl.DataFrame', *, league: 'str' = 'nba', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nba_career_trajectory(player_values: 'pl.DataFrame', *, league: 'str' = 'nba', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Age-adjust player-season values with the bundled aging curve.
 
