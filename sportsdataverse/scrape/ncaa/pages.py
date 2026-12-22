@@ -1,8 +1,12 @@
-"""Capture of stats.ncaa.org's team-history, coach, report and NET/RPI pages (everything outside a contest).
+"""Capture of stats.ncaa.org's team, coach, ranking, report and NET/RPI pages (everything outside a contest).
 
 Each page is one gzipped HTML file whose place on disk follows from its site path, so the files are the
-resume state. The paths come from pages already stored: a school's ``org_id`` from its schedule page, the
-reports of a season from that season's rankings page, and the team sheets from the NET/RPI report.
+resume state. The paths come from pages already stored: a school's ``org_id`` and its season-stats page from its
+schedule page, a season's reports and national lists from its rankings page, the team sheets from the NET/RPI
+report, the coaches from the school's history, and the other stat categories from the season-stats page.
+
+Left out, checked on real pages 2026-12-22: ``ranking_summary`` and the trend charts repeat the national lists,
+``team_game_highs`` has headings but no values, and ``conf_game_highs`` follows from the box scores.
 """
 
 from __future__ import annotations
@@ -33,17 +37,39 @@ from .seasons import ncaa_season_divisions
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["capture_pages", "page_file", "season_page_paths", "stored_page"]
+__all__ = ["capture_pages", "page_file", "season_page_paths", "stored_page", "team_page_paths"]
 
-#: What a whole page of each kind holds, checked on real pages 2026-12-21. A rankings page must show the year
-#: and division asked for; ``|`` separates markers that must all be there.
+#: The sport as a coach's page names it.
+_SPORT_NAMES = {"MBB": "Men&#39;s Basketball", "WBB": "Women&#39;s Basketball", "MBA": "Baseball", "MFB": "Football"}
+#: What a whole page of each kind holds, checked on real pages 2026-12-21; ``|`` separates markers that must all be
+#: there. A page must show what was asked for: the site answers a season it does not have with the running one.
 _MARKERS = tuple(
     (re.compile(path), marker)
     for path, marker in (
-        (r"teams/history/\w+/\d+", 'id="team_history_data_table"'),
-        (r"teams/coaches_summary/\w+/\d+", 'id="coaches_summary_data_table"'),
-        (r"rankings\?academic_year=(\d+)&division=(\d+)&.*", r'value="\1.0" selected|value="\2.0" selected'),
-        (r"reports/\w+\?id=\d+", 'id="stat_grid"'),
+        (
+            r"teams/(history|coaches_summary)/(\w+)/(\d+)",
+            r'\1_data_table"|selected="selected" value="\2"|selected="selected" value="\3"',
+        ),
+        (
+            r"rankings\?academic_year=(\d+)&division=(\d+)&sport_code=(\w+)",
+            r'value="\1.0" selected|value="\2.0" selected|value="\3" selected|name="stat_seq" value=""',
+        ),
+        (
+            r"rankings/national_ranking\?academic_year=(\d+)\.0&division=(\d+)\.0&ranking_period=(\d+)\.0"
+            r"&sport_code=(\w+)&stat_seq=(\d+)\.0",
+            r'value="\1.0" selected|value="\2.0" selected|value="\3.0" selected|value="\4" selected'
+            r'|name="stat_seq" value="\5.0"|id="rankings_table"',
+        ),
+        *(  # nothing on a coach's page names the coach's id
+            (rf"people/\d+\?sport_code={code}", f'id="coach_history_data_table"|>{name} Head Coaching Positions<')
+            for code, name in _SPORT_NAMES.items()
+        ),
+        (r"teams/(\d+)/season_to_date_stats", r'id="stat_grid"|selected="selected" value="\1"'),
+        (
+            r"teams/(\d+)/season_to_date_stats\?year_stat_category_id=(\d+)",
+            r'id="stat_grid"|selected="selected" value="\1"|name="year_stat_category_id" value="\2"',
+        ),
+        (r"reports/\w+\?id=\d+", 'align="center" id="stat_grid">'),
         (r"selection_rankings/season_divisions/\d+/nitty_gritties", "Thru Games"),
         (r"selection_rankings/nitty_gritties/\d+", 'id="selection_rankings_nitty_gritty_data_table"'),
         (r"selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet", 'id="team_sheet_'),
@@ -51,8 +77,10 @@ _MARKERS = tuple(
 )
 #: "No such page" and an HTTP 5xx are the site's answers, not the session's, but this many pages without one is an outage.
 _OUTAGE = 10
-#: Pages that lead to a season's other pages. Every season has them, so a 404 is not stored: it would hide the rest.
-_INDEXES = ("rankings?", "selection_rankings/season_divisions/")
+#: Pages that lead to others. The site links to every one of them, so a 404 is not stored: it would hide the rest.
+_INDEX_RE = re.compile(
+    r"rankings\?.*|selection_rankings/season_divisions/.*|teams/(history|coaches_summary)/.*|teams/\d+/season_to_date_stats"
+)
 #: The site's division numbers per sport (football: FBS and FCS).
 _DIVISIONS = {"MBB": (1,), "WBB": (1,), "MBA": (1,), "MFB": (11, 12)}
 _ORG_RE = re.compile(r"/teams/history/(\w+)/(\d+)")
@@ -61,6 +89,14 @@ _ORG_RE = re.compile(r"/teams/history/(\w+)/(\d+)")
 _REPORT_RE = re.compile(r"/(reports/(?:attendance|toughest_schedule|non_conference|game_length)\?id=\d+)")
 _NITTY_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+)[\"'][^>]*>\s*([^<]*)")
 _SHEET_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet)[\"']")
+_LIST_RE = re.compile(r"/(rankings/national_ranking\?academic_year=[^\"']+&stat_seq=[\d.]+)[\"']")
+_FINAL_RE = re.compile(r'<option value="([\d.]+)"[^>]*>[^<]*-Final Statistics')
+_TEAM_RE = re.compile(r"/teams/(\d+)[\"']")
+_COACH_RE = re.compile(r"/people/(\d+)")
+#: A schedule page's season list: the school's team id in each season it played.
+_SEASON_RE = re.compile(r'<option (?:selected="selected" )?value="(\d+)">(\d{4})-\d\d<')
+#: The categories a season-stats page links to; the one it shows itself is ``nav-link active``.
+_CATEGORY_RE = re.compile(r'class="nav-link" href="/(teams/\d+/season_to_date_stats\?year_stat_category_id=\d+)"')
 
 
 def _marker(path: str) -> str:
@@ -111,7 +147,7 @@ def season_page_paths(out: str | Path, sport: str, academic_years: Iterable[int]
         academic_years: Ending years of the academic years wanted (2026 = 2025-26). Finished seasons only: an
             index page is stored once, so one taken mid-season would hide the later reports. The history and
             coaches pages have no year and do include the running season; delete them to take them again.
-        org_ids: The schools' ``org_id``, see :func:`_org_ids`.
+        org_ids: The schools' ``org_id``, see :func:`_schedule_links`.
 
     Returns:
         Site paths: each school's history and coaches summary, each season's rankings page and the reports it
@@ -119,11 +155,8 @@ def season_page_paths(out: str | Path, sport: str, academic_years: Iterable[int]
         last official one.
     """
     years = sorted(set(academic_years), reverse=True)
-    paths = [f"teams/{kind}/{sport}/{org}" for org in org_ids for kind in ("history", "coaches_summary")]
-    for year in years:
-        for division in _DIVISIONS[sport]:
-            rankings = f"rankings?academic_year={year}&division={division}&sport_code={sport}"
-            paths += [rankings, *_REPORT_RE.findall(unescape(stored_page(out, rankings) or ""))]
+    rankings = _rankings_pages(sport, years)
+    paths = [*_school_pages(sport, org_ids), *rankings, *_linked(out, rankings, _REPORT_RE)]
     if sport == "MFB":  # NET/RPI reports exist for D-II and D-III football only
         return list(dict.fromkeys(paths))
     ids = {
@@ -141,12 +174,76 @@ def season_page_paths(out: str | Path, sport: str, academic_years: Iterable[int]
     return list(dict.fromkeys(paths))
 
 
-def _org_ids(schedule_html: str | Path, sport: str) -> list[str]:
-    """The ``org_id`` of every school in *sport* that a stored team schedule page (any season) links to."""
-    found = set()
+def team_page_paths(
+    out: str | Path, sport: str, academic_years: Iterable[int], org_ids: Iterable[str], stats_pages: dict[str, int]
+) -> list[str]:
+    """Every team, coach and national-list page known so far; call it again after a capture, as above.
+
+    Args:
+        out: The directory pages are stored under.
+        sport: stats.ncaa.org sport code: ``"MBB"``, ``"WBB"``, ``"MBA"`` or ``"MFB"``.
+        academic_years: Ending years of the finished academic years wanted. The site's national lists start in
+            2002 (football: 2013); football's season statistics are blank before 2014 and left out.
+        org_ids: The schools' ``org_id``, see :func:`_schedule_links`.
+        stats_pages: Each team's season-stats page and its academic year, see :func:`_schedule_links`.
+
+    Returns:
+        Site paths: each school's history and coaches summary and every coach they name (a coach's page has no
+        year and does include the running season), each season's rankings page and all its national lists (as of
+        the final statistics if the season has them), and each team's season statistics in every category. Teams
+        on a national list count too: a school may have left the division before the stored schedules begin.
+    """
+    years = set(academic_years)
+    rankings = _rankings_pages(sport, sorted(years, reverse=True))
+    lists = [path for page in rankings for path in _list_pages(stored_page(out, page) or "")]
+    teams = {path: year for path, year in stats_pages.items() if year in years}
+    for path in lists:
+        year = int(path.partition("academic_year=")[2][:4])
+        teams |= {f"teams/{team}/season_to_date_stats": year for team in _linked(out, [path], _TEAM_RE)}
+    stats = [path for path, year in teams.items() if sport != "MFB" or year >= 2014]
+    orgs = [*org_ids, *_linked(out, stats, re.compile(rf"/teams/history/{sport}/(\d+)"))]
+    schools = _school_pages(sport, dict.fromkeys(orgs))
+    coaches = [f"people/{coach}?sport_code={sport}" for coach in _linked(out, schools, _COACH_RE)]
+    return list(dict.fromkeys([*schools, *coaches, *rankings, *lists, *stats, *_linked(out, stats, _CATEGORY_RE)]))
+
+
+def _list_pages(rankings_html: str) -> list[str]:
+    """The national lists a rankings page links to, as of the final statistics: some pages open on an earlier date."""
+    paths = _LIST_RE.findall(unescape(rankings_html))
+    final = _FINAL_RE.search(rankings_html)
+    return [re.sub(r"(ranking_period=)[\d.]+", rf"\g<1>{final[1]}", path) for path in paths] if final else paths
+
+
+def _school_pages(sport: str, org_ids: Iterable[str]) -> list[str]:
+    return [f"teams/{kind}/{sport}/{org}" for org in org_ids for kind in ("history", "coaches_summary")]
+
+
+def _rankings_pages(sport: str, years: Iterable[int]) -> list[str]:
+    return [
+        f"rankings?academic_year={year}&division={division}&sport_code={sport}"
+        for year in years
+        for division in _DIVISIONS[sport]
+    ]
+
+
+def _linked(out: str | Path, paths: Iterable[str], link: re.Pattern[str]) -> list[str]:
+    """What *link* finds on the pages of *paths* that are stored."""
+    return [found for path in paths for found in link.findall(unescape(stored_page(out, path) or ""))]
+
+
+def _schedule_links(schedule_html: str | Path, sport: str) -> tuple[list[str], dict[str, int]]:
+    """From the stored team schedule pages: every school's ``org_id``, and each team's season-stats page with its year.
+
+    The teams come from the season list on each page, so a season whose own schedule page is not stored counts too.
+    """
+    orgs: set[str] = set()
+    stats: dict[str, int] = {}
     for file in Path(schedule_html).rglob("*.html"):
-        found |= {org for code, org in _ORG_RE.findall(file.read_text("utf-8", "replace")) if code == sport}
-    return sorted(found, key=int)
+        html = file.read_text("utf-8", "replace")
+        if schools := {org for code, org in _ORG_RE.findall(html) if code == sport}:
+            orgs |= schools
+            stats |= {f"teams/{team}/season_to_date_stats": int(year) + 1 for team, year in _SEASON_RE.findall(html)}
+    return sorted(orgs, key=int), stats
 
 
 def capture_pages(
@@ -164,7 +261,7 @@ def capture_pages(
     Each page is looked up on disk again just before its turn, so several processes can work through one list.
 
     Args:
-        paths: Site paths, e.g. from :func:`season_page_paths`.
+        paths: Site paths, e.g. from :func:`season_page_paths` or :func:`team_page_paths`.
         out: The directory to store under.
         fetcher_factory: ``() -> fetcher`` (with ``fetch_html(path, force=...)``), called once, only if
             something is left to fetch; closed on exit.
@@ -208,7 +305,7 @@ def capture_pages(
             if denied >= _FAILURES_IN_A_ROW or without_page >= _OUTAGE:
                 reason = "BAN-SUSPECT" if denied >= _FAILURES_IN_A_ROW else "OUTAGE"
                 raise SystemExit(f"{reason}: page capture halted at {path} after {counts}: {html}")
-            if outcome in ("failed", "not_served", "not_yet") or (outcome == "no_page" and path.startswith(_INDEXES)):
+            if outcome in ("failed", "not_served", "not_yet") or (outcome == "no_page" and _INDEX_RE.fullmatch(path)):
                 counts["failed"] += 1
                 continue
             _store(page_file(out, path), html if outcome == "page" else "")
@@ -231,10 +328,16 @@ def _store(file: Path, html: str) -> None:
 def _main(argv: list[str] | None = None) -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Capture team-history, coach, report and NET/RPI pages.")
+    parser = argparse.ArgumentParser(description="Capture team, coach, ranking, report and NET/RPI pages.")
     parser.add_argument("--sport", choices=sorted(_DIVISIONS), required=True)
+    parser.add_argument(
+        "--set",
+        choices=("reports", "teams"),
+        default="reports",
+        help="reports: history, coaches summary, reports, NET/RPI. teams: season stats, national lists, coaches.",
+    )
     parser.add_argument("--out", required=True, help="Directory to store under, e.g. <repo>/mbb.")
-    parser.add_argument("--schedule-html", required=True, help="Stored team schedule pages, to read org ids from.")
+    parser.add_argument("--schedule-html", required=True, help="Stored team schedule pages, to read team links from.")
     parser.add_argument("--years", required=True, help="Finished academic years by ending year, e.g. 2010-2026.")
     parser.add_argument("--vendor", required=True, help="Vendor name in <vendor-root>/canary_vendors.toml.")
     parser.add_argument("--vendor-root", required=True, help="Directory holding canary_vendors.toml.")
@@ -249,12 +352,15 @@ def _main(argv: list[str] | None = None) -> None:
     years = range(int(first), int(last or first) + 1)
     if _in_progress(years[-1]):
         parser.error(f"--years: {years[-1]} is not finished")
-    orgs = _org_ids(args.schedule_html, args.sport)
+    orgs, stats = _schedule_links(args.schedule_html, args.sport)
     if not orgs:
         raise SystemExit(f"no {args.sport} schools found under {args.schedule_html}")
 
     def todo() -> list[str]:
-        paths = season_page_paths(args.out, args.sport, years, orgs)
+        if args.set == "teams":
+            paths = team_page_paths(args.out, args.sport, years, orgs, stats)
+        else:
+            paths = season_page_paths(args.out, args.sport, years, orgs)
         return [path for path in paths if not _stored(page_file(args.out, path))]
 
     left, pages = args.max_pages, todo()

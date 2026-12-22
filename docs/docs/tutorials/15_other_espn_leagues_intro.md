@@ -61,7 +61,7 @@ seven leagues below; the count cell near the end shows the few differences.
 | `espn_{prefix}_rankings()` | Polls / rankings (NCAA leagues) |
 | `espn_{prefix}_news()` | League news feed |
 | `espn_{prefix}_injuries()` | Injury report |
-| `espn_{prefix}_player_info(athlete_id=)` | Single-player bio / current info |
+| `espn_{prefix}_player_core(athlete_id=)` | Single-player bio / current info |
 
 ## 🔌 Setup
 
@@ -367,7 +367,7 @@ _keys(summary_ufl)
 ```
 
     ✅ UFL game summary (raw)
-    top-level keys: ['boxscore', 'format', 'gameInfo', 'leaders', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'news', 'header', 'winprobability', 'videos', 'wallclockAvailable', 'meta', 'standings']
+    top-level keys: ['boxscore', 'format', 'gameInfo', 'leaders', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'header', 'winprobability', 'news', 'videos', 'wallclockAvailable', 'meta', 'standings']
 
 
 
@@ -674,7 +674,7 @@ else:
 ```
 
     ✅ college baseball teams
-    Total teams: 437
+    Total teams: 438
 
 
 
@@ -744,22 +744,22 @@ else:
 
 
     shape: (10, 6)
-    ┌─────────┬──────────────┬───────────────────┬────────┬─────────────┬──────┐
-    │ team_id ┆ team_name    ┆ team_abbreviation ┆ losses ┆ win_percent ┆ wins │
-    │ ---     ┆ ---          ┆ ---               ┆ ---    ┆ ---         ┆ ---  │
-    │ i64     ┆ str          ┆ str               ┆ f64    ┆ f64         ┆ f64  │
-    ╞═════════╪══════════════╪═══════════════════╪════════╪═════════════╪══════╡
-    │ 146     ┆ Chanticleers ┆ CCU               ┆ 0.0    ┆ 1.0         ┆ 3.0  │
-    │ 58      ┆ Razorbacks   ┆ ARK               ┆ 13.0   ┆ 0.779661    ┆ 46.0 │
-    │ 96      ┆ Tar Heels    ┆ UNC               ┆ 13.0   ┆ 0.7758621   ┆ 45.0 │
-    │ 126     ┆ Longhorns    ┆ TEX               ┆ 14.0   ┆ 0.7586207   ┆ 44.0 │
-    │ 136     ┆ Mountaineers ┆ WVU               ┆ 14.0   ┆ 0.7586207   ┆ 44.0 │
-    │ 85      ┆ Tigers       ┆ LSU               ┆ 15.0   ┆ 0.754098    ┆ 46.0 │
-    │ 72      ┆ Seminoles    ┆ FSU               ┆ 14.0   ┆ 0.745455    ┆ 41.0 │
-    │ 66      ┆ Bruins       ┆ UCLA              ┆ 16.0   ┆ 0.737705    ┆ 45.0 │
-    │ 199     ┆ Volunteers   ┆ TENN              ┆ 17.0   ┆ 0.730159    ┆ 46.0 │
-    │ 273     ┆ Ducks        ┆ ORE               ┆ 16.0   ┆ 0.7241379   ┆ 42.0 │
-    └─────────┴──────────────┴───────────────────┴────────┴─────────────┴──────┘
+    ┌─────────┬────────────────┬───────────────────┬────────┬─────────────┬──────┐
+    │ team_id ┆ team_name      ┆ team_abbreviation ┆ losses ┆ win_percent ┆ wins │
+    │ ---     ┆ ---            ┆ ---               ┆ ---    ┆ ---         ┆ ---  │
+    │ i64     ┆ str            ┆ str               ┆ f64    ┆ f64         ┆ f64  │
+    ╞═════════╪════════════════╪═══════════════════╪════════╪═════════════╪══════╡
+    │ 269     ┆ Trojans        ┆ TROY              ┆ 30.0   ┆ 0.5588235   ┆ 38.0 │
+    │ 66      ┆ Bruins         ┆ UCLA              ┆ 8.0    ┆ 0.8666667   ┆ 52.0 │
+    │ 77      ┆ Yellow Jackets ┆ GT                ┆ 11.0   ┆ 0.8196721   ┆ 50.0 │
+    │ 78      ┆ Bulldogs       ┆ UGA               ┆ 12.0   ┆ 0.8095238   ┆ 51.0 │
+    │ 96      ┆ Tar Heels      ┆ UNC               ┆ 12.0   ┆ 0.8015873   ┆ 50.0 │
+    │ 126     ┆ Longhorns      ┆ TEX               ┆ 13.0   ┆ 0.7758621   ┆ 45.0 │
+    │ 136     ┆ Mountaineers   ┆ WVU               ┆ 15.0   ┆ 0.75        ┆ 45.0 │
+    │ 68      ┆ Trojans        ┆ USC               ┆ 18.0   ┆ 0.727273    ┆ 48.0 │
+    │ 123     ┆ Aggies         ┆ TA&M              ┆ 16.0   ┆ 0.719298    ┆ 41.0 │
+    │ 99      ┆ Cornhuskers    ┆ NEB               ┆ 17.0   ┆ 0.716667    ┆ 43.0 │
+    └─────────┴────────────────┴───────────────────┴────────┴─────────────┴──────┘
 
 
 
@@ -778,8 +778,27 @@ else:
     print('rankings unavailable (only current during the season)')
 ```
 
-    ⏭️  college baseball rankings: NoDataError: No data found for https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/rankings
-    rankings unavailable (only current during the season)
+    ✅ college baseball rankings
+
+
+
+    shape: (10, 5)
+    ┌─────────┬──────┬────────┬───────────────────┬────────────────┐
+    │ team_id ┆ rank ┆ points ┆ first_place_votes ┆ team_name      │
+    │ ---     ┆ ---  ┆ ---    ┆ ---               ┆ ---            │
+    │ i64     ┆ i64  ┆ f64    ┆ i64               ┆ str            │
+    ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
+    │ 112     ┆ 1    ┆ 0.0    ┆ 0                 ┆ Sooners        │
+    │ 96      ┆ 2    ┆ 0.0    ┆ 0                 ┆ Tar Heels      │
+    │ 78      ┆ 3    ┆ 0.0    ┆ 0                 ┆ Bulldogs       │
+    │ 136     ┆ 4    ┆ 0.0    ┆ 0                 ┆ Mountaineers   │
+    │ 126     ┆ 5    ┆ 0.0    ┆ 0                 ┆ Longhorns      │
+    │ 148     ┆ 6    ┆ 0.0    ┆ 0                 ┆ Crimson Tide   │
+    │ 92      ┆ 7    ┆ 0.0    ┆ 0                 ┆ Rebels         │
+    │ 269     ┆ 8    ┆ 0.0    ┆ 0                 ┆ Trojans        │
+    │ 55      ┆ 9    ┆ 0.0    ┆ 0                 ┆ Tigers         │
+    │ 77      ┆ 10   ┆ 0.0    ┆ 0                 ┆ Yellow Jackets │
+    └─────────┴──────┴────────┴───────────────────┴────────────────┘
 
 
 ### 📅 College baseball: team schedule
@@ -881,7 +900,7 @@ else:
 ```
 
     ✅ college softball teams
-    Total teams: 446
+    Total teams: 447
 
 
 
@@ -896,7 +915,7 @@ else:
     │ ACU        ┆ 000000    ┆ Abilene   ┆ 669     ┆ … ┆ Abilene   ┆ Abilene   ┆ abilene-c ┆ s:1~l:102 │
     │            ┆           ┆ Christian ┆         ┆   ┆ Chrstn    ┆ Chrstn    ┆ hristian- ┆ ~t:669    │
     │            ┆           ┆ Wildcats  ┆         ┆   ┆           ┆           ┆ wildcats  ┆           │
-    │ AF         ┆ 004A7B    ┆ Air Force ┆ 567     ┆ … ┆ Air Force ┆ Air Force ┆ air-force ┆ s:1~l:102 │
+    │ AFA        ┆ 004A7B    ┆ Air Force ┆ 567     ┆ … ┆ Air Force ┆ Air Force ┆ air-force ┆ s:1~l:102 │
     │            ┆           ┆ Falcons   ┆         ┆   ┆           ┆           ┆ -falcons  ┆ ~t:567    │
     │ AKR        ┆ 0A1E5B    ┆ Akron     ┆ 670     ┆ … ┆ Akron     ┆ Akron     ┆ akron-zip ┆ s:1~l:102 │
     │            ┆           ┆ Zips      ┆         ┆   ┆           ┆           ┆ s         ┆ ~t:670    │
@@ -942,8 +961,27 @@ else:
     print('rankings unavailable (only current during the season)')
 ```
 
-    ⏭️  college softball rankings: NoDataError: No data found for https://site.api.espn.com/apis/site/v2/sports/baseball/college-softball/rankings
-    rankings unavailable (only current during the season)
+    ✅ college softball rankings
+
+
+
+    shape: (10, 5)
+    ┌─────────┬──────┬────────┬───────────────────┬─────────────────┐
+    │ team_id ┆ rank ┆ points ┆ first_place_votes ┆ team_name       │
+    │ ---     ┆ ---  ┆ ---    ┆ ---               ┆ ---             │
+    │ i64     ┆ i64  ┆ f64    ┆ i64               ┆ str             │
+    ╞═════════╪══════╪════════╪═══════════════════╪═════════════════╡
+    │ 538     ┆ 1    ┆ 0.0    ┆ 25                ┆ Longhorns       │
+    │ 613     ┆ 2    ┆ 0.0    ┆ 0                 ┆ Red Raiders     │
+    │ 560     ┆ 3    ┆ 0.0    ┆ 0                 ┆ Crimson Tide    │
+    │ 611     ┆ 4    ┆ 0.0    ┆ 0                 ┆ Lady Volunteers │
+    │ 511     ┆ 5    ┆ 0.0    ┆ 0                 ┆ Cornhuskers     │
+    │ 478     ┆ 6    ┆ 0.0    ┆ 0                 ┆ Bruins          │
+    │ 470     ┆ 7    ┆ 0.0    ┆ 0                 ┆ Razorbacks      │
+    │ 562     ┆ 8    ┆ 0.0    ┆ 0                 ┆ Bulldogs        │
+    │ 524     ┆ 9    ┆ 0.0    ┆ 0                 ┆ Sooners         │
+    │ 487     ┆ 10   ┆ 0.0    ┆ 0                 ┆ Gators          │
+    └─────────┴──────┴────────┴───────────────────┴─────────────────┘
 
 
 ### 🥎 College softball: game summary
@@ -966,7 +1004,7 @@ _keys(summary_cbs)
 ```
 
     ✅ college softball game summary (raw)
-    top-level keys: ['notes', 'boxscore', 'format', 'gameInfo', 'seasonseries', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'rosters', 'news', 'videos', 'header', 'plays', 'playsMap']
+    top-level keys: ['notes', 'boxscore', 'format', 'gameInfo', 'seasonseries', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'rosters', 'news', 'header', 'videos', 'plays', 'playsMap']
 
 
 ---
@@ -1115,16 +1153,16 @@ else:
     │ ---     ┆ ---             ┆ ---               ┆ ---    ┆ ---         ┆ ---  │
     │ i64     ┆ str             ┆ str               ┆ f64    ┆ f64         ┆ f64  │
     ╞═════════╪═════════════════╪═══════════════════╪════════╪═════════════╪══════╡
-    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 3.0    ┆ 0.785714    ┆ 11.0 │
-    │ 178     ┆ Tigers          ┆ RIT               ┆ 11.0   ┆ 0.266667    ┆ 4.0  │
-    │ 107     ┆ Crusaders       ┆ HC                ┆ 11.0   ┆ 0.3529412   ┆ 6.0  │
+    │ 178     ┆ Tigers          ┆ RIT               ┆ 11.0   ┆ 0.3125      ┆ 5.0  │
+    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 5.0    ┆ 0.6875      ┆ 11.0 │
     │ 2060    ┆ Falcons         ┆ BENT              ┆ 7.0    ┆ 0.5882353   ┆ 10.0 │
     │ 2523    ┆ Colonials       ┆ RMU               ┆ 9.0    ┆ 0.470588    ┆ 8.0  │
     │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.5294118   ┆ 9.0  │
     │ 2005    ┆ Falcons         ┆ AFA               ┆ 11.0   ┆ 0.3888889   ┆ 7.0  │
     │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 11.0   ┆ 0.3125      ┆ 5.0  │
-    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 7.0    ┆ 0.5882353   ┆ 10.0 │
-    │ 127     ┆ Spartans        ┆ MSU               ┆ 4.0    ┆ 0.6923077   ┆ 9.0  │
+    │ 107     ┆ Crusaders       ┆ HC                ┆ 13.0   ┆ 0.315789    ┆ 6.0  │
+    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 8.0    ┆ 0.5555556   ┆ 10.0 │
+    │ 127     ┆ Spartans        ┆ MSU               ┆ 5.0    ┆ 0.6666667   ┆ 10.0 │
     └─────────┴─────────────────┴───────────────────┴────────┴─────────────┴──────┘
 
 
@@ -1154,16 +1192,16 @@ else:
     │ ---     ┆ ---  ┆ ---    ┆ ---               ┆ ---            │
     │ i64     ┆ i64  ┆ f64    ┆ i64               ┆ str            │
     ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
-    │ 275     ┆ 1    ┆ 0.0    ┆ null              ┆ Badgers        │
-    │ 2507    ┆ 2    ┆ 0.0    ┆ null              ┆ Friars         │
+    │ 2507    ┆ 1    ┆ 0.0    ┆ null              ┆ Friars         │
+    │ 275     ┆ 2    ┆ 0.0    ┆ null              ┆ Badgers        │
     │ 130     ┆ 3    ┆ 0.0    ┆ null              ┆ Wolverines     │
     │ 134     ┆ 4    ┆ 0.0    ┆ null              ┆ Bulldogs       │
     │ 159     ┆ 5    ┆ 0.0    ┆ null              ┆ Big Green      │
-    │ 2043    ┆ 6    ┆ 0.0    ┆ null              ┆ Vikings        │
-    │ 2172    ┆ 7    ┆ 0.0    ┆ null              ┆ Pioneers       │
-    │ 155     ┆ 8    ┆ 0.0    ┆ null              ┆ Fighting Hawks │
-    │ 127     ┆ 9    ┆ 0.0    ┆ null              ┆ Spartans       │
-    │ 2711    ┆ 10   ┆ 0.0    ┆ null              ┆ Broncos        │
+    │ 2172    ┆ 6    ┆ 0.0    ┆ null              ┆ Pioneers       │
+    │ 2043    ┆ 7    ┆ 0.0    ┆ null              ┆ Vikings        │
+    │ 2514    ┆ 8    ┆ 0.0    ┆ null              ┆ Bobcats        │
+    │ 155     ┆ 9    ┆ 0.0    ┆ null              ┆ Fighting Hawks │
+    │ 2437    ┆ 10   ┆ 0.0    ┆ null              ┆ Mavericks      │
     └─────────┴──────┴────────┴───────────────────┴────────────────┘
 
 
@@ -1419,9 +1457,9 @@ else:
     │ 135     ┆ 4    ┆ 0.0    ┆ null              ┆ Golden Gophers │
     │ 111     ┆ 5    ┆ 0.0    ┆ null              ┆ Huskies        │
     │ 41      ┆ 6    ┆ 0.0    ┆ null              ┆ Huskies        │
-    │ 163     ┆ 7    ┆ 0.0    ┆ null              ┆ Tigers         │
-    │ 213     ┆ 8    ┆ 0.0    ┆ null              ┆ Nittany Lions  │
-    │ 2514    ┆ 9    ┆ 0.0    ┆ null              ┆ Bobcats        │
+    │ 213     ┆ 7    ┆ 0.0    ┆ null              ┆ Nittany Lions  │
+    │ 2514    ┆ 8    ┆ 0.0    ┆ null              ┆ Bobcats        │
+    │ 163     ┆ 9    ┆ 0.0    ┆ null              ┆ Tigers         │
     │ 134     ┆ 10   ┆ 0.0    ┆ null              ┆ Bulldogs       │
     └─────────┴──────┴────────┴───────────────────┴────────────────┘
 
@@ -1474,17 +1512,21 @@ else:
 ```
 
     ✅ ufl teams
+
+
     ✅ xfl teams
+
+
     ✅ cfl teams
 
 
     ✅ college_baseball teams
+
+
     ✅ college_softball teams
-
-
     ✅ mch teams
     ✅ wch teams
-    Total teams across all 7 leagues: 1067
+    Total teams across all 7 leagues: 1069
 
 
 
@@ -1494,8 +1536,8 @@ else:
     │ ---              ┆ --- │
     │ str              ┆ u32 │
     ╞══════════════════╪═════╡
-    │ college_softball ┆ 446 │
-    │ college_baseball ┆ 437 │
+    │ college_softball ┆ 447 │
+    │ college_baseball ┆ 438 │
     │ mch              ┆ 116 │
     │ wch              ┆ 47  │
     │ cfl              ┆ 9   │
@@ -1528,42 +1570,29 @@ else:
     print('no CFL games today (or offseason)')
 ```
 
-    ✅ today's CFL slate (20261208)
+    ✅ today's CFL slate (20261222)
     no CFL games today (or offseason)
 
 
 ### Recipe 3 — Player info for any athlete 🧑‍💻
 
-Every league exposes `espn_{prefix}_player_info(athlete_id=)`. Find an
+Every league exposes `espn_{prefix}_player_core(athlete_id=)`. Find an
 `athlete_id` via the roster endpoint, then pull richer bio / career-stats
-detail with `espn_{prefix}_player_career_stats(athlete_id=)`. When the site page is missing,
-as it is for many college players, `espn_{prefix}_player_core(athlete_id=)` has the core record.
+detail with `espn_{prefix}_player_career_stats(athlete_id=)`.
 
 
 ```python
-# ESPN's site v2 athlete page is missing for many college players, so try a few roster ids
-roster_ids = (roster_mch['id'].head(5).to_list()
+roster_ids = (roster_mch['id'].head(1).to_list()
               if roster_mch is not None and 'id' in roster_mch.columns else [])
 player_info = None
-for athlete_id in roster_ids:
-    try:
-        player_info = mch.espn_mch_player_info(athlete_id=athlete_id)
-        print(f'✅ MCH player info (id={athlete_id})')
-        break
-    except NoDataError:
-        continue
-if roster_ids and player_info is None:
-    print(f'No site v2 athlete page for the first {len(roster_ids)} roster players; showing the core v2 record')
+if roster_ids:
     player_info = safe(f'MCH player core (id={roster_ids[0]})',
                        lambda: mch.espn_mch_player_core(athlete_id=roster_ids[0]))
-elif not roster_ids:
+else:
     print('roster not loaded — skipping player info example')
 player_info
 
 ```
-
-    No site v2 athlete page for the first 5 roster players; showing the core v2 record
-
 
     ✅ MCH player core (id=5136656)
 
@@ -1656,7 +1685,7 @@ print(f'{len(ufl_fns)} functions on sportsdataverse.football.ufl')
 print('sample:', ufl_fns[:8], '...')
 ```
 
-    113 functions on sportsdataverse.football.ufl
+    115 functions on sportsdataverse.football.ufl
     sample: ['espn_ufl_award', 'espn_ufl_awards', 'espn_ufl_calendar', 'espn_ufl_cdn_schedule', 'espn_ufl_coach', 'espn_ufl_coach_record', 'espn_ufl_coach_season', 'espn_ufl_conferences'] ...
 
 
@@ -1673,14 +1702,14 @@ for name, mod in [('ufl', ufl), ('xfl', xfl), ('cfl', cfl),
 print('  ' + 'all seven'.ljust(20) + f': {total} wrappers')
 ```
 
-      ufl                 : 113 wrappers
-      xfl                 : 112 wrappers
-      cfl                 : 111 wrappers
-      college_baseball    : 123 wrappers
-      college_softball    : 120 wrappers
-      mch                 : 118 wrappers
-      wch                 : 118 wrappers
-      all seven           : 815 wrappers
+      ufl                 : 115 wrappers
+      xfl                 : 114 wrappers
+      cfl                 : 113 wrappers
+      college_baseball    : 125 wrappers
+      college_softball    : 122 wrappers
+      mch                 : 120 wrappers
+      wch                 : 120 wrappers
+      all seven           : 829 wrappers
 
 
 ---

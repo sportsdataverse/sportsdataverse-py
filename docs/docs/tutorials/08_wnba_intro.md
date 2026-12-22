@@ -97,13 +97,13 @@ print('shape:', None if teams is None else teams.shape)
 ```
 
     ✅ WNBA teams
-    shape: (14, 14)
+    shape: (15, 14)
 
 
 
 
 
-    shape: (14, 5)
+    shape: (15, 5)
     ┌─────────┬───────────────┬───────────┬───────────────────┬────────────────────────┐
     │ team_id ┆ team_location ┆ team_name ┆ team_abbreviation ┆ team_display_name      │
     │ ---     ┆ ---           ┆ ---       ┆ ---               ┆ ---                    │
@@ -113,7 +113,7 @@ print('shape:', None if teams is None else teams.shape)
     │ 19      ┆ Chicago       ┆ Sky       ┆ CHI               ┆ Chicago Sky            │
     │ 3       ┆ Dallas        ┆ Wings     ┆ DAL               ┆ Dallas Wings           │
     │ 129689  ┆ Golden State  ┆ Valkyries ┆ GS                ┆ Golden State Valkyries │
-    │ 5       ┆ Indiana       ┆ Fever     ┆ IND               ┆ Indiana Fever          │
+    │ 4       ┆ Houston       ┆ Comets    ┆ HOU               ┆ Houston Comets         │
     │ …       ┆ …             ┆ …         ┆ …                 ┆ …                      │
     │ 11      ┆ Phoenix       ┆ Mercury   ┆ PHX               ┆ Phoenix Mercury        │
     │ 132052  ┆ Portland      ┆ Fire      ┆ POR               ┆ Portland Fire          │
@@ -894,21 +894,21 @@ position_mix
 
     shape: (12, 4)
     ┌───────────────────┬─────┬─────┬─────┐
-    │ team_abbreviation ┆ F   ┆ G   ┆ C   │
+    │ team_abbreviation ┆ F   ┆ C   ┆ G   │
     │ ---               ┆ --- ┆ --- ┆ --- │
     │ str               ┆ u32 ┆ u32 ┆ u32 │
     ╞═══════════════════╪═════╪═════╪═════╡
-    │ ATL               ┆ 4   ┆ 7   ┆ 1   │
-    │ CHI               ┆ 3   ┆ 9   ┆ 2   │
-    │ CONNECTICU        ┆ 5   ┆ 8   ┆ 2   │
-    │ DALLAS            ┆ 6   ┆ 7   ┆ 1   │
-    │ IND               ┆ 3   ┆ 8   ┆ 2   │
+    │ ATL               ┆ 4   ┆ 1   ┆ 7   │
+    │ CHI               ┆ 3   ┆ 2   ┆ 9   │
+    │ CONNECTICU        ┆ 5   ┆ 2   ┆ 8   │
+    │ DALLAS            ┆ 6   ┆ 1   ┆ 7   │
+    │ IND               ┆ 3   ┆ 2   ┆ 8   │
     │ …                 ┆ …   ┆ …   ┆ …   │
-    │ MIN               ┆ 8   ┆ 5   ┆ 1   │
-    │ NY                ┆ 5   ┆ 8   ┆ 2   │
-    │ PHX               ┆ 7   ┆ 7   ┆ 1   │
-    │ SEA               ┆ 5   ┆ 6   ┆ 3   │
-    │ WSH               ┆ 3   ┆ 9   ┆ 2   │
+    │ MIN               ┆ 8   ┆ 1   ┆ 5   │
+    │ NY                ┆ 5   ┆ 2   ┆ 8   │
+    │ PHX               ┆ 7   ┆ 1   ┆ 7   │
+    │ SEA               ┆ 5   ┆ 3   ┆ 6   │
+    │ WSH               ┆ 3   ┆ 2   ┆ 9   │
     └───────────────────┴─────┴─────┴─────┘
 
 

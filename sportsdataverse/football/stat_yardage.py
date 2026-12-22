@@ -38,7 +38,7 @@ _NEEDED = {
 _ADMIN_RE = r"(?i)timeout|^end |end of |two-minute|official|coin toss"
 #: Plays whose yardage is a kick's or a return's, so no spot of the offense's says anything about it.
 _KICK_OR_RETURN_RE = r"(?i)kick|punt|field goal|onside|intercept"
-_TRY_RE = r"(?i)extra point|two.point|2pt|conversion"
+_TRY_RE = r"(?i)extra point|two.point|2pt|conversion|blocked pat"
 #: Rows whose start is not where the play before them ended: a free kick has a down (1, mostly) and its own spot, and a
 #: field goal's is the kick's distance less 10 in NFL games of 2006 to 2013 (270916003: 28, from the 20). A punt's is.
 _MOVED_START_RE = r"(?i)kickoff|onside|field goal"
