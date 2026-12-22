@@ -50,7 +50,8 @@ import sys
 import os
 import re
 import zlib
-from contextlib import suppress
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import fields as dc_fields
 from dataclasses import is_dataclass
 from datetime import date, datetime
@@ -221,10 +222,20 @@ def _is_no_shot_map(err: ParseError) -> bool:
     return any("no shot events found" in str(m).lower() for m in (err.messages or []))
 
 
-def _family_failed(parse_errors: list[dict[str, str]], family: str, contest_id: str, exc: BaseException) -> None:
-    """Log a family whose parse raised and record it for the ``parse_errors`` marker."""
-    logger.warning("ncaa_parse: family=%s contest_id=%s failed", family, contest_id, exc_info=exc)
-    parse_errors.append({"family": family, "error": _clip(f"{type(exc).__name__}: {exc}", 300)})
+@contextmanager
+def _record_family_error(parse_errors: list[dict[str, str]], family: str, contest_id: str) -> Iterator[None]:
+    """Isolate each parser, preserving the failed family and any explicit cause.
+
+    Blank tabs never enter this boundary. Keep the persisted marker bounded and
+    leave the cause's full details in the traceback rather than copying a
+    potentially sensitive transport response into every derived record.
+    """
+    try:
+        yield
+    except Exception as exc:  # noqa: BLE001 -- independent families must still run
+        logger.warning("ncaa_parse: family=%s contest_id=%s failed", family, contest_id, exc_info=True)
+        cause = f" (caused by {type(exc.__cause__).__name__})" if exc.__cause__ is not None else ""
+        parse_errors.append({"family": family, "error": _clip(f"{type(exc).__name__}{cause}: {exc}", 300)})
 
 
 def _tab_family(
@@ -237,11 +248,9 @@ def _tab_family(
     """One tab family's rows: an absent page is no rows, a parser crash is recorded like any family's."""
     if not page:
         return []
-    try:
+    with _record_family_error(parse_errors, family, contest_id):
         return parser(page, contest_id).to_dicts()
-    except Exception as exc:  # noqa: BLE001
-        _family_failed(parse_errors, family, contest_id, exc)
-        return []
+    return []
 
 
 def _with_marker(result: dict[str, Any], parse_errors: list[dict[str, str]]) -> dict[str, Any]:
@@ -437,7 +446,7 @@ def parse_bundle(
 
     parse_errors: list[dict[str, str]] = []
     pbp_df: Optional[pl.DataFrame] = None
-    try:
+    with _record_family_error(parse_errors, "pbp", contest_id):
         # Explicit branch rather than **kwargs: unpacking a dict hides which
         # keyword is being set, so a type checker matches it against the wrong
         # parameter (here `fix_technicals: bool`) and the men's path loses its
@@ -449,38 +458,18 @@ def parse_bundle(
         else:
             pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, mens=True, order_repairs=order_repairs)
         result["pbp"] = pbp_df.to_dicts()
-    except Exception as exc:  # noqa: BLE001 -- one family's failure must not abort the others
-        _family_failed(parse_errors, "pbp", contest_id, exc)
 
-    try:
-        if pbp_df is not None and pbp_df.height > 0:
+    if pbp_df is not None and pbp_df.height > 0:
+        with _record_family_error(parse_errors, "lineups", contest_id):
             result["lineups"] = _parse_lineups(contest_id, pbp_df, pbp_html, stats_html)
-    except Exception as exc:  # noqa: BLE001
-        _family_failed(parse_errors, "lineups", contest_id, exc)
-
-    try:
-        if pbp_df is not None and pbp_df.height > 0:
+        with _record_family_error(parse_errors, "player_box", contest_id):
             result["player_box"] = ncaa_mbb_player_stats(pbp_df).to_dicts()
-    except Exception as exc:  # noqa: BLE001
-        _family_failed(parse_errors, "player_box", contest_id, exc)
-
-    try:
-        if pbp_df is not None and pbp_df.height > 0:
+        with _record_family_error(parse_errors, "team_box", contest_id):
             result["team_box"] = ncaa_mbb_team_stats(pbp_df).to_dicts()
-    except Exception as exc:  # noqa: BLE001
-        _family_failed(parse_errors, "team_box", contest_id, exc)
-
-    try:
-        if pbp_df is not None and pbp_df.height > 0:
+        with _record_family_error(parse_errors, "shots", contest_id):
             result["shots"] = _parse_shots(contest_id, pbp_df, stats_html, box_html, season, league)
-    except Exception as exc:  # noqa: BLE001
-        _family_failed(parse_errors, "shots", contest_id, exc)
-
-    try:
-        if pbp_df is not None and pbp_df.height > 0:
+        with _record_family_error(parse_errors, "possessions", contest_id):
             result["possessions"] = ncaa_mbb_possessions(pbp_df).to_dicts()
-    except Exception as exc:  # noqa: BLE001
-        _family_failed(parse_errors, "possessions", contest_id, exc)
 
     # The tab families read their own page and need no pbp. The linescore sits in the header of every
     # tab, so it comes from box_score and covers every bundle ever captured; team_stats and officials
@@ -506,15 +495,13 @@ def parse_bundle(
     # Identity join LAST, over whatever the families produced -- a pure
     # additive pass, so a family that failed above simply has no rows to stamp.
     # Its own failure must not lose the parse either.
-    try:
+    with _record_family_error(parse_errors, "identity", contest_id):
         enrich_parsed(
             result,
             root=root,
             league=league,
             season=_ending_year(season),
         )
-    except Exception as exc:  # noqa: BLE001
-        _family_failed(parse_errors, "identity", contest_id, exc)
 
     return _with_marker(result, parse_errors)
 
