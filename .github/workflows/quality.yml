@@ -173,7 +173,14 @@ jobs:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: |
           set -o pipefail
-          uv run --frozen python tools/run_mutants.py --changed-since "$BASE" --max-rows 20 --budget 600 | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --frozen python tools/run_mutants.py --changed-since "$BASE" --max-rows 20 --budget 600 --outcomes mutation-results.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save mutation evidence
+        if: ${{ !cancelled() && hashFiles('mutation-results.json') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-pr-${{ github.run_attempt }}
+          path: mutation-results.json
+          retention-days: 14
       - name: ruff lint
         run: uv run --frozen ruff check --no-fix sportsdataverse/ tests/ tools/
       - name: ruff format check
@@ -448,7 +455,14 @@ jobs:
         run: |
           set -o pipefail
           SHARD="$(( ${SHARD%/*} + 1 ))/${SHARD#*/}"
-          uv run --frozen python tools/run_mutants.py --shard "$SHARD" | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --frozen python tools/run_mutants.py --shard "$SHARD" --outcomes mutation-results.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save mutation evidence
+        if: ${{ !cancelled() && hashFiles('mutation-results.json') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-nightly-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: mutation-results.json
+          retention-days: 14
 
   nightly-red:
     # The nightly jobs no longer gate a merge, so a red one opens (or comments on) a single tracking
