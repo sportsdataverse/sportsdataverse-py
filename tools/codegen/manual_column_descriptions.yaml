@@ -4841,7 +4841,7 @@ espn_nfl_pbp_nflverse:
   season_type: REG, POST or PRE.
   side_of_field: Abbreviation of the team whose half the ball is in, or 50 at midfield.
   special: '0/1 flag: special-teams play (kickoff, punt, field goal, extra point).'
-  special_teams_play: '0/1 flag: special-teams play as nflverse flags it (a made field goal is left out).'
+  special_teams_play: '0/1 flag: special-teams play as nflverse flags it (field goals only through 2002).'
   spread_line: 'Home team''s point spread (positive when the home team is favored): the schedule''s when given, else ESPN''s.'
   stadium_id: nflverse stadium id, from the schedule.
   surface: Playing surface, from the schedule.
