@@ -1,0 +1,9 @@
+schema: cricsheet_venue_names
+kind: dataframe
+columns:
+- name: venue_id
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''

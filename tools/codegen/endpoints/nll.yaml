@@ -1,0 +1,186 @@
+api: nll
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the feed behind nll.com, which is undocumented. sdv-py publishes
+    no data from it and ships no bulk tooling. Requests from one process are spaced at least a second
+    apart. No key.'
+  - 'The five ``nll_match*`` functions read the same answer: with ``return_parsed=False`` one call gives
+    all of it. The feed gives the time of every goal and penalty; the other statistics are match totals.
+    Goals, penalties and player statistics start with the season ending 2023: for an older match those
+    three functions return no rows, and the score and team statistics are still there.'
+  - Team, player and match ids are the league's own, not ESPN's.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the feed has no such season, phase, week or match.'
+  - 'ValueError: an unknown ``phase``, or an argument the feed rejected (HTTP 400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
+    error, or an answer that is not JSON.'
+  see_also:
+  - name: National Lacrosse League
+    note: schedule, standings and statistics
+    url: https://www.nll.com/
+  - name: espn_lacrosse_scoreboard
+    note: ESPN's scoreboards, the NLL included (``league="nll"``)
+    url: https://py.sportsdataverse.org/docs/lacrosse/
+endpoints:
+- example_args:
+    phase: PO
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress.
+      The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.
+    name: season
+    query_key: season
+    type: int
+  - default: REG
+    description: '``REG`` for the regular season or ``PO`` for the playoffs.'
+    name: phase
+    query_key: phase
+    type: str
+  - description: One week of the season; omitted, all of them. Weeks run on into the playoffs, and a week
+      without matches raises ``NoDataError``.
+    name: week
+    query_key: week
+    type: int
+  fixed_params:
+    data_type: schedule
+  parser: parse_nll_schedule
+  path: /
+  returns_schema: native/nll/schedule
+  short: schedule
+  summary: 'A season''s matches: start time, venue, teams, score and status.'
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress.
+      The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.
+    name: season
+    query_key: season
+    type: int
+  fixed_params:
+    data_type: standings
+  parser: parse_nll_standings
+  path: /
+  returns_schema: native/nll/standings
+  short: standings
+  summary: 'A regular season''s table: wins, losses, and goals for and against.'
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress.
+      The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.
+    name: season
+    query_key: season
+    type: int
+  fixed_params:
+    data_type: teams
+  parser: parse_nll_teams
+  path: /
+  returns_schema: native/nll/teams
+  short: teams
+  summary: 'A season''s teams: city, nickname, code and first season.'
+- example_args:
+    season: 2026
+    team_id: 540
+  extra_params:
+  - description: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress.
+      The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.
+    name: season
+    query_key: season
+    type: int
+  - description: Team id, from ``nll_teams``, for one roster; omitted, the whole league.
+    name: team_id
+    query_key: team_id
+    type: int
+  fixed_params:
+    data_type: players
+  parser: parse_nll_players
+  path: /
+  returns_schema: native/nll/players
+  short: players
+  summary: 'A season''s players: team, position, size, birth date and hometown.'
+- example_args:
+    match_id: 720098339
+  extra_params:
+  - description: Match id, from ``nll_schedule``.
+    name: match_id
+    query_key: match_id
+    required: true
+    type: int
+  fixed_params:
+    data_type: match
+  parser: parse_nll_match
+  path: /
+  returns_schema: native/nll/match
+  short: match
+  summary: 'One match: teams, score, venue, status and attendance.'
+- example_args:
+    match_id: 720098339
+  extra_params:
+  - description: Match id, from ``nll_schedule``.
+    name: match_id
+    query_key: match_id
+    required: true
+    type: int
+  fixed_params:
+    data_type: match
+  parser: parse_nll_match_team_stats
+  path: /
+  returns_schema: native/nll/match_team_stats
+  short: match_team_stats
+  summary: Both teams' score by quarter, shots on goal, faceoffs, power plays and penalty minutes.
+- example_args:
+    match_id: 720098339
+  extra_params:
+  - description: Match id, from ``nll_schedule``.
+    name: match_id
+    query_key: match_id
+    required: true
+    type: int
+  fixed_params:
+    data_type: match
+  parser: parse_nll_match_player_stats
+  path: /
+  returns_schema: native/nll/match_player_stats
+  short: match_player_stats
+  summary: Every player's goals, assists, loose balls, turnovers and goalkeeping in one match.
+- example_args:
+    match_id: 720098339
+  extra_params:
+  - description: Match id, from ``nll_schedule``.
+    name: match_id
+    query_key: match_id
+    required: true
+    type: int
+  fixed_params:
+    data_type: match
+  parser: parse_nll_match_goals
+  path: /
+  returns_schema: native/nll/match_goals
+  short: match_goals
+  summary: 'One match''s goals in order: clock, scorer and the score after each.'
+- example_args:
+    match_id: 720098339
+  extra_params:
+  - description: Match id, from ``nll_schedule``.
+    name: match_id
+    query_key: match_id
+    required: true
+    type: int
+  fixed_params:
+    data_type: match
+  parser: parse_nll_match_penalties
+  path: /
+  returns_schema: native/nll/match_penalties
+  short: match_penalties
+  summary: 'One match''s penalties in order: clock, player, call and length.'
+getter_module: sportsdataverse.lacrosse.nll_runtime
+host: https://nllstatsapp.aordev.com
+module: nll
+name_pattern: nll_{short}
+parser_module: lacrosse.nll_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: nll_

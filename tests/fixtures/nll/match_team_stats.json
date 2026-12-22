@@ -1,0 +1,155 @@
+{
+ "details": {
+  "id": 720098339,
+  "name": "Oshawa v Saskatchewan",
+  "code": "OSH v SSK",
+  "phaseId": 13219,
+  "seasonId": 226,
+  "competitionId": 1226013219,
+  "competitionName": "2026-27 National Lacrosse League Season",
+  "weekNumber": 1,
+  "phaseName": "NLL 2026-2027 Regular Season",
+  "phaseWeekNumber": 1,
+  "result": "Oshawa by 1 point.",
+  "resultCode": "OSH by 1pt",
+  "winningSquadId": 548,
+  "attendance": 5049,
+  "type": {
+   "id": 1,
+   "name": "Regular Season",
+   "code": "REG"
+  },
+  "date": {
+   "startDate": "2026-11-27",
+   "startTime": "19:30:00",
+   "utcMatchStart": "2026-11-28T00:30:00.000Z"
+  },
+  "time": {
+   "elapsedSecs": 8204,
+   "periodSecs": 3600,
+   "elapsed": "136:44",
+   "utcMatchStartActual": "2026-11-28T00:36:57.0756305Z",
+   "utcMatchEndActual": "2026-11-28T02:53:41.7924904Z",
+   "duration": "60:00"
+  },
+  "venue": {
+   "id": 4235,
+   "code": "TCC",
+   "name": "Tribute Communities Centre",
+   "timeZone": "Canada/Eastern"
+  },
+  "status": {
+   "period": 4,
+   "periodSecs": 900,
+   "periodDisplay": "Full Time",
+   "periodTime": "15:00",
+   "remainingSecs": 0,
+   "remainingDisplay": "Full Time",
+   "remainingTime": "00:00",
+   "id": 22,
+   "name": "Complete",
+   "code": "COMP",
+   "typeId": 4,
+   "typeName": "Complete"
+  },
+  "home": {
+   "score": {
+    "result": "Win",
+    "goals": 12,
+    "score": 12
+   },
+   "id": 548,
+   "code": "OSH",
+   "name": "Oshawa",
+   "nickname": "Firewolves",
+   "displayName": "Oshawa Firewolves"
+  },
+  "away": {
+   "score": {
+    "result": "Loss",
+    "goals": 11,
+    "score": 11
+   },
+   "id": 540,
+   "code": "SSK",
+   "name": "Saskatchewan",
+   "nickname": "Rush",
+   "displayName": "Saskatchewan Rush"
+  },
+  "periods": [
+   {
+    "period": 1,
+    "utcPeriodStart": "2026-11-28T00:36:57.108Z",
+    "utcPeriodEnd": "2026-11-28T01:05:06.100Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 2,
+    "utcPeriodStart": "2026-11-28T01:07:57.413Z",
+    "utcPeriodEnd": "2026-11-28T01:39:18.118Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 3,
+    "utcPeriodStart": "2026-11-28T01:56:02.501Z",
+    "utcPeriodEnd": "2026-11-28T02:17:52.568Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 4,
+    "utcPeriodStart": "2026-11-28T02:21:08.445Z",
+    "utcPeriodEnd": "2026-11-28T02:53:39.821Z",
+    "periodSecs": 900
+   }
+  ],
+  "lastModified": {
+   "statisticUpdate": "2026-12-01T18:22:37.190Z"
+  }
+ },
+ "box_score": {
+  "away": {
+   "q1": 4,
+   "q2": 2,
+   "q3": 3,
+   "q4": 2,
+   "ot1": "-",
+   "ot2": "-",
+   "total": 11,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://www.saskrush.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Saskatchewan-Rush_Icon_RGB.svg' alt='Rush logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://www.saskrush.com' target='_blank'><span class='location'>Saskatchewan</span><span class='name'>Rush</span></a></div></div>"
+  },
+  "home": {
+   "q1": 3,
+   "q2": 4,
+   "q3": 1,
+   "q4": 4,
+   "ot1": "-",
+   "ot2": "-",
+   "total": 12,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://oshawafirewolves.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Albany-FireWolves_Icon_RGB.svg' alt='FireWolves logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://oshawafirewolves.com' target='_blank'><span class='location'>Oshawa</span><span class='name'>FireWolves</span></a></div></div>"
+  }
+ },
+ "stats_squad": {
+  "home": {
+   "SHOT_ON_GOAL": 48,
+   "FACEOFF": 27,
+   "FACEOFF_WIN": 19,
+   "POWER_PLAY": 1,
+   "GOAL_POWER_PLAY": 1,
+   "PENALTY_MINUTES": 15,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://oshawafirewolves.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Albany-FireWolves_Icon_RGB.svg' alt='FireWolves logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://oshawafirewolves.com' target='_blank'><span class='location'>Oshawa</span><span class='name'>FireWolves</span></a></div></div>"
+  },
+  "away": {
+   "SHOT_ON_GOAL": 59,
+   "FACEOFF": 27,
+   "FACEOFF_WIN": 8,
+   "POWER_PLAY": 4,
+   "GOAL_POWER_PLAY": 1,
+   "PENALTY_MINUTES": 8,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://www.saskrush.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Saskatchewan-Rush_Icon_RGB.svg' alt='Rush logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://www.saskrush.com' target='_blank'><span class='location'>Saskatchewan</span><span class='name'>Rush</span></a></div></div>"
+  }
+ },
+ "_request": {
+  "data_type": "match",
+  "match_id": 720098339
+ }
+}

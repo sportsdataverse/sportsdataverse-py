@@ -1,0 +1,83 @@
+{
+ "playerList": [
+  {
+   "playerId": 24000,
+   "name": "Rose Zhang",
+   "nationality": "United States",
+   "nationalityId": 37,
+   "gender": "F",
+   "weeksAtNumberOne": 142,
+   "wagrWeekFirstRanked": 201628,
+   "wagrWeekTurnedPro": 202322,
+   "dateTurnedPro": "Jun  5 2023 12:00AM",
+   "isCurrentNumberOne": false
+  },
+  {
+   "playerId": 15810,
+   "name": "Leona Maguire",
+   "nationality": "Ireland",
+   "nationalityId": 116,
+   "gender": "F",
+   "weeksAtNumberOne": 135,
+   "wagrWeekFirstRanked": 200924,
+   "wagrWeekTurnedPro": 201822,
+   "dateTurnedPro": "May 31 2018 12:00AM",
+   "isCurrentNumberOne": false
+  },
+  {
+   "playerId": 16153,
+   "name": "Lydia Ko",
+   "nationality": "New Zealand",
+   "nationalityId": 7,
+   "gender": "F",
+   "weeksAtNumberOne": 130,
+   "wagrWeekFirstRanked": 201105,
+   "wagrWeekTurnedPro": 201342,
+   "dateTurnedPro": "Oct 14 2013 12:00AM",
+   "isCurrentNumberOne": false
+  },
+  {
+   "playerId": 31482,
+   "name": "Lottie Woad",
+   "nationality": "England",
+   "nationalityId": 55,
+   "gender": "F",
+   "weeksAtNumberOne": 57,
+   "wagrWeekFirstRanked": 201914,
+   "wagrWeekTurnedPro": 202530,
+   "dateTurnedPro": "Jul 23 2025 12:00AM",
+   "isCurrentNumberOne": false
+  },
+  {
+   "playerId": 35077,
+   "name": "Kiara Romero",
+   "nationality": "United States",
+   "nationalityId": 37,
+   "gender": "F",
+   "weeksAtNumberOne": 56,
+   "wagrWeekFirstRanked": 202125,
+   "wagrWeekTurnedPro": 202634,
+   "dateTurnedPro": "Aug 20 2026 12:00AM",
+   "isCurrentNumberOne": false
+  }
+ ],
+ "currentNumberOne": {
+  "playerId": 35026,
+  "name": "Farah O'Keefe",
+  "nationality": "United States",
+  "nationalityId": 37,
+  "gender": "F",
+  "weeksAtNumberOne": 13,
+  "wagrWeekFirstRanked": 202125,
+  "wagrWeekTurnedPro": null,
+  "dateTurnedPro": "",
+  "isCurrentNumberOne": true
+ },
+ "totalNumberOfPages": 1,
+ "totalNumberOfPlayers": 26,
+ "_request": {
+  "pageNumber": 1,
+  "pageSize": 100,
+  "gender": "women"
+ }
+}

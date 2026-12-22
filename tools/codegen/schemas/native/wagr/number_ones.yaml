@@ -1,0 +1,33 @@
+schema: wagr_number_ones
+kind: dataframe
+columns:
+- name: gender
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: weeks_at_number_one
+  type: integer
+  description: ''
+- name: current_number_one
+  type: logical
+  description: ''
+- name: first_ranked_year
+  type: integer
+  description: ''
+- name: first_ranked_week
+  type: integer
+  description: ''
+- name: turned_pro_year
+  type: integer
+  description: ''
+- name: turned_pro_week
+  type: integer
+  description: ''

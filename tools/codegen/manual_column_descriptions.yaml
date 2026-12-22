@@ -107461,3 +107461,442 @@ pgatour_university_points:
   fedexcup_points: FedExCup points the graduate has in the list.
   korn_ferry_points: Korn Ferry Tour points the graduate has in the list.
   combined_points: FedExCup and Korn Ferry Tour points together, which order the list.
+nll_schedule:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  phase: 'Part of the season: ``REG`` for the regular season, ``PO`` for the playoffs.'
+  week: Week of the season, counted on through the playoffs.
+  week_name: Name of the week or playoff round, as nll.com shows it.
+  match_id: The league's id for the match.
+  match_type: Kind of match, such as Regular Season or Quarter Final.
+  start_time: Start time in UTC. Some early seasons store placeholder or morning times.
+  start_time_local: Start time at the venue; missing in some early seasons.
+  venue_id: The league's id for the venue.
+  venue: Name of the venue, as it is called now.
+  time_zone: Time zone of the venue.
+  home_team_id: The league's id for the home team.
+  home_team: Full name of the home team.
+  home_code: Short code of the home team.
+  home_score: Goals the home team has scored.
+  away_team_id: The league's id for the away team.
+  away_team: Full name of the away team.
+  away_code: Short code of the away team.
+  away_score: Goals the away team has scored.
+  status: State of the match, such as Complete.
+  period: Quarter of the match; overtime counts on from 5.
+  winner_id: Team id of the winner; null until the match is over.
+nll_standings:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  position: Place in the table, first is 1.
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  clinch: What the team has clinched, as the feed marks it (such as y); null when nothing.
+  games_played: Matches the team has played.
+  wins: Matches the team has won.
+  losses: Matches the team has lost.
+  win_percentage: Share of matches won, from 0 to 1.
+  goals_for: Goals the team has scored.
+  goals_against: Goals the team has allowed.
+  goal_difference: Goals scored less goals allowed.
+nll_teams:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  city: City or region the team is named for.
+  nickname: Team's nickname, without its city.
+  code: Short code of the team.
+  first_season: First season the feed gives for the team; null when it has none.
+  website: Address of the team's site.
+  logo: Address of the team's logo image.
+nll_players:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  team_id: The league's id for the team.
+  team_code: Short code of the player's team.
+  jersey_number: Number the player wears.
+  position: Playing position, as a letter code (such as F, D, T or G).
+  role: Role of the person on the roster, such as Player.
+  shoots: Hand the player shoots with, ``L`` or ``R``.
+  height: Height in feet and inches, as the feed writes it.
+  height_inches: Height in inches.
+  weight_pounds: Weight in pounds.
+  birth_date: Date of birth of the player.
+  hometown: Where the player is from.
+  rookie_or_veteran: The feed's rookie or veteran mark; often missing.
+  matches: Matches the player has played.
+  headshot: Address of the player's photo.
+nll_match:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  match_id: The league's id for the match.
+  match_type: Kind of match, such as Regular Season or Quarter Final.
+  competition: Full name of the season's competition.
+  week: Week of the season, counted on through the playoffs.
+  start_time: Start time in UTC. Some early seasons store placeholder or morning times.
+  start_time_local: Start time at the venue; missing in some early seasons.
+  venue_id: The league's id for the venue.
+  venue: Name of the venue, as it is called now.
+  time_zone: Time zone of the venue.
+  home_team_id: The league's id for the home team.
+  home_team: Full name of the home team.
+  home_code: Short code of the home team.
+  home_score: Goals the home team has scored.
+  away_team_id: The league's id for the away team.
+  away_team: Full name of the away team.
+  away_code: Short code of the away team.
+  away_score: Goals the away team has scored.
+  result: Result in words, as the feed writes it.
+  status: State of the match, such as Complete.
+  period: Quarter of the match; overtime counts on from 5.
+  winner_id: Team id of the winner; null until the match is over.
+  attendance: People at the match; null when the feed has none.
+  duration: How long the match lasted, as the feed writes it.
+nll_match_team_stats:
+  match_id: The league's id for the match.
+  home_away: 'Which side the team was: ``home`` or ``away``.'
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  score: Goals the team scored in the match.
+  q1: Goals in the first quarter.
+  q2: Goals in the second quarter.
+  q3: Goals in the third quarter.
+  q4: Goals in the fourth quarter.
+  ot1: Goals in the first overtime; null without one.
+  ot2: Goals in the second overtime; null without one.
+  shots_on_goal: Shots on goal in the match.
+  faceoffs: Faceoffs taken in the match, both teams together.
+  faceoffs_won: Faceoffs the team won.
+  power_plays: Power plays the team had.
+  power_play_goals: Goals the team scored on power plays.
+  penalty_minutes: Penalty minutes in the match.
+nll_match_player_stats:
+  match_id: The league's id for the match.
+  team_id: The league's id for the team.
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  jersey_number: Number the player wears.
+  goals: Goals the player scored; null when the feed records none.
+  assists: Assists by the player; null when the feed records none.
+  points: Goals plus assists; null when the feed records none.
+  shots_on_goal: Shots on goal in the match.
+  loose_balls: Loose balls the player picked up; null when the feed records none.
+  turnovers: Turnovers by the player; null when the feed records none.
+  caused_turnovers: Turnovers the player forced; null when the feed records none.
+  blocked_shots: Shots the player blocked; null when the feed records none.
+  penalty_minutes: Penalty minutes in the match.
+  saves: Saves by a goalkeeper; null for the other players.
+  goals_allowed: Goals a goalkeeper let in; null for the other players.
+  goalkeeper_seconds: Seconds a goalkeeper played; null for the other players.
+  goalkeeper_win: 1 when the goalkeeper is credited with the win.
+  goalkeeper_loss: 1 when the goalkeeper is charged with the loss.
+nll_match_goals:
+  match_id: The league's id for the match.
+  period: Quarter of the match; overtime counts on from 5.
+  time_remaining: Clock at the time, in minutes and seconds left in the quarter.
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  power_play_goal: Whether the goal came on a power play.
+  home_score: Goals the home team has scored.
+  away_score: Goals the away team has scored.
+nll_match_penalties:
+  match_id: The league's id for the match.
+  period: Quarter of the match; overtime counts on from 5.
+  time_remaining: Clock at the time, in minutes and seconds left in the quarter.
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  penalty: What the penalty was called for.
+  length: Length of the penalty, as the feed writes it.
+wagr_rankings:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  rank: Place in the ranking; null for a player who is not ranked.
+  previous_rank: Place in the ranking a week earlier; null for a new entry.
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country the player represents.
+  points_average: 'Ranking points divided by the divisor: what the ranking orders players by.'
+  divisor: Number the player's points are divided by, counting older events for less.
+wagr_event_types:
+  event_type_id: Id of the type of event, as ``wagr_events`` takes it.
+  event_type: Type of event, such as Collegiate or Junior.
+wagr_countries:
+  country_id: The ranking's id for the country.
+  country: Name of the country.
+  region_id: The ranking's id for the region.
+  region: Region of the world the country is in.
+wagr_events:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  event_type: Type of event, such as Collegiate or Junior.
+  start_date: First day of the event.
+  end_date: Last day of the event.
+  country: Country the event was played in.
+  courses: Names of the courses played.
+  power: 'Strength of the field: the higher, the more ranking points on offer.'
+  winner_ids: Player ids of the winners, several when a title is shared.
+  winners: Names of the winners, in the order of ``winner_ids``.
+wagr_event:
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  event_type: Type of event, such as Collegiate or Junior.
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  format: How the event was played, such as Strokeplay.
+  start_date: First day of the event.
+  end_date: Last day of the event.
+  ranking_year: Year of the ranking week the row belongs to.
+  ranking_week: Number of the ranking week in its year, 1 to 53.
+  country: Country the event was played in.
+  region: Region of the world the country is in.
+  city: City the event was played in; often missing.
+  organizer: Body that ran the event, such as US Collegiate Golf.
+  power: 'Strength of the field: the higher, the more ranking points on offer.'
+  stroke_play_rounds: Rounds of stroke play in the event.
+  match_play_rounds: Rounds of match play in the event.
+wagr_event_results:
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  start_date: First day of the event.
+  finish_position: Finish in the event, as the ranking writes it (match play has words, such as Participant).
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  country: Country the player represents.
+  total_score: Strokes over all rounds; null in match play.
+  round_scores: Strokes in each round played, in order.
+  ranking_points: Ranking points the player earned in the event.
+wagr_player:
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  gender: 'Whose ranking the player is in: ``men`` or ``women``.'
+  country: Country the player represents.
+  hometown: Where the player is from; often missing.
+  school: College or school of the player; often missing.
+  graduation_year: Year the player is due to graduate; often missing.
+  professional: Whether the player has turned professional.
+  rank: Place in the ranking; null for a player who is not ranked.
+  best_rank: Best place the player has held in the ranking.
+  points_average: 'Ranking points divided by the divisor: what the ranking orders players by.'
+  divisor: Number the player's points are divided by, counting older events for less.
+  counting_events: Counting events the player has played.
+  wins: Counting events the player has won.
+  top_tens: Counting events the player has finished in the top ten.
+wagr_player_events:
+  player_id: The ranking's id for the player.
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  event_type: Type of event, such as Collegiate or Junior.
+  format: How the event was played, in short, such as S/P for stroke play.
+  country: Country the event was played in.
+  ranking_year: Year of the ranking week the row belongs to.
+  ranking_week: Number of the ranking week in its year, 1 to 53.
+  finish_position: Finish in the event, as the ranking writes it (match play has words, such as Participant).
+  power: 'Strength of the field: the higher, the more ranking points on offer.'
+  ranking_points: Ranking points the player earned in the event.
+  divisor: How much the event counts in the divisor; it falls as the event ages.
+wagr_player_ranking_history:
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  ranking_year: Year of the ranking week the row belongs to.
+  ranking_week: Number of the ranking week in its year, 1 to 53.
+  rank: Place in the ranking that week.
+  event_id: The ranking's id for the event played that week; null in a week without one.
+  event: Name of the event played that week; null in a week without one.
+  finish_position: Finish in the event, as the ranking writes it (match play has words, such as Participant).
+  ranking_points: Ranking points the player earned in the event.
+wagr_number_ones:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  country: Country the player represents.
+  weeks_at_number_one: Weeks the player has been ranked first.
+  current_number_one: Whether the player is ranked first now.
+  first_ranked_year: Year of the first ranking the player was in.
+  first_ranked_week: Week of the first ranking the player was in.
+  turned_pro_year: Year of the ranking week the player turned professional; null for an amateur.
+  turned_pro_week: Week of the year the player turned professional; null for an amateur.
+wagr_turned_pro:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country the player represents.
+  best_rank: Best place the player has held in the ranking.
+  turned_pro_date: Date the player turned professional.
+  first_ranked_year: Year of the first ranking the player was in.
+  first_ranked_week: Week of the first ranking the player was in.
+cricsheet_datasets:
+  dataset: Name of the set of matches, the ``dataset`` the match functions take.
+  name: Title of the set on Cricsheet's download page.
+  group: 'Kind of set: ``recent``, ``match type``, ``club competition``, ``event``, ``year``, ``country``, ``club team`` or ``representative xi``.'
+  matches: Matches in the set.
+  matches_female: Women's matches in the set.
+  matches_male: Men's matches in the set.
+  matches_withheld: Matches Cricsheet holds back from the set, such as those of the Afghanistan men's team.
+cricsheet_matches:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  season: Season the match belongs to, such as ``2026`` or ``2026/27``.
+  match_date: First day the match was played on.
+  last_date: Last day the match was played on.
+  days_played: Number of days the match was played on.
+  gender: 'Whose match it is: ``female`` or ``male``.'
+  match_type: 'Kind of match: ``Test``, ``MDM`` (multi-day), ``ODI``, ``ODM`` (one-day), ``T20`` or ``IT20`` (T20 international).'
+  match_type_number: Number of the match among all of its type, such as the 2,404th Test.
+  team_type: 'Kind of teams: ``international`` or ``club``.'
+  event: Competition or series the match is part of.
+  event_match_number: Number of the match within its competition or series.
+  event_stage: Stage of the competition, such as ``Final``.
+  event_group: Group of the competition the match belongs to.
+  event_sub_name: Part of the competition the match belongs to, where it has a name of its own.
+  team_1: First team listed for the match.
+  team_2: Second team listed for the match.
+  venue_id: Register id of the venue.
+  venue: Name of the ground.
+  city: City the match was played in.
+  overs: Overs each side was due to bat; null for a match without a limit.
+  balls_per_over: Legal balls in an over, six in nearly every match.
+  toss_winner: Team that won the toss.
+  toss_decision: 'What the toss winner chose: ``bat`` or ``field``.'
+  toss_uncontested: Whether the toss was awarded without being contested.
+  winner: Team that won; null for a tie, a draw or a match without a result.
+  result: 'Result of a match without an outright winner: ``tie``, ``draw`` or ``no result``.'
+  win_by_runs: Runs the winner won by; with ``win_by_innings``, the runs beyond the innings.
+  win_by_wickets: Wickets the winner had left.
+  win_by_innings: '``1`` for a win by an innings and ``win_by_runs`` runs.'
+  method: How an unusual result was reached, such as ``D/L`` for Duckworth-Lewis or ``Awarded``.
+  eliminator: Team that won the super over after a tie.
+  bowl_out_winner: Team that won the bowl-out after a tie.
+  player_of_match: Names of the players of the match.
+  player_of_match_ids: Register ids of the players of the match, in the same order.
+  umpires: Names of the umpires on the field.
+  umpire_ids: Register ids of the umpires on the field, in the same order.
+  tv_umpires: Names of the television umpires.
+  reserve_umpires: Names of the reserve umpires.
+  match_referees: Names of the match referees.
+  revision: Revision of Cricsheet's file for the match; it rises with each correction.
+cricsheet_match_players:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  team: Team the player was named in.
+  opponent: The other team in the match.
+  player_id: Register id of the player.
+  player: Name of the player in the match file.
+cricsheet_innings:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  innings: Number of the innings in the match, from 1, super overs included.
+  batting_team: Team batting in the innings.
+  bowling_team: Team bowling in the innings.
+  super_over: Whether the innings is a super over.
+  runs: Runs of the innings, extras and penalty runs included.
+  wickets: Wickets that fell in the innings.
+  balls: 'Legal balls bowled: every delivery but wides and no-balls.'
+  deliveries: Deliveries bowled, wides and no-balls included.
+  runs_batter: Runs off the bat in the innings.
+  runs_extras: Extras in the innings, without the penalty runs added before or after it.
+  wides: Runs from wides.
+  noballs: Runs from no-balls.
+  byes: Runs from byes.
+  legbyes: Runs from leg byes.
+  penalty: Penalty runs given on a delivery.
+  penalty_runs_before: Penalty runs the team started the innings with.
+  penalty_runs_after: Penalty runs added once the innings was over.
+  target_runs: Runs needed to win, for the side batting last in a limited-overs match.
+  target_overs: 'Overs to reach the target in, as text: ``35.1`` is 35 overs and one ball.'
+  declared: Whether the batting team declared.
+  forfeited: Whether the innings was forfeited.
+  absent_hurt: Names of the players who did not bat because they were hurt.
+cricsheet_deliveries:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  innings: Number of the innings in the match, from 1, super overs included.
+  batting_team: Team batting in the innings.
+  bowling_team: Team bowling in the innings.
+  super_over: Whether the innings is a super over.
+  over: Over of the innings, counted from 0.
+  delivery: Place of the delivery in its over, from 1, wides and no-balls included.
+  ball: Label of the ball, such as ``0.1``; a wide or no-ball and its rebowl share one.
+  batter: Name of the batter facing.
+  batter_id: Register id of the batter facing.
+  non_striker: Name of the batter at the other end.
+  non_striker_id: Register id of the batter at the other end.
+  bowler: Name of the bowler.
+  bowler_id: Register id of the bowler.
+  runs_batter: Runs off the bat from the delivery.
+  runs_extras: Extras from the delivery.
+  runs_total: All runs from the delivery.
+  non_boundary: Whether a four or six was all run, without reaching the boundary.
+  wides: Runs from wides.
+  noballs: Runs from no-balls.
+  byes: Runs from byes.
+  legbyes: Runs from leg byes.
+  penalty: Penalty runs given on a delivery.
+  is_legal: 'Whether the delivery counts towards the over: not a wide or a no-ball.'
+  powerplay: 'Powerplay the delivery is in: ``mandatory``, ``batting`` or ``fielding``; null outside one.'
+  wickets: Wickets that fell on the delivery.
+  review_by: Team that asked for a review of the delivery.
+  review_batter: Batter the review was about.
+  review_decision: 'Outcome of the review: ``upheld``, ``struck down`` or, rarely, ``technical failure``.'
+  review_umpires_call: Whether the review was struck down on umpire's call; null without a review.
+  innings_balls: Legal balls of the innings so far, this delivery included.
+  innings_runs: Runs of the innings so far, this delivery included.
+  innings_wickets: Wickets of the innings so far, this delivery included.
+cricsheet_wickets:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  innings: Number of the innings in the match, from 1, super overs included.
+  batting_team: Team batting in the innings.
+  bowling_team: Team bowling in the innings.
+  super_over: Whether the innings is a super over.
+  over: Over of the innings, counted from 0.
+  delivery: Place of the delivery in its over, from 1, wides and no-balls included.
+  ball: Label of the ball, such as ``0.1``; a wide or no-ball and its rebowl share one.
+  player_out: Name of the batter who was out or retired.
+  player_out_id: Register id of the batter who was out or retired.
+  kind: How the batter left, such as ``caught``, ``run out`` or ``retired hurt``.
+  is_wicket: 'Whether it counts as a wicket: ``False`` for a batter who retired hurt or not out.'
+  bowler: Name of the bowler of the delivery.
+  bowler_id: Register id of the bowler of the delivery.
+  bowler_credited: Whether the wicket is the bowler's, unlike a run out.
+  fielders: Names of the fielders involved, where the file names them.
+  fielder_ids: Register ids of the fielders involved, in the same order.
+  substitute_fielder: Whether one of the fielders was a substitute.
+cricsheet_people:
+  person_id: Register id of the player or official, as in the match functions.
+  name: Name of the person as it is in the match files.
+  unique_name: Name of the person, made unique where two share one.
+  cricinfo_id: Cricinfo's id for the person, also ESPN's athlete id.
+  cricinfo_id_2: Second Cricinfo id, for a person who has two.
+  cricinfo_id_3: Third Cricinfo id, for a person who has three.
+  bcci_id: Id on the Indian board's site (BCCI).
+  bcci_id_2: Second id on the Indian board's site (BCCI).
+  bigbash_id: Id on the Big Bash League's site.
+  cricbuzz_id: Id of the person on Cricbuzz.
+  cricheroes_id: Id of the person on CricHeroes.
+  crichq_id: Id of the person on CricHQ.
+  cricingif_id: Id of the person on Cricingif.
+  cricketarchive_id: Id of the person on CricketArchive.
+  cricketarchive_id_2: Second id of the person on CricketArchive.
+  cricketworld_id: Id of the person on Cricket World.
+  nvplay_id: Id of the person on NV Play.
+  nvplay_id_2: Second id of the person on NV Play.
+  opta_id: Id of the person in Opta's data.
+  opta_id_2: Second id of the person in Opta's data.
+  pulse_id: Id of the person in Pulse's data.
+  pulse_id_2: Second id of the person in Pulse's data.
+cricsheet_people_names:
+  person_id: Register id of the player or official, as in the match functions.
+  name: Another name the person has appeared under.
+cricsheet_venues:
+  venue_id: Register id of the venue.
+  name: Current name of the venue.
+  unique_name: Name of the venue, made unique where two share one.
+  cricinfo_id: Cricinfo's id for the venue.
+  cricinfo_id_2: Second Cricinfo id, for a venue that has two.
+cricsheet_venue_names:
+  venue_id: Register id of the venue.
+  name: Another name the venue has gone by.

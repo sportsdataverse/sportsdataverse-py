@@ -29,9 +29,12 @@ def _espn_views(prefix: str):
 def _assert_valid_urls(monkeypatch, views, dotted: str, league: str = "") -> int:
     mod = importlib.import_module(dotted)
     seen: dict = {}
-    # A runtime that rewrites the query before requesting (sihf_runtime._build_query) puts THAT on
-    # the wire, so the documented URL is compared with the query after the same rewrite.
-    build = getattr(importlib.import_module(mod._get.__module__), "_build_query", None)
+    # A runtime that rewrites the query before requesting (sihf_runtime._build_query, or
+    # wta_runtime._route_query, which is also given the URL) puts THAT on the wire, so the documented
+    # URL is compared with the query after the same rewrite. tests/test_league_feeds.py holds the
+    # ``_route_query`` families' pages to the request their runtime really sends.
+    runtime = importlib.import_module(mod._get.__module__)
+    build, route = getattr(runtime, "_build_query", None), getattr(runtime, "_route_query", None)
 
     def fake_get(url, params=None, **_kw):
         seen.update(url=url, params=params or {})
@@ -64,6 +67,8 @@ def _assert_valid_urls(monkeypatch, views, dotted: str, league: str = "") -> int
         if build is not None:
             built = build(query)
             query = built[0] if isinstance(built, tuple) else built
+        if route is not None:
+            query = {k: val for k, val in route(seen["url"], query).items() if val is not None}
         got = seen["url"] + (f"?{urlencode(query, doseq=True)}" if query else "")
         assert v.valid_url == got, v.fn_name
         assert f"{v.fn_name}(" in v.example_call and v.valid_url in v.docstring, v.fn_name

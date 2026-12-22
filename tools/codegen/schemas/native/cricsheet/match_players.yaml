@@ -1,0 +1,18 @@
+schema: cricsheet_match_players
+kind: dataframe
+columns:
+- name: match_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: opponent
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: player
+  type: character
+  description: ''

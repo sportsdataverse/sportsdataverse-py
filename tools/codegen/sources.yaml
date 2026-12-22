@@ -729,6 +729,33 @@ providers:
       - sportsdataverse.golf.dpworld_runtime
       - sportsdataverse.golf.dpworld_parsers
 
+  wagr:
+    label: World Amateur Golf Ranking
+    home: https://www.wagr.com
+    auth: none (undocumented API and event pages behind wagr.com; credit The R&A and the USGA)
+    flat_apis: [wagr]
+    modules:
+      - sportsdataverse.golf.wagr_runtime
+      - sportsdataverse.golf.wagr_parsers
+
+  cricsheet:
+    label: Cricsheet
+    home: https://cricsheet.org
+    auth: none (open data under ODC-BY 1.0; credit Cricsheet)
+    flat_apis: [cricsheet]
+    modules:
+      - sportsdataverse.cricket.cricsheet_runtime
+      - sportsdataverse.cricket.cricsheet_parsers
+
+  nll:
+    label: National Lacrosse League stats feed
+    home: https://www.nll.com
+    auth: none (undocumented feed behind nll.com)
+    flat_apis: [nll]
+    modules:
+      - sportsdataverse.lacrosse.nll_runtime
+      - sportsdataverse.lacrosse.nll_parsers
+
   wta:
     label: WTA API
     home: https://www.wtatennis.com

@@ -1,0 +1,37 @@
+{
+ "name": "Preston Stout",
+ "position": 1,
+ "countryName": "United States",
+ "pointsAverage": "1312.7178",
+ "playerId": 34568,
+ "isRightHanded": false,
+ "imageUrl": "",
+ "firstName": "Preston",
+ "lastName": "Stout",
+ "playerStatisticsInfo": {
+  "bestRanking": 1,
+  "wins": 7,
+  "top10Finishes": 21,
+  "countingEvents": 43
+ },
+ "divisor": 28.5094,
+ "appliedDivisor": 28.5094,
+ "biography": null,
+ "honoursAndTeams": [],
+ "hometown": null,
+ "school": null,
+ "graduationYear": 0,
+ "socialMediaLinks": [],
+ "playerProfileLink": "preston-stout-34568",
+ "playerProfileEventsList": null,
+ "favoritesPlayerProfileEventsList": null,
+ "pageAttributes": null,
+ "isPro": false,
+ "tab": null,
+ "gender": "M",
+ "eventHasPower": false,
+ "eventHasStrength": false,
+ "_request": {
+  "profileId": 34568
+ }
+}

@@ -1,0 +1,24 @@
+schema: cricsheet_datasets
+kind: dataframe
+columns:
+- name: dataset
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: group
+  type: character
+  description: ''
+- name: matches
+  type: integer
+  description: ''
+- name: matches_female
+  type: integer
+  description: ''
+- name: matches_male
+  type: integer
+  description: ''
+- name: matches_withheld
+  type: integer
+  description: ''

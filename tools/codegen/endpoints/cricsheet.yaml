@@ -1,0 +1,176 @@
+api: cricsheet
+docstring:
+  example_import: true
+  notes:
+  - 'Data from Cricsheet (cricsheet.org), by Stephen Rushe, under the Open Data Commons Attribution License
+    1.0: use it freely and name the source.'
+  - 'A set of matches is one zip, downloaded whole on the first call. The last one is kept in memory for
+    15 minutes, so the five match functions cost one download between them, and so does a ``match_id``.
+    Requests from one process are spaced at least a second apart. Cricsheet answers many requests in a
+    row with a waiting page: that raises ``AssetFetchError``, and a few minutes'' pause clears it.'
+  - 'Start with a small set: ``cricsheet_deliveries`` on every one-day international is 1.7 million rows
+    and needs about 2 GB of memory.'
+  - 'With ``return_parsed=False`` the matches are a sequence that decodes each file as you reach it: ``raw["items"][0]``,
+    ``len(raw["items"])``.'
+  - 'Match ids are Cricinfo''s, and ESPN''s event ids. Player ids are the register''s: ``cricsheet_people``
+    maps them to Cricinfo''s, which are ESPN''s athlete ids, and to those of eleven other sites.'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such set of matches, or no such match in it.'
+  - 'ValueError: a ``gender`` other than ``female`` or ``male``, or an argument the site rejected (HTTP
+    400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
+    error, or a web page in place of the file.'
+  see_also:
+  - name: Cricsheet
+    note: ball-by-ball files, their format and the register
+    url: https://cricsheet.org/
+  - name: espn_cricket_scoreboard
+    note: ESPN's scoreboards; its event ids are Cricsheet's match ids
+    url: https://py.sportsdataverse.org/docs/cricket/
+endpoints:
+- parser: parse_cricsheet_datasets
+  path: /downloads/
+  returns_schema: native/cricsheet/datasets
+  short: datasets
+  summary: The sets of matches on offer, with the number of matches in each.
+- example_args:
+    dataset: mlc
+  extra_params:
+  - description: '``female`` or ``male`` for that half of the set; omitted, both.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: One match of the set; omitted, every match.
+    name: match_id
+    query_key: match_id
+    type: int
+  parser: parse_cricsheet_matches
+  path: /downloads/{dataset}_json.zip
+  path_params:
+  - description: 'Set of matches, from ``cricsheet_datasets``: a competition (``ipl``, ``mlc``), a match
+      type (``tests``, ``t20s``), a year, a country, a club, a window such as ``recently_added_7``, or
+      ``all``.'
+    name: dataset
+    type: str
+  returns_schema: native/cricsheet/matches
+  short: matches
+  summary: 'Matches: teams, venue, toss, result, officials and players of the match.'
+- example_args:
+    dataset: mlc
+  extra_params:
+  - description: '``female`` or ``male`` for that half of the set; omitted, both.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: One match of the set; omitted, every match.
+    name: match_id
+    query_key: match_id
+    type: int
+  parser: parse_cricsheet_match_players
+  path: /downloads/{dataset}_json.zip
+  path_params:
+  - description: 'Set of matches, from ``cricsheet_datasets``: a competition (``ipl``, ``mlc``), a match
+      type (``tests``, ``t20s``), a year, a country, a club, a window such as ``recently_added_7``, or
+      ``all``.'
+    name: dataset
+    type: str
+  returns_schema: native/cricsheet/match_players
+  short: match_players
+  summary: The players named in each match, replacements included.
+- example_args:
+    dataset: mlc
+  extra_params:
+  - description: '``female`` or ``male`` for that half of the set; omitted, both.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: One match of the set; omitted, every match.
+    name: match_id
+    query_key: match_id
+    type: int
+  parser: parse_cricsheet_innings
+  path: /downloads/{dataset}_json.zip
+  path_params:
+  - description: 'Set of matches, from ``cricsheet_datasets``: a competition (``ipl``, ``mlc``), a match
+      type (``tests``, ``t20s``), a year, a country, a club, a window such as ``recently_added_7``, or
+      ``all``.'
+    name: dataset
+    type: str
+  returns_schema: native/cricsheet/innings
+  short: innings
+  summary: Each innings' total, wickets, balls, extras and target.
+- example_args:
+    dataset: mlc
+    match_id: 1528590
+  extra_params:
+  - description: '``female`` or ``male`` for that half of the set; omitted, both.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: One match of the set; omitted, every match.
+    name: match_id
+    query_key: match_id
+    type: int
+  parser: parse_cricsheet_deliveries
+  path: /downloads/{dataset}_json.zip
+  path_params:
+  - description: 'Set of matches, from ``cricsheet_datasets``: a competition (``ipl``, ``mlc``), a match
+      type (``tests``, ``t20s``), a year, a country, a club, a window such as ``recently_added_7``, or
+      ``all``.'
+    name: dataset
+    type: str
+  returns_schema: native/cricsheet/deliveries
+  short: deliveries
+  summary: 'Every ball: batter, bowler, runs, extras, reviews and the score after it.'
+- example_args:
+    dataset: mlc
+  extra_params:
+  - description: '``female`` or ``male`` for that half of the set; omitted, both.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: One match of the set; omitted, every match.
+    name: match_id
+    query_key: match_id
+    type: int
+  parser: parse_cricsheet_wickets
+  path: /downloads/{dataset}_json.zip
+  path_params:
+  - description: 'Set of matches, from ``cricsheet_datasets``: a competition (``ipl``, ``mlc``), a match
+      type (``tests``, ``t20s``), a year, a country, a club, a window such as ``recently_added_7``, or
+      ``all``.'
+    name: dataset
+    type: str
+  returns_schema: native/cricsheet/wickets
+  short: wickets
+  summary: 'Each dismissal or retirement: how, off which ball, the bowler and the fielders.'
+- parser: parse_cricsheet_people
+  path: /register/people.csv
+  returns_schema: native/cricsheet/people
+  short: people
+  summary: The register of players and officials, with their ids on other sites.
+- parser: parse_cricsheet_people_names
+  path: /register/names.csv
+  returns_schema: native/cricsheet/people_names
+  short: people_names
+  summary: Other names that people in the register have appeared under.
+- parser: parse_cricsheet_venues
+  path: /register/venues.csv
+  returns_schema: native/cricsheet/venues
+  short: venues
+  summary: The register of venues, with their Cricinfo ids.
+- parser: parse_cricsheet_venue_names
+  path: /register/venue_names.csv
+  returns_schema: native/cricsheet/venue_names
+  short: venue_names
+  summary: Other names that venues in the register have gone by.
+getter_module: sportsdataverse.cricket.cricsheet_runtime
+host: https://cricsheet.org
+module: cricsheet
+name_pattern: cricsheet_{short}
+parser_module: cricket.cricsheet_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: cricsheet_

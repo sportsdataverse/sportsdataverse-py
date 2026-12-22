@@ -1,0 +1,167 @@
+{
+ "eventDetailsData": {
+  "eventDetails": {
+   "power": "960.9122",
+   "eventEndDate": "2026-09-29T00:00:00",
+   "eventStartDate": "2026-09-28T00:00:00",
+   "eventName": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+   "eventType": "Collegiate",
+   "format": "Strokeplay",
+   "country": "United States",
+   "region": "North America",
+   "city": null,
+   "wagrWeek": "202640",
+   "gender": "M",
+   "organiserName": "US Collegiate Golf",
+   "strokeplayRounds": 3,
+   "matchplayRounds": 0
+  },
+  "error": {
+   "isEmpty": true
+  }
+ },
+ "eventResultsData": {
+  "eventResults": {
+   "results": [
+    {
+     "playerId": 32828,
+     "totalScore": "203",
+     "points": "24.3160",
+     "playerName": "Adam Bresnu",
+     "nationality": "Morocco",
+     "finishPosition": "1",
+     "roundByRoundScores": [
+      {
+       "roundNumber": "1",
+       "score": "69"
+      },
+      {
+       "roundNumber": "2",
+       "score": "67"
+      },
+      {
+       "roundNumber": "3",
+       "score": "67"
+      }
+     ]
+    },
+    {
+     "playerId": 39700,
+     "totalScore": "204",
+     "points": "19.2152",
+     "playerName": "John Daniel Culbreth",
+     "nationality": "United States",
+     "finishPosition": "2",
+     "roundByRoundScores": [
+      {
+       "roundNumber": "1",
+       "score": "68"
+      },
+      {
+       "roundNumber": "2",
+       "score": "69"
+      },
+      {
+       "roundNumber": "3",
+       "score": "67"
+      }
+     ]
+    },
+    {
+     "playerId": 34568,
+     "totalScore": "208",
+     "points": "15.3538",
+     "playerName": "Preston Stout",
+     "nationality": "United States",
+     "finishPosition": "3",
+     "roundByRoundScores": [
+      {
+       "roundNumber": "1",
+       "score": "63"
+      },
+      {
+       "roundNumber": "2",
+       "score": "75"
+      },
+      {
+       "roundNumber": "3",
+       "score": "70"
+      }
+     ]
+    },
+    {
+     "playerId": 33883,
+     "totalScore": "208",
+     "points": "15.3538",
+     "playerName": "William Jennings",
+     "nationality": "United States",
+     "finishPosition": "3",
+     "roundByRoundScores": [
+      {
+       "roundNumber": "1",
+       "score": "66"
+      },
+      {
+       "roundNumber": "2",
+       "score": "71"
+      },
+      {
+       "roundNumber": "3",
+       "score": "71"
+      }
+     ]
+    },
+    {
+     "playerId": 33944,
+     "totalScore": "208",
+     "points": "15.3538",
+     "playerName": "Nicholas Gross",
+     "nationality": "United States",
+     "finishPosition": "3",
+     "roundByRoundScores": [
+      {
+       "roundNumber": "1",
+       "score": "69"
+      },
+      {
+       "roundNumber": "2",
+       "score": "69"
+      },
+      {
+       "roundNumber": "3",
+       "score": "70"
+      }
+     ]
+    },
+    {
+     "playerId": 35345,
+     "totalScore": "209",
+     "points": "12.9546",
+     "playerName": "Matthew Comegys",
+     "nationality": "United States",
+     "finishPosition": "6",
+     "roundByRoundScores": [
+      {
+       "roundNumber": "1",
+       "score": "70"
+      },
+      {
+       "roundNumber": "2",
+       "score": "69"
+      },
+      {
+       "roundNumber": "3",
+       "score": "70"
+      }
+     ]
+    }
+   ]
+  },
+  "error": {
+   "isEmpty": true
+  }
+ },
+ "_request": {
+  "event_id": "272227"
+ }
+}

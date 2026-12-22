@@ -1,0 +1,91 @@
+{
+ "standings_pretty": {
+  "": [
+   {
+    "team_id": 543,
+    "name": "Vancouver Warriors",
+    "city": "Vancouver",
+    "nickname": "Warriors",
+    "clinch_text": "",
+    "logo_url": "https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Vancouver-Warriors__Primary_RGB_4C-270x300.png",
+    "wins": 13,
+    "losses": 5,
+    "games_played": 18,
+    "win_percentage": "0.722",
+    "goals_for": 200,
+    "goals_for_avg": "11.00",
+    "goals_against": 170,
+    "goals_against_avg": "9.00",
+    "goal_diff": 30,
+    "goal_diff_avg": 1,
+    "position": 1,
+    "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://vancouverwarriors.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Vancouver-Warriors__Primary_RGB_4C-270x300.png' alt='Warriors logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://vancouverwarriors.com' target='_blank'><span class='location'>Vancouver</span><span class='name'>Warriors</span></a></div></div>"
+   },
+   {
+    "team_id": 525,
+    "name": "Colorado Mammoth",
+    "city": "Colorado",
+    "nickname": "Mammoth",
+    "clinch_text": "",
+    "logo_url": "https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Colorado-Mammoth_Icon_RGB.svg",
+    "wins": 12,
+    "losses": 6,
+    "games_played": 18,
+    "win_percentage": "0.667",
+    "goals_for": 206,
+    "goals_for_avg": "11.00",
+    "goals_against": 179,
+    "goals_against_avg": "9.00",
+    "goal_diff": 27,
+    "goal_diff_avg": 1,
+    "position": 2,
+    "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://coloradomammoth.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Colorado-Mammoth_Icon_RGB.svg' alt='Mammoth logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://coloradomammoth.com' target='_blank'><span class='location'>Colorado</span><span class='name'>Mammoth</span></a></div></div>"
+   },
+   {
+    "team_id": 540,
+    "name": "Saskatchewan Rush",
+    "city": "Saskatchewan",
+    "nickname": "Rush",
+    "clinch_text": "",
+    "logo_url": "https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Saskatchewan-Rush_Icon_RGB.svg",
+    "wins": 12,
+    "losses": 6,
+    "games_played": 18,
+    "win_percentage": "0.667",
+    "goals_for": 206,
+    "goals_for_avg": "11.00",
+    "goals_against": 176,
+    "goals_against_avg": "9.00",
+    "goal_diff": 30,
+    "goal_diff_avg": 1,
+    "position": 3,
+    "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://www.saskrush.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Saskatchewan-Rush_Icon_RGB.svg' alt='Rush logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://www.saskrush.com' target='_blank'><span class='location'>Saskatchewan</span><span class='name'>Rush</span></a></div></div>"
+   },
+   {
+    "team_id": 539,
+    "name": "Georgia Swarm",
+    "city": "Georgia",
+    "nickname": "Swarm",
+    "clinch_text": "",
+    "logo_url": "https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Georgia-Swarm_Primary_RGB_4C-300x254.png",
+    "wins": 12,
+    "losses": 6,
+    "games_played": 18,
+    "win_percentage": "0.667",
+    "goals_for": 193,
+    "goals_for_avg": "10.00",
+    "goals_against": 156,
+    "goals_against_avg": "8.00",
+    "goal_diff": 37,
+    "goal_diff_avg": 2,
+    "position": 4,
+    "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://www.georgiaswarm.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Georgia-Swarm_Primary_RGB_4C-300x254.png' alt='Swarm logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://www.georgiaswarm.com' target='_blank'><span class='location'>Georgia</span><span class='name'>Swarm</span></a></div></div>"
+   }
+  ]
+ },
+ "_request": {
+  "data_type": "standings",
+  "season_id": 225,
+  "season": 2026
+ }
+}

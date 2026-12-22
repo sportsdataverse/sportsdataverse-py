@@ -1,0 +1,150 @@
+{
+ "events": [
+  {
+   "winner": "Parker Tenent",
+   "eventId": 272082,
+   "eventName": "2026 Rhodes Fall Invitational                     ",
+   "eventStartDate": "2026-09-26T00:00:00",
+   "eventEndDate": "2026-09-28T00:00:00",
+   "country": "United States",
+   "eventType": "Collegiate",
+   "eventDate": "26 Sep '26 - 28 Sep '26",
+   "power": "43.2621",
+   "strength": null,
+   "powerStrength": "43.2621",
+   "courses": [
+    "Tunica National GC"
+   ],
+   "course": "Tunica National GC",
+   "winners": [
+    {
+     "playerId": 47463,
+     "firstName": "Parker",
+     "lastName": "Tenent",
+     "nationalityId": 37,
+     "nationality": "United States"
+    }
+   ]
+  },
+  {
+   "winner": "Oskari Schuvalow",
+   "eventId": 271916,
+   "eventName": "Argent Financial Classic",
+   "eventStartDate": "2026-09-27T00:00:00",
+   "eventEndDate": "2026-09-29T00:00:00",
+   "country": "United States",
+   "eventType": "Collegiate",
+   "eventDate": "27 Sep '26 - 29 Sep '26",
+   "power": "88.4895",
+   "strength": null,
+   "powerStrength": "88.4895",
+   "courses": [
+    "Squire Creek CC"
+   ],
+   "course": "Squire Creek CC",
+   "winners": [
+    {
+     "playerId": 35106,
+     "firstName": "Oskari",
+     "lastName": "Schuvalow",
+     "nationalityId": 29,
+     "nationality": "Finland"
+    }
+   ]
+  },
+  {
+   "winner": "Jake Moffitt",
+   "eventId": 272204,
+   "eventName": "2026 Badger Invitational",
+   "eventStartDate": "2026-09-27T00:00:00",
+   "eventEndDate": "2026-09-29T00:00:00",
+   "country": "United States",
+   "eventType": "Collegiate",
+   "eventDate": "27 Sep '26 - 29 Sep '26",
+   "power": "140.5623",
+   "strength": null,
+   "powerStrength": "140.5623",
+   "courses": [
+    "The University of Wisconsin Golf Course"
+   ],
+   "course": "The University of Wisconsin Golf Course",
+   "winners": [
+    {
+     "playerId": 44121,
+     "firstName": "Jake",
+     "lastName": "Moffitt",
+     "nationalityId": 37,
+     "nationality": "United States"
+    }
+   ]
+  },
+  {
+   "winner": "Tony Liu",
+   "eventId": 272217,
+   "eventName": "The UConn Invitational at GreatHorse                 ",
+   "eventStartDate": "2026-09-27T00:00:00",
+   "eventEndDate": "2026-09-29T00:00:00",
+   "country": "United States",
+   "eventType": "Collegiate",
+   "eventDate": "27 Sep '26 - 29 Sep '26",
+   "power": "65.1554",
+   "strength": null,
+   "powerStrength": "65.1554",
+   "courses": [
+    "GreatHorse"
+   ],
+   "course": "GreatHorse",
+   "winners": [
+    {
+     "playerId": 47494,
+     "firstName": "Tony",
+     "lastName": "Liu",
+     "nationalityId": 37,
+     "nationality": "United States"
+    }
+   ]
+  },
+  {
+   "winner": "Dian Wilmot",
+   "eventId": 273878,
+   "eventName": "Shootout at PGA Riviera Maya                      ",
+   "eventStartDate": "2026-09-27T00:00:00",
+   "eventEndDate": "2026-09-29T00:00:00",
+   "country": "United States",
+   "eventType": "Collegiate",
+   "eventDate": "27 Sep '26 - 29 Sep '26",
+   "power": "34.765",
+   "strength": null,
+   "powerStrength": "34.765",
+   "courses": [
+    "Riviera Maya"
+   ],
+   "course": "Riviera Maya",
+   "winners": [
+    {
+     "playerId": 35656,
+     "firstName": "Dian",
+     "lastName": "Wilmot",
+     "nationalityId": 9,
+     "nationality": "South Africa"
+    }
+   ]
+  }
+ ],
+ "eventsTableSettings": {
+  "totalNumberOfEvents": 34,
+  "totalNumberOfPages": 1,
+  "powerMin": 0,
+  "powerMax": 3886.8955,
+  "hasPower": true,
+  "hasStrength": false
+ },
+ "_request": {
+  "year": 2026,
+  "eventType": 5,
+  "week": 40,
+  "pageSize": 100,
+  "gender": "men",
+  "tab": 2026
+ }
+}

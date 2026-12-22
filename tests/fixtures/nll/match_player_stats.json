@@ -1,0 +1,2128 @@
+{
+ "details": {
+  "id": 720098339,
+  "name": "Oshawa v Saskatchewan",
+  "code": "OSH v SSK",
+  "phaseId": 13219,
+  "seasonId": 226,
+  "competitionId": 1226013219,
+  "competitionName": "2026-27 National Lacrosse League Season",
+  "weekNumber": 1,
+  "phaseName": "NLL 2026-2027 Regular Season",
+  "phaseWeekNumber": 1,
+  "result": "Oshawa by 1 point.",
+  "resultCode": "OSH by 1pt",
+  "winningSquadId": 548,
+  "attendance": 5049,
+  "type": {
+   "id": 1,
+   "name": "Regular Season",
+   "code": "REG"
+  },
+  "date": {
+   "startDate": "2026-11-27",
+   "startTime": "19:30:00",
+   "utcMatchStart": "2026-11-28T00:30:00.000Z"
+  },
+  "time": {
+   "elapsedSecs": 8204,
+   "periodSecs": 3600,
+   "elapsed": "136:44",
+   "utcMatchStartActual": "2026-11-28T00:36:57.0756305Z",
+   "utcMatchEndActual": "2026-11-28T02:53:41.7924904Z",
+   "duration": "60:00"
+  },
+  "venue": {
+   "id": 4235,
+   "code": "TCC",
+   "name": "Tribute Communities Centre",
+   "timeZone": "Canada/Eastern"
+  },
+  "status": {
+   "period": 4,
+   "periodSecs": 900,
+   "periodDisplay": "Full Time",
+   "periodTime": "15:00",
+   "remainingSecs": 0,
+   "remainingDisplay": "Full Time",
+   "remainingTime": "00:00",
+   "id": 22,
+   "name": "Complete",
+   "code": "COMP",
+   "typeId": 4,
+   "typeName": "Complete"
+  },
+  "home": {
+   "score": {
+    "result": "Win",
+    "goals": 12,
+    "score": 12
+   },
+   "id": 548,
+   "code": "OSH",
+   "name": "Oshawa",
+   "nickname": "Firewolves",
+   "displayName": "Oshawa Firewolves"
+  },
+  "away": {
+   "score": {
+    "result": "Loss",
+    "goals": 11,
+    "score": 11
+   },
+   "id": 540,
+   "code": "SSK",
+   "name": "Saskatchewan",
+   "nickname": "Rush",
+   "displayName": "Saskatchewan Rush"
+  },
+  "periods": [
+   {
+    "period": 1,
+    "utcPeriodStart": "2026-11-28T00:36:57.108Z",
+    "utcPeriodEnd": "2026-11-28T01:05:06.100Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 2,
+    "utcPeriodStart": "2026-11-28T01:07:57.413Z",
+    "utcPeriodEnd": "2026-11-28T01:39:18.118Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 3,
+    "utcPeriodStart": "2026-11-28T01:56:02.501Z",
+    "utcPeriodEnd": "2026-11-28T02:17:52.568Z",
+    "periodSecs": 900
+   },
+   {
+    "period": 4,
+    "utcPeriodStart": "2026-11-28T02:21:08.445Z",
+    "utcPeriodEnd": "2026-11-28T02:53:39.821Z",
+    "periodSecs": 900
+   }
+  ],
+  "lastModified": {
+   "statisticUpdate": "2026-12-01T18:22:37.190Z"
+  }
+ },
+ "box_score": {
+  "away": {
+   "q1": 4,
+   "q2": 2,
+   "q3": 3,
+   "q4": 2,
+   "ot1": "-",
+   "ot2": "-",
+   "total": 11,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://www.saskrush.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Saskatchewan-Rush_Icon_RGB.svg' alt='Rush logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://www.saskrush.com' target='_blank'><span class='location'>Saskatchewan</span><span class='name'>Rush</span></a></div></div>"
+  },
+  "home": {
+   "q1": 3,
+   "q2": 4,
+   "q3": 1,
+   "q4": 4,
+   "ot1": "-",
+   "ot2": "-",
+   "total": 12,
+   "team_cell_data": "<div class='table_team_info'><div class='logo'><a href='https://oshawafirewolves.com' target='_blank'><img src='https://nllmetaserver.aordev.com/wp-content/uploads/2022/10/Albany-FireWolves_Icon_RGB.svg' alt='FireWolves logo' class='skip-lazy'></a></div><div class='team_loc''><a href='https://oshawafirewolves.com' target='_blank'><span class='location'>Oshawa</span><span class='name'>FireWolves</span></a></div></div>"
+  }
+ },
+ "stats_players": {
+  "player_stats": {
+   "14192": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 64,
+     "code": "GOALKEEPER_WIN",
+     "name": "Goal Keeper Win",
+     "namePlural": "Goal Keeper Wins"
+    },
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": {
+     "valueDisplay": "11",
+     "value": 11,
+     "id": 36,
+     "code": "GOAL_ALLOWED",
+     "name": "Goal Allowed",
+     "namePlural": "Goals Allowed"
+    },
+    "SAVE": {
+     "valueDisplay": "48",
+     "value": 48,
+     "id": 80,
+     "code": "SAVE",
+     "name": "Save",
+     "namePlural": "Saves"
+    },
+    "TIME_ON_FIELD_GK": {
+     "valueDisplay": "3600",
+     "value": "60:00",
+     "id": 158,
+     "code": "TIME_ON_FIELD_GK",
+     "name": "Time on Field",
+     "namePlural": "Time on Field"
+    }
+   },
+   "14315": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14342": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14277": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 23,
+     "code": "BLOCKED_SHOT",
+     "name": "Blocked Shot",
+     "namePlural": "Blocked Shots"
+    },
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14367": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 23,
+     "code": "BLOCKED_SHOT",
+     "name": "Blocked Shot",
+     "namePlural": "Blocked Shots"
+    },
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1035135": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": null,
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "13233": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "6066": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "9",
+     "value": 9,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1034688": {
+    "GOAL": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "12",
+     "value": 12,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "6133": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 23,
+     "code": "BLOCKED_SHOT",
+     "name": "Blocked Shot",
+     "namePlural": "Blocked Shots"
+    },
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1038768": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14397": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": null,
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "9",
+     "value": 9,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14323": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "13205": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 23,
+     "code": "BLOCKED_SHOT",
+     "name": "Blocked Shot",
+     "namePlural": "Blocked Shots"
+    },
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1033766": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14335": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": null,
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": null,
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14656": {
+    "GOAL": null,
+    "ASSIST_GOAL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": null,
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14252": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": null,
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 23,
+     "code": "BLOCKED_SHOT",
+     "name": "Blocked Shot",
+     "namePlural": "Blocked Shots"
+    },
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1039123": {
+    "GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "13324": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": null,
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 62,
+     "code": "GOALKEEPER_LOSS",
+     "name": "Goal Keeper Loss",
+     "namePlural": "Goal Keeper Losses"
+    },
+    "GOAL_ALLOWED": {
+     "valueDisplay": "12",
+     "value": 12,
+     "id": 36,
+     "code": "GOAL_ALLOWED",
+     "name": "Goal Allowed",
+     "namePlural": "Goals Allowed"
+    },
+    "SAVE": {
+     "valueDisplay": "36",
+     "value": 36,
+     "id": 80,
+     "code": "SAVE",
+     "name": "Save",
+     "namePlural": "Saves"
+    },
+    "TIME_ON_FIELD_GK": {
+     "valueDisplay": "3538",
+     "value": "58:58",
+     "id": 158,
+     "code": "TIME_ON_FIELD_GK",
+     "name": "Time on Field",
+     "namePlural": "Time on Field"
+    }
+   },
+   "1039212": {
+    "GOAL": null,
+    "ASSIST_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "8",
+     "value": 8,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1030855": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": null,
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1030856": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 23,
+     "code": "BLOCKED_SHOT",
+     "name": "Blocked Shot",
+     "namePlural": "Blocked Shots"
+    },
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "13508": {
+    "GOAL": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "13",
+     "value": 13,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14727": {
+    "GOAL": null,
+    "ASSIST_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1044460": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1039198": {
+    "GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14222": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": null,
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14306": {
+    "GOAL": null,
+    "ASSIST_GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "4",
+     "value": 4,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14199": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1035155": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": null,
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": {
+     "valueDisplay": "62",
+     "value": "1:02",
+     "id": 158,
+     "code": "TIME_ON_FIELD_GK",
+     "name": "Time on Field",
+     "namePlural": "Time on Field"
+    }
+   },
+   "14640": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 160,
+     "code": "TURNOVER_CAUSED",
+     "name": "Caused Turnover",
+     "namePlural": "Caused Turnovers"
+    },
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1038766": {
+    "GOAL": null,
+    "ASSIST_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14390": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": {
+     "valueDisplay": "5",
+     "value": 5,
+     "id": 1,
+     "code": "ASSIST_GOAL",
+     "name": "Assist",
+     "namePlural": "Assists"
+    },
+    "POINTS": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "14098": {
+    "GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 33,
+     "code": "GOAL",
+     "name": "Goal",
+     "namePlural": "Goals"
+    },
+    "ASSIST_GOAL": null,
+    "POINTS": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 73,
+     "code": "POINTS",
+     "name": "Point",
+     "namePlural": "Points"
+    },
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "3",
+     "value": 3,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1038767": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 72,
+     "code": "PENALTY_MINUTES",
+     "name": "Penalty Minute",
+     "namePlural": "Penalty Minutes"
+    },
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "7",
+     "value": 7,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1049636": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": null,
+    "LOOSE_BALL": {
+     "valueDisplay": "2",
+     "value": 2,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 159,
+     "code": "TURNOVER",
+     "name": "Turnover",
+     "namePlural": "Turnovers"
+    },
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   },
+   "1044423": {
+    "GOAL": null,
+    "ASSIST_GOAL": null,
+    "POINTS": null,
+    "PENALTY_MINUTES": null,
+    "SHOT_ON_GOAL": {
+     "valueDisplay": "1",
+     "value": 1,
+     "id": 128,
+     "code": "SHOT_ON_GOAL",
+     "name": "Shot on Goal",
+     "namePlural": "Shots on Goal"
+    },
+    "LOOSE_BALL": {
+     "valueDisplay": "6",
+     "value": 6,
+     "id": 66,
+     "code": "LOOSE_BALL",
+     "name": "Loose Ball",
+     "namePlural": "Loose Balls"
+    },
+    "BLOCKED_SHOT": null,
+    "TURNOVER": null,
+    "TURNOVER_CAUSED": null,
+    "GOALKEEPER_WIN": null,
+    "GOALKEEPER_LOSS": null,
+    "GOAL_ALLOWED": null,
+    "SAVE": null,
+    "TIME_ON_FIELD_GK": null
+   }
+  }
+ },
+ "players": {
+  "1035155": {
+   "personId": 1035155,
+   "fullname": "Thomas Kiazyk",
+   "team_id": 540,
+   "jerseyNumber": 1
+  },
+  "14390": {
+   "personId": 14390,
+   "fullname": "Zach Manns",
+   "team_id": 540,
+   "jerseyNumber": 2
+  },
+  "14640": {
+   "personId": 14640,
+   "fullname": "Bobby Kidd III",
+   "team_id": 540,
+   "jerseyNumber": 3
+  },
+  "14098": {
+   "personId": 14098,
+   "fullname": "Reilly O'Connor",
+   "team_id": 540,
+   "jerseyNumber": 9
+  },
+  "14306": {
+   "personId": 14306,
+   "fullname": "Connor Kearnan",
+   "team_id": 540,
+   "jerseyNumber": 11
+  },
+  "14642": {
+   "personId": 14642,
+   "fullname": "Connor McClelland",
+   "team_id": 540,
+   "jerseyNumber": 13
+  },
+  "1038767": {
+   "personId": 1038767,
+   "fullname": "Jake Stevens",
+   "team_id": 540,
+   "jerseyNumber": 14
+  },
+  "14199": {
+   "personId": 14199,
+   "fullname": "Ryan Keenan",
+   "team_id": 540,
+   "jerseyNumber": 15
+  },
+  "13508": {
+   "personId": 13508,
+   "fullname": "Robert Church",
+   "team_id": 540,
+   "jerseyNumber": 17
+  },
+  "1039212": {
+   "personId": 1039212,
+   "fullname": "Matt Acchione",
+   "team_id": 540,
+   "jerseyNumber": 19
+  },
+  "1049636": {
+   "personId": 1049636,
+   "fullname": "Aaron Toguri",
+   "team_id": 540,
+   "jerseyNumber": 24
+  },
+  "1038766": {
+   "personId": 1038766,
+   "fullname": "Reed Kurtz",
+   "team_id": 540,
+   "jerseyNumber": 27
+  },
+  "1030856": {
+   "personId": 1030856,
+   "fullname": "Jake Boudreau",
+   "team_id": 540,
+   "jerseyNumber": 43
+  },
+  "1039198": {
+   "personId": 1039198,
+   "fullname": "Brock Haley",
+   "team_id": 540,
+   "jerseyNumber": 51
+  },
+  "1044423": {
+   "personId": 1044423,
+   "fullname": "Levi Verch",
+   "team_id": 540,
+   "jerseyNumber": 60
+  },
+  "1044460": {
+   "personId": 1044460,
+   "fullname": "Jaxon Fridge",
+   "team_id": 540,
+   "jerseyNumber": 66
+  },
+  "1030855": {
+   "personId": 1030855,
+   "fullname": "Ryan Barnable",
+   "team_id": 540,
+   "jerseyNumber": 77
+  },
+  "1039234": {
+   "personId": 1039234,
+   "fullname": "Josh Zawada",
+   "team_id": 540,
+   "jerseyNumber": 79
+  },
+  "14727": {
+   "personId": 14727,
+   "fullname": "Sam Firth",
+   "team_id": 540,
+   "jerseyNumber": 91
+  },
+  "13324": {
+   "personId": 13324,
+   "fullname": "Frank Scigliano",
+   "team_id": 540,
+   "jerseyNumber": 92
+  },
+  "14222": {
+   "personId": 14222,
+   "fullname": "Matt Hossack",
+   "team_id": 540,
+   "jerseyNumber": 94
+  },
+  "1034688": {
+   "personId": 1034688,
+   "fullname": "Tye Kurtz",
+   "team_id": 548,
+   "jerseyNumber": 2
+  },
+  "13205": {
+   "personId": 13205,
+   "fullname": "Kyle Rubisch",
+   "team_id": 548,
+   "jerseyNumber": 4
+  },
+  "1033766": {
+   "personId": 1033766,
+   "fullname": "Alex Simmons",
+   "team_id": 548,
+   "jerseyNumber": 6
+  },
+  "1049661": {
+   "personId": 1049661,
+   "fullname": "Andrew Bowman",
+   "team_id": 548,
+   "jerseyNumber": 8
+  },
+  "13233": {
+   "personId": 13233,
+   "fullname": "Rob Hellyer",
+   "team_id": 548,
+   "jerseyNumber": 10
+  },
+  "14323": {
+   "personId": 14323,
+   "fullname": "Jackson Nishimura",
+   "team_id": 548,
+   "jerseyNumber": 11
+  },
+  "14335": {
+   "personId": 14335,
+   "fullname": "Dawson Theede",
+   "team_id": 548,
+   "jerseyNumber": 15
+  },
+  "6133": {
+   "personId": 6133,
+   "fullname": "Zac Masson",
+   "team_id": 548,
+   "jerseyNumber": 16
+  },
+  "14252": {
+   "personId": 14252,
+   "fullname": "Colton Watkinson",
+   "team_id": 548,
+   "jerseyNumber": 17
+  },
+  "6066": {
+   "personId": 6066,
+   "fullname": "Patrick Kaschalk",
+   "team_id": 548,
+   "jerseyNumber": 19
+  },
+  "1049662": {
+   "personId": 1049662,
+   "fullname": "Justin Lee",
+   "team_id": 548,
+   "jerseyNumber": 20
+  },
+  "14277": {
+   "personId": 14277,
+   "fullname": "Nick Chaykowsky",
+   "team_id": 548,
+   "jerseyNumber": 22
+  },
+  "14315": {
+   "personId": 14315,
+   "fullname": "James Barclay",
+   "team_id": 548,
+   "jerseyNumber": 25
+  },
+  "14342": {
+   "personId": 14342,
+   "fullname": "Mike Byrne",
+   "team_id": 548,
+   "jerseyNumber": 27
+  },
+  "1035135": {
+   "personId": 1035135,
+   "fullname": "Andrew Kidd",
+   "team_id": 548,
+   "jerseyNumber": 29
+  },
+  "14192": {
+   "personId": 14192,
+   "fullname": "Doug Jamieson",
+   "team_id": 548,
+   "jerseyNumber": 30
+  },
+  "1038768": {
+   "personId": 1038768,
+   "fullname": "Carson Moyer",
+   "team_id": 548,
+   "jerseyNumber": 45
+  },
+  "1039123": {
+   "personId": 1039123,
+   "fullname": "Dyson Williams",
+   "team_id": 548,
+   "jerseyNumber": 51
+  },
+  "14656": {
+   "personId": 14656,
+   "fullname": "Ethan Walker",
+   "team_id": 548,
+   "jerseyNumber": 57
+  },
+  "14367": {
+   "personId": 14367,
+   "fullname": "Holden Garlent",
+   "team_id": 548,
+   "jerseyNumber": 70
+  },
+  "14397": {
+   "personId": 14397,
+   "fullname": "Joe Nardella",
+   "team_id": 548,
+   "jerseyNumber": 91
+  }
+ },
+ "_request": {
+  "data_type": "match",
+  "match_id": 720098339
+ }
+}

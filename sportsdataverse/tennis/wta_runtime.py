@@ -8,7 +8,8 @@ from __future__ import annotations
 from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse._league_feeds import LeagueFeed
+from sportsdataverse._league_feeds import LeagueFeed, later_page
+from sportsdataverse.errors import AssetFetchError
 
 __all__: list = []
 
@@ -32,9 +33,11 @@ _PAGED = {"/players/ranked": "items", "/players": "content", "/tournaments/": "c
 _DISCIPLINES = ("singles", "doubles")
 
 
-def _query(url: str, params: dict[str, Any]) -> dict[str, Any]:
+def _route_query(url: str, params: dict[str, Any]) -> dict[str, Any]:
     """The wire query of ``params``: ``discipline`` is spelled differently by each route that takes it."""
     query = {k: v for k, v in params.items() if v is not None}
+    if _rows_key(url) is not None:
+        query["pageSize"] = PAGE_SIZE
     discipline = query.pop("discipline", None)
     if discipline is None:
         return query
@@ -70,11 +73,10 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         ValueError: HTTP 400 or 422, an unknown ``discipline``, or more than :data:`MAX_PAGES` pages.
         AssetFetchError: any other failed request.
     """
-    query = _query(url, params or {})
+    query = _route_query(url, params or {})
     key = _rows_key(url)
     if key is None:
         return FEED.get(url, query, **kwargs)
-    query["pageSize"] = PAGE_SIZE
     body = FEED.get(url, query, **kwargs)
     if "page" in query:
         return body
@@ -84,7 +86,9 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         page += 1
         if page >= MAX_PAGES:
             raise ValueError(f"{url} has over {MAX_PAGES} pages for these arguments: narrow them, or pass page=")
-        last = FEED.get(url, {**query, "page": page}, **kwargs).get(key)
-        if isinstance(last, list):
-            body[key].extend(last)
+        with later_page(url, page + 1):
+            last = FEED.get(url, {**query, "page": page}, **kwargs).get(key)
+        if not isinstance(last, list):
+            raise AssetFetchError(f"{url} answered page {page + 1} without its list")
+        body[key].extend(last)
     return body

@@ -1,0 +1,9 @@
+schema: cricsheet_people_names
+kind: dataframe
+columns:
+- name: person_id
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''

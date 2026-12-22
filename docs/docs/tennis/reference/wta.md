@@ -26,7 +26,7 @@ Singles or doubles rankings, current or on a past date.
 
 **Endpoint URL:** `GET https://api.wtatennis.com/tennis/players/ranked`
 
-**Valid URL:** [https://api.wtatennis.com/tennis/players/ranked?discipline=singles&page=0](https://api.wtatennis.com/tennis/players/ranked?discipline=singles&page=0)
+**Valid URL:** [https://api.wtatennis.com/tennis/players/ranked?type=rankSingles&metric=SINGLES&page=0&pageSize=100](https://api.wtatennis.com/tennis/players/ranked?type=rankSingles&metric=SINGLES&page=0&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -72,7 +72,7 @@ Find players by name.
 
 **Endpoint URL:** `GET https://api.wtatennis.com/tennis/players`
 
-**Valid URL:** [https://api.wtatennis.com/tennis/players?name=swiatek](https://api.wtatennis.com/tennis/players?name=swiatek)
+**Valid URL:** [https://api.wtatennis.com/tennis/players?name=swiatek&pageSize=100](https://api.wtatennis.com/tennis/players?name=swiatek&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -155,7 +155,7 @@ A player's matches, latest first: opponent, round, score, result, points and pri
 
 **Endpoint URL:** `GET https://api.wtatennis.com/tennis/players/{player_id}/matches`
 
-**Valid URL:** [https://api.wtatennis.com/tennis/players/324166/matches?year=2026&discipline=singles](https://api.wtatennis.com/tennis/players/324166/matches?year=2026&discipline=singles)
+**Valid URL:** [https://api.wtatennis.com/tennis/players/324166/matches?type=S&year=2026&pageSize=100](https://api.wtatennis.com/tennis/players/324166/matches?type=S&year=2026&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -416,7 +416,7 @@ The calendar between two dates: level, surface, city, draw sizes, prize money an
 
 **Endpoint URL:** `GET https://api.wtatennis.com/tennis/tournaments/`
 
-**Valid URL:** [https://api.wtatennis.com/tennis/tournaments/?from=2026-06-01&to=2026-07-31](https://api.wtatennis.com/tennis/tournaments/?from=2026-06-01&to=2026-07-31)
+**Valid URL:** [https://api.wtatennis.com/tennis/tournaments/?from=2026-06-01&to=2026-07-31&pageSize=100](https://api.wtatennis.com/tennis/tournaments/?from=2026-06-01&to=2026-07-31&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|

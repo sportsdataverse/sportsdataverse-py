@@ -1,0 +1,76 @@
+{
+ "playersList": [
+  {
+   "playerId": 43078,
+   "firstName": "Hammed",
+   "lastName": "Adenekan",
+   "fullName": "Hammed Adenekan",
+   "gender": "M",
+   "nationalityId": 10,
+   "nationality": "Nigeria",
+   "bestPosition": 4328,
+   "wagrWeekFirstRanked": 202448,
+   "wagrWeekTurnedPro": 202649,
+   "dateTurnedPro": "2026-12-03T00:00:00"
+  },
+  {
+   "playerId": 41191,
+   "firstName": "Arin",
+   "lastName": "Ahuja",
+   "fullName": "Arin Ahuja",
+   "gender": "M",
+   "nationalityId": 23,
+   "nationality": "India",
+   "bestPosition": 1349,
+   "wagrWeekFirstRanked": 202415,
+   "wagrWeekTurnedPro": 202649,
+   "dateTurnedPro": "2026-12-03T00:00:00"
+  },
+  {
+   "playerId": 38130,
+   "firstName": "Rio",
+   "lastName": "Saigal",
+   "fullName": "Rio Saigal",
+   "gender": "M",
+   "nationalityId": 55,
+   "nationality": "England",
+   "bestPosition": 1078,
+   "wagrWeekFirstRanked": 202240,
+   "wagrWeekTurnedPro": 202649,
+   "dateTurnedPro": "2026-12-06T00:00:00"
+  },
+  {
+   "playerId": 40620,
+   "firstName": "Isaac",
+   "lastName": "Umoru",
+   "fullName": "Isaac Umoru",
+   "gender": "M",
+   "nationalityId": 10,
+   "nationality": "Nigeria",
+   "bestPosition": 4505,
+   "wagrWeekFirstRanked": 202346,
+   "wagrWeekTurnedPro": 202649,
+   "dateTurnedPro": "2026-12-03T00:00:00"
+  },
+  {
+   "playerId": 36053,
+   "firstName": "Eliot",
+   "lastName": "Baker",
+   "fullName": "Eliot Baker",
+   "gender": "M",
+   "nationalityId": 55,
+   "nationality": "England",
+   "bestPosition": 12,
+   "wagrWeekFirstRanked": 202142,
+   "wagrWeekTurnedPro": 202648,
+   "dateTurnedPro": "2026-11-29T00:00:00"
+  }
+ ],
+ "totalNumberOfPages": 352,
+ "totalNumberOfPlayers": 8779,
+ "_request": {
+  "pageNumber": 1,
+  "pageSize": 25,
+  "gender": "men"
+ }
+}

@@ -12,3 +12,7 @@ from sportsdataverse.golf.lpga import *  # noqa: F401,F403
 from sportsdataverse.golf.lpga_parsers import *  # noqa: F401,F403
 from sportsdataverse.golf.dpworld import *  # noqa: F401,F403
 from sportsdataverse.golf.dpworld_parsers import *  # noqa: F401,F403
+
+# World Amateur Golf Ranking, college events included (runtime only).
+from sportsdataverse.golf.wagr import *
+from sportsdataverse.golf.wagr_parsers import *

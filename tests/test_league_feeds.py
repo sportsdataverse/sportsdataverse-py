@@ -9,17 +9,20 @@ from __future__ import annotations
 
 import datetime as dt
 import importlib
+import io
 import json
+import zipfile
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import polars as pl
 import pytest
+import requests
 import yaml
 
 from sportsdataverse import _league_feeds as lf
-from sportsdataverse.errors import AssetFetchError, SchemaDriftWarning
+from sportsdataverse.errors import AssetFetchError, NoDataError, SchemaDriftWarning
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -41,6 +44,9 @@ FAMILIES = (
     "dpworld",
     "wta",
     "unrivaled",
+    "nll",
+    "wagr",
+    "cricsheet",
 )
 _DOCS = {
     stem: yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / f"{stem}.yaml").read_text(encoding="utf-8"))
@@ -496,13 +502,17 @@ def test_wta_winner_won_more_sets(short):
 
 
 def test_wta_discipline_is_spelled_the_way_each_route_wants():
-    query = _runtime("wta")._query
+    query = _runtime("wta")._route_query
     ranked, matches = (
         "https://api.wtatennis.com/tennis/players/ranked",
         "https://api.wtatennis.com/tennis/players/1/matches",
     )
-    assert query(ranked, {"discipline": "Doubles"}) == {"type": "rankDoubles", "metric": "DOUBLES"}
-    assert query(matches, {"discipline": "singles", "year": None}) == {"type": "S"}
+    assert query(ranked, {"discipline": "Doubles"}) == {
+        "type": "rankDoubles",
+        "metric": "DOUBLES",
+        "pageSize": 100,
+    }
+    assert query(matches, {"discipline": "singles", "year": None}) == {"type": "S", "pageSize": 100}
     with pytest.raises(ValueError, match="'singles' or 'doubles'"):
         query(matches, {"discipline": "mixed"})
 
@@ -558,6 +568,367 @@ def test_unrivaled_standings_balance():
     assert table["wins"].sum() == table["losses"].sum()
     assert table["points_for"].sum() == table["points_against"].sum()
     assert (table["points_for"] - table["points_against"]).to_list() == table["point_differential"].to_list()
+
+
+# -- the National Lacrosse League and the amateur golf ranking -------------------------------------------------------
+
+
+def test_nll_match_statistics_agree_with_the_score():
+    match = _frame("nll", "match").row(0, named=True)
+    final = {match["home_team_id"]: match["home_score"], match["away_team_id"]: match["away_score"]}
+    for team in _frame("nll", "match_team_stats").iter_rows(named=True):
+        assert (
+            sum(team[q] or 0 for q in ("q1", "q2", "q3", "q4", "ot1", "ot2")) == team["score"] == final[team["team_id"]]
+        )
+    goals = _frame("nll", "match_goals")
+    assert dict(goals.group_by("team_id").len().iter_rows()) == final
+    assert goals.row(-1, named=True)["home_score"] == match["home_score"]
+    players = _frame("nll", "match_player_stats").group_by("team_id").agg(pl.col("goals", "goals_allowed").sum())
+    scored = {row["team_id"]: row["goals"] for row in players.iter_rows(named=True)}
+    allowed = {row["team_id"]: row["goals_allowed"] for row in players.iter_rows(named=True)}
+    assert scored == final
+    assert allowed == {match["home_team_id"]: match["away_score"], match["away_team_id"]: match["home_score"]}
+
+
+def test_nll_penalty_minutes_add_up():
+    minutes = {t["team_id"]: t["penalty_minutes"] for t in _frame("nll", "match_team_stats").iter_rows(named=True)}
+    called = _frame("nll", "match_penalties").with_columns(pl.col("length").str.extract(r"(\d+)").cast(pl.Int64))
+    assert dict(called.group_by("team_id").agg(pl.col("length").sum()).iter_rows()) == minutes
+
+
+def test_nll_season_is_the_end_year(monkeypatch):
+    url, rt = "https://nllstatsapp.aordev.com/", _runtime("nll")
+    week = [{"season_id": "200", "matches": [{"id": 450}]}]
+    fake = _answer(monkeypatch, week, week, week)
+    raw = rt._get(url, {"data_type": "schedule", "season": 2001, "week": None})
+    assert fake.calls[0][1] == {"data_type": "schedule", "season_id": "200", "phase": "REG", "mode": "full"}
+    assert raw["_request"]["season"] == 2001
+    rt._get(url, {"data_type": "schedule", "season": 2001, "phase": "PO", "week": 22})
+    assert fake.calls[1][1] == {"data_type": "schedule", "season_id": "200", "phase": "PO", "week": "22"}
+
+    class _Today(dt.date):
+        now = dt.date(2026, 8, 31)
+
+        @classmethod
+        def today(cls) -> dt.date:
+            return cls.now
+
+    monkeypatch.setattr(rt.dt, "date", _Today)
+    assert rt._current_season() == 2026
+    _Today.now = dt.date(2026, 9, 1)
+    assert rt._current_season() == 2027
+    with pytest.raises(ValueError, match="phase must be one of"):
+        rt._get(url, {"data_type": "schedule", "phase": "PRE"})
+    assert len(fake.calls) == 2
+
+
+@pytest.mark.parametrize(
+    "kind, body",
+    [
+        ("schedule", [{"season_id": "226"}]),
+        ("standings", None),
+        ("teams", {"map": None}),
+        ("players", {"map": None}),
+        ("match", {"details": None}),
+    ],
+)
+def test_nll_answer_without_rows_is_no_data(monkeypatch, kind, body):
+    _answer(monkeypatch, body)
+    with pytest.raises(NoDataError, match=f"no {kind}"):
+        _runtime("nll")._get("https://nllstatsapp.aordev.com/", {"data_type": kind, "season": 2027, "match_id": 1})
+
+
+_WAGR = "https://worldgolfranking2021api.wagr.com/api/wagr"
+
+
+def test_wagr_round_scores_add_up_to_the_total():
+    results = _frame("wagr", "event_results")
+    assert results.select((pl.col("round_scores").list.sum() == pl.col("total_score")).all()).item()
+    event = _frame("wagr", "event").row(0, named=True)
+    assert results["round_scores"].list.len().max() == event["stroke_play_rounds"]
+    assert results["event_id"].unique().to_list() == [event["event_id"]]
+
+
+@pytest.mark.parametrize(
+    "route, men, women",
+    [
+        ("rankings/getRankings", {"rankingsType": "0"}, {"rankingsType": "1"}),
+        ("events/getEvents", {"gender": "M"}, {"gender": "F"}),
+        ("playernumberones/getPlayerNumberOnes", {"gender": "0"}, {"gender": "1"}),
+        ("playersturnedpro/getPlayersTurnedPro", {"gender": "0"}, {"gender": "1"}),
+    ],
+)
+def test_wagr_gender_is_spelled_the_way_each_route_wants(monkeypatch, route, men, women):
+    """The API takes the wrong spelling without complaint and answers with the men."""
+    rt = _runtime("wagr")
+    for gender, want in (("men", men), ("women", women)):
+        fake = _answer(monkeypatch, {"events": []})
+        raw = rt._get(f"{_WAGR}/{route}", {"gender": gender})
+        sent = fake.calls[0][1]
+        assert want.items() <= sent.items() and {k for k in sent if k in ("gender", "rankingsType")} == set(want)
+        assert raw["_request"]["gender"] == gender
+    with pytest.raises(ValueError, match="men or women"):
+        rt._get(f"{_WAGR}/{route}", {"gender": "M"})
+
+
+def test_wagr_reads_every_page_and_only_the_page_asked_for(monkeypatch):
+    rt, url = _runtime("wagr"), f"{_WAGR}/events/getEvents"
+
+    def page(*ids: int, total: int = 1001) -> dict[str, Any]:
+        return {"events": [{"eventId": i} for i in ids], "eventsTableSettings": {"totalNumberOfEvents": total}}
+
+    fake = _answer(monkeypatch, page(*range(500)), page(*range(500, 1000)), page(1000))
+    raw = rt._get(url, {"gender": "men", "year": 2026, "pageNumber": None, "pageSize": 100})
+    assert [e["eventId"] for e in raw["events"]] == list(range(1001))
+    assert [(c[1]["pageNumber"], c[1]["pageSize"]) for c in fake.calls] == [("1", "500"), ("2", "500"), ("3", "500")]
+    fake = _answer(monkeypatch, page(9))
+    rt._get(url, {"gender": "men", "year": 2026, "pageNumber": 4, "pageSize": 100})
+    assert (fake.calls[0][1]["pageNumber"], fake.calls[0][1]["pageSize"]) == ("4", "100")
+    _answer(monkeypatch, page(1, total=5001))
+    with pytest.raises(ValueError, match="11 pages of 500"):
+        rt._get(url, {"gender": "men", "year": 2026})
+    for answers in ([page(1, total=2)], [page(*range(500)), page(), page(1000)]):
+        _answer(monkeypatch, *answers)
+        with pytest.raises(AssetFetchError, match="of the (2|1001) rows it says it has"):
+            rt._get(url, {"gender": "men", "year": 2026})
+
+
+@pytest.mark.parametrize(
+    "stem, url, first",
+    [
+        (
+            "wagr",
+            f"{_WAGR}/events/getEvents",
+            {"events": [{}] * 500, "eventsTableSettings": {"totalNumberOfEvents": 501}},
+        ),
+        ("wta", "https://api.wtatennis.com/tennis/players/ranked", {"items": [{}] * 100}),
+        ("afl", "https://aflapi.afl.com.au/afl/v2/matches", {"matches": [{}], "meta": {"pagination": {"numPages": 2}}}),
+    ],
+)
+def test_a_later_page_without_content_is_a_failed_fetch(monkeypatch, stem, url, first):
+    """HTTP 204 means an empty answer on the first page only: later, rows the source promised are missing."""
+    answers = [first]
+
+    def get(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
+        if not answers:
+            raise lf._rt._NoContent("answered HTTP 204: no content")
+        return answers.pop()
+
+    monkeypatch.setattr(lf._rt, "_get", get)
+    monkeypatch.setattr(lf.time, "sleep", lambda _s: None)
+    with pytest.raises(AssetFetchError, match="page 2 without content"):
+        _runtime(stem)._get(url, {})
+    assert _runtime(stem)._get(url, {}) == {}
+
+
+def test_wagr_pages_and_api_share_one_pause():
+    rt = _runtime("wagr")
+    assert rt.PAGES.feed is rt.FEED
+    with rt.PAGES.throttle():
+        assert rt.FEED._lock.locked()
+
+
+def test_a_page_with_only_part_of_its_data_is_a_failed_fetch():
+    html = '<script id="__NEXT_DATA__" type="application/json">{"props": {"pageProps": %s}}</script>'
+    read = _runtime("wagr").PAGES.readers[0][1]
+    assert read(html % '{"eventDetailsData": {}, "eventResultsData": [], "x": 1}') == {
+        "eventDetailsData": {},
+        "eventResultsData": [],
+    }
+    assert read(html % '{"eventDetailsData": {}}') is None
+
+
+def test_a_column_source_that_fails_is_drift_and_not_an_error():
+    rows = {"standings_pretty": {"": [{"city": 123, "nickname": "Warriors"}, {"city": "A", "nickname": "B"}]}}
+    with pytest.warns(SchemaDriftWarning, match="team"):
+        assert _parser("nll", "parse_nll_standings")(rows)["team"].to_list() == [None, "A B"]
+
+
+class _Sent(Exception):
+    """Carries the request a wrapper was about to send."""
+
+
+@pytest.mark.parametrize("stem", ["nll", "wagr", "wta"])
+def test_the_documented_url_is_the_one_the_wrapper_requests(monkeypatch, stem):
+    """These runtimes reword the query, so a page built from the wrapper's own arguments would link elsewhere."""
+
+    def stop(url: str, params: dict[str, Any] | None = None, **_: Any) -> None:
+        raise _Sent(requests.Request("GET", url, params=params).prepare().url)
+
+    monkeypatch.setattr(lf._rt, "_get", stop)
+    doc, home = _DOCS[stem], _DOCS[stem]["getter_module"].split(".")[1]
+    module = importlib.import_module(f"sportsdataverse.{home}.{stem}")
+    page = (ROOT / "docs" / "docs" / home / "reference" / f"{stem}.md").read_text(encoding="utf-8")
+    for ep in doc["endpoints"]:
+        if ep.get("host"):
+            continue  # a web page: its address has no query
+        with pytest.raises(_Sent) as sent:
+            getattr(module, f"{stem}_{ep['short']}")(**ep.get("example_args", {}))
+        assert f"]({sent.value})" in page, ep["short"]
+
+
+def test_wagr_unknown_player_and_event_are_no_data(monkeypatch):
+    rt = _runtime("wagr")
+    _answer(monkeypatch, {"playerId": 0, "name": ""})
+    with pytest.raises(NoDataError, match="no player 5"):
+        rt._get(f"{_WAGR}/playerprofile/getPlayerById", {"profileId": 5})
+
+    asked = []
+
+    def send(self: Any, method: str, url: str, **kwargs: Any) -> requests.Response:
+        asked.append(kwargs["allow_redirects"])
+        resp = requests.Response()
+        resp.status_code, resp.url = 302, url
+        resp.headers["location"] = f"https://sorry.wagr.com/{'404' if '/events/' in url else '500'}.html"
+        return resp
+
+    monkeypatch.setattr(requests.Session, "request", send)
+    assert rt.SESSION.get("https://www.wagr.com/events/1").status_code == 404
+    assert rt.SESSION.get(f"{_WAGR}/playerprofile/getPlayerEvents").status_code == 302
+    assert asked == [False, False]
+
+
+_CRICSHEET = "https://cricsheet.org"
+
+
+def _cricsheet_answers(monkeypatch: Any, *bodies: bytes) -> list[str]:
+    """Serve ``bodies`` in turn to the Cricsheet getter; returns the list its requests are written to."""
+    rt, asked, left = _runtime("cricsheet"), [], list(bodies)
+
+    def download(url: str, **_: Any) -> requests.Response:
+        asked.append(url)
+        resp = requests.Response()
+        resp.status_code, resp.url, resp._content = 200, url, left.pop(0)
+        return resp
+
+    monkeypatch.setattr(rt, "download", download)
+    monkeypatch.setattr(rt, "_kept", None)
+    monkeypatch.setattr(lf.time, "sleep", lambda _s: None)
+    return asked
+
+
+def _cricsheet_zip(short: str) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("README.txt", "the archive's own notes")
+        for match in _load("cricsheet", short)["items"]:
+            z.writestr(f"{match['match_id']}.json", json.dumps({k: v for k, v in match.items() if k != "match_id"}))
+    return out.getvalue()
+
+
+def test_cricsheet_innings_add_up_to_the_published_result():
+    """A whole women's T20 that was tied and went to a super over (Cricinfo 1543984)."""
+    whole = {"items": _load("cricsheet", "innings")["items"][:1]}
+    match = _frame("cricsheet", "matches").row(0, named=True)
+    innings = _parser("cricsheet", "parse_cricsheet_innings")(whole)
+    assert innings["match_id"].unique().to_list() == [match["match_id"]]
+    assert (match["result"], match["eliminator"]) == ("tie", "Brisbane Heat")
+    assert innings["super_over"].to_list() == [False, False, True, True]
+    assert innings["runs"].to_list() == [133, 133, 8, 2] and innings["wickets"].to_list() == [10, 7, 3, 1]
+    assert innings["target_runs"].to_list() == [None, 134, None, None]
+    balls = _parser("cricsheet", "parse_cricsheet_deliveries")(whole)
+    last = balls.group_by("innings", maintain_order=True).last()
+    for ours, theirs in (("innings_runs", "runs"), ("innings_wickets", "wickets"), ("innings_balls", "balls")):
+        assert last[ours].to_list() == innings[theirs].to_list()
+    assert balls.group_by("innings", maintain_order=True).len()["len"].to_list() == innings["deliveries"].to_list()
+    assert balls["runs_total"].sum() == innings["runs"].sum()
+    wickets = _parser("cricsheet", "parse_cricsheet_wickets")(whole)
+    assert wickets["is_wicket"].sum() == innings["wickets"].sum()
+
+
+def test_cricsheet_a_wide_or_no_ball_is_not_a_ball_of_the_over():
+    balls = _frame("cricsheet", "deliveries")
+    extra = (pl.col("wides") > 0) | (pl.col("noballs") > 0)
+    assert 0 < balls.filter(extra).height < balls.height
+    assert balls.select((pl.col("is_legal") == ~extra).all()).item()
+    parts = pl.sum_horizontal("wides", "noballs", "byes", "legbyes", "penalty")
+    assert balls.select((pl.col("runs_extras") == parts).all()).item()
+    assert balls.select((pl.col("runs_total") == pl.col("runs_batter") + pl.col("runs_extras")).all()).item()
+    assert balls["penalty"].max() == 5
+    assert set(balls["powerplay"].to_list()) == {"mandatory", None}
+
+
+def test_cricsheet_penalty_runs_count_in_the_total():
+    """Bangladesh started 5 for 0 in one Test; New Zealand got 5 after an innings of another."""
+    innings = _frame("cricsheet", "innings").filter(pl.col("penalty_runs_before") + pl.col("penalty_runs_after") > 0)
+    assert innings["batting_team"].to_list() == ["Bangladesh", "New Zealand"]
+    assert innings.select("penalty_runs_before", "penalty_runs_after").rows() == [(5, 0), (0, 5)]
+    own = pl.col("runs_batter") + pl.col("runs_extras")
+    assert innings.select((pl.col("runs") == own + 5).all()).item()
+
+
+def test_cricsheet_dismissals_are_credited_to_who_earned_them():
+    wickets = _frame("cricsheet", "wickets")
+    kinds = dict(wickets.select("kind", pl.struct("is_wicket", "bowler_credited")).iter_rows())
+    assert kinds["retired hurt"] == {"is_wicket": False, "bowler_credited": False}
+    assert kinds["retired out"] == kinds["timed out"] == {"is_wicket": True, "bowler_credited": False}
+    assert kinds["bowled"] == kinds["caught"] == {"is_wicket": True, "bowler_credited": True}
+    # two batters out at one ball: Mathews was timed out coming in for the man caught off it
+    assert wickets.filter(pl.col("match_id") == 1384429)["ball"].to_list()[:2] == ["24.2", "24.2"]
+    unnamed = wickets.filter(pl.col("substitute_fielder") & (pl.col("fielders").list.len() == 0))
+    assert unnamed["kind"].to_list() == ["caught"]
+
+
+def test_cricsheet_match_players_are_in_the_register():
+    players = _frame("cricsheet", "match_players")
+    assert players["player_id"].null_count() == 0 and players["player_id"].is_unique().all()
+    assert players.group_by("team").len()["len"].min() >= 11
+
+
+def test_cricsheet_reads_one_archive_once(monkeypatch):
+    rt, url = _runtime("cricsheet"), f"{_CRICSHEET}/downloads/mlc_json.zip"
+    asked = _cricsheet_answers(monkeypatch, _cricsheet_zip("innings"), _cricsheet_zip("wickets"))
+    every = rt._get(url, {"gender": None, "match_id": None})
+    assert [m["match_id"] for m in every["items"]] == ["1543984", "1453294", "1183534"]
+    assert every["items"][-1]["match_id"] == every["items"][2:][0]["match_id"] == "1183534"
+    one = rt._get(url, {"match_id": 1453294})
+    assert _parser("cricsheet", "parse_cricsheet_matches")(one)["match_id"].to_list() == [1453294]
+    with pytest.raises(NoDataError, match="holds no match 5"):
+        rt._get(url, {"match_id": 5})
+    assert asked == [url]
+    rt._get(url, {"gender": "female"})
+    assert asked[1:] == [f"{_CRICSHEET}/downloads/mlc_female_json.zip"]
+    with pytest.raises(ValueError, match="female or male"):
+        rt._get(url, {"gender": "women"})
+
+
+@pytest.mark.parametrize("path", ["downloads/mlc_json.zip", "register/people.csv", "downloads/"])
+def test_cricsheet_waiting_page_is_a_failed_fetch(monkeypatch, path):
+    """After many requests in a row the site answers this page with HTTP 200."""
+    _cricsheet_answers(monkeypatch, b"<!DOCTYPE html><title>One moment, please...</title>")
+    with pytest.raises(AssetFetchError, match="page|other than the register"):
+        _runtime("cricsheet")._get(f"{_CRICSHEET}/{path}")
+
+
+def test_cricsheet_reads_its_download_page_and_registers(monkeypatch):
+    page = (FIXTURES / "cricsheet" / "downloads.html").read_bytes()
+    register = "\ufeffidentifier,name\r\n09c89765,Emerald Heights\r\n".encode()
+    _cricsheet_answers(monkeypatch, page, register)
+    rt = _runtime("cricsheet")
+    sets = _parser("cricsheet", "parse_cricsheet_datasets")(rt._get(f"{_CRICSHEET}/downloads/"))
+    assert sets.select("dataset", "group", "matches", "matches_female", "matches_male", "matches_withheld").rows() == [
+        ("recently_added_2", "recent", 23, 4, 19, 0),
+        ("tests", "match type", 934, 25, 909, 16),
+        ("odis", "match type", 3289, 629, 2660, 162),
+        ("all", "match type", 23661, 4816, 18845, 388),
+    ]
+    names = rt._get(f"{_CRICSHEET}/register/venue_names.csv")
+    assert names["items"] == [{"identifier": "09c89765", "name": "Emerald Heights"}]
+
+
+def test_cricsheet_innings_in_another_format_is_left_out_with_a_warning():
+    raw = _load("cricsheet", "innings")
+    del raw["items"][1]["innings"][0]["overs"][0]["deliveries"][0]["runs"]
+    whole = _frame("cricsheet", "deliveries").schema
+    for short in ("innings", "deliveries"):
+        with pytest.warns(SchemaDriftWarning, match="1 innings .* match 1453294"):
+            got = _parser("cricsheet", f"parse_cricsheet_{short}")(raw)
+        assert (1453294, 1) not in got.select("match_id", "innings").rows()
+        assert (1453294, 2) in got.select("match_id", "innings").rows()
+    assert got.schema == whole
+    raw["items"][0]["match_id"] = "wi_1"
+    with pytest.warns(SchemaDriftWarning, match="1 matches .* e.g. wi_1"):
+        assert _parser("cricsheet", "parse_cricsheet_matches")(raw)["match_id"].to_list() == [1453294, 1183534]
 
 
 # -- the page readers ----------------------------------------------------------------------------------------------
