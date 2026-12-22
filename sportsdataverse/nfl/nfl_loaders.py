@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable as _Iterable
 from typing import List
 
+import pandas as _pd
 import polars as pl
 from tqdm import tqdm
 
@@ -65,7 +66,7 @@ from sportsdataverse.nfl.cache import cached_loader
 from sportsdataverse.nfl.utils_date import get_current_nfl_season
 
 
-def _nfl_season_list(seasons, floor: int, *, roster: bool = False) -> list[int] | None:
+def _nfl_season_list(seasons: int | _Iterable[int] | None, floor: int, *, roster: bool = False) -> list[int] | None:
     """The requested seasons, each checked against ``floor`` before any request (B-GB-14).
 
     nflreadpy's contract: ``None`` is the current season; ``True`` is every season, returned
@@ -86,7 +87,12 @@ def _nfl_season_list(seasons, floor: int, *, roster: bool = False) -> list[int] 
 
 
 def _fetch_nfl_seasons(
-    seasons, floor: int, url: Callable[[int], str], *, progress: bool = True, roster: bool = False
+    seasons: int | _Iterable[int] | None,
+    floor: int,
+    url: Callable[[int], str],
+    *,
+    progress: bool = True,
+    roster: bool = False,
 ) -> list[pl.DataFrame]:
     """One release frame per requested season, read from ``url(season)`` (B-GB-14).
 
@@ -118,7 +124,9 @@ def _concat_seasons(frames: list[pl.DataFrame]) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_pbp(seasons: List[int], return_as_pandas=False, *, source: str = "nflverse") -> pl.DataFrame:
+def load_nfl_pbp(
+    seasons: List[int], return_as_pandas: bool = False, *, source: str = "nflverse"
+) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL play by play data going back to 1999
 
     Args:
@@ -194,7 +202,7 @@ def load_nfl_pbp(seasons: List[int], return_as_pandas=False, *, source: str = "n
     return data.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else data
 
 
-def load_nfl_model_pbp(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_model_pbp(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the SDV-native ``nfl_model_pbp`` enriched play-by-play release
 
     A named alias for ``load_nfl_pbp(seasons, source="sportsdataverse")`` -- the
@@ -269,7 +277,7 @@ def load_nfl_model_pbp(seasons: List[int], return_as_pandas=False) -> pl.DataFra
 
 
 @cached_loader
-def load_nfl_schedule(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_schedule(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL schedule data
 
     Args:
@@ -497,14 +505,14 @@ def _player_stats_to_legacy(data: pl.DataFrame, *, kicking: bool) -> pl.DataFram
     return (
         data.filter(pl.any_horizontal([pl.col(col).cast(pl.Float64, strict=False).fill_null(0) != 0 for col in stats]))
         .select(list(schema))
-        .cast(schema)  # type: ignore[arg-type]
+        .cast(schema)
     )
 
 
 @cached_loader
 def load_nfl_player_stats(
-    seasons: List[int] | None = None, kicking=False, return_as_pandas=False, *, source: str = "nflverse"
-) -> pl.DataFrame:
+    seasons: List[int] | None = None, kicking: bool = False, return_as_pandas: bool = False, *, source: str = "nflverse"
+) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL player stats data
 
     Week-level player stats. For the default ``source="nflverse"`` this reads the
@@ -641,7 +649,7 @@ def load_nfl_nextgen_stats(
     seasons: List[int],
     stat_type: str = "passing",
     return_as_pandas: bool = False,
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL NextGen Stats data going back to 2016.
 
     Unified loader that consolidates the per-stat-type NextGen Stats
@@ -741,7 +749,7 @@ def load_nfl_pfr_advstats(
     stat_type: str = "pass",
     summary_level: str = "week",
     return_as_pandas: bool = False,
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load Pro-Football Reference advanced statistics going back to 2018.
 
     Unified loader that consolidates the per-stat-type / per-summary-level
@@ -836,7 +844,9 @@ def load_nfl_pfr_advstats(
 
 
 @cached_loader
-def load_nfl_rosters(seasons: List[int], return_as_pandas=False, *, source: str = "nflverse") -> pl.DataFrame:
+def load_nfl_rosters(
+    seasons: List[int], return_as_pandas: bool = False, *, source: str = "nflverse"
+) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL season roster data for the requested seasons.
 
     Reads nflverse's published season-roster parquet (one row per player per
@@ -927,7 +937,7 @@ def load_nfl_rosters(seasons: List[int], return_as_pandas=False, *, source: str 
 
 
 @cached_loader
-def load_nfl_weekly_rosters(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_weekly_rosters(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL weekly roster data for the requested seasons.
 
     Reads nflverse's published weekly-roster parquet (one row per player per
@@ -991,7 +1001,7 @@ def load_nfl_weekly_rosters(seasons: List[int], return_as_pandas=False) -> pl.Da
 
 
 @cached_loader
-def load_nfl_teams(return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_teams(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL team ID information and logos
 
     Args:
@@ -1024,7 +1034,7 @@ def load_nfl_teams(return_as_pandas=False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_players(return_as_pandas=False, *, source: str = "nflverse") -> pl.DataFrame:
+def load_nfl_players(return_as_pandas: bool = False, *, source: str = "nflverse") -> pl.DataFrame | _pd.DataFrame:
     """Load the nflverse NFL player-identity master.
 
     Reads nflverse's published ``players.parquet`` — a one-row-per-player
@@ -1111,7 +1121,7 @@ def load_nfl_players(return_as_pandas=False, *, source: str = "nflverse") -> pl.
 
 
 @cached_loader
-def load_nfl_snap_counts(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_snap_counts(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL snap counts data for selected seasons
 
     Args:
@@ -1151,7 +1161,7 @@ def load_nfl_snap_counts(seasons: List[int], return_as_pandas=False) -> pl.DataF
 
 
 @cached_loader
-def load_nfl_pbp_participation(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_pbp_participation(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL play-by-play participation data for selected seasons
 
     Args:
@@ -1194,7 +1204,7 @@ def load_nfl_pbp_participation(seasons: List[int], return_as_pandas=False) -> pl
 
 
 @cached_loader
-def load_nfl_injuries(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_injuries(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL injuries data for selected seasons
 
     Args:
@@ -1234,7 +1244,7 @@ def load_nfl_injuries(seasons: List[int], return_as_pandas=False) -> pl.DataFram
 
 
 @cached_loader
-def load_nfl_depth_charts(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_depth_charts(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL Depth Chart data for selected seasons
 
     Args:
@@ -1273,7 +1283,7 @@ def load_nfl_depth_charts(seasons: List[int], return_as_pandas=False) -> pl.Data
 
 
 @cached_loader
-def load_nfl_contracts(return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_contracts(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL Historical contracts information
 
     One row per contract, as nflverse publishes it. ``season_history`` and ``contract_history`` hold the player's
@@ -1314,7 +1324,7 @@ def load_nfl_contracts(return_as_pandas=False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_combine(return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_combine(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL Combine information
 
     Args:
@@ -1353,7 +1363,7 @@ def load_nfl_combine(return_as_pandas=False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_draft_picks(return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_draft_picks(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL Draft picks information
 
     Args:
@@ -1392,7 +1402,7 @@ def load_nfl_draft_picks(return_as_pandas=False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_officials(return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_officials(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL Officials information
 
     Args:
@@ -1429,8 +1439,8 @@ def load_nfl_officials(return_as_pandas=False) -> pl.DataFrame:
 
 @cached_loader
 def load_nfl_team_stats(
-    seasons: List[int], summary_level: str = "week", return_as_pandas=False, *, source: str = "nflverse"
-) -> pl.DataFrame:
+    seasons: List[int], summary_level: str = "week", return_as_pandas: bool = False, *, source: str = "nflverse"
+) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL team stats data going back to 1999
 
     Args:
@@ -1501,7 +1511,7 @@ def load_nfl_team_stats(
 
 
 @cached_loader
-def load_nfl_ftn_charting(seasons: List[int], return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_ftn_charting(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL FTN charting data going back to 2022
 
     Args:
@@ -1548,7 +1558,7 @@ def load_nfl_ftn_charting(seasons: List[int], return_as_pandas=False) -> pl.Data
 
 
 @cached_loader
-def load_nfl_trades(return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_trades(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL trades data
 
     Args:
@@ -1618,7 +1628,7 @@ _FF_PLAYERIDS_ID_DTYPES = {
 
 
 @cached_loader
-def load_nfl_ff_playerids(return_as_pandas=False) -> pl.DataFrame:
+def load_nfl_ff_playerids(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load fantasy football player IDs from DynastyProcess.com
 
     Args:
@@ -1676,8 +1686,8 @@ _FF_RANKINGS_ID_DTYPES = {
 def load_nfl_ff_rankings(
     type: str = "draft",
     kind: str | None = None,
-    return_as_pandas=False,
-) -> pl.DataFrame:
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | _pd.DataFrame:
     """Load fantasy football rankings and projections
 
     Args:
@@ -1761,8 +1771,8 @@ def load_nfl_ff_opportunity(
     seasons: List[int],
     stat_type: str = "weekly",
     model_version: str = "latest",
-    return_as_pandas=False,
-) -> pl.DataFrame:
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL fantasy football opportunity data from ffverse/ffopportunity
 
     Args:
@@ -1828,7 +1838,7 @@ def load_nfl_espn_qbr(
     return_as_pandas: bool = False,
     *,
     source: str = "nflverse",
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN Total QBR (Quarterback Rating) data going back to 2006.
 
     Mirrors nflreadpy / nflreadr ``load_espn_qbr`` -- the lone nflreadpy dataset
@@ -1918,7 +1928,7 @@ def load_nfl_espn_qbr(
 
 
 @cached_loader
-def load_nfl_ratings_weekly(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_ratings_weekly(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load per-week as-of vintages of the SDV NFL ratings spine (1999+).
 
     SDV-native dataset (no nflreadpy equivalent), built by nfl-data's
@@ -1970,7 +1980,7 @@ def load_nfl_ratings_weekly(seasons: List[int], return_as_pandas: bool = False) 
 
 
 @cached_loader
-def load_nfl_percentiles(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_percentiles(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the SDV NFL team-game percentile ladder (1999+).
 
     SDV-native dataset (no nflreadpy equivalent), built by nfl-data's stage 06
@@ -2049,7 +2059,9 @@ _NFL_NGS_DATASETS: dict = {
 
 
 @cached_loader
-def load_nfl_ngs(seasons: List[int], dataset: str = "passing", return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_ngs(
+    seasons: List[int], dataset: str = "passing", return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the SDV-native NFL Next Gen Stats datasets (``nfl_ngs_*`` releases).
 
     Built by ``nfl-ngs-data`` from ``nfl-ngs-raw``'s scrape of the public
@@ -2208,7 +2220,9 @@ _NFL_ESPN_FOOTBALL_STEMS = (
 )
 
 
-def _load_nfl_espn_football(stem: str, seasons, return_as_pandas: bool = False) -> pl.DataFrame:
+def _load_nfl_espn_football(
+    stem: str, seasons: int | _Iterable[int] | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Read ``espn_nfl_<stem>/<stem>_{season}.parquet`` for every requested season.
 
     The shared body of the thirteen seasonal ``load_nfl_usage_*`` /
@@ -2232,7 +2246,7 @@ def _load_nfl_espn_football(stem: str, seasons, return_as_pandas: bool = False) 
 
 
 @cached_loader
-def load_nfl_usage_players(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_players(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL player usage leaderboard (``espn_nfl_usage_players`` release).
 
     One row per (season, possession team, player) for every rusher / receiver:
@@ -2291,7 +2305,7 @@ def load_nfl_usage_players(seasons: List[int], return_as_pandas: bool = False) -
 
 
 @cached_loader
-def load_nfl_usage_position_groups(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_position_groups(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL usage summed per position group (``espn_nfl_usage_position_groups`` release).
 
     The :func:`load_nfl_usage_players` columns summed per (season, possession
@@ -2329,7 +2343,7 @@ def load_nfl_usage_position_groups(seasons: List[int], return_as_pandas: bool = 
 
 
 @cached_loader
-def load_nfl_usage_tackles(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_tackles(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL tackle leaderboard (``espn_nfl_usage_tackles`` release).
 
     One row per (season, defending team, tackler): tackles, assists,
@@ -2371,7 +2385,9 @@ def load_nfl_usage_tackles(seasons: List[int], return_as_pandas: bool = False) -
 
 
 @cached_loader
-def load_nfl_usage_position_group_tackles(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_position_group_tackles(
+    seasons: List[int], return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL tackles summed per position group (``espn_nfl_usage_position_group_tackles`` release).
 
     The :func:`load_nfl_usage_tackles` columns summed per (season, defending
@@ -2408,7 +2424,7 @@ def load_nfl_usage_position_group_tackles(seasons: List[int], return_as_pandas: 
 
 
 @cached_loader
-def load_nfl_usage_teams(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_teams(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL team usage and situational efficiency (``espn_nfl_usage_teams`` release).
 
     One row per (season, possession team): plays, rushes, targets, completions,
@@ -2448,7 +2464,7 @@ def load_nfl_usage_teams(seasons: List[int], return_as_pandas: bool = False) -> 
 
 
 @cached_loader
-def load_nfl_usage_drive_scripting(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_drive_scripting(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL scripted vs non-scripted drive efficiency (``espn_nfl_usage_drive_scripting`` release).
 
     One row per (season, possession team, ``script``), where ``"scripted"`` is
@@ -2487,7 +2503,7 @@ def load_nfl_usage_drive_scripting(seasons: List[int], return_as_pandas: bool = 
 
 
 @cached_loader
-def load_nfl_usage_st_kickers(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_st_kickers(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL kicker leaderboard (``espn_nfl_usage_st_kickers`` release).
 
     One row per (season, kicking team, kicker): kickoffs (yards, touchbacks,
@@ -2526,7 +2542,7 @@ def load_nfl_usage_st_kickers(seasons: List[int], return_as_pandas: bool = False
 
 
 @cached_loader
-def load_nfl_usage_st_punters(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_st_punters(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL punter leaderboard (``espn_nfl_usage_st_punters`` release).
 
     One row per (season, punting team, punter): punts, gross and net average
@@ -2565,7 +2581,7 @@ def load_nfl_usage_st_punters(seasons: List[int], return_as_pandas: bool = False
 
 
 @cached_loader
-def load_nfl_usage_st_returners(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_st_returners(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL returner leaderboard (``espn_nfl_usage_st_returners`` release).
 
     One row per (season, returning team, returner): kickoff and punt returns,
@@ -2602,7 +2618,7 @@ def load_nfl_usage_st_returners(seasons: List[int], return_as_pandas: bool = Fal
 
 
 @cached_loader
-def load_nfl_usage_st_blocks(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_st_blocks(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL punt and field-goal blocks per player (``espn_nfl_usage_st_blocks`` release).
 
     One row per (season, blocking team, player): punts blocked, field goals
@@ -2639,7 +2655,7 @@ def load_nfl_usage_st_blocks(seasons: List[int], return_as_pandas: bool = False)
 
 
 @cached_loader
-def load_nfl_usage_st_team(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_usage_st_team(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL team special-teams totals (``espn_nfl_usage_st_team`` release).
 
     One row per (season, team): its own kicking, punting and returns, the
@@ -2678,7 +2694,7 @@ def load_nfl_usage_st_team(seasons: List[int], return_as_pandas: bool = False) -
 
 
 @cached_loader
-def load_nfl_team_tendencies(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_team_tendencies(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL team-season tendencies (``espn_nfl_team_tendencies`` release).
 
     One row per (season, team) from the released play-by-play, built by
@@ -2738,7 +2754,7 @@ def load_nfl_team_tendencies(seasons: List[int], return_as_pandas: bool = False)
 
 
 @cached_loader
-def load_nfl_coach_tendencies(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_coach_tendencies(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL coach-season tendencies (``espn_nfl_coach_tendencies`` release).
 
     One row per (season, team, head coach): the :func:`load_nfl_team_tendencies`
@@ -2795,7 +2811,7 @@ def load_nfl_coach_tendencies(seasons: List[int], return_as_pandas: bool = False
 
 
 @cached_loader
-def load_nfl_coach_careers(return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_coach_careers(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL head-coach careers (``espn_nfl_coach_careers`` release).
 
     One season-less file: every published :func:`load_nfl_coach_tendencies`
@@ -2844,7 +2860,7 @@ _NFL_GROUPS_FLOOR = 1970
 
 
 @cached_loader
-def load_nfl_groups(return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_groups(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the NFL group lineages (``nfl_groups`` release, ``nfl_groups.parquet``).
 
     One season-less file with one row per group lineage -- the league
@@ -2881,7 +2897,7 @@ def load_nfl_groups(return_as_pandas: bool = False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_group_seasons(return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_group_seasons(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the NFL groups season by season (``nfl_groups`` release, ``nfl_group_seasons.parquet``).
 
     One season-less file with one row per group per season it existed: its
@@ -2916,7 +2932,7 @@ def load_nfl_group_seasons(return_as_pandas: bool = False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_group_aliases(return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_group_aliases(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load every label and id sources use for an NFL group (``nfl_groups`` release, ``nfl_group_aliases.parquet``).
 
     One season-less file: every name, abbreviation, slug and source id that
@@ -2950,7 +2966,7 @@ def load_nfl_group_aliases(return_as_pandas: bool = False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_team_group_seasons(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_team_group_seasons(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load each NFL team's conference and division by season (``nfl_groups`` release).
 
     One row per team per season: the SDV conference and division group ids
@@ -3001,7 +3017,7 @@ def load_nfl_team_group_seasons(seasons: List[int], return_as_pandas: bool = Fal
 
 
 @cached_loader
-def load_nfl_team_aliases(return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_team_aliases(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load every id and name other sources use for an NFL team (``nfl_groups`` release).
 
     One season-less file: each Fox, Yahoo and CBS team id and name, keyed on
@@ -3040,7 +3056,7 @@ def load_nfl_team_aliases(return_as_pandas: bool = False) -> pl.DataFrame:
 
 
 @cached_loader
-def load_nfl_player_aliases(return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_player_aliases(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load every player id other sources use for an ESPN NFL athlete (``nfl_groups`` release).
 
     One season-less file: each Fox, Yahoo and CBS player id mapped to the ESPN

@@ -421,7 +421,7 @@ joined = enh.join(oc, on=["game_id", "order_index"], how="left")  # action_numbe
 
 ### wnba_pbp_disk {#wnba_pbp_disk}
 
-`wnba_pbp_disk(game_id, path_to_json)`
+`wnba_pbp_disk(game_id: 'int | str', path_to_json: 'str | os.PathLike[str]') -> 'dict[str, _Any]'`
 
 Read a saved ESPN WNBA play-by-play payload from disk.
 
@@ -429,8 +429,8 @@ Read a saved ESPN WNBA play-by-play payload from disk.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` |  |  | The ESPN game id; the file read is `{game_id}.json`. |
-| `path_to_json` |  |  | The directory holding the saved payloads. |
+| `game_id` | `int \| str` |  | The ESPN game id; the file read is `{game_id}.json`. |
+| `path_to_json` | `str \| PathLike[str]` |  | The directory holding the saved payloads. |
 
 **Returns**
 

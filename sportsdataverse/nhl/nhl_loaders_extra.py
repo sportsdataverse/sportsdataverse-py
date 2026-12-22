@@ -6,6 +6,9 @@ can't express.
 
 from __future__ import annotations
 
+from collections.abc import Iterable as _Iterable
+import pandas as _pd
+
 from typing import List  # noqa: F401
 
 import polars as pl
@@ -44,7 +47,7 @@ __all__ = [
 # R users migrating to Python find the expected names without renaming anything.
 
 
-def load_nhl_team_box(seasons, return_as_pandas: bool = False):
+def load_nhl_team_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_nhl_team_boxscore() for naming parity with fastRhockey (R).
 
     Args:
@@ -59,7 +62,7 @@ def load_nhl_team_box(seasons, return_as_pandas: bool = False):
     return load_nhl_team_boxscore(seasons, return_as_pandas=return_as_pandas)
 
 
-def load_nhl_player_box(seasons, return_as_pandas: bool = False):
+def load_nhl_player_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_nhl_player_boxscore() for naming parity with fastRhockey (R).
 
     Args:
@@ -74,7 +77,7 @@ def load_nhl_player_box(seasons, return_as_pandas: bool = False):
     return load_nhl_player_boxscore(seasons, return_as_pandas=return_as_pandas)
 
 
-def load_nhl_skater_box(seasons, return_as_pandas: bool = False):
+def load_nhl_skater_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_nhl_skater_boxscores() for naming parity with fastRhockey (R).
 
     Args:
@@ -89,7 +92,7 @@ def load_nhl_skater_box(seasons, return_as_pandas: bool = False):
     return load_nhl_skater_boxscores(seasons, return_as_pandas=return_as_pandas)
 
 
-def load_nhl_goalie_box(seasons, return_as_pandas: bool = False):
+def load_nhl_goalie_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_nhl_goalie_boxscores() for naming parity with fastRhockey (R).
 
     Args:
@@ -109,7 +112,7 @@ def load_nhl_goalie_box(seasons, return_as_pandas: bool = False):
 # ---------------------------------------------------------------------------
 
 
-def load_nhl_games(return_as_pandas: bool = False):
+def load_nhl_games(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the NHL games-in-data-repo manifest (no ``seasons`` argument).
 
     Mirrors fastRhockey (R) ``load_nhl_games()`` which reads a manifest of every
@@ -144,7 +147,7 @@ def load_nhl_games(return_as_pandas: bool = False):
     return df.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else df
 
 
-def nhl_teams(return_as_pandas=False) -> pl.DataFrame:
+def nhl_teams(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NHL team ID information and logos
 
     Args:

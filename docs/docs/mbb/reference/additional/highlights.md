@@ -131,7 +131,7 @@ roster_pd.head()
 
 ### espn_mbb_pbp {#espn_mbb_pbp}
 
-`espn_mbb_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, **kwargs)`
+`espn_mbb_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame | dict[str, _Any]'`
 
 espn_mbb_pbp() - Pull one game's play-by-play from ESPN's `mens-college-basketball/summary` endpoint.
 
@@ -511,7 +511,7 @@ df.select(["full_name", "team_display_name", "offensive_points"])
 
 ### espn_mbb_schedule {#espn_mbb_schedule}
 
-`espn_mbb_schedule(dates=None, groups=50, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_mbb_schedule(dates: 'int | str | None' = None, groups: 'int | str | None' = 50, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_mbb_schedule - look up the men's college basketball scheduler for a given season
 
@@ -695,7 +695,7 @@ d2_d3.head()
 
 ### most_recent_mbb_season {#most_recent_mbb_season}
 
-`most_recent_mbb_season()`
+`most_recent_mbb_season() -> 'int'`
 
 Return the most recent men's college basketball season year.
 

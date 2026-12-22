@@ -8,10 +8,14 @@ branch on scope -- shapes the single-URL-builder template cannot represent.
 
 from __future__ import annotations
 
+import sys as _sys
 from typing import Dict, Optional
 
 from sportsdataverse._codegen_runtime import _json_body, _transport_errors
-from sportsdataverse.dl_utils import download
+from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders, download
+
+if _sys.version_info >= (3, 11):
+    from typing import Unpack as _Unpack
 
 _RECORDS_BASE = "https://records.nhl.com/site/api"
 
@@ -25,7 +29,7 @@ __all__ = [
 ]
 
 
-def _fetch(path: str, params: Optional[dict] = None, **kwargs) -> Dict:
+def _fetch(path: str, params: Optional[dict] = None, **kwargs: _Unpack[_DownloadOptionsWithHeaders]) -> Dict:
     """Internal ``download() → .json()`` helper under the package error vocabulary.
 
     Raises ``NoDataError`` (404), ``ValueError`` (400/422) or ``AssetFetchError`` (any
@@ -37,7 +41,7 @@ def _fetch(path: str, params: Optional[dict] = None, **kwargs) -> Dict:
     return _json_body(resp, url)
 
 
-def _build_params(**filters) -> Optional[dict]:
+def _build_params(**filters: object) -> Optional[dict]:
     """Convert caller-supplied filter kwargs into a query-param dict.
 
     Returns ``None`` when no filters are present so ``download()`` skips
@@ -47,7 +51,7 @@ def _build_params(**filters) -> Optional[dict]:
     return clean if clean else None
 
 
-def nhl_records_coach_milestone_wins(wins: int, playoffs: bool = False, **filters) -> Dict:
+def nhl_records_coach_milestone_wins(wins: int, playoffs: bool = False, **filters: object) -> Dict:
     """Coaches who reached a wins milestone in fewest games.
 
     Wraps one of the ``/coach-fewest-games-to-{N}-wins`` or
@@ -74,7 +78,7 @@ def nhl_records_coach_milestone_wins(wins: int, playoffs: bool = False, **filter
     return _fetch(f"/coach-fewest-games-to-{suffix}", params=_build_params(**filters))
 
 
-def nhl_records_consecutive_goal_seasons(goals: int = 50, **filters) -> Dict:
+def nhl_records_consecutive_goal_seasons(goals: int = 50, **filters: object) -> Dict:
     """Skaters with the most consecutive N-goal seasons.
 
     Wraps one of:
@@ -102,7 +106,7 @@ def nhl_records_consecutive_goal_seasons(goals: int = 50, **filters) -> Dict:
     return _fetch(f"/consecutive-{goals}-goal-seasons", params=_build_params(**filters))
 
 
-def nhl_records_games_played_streak_skaters(active_only: bool = False, **filters) -> Dict:
+def nhl_records_games_played_streak_skaters(active_only: bool = False, **filters: object) -> Dict:
     """Consecutive games-played streaks for skaters.
 
     Wraps ``GET /games-played-streak-skaters`` (career) or
@@ -119,7 +123,7 @@ def nhl_records_games_played_streak_skaters(active_only: bool = False, **filters
     return _fetch(path, params=_build_params(**filters))
 
 
-def nhl_records_fastest_goals(n_goals: int = 2, **filters) -> Dict:
+def nhl_records_fastest_goals(n_goals: int = 2, **filters: object) -> Dict:
     """Fastest N goals by one team in a single game.
 
     Wraps one of:
@@ -147,7 +151,7 @@ def nhl_records_fastest_goals(n_goals: int = 2, **filters) -> Dict:
     return _fetch(f"/fastest-{n_goals}-goals-one-team", params=_build_params(**filters))
 
 
-def nhl_records_fastest_goals_both_teams(n_goals: int = 2, **filters) -> Dict:
+def nhl_records_fastest_goals_both_teams(n_goals: int = 2, **filters: object) -> Dict:
     """Fastest N goals combined (both teams) in a single game.
 
     Wraps one of:
@@ -170,7 +174,7 @@ def nhl_records_fastest_goals_both_teams(n_goals: int = 2, **filters) -> Dict:
     return _fetch(f"/fastest-{n_goals}-goals-both-teams", params=_build_params(**filters))
 
 
-def nhl_records_comeback_wins(scope: str = "league", **filters) -> Dict:
+def nhl_records_comeback_wins(scope: str = "league", **filters: object) -> Dict:
     """Comeback wins from a multi-goal deficit.
 
     Wraps:

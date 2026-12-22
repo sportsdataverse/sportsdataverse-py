@@ -99,7 +99,7 @@ def laplacian_adj_em(team: np.ndarray, opp: np.ndarray, margin: np.ndarray, n: i
         ``(adj_em, played)``: AdjEM per team, and a mask of the teams with a game
         (a team with none gets 0 and ``played`` False).
     """
-    deg = np.bincount(team, minlength=n).astype(float)
+    deg: np.ndarray = np.bincount(team, minlength=n).astype(float)
     played = deg > 0
     lap = np.zeros((n, n))
     np.add.at(lap, (team, team), 1.0)
@@ -124,7 +124,7 @@ def _loo_influence(sub: pl.DataFrame) -> np.ndarray:
     margin = sub["off_eff"].to_numpy() - sub["def_eff"].to_numpy() - sub["home_term"].to_numpy()
     n = len(teams)
     full, _ = laplacian_adj_em(ti, oi, margin, n)
-    deg = np.bincount(ti, minlength=n).astype(float)
+    deg: np.ndarray = np.bincount(ti, minlength=n).astype(float)
     lap = np.zeros((n, n))
     np.add.at(lap, (ti, ti), 1.0)
     np.add.at(lap, (ti, oi), -1.0)

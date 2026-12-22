@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from typing import Any as _Any
 
 import numpy as np
 import pandas as pd
@@ -24,8 +25,8 @@ def espn_wbb_pbp(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     order_repairs: bool = False,
-    **kwargs,
-):
+    **kwargs: object,
+) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """espn_wbb_pbp() - Pull one game's play-by-play from ESPN's `womens-college-basketball/summary` endpoint.
 
     By default the plays come back as the frame the ``espn_womens_college_basketball_pbp`` release
@@ -107,7 +108,7 @@ def espn_wbb_pbp(
         .. _ESPN: https://www.espn.com
     """
     # play by play
-    pbp_txt = {"timeouts": {}}
+    pbp_txt: dict[str, _Any] = {"timeouts": {}}
     # summary endpoint for pickcenter array
     summary_url = (
         f"http://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event={game_id}"
@@ -174,7 +175,7 @@ def espn_wbb_pbp(
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 
 
-def wbb_pbp_disk(game_id, path_to_json):
+def wbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict[str, _Any]:
     """Read a saved ESPN WBB play-by-play payload from disk.
 
     Args:
@@ -193,7 +194,7 @@ def wbb_pbp_disk(game_id, path_to_json):
     return pbp_txt
 
 
-def helper_wbb_pbp(game_id, pbp_txt):
+def helper_wbb_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     init = helper_wbb_pickcenter(pbp_txt)
     pbp_txt, init = helper_wbb_game_data(pbp_txt, init)
 
@@ -231,7 +232,7 @@ def helper_wbb_pbp(game_id, pbp_txt):
     }
 
 
-def helper_wbb_game_data(pbp_txt, init):
+def helper_wbb_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tuple[dict[str, _Any], dict[str, _Any]]:
     pbp_txt["timeouts"] = {}
     pbp_txt["teamInfo"] = pbp_txt["header"]["competitions"][0]
     pbp_txt["season"] = pbp_txt["header"]["season"]
@@ -283,12 +284,12 @@ def helper_wbb_game_data(pbp_txt, init):
     return pbp_txt, init
 
 
-def helper_wbb_pickcenter(pbp_txt):
+def helper_wbb_pickcenter(pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     # No line: null spread / over-under / favorite, as wehoop/hoopR have it (no invented 2.5 / 130.5 / home favored).
     return _pickcenter_odds(pbp_txt.get("pickcenter"), None, default_spread=None)
 
 
-def helper_wbb_pbp_features(game_id, pbp_txt, init):
+def helper_wbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> dict[str, _Any]:
     pbp_txt["plays_mod"] = []
     for play in pbp_txt["plays"]:
         p = flatten_json_iterative(play)

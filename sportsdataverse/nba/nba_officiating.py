@@ -8,6 +8,8 @@ official.nba.com is S3 behind Akamai Bot Manager: a browser User-Agent is requir
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+
 import datetime as _dt
 import json as _json
 import re
@@ -20,6 +22,11 @@ import requests
 from sportsdataverse._codegen_runtime import _check_status, _json_body, _where
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
+
+
+if _TYPE_CHECKING:
+    from sportsdataverse.cache import CachedResponse as _CachedResponse
+
 
 __all__ = [
     "parse_nba_l2m",
@@ -47,7 +54,9 @@ _OFFICIAL_HEADERS = {
 _RETRY_NO_403 = frozenset({408, 429, 500, 502, 503, 504})
 
 
-def _official_get(url: str, *, params: dict | None = None, proxy: dict | None = None) -> requests.Response:
+def _official_get(
+    url: str, *, params: dict | None = None, proxy: dict | None = None
+) -> requests.Response | _CachedResponse:
     """Fetch a URL from ``official.nba.com`` with the browser UA it requires, classifying 403s.
 
     Args:
@@ -59,7 +68,7 @@ def _official_get(url: str, *, params: dict | None = None, proxy: dict | None = 
             :func:`sportsdataverse.dl_utils.download`.
 
     Returns:
-        The successful (2xx) ``requests.Response``.
+        The successful (2xx) HTTP or cached response.
 
     Raises:
         NoDataError: The response is a 404 (raised by ``download()``), or a 403 with
@@ -91,7 +100,7 @@ def _official_get(url: str, *, params: dict | None = None, proxy: dict | None = 
     return resp
 
 
-def _official_json(resp: requests.Response, url: str) -> dict:
+def _official_json(resp: requests.Response | _CachedResponse, url: str) -> dict:
     """Decode a successful ``official.nba.com`` response as JSON, or raise ``AssetFetchError``.
 
     A 200 status does not guarantee a JSON body -- an Akamai interstitial or a
@@ -100,7 +109,7 @@ def _official_json(resp: requests.Response, url: str) -> dict:
     it into the package's error vocabulary instead.
 
     Args:
-        resp: A 200 ``requests.Response`` from :func:`_official_get`.
+        resp: A 200 response from :func:`_official_get`.
         url: The URL that was fetched, for the error message.
 
     Returns:

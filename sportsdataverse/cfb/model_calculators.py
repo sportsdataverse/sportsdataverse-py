@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+import pandas as _pd
 import polars as pl
 import xgboost
 from xgboost import DMatrix
@@ -307,7 +308,9 @@ def _calculate(
     return out.to_pandas() if return_as_pandas else out
 
 
-def calculate_xpass(df, *, season=None, return_as_pandas=False):
+def calculate_xpass(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Expected pass probability for each row.
 
     Mirrors the shape of ``sportsdataverse.nfl``'s calculators. Rows may come
@@ -338,7 +341,9 @@ def calculate_xpass(df, *, season=None, return_as_pandas=False):
     return _calculate(df, "xpass_model", "xpass", season=season, return_as_pandas=return_as_pandas)
 
 
-def calculate_field_goal_probability(df, *, season=None, return_as_pandas=False):
+def calculate_field_goal_probability(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Field-goal make probability for each row.
 
     Mirrors the shape of ``sportsdataverse.nfl``'s calculators. Rows may come
@@ -374,7 +379,9 @@ def calculate_field_goal_probability(df, *, season=None, return_as_pandas=False)
     return _calculate(df, "fg_model", "fg_make_prob", season=season, return_as_pandas=return_as_pandas)
 
 
-def calculate_completion_probability(df, *, season=None, return_as_pandas=False):
+def calculate_completion_probability(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Completion probability for each pass attempt.
 
     Mirrors the shape of ``sportsdataverse.nfl``'s calculators. Rows may come
@@ -405,7 +412,9 @@ def calculate_completion_probability(df, *, season=None, return_as_pandas=False)
     return _calculate(df, "cfb_cp_model", "cp", season=season, return_as_pandas=return_as_pandas)
 
 
-def calculate_two_point_probability(df, *, season=None, return_as_pandas=False):
+def calculate_two_point_probability(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Two-point conversion success probability.
 
     Mirrors the shape of ``sportsdataverse.nfl``'s calculators. Rows may come
@@ -454,7 +463,9 @@ def calculate_two_point_probability(df, *, season=None, return_as_pandas=False):
     return out.to_pandas() if return_as_pandas else out
 
 
-def calculate_fourth_down(df, *, season=None, return_as_pandas=False):
+def calculate_fourth_down(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Fourth-down conversion model output for each row.
 
     Mirrors the shape of ``sportsdataverse.nfl``'s calculators. Rows may come
@@ -490,7 +501,7 @@ def calculate_fourth_down(df, *, season=None, return_as_pandas=False):
     if probs.ndim == 1:
         probs = probs.reshape(-1, FD_NUM_CLASS)
     # Class k is a gain of k - 10 yards, spanning -10..65 (FD_NUM_CLASS = 76).
-    gains = np.arange(FD_NUM_CLASS) - 10
+    gains: np.ndarray = np.arange(FD_NUM_CLASS) - 10
     expected_yards = probs @ gains.astype(float)
     if "distance" not in prepared.columns:
         raise ValueError("fd_model needs a 'distance' column to compute conversion probability")
@@ -505,7 +516,9 @@ def calculate_fourth_down(df, *, season=None, return_as_pandas=False):
     return out.to_pandas() if return_as_pandas else out
 
 
-def calculate_qbr(df, *, season=None, return_as_pandas=False):
+def calculate_qbr(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Model QBR for each row.
 
     Mirrors the shape of ``sportsdataverse.nfl``'s calculators. Rows may come
@@ -536,7 +549,9 @@ def calculate_qbr(df, *, season=None, return_as_pandas=False):
     return _calculate(df, "qbr_model", "qbr", season=season, return_as_pandas=return_as_pandas)
 
 
-def calculate_expected_points(df, *, season=None, return_as_pandas=False):
+def calculate_expected_points(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Expected points for each row.
 
     Mirrors ``sportsdataverse.nfl.calculate_expected_points()``. The EP booster
@@ -582,7 +597,9 @@ def calculate_expected_points(df, *, season=None, return_as_pandas=False):
     return out.to_pandas() if return_as_pandas else out
 
 
-def calculate_win_probability(df, *, season=None, return_as_pandas=False):
+def calculate_win_probability(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Win probability for each row.
 
     Selects the booster the way the pipeline does: ``wp_spread`` when the frame
@@ -613,7 +630,9 @@ def calculate_win_probability(df, *, season=None, return_as_pandas=False):
     return _calculate(df, model, "wp", season=season, return_as_pandas=return_as_pandas)
 
 
-def calculate_epa(df, *, season=None, return_as_pandas=False):
+def calculate_epa(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Expected points added: the change in EP across a play.
 
     Recomputes ``ep`` when it is absent, matching nflfastR's behavior. Requires
@@ -647,7 +666,9 @@ def calculate_epa(df, *, season=None, return_as_pandas=False):
     return out.to_pandas() if return_as_pandas else out
 
 
-def calculate_wpa(df, *, season=None, return_as_pandas=False):
+def calculate_wpa(
+    df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Win probability added: the change in WP across a play.
 
     Recomputes ``wp`` when it is absent. Requires ``wp_end`` for the same reason

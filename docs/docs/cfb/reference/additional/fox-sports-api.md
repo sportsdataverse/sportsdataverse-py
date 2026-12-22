@@ -483,7 +483,7 @@ df = fox_cfb_pbp("41616")
 
 ### fox_cfb_play_process {#fox_cfb_play_process}
 
-`fox_cfb_play_process(event_id, odds_override: 'Optional[Dict[str, Any]]' = None, process: 'bool' = True, raw: 'bool' = False, **kwargs) -> 'Dict[str, Any]'`
+`fox_cfb_play_process(event_id: 'str | int', odds_override: 'Optional[Dict[str, Any]]' = None, process: 'bool' = True, raw: 'bool' = False, **kwargs: 'Any') -> 'Dict[str, Any]'`
 
 Build a *processed* CFB play-by-play game from FoxSports as a backup to ESPN.
 
@@ -500,7 +500,7 @@ text-derived columns are lower fidelity than the ESPN path).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `event_id` |  |  | FoxSports CFB event id (e.g. `41616`). |
+| `event_id` | `str \| int` |  | FoxSports CFB event id (e.g. `41616`). |
 | `odds_override` | `Optional[Dict[str, Any]]` | `None` | Optional `{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}` dict. Fox does not expose a clean pre-game spread, so when omitted a neutral pick'em line is used (EPA is unaffected; only the WP model's spread term is neutralized). |
 | `process` | `bool` | `True` | If `True` (default) run the full `~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess.run_processing_pipeline` (EPA/WPA/box). If `False` run the lighter `~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess.run_cleaning_pipeline`. |
 | `raw` | `bool` | `False` | If `True` skip the processor entirely and return the adapted ESPN-summary dict (the input the processor would consume). |

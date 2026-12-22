@@ -236,7 +236,7 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     # is access-denied; it wrote "" before task 5.2), so an empty id is as unknown as a null one.
     if {"team_id", "home_team_id"} <= set(pbp.columns):
         tid, hid = pl.col("team_id").cast(pl.Utf8), pl.col("home_team_id").cast(pl.Utf8)
-        is_home = pl.when((tid.fill_null("") != "") & (hid.fill_null("") != "")).then(tid == hid)
+        is_home: pl.Expr = pl.when((tid.fill_null("") != "") & (hid.fill_null("") != "")).then(tid == hid)
     else:
         is_home = pl.lit(None, dtype=pl.Boolean)
     side = pl.when(is_home == True).then(-1.0).when(is_home == False).then(1.0)  # null when unknown
@@ -526,7 +526,7 @@ def add_strength_state(pbp: pl.DataFrame, goalie_ids: "list | set | None" = None
     if pbp.height == 0 or not {"on_ice_home", "on_ice_away"}.issubset(pbp.columns):
         return pbp.with_columns(**null_cols)
 
-    def _skaters(col: str):
+    def _skaters(col: str) -> pl.Expr:
         ids = pl.col(col).str.split(",")
         total = ids.list.len().cast(pl.Int64)
         if have_g:

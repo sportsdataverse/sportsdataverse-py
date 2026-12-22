@@ -15,7 +15,7 @@ from sportsdataverse.dl_utils import (  # noqa: F401 -- normalize_team_roster_co
 
 
 def espn_cfb_game_rosters(
-    game_id: int, raw=False, return_as_pandas=False, **kwargs
+    game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs: object
 ) -> pl.DataFrame | pd.DataFrame | dict:
     """espn_cfb_game_rosters() - Pull the game by id.
 
@@ -98,7 +98,7 @@ def espn_cfb_game_rosters(
     return _pandas_ids(rosters) if return_as_pandas else rosters
 
 
-def _game_roster_entries(game_id: int, **kwargs) -> pl.DataFrame:
+def _game_roster_entries(game_id: int, **kwargs: object) -> pl.DataFrame:
     """The game roster ``CFBPlayProcess`` reads: the competitors and team-roster pages, plus names.
 
     ``athlete_id``, ``team_id``, ``full_name``, ``position_href`` and ``jersey``: everything the processor and

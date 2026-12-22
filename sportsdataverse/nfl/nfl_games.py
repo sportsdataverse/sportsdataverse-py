@@ -29,7 +29,11 @@ import os
 import threading
 import time
 import uuid
-from typing import Dict, Optional
+from typing import TYPE_CHECKING as _TYPE_CHECKING, Dict, Optional
+
+if _TYPE_CHECKING:
+    import pandas as pd
+    import polars as pl
 
 import requests
 
@@ -54,7 +58,7 @@ _DEFAULT_UA = _CHROME_UA
 # client key so swapping credentials never serves a stale token. Guarded by a lock
 # for thread-safe minting.
 _TOKEN_LOCK = threading.Lock()
-_TOKEN_CACHE: Dict[str, object] = {}  # {"token": str, "key": str, "secret": str, "exp": float}
+_TOKEN_CACHE: Dict[str, str | float] = {}  # {"token": str, "key": str, "secret": str, "exp": float}
 # Renew this many seconds before the JWT's own ``exp`` so a call never races expiry.
 _TOKEN_SKEW_SECONDS = 120
 # Conservative lifetime used only when a token's ``exp`` claim can't be parsed.
@@ -322,7 +326,7 @@ def nfl_game_details(
     return viewer["gameDetail"] or {}
 
 
-def _to_frame(records: list, return_as_pandas: bool):
+def _to_frame(records: list, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Flatten a list of nested dicts into a polars (or pandas) DataFrame."""
     import polars as pl
 
@@ -336,7 +340,7 @@ def nfl_week_games(
     week: int = 1,
     headers: Optional[Dict[str, str]] = None,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """Parsed ``api.nfl.com`` week schedule -- one row per game (polars/pandas frame).
 
     Tidy wrapper over :func:`nfl_game_schedule`: flattens the ``games`` list into a
@@ -366,7 +370,7 @@ def nfl_game_pbp(
     game_id: Optional[str] = None,
     headers: Optional[Dict[str, str]] = None,
     return_as_pandas: bool = False,
-):
+) -> pl.DataFrame | pd.DataFrame:
     """Parsed ``api.nfl.com`` play-by-play -- one row per play (polars/pandas frame).
 
     Tidy wrapper over :func:`nfl_game_details`: flattens ``gameDetail.plays`` into a

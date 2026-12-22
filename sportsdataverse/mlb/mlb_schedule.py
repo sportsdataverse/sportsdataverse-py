@@ -10,7 +10,13 @@ from sportsdataverse._espn_schedule import _empty_schedule, _schedule_ids
 from sportsdataverse.dl_utils import download
 
 
-def espn_mlb_schedule(dates=None, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_mlb_schedule(
+    dates: int | str | None = None,
+    season_type: int | None = None,
+    limit: int = 500,
+    return_as_pandas: bool = False,
+    **kwargs: object,
+) -> pl.DataFrame | pd.DataFrame:
     """espn_mlb_schedule - look up the MLB schedule for a given date or season-year.
 
     Args:
@@ -43,7 +49,7 @@ def espn_mlb_schedule(dates=None, season_type=None, limit=500, return_as_pandas=
             espn_mlb_schedule(dates=20240328, return_as_pandas=True).head()
     """
     url = "http://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard"
-    params = {"limit": limit}
+    params: dict[str, int | str] = {"limit": limit}
     if dates is not None:
         params["dates"] = dates
     if season_type is not None:
@@ -63,12 +69,12 @@ def _scoreboard_event_parsing(event: dict) -> dict:
     """Flatten one ESPN scoreboard event into a single row keyed by ``game_id``."""
     comp = (event.get("competitions") or [{}])[0]
     competitors = comp.get("competitors") or []
-    home = next((c for c in competitors if c.get("homeAway") == "home"), {})
-    away = next((c for c in competitors if c.get("homeAway") == "away"), {})
+    home: dict = next((c for c in competitors if c.get("homeAway") == "home"), {})
+    away: dict = next((c for c in competitors if c.get("homeAway") == "away"), {})
     status = (event.get("status") or {}).get("type") or {}
     venue = comp.get("venue") or {}
 
-    def _team(side):
+    def _team(side: dict) -> dict[str, object]:
         team = side.get("team") or {}
         return {
             "id": team.get("id"),
@@ -110,7 +116,9 @@ def _scoreboard_event_parsing(event: dict) -> dict:
     }
 
 
-def espn_mlb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_mlb_calendar(
+    season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | pd.DataFrame:
     """espn_mlb_calendar - look up the MLB game-day calendar for a season.
 
     Wraps the Core v2 endpoint::

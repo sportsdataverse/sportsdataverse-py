@@ -8,7 +8,7 @@ description: "WNBA — additional Python functions — ESPN: wnba — function r
 
 ### espn_wnba_calendar {#espn_wnba_calendar}
 
-`espn_wnba_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_wnba_calendar(season: 'int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_wnba_calendar - look up the WNBA calendar for a given season
 
@@ -18,7 +18,7 @@ espn_wnba_calendar - look up the WNBA calendar for a given season
 |---|---|---|---|
 | `season` | `int` | `None` | Used to define different seasons. 2002 is the earliest available season. |
 | `ondays` | `boolean` | `None` | Used to return dates for calendar ondays |
-| `return_as_pandas` |  | `False` |  |
+| `return_as_pandas` | `bool` | `False` |  |
 
 **Returns**
 
@@ -321,7 +321,7 @@ rosters_pd[["athlete_display_name", "team_abbreviation", "did_not_play"]].head()
 
 ### espn_wnba_pbp {#espn_wnba_pbp}
 
-`espn_wnba_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, v3_placement: 'bool' = False, **kwargs)`
+`espn_wnba_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, v3_placement: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame | dict[str, _Any]'`
 
 espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint.
 

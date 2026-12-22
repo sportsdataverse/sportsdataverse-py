@@ -4,6 +4,7 @@ import json
 import os
 import re
 from typing import Dict
+from typing import TypedDict as _TypedDict
 
 import numpy as np
 import pandas as pd
@@ -13,7 +14,24 @@ from sportsdataverse._codegen_runtime import _download_json, _with_play_id
 from sportsdataverse.dl_utils import download, flatten_json_iterative, key_check
 
 
-def espn_nhl_pbp(game_id: int, raw=False, **kwargs) -> Dict:
+class _GameData(_TypedDict, total=False):
+    gameSpread: float | None
+    overUnder: float | None
+    homeFavorite: bool | None
+    gameSpreadAvailable: bool
+    homeTeamId: int
+    homeTeamMascot: str
+    homeTeamName: str
+    homeTeamAbbrev: str
+    homeTeamNameAlt: str
+    awayTeamId: int
+    awayTeamMascot: str
+    awayTeamName: str
+    awayTeamAbbrev: str
+    awayTeamNameAlt: str
+
+
+def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     """espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`, `nhl/summary`
 
     .. note::
@@ -131,7 +149,7 @@ def espn_nhl_pbp(game_id: int, raw=False, **kwargs) -> Dict:
     return helper_nhl_pbp(game_id, pbp_txt)
 
 
-def nhl_pbp_disk(game_id, path_to_json):
+def nhl_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict:
     """Read a saved ESPN NHL play-by-play payload from disk.
 
     Args:
@@ -150,7 +168,7 @@ def nhl_pbp_disk(game_id, path_to_json):
     return pbp_txt
 
 
-def helper_nhl_pbp(game_id, pbp_txt):
+def helper_nhl_pbp(game_id: int, pbp_txt: dict) -> dict:
     init = helper_nhl_pickcenter(pbp_txt)
     pbp_txt, init = helper_nhl_game_data(pbp_txt, init)
 
@@ -180,7 +198,7 @@ def helper_nhl_pbp(game_id, pbp_txt):
     }
 
 
-def helper_nhl_game_data(pbp_txt, init):
+def helper_nhl_game_data(pbp_txt: dict, init: _GameData) -> tuple[dict, _GameData]:
     pbp_txt["timeouts"] = {}
     pbp_txt["teamInfo"] = pbp_txt["header"]["competitions"][0]
     pbp_txt["season"] = pbp_txt["header"]["season"]
@@ -232,7 +250,7 @@ def helper_nhl_game_data(pbp_txt, init):
     return pbp_txt, init
 
 
-def helper_nhl_pickcenter(pbp_txt):
+def helper_nhl_pickcenter(pbp_txt: dict) -> _GameData:
     # One provider is a line (was `> 1`). A missing value stays None: no invented 1.5 / 5.5 / home favored.
     pickcenter = pbp_txt.get("pickcenter")
     # an absent key is np.array([]) (key_check above): no truth test, which raises on an ndarray
@@ -240,7 +258,7 @@ def helper_nhl_pickcenter(pbp_txt):
     if "provider.id" in pickcenter.columns:
         pickcenter = pickcenter.sort_values(by=["provider.id"])
 
-    def first(col):
+    def first(col: str) -> float | None:
         vals = pickcenter[col].dropna() if col in pickcenter.columns else pd.Series(dtype=object)
         return vals.iloc[0] if len(vals) else None
 
@@ -263,7 +281,7 @@ def helper_nhl_pickcenter(pbp_txt):
     }
 
 
-def helper_nhl_pbp_features(game_id, pbp_txt, init):
+def helper_nhl_pbp_features(game_id: int, pbp_txt: dict, init: _GameData) -> dict:
     pbp_txt["plays_mod"] = []
     for play in pbp_txt["plays"]:
         p = flatten_json_iterative(play)

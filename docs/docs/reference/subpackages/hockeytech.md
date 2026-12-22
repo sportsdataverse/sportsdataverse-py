@@ -208,7 +208,7 @@ df.select("event", "shot_distance", "shot_angle").head()
 
 ### hockeytech_api {#hockeytech_api}
 
-`hockeytech_api(league: 'str', feed: 'str', view: 'str', params: 'Optional[Dict[str, Any]]' = None, *, timeout: 'int' = 30, max_retries: 'int' = 3, **kwargs) -> 'Union[Dict[str, Any], list]'`
+`hockeytech_api(league: 'str', feed: 'str', view: 'str', params: 'Optional[Dict[str, Any]]' = None, *, timeout: 'int' = 30, max_retries: 'int' = 3, **kwargs: 'object') -> 'Union[Dict[str, Any], list]'`
 
 Fetch and parse one HockeyTech feed call: the chokepoint every league family requests through.
 
@@ -252,7 +252,7 @@ payload = hockeytech_api("pwhl", "modulekit", "seasons")
 
 ### resolve_season_id {#resolve_season_id}
 
-`resolve_season_id(league: 'str', season=None, game_type: 'str' = 'regular', season_id=None)`
+`resolve_season_id(league: 'str', season: 'int | str | None' = None, game_type: 'str' = 'regular', season_id: 'int | str | None' = None) -> 'int'`
 
 Resolve an end-year `season` (e.g. 2025) to the integer HockeyTech `season_id`.
 
@@ -274,9 +274,9 @@ Playoffs", GOJHL 2008 to its GHL conference; pass `season_id` for the others.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `league` | `str` |  | HockeyTech league code (`"pwhl"`, `"ahl"`, `"echl"`, ...). |
-| `season` |  | `None` | End year of the season (2025 = the 2024-25 season). Required unless `season_id` is given. |
+| `season` | `int \| str \| None` | `None` | End year of the season (2025 = the 2024-25 season). Required unless `season_id` is given. |
 | `game_type` | `str` | `'regular'` | `"regular"` (default), `"playoffs"`, `"preseason"` or `"exhibition"`. |
-| `season_id` |  | `None` | A known HockeyTech season id, returned as is without a request. |
+| `season_id` | `int \| str \| None` | `None` | A known HockeyTech season id, returned as is without a request. |
 
 **Returns**
 

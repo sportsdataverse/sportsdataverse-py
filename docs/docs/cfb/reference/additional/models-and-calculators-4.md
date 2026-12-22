@@ -547,7 +547,7 @@ print(out[["two_pt_wp", "xp_wp", "two_pt_recommendation"]].head())
 
 ### get_4th_down_probs {#get_4th_down_probs}
 
-`get_4th_down_probs(pbp_df) -> 'pd.DataFrame'`
+`get_4th_down_probs(pbp_df: 'pl.DataFrame | pd.DataFrame') -> 'pd.DataFrame'`
 
 Full 4th-down decision surface (cfb4th `add_4th_probs`) + recommendation.
 
@@ -572,7 +572,7 @@ through 2011, 75 from 2012); a null season takes the pre-2012 spot (80).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations carrying the `start.*` state columns in `_PBP_COLS`. |
+| `pbp_df` | `DataFrame \| DataFrame` |  | Play-by-play frame (polars or pandas) of fourth-down situations carrying the `start.*` state columns in `_PBP_COLS`. |
 
 **Returns**
 

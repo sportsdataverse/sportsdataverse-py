@@ -1,10 +1,13 @@
+import ast
 import gzip
 import hashlib
+import inspect
 import io
 import json
 import re
 import sqlite3
 import tarfile
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,8 +15,9 @@ import polars as pl
 import pytest
 import yaml
 
+from sdv_docs.index import Index
 from sdv_docs.schema import ASSET, MANIFEST, RELEASE_ASSET
-from sportsdataverse.discover import _FIELD_DESCRIPTIONS_SCHEMA, _LEAGUES
+from sportsdataverse.discover import _FIELD_DESCRIPTIONS_SCHEMA, _LEAGUES, list_functions
 from tools.codegen import build_docs_index as B
 from tools.codegen import spec
 
@@ -200,11 +204,18 @@ def test_parse_pkgdown_llms_reads_the_package_index_only():
     assert rows.functions[2][7] == "Update or create a hoopR NBA play-by-play database"
 
 
+@pytest.fixture(scope="module")
+def offline_index(tmp_path_factory):
+    out = tmp_path_factory.mktemp("offline-index")
+    db = B.build(out, offline=True)
+    assert db == out / ASSET
+    return db
+
+
 @pytest.mark.xdist_group("docs_index_build")
-def test_offline_build_end_to_end(tmp_path, request):
-    db = B.build(tmp_path, offline=True)
-    assert db == tmp_path / ASSET
-    _assert_manifest_describes_the_gz(tmp_path, db)
+def test_offline_build_end_to_end(offline_index, request):
+    db = offline_index
+    _assert_manifest_describes_the_gz(db.parent, db)
     con = sqlite3.connect(db)
     request.addfinalizer(con.close)
 
@@ -243,7 +254,69 @@ def test_offline_build_end_to_end(tmp_path, request):
     assert counts["datasets"] >= 300 and counts["equivalents"] > 100 and counts["search"] > counts["columns"]
     assert one("SELECT count(*) FROM functions WHERE lang='r'") == (0,)
     assert one("SELECT module FROM functions WHERE name='find_team'") == ("sportsdataverse.find",)
-    _assert_field_descriptions(pl.read_parquet(tmp_path / "field_descriptions.parquet"), counts["columns"])
+    _assert_field_descriptions(pl.read_parquet(db.parent / "field_descriptions.parquet"), counts["columns"])
+
+
+@pytest.mark.xdist_group("docs_index_build")
+@pytest.mark.parametrize(
+    ("league", "name", "page"),
+    [
+        ("nba", "espn_nba_team_roster", "nba/reference/site/team"),
+        ("nba", "espn_nba_team_record", "nba/reference/site/team"),
+        ("nba", "espn_nba_team", "nba/reference/site/team"),
+        ("nhl", "load_nhl_pbp", "nhl/reference/loaders/pbp"),
+        ("nhl", "load_nhl_pbp_full", "nhl/reference/loaders/pbp"),
+    ],
+)
+def test_public_discovery_path(offline_index, league, name, page):
+    """The callable, generated page and searchable local index must describe the same call."""
+    assert name in list_functions(league, search=name)
+    fn = getattr(import_module(f"sportsdataverse.{league}"), name)
+    signature = inspect.signature(fn)
+    params = {p.name: p for p in signature.parameters.values() if p.kind not in (p.VAR_KEYWORD, p.VAR_POSITIONAL)}
+    with Index(offline_index) as index:
+        (row,) = index.functions(name, lang="python")
+        assert (row["module"], row["league"], row["signature"]) == (fn.__module__, league, name + str(signature))
+        assert row["doc_url"] == f"https://py.sportsdataverse.org/docs/{page}#{name}"
+        assert [(p["name"], p["required"], p["default_value"]) for p in index.params(name)] == [
+            (p.name, p.default is p.empty, None if p.default is p.empty else repr(p.default)) for p in params.values()
+        ]
+
+        doc = (B.DOCS_ROOT / f"{page}.md").read_text(encoding="utf-8")
+        section = doc.split(f"\n## {name}\n")[1].split("\n## ")[0]
+        (example,) = re.findall(r"```python\n(.*?)\n```", section, re.S)
+        assert example in inspect.getdoc(fn)
+        call = ast.parse(example, mode="eval").body
+        assert isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == name
+        # **kwargs accepts misspellings during bind. Require the public keyword names explicitly.
+        assert all(kw.arg in params for kw in call.keywords)
+        bound = signature.bind(
+            *map(ast.literal_eval, call.args), **{kw.arg: ast.literal_eval(kw.value) for kw in call.keywords}
+        )
+
+        if league == "nhl":
+            assert row["kind"] == "loader"
+            (dataset,) = [d for d in index.datasets(league=league) if d["loader"] == name]
+            assert dataset["tag"] == "nhl_pbp_full"  # both public names point at the same release
+            assert dataset["url_template"] in section
+            assert bound.arguments["seasons"] >= dataset["min_season"]
+        else:
+            assert row["kind"] == "espn"
+            (endpoint,) = [ep for ep in index.endpoints(name, api="espn_site_v2") if name in ep["wrapper"].split()]
+            api_params = json.loads(endpoint["params_json"])
+            documented = re.findall(r"^\| `(\w+)` \| `(\w+)` \| [^|]*\| (`Y`|) \|", section, re.M)
+            assert [(api, py, bool(required)) for api, py, required in documented] == [
+                (p["api"], p["name"], p["required"]) for p in api_params
+            ]
+            assert [(p["name"], p["required"]) for p in api_params] == [
+                (p.name, p.default is p.empty)
+                for p in params.values()
+                if p.name not in {"return_as_pandas", "return_parsed"}
+            ]
+            if name == "espn_nba_team_record":
+                assert "Deprecated" in row["summary"] and "espn_nba_team" in row["summary"]
+                assert "Deprecated" in section and "(team.md#espn_nba_team)" in section
+                assert "Deprecated" in endpoint["summary"] and "``team``" in endpoint["summary"]
 
 
 def _assert_field_descriptions(df: pl.DataFrame, columns: int):

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import SupportsInt as _SupportsInt, SupportsFloat as _SupportsFloat, SupportsIndex as _SupportsIndex
+
 import pandas as pd
 import polars as pl
 
@@ -13,7 +15,7 @@ from sportsdataverse.dl_utils import (  # noqa: F401 -- normalize_team_roster_co
 
 
 def espn_wbb_game_rosters(
-    game_id: int, raw=False, return_as_pandas=False, **kwargs
+    game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs: object
 ) -> pl.DataFrame | pd.DataFrame | dict:
     """espn_wbb_game_rosters() - Pull the game by id.
 
@@ -163,15 +165,17 @@ def _rel_int(x: object) -> int | None:
     """R ``safe_int``: NULL/empty -> NA; else first element as.integer."""
     if isinstance(x, list):
         x = x[0] if x else None
-    if x is None:
-        return None
-    try:
-        return int(x)
-    except (TypeError, ValueError):
+    if isinstance(x, (str, bytes, bytearray, _SupportsInt, _SupportsIndex)):
+        try:
+            return int(x)
+        except (TypeError, ValueError):
+            pass
+    if isinstance(x, (str, bytes, bytearray, _SupportsFloat, _SupportsIndex)):
         try:
             return int(float(x))
         except (TypeError, ValueError):
-            return None
+            pass
+    return None
 
 
 def _rel_bool(x: object) -> bool | None:

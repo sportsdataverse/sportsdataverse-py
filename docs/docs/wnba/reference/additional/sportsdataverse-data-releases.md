@@ -8,7 +8,7 @@ description: "WNBA — additional Python functions — sportsdataverse-data rele
 
 ### load_wnba_stats_leaguedash {#load_wnba_stats_leaguedash}
 
-`load_wnba_stats_leaguedash(family: 'str', seasons, return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_wnba_stats_leaguedash(family: 'str', seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load one asset family of the `wnba_stats_leaguedash` release.
 
@@ -161,7 +161,7 @@ load_wnba_stats_leaguedash("team_stats_advanced", seasons=2025).sort(
 
 ### load_wnba_stats_lineups {#load_wnba_stats_lineups}
 
-`load_wnba_stats_lineups(seasons, return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_wnba_stats_lineups(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load season-level WNBA 5-man lineup statistics (deprecated).
 
@@ -171,7 +171,7 @@ Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnb
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | an int or iterable of seasons. |
+| `seasons` | `int \| _Iterable[int]` |  | an int or iterable of seasons. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -289,7 +289,7 @@ print(df.shape)
 
 ### load_wnba_stats_player_season_stats {#load_wnba_stats_player_season_stats}
 
-`load_wnba_stats_player_season_stats(seasons, return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_wnba_stats_player_season_stats(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load season-level WNBA player statistics (deprecated).
 
@@ -299,7 +299,7 @@ Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnb
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | an int or iterable of seasons. |
+| `seasons` | `int \| _Iterable[int]` |  | an int or iterable of seasons. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -535,7 +535,7 @@ adv = df.filter(pl.col("measure_type") == "Advanced")
 
 ### load_wnba_stats_standings {#load_wnba_stats_standings}
 
-`load_wnba_stats_standings(seasons, return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_wnba_stats_standings(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load season-level WNBA standings (deprecated).
 
@@ -545,7 +545,7 @@ Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnb
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | an int or iterable of seasons. |
+| `seasons` | `int \| _Iterable[int]` |  | an int or iterable of seasons. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -659,7 +659,7 @@ print(df.shape)
 
 ### load_wnba_stats_team_season_stats {#load_wnba_stats_team_season_stats}
 
-`load_wnba_stats_team_season_stats(seasons, return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_wnba_stats_team_season_stats(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load season-level WNBA team statistics (deprecated).
 
@@ -669,7 +669,7 @@ Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnb
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | an int or iterable of seasons. |
+| `seasons` | `int \| _Iterable[int]` |  | an int or iterable of seasons. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**

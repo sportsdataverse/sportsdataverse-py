@@ -82,7 +82,7 @@ def _rounds(linescores: Any) -> dict[str, Any]:
             continue
         value = line.get("value")
         played = isinstance(value, (int, float)) and value > 0
-        out[f"round_{period}"] = int(value) if played else None
+        out[f"round_{period}"] = int(value) if played and value is not None else None
         out[f"round_{period}_to_par"] = line.get("displayValue") if played else None
     return out
 
