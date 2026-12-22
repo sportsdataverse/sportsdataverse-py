@@ -6742,7 +6742,7 @@
 - id: cfb-r905-2-same-half-regulation-only
   group: cfb-ex34-end-states
   finding: R905-2
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_end_state.py
   snippet: '((pl.col("period.number") < 5) & (other("period.number") < 5) & (other("half") == pl.col("half")))'
   mutant: '((pl.col("period.number") < 5) & (other("half") == pl.col("half")))'
   test: tests/cfb/test_cfb_end_state_ex34.py -k "same_half"

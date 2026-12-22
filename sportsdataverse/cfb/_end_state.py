@@ -9,6 +9,19 @@ import polars as pl
 from sportsdataverse.cfb.model_vars import kickoff_vec
 
 
+def _in_same_half(other: Callable[[str], pl.Expr]) -> pl.Expr:
+    """The row ``other`` reads is in this row's period, or both are in the same half of regulation (never null).
+
+    Needs ``period.number`` and ``half``. ``half`` is 2 for every period from the third on, so both rows must be in
+    regulation for the half to count: Q4 and an overtime period are not one half (R905-2), and an overtime period
+    hands the ball back to the team that just had it.
+    """
+    return (
+        (other("period.number") == pl.col("period.number"))
+        | ((pl.col("period.number") < 5) & (other("period.number") < 5) & (other("half") == pl.col("half")))
+    ).fill_null(False)
+
+
 def repair_missing_end(plays: pl.DataFrame, next_play: Callable[[str], pl.Expr]) -> pl.DataFrame:
     """Resolve missing field position and the all-zero down/distance case.
 

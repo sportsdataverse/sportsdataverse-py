@@ -13,7 +13,6 @@ import re
 import time
 import unicodedata
 import warnings
-from collections.abc import Callable
 from collections.abc import Collection as _Collection
 from collections.abc import Mapping as _Mapping
 from functools import reduce
@@ -778,6 +777,7 @@ def _norm_player_name(name) -> str:
 
 
 from sportsdataverse.cfb import _end_state, _scores
+from sportsdataverse.cfb._end_state import _in_same_half
 from sportsdataverse.cfb.model_vars import (
     CFB_KICKOFF_START_IS_KICK_SPOT_FROM,
     defense_score_vec,
@@ -4508,19 +4508,6 @@ def _own_fumble_touchdown_misfiled() -> pl.Expr:
         & (pl.col("start.down") == _prev_real_play("end.down"))
         & (pl.col("start.yardsToEndzone") == _prev_real_play("end.yardsToEndzone"))
         & _in_same_half(_prev_real_play)
-    ).fill_null(False)
-
-
-def _in_same_half(other: Callable[[str], pl.Expr]) -> pl.Expr:
-    """The row ``other`` reads is in this row's period, or both are in the same half of regulation (never null).
-
-    Needs ``period.number`` and ``half``. ``half`` is 2 for every period from the third on, so both rows must be in
-    regulation for the half to count: Q4 and an overtime period are not one half (R905-2), and an overtime period
-    hands the ball back to the team that just had it.
-    """
-    return (
-        (other("period.number") == pl.col("period.number"))
-        | ((pl.col("period.number") < 5) & (other("period.number") < 5) & (other("half") == pl.col("half")))
     ).fill_null(False)
 
 
