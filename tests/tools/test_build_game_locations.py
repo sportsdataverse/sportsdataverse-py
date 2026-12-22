@@ -65,23 +65,43 @@ def test_a_home_game_in_another_clubs_building_loses_its_venue():
 def test_nhl_games_take_espns_venue_and_the_leagues_ids():
     games = _shape("nhl", 2020)
     # Toronto and Edmonton through the last game on September 28 (the release lacks the 12 round-robin games), two
-    # in Stockholm, the opener in Prague (which ESPN lists at London's O2 Arena), and three outdoors at an unnamed site
-    assert _neutral(games) == {1838: 49, 5282: 69, 2214: 2, 6029: 1, None: 3}
+    # in Stockholm, the opener in Prague (which ESPN lists at London's O2 Arena), and three outdoors that ESPN names no
+    # site for: Dallas in the Cotton Bowl, Colorado at the Air Force Academy, Winnipeg in Regina (not in the table)
+    assert _neutral(games) == {1838: 49, 5282: 69, 2214: 2, 6029: 1, 499: 1, 3713: 1, None: 1}
     assert games["game_date"].max() == dt.date(2020, 9, 28)
     assert games.filter(pl.col("game_date") > dt.date(2020, 8, 1))["neutral_site"].all()
     assert games["game_id"].min() > 2019020000 and set(games["home_id"]) <= set(build.NHL_TEAM_IDS.values())
 
 
-def test_an_outdoor_nhl_game_is_neutral_with_no_site():
+def test_an_outdoor_nhl_game_is_neutral():
     games = _shape("nhl", 2016)
     outdoors = games.filter(pl.col("neutral_site"))
     # the Winter Classic in Foxborough, Minnesota's and Colorado's Stadium Series games
-    assert set(outdoors.select("game_date", "home_id").iter_rows()) == {
-        (dt.date(2016, 1, 1), 6),
-        (dt.date(2016, 2, 21), 30),
-        (dt.date(2016, 2, 27), 21),
+    assert set(outdoors.select("game_date", "home_id", "venue_id").iter_rows()) == {
+        (dt.date(2016, 1, 1), 6, 3738),
+        (dt.date(2016, 2, 21), 30, 3953),
+        (dt.date(2016, 2, 27), 21, None),
     }
-    assert outdoors["venue_id"].null_count() == 3
+
+
+def test_a_game_espn_misplaces_takes_the_site_it_was_played_at():
+    raw = _scoreboard("nhl", 2012)
+    berlin = raw.filter(pl.col("game_date") == dt.date(2011, 10, 8), pl.col("away_abbr") == "BUF")
+    assert berlin["venue_id"].to_list() == [2115]  # San Antonio
+    games = _shape("nhl", 2012).filter(pl.col("game_id") == 2011020022)
+    assert games.select("venue_id", "neutral_site").rows() == [(11593, True)]
+    # Edmonton's Rogers Place (5282) opened in September 2016, yet ESPN lists five games of 2015-16 there
+    assert (_scoreboard("nhl", 2016)["venue_id"] == 5282).sum() == 5
+    assert (_shape("nhl", 2016)["venue_id"] == 5282).sum() == 0
+    # Toronto's home in 2020-21 was Tampa; ESPN lists one game in Toronto (1838)
+    assert pl.read_parquet(FIXTURES / "nba_schedule_2021.parquet").filter(home_id=28, venue_id=1838).height == 1
+    assert 1838 not in _shape("nba", 2021).filter(home_id=28)["venue_id"].to_list()
+
+
+def test_every_corrected_game_is_in_the_schedule():
+    for league, seasons in {"nba": (2021,), "nhl": (2012, 2016, 2020)}.items():
+        ids = {g for s in seasons for g in _shape(league, s)["game_id"]}
+        assert {g for g in build.PLAYED_AT[league] if g // 1_000_000 != 2010} <= ids  # no 2010-11 capture
 
 
 def test_an_nhl_season_that_misses_a_month_of_espn_is_refused():
