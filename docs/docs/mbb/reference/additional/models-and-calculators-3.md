@@ -326,8 +326,8 @@ runs the opponent-adjustment fixed points, and adds a per-season dense
 `rank` (on `adj_em` descending) and `adj_em_z` (z-score of `adj_em`).
 
 A finished game with no ESPN team box is rated from the player box when both teams' player
-points add up to the final score. Any other finished game without a box is left out, and
-`games` counts only the rated ones: ESPN has a women's team box for 13% to 33% of the
+points add up to the final score and both have turnovers. Any other finished game without a box
+is left out, and `games` counts only the rated ones: ESPN has a women's team box for 13% to 33% of the
 2009-2016 games, so those seasons rest on a few games per team.
 
 The `_blend` columns are the same fixed point with the season sim's preseason prior
