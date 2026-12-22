@@ -107819,7 +107819,7 @@ let_results:
   season: Season (year) the row belongs to.
   event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
   event: Name of the tournament.
-  position: Final place; null for a player who missed the cut or withdrew.
+  position: Place as the tour lists it, for players who missed the cut or retired too (see ``made_cut`` and ``status``).
   player_id: The tour's id for the player.
   player: Full name of the player.
   first_name: First name of the player.
@@ -107892,7 +107892,7 @@ let_player_events:
   event: Name of the tournament.
   start_date: First day of the tournament.
   entry_status: Status of the entry, such as entered or withdrawn.
-  position: Final place; null for a player who missed the cut or withdrew.
+  position: Place as the tour lists it, for a missed cut too (see ``missed_cut``); null where the player has none.
   tied: Whether the place is shared with another player.
   score: Total strokes over the rounds played.
   to_par: Total strokes over or under par.

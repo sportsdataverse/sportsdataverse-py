@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.golf` — 13 endpoints.
 
-> **Note:** Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+> **Note:** Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
 
 > **Note:** The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with `return_parsed=False` too.
 
@@ -335,7 +335,7 @@ A tournament's final result: finish, score by round, the cut, points and prize m
 | `season` | Int64 | Season (year) the row belongs to. |
 | `event_id` | String | The tour's code for the tournament, as the other `let_*` functions take it. |
 | `event` | String | Name of the tournament. |
-| `position` | Int64 | Final place; null for a player who missed the cut or withdrew. |
+| `position` | Int64 | Place as the tour lists it, for players who missed the cut or retired too (see `made_cut` and `status`). |
 | `player_id` | Int64 | The tour's id for the player. |
 | `player` | String | Full name of the player. |
 | `first_name` | String | First name of the player. |
@@ -549,7 +549,7 @@ A player's season, a tournament a row: finish, score by round and prize money.
 | `event` | String | Name of the tournament. |
 | `start_date` | Date | First day of the tournament. |
 | `entry_status` | String | Status of the entry, such as entered or withdrawn. |
-| `position` | Int64 | Final place; null for a player who missed the cut or withdrew. |
+| `position` | Int64 | Place as the tour lists it, for a missed cut too (see `missed_cut`); null where the player has none. |
 | `tied` | Boolean | Whether the place is shared with another player. |
 | `score` | Int64 | Total strokes over the rounds played. |
 | `to_par` | Int64 | Total strokes over or under par. |

@@ -108,9 +108,14 @@ def _tied(path: str) -> Callable[[_Row], bool | None]:
     return lambda row: _text(row, path).endswith("=") if _text(row, path) else None
 
 
-def _rounds(name: str, value: Callable[[str], Callable[[_Row], Any]]) -> Callable[[_Row], list[Any]]:
-    """The finished rounds' values of the fields ``name`` makes for rounds 1 to 6."""
-    return lambda row: [v for n in _ROUNDS if (v := value(name.format(n))(row))]
+def _rounds(name: str) -> Callable[[_Row], list[Any]]:
+    """The finished rounds' scores, in the fields ``name`` makes for rounds 1 to 6."""
+    return lambda row: [v for n in _ROUNDS if (v := _score(name.format(n))(row))]
+
+
+def _rounds_to_par(row: _Row) -> list[Any]:
+    """To par of the rounds that have a score. A round that was not played says ``Par`` too."""
+    return [_to_par(f"vspar_R{n}")(row) for n in _ROUNDS if _score(f"score_R{n}")(row)]
 
 
 def _holes(path: str) -> Callable[[_Row], list[str]]:
@@ -265,7 +270,7 @@ _ROUND_SCORES = {
     "score": (_score("score"), INT),
     "to_par": (_to_par("vspar"), INT),
     "status": (_status, STR),
-    "round_scores": (_rounds("score_R{}", _score), INTS),
+    "round_scores": (_rounds("score_R{}"), INTS),
 }
 
 RESULTS = {
@@ -290,7 +295,7 @@ LEADERBOARD = {
     "amateur": (_amateur, BOOL),
     "world_rank": (without("owgr_ranking", "0"), INT),
     **_ROUND_SCORES,
-    "rounds_to_par": (_rounds("vspar_R{}", _to_par), INTS),
+    "rounds_to_par": (_rounds_to_par, INTS),
 }
 
 HOLE_SCORES = {
@@ -335,7 +340,7 @@ PLAYER_EVENTS = {
     "tied": (_tied("final_pos"), BOOL),
     "score": (_score("t_score"), INT),
     "to_par": (_to_par("t_vspar"), INT),
-    "round_scores": (_rounds("r{}_score", _score), INTS),
+    "round_scores": (_rounds("r{}_score"), INTS),
     "missed_cut": ("cut", BOOL),
     "prize_money": (_winnings, FLOAT),
 }
@@ -369,11 +374,11 @@ def _side_of(rows: list[_Row]) -> Iterator[_Row]:
 
     A row that has only a position is a divider. A player who withdrew is listed last whatever they had made.
     """
-    dividers = {r.get("pos") for r in rows if not r.get("member_no")}
-    passed: set[Any] = set()
+    dividers = {_text(r, "pos") for r in rows if not r.get("member_no")}
+    passed: set[str] = set()
     for row in rows:
         if not row.get("member_no"):
-            passed.add(row.get("pos"))
+            passed.add(_text(row, "pos"))
             continue
         side = {
             key: divider not in passed if divider in dividers and _status(row) is None else None

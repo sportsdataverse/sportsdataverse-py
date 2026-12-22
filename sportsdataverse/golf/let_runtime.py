@@ -1,7 +1,8 @@
 """HTTP getter for the data files behind ladieseuropeantour.com, written by the tour's scoring supplier (OCS Sport).
 
 No key. The files are undocumented: sdv-py reads one only when you run a function. They also hold staff and club
-contacts and the site's own keys, which :func:`_get` removes before anything is returned.
+contacts and the site's own keys, which :func:`_get` removes before anything is returned. The response cache is never
+used, because it would keep a file as it came.
 """
 
 from __future__ import annotations
@@ -50,7 +51,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     Args:
         url: The fully built file URL.
         params: Query values; the files take none.
-        **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`.
+        **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`; ``cache_ttl`` is always 0.
 
     Returns:
         The JSON object without its contacts and keys, stamped with the request.
@@ -61,7 +62,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         ValueError: HTTP 400 or 422.
         AssetFetchError: any other failed request.
     """
-    body = FEED.get(url, params, **kwargs)
+    body = FEED.get(url, params, **{**kwargs, "cache_ttl": 0})
     asked = body[REQUEST_KEY]
     if len(body) == 1:
         raise NoDataError(f"the Ladies European Tour has no file for {asked}")

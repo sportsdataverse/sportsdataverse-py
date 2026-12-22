@@ -985,6 +985,31 @@ def test_let_holes_and_rounds_add_up_to_the_total():
     assert both["to_par"].to_list() == both["to_par_board"].to_list()
 
 
+def test_let_only_played_rounds_have_a_to_par():
+    board = _frame("let", "leaderboard")
+    played = board["round_scores"].list.len()
+    assert played.min() < 4, "one of the sample's players missed the cut"
+    assert board["rounds_to_par"].list.len().to_list() == played.to_list()
+
+
+def test_let_a_malformed_divider_is_no_player():
+    raw = _load("let", "results")
+    raw["result"]["result_entry"] = [{"pos": []}, {"pos": {}}]
+    assert _parser("let", "parse_let_results")(raw).height == 0
+
+
+def test_let_files_never_reach_the_response_cache(monkeypatch):
+    seen = {}
+
+    def get(url, params=None, **kwargs):
+        seen.update(kwargs)
+        return {"full_name": "A", "_request": {"season": "2026"}}
+
+    monkeypatch.setattr(_runtime("let").FEED, "get", get)
+    _runtime("let")._get(f"{_LET}/tmticx", cache_ttl=3600)
+    assert seen["cache_ttl"] == 0
+
+
 def test_let_the_cut_line_splits_the_result():
     results = _frame("let", "results")
     assert results["made_cut"].to_list() == [True, True, True, True, False, None]

@@ -85,7 +85,7 @@ def let_schedule(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -144,7 +144,7 @@ def let_players(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -203,7 +203,7 @@ def let_tables(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -264,7 +264,7 @@ def let_standings(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -325,7 +325,7 @@ def let_statistics(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -386,7 +386,7 @@ def let_prize_money(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -447,7 +447,7 @@ def let_results(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -508,7 +508,7 @@ def let_leaderboard(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -569,7 +569,7 @@ def let_hole_scores(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -632,7 +632,7 @@ def let_tee_times(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -693,7 +693,7 @@ def let_player_events(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -754,7 +754,7 @@ def let_player_standings(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
@@ -815,7 +815,7 @@ def let_player_statistics(
         .. _lpga_leaderboard: https://py.sportsdataverse.org/docs/golf/
 
     Notes:
-        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
+        * Runtime only: each call reads one of the data files behind ladieseuropeantour.com, which are undocumented. sdv-py publishes no data from them and ships no bulk tooling. Separate calls from one process are spaced at least half a second apart. No key.
         * The files also hold staff and club contacts and keys of the site. They are removed before anything is returned, with ``return_parsed=False`` too.
         * Hole by hole scores are there from at least 2005. Putts, fairways, greens and driving distance are recorded for some recent tournaments only, and are null elsewhere.
         * The Solheim Cup is team match play: it is in ``let_schedule``, but the leaderboard, hole and tee time functions return no rows for it.
