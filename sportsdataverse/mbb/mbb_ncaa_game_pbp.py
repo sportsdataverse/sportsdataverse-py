@@ -61,7 +61,7 @@ from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qual
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
-from .mbb_ncaa_html import _unsupported_layout, parse_html
+from .mbb_ncaa_html import _extract_tables, _unsupported_layout
 from .mbb_ncaa_pbp_names import _normalize_v2_name, _split_v1
 from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _line_score_final, _order_series
 
@@ -335,26 +335,6 @@ def _convert_v2_event(event: Optional[str]) -> Optional[str]:
         if all(needle in event for needle in needles):
             return out
     return "ERROR CHECK THE EVENT"
-
-
-def _extract_tables(html: str) -> "list[list[list[str]]]":
-    """All ``<table>`` elements as rows of end-trimmed cell text.
-
-    Mirrors ``rvest::html_table(html, header=TRUE)`` closely enough for this
-    page family: cell text is the concatenated descendant text with leading /
-    trailing whitespace trimmed (internal whitespace preserved), and each
-    table's first row is its header.
-    """
-    soup = parse_html(html)
-    tables: "list[list[list[str]]]" = []
-    for tbl in soup.find_all("table"):
-        rows: "list[list[str]]" = []
-        for tr in tbl.find_all("tr"):
-            cells = [c.get_text().strip() for c in tr.find_all(["th", "td"])]
-            if cells:
-                rows.append(cells)
-        tables.append(rows)
-    return tables
 
 
 def _pad_row(cells: "Sequence[str]", width: int) -> "list[Optional[str]]":
