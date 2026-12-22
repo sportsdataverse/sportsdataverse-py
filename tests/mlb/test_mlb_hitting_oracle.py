@@ -17,8 +17,9 @@ comparison does not materially change the correlation). Per the design doc
 Sec. 4 ("Offline vs live"), the offline aggregate gates use a floor set from
 the OBSERVED partial-vs-full correlation (documented per-test), while the
 stricter >= 0.90 design-doc thresholds are validated for real by the
-``@skip_if_no_live`` full-season tests at the bottom of this file, which pull
-a full season and compare like-for-like.
+``@skip_if_no_live`` full-season tests at the bottom of this file, which score
+a full season (one Savant pull shared through ``tests/mlb/conftest.py``) and compare
+like-for-like.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_expected_home_runs import mlb_expected_home_runs
 from sportsdataverse.mlb.mlb_expected_stats import (
@@ -37,6 +39,7 @@ from sportsdataverse.mlb.mlb_expected_stats import (
 from sportsdataverse.mlb.mlb_hitting_constants import GRID, mae, spearman_corr
 from sportsdataverse.mlb.mlb_swing_decision import _add_decision, mlb_swing_decision, swing_take_surfaces
 from tests.conftest import skip_if_no_live
+from tests.mlb.conftest import SeasonPull
 
 FIX = Path(__file__).parent.parent / "fixtures" / "mlb_hitting"
 
@@ -182,8 +185,9 @@ def test_expected_home_runs_concurrent_validity_partial_sample() -> None:
 
 
 @skip_if_no_live
-def test_swing_take_full_season_concurrent_validity_live() -> None:
-    mine = mlb_swing_decision("2024-01-01", "2024-12-01")
+@pytest.mark.xdist_group("mlb_statcast_2024")
+def test_swing_take_full_season_concurrent_validity_live(statcast_2024: SeasonPull) -> None:
+    mine = mlb_swing_decision("2024-01-01", "2024-12-01", puller=statcast_2024)
     lb = pl.read_parquet(FIX / "swing_take_2024.parquet")
     joined = mine.join(lb, left_on="batter", right_on="player_id", how="inner")
     assert joined.height >= 200
@@ -193,8 +197,9 @@ def test_swing_take_full_season_concurrent_validity_live() -> None:
 
 
 @skip_if_no_live
-def test_expected_home_runs_full_season_concurrent_validity_live() -> None:
-    mine = mlb_expected_home_runs("2024-01-01", "2024-12-01")
+@pytest.mark.xdist_group("mlb_statcast_2024")
+def test_expected_home_runs_full_season_concurrent_validity_live(statcast_2024: SeasonPull) -> None:
+    mine = mlb_expected_home_runs("2024-01-01", "2024-12-01", puller=statcast_2024)
     lb = pl.read_parquet(FIX / "home_runs_2024.parquet")
     joined = mine.join(lb, left_on="batter", right_on="player_id", how="inner")
     assert joined.height >= 200

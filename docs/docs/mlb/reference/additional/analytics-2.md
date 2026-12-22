@@ -118,7 +118,7 @@ print(out.select("game_date", "velo_drop", "days_rest").tail())
 
 ### predict_sb_success {#predict_sb_success}
 
-`predict_sb_success(upcoming: "'pl.DataFrame'", history: "'pl.DataFrame'", cutoff_date: 'Any', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`predict_sb_success(upcoming: 'pl.DataFrame', history: 'pl.DataFrame', cutoff_date: 'Any', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`.
 
@@ -159,7 +159,7 @@ preds = predict_sb_success(upcoming, history, cutoff_date=dt.date(2024, 6, 15))
 
 ### sb_attempts_from_pitches {#sb_attempts_from_pitches}
 
-`sb_attempts_from_pitches(pitches: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+`sb_attempts_from_pitches(pitches: 'pl.DataFrame') -> 'pl.DataFrame'`
 
 Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows.
 
@@ -251,7 +251,7 @@ throwing = mlb_catcher_throwing(attempts.filter("catcher_throw"))
 
 ### sb_success_surface {#sb_success_surface}
 
-`sb_success_surface(sb_attempts: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", poptime: "'pl.DataFrame'", *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0) -> "'pl.DataFrame'"`
+`sb_success_surface(sb_attempts: 'pl.DataFrame', sprint_speed: 'pl.DataFrame', poptime: 'pl.DataFrame', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0) -> 'pl.DataFrame'`
 
 Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`.
 

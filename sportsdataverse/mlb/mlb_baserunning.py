@@ -67,6 +67,7 @@ _VALUE_SCHEMA = {
     "baserunning_runs": pl.Float64,
 }
 
+_PA_KEY = ("game_pk", "at_bat_number")
 _BASES = ("on_1b", "on_2b", "on_3b")
 _HALF = ("inning", "inning_topbot")
 _REQUIRED_COLS = (
@@ -97,7 +98,57 @@ _DISTANCE_BIN = 25.0
 _BASELINE_PRIOR_PLAYS = 20.0
 
 
-def advancement_opportunities(events: "pl.DataFrame") -> "pl.DataFrame":
+def _same_runner(a: str, b: str) -> pl.Expr:
+    return (pl.col(a) == pl.col(b)).fill_null(False)
+
+
+def _left_bases(base: str) -> pl.Expr:
+    """Whether the runner on ``base`` is on no base on the next pitch."""
+    return pl.col(base).is_not_null() & ~pl.any_horizontal(_same_runner(base, f"next_{b}") for b in _BASES)
+
+
+def _advancement_plays(events: pl.DataFrame) -> pl.DataFrame:
+    """Pair each play with the next plate appearance and identify changes to the runners on base."""
+    ids = [*_PA_KEY, "pitch_number", "batter", *_BASES, "outs_when_up", "bat_score", "post_bat_score", "hit_location"]
+    pitches = events.select(_REQUIRED_COLS).with_columns(pl.col(ids).cast(pl.Int64)).sort([*_PA_KEY, "pitch_number"])
+    # a steal or a wild pitch during the next plate appearance is not this play's doing,
+    # so the bases after the play are the ones on that plate appearance's first pitch
+    after = (
+        pitches.unique(_PA_KEY, keep="first", maintain_order=True)
+        .with_columns(pl.col("at_bat_number").shift(1).over("game_pk").alias("played"))
+        .drop_nulls("played")
+        .select("game_pk", pl.col("played").alias("at_bat_number"), pl.col(*_BASES, *_HALF).name.prefix("next_"))
+    )
+    plays = (
+        pitches.filter(pl.col("events").is_not_null())
+        .unique(_PA_KEY, keep="last", maintain_order=True)
+        .join(after, on=_PA_KEY, how="left", maintain_order="left")
+        .with_columns(
+            pl.all_horizontal(pl.col(c) == pl.col(f"next_{c}") for c in _HALF).fill_null(False).alias("same_half"),
+            (pl.col("post_bat_score") - pl.col("bat_score")).alias("runs"),
+        )
+    )
+
+    came_in = pl.any_horizontal(
+        pl.col(f"next_{b}").is_not_null()
+        & ~pl.any_horizontal(_same_runner(f"next_{b}", before) for before in ("batter", *_BASES))
+        for b in _BASES
+    )
+    return plays.with_columns(
+        (pl.col("same_half") & came_in).alias("substituted"),
+        # who could have scored ahead of each runner: all of them once the half inning is over
+        *[
+            pl.when("same_half")
+            .then(_left_bases(b))
+            .otherwise(pl.col(b).is_not_null())
+            .cast(pl.Int64)
+            .alias(f"ahead_{b}")
+            for b in _BASES
+        ],
+    )
+
+
+def advancement_opportunities(events: pl.DataFrame) -> pl.DataFrame:
     """Extract each runner's chance to take an extra base, and what came of it.
 
     One row per runner per play on which an extra base was there to take: a single with
@@ -141,48 +192,7 @@ def advancement_opportunities(events: "pl.DataFrame") -> "pl.DataFrame":
     if lacking:
         raise ValueError(f"events lacks {lacking}; pass an mlb_statcast_search frame with all its columns")
 
-    pa_key = ["game_pk", "at_bat_number"]
-    ids = [*pa_key, "pitch_number", "batter", *_BASES, "outs_when_up", "bat_score", "post_bat_score", "hit_location"]
-    pitches = events.select(_REQUIRED_COLS).with_columns(pl.col(ids).cast(pl.Int64)).sort([*pa_key, "pitch_number"])
-    # a steal or a wild pitch during the next plate appearance is not this play's doing,
-    # so the bases after the play are the ones on that plate appearance's first pitch
-    after = (
-        pitches.unique(pa_key, keep="first", maintain_order=True)
-        .with_columns(pl.col("at_bat_number").shift(1).over("game_pk").alias("played"))
-        .drop_nulls("played")
-        .select("game_pk", pl.col("played").alias("at_bat_number"), pl.col(*_BASES, *_HALF).name.prefix("next_"))
-    )
-    plays = (
-        pitches.filter(pl.col("events").is_not_null())
-        .unique(pa_key, keep="last", maintain_order=True)
-        .join(after, on=pa_key, how="left", maintain_order="left")
-        .with_columns(
-            pl.all_horizontal(pl.col(c) == pl.col(f"next_{c}") for c in _HALF).fill_null(False).alias("same_half"),
-            (pl.col("post_bat_score") - pl.col("bat_score")).alias("runs"),
-        )
-    )
-
-    def _is(a: str, b: str) -> "pl.Expr":
-        return (pl.col(a) == pl.col(b)).fill_null(False)
-
-    def _left(base: str) -> "pl.Expr":
-        """Whether the runner on ``base`` is on no base on the next pitch."""
-        return pl.col(base).is_not_null() & ~pl.any_horizontal(_is(base, f"next_{b}") for b in _BASES)
-
-    came_in = pl.any_horizontal(
-        pl.col(f"next_{b}").is_not_null()
-        & ~pl.any_horizontal(_is(f"next_{b}", before) for before in ("batter", *_BASES))
-        for b in _BASES
-    )
-    plays = plays.with_columns(
-        (pl.col("same_half") & came_in).alias("substituted"),
-        # who could have scored ahead of each runner: all of them once the half inning is over
-        *[
-            pl.when("same_half").then(_left(b)).otherwise(pl.col(b).is_not_null()).cast(pl.Int64).alias(f"ahead_{b}")
-            for b in _BASES
-        ],
-    )
-
+    plays = _advancement_plays(events)
     single, double = pl.col("events") == "single", pl.col("events") == "double"
     caught = (
         pl.col("events").is_in(["field_out", "sac_fly", "double_play", "sac_fly_double_play"])
@@ -190,21 +200,21 @@ def advancement_opportunities(events: "pl.DataFrame") -> "pl.DataFrame":
         & (pl.col("hit_location") >= 7)
         & (pl.col("outs_when_up") < 2)
     )
-    third = _is("on_1b", "next_on_3b")
+    third = _same_runner("on_1b", "next_on_3b")
     chances = [
         # opp_type, runner's base, play, took the base and is still on, "out at", runners ahead of him
         ("first_to_third", "on_1b", single, third, "3rd", ["on_2b", "on_3b"]),
         ("second_to_home", "on_2b", single, pl.lit(False), "home", ["on_3b"]),
         ("first_to_home", "on_1b", double, pl.lit(False), "home", ["on_2b", "on_3b"]),
         ("tag_up", "on_3b", caught, pl.lit(False), "home", []),
-        ("tag_up_second", "on_2b", caught, _is("on_2b", "next_on_3b"), "3rd", ["on_3b"]),
-        ("tag_up_first", "on_1b", caught, _is("on_1b", "next_on_2b") | third, "2nd", ["on_2b", "on_3b"]),
+        ("tag_up_second", "on_2b", caught, _same_runner("on_2b", "next_on_3b"), "3rd", ["on_3b"]),
+        ("tag_up_first", "on_1b", caught, _same_runner("on_1b", "next_on_2b") | third, "2nd", ["on_2b", "on_3b"]),
     ]
     rows = []
     for opp_type, base, play, took_it, out_at, ahead in chances:
         scored = pl.col("runs") > pl.sum_horizontal(pl.lit(0), *[pl.col(f"ahead_{b}") for b in ahead])
         outcome = (
-            pl.when(pl.col("same_half") & ~_left(base))
+            pl.when(pl.col("same_half") & ~_left_bases(base))
             .then(pl.when(took_it).then(pl.lit("advanced")).otherwise(pl.lit("held")))
             .when(scored)
             .then(pl.lit("advanced"))
@@ -220,7 +230,7 @@ def advancement_opportunities(events: "pl.DataFrame") -> "pl.DataFrame":
         rows.append(
             plays.filter(pl.col(base).is_not_null() & play)
             .select(
-                *pa_key,
+                *_PA_KEY,
                 pl.col(base).cast(pl.Utf8).alias("runner_id"),
                 pl.lit(opp_type).alias("opp_type"),
                 outcome.alias("outcome"),
@@ -237,7 +247,7 @@ def advancement_opportunities(events: "pl.DataFrame") -> "pl.DataFrame":
     )
 
 
-def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
+def _sprint_speed_by_runner(sprint_speed: pl.DataFrame) -> pl.DataFrame:
     """``runner_id`` (Utf8) + ``sprint_speed`` from a sprint-speed frame keyed by ``runner_id`` or ``player_id``.
 
     The Savant leaderboard names the id ``player_id`` (Int64 from the wrapper, text in some exports).
@@ -270,7 +280,7 @@ def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
     return out
 
 
-def _expected_for_an_average_runner(opps: "pl.DataFrame") -> "pl.DataFrame":
+def _expected_for_an_average_runner(opps: pl.DataFrame) -> pl.DataFrame:
     """Add ``expected_rate`` and ``expected_runs``: the mean of plays like this one, whoever ran.
 
     Each cell is pulled toward the mean of its play type and two-out state, which is what a play in a
@@ -289,8 +299,8 @@ def _expected_for_an_average_runner(opps: "pl.DataFrame") -> "pl.DataFrame":
 
 
 def _expected_for_own_speed(
-    opps: "pl.DataFrame", sprint_speed: "pl.DataFrame", speed_bin: float, stacklevel: int
-) -> "pl.DataFrame":
+    opps: pl.DataFrame, sprint_speed: pl.DataFrame, speed_bin: float, stacklevel: int
+) -> pl.DataFrame:
     """Add ``expected_rate`` and ``expected_runs``: the mean of the play type among runners as fast as this one."""
     spd = _sprint_speed_by_runner(sprint_speed)
     assert opps.schema["runner_id"] == spd.schema["runner_id"], "runner_id dtype mismatch before sprint-speed join"
@@ -317,13 +327,25 @@ def _expected_for_own_speed(
     )
 
 
+def _advancement_runs() -> pl.Expr:
+    """Credit an extra base, charge an out and give a hold zero runs."""
+    return (
+        pl.when(pl.col("outcome") == "advanced")
+        .then(RUN_VALUES["extra_base"])
+        .when(pl.col("outcome") == "out")
+        .then(RUN_VALUES["cs"])
+        .otherwise(0.0)
+        .alias("runs")
+    )
+
+
 def mlb_baserunning_value(
-    events: "Union[pl.DataFrame, pd.DataFrame]",
-    sprint_speed: "Optional[Union[pl.DataFrame, pd.DataFrame]]" = None,
+    events: Union[pl.DataFrame, pd.DataFrame],
+    sprint_speed: Optional[Union[pl.DataFrame, pd.DataFrame]] = None,
     *,
     speed_bin: float = 1.0,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> Union[pl.DataFrame, pd.DataFrame]:
     """Per-runner baserunning runs from extra bases taken above expected.
 
     Each opportunity is worth ``RUN_VALUES["extra_base"]`` if the runner took the base,
@@ -394,14 +416,7 @@ def mlb_baserunning_value(
         out = pl.DataFrame(schema=_VALUE_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    opps = opps.with_columns(
-        pl.when(pl.col("outcome") == "advanced")
-        .then(RUN_VALUES["extra_base"])
-        .when(pl.col("outcome") == "out")
-        .then(RUN_VALUES["cs"])
-        .otherwise(0.0)
-        .alias("runs")
-    )
+    opps = opps.with_columns(_advancement_runs())
     if sprint_speed is None:
         scored = _expected_for_an_average_runner(opps)
     else:

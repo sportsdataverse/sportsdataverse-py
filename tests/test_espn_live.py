@@ -816,19 +816,25 @@ def test_ncaa_team_roster_return_parsed_round_trip(league, team_id, parser_name)
     ],
 )
 def test_ncaa_team_schedule_return_parsed_handles_offseason(league, team_id):
-    """Schedule wrappers must produce a zero-row frame (not raise) when
-    the team is in their off-season. CFB is off-season in May/Jun;
-    MBB/WBB are off-season in summer. The shim should route through
-    parse_team_schedule transparently in either case."""
+    """The schedule wrapper gives one row per event in the payload, whatever part of the season it is.
+
+    Without a season the route answers for the current season type: nothing in the off-season, the whole
+    regular season (10 or more games) during it, and in the postseason it can be that team's postseason
+    games alone, down to a single bowl (Alabama, 2026-12-18: 1 row). An event that does not state its
+    season type counts as regular season, so a short schedule passes only when every game is postseason."""
     import polars as pl
 
     module = __import__(f"sportsdataverse.{league}.{league}_espn_ext", fromlist=["espn_*"])
     wrapper = getattr(module, f"espn_{league}_team_schedule")
 
+    events = wrapper(team_id=team_id, return_parsed=False).get("events") or []
     df = wrapper(team_id=team_id, return_parsed=True)
     assert isinstance(df, pl.DataFrame)
-    # Either in-season (>= 10 games) or off-season (0 rows) — never an exception
-    assert df.height == 0 or df.height >= 10, f"{league}: expected 0 or >=10 schedule rows, got {df.height}"
+    assert df.height == len(events), f"{league}: {len(events)} events parsed into {df.height} rows"
+    postseason = bool(events) and all((e.get("seasonType") or {}).get("type") == 3 for e in events)
+    assert postseason or df.height == 0 or df.height >= 10, (
+        f"{league}: expected 0 or >=10 rows outside the postseason, got {df.height}"
+    )
 
 
 @pytest.mark.parametrize("league", ["cfb", "mbb", "wbb"])
