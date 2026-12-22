@@ -1,0 +1,33 @@
+schema: let_player_statistics
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: statistic_id
+  type: character
+  description: ''
+- name: statistic
+  type: character
+  description: ''
+- name: tour
+  type: character
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: tied
+  type: logical
+  description: ''
+- name: value
+  type: number
+  description: ''
+- name: sample
+  type: integer
+  description: ''
+- name: sample_unit
+  type: character
+  description: ''

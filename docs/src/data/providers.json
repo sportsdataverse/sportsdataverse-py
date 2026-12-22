@@ -1,5 +1,5 @@
 {
-  "total": 108,
+  "total": 109,
   "sports": [
     {
       "label": "Football",
@@ -609,6 +609,11 @@
           "key": "wagr",
           "label": "World Amateur Golf Ranking",
           "href": "https://www.wagr.com"
+        },
+        {
+          "key": "let",
+          "label": "Ladies European Tour",
+          "href": "https://ladieseuropeantour.com"
         },
         {
           "key": "cricsheet",

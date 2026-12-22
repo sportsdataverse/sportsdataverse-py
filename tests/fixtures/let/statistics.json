@@ -1,0 +1,76 @@
+{
+ "full_name": "Stroke Averages",
+ "oom": {
+  "oom_entry": [
+   {
+    "pos": "1",
+    "surname": "Alexander",
+    "forename": "Casandra",
+    "nationality": "RSA",
+    "playerno": "911085",
+    "oom_value": "70.27",
+    "wins": "0",
+    "top_ten": "0",
+    "low_round": "0",
+    "tournaments_played": "21",
+    "rounds_played": "74"
+   },
+   {
+    "pos": "2",
+    "surname": "Forsterling",
+    "forename": "Alexandra",
+    "nationality": "GER",
+    "playerno": "911813",
+    "oom_value": "70.55",
+    "wins": "0",
+    "top_ten": "0",
+    "low_round": "0",
+    "tournaments_played": "24",
+    "rounds_played": "84"
+   },
+   {
+    "pos": "3",
+    "surname": "Tan",
+    "forename": "Shannon",
+    "nationality": "SIN",
+    "playerno": "912156",
+    "oom_value": "70.70",
+    "wins": "0",
+    "top_ten": "0",
+    "low_round": "0",
+    "tournaments_played": "19",
+    "rounds_played": "70"
+   },
+   {
+    "pos": "4",
+    "surname": "Huang",
+    "forename": "Anna",
+    "nationality": "CAN",
+    "playerno": "912606",
+    "oom_value": "70.77",
+    "wins": "0",
+    "top_ten": "0",
+    "low_round": "0",
+    "tournaments_played": "17",
+    "rounds_played": "61"
+   },
+   {
+    "pos": "5",
+    "surname": "Arwefjall",
+    "forename": "Kajsa",
+    "nationality": "SWE",
+    "playerno": "301433",
+    "oom_value": "71.04",
+    "wins": "0",
+    "top_ten": "0",
+    "low_round": "0",
+    "tournaments_played": "27",
+    "rounds_played": "96"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "statistic": "X1"
+ }
+}

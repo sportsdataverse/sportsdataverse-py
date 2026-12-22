@@ -1,0 +1,117 @@
+{
+ "full_name": "PIF Saudi Ladies International",
+ "currency": "Euro",
+ "result": {
+  "result_entry": [
+   {
+    "pos": "1",
+    "score": "269",
+    "vspar": "-19",
+    "member_no": "200148",
+    "surname": "Hull",
+    "forename": "Charley",
+    "playing_name": "Charley Hull",
+    "nationality": "ENG",
+    "pro_ind": "Pro",
+    "score_R1": "70",
+    "score_R2": "67",
+    "score_R3": "67",
+    "score_R4": "65",
+    "winnings": "631,624.50",
+    "points": "500.00"
+   },
+   {
+    "pos": "2",
+    "score": "270",
+    "vspar": "-18",
+    "member_no": "912080",
+    "surname": "Iwai",
+    "forename": "Akie",
+    "playing_name": "Aki Iwai",
+    "nationality": "JPN",
+    "pro_ind": "Pro",
+    "score_R1": "69",
+    "score_R2": "67",
+    "score_R3": "67",
+    "score_R4": "67",
+    "winnings": "315,812.25",
+    "points": ""
+   },
+   {
+    "pos": "2",
+    "score": "270",
+    "vspar": "-18",
+    "member_no": "911085",
+    "surname": "Alexander",
+    "forename": "Casandra",
+    "playing_name": "Casandra Alexander",
+    "nationality": "RSA",
+    "pro_ind": "Pro",
+    "score_R1": "67",
+    "score_R2": "67",
+    "score_R3": "68",
+    "score_R4": "68",
+    "winnings": "315,812.25",
+    "points": "275.00"
+   },
+   {
+    "pos": "64",
+    "score": "293",
+    "vspar": "+5",
+    "member_no": "200584",
+    "surname": "Cowley",
+    "forename": "Gabriella",
+    "playing_name": "Gabriella Cowley",
+    "nationality": "ENG",
+    "pro_ind": "Pro",
+    "score_R1": "72",
+    "score_R2": "70",
+    "score_R3": "77",
+    "score_R4": "74",
+    "winnings": "7,895.31",
+    "points": "3.10"
+   },
+   {
+    "pos": "CUT"
+   },
+   {
+    "pos": "66",
+    "score": "143",
+    "vspar": "-1",
+    "member_no": "910368",
+    "surname": "Rudgeley",
+    "forename": "Kirsten",
+    "playing_name": "Kirsten Rudgeley",
+    "nationality": "AUS",
+    "pro_ind": "Pro",
+    "score_R1": "70",
+    "score_R2": "73",
+    "score_R3": "",
+    "score_R4": "",
+    "winnings": "",
+    "points": ""
+   },
+   {
+    "pos": "120",
+    "score": "RTD",
+    "vspar": "RTD",
+    "member_no": "911020",
+    "surname": "Nobilio",
+    "forename": "Alessia",
+    "playing_name": "Alessia Nobilio",
+    "nationality": "ITA",
+    "pro_ind": "Pro",
+    "score_R1": "76",
+    "score_R2": "*",
+    "score_R3": "",
+    "score_R4": "",
+    "winnings": "",
+    "points": ""
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "event": "2016"
+ }
+}

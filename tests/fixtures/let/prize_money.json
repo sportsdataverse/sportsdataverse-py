@@ -1,0 +1,40 @@
+{
+ "full_name": "Andalucia Costa del Sol Open de Espana",
+ "total_prize_fund": "€700,000",
+ "prize_funds": {
+  "fund": [
+   {
+    "fund_name": "PF Open Espana",
+    "fund_total_value": "700000.00",
+    "prizes": {
+     "prize": [
+      {
+       "fund_prize": "105000.00",
+       "fund_perc": "15.00%"
+      },
+      {
+       "fund_prize": "63000.00",
+       "fund_perc": "9.00%"
+      },
+      {
+       "fund_prize": "42000.00",
+       "fund_perc": "6.00%"
+      },
+      {
+       "fund_prize": "31500.00",
+       "fund_perc": "4.50%"
+      },
+      {
+       "fund_prize": "25200.00",
+       "fund_perc": "3.60%"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "event": "1918"
+ }
+}
