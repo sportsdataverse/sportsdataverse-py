@@ -27,7 +27,12 @@ __all__ = ["wbb_adjustment_ledger"]
 
 
 def wbb_adjustment_ledger(
-    seasons: Union[int, list[int]], *, loo: bool = True, return_as_pandas: bool = False
+    seasons: Union[int, list[int]],
+    *,
+    loo: bool = True,
+    main_group: bool = False,
+    team_names: bool = False,
+    return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
     """Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
 
@@ -37,11 +42,14 @@ def wbb_adjustment_ledger(
     Args:
         seasons: A season (e.g. ``2025`` = 2024-25) or list of seasons.
         loo: Fill ``loo_influence``.
+        main_group: Rate only each season's main schedule group (2020 raises without it).
+        team_names: Append the display names ``team`` and ``opponent``.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
         One row per (season, game_id, team_id) in
-        :data:`~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`.
+        :data:`~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`, plus
+        ``team`` and ``opponent`` with ``team_names=True``.
 
     Example:
         Quick start::
@@ -49,4 +57,11 @@ def wbb_adjustment_ledger(
             from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
             wbb_adjustment_ledger(2025).sort("loo_influence").head()
     """
-    return mbb_adjustment_ledger(seasons, league="womens", loo=loo, return_as_pandas=return_as_pandas)
+    return mbb_adjustment_ledger(
+        seasons,
+        league="womens",
+        loo=loo,
+        main_group=main_group,
+        team_names=team_names,
+        return_as_pandas=return_as_pandas,
+    )

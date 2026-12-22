@@ -76,8 +76,8 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball | [NBA](nba/) | `sportsdataverse.nba` | ESPN (128), sportsdataverse-data releases (78), NBA Stats API (140), NBA.com Inside the Game (3), NBA Official Injury Report (3), Fox Sports API (26), Basketball-Reference (9), RealGM (18), Public model datasets (7) |
 | Basketball | [WNBA](wnba/) | `sportsdataverse.wnba` | ESPN (129), sportsdataverse-data releases (50), WNBA Stats API (115), WNBA Official Injury Report (3), Fox Sports API (26) |
 | Basketball | [NBA G League](nbagl/) | `sportsdataverse.nbagl` | ESPN (114), G League Stats API (94) |
-| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (134), sportsdataverse-data releases (37), stats.ncaa.org (139), KenPom (32), Bart Torvik T-Rank (6), Fox Sports API (27) |
-| Basketball | [Women's college basketball](wbb/) | `sportsdataverse.wbb` | ESPN (134), sportsdataverse-data releases (36), stats.ncaa.org (114), Bart Torvik Women's T-Rank (1), Fox Sports API (27), Her Hoop Stats (5) |
+| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (134), sportsdataverse-data releases (38), stats.ncaa.org (139), KenPom (32), Bart Torvik T-Rank (6), Fox Sports API (27) |
+| Basketball | [Women's college basketball](wbb/) | `sportsdataverse.wbb` | ESPN (134), sportsdataverse-data releases (37), stats.ncaa.org (114), Bart Torvik Women's T-Rank (1), Fox Sports API (27), Her Hoop Stats (5) |
 | Basketball (International (ESPN)) | [NBL](nbl/) | `sportsdataverse.basketball.nbl` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Basketball (International (ESPN)) | [FIBA](fiba/) | `sportsdataverse.basketball.fiba` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Basketball (International (ESPN)) | [Olympics men's basketball](olympics_mbk/) | `sportsdataverse.basketball.olympics_mbk` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |

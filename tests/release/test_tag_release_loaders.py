@@ -1,4 +1,4 @@
-"""Contract tests for the loaders over the 68 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+"""Contract tests for the loaders over the 70 release tags that had none (ACC-2026-0286, ACC-2026-0365,
 ACC-2026-0258).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
@@ -38,7 +38,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 68 tags (one or more loaders per tag).
+# Every loader under test: 70 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -127,7 +127,8 @@ _TAGS = {
         "espn_nba_team_power_index",
     ],
     "wnba": ["wnba_stats_shot_quality", "wnba_stats_team_strength", "espn_wnba_team_power_index"],
-    "mbb": ["espn_mbb_team_power_index"],
+    "mbb": ["espn_mbb_team_power_index", "mbb_team_adjustment_ledger"],
+    "wbb": ["wbb_team_adjustment_ledger"],
     "mlb": ["espn_mlb_depthcharts", "ncaa_softball_crosswalk"],
     "nhl": ["ncaa_mhockey_groups", "ncaa_whockey_groups"],
 }
@@ -184,9 +185,9 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUE) == 68
+    assert len(_TAG_LEAGUE) == 70
     assert {e["tag"] for e in _NEW.values()} == set(_TAG_LEAGUE)
-    assert len(_FNS) == 75
+    assert len(_FNS) == 77
 
 
 @pytest.mark.parametrize("fn", _FNS)

@@ -25,12 +25,18 @@ the 2026-27 season in progress).
 
 The four `espn_*_team_power_index` files (season 2026) were downloaded on 2026-12-22.
 
+The two `{mbb,wbb}_team_adjustment_ledger` files (season 2026) were built on 2026-12-22 from the published 2025-26
+schedules and box scores with the producer's own call,
+`{mbb,wbb}_adjustment_ledger(2026, main_group=True, team_names=True)`, before the tags' first publish.
+
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
 | `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_player_box` | nfl-data |
 | `espn_nfl_depthcharts`, `espn_mlb_depthcharts` | cfbfastR-cfb-data (`python/espn_depthcharts_daily_snapshot.py`) |
 | `espn_{nfl,nba,wnba,mbb}_team_power_index` | cfbfastR-cfb-data (`python/daily_snapshots.py espn_team_power_index`) |
+| `mbb_team_adjustment_ledger` | hoopR-mbb-data |
+| `wbb_team_adjustment_ledger` | wehoop-wbb-data |
 | `nba_stats_*` | hoopR-nba-stats-data |
 | `wnba_stats_shot_quality`, `wnba_stats_team_strength` | wehoop-wnba-stats-data |
 | `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk` | sdv-reference-data |

@@ -1006,9 +1006,37 @@ from sportsdataverse._common.metrics import mae
 mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
 ```
 
+### main_schedule_group {#main_schedule_group}
+
+`main_schedule_group(game_eff: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Each season's games among its largest group of teams linked by the schedule.
+
+Teams with no chain of games to the rest (a few small schools in a full season, most of the field
+in its first days) have no rating on the same scale, and `adjustment_ledger` refuses a
+season that holds them. A game always lies inside one group, so the teams kept keep all of theirs.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_eff` | `DataFrame` |  | Output of `~sportsdataverse.mbb.mbb_team_ratings.raw_game_efficiency`. |
+
+**Returns**
+
+`game_eff` without the rows of the smaller groups, in its original order. Groups of equal size are broken by the lowest `team_id`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_adjustment_ledger import adjustment_ledger, main_schedule_group
+from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
+ledger = adjustment_ledger(main_schedule_group(raw_game_efficiency(sched, box)))
+```
+
 ### mbb_adjustment_ledger {#mbb_adjustment_ledger}
 
-`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Load a season's schedule and team box and build its `adjustment_ledger`.
 
@@ -1019,11 +1047,13 @@ Load a season's schedule and team box and build its `adjustment_ledger`.
 | `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
 | `league` | `str` | `'mens'` | `"mens"` / `"womens"`. |
 | `loo` | `bool` | `True` | Fill `loo_influence` (a few seconds per men's season). |
+| `main_group` | `bool` | `False` | Rate only each season's main schedule group (`main_schedule_group`). Some seasons hold a few teams with no schedule link to the rest and raise without it. |
+| `team_names` | `bool` | `False` | Append the display names `team` and `opponent` from the schedule. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
 
-One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
+One row per (season, game_id, team_id) in `LEDGER_SCHEMA`, plus `team` and `opponent` with `team_names=True` (null where the schedule has no name).
 
 | col_name | type | description |
 |---|---|---|
@@ -1059,8 +1089,13 @@ One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
 
 ```python
 from sportsdataverse.mbb.mbb_adjustment_ledger import mbb_adjustment_ledger
-ledger = mbb_adjustment_ledger(2025)
+ledger = mbb_adjustment_ledger(2025, team_names=True)
 ledger.filter(pl.col("team_id") == "248").sort("loo_influence")
+
+# The published tables, already built
+
+from sportsdataverse.mbb import load_mbb_team_adjustment_ledger
+ledger = load_mbb_team_adjustment_ledger(2025)
 ```
 
 ### mbb_box_bpm {#mbb_box_bpm}
