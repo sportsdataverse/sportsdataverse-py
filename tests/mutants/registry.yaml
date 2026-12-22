@@ -1990,9 +1990,9 @@
   test: tests/nfl/test_nfl_whole_game_oracle.py -k "half_ending_snap and 401326383"
   expected: kill
   note: >-
-    Review R785-2: keeping ESPN's end.down on a half-ending snap whose team is now kept credits
-    ESPN's garbled "1st & 10" as a first down (401326383's 6-yard run on 2nd & 17; 2021 first-half
-    finales agree with nflverse 0.42 with the team alone, 1.0 with the snap's own gain).
+    Review R785-2: keeping ESPN's end.down on a half-ending snap whose team is now kept ends
+    401326383's 6-yard run on 2nd & 17 at ESPN's garbled 1st down instead of 3rd & 11. It used to show
+    in first_down_created too, which since 2026-12-18 counts by yards and no longer reads end.down.
 
 - id: nfl-end-state-half-end-turnover-text
   group: nfl-end-state
