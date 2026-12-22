@@ -98,6 +98,11 @@ def test_the_bundles_own_tab_wins_and_an_absent_or_empty_backfill_is_no_rows(tmp
     path = _with_sidecars(tmp_path, {**BUNDLE["pages"], "officials": OFFICIALS}, {"officials": OFFICIALS_BLANK})
     merged = read_bundle_with_tabs(path, ("team_stats", "officials"))
     assert merged["pages"]["officials"] == OFFICIALS and "team_stats" not in merged["pages"]
+    # a bundle written before the crew posted: the backfilled crew replaces the blank page, an empty answer does not
+    blank = {**BUNDLE["pages"], "officials": OFFICIALS_BLANK}
+    for backfilled, expected in ((OFFICIALS, OFFICIALS), ("", OFFICIALS_BLANK)):
+        path = _with_sidecars(tmp_path, blank, {"officials": backfilled})
+        assert read_bundle_with_tabs(path, ("officials",))["pages"]["officials"] == expected
     path = _with_sidecars(tmp_path, BUNDLE["pages"], {"officials": ""})  # the site has no such page
     rec = parse_bundle(read_bundle_with_tabs(path, ("officials",)), league="wbb", root=tmp_path)
     assert rec["officials"] == []

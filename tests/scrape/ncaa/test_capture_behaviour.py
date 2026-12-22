@@ -580,7 +580,8 @@ def test_capture_tabs_stores_the_page_beside_an_untouched_bundle_and_resumes(tmp
     stored = read_bundle(_tab_path(tmp_path, "officials", "1"))
     assert stored["pages"] == {"officials": OFFICIALS}
     assert stored["urls"] == {"officials": "https://stats.ncaa.org/contests/1/officials"}
-    assert [p for p in (tmp_path / "cache").rglob("*") if p.is_file()] == []  # no second copy of 250k pages
+    # no second copy of 250k pages, nor an empty folder for each
+    assert [p.name for p in (tmp_path / "cache").rglob("*")] == ["stats.ncaa.org", "contests"]
 
     def _never():
         raise AssertionError("fetcher built with nothing to fetch")
@@ -600,8 +601,13 @@ def test_capture_tabs_stores_no_such_page_as_the_answer(tmp_path, answer):
     assert read_bundle(_tab_path(tmp_path, "officials", "1"))["pages"] == {"officials": ""}
 
 
-@pytest.mark.parametrize("bad", [AssetFetchError("pool exhausted"), DENIED])
-def test_capture_tabs_skips_one_bad_page_and_halts_on_two_in_a_row(tmp_path, bad):
+@pytest.mark.parametrize(
+    "bad",
+    [AssetFetchError("pool exhausted"), DENIED, ValueError("HTTP 422; not retried")],
+    ids=["transport", "denied", "http_422"],
+)
+def test_capture_tabs_skips_one_bad_page_and_halts_on_two_in_a_row(tmp_path, monkeypatch, bad):
+    monkeypatch.setattr(capture.random, "shuffle", lambda todo: None)
     f = _PerContestOfficials({"1": bad, "2": OFFICIALS, "3": bad, "4": bad, "5": OFFICIALS})
     with pytest.raises(SystemExit, match="contest_id=4"):
         capture.capture_tabs(
@@ -629,13 +635,76 @@ def test_capture_main_tab_mode_shards_the_bundled_contests_and_captures_nothing_
     for cid in ("1", "2", "3"):
         write_bundle(tmp_path, "wbb", "2015", cid, CLEAN, urls={}, captured_at="2026-07-13T00:00:00Z")
     f = _PerContestOfficials({"1": OFFICIALS, "3": OFFICIALS})
-    monkeypatch.setattr(capture, "_vendor_fetcher", lambda vendor, root, **kw: f)
+    built: List[object] = []
+    monkeypatch.setattr(capture, "_vendor_fetcher", lambda vendor, root, **kw: built.append(kw) or f)
     monkeypatch.setattr(capture, "capture_contests", lambda *a, **k: pytest.fail("captured new contests"))
     argv = ["capture", "--season", "2015", "--tab", "officials", "--vendor", "decodo", "--shard", "0/2"]
     monkeypatch.setattr(sys, "argv", argv)
     capture._main("wbb", str(tmp_path))
-    assert f.paths == ["contests/1/officials", "contests/3/officials"]
+    assert sorted(f.paths) == ["contests/1/officials", "contests/3/officials"]
+    assert built == [{"shard_i": 0, "shard_n": 2}]
     assert "captured=2 skipped=0" in capsys.readouterr().out
     monkeypatch.setattr(sys, "argv", ["capture", "--season", "2014", "--tab", "officials"])
     with pytest.raises(SystemExit, match="no bundles"):
         capture._main("wbb", str(tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("tab", "page"),
+    [
+        ("officials", OFFICIALS.replace("Official</th>", "</th>")),  # the header's linescore still has rows
+        ("officials", OFFICIALS.rstrip()[:-20]),
+        ("team_stats", TEAM_STATS.replace("rankings_table", "other")),
+        ("team_stats", TEAM_STATS.rstrip()[:-20]),
+        ("officials", TEAM_STATS),
+        ("officials", CLEAN["box_score"]),
+    ],
+    ids=["no_table", "cut_off", "ts_no_table", "ts_cut_off", "other_tab", "box_score"],
+)
+def test_capture_tabs_never_stores_a_page_without_the_tabs_own_table(tmp_path, tab, page):
+    f = _PerContestOfficials({"1": page})
+    counts = capture.capture_tabs(["1"], 2015, tab, league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts["failed"] == 1 and not _tab_path(tmp_path, tab, "1").exists()
+
+
+def test_a_blank_crew_page_is_a_whole_page(tmp_path):
+    f = _PerContestOfficials({"1": OFFICIALS_BLANK})
+    counts = capture.capture_tabs(["1"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts["captured"] == 1
+
+
+def test_capture_tabs_skips_a_bundle_that_already_has_the_tab_but_not_a_blank_one(tmp_path):
+    for cid, page in (("1", OFFICIALS), ("2", OFFICIALS_BLANK)):
+        write_bundle(tmp_path, "wbb", "2015", cid, {**CLEAN, "officials": page}, {}, "2026-07-13T00:00:00Z")
+    f = _PerContestOfficials({"2": OFFICIALS})
+    counts = capture.capture_tabs(["1", "2"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert f.paths == ["contests/2/officials"] and counts["skipped"] == 1
+
+
+@pytest.mark.parametrize(("current", "stored"), [(2015, False), (2016, True)])
+def test_capture_tabs_not_available_is_final_only_once_the_season_is_over(tmp_path, monkeypatch, current, stored):
+    monkeypatch.setattr("sportsdataverse.mbb.mbb_schedule.most_recent_mbb_season", lambda: current)
+    f = _PerContestOfficials({"1": NotAvailableYetError("Officials not available")})
+    counts = capture.capture_tabs(["1"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts["unavailable"] == 1 and _tab_path(tmp_path, "officials", "1").exists() is stored
+
+
+def test_capture_tabs_shuffles_and_stops_at_max_contests(tmp_path, monkeypatch):
+    monkeypatch.setattr(capture.random, "shuffle", lambda todo: todo.reverse())
+    f = _PerContestOfficials({c: OFFICIALS for c in "123"})
+    capture.capture_tabs(
+        ["1", "2", "3"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f, max_contests=2
+    )
+    assert f.paths == ["contests/3/officials", "contests/2/officials"]
+
+
+def test_refresh_officials_leaves_a_bundle_whose_crew_was_backfilled(tmp_path):
+    write_bundle(tmp_path, "wbb", "2015", "1", CLEAN, {}, "2026-07-13T00:00:00Z")
+    write_bundle(
+        tmp_path, "wbb", "2015", "1", {"officials": OFFICIALS}, {}, "2026-12-22T00:00:00Z", tree=tab_tree("officials")
+    )
+
+    def _never():
+        raise AssertionError("re-fetched a backfilled crew")
+
+    assert capture.refresh_officials(2015, league="wbb", root=tmp_path, fetcher_factory=_never)["checked"] == 1

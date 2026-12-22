@@ -8,6 +8,7 @@ source URLs and capture timestamp.
 An optional tab backfilled after its contest was bundled lives beside the bundles, one file per tab, at
 ``root/{league}/raw_tabs/{tab}/{season}/{contest_id}.json.gz`` in the same format. A bundle is never
 rewritten for it: gzip files do not delta-compress, so git would store every rewritten bundle whole.
+The parse stage merges them, but skips contests it already parsed unless run with ``--force``.
 """
 
 from __future__ import annotations
@@ -18,18 +19,60 @@ import os
 from pathlib import Path
 from typing import Any
 
-__all__ = ["bundle_path", "write_bundle", "read_bundle", "read_bundle_with_tabs", "is_captured", "tab_tree"]
+__all__ = [
+    "bundle_path",
+    "write_bundle",
+    "read_bundle",
+    "read_bundle_with_tabs",
+    "is_captured",
+    "tab_has_rows",
+    "tab_tree",
+]
 
 RAW_TREE = "raw"
 
 
 def tab_tree(tab: str) -> str:
-    """The tree (under ``root/{league}/``) holding the backfilled pages of one optional *tab*."""
+    """The tree (under ``root/{league}/``) holding the backfilled pages of one optional *tab*.
+
+    Args:
+        tab: ``team_stats`` or ``officials``.
+
+    Returns:
+        ``raw_tabs/{tab}``, to pass as *tree* to the other functions here.
+    """
     return f"raw_tabs/{tab}"
 
 
+def tab_has_rows(tab: str, html: "str | None") -> bool:
+    """Whether an optional tab's page has any data; ``officials`` posts days after the game, blank until then.
+
+    Args:
+        tab: ``team_stats`` or ``officials``.
+        html: The stored page; ``None`` or ``""`` has no rows.
+
+    Returns:
+        True when the tab's parser finds at least one row.
+    """
+    from sportsdataverse.mbb.mbb_ncaa_box_tabs import parse_ncaa_bb_officials, parse_ncaa_bb_team_stats
+
+    parsers = {"officials": parse_ncaa_bb_officials, "team_stats": parse_ncaa_bb_team_stats}
+    return bool(html) and parsers[tab](html or "").height > 0
+
+
 def bundle_path(root: str | Path, league: str, season: str, contest_id: str, *, tree: str = RAW_TREE) -> Path:
-    """Return the on-disk path for a captured contest bundle (*tree*: ``raw``, or a :func:`tab_tree`)."""
+    """Return the on-disk path for a captured contest bundle.
+
+    Args:
+        root: Root of the raw data tree.
+        league: ``"mbb"`` / ``"wbb"``.
+        season: Ending-year season.
+        contest_id: Contest id.
+        tree: Tree under ``root/{league}/``: ``raw`` (default) or a :func:`tab_tree`.
+
+    Returns:
+        The path; the file need not exist.
+    """
     return Path(root) / league / tree / season / f"{contest_id}.json.gz"
 
 
@@ -87,14 +130,26 @@ def read_bundle(path: str | Path) -> dict[str, Any]:
 
 
 def read_bundle_with_tabs(path: str | Path, tabs: "tuple[str, ...]") -> dict[str, Any]:
-    """:func:`read_bundle`, plus the backfilled page of each of *tabs* the bundle itself lacks.
+    """:func:`read_bundle`, plus the backfilled page of each of *tabs* the bundle lacks or holds blank.
 
     Args:
         path: A bundle under ``root/{league}/raw/{season}/``.
         tabs: Optional tab names to look for in the sibling ``raw_tabs/`` trees.
 
     Returns:
-        The bundle dict; a tab with no backfilled file stays absent from ``pages``.
+        The bundle dict; a tab with no backfilled file stays as the bundle has it.
+
+    Raises:
+        FileNotFoundError: There is no bundle at *path*.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.scrape.ncaa.bundle import read_bundle_with_tabs
+            read_bundle_with_tabs("wbb/raw/2015/385627.json.gz", ("officials",))["pages"]["officials"]
+
+    See Also:
+        :func:`~sportsdataverse.scrape.ncaa.capture.capture_tabs`: Writes the backfilled pages.
     """
     path = Path(path)
     bundle = read_bundle(path)
@@ -102,8 +157,11 @@ def read_bundle_with_tabs(path: str | Path, tabs: "tuple[str, ...]") -> dict[str
     league_dir = path.parent.parent.parent
     for tab in tabs:
         sidecar = league_dir / tab_tree(tab) / path.parent.name / path.name
-        if tab not in pages and sidecar.exists():
-            pages.update(read_bundle(sidecar)["pages"])
+        if not sidecar.exists() or tab_has_rows(tab, pages.get(tab)):
+            continue
+        backfilled = read_bundle(sidecar)["pages"].get(tab)
+        if backfilled or tab not in pages:
+            pages[tab] = backfilled or ""
     return {**bundle, "pages": pages}
 
 

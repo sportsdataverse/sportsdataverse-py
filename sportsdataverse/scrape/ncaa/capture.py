@@ -15,14 +15,16 @@ from __future__ import annotations
 
 import logging
 import os
+import random
 import re
+from contextlib import suppress
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Union
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
 
-from .bundle import is_captured, tab_tree, write_bundle
+from .bundle import bundle_path, is_captured, read_bundle_with_tabs, tab_has_rows, tab_tree, write_bundle
 
 logger = logging.getLogger(__name__)
 
@@ -71,17 +73,29 @@ def _is_clean(html: str) -> bool:
     return len(html) > _MIN_BYTES and len(_TR_RE.findall(html)) > _MIN_ROWS
 
 
-def _is_tab_page(html: str) -> bool:
-    """An optional tab is a real contest page: the site chrome (every tab is ~20 KB of it) and a table.
+# What the tab's own table looks like. The linescore in the page header is on every tab, so rows alone
+# prove nothing; both markers were on all 5,107 bundled 2027 contests, blank crews included.
+_TAB_TABLE_RE = {
+    "team_stats": re.compile(r"""id=["']rankings_table["']"""),
+    "officials": re.compile(r"<th[^>]*>\s*Official\s*</th>"),
+}
 
-    Looser than :func:`_is_clean`: an officials page holds a dozen rows (13 on both fixtures).
+
+def _is_tab_page(html: str, tab: str) -> bool:
+    """An optional tab is a whole contest page: the site chrome (~20 KB), the tab's own table, the end tag.
+
+    Looser than :func:`_is_clean` on rows: an officials page holds a dozen (13 on both fixtures).
     """
-    return len(html) > _MIN_BYTES // 2 and _TR_RE.search(html) is not None
+    return (
+        len(html) > _MIN_BYTES // 2
+        and _TAB_TABLE_RE[tab].search(html) is not None
+        and html.rstrip().endswith("</html>")
+    )
 
 
 def _pages_clean(pages: "Dict[str, str]") -> bool:
     return all(_is_clean(pages.get(key, "")) for key in PAGE_KEYS) and all(
-        _is_tab_page(pages[key]) for key in OPTIONAL_PAGE_KEYS if key in pages
+        _is_tab_page(pages[key], key) for key in OPTIONAL_PAGE_KEYS if key in pages
     )
 
 
@@ -269,9 +283,7 @@ def capture_contests(
 
 
 def _officials_missing(pages: "Dict[str, Any]") -> bool:
-    from sportsdataverse.mbb.mbb_ncaa_box_tabs import parse_ncaa_bb_officials
-
-    return parse_ncaa_bb_officials(pages.get("officials") or "").height == 0
+    return not tab_has_rows("officials", pages.get("officials"))
 
 
 def refresh_officials(
@@ -316,7 +328,9 @@ def refresh_officials(
     recent = [p for p in sorted(season_dir.glob("*.json.gz")) if p.stat().st_mtime >= cutoff]
     counts = {"checked": len(recent), "refreshed": 0, "still_blank": 0, "failed": 0}
     # the paths, not the bundles: one decoded bundle in memory at a time
-    candidates = [p for p in recent if _officials_missing(read_bundle(p).get("pages") or {})]
+    # a backfilled crew counts: after a fresh clone every bundle is "recent", and rewriting them is the cost
+    # the raw_tabs/ files exist to avoid
+    candidates = [p for p in recent if _officials_missing(read_bundle_with_tabs(p, ("officials",))["pages"])]
     if not candidates:
         return counts
     fetcher = fetcher_factory()
@@ -360,12 +374,31 @@ def refresh_officials(
 
 
 def _drop_cached(fetcher: Any, path: str) -> None:
-    """Delete the fetcher's own cache copy of *path*: the stored tab file is the durable copy."""
+    """Delete the fetcher's own cache copy of *path* (and its contest folder): the tab file is the durable copy."""
     from sportsdataverse.mbb.mbb_ncaa_fetch import cached_path
 
     config = getattr(fetcher, "config", None)
     if config is not None:
-        cached_path(path, cache_dir=config.cache_dir).unlink(missing_ok=True)
+        cached = cached_path(path, cache_dir=config.cache_dir)
+        cached.unlink(missing_ok=True)
+        with suppress(OSError):  # another tab of the contest is cached there
+            cached.parent.rmdir()
+
+
+def _in_progress(season: int) -> bool:
+    from sportsdataverse.mbb.mbb_schedule import most_recent_mbb_season
+
+    return season >= most_recent_mbb_season()
+
+
+def _needs_tab(root: "Union[str, Path]", league: str, season: str, contest_id: str, tab: str) -> bool:
+    """Neither a backfilled file nor the bundle itself holds *tab* yet."""
+    if is_captured(root, league, season, contest_id, tree=tab_tree(tab)):
+        return False
+    if not is_captured(root, league, season, contest_id):
+        return True
+    pages = read_bundle_with_tabs(bundle_path(root, league, season, contest_id), ())["pages"]
+    return not tab_has_rows(tab, pages.get(tab))
 
 
 def capture_tabs(
@@ -376,13 +409,18 @@ def capture_tabs(
     league: str,
     root: Union[str, Path],
     fetcher_factory: "Callable[[], Any]",
+    max_contests: "Optional[int]" = None,
 ) -> "Dict[str, int]":
     """Backfill one optional tab for contests whose bundle was written without it.
 
     Each page is stored in its own file under ``{league}/raw_tabs/{tab}/{season}/`` (see
-    :mod:`.bundle`), so an interrupted run resumes by skipping the files on disk. A tab the site
-    says it does not have (a 404 or "not available") is stored as an empty page: these games are
-    long over, so that is the answer, and asking again on every resume would only spend traffic.
+    :mod:`.bundle`), so an interrupted run resumes by skipping the files on disk; a bundle that
+    already holds rows for the tab is skipped too. A tab the site says it does not have is stored as
+    an empty page, so a resume does not ask again, unless it is only "not available" in the season
+    still being played, where it may post later. Contests are fetched in random order, so two bad
+    ones do not sit next to each other on every run and halt it at the same place.
+
+    Contests parsed before the backfill keep their old records until the parse stage runs with ``--force``.
 
     Args:
         contest_ids: Contest ids to fetch (kept as str throughout).
@@ -392,43 +430,63 @@ def capture_tabs(
         root: Root of the raw data tree.
         fetcher_factory: ``() -> fetcher`` (with ``fetch_html(path, force=...)``), called once, only
             if something is left to fetch; closed on exit like :func:`capture_contests`.
+        max_contests: Stop cleanly after storing this many pages; ``None`` is no limit.
 
     Returns:
         ``{"captured": n, "skipped": n, "unavailable": n, "failed": n}``.
 
     Raises:
         ValueError: *tab* is not an optional tab.
-        SystemExit: Two contests in a row failed to fetch, or came back as something other than a
-            contest page: the session is the problem, not one page. Re-run after a cooldown to resume.
+        SystemExit: Two contests in a row failed to fetch, or came back as something other than that
+            tab's page: the session is the problem, not one page. Re-run after a cooldown to resume.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
+            from sportsdataverse.scrape.ncaa.capture import capture_tabs
+            capture_tabs(["385627"], 2015, "officials", league="wbb", root=".",
+                         fetcher_factory=NcaaFetcher.with_browser)
+
+    See Also:
+        :func:`refresh_officials`: The nightly pass over recent bundles.
+        :func:`~sportsdataverse.scrape.ncaa.bundle.read_bundle_with_tabs`: Reads the stored tabs back.
     """
     from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
     if tab not in OPTIONAL_PAGE_KEYS:
         raise ValueError(f"unknown tab {tab!r}; expected one of {OPTIONAL_PAGE_KEYS}")
     tree = tab_tree(tab)
-    todo = [c for c in contest_ids if not is_captured(root, league, str(season), c, tree=tree)]
+    todo = [c for c in contest_ids if _needs_tab(root, league, str(season), c, tab)]
     counts = {"captured": 0, "skipped": len(contest_ids) - len(todo), "unavailable": 0, "failed": 0}
     if not todo:
         return counts
+    random.shuffle(todo)
     fetcher = fetcher_factory()
     in_a_row = 0
     try:
         for cid in todo:
+            if max_contests is not None and counts["captured"] + counts["unavailable"] >= max_contests:
+                break
             path = f"contests/{cid}/{tab}"
             outcome, error = "captured", ""
             try:
                 html = fetcher.fetch_html(path, force=True)
-                if not _is_tab_page(html):
-                    error = f"not a contest page ({len(html)} bytes)"
+                if not _is_tab_page(html, tab):
+                    error = f"not a whole {tab} page ({len(html)} bytes)"
             except NoDataError as exc:
                 logger.info("contest_id=%s has no %s page: %s", cid, tab, exc)
                 html, outcome = "", "unavailable"
+                if isinstance(exc, NotAvailableYetError) and _in_progress(season):
+                    counts[outcome] += 1
+                    in_a_row = 0
+                    continue
             except _PageServerError as exc:  # the origin's answer on every proxy, so the session is fine
                 logger.warning("contest_id=%s %s not served by stats.ncaa.org -- skipped: %s", cid, tab, exc)
                 counts["failed"] += 1
                 in_a_row = 0
                 continue
-            except AssetFetchError as exc:
+            except (AssetFetchError, ValueError) as exc:  # ValueError: an HTTP 400/422 the fetcher will not retry
                 error = str(exc)
             if error:
                 counts["failed"] += 1
@@ -621,7 +679,9 @@ def _main(default_league: str, default_root: str) -> None:
         default=None,
         help=(
             "Backfill mode: fetch only this optional tab, for every contest of --season already bundled, "
-            "into {league}/raw_tabs/. New contests are not captured. Resumable and shardable."
+            "into {league}/raw_tabs/. New contests are not captured. Resumable and shardable; honors "
+            "--max-contests, and halts on two failures in a row whatever --max-consecutive-failures says. "
+            "Contests already parsed need the parse stage's --force to pick the tab up."
         ),
     )
     args = parser.parse_args()
@@ -681,7 +741,15 @@ def _capture_tab_cli(args: Any, i: int, n: int) -> None:
         raise SystemExit(f"no bundles under {season_dir} -- nothing to backfill (check --root and --season)")
     mine = shard(bundled, i, n)
     print(f"tab={args.tab} season={args.season} bundled={len(bundled)} shard={i}/{n} assigned={len(mine)}")
-    counts = capture_tabs(mine, args.season, args.tab, league=args.league, root=args.root, fetcher_factory=_factory)
+    counts = capture_tabs(
+        mine,
+        args.season,
+        args.tab,
+        league=args.league,
+        root=args.root,
+        fetcher_factory=_factory,
+        max_contests=args.max_contests,
+    )
     print(" ".join(f"{k}={v}" for k, v in counts.items()))
 
 
