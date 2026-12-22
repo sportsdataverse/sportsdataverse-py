@@ -89,6 +89,33 @@ Alias of load_nhl_goalie_boxscores() for naming parity with fastRhockey (R).
 
 Exactly what `load_nhl_goalie_boxscores` returns -- one row per goalie per game, the requested seasons stacked; see its documented columns. A pandas DataFrame when `return_as_pandas` is True.
 
+| col_name | type | description |
+|---|---|---|
+| `home_away` | String | Home or away indicator. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_abbrev` | String | Team abbreviation. |
+| `player_id` | Int64 | Unique player identifier. |
+| `player_name` | String | Player name. |
+| `sweater_number` | Int64 | Jersey number. |
+| `even_strength_shots_against` | String | Even-strength shots against (saves/total). |
+| `power_play_shots_against` | String | Power-play shots against (saves/total). |
+| `shorthanded_shots_against` | String | Shorthanded shots against (saves/total). |
+| `save_shots_against` | String | Total shots against (saves/total). |
+| `save_pctg` | Float64 | Save percentage. |
+| `even_strength_goals_against` | Int64 | Even-strength goals against. |
+| `power_play_goals_against` | Int64 | Power-play goals against. |
+| `shorthanded_goals_against` | Int64 | Shorthanded goals against. |
+| `pim` | Int64 | Penalty minutes. |
+| `goals_against` | Int64 | Goals against. |
+| `toi` | String | Time on ice. |
+| `starter` | Boolean | Whether the goalie started the game. |
+| `decision` | String | Goalie decision (W/L/O). |
+| `shots_against` | Int64 | Shots faced. |
+| `saves` | Int64 | Saves made. |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year (echoed from arg). |
+| `game_date` | String | Game date. |
+
 ### load_nhl_player_box {#load_nhl_player_box}
 
 `load_nhl_player_box(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
@@ -105,6 +132,46 @@ Alias of load_nhl_player_boxscore() for naming parity with fastRhockey (R).
 **Returns**
 
 Exactly what `load_nhl_player_boxscore` returns -- one row per player per game, the requested seasons stacked; see its documented columns. A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `home_away` | String | Home or away indicator. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_abbrev` | String | Team abbreviation. |
+| `player_id` | Int64 | Unique player identifier. |
+| `player_name` | String | Player name. |
+| `sweater_number` | Int64 | Jersey number. |
+| `position` | String | Player position. |
+| `goals` | Int64 | Goals scored. |
+| `assists` | Int64 | Assists. |
+| `points` | Int64 | Total points (goals + assists). |
+| `plus_minus` | Int64 | Plus/minus rating. |
+| `pim` | Int64 | Penalty minutes. |
+| `hits` | Int64 | Hits. |
+| `power_play_goals` | Int64 | Power-play goals. |
+| `shots_on_goal` | Int64 | Shots on goal. |
+| `faceoff_winning_pctg` | Float64 | Faceoff win percentage. |
+| `toi` | String | Time on ice. |
+| `blocked_shots` | Int64 | Blocked shots. |
+| `shifts` | Int64 | Number of shifts. |
+| `giveaways` | Int64 | Giveaways. |
+| `takeaways` | Int64 | Takeaways. |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year (echoed from arg). |
+| `game_date` | String | Game date. |
+| `even_strength_shots_against` | String | Even-strength shots against (saves/total). |
+| `power_play_shots_against` | String | Power-play shots against (saves/total). |
+| `shorthanded_shots_against` | String | Shorthanded shots against (saves/total). |
+| `save_shots_against` | String | Total shots against (saves/total). |
+| `save_pctg` | Float64 | Save percentage. |
+| `even_strength_goals_against` | Int64 | Even-strength goals against. |
+| `power_play_goals_against` | Int64 | Power-play goals against. |
+| `shorthanded_goals_against` | Int64 | Shorthanded goals against. |
+| `goals_against` | Int64 | Goals against. |
+| `starter` | Boolean | Whether the goalie started the game. |
+| `decision` | String | Goalie decision (W/L/O). |
+| `shots_against` | Int64 | Shots faced. |
+| `saves` | Int64 | Saves made. |
 
 ### load_nhl_skater_box {#load_nhl_skater_box}
 
@@ -123,6 +190,33 @@ Alias of load_nhl_skater_boxscores() for naming parity with fastRhockey (R).
 
 Exactly what `load_nhl_skater_boxscores` returns -- one row per skater per game, the requested seasons stacked; see its documented columns. A pandas DataFrame when `return_as_pandas` is True.
 
+| col_name | type | description |
+|---|---|---|
+| `home_away` | String | Home or away indicator. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_abbrev` | String | Team abbreviation. |
+| `player_id` | Int64 | Unique player identifier. |
+| `player_name` | String | Player name. |
+| `sweater_number` | Int64 | Jersey number. |
+| `position` | String | Player position. |
+| `goals` | Int64 | Goals scored. |
+| `assists` | Int64 | Assists. |
+| `points` | Int64 | Total points (goals + assists). |
+| `plus_minus` | Int64 | Plus/minus rating. |
+| `pim` | Int64 | Penalty minutes. |
+| `hits` | Int64 | Hits. |
+| `power_play_goals` | Int64 | Power-play goals. |
+| `shots_on_goal` | Int64 | Shots on goal. |
+| `faceoff_winning_pctg` | Float64 | Faceoff win percentage. |
+| `toi` | String | Time on ice. |
+| `blocked_shots` | Int64 | Blocked shots. |
+| `shifts` | Int64 | Number of shifts. |
+| `giveaways` | Int64 | Giveaways. |
+| `takeaways` | Int64 | Takeaways. |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year (echoed from arg). |
+| `game_date` | String | Game date. |
+
 ### load_nhl_team_box {#load_nhl_team_box}
 
 `load_nhl_team_box(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
@@ -139,3 +233,25 @@ Alias of load_nhl_team_boxscore() for naming parity with fastRhockey (R).
 **Returns**
 
 Exactly what `load_nhl_team_boxscore` returns -- one row per team per game, the requested seasons stacked; see its documented columns. A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `home_away` | String | Home or away indicator. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_abbrev` | String | Team abbreviation. |
+| `team_name` | String | Team name. |
+| `goals` | Int64 | Goals scored. |
+| `shots_on_goal` | Int64 | Shots on goal. |
+| `pim` | Int64 | Penalty minutes. |
+| `hits` | Int64 | Hits. |
+| `blocked_shots` | Int64 | Blocked shots. |
+| `giveaways` | Int64 | Giveaways. |
+| `takeaways` | Int64 | Takeaways. |
+| `power_play_goals` | Int64 | Power-play goals. |
+| `faceoff_win_pctg` | Float64 | Faceoff win percentage. |
+| `saves` | Int64 | Saves made. |
+| `save_pctg` | Float64 | Save percentage. |
+| `goals_against` | Int64 | Goals against. |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year (echoed from arg). |
+| `game_date` | String | Game date. |
