@@ -471,6 +471,7 @@ from sportsdataverse.mbb import load_mbb_schedule as load_mbb_schedule  # noqa: 
 from sportsdataverse.mbb import load_mbb_schedule_crosswalk as load_mbb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.mbb import load_mbb_shots as load_mbb_shots  # noqa: F401
 from sportsdataverse.mbb import load_mbb_standings as load_mbb_standings  # noqa: F401
+from sportsdataverse.mbb import load_mbb_team_adjustment_ledger as load_mbb_team_adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import load_mbb_team_aliases as load_mbb_team_aliases  # noqa: F401
 from sportsdataverse.mbb import load_mbb_team_boxscore as load_mbb_team_boxscore  # noqa: F401
 from sportsdataverse.mbb import load_mbb_team_crosswalk as load_mbb_team_crosswalk  # noqa: F401
@@ -495,6 +496,7 @@ from sportsdataverse.mbb import load_proxybonanza_pool as load_proxybonanza_pool
 from sportsdataverse.mbb import log_loss_score as log_loss_score  # noqa: F401
 from sportsdataverse.mbb import logistic_fit as logistic_fit  # noqa: F401
 from sportsdataverse.mbb import mae as mae  # noqa: F401
+from sportsdataverse.mbb import main_schedule_group as main_schedule_group  # noqa: F401
 from sportsdataverse.mbb import matching_player as matching_player  # noqa: F401
 from sportsdataverse.mbb import mbb_adjustment_ledger as mbb_adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import mbb_archetypes as mbb_archetypes  # noqa: F401
@@ -1182,6 +1184,7 @@ __all__ = [
     "load_mbb_schedule_crosswalk",
     "load_mbb_shots",
     "load_mbb_standings",
+    "load_mbb_team_adjustment_ledger",
     "load_mbb_team_aliases",
     "load_mbb_team_boxscore",
     "load_mbb_team_crosswalk",
@@ -1206,6 +1209,7 @@ __all__ = [
     "log_loss_score",
     "logistic_fit",
     "mae",
+    "main_schedule_group",
     "matching_player",
     "mbb_adjustment_ledger",
     "mbb_archetypes",

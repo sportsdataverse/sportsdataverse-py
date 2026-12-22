@@ -92,7 +92,7 @@ def _box_turnovers(team_box: pl.DataFrame, league: str) -> pl.Expr:
     from sportsdataverse.nba.nba_game_page import _team_tov
 
     if league in ("nba", "wnba"):
-        return _team_tov(team_box.columns).cast(pl.Float64)
+        return _team_tov(team_box.columns, league).cast(pl.Float64)
     from sportsdataverse.mbb.mbb_team_ratings import _turnovers
 
     tov = _turnovers(team_box)
@@ -126,7 +126,11 @@ def official_game_rows(
         null box columns; ``game_minutes`` is null when the last period is below regulation.
     """
     from sportsdataverse._common.possessions import ft_possession_weight
-    from sportsdataverse.nba.nba_game_page import _REGULATION_MINUTES, game_regulation_periods
+    from sportsdataverse.nba.nba_game_page import (
+        _REGULATION_MINUTES,
+        _repair_shifted_rebounds,
+        game_regulation_periods,
+    )
 
     if schedule.is_empty():
         return _empty(GAME_ROWS_SCHEMA)
@@ -156,6 +160,8 @@ def official_game_rows(
     )
 
     box = team_box.with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8), pl.col("season").cast(pl.Int64))
+    if league == "nba":
+        box = _repair_shifted_rebounds(box)
     home = pl.col("team_home_away") == "home"
     away = pl.col("team_home_away") == "away"
     poss = (

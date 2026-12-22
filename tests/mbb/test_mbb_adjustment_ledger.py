@@ -15,7 +15,14 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.mbb.mbb_adjustment_ledger import LEDGER_SCHEMA, adjustment_ledger, laplacian_adj_em
+from polars.testing import assert_frame_equal
+
+from sportsdataverse.mbb.mbb_adjustment_ledger import (
+    LEDGER_SCHEMA,
+    adjustment_ledger,
+    laplacian_adj_em,
+    main_schedule_group,
+)
 from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "mbb_adjustment_ledger" / "game_eff_mbb_2025.parquet"
@@ -143,6 +150,27 @@ def test_unsettled_seasons_raise(eff: pl.DataFrame) -> None:
         adjustment_ledger(pl.concat([group, shifted]), loo=False)
 
 
+def test_main_schedule_group_drops_only_the_unlinked_teams(eff: pl.DataFrame, ledger: pl.DataFrame) -> None:
+    # the whole 2024-25 season is one linked group: nothing is dropped, and row order is kept
+    assert_frame_equal(main_schedule_group(eff), eff)
+    # a pair that only met each other, which the ledger refuses, first in the frame and in another
+    # season too (each season is grouped on its own)
+    pair = eff.filter(pl.col("game_id") == eff["game_id"][0]).with_columns(
+        pl.col("game_id") + "_p", pl.col("team_id") + "_p", pl.col("opp_team_id") + "_p"
+    )
+    linked = main_schedule_group(pl.concat([pair, eff, pair.with_columns(pl.col("season") + 1)]))
+    assert_frame_equal(linked.filter(pl.col("season") == 2025), eff)
+    assert linked.filter(pl.col("season") == 2026).height == 2
+    assert_frame_equal(adjustment_ledger(linked.filter(pl.col("season") == 2025)), ledger)
+    # two groups of the same size: the one holding the lowest team id is kept, wherever it sits
+    first = eff.filter(pl.col("game_id") == eff["game_id"][0])
+    for order in ([pair, first], [first, pair]):
+        tied = main_schedule_group(pl.concat(order))
+        assert tied["game_id"].unique().to_list() == [first["game_id"][0]]
+    empty = eff.clear()
+    assert_frame_equal(main_schedule_group(empty), empty)
+
+
 def test_two_disjoint_groups_and_an_idle_team(eff: pl.DataFrame, ledger: pl.DataFrame) -> None:
     # Two disjoint, non-bipartite groups: the real season's games between teams with 20+ games
     # (the Division I core: few bridge games, so the test stays fast) and a copy with every id
@@ -187,8 +215,14 @@ def test_wbb_shim_binds_the_womens_league(monkeypatch: pytest.MonkeyPatch) -> No
 
     seen = {}
     monkeypatch.setattr(wbb, "mbb_adjustment_ledger", lambda seasons, **kw: seen.update(kw) or pl.DataFrame())
-    wbb.wbb_adjustment_ledger(2025, loo=False)
-    assert seen["league"] == "womens" and seen["loo"] is False
+    wbb.wbb_adjustment_ledger(2025, loo=False, main_group=True, team_names=True)
+    assert seen == {
+        "league": "womens",
+        "loo": False,
+        "main_group": True,
+        "team_names": True,
+        "return_as_pandas": False,
+    }
     assert wbb.__all__ == ["wbb_adjustment_ledger"]
 
 

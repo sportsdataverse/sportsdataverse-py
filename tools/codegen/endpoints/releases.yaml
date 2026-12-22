@@ -691,6 +691,15 @@ loaders:
   min_season: 2006
   example_args:
     seasons: 2025
+- fn: load_mbb_team_adjustment_ledger
+  league: mbb
+  base: sdv_releases
+  url: mbb_team_adjustment_ledger/mbb_team_adjustment_ledger_{season}.parquet
+  tag: mbb_team_adjustment_ledger
+  min_season: 2005
+  notes: "How each game adds up to a men's college team's season rating: one row per (season, game_id, team_id) with the game's opponent-adjusted offense, defense and margin, built by mbb_adjustment_ledger. contribution_em is the game's share of adj_em (the shares add up to it), not how far the game moved it: loo_influence is that. Seasons start in 2005, the first with team boxes for most games. A team with no schedule link to the rest is left out of its season. adj_em is the season rating without the preseason prior, as in load_mbb_ratings; the two can differ by a few points for a team with a game that had no ESPN team box, until that season's ratings are rebuilt. Season is the ending year, so 2025 is 2024-25."
+  example_args:
+    seasons: 2025
 - fn: load_mbb_player_value
   league: mbb
   base: sdv_releases
@@ -1000,6 +1009,15 @@ loaders:
   url: wbb_ratings/wbb_ratings_{season}.parquet
   tag: wbb_ratings
   min_season: 2009
+  example_args:
+    seasons: 2025
+- fn: load_wbb_team_adjustment_ledger
+  league: wbb
+  base: sdv_releases
+  url: wbb_team_adjustment_ledger/wbb_team_adjustment_ledger_{season}.parquet
+  tag: wbb_team_adjustment_ledger
+  min_season: 2017
+  notes: "How each game adds up to a women's college team's season rating: one row per (season, game_id, team_id) with the game's opponent-adjusted offense, defense and margin, built by wbb_adjustment_ledger. contribution_em is the game's share of adj_em (the shares add up to it), not how far the game moved it: loo_influence is that. Seasons start in 2017: before it ESPN has a team box for at most a third of the women's games, too few to rate most teams. A team with no schedule link to the rest is left out of its season. adj_em is the season rating without the preseason prior, as in load_wbb_ratings; the two can differ by a few points for a team with a game that had no ESPN team box, until that season's ratings are rebuilt. Season is the ending year, so 2025 is 2024-25."
   example_args:
     seasons: 2025
 - fn: load_wbb_player_value

@@ -24,6 +24,7 @@ __all__ = [
     "load_mbb_schedule",
     "load_mbb_team_boxscore",
     "load_mbb_ratings",
+    "load_mbb_team_adjustment_ledger",
     "load_mbb_player_value",
     "load_mbb_shots",
     "load_mbb_standings",
@@ -579,6 +580,86 @@ def load_mbb_ratings(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mbb_ratings")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_team_adjustment_ledger(seasons, return_as_pandas: bool = False):
+    """Load mbb_team_adjustment_ledger (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_team_adjustment_ledger
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2005).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name        |type    |
+        |:---------------|:-------|
+        |season          |Int64   |
+        |game_id         |String  |
+        |date            |Date    |
+        |team_id         |String  |
+        |opp_team_id     |String  |
+        |is_home         |Boolean |
+        |neutral_site    |Boolean |
+        |poss            |Float64 |
+        |off_eff         |Float64 |
+        |def_eff         |Float64 |
+        |league_avg      |Float64 |
+        |home_term       |Float64 |
+        |opp_adj_o       |Float64 |
+        |opp_adj_d       |Float64 |
+        |opp_adj_em      |Float64 |
+        |game_adj_o      |Float64 |
+        |game_adj_d      |Float64 |
+        |game_adj_em     |Float64 |
+        |games           |Int64   |
+        |weight          |Float64 |
+        |contribution_o  |Float64 |
+        |contribution_d  |Float64 |
+        |contribution_em |Float64 |
+        |adj_o           |Float64 |
+        |adj_d           |Float64 |
+        |adj_em          |Float64 |
+        |loo_influence   |Float64 |
+        |team            |String  |
+        |opponent        |String  |
+
+    Note:
+        How each game adds up to a men's college team's season rating: one row per (season, game_id, team_id) with the game's opponent-adjusted offense, defense and margin, built by mbb_adjustment_ledger. contribution_em is the game's share of adj_em (the shares add up to it), not how far the game moved it: loo_influence is that. Seasons start in 2005, the first with team boxes for most games. A team with no schedule link to the rest is left out of its season. adj_em is the season rating without the preseason prior, as in load_mbb_ratings; the two can differ by a few points for a team with a game that had no ESPN team box, until that season's ratings are rebuilt. Season is the ending year, so 2025 is 2024-25.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2005.
+
+    Example:
+        Quick start::
+
+            load_mbb_team_adjustment_ledger(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2005:
+            raise SeasonNotFoundError("season cannot be less than 2005")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_team_adjustment_ledger/mbb_team_adjustment_ledger_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_team_adjustment_ledger: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_team_adjustment_ledger")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

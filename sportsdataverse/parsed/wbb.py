@@ -444,6 +444,7 @@ from sportsdataverse.wbb import load_wbb_schedule as load_wbb_schedule  # noqa: 
 from sportsdataverse.wbb import load_wbb_schedule_crosswalk as load_wbb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.wbb import load_wbb_shots as load_wbb_shots  # noqa: F401
 from sportsdataverse.wbb import load_wbb_standings as load_wbb_standings  # noqa: F401
+from sportsdataverse.wbb import load_wbb_team_adjustment_ledger as load_wbb_team_adjustment_ledger  # noqa: F401
 from sportsdataverse.wbb import load_wbb_team_aliases as load_wbb_team_aliases  # noqa: F401
 from sportsdataverse.wbb import load_wbb_team_boxscore as load_wbb_team_boxscore  # noqa: F401
 from sportsdataverse.wbb import load_wbb_team_crosswalk as load_wbb_team_crosswalk  # noqa: F401
@@ -1058,6 +1059,7 @@ __all__ = [
     "load_wbb_schedule_crosswalk",
     "load_wbb_shots",
     "load_wbb_standings",
+    "load_wbb_team_adjustment_ledger",
     "load_wbb_team_aliases",
     "load_wbb_team_boxscore",
     "load_wbb_team_crosswalk",

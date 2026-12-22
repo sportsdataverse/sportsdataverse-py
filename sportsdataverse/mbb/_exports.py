@@ -390,6 +390,7 @@ HANDWRITTEN = (
     "load_proxybonanza_pool",
     "log_loss_score",
     "logistic_fit",
+    "main_schedule_group",
     "mae",
     "matching_player",
     "mbb_adjustment_ledger",
