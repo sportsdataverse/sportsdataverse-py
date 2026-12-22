@@ -27,12 +27,13 @@ def _game(contest_id: str, tabs: tuple = _TABS) -> dict:
     return {f"contests/{contest_id}/{tab}": _tab(contest_id, tab, tabs) for tab in tabs}
 
 
-def _board(day: str, *contest_ids: str, first: str = "02/06/2025", last: str = "02/08/2025") -> str:
+def _board(day: str, *contest_ids: str, season_id: int = _ID) -> str:
     """A scoreboard's own lines (season 18503, 2026-12-22): season picker, date range, date shown, game links."""
     links = "".join(f'<a href="/contests/{c}/box_score">Box Score</a>' for c in contest_ids)
     return (
-        f'<html>{_FILLER}<select name="season_division_id_select"><option selected="selected" value="{_ID}">D-I</option>'
-        f"<script>$(\"#game_date\").val('{day}'); minDate: '{first}',\n maxDate: '{last}'</script>{links}</html>"
+        f'<html>{_FILLER}<select name="season_division_id_select">'
+        f'<option selected="selected" value="{season_id}">D-I</option></select><script>$("#game_date").val(\'{day}\');'
+        f" minDate: '02/06/2025',\n maxDate: '02/08/2025'</script>{links}</html>"
     )
 
 
@@ -59,8 +60,15 @@ class _Site:
 
 
 @pytest.fixture(autouse=True)
-def _in_order(monkeypatch):
-    monkeypatch.setattr(G.random, "shuffle", lambda items: None)
+def shuffled(monkeypatch) -> list:
+    """Keeps the order given, and records that it would have been shuffled."""
+    lists: list = []
+    monkeypatch.setattr(G.random, "shuffle", lists.append)
+    return lists
+
+
+def _no_pages(*contest_ids: str, answer: Exception = _NOT_POSTED) -> dict:
+    return {f"contests/{c}/{tab}": answer for c in contest_ids for tab in ("box_score", "play_by_play")}
 
 
 def _capture(site: _Site, ids: list, out, **kwargs) -> dict:
@@ -102,11 +110,14 @@ def test_a_season_is_found_from_its_scoreboards_and_captured_once(tmp_path, monk
     assert site.opened == opened == site.closed  # nothing left, so no browser
 
 
-def test_a_day_that_did_not_load_keeps_the_season_open(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize(
+    "wrong", [_board("02/08/2025", "3"), _board("02/06/2025", "7", season_id=18504)], ids=["day", "division"]
+)
+def test_a_day_that_did_not_load_keeps_the_season_open(tmp_path, monkeypatch, capsys, wrong):
     """The site answers a day it cannot show with another day; that day's games would be missed for good."""
     site = _season_site()
     path = next(p for p in site.pages if "02%2F06%2F2025" in p)
-    right, site.pages[path] = site.pages[path], _board("02/08/2025", "3")
+    right, site.pages[path] = site.pages[path], wrong
     _run(monkeypatch, site, tmp_path)
     assert "games=2 boards_left=1 remaining=1" in capsys.readouterr().out
     site.pages[path] = right
@@ -118,6 +129,23 @@ def test_a_season_whose_first_scoreboard_is_missing_is_not_done(tmp_path, monkey
     _run(monkeypatch, _Site({}), tmp_path)
     assert "games=0 boards_left=1 remaining=1" in capsys.readouterr().out
     assert stored_page(tmp_path / "softball", _INDEX) is None
+
+
+def test_days_that_never_load_do_not_keep_the_other_days_games_back(tmp_path, monkeypatch, capsys):
+    site = _season_site()
+    for path in [p for p in site.pages if "02%2F07%2F2025" in p or "02%2F08%2F2025" in p]:
+        site.pages[path] = AssetFetchError("denied")  # two in a row halt the scoreboards
+    _run(monkeypatch, site, tmp_path)
+    assert "games=3 boards_left=2 remaining=2" in capsys.readouterr().out
+    assert is_captured(tmp_path, "softball", "2025", "1")
+
+
+def test_a_halted_run_still_says_what_is_left(tmp_path, monkeypatch, capsys):
+    site = _season_site()
+    site.pages |= {f"contests/{c}/box_score": AssetFetchError("denied") for c in "12"}
+    with pytest.raises(SystemExit, match="BAN-SUSPECT"):
+        _run(monkeypatch, site, tmp_path)
+    assert "games=3 boards_left=0 remaining=3" in capsys.readouterr().out
 
 
 def test_a_running_season_is_refused(tmp_path, monkeypatch):
@@ -145,6 +173,7 @@ def test_the_page_says_which_tabs_a_game_has(tmp_path):
         _tab("1", "box_score"),  # another tab of the game
         _tab("2", "team_stats"),  # another game
         "<html></html>",
+        _tab("1", "team_stats").replace(_FILLER, ""),  # an error page in the site's frame
         NoDataError("HTTP 404"),  # the game's own page links to it
         AssetFetchError("denied"),
         _PageServerError("HTTP 500"),
@@ -167,20 +196,68 @@ def test_a_tab_the_site_says_it_has_not_is_stored_blank(tmp_path):
     assert pages["situational_stats"] == "" and tuple(pages) == _TABS
 
 
+@pytest.mark.parametrize("tab", ["box_score", "team_stats"])
+def test_a_tab_that_was_only_out_for_a_moment_is_kept(tmp_path, tab):
+    """The game's own page links to the tab, so one "not available" or 404 is not the last word."""
+    site = _Site(_game("1"))
+    fetch = site.fetch_html
+
+    def out_once(path: str, *, force: bool = False) -> str:
+        html = fetch(path, force=force)
+        if path.endswith(tab) and site.asked.count(path) == 1:
+            raise NoDataError("HTTP 404") if tab == "box_score" else _NOT_POSTED
+        return html
+
+    site.fetch_html = out_once
+    assert _capture(site, ["1"], tmp_path)["captured"] == 1
+    pages = _stored(tmp_path, "1")["pages"]
+    assert set(pages) == set(_TABS) and all(pages.values())
+
+
+def test_a_box_score_that_stays_a_404_though_the_game_links_to_it_is_not_stored_blank(tmp_path):
+    site = _Site(_game("1"))
+    del site.pages["contests/1/box_score"]
+    assert _capture(site, ["1"], tmp_path)["failed"] == 1
+    assert not is_captured(tmp_path, "softball", "2025", "1")
+
+
 def test_a_game_with_plays_but_no_box_score_is_kept(tmp_path):
     site = _Site({**_game("1"), "contests/1/box_score": _NOT_POSTED})
     assert _capture(site, ["1"], tmp_path)["captured"] == 1
     pages = _stored(tmp_path, "1")["pages"]
     assert pages["box_score"] == "" and pages["play_by_play"] and set(pages) == set(_TABS)
-    assert site.asked.count("contests/1/box_score") == 1
+    assert site.asked.count("contests/1/box_score") == 3
 
 
 @pytest.mark.parametrize("answer", [_NOT_POSTED, NoDataError("Contest not found")])
 def test_a_game_without_pages_is_remembered_once_the_site_is_shown_to_work(tmp_path, answer):
-    none = {f"contests/9/{tab}": answer for tab in ("box_score", "play_by_play")}
-    site = _Site({**none, **_game("1")})
+    site = _Site({**_no_pages("9", answer=answer), **_game("1")})
     assert _capture(site, ["9", "1"], tmp_path) == {"captured": 1, "skipped": 0, "unavailable": 1, "failed": 0}
     assert _stored(tmp_path, "9")["pages"] == {"box_score": "", "play_by_play": ""}
+
+
+def test_games_without_pages_at_the_end_of_the_list_are_not_believed_in_an_outage(tmp_path):
+    """The last few games left, and the site has none of its pages: none may be stored as blank."""
+    site = _Site(_game("1"))
+    _capture(site, ["1"], tmp_path)
+    site.pages = _no_pages("1", "2", "3")
+    assert _capture(site, ["1", "2", "3"], tmp_path)["unavailable"] == 0
+    assert not is_captured(tmp_path, "softball", "2025", "2")
+    site.pages |= _game("1")  # the site is back: a stored game loads again
+    assert _capture(site, ["1", "2", "3"], tmp_path)["unavailable"] == 2
+
+
+def test_a_season_with_only_games_without_pages_left_can_finish(tmp_path):
+    rest = [str(n) for n in range(100, 125)]  # more than halt a run in an outage
+    site = _Site({**_game("1"), **_no_pages(*rest)})
+    _capture(site, ["1"], tmp_path)
+    assert _capture(site, ["1", *rest], tmp_path) == {"captured": 0, "skipped": 1, "unavailable": 25, "failed": 0}
+
+
+def test_games_are_taken_in_random_order(tmp_path, shuffled):
+    """Two bad games would otherwise halt every run at the same place."""
+    _capture(_Site({**_game("1"), **_game("2")}), ["1", "2"], tmp_path)
+    assert shuffled == [["1", "2"]]
 
 
 def test_an_outage_halts_and_remembers_nothing(tmp_path):
@@ -193,8 +270,9 @@ def test_an_outage_halts_and_remembers_nothing(tmp_path):
 
 
 def test_two_refused_games_in_a_row_halt_the_run_and_drop_the_games_said_to_have_none(tmp_path):
-    none = {f"contests/9/{tab}": _NOT_POSTED for tab in ("box_score", "play_by_play")}
-    site = _Site({**none, "contests/1/box_score": AssetFetchError("x"), "contests/2/box_score": AssetFetchError("x")})
+    site = _Site(
+        {**_no_pages("9"), "contests/1/box_score": AssetFetchError("x"), "contests/2/box_score": AssetFetchError("x")}
+    )
     with pytest.raises(SystemExit, match="BAN-SUSPECT"):
         _capture(site, ["9", "1", "2", "3"], tmp_path)
     assert not is_captured(tmp_path, "softball", "2025", "9")
@@ -215,3 +293,12 @@ def test_a_game_another_process_stored_meanwhile_is_not_overwritten(tmp_path):
     assert _capture(site, ["1", "2"], tmp_path)["skipped"] == 2
     assert _stored(tmp_path, "1")["pages"] == {"box_score": "theirs"}
     assert not any(path.startswith("contests/2/") for path in site.asked)
+
+
+def test_pages_replace_a_blank_of_another_process_and_never_the_other_way(tmp_path):
+    root = tmp_path.resolve()
+    full, blank = {"box_score": "page"}, {"box_score": "", "play_by_play": ""}
+    assert G._store_game(root, "softball", "2025", "1", blank)
+    assert G._store_game(root, "softball", "2025", "1", full)
+    assert not G._store_game(root, "softball", "2025", "1", blank)
+    assert _stored(tmp_path, "1")["pages"] == full

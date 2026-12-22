@@ -318,7 +318,12 @@ def test_solve_gives_up_after_solve_attempts_so_the_fetcher_can_rotate(monkeypat
 #: The whole bodies stats.ncaa.org served on 2026-11-03 for scheduled-but-unplayed MBB contests
 #: 6646892 / 6650821 (23 and 26 bytes). Under the 1 KB stub rule they read as unsolved challenges,
 #: which relaunched the browser until the proxy pool was exhausted, every night.
-_NOT_AVAILABLE = ("Box score not available", "Play by play not available")
+_NOT_AVAILABLE = (
+    "Box score not available",
+    "Play by play not available",
+    "Situational stats not available",  # this one and the next: the site's tab labels, not seen live
+    "Drives not available",
+)
 
 
 @pytest.mark.parametrize("body", _NOT_AVAILABLE)

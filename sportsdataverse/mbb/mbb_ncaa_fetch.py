@@ -481,10 +481,10 @@ def _is_challenge(text: str) -> bool:
 #: The whole body of a contest tab with nothing behind it yet: "Box score not available" (23 bytes),
 #: "Play by play not available" (26), seen live 2026-11-03 on scheduled-but-unplayed MBB contests.
 #: Only a contest tab's own name is accepted, so "Service not available" stays a failed response.
-#: ponytail: the last three tab names are the site's tab labels, not seen live; an unknown phrasing
+#: ponytail: only the first two were seen live, the others are the site's tab labels; an unknown phrasing
 #: just falls back to the stub rule.
 _NOT_AVAILABLE_RE = re.compile(
-    r"^\s*(?:box score|play by play|individual stats|team stats|officials) not available\.?\s*$", re.I
+    r"^\s*(?:box score|play by play|(?:individual|team|situational) stats|officials|drives) not available\.?\s*$", re.I
 )
 
 
