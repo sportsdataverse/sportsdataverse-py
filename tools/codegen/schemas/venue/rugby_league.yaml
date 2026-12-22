@@ -1,0 +1,33 @@
+schema: venue
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: guid
+  type: character
+  description: ''
+- name: full_name
+  type: character
+  description: ''
+- name: short_name
+  type: character
+  description: ''
+- name: grass
+  type: logical
+  description: ''
+- name: indoor
+  type: logical
+  description: ''
+- name: images
+  type: character
+  description: ''
+- name: address_city
+  type: character
+  description: ''
+- name: address_state
+  type: character
+  description: ''

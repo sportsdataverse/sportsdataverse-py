@@ -1,0 +1,39 @@
+schema: season_group
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: uid
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: short_name
+  type: character
+  description: ''
+- name: midsize_name
+  type: character
+  description: ''
+- name: is_conference
+  type: logical
+  description: ''
+- name: slug
+  type: character
+  description: ''
+- name: season_$ref
+  type: character
+  description: ''
+- name: children_$ref
+  type: character
+  description: ''
+- name: parent_$ref
+  type: character
+  description: ''

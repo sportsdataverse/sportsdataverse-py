@@ -1,0 +1,39 @@
+schema: season_type
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: type
+  type: integer
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: start_date
+  type: character
+  description: ''
+- name: end_date
+  type: character
+  description: ''
+- name: has_groups
+  type: logical
+  description: ''
+- name: has_standings
+  type: logical
+  description: ''
+- name: has_legs
+  type: logical
+  description: ''
+- name: slug
+  type: character
+  description: ''
+- name: groups_$ref
+  type: character
+  description: ''

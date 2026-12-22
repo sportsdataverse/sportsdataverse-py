@@ -1,0 +1,16 @@
+schema: event_competitor_linescores
+kind: dataframe
+description: "MMA: one row per judge, with the fighter's total."
+columns:
+- name: judge
+  type: integer
+  description: ''
+- name: official_id
+  type: integer
+  description: ''
+- name: score
+  type: integer
+  description: ''
+- name: total
+  type: integer
+  description: ''

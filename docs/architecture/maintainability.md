@@ -37,18 +37,20 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,122 of 1,123 handwritten modules** are checked by mypy.
-The full gate includes 1,165 paths across the library and tooling.
+**1,133 of 1,134 handwritten modules** are checked by mypy.
+The full gate includes 1,176 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
 | `_common` | 33 | 33 |
 | `analytics` | 6 | 6 |
+| `australian_football` | 1 | 1 |
 | `baseball` | 13 | 13 |
 | `basketball` | 123 | 123 |
 | `cfb` | 92 | 92 |
 | `cricket` | 5 | 5 |
 | `f1` | 3 | 3 |
+| `field_hockey` | 1 | 1 |
 | `football` | 40 | 40 |
 | `golf` | 4 | 4 |
 | `hockey` | 69 | 69 |
@@ -56,21 +58,27 @@ The full gate includes 1,165 paths across the library and tooling.
 | `lacrosse` | 3 | 3 |
 | `mbb` | 106 | 106 |
 | `mlb` | 44 | 44 |
+| `mma` | 2 | 2 |
 | `nba` | 114 | 114 |
 | `nbagl` | 4 | 4 |
 | `nfl` | 97 | 97 |
 | `nhl` | 34 | 34 |
 | `odds` | 8 | 8 |
-| `package root` | 40 | 41 |
+| `package root` | 41 | 42 |
 | `providers` | 17 | 17 |
 | `pwhl` | 12 | 12 |
+| `racing` | 2 | 2 |
 | `registry` | 2 | 2 |
+| `rugby` | 1 | 1 |
+| `rugby_league` | 1 | 1 |
 | `schemas` | 1 | 1 |
 | `scrape` | 38 | 38 |
 | `soccer` | 33 | 33 |
 | `tennis` | 2 | 2 |
 | `validation` | 6 | 6 |
 | `venues` | 6 | 6 |
+| `volleyball` | 1 | 1 |
+| `water_polo` | 1 | 1 |
 | `wbb` | 89 | 89 |
 | `wexp` | 12 | 12 |
 | `wnba` | 60 | 60 |

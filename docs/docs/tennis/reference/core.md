@@ -20,7 +20,7 @@ toc_max_heading_level: 2
 | [espn_tennis_game_team_linescores](core/game.md#espn_tennis_game_team_linescores) | Event competitor linescores. |
 | [espn_tennis_game_status](core/game.md#espn_tennis_game_status) | Event status. |
 | [espn_tennis_game_broadcasts](core/game.md#espn_tennis_game_broadcasts) | Event broadcasts. |
-| [espn_tennis_game_competitions](core/game.md#espn_tennis_game_competitions) | The matches of one tournament, the asked tour's draws plus mixed doubles. |
+| [espn_tennis_game_competitions](core/game.md#espn_tennis_game_competitions) | The competitions of one event: tennis matches, the bouts of a fight card or racing sessions. |
 
 ## Player
 
@@ -43,7 +43,7 @@ toc_max_heading_level: 2
 | [espn_tennis_season_week_rankings](core/season.md#espn_tennis_season_week_rankings) | Season week rankings. |
 | [espn_tennis_season_week_ranking](core/season.md#espn_tennis_season_week_ranking) | The tour ranking of one season week, back to at least 2015. |
 | [espn_tennis_season_player](core/season.md#espn_tennis_season_player) | Season athlete. |
-| [espn_tennis_season_player_eventlog](core/season.md#espn_tennis_season_player_eventlog) | The matches one player was entered in during one season. |
+| [espn_tennis_season_player_eventlog](core/season.md#espn_tennis_season_player_eventlog) | The matches, bouts or races one athlete was entered in during one season. |
 | [espn_tennis_season_player_statistics](core/season.md#espn_tennis_season_player_statistics) | One player's season totals (singles won and lost, titles, prize money). |
 
 ## Other
