@@ -1440,7 +1440,7 @@ def espn_tennis_game_competitions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The matches of one tournament, the asked tour's draws plus mixed doubles.
+    """The competitions of one event: tennis matches, the bouts of a fight card or racing sessions.
 
     Bound to sport='tennis'; ``league`` is a required argument.
 
@@ -1713,7 +1713,7 @@ def espn_tennis_season_player(
     Args:
         league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         season: Season (YYYY).
-        athlete_id: ESPN athlete id, e.g. from the rankings.
+        athlete_id: ESPN athlete id.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1754,7 +1754,7 @@ def espn_tennis_season_player_eventlog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The matches one player was entered in during one season.
+    """The matches, bouts or races one athlete was entered in during one season.
 
     Bound to sport='tennis'; ``league`` is a required argument.
 
@@ -1764,7 +1764,7 @@ def espn_tennis_season_player_eventlog(
     Args:
         league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         season: Season (YYYY).
-        athlete_id: ESPN athlete id, e.g. from the rankings.
+        athlete_id: ESPN athlete id.
         return_parsed: parse the payload through parse_tennis_eventlog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 

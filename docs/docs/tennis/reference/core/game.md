@@ -358,7 +358,7 @@ espn_tennis_game_broadcasts(league='atp', event_id='189-2026', cid='182677')
 
 ## espn_tennis_game_competitions
 
-The matches of one tournament, the asked tour's draws plus mixed doubles.
+The competitions of one event: tennis matches, the bouts of a fight card or racing sessions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/{event_id}/competitions`
 

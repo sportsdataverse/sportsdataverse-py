@@ -370,7 +370,7 @@ Season athlete.
 |---|---|:---:|:---:|:---:|---|
 | `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `season` | `season` |  | `Y` |  | Season (YYYY). |
-| `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
+| `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id. |
 
 ### Returns {#espn_tennis_season_player-returns}
 
@@ -444,7 +444,7 @@ espn_tennis_season_player(league='atp', season=2026, athlete_id='9250')
 
 ## espn_tennis_season_player_eventlog
 
-The matches one player was entered in during one season.
+The matches, bouts or races one athlete was entered in during one season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/{season}/athletes/{athlete_id}/eventlog`
 
@@ -454,7 +454,7 @@ The matches one player was entered in during one season.
 |---|---|:---:|:---:|:---:|---|
 | `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `season` | `season` |  | `Y` |  | Season (YYYY). |
-| `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
+| `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id. |
 
 ### Returns {#espn_tennis_season_player_eventlog-returns}
 

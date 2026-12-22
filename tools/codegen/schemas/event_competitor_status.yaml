@@ -1,0 +1,34 @@
+schema: event_competitor_status
+kind: dataframe
+description: "One row, the driver's status in the session."
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: period
+  type: integer
+  description: ''
+- name: display_value
+  type: character
+  description: ''
+- name: type_id
+  type: integer
+  description: ''
+- name: type_name
+  type: character
+  description: ''
+- name: type_state
+  type: character
+  description: ''
+- name: type_completed
+  type: logical
+  description: ''
+- name: type_description
+  type: character
+  description: ''
+- name: type_detail
+  type: character
+  description: ''
+- name: type_short_detail
+  type: character
+  description: ''
