@@ -320,12 +320,11 @@ def test_an_index_page_is_never_remembered_as_missing(tmp_path, path):
 _SCOREBOARD = '<div class="card-body application contests/livestream_scoreboards p-0">'  # teams/247704, 2026-12-22
 
 
-@pytest.mark.parametrize("path", [_STATS, _PASSING])
-def test_the_scoreboard_in_place_of_a_teams_statistics_means_it_has_none(tmp_path, path):
-    site = _Site({path: f"<html>{_FILLER}{_SCOREBOARD}</html>"})
-    counts = P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)
-    assert (counts["unavailable"], counts["failed"], P.stored_page(tmp_path, path)) == (1, 0, "")
-    assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)["skipped"] == 1
+def test_the_scoreboard_in_place_of_a_teams_statistics_means_it_has_none(tmp_path):
+    site = _Site({_STATS: f"<html>{_FILLER}{_SCOREBOARD}</html>"})
+    counts = P.capture_pages([_STATS], out=tmp_path, fetcher_factory=lambda: site)
+    assert (counts["unavailable"], counts["failed"], P.stored_page(tmp_path, _STATS)) == (1, 0, "")
+    assert P.capture_pages([_STATS], out=tmp_path, fetcher_factory=lambda: site)["skipped"] == 1
 
 
 @pytest.mark.parametrize(
@@ -333,6 +332,7 @@ def test_the_scoreboard_in_place_of_a_teams_statistics_means_it_has_none(tmp_pat
     [
         ("teams/history/MBB/657", f"<html>{_FILLER}{_SCOREBOARD}</html>"),
         ("people/44632?sport_code=MBB", f"<html>{_FILLER}{_SCOREBOARD}</html>"),
+        (_PASSING, f"<html>{_FILLER}{_SCOREBOARD}</html>"),  # the team's own page linked to it
         (_STATS, f"<html>{_FILLER}{_SCOREBOARD}"),
         (_STATS, f"<html>{_SCOREBOARD}</html>"),
         (_STATS, f'<html>{_FILLER}<a href="/contests/livestream_scoreboards">Scoreboard</a></html>'),
@@ -343,11 +343,19 @@ def test_any_other_scoreboard_answer_is_a_failure(tmp_path, path, page):
     assert (counts["unavailable"], counts["failed"], P.stored_page(tmp_path, path)) == (0, 1, None)
 
 
-def test_scoreboards_only_halt_the_run(tmp_path):
-    paths = [f"teams/{i}/season_to_date_stats" for i in range(20)]
-    site = _Site(dict.fromkeys(paths, f"<html>{_FILLER}{_SCOREBOARD}</html>"))
-    with pytest.raises(SystemExit, match="OUTAGE"):
-        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: site)
+@pytest.mark.parametrize("answer", ["scoreboard", "404"])
+def test_an_outage_leaves_no_page_recorded_as_missing(tmp_path, monkeypatch, answer):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    kind = "teams/{}/season_to_date_stats" if answer == "scoreboard" else "people/{}?sport_code=MBB"
+    paths = [kind.format(i) for i in range(20)]
+    pages = dict.fromkeys(paths, f"<html>{_FILLER}{_SCOREBOARD}</html>") if answer == "scoreboard" else {}
+    pages[paths[2]] = _page(
+        paths[2]
+    )  # the site works until here: the two before it are missing, the rest is the outage
+    with pytest.raises(SystemExit, match="OUTAGE.*'captured': 1, 'skipped': 0, 'unavailable': 2, 'failed': 0"):
+        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: _Site(pages))
+    stored = [P.stored_page(tmp_path, path) for path in paths]
+    assert stored == ["", "", pages[paths[2]], *[None] * 17]
 
 
 def test_a_page_another_process_stored_meanwhile_is_not_fetched_again(tmp_path):
