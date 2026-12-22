@@ -3352,6 +3352,15 @@ loaders:
   url: mlb_parks/mlb_park_dimensions.parquet
   tag: mlb_parks
   notes: "One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is a string (the MLB Stats API venue id, venue.id in game feeds); venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows."
+# --- venues: every ESPN venue with a location, elevation and time zone (sportsdataverse/sdv-reference-data). One
+# season-less, cross-league table, so it lives in the ``venues`` package, not in a league's. ---
+- fn: load_espn_venues
+  league: venues
+  base: sdv_releases
+  url: venues/espn_venues.parquet
+  tag: venues
+  id_int64: [venue_id]
+  notes: "One season-less file: one row per ESPN venue that a college basketball schedule names (2002 on). Hand-written loader: `venues/venues_loaders.py`."
 # Lane G (2026-12-15): release tags no loader read before. NFL entries are docs metadata for the
 # hand-written loaders in nfl/nfl_loaders.py (on_missing: raise).
 - fn: load_cfb_defense_vs_position
