@@ -16,7 +16,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _TRY_TYPES, CFBPlayProcess
 from sportsdataverse.football.stat_yardage import (
     MAX_STAT_YARDAGE,
     MIN_STAT_YARDAGE,
@@ -24,12 +24,12 @@ from sportsdataverse.football.stat_yardage import (
     repair_stat_yardage,
 )
 
-pytestmark = [
-    pytest.mark.filterwarnings(
-        r"ignore:CFB game \d+. no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
-    ),
-    pytest.mark.filterwarnings(r"ignore:CFB game \d+. the period steps back:sportsdataverse.errors.PlayOrderWarning"),
-]
+# the runs carry no market spread on purpose; test_cfb_pbp_offline.py asserts this warning
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:CFB game (400937467|400547851|401012776|401424416). no pregame spread is available "
+    r"\(odds_source='injected', gameSpreadAvailable=False\); EPA/WP use spread 0\.0 / total 55\.5, "
+    r"which no market set:sportsdataverse.errors.DefaultOddsWarning"
+)
 
 FIX = Path(__file__).parent / "fixtures" / "stat_yardage"
 ODDS = {"gameSpread": 0.0, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False}
@@ -245,9 +245,10 @@ def test_the_end_text_is_the_next_snaps():
     assert (row["end.downDistanceText"], row["end.possessionText"]) == (following, "TTU 37")
 
 
-def test_a_try_has_no_yardage():
+@pytest.mark.parametrize("kind", _TRY_TYPES)
+def test_a_try_has_no_yardage(kind: str):
     play = PLAYS[400937467][0]
-    assert _yards(_with(_frame(400937467), play, **{"type.text": "Extra Point Good"}), play) is None
+    assert _yards(_with(_frame(400937467), play, **{"type.text": kind}), play) is None
 
 
 def test_a_right_drive_total_is_kept_beside_a_bad_play():
