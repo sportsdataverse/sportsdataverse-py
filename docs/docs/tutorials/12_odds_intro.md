@@ -192,17 +192,17 @@ moneylines = board.filter(pl.col("market_key") == "h2h")
     │ 08:00Z         ┆                ┆ Islanders      ┆                ┆      ┆               ┆       │
     │ 2026-12-23T00: ┆ Boston Bruins  ┆ New York       ┆ New York       ┆ -102 ┆ betonlineag   ┆ -110  │
     │ 08:00Z         ┆                ┆ Islanders      ┆ Islanders      ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Detroit Red    ┆ -144 ┆ mybookieag    ┆ -160  │
+    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Detroit Red    ┆ -148 ┆ circasports   ┆ -160  │
     │ 09:00Z         ┆ Leafs          ┆ Wings          ┆ Wings          ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Toronto Maple  ┆ 133  ┆ bovada        ┆ 117   │
+    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Toronto Maple  ┆ 132  ┆ fanduel       ┆ 123   │
     │ 09:00Z         ┆ Leafs          ┆ Wings          ┆ Leafs          ┆      ┆               ┆       │
     │ 2026-12-23T00: ┆ Buffalo Sabres ┆ Pittsburgh     ┆ Pittsburgh     ┆ 102  ┆ williamhill_u ┆ -106  │
     │ 10:00Z         ┆                ┆ Penguins       ┆ Penguins       ┆      ┆ s             ┆       │
-    │ 2026-12-23T00: ┆ Buffalo Sabres ┆ Pittsburgh     ┆ Buffalo Sabres ┆ -112 ┆ circasports   ┆ -120  │
+    │ 2026-12-23T00: ┆ Buffalo Sabres ┆ Pittsburgh     ┆ Buffalo Sabres ┆ -112 ┆ circasports   ┆ -122  │
     │ 10:00Z         ┆                ┆ Penguins       ┆                ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Columbus Blue  ┆ 141  ┆ circasports   ┆ 129   │
+    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Columbus Blue  ┆ 143  ┆ lowvig        ┆ 132   │
     │ 11:00Z         ┆ Canadiens      ┆ Jackets        ┆ Jackets        ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Montréal       ┆ -158 ┆ lowvig        ┆ -170  │
+    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Montréal       ┆ -160 ┆ circasports   ┆ -170  │
     │ 11:00Z         ┆ Canadiens      ┆ Jackets        ┆ Canadiens      ┆      ┆               ┆       │
     └────────────────┴────────────────┴────────────────┴────────────────┴──────┴───────────────┴───────┘
 
@@ -238,18 +238,18 @@ opinions.group_by("bookmaker_key").agg(
     │ ---            ┆ ---   ┆ ---          │
     │ str            ┆ u32   ┆ f64          │
     ╞════════════════╪═══════╪══════════════╡
-    │ lowvig         ┆ 11    ┆ 3.12         │
-    │ betonlineag    ┆ 11    ┆ 3.12         │
-    │ circasports    ┆ 11    ┆ 3.46         │
-    │ betus          ┆ 11    ┆ 3.95         │
-    │ bovada         ┆ 11    ┆ 4.14         │
+    │ betonlineag    ┆ 11    ┆ 3.13         │
+    │ lowvig         ┆ 11    ┆ 3.13         │
+    │ circasports    ┆ 11    ┆ 3.45         │
+    │ betus          ┆ 11    ┆ 3.96         │
+    │ bovada         ┆ 11    ┆ 4.09         │
     │ williamhill_us ┆ 11    ┆ 4.23         │
-    │ betrivers      ┆ 11    ┆ 4.26         │
+    │ betrivers      ┆ 11    ┆ 4.28         │
     │ draftkings     ┆ 11    ┆ 4.38         │
-    │ fanatics       ┆ 11    ┆ 4.54         │
-    │ fanduel        ┆ 11    ┆ 4.55         │
-    │ betmgm         ┆ 11    ┆ 4.69         │
-    │ mybookieag     ┆ 11    ┆ 5.04         │
+    │ fanduel        ┆ 11    ┆ 4.52         │
+    │ fanatics       ┆ 11    ┆ 4.56         │
+    │ betmgm         ┆ 11    ┆ 4.57         │
+    │ mybookieag     ┆ 11    ┆ 5.02         │
     └────────────────┴───────┴──────────────┘
 
 
@@ -278,14 +278,14 @@ each game:
     │ str                  ┆ str                  ┆ str                   ┆ f64       ┆ u32   │
     ╞══════════════════════╪══════════════════════╪═══════════════════════╪═══════════╪═══════╡
     │ 2026-12-23T00:07:00Z ┆ New Jersey Devils    ┆ New York Rangers      ┆ 0.409     ┆ 12    │
-    │ 2026-12-23T00:08:00Z ┆ Boston Bruins        ┆ New York Islanders    ┆ 0.496     ┆ 12    │
-    │ 2026-12-23T00:09:00Z ┆ Toronto Maple Leafs  ┆ Detroit Red Wings     ┆ 0.58      ┆ 12    │
+    │ 2026-12-23T00:08:00Z ┆ Boston Bruins        ┆ New York Islanders    ┆ 0.495     ┆ 12    │
+    │ 2026-12-23T00:09:00Z ┆ Toronto Maple Leafs  ┆ Detroit Red Wings     ┆ 0.581     ┆ 12    │
     │ 2026-12-23T00:10:00Z ┆ Buffalo Sabres       ┆ Pittsburgh Penguins   ┆ 0.483     ┆ 12    │
-    │ 2026-12-23T00:11:00Z ┆ Montréal Canadiens   ┆ Columbus Blue Jackets ┆ 0.405     ┆ 12    │
-    │ 2026-12-23T00:12:00Z ┆ St Louis Blues       ┆ Tampa Bay Lightning   ┆ 0.679     ┆ 12    │
+    │ 2026-12-23T00:11:00Z ┆ Montréal Canadiens   ┆ Columbus Blue Jackets ┆ 0.402     ┆ 12    │
+    │ 2026-12-23T00:12:00Z ┆ St Louis Blues       ┆ Tampa Bay Lightning   ┆ 0.674     ┆ 12    │
     │ 2026-12-23T01:08:00Z ┆ Los Angeles Kings    ┆ Minnesota Wild        ┆ 0.632     ┆ 12    │
     │ 2026-12-23T01:09:00Z ┆ Winnipeg Jets        ┆ Nashville Predators   ┆ 0.582     ┆ 12    │
-    │ 2026-12-23T01:10:00Z ┆ Calgary Flames       ┆ Dallas Stars          ┆ 0.674     ┆ 12    │
+    │ 2026-12-23T01:10:00Z ┆ Calgary Flames       ┆ Dallas Stars          ┆ 0.675     ┆ 12    │
     │ 2026-12-23T02:39:20Z ┆ Vegas Golden Knights ┆ Anaheim Ducks         ┆ 0.477     ┆ 12    │
     └──────────────────────┴──────────────────────┴───────────────────────┴───────────┴───────┘
 
@@ -338,7 +338,7 @@ Books disagree by half a point here and there. The median is a steady estimate, 
     │ Z                   ┆                    ┆ Predators          ┆       ┆        ┆         ┆       │
     │ 2026-12-23T01:10:00 ┆ Calgary Flames     ┆ Dallas Stars       ┆ 5.5   ┆ 5.5    ┆ 5.5     ┆ 12    │
     │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T02:39:20 ┆ Vegas Golden       ┆ Anaheim Ducks      ┆ 6.5   ┆ 6.5    ┆ 7.0     ┆ 12    │
+    │ 2026-12-23T02:39:20 ┆ Vegas Golden       ┆ Anaheim Ducks      ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
     │ Z                   ┆ Knights            ┆                    ┆       ┆        ┆         ┆       │
     └─────────────────────┴────────────────────┴────────────────────┴───────┴────────┴─────────┴───────┘
 
@@ -407,14 +407,14 @@ menu.group_by("bookmaker_key").agg(markets=pl.col("market_key").n_unique()).sort
     │ ---            ┆ ---     │
     │ str            ┆ u32     │
     ╞════════════════╪═════════╡
-    │ fanduel        ┆ 42      │
-    │ draftkings     ┆ 32      │
-    │ bovada         ┆ 30      │
+    │ fanduel        ┆ 49      │
+    │ draftkings     ┆ 37      │
+    │ bovada         ┆ 35      │
     │ betrivers      ┆ 25      │
     │ williamhill_us ┆ 20      │
     │ betonlineag    ┆ 14      │
+    │ betmgm         ┆ 13      │
     │ fanatics       ┆ 13      │
-    │ betmgm         ┆ 6       │
     └────────────────┴─────────┘
 
 
@@ -447,18 +447,18 @@ props = odds.toa_event_odds(sport=SPORT, event_id=next_game, markets=player_prop
     │ ---                 ┆ ---           ┆ ---            ┆ ---           │
     │ str                 ┆ f64           ┆ str            ┆ i64           │
     ╞═════════════════════╪═══════════════╪════════════════╪═══════════════╡
+    │ Adam Fox            ┆ 0.5           ┆ betmgm         ┆ -125          │
     │ Adam Fox            ┆ 0.5           ┆ williamhill_us ┆ -127          │
-    │ Adam Fox            ┆ 0.5           ┆ betonlineag    ┆ -130          │
+    │ Adam Fox            ┆ 0.5           ┆ betonlineag    ┆ -127          │
     │ Adam Fox            ┆ 0.5           ┆ draftkings     ┆ -135          │
     │ Alexis Lafrenière   ┆ 0.5           ┆ williamhill_us ┆ -128          │
-    │ Alexis Lafrenière   ┆ 0.5           ┆ betonlineag    ┆ -143          │
+    │ Alexis Lafrenière   ┆ 0.5           ┆ betonlineag    ┆ -135          │
+    │ Alexis Lafrenière   ┆ 0.5           ┆ betmgm         ┆ -135          │
     │ Alexis Lafrenière   ┆ 0.5           ┆ draftkings     ┆ -150          │
-    │ Anthony Mantha      ┆ 0.5           ┆ betonlineag    ┆ 136           │
     │ Anthony Mantha      ┆ 0.5           ┆ williamhill_us ┆ 135           │
-    │ Anthony Mantha      ┆ 0.5           ┆ draftkings     ┆ 130           │
-    │ Arseny Gritsyuk     ┆ 0.5           ┆ betonlineag    ┆ 100           │
-    │ Arseny Gritsyuk     ┆ 0.5           ┆ draftkings     ┆ -105          │
-    │ Arseny Gritsyuk     ┆ 0.5           ┆ williamhill_us ┆ -106          │
+    │ Anthony Mantha      ┆ 0.5           ┆ betonlineag    ┆ 132           │
+    │ Anthony Mantha      ┆ 0.5           ┆ betmgm         ┆ 130           │
+    │ Anthony Mantha      ┆ 0.5           ┆ draftkings     ┆ 125           │
     └─────────────────────┴───────────────┴────────────────┴───────────────┘
 
 
@@ -563,7 +563,7 @@ odds.toa_usage()
     │ ---                ┆ ---           ┆ ---       │
     │ i64                ┆ i64           ┆ i64       │
     ╞════════════════════╪═══════════════╪═══════════╡
-    │ 576332             ┆ 4423668       ┆ 1         │
+    │ 571309             ┆ 4428691       ┆ 1         │
     └────────────────────┴───────────────┴───────────┘
 
 
@@ -831,6 +831,7 @@ spreads.filter(pl.col("outcome_point").is_in([-3.0, -2.5])).sort("outcome_name",
 ## Where to next
 
 - The [prediction markets tour](18_prediction_markets_intro.md) has prices without a bookmaker, from Kalshi and Polymarket.
+- [Analysis tools](26_analysis_tools_intro.md) takes the bookmaker's cut out of a price and tests a rating against the line.
 - The [NFL tour](03_nfl_intro.md) has the plays and players behind the lines.
 - `return_as_pandas=True` on any call returns pandas, and `return_parsed=False` returns the raw answer.
 - Every function: the [odds reference](../odds/index.md).

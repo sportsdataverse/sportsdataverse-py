@@ -123,8 +123,8 @@ pbp.filter((pl.col("yardline_100") <= 20) & pl.col("down").is_not_null()).group_
     │ ---     ┆ ---   ┆ ---           │
     │ str     ┆ u32   ┆ f64           │
     ╞═════════╪═══════╪═══════════════╡
-    │ BUF     ┆ 75    ┆ 66.7          │
     │ CIN     ┆ 54    ┆ 66.7          │
+    │ BUF     ┆ 75    ┆ 66.7          │
     │ PHI     ┆ 50    ┆ 66.0          │
     │ WAS     ┆ 49    ┆ 65.3          │
     │ SF      ┆ 69    ┆ 65.2          │
@@ -711,4 +711,5 @@ windy. To run this for another year, change `SEASON`.
 - [All NFL functions](../nfl/index.md)
 - [Betting odds tutorial](../tutorials/12_odds_intro.md): live lines and what they imply
 - [College football tutorial](../tutorials/02_cfb_intro.md)
+- [Fantasy tutorial](../tutorials/31_ratings_and_fantasy_intro.md): who everyone is picking up, and whether they should
 - In R, the same data lives in [nflreadr](https://nflreadr.nflverse.com) and [nflfastR](https://www.nflfastr.com)

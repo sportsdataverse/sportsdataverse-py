@@ -172,7 +172,7 @@ player_box.with_columns(tens=pl.sum_horizontal(pl.col(STATS) >= 10)).group_by("a
     │ Jessica Shepard      ┆ 25             ┆ 6              │
     │ Kiki Iriafen         ┆ 23             ┆ 0              │
     │ A'ja Wilson          ┆ 20             ┆ 0              │
-    │ Jonquel Jones        ┆ 20             ┆ 0              │
+    │ Shakira Austin       ┆ 20             ┆ 0              │
     └──────────────────────┴────────────────┴────────────────┘
 
 
@@ -552,8 +552,8 @@ teammates.group_by("role").agg(
     │ ---      ┆ ---                      │
     │ str      ┆ f64                      │
     ╞══════════╪══════════════════════════╡
-    │ Reserves ┆ 5.4                      │
     │ Regulars ┆ -0.4                     │
+    │ Reserves ┆ 5.4                      │
     └──────────┴──────────────────────────┘
 
 
@@ -676,8 +676,8 @@ reserves.filter((pl.col("season") == SEASON) & (pl.col("projected") >= 9)).selec
     │ Sky   ┆ Natasha Cloud    ┆ Sydney Taylor     ┆ 13.8   ┆ 15.6      ┆ 17.0        │
     │ Sky   ┆ Skylar Diggins   ┆ Sydney Taylor     ┆ 12.2   ┆ 15.5      ┆ 17.8        │
     │ Wings ┆ Azzi Fudd        ┆ Aziaha James      ┆ 5.5    ┆ 13.7      ┆ 10.5        │
-    │ Fire  ┆ Bridget Carleton ┆ Jordan Harrison   ┆ 5.2    ┆ 11.8      ┆ 2.0         │
     │ Tempo ┆ Brittney Sykes   ┆ Kia Nurse         ┆ 5.0    ┆ 11.8      ┆ 4.8         │
+    │ Fire  ┆ Bridget Carleton ┆ Jordan Harrison   ┆ 5.2    ┆ 11.8      ┆ 2.0         │
     │ Tempo ┆ Marina Mabrey    ┆ Aneesah Morrow    ┆ 10.4   ┆ 11.2      ┆ 0.0         │
     └───────┴──────────────────┴───────────────────┴────────┴───────────┴─────────────┘
 
