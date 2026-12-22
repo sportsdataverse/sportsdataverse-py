@@ -60,7 +60,7 @@ _MARKERS = tuple(
             r'value="\1.0" selected|value="\2.0" selected|value="\3.0" selected|value="\4" selected'
             r'|name="stat_seq" value="\5.0"|id="rankings_table"',
         ),
-        *(  # nothing on a coach's page names the coach's id
+        *(  # only the tabs of a coach of several sports name the coach's id: not checked
             (rf"people/\d+\?sport_code={code}", f'id="coach_history_data_table"|>{name} Head Coaching Positions<')
             for code, name in _SPORT_NAMES.items()
         ),
@@ -93,7 +93,10 @@ _LIST_RE = re.compile(r"/(rankings/national_ranking\?academic_year=[^\"']+&stat_
 _FINAL_RE = re.compile(r'<option value="([\d.]+)"[^>]*>[^<]*-Final Statistics')
 _TEAM_RE = re.compile(r"/teams/(\d+)[\"']")
 #: A coach of several sports has a tab for each in place of the sport's name; the one shown is not a link.
-_SPORT_TAB_RE = re.compile(r"> (Head Coaching Positions)</div>(?:(?!<table).)*?[>|]\s*(\w[^<>|]*?)\s*\|", re.DOTALL)
+_SPORT_TAB_RE = re.compile(r"> (Head Coaching Positions)</div>.*?[>|]\s*(\w[^<>|]*?)\s*\|", re.DOTALL)
+#: A team with no season statistics: the site sends its scoreboard of the day instead.
+_NO_STATS_RE = re.compile(r"teams/\d+/season_to_date_stats(\?.*)?")
+_SCOREBOARD = " application contests/livestream_scoreboards "
 _COACH_RE = re.compile(r"/people/(\d+)")
 #: A schedule page's season list: the school's team id in each season it played.
 _SEASON_RE = re.compile(r'<option (?:selected="selected" )?value="(\d+)">(\d{4})-\d\d<')
@@ -301,7 +304,9 @@ def capture_pages(
             if _stored(page_file(out, path)):  # another process got it meanwhile
                 counts["skipped"] += 1
                 continue
-            outcome, html = _ask_page(fetcher, path, partial(_is_whole, marker=markers[path]))
+            outcome, html = _ask_page(fetcher, path, partial(_is_answer, path=path, marker=markers[path]))
+            if outcome == "page" and not _is_whole(html, markers[path]):
+                outcome, html = "none", "the site sent its scoreboard"
             denied = denied + 1 if outcome == "failed" else 0
             without_page = 0 if outcome == "page" else without_page + 1
             if denied >= _FAILURES_IN_A_ROW or without_page >= _OUTAGE:
@@ -313,6 +318,10 @@ def capture_pages(
             _store(page_file(out, path), html if outcome == "page" else "")
             counts["captured" if outcome == "page" else "unavailable"] += 1
     return counts
+
+
+def _is_answer(html: str, path: str, marker: str) -> bool:
+    return _is_whole(html, marker) or bool(_NO_STATS_RE.fullmatch(path) and _is_whole(html, _SCOREBOARD))
 
 
 def _is_whole(html: str, marker: str) -> bool:

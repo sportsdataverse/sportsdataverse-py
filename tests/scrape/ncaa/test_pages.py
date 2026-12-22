@@ -317,6 +317,39 @@ def test_an_index_page_is_never_remembered_as_missing(tmp_path, path):
     assert P.stored_page(tmp_path, path) is None
 
 
+_SCOREBOARD = '<div class="card-body application contests/livestream_scoreboards p-0">'  # teams/247704, 2026-12-22
+
+
+@pytest.mark.parametrize("path", [_STATS, _PASSING])
+def test_the_scoreboard_in_place_of_a_teams_statistics_means_it_has_none(tmp_path, path):
+    site = _Site({path: f"<html>{_FILLER}{_SCOREBOARD}</html>"})
+    counts = P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)
+    assert (counts["unavailable"], counts["failed"], P.stored_page(tmp_path, path)) == (1, 0, "")
+    assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)["skipped"] == 1
+
+
+@pytest.mark.parametrize(
+    ("path", "page"),
+    [
+        ("teams/history/MBB/657", f"<html>{_FILLER}{_SCOREBOARD}</html>"),
+        ("people/44632?sport_code=MBB", f"<html>{_FILLER}{_SCOREBOARD}</html>"),
+        (_STATS, f"<html>{_FILLER}{_SCOREBOARD}"),
+        (_STATS, f"<html>{_SCOREBOARD}</html>"),
+        (_STATS, f'<html>{_FILLER}<a href="/contests/livestream_scoreboards">Scoreboard</a></html>'),
+    ],
+)
+def test_any_other_scoreboard_answer_is_a_failure(tmp_path, path, page):
+    counts = P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))
+    assert (counts["unavailable"], counts["failed"], P.stored_page(tmp_path, path)) == (0, 1, None)
+
+
+def test_scoreboards_only_halt_the_run(tmp_path):
+    paths = [f"teams/{i}/season_to_date_stats" for i in range(20)]
+    site = _Site(dict.fromkeys(paths, f"<html>{_FILLER}{_SCOREBOARD}</html>"))
+    with pytest.raises(SystemExit, match="OUTAGE"):
+        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: site)
+
+
 def test_a_page_another_process_stored_meanwhile_is_not_fetched_again(tmp_path):
     paths = [f"teams/history/MBB/{i}" for i in range(3)]
     site = _Site({path: _page(path) for path in paths})
