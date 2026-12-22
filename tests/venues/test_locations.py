@@ -1,7 +1,8 @@
 """``team_game_locations`` on real ESPN schedules (``tests/fixtures/venues_locations/``, README there).
 
 The NBA 2024-25 season is checked against an independent build: ``nba_rest_travel`` on the stats.nba.com
-schedule with its own arena table. The women's college 2005 season is one where ESPN names almost no venues.
+schedule with its own arena table. The women's college 2005 season is one where ESPN names almost no venues; the men's
+2010 one lacks some, neutral sites included.
 """
 
 from __future__ import annotations
@@ -149,6 +150,19 @@ def test_filled_and_unplaced_sites(wbb: pl.DataFrame):
     unplaced = wbb.filter(pl.col("venue_id").is_null())
     assert unplaced["venue_source"].null_count() == unplaced.height
     assert unplaced["travel_km"].null_count() == unplaced.height
+
+
+def test_a_neutral_game_without_a_venue_stays_unplaced(venues: pl.DataFrame):
+    # the men's college 2010 season: 5,761 games, 605 without a venue id, 132 of them at a neutral site
+    games = _read("mbb_schedule_2010")
+    out = team_game_locations(games, venues)
+    neutral = games.filter(pl.col("venue_id").is_null() & pl.col("neutral_site"))
+    rows = out.filter(pl.col("game_id").is_in(neutral["game_id"].implode()))
+    assert neutral.height == 132 and rows.height == 264
+    assert rows["venue_id"].null_count() == rows["venue_source"].null_count() == rows["travel_km"].null_count() == 264
+    # the other 473 are played at the home team's venue, but for one whose home team has none known
+    filled = out.filter(~pl.col("neutral_site"), pl.col("venue_source").is_null()).select("game_id").n_unique()
+    assert filled == 1 and out.filter(pl.col("venue_source") == "home_venue").height == 2 * 472
 
 
 def test_named_home_venue_wins(venues: pl.DataFrame):
