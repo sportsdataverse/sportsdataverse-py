@@ -62,7 +62,14 @@ from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_dri
 # ---------------------------------------------------------------------------
 
 
+#: A game's final score. The feed leaves it out until the puck drops, and ``json_normalize`` turns an integer
+#: column with a gap into floats, so one unplayed game would flip the dtype of the whole column.
+_SCORE_COLUMNS = ("away_team_score", "home_team_score")
+
+
 def _to_output(df: pd.DataFrame, return_as_pandas: bool):
+    scores = [c for c in _SCORE_COLUMNS if c in df.columns and pd.api.types.is_numeric_dtype(df[c])]
+    df = df.astype(dict.fromkeys(scores, "Int64"))
     try:
         out = _cast_id_columns(pl.from_pandas(df), "NHL api-web parser")
     except _FROM_PANDAS_ERRORS:

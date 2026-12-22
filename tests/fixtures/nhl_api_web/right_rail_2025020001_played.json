@@ -1,0 +1,317 @@
+{
+  "seasonSeries": [
+    {
+      "id": 2025020001,
+      "season": 20252026,
+      "gameType": 2,
+      "gameDate": "2025-10-07",
+      "startTimeUTC": "2025-10-07T21:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "gameState": "OFF",
+      "gameScheduleState": "OK",
+      "awayTeam": {
+        "id": 16,
+        "abbrev": "CHI",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/CHI_light.svg?season=20252026",
+        "score": 2
+      },
+      "homeTeam": {
+        "id": 13,
+        "abbrev": "FLA",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+        "score": 3
+      },
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "gameCenterLink": "/gamecenter/fla-vs-chi/2025/10/07/2025020001",
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      }
+    },
+    {
+      "id": 2025020823,
+      "season": 20252026,
+      "gameType": 2,
+      "gameDate": "2026-01-25",
+      "startTimeUTC": "2026-01-26T00:00:00Z",
+      "easternUTCOffset": "-05:00",
+      "venueUTCOffset": "-06:00",
+      "gameState": "OFF",
+      "gameScheduleState": "OK",
+      "awayTeam": {
+        "id": 13,
+        "abbrev": "FLA",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+        "score": 5
+      },
+      "homeTeam": {
+        "id": 16,
+        "abbrev": "CHI",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/CHI_light.svg?season=20252026",
+        "score": 1
+      },
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "gameCenterLink": "/gamecenter/chi-vs-fla/2026/01/25/2025020823",
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      }
+    }
+  ],
+  "seasonSeriesWins": {
+    "awayTeamWins": 0,
+    "homeTeamWins": 2
+  },
+  "gameInfo": {
+    "referees": [
+      {
+        "default": "Kelly Sutherland"
+      },
+      {
+        "default": "Eric Furlatt"
+      }
+    ],
+    "linesmen": [
+      {
+        "default": "Scott Cherrey"
+      },
+      {
+        "default": "Matt MacPherson"
+      }
+    ],
+    "awayTeam": {
+      "headCoach": {
+        "default": "Jeff Blashill"
+      },
+      "scratches": [
+        {
+          "id": 8478881,
+          "firstName": {
+            "default": "Brett"
+          },
+          "lastName": {
+            "default": "Seney"
+          }
+        },
+        {
+          "id": 8478981,
+          "firstName": {
+            "default": "Cavan"
+          },
+          "lastName": {
+            "default": "Fitzgerald"
+          }
+        },
+        {
+          "id": 8481568,
+          "firstName": {
+            "default": "Alex"
+          },
+          "lastName": {
+            "default": "Vlasic"
+          }
+        },
+        {
+          "id": 8481806,
+          "firstName": {
+            "default": "Louis"
+          },
+          "lastName": {
+            "default": "Crevier"
+          }
+        },
+        {
+          "id": 8482117,
+          "firstName": {
+            "default": "Lukas"
+          },
+          "lastName": {
+            "default": "Reichel"
+          }
+        },
+        {
+          "id": 8483611,
+          "firstName": {
+            "default": "Mitchell"
+          },
+          "lastName": {
+            "default": "Weeks"
+          }
+        }
+      ]
+    },
+    "homeTeam": {
+      "headCoach": {
+        "default": "Paul Maurice"
+      },
+      "scratches": [
+        {
+          "id": 8479393,
+          "firstName": {
+            "default": "Noah"
+          },
+          "lastName": {
+            "default": "Gregor"
+          }
+        },
+        {
+          "id": 8481655,
+          "firstName": {
+            "default": "Cole"
+          },
+          "lastName": {
+            "default": "Schwindt"
+          }
+        },
+        {
+          "id": 8484304,
+          "firstName": {
+            "default": "Uvis"
+          },
+          "lastName": {
+            "default": "Balinskis"
+          }
+        }
+      ]
+    }
+  },
+  "gameVideo": {
+    "threeMinRecap": 6382227954112,
+    "threeMinRecapFr": 6382227858112
+  },
+  "linescore": {
+    "byPeriod": [
+      {
+        "periodDescriptor": {
+          "number": 1,
+          "periodType": "REG",
+          "maxRegulationPeriods": 3
+        },
+        "away": 1,
+        "home": 2
+      },
+      {
+        "periodDescriptor": {
+          "number": 2,
+          "periodType": "REG",
+          "maxRegulationPeriods": 3
+        },
+        "away": 1,
+        "home": 0
+      },
+      {
+        "periodDescriptor": {
+          "number": 3,
+          "periodType": "REG",
+          "maxRegulationPeriods": 3
+        },
+        "away": 0,
+        "home": 1
+      }
+    ],
+    "totals": {
+      "away": 2,
+      "home": 3
+    }
+  },
+  "shotsByPeriod": [
+    {
+      "periodDescriptor": {
+        "number": 1,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "away": 3,
+      "home": 17
+    },
+    {
+      "periodDescriptor": {
+        "number": 2,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "away": 11,
+      "home": 9
+    },
+    {
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "away": 5,
+      "home": 11
+    }
+  ],
+  "teamGameStats": [
+    {
+      "category": "sog",
+      "awayValue": "19",
+      "homeValue": "37"
+    },
+    {
+      "category": "faceoffWinningPctg",
+      "awayValue": "0.414286",
+      "homeValue": "0.585714"
+    },
+    {
+      "category": "faceoffWins",
+      "awayValue": "29/70",
+      "homeValue": "41/70"
+    },
+    {
+      "category": "powerPlay",
+      "awayValue": "0/3",
+      "homeValue": "1/2"
+    },
+    {
+      "category": "powerPlayPctg",
+      "awayValue": "0",
+      "homeValue": "0.5"
+    },
+    {
+      "category": "pim",
+      "awayValue": "9",
+      "homeValue": "11"
+    },
+    {
+      "category": "hits",
+      "awayValue": "27",
+      "homeValue": "28"
+    },
+    {
+      "category": "blockedShots",
+      "awayValue": "16",
+      "homeValue": "15"
+    },
+    {
+      "category": "giveaways",
+      "awayValue": "19",
+      "homeValue": "17"
+    },
+    {
+      "category": "takeaways",
+      "awayValue": "4",
+      "homeValue": "3"
+    }
+  ],
+  "gameReports": {
+    "gameSummary": "https://www.nhl.com/scores/htmlreports/20252026/GS020001.HTM",
+    "eventSummary": "https://www.nhl.com/scores/htmlreports/20252026/ES020001.HTM",
+    "playByPlay": "https://www.nhl.com/scores/htmlreports/20252026/PL020001.HTM",
+    "faceoffSummary": "https://www.nhl.com/scores/htmlreports/20252026/FS020001.HTM",
+    "faceoffComparison": "https://www.nhl.com/scores/htmlreports/20252026/FC020001.HTM",
+    "rosters": "https://www.nhl.com/scores/htmlreports/20252026/RO020001.HTM",
+    "shotSummary": "https://www.nhl.com/scores/htmlreports/20252026/SS020001.HTM",
+    "shiftChart": "https://www.nhl.com/stats/shiftcharts?id=2025020001",
+    "toiAway": "https://www.nhl.com/scores/htmlreports/20252026/TV020001.HTM",
+    "toiHome": "https://www.nhl.com/scores/htmlreports/20252026/TH020001.HTM"
+  }
+}

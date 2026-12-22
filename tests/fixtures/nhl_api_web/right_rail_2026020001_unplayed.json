@@ -1,0 +1,322 @@
+{
+  "seasonSeries": [
+    {
+      "id": 2026020001,
+      "season": 20262027,
+      "gameType": 2,
+      "gameDate": "2026-09-29",
+      "startTimeUTC": "2026-09-29T21:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "gameState": "OFF",
+      "gameScheduleState": "OK",
+      "awayTeam": {
+        "id": 13,
+        "abbrev": "FLA",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+        "score": 1
+      },
+      "homeTeam": {
+        "id": 12,
+        "abbrev": "CAR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+        "score": 0
+      },
+      "periodDescriptor": {
+        "number": 4,
+        "periodType": "OT",
+        "maxRegulationPeriods": 3
+      },
+      "gameCenterLink": "/gamecenter/car-vs-fla/2026/09/29/2026020001",
+      "gameOutcome": {
+        "lastPeriodType": "OT",
+        "otPeriods": 1
+      }
+    },
+    {
+      "id": 2026020800,
+      "season": 20262027,
+      "gameType": 2,
+      "gameDate": "2027-01-21",
+      "startTimeUTC": "2027-01-22T00:00:00Z",
+      "easternUTCOffset": "-05:00",
+      "venueUTCOffset": "-05:00",
+      "gameState": "FUT",
+      "gameScheduleState": "OK",
+      "awayTeam": {
+        "id": 12,
+        "abbrev": "CAR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg"
+      },
+      "homeTeam": {
+        "id": 13,
+        "abbrev": "FLA",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg"
+      },
+      "gameCenterLink": "/gamecenter/fla-vs-car/2027/01/21/2026020800",
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      }
+    },
+    {
+      "id": 2026021334,
+      "season": 20262027,
+      "gameType": 2,
+      "gameDate": "2027-04-10",
+      "startTimeUTC": "2027-04-10T22:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "gameState": "FUT",
+      "gameScheduleState": "OK",
+      "awayTeam": {
+        "id": 12,
+        "abbrev": "CAR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg"
+      },
+      "homeTeam": {
+        "id": 13,
+        "abbrev": "FLA",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg"
+      },
+      "gameCenterLink": "/gamecenter/fla-vs-car/2027/04/10/2026021334",
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      }
+    }
+  ],
+  "seasonSeriesWins": {
+    "awayTeamWins": 1,
+    "homeTeamWins": 0
+  },
+  "gameInfo": {
+    "referees": [
+      {
+        "fullName": {
+          "default": "Chris Rooney"
+        },
+        "sweaterNumber": 5
+      },
+      {
+        "fullName": {
+          "default": "Jake Brenk"
+        },
+        "sweaterNumber": 26
+      }
+    ],
+    "linesmen": [
+      {
+        "fullName": {
+          "default": "Libor Suchanek"
+        },
+        "sweaterNumber": 60
+      },
+      {
+        "fullName": {
+          "default": "Ryan Daisy"
+        },
+        "sweaterNumber": 81
+      }
+    ],
+    "awayTeam": {
+      "headCoach": {
+        "default": "Paul Maurice"
+      },
+      "scratches": [
+        {
+          "id": 8484304,
+          "firstName": {
+            "default": "Uvis"
+          },
+          "lastName": {
+            "default": "Balinskis"
+          }
+        }
+      ]
+    },
+    "homeTeam": {
+      "headCoach": {
+        "default": "Rod Brind'Amour"
+      },
+      "scratches": [
+        {
+          "id": 8476422,
+          "firstName": {
+            "default": "Mike"
+          },
+          "lastName": {
+            "default": "Reilly"
+          }
+        },
+        {
+          "id": 8480051,
+          "firstName": {
+            "default": "Cayden"
+          },
+          "lastName": {
+            "default": "Primeau"
+          }
+        },
+        {
+          "id": 8480829,
+          "firstName": {
+            "default": "Jesperi"
+          },
+          "lastName": {
+            "default": "Kotkaniemi"
+          }
+        }
+      ]
+    }
+  },
+  "gameVideo": {
+    "threeMinRecap": 6405931176112,
+    "threeMinRecapFr": 6405930215112,
+    "condensedGame": 6405930872112
+  },
+  "linescore": {
+    "byPeriod": [
+      {
+        "periodDescriptor": {
+          "number": 1,
+          "periodType": "REG",
+          "maxRegulationPeriods": 3
+        },
+        "away": 0,
+        "home": 0
+      },
+      {
+        "periodDescriptor": {
+          "number": 2,
+          "periodType": "REG",
+          "maxRegulationPeriods": 3
+        },
+        "away": 0,
+        "home": 0
+      },
+      {
+        "periodDescriptor": {
+          "number": 3,
+          "periodType": "REG",
+          "maxRegulationPeriods": 3
+        },
+        "away": 0,
+        "home": 0
+      },
+      {
+        "periodDescriptor": {
+          "number": 4,
+          "periodType": "OT",
+          "maxRegulationPeriods": 3
+        },
+        "away": 1,
+        "home": 0
+      }
+    ],
+    "totals": {
+      "away": 1,
+      "home": 0
+    }
+  },
+  "shotsByPeriod": [
+    {
+      "periodDescriptor": {
+        "number": 1,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "away": 6,
+      "home": 3
+    },
+    {
+      "periodDescriptor": {
+        "number": 2,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "away": 8,
+      "home": 7
+    },
+    {
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "away": 5,
+      "home": 4
+    },
+    {
+      "periodDescriptor": {
+        "number": 4,
+        "periodType": "OT",
+        "maxRegulationPeriods": 3
+      },
+      "away": 1,
+      "home": 1
+    }
+  ],
+  "teamGameStats": [
+    {
+      "category": "sog",
+      "awayValue": 20,
+      "homeValue": 15
+    },
+    {
+      "category": "faceoffWinningPctg",
+      "awayValue": 0.431034,
+      "homeValue": 0.568966
+    },
+    {
+      "category": "faceoffWins",
+      "awayValue": "25/58",
+      "homeValue": "33/58"
+    },
+    {
+      "category": "powerPlay",
+      "awayValue": "0/7",
+      "homeValue": "0/6"
+    },
+    {
+      "category": "powerPlayPctg",
+      "awayValue": 0.0,
+      "homeValue": 0.0
+    },
+    {
+      "category": "pim",
+      "awayValue": 17,
+      "homeValue": 19
+    },
+    {
+      "category": "hits",
+      "awayValue": 43,
+      "homeValue": 41
+    },
+    {
+      "category": "blockedShots",
+      "awayValue": 13,
+      "homeValue": 19
+    },
+    {
+      "category": "giveaways",
+      "awayValue": 12,
+      "homeValue": 15
+    },
+    {
+      "category": "takeaways",
+      "awayValue": 3,
+      "homeValue": 4
+    }
+  ],
+  "gameReports": {
+    "gameSummary": "https://www.nhl.com/scores/htmlreports/20262027/GS020001.HTM",
+    "eventSummary": "https://www.nhl.com/scores/htmlreports/20262027/ES020001.HTM",
+    "playByPlay": "https://www.nhl.com/scores/htmlreports/20262027/PL020001.HTM",
+    "faceoffSummary": "https://www.nhl.com/scores/htmlreports/20262027/FS020001.HTM",
+    "faceoffComparison": "https://www.nhl.com/scores/htmlreports/20262027/FC020001.HTM",
+    "rosters": "https://www.nhl.com/scores/htmlreports/20262027/RO020001.HTM",
+    "shotSummary": "https://www.nhl.com/scores/htmlreports/20262027/SS020001.HTM",
+    "shiftChart": "https://www.nhl.com/stats/shiftcharts?id=2026020001",
+    "toiAway": "https://www.nhl.com/scores/htmlreports/20262027/TV020001.HTM",
+    "toiHome": "https://www.nhl.com/scores/htmlreports/20262027/TH020001.HTM"
+  }
+}
