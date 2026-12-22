@@ -1,0 +1,42 @@
+schema: unrivaled_team_stats
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: games
+  type: integer
+  description: ''
+- name: points
+  type: number
+  description: ''
+- name: offensive_rebounds
+  type: number
+  description: ''
+- name: defensive_rebounds
+  type: number
+  description: ''
+- name: rebounds
+  type: number
+  description: ''
+- name: assists
+  type: number
+  description: ''
+- name: steals
+  type: number
+  description: ''
+- name: blocks
+  type: number
+  description: ''
+- name: turnovers
+  type: number
+  description: ''
+- name: fouls
+  type: number
+  description: ''

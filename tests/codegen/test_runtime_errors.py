@@ -673,6 +673,10 @@ _URL = {
     "squiggle_runtime": "https://api.squiggle.com.au/",
     "fivb_runtime": "https://www.fivb.org/vis2009/XmlRequest.asmx",
     "ncaa_gql_runtime": "https://sdataprod.ncaa.com/",
+    "lpga_runtime": "https://www.lpga.com/-/tournaments/list",
+    "dpworld_runtime": "https://www.europeantour.com/dpworld-tour/schedule",
+    "wta_runtime": "https://api.wtatennis.com/tennis/players/ranked",
+    "unrivaled_runtime": "https://www.unrivaled.basketball/schedule",
 }
 _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "kenpom_runtime": lambda: {"session": requests.Session()},  # a session skips the subscription login

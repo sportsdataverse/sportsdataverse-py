@@ -1,0 +1,39 @@
+schema: lpga_player_results
+kind: dataframe
+columns:
+- name: tour
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: tournament_id
+  type: integer
+  description: ''
+- name: tournament
+  type: character
+  description: ''
+- name: start_date
+  type: date
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: round_scores
+  type: list
+  description: ''
+- name: total
+  type: integer
+  description: ''
+- name: to_par
+  type: integer
+  description: ''
+- name: prize_money
+  type: integer
+  description: ''
+- name: points
+  type: number
+  description: ''

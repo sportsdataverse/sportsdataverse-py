@@ -1,0 +1,309 @@
+api: lpga
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the JSON routes behind lpga.com and epsontour.com. They
+    are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one
+    process are spaced at least half a second apart. No key.'
+  - 'Every function serves both tours: ``tour="lpga"`` (the default) or ``tour="epson"``. Ids are not
+    shared: read them from the same tour''s schedule, results or statistic tables.'
+  - Hole-by-hole scores and round statistics are here; shot-by-shot tracking is not.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such season, statistic table or profile (HTTP 404).'
+  - 'ValueError: an unknown ``tour`` or ``section``, or an argument the API rejected (HTTP 400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
+    error, or an answer that is not JSON.'
+  see_also:
+  - name: LPGA Tour
+    note: schedule, results and statistics
+    url: https://www.lpga.com/tournaments
+  - name: Epson Tour
+    note: the same pages for the Epson Tour
+    url: https://www.epsontour.com/tournaments
+endpoints:
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: all
+    description: 'Part of the season: ``all``, ``past`` or ``upcoming``.'
+    name: state
+    query_key: state
+    type: str
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_schedule
+  path: /tournaments/list
+  returns_schema: native/lpga/schedule
+  short: schedule
+  summary: 'A season''s tournaments: dates, course, purse, points and champions.'
+- example_args:
+    season: 2026
+    tournament_code: CMET
+  extra_params:
+  - description: Tournament letter code, from ``lpga_schedule`` (``CMET`` CME Group Tour Championship).
+    name: tournament_code
+    query_key: code
+    required: true
+    type: str
+  - description: Season (YYYY); omitted, the latest edition.
+    name: season
+    query_key: year
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_results
+  path: /tournaments/results
+  returns_schema: native/lpga/results
+  short: results
+  summary: 'A tournament''s finishing order: position, round scores, total, score to par, prize money
+    and points.'
+- example_args:
+    entry_id: 208960
+    tournament_id: 2026077
+  extra_params:
+  - description: Tournament id, season and event number in one integer, from ``lpga_results``.
+    name: tournament_id
+    query_key: tournamentId
+    required: true
+    type: int
+  - description: Entry id, from ``lpga_results``.
+    name: entry_id
+    query_key: entryId
+    required: true
+    type: int
+  - description: Round number; omitted, every round.
+    name: round
+    query_key: roundNum
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_scorecard
+  path: /tournaments/scorecard
+  returns_schema: native/lpga/scorecard
+  short: scorecard
+  summary: 'One entry''s scorecards, one row per hole: par, yardage, score and result.'
+- example_args:
+    entry_id: 208960
+    tournament_id: 2026077
+  extra_params:
+  - description: Tournament id, season and event number in one integer, from ``lpga_results``.
+    name: tournament_id
+    query_key: tournamentId
+    required: true
+    type: int
+  - description: Entry id, from ``lpga_results``.
+    name: entry_id
+    query_key: entryId
+    required: true
+    type: int
+  - description: Round number; omitted, every round.
+    name: round
+    query_key: roundNum
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_round_stats
+  path: /tournaments/scorecard
+  returns_schema: native/lpga/round_stats
+  short: round_stats
+  summary: 'One entry''s rounds: score, fairways, greens, sand saves, putts and driving distance.'
+- example_args:
+    season: 2026
+    tournament_code: CMET
+  extra_params:
+  - description: Tournament letter code, from ``lpga_schedule`` (``CMET`` CME Group Tour Championship).
+    name: tournament_code
+    query_key: code
+    required: true
+    type: str
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_tournament_info
+  path: /tournaments/infoline
+  returns_schema: native/lpga/tournament_info
+  short: tournament_info
+  summary: A tournament's par, yardage, points and purse.
+- example_args:
+    count: 10
+    tournament_code: CMET
+  extra_params:
+  - description: Tournament letter code, from ``lpga_schedule`` (``CMET`` CME Group Tour Championship).
+    name: tournament_code
+    query_key: tournamentCode
+    required: true
+    type: str
+  - default: 100
+    description: Editions to return, latest first.
+    name: count
+    query_key: count
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_past_winners
+  path: /statistics/tournamentpastwinnerscarousel
+  returns_schema: native/lpga/past_winners
+  short: past_winners
+  summary: A tournament's past champions with score and prize money.
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_stat_tournaments
+  path: /statistics/tournamentSelect
+  returns_schema: native/lpga/stat_tournaments
+  short: stat_tournaments
+  summary: The tournaments of a season whose own statistic tables ``lpga_stats`` can return.
+- example_args:
+    section: scoring
+  extra_params:
+  - description: 'Statistics section: ``strokes_gained``, ``putting``, ``driving``, ``approach_the_green``,
+      ``around_the_green``, ``scoring``, ``money_and_finishes`` or ``points``.'
+    name: section
+    query_key: section
+    required: true
+    type: str
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_stat_tables
+  path: /page/json
+  returns_schema: native/lpga/stat_tables
+  short: stat_tables
+  summary: The statistic tables of one section, with the ``table_id`` that ``lpga_stats`` takes.
+- example_args:
+    season: 2026
+    table_id: 299e3094-a7ec-40a9-8ace-7b2721af6e02
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - description: Table id, from ``lpga_stat_tables`` for the same tour.
+    name: table_id
+    query_key: tableId
+    required: true
+    type: str
+  - description: Tournament id, from ``lpga_stat_tournaments``; omitted, the whole season.
+    name: tournament_id
+    query_key: tournamentId
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_stats
+  path: /statistics/statstable
+  returns_schema: native/lpga/stats
+  short: stats
+  summary: One statistic table for a season or a tournament, one row per player and statistic.
+- example_args:
+    player_id: 99069
+  extra_params:
+  - description: Player id, from ``lpga_results`` or ``lpga_stats``.
+    name: player_id
+    query_key: playerId
+    required: true
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_player_seasons
+  path: /statistics/playertournamentyears
+  returns_schema: native/lpga/player_seasons
+  short: player_seasons
+  summary: The seasons a player has tournament results for.
+- example_args:
+    player_id: 99069
+    season: 2026
+  extra_params:
+  - description: Player id, from ``lpga_results`` or ``lpga_stats``.
+    name: player_id
+    query_key: playerId
+    required: true
+    type: int
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_player_results
+  path: /statistics/playertournamentresults
+  returns_schema: native/lpga/player_results
+  short: player_results
+  summary: 'A player''s tournaments in one season: position, round scores, score to par, money and points.'
+- example_args:
+    profile: /athletes/jeeno-thitikul/99069/overview
+  extra_params:
+  - description: Profile address, the ``profile`` column of ``lpga_results`` or ``lpga_stats``.
+    name: profile
+    query_key: url
+    required: true
+    type: str
+  - default: lpga
+    description: 'Tour: ``lpga`` or ``epson``.'
+    name: tour
+    query_key: tour
+    type: str
+  parser: parse_lpga_player
+  path: /page/json
+  returns_schema: native/lpga/player
+  short: player
+  summary: 'A player''s profile: name, age, country, rookie season and season joined.'
+getter_module: sportsdataverse.golf.lpga_runtime
+host: https://www.lpga.com/-
+module: lpga
+name_pattern: lpga_{short}
+parser_module: golf.lpga_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: lpga_

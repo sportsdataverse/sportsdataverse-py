@@ -1,0 +1,27 @@
+schema: unrivaled_players
+kind: dataframe
+columns:
+- name: player_id
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: height
+  type: character
+  description: ''
+- name: jersey
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: on_roster
+  type: logical
+  description: ''

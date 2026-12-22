@@ -13,3 +13,7 @@ from sportsdataverse.tennis.tennis_espn_parsers import (
     parse_tennis_tourschedule,
     parse_tennis_week_ranking,
 )
+
+# WTA API (runtime only): generated wrappers + their parsers.
+from sportsdataverse.tennis.wta import *
+from sportsdataverse.tennis.wta_parsers import *

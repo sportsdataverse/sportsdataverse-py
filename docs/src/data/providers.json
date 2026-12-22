@@ -1,5 +1,5 @@
 {
-  "total": 101,
+  "total": 105,
   "sports": [
     {
       "label": "Football",
@@ -253,6 +253,11 @@
           "label": "EuroLeague Competition Engine",
           "href": "https://api-live.euroleague.net",
           "featured": true
+        },
+        {
+          "key": "unrivaled",
+          "label": "Unrivaled page data",
+          "href": "https://www.unrivaled.basketball"
         },
         {
           "key": "kenpom",
@@ -589,6 +594,21 @@
           "key": "nrl",
           "label": "NRL.com page data",
           "href": "https://www.nrl.com/draw/"
+        },
+        {
+          "key": "lpga",
+          "label": "LPGA and Epson Tour site data",
+          "href": "https://www.lpga.com"
+        },
+        {
+          "key": "dpworld",
+          "label": "DP World Tour page data",
+          "href": "https://www.europeantour.com/dpworld-tour/"
+        },
+        {
+          "key": "wta",
+          "label": "WTA API",
+          "href": "https://www.wtatennis.com"
         },
         {
           "key": "champion_data",

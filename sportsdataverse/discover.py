@@ -47,6 +47,7 @@ _LEAGUES: Dict[str, str] = {
     "nbasl_gs": "basketball.nbasl_gs",
     "mbb": "mbb",
     "wbb": "wbb",
+    "unrivaled": "basketball.unrivaled",
     "euroleague": "basketball.euroleague",
     "fiba_hub": "basketball.fiba_hub",
     "genius": "basketball.genius",

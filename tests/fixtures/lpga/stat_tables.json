@@ -1,0 +1,447 @@
+{
+ "contextItem": {
+  "id": "{8814A34B-4A3B-43E1-874F-A7C505039947}",
+  "name": "scoring",
+  "fields": {
+   "navigationTitle": "Scoring",
+   "windowTitle": "Scoring",
+   "itemTitle": "Scoring",
+   "metaTitle": "Scoring"
+  }
+ },
+ "placeholders": [
+  {
+   "name": "TopNav",
+   "renderings": [
+    {
+     "id": "{E0A7960C-19FB-4EB2-8E2C-A168DE680548}",
+     "name": "menu",
+     "dataSource": null,
+     "parameters": [
+      {
+       "name": "theme",
+       "value": [
+        {
+         "name": "LPGA Blue",
+         "fields": {
+          "value": "LPGA Blue"
+         }
+        }
+       ]
+      },
+      {
+       "name": "textTheme",
+       "value": null
+      },
+      {
+       "name": "buttonTheme",
+       "value": null
+      },
+      {
+       "name": "surfaceTheme",
+       "value": null
+      },
+      {
+       "name": "borderTheme",
+       "value": null
+      },
+      {
+       "name": "newTheme",
+       "value": null
+      }
+     ],
+     "data": {}
+    }
+   ]
+  },
+  {
+   "name": "Footer",
+   "renderings": [
+    {
+     "id": "{AB862896-8124-4CD0-B4FC-F8CD9ADB24F0}",
+     "name": "footer",
+     "dataSource": null,
+     "parameters": [
+      {
+       "name": "theme",
+       "value": "LPGA Blue"
+      },
+      {
+       "name": "textTheme",
+       "value": null
+      },
+      {
+       "name": "buttonTheme",
+       "value": null
+      },
+      {
+       "name": "surfaceTheme",
+       "value": null
+      },
+      {
+       "name": "borderTheme",
+       "value": null
+      },
+      {
+       "name": "newTheme",
+       "value": {
+        "surfaceDark": "#001E41",
+        "buttonThemes": {}
+       }
+      }
+     ],
+     "data": {}
+    }
+   ]
+  },
+  {
+   "name": "Main",
+   "renderings": [
+    {
+     "id": "{DAB872DC-EBF0-4F28-8F1F-E3347E1555A4}",
+     "name": "pageHeader",
+     "dataSource": null,
+     "parameters": null,
+     "data": {
+      "content": {
+       "title": "Scoring",
+       "logo": null,
+       "theme": "LPGA Blue",
+       "body": "",
+       "ctaText": "",
+       "videoID": "",
+       "accountID": "",
+       "embed": "",
+       "player": ""
+      }
+     }
+    },
+    {
+     "id": "{B65A8270-4D52-4BE2-9F2F-138F09BC8877}",
+     "name": "promotionModal",
+     "dataSource": null,
+     "parameters": null,
+     "data": {
+      "settings": {
+       "cookieExpirationHours": 12,
+       "cookieName": "drive-on-michelle-wie-west",
+       "promotionBodyText": "Major champion Michelle Wie West is committed to leaving women's golf better than she found it, which is why she works tirelessly to give back to our game.",
+       "promotionCTALink": {
+        "href": "/news/2026/better-than-i-found-it",
+        "text": "Better Than I Found It",
+        "target": "_self"
+       },
+       "promotionCTAMoreText": "FULL STORY",
+       "promotionCTAText": "FULL STORY",
+       "promotionImage": {
+        "url": "/-/media/dummy_827x465_ffffff_cccccc_placeholder-827x465.png",
+        "altText": "placeholder",
+        "width": 827,
+        "height": 465,
+        "description": null,
+        "copyright": null
+       },
+       "promotionSubtitleText": "",
+       "promotionTagImage": null,
+       "promotionTitleImage": null,
+       "promotionTitleText": "LPGA Drive On presented by Ford – Michelle Wie West: Better Than I Found It",
+       "promotionVideoAccount": "6057949431001",
+       "promotionVideoBackgroundImageLink": null,
+       "promotionVideoEmbed": "default",
+       "promotionVideoId": "6409809539112",
+       "promotionVideoPlayer": "g3Y4YDGgu"
+      }
+     }
+    },
+    {
+     "id": "{029C95A4-8DD8-4F73-AB8A-0ABAE9B4F3E7}",
+     "name": "videoModal",
+     "dataSource": null,
+     "parameters": null,
+     "data": {
+      "settings": {
+       "player": "default",
+       "accountId": "6057949431001",
+       "embed": "default"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tabs",
+   "renderings": [
+    {
+     "id": "{387C4C58-F663-4DF3-96DE-4A21BAA68D4E}",
+     "name": "tabs",
+     "dataSource": null,
+     "parameters": [
+      {
+       "name": "tabRoot",
+       "value": "Siblings"
+      },
+      {
+       "name": "tabBehavior",
+       "value": "Include Parent"
+      },
+      {
+       "name": "anchorToTabs",
+       "value": null
+      },
+      {
+       "name": "title",
+       "value": null
+      }
+     ],
+     "data": {
+      "tabs": [
+       {
+        "link": {
+         "href": "/stats-and-rankings",
+         "text": "Strokes Gained",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": false,
+        "index": 0,
+        "anchorToTabs": false
+       },
+       {
+        "link": {
+         "href": "/stats-and-rankings/driving",
+         "text": "Driving",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": false,
+        "index": 1,
+        "anchorToTabs": false
+       },
+       {
+        "link": {
+         "href": "/stats-and-rankings/approach-the-green",
+         "text": "Approach the Green",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": false,
+        "index": 2,
+        "anchorToTabs": false
+       },
+       {
+        "link": {
+         "href": "/stats-and-rankings/around-the-green",
+         "text": "Around the Green",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": false,
+        "index": 3,
+        "anchorToTabs": false
+       },
+       {
+        "link": {
+         "href": "/stats-and-rankings/putting",
+         "text": "Putting",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": false,
+        "index": 4,
+        "anchorToTabs": false
+       },
+       {
+        "link": {
+         "href": "/stats-and-rankings/scoring",
+         "text": "Scoring",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": true,
+        "index": 5,
+        "anchorToTabs": false
+       },
+       {
+        "link": {
+         "href": "/stats-and-rankings/money-and-finishes",
+         "text": "Money/Finishes",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": false,
+        "index": 6,
+        "anchorToTabs": false
+       },
+       {
+        "link": {
+         "href": "/stats-and-rankings/points",
+         "text": "Points",
+         "target": "",
+         "pageTags": [
+          "stats-table-page"
+         ]
+        },
+        "selected": false,
+        "index": 7,
+        "anchorToTabs": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "TabMain",
+   "renderings": [
+    {
+     "id": "{BE3C760C-5582-4A73-80CB-103E4D99D69A}",
+     "name": "statsTableSelector",
+     "dataSource": null,
+     "parameters": null,
+     "data": {
+      "selector": {
+       "list": [
+        {
+         "id": "67d8e94b-96a8-4a69-958a-dc6aa0b2f0bf",
+         "name": "Vare Trophy - Scoring Average",
+         "description": "The average number of strokes per completed round.",
+         "longDescription": "<p>To be eligible to win the Vare Trophy, a Member must meet both of the following requirements:</p>\n<ul>\n    <li>Compete in a minimum of 60 total or 60 percent of Official Tournament rounds with an individual score, whichever is less, during the season; AND<span class=\"Apple-converted-space\"></span></li>\n    <li>Compete in a minimum of 70 total or 70 percent of total Official Tournament rounds, whichever is less, during the season; in seasons that include the Olympic Games, rounds played also count toward this requirement</li>\n</ul>",
+         "sponsorshipLogo": null,
+         "sponsorshipText": "",
+         "allowCareer": true,
+         "allowSort": true,
+         "allowTournamentFilter": true
+        },
+        {
+         "id": "fbd7933b-1f90-411e-be06-efd4e37ad71e",
+         "name": "Scoring Average - Round 1",
+         "description": "The average number of strokes per completed round for round 1.",
+         "longDescription": "",
+         "sponsorshipLogo": null,
+         "sponsorshipText": "",
+         "allowCareer": true,
+         "allowSort": true,
+         "allowTournamentFilter": true
+        },
+        {
+         "id": "d37cd870-1975-4aea-a8bb-c0788b617381",
+         "name": "Scoring Average - Round 2",
+         "description": "The average number of strokes per completed round for round 2.",
+         "longDescription": "",
+         "sponsorshipLogo": null,
+         "sponsorshipText": "",
+         "allowCareer": true,
+         "allowSort": true,
+         "allowTournamentFilter": true
+        },
+        {
+         "id": "e5f9405c-e50f-48ba-842a-6b786dcd5d9b",
+         "name": "Scoring Average - Round 3",
+         "description": "The average number of strokes per completed round for round 3.",
+         "longDescription": "",
+         "sponsorshipLogo": null,
+         "sponsorshipText": "",
+         "allowCareer": true,
+         "allowSort": true,
+         "allowTournamentFilter": true
+        },
+        {
+         "id": "3d4184ae-4933-4e4f-af88-f4cc09cec270",
+         "name": "Scoring Average - Round 4",
+         "description": "The average number of strokes per completed round for round 4.",
+         "longDescription": "",
+         "sponsorshipLogo": null,
+         "sponsorshipText": "",
+         "allowCareer": true,
+         "allowSort": true,
+         "allowTournamentFilter": true
+        }
+       ],
+       "years": [
+        2026,
+        2025,
+        2024,
+        2023,
+        2022,
+        2021,
+        2020,
+        2019,
+        2018,
+        2017,
+        2016,
+        2015,
+        2014,
+        2013,
+        2012,
+        2011,
+        2010,
+        2009,
+        2008,
+        2007,
+        2006,
+        2005,
+        2004,
+        2003,
+        2002,
+        2001,
+        2000,
+        1999,
+        1998,
+        1997,
+        1996,
+        1995,
+        1994,
+        1993,
+        1992,
+        1991,
+        1990,
+        1989,
+        1988,
+        1987,
+        1986,
+        1985,
+        1984,
+        1983,
+        1982,
+        1981,
+        1980
+       ],
+       "careerLabel": "Career",
+       "careerYear": 9999,
+       "allowCareer": true,
+       "tournamentSelectText": "Select Tournament",
+       "tournamentSelectLabel": "Tournament"
+      }
+     }
+    },
+    {
+     "id": "{3488F941-CE25-4AF5-BB8C-82431A8A0085}",
+     "name": "statsTable",
+     "dataSource": null,
+     "parameters": null,
+     "data": {
+      "settings": null
+     }
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "url": "/stats-and-rankings/scoring",
+  "tour": "lpga"
+ }
+}

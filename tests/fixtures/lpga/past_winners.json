@@ -1,0 +1,278 @@
+{
+ "processingTime": 0.5266000000000001,
+ "result": [
+  {
+   "year": 2026,
+   "yearLabel": "Season",
+   "championLabel": "2026 Champion",
+   "player": {
+    "tourId": 1,
+    "playerId": 99069,
+    "firstName": "Jeeno",
+    "overrideShortFirstName": "Jeeno",
+    "lastName": "Thitikul",
+    "age": 23,
+    "rookieYear": 2022,
+    "yearJoined": 2022,
+    "isRookie": false,
+    "isAmateur": false,
+    "profileImage": {
+     "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+     "altText": "Jeeno Thitikul",
+     "width": 486,
+     "height": 486,
+     "description": null,
+     "copyright": null
+    },
+    "gladiatorImage": {
+     "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikulj_9_2025_623x623.png",
+     "altText": "Jeeno Thitikul",
+     "width": 623,
+     "height": 623,
+     "description": null,
+     "copyright": null
+    },
+    "country": "Thailand",
+    "countryAbbr": "THA",
+    "flagImage": {
+     "url": "/-/media/images/global/countries/tha?c=1",
+     "altText": null,
+     "width": 0,
+     "height": 0,
+     "description": null,
+     "copyright": null
+    },
+    "oneLiner": "",
+    "pronunciation": "Jean-noh Tit-eh-coon",
+    "isSponsored": false,
+    "inactive": false,
+    "hideProfile": false,
+    "tags": [
+     "atthaya-thitikul"
+    ],
+    "social": null,
+    "profileLink": {
+     "href": "/athletes/jeeno-thitikul/99069/overview",
+     "text": "jeeno-thitikul",
+     "target": "",
+     "pageTags": [
+      "athlete-profile"
+     ]
+    },
+    "profileUrl": "/athletes/jeeno-thitikul/99069/overview",
+    "shortName": "J. Thitikul"
+   },
+   "toPar": "-24",
+   "totalStrokes": "264",
+   "earnings": "$4,000,000",
+   "earningsLabel": "Official Money",
+   "teamImage": null
+  },
+  {
+   "year": 2025,
+   "yearLabel": "Season",
+   "championLabel": "2025 Champion",
+   "player": {
+    "tourId": 1,
+    "playerId": 99069,
+    "firstName": "Jeeno",
+    "overrideShortFirstName": "Jeeno",
+    "lastName": "Thitikul",
+    "age": 23,
+    "rookieYear": 2022,
+    "yearJoined": 2022,
+    "isRookie": false,
+    "isAmateur": false,
+    "profileImage": {
+     "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+     "altText": "Jeeno Thitikul",
+     "width": 486,
+     "height": 486,
+     "description": null,
+     "copyright": null
+    },
+    "gladiatorImage": {
+     "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikulj_9_2025_623x623.png",
+     "altText": "Jeeno Thitikul",
+     "width": 623,
+     "height": 623,
+     "description": null,
+     "copyright": null
+    },
+    "country": "Thailand",
+    "countryAbbr": "THA",
+    "flagImage": {
+     "url": "/-/media/images/global/countries/tha?c=1",
+     "altText": null,
+     "width": 0,
+     "height": 0,
+     "description": null,
+     "copyright": null
+    },
+    "oneLiner": "",
+    "pronunciation": "Jean-noh Tit-eh-coon",
+    "isSponsored": false,
+    "inactive": false,
+    "hideProfile": false,
+    "tags": [
+     "atthaya-thitikul"
+    ],
+    "social": null,
+    "profileLink": {
+     "href": "/athletes/jeeno-thitikul/99069/overview",
+     "text": "jeeno-thitikul",
+     "target": "",
+     "pageTags": [
+      "athlete-profile"
+     ]
+    },
+    "profileUrl": "/athletes/jeeno-thitikul/99069/overview",
+    "shortName": "J. Thitikul"
+   },
+   "toPar": "-26",
+   "totalStrokes": "262",
+   "earnings": "$4,000,000",
+   "earningsLabel": "Official Money",
+   "teamImage": null
+  },
+  {
+   "year": 2024,
+   "yearLabel": "Season",
+   "championLabel": "2024 Champion",
+   "player": {
+    "tourId": 1,
+    "playerId": 99069,
+    "firstName": "Jeeno",
+    "overrideShortFirstName": "Jeeno",
+    "lastName": "Thitikul",
+    "age": 23,
+    "rookieYear": 2022,
+    "yearJoined": 2022,
+    "isRookie": false,
+    "isAmateur": false,
+    "profileImage": {
+     "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+     "altText": "Jeeno Thitikul",
+     "width": 486,
+     "height": 486,
+     "description": null,
+     "copyright": null
+    },
+    "gladiatorImage": {
+     "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikulj_9_2025_623x623.png",
+     "altText": "Jeeno Thitikul",
+     "width": 623,
+     "height": 623,
+     "description": null,
+     "copyright": null
+    },
+    "country": "Thailand",
+    "countryAbbr": "THA",
+    "flagImage": {
+     "url": "/-/media/images/global/countries/tha?c=1",
+     "altText": null,
+     "width": 0,
+     "height": 0,
+     "description": null,
+     "copyright": null
+    },
+    "oneLiner": "",
+    "pronunciation": "Jean-noh Tit-eh-coon",
+    "isSponsored": false,
+    "inactive": false,
+    "hideProfile": false,
+    "tags": [
+     "atthaya-thitikul"
+    ],
+    "social": null,
+    "profileLink": {
+     "href": "/athletes/jeeno-thitikul/99069/overview",
+     "text": "jeeno-thitikul",
+     "target": "",
+     "pageTags": [
+      "athlete-profile"
+     ]
+    },
+    "profileUrl": "/athletes/jeeno-thitikul/99069/overview",
+    "shortName": "J. Thitikul"
+   },
+   "toPar": "-22",
+   "totalStrokes": "266",
+   "earnings": "$4,000,000",
+   "earningsLabel": "Official Money",
+   "teamImage": null
+  },
+  {
+   "year": 2023,
+   "yearLabel": "Season",
+   "championLabel": "2023 Champion",
+   "player": {
+    "tourId": 1,
+    "playerId": 82901,
+    "firstName": "Amy",
+    "overrideShortFirstName": "Amy",
+    "lastName": "Yang",
+    "age": 37,
+    "rookieYear": 2008,
+    "yearJoined": 2008,
+    "isRookie": false,
+    "isAmateur": false,
+    "profileImage": {
+     "url": "/-/media/images/lpga/players/y/yang/amy/yang_amy_hs26_486x486.jpg",
+     "altText": "Amy Yang",
+     "width": 486,
+     "height": 486,
+     "description": null,
+     "copyright": null
+    },
+    "gladiatorImage": {
+     "url": "/-/media/images/lpga/players/y/yang/amy/yanga_newact_2024_623x623.png",
+     "altText": "",
+     "width": 623,
+     "height": 623,
+     "description": null,
+     "copyright": null
+    },
+    "country": "Republic of Korea",
+    "countryAbbr": "KOR",
+    "flagImage": {
+     "url": "/-/media/images/global/countries/kor?c=1",
+     "altText": null,
+     "width": 0,
+     "height": 0,
+     "description": null,
+     "copyright": null
+    },
+    "oneLiner": "",
+    "pronunciation": "",
+    "isSponsored": true,
+    "inactive": false,
+    "hideProfile": false,
+    "tags": [
+     "amy-yang"
+    ],
+    "social": null,
+    "profileLink": {
+     "href": "/athletes/amy-yang/82901/overview",
+     "text": "amy-yang",
+     "target": "",
+     "pageTags": [
+      "athlete-profile"
+     ]
+    },
+    "profileUrl": "/athletes/amy-yang/82901/overview",
+    "shortName": "A. Yang"
+   },
+   "toPar": "-27",
+   "totalStrokes": "261",
+   "earnings": "$2,000,000",
+   "earningsLabel": "Official Money",
+   "teamImage": null
+  }
+ ],
+ "_request": {
+  "tournamentCode": "CMET",
+  "count": 10,
+  "tour": "lpga"
+ }
+}

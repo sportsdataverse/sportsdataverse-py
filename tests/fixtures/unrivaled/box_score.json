@@ -1,0 +1,341 @@
+{
+ "tables": [
+  {
+   "title": "Hive",
+   "columns": [
+    "PLAYERS",
+    "MIN",
+    "PTS",
+    "FG",
+    "3PT",
+    "FT",
+    "REB",
+    "OREB",
+    "DREB",
+    "AST",
+    "STL",
+    "BLK",
+    "TO",
+    "PF",
+    "+/-"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "S Monique Billings #25",
+      "19.4",
+      "15",
+      "6-12",
+      "0-1",
+      "2-3",
+      "17",
+      "2",
+      "15",
+      "3",
+      "2",
+      "2",
+      "3",
+      "2",
+      "3"
+     ],
+     "href": "/player/monique-billings-3i2p8x364hv1",
+     "images": []
+    },
+    {
+     "cells": [
+      "S Sonia Citron #11",
+      "18.8",
+      "17",
+      "8-16",
+      "1-5",
+      "0-0",
+      "4",
+      "1",
+      "3",
+      "4",
+      "0",
+      "1",
+      "1",
+      "2",
+      "1"
+     ],
+     "href": "/player/sonia-citron-9e602707s6ru",
+     "images": []
+    },
+    {
+     "cells": [
+      "S Kelsey Mitchell #0",
+      "22.1",
+      "22",
+      "10-19",
+      "2-5",
+      "0-2",
+      "6",
+      "2",
+      "4",
+      "1",
+      "1",
+      "0",
+      "0",
+      "4",
+      "3"
+     ],
+     "href": "/player/kelsey-mitchell-75ba4hmgtypf",
+     "images": []
+    },
+    {
+     "cells": [
+      "Natisha Hiedeman #2",
+      "6.3",
+      "8",
+      "3-6",
+      "2-3",
+      "0-0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "4"
+     ],
+     "href": "/player/natisha-hiedeman-okjofgwlkna9",
+     "images": []
+    },
+    {
+     "cells": [
+      "Saniya Rivers #22",
+      "10.0",
+      "8",
+      "3-11",
+      "0-3",
+      "1-1",
+      "4",
+      "2",
+      "2",
+      "2",
+      "1",
+      "0",
+      "0",
+      "4",
+      "-5"
+     ],
+     "href": "/player/saniya-rivers-jchohikc921f",
+     "images": []
+    },
+    {
+     "cells": [
+      "Ezi Magbegor #13",
+      "DNP"
+     ],
+     "href": "/player/ezi-magbegor-oyzb1q1fldpl",
+     "images": []
+    },
+    {
+     "cells": [
+      "TEAM",
+      "",
+      "70",
+      "30-64",
+      "5-17",
+      "3-6",
+      "35",
+      "8",
+      "27",
+      "10",
+      "4",
+      "3",
+      "5",
+      "13"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "",
+      "",
+      "",
+      "46.9%",
+      "29.4%",
+      "50.0%"
+     ],
+     "href": null,
+     "images": []
+    }
+   ]
+  },
+  {
+   "title": "Breeze",
+   "columns": [
+    "PLAYERS",
+    "MIN",
+    "PTS",
+    "FG",
+    "3PT",
+    "FT",
+    "REB",
+    "OREB",
+    "DREB",
+    "AST",
+    "STL",
+    "BLK",
+    "TO",
+    "PF",
+    "+/-"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "S Paige Bueckers #5",
+      "21.9",
+      "28",
+      "13-23",
+      "0-4",
+      "2-2",
+      "7",
+      "0",
+      "7",
+      "5",
+      "0",
+      "0",
+      "3",
+      "4",
+      "0"
+     ],
+     "href": "/player/paige-bueckers-osz1lblmgodi",
+     "images": []
+    },
+    {
+     "cells": [
+      "S Rickea Jackson #2",
+      "16.2",
+      "15",
+      "5-13",
+      "3-6",
+      "1-1",
+      "11",
+      "0",
+      "11",
+      "4",
+      "0",
+      "0",
+      "2",
+      "2",
+      "-11"
+     ],
+     "href": "/player/rickea-jackson-tuum4vu1htu2",
+     "images": []
+    },
+    {
+     "cells": [
+      "S Dominique Malonga #14",
+      "14.6",
+      "8",
+      "4-10",
+      "0-1",
+      "0-1",
+      "7",
+      "3",
+      "4",
+      "1",
+      "1",
+      "0",
+      "0",
+      "4",
+      "-5"
+     ],
+     "href": "/player/dominique-malonga-15pjdtbbffgx",
+     "images": []
+    },
+    {
+     "cells": [
+      "Cameron Brink #22",
+      "11.0",
+      "6",
+      "3-6",
+      "0-2",
+      "0-2",
+      "5",
+      "0",
+      "5",
+      "2",
+      "0",
+      "1",
+      "0",
+      "2",
+      "3"
+     ],
+     "href": "/player/cameron-brink-9z9kphgbukqm",
+     "images": []
+    },
+    {
+     "cells": [
+      "Kate Martin #20",
+      "13.0",
+      "11",
+      "5-8",
+      "1-3",
+      "0-0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0",
+      "2",
+      "7"
+     ],
+     "href": "/player/kate-martin-hron1sg1muj7",
+     "images": []
+    },
+    {
+     "cells": [
+      "Aari McDonald #3",
+      "DNP"
+     ],
+     "href": "/player/aari-mcdonald-q2ns6qfpc4nx",
+     "images": []
+    },
+    {
+     "cells": [
+      "TEAM",
+      "",
+      "68",
+      "30-60",
+      "4-16",
+      "3-6",
+      "34",
+      "6",
+      "28",
+      "12",
+      "2",
+      "1",
+      "5",
+      "14"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "",
+      "",
+      "",
+      "50.0%",
+      "25.0%",
+      "50.0%"
+     ],
+     "href": null,
+     "images": []
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "game_id": "0ovi1o3gceaf"
+ }
+}

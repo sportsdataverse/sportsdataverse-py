@@ -1,11 +1,11 @@
 ---
-title: "Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY) — Other"
-sidebar_label: "Other"
+title: "Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY) — Other: schedule–tour_cups"
+sidebar_label: "Other: schedule–tour_cups"
 sidebar_position: 2
-description: "Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY) — Other — function reference in sdv-py, the SportsDataverse Python package."
+description: "Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY) — Other: schedule–tour_cups — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY) — Other
+# Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY) — Other: schedule–tour_cups
 
 **See also** (this API family):
 
@@ -22,7 +22,7 @@ A tour's season schedule: one row per tournament (id, dates, course, purse, cham
 
 | API Parameter | Python | In | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|:---:|---|
-| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour). |
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
 | `year` | `year` | body |  |  | `Y` | Season year, e.g. 2026; omitted, the current season. |
 
 ### Returns {#pgatour_schedule-returns}
@@ -232,7 +232,7 @@ Every stat a tour publishes: category, sub-category, stat id and title. The stat
 
 | API Parameter | Python | In | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|:---:|---|
-| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour). |
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
 | `year` | `year` | body |  |  | `Y` | Season year; omitted, the current season. |
 
 ### Returns {#pgatour_stat_catalog-returns}
@@ -276,7 +276,7 @@ One stat's season table, long form: one row per player per stat column (rank, co
 | API Parameter | Python | In | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|:---:|---|
 | `statId` | `stat_id` | body |  | `Y` |  | Stat id (stat_id in pgatour_stat_catalog), as a string (leading zeros matter), e.g. '120' (scoring average) or '02675' (SG Total). |
-| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour). |
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
 | `year` | `year` | body |  |  | `Y` | Season year; omitted, the current season. |
 
 ### Returns {#pgatour_stat_details-returns}
@@ -326,8 +326,8 @@ A season-long points race (the FedExCup by default): one row per player with off
 
 | API Parameter | Python | In | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|:---:|---|
-| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour). |
-| `id` | `cup_id` | body |  |  | `Y` | Points race id, as a string (leading zeros matter); 02671 (the default) is the FedExCup, 02698 the FedExCup Fall. |
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
+| `id` | `cup_id` | body |  |  | `Y` | Points race id, as a string (leading zeros matter); 02671 (the default) is the FedExCup, 02698 the FedExCup Fall. Another tour needs its own id, such as 193 (Champions, Charles Schwab Cup) or 02668 (Korn Ferry points list); pgatour_tour_cups lists them. Another tour needs its own id, such as 193 (Champions, Charles Schwab Cup) or 02668 (Korn Ferry points list); pgatour_tour_cups lists them. |
 | `year` | `year` | body |  |  | `Y` | Season year; omitted, the current season. |
 
 ### Returns {#pgatour_tour_cup-returns}
@@ -439,7 +439,7 @@ The seasons a tour has a published schedule for: one row per season, the current
 
 | API Parameter | Python | In | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|:---:|---|
-| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour). |
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
 
 ### Returns {#pgatour_schedule_years-returns}
 
@@ -914,4 +914,98 @@ One player's stat lines for a tournament: one row per stat per round (performanc
 
 ```python
 pgatour_scorecard_stats(player_id='28237', tournament_id='R2026014')
+```
+
+## pgatour_priority_ranking
+
+A tour's priority ranking: one row per player in each eligibility category, in the order places in a field are filled.
+
+**Endpoint URL:** `POST https://orchestrator.pgatour.com/graphql`
+
+**Example request:** `curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "PriorityRankings", "query": "query PriorityRankings($tourCode: TourCode!, $year: Int) {\n  priorityRankings(tourCode: $tourCode, year: $year) {\n    tourCode\n    year\n    throughText\n    categories {\n      displayName\n      detail\n      players {\n        playerId\n        displayName\n      }\n    }\n  }\n}\n", "variables": {"tourCode": "H", "year": 2026}}'`
+
+| API Parameter | Python | In | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|:---:|---|
+| `tourCode` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
+| `year` | `year` | body |  |  | `Y` | Season year, e.g. 2026; omitted, the current season. |
+
+### Returns {#pgatour_priority_ranking-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `tour_code` | String | Tour the ranking is for. |
+| `season` | Int64 | Season the ranking is for. |
+| `through` | String | Date or event the ranking is updated through. |
+| `category_number` | Int64 | Position of the category in the ranking, from 1. |
+| `category` | String | Name of the eligibility category. |
+| `category_detail` | String | Terms of the category, such as how many seasons it lasts; missing when the tour gives none. |
+| `category_order` | Int64 | Position of the player within the category, from 1. |
+| `player_id` | String | PGA TOUR player id. |
+| `display_name` | String | Player's name as the site shows it. |
+
+**`return_parsed=False`** — the operation's answer (`dict`), its compressed `payload` decoded; `pgatour_past_champions` adds the `tournamentId` it was asked for, which the answer does not repeat.
+
+### Raises {#pgatour_priority_ranking-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The API answered null for the request (an unknown tournament, player or stat id), or `pgatour_past_results` was asked for a season the tournament has no edition in. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. The API rejected the query variables, or a variable is not of its type (a year that is not a season). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other GraphQL error, or a compressed payload that does not decode. |
+
+### Example {#pgatour_priority_ranking-example}
+
+```python
+pgatour_priority_ranking(tour_code='H', year=2026)
+```
+
+## pgatour_tour_cups
+
+The leaders of each of a tour's current points races (FedExCup, Charles Schwab Cup, Korn Ferry Tour and Americas points lists), with the race ids `pgatour_tour_cup` takes.
+
+**Endpoint URL:** `POST https://orchestrator.pgatour.com/graphql`
+
+**Example request:** `curl -X POST 'https://orchestrator.pgatour.com/graphql' -H 'Content-Type: application/json' -d '{"operationName": "TourCups", "query": "query TourCups($tour: TourCode!, $year: Int!) {\n  tourCups(tour: $tour, year: $year) {\n    id\n    title\n    description\n    options\n    live\n    rankingsHeader\n    standings {\n      __typename\n      ... on SegmentedCupRankingWrapper {\n        segments {\n          title\n          rankings {\n            id\n            name\n            playerCountry\n            position\n            movement\n            movementDirection\n            totals {\n              display\n              value\n            }\n          }\n        }\n      }\n      ... on StandardCupRanking {\n        rankings {\n          id\n          name\n          playerCountry\n          position\n          movement\n          movementDirection\n          totals {\n            display\n            value\n          }\n        }\n      }\n    }\n  }\n}\n", "variables": {"tour": "S", "year": 2026}}'`
+
+| API Parameter | Python | In | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|:---:|---|
+| `tour` | `tour_code` | body |  |  | `Y` | Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas). |
+
+### Returns {#pgatour_tour_cups-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `tour_code` | String | Tour the race belongs to. |
+| `cup_id` | String | Id of the race, the cup_id argument of pgatour_tour_cup (whose own column adds the tour and season, R-02671-2026). |
+| `title` | String | Name of the race. |
+| `season` | Int64 | Season of the race. |
+| `through` | String | What the standings are updated through, as the site words it. |
+| `segment` | String | Part of the race the row belongs to; missing for a race in one piece, as all were in December 2026. |
+| `rank` | String | Position in the race; ties are written with a T. |
+| `player_id` | String | PGA TOUR player id. |
+| `display_name` | String | Player's name as the site shows it. |
+| `country_code` | String | Player's country as a three-letter code. |
+| `rank_movement` | String | Direction of the move since the previous list: UP, DOWN or CONSTANT. |
+| `rank_change` | Int64 | Places gained since the previous list; negative is places lost. |
+| `total_name` | String | What the total counts, such as Points or Money. |
+| `total` | String | The player's total, formatted as the site shows it. |
+
+**`return_parsed=False`** — the operation's answer (`dict`), its compressed `payload` decoded; `pgatour_past_champions` adds the `tournamentId` it was asked for, which the answer does not repeat.
+
+### Raises {#pgatour_tour_cups-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The API answered null for the request (an unknown tournament, player or stat id), or `pgatour_past_results` was asked for a season the tournament has no edition in. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. The API rejected the query variables, or a variable is not of its type (a year that is not a season). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other GraphQL error, or a compressed payload that does not decode. |
+
+### Example {#pgatour_tour_cups-example}
+
+```python
+pgatour_tour_cups(tour_code='S')
 ```

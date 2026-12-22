@@ -104,6 +104,10 @@
           "label": "Women's college basketball"
         },
         {
+          "prefix": "unrivaled",
+          "label": "Unrivaled (3-on-3)"
+        },
+        {
           "prefix": "euroleague",
           "label": "EuroLeague",
           "group": "International leagues"

@@ -1,0 +1,63 @@
+{
+ "contextItem": {
+  "tourId": 1,
+  "playerId": 99069,
+  "firstName": "Jeeno",
+  "overrideShortFirstName": "Jeeno",
+  "lastName": "Thitikul",
+  "age": 23,
+  "rookieYear": 2022,
+  "yearJoined": 2022,
+  "isRookie": false,
+  "isAmateur": false,
+  "profileImage": {
+   "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+   "altText": "Jeeno Thitikul",
+   "width": 486,
+   "height": 486,
+   "description": null,
+   "copyright": null
+  },
+  "gladiatorImage": {
+   "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikulj_9_2025_623x623.png",
+   "altText": "Jeeno Thitikul",
+   "width": 623,
+   "height": 623,
+   "description": null,
+   "copyright": null
+  },
+  "country": "Thailand",
+  "countryAbbr": "THA",
+  "flagImage": {
+   "url": "/-/media/images/global/countries/tha?c=1",
+   "altText": null,
+   "width": 0,
+   "height": 0,
+   "description": null,
+   "copyright": null
+  },
+  "oneLiner": "",
+  "pronunciation": "Jean-noh Tit-eh-coon",
+  "isSponsored": false,
+  "inactive": false,
+  "hideProfile": false,
+  "tags": [
+   "atthaya-thitikul"
+  ],
+  "social": null,
+  "profileLink": {
+   "href": "/athletes/jeeno-thitikul/99069/overview",
+   "text": "jeeno-thitikul",
+   "target": "",
+   "pageTags": [
+    "athlete-profile"
+   ]
+  },
+  "profileUrl": "/athletes/jeeno-thitikul/99069/overview",
+  "shortName": "J. Thitikul"
+ },
+ "_request": {
+  "url": "/athletes/jeeno-thitikul/99069/overview",
+  "tour": "lpga"
+ }
+}

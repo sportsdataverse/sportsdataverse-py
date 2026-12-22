@@ -1,0 +1,397 @@
+{
+ "rows": [
+  {
+   "id": "e8ji7yjrknen",
+   "name": "Mist",
+   "image": "teams/mist/images/logo/primary.png?v=1729749920740",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 77.71428571428571,
+     "display": "77.7"
+    },
+    "offRebounds": {
+     "value": 9.071428571428571,
+     "display": "9.1"
+    },
+    "defRebounds": {
+     "value": 25.714285714285715,
+     "display": "25.7"
+    },
+    "rebounds": {
+     "value": 34.785714285714285,
+     "display": "34.8"
+    },
+    "assists": {
+     "value": 13.714285714285714,
+     "display": "13.7"
+    },
+    "steals": {
+     "value": 5.857142857142857,
+     "display": "5.9"
+    },
+    "blocks": {
+     "value": 2.7142857142857144,
+     "display": "2.7"
+    },
+    "turnovers": {
+     "value": 7.571428571428571,
+     "display": "7.6"
+    },
+    "fouls": {
+     "value": 11.857142857142858,
+     "display": "11.9"
+    }
+   }
+  },
+  {
+   "id": "0c6ar0gtprzm",
+   "name": "Phantom",
+   "image": "teams/phantom/images/logo/primary.png?v=1729749954242",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 73.35714285714286,
+     "display": "73.4"
+    },
+    "offRebounds": {
+     "value": 7.571428571428571,
+     "display": "7.6"
+    },
+    "defRebounds": {
+     "value": 24.071428571428573,
+     "display": "24.1"
+    },
+    "rebounds": {
+     "value": 31.642857142857142,
+     "display": "31.6"
+    },
+    "assists": {
+     "value": 14.642857142857142,
+     "display": "14.6"
+    },
+    "steals": {
+     "value": 3.5,
+     "display": "3.5"
+    },
+    "blocks": {
+     "value": 2.7142857142857144,
+     "display": "2.7"
+    },
+    "turnovers": {
+     "value": 7.071428571428571,
+     "display": "7.1"
+    },
+    "fouls": {
+     "value": 13.714285714285714,
+     "display": "13.7"
+    }
+   }
+  },
+  {
+   "id": "vy97gkwqv32u",
+   "name": "Rose",
+   "image": "teams/rose/images/logo/primary.png?v=1729749982569",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 71.64285714285714,
+     "display": "71.6"
+    },
+    "offRebounds": {
+     "value": 6.642857142857143,
+     "display": "6.6"
+    },
+    "defRebounds": {
+     "value": 24,
+     "display": "24.0"
+    },
+    "rebounds": {
+     "value": 30.642857142857142,
+     "display": "30.6"
+    },
+    "assists": {
+     "value": 10.928571428571429,
+     "display": "10.9"
+    },
+    "steals": {
+     "value": 3.2142857142857144,
+     "display": "3.2"
+    },
+    "blocks": {
+     "value": 2.2857142857142856,
+     "display": "2.3"
+    },
+    "turnovers": {
+     "value": 7.5,
+     "display": "7.5"
+    },
+    "fouls": {
+     "value": 13.214285714285714,
+     "display": "13.2"
+    }
+   }
+  },
+  {
+   "id": "2iclb6h1ug0b",
+   "name": "Breeze",
+   "image": "teams/breeze/images/logo/primary.png?v=1757509054167",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 70.64285714285714,
+     "display": "70.6"
+    },
+    "offRebounds": {
+     "value": 7.285714285714286,
+     "display": "7.3"
+    },
+    "defRebounds": {
+     "value": 27.642857142857142,
+     "display": "27.6"
+    },
+    "rebounds": {
+     "value": 34.92857142857143,
+     "display": "34.9"
+    },
+    "assists": {
+     "value": 12.428571428571429,
+     "display": "12.4"
+    },
+    "steals": {
+     "value": 2.7857142857142856,
+     "display": "2.8"
+    },
+    "blocks": {
+     "value": 3.5714285714285716,
+     "display": "3.6"
+    },
+    "turnovers": {
+     "value": 9.071428571428571,
+     "display": "9.1"
+    },
+    "fouls": {
+     "value": 13.285714285714286,
+     "display": "13.3"
+    }
+   }
+  },
+  {
+   "id": "xpwqjfycwpz8",
+   "name": "Laces",
+   "image": "teams/laces/images/logo/primary.png?v=1729749867923",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 70.28571428571429,
+     "display": "70.3"
+    },
+    "offRebounds": {
+     "value": 7.357142857142857,
+     "display": "7.4"
+    },
+    "defRebounds": {
+     "value": 26.285714285714285,
+     "display": "26.3"
+    },
+    "rebounds": {
+     "value": 33.642857142857146,
+     "display": "33.6"
+    },
+    "assists": {
+     "value": 12.5,
+     "display": "12.5"
+    },
+    "steals": {
+     "value": 4.928571428571429,
+     "display": "4.9"
+    },
+    "blocks": {
+     "value": 1.4285714285714286,
+     "display": "1.4"
+    },
+    "turnovers": {
+     "value": 8.142857142857142,
+     "display": "8.1"
+    },
+    "fouls": {
+     "value": 12.357142857142858,
+     "display": "12.4"
+    }
+   }
+  },
+  {
+   "id": "evhgevnljpy5",
+   "name": "Lunar Owls",
+   "image": "teams/lunar-owls/images/logo/primary.png?v=1729749895571",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 69.14285714285714,
+     "display": "69.1"
+    },
+    "offRebounds": {
+     "value": 9,
+     "display": "9.0"
+    },
+    "defRebounds": {
+     "value": 24.571428571428573,
+     "display": "24.6"
+    },
+    "rebounds": {
+     "value": 33.57142857142857,
+     "display": "33.6"
+    },
+    "assists": {
+     "value": 12.357142857142858,
+     "display": "12.4"
+    },
+    "steals": {
+     "value": 3.642857142857143,
+     "display": "3.6"
+    },
+    "blocks": {
+     "value": 2.2142857142857144,
+     "display": "2.2"
+    },
+    "turnovers": {
+     "value": 10.571428571428571,
+     "display": "10.6"
+    },
+    "fouls": {
+     "value": 15.571428571428571,
+     "display": "15.6"
+    }
+   }
+  },
+  {
+   "id": "zhztpyvrdeig",
+   "name": "Vinyl",
+   "image": "teams/vinyl/images/logo/primary.png?v=1729750007826",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 68,
+     "display": "68.0"
+    },
+    "offRebounds": {
+     "value": 6.928571428571429,
+     "display": "6.9"
+    },
+    "defRebounds": {
+     "value": 24.071428571428573,
+     "display": "24.1"
+    },
+    "rebounds": {
+     "value": 31,
+     "display": "31.0"
+    },
+    "assists": {
+     "value": 11.642857142857142,
+     "display": "11.6"
+    },
+    "steals": {
+     "value": 4.642857142857143,
+     "display": "4.6"
+    },
+    "blocks": {
+     "value": 2.4285714285714284,
+     "display": "2.4"
+    },
+    "turnovers": {
+     "value": 8.142857142857142,
+     "display": "8.1"
+    },
+    "fouls": {
+     "value": 12.571428571428571,
+     "display": "12.6"
+    }
+   }
+  },
+  {
+   "id": "xfc75qoie061",
+   "name": "Hive",
+   "image": "teams/hive/images/logo/primary.png?v=1757509068699",
+   "gamesPlayed": 14,
+   "stats": {
+    "points": {
+     "value": 66.78571428571429,
+     "display": "66.8"
+    },
+    "offRebounds": {
+     "value": 6.571428571428571,
+     "display": "6.6"
+    },
+    "defRebounds": {
+     "value": 24.214285714285715,
+     "display": "24.2"
+    },
+    "rebounds": {
+     "value": 30.785714285714285,
+     "display": "30.8"
+    },
+    "assists": {
+     "value": 10.5,
+     "display": "10.5"
+    },
+    "steals": {
+     "value": 4.214285714285714,
+     "display": "4.2"
+    },
+    "blocks": {
+     "value": 3.357142857142857,
+     "display": "3.4"
+    },
+    "turnovers": {
+     "value": 7.642857142857143,
+     "display": "7.6"
+    },
+    "fouls": {
+     "value": 13,
+     "display": "13.0"
+    }
+   }
+  }
+ ],
+ "statColumns": [
+  {
+   "key": "points",
+   "label": "PTS"
+  },
+  {
+   "key": "offRebounds",
+   "label": "OR"
+  },
+  {
+   "key": "defRebounds",
+   "label": "DR"
+  },
+  {
+   "key": "rebounds",
+   "label": "REB"
+  },
+  {
+   "key": "assists",
+   "label": "AST"
+  },
+  {
+   "key": "steals",
+   "label": "STL"
+  },
+  {
+   "key": "blocks",
+   "label": "BLK"
+  },
+  {
+   "key": "turnovers",
+   "label": "TO"
+  },
+  {
+   "key": "fouls",
+   "label": "PF"
+  }
+ ],
+ "_request": {
+  "season": "2026"
+ }
+}

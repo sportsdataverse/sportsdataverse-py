@@ -3388,6 +3388,8 @@
   "pgatour_player_directory-raises": "player",
   "pgatour_player_results": "player",
   "pgatour_player_results-raises": "player",
+  "pgatour_priority_ranking": "other",
+  "pgatour_priority_ranking-raises": "other",
   "pgatour_schedule": "other",
   "pgatour_schedule-raises": "other",
   "pgatour_schedule_years": "other",
@@ -3406,8 +3408,16 @@
   "pgatour_tee_times-raises": "other",
   "pgatour_tour_cup": "other",
   "pgatour_tour_cup-raises": "other",
+  "pgatour_tour_cups": "other",
+  "pgatour_tour_cups-raises": "other",
   "pgatour_tournaments": "other",
-  "pgatour_tournaments-raises": "other"
+  "pgatour_tournaments-raises": "other",
+  "pgatour_university_points": "other-2",
+  "pgatour_university_points-raises": "other-2",
+  "pgatour_university_ranking": "other-2",
+  "pgatour_university_ranking-raises": "other-2",
+  "pgatour_university_results": "other-2",
+  "pgatour_university_results-raises": "other-2"
  },
  "/docs/icehl/reference/icehl_esports": {
   "icehl_faceoffs": "other",

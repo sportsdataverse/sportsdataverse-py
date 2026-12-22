@@ -1,0 +1,154 @@
+{
+ "initialPlayerListingData": {
+  "data": {
+   "playerFilterList": [
+    {
+     "TourId": 1,
+     "PlayerId": 43010,
+     "CountryCode": "CAN",
+     "Country": "Canada",
+     "FirstName": "Aaron",
+     "LastName": "COCKERILL",
+     "CurrentPoints": 0,
+     "CurrentRank": 0,
+     "Category": null,
+     "CareerWins": 0,
+     "EventsPlayed": 0,
+     "EventWins": 0,
+     "SeasonsPlayed": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2019,
+      2022
+     ],
+     "WorldRanking": 721,
+     "__typename": "feeds_playerLists"
+    }
+   ],
+   "exemptionCategories": [
+    {
+     "Category": "1",
+     "CategoryDescription": "Winners of the Race to Dubai Rankings in 2022-2026, and winners of Major Championships in 2022-2027",
+     "Players": [
+      {
+       "CategoryRank": 1,
+       "PlayerId": 34024,
+       "FirstName": "Rory",
+       "LastName": "MCILROY",
+       "CountryCode": "NIR",
+       "Country": "Northern Ireland"
+      }
+     ]
+    }
+   ],
+   "countryList": [
+    {
+     "CountryCode": "AIN",
+     "Country": "Individual Neutral Athletes"
+    }
+   ]
+  },
+  "loading": false,
+  "error": null
+ },
+ "initialRecentWinnersData": {
+  "data": [
+   {
+    "PlayerId": 43746,
+    "FirstName": "Julien",
+    "LastName": "SALE",
+    "CountryCode": "FRA",
+    "Country": "France",
+    "Rank": 2,
+    "WorldRanking": 142,
+    "CareerWins": 1,
+    "SortOrder": 1
+   },
+   {
+    "PlayerId": 100554,
+    "FirstName": "David",
+    "LastName": "PUIG",
+    "CountryCode": "ESP",
+    "Country": "Spain",
+    "Rank": 1,
+    "WorldRanking": 49,
+    "CareerWins": 2,
+    "SortOrder": 2
+   },
+   {
+    "PlayerId": 41763,
+    "FirstName": "Joaquin",
+    "LastName": "NIEMANN",
+    "CountryCode": "CHI",
+    "Country": "Chile",
+    "Rank": 4,
+    "WorldRanking": 25,
+    "CareerWins": 2,
+    "SortOrder": 3
+   },
+   {
+    "PlayerId": 41420,
+    "FirstName": "Nicolai",
+    "LastName": "VON DELLINGSHAUSEN",
+    "CountryCode": "GER",
+    "Country": "Germany",
+    "Rank": 3,
+    "WorldRanking": 182,
+    "CareerWins": 2,
+    "SortOrder": 4
+   },
+   {
+    "PlayerId": 37626,
+    "FirstName": "Tyrrell",
+    "LastName": "HATTON",
+    "CountryCode": "ENG",
+    "Country": "England",
+    "WorldRanking": 16,
+    "CareerWins": 9,
+    "SortOrder": 5
+   },
+   {
+    "PlayerId": 41208,
+    "FirstName": "Jon",
+    "LastName": "RAHM",
+    "CountryCode": "ESP",
+    "Country": "Spain",
+    "WorldRanking": 6,
+    "CareerWins": 11,
+    "SortOrder": 6
+   },
+   {
+    "PlayerId": 100976,
+    "FirstName": "Yuto",
+    "LastName": "KATSURAGAWA",
+    "CountryCode": "JPN",
+    "Country": "Japan",
+    "Rank": 91,
+    "WorldRanking": 162,
+    "CareerWins": 2,
+    "SortOrder": 7
+   },
+   {
+    "PlayerId": 43332,
+    "FirstName": "Eugenio",
+    "LastName": "CHACARRA",
+    "CountryCode": "ESP",
+    "Country": "Spain",
+    "WorldRanking": 34,
+    "CareerWins": 4,
+    "SortOrder": 8
+   }
+  ],
+  "loading": false,
+  "error": null
+ },
+ "_request": {
+  "tour": "dpworld-tour"
+ }
+}

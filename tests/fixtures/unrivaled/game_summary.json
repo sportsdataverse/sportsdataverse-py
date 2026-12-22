@@ -1,0 +1,230 @@
+{
+ "tables": [
+  {
+   "title": "Game Leaders",
+   "columns": [
+    "Hive",
+    "",
+    "Breeze"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "22 K. Mitchell#0",
+      "Points",
+      "28 P. Bueckers#5"
+     ],
+     "href": "/player/kelsey-mitchell-75ba4hmgtypf",
+     "images": [
+      "Kelsey Mitchell",
+      "Paige Bueckers"
+     ]
+    },
+    {
+     "cells": [
+      "17 M. Billings#25",
+      "Rebounds",
+      "11 R. Jackson#2"
+     ],
+     "href": "/player/monique-billings-3i2p8x364hv1",
+     "images": [
+      "Monique Billings",
+      "Rickea Jackson"
+     ]
+    },
+    {
+     "cells": [
+      "4 S. Citron#11",
+      "Assists",
+      "5 P. Bueckers#5"
+     ],
+     "href": "/player/sonia-citron-9e602707s6ru",
+     "images": [
+      "Sonia Citron",
+      "Paige Bueckers"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Team Stats",
+   "columns": [
+    "",
+    "",
+    ""
+   ],
+   "rows": [
+    {
+     "cells": [
+      "FG",
+      "30-64",
+      "30-60"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Field Goal %",
+      "46.9",
+      "50.0"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "3PT",
+      "5",
+      "4"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Three Point %",
+      "29.4",
+      "25.0"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "FT",
+      "3-6",
+      "3-6"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Free Throw %",
+      "50.0",
+      "50.0"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Rebounds",
+      "35",
+      "34"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Offensive Rebounds",
+      "8",
+      "6"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Defensive Rebounds",
+      "27",
+      "28"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Assists",
+      "10",
+      "12"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Steals",
+      "4",
+      "2"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Blocks",
+      "3",
+      "1"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Turnovers",
+      "5",
+      "5"
+     ],
+     "href": null,
+     "images": []
+    },
+    {
+     "cells": [
+      "Fouls",
+      "13",
+      "14"
+     ],
+     "href": null,
+     "images": []
+    }
+   ]
+  },
+  {
+   "title": "Score by Period",
+   "columns": [
+    "",
+    "1",
+    "2",
+    "3",
+    "4",
+    "T"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "Hive",
+      "19",
+      "12",
+      "27",
+      "12",
+      "70"
+     ],
+     "href": null,
+     "images": [
+      "Away Team Logo"
+     ]
+    },
+    {
+     "cells": [
+      "Breeze",
+      "21",
+      "22",
+      "16",
+      "9",
+      "68"
+     ],
+     "href": null,
+     "images": [
+      "Home Team Logo"
+     ]
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "game_id": "0ovi1o3gceaf"
+ }
+}

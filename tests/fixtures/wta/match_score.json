@@ -1,0 +1,101 @@
+{
+ "items": [
+  {
+   "BinPacketBase64": null,
+   "CourtID": 5,
+   "DateSeq": 3,
+   "DrawLevelType": "M",
+   "DrawMatchType": "S",
+   "EntryTypeA": "",
+   "EntryTypeB": "",
+   "EventID": "1020",
+   "EventYear": 2026,
+   "LastUpdated": "2026-09-30T04:41:46.393+00:00",
+   "MatchID": "LS122",
+   "MatchState": "F",
+   "MatchTimeStamp": "2026-09-30T02:45:01.237+00:00",
+   "MatchTimeTotal": "01:31:57",
+   "Message": "{11|D. Yastremska}",
+   "NumSets": 2,
+   "PlayerCountryA": "USA",
+   "PlayerCountryA2": "",
+   "PlayerCountryB": "UKR",
+   "PlayerCountryB2": "",
+   "PlayerIDA": "325725",
+   "PlayerIDA2": "",
+   "PlayerIDB": "324261",
+   "PlayerIDB2": "",
+   "PlayerNameFirstA": "Caty",
+   "PlayerNameFirstA2": "",
+   "PlayerNameFirstB": "Dayana",
+   "PlayerNameFirstB2": "",
+   "PlayerNameLastA": "McNally",
+   "PlayerNameLastA2": "",
+   "PlayerNameLastB": "Yastremska",
+   "PlayerNameLastB2": "",
+   "PointA": "",
+   "PointB": "",
+   "ResultString": "D. Yastremska d C. McNally 6-3,6-4",
+   "RoundID": "1",
+   "ScoreSet1A": "3",
+   "ScoreSet1B": "6",
+   "ScoreSet2A": "4",
+   "ScoreSet2B": "6",
+   "ScoreSet3A": "",
+   "ScoreSet3B": "",
+   "ScoreSet4A": "",
+   "ScoreSet4B": "",
+   "ScoreSet5A": "",
+   "ScoreSet5B": "",
+   "ScoreString": "6-3,6-4",
+   "ScoreSys": "1",
+   "ScoreTbSet1": "",
+   "ScoreTbSet2": "",
+   "ScoreTbSet3": "",
+   "ScoreTbSet4": "",
+   "SeedA": "",
+   "SeedB": "",
+   "Serve": "",
+   "Tournament": {
+    "tournamentGroup": {
+     "id": 1020,
+     "name": "BEIJING",
+     "level": "WTA 1000",
+     "metadata": {}
+    },
+    "year": 2026,
+    "title": "China Open - Beijing, CHN",
+    "startDate": "2026-09-30",
+    "endDate": "2026-10-11",
+    "surface": "Hard",
+    "inOutdoor": "O",
+    "city": "BEIJING",
+    "country": "CHN",
+    "singlesDrawSize": 96,
+    "doublesDrawSize": 32,
+    "prizeMoney": 9415725,
+    "prizeMoneyCurrency": "USD",
+    "liveScoringId": "1020",
+    "winners": [],
+    "status": null,
+    "level": "WTA 1000",
+    "announcements": {
+     "players": {
+      "ls": 1788526020274,
+      "ld": 1789734063426
+     },
+     "draws": {
+      "ls": 1790576014915,
+      "ld": 1790929166504
+     }
+    }
+   },
+   "Winner": "3"
+  }
+ ],
+ "_request": {
+  "tournament_id": "1020",
+  "year": "2026",
+  "match_id": "LS122"
+ }
+}
