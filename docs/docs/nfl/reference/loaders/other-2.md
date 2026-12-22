@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Other: rosters–receiving"
 sidebar_label: "Other: rosters–receiving"
-sidebar_position: 11
+sidebar_position: 12
 description: "NFL dataset loaders — Other: rosters–receiving — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
