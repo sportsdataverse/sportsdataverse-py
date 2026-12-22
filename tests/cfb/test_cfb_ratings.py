@@ -901,7 +901,7 @@ def test_weekly_rebuild_replaces_published_engine(monkeypatch, engine, expected)
 
 
 def test_rebuilding_a_captured_snapshot_keeps_the_original_backtest_baseline(monkeypatch):
-    """Refit the captured week-four home teams without replacing their historic ratings."""
+    """Seed a first-fit season without replacing the 2024 week-four baseline."""
     from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
 
     fixtures = Path(__file__).parent / "fixtures" / "cfb_player_war"
@@ -916,14 +916,25 @@ def test_rebuilding_a_captured_snapshot_keeps_the_original_backtest_baseline(mon
     published = weekly.filter((pl.col("through_week") == 4) & pl.col("team_id").is_in(home_ids))
     assert published.height == 34
     assert not published["adj_net_pre"].equals(published["adj_net"])
-    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: published)
+    # Diagonal concatenation by the release loader leaves a null adj_net_pre
+    # on a season that has never been rebuilt. Keep the two vintages together.
+    plays_2024 = rebuild_tool._season_plays(2024)
+    plays_2026 = pl.read_parquet(_FIX_PBP_2023.parents[1] / "cfb_adjusted_epa" / "fbs_plays_2026_wk1_4.parquet")
+    first_fit = rebuild_tool._pre_engine(plays_2026).with_columns(season=pl.lit(2026, pl.Int64), through_week=pl.lit(4))
+    mixed = pl.concat([published, first_fit], how="diagonal_relaxed")
+    assert mixed["adj_net_pre"].null_count() == first_fit.height == 138
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: mixed)
+    monkeypatch.setattr(rebuild_tool, "_season_plays", {2024: plays_2024, 2026: plays_2026}.__getitem__)
 
-    rebuilt = rebuild_tool.rebuild([2024])
-    assert_frame_equal(
-        rebuilt.select("team_id", "adj_net_pre").sort("team_id"),
-        published.select("team_id", "adj_net_pre").sort("team_id"),
-        check_exact=True,
-    )
+    rebuilt = rebuild_tool.rebuild([2024, 2026])
+    latest = rebuilt.filter(pl.col("season") == 2026)
+    assert not latest["adj_net_pre"].equals(latest["adj_net"])
+    for season, original, column in ((2024, published, "adj_net_pre"), (2026, first_fit, "adj_net")):
+        assert_frame_equal(
+            rebuilt.filter(pl.col("season") == season).select("team_id", "adj_net_pre").sort("team_id"),
+            original.select("team_id", pl.col(column).alias("adj_net_pre")).sort("team_id"),
+            check_exact=True,
+        )
 
 
 def test_pre_engine_rebuild_cannot_reuse_a_current_label(monkeypatch):

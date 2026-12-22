@@ -112,9 +112,12 @@ def rebuild(seasons: list[int], *, engine: str = "current") -> pl.DataFrame:
     print(
         f"{out.height} snapshot rows refit; max |d adj_net| vs published {(out['adj_net'] - out['adj_net_new']).abs().max()}"
     )
-    if "adj_net_pre" not in out.columns:
-        out = out.with_columns(adj_net_pre=pl.col("adj_net"))
-    return out.with_columns([pl.col(f"{c}_new").alias(c) for c in _EFF]).drop([f"{c}_new" for c in _EFF])
+    # Combining vintages can introduce nulls for seasons without a baseline.
+    # Polars reads all expressions from the input, before adj_net is replaced.
+    baseline = pl.coalesce("adj_net_pre", "adj_net") if "adj_net_pre" in out.columns else pl.col("adj_net")
+    return out.with_columns([pl.col(f"{c}_new").alias(c) for c in _EFF], adj_net_pre=baseline).drop(
+        [f"{c}_new" for c in _EFF]
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
