@@ -107,6 +107,8 @@ print("season:", season_code, "| games:", None if games is None else games.shape
 ```
 
     ✅ EuroLeague seasons
+
+
     ✅ games E2026
     season: E2026 | games: (380, 94)
 
@@ -128,14 +130,15 @@ cols = ["game_code", "round", "utc_date", "local_club_name", "road_club_name"]
     │ ---       ┆ ---   ┆ ---                  ┆ ---                       ┆ ---                       │
     │ str       ┆ i64   ┆ str                  ┆ str                       ┆ str                       │
     ╞═══════════╪═══════╪══════════════════════╪═══════════════════════════╪═══════════════════════════╡
-    │ 149       ┆ 15    ┆ 2026-12-03T20:00:00Z ┆ Virtus Bologna            ┆ Partizan Mozzart Bet      │
+    │ 180       ┆ 18    ┆ 2026-12-18T18:30:00Z ┆ Olympiacos Piraeus        ┆ Partizan Mozzart Bet      │
     │           ┆       ┆                      ┆                           ┆ Belgrade                  │
-    │ 148       ┆ 15    ┆ 2026-12-03T20:00:00Z ┆ Kosner Baskonia           ┆ Maccabi Rapyd Tel Aviv    │
-    │           ┆       ┆                      ┆ Vitoria-Gastei…           ┆                           │
-    │ 146       ┆ 15    ┆ 2026-12-04T17:00:00Z ┆ Besiktas Fuzul Istanbul   ┆ Panathinaikos AKTOR       │
+    │ 179       ┆ 18    ┆ 2026-12-18T19:00:00Z ┆ FC Bayern Munich          ┆ Panathinaikos AKTOR       │
     │           ┆       ┆                      ┆                           ┆ Athens                    │
-    │ 147       ┆ 15    ┆ 2026-12-04T18:00:00Z ┆ Zalgiris Kaunas           ┆ Dubai Basketball          │
-    │ 150       ┆ 15    ┆ 2026-12-04T19:15:00Z ┆ Olympiacos Piraeus        ┆ LDLC ASVEL Villeurbanne   │
+    │ 177       ┆ 18    ┆ 2026-12-18T19:30:00Z ┆ Kosner Baskonia           ┆ Paris Basketball          │
+    │           ┆       ┆                      ┆ Vitoria-Gastei…           ┆                           │
+    │ 175       ┆ 18    ┆ 2026-12-18T19:30:00Z ┆ Crvena Zvezda Meridianbet ┆ Besiktas Fuzul Istanbul   │
+    │           ┆       ┆                      ┆ Belg…                     ┆                           │
+    │ 178       ┆ 18    ┆ 2026-12-18T19:45:00Z ┆ FC Barcelona              ┆ Virtus Bologna            │
     └───────────┴───────┴──────────────────────┴───────────────────────────┴───────────────────────────┘
 
 
@@ -154,7 +157,7 @@ cols = ["position", "club_name", "games_played", "games_won", "games_lost", "poi
  if stand is not None and stand.height else "standings unavailable")
 ```
 
-    ✅ standings round 15
+    ✅ standings round 18
 
 
 
@@ -166,20 +169,20 @@ cols = ["position", "club_name", "games_played", "games_won", "games_lost", "poi
     │ ---      ┆ ---                       ┆ ---          ┆ ---       ┆ ---        ┆ ---               │
     │ i64      ┆ str                       ┆ i64          ┆ i64       ┆ i64        ┆ str               │
     ╞══════════╪═══════════════════════════╪══════════════╪═══════════╪════════════╪═══════════════════╡
-    │ 1        ┆ Olympiacos Piraeus        ┆ 15           ┆ 12        ┆ 3          ┆ +132              │
-    │ 2        ┆ Panathinaikos AKTOR       ┆ 15           ┆ 11        ┆ 4          ┆ +109              │
-    │          ┆ Athens                    ┆              ┆           ┆            ┆                   │
-    │ 3        ┆ Valencia Basket           ┆ 15           ┆ 11        ┆ 4          ┆ +102              │
-    │ 4        ┆ Fenerbahce Tarfin         ┆ 15           ┆ 10        ┆ 5          ┆ +91               │
+    │ 1        ┆ Olympiacos Piraeus        ┆ 18           ┆ 14        ┆ 4          ┆ +141              │
+    │ 2        ┆ Fenerbahce Tarfin         ┆ 18           ┆ 13        ┆ 5          ┆ +121              │
     │          ┆ Istanbul                  ┆              ┆           ┆            ┆                   │
-    │ 5        ┆ Dubai Basketball          ┆ 15           ┆ 10        ┆ 5          ┆ +27               │
-    │ 6        ┆ Real Madrid               ┆ 15           ┆ 9         ┆ 6          ┆ +102              │
-    │ 7        ┆ Partizan Mozzart Bet      ┆ 15           ┆ 9         ┆ 6          ┆ +23               │
-    │          ┆ Belgrade                  ┆              ┆           ┆            ┆                   │
-    │ 8        ┆ Paris Basketball          ┆ 15           ┆ 9         ┆ 6          ┆ -10               │
-    │ 9        ┆ Crvena Zvezda Meridianbet ┆ 15           ┆ 8         ┆ 7          ┆ +16               │
+    │ 3        ┆ Panathinaikos AKTOR       ┆ 18           ┆ 13        ┆ 5          ┆ +119              │
+    │          ┆ Athens                    ┆              ┆           ┆            ┆                   │
+    │ 4        ┆ Valencia Basket           ┆ 18           ┆ 12        ┆ 6          ┆ +100              │
+    │ 5        ┆ Dubai Basketball          ┆ 18           ┆ 12        ┆ 6          ┆ +47               │
+    │ 6        ┆ Crvena Zvezda Meridianbet ┆ 18           ┆ 11        ┆ 7          ┆ +81               │
     │          ┆ Belg…                     ┆              ┆           ┆            ┆                   │
-    │ 10       ┆ FC Barcelona              ┆ 15           ┆ 8         ┆ 7          ┆ +9                │
+    │ 7        ┆ Real Madrid               ┆ 18           ┆ 10        ┆ 8          ┆ +102              │
+    │ 8        ┆ Partizan Mozzart Bet      ┆ 18           ┆ 10        ┆ 8          ┆ +8                │
+    │          ┆ Belgrade                  ┆              ┆           ┆            ┆                   │
+    │ 9        ┆ Zalgiris Kaunas           ┆ 18           ┆ 10        ┆ 8          ┆ -10               │
+    │ 10       ┆ Paris Basketball          ┆ 18           ┆ 10        ┆ 8          ┆ -29               │
     └──────────┴───────────────────────────┴──────────────┴───────────┴────────────┴───────────────────┘
 
 
@@ -213,7 +216,7 @@ else:
     print("no shot data for this game")
 ```
 
-    ✅ shots game 150
+    ✅ shots game 178
 
 
 
@@ -270,22 +273,22 @@ cols = ["match_id", "date_time", "home_team_name", "home_score", "away_team_name
 
 
     shape: (5, 6)
-    ┌──────────┬────────────────────┬────────────────────┬────────────┬───────────────────┬────────────┐
-    │ match_id ┆ date_time          ┆ home_team_name     ┆ home_score ┆ away_team_name    ┆ away_score │
-    │ ---      ┆ ---                ┆ ---                ┆ ---        ┆ ---               ┆ ---        │
-    │ i64      ┆ str                ┆ str                ┆ i64        ┆ str               ┆ i64        │
-    ╞══════════╪════════════════════╪════════════════════╪════════════╪═══════════════════╪════════════╡
-    │ 2882489  ┆ Dec 4, 2026, 7:30  ┆ Caledonia          ┆ 82         ┆ Manchester        ┆ 94         │
-    │          ┆ PM                 ┆ Gladiators         ┆            ┆ Basketball        ┆            │
-    │ 2882490  ┆ Dec 4, 2026, 7:30  ┆ Leicester Riders   ┆ 86         ┆ B. Braun          ┆ 74         │
-    │          ┆ PM                 ┆                    ┆            ┆ Sheffield Sharks  ┆            │
-    │ 2882491  ┆ Dec 6, 2026, 3:00  ┆ Bristol Flyers     ┆ 83         ┆ Surrey 89ers      ┆ 80         │
-    │          ┆ PM                 ┆                    ┆            ┆                   ┆            │
-    │ 2882492  ┆ Dec 6, 2026, 4:00  ┆ B. Braun Sheffield ┆ 91         ┆ Newcastle Eagles  ┆ 85         │
-    │          ┆ PM                 ┆ Sharks             ┆            ┆                   ┆            │
-    │ 2882493  ┆ Dec 6, 2026, 5:30  ┆ Cheshire Phoenix   ┆ 83         ┆ Liverpool         ┆ 88         │
-    │          ┆ PM                 ┆                    ┆            ┆ Basketball        ┆            │
-    └──────────┴────────────────────┴────────────────────┴────────────┴───────────────────┴────────────┘
+    ┌──────────┬───────────────┬──────────────────────┬────────────┬──────────────────────┬────────────┐
+    │ match_id ┆ date_time     ┆ home_team_name       ┆ home_score ┆ away_team_name       ┆ away_score │
+    │ ---      ┆ ---           ┆ ---                  ┆ ---        ┆ ---                  ┆ ---        │
+    │ i64      ┆ str           ┆ str                  ┆ i64        ┆ str                  ┆ i64        │
+    ╞══════════╪═══════════════╪══════════════════════╪════════════╪══════════════════════╪════════════╡
+    │ 2882511  ┆ Dec 20, 2026, ┆ Surrey 89ers         ┆ 72         ┆ London Lions         ┆ 69         │
+    │          ┆ 2:00 PM       ┆                      ┆            ┆                      ┆            │
+    │ 2882497  ┆ Dec 20, 2026, ┆ Manchester           ┆ 102        ┆ Newcastle Eagles     ┆ 104        │
+    │          ┆ 3:00 PM       ┆ Basketball           ┆            ┆                      ┆            │
+    │ 2882499  ┆ Dec 20, 2026, ┆ B. Braun Sheffield   ┆ 83         ┆ Caledonia Gladiators ┆ 59         │
+    │          ┆ 4:00 PM       ┆ Sharks               ┆            ┆                      ┆            │
+    │ 2882501  ┆ Dec 20, 2026, ┆ Leicester Riders     ┆ 77         ┆ Cheshire Phoenix     ┆ 100        │
+    │          ┆ 4:00 PM       ┆                      ┆            ┆                      ┆            │
+    │ 2882503  ┆ Dec 20, 2026, ┆ Liverpool Basketball ┆ 94         ┆ Bristol Flyers       ┆ 62         │
+    │          ┆ 4:00 PM       ┆                      ┆            ┆                      ┆            │
+    └──────────┴───────────────┴──────────────────────┴────────────┴──────────────────────┴────────────┘
 
 
 
@@ -304,7 +307,7 @@ cols = ["name", "minutes", "points", "rebounds_total", "assists", "field_goals_m
  if box is not None and box.height and "points" in box.columns else "box score unavailable")
 ```
 
-    ✅ SLB box 2882493
+    ✅ SLB box 2882503
 
 
 
@@ -317,14 +320,14 @@ cols = ["name", "minutes", "points", "rebounds_total", "assists", "field_goals_m
     │ str         ┆ str     ┆ i64    ┆ i64            ┆ i64     ┆ i64              ┆ ---               │
     │             ┆         ┆        ┆                ┆         ┆                  ┆ i64               │
     ╞═════════════╪═════════╪════════╪════════════════╪═════════╪══════════════════╪═══════════════════╡
-    │ R. Cisarik  ┆ 31:03   ┆ 23     ┆ 10             ┆ 5       ┆ 8                ┆ 14                │
-    │ N. Williams ┆ 34:15   ┆ 16     ┆ 3              ┆ 5       ┆ 4                ┆ 13                │
-    │ I. Gray     ┆ 31:39   ┆ 16     ┆ 9              ┆ 5       ┆ 7                ┆ 15                │
-    │ J. Emanuel  ┆ 33:44   ┆ 14     ┆ 2              ┆ 2       ┆ 4                ┆ 14                │
-    │ P. Robinson ┆ 35:47   ┆ 13     ┆ 10             ┆ 8       ┆ 5                ┆ 16                │
-    │ O. Sulaiman ┆ 23:57   ┆ 11     ┆ 8              ┆ 4       ┆ 4                ┆ 12                │
-    │ T. Smith    ┆ 16:01   ┆ 11     ┆ 4              ┆ 0       ┆ 3                ┆ 7                 │
-    │ T. Lall     ┆ 28:24   ┆ 10     ┆ 8              ┆ 1       ┆ 4                ┆ 9                 │
+    │ D. Bailey   ┆ 29:49   ┆ 28     ┆ 4              ┆ 4       ┆ 9                ┆ 19                │
+    │ N. Stampley ┆ 25:25   ┆ 25     ┆ 4              ┆ 1       ┆ 9                ┆ 13                │
+    │ P. Robinson ┆ 30:21   ┆ 19     ┆ 11             ┆ 8       ┆ 7                ┆ 15                │
+    │ T. Lall     ┆ 18:45   ┆ 12     ┆ 2              ┆ 3       ┆ 4                ┆ 7                 │
+    │ O. Sulaiman ┆ 20:35   ┆ 10     ┆ 6              ┆ 2       ┆ 3                ┆ 8                 │
+    │ C. Holden   ┆ 12:19   ┆ 9      ┆ 1              ┆ 0       ┆ 4                ┆ 8                 │
+    │ D. Lindo    ┆ 9:39    ┆ 7      ┆ 4              ┆ 1       ┆ 3                ┆ 5                 │
+    │ J. Okonkwo  ┆ 14:22   ┆ 6      ┆ 1              ┆ 2       ┆ 3                ┆ 6                 │
     └─────────────┴─────────┴────────┴────────────────┴─────────┴──────────────────┴───────────────────┘
 
 
@@ -336,7 +339,7 @@ sh = safe(f"SLB shots {mid}", lambda: genius.slb_shots(mid)) if mid else None
  if sh is not None and sh.height else "no shots for this game")
 ```
 
-    ✅ SLB shots 2882493
+    ✅ SLB shots 2882503
 
 
 
@@ -348,10 +351,10 @@ sh = safe(f"SLB shots {mid}", lambda: genius.slb_shots(mid)) if mid else None
     │ ---         ┆ ---    ┆ --- │
     │ str         ┆ i64    ┆ u32 │
     ╞═════════════╪════════╪═════╡
-    │ 2pt         ┆ 0      ┆ 51  │
-    │ 2pt         ┆ 1      ┆ 43  │
-    │ 3pt         ┆ 1      ┆ 17  │
-    │ 3pt         ┆ 0      ┆ 49  │
+    │ 2pt         ┆ 1      ┆ 42  │
+    │ 2pt         ┆ 0      ┆ 34  │
+    │ 3pt         ┆ 0      ┆ 48  │
+    │ 3pt         ┆ 1      ┆ 16  │
     └─────────────┴────────┴─────┘
 
 

@@ -248,22 +248,22 @@ else:
 
 
     shape: (10, 2)
-    ┌───────────────┬────────┐
-    │ type_desc_key ┆ events │
-    │ ---           ┆ ---    │
-    │ str           ┆ u32    │
-    ╞═══════════════╪════════╡
-    │ faceoff       ┆ 59     │
-    │ hit           ┆ 53     │
-    │ stoppage      ┆ 52     │
-    │ shot-on-goal  ┆ 42     │
-    │ missed-shot   ┆ 36     │
-    │ blocked-shot  ┆ 32     │
-    │ giveaway      ┆ 22     │
-    │ takeaway      ┆ 19     │
-    │ penalty       ┆ 3      │
-    │ goal          ┆ 3      │
-    └───────────────┴────────┘
+    ┌─────────────────┬────────┐
+    │ type_desc_key   ┆ events │
+    │ ---             ┆ ---    │
+    │ str             ┆ u32    │
+    ╞═════════════════╪════════╡
+    │ faceoff         ┆ 59     │
+    │ hit             ┆ 53     │
+    │ stoppage        ┆ 52     │
+    │ shot-on-goal    ┆ 42     │
+    │ missed-shot     ┆ 36     │
+    │ blocked-shot    ┆ 32     │
+    │ giveaway        ┆ 22     │
+    │ takeaway        ┆ 19     │
+    │ delayed-penalty ┆ 3      │
+    │ penalty         ┆ 3      │
+    └─────────────────┴────────┘
 
 
 
@@ -422,6 +422,31 @@ else:
     out = 'leaders unavailable'
 out
 ```
+
+    ✅ stats-rest goal leaders
+
+
+
+
+
+    shape: (10, 4)
+    ┌──────────────────┬──────────────────────┬───────────────┬───────┐
+    │ player_full_name ┆ player_position_code ┆ team_tri_code ┆ goals │
+    │ ---              ┆ ---                  ┆ ---           ┆ ---   │
+    │ str              ┆ str                  ┆ str           ┆ i64   │
+    ╞══════════════════╪══════════════════════╪═══════════════╪═══════╡
+    │ Auston Matthews  ┆ C                    ┆ TOR           ┆ 69    │
+    │ Sam Reinhart     ┆ C                    ┆ FLA           ┆ 57    │
+    │ Zach Hyman       ┆ L                    ┆ EDM           ┆ 54    │
+    │ Nathan MacKinnon ┆ C                    ┆ COL           ┆ 51    │
+    │ Artemi Panarin   ┆ L                    ┆ NYR           ┆ 49    │
+    │ Filip Forsberg   ┆ L                    ┆ NSH           ┆ 48    │
+    │ David Pastrnak   ┆ R                    ┆ BOS           ┆ 47    │
+    │ Kirill Kaprizov  ┆ L                    ┆ MIN           ┆ 46    │
+    │ Brayden Point    ┆ C                    ┆ TBL           ┆ 46    │
+    │ Nikita Kucherov  ┆ R                    ┆ TBL           ┆ 44    │
+    └──────────────────┴──────────────────────┴───────────────┴───────┘
+
 
 
 ## 🍳 Cookbook: common NHL tasks
@@ -966,6 +991,8 @@ out
 ```
 
     ✅ franchise team totals
+
+
     ✅ franchises
 
 
@@ -978,16 +1005,16 @@ out
     │ ---                 ┆ ---          ┆ ---    ┆ ---    ┆ ---    ┆ ---  │
     │ str                 ┆ f64          ┆ f64    ┆ f64    ┆ f64    ┆ i64  │
     ╞═════════════════════╪══════════════╪════════╪════════╪════════╪══════╡
-    │ Montréal Canadiens  ┆ 7228.0       ┆ 3659.0 ┆ 2498.0 ┆ 8389.0 ┆ 23   │
-    │ Boston Bruins       ┆ 7064.0       ┆ 3499.0 ┆ 2537.0 ┆ 8026.0 ┆ 6    │
-    │ New York Rangers    ┆ 6999.0       ┆ 3125.0 ┆ 2872.0 ┆ 7252.0 ┆ 4    │
-    │ Toronto Maple Leafs ┆ 6957.0       ┆ 3118.0 ┆ 2841.0 ┆ 7234.0 ┆ 11   │
-    │ Detroit Red Wings   ┆ 6732.0       ┆ 3089.0 ┆ 2637.0 ┆ 7184.0 ┆ 11   │
-    │ Chicago Blackhawks  ┆ 7001.0       ┆ 2955.0 ┆ 3007.0 ┆ 6949.0 ┆ 6    │
-    │ Philadelphia Flyers ┆ 4613.0       ┆ 2259.0 ┆ 1651.0 ┆ 5221.0 ┆ 2    │
-    │ St. Louis Blues     ┆ 4613.0       ┆ 2155.0 ┆ 1812.0 ┆ 4956.0 ┆ 1    │
-    │ Pittsburgh Penguins ┆ 4611.0       ┆ 2113.0 ┆ 1900.0 ┆ 4824.0 ┆ 5    │
-    │ Buffalo Sabres      ┆ 4385.0       ┆ 2017.0 ┆ 1747.0 ┆ 4655.0 ┆ 0    │
+    │ Montréal Canadiens  ┆ 7234.0       ┆ 3662.0 ┆ 2499.0 ┆ 8397.0 ┆ 23   │
+    │ Boston Bruins       ┆ 7072.0       ┆ 3501.0 ┆ 2543.0 ┆ 8030.0 ┆ 6    │
+    │ New York Rangers    ┆ 7007.0       ┆ 3128.0 ┆ 2876.0 ┆ 7259.0 ┆ 4    │
+    │ Toronto Maple Leafs ┆ 6963.0       ┆ 3119.0 ┆ 2845.0 ┆ 7237.0 ┆ 11   │
+    │ Detroit Red Wings   ┆ 6739.0       ┆ 3092.0 ┆ 2639.0 ┆ 7192.0 ┆ 11   │
+    │ Chicago Blackhawks  ┆ 7006.0       ┆ 2956.0 ┆ 3011.0 ┆ 6951.0 ┆ 6    │
+    │ Philadelphia Flyers ┆ 4619.0       ┆ 2264.0 ┆ 1652.0 ┆ 5231.0 ┆ 2    │
+    │ St. Louis Blues     ┆ 4620.0       ┆ 2158.0 ┆ 1815.0 ┆ 4963.0 ┆ 1    │
+    │ Pittsburgh Penguins ┆ 4617.0       ┆ 2117.0 ┆ 1901.0 ┆ 4833.0 ┆ 5    │
+    │ Buffalo Sabres      ┆ 4391.0       ┆ 2022.0 ┆ 1748.0 ┆ 4665.0 ┆ 0    │
     └─────────────────────┴──────────────┴────────┴────────┴────────┴──────┘
 
 

@@ -254,7 +254,7 @@ pbp.select(have).head() if have else 'pbp not published for these seasons right 
 ```
 
     ✅ load_cfb_pbp 2023
-    pbp season: 2023 | pbp shape: (153867, 636)
+    pbp season: 2023 | pbp shape: (153867, 640)
 
 
 
@@ -494,14 +494,14 @@ out
     │ LSU        ┆ 938   ┆ 0.385        │
     │ Oregon     ┆ 1052  ┆ 0.312        │
     │ Georgia    ┆ 1064  ┆ 0.24         │
-    │ USC        ┆ 958   ┆ 0.206        │
+    │ USC        ┆ 958   ┆ 0.199        │
     │ Washington ┆ 1120  ┆ 0.181        │
     │ …          ┆ …     ┆ …            │
-    │ Alabama    ┆ 1030  ┆ 0.144        │
-    │ Michigan   ┆ 1036  ┆ 0.142        │
-    │ Memphis    ┆ 1036  ┆ 0.14         │
-    │ Missouri   ┆ 1004  ┆ 0.139        │
+    │ Alabama    ┆ 1030  ┆ 0.14         │
+    │ Missouri   ┆ 1004  ┆ 0.14         │
+    │ Michigan   ┆ 1036  ┆ 0.139        │
     │ Notre Dame ┆ 917   ┆ 0.138        │
+    │ Ole Miss   ┆ 989   ┆ 0.134        │
     └────────────┴───────┴──────────────┘
 
 
@@ -545,14 +545,14 @@ out
     ╞═══════════════════╪═════════╡
     │ Defensive Back    ┆ 26      │
     │ Offensive Lineman ┆ 21      │
-    │ Linebacker        ┆ 18      │
     │ Wide Receiver     ┆ 18      │
-    │ Defensive Lineman ┆ 12      │
+    │ Linebacker        ┆ 18      │
     │ Defensive End     ┆ 12      │
+    │ Defensive Lineman ┆ 12      │
     │ Running Back      ┆ 11      │
     │ Tight End         ┆ 10      │
-    │ Quarterback       ┆ 6       │
     │ Place Kicker      ┆ 6       │
+    │ Quarterback       ┆ 6       │
     └───────────────────┴─────────┘
 
 
@@ -650,16 +650,16 @@ standings_tbl.head(10)
     │ ---                      ┆ ---  ┆ ---    ┆ ---     │
     │ str                      ┆ u32  ┆ u32    ┆ f64     │
     ╞══════════════════════════╪══════╪════════╪═════════╡
-    │ South Dakota State       ┆ 15   ┆ 0      ┆ 1.0     │
     │ Michigan                 ┆ 15   ┆ 0      ┆ 1.0     │
     │ Harding                  ┆ 15   ┆ 0      ┆ 1.0     │
+    │ South Dakota State       ┆ 15   ┆ 0      ┆ 1.0     │
+    │ Washington               ┆ 14   ┆ 1      ┆ 0.933   │
     │ North Central College    ┆ 14   ┆ 1      ┆ 0.933   │
     │ SUNY Cortland            ┆ 14   ┆ 1      ┆ 0.933   │
-    │ Washington               ┆ 14   ┆ 1      ┆ 0.933   │
     │ Colorado School of Mines ┆ 14   ┆ 1      ┆ 0.933   │
-    │ Liberty                  ┆ 13   ┆ 1      ┆ 0.929   │
     │ Randolph Macon           ┆ 13   ┆ 1      ┆ 0.929   │
-    │ Georgia                  ┆ 13   ┆ 1      ┆ 0.929   │
+    │ Liberty                  ┆ 13   ┆ 1      ┆ 0.929   │
+    │ Florida State            ┆ 13   ┆ 1      ┆ 0.929   │
     └──────────────────────────┴──────┴────────┴─────────┘
 
 
@@ -694,17 +694,17 @@ power.head(15)
     │ ---      ┆ ---        ┆ ---      ┆ ---         ┆ ---         ┆ ---   │
     │ i64      ┆ str        ┆ f64      ┆ f64         ┆ f64         ┆ i64   │
     ╞══════════╪════════════╪══════════╪═════════════╪═════════════╪═══════╡
-    │ 1        ┆ Oregon     ┆ 0.545093 ┆ 0.370175    ┆ -0.174918   ┆ 13    │
-    │ 2        ┆ Michigan   ┆ 0.473973 ┆ 0.228093    ┆ -0.24588    ┆ 15    │
-    │ 3        ┆ Georgia    ┆ 0.458111 ┆ 0.310135    ┆ -0.147976   ┆ 13    │
-    │ 4        ┆ Ohio State ┆ 0.424695 ┆ 0.205644    ┆ -0.219051   ┆ 12    │
-    │ 5        ┆ LSU        ┆ 0.382058 ┆ 0.482619    ┆ 0.100561    ┆ 12    │
+    │ 1        ┆ Oregon     ┆ 0.546233 ┆ 0.373321    ┆ -0.172911   ┆ 13    │
+    │ 2        ┆ Michigan   ┆ 0.474181 ┆ 0.226058    ┆ -0.248123   ┆ 15    │
+    │ 3        ┆ Georgia    ┆ 0.457064 ┆ 0.310985    ┆ -0.146079   ┆ 13    │
+    │ 4        ┆ Ohio State ┆ 0.424329 ┆ 0.207459    ┆ -0.21687    ┆ 12    │
+    │ 5        ┆ LSU        ┆ 0.381218 ┆ 0.484463    ┆ 0.103245    ┆ 12    │
     │ …        ┆ …          ┆ …        ┆ …           ┆ …           ┆ …     │
-    │ 11       ┆ Missouri   ┆ 0.279382 ┆ 0.152394    ┆ -0.126988   ┆ 12    │
-    │ 12       ┆ Alabama    ┆ 0.260615 ┆ 0.120914    ┆ -0.139701   ┆ 13    │
-    │ 13       ┆ Arizona    ┆ 0.248404 ┆ 0.183994    ┆ -0.06441    ┆ 12    │
-    │ 14       ┆ Tennessee  ┆ 0.247294 ┆ 0.146494    ┆ -0.1008     ┆ 12    │
-    │ 15       ┆ Louisville ┆ 0.233562 ┆ 0.076442    ┆ -0.15712    ┆ 12    │
+    │ 11       ┆ Missouri   ┆ 0.276785 ┆ 0.152412    ┆ -0.124373   ┆ 12    │
+    │ 12       ┆ Alabama    ┆ 0.259859 ┆ 0.11793     ┆ -0.141929   ┆ 13    │
+    │ 13       ┆ Arizona    ┆ 0.250939 ┆ 0.175561    ┆ -0.075378   ┆ 12    │
+    │ 14       ┆ Tennessee  ┆ 0.246846 ┆ 0.147751    ┆ -0.099094   ┆ 12    │
+    │ 15       ┆ Louisville ┆ 0.235541 ┆ 0.081101    ┆ -0.15444    ┆ 12    │
     └──────────┴────────────┴──────────┴─────────────┴─────────────┴───────┘
 
 
@@ -802,13 +802,13 @@ out
     │ ---                ┆ ---     ┆ ---      ┆ ---          │
     │ str                ┆ u32     ┆ i64      ┆ f64          │
     ╞════════════════════╪═════════╪══════════╪══════════════╡
-    │ Ollie Gordon II    ┆ 282     ┆ 1767     ┆ 0.125        │
+    │ Ollie Gordon II    ┆ 282     ┆ 1767     ┆ 0.077        │
     │ Kimani Vidal       ┆ 289     ┆ 1669     ┆ 0.031        │
     │ Cody Schrader      ┆ 274     ┆ 1585     ┆ 0.127        │
-    │ Tahj Brooks        ┆ 290     ┆ 1576     ┆ 0.216        │
-    │ Omarion Hampton    ┆ 244     ┆ 1520     ┆ 0.122        │
+    │ Tahj Brooks        ┆ 290     ┆ 1576     ┆ 0.199        │
+    │ Omarion Hampton    ┆ 244     ┆ 1520     ┆ 0.098        │
     │ …                  ┆ …       ┆ …        ┆ …            │
-    │ Antario Brown      ┆ 211     ┆ 1365     ┆ 0.126        │
+    │ Makhi Hughes       ┆ 255     ┆ 1365     ┆ 0.051        │
     │ Ismail Mahdi       ┆ 217     ┆ 1362     ┆ 0.129        │
     │ Jaydn Ott          ┆ 245     ┆ 1350     ┆ -0.006       │
     │ Ashton Jeanty      ┆ 213     ┆ 1341     ┆ 0.119        │
@@ -993,7 +993,7 @@ out
     │ Eastern Illinois@Alabama       ┆ Alabama    ┆ -51.3      │
     │ East Texas A&M@SMU             ┆ SMU        ┆ -50.8      │
     │ SE Louisiana@LSU               ┆ LSU        ┆ -48.8      │
-    │ Northwestern State@Cincinnati  ┆ Cincinnati ┆ -48.5      │
+    │ Western Illinois@Illinois      ┆ Illinois   ┆ -48.5      │
     └────────────────────────────────┴────────────┴────────────┘
 
 
@@ -1073,14 +1073,14 @@ rankings = safe('ESPN rankings (polls)', sdv.cfb.espn_cfb_rankings)
     ╞════════════╪════════════╪═════════╪════════════╪═══╪════════════╪═══════════╪═══════════╪════════╡
     │ American   ┆ American   ┆ 2636    ┆ Roadrunner ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
     │ Conference ┆            ┆         ┆ s          ┆   ┆            ┆           ┆           ┆        │
-    │ American   ┆ American   ┆ 2226    ┆ Owls       ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
-    │ Conference ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆        │
     │ American   ┆ American   ┆ 235     ┆ Tigers     ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
     │ Conference ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆        │
     │ American   ┆ American   ┆ 249     ┆ Mean Green ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
     │ Conference ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆        │
-    │ American   ┆ American   ┆ 151     ┆ Pirates    ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
+    │ American   ┆ American   ┆ 2226    ┆ Owls       ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
     │ Conference ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆        │
+    │ American   ┆ American   ┆ 202     ┆ Golden     ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
+    │ Conference ┆            ┆         ┆ Hurricane  ┆   ┆            ┆           ┆           ┆        │
     └────────────┴────────────┴─────────┴────────────┴───┴────────────┴───────────┴───────────┴────────┘
 
 

@@ -194,16 +194,16 @@ cols = ['team_display_name', 'wins', 'losses', 'win_percent', 'games_behind',
     │ ---                ┆ ---  ┆ ---    ┆ ---         ┆ ---          ┆ ---                ┆ ---    │
     │ str                ┆ f64  ┆ f64    ┆ f64         ┆ f64          ┆ f64                ┆ f64    │
     ╞════════════════════╪══════╪════════╪═════════════╪══════════════╪════════════════════╪════════╡
-    │ San Antonio Spurs  ┆ 19.0 ┆ 5.0    ┆ 0.7916667   ┆ 0.0          ┆ 249.0              ┆ 2.0    │
-    │ Houston Rockets    ┆ 18.0 ┆ 5.0    ┆ 0.7826087   ┆ 0.5          ┆ 213.0              ┆ 6.0    │
-    │ Los Angeles Lakers ┆ 18.0 ┆ 5.0    ┆ 0.7826087   ┆ 0.5          ┆ 130.0              ┆ 2.0    │
-    │ Philadelphia 76ers ┆ 18.0 ┆ 6.0    ┆ 0.75        ┆ 0.0          ┆ 39.0               ┆ -1.0   │
+    │ San Antonio Spurs  ┆ 24.0 ┆ 6.0    ┆ 0.8         ┆ 0.0          ┆ 298.0              ┆ 1.0    │
+    │ Los Angeles Lakers ┆ 22.0 ┆ 6.0    ┆ 0.785714    ┆ 1.0          ┆ 163.0              ┆ 4.0    │
+    │ Boston Celtics     ┆ 21.0 ┆ 8.0    ┆ 0.7241379   ┆ 0.0          ┆ 270.0              ┆ 9.0    │
+    │ Houston Rockets    ┆ 21.0 ┆ 8.0    ┆ 0.7241379   ┆ 2.5          ┆ 249.0              ┆ -1.0   │
     │ …                  ┆ …    ┆ …      ┆ …           ┆ …            ┆ …                  ┆ …      │
-    │ Boston Celtics     ┆ 15.0 ┆ 8.0    ┆ 0.652174    ┆ 2.5          ┆ 192.0              ┆ 3.0    │
-    │ Portland Trail     ┆ 15.0 ┆ 8.0    ┆ 0.652174    ┆ 3.5          ┆ 126.0              ┆ -1.0   │
+    │ Miami Heat         ┆ 19.0 ┆ 9.0    ┆ 0.6785714   ┆ 1.5          ┆ 79.0               ┆ 2.0    │
+    │ Memphis Grizzlies  ┆ 19.0 ┆ 11.0   ┆ 0.6333333   ┆ 5.0          ┆ 167.0              ┆ -2.0   │
+    │ Atlanta Hawks      ┆ 17.0 ┆ 11.0   ┆ 0.607143    ┆ 3.5          ┆ 54.0               ┆ -1.0   │
+    │ Portland Trail     ┆ 17.0 ┆ 11.0   ┆ 0.607143    ┆ 6.0          ┆ 95.0               ┆ 2.0    │
     │ Blazers            ┆      ┆        ┆             ┆              ┆                    ┆        │
-    │ Miami Heat         ┆ 14.0 ┆ 8.0    ┆ 0.6363636   ┆ 3.0          ┆ 2.0                ┆ -1.0   │
-    │ Detroit Pistons    ┆ 14.0 ┆ 8.0    ┆ 0.6363636   ┆ 3.0          ┆ 110.0              ┆ -1.0   │
     └────────────────────┴──────┴────────┴─────────────┴──────────────┴────────────────────┴────────┘
 
 
@@ -251,7 +251,7 @@ cols = ['full_name', 'jersey', 'position_abbreviation', 'height', 'weight', 'age
     │ Luka Garza       ┆ 52     ┆ C                     ┆ 82.0   ┆ 243.0  ┆ 27  │
     │ …                ┆ …      ┆ …                     ┆ …      ┆ …      ┆ …   │
     │ Ron Harper Jr.   ┆ 8      ┆ G                     ┆ 77.0   ┆ 233.0  ┆ 26  │
-    │ Sam Hauser       ┆ 30     ┆ F                     ┆ 80.0   ┆ 221.0  ┆ 28  │
+    │ Sam Hauser       ┆ 30     ┆ F                     ┆ 80.0   ┆ 221.0  ┆ 29  │
     │ Dillon Mitchell  ┆ 20     ┆ F                     ┆ 80.0   ┆ 210.0  ┆ 23  │
     │ Payton Pritchard ┆ 11     ┆ G                     ┆ 74.0   ┆ 211.0  ┆ 28  │
     └──────────────────┴────────┴───────────────────────┴────────┴────────┴─────┘
@@ -273,7 +273,7 @@ cols = ['id', 'date', 'name', 'short_name', 'season_year']
  if tsched is not None and tsched.height else 'team schedule unavailable')
 ```
 
-    ✅ team schedule 2 — 82 rows
+    ✅ team schedule 2 — 83 rows
 
 
 
@@ -311,7 +311,7 @@ cols = ['event_date', 'opponent_abbreviation', 'home_away', 'game_result', 'scor
  if gamelog is not None and gamelog.height else 'gamelog unavailable')
 ```
 
-    ✅ LeBron gamelog — 20 rows
+    ✅ LeBron gamelog — 24 rows
 
 
 
@@ -323,11 +323,11 @@ cols = ['event_date', 'opponent_abbreviation', 'home_away', 'game_result', 'scor
     │ ---                           ┆ ---                   ┆ ---       ┆ ---         ┆ ---     │
     │ str                           ┆ str                   ┆ str       ┆ str         ┆ str     │
     ╞═══════════════════════════════╪═══════════════════════╪═══════════╪═════════════╪═════════╡
+    │ 2026-12-18T00:00:00.000+00:00 ┆ DAL                   ┆ home      ┆ W           ┆ 111-108 │
+    │ 2026-12-15T00:00:00.000+00:00 ┆ ORL                   ┆ away      ┆ L           ┆ 133-101 │
+    │ 2026-12-13T00:30:00.000+00:00 ┆ ORL                   ┆ home      ┆ L           ┆ 118-100 │
+    │ 2026-12-11T00:00:00.000+00:00 ┆ DET                   ┆ home      ┆ L           ┆ 110-93  │
     │ 2026-12-05T00:00:00.000+00:00 ┆ ATL                   ┆ away      ┆ L           ┆ 107-98  │
-    │ 2026-12-02T00:00:00.000+00:00 ┆ MEM                   ┆ home      ┆ W           ┆ 103-97  │
-    │ 2026-11-28T00:30:00.000+00:00 ┆ IND                   ┆ away      ┆ W           ┆ 111-87  │
-    │ 2026-11-25T22:00:00.000+00:00 ┆ MIA                   ┆ home      ┆ W           ┆ 111-104 │
-    │ 2026-11-24T00:00:00.000+00:00 ┆ POR                   ┆ home      ┆ L           ┆ 128-111 │
     └───────────────────────────────┴───────────────────────┴───────────┴─────────────┴─────────┘
 
 
@@ -360,7 +360,7 @@ else:
 out
 ```
 
-    ✅ player boxscore release — 8846 rows
+    ✅ player boxscore release — 11131 rows
 
 
 
@@ -372,15 +372,15 @@ out
     │ ---                     ┆ ---               ┆ --- ┆ ---  ┆ ---  ┆ --- │
     │ str                     ┆ str               ┆ u32 ┆ f64  ┆ f64  ┆ f64 │
     ╞═════════════════════════╪═══════════════════╪═════╪══════╪══════╪═════╡
-    │ Luka Doncic             ┆ LAL               ┆ 21  ┆ 35.9 ┆ 6.8  ┆ 7.9 │
-    │ Shai Gilgeous-Alexander ┆ OKC               ┆ 22  ┆ 31.6 ┆ 4.1  ┆ 5.4 │
-    │ Victor Wembanyama       ┆ SA                ┆ 22  ┆ 31.4 ┆ 12.2 ┆ 3.1 │
-    │ Giannis Antetokounmpo   ┆ MIA               ┆ 20  ┆ 28.4 ┆ 12.8 ┆ 5.0 │
+    │ Luka Doncic             ┆ LAL               ┆ 23  ┆ 36.4 ┆ 6.7  ┆ 7.8 │
+    │ Victor Wembanyama       ┆ SA                ┆ 29  ┆ 31.8 ┆ 12.6 ┆ 3.0 │
+    │ Shai Gilgeous-Alexander ┆ OKC               ┆ 27  ┆ 30.9 ┆ 4.2  ┆ 5.2 │
+    │ Scottie Barnes          ┆ TOR               ┆ 20  ┆ 28.0 ┆ 6.8  ┆ 5.6 │
     │ …                       ┆ …                 ┆ …   ┆ …    ┆ …    ┆ …   │
-    │ Jalen Brunson           ┆ NY                ┆ 23  ┆ 25.8 ┆ 3.1  ┆ 6.0 │
-    │ Anthony Davis           ┆ WSH               ┆ 20  ┆ 25.6 ┆ 10.6 ┆ 2.4 │
-    │ Donovan Mitchell        ┆ CLE               ┆ 22  ┆ 25.3 ┆ 4.5  ┆ 5.3 │
-    │ Cooper Flagg            ┆ DAL               ┆ 21  ┆ 25.2 ┆ 6.5  ┆ 6.9 │
+    │ Cooper Flagg            ┆ DAL               ┆ 26  ┆ 26.6 ┆ 6.8  ┆ 7.7 │
+    │ Devin Booker            ┆ PHX               ┆ 28  ┆ 26.0 ┆ 3.0  ┆ 5.0 │
+    │ Jamal Murray            ┆ DEN               ┆ 25  ┆ 26.0 ┆ 4.5  ┆ 5.5 │
+    │ Austin Reaves           ┆ LAL               ┆ 22  ┆ 25.9 ┆ 4.1  ┆ 5.2 │
     └─────────────────────────┴───────────────────┴─────┴──────┴──────┴─────┘
 
 
@@ -411,28 +411,28 @@ else:
 out
 ```
 
-    ✅ team boxscore release — 672 rows
+    ✅ team boxscore release — 850 rows
 
 
 
 
 
     shape: (10, 5)
-    ┌───────────────────┬─────┬─────────┬─────────┬──────┐
-    │ team_abbreviation ┆ gp  ┆ off_ppg ┆ def_ppg ┆ net  │
-    │ ---               ┆ --- ┆ ---     ┆ ---     ┆ ---  │
-    │ str               ┆ u32 ┆ f64     ┆ f64     ┆ f64  │
-    ╞═══════════════════╪═════╪═════════╪═════════╪══════╡
-    │ SA                ┆ 24  ┆ 117.8   ┆ 107.4   ┆ 10.4 │
-    │ MIN               ┆ 24  ┆ 115.6   ┆ 106.3   ┆ 9.3  │
-    │ HOU               ┆ 23  ┆ 118.4   ┆ 109.1   ┆ 9.3  │
-    │ BOS               ┆ 23  ┆ 111.3   ┆ 103.0   ┆ 8.3  │
-    │ …                 ┆ …   ┆ …       ┆ …       ┆ …    │
-    │ POR               ┆ 23  ┆ 114.8   ┆ 109.3   ┆ 5.5  │
-    │ DET               ┆ 22  ┆ 111.1   ┆ 106.1   ┆ 5.0  │
-    │ ATL               ┆ 22  ┆ 115.0   ┆ 111.6   ┆ 3.4  │
-    │ NY                ┆ 23  ┆ 109.5   ┆ 106.5   ┆ 3.0  │
-    └───────────────────┴─────┴─────────┴─────────┴──────┘
+    ┌───────────────────┬─────┬─────────┬─────────┬─────┐
+    │ team_abbreviation ┆ gp  ┆ off_ppg ┆ def_ppg ┆ net │
+    │ ---               ┆ --- ┆ ---     ┆ ---     ┆ --- │
+    │ str               ┆ u32 ┆ f64     ┆ f64     ┆ f64 │
+    ╞═══════════════════╪═════╪═════════╪═════════╪═════╡
+    │ BOS               ┆ 30  ┆ 113.2   ┆ 103.8   ┆ 9.4 │
+    │ SA                ┆ 31  ┆ 115.2   ┆ 105.9   ┆ 9.3 │
+    │ HOU               ┆ 29  ┆ 118.0   ┆ 109.4   ┆ 8.6 │
+    │ MIN               ┆ 29  ┆ 116.0   ┆ 108.5   ┆ 7.5 │
+    │ …                 ┆ …   ┆ …       ┆ …       ┆ …   │
+    │ DET               ┆ 28  ┆ 111.0   ┆ 107.3   ┆ 3.7 │
+    │ POR               ┆ 28  ┆ 113.8   ┆ 110.4   ┆ 3.4 │
+    │ MIA               ┆ 28  ┆ 118.5   ┆ 115.6   ┆ 2.9 │
+    │ NY                ┆ 28  ┆ 109.4   ┆ 106.6   ┆ 2.8 │
+    └───────────────────┴─────┴─────────┴─────────┴─────┘
 
 
 
@@ -464,21 +464,21 @@ out
 
 
     shape: (10, 4)
-    ┌───────────────────┬──────┬─────┬──────────────┐
-    │ team_abbreviation ┆ made ┆ att ┆ three_pt_pct │
-    │ ---               ┆ ---  ┆ --- ┆ ---          │
-    │ str               ┆ i32  ┆ i32 ┆ f64          │
-    ╞═══════════════════╪══════╪═════╪══════════════╡
-    │ MIN               ┆ 333  ┆ 863 ┆ 38.6         │
-    │ HOU               ┆ 290  ┆ 758 ┆ 38.3         │
-    │ LAC               ┆ 299  ┆ 795 ┆ 37.6         │
-    │ MEM               ┆ 341  ┆ 921 ┆ 37.0         │
-    │ …                 ┆ …    ┆ …   ┆ …            │
-    │ DET               ┆ 289  ┆ 794 ┆ 36.4         │
-    │ BOS               ┆ 363  ┆ 998 ┆ 36.4         │
-    │ LAL               ┆ 323  ┆ 888 ┆ 36.4         │
-    │ ORL               ┆ 299  ┆ 823 ┆ 36.3         │
-    └───────────────────┴──────┴─────┴──────────────┘
+    ┌───────────────────┬──────┬──────┬──────────────┐
+    │ team_abbreviation ┆ made ┆ att  ┆ three_pt_pct │
+    │ ---               ┆ ---  ┆ ---  ┆ ---          │
+    │ str               ┆ i32  ┆ i32  ┆ f64          │
+    ╞═══════════════════╪══════╪══════╪══════════════╡
+    │ MIN               ┆ 407  ┆ 1053 ┆ 38.7         │
+    │ BOS               ┆ 496  ┆ 1316 ┆ 37.7         │
+    │ LAC               ┆ 367  ┆ 985  ┆ 37.3         │
+    │ BKN               ┆ 428  ┆ 1150 ┆ 37.2         │
+    │ …                 ┆ …    ┆ …    ┆ …            │
+    │ HOU               ┆ 361  ┆ 977  ┆ 36.9         │
+    │ NY                ┆ 408  ┆ 1118 ┆ 36.5         │
+    │ PHX               ┆ 354  ┆ 970  ┆ 36.5         │
+    │ CLE               ┆ 411  ┆ 1129 ┆ 36.4         │
+    └───────────────────┴──────┴──────┴──────────────┘
 
 
 
@@ -511,28 +511,28 @@ else:
 out
 ```
 
-    ✅ player boxscore release — 8846 rows
+    ✅ player boxscore release — 11131 rows
 
 
 
 
 
     shape: (10, 3)
-    ┌──────────────────────┬───────────────────┬────────────────┐
-    │ athlete_display_name ┆ team_abbreviation ┆ double_doubles │
-    │ ---                  ┆ ---               ┆ ---            │
-    │ str                  ┆ str               ┆ u32            │
-    ╞══════════════════════╪═══════════════════╪════════════════╡
-    │ Karl-Anthony Towns   ┆ NY                ┆ 21             │
-    │ Nikola Jokic         ┆ DEN               ┆ 17             │
-    │ Victor Wembanyama    ┆ SA                ┆ 17             │
-    │ Domantas Sabonis     ┆ SAC               ┆ 15             │
-    │ …                    ┆ …                 ┆ …              │
-    │ Anthony Davis        ┆ WSH               ┆ 13             │
-    │ Donovan Clingan      ┆ POR               ┆ 12             │
-    │ Alperen Sengun       ┆ HOU               ┆ 11             │
-    │ Davion Mitchell      ┆ MIA               ┆ 10             │
-    └──────────────────────┴───────────────────┴────────────────┘
+    ┌───────────────────────┬───────────────────┬────────────────┐
+    │ athlete_display_name  ┆ team_abbreviation ┆ double_doubles │
+    │ ---                   ┆ ---               ┆ ---            │
+    │ str                   ┆ str               ┆ u32            │
+    ╞═══════════════════════╪═══════════════════╪════════════════╡
+    │ Karl-Anthony Towns    ┆ NY                ┆ 26             │
+    │ Victor Wembanyama     ┆ SA                ┆ 24             │
+    │ Giannis Antetokounmpo ┆ MIA               ┆ 20             │
+    │ Nikola Jokic          ┆ DEN               ┆ 19             │
+    │ …                     ┆ …                 ┆ …              │
+    │ Anthony Davis         ┆ WSH               ┆ 17             │
+    │ Alperen Sengun        ┆ HOU               ┆ 14             │
+    │ Trae Young            ┆ WSH               ┆ 13             │
+    │ Donovan Clingan       ┆ POR               ┆ 13             │
+    └───────────────────────┴───────────────────┴────────────────┘
 
 
 
@@ -573,22 +573,22 @@ out
     │ ---                 ┆ ---        ┆ ---    ┆ ---         ┆ ---                ┆ ---        ┆ ---  │
     │ str                 ┆ str        ┆ f64    ┆ f64         ┆ f64                ┆ f64        ┆ f64  │
     ╞═════════════════════╪════════════╪════════╪═════════════╪════════════════════╪════════════╪══════╡
-    │ SA                  ┆ Western    ┆ 5.0    ┆ 1.0         ┆ 249.0              ┆ 0.7916667  ┆ 19.0 │
+    │ SA                  ┆ Western    ┆ 6.0    ┆ 1.0         ┆ 298.0              ┆ 0.8        ┆ 24.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
-    │ HOU                 ┆ Western    ┆ 5.0    ┆ 2.0         ┆ 213.0              ┆ 0.7826087  ┆ 18.0 │
+    │ LAL                 ┆ Western    ┆ 6.0    ┆ 2.0         ┆ 163.0              ┆ 0.785714   ┆ 22.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
-    │ LAL                 ┆ Western    ┆ 5.0    ┆ 3.0         ┆ 130.0              ┆ 0.7826087  ┆ 18.0 │
+    │ BOS                 ┆ Eastern    ┆ 8.0    ┆ 1.0         ┆ 270.0              ┆ 0.7241379  ┆ 21.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
-    │ PHI                 ┆ Eastern    ┆ 6.0    ┆ 1.0         ┆ 39.0               ┆ 0.75       ┆ 18.0 │
+    │ HOU                 ┆ Western    ┆ 8.0    ┆ 3.0         ┆ 249.0              ┆ 0.7241379  ┆ 21.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
     │ …                   ┆ …          ┆ …      ┆ …           ┆ …                  ┆ …          ┆ …    │
-    │ POR                 ┆ Western    ┆ 8.0    ┆ 6.0         ┆ 126.0              ┆ 0.652174   ┆ 15.0 │
+    │ ATL                 ┆ Eastern    ┆ 11.0   ┆ 4.0         ┆ 54.0               ┆ 0.607143   ┆ 17.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
-    │ ATL                 ┆ Eastern    ┆ 8.0    ┆ 4.0         ┆ 74.0               ┆ 0.6363636  ┆ 14.0 │
+    │ POR                 ┆ Western    ┆ 11.0   ┆ 6.0         ┆ 95.0               ┆ 0.607143   ┆ 17.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
-    │ DET                 ┆ Eastern    ┆ 8.0    ┆ 5.0         ┆ 110.0              ┆ 0.6363636  ┆ 14.0 │
+    │ DAL                 ┆ Western    ┆ 11.0   ┆ 7.0         ┆ 56.0               ┆ 0.5925926  ┆ 16.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
-    │ DEN                 ┆ Western    ┆ 9.0    ┆ 7.0         ┆ -8.0               ┆ 0.5714286  ┆ 12.0 │
+    │ DET                 ┆ Eastern    ┆ 12.0   ┆ 5.0         ┆ 105.0              ┆ 0.5714286  ┆ 16.0 │
     │                     ┆ Conference ┆        ┆             ┆                    ┆            ┆      │
     └─────────────────────┴────────────┴────────┴─────────────┴────────────────────┴────────────┴──────┘
 
@@ -624,7 +624,7 @@ else:
 out
 ```
 
-    ✅ shots release — 75311 rows
+    ✅ shots release — 95149 rows
 
 
 
@@ -754,7 +754,7 @@ else:
 out
 ```
 
-    ✅ injuries — 27 rows
+    ✅ injuries — 29 rows
 
 
 
@@ -766,15 +766,15 @@ out
     │ ---                   ┆ ---            │
     │ str                   ┆ i64            │
     ╞═══════════════════════╪════════════════╡
-    │ Memphis Grizzlies     ┆ 7              │
-    │ Atlanta Hawks         ┆ 5              │
-    │ Dallas Mavericks      ┆ 5              │
-    │ Detroit Pistons       ┆ 5              │
+    │ Memphis Grizzlies     ┆ 8              │
+    │ Oklahoma City Thunder ┆ 7              │
+    │ Atlanta Hawks         ┆ 6              │
+    │ Dallas Mavericks      ┆ 6              │
     │ …                     ┆ …              │
-    │ Cleveland Cavaliers   ┆ 4              │
-    │ Golden State Warriors ┆ 4              │
-    │ Orlando Magic         ┆ 4              │
-    │ Utah Jazz             ┆ 4              │
+    │ New York Knicks       ┆ 5              │
+    │ San Antonio Spurs     ┆ 5              │
+    │ Washington Wizards    ┆ 5              │
+    │ Brooklyn Nets         ┆ 4              │
     └───────────────────────┴────────────────┘
 
 
@@ -915,7 +915,7 @@ cols = ['athlete_display_name', 'team_abbreviation', 'starter', 'jersey', 'posit
     ╞══════════════════════╪═══════════════════╪═════════╪════════╪═══════════════╡
     │ LeBron James         ┆ LAL               ┆ true    ┆ 23     ┆ Forward       │
     │ Anthony Davis        ┆ LAL               ┆ true    ┆ 23     ┆ Forward       │
-    │ Rui Hachimura        ┆ LAL               ┆ true    ┆ 28     ┆ Forward       │
+    │ Rui Hachimura        ┆ LAL               ┆ true    ┆ 8      ┆ Forward       │
     │ Spencer Dinwiddie    ┆ LAL               ┆ true    ┆ 26     ┆ Point Guard   │
     │ …                    ┆ …                 ┆ …       ┆ …      ┆ …             │
     │ Cam Reddish          ┆ LAL               ┆ false   ┆ 5      ┆ Small Forward │
@@ -1009,7 +1009,7 @@ print('career result sets:', list(career.keys()) if isinstance(career, dict) els
 df
 ```
 
-    ✅ nba_stats_leaguedashplayerstats (NBA) — 491 rows
+    ✅ nba_stats_leaguedashplayerstats (NBA) — 500 rows
 
 
     ✅ nba_stats_leaguedashplayerstats (G-League) — 526 rows
@@ -1025,7 +1025,7 @@ df
 
 
 
-    shape: (491, 69)
+    shape: (500, 69)
     ┌───────────┬────────────┬──────────┬───────────┬───┬──────────┬───────────┬───────────┬───────────┐
     │ player_id ┆ player_nam ┆ nickname ┆ team_id   ┆ … ┆ td3_rank ┆ wnba_fant ┆ fp_high_s ┆ team_coun │
     │ ---       ┆ e          ┆ ---      ┆ ---       ┆   ┆ ---      ┆ asy_pts_r ┆ core_rank ┆ t         │
@@ -1033,22 +1033,22 @@ df
     │           ┆ str        ┆          ┆           ┆   ┆          ┆ ---       ┆ i64       ┆ i64       │
     │           ┆            ┆          ┆           ┆   ┆          ┆ i64       ┆           ┆           │
     ╞═══════════╪════════════╪══════════╪═══════════╪═══╪══════════╪═══════════╪═══════════╪═══════════╡
-    │ 1643407   ┆ AJ         ┆ AJ       ┆ 161061276 ┆ … ┆ 20       ┆ 67        ┆ 72        ┆ 1         │
+    │ 1643407   ┆ AJ         ┆ AJ       ┆ 161061276 ┆ … ┆ 21       ┆ 63        ┆ 63        ┆ 1         │
     │           ┆ Dybantsa   ┆          ┆ 4         ┆   ┆          ┆           ┆           ┆           │
-    │ 1631260   ┆ AJ Green   ┆ AJ       ┆ 161061274 ┆ … ┆ 20       ┆ 248       ┆ 274       ┆ 1         │
+    │ 1631260   ┆ AJ Green   ┆ AJ       ┆ 161061274 ┆ … ┆ 21       ┆ 241       ┆ 269       ┆ 1         │
     │           ┆            ┆          ┆ 9         ┆   ┆          ┆           ┆           ┆           │
-    │ 1642358   ┆ AJ Johnson ┆ AJ       ┆ 161061274 ┆ … ┆ 20       ┆ 449       ┆ 439       ┆ 1         │
+    │ 1642358   ┆ AJ Johnson ┆ AJ       ┆ 161061274 ┆ … ┆ 21       ┆ 456       ┆ 452       ┆ 1         │
     │           ┆            ┆          ┆ 0         ┆   ┆          ┆           ┆           ┆           │
-    │ 203932    ┆ Aaron      ┆ Aaron    ┆ 161061274 ┆ … ┆ 20       ┆ 144       ┆ 141       ┆ 1         │
-    │           ┆ Gordon     ┆          ┆ 3         ┆   ┆          ┆           ┆           ┆           │
+    │ 203932    ┆ Aaron      ┆ Aaron    ┆ 161061274 ┆ … ┆ 21       ┆ 169       ┆ 163       ┆ 1         │
+    │           ┆ Gordon     ┆          ┆ 6         ┆   ┆          ┆           ┆           ┆           │
     │ …         ┆ …          ┆ …        ┆ …         ┆ … ┆ …        ┆ …         ┆ …         ┆ …         │
-    │ 1630533   ┆ Ziaire     ┆ Ziaire   ┆ 161061274 ┆ … ┆ 20       ┆ 188       ┆ 194       ┆ 1         │
+    │ 1630533   ┆ Ziaire     ┆ Ziaire   ┆ 161061274 ┆ … ┆ 21       ┆ 197       ┆ 209       ┆ 1         │
     │           ┆ Williams   ┆          ┆ 7         ┆   ┆          ┆           ┆           ┆           │
-    │ 1629627   ┆ Zion       ┆ Zion     ┆ 161061274 ┆ … ┆ 20       ┆ 36        ┆ 38        ┆ 1         │
+    │ 1629627   ┆ Zion       ┆ Zion     ┆ 161061274 ┆ … ┆ 21       ┆ 23        ┆ 24        ┆ 1         │
     │           ┆ Williamson ┆          ┆ 0         ┆   ┆          ┆           ┆           ┆           │
-    │ 1643544   ┆ Zuby       ┆ Zuby     ┆ 161061273 ┆ … ┆ 20       ┆ 290       ┆ 289       ┆ 1         │
+    │ 1643544   ┆ Zuby       ┆ Zuby     ┆ 161061273 ┆ … ┆ 21       ┆ 275       ┆ 278       ┆ 1         │
     │           ┆ Ejiofor    ┆          ┆ 7         ┆   ┆          ┆           ┆           ┆           │
-    │ 1642389   ┆ Zyon       ┆ Zyon     ┆ 161061275 ┆ … ┆ 20       ┆ 391       ┆ 388       ┆ 1         │
+    │ 1642389   ┆ Zyon       ┆ Zyon     ┆ 161061275 ┆ … ┆ 21       ┆ 348       ┆ 345       ┆ 1         │
     │           ┆ Pullin     ┆          ┆ 0         ┆   ┆          ┆           ┆           ┆           │
     └───────────┴────────────┴──────────┴───────────┴───┴──────────┴───────────┴───────────┴───────────┘
 
@@ -1086,12 +1086,12 @@ out
     │ 2026-11-23T00:00Z ┆ Chicago Bulls      ┆ Denver Nuggets         ┆ 145        ┆ 151        │
     │ 2026-11-13T00:00Z ┆ Washington Wizards ┆ Detroit Pistons        ┆ 140        ┆ 144        │
     │ 2026-10-25T01:00Z ┆ Denver Nuggets     ┆ New Orleans Pelicans   ┆ 141        ┆ 135        │
-    │ 2026-11-07T00:00Z ┆ Atlanta Hawks      ┆ Washington Wizards     ┆ 139        ┆ 132        │
+    │ 2026-12-19T00:30Z ┆ Boston Celtics     ┆ Utah Jazz              ┆ 144        ┆ 129        │
     │ …                 ┆ …                  ┆ …                      ┆ …          ┆ …          │
+    │ 2026-11-03T01:00Z ┆ Memphis Grizzlies  ┆ New Orleans Pelicans   ┆ 134        ┆ 135        │
     │ 2026-11-19T00:00Z ┆ Miami Heat         ┆ Milwaukee Bucks        ┆ 137        ┆ 130        │
     │ 2026-11-16T00:00Z ┆ Washington Wizards ┆ Houston Rockets        ┆ 119        ┆ 147        │
     │ 2026-10-28T03:00Z ┆ Los Angeles Lakers ┆ Portland Trail Blazers ┆ 129        ┆ 136        │
-    │ 2026-11-09T02:00Z ┆ LA Clippers        ┆ New Orleans Pelicans   ┆ 139        ┆ 123        │
     └───────────────────┴────────────────────┴────────────────────────┴────────────┴────────────┘
 
 
@@ -1133,6 +1133,8 @@ safe("L2M games", lambda: nba_officiating.nba_l2m_games(2024))
 ```
 
     nba_officiating: ['Any', 'AssetFetchError', 'L2M_CALLS_SCHEMA', 'L2M_GAME_SCHEMA', 'L2M_STATS_SCHEMA', 'Literal', 'NBA_REFEREE_ASSIGN_SCHEMA', 'NBA_REFEREE_REPLAY_SCHEMA']
+
+
     ✅ referee assignments — 2 rows
 
 

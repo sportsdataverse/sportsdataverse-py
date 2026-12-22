@@ -92,7 +92,7 @@ out
     │ americanfootball_cfl            ┆ American Football ┆ CFL                       ┆ false  │
     │ americanfootball_ncaaf          ┆ American Football ┆ NCAAF                     ┆ true   │
     │ americanfootball_ncaaf_champio… ┆ American Football ┆ NCAAF Championship Winner ┆ true   │
-    │ americanfootball_ncaaf_fcs      ┆ American Football ┆ NCAAF FCS                 ┆ false  │
+    │ americanfootball_ncaaf_fcs      ┆ American Football ┆ NCAAF FCS                 ┆ true   │
     │ americanfootball_nfl            ┆ American Football ┆ NFL                       ┆ true   │
     │ …                               ┆ …                 ┆ …                         ┆ …      │
     │ americanfootball_ufl            ┆ American Football ┆ UFL                       ┆ false  │
@@ -137,26 +137,26 @@ out
     │ str          ┆ str          ┆ ---         ┆ str        ┆ ---         ┆ ---         ┆ ---         │
     │              ┆              ┆ str         ┆            ┆ str         ┆ f64         ┆ i64         │
     ╞══════════════╪══════════════╪═════════════╪════════════╪═════════════╪═════════════╪═════════════╡
-    │ Seattle      ┆ Dallas       ┆ draftkings  ┆ spreads    ┆ Dallas      ┆ 22.5        ┆ -114        │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Cowboys     ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ draftkings  ┆ spreads    ┆ Seattle     ┆ -22.5       ┆ -116        │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Seahawks    ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ williamhill ┆ spreads    ┆ Dallas      ┆ 22.5        ┆ -114        │
-    │ Seahawks     ┆ Cowboys      ┆ _us         ┆            ┆ Cowboys     ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ williamhill ┆ spreads    ┆ Seattle     ┆ -22.5       ┆ -114        │
-    │ Seahawks     ┆ Cowboys      ┆ _us         ┆            ┆ Seahawks    ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ fanduel     ┆ h2h        ┆ Dallas      ┆ null        ┆ 2500        │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Cowboys     ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ fanduel     ┆ h2h        ┆ Seattle     ┆ null        ┆ -20000      │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Seahawks    ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ fanduel     ┆ spreads    ┆ Dallas      ┆ 22.5        ┆ -114        │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Cowboys     ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ fanduel     ┆ spreads    ┆ Seattle     ┆ -22.5       ┆ -114        │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Seahawks    ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ betrivers   ┆ spreads    ┆ Dallas      ┆ 22.5        ┆ -113        │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Cowboys     ┆             ┆             │
-    │ Seattle      ┆ Dallas       ┆ betrivers   ┆ spreads    ┆ Seattle     ┆ -22.5       ┆ -115        │
-    │ Seahawks     ┆ Cowboys      ┆             ┆            ┆ Seahawks    ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ draftkings  ┆ h2h        ┆ Kansas City ┆ null        ┆ -640        │
+    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Chiefs      ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ draftkings  ┆ h2h        ┆ New England ┆ null        ┆ 468         │
+    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Patriots    ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ draftkings  ┆ spreads    ┆ Kansas City ┆ -10.5       ┆ -110        │
+    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Chiefs      ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ draftkings  ┆ spreads    ┆ New England ┆ 10.5        ┆ -109        │
+    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Patriots    ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ williamhill ┆ h2h        ┆ Kansas City ┆ null        ┆ -675        │
+    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Chiefs      ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ williamhill ┆ h2h        ┆ New England ┆ null        ┆ 475         │
+    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Patriots    ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ williamhill ┆ spreads    ┆ Kansas City ┆ -10.5       ┆ -108        │
+    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Chiefs      ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ williamhill ┆ spreads    ┆ New England ┆ 10.5        ┆ -112        │
+    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Patriots    ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ betus       ┆ h2h        ┆ Kansas City ┆ null        ┆ -650        │
+    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Chiefs      ┆             ┆             │
+    │ Kansas City  ┆ New England  ┆ betus       ┆ h2h        ┆ New England ┆ null        ┆ 475         │
+    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Patriots    ┆             ┆             │
     └──────────────┴──────────────┴─────────────┴────────────┴─────────────┴─────────────┴─────────────┘
 
 
@@ -191,22 +191,22 @@ out
 
 
     shape: (10, 5)
-    ┌──────────────────────┬──────────────────────┬──────────────────────┬────────────┬─────────────┐
-    │ home_team            ┆ away_team            ┆ outcome_name         ┆ best_price ┆ best_book   │
-    │ ---                  ┆ ---                  ┆ ---                  ┆ ---        ┆ ---         │
-    │ str                  ┆ str                  ┆ str                  ┆ i64        ┆ str         │
-    ╞══════════════════════╪══════════════════════╪══════════════════════╪════════════╪═════════════╡
-    │ Seattle Seahawks     ┆ Dallas Cowboys       ┆ Dallas Cowboys       ┆ 2500       ┆ fanduel     │
-    │ Miami Dolphins       ┆ Chicago Bears        ┆ Miami Dolphins       ┆ 1200       ┆ fanduel     │
-    │ Detroit Lions        ┆ Tennessee Titans     ┆ Tennessee Titans     ┆ 385        ┆ fanduel     │
-    │ Jacksonville Jaguars ┆ Pittsburgh Steelers  ┆ Pittsburgh Steelers  ┆ 245        ┆ bovada      │
-    │ San Francisco 49ers  ┆ Los Angeles Rams     ┆ Los Angeles Rams     ┆ 225        ┆ bovada      │
-    │ Carolina Panthers    ┆ New Orleans Saints   ┆ New Orleans Saints   ┆ 213        ┆ draftkings  │
-    │ New England Patriots ┆ Minnesota Vikings    ┆ New England Patriots ┆ 205        ┆ bovada      │
-    │ Cleveland Browns     ┆ Atlanta Falcons      ┆ Atlanta Falcons      ┆ 190        ┆ circasports │
-    │ Las Vegas Raiders    ┆ Los Angeles Chargers ┆ Los Angeles Chargers ┆ 158        ┆ bovada      │
-    │ New York Jets        ┆ Denver Broncos       ┆ New York Jets        ┆ 146        ┆ draftkings  │
-    └──────────────────────┴──────────────────────┴──────────────────────┴────────────┴─────────────┘
+    ┌─────────────────────┬───────────────────────┬───────────────────────┬────────────┬─────────────┐
+    │ home_team           ┆ away_team             ┆ outcome_name          ┆ best_price ┆ best_book   │
+    │ ---                 ┆ ---                   ┆ ---                   ┆ ---        ┆ ---         │
+    │ str                 ┆ str                   ┆ str                   ┆ i64        ┆ str         │
+    ╞═════════════════════╪═══════════════════════╪═══════════════════════╪════════════╪═════════════╡
+    │ Kansas City Chiefs  ┆ New England Patriots  ┆ New England Patriots  ┆ 520        ┆ fanduel     │
+    │ Indianapolis Colts  ┆ Cincinnati Bengals    ┆ Indianapolis Colts    ┆ 310        ┆ circasports │
+    │ Philadelphia Eagles ┆ Houston Texans        ┆ Philadelphia Eagles   ┆ 300        ┆ mybookieag  │
+    │ Minnesota Vikings   ┆ Washington Commanders ┆ Washington Commanders ┆ 275        ┆ fanduel     │
+    │ Detroit Lions       ┆ New York Giants       ┆ New York Giants       ┆ 250        ┆ fanduel     │
+    │ New Orleans Saints  ┆ Arizona Cardinals     ┆ Arizona Cardinals     ┆ 238        ┆ betus       │
+    │ Miami Dolphins      ┆ Los Angeles Chargers  ┆ Miami Dolphins        ┆ 190        ┆ betus       │
+    │ Dallas Cowboys      ┆ Jacksonville Jaguars  ┆ Dallas Cowboys        ┆ 180        ┆ betus       │
+    │ Chicago Bears       ┆ Green Bay Packers     ┆ Green Bay Packers     ┆ 175        ┆ circasports │
+    │ Seattle Seahawks    ┆ Los Angeles Rams      ┆ Los Angeles Rams      ┆ 175        ┆ circasports │
+    └─────────────────────┴───────────────────────┴───────────────────────┴────────────┴─────────────┘
 
 
 
@@ -234,32 +234,32 @@ out
 
 
     shape: (10, 6)
-    ┌─────────────┬───────────────────┬────────────┬───────────────────┬───────────────┬───────────────┐
-    │ home_team   ┆ away_team         ┆ market_key ┆ outcome_name      ┆ outcome_point ┆ outcome_price │
-    │ ---         ┆ ---               ┆ ---        ┆ ---               ┆ ---           ┆ ---           │
-    │ str         ┆ str               ┆ str        ┆ str               ┆ f64           ┆ i64           │
-    ╞═════════════╪═══════════════════╪════════════╪═══════════════════╪═══════════════╪═══════════════╡
-    │ Seattle     ┆ Dallas Cowboys    ┆ spreads    ┆ Dallas Cowboys    ┆ 22.5          ┆ -114          │
-    │ Seahawks    ┆                   ┆            ┆                   ┆               ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ spreads    ┆ Seattle Seahawks  ┆ -22.5         ┆ -116          │
-    │ Seahawks    ┆                   ┆            ┆                   ┆               ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ totals     ┆ Over              ┆ 64.5          ┆ -115          │
-    │ Seahawks    ┆                   ┆            ┆                   ┆               ┆               │
-    │ Seattle     ┆ Dallas Cowboys    ┆ totals     ┆ Under             ┆ 64.5          ┆ -115          │
-    │ Seahawks    ┆                   ┆            ┆                   ┆               ┆               │
-    │ New England ┆ Minnesota Vikings ┆ spreads    ┆ Minnesota Vikings ┆ -5.5          ┆ -105          │
-    │ Patriots    ┆                   ┆            ┆                   ┆               ┆               │
-    │ New England ┆ Minnesota Vikings ┆ spreads    ┆ New England       ┆ 5.5           ┆ -114          │
-    │ Patriots    ┆                   ┆            ┆ Patriots          ┆               ┆               │
-    │ New England ┆ Minnesota Vikings ┆ totals     ┆ Over              ┆ 39.5          ┆ -111          │
-    │ Patriots    ┆                   ┆            ┆                   ┆               ┆               │
-    │ New England ┆ Minnesota Vikings ┆ totals     ┆ Under             ┆ 39.5          ┆ -108          │
-    │ Patriots    ┆                   ┆            ┆                   ┆               ┆               │
-    │ Cleveland   ┆ Atlanta Falcons   ┆ spreads    ┆ Atlanta Falcons   ┆ 4.5           ┆ -111          │
-    │ Browns      ┆                   ┆            ┆                   ┆               ┆               │
-    │ Cleveland   ┆ Atlanta Falcons   ┆ spreads    ┆ Cleveland Browns  ┆ -4.5          ┆ -108          │
-    │ Browns      ┆                   ┆            ┆                   ┆               ┆               │
-    └─────────────┴───────────────────┴────────────┴───────────────────┴───────────────┴───────────────┘
+    ┌─────────────────┬─────────────────┬────────────┬─────────────────┬───────────────┬───────────────┐
+    │ home_team       ┆ away_team       ┆ market_key ┆ outcome_name    ┆ outcome_point ┆ outcome_price │
+    │ ---             ┆ ---             ┆ ---        ┆ ---             ┆ ---           ┆ ---           │
+    │ str             ┆ str             ┆ str        ┆ str             ┆ f64           ┆ i64           │
+    ╞═════════════════╪═════════════════╪════════════╪═════════════════╪═══════════════╪═══════════════╡
+    │ Kansas City     ┆ New England     ┆ spreads    ┆ Kansas City     ┆ -10.5         ┆ -110          │
+    │ Chiefs          ┆ Patriots        ┆            ┆ Chiefs          ┆               ┆               │
+    │ Kansas City     ┆ New England     ┆ spreads    ┆ New England     ┆ 10.5          ┆ -109          │
+    │ Chiefs          ┆ Patriots        ┆            ┆ Patriots        ┆               ┆               │
+    │ Kansas City     ┆ New England     ┆ totals     ┆ Over            ┆ 36.5          ┆ -124          │
+    │ Chiefs          ┆ Patriots        ┆            ┆                 ┆               ┆               │
+    │ Kansas City     ┆ New England     ┆ totals     ┆ Under           ┆ 36.5          ┆ 103           │
+    │ Chiefs          ┆ Patriots        ┆            ┆                 ┆               ┆               │
+    │ Philadelphia    ┆ Houston Texans  ┆ spreads    ┆ Houston Texans  ┆ -7.0          ┆ -111          │
+    │ Eagles          ┆                 ┆            ┆                 ┆               ┆               │
+    │ Philadelphia    ┆ Houston Texans  ┆ spreads    ┆ Philadelphia    ┆ 7.0           ┆ -108          │
+    │ Eagles          ┆                 ┆            ┆ Eagles          ┆               ┆               │
+    │ Philadelphia    ┆ Houston Texans  ┆ totals     ┆ Over            ┆ 36.5          ┆ -116          │
+    │ Eagles          ┆                 ┆            ┆                 ┆               ┆               │
+    │ Philadelphia    ┆ Houston Texans  ┆ totals     ┆ Under           ┆ 36.5          ┆ -103          │
+    │ Eagles          ┆                 ┆            ┆                 ┆               ┆               │
+    │ Chicago Bears   ┆ Green Bay       ┆ spreads    ┆ Chicago Bears   ┆ -3.5          ┆ -107          │
+    │                 ┆ Packers         ┆            ┆                 ┆               ┆               │
+    │ Chicago Bears   ┆ Green Bay       ┆ spreads    ┆ Green Bay       ┆ 3.5           ┆ -112          │
+    │                 ┆ Packers         ┆            ┆ Packers         ┆               ┆               │
+    └─────────────────┴─────────────────┴────────────┴─────────────────┴───────────────┴───────────────┘
 
 
 
@@ -282,17 +282,17 @@ out
 
 
     shape: (5, 4)
-    ┌──────────────────────┬───────────────────┬──────────────────────┬───────────────┐
-    │ home_team            ┆ away_team         ┆ outcome_name         ┆ outcome_price │
-    │ ---                  ┆ ---               ┆ ---                  ┆ ---           │
-    │ str                  ┆ str               ┆ str                  ┆ f64           │
-    ╞══════════════════════╪═══════════════════╪══════════════════════╪═══════════════╡
-    │ Seattle Seahawks     ┆ Dallas Cowboys    ┆ null                 ┆ null          │
-    │ New England Patriots ┆ Minnesota Vikings ┆ Minnesota Vikings    ┆ -246.0        │
-    │ New England Patriots ┆ Minnesota Vikings ┆ New England Patriots ┆ 203.0         │
-    │ Cleveland Browns     ┆ Atlanta Falcons   ┆ Atlanta Falcons      ┆ 184.0         │
-    │ Cleveland Browns     ┆ Atlanta Falcons   ┆ Cleveland Browns     ┆ -222.0        │
-    └──────────────────────┴───────────────────┴──────────────────────┴───────────────┘
+    ┌─────────────────────┬──────────────────────┬──────────────────────┬───────────────┐
+    │ home_team           ┆ away_team            ┆ outcome_name         ┆ outcome_price │
+    │ ---                 ┆ ---                  ┆ ---                  ┆ ---           │
+    │ str                 ┆ str                  ┆ str                  ┆ i64           │
+    ╞═════════════════════╪══════════════════════╪══════════════════════╪═══════════════╡
+    │ Kansas City Chiefs  ┆ New England Patriots ┆ Kansas City Chiefs   ┆ -640          │
+    │ Kansas City Chiefs  ┆ New England Patriots ┆ New England Patriots ┆ 468           │
+    │ Philadelphia Eagles ┆ Houston Texans       ┆ Houston Texans       ┆ -355          │
+    │ Philadelphia Eagles ┆ Houston Texans       ┆ Philadelphia Eagles  ┆ 284           │
+    │ Chicago Bears       ┆ Green Bay Packers    ┆ Chicago Bears        ┆ -193          │
+    └─────────────────────┴──────────────────────┴──────────────────────┴───────────────┘
 
 
 
@@ -328,22 +328,22 @@ out
 
 
     shape: (10, 5)
-    ┌───────────────────────┬──────────────────────┬───────────────┬──────────────┬──────────┐
-    │ home_team             ┆ away_team            ┆ bookmaker_key ┆ market_total ┆ hold_pct │
-    │ ---                   ┆ ---                  ┆ ---           ┆ ---          ┆ ---      │
-    │ str                   ┆ str                  ┆ str           ┆ f64          ┆ f64      │
-    ╞═══════════════════════╪══════════════════════╪═══════════════╪══════════════╪══════════╡
-    │ Seattle Seahawks      ┆ Dallas Cowboys       ┆ fanatics      ┆ 1.028561     ┆ 2.86     │
-    │ Las Vegas Raiders     ┆ Los Angeles Chargers ┆ circasports   ┆ 1.02963      ┆ 2.96     │
-    │ Las Vegas Raiders     ┆ Los Angeles Chargers ┆ lowvig        ┆ 1.030996     ┆ 3.1      │
-    │ Las Vegas Raiders     ┆ Los Angeles Chargers ┆ betonlineag   ┆ 1.030996     ┆ 3.1      │
-    │ Philadelphia Eagles   ┆ Indianapolis Colts   ┆ betonlineag   ┆ 1.032051     ┆ 3.21     │
-    │ Philadelphia Eagles   ┆ Indianapolis Colts   ┆ lowvig        ┆ 1.032051     ┆ 3.21     │
-    │ Cleveland Browns      ┆ Atlanta Falcons      ┆ circasports   ┆ 1.032328     ┆ 3.23     │
-    │ Miami Dolphins        ┆ Chicago Bears        ┆ betmgm        ┆ 1.032381     ┆ 3.24     │
-    │ Carolina Panthers     ┆ New Orleans Saints   ┆ circasports   ┆ 1.032726     ┆ 3.27     │
-    │ Washington Commanders ┆ Houston Texans       ┆ betonlineag   ┆ 1.033104     ┆ 3.31     │
-    └───────────────────────┴──────────────────────┴───────────────┴──────────────┴──────────┘
+    ┌──────────────────┬──────────────────────┬───────────────┬──────────────┬──────────┐
+    │ home_team        ┆ away_team            ┆ bookmaker_key ┆ market_total ┆ hold_pct │
+    │ ---              ┆ ---                  ┆ ---           ┆ ---          ┆ ---      │
+    │ str              ┆ str                  ┆ str           ┆ f64          ┆ f64      │
+    ╞══════════════════╪══════════════════════╪═══════════════╪══════════════╪══════════╡
+    │ Chicago Bears    ┆ Green Bay Packers    ┆ circasports   ┆ 1.030303     ┆ 3.03     │
+    │ Seattle Seahawks ┆ Los Angeles Rams     ┆ circasports   ┆ 1.030303     ┆ 3.03     │
+    │ Denver Broncos   ┆ Buffalo Bills        ┆ betonlineag   ┆ 1.030805     ┆ 3.08     │
+    │ Denver Broncos   ┆ Buffalo Bills        ┆ lowvig        ┆ 1.030805     ┆ 3.08     │
+    │ Denver Broncos   ┆ Buffalo Bills        ┆ circasports   ┆ 1.030805     ┆ 3.08     │
+    │ Seattle Seahawks ┆ Los Angeles Rams     ┆ betonlineag   ┆ 1.03163      ┆ 3.16     │
+    │ Seattle Seahawks ┆ Los Angeles Rams     ┆ lowvig        ┆ 1.03163      ┆ 3.16     │
+    │ New York Jets    ┆ New England Patriots ┆ circasports   ┆ 1.032051     ┆ 3.21     │
+    │ Miami Dolphins   ┆ Los Angeles Chargers ┆ circasports   ┆ 1.032328     ┆ 3.23     │
+    │ Chicago Bears    ┆ Green Bay Packers    ┆ betonlineag   ┆ 1.032531     ┆ 3.25     │
+    └──────────────────┴──────────────────────┴───────────────┴──────────────┴──────────┘
 
 
 
@@ -371,17 +371,17 @@ out
 
 
     shape: (5, 5)
-    ┌──────────────────┬────────────────┬──────────────────┬───────────────┬───────────────┐
-    │ home_team        ┆ away_team      ┆ outcome_name     ┆ outcome_price ┆ bookmaker_key │
-    │ ---              ┆ ---            ┆ ---              ┆ ---           ┆ ---           │
-    │ str              ┆ str            ┆ str              ┆ i64           ┆ str           │
-    ╞══════════════════╪════════════════╪══════════════════╪═══════════════╪═══════════════╡
-    │ Seattle Seahawks ┆ Dallas Cowboys ┆ Seattle Seahawks ┆ -20000        ┆ fanduel       │
-    │ Seattle Seahawks ┆ Dallas Cowboys ┆ Seattle Seahawks ┆ -10000        ┆ fanatics      │
-    │ Seattle Seahawks ┆ Dallas Cowboys ┆ Seattle Seahawks ┆ -3300         ┆ bovada        │
-    │ Miami Dolphins   ┆ Chicago Bears  ┆ Chicago Bears    ┆ -3030         ┆ mybookieag    │
-    │ Miami Dolphins   ┆ Chicago Bears  ┆ Chicago Bears    ┆ -2500         ┆ fanduel       │
-    └──────────────────┴────────────────┴──────────────────┴───────────────┴───────────────┘
+    ┌────────────────────┬──────────────────────┬────────────────────┬───────────────┬────────────────┐
+    │ home_team          ┆ away_team            ┆ outcome_name       ┆ outcome_price ┆ bookmaker_key  │
+    │ ---                ┆ ---                  ┆ ---                ┆ ---           ┆ ---            │
+    │ str                ┆ str                  ┆ str                ┆ i64           ┆ str            │
+    ╞════════════════════╪══════════════════════╪════════════════════╪═══════════════╪════════════════╡
+    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -720          ┆ fanduel        │
+    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -675          ┆ williamhill_us │
+    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -675          ┆ betonlineag    │
+    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -675          ┆ lowvig         │
+    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -656          ┆ mybookieag     │
+    └────────────────────┴──────────────────────┴────────────────────┴───────────────┴────────────────┘
 
 
 
@@ -416,22 +416,22 @@ out
 
 
     shape: (10, 4)
-    ┌───────────────────────┬──────────────────────┬─────────────────┬─────────┐
-    │ home_team             ┆ away_team            ┆ consensus_total ┆ n_books │
-    │ ---                   ┆ ---                  ┆ ---             ┆ ---     │
-    │ str                   ┆ str                  ┆ f64             ┆ u32     │
-    ╞═══════════════════════╪══════════════════════╪═════════════════╪═════════╡
-    │ Seattle Seahawks      ┆ Dallas Cowboys       ┆ 64.5            ┆ 8       │
-    │ Detroit Lions         ┆ Tennessee Titans     ┆ 55.0            ┆ 12      │
-    │ Green Bay Packers     ┆ Buffalo Bills        ┆ 49.5            ┆ 11      │
-    │ Cincinnati Bengals    ┆ Kansas City Chiefs   ┆ 48.0            ┆ 11      │
-    │ San Francisco 49ers   ┆ Los Angeles Rams     ┆ 46.5            ┆ 11      │
-    │ Carolina Panthers     ┆ New Orleans Saints   ┆ 45.5            ┆ 11      │
-    │ Washington Commanders ┆ Houston Texans       ┆ 45.0            ┆ 12      │
-    │ Las Vegas Raiders     ┆ Los Angeles Chargers ┆ 44.25           ┆ 12      │
-    │ Baltimore Ravens      ┆ Tampa Bay Buccaneers ┆ 43.0            ┆ 11      │
-    │ Miami Dolphins        ┆ Chicago Bears        ┆ 43.0            ┆ 11      │
-    └───────────────────────┴──────────────────────┴─────────────────┴─────────┘
+    ┌─────────────────────┬──────────────────────┬─────────────────┬─────────┐
+    │ home_team           ┆ away_team            ┆ consensus_total ┆ n_books │
+    │ ---                 ┆ ---                  ┆ ---             ┆ ---     │
+    │ str                 ┆ str                  ┆ f64             ┆ u32     │
+    ╞═════════════════════╪══════════════════════╪═════════════════╪═════════╡
+    │ Dallas Cowboys      ┆ Jacksonville Jaguars ┆ 54.0            ┆ 12      │
+    │ Indianapolis Colts  ┆ Cincinnati Bengals   ┆ 53.5            ┆ 12      │
+    │ Denver Broncos      ┆ Buffalo Bills        ┆ 52.25           ┆ 12      │
+    │ Las Vegas Raiders   ┆ Tennessee Titans     ┆ 51.5            ┆ 12      │
+    │ Chicago Bears       ┆ Green Bay Packers    ┆ 50.0            ┆ 12      │
+    │ Detroit Lions       ┆ New York Giants      ┆ 49.0            ┆ 10      │
+    │ Kansas City Chiefs  ┆ San Francisco 49ers  ┆ 47.75           ┆ 8       │
+    │ New Orleans Saints  ┆ Arizona Cardinals    ┆ 44.5            ┆ 12      │
+    │ Atlanta Falcons     ┆ Tampa Bay Buccaneers ┆ 42.5            ┆ 12      │
+    │ Pittsburgh Steelers ┆ Carolina Panthers    ┆ 42.5            ┆ 12      │
+    └─────────────────────┴──────────────────────┴─────────────────┴─────────┘
 
 
 
@@ -466,7 +466,14 @@ out
 
 
 
-    'nothing kicks off in the next 24h'
+    shape: (1, 3)
+    ┌──────────────────────┬────────────────────┬──────────────────────┐
+    │ commence_time        ┆ home_team          ┆ away_team            │
+    │ ---                  ┆ ---                ┆ ---                  │
+    │ str                  ┆ str                ┆ str                  │
+    ╞══════════════════════╪════════════════════╪══════════════════════╡
+    │ 2026-12-22T01:15:00Z ┆ Kansas City Chiefs ┆ New England Patriots │
+    └──────────────────────┴────────────────────┴──────────────────────┘
 
 
 
@@ -501,11 +508,11 @@ out
     │ ---          ┆ ---                 ┆ ---           ┆ ---           │
     │ str          ┆ str                 ┆ f64           ┆ i64           │
     ╞══════════════╪═════════════════════╪═══════════════╪═══════════════╡
-    │ Over         ┆ Dak Prescott        ┆ 2.5           ┆ 200           │
-    │ Under        ┆ Dak Prescott        ┆ 2.5           ┆ -270          │
-    │ Over         ┆ Sam Darnold         ┆ 0.5           ┆ -160          │
-    │ Under        ┆ Sam Darnold         ┆ 0.5           ┆ 120           │
-    │ Over         ┆ Dak Prescott        ┆ 1.5           ┆ -230          │
+    │ Over         ┆ Patrick Mahomes     ┆ 1.5           ┆ -115          │
+    │ Under        ┆ Patrick Mahomes     ┆ 1.5           ┆ -111          │
+    │ Over         ┆ Tommy DeVito        ┆ 0.5           ┆ -121          │
+    │ Under        ┆ Tommy DeVito        ┆ 0.5           ┆ -106          │
+    │ Over         ┆ Tommy DeVito        ┆ 0.5           ┆ -108          │
     └──────────────┴─────────────────────┴───────────────┴───────────────┘
 
 
@@ -538,20 +545,22 @@ out
 
 
 
-    shape: (8, 2)
+    shape: (10, 2)
     ┌────────────────┬───────────┐
     │ bookmaker_key  ┆ n_markets │
     │ ---            ┆ ---       │
     │ str            ┆ u32       │
     ╞════════════════╪═══════════╡
-    │ draftkings     ┆ 50        │
-    │ betrivers      ┆ 36        │
-    │ fanduel        ┆ 33        │
-    │ fanatics       ┆ 27        │
-    │ bovada         ┆ 23        │
-    │ williamhill_us ┆ 15        │
-    │ betmgm         ┆ 10        │
-    │ mybookieag     ┆ 2         │
+    │ draftkings     ┆ 103       │
+    │ fanduel        ┆ 69        │
+    │ bovada         ┆ 55        │
+    │ betmgm         ┆ 52        │
+    │ betrivers      ┆ 50        │
+    │ fanatics       ┆ 49        │
+    │ williamhill_us ┆ 48        │
+    │ betonlineag    ┆ 31        │
+    │ circasports    ┆ 22        │
+    │ betus          ┆ 9         │
     └────────────────┴───────────┘
 
 
@@ -585,28 +594,30 @@ out
     │ ---       ┆ ---                 ┆ ---                 ┆ ---                 ┆ ---                │
     │ bool      ┆ str                 ┆ str                 ┆ str                 ┆ str                │
     ╞═══════════╪═════════════════════╪═════════════════════╪═════════════════════╪════════════════════╡
-    │ true      ┆ Atlanta Falcons     ┆ Detroit Lions       ┆ [{'name': 'Atlanta  ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆                     ┆ Falcons', '…        ┆ 1Z                 │
-    │ true      ┆ Tennessee Titans    ┆ Washington          ┆ [{'name':           ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆ Commanders          ┆ 'Tennessee Titans', ┆ 1Z                 │
+    │ true      ┆ Philadelphia Eagles ┆ Seattle Seahawks    ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆                     ┆ 'Philadelphia       ┆ 0Z                 │
+    │           ┆                     ┆                     ┆ Eagles…             ┆                    │
+    │ true      ┆ Buffalo Bills       ┆ Chicago Bears       ┆ [{'name': 'Buffalo  ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆                     ┆ Bills', 'sc…        ┆ 0Z                 │
+    │ true      ┆ Houston Texans      ┆ Jacksonville        ┆ [{'name': 'Houston  ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆ Jaguars             ┆ Texans', 's…        ┆ 0Z                 │
+    │ true      ┆ Tennessee Titans    ┆ Indianapolis Colts  ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆                     ┆ 'Tennessee Titans', ┆ 0Z                 │
     │           ┆                     ┆                     ┆ …                   ┆                    │
-    │ true      ┆ Cleveland Browns    ┆ Cincinnati Bengals  ┆ [{'name':           ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆                     ┆ 'Cleveland Browns', ┆ 1Z                 │
-    │           ┆                     ┆                     ┆ …                   ┆                    │
-    │ true      ┆ Chicago Bears       ┆ Jacksonville        ┆ [{'name': 'Chicago  ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆ Jaguars             ┆ Bears', 'sc…        ┆ 1Z                 │
-    │ true      ┆ New York Giants     ┆ San Francisco 49ers ┆ [{'name': 'New York ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆                     ┆ Giants', '…         ┆ 1Z                 │
-    │ true      ┆ Tampa Bay           ┆ Los Angeles         ┆ [{'name': 'Tampa    ┆ 2026-12-08T02:53:2 │
-    │           ┆ Buccaneers          ┆ Chargers            ┆ Bay Buccaneer…      ┆ 1Z                 │
-    │ true      ┆ New Orleans Saints  ┆ Green Bay Packers   ┆ [{'name': 'New      ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆                     ┆ Orleans Saints'…    ┆ 1Z                 │
-    │ true      ┆ Arizona Cardinals   ┆ Philadelphia Eagles ┆ [{'name': 'Arizona  ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆                     ┆ Cardinals',…        ┆ 1Z                 │
-    │ true      ┆ Denver Broncos      ┆ Miami Dolphins      ┆ [{'name': 'Denver   ┆ 2026-12-08T02:53:2 │
-    │           ┆                     ┆                     ┆ Broncos', 's…       ┆ 1Z                 │
-    │ true      ┆ New England         ┆ Buffalo Bills       ┆ [{'name': 'New      ┆ 2026-12-08T02:53:2 │
-    │           ┆ Patriots            ┆                     ┆ England Patriot…    ┆ 1Z                 │
+    │ true      ┆ New York Giants     ┆ Cleveland Browns    ┆ [{'name': 'New York ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆                     ┆ Giants', '…         ┆ 0Z                 │
+    │ true      ┆ Tampa Bay           ┆ New Orleans Saints  ┆ [{'name': 'Tampa    ┆ 2026-12-21T09:44:1 │
+    │           ┆ Buccaneers          ┆                     ┆ Bay Buccaneer…      ┆ 0Z                 │
+    │ true      ┆ Carolina Panthers   ┆ Cincinnati Bengals  ┆ [{'name': 'Carolina ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆                     ┆ Panthers',…         ┆ 0Z                 │
+    │ true      ┆ Pittsburgh Steelers ┆ Baltimore Ravens    ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆                     ┆ 'Pittsburgh         ┆ 0Z                 │
+    │           ┆                     ┆                     ┆ Steelers…           ┆                    │
+    │ true      ┆ Green Bay Packers   ┆ Miami Dolphins      ┆ [{'name': 'Green    ┆ 2026-12-21T09:44:1 │
+    │           ┆                     ┆                     ┆ Bay Packers',…      ┆ 0Z                 │
+    │ true      ┆ Washington          ┆ Atlanta Falcons     ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
+    │           ┆ Commanders          ┆                     ┆ 'Washington         ┆ 0Z                 │
+    │           ┆                     ┆                     ┆ Commande…           ┆                    │
     └───────────┴─────────────────────┴─────────────────────┴─────────────────────┴────────────────────┘
 
 
@@ -640,9 +651,9 @@ out
     │ ---                  ┆ ---             │
     │ str                  ┆ i64             │
     ╞══════════════════════╪═════════════════╡
-    │ americanfootball_nfl ┆ 15              │
-    │ icehockey_nhl        ┆ 13              │
-    │ basketball_nba       ┆ 5               │
+    │ americanfootball_nfl ┆ 17              │
+    │ icehockey_nhl        ┆ 15              │
+    │ basketball_nba       ┆ 10              │
     │ baseball_mlb         ┆ 0               │
     └──────────────────────┴─────────────────┘
 
@@ -709,7 +720,7 @@ odds.toa_usage() if HAS_KEY else "set ODDS_API_KEY to track quota with odds.toa_
     │ ---                ┆ ---           ┆ ---       │
     │ i64                ┆ i64           ┆ i64       │
     ╞════════════════════╪═══════════════╪═══════════╡
-    │ 1329103            ┆ 3670897       ┆ 1         │
+    │ 589151             ┆ 4410849       ┆ 1         │
     └────────────────────┴───────────────┴───────────┘
 
 

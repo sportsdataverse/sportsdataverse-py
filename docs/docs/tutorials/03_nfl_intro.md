@@ -886,7 +886,7 @@ Roll the weekly box scores in [`load_nfl_player_stats`](../nfl/reference/additio
 
 
 ```python
-ps = nfl.load_nfl_player_stats()
+ps = nfl.load_nfl_player_stats([SEASON])
 rush_cols = {"season", "season_type", "carries", "rushing_yards"}
 if rush_cols.issubset(ps.columns):
     rush_lb = (
@@ -910,12 +910,22 @@ rush_lb
 
 
 
-    shape: (0, 6)
+    shape: (10, 6)
     ┌─────────────────────┬─────────────┬─────────┬──────────┬─────────┬──────────┐
     │ player_display_name ┆ recent_team ┆ carries ┆ rush_yds ┆ rush_td ┆ rush_epa │
     │ ---                 ┆ ---         ┆ ---     ┆ ---      ┆ ---     ┆ ---      │
     │ str                 ┆ str         ┆ i32     ┆ f64      ┆ i32     ┆ f64      │
     ╞═════════════════════╪═════════════╪═════════╪══════════╪═════════╪══════════╡
+    │ Saquon Barkley      ┆ PHI         ┆ 345     ┆ 2005.0   ┆ 13      ┆ 40.6     │
+    │ Derrick Henry       ┆ BAL         ┆ 325     ┆ 1921.0   ┆ 16      ┆ 37.5     │
+    │ Bijan Robinson      ┆ ATL         ┆ 304     ┆ 1456.0   ┆ 14      ┆ 17.9     │
+    │ Jonathan Taylor     ┆ IND         ┆ 303     ┆ 1431.0   ┆ 11      ┆ -11.6    │
+    │ Jahmyr Gibbs        ┆ DET         ┆ 250     ┆ 1412.0   ┆ 16      ┆ 39.4     │
+    │ Josh Jacobs         ┆ GB          ┆ 301     ┆ 1329.0   ┆ 15      ┆ -10.9    │
+    │ Kyren Williams      ┆ LA          ┆ 316     ┆ 1299.0   ┆ 14      ┆ -7.9     │
+    │ Chuba Hubbard       ┆ CAR         ┆ 250     ┆ 1195.0   ┆ 10      ┆ 13.0     │
+    │ Aaron Jones         ┆ MIN         ┆ 255     ┆ 1138.0   ┆ 5       ┆ -2.6     │
+    │ Bucky Irving        ┆ TB          ┆ 207     ┆ 1122.0   ┆ 8       ┆ 21.6     │
     └─────────────────────┴─────────────┴─────────┴──────────┴─────────┴──────────┘
 
 
@@ -960,9 +970,9 @@ epa_off
     │ TB      ┆ 0.115        ┆ 1128  │
     │ PHI     ┆ 0.111        ┆ 1341  │
     │ CIN     ┆ 0.084        ┆ 1069  │
+    │ KC      ┆ 0.065        ┆ 1229  │
     │ SF      ┆ 0.065        ┆ 1014  │
     │ ARI     ┆ 0.065        ┆ 1031  │
-    │ KC      ┆ 0.065        ┆ 1229  │
     └─────────┴──────────────┴───────┘
 
 
@@ -1140,9 +1150,17 @@ rec_out
 
 
 
-    Empty DataFrame
-    Columns: [player_display_name, recent_team, rec, rec_yds, yards_per_rec, catch_rate]
-    Index: []
+      player_display_name recent_team  rec  rec_yds  yards_per_rec  catch_rate
+    0       Ja'Marr Chase         CIN  127   1708.0           13.4        72.6
+    1    Justin Jefferson         MIN  103   1533.0           14.9        66.9
+    2    Brian Thomas Jr.         JAX   87   1282.0           14.7        65.4
+    3        Drake London         ATL  100   1271.0           12.7        63.3
+    4   Amon-Ra St. Brown         DET  115   1263.0           11.0        81.6
+    5         Jerry Jeudy         CLE   90   1229.0           13.7        62.1
+    6        Malik Nabers         NYG  109   1204.0           11.0        64.1
+    7         CeeDee Lamb         DAL  101   1194.0           11.8        66.4
+    8        Brock Bowers          LV  112   1194.0           10.7        73.2
+    9       Ladd McConkey         LAC   82   1149.0           14.0        73.2
 
 
 
@@ -1266,7 +1284,7 @@ calendar; `most_recent_nfl_season()` gives the latest season with data.
 
 
 
-    {'current_season': 2026, 'current_week': 13, 'most_recent_season': 2026}
+    {'current_season': 2026, 'current_week': 15, 'most_recent_season': 2026}
 
 
 

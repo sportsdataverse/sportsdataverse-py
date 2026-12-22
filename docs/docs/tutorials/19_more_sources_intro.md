@@ -130,15 +130,18 @@ gsb.select([c for c in cols if c in gsb.columns]).head() if gsb is not None and 
 
 
 
-    shape: (2, 5)
-    ┌───────────────────┬────────────┬────────────────────┬────────────┬────────────┐
-    │ date              ┆ short_name ┆ status_type_detail ┆ home_score ┆ away_score │
-    │ ---               ┆ ---        ┆ ---                ┆ ---        ┆ ---        │
-    │ str               ┆ str        ┆ str                ┆ str        ┆ str        │
-    ╞═══════════════════╪════════════╪════════════════════╪════════════╪════════════╡
-    │ 2026-12-08T01:00Z ┆ TEX @ OKL  ┆ 4:55 - 4th Quarter ┆ 94         ┆ 77         │
-    │ 2026-12-08T02:00Z ┆ RGV @ MXC  ┆ 2:34 - 2nd Quarter ┆ 20         ┆ 37         │
-    └───────────────────┴────────────┴────────────────────┴────────────┴────────────┘
+    shape: (5, 5)
+    ┌───────────────────┬───────────────┬────────────────────┬────────────┬────────────┐
+    │ date              ┆ short_name    ┆ status_type_detail ┆ home_score ┆ away_score │
+    │ ---               ┆ ---           ┆ ---                ┆ ---        ┆ ---        │
+    │ str               ┆ str           ┆ str                ┆ str        ┆ str        │
+    ╞═══════════════════╪═══════════════╪════════════════════╪════════════╪════════════╡
+    │ 2026-12-21T16:30Z ┆ GRD VS VALLEY ┆ Final              ┆ 127        ┆ 109        │
+    │ 2026-12-21T17:00Z ┆ CVL VS MNE    ┆ Final              ┆ 116        ┆ 113        │
+    │ 2026-12-21T19:00Z ┆ WCB VS SAN    ┆ Final              ┆ 106        ┆ 119        │
+    │ 2026-12-21T19:30Z ┆ GBO VS SXF    ┆ Final/OT           ┆ 109        ┆ 106        │
+    │ 2026-12-21T21:30Z ┆ OSC VS AUS    ┆ Final              ┆ 111        ┆ 93         │
+    └───────────────────┴───────────────┴────────────────────┴────────────┴────────────┘
 
 
 
@@ -323,11 +326,11 @@ news.select("published", "headline") if news is not None and news.height else "n
     │ ---                  ┆ ---                                                           │
     │ str                  ┆ str                                                           │
     ╞══════════════════════╪═══════════════════════════════════════════════════════════════╡
-    │ 2026-12-08T01:17:39Z ┆ Bulls without Josh Giddey vs. Nets due to hamstring           │
-    │ 2026-12-08T01:12:54Z ┆ NBA disputes Jontay Porter's claims that league knew about g… │
-    │ 2026-12-08T02:54:00Z ┆ Heat rule Giannis Antetokounmpo out, lose Klay Thompson to r… │
-    │ 2026-12-08T00:31:32Z ┆ Knicks owner Dolan gives Trump championship ring; staffers s… │
-    │ 2026-12-07T19:00:25Z ┆ Suspensions, arrests and bans: Sports betting scandals since… │
+    │ 2026-12-21T23:34:28Z ┆ California files lawsuit against DraftKings over daily fanta… │
+    │ 2026-12-22T00:17:25Z ┆ Sources: Nike cuts ties with Durant, in talks with LeBron ov… │
+    │ 2026-12-21T20:17:40Z ┆ Spurs holding Victor Wembanyama out of Monday night game vs.… │
+    │ 2026-12-21T18:22:12Z ┆ Fantasy adds, NBA bets to make for Monday: Bets to make on L… │
+    │ 2026-12-21T17:47:55Z ┆ Risers and fallers: Flagg finding new gear, Mobley stuck in … │
     └──────────────────────┴───────────────────────────────────────────────────────────────┘
 
 
