@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Other: rolling_windows–rushing"
 sidebar_label: "Other: rolling_windows–rushing"
-sidebar_position: 12
+sidebar_position: 13
 description: "NFL dataset loaders — Other: rolling_windows–rushing — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

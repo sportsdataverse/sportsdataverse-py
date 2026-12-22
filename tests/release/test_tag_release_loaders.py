@@ -1,4 +1,5 @@
-"""Contract tests for the loaders over the 64 release tags that had none (ACC-2026-0286, ACC-2026-0365).
+"""Contract tests for the loaders over the 68 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+ACC-2026-0258).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
 and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game tables, the NBA / WNBA team strength ratings, the MLB depth charts, the
@@ -37,7 +38,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every new loader: the 64 tags (one or more loaders per tag).
+# Every loader under test: 68 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -93,6 +94,7 @@ _TAGS = {
         "espn_nfl_drives",
         "espn_nfl_player_box",
         "espn_nfl_depthcharts",
+        "espn_nfl_team_power_index",
         *(
             f"nfl_{s}"
             for s in (
@@ -109,22 +111,27 @@ _TAGS = {
         ),
     ],
     "nba": [
-        f"nba_stats_{s}"
-        for s in (
-            "dunk_scores",
-            "game_report_moments",
-            "game_report_shots",
-            "game_report_spotlights",
-            "handle_scores",
-            "shot_quality",
-            "team_strength",
-            "zone_defense",
-        )
+        *(
+            f"nba_stats_{s}"
+            for s in (
+                "dunk_scores",
+                "game_report_moments",
+                "game_report_shots",
+                "game_report_spotlights",
+                "handle_scores",
+                "shot_quality",
+                "team_strength",
+                "zone_defense",
+            )
+        ),
+        "espn_nba_team_power_index",
     ],
-    "wnba": ["wnba_stats_shot_quality", "wnba_stats_team_strength"],
+    "wnba": ["wnba_stats_shot_quality", "wnba_stats_team_strength", "espn_wnba_team_power_index"],
+    "mbb": ["espn_mbb_team_power_index"],
     "mlb": ["espn_mlb_depthcharts", "ncaa_softball_crosswalk"],
     "nhl": ["ncaa_mhockey_groups", "ncaa_whockey_groups"],
 }
+_DTYPES = {"Datetime(time_unit='us', time_zone='UTC')": pl.Datetime("us", "UTC")}
 _TAG_LEAGUE = {tag: lg for lg, tags in _TAGS.items() for tag in tags}
 _NEW = {e["fn"]: e for e in _ENTRIES if e["tag"] in _TAG_LEAGUE}
 _FNS = sorted(_NEW)
@@ -143,7 +150,7 @@ def _fixture(fn: str) -> pl.DataFrame:
 
 
 def _declared(fn: str) -> dict[str, pl.DataType]:
-    return {c["name"]: getattr(pl, c["type"]) for c in _SCHEMAS[fn]}
+    return {c["name"]: _DTYPES.get(c["type"]) or getattr(pl, c["type"]) for c in _SCHEMAS[fn]}
 
 
 def _module(fn: str):
@@ -177,9 +184,9 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUE) == 64
+    assert len(_TAG_LEAGUE) == 68
     assert {e["tag"] for e in _NEW.values()} == set(_TAG_LEAGUE)
-    assert len(_FNS) == 71
+    assert len(_FNS) == 75
 
 
 @pytest.mark.parametrize("fn", _FNS)
