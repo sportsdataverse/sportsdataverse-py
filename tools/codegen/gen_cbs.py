@@ -233,9 +233,9 @@ def main() -> None:
         "docstring": {
             "example_import": True,
             "notes": [
-                "CBS closed this API to outside callers: on 2026-12-22 every route answered HTTP 401 "
-                "(``requireAuth``, with an allow list of CBS's own apps), so every ``cbs_*`` wrapper raises "
-                "``AssetFetchError``. There is no public key to send.",
+                "CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 "
+                "(``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to "
+                "send.",
             ],
             "raises": [
                 "NoDataError: The id is unknown -- NAPI answers it with HTTP 200 plus a "

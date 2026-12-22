@@ -793,7 +793,9 @@ def test_the_season_cut_short_in_2020_keeps_its_forfeit_and_cancelled_games(site
 
 def test_a_cancelled_aba2_game_links_its_preview_page(site):
     site(_pages({"/calendar/19/2/": _html("calendar_19_2.html")}))
-    row = aba_pkg.aba_calendar(season=2020, league="aba2").filter(pl.col("when") == "Match cancelled").row(0, named=True)
+    row = (
+        aba_pkg.aba_calendar(season=2020, league="aba2").filter(pl.col("when") == "Match cancelled").row(0, named=True)
+    )
     assert (row["game_no"], row["home_team"], row["away_team"]) == (127, "Rogaška", "Kansai Helios Domžale")
     assert row["date"] is None and row["home_score"] is None
 

@@ -502,7 +502,7 @@ Full schedule and results of one season of one league: every round and game.
 | `home_score` | Int64 | Home final score. Null for a game not played yet (empty Result cell): seen on the live 2026-27 page (282 of 302 games), which is NOT banked. |
 | `away_score` | Int64 | Away final score; null like home_score for a game not played yet (live 2026-27 page, not banked). |
 | `when` | String | Date and Time cell verbatim: 'Monday, 06.10.2025 18:00 CET', with '(19:00 Dubai local time)' for arenas outside Central Europe, 'Local time' on ABA League 2, a date window or 'TBA' before scheduling. |
-| `date` | String | Game date, from the date-and-time line (the first date of a window); null for 'TBA'. |
+| `date` | String | Game date, from the date-and-time line (the first date of a window); null for 'TBA', for a cancelled game and for a forfeit printed without a date. |
 | `date_to` | String | Last date of a 'dd.mm.yyyy - dd.mm.yyyy' window printed before a game is scheduled; null on a game with a single date. |
 | `time` | String | Tip-off 'hh:mm' in time_zone. Null when only a date window or 'TBA' is printed (live 2026-27 page, NOT banked). |
 | `time_zone` | String | 'CET' = Central European wall-clock time INCLUDING summer time (CET in winter, CEST in summer; the label never changes); 'local' = arena local time ('Local time', ABA League 2). Null with a date window or 'TBA' (live 2026-27 page, NOT banked). |
@@ -559,7 +559,7 @@ Standings tables of one season of one league: regular season groups, Top 8 and P
 | `points_for` | Int64 | Points scored (left side of 'Overall' 'for:against'). |
 | `points_against` | Int64 | Points allowed (right side of 'Overall'). |
 | `point_diff` | Int64 | Point difference (Diff), points_for - points_against. |
-| `standing_points` | Int64 | Standings points (Points): 2 per win and 1 per loss (FIBA), e.g. 21-3 = 45. |
+| `standing_points` | Int64 | Standings points (Points): 2 per win, 1 per loss and 0 per forfeit (FIBA), e.g. 21-3 = 45. |
 
 **`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
 
