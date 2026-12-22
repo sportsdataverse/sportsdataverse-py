@@ -837,6 +837,10 @@ global:
   wch_ratings: {dates: ["20250315", "20250321", "20250322", "20250323"]}  # 8 rows x 7 cols
   shot_events: {shots: {$call: nba.load_nba_stats_shots, args: {seasons: 2025}}, game_dates: {$call: nba.load_nba_stats_schedules, args: {seasons: 2025}}}  # 330445 rows x 11 cols
   rolling_windows: {events: {$call: global.shot_events, args: {shots: {$call: nba.load_nba_stats_shots, args: {seasons: 2025}}, game_dates: {$call: nba.load_nba_stats_schedules, args: {seasons: 2025}}}}, season: 2026}  # 2260 rows x 20 cols
+  college_shot_events: {shots: {$call: mbb.load_mbb_shots, args: {seasons: 2026}}, schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2026}}}  # 985041 rows x 11 cols
+  college_shot_attempts: {shots: {$call: wbb.load_ncaa_wbb_shots, args: {seasons: 2026}}, league: wbb}  # 679948 rows x 11 cols
+  basketball_team_games: {team_box: {$call: wnba.load_wnba_team_boxscore, args: {seasons: 2026}}, schedule: {$call: wnba.load_wnba_schedule, args: {seasons: 2026}}, league: wnba}  # 704 rows x 28 cols
+  basketball_percentiles: {games: {$call: global.basketball_team_games, args: {team_box: {$call: wnba.load_wnba_team_boxscore, args: {seasons: 2026}}, schedule: {$call: wnba.load_wnba_schedule, args: {seasons: 2026}}, league: wnba}}}  # 99 rows x 27 cols
 
 odds:
   toa_event_markets: {sport: americanfootball_nfl, event_id: f122527f003276d3bca19efa48c902c1}  # 18 rows x 10 cols (WAS@SF on 2026-10-20; stale after kickoff)
