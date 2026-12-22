@@ -17438,8 +17438,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "if state[0] == filing[0] and label > filing[1]]"
-  mutant: "if state[0] == filing[0] and False]"
+  snippet: "for later in retained.get(f[0], []):"
+  mutant: "for later in []:"
   test: tests/cfb/test_cfb_overtime_feed.py -k "stale_overtime_filing or twins_only"
   expected: kill
   note: >-
@@ -17448,13 +17448,23 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "(w := witnesses(f, by_words, min(len(own), 2)))"
+  snippet: "(w := witnesses(f, by_words, len(own)))"
   mutant: "(w := witnesses(f, by_words, 1))"
   test: tests/cfb/test_cfb_overtime_feed.py -k "one_twin"
   expected: kill
   note: >-
     One matching snap drops a whole first-overtime possession, its touchdown aside, when ESPN files two overtimes'
     possessions in one drive.
+- id: cfb-ot-stale-filing-two-twins
+  group: cfb-overtime-feed
+  finding: cfb-overtime-feed
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "(w := witnesses(f, by_words, len(own)))"
+  mutant: "(w := witnesses(f, by_words, min(len(own), 2)))"
+  test: tests/cfb/test_cfb_overtime_feed.py -k "two_twins"
+  expected: kill
+  note: >-
+    Two identical incompletions would erase a distinct fourth-down attempt.
 - id: cfb-ot-stale-filing-drops-score
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
@@ -17677,8 +17687,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/validation/pbp_invariants.py
-  snippet: "frame = _drop_textless_echoes(pl.DataFrame(rows, infer_schema_length=None))"
-  mutant: "frame = pl.DataFrame(rows, infer_schema_length=None)"
+  snippet: "frame = _drop_textless_echoes(raw)"
+  mutant: "frame = raw"
   test: tests/cfb/test_cfb_overtime_feed.py -k "textless_echoes"
   expected: kill
   note: >-

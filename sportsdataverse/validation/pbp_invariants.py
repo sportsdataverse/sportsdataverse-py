@@ -1392,7 +1392,10 @@ def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int]
     from sportsdataverse.cfb.cfb_pbp import _drop_textless_echoes, _overtime_refilings
 
     # the processor drops textless echoes first; left in, an echo's null words leave its filing a match short
-    frame = _drop_textless_echoes(pl.DataFrame(rows, infer_schema_length=None))
+    # A feed can omit every description or play type. Keep those columns nullable strings
+    # so the same text filters run even when Polars would infer Null.
+    raw = pl.DataFrame(rows, infer_schema_length=None, schema_overrides={"text": pl.String, "type.text": pl.String})
+    frame = _drop_textless_echoes(raw)
     ids = frame["id"].to_list()
     excused: set[str] = set()
     for dropped, witnesses in _overtime_refilings(frame):

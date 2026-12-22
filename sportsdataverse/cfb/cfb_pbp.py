@@ -13,7 +13,6 @@ import re
 import time
 import unicodedata
 import warnings
-from collections import Counter as _Counter
 from collections.abc import Callable
 from collections.abc import Collection as _Collection
 from collections.abc import Mapping as _Mapping
@@ -3521,10 +3520,79 @@ _OT_REFILING_KEY = [
 ]
 
 
-def _ot_matched(earlier: list[tuple], later: list[tuple]) -> int:
-    """How many of ``earlier`` pair off with a distinct one of ``later`` (equal, None never pairs)."""
-    count = _Counter(c for c in later if c is not None)
-    return sum(min(n, count[c]) for c, n in _Counter(c for c in earlier if c is not None).items())
+def _ot_glued_sources(filings, by_words):
+    """A concatenated ESPN row can repeat a snap from another drive (401282717105000004).
+
+    Only accept a full repeated prefix at the same team, down, start and end spots.
+    The original must belong to a drive with a single filing, so it cannot itself be removed.
+    """
+    drives = {}
+    for drive, label in filings:
+        drives.setdefault(drive, set()).add(label)
+    sources = {}
+    for (drive, label), positions in filings.items():
+        if len(drives[drive]) == 1:
+            for pos in positions:
+                key = by_words[pos]
+                if key is not None:
+                    sources.setdefault(label, {}).setdefault((*key[1:3], *key[4:7]), []).append(pos)
+    return sources
+
+
+def _ot_witnesses(own, later, key, needed, sources):
+    """Pair each earlier snap with a distinct retained play. A partial filing never suffices."""
+    matched = []
+    unmatched = []
+    for pos in own:
+        value = key[pos]
+        twin = next((j for j in later if j not in matched and value is not None and key[j] == value), None)
+        if twin is None:
+            unmatched.append(value)
+        else:
+            matched.append(twin)
+    # A pasted description alone cannot establish a copied filing. Require two exact pairs first.
+    if sources and len(matched) >= 2 and len(unmatched) == 1 and unmatched[0] is not None:
+        twin = _glued_witness(unmatched[0], key, sources)
+        if twin is not None:
+            matched.append(twin)
+    return matched if len(matched) >= needed else None
+
+
+def _glued_witness(value, key, sources):
+    for j in sources.get((*value[1:3], *value[4:7]), []):
+        words = key[j][-1]
+        if value[-1].startswith(words + " ") and value[-1].count(words) >= 2:
+            return j
+    return None
+
+
+def _stale_ot_witnesses(filings, by_words, by_score):
+    """Work backwards so an intermediate copy can never witness a removal."""
+    retained = {}
+    stale = {}
+    sources = _ot_glued_sources(filings, by_words)
+
+    def witnesses(f, key, needed):
+        for later in retained.get(f[0], []):
+            extra = sources.get(f[1]) if key is by_words and len(filings[f]) > 1 else None
+            matched = _ot_witnesses(filings[f], later, key, needed, extra)
+            if matched:
+                return matched
+        return None
+
+    for label in sorted({label for _, label in filings}, reverse=True):
+        current = {f: own for f, own in filings.items() if f[1] == label}
+        stale.update({f: w for f, own in current.items() if (w := witnesses(f, by_words, len(own))) is not None})
+        copied_labels = {period for _, period in stale}
+        stale |= {
+            f: w
+            for f, own in current.items()
+            if f not in stale and f[1] in copied_labels and len(own) == 1 and (w := witnesses(f, by_score, 1))
+        }
+        for f, own in current.items():
+            if f not in stale:
+                retained.setdefault(f[0], []).append(own)
+    return stale
 
 
 def _overtime_refilings(df: pl.DataFrame) -> list[tuple[list[int], list[int]]]:
@@ -3534,8 +3602,8 @@ def _overtime_refilings(df: pl.DataFrame) -> list[tuple[list[int], list[int]]]:
     (``sportsdataverse.validation.pbp_invariants``) excuse those rows only while the second list is in the
     frame. A filing is the rows of one ESPN drive under one overtime label. Its snaps (not a first down at the
     25, where every overtime possession opens, nor a try, timeout or end-of-period row) pair off one to one
-    with snaps of the same drive under a later label. Two pairs that agree on the state and on the play's
-    words, or one if the filing has one snap, make the filing a copy. One ESPN drive can hold a team's real
+    with retained snaps of the same drive under a later label. Every snap needs matching state and words,
+    including a retained source for any concatenated text. One ESPN drive can hold a team's real
     possessions of two overtimes (400869820), and they can repeat a state (2nd and 10 and 3rd and 10
     incompletions at the 25) but not its words, so state alone is no evidence. Once a game's label holds a
     copy, another drive's one-snap filing under that label is one too when that snap pairs off on the state and
@@ -3559,8 +3627,7 @@ def _overtime_refilings(df: pl.DataFrame) -> list[tuple[list[int], list[int]]]:
     snaps = (
         df.with_row_index("_ot_pos")
         .filter((period >= 5).fill_null(False) & ~not_snap & ~opening.fill_null(False))
-        # a null key never twins (see the self-join in _drop_espn_play_copies)
-        .drop_nulls(_OT_REFILING_KEY)
+        .drop_nulls("drive.id")
         .select(
             "_ot_pos",
             period.alias("_ot_period"),
@@ -3574,23 +3641,12 @@ def _overtime_refilings(df: pl.DataFrame) -> list[tuple[list[int], list[int]]]:
     by_score = {pos: (*state, *s) if s is not None and None not in s else None for pos, _, state, _, s in snaps}
     filings: dict[tuple, list[int]] = {}
     for pos, label, state, _, _ in snaps:
+        # An incomplete snap cannot pair, but still prevents deleting its whole filing.
+        if None in state:
+            by_words[pos] = by_score[pos] = None
         filings.setdefault((state[0], label), []).append(pos)
 
-    def witnesses(filing: tuple, key: dict, needed: int) -> list[int] | None:
-        """The later snaps ``filing``'s snaps pair off with on ``key``, if ``needed`` of them do."""
-        earlier = [key[p] for p in filings[filing]]
-        after = [pos for pos, label, state, _, _ in snaps if state[0] == filing[0] and label > filing[1]]
-        if _ot_matched(earlier, [key[p] for p in after]) < needed:
-            return None
-        return [p for p in after if key[p] is not None and key[p] in earlier]
-
-    stale = {f: w for f, own in filings.items() if (w := witnesses(f, by_words, min(len(own), 2))) is not None}
-    copied_labels = {label for _, label in stale}
-    stale |= {
-        f: w
-        for f, own in filings.items()
-        if f not in stale and f[1] in copied_labels and len(own) == 1 and (w := witnesses(f, by_score, 1)) is not None
-    }
+    stale = _stale_ot_witnesses(filings, by_words, by_score)
     if not stale:
         return []
     rows = df.select(
@@ -4910,6 +4966,18 @@ class _OvertimeRows:
         """A two-point shootout attempt: a try in a season with a shootout that is not a touchdown's own."""
         return self.types[i] in _OT_ATTEMPT_TYPES and shootout_from is not None and not self.own_try(i, prev)
 
+    def retained_fourth_down(self, prev: int, i: int) -> bool:
+        """A known end state can confirm a fourth-down conversion even back at the 25."""
+        return (
+            self.downs[prev] == 4
+            and not self.scoring[prev]
+            and not _OT_POSSESSION_END_RE.search(self.types[prev])
+            and self.teams[prev] == self.teams[i]
+            and self.end_downs[prev] == self.downs[i] == 1
+            and self.end_to_go[prev] not in (None, 0)
+            and self.end_to_go[prev] == self.to_go[i]
+        )
+
     def advance(
         self, i: int, prev: int, possession: int, team: object, shootout_from: int | None, nxt: int | None
     ) -> tuple[int, object, bool]:
@@ -4924,6 +4992,8 @@ class _OvertimeRows:
             # a row of the other team that opens nothing, and is not followed by another, is misfiled
             if self.opens(i) or (nxt is not None and self.teams[nxt] == self.teams[i]):
                 return possession + 1, self.teams[i], self.labels[i] == 5 and self.fresh(i)
+            return possession, team, False
+        if self.retained_fourth_down(prev, i):
             return possession, team, False
         # a lone row filed out of id order, that ends nothing and that the other team follows, is a stale copy
         # (323152633 files Tennessee's first-overtime opening snap in the second overtime)

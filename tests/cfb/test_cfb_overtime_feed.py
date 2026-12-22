@@ -331,6 +331,43 @@ def test_two_possessions_in_one_drive_that_repeat_their_states_are_both_kept():
     assert _drop_overtime_refilings(scored)["period.number"].to_list() == [5, 6, 6, 6, 6]
 
 
+def test_two_twins_cannot_erase_a_distinct_fourth_down():
+    texts = ["A pass incomplete", "B pass incomplete", "C pass incomplete", "D 42 yd FG MISSED"]
+    both = _one_drive_two_overtimes(texts + [*texts[:3], "E 42 yd FG MISSED"])
+    assert _drop_overtime_refilings(both).equals(both)
+    incomplete = both.with_columns(pl.when(pl.col("start.down") != 4).then(pl.col("end.down")).alias("end.down"))
+    assert _drop_overtime_refilings(incomplete).equals(incomplete)
+    # When the last snap repeats a previous one, it still needs its own witness.
+    first = both.head(4)
+    repeated = pl.concat(
+        [first, first.slice(1, 1), first.with_columns(pl.lit(6, dtype=pl.Int64).alias("period.number"))]
+    )
+    assert _drop_overtime_refilings(repeated).equals(repeated)
+
+
+def test_concatenated_overtime_play_needs_its_retained_source():
+    from sportsdataverse.validation.pbp_invariants import _stale_overtime_filings
+
+    summary = _summary(401282717)
+    processed = set(_plays(401282717)["id"].to_list())
+    pasted = {401282717105000004}
+    assert _stale_overtime_filings(summary, pasted, processed) == pasted
+    assert _stale_overtime_filings(summary, pasted, processed - {401282717105000205}) == set()
+
+
+def test_only_the_retained_filing_can_witness_a_chain_of_copies():
+    from sportsdataverse.validation.pbp_invariants import _stale_overtime_filings
+
+    summary = _summary(401282717)
+    drive = next(d for d in summary["drives"]["previous"] if d.get("id") == "40128271727")
+    snap = next(p for p in drive["plays"] if p["id"] == "401282717106000227")
+    copies = [dict(snap, id=str(label), period={"number": label}) for label in (5, 6, 7)]
+    summary["drives"] = {"previous": [{**drive, "plays": copies}]}
+    assert _stale_overtime_filings(summary, {5, 6}, {7}) == {5, 6}
+    assert _stale_overtime_filings(summary, {5, 6, 7}, set()) == set()
+    assert _stale_overtime_filings(summary, {5, 7}, {6}) == set()
+
+
 def test_a_copied_label_takes_a_one_snap_filing_on_state_and_score():
     """401282717's one-snap copy (an untyped row in another passer's words) goes because the same label holds a
     copy matched on words; with no such copy in the game, a snap that matches on state and score alone stays."""
@@ -585,6 +622,52 @@ def test_an_overtime_drive_books_to_the_overtime_of_its_plays(game_id, teams):
         assert {t: one["teams"][t]["total_drives"] for t in teams} == dict.fromkeys(teams, 1)
 
 
+def test_mixed_offenses_keep_the_filed_drive_period():
+    """ESPN starts Louisiana's drive 29 in Q4 but files both offenses' overtime possessions there."""
+    proc, _ = _run(400869820)
+    drives = _summary(400869820)["drives"]["previous"]
+    mixed = next(d for d in drives if str(d["id"]) == "40086982029")
+    summary = proc.create_drive_summary(proc.plays_frame, [mixed])
+    assert [(row["period"], row["top_seconds"]) for row in summary["chart"]] == [(4, 0)]
+
+
+@pytest.mark.parametrize(
+    ("game_id", "first_id", "totals"),
+    [
+        (401112081, "40111208125", [(4, 25, "TD"), (5, 25, "TD")]),  # TCU
+        (400787460, "40078746030", [(5, 25, "TD"), (4, 4, "FG")]),  # Appalachian State
+    ],
+)
+def test_combined_overtime_drive_matches_the_original_possessions(game_id, first_id, totals):
+    """Replay two consecutive possessions under one ESPN drive id and compare to the captured grouping."""
+    original, _ = _run(game_id)
+    summary = _summary(game_id)
+    drives = summary["drives"]["previous"]
+    i = next(i for i, d in enumerate(drives) if d.get("id") == first_id)
+    first, second = drives[i : i + 2]
+    team = first["team"]["id"]
+    assert team == second["team"]["id"]
+    combined = {
+        **first,
+        "plays": first["plays"] + second["plays"],
+        "yards": first["yards"] + second["yards"],
+        "offensivePlays": first["offensivePlays"] + second["offensivePlays"],
+    }
+    captured = drives.copy()
+    drives[i : i + 2] = [combined]
+    proc = CFBPlayProcess(gameId=game_id, join_participants=False, odds_override=ODDS)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    for period, expected in enumerate(totals, 5):
+        reference = original.create_drive_summary(original.plays_frame, captured, periods={period})
+        actual = proc.create_drive_summary(proc.plays_frame, drives, periods={period})
+        (row,) = [r for r in actual["chart"] if r["team_id"] == team]
+        assert (row["plays"], row["yards"], row["result"]) == expected
+        assert actual["teams"][team] == reference["teams"][team]
+        assert actual["longPlays"] == reference["longPlays"]
+        assert [r["period"] for r in actual["scores"]] == [period, period]
+
+
 def test_a_stale_overtime_filing_is_a_documented_drop():
     """The dropped copies of 401282717's second-overtime drives are not unexplained drops: the rule counts no
     more with them in the summary than with them taken out (108 against 104 when it counted them)."""
@@ -655,6 +738,22 @@ def test_a_missing_team_id_matches_no_snap_when_the_invariant_rebuilds_the_filin
     assert _stale_overtime_filings(_raw_drive(None), {15, 16}, {25, 26}) == set()
 
 
+@pytest.mark.parametrize("missing", [("text",), ("type",), ("text", "type")])
+def test_stale_overtime_validation_with_missing_text_columns(missing):
+    """Remove whole fields from the Illinois-Penn State capture. Without descriptions
+    matching states alone cannot excuse any drops. Missing type labels still allow word matches."""
+    from sportsdataverse.validation.pbp_invariants import _stale_overtime_filings
+
+    summary = _summary(401282717)
+    for drive in summary["drives"]["previous"]:
+        for play in drive["plays"]:
+            for key in missing:
+                play.pop(key, None)
+    stale = {401282717105000001, 401282717105000002, 401282717105000003, 401282717105000004, 401282717105000006}
+    processed = set(_plays(401282717)["id"].to_list())
+    assert _stale_overtime_filings(summary, stale, processed) == (set() if "text" in missing else stale)
+
+
 def test_the_invariant_drops_textless_echoes_before_it_rebuilds_the_filing():
     """Period-5 snap 15 and its textless echo 16 (same type and state), and 15 again in period 6 (25). The processor
     drops 16 as an echo, then 15 as a one-snap stale filing; rebuilt with the echo, the filing had two snaps and
@@ -703,6 +802,20 @@ _FLAG_FIRST_OT = [
     (5, 2, "Rushing Touchdown", 2, 8, 8, None, None, True),
     (5, 2, "Extra Point Good", None, None, None, None, None, True),
 ]
+
+
+@pytest.mark.parametrize(("end_down", "spot", "expected"), [(1, 25, 1), (None, None, 2), (1, 20, 2)])
+def test_fourth_down_continuation_needs_a_known_matching_end(end_down, spot, expected):
+    rows = _OvertimeRows(
+        _ot_frame(
+            [
+                (5, 2, "Pass Incompletion", 4, 10, 40, end_down, spot, False),
+                (5, 2, "Rush", 1, 10, 25, 2, 8, False),
+            ]
+        )
+    )
+    possession, team, opened = rows.advance(1, 0, 1, 2, None, None)
+    assert (possession, team, opened) == (expected, 2, expected == 2)
 
 
 def test_a_first_possession_that_opens_with_a_flag_is_the_first():

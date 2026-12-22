@@ -21,7 +21,9 @@ it STARTED in (a drive spanning the break books whole to the earlier quarter).
 A drive whose plays are all in overtime books no time of possession (overtime
 has no game clock) and belongs to the overtime its first play takes in the
 plays frame's ``period`` (the possession order), whatever start period ESPN
-gives it. ESPN drives that mix regulation and overtime plays, or both teams'
+gives it. A single team record spanning consecutive rounds is split only
+when the surviving plays establish distinct, complete possessions. ESPN
+drives that mix regulation and overtime plays, or both teams'
 overtime possessions, are still taken as filed.
 """
 
@@ -77,6 +79,8 @@ def _drive_period(drive, ot_periods: dict | None = None):
     fourth-overtime field goal tries in periods 2, 3 and 4.
     """
     if not _overtime_only(drive):
+        return _period(drive)
+    if drive.get("_mixed_ot"):
         return _period(drive)
     label = (drive["plays"][0].get("period") or {}).get("number")
     surviving = (ot_periods[str(p.get("id"))] for p in drive["plays"] if str(p.get("id")) in (ot_periods or {}))
@@ -197,6 +201,91 @@ def _unique_by_id(drives: list) -> list:
     return unique
 
 
+_OT_RESULTS = {
+    "Touchdown": "TD",
+    "Field goal": "FG",
+    "Missed field goal": "MISSED FG",
+    "Turnover on downs": "DOWNS",
+}
+
+
+def _ot_part(drive, plays, rows):
+    """Recover the chart fields for one complete possession inside a combined ESPN drive."""
+    result = _OT_RESULTS[rows[0]["fixed_drive_result"]]
+    kick = result in {"FG", "MISSED FG"}
+    snaps = [(p, r) for p, r in zip(plays, rows, strict=True) if r["start.down"] in (1, 2, 3, 4)]
+    finish = snaps[-1][0]
+    end = finish.get("start" if kick else "end") or {}
+    start = plays[0].get("start") or {}
+    return {
+        **drive,
+        "plays": plays,
+        "start": {**start, "text": start.get("possessionText")},
+        "end": {**end, "text": end.get("possessionText")},
+        "description": None,
+        "result": result,
+        "isScore": result in {"TD", "FG"},
+        "offensivePlays": sum(bool(r["scrimmage_play"]) for _, r in snaps) + int(kick),
+        "yards": sum(r["statYardage"] or 0 for _, r in snaps if r["scrimmage_play"] or r["type.text"] == "Penalty"),
+        "_ot_ids": [str(p["id"]) for p in plays],
+    }
+
+
+def _ot_parts(drive, members):
+    """Avoid splitting a single possession at a late score or an inconsistent period label."""
+    if not _overtime_only(drive):
+        return [drive]
+    plays = drive["plays"]
+    rows = [members[str(p.get("id"))] for p in plays if str(p.get("id")) in members]
+    offenses = {str(r["start.pos_team.id"]) for r in rows if r["scrimmage_play"] and r["start.pos_team.id"] is not None}
+    if len(offenses) > 1:
+        return [{**drive, "_mixed_ot": True}]
+    if len(rows) != len(plays) or offenses != {_team_id(drive)}:
+        return [drive]
+    rounds = [r["period"] for r in rows]
+    if None in rounds or len(set(rounds)) != 2 or rounds[-1] != rounds[0] + 1 or rounds != sorted(rounds):
+        return [drive]
+    cut = rounds.index(rounds[-1])
+    if rows[0]["fixed_drive"] == rows[cut]["fixed_drive"]:
+        return [drive]
+    parts = []
+    for chunk, group in ((plays[:cut], rows[:cut]), (plays[cut:], rows[cut:])):
+        if not _complete_ot_possession(group):
+            return [drive]
+        parts.append(_ot_part(drive, chunk, group))
+    return parts
+
+
+def _complete_ot_possession(rows):
+    return (
+        rows[0]["fixed_drive"] is not None
+        and len(rows) == rows[0]["_drive_size"]
+        and rows[0]["fixed_drive_result"] in _OT_RESULTS
+        and all(r["fixed_drive"] == rows[0]["fixed_drive"] for r in rows)
+        and any(r["start.down"] in (1, 2, 3, 4) for r in rows)
+    )
+
+
+def _overtime_drives(drives, ot):
+    """Use raw play membership, never a join on ESPN's reused drive id."""
+    columns = [
+        "id",
+        "period",
+        "type.text",
+        "start.down",
+        "start.pos_team.id",
+        "scrimmage_play",
+        "statYardage",
+        "fixed_drive",
+        "fixed_drive_result",
+    ]
+    if ot.is_empty() or not set(columns).issubset(ot.columns):
+        return drives
+    indexed = ot.select(*columns, pl.len().over("fixed_drive").alias("_drive_size"))
+    members = {str(r["id"]): r for r in indexed.iter_rows(named=True) if r["id"] is not None}
+    return [part for drive in drives for part in _ot_parts(drive, members)]
+
+
 def create_drive_summary(
     drives: list[dict] | dict,
     frame: pl.DataFrame,
@@ -264,6 +353,7 @@ def create_drive_summary(
     if {"id", "period", "period.number"} <= set(frame.columns):
         ot = frame.filter(pl.col("period.number") >= 5)
         ot_periods = dict(zip(ot["id"].cast(pl.Utf8).to_list(), ot["period"].to_list(), strict=True))
+        drives = _overtime_drives(drives, ot)
 
     def blank():
         return {
@@ -416,6 +506,8 @@ def create_drive_summary(
         succeeded_fd = bool(d.get("isScore"))
         if not succeeded_fd:
             sub = frame.filter((pl.col("drive.id") == d.get("id")) & (pl.col("pos_team").cast(pl.Utf8) == tid))
+            if "_ot_ids" in d:
+                sub = sub.filter(pl.col("id").cast(pl.String).is_in(d["_ot_ids"]))
             succeeded_fd = bool(
                 sub.select(
                     (pl.col("first_down_created") == True).any()  # noqa: E712
