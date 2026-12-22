@@ -10848,7 +10848,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_mlb_park_dimensions": {
         "league": pl.String,
         "season": pl.Int32,
-        "venue_id": pl.String,
+        "venue_id": pl.Int64,
         "venue_name": pl.String,
         "retro_park_id": pl.String,
         "left_line_ft": pl.Int32,
