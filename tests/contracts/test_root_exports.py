@@ -4,6 +4,7 @@ SDV_CHECK_ROOT_TYPES=1 python -m pytest tests/contracts/test_root_exports.py
 """
 
 import ast
+import json
 import os
 import re
 import subprocess
@@ -12,8 +13,6 @@ from collections import defaultdict
 from pathlib import Path
 
 import pytest
-
-import sportsdataverse as sdv
 
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -78,7 +77,11 @@ def _pins():
     }
 
 
-def test_conflicting_root_exports_and_winners():
+def _startup_exports():
+    import sportsdataverse as sdv
+
+    if Path(sdv.__file__).resolve() != (_ROOT / _INIT).resolve():
+        raise RuntimeError(f"Unexpected package location: {sdv.__file__}")
     bindings = defaultdict(dict)
     for node in _TREE.body:
         if not isinstance(node, ast.ImportFrom) or not node.module.startswith("sportsdataverse."):
@@ -92,21 +95,46 @@ def test_conflicting_root_exports_and_winners():
             bindings[name][node.module.removeprefix("sportsdataverse.")] = getattr(module, name)
     bindings["cache"]["root"] = sys.modules["sportsdataverse.cache"]
     conflicts = {name: owners for name, owners in bindings.items() if len(set(map(id, owners.values()))) > 1}
-    assert {name: " ".join(owners) for name, owners in conflicts.items()} == {
+    return {
+        "providers": {name: " ".join(owners) for name, owners in conflicts.items()},
+        "wrong_winners": [
+            name for name, owners in conflicts.items() if vars(sdv)[name] is not owners[next(reversed(owners))]
+        ],
+        "wrong_pins": [
+            name for name, module in _pins().items() if vars(sdv)[name] is not getattr(sys.modules[module], name)
+        ],
+    }
+
+
+@pytest.fixture(scope="module")
+def startup_exports():
+    # Importing provider subpackages later adds attributes to their parent modules.
+    # Inspect the initial wildcard exports before the pytest worker can change them.
+    result = subprocess.run(
+        [sys.executable, "-m", "tests.contracts.test_root_exports"],
+        cwd=_ROOT,
+        text=True,
+        capture_output=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+def test_conflicting_root_exports_and_winners(startup_exports):
+    assert startup_exports["providers"] == {
         name: providers for providers, names in _COLLISIONS.items() for name in names.split()
     }
-    for name, owners in conflicts.items():
-        assert vars(sdv)[name] is owners[next(reversed(owners))], name
+    assert startup_exports["wrong_winners"] == []
 
 
-def test_type_only_imports_match_the_runtime_winners():
+def test_type_only_imports_match_the_runtime_winners(startup_exports):
     pins = _pins()
     expected = {name for names in _DIAGNOSTICS.values() for name in names.split()}
     # These five also need their winning type even when the losing signature is assignable.
     expected.update({"calculate_epa", "calculate_wpa", "win_prob_from_margin", "score_shot_xpoints", "shooter_talent"})
     assert set(pins) == expected
-    for name, module in pins.items():
-        assert vars(sdv)[name] is getattr(sys.modules[module], name), name
+    assert startup_exports["wrong_pins"] == []
     assert [line for line in _SOURCE.splitlines() if "type: ignore" in line] == [
         f"from sportsdataverse.{league} import *{_IGNORE}" for league in _DIAGNOSTICS
     ]
@@ -147,3 +175,7 @@ def test_mypy_reports_only_the_known_collisions_and_keeps_winning_types(tmp_path
     assert len(revealed) == 2 * len(pins)
     for name, actual_type, owner_type in zip(pins, revealed[::2], revealed[1::2]):
         assert actual_type == owner_type != "Any", name
+
+
+if __name__ == "__main__":
+    print(json.dumps(_startup_exports()))

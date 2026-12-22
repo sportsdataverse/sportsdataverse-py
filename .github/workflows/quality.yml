@@ -88,7 +88,10 @@ jobs:
       - name: Install project + extras + dep groups (fails if uv.lock is stale)
         run: uv sync --all-extras --all-groups --locked --python 3.13.2
       - name: Check the proposed inventory before measuring the scoreboard
-        run: uv run --frozen pytest tests/contracts/test_mypy_inventory.py -q
+        # Exercise the root inventory after loading CFB and NFL provider subpackages.
+        run: >-
+          uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
+          tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
       - name: Read the scoreboard from the tested base commit
         env:
           BASE_REF: ${{ github.base_ref }}
