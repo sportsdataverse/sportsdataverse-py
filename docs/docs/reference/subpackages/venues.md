@@ -451,7 +451,7 @@ or an exhibition out. Canceled, postponed and forfeited games (`status_type_name
 
 **Returns**
 
-Two rows per game, sorted by season, team and date. | col_name | type | description | |---|---|---| | game_id | Int64 | ESPN game id | | season | Int64 | Season, as the schedule numbers it | | season_type | Int64 | ESPN season type (2 regular season, 3 postseason) | | game_date | Date | Game date, as the schedule gives it | | start_utc | Datetime | Scheduled start in UTC; null when the schedule has no `date` | | team_id | Int64 | ESPN team id | | opponent_id | Int64 | ESPN team id of the opponent | | is_home | Boolean | Whether the team is listed as the home team | | neutral_site | Boolean | Whether ESPN calls the site neutral | | venue_id | Int64 | ESPN venue id where the game is played; null when unplaced | | venue_source | String | `schedule`, or `home_venue` when the schedule named no venue | | home_venue_id | Int64 | ESPN venue id of the team's home that season | | home_venue_source | String | `override`, `schedule` or `listed` (see the module docs) | | dist_from_home_km | Float64 | Great-circle distance from the team's home venue | | elev_diff_m | Float64 | Elevation of the game's venue minus the home venue's, in meters | | tz_shift_from_home | Float64 | Hours the clock moves from home to the game (east is positive) | | prev_game_id | Int64 | The team's previous game that season; null for its opener | | rest_days | Int64 | Days off since the previous game (0 on a back-to-back) | | b2b | Boolean | Whether the previous game was the day before (or the same day) | | travel_km | Float64 | Great-circle distance from the previous game's venue (an opener: from home) | | tz_shift | Float64 | Hours the clock moves from the previous game's venue (an opener: from home) |
+Two rows per game, sorted by season, team and date. | col_name | type | description | |---|---|---| | game_id | Int64 | ESPN game id | | season | Int64 | Season, as the schedule numbers it | | season_type | Int64 | ESPN season type (2 regular season, 3 postseason) | | game_date | Date | Game date, as the schedule gives it | | start_utc | Datetime | Scheduled start in UTC; null when the schedule has no `date` | | team_id | Int64 | ESPN team id | | opponent_id | Int64 | ESPN team id of the opponent | | is_home | Boolean | Whether the team is listed as the home team | | neutral_site | Boolean | Whether ESPN calls the site neutral | | venue_id | Int64 | ESPN venue id where the game is played; null when no venue id is known | | venue_source | String | `schedule`, or `home_venue` when the schedule named no venue | | home_venue_id | Int64 | ESPN venue id of the team's home that season | | home_venue_source | String | `override`, `schedule` or `listed` (see the module docs) | | dist_from_home_km | Float64 | Great-circle distance from the team's home venue | | elev_diff_m | Float64 | Elevation of the game's venue minus the home venue's, in meters | | tz_shift_from_home | Float64 | Hours the clock moves from home to the game (east is positive) | | prev_game_id | Int64 | The team's previous game that season; null for its opener | | rest_days | Int64 | Days off since the previous game (0 on a back-to-back) | | b2b | Boolean | Whether the previous game was the day before (or the same day) | | travel_km | Float64 | Great-circle distance from the previous game's venue (an opener: from home) | | tz_shift | Float64 | Hours the clock moves from the previous game's venue (an opener: from home) |
 
 | col_name | type | description |
 |---|---|---|
@@ -464,7 +464,7 @@ Two rows per game, sorted by season, team and date. | col_name | type | descript
 | `opponent_id` | Int64 | ESPN team id of the opponent. |
 | `is_home` | Boolean | Whether the team is listed as the home team. |
 | `neutral_site` | Boolean | Whether ESPN calls the site neutral. |
-| `venue_id` | Int64 | ESPN venue id where the game is played; null when unplaced. |
+| `venue_id` | Int64 | ESPN venue id where the game is played; null when no venue id is known. |
 | `venue_source` | String | "schedule", or "home_venue" when the schedule named no venue. |
 | `home_venue_id` | Int64 | ESPN venue id of the team's home that season. |
 | `home_venue_source` | String | "override", "schedule" or "listed" (see the module docs). |
@@ -486,6 +486,8 @@ Two rows per game, sorted by season, team and date. | col_name | type | descript
 **Example**
 
 ```python
+import polars as pl
+
 from sportsdataverse.nba import load_nba_schedule
 from sportsdataverse.venues import team_game_locations
 

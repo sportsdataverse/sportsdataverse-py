@@ -275,7 +275,7 @@ def team_game_locations(
         | opponent_id | Int64 | ESPN team id of the opponent |
         | is_home | Boolean | Whether the team is listed as the home team |
         | neutral_site | Boolean | Whether ESPN calls the site neutral |
-        | venue_id | Int64 | ESPN venue id where the game is played; null when unplaced |
+        | venue_id | Int64 | ESPN venue id where the game is played; null when no venue id is known |
         | venue_source | String | ``schedule``, or ``home_venue`` when the schedule named no venue |
         | home_venue_id | Int64 | ESPN venue id of the team's home that season |
         | home_venue_source | String | ``override``, ``schedule`` or ``listed`` (see the module docs) |
@@ -293,6 +293,8 @@ def team_game_locations(
 
     Example:
         Quick start::
+
+            import polars as pl
 
             from sportsdataverse.nba import load_nba_schedule
             from sportsdataverse.venues import team_game_locations

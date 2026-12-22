@@ -102205,7 +102205,7 @@ team_game_locations:
   opponent_id: ESPN team id of the opponent.
   is_home: Whether the team is listed as the home team.
   neutral_site: Whether ESPN calls the site neutral.
-  venue_id: ESPN venue id where the game is played; null when unplaced.
+  venue_id: ESPN venue id where the game is played; null when no venue id is known.
   venue_source: '"schedule", or "home_venue" when the schedule named no venue.'
   home_venue_id: ESPN venue id of the team's home that season.
   home_venue_source: '"override", "schedule" or "listed" (see the module docs).'
