@@ -16,10 +16,11 @@ from __future__ import annotations
 import gzip
 import json
 import logging
-import os
 import zlib
 from pathlib import Path
 from typing import Any
+
+from ._storage import atomic_output
 
 __all__ = [
     "bundle_path",
@@ -105,7 +106,6 @@ def write_bundle(
         The path the bundle was written to.
     """
     path = bundle_path(root, league, season, contest_id, tree=tree)
-    path.parent.mkdir(parents=True, exist_ok=True)
 
     bundle = {
         "contest_id": contest_id,
@@ -117,11 +117,9 @@ def write_bundle(
     }
     payload = json.dumps(bundle).encode("utf-8")
 
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    with gzip.open(tmp_path, "wb") as f:
+    # Never embed the random staging name in a published gzip header.
+    with atomic_output(path) as tmp, tmp.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb") as f:
         f.write(payload)
-    os.replace(tmp_path, path)
-
     return path
 
 

@@ -496,6 +496,7 @@ HANDWRITTEN = (
     "mbb_season_producers",
     "mbb_season_projections",
     "mbb_season_sim",
+    "mbb_season_stats",
     "mbb_shooter_talent",
     "mbb_shot_data",
     "mbb_shot_quality",

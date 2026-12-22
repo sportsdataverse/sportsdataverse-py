@@ -1,0 +1,19 @@
+schema: tournament
+kind: dataframe
+description: "One row, the tournament."
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: display_name
+  type: character
+  description: ''
+- name: major
+  type: logical
+  description: ''
+- name: seasons_$ref
+  type: character
+  description: ''

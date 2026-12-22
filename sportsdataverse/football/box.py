@@ -178,6 +178,45 @@ def group_totals(
     return rows.group_by(keys).agg(**aggs).collect(engine="in-memory")
 
 
+def _receiver_box(
+    passes: pl.DataFrame,
+    *,
+    yards: pl.Expr,
+    fill: Callable[[pl.LazyFrame], pl.LazyFrame],
+    fumble_credit: pl.Expr | None = None,
+) -> pl.DataFrame:
+    """Aggregate credited receiving yards and fumbles, then attach target air yards.
+
+    The league supplies the yardage expression and null policy. Filtering only
+    the two fumble sums keeps intercepted targets in the other denominators.
+    """
+    fumbles, lost = pl.col("fumble_vec"), pl.col("fumble_lost")
+    if fumble_credit is not None:
+        fumbles, lost = fumbles.filter(fumble_credit), lost.filter(fumble_credit)
+    keys = ["pos_team", "receiver_player_name"]
+    return (
+        group_totals(
+            passes,
+            keys,
+            fill=fill,
+            Rec=pl.col("completion").sum(),
+            Tar=pl.col("target").sum(),
+            Yds=yards.sum(),
+            Rec_TD=pl.col("pass_td").sum(),
+            YPT=yards.mean(),
+            EPA=pl.col("EPA").sum(),
+            EPA_per_Play=pl.col("EPA").mean(),
+            WPA=pl.col("wpa").sum(),
+            SR=pl.col("EPA_success").mean(),
+            Fum=fumbles.sum(),
+            Fum_Lost=lost.sum(),
+        )
+        .with_columns(pl.col(pl.Float32).round(2))
+        .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
+        .join(air_yards_box(passes, "receiver_player_name"), on=keys, how="left")
+    )
+
+
 def _first_down_flag(name: str) -> pl.Expr:
     return (pl.col(name) == True).fill_null(False)
 

@@ -524,6 +524,11 @@
           "group": "Golf"
         },
         {
+          "prefix": "tennis",
+          "label": "Tennis",
+          "group": "Tennis"
+        },
+        {
           "prefix": "odds",
           "label": "Betting odds",
           "group": "Betting & prediction markets"

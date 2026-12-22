@@ -84,6 +84,10 @@ def parse_football_data(
     """
     if isinstance(raw, bytes):
         raw = raw.decode("utf-8-sig", errors="replace")
+    if isinstance(raw, str):
+        # The files open with a UTF-8 byte-order mark and are served without a charset, so requests
+        # decodes the mark as latin-1 and it ends up in front of the first column name.
+        raw = raw.removeprefix("\ufeff").removeprefix("\u00ef\u00bb\u00bf")
     if not isinstance(raw, str) or not raw.strip():
         return pl.DataFrame().to_pandas() if return_as_pandas else pl.DataFrame()
     try:

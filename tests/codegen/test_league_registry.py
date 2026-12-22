@@ -52,6 +52,7 @@ def test_registry_sports_and_labels():
         "cricket": "Cricket",
         "lacrosse": "Lacrosse",
         "golf": "Golf",
+        "tennis": "Tennis",
         "odds": "Betting odds",
         "cbs": "CBS Sports",
         "yahoo": "Yahoo Sports",

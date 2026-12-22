@@ -59,6 +59,8 @@ from typing import Dict, List, Union
 
 import polars as pl
 
+from ._storage import page_lock, publish, staged_file
+
 from sportsdataverse._temporal import as_date
 
 logger = logging.getLogger(__name__)
@@ -405,10 +407,11 @@ def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.D
 def write_season_xwalk(root: Union[str, Path], league: str, season: int, frame: pl.DataFrame) -> Path:
     """Write *frame* to :func:`xwalk_path` as plain utf-8 JSON (atomic)."""
     path = xwalk_path(root, league, season)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(frame.to_dicts()), encoding="utf-8")
-    tmp.replace(path)
+    with staged_file(path) as tmp:
+        tmp.write_text(json.dumps(frame.to_dicts()), encoding="utf-8")
+        # Serialize mapping replacement with the final game stamp check.
+        with page_lock(Path(root) / league / "json"):
+            publish(tmp, path)
     # The index is lru_cached, including the {} a missing file gave: drop it so this
     # process reads the crosswalk just written instead of emitting null ids.
     load_espn_game_index.cache_clear()
@@ -438,6 +441,19 @@ def load_espn_game_index(root: str, league: str, season: int) -> Dict[str, str]:
     return {str(r["contest_id"]): str(r["espn_game_id"]) for r in rows if r.get("contest_id") and r.get("espn_game_id")}
 
 
+def _stamp_record(text: str, *, espn_game_id: str | None) -> str | None:
+    from .identity import _ESPN_GAME_ID_KEY, _PER_GAME_FAMILIES
+
+    parsed = json.loads(text)
+    rows = [r for f in _PER_GAME_FAMILIES for r in parsed.get(f) or [] if isinstance(r, dict)]
+    rows += [t for t in parsed.get("teams") or [] if isinstance(t, dict)]
+    if all(r.get(_ESPN_GAME_ID_KEY) == espn_game_id for r in rows):
+        return None
+    for row in rows:
+        row[_ESPN_GAME_ID_KEY] = espn_game_id
+    return json.dumps(parsed)
+
+
 def stamp_parsed(root: str | Path, league: str, season: int) -> int:
     """Reconcile each parsed contest of *season* with the crosswalk's ``espn_game_id``.
 
@@ -458,37 +474,46 @@ def stamp_parsed(root: str | Path, league: str, season: int) -> int:
 
     Returns:
         Number of parsed contest files rewritten.
+
+    Raises:
+        FileExistsError: The crosswalk was replaced during stamping. Rerun with the current mapping.
     """
-    from .identity import _ESPN_GAME_ID_KEY, _PER_GAME_FAMILIES
-    from .parse import parsed_path, read_parsed_text, write_parsed
+    from functools import partial
+
+    from .parse import _edit_record
 
     path = xwalk_path(root, league, season)
     try:
-        xwalk = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+        if not path.is_file():
+            return 0
+        source = path.stat()
+        xwalk = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         logger.warning("ncaa_espn_game_xwalk: unreadable crosswalk %s; nothing stamped", path, exc_info=True)
         return 0
+
+    def check_source() -> None:
+        # Called under the same league lock as write_season_xwalk. Stop the
+        # old batch rather than restoring a match the new crosswalk rejected.
+        current = path.stat()
+        if (current.st_ino, current.st_mtime_ns, current.st_size) != (
+            source.st_ino,
+            source.st_mtime_ns,
+            source.st_size,
+        ):
+            raise FileExistsError(f"Crosswalk replaced during stamp: {path}")
+
     stamped = 0
     for entry in xwalk:
         contest_id = entry.get("contest_id")
         if not contest_id:
             continue
         espn_game_id = str(entry["espn_game_id"]) if entry.get("espn_game_id") else None
-        stored = parsed_path(root, league, contest_id)
-        if stored is None:
-            continue
+        plain = Path(root) / league / "json" / f"{contest_id}.json"
         try:
-            parsed = json.loads(read_parsed_text(stored))
-        except (OSError, ValueError):
-            continue
-        rows = [r for f in _PER_GAME_FAMILIES for r in parsed.get(f) or [] if isinstance(r, dict)]
-        rows += [t for t in parsed.get("teams") or [] if isinstance(t, dict)]
-        if all(r.get(_ESPN_GAME_ID_KEY) == espn_game_id for r in rows):
-            continue
-        for row in rows:
-            row[_ESPN_GAME_ID_KEY] = espn_game_id
-        write_parsed(root, league, contest_id, parsed)
-        stamped += 1
+            stamped += _edit_record(plain, partial(_stamp_record, espn_game_id=espn_game_id), check_source=check_source)
+        except ValueError:
+            logger.warning("Could not stamp %s", plain, exc_info=True)
     return stamped
 
 

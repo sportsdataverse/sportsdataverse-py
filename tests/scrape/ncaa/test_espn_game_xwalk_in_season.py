@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.scrape.ncaa import espn_game_xwalk as xwalk
 from sportsdataverse.scrape.ncaa.parse import read_parsed_text, write_parsed
@@ -182,3 +183,58 @@ def test_real_2027_contests_stored_compressed_build_and_stamp_the_same(tmp_path,
         parsed = json.loads(read_parsed_text(json_dir / f"{cid}.json.gz"))
         assert {r.get("espn_game_id") for f in ("linescore", "teams") for r in parsed[f]} == {espn_game_id}
     assert not list(json_dir.glob("*.json"))
+
+
+def test_stamp_reapplies_after_conversion_and_reports_write_failure(tmp_path, monkeypatch):
+    from sportsdataverse.scrape.ncaa import parse
+
+    root = _real_tree(tmp_path, monkeypatch)
+    xwalk.write_season_xwalk(root, "mbb", 2027, xwalk.build_season_xwalk(root, "mbb", 2027))
+    save = parse._save_record
+    converted = []
+
+    def convert_before_stamp(plain, before, text, **kwargs):
+        monkeypatch.setattr(parse, "_save_record", save)
+        current = json.loads(read_parsed_text(plain))
+        converted.append(write_parsed(root, "mbb", plain.stem, current, compress=True))
+        return save(plain, before, text, **kwargs)
+
+    def fail(*args):
+        raise OSError("interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(parse, "publish", fail)
+        with pytest.raises(OSError, match="interrupted"):
+            xwalk.stamp_parsed(root, "mbb", 2027)
+    monkeypatch.setattr(parse, "_save_record", convert_before_stamp)
+    assert xwalk.stamp_parsed(root, "mbb", 2027) == 2
+    (packed,) = converted
+    expected = _REAL_EXPECTED[packed.name.split(".")[0]][0]
+    game = json.loads(read_parsed_text(packed))
+    assert {row["espn_game_id"] for row in game["teams"]} == {expected}
+    assert xwalk.stamp_parsed(root, "mbb", 2027) == 0
+
+
+def test_old_stamp_cannot_restore_a_superseded_match(tmp_path, monkeypatch):
+    from sportsdataverse.scrape.ncaa import parse
+
+    root = _real_tree(tmp_path, monkeypatch)
+    frame = xwalk.build_season_xwalk(root, "mbb", 2027)
+    xwalk.write_season_xwalk(root, "mbb", 2027, frame)
+    save = parse._save_record
+    converted = []
+
+    def replace_mapping(plain, before, text, **kwargs):
+        monkeypatch.setattr(parse, "_save_record", save)
+        # The newer run rejects the match and converts the still-unstamped game.
+        xwalk.write_season_xwalk(root, "mbb", 2027, frame.with_columns(espn_game_id=pl.lit(None, dtype=pl.Utf8)))
+        current = json.loads(read_parsed_text(plain))
+        converted.append(write_parsed(root, "mbb", plain.stem, current, compress=True))
+        return save(plain, before, text, **kwargs)
+
+    monkeypatch.setattr(parse, "_save_record", replace_mapping)
+    with pytest.raises(FileExistsError, match="Crosswalk replaced"):
+        xwalk.stamp_parsed(root, "mbb", 2027)
+    (packed,) = converted
+    assert all(row.get("espn_game_id") is None for row in json.loads(read_parsed_text(packed))["teams"])
+    assert xwalk.stamp_parsed(root, "mbb", 2027) == 0

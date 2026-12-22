@@ -1,7 +1,7 @@
 """The ``league`` argument and the ``See Also`` block of a generated ESPN wrapper's docstring.
 
-- A ``league_param`` family (soccer, cricket, lacrosse, golf) takes ``league`` as its first argument, so every
-  one of its wrappers documents it under ``Args`` (what it is, that it is required, where a valid slug comes from).
+- A ``league_param`` family (soccer, cricket, lacrosse, golf, tennis) takes ``league`` as its first argument, so
+  every one of its wrappers documents it under ``Args`` (what it is, that it is required, where a valid slug comes from).
 - ``See Also`` names sibling wrappers of the SAME generated module, by one rule: a deprecated wrapper names its
   replacement, any other wrapper names the endpoint's declared ``related`` siblings. A name the module lacks, or
   one that itself warns, is never rendered.
@@ -50,14 +50,14 @@ _LEAGUE_PARAM = [lg.prefix for lg in _CFG.leagues if lg.league_param]
 _ALL_PREFIXES = [lg.prefix for lg in _CFG.leagues]
 
 
-def test_the_league_param_families_are_the_four_the_tests_assume():
-    assert set(_LEAGUE_PARAM) == {"soccer", "cricket", "lacrosse", "golf"}
+def test_the_league_param_families_are_the_five_the_tests_assume():
+    assert set(_LEAGUE_PARAM) == {"soccer", "cricket", "lacrosse", "golf", "tennis"}
 
 
 @pytest.mark.parametrize("prefix", _LEAGUE_PARAM)
 def test_every_league_param_wrapper_documents_league(prefix):
     names, funcs = _module_funcs(prefix)
-    assert len(names) > 20, prefix  # non-vacuous: lacrosse and golf are the thin ones
+    assert len(names) > 20, prefix  # non-vacuous: lacrosse, golf and tennis are the thin ones
     slug_doc = next(lg.slug_doc for lg in _CFG.leagues if lg.prefix == prefix)
     assert slug_doc, prefix
     for name in names:

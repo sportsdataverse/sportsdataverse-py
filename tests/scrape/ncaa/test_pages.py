@@ -368,7 +368,8 @@ def test_a_missing_page_never_replaces_the_page_another_process_stored(tmp_path,
         return _Site.fetch_html(site, path, force=force)
 
     monkeypatch.setattr(site, "fetch_html", fetch_html)
-    P.capture_pages([_STATS, _LIST], out=tmp_path, fetcher_factory=lambda: site)
+    counts = P.capture_pages([_STATS, _LIST], out=tmp_path, fetcher_factory=lambda: site)
+    assert counts == {"captured": 1, "skipped": 1, "unavailable": 0, "failed": 0}
     assert P.stored_page(tmp_path, _STATS) == _page(_STATS)
 
 

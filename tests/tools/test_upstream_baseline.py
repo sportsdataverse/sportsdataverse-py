@@ -14,6 +14,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools" / "upstream_baseline.sh"
 
@@ -209,3 +210,106 @@ def test_every_error_adds_no_allowance_and_warns(tmp_path, env, origin, base_ref
     assert "::warning::upstream baseline check failed" in stdout
     assert why in stdout
     assert not list(tmp_path.rglob("PWNED"))
+
+
+def _selector_command():
+    """Run the actual workflow step against the isolated Git fixture."""
+    workflow = SCRIPT.parents[1] / ".github/workflows/quality.yml"
+    steps = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]["lint-typecheck"]["steps"]
+    selector = next(step["run"] for step in steps if step.get("id") == "protected-scoreboard")
+    return [
+        BASH,
+        "-c",
+        'SCOREBOARD_DIR=out GITHUB_WORKSPACE="$1"\n' + selector,
+        "selector",
+        SCRIPT.parents[1].as_posix(),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("event", "base_ref", "expected"),
+    [
+        ("pull_request", "main", "cfb-1"),
+        ("pull_request", "codex/sdv-stack", "cfb-1"),
+        ("merge_group", "refs/heads/main", "th-1"),
+    ],
+)
+def test_scoreboard_uses_the_tested_commit(tmp_path, env, origin, event, base_ref, expected):
+    # Emulate a newer branch tip and a PR editing the baseline. Neither
+    # should change the file selected for an older merge checkout.
+    ck = tmp_path / "checked"
+    _git(tmp_path, env, "clone", "-q", origin, str(ck))
+    _git(ck, env, "checkout", "-q", "--detach", "origin/devel-cfb")
+    base_sha = _git(ck, env, "rev-parse", "HEAD")
+    queue_sha = _git(ck, env, "rev-parse", "HEAD~2")
+    _git(
+        ck,
+        env,
+        "update-ref",
+        "refs/remotes/origin/" + base_ref.removeprefix("refs/heads/"),
+        "origin/devel-test-harness",
+    )
+    (ck / "baseline/scoreboard-devel.json").write_text("untrusted", encoding="utf-8")
+    _git(ck, env, "commit", "-qam", "candidate")
+    summary = tmp_path / "summary.md"
+    settings = {
+        **env,
+        "GITHUB_EVENT_NAME": event,
+        "BASE_REF": base_ref,
+        "QUEUE_BASE": base_ref,
+        "QUEUE_SHA": queue_sha,
+        "GITHUB_STEP_SUMMARY": str(summary),
+    }
+    proc = subprocess.run(
+        _selector_command(),
+        cwd=ck,
+        env=settings,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert expected in (ck / "out/gate.json").read_text(encoding="utf-8")
+    message = summary.read_text(encoding="utf-8")
+    assert (base_sha if event == "pull_request" else queue_sha) in message
+    assert _git(ck, env, "rev-parse", "HEAD") in message
+
+
+def test_missing_base_scoreboard_never_uses_a_candidate_file(tmp_path, env, origin):
+    ck = tmp_path / "checked"
+    _git(tmp_path, env, "clone", "-q", origin, str(ck))
+    (ck / "baseline").mkdir()
+    (ck / "baseline/scoreboard-devel.json").write_text("untrusted", encoding="utf-8")
+    _git(ck, env, "add", "baseline")
+    _git(ck, env, "commit", "-qm", "candidate")
+    proc = subprocess.run(
+        _selector_command(),
+        cwd=ck,
+        env={**env, "GITHUB_EVENT_NAME": "pull_request", "BASE_REF": "main", "GITHUB_STEP_SUMMARY": "report"},
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode != 0
+    assert not (ck / "out/gate.json").exists()
+
+
+def test_queue_fetches_exact_base_outside_shallow_history(tmp_path, env, origin):
+    ck = tmp_path / "queue"
+    _git(tmp_path, env, "clone", "-q", "--depth=2", "--branch=devel-cfb", origin, str(ck))
+    base = _git(ck, env, "ls-remote", origin, "refs/heads/devel-program-setup").split()[0]
+    assert base not in _git(ck, env, "rev-list", "--all").splitlines()
+    proc = subprocess.run(
+        _selector_command(),
+        cwd=ck,
+        env={
+            **env,
+            "GITHUB_EVENT_NAME": "merge_group",
+            "QUEUE_BASE": "refs/heads/main",
+            "QUEUE_SHA": base,
+            "GITHUB_STEP_SUMMARY": "summary.md",
+        },
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "ps-1" in (ck / "out/gate.json").read_text(encoding="utf-8")
+    assert base in (ck / "summary.md").read_text(encoding="utf-8")

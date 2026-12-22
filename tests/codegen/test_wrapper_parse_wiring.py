@@ -120,6 +120,16 @@ _DEFAULT = {
     "parse_cdn_rankings": "cdn/rankings_cfb",
     "parse_golf_scoreboard": "golf/pga/site-v2/scoreboard",
     "parse_golf_leaderboard": "golf/pga/site-v2/leaderboard",
+    "parse_tennis_scoreboard": "tennis/atp/site-v2/scoreboard",
+    "parse_tennis_rankings": "tennis/atp/site-v2/rankings",
+    "parse_tennis_tourschedule": "tennis/atp/site-v2/tourschedule",
+    "parse_tennis_event": "tennis/atp/core-v2/event",
+    "parse_tennis_matches": "tennis/atp/core-v2/event_competitions",
+    "parse_tennis_competitors": "tennis/atp/core-v2/event_competitors",
+    "parse_tennis_roster": "tennis/atp/core-v2/event_doubles_roster",
+    "parse_tennis_eventlog": "tennis/atp/core-v2/athlete_eventlog",
+    "parse_tennis_week_ranking": "tennis/atp/core-v2/season_week_ranking",
+    "parse_tennis_tournament_season": "tennis/atp/core-v2/tournament_season",
     "parse_cricket_scoreboard": "cricket/8048/site-v2/scoreboard",
     "parse_cricket_standings": "cricket/8048/site-v2/standings",
     "parse_cricket_summary": "cricket/8048/site-v2/summary",
@@ -176,6 +186,8 @@ def _assert_pandas(got, want, name: str) -> None:
         assert isinstance(got, pd.DataFrame) and got.shape == want.shape, name
 
 
+# The tennis event log capture is page 1 of 4; test_espn_tennis_parsers.py asserts the warning.
+@pytest.mark.filterwarnings("ignore:ESPN returned page 1 of 4 .4 of 91 matches:UserWarning")
 @pytest.mark.parametrize("prefix", sorted(_LEAGUES))
 def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
     lg = _LEAGUES[prefix]

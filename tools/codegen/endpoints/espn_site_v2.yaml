@@ -42,6 +42,17 @@ endpoints:
     dates: '20240115'
   # The PWHL allowlist (leagues.yaml) has no Core v2 ``events`` wrapper to point to.
   league_param_docs:
+    # Checked 2026-12-22: tennis takes a range and a month, and a season is over 100 events (``limit``).
+    # dates=20260907-20260913 (atp) is 0 events although the US Open (Aug 24 - Sep 13) was being played;
+    # 20260907 alone returns it. ``groups`` is HTTP 400 and ``week=1`` empties the answer.
+    tennis:
+      dates: >-
+        One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY): every tournament under way then, with all
+        its matches, back to at least 2010. A range (YYYYMMDD-YYYYMMDD) returns only the tournaments that
+        start or end inside it, so one that runs through the whole range is left out.
+      week: Not a tennis filter; use ``dates``.
+      groups: Not a tennis filter; ESPN answers HTTP 400.
+      season_type: Not a tennis filter; ESPN ignores it.
     pwhl:
       dates: >-
         One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is
@@ -54,6 +65,8 @@ endpoints:
     # The cricket scoreboard ignores ``dates``: 8048 answered 0 events for every date tried, IPL
     # match days included (20260531, the 2026 final), and the latest match without it (2026-12-03).
     cricket: {}
+    tennis:  # the 2026 US Open men's final
+      dates: '20260913'
 # Golf only. The tournament leaderboard lives at /golf/leaderboard with the league as a
 # query param (``/golf/{league}/leaderboard`` is 404), so the slug travels as ``league=``
 # (``league_query``). It carries what the scoreboard lacks: the displayed position (``T5``)
@@ -124,6 +137,9 @@ endpoints:
     query_key: team
     type: int|str
     description: ESPN team id; only that team's articles. Omitted, the whole league's feed.
+  league_param_docs:
+    tennis:
+      team: Not a tennis filter; a player's id returns no articles.
   parser: parse_news
   returns_schema: news
 - short: injuries
@@ -437,3 +453,18 @@ endpoints:
   league_example_args:
     lacrosse:
       league: 'mens-college-lacrosse'
+# Tennis only. The payload lists 25 seasons and fills ``events`` for one: the latest, or ``season=YYYY``
+# (``year=`` and ``dates=`` are ignored). Checked 2026-12-22 for atp and wta.
+- short: tourschedule
+  returns_schema: tourschedule
+  scope: tennis
+  path: /{sport}/{league}/tourschedule
+  summary: 'Tour calendar: every tournament of one season, with its champions.'
+  extra_params:
+  - name: season
+    query_key: season
+    type: int|str
+    description: Season (YYYY); omitted, the latest season ESPN lists, which can be one not yet played.
+  parser: parse_tourschedule
+  example_args:
+    season: 2026

@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 
 _spec = importlib.util.spec_from_file_location(
     "quality_scoreboard", Path(__file__).resolve().parents[2] / "tools" / "quality_scoreboard.py"
@@ -286,3 +288,62 @@ def test_mypy_replacement_cannot_reuse_a_target_or_lower_a_metric():
         details={"mypy_targets": ["a.py", "b.py"], "mypy_target_replacements": {"a.py": "new.py"}},
     )
     assert qs.compare(base, now) == ["lint_likely_bugs: 1 -> 2"]
+
+
+def test_protect_mypy_additions_updates_only_inventory_and_floors(tmp_path):
+    package = tmp_path / "sportsdataverse"
+    package.mkdir()
+    old, new = "sportsdataverse/old.py", "sportsdataverse/new.py"
+    for name in (old, new):
+        (tmp_path / name).touch()
+    board = tmp_path / "baseline/scoreboard-devel.json"
+    board.parent.mkdir()
+    data = {
+        "metrics": {"mypy_checked_files": {"value": 1}, "mypy_handwritten_files": {"value": 1}, "other": {"value": 4}},
+        "details": {"mypy_targets": [old], "other": "keep"},
+    }
+    board.write_text(json.dumps(data), encoding="utf-8")
+
+    def refresh(names):
+        (tmp_path / "pyproject.toml").write_text("[tool.mypy]\nfiles = " + json.dumps(names), encoding="utf-8")
+        qs.protect_mypy_additions(tmp_path)
+
+    refresh([old, new])
+    saved = board.read_bytes()
+    result = json.loads(saved)
+    assert result["details"]["mypy_targets"] == sorted([old, new])
+    assert result["details"]["other"] == "keep"
+    assert result["metrics"] == {
+        "mypy_checked_files": {"value": 2},
+        "mypy_handwritten_files": {"value": 2},
+        "other": {"value": 4},
+    }
+    refresh([new, old])
+    for invalid in ([new], [old, new, new], [old, new, "missing.py"]):
+        with pytest.raises(ValueError):
+            refresh(invalid)
+    assert board.read_bytes() == saved
+    result["metrics"]["mypy_handwritten_files"]["value"] = 3
+    board.write_text(json.dumps(result), encoding="utf-8")
+    with pytest.raises(ValueError, match="refusing to lower"):
+        refresh([old, new])
+    assert json.loads(board.read_bytes()) == result
+
+
+def test_topic_check_protects_destination_paths_without_using_its_numeric_floors(tmp_path, monkeypatch):
+    import sys
+
+    topic, destination, now = [tmp_path / name for name in ("topic", "destination", "current")]
+    topic.write_text(json.dumps(_named("topic", lint_likely_bugs=15)), encoding="utf-8")
+    protected = dict(_named("destination", lint_likely_bugs=10), details={"mypy_targets": ["a", "b"]})
+    destination.write_text(json.dumps(protected), encoding="utf-8")
+    current = dict(snap(lint_likely_bugs=14), details={"mypy_targets": ["a", "c"]})
+    now.write_text(json.dumps(current), encoding="utf-8")
+    argv = ["scoreboard", "--check", "--baseline", str(topic), "--current", str(now)]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert qs.main() == 0
+    monkeypatch.setattr(sys, "argv", [*argv, "--protected-inventory", str(destination)])
+    assert qs.main() == 1
+    protected["details"]["mypy_target_replacements"] = {"b": "c"}
+    destination.write_text(json.dumps(protected), encoding="utf-8")
+    assert qs.main() == 0
