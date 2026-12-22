@@ -386,9 +386,7 @@ def _college_field_goals(shots: pl.DataFrame) -> pl.DataFrame:
         shots.with_row_index("_ri")
         .filter(kind.str.contains(_COLLEGE_FIELD_GOAL) & (free_throw == False))
         .with_columns(_repeat=pl.col("_ri").rank("ordinal").over(_COLLEGE_PLAY_KEY) > 1)
-        .filter(
-            (pl.col("_repeat") == False) | (pl.col("_repeat").mean().over("game_id") < _REPEAT_GAME_SHARE)  # noqa: E712
-        )
+        .filter((pl.col("_repeat") == False) | (pl.col("_repeat").mean().over("game_id") < _REPEAT_GAME_SHARE))
         .sort("_ri")
     )
 

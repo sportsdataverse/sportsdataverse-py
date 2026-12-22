@@ -11,6 +11,13 @@ Two steps, both pure functions over release frames:
   null rules), so the ladder ranks the number the page prints.
 * :func:`basketball_percentiles` -- the ladder.
 
+``possessions``, ``pace``, ``off_rtg``, ``efg_pct``, ``ft_rate``, ``tov_pct`` and ``orb_pct`` equal
+:func:`sportsdataverse.nba.nba_game_page.team_game_rates`, null rules included: women's college
+boxes before 2009 record no turnovers, so everything built on possessions is null there, and an
+NBA box whose offensive and defensive rebounds do not add up to the total (every season through
+2018-19, most of 2019-20 and part of 2020-21) has null rebound rates. Women's college boxes before
+2010 that show no assists, steals or blocks for either team did not record them: null, not 0.
+
 Example:
     Quick start::
 
@@ -104,8 +111,8 @@ def _counted_games(schedule: pl.DataFrame, league: str) -> pl.DataFrame:
     sched = schedule.filter(pl.col("season_type").is_in(COUNTED_SEASON_TYPES))
     if league not in _COLLEGE:
         return sched.filter(
-            (pl.col("type_abbreviation").fill_null("").is_in(EXHIBITION_TYPES) == False)  # noqa: E712
-            & (pl.col("game_id").cast(pl.Int64).is_in(list(STD_TYPED_EXHIBITIONS)) == False)  # noqa: E712
+            (pl.col("type_abbreviation").fill_null("").is_in(EXHIBITION_TYPES) == False)
+            & (pl.col("game_id").cast(pl.Int64).is_in(list(STD_TYPED_EXHIBITIONS)) == False)
         )
     from sportsdataverse.mbb.mbb_college_season import _division_one_ids
 
@@ -115,6 +122,46 @@ def _counted_games(schedule: pl.DataFrame, league: str) -> pl.DataFrame:
             teams, left_on=["season", f"{side}_id"], right_on=["season", "team_id"], how="semi"
         )
     return sched
+
+
+def _paired_team_box(team_box: pl.DataFrame, schedule: pl.DataFrame, league: str) -> pl.DataFrame:
+    """Each counted team box row beside its opponent's, with the game's possessions and minutes."""
+    from sportsdataverse._common.official_seasons import _box_turnovers, official_game_rows
+
+    rows = official_game_rows(team_box, _counted_games(schedule, league), league=league, season_type=None)
+    # a game without a home row and an away row has null box sums there, fta included
+    games = rows.filter(pl.col("fta").is_not_null()).select(
+        pl.col("game_id").cast(pl.Int64), "possessions", "game_minutes"
+    )
+    box = team_box.with_columns(pl.col("season", "game_id", "team_id").cast(pl.Int64))
+    if league == "wbb":
+        old = pl.col("season") < _WBB_FIRST_FULL_BOX_SEASON
+        box = box.with_columns(
+            pl.when((old & (pl.col(c).fill_null(0).sum().over("game_id") == 0)) == False).then(pl.col(c))
+            for c in ("assists", "steals", "blocks")
+        )
+    fga, fg3a = pl.col("field_goals_attempted"), pl.col("three_point_field_goals_attempted")
+    orb, drb = pl.col("offensive_rebounds"), pl.col("defensive_rebounds")
+    split_ok = ((orb + drb) == pl.col("total_rebounds")).fill_null(True) if league == "nba" else pl.lit(True)
+    own = box.with_columns(_box_turnovers(box, league).alias("tov"), split_ok.alias("_split_ok"))
+    opp = own.select(
+        "game_id",
+        pl.col("team_id").alias("opponent_team_id"),
+        pl.col("team_score").alias("_opp_pts"),
+        fga.alias("_opp_fga"),
+        (fga - fg3a).alias("_opp_fg2a"),
+        orb.alias("_opp_orb"),
+        drb.alias("_opp_drb"),
+        pl.col("_split_ok").alias("_opp_split_ok"),
+    )
+    assert own.schema["game_id"] == opp.schema["game_id"] == games.schema["game_id"]
+    keep = [c for c in own.columns if c not in opp.columns or c == "game_id"]
+    return (
+        own.select(keep)
+        .join(opp, on="game_id", how="inner")
+        .filter((pl.col("team_id") != pl.col("opponent_team_id")) & (fga > 0) & (pl.col("_opp_fga") > 0))
+        .join(games, on="game_id", how="inner", validate="m:1")
+    )
 
 
 def basketball_team_games(team_box: pl.DataFrame, schedule: pl.DataFrame, league: str) -> pl.DataFrame:
@@ -127,12 +174,7 @@ def basketball_team_games(team_box: pl.DataFrame, schedule: pl.DataFrame, league
     (:func:`sportsdataverse.mbb.mbb_college_season.college_teams`), so blowouts of lower-division
     guests do not stretch the ladder.
 
-    ``possessions``, ``pace``, ``off_rtg``, ``efg_pct``, ``ft_rate``, ``tov_pct`` and ``orb_pct`` equal
-    :func:`sportsdataverse.nba.nba_game_page.team_game_rates`, null rules included: women's college
-    boxes before 2009 record no turnovers, so everything built on possessions is null there, and an
-    NBA box whose offensive and defensive rebounds do not add up to the total (every season through
-    2018-19, most of 2019-20 and part of 2020-21) has null rebound rates. Women's college boxes before
-    2010 that show no assists, steals or blocks for either team did not record them: null, not 0.
+    A rate a box score cannot support is null, by the rules in the module docstring.
 
     Args:
         team_box: ``load_{nba,wnba,mbb,wbb}_team_boxscore`` rows, any number of seasons.
@@ -169,7 +211,6 @@ def basketball_team_games(team_box: pl.DataFrame, schedule: pl.DataFrame, league
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    from sportsdataverse._common.official_seasons import _box_turnovers, official_game_rows
     from sportsdataverse._common.possessions import ft_possession_weight
     from sportsdataverse.nba.nba_game_page import _REGULATION_MINUTES, _ratio
 
@@ -177,18 +218,7 @@ def basketball_team_games(team_box: pl.DataFrame, schedule: pl.DataFrame, league
         raise ValueError(f"league must be one of {list(_LEAGUES)}, got {league!r}")
     if team_box.height == 0 or schedule.height == 0:
         return pl.DataFrame(schema=TEAM_GAMES_SCHEMA)
-    rows = official_game_rows(team_box, _counted_games(schedule, league), league=league, season_type=None)
-    # a game without a home row and an away row has null box sums there, fta included
-    games = rows.filter(pl.col("fta").is_not_null()).select(
-        pl.col("game_id").cast(pl.Int64), "possessions", "game_minutes"
-    )
-    box = team_box.with_columns(pl.col("season", "game_id", "team_id").cast(pl.Int64))
-    if league == "wbb":
-        old = pl.col("season") < _WBB_FIRST_FULL_BOX_SEASON
-        box = box.with_columns(
-            pl.when((old & (pl.col(c).fill_null(0).sum().over("game_id") == 0)) == False).then(pl.col(c))  # noqa: E712
-            for c in ("assists", "steals", "blocks")
-        )
+    g = _paired_team_box(team_box, schedule, league)
     fga, fta = pl.col("field_goals_attempted"), pl.col("free_throws_attempted")
     fgm, fg3m, fg3a = (
         pl.col("field_goals_made"),
@@ -196,28 +226,8 @@ def basketball_team_games(team_box: pl.DataFrame, schedule: pl.DataFrame, league
         pl.col("three_point_field_goals_attempted"),
     )
     orb, drb = pl.col("offensive_rebounds"), pl.col("defensive_rebounds")
-    split_ok = ((orb + drb) == pl.col("total_rebounds")).fill_null(True) if league == "nba" else pl.lit(True)
-    own = box.with_columns(_box_turnovers(box, league).alias("tov"), split_ok.alias("_split_ok"))
-    opp = own.select(
-        "game_id",
-        pl.col("team_id").alias("opponent_team_id"),
-        pl.col("team_score").alias("_opp_pts"),
-        fga.alias("_opp_fga"),
-        (fga - fg3a).alias("_opp_fg2a"),
-        orb.alias("_opp_orb"),
-        drb.alias("_opp_drb"),
-        pl.col("_split_ok").alias("_opp_split_ok"),
-    )
-    assert own.schema["game_id"] == opp.schema["game_id"] == games.schema["game_id"]
-    keep = [c for c in own.columns if c not in opp.columns or c == "game_id"]
-    g = (
-        own.select(keep)
-        .join(opp, on="game_id", how="inner")
-        .filter((pl.col("team_id") != pl.col("opponent_team_id")) & (fga > 0) & (pl.col("_opp_fga") > 0))
-        .join(games, on="game_id", how="inner", validate="m:1")
-    )
     poss, w = pl.col("possessions"), ft_possession_weight(league)
-    rebounds_ok = (pl.col("_split_ok") == True) & (pl.col("_opp_split_ok") == True)  # noqa: E712
+    rebounds_ok = (pl.col("_split_ok") == True) & (pl.col("_opp_split_ok") == True)
     out = g.select(
         "season",
         "game_id",

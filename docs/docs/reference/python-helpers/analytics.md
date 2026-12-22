@@ -85,12 +85,7 @@ counts only when both teams are Division I
 (`sportsdataverse.mbb.mbb_college_season.college_teams`), so blowouts of lower-division
 guests do not stretch the ladder.
 
-`possessions`, `pace`, `off_rtg`, `efg_pct`, `ft_rate`, `tov_pct` and `orb_pct` equal
-`sportsdataverse.nba.nba_game_page.team_game_rates`, null rules included: women's college
-boxes before 2009 record no turnovers, so everything built on possessions is null there, and an
-NBA box whose offensive and defensive rebounds do not add up to the total (every season through
-2018-19, most of 2019-20 and part of 2020-21) has null rebound rates. Women's college boxes before
-2010 that show no assists, steals or blocks for either team did not record them: null, not 0.
+A rate a box score cannot support is null, by the rules in the module docstring.
 
 **Parameters**
 
