@@ -123,3 +123,30 @@ def test_an_unlocated_two_reads_the_whole_foot_distance_then_the_type() -> None:
         schema_overrides={"x_legacy": pl.Int64, "y_legacy": pl.Int64},
     )
     assert add_shot_zones(shots)["shot_zone"].to_list() == ["restricted_area", "restricted_area", "mid_range"]
+
+
+@pytest.mark.parametrize(("gid", "action", "abs_x"), [("1022400001", 170, 219), ("1022400003", 551, 218)])
+def test_a_wnba_corner_three_inside_22_feet_is_a_corner_three(
+    monkeypatch: pytest.MonkeyPatch, gid: str, action: int, abs_x: int
+) -> None:
+    """Observed: each game has 12 corner threes, one of them under the NBA's 22 ft line (11 with that line)."""
+    import sportsdataverse.nba.nba_shot_zones as SZ
+
+    raw = json.loads((pathlib.Path("tests/fixtures/wnba_engine") / gid / "playbyplayv3.json").read_text())
+    monkeypatch.setattr(SZ, "_fetch_pbp", lambda game, lg: raw)
+
+    def corners(league_id: str) -> pl.DataFrame:
+        return SZ.nba_shot_zones(gid, league_id).filter(pl.col("shot_zone") == "corner_3")
+
+    wnba, nba = corners("10"), corners("00")
+    assert (wnba.height, nba.height) == (12, 11)
+    near = wnba.join(nba, on="action_number", how="anti")
+    assert near["action_number"].to_list() == [action]
+    assert near["x_legacy"].abs().to_list() == [abs_x]
+
+
+def test_nba_shot_zones_rejects_an_unknown_league() -> None:
+    from sportsdataverse.nba.nba_shot_zones import nba_shot_zones
+
+    with pytest.raises(ValueError, match="league_id must be one of"):
+        nba_shot_zones("0022200001", "99")

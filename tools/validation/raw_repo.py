@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import subprocess
 import zlib
 from dataclasses import dataclass
@@ -174,12 +175,55 @@ def _read_parquet(path: Path) -> pl.DataFrame:
         return pl.from_arrow(pa.Table.from_arrays(table.columns, schema=schema))  # type: ignore[return-value]
 
 
+def _schedule_paths(repo: RawRepo, path: str) -> list[str]:
+    """The schedule file, or, for a ``{season}`` path, every committed season's file in season order.
+
+    Raises:
+        FileNotFoundError: When a ``{season}`` path matches no committed file.
+    """
+    if "{season}" not in path:
+        return [path]
+    parent, _, name = path.rpartition("/")
+    head, _, tail = name.partition("{season}")
+    pattern = re.compile(re.escape(head) + r"\d{4}" + re.escape(tail))
+    found = sorted(e.path for e in repo.list_dir(parent) if pattern.fullmatch(e.name))
+    if not found:
+        raise FileNotFoundError(f"no committed file matches {path}")
+    return found
+
+
+def _read_schedule(path: Path, fmt: str) -> pl.DataFrame:
+    if fmt == "json":
+        return pl.DataFrame(json.loads(path.read_text(encoding="utf-8")), infer_schema_length=None)
+    if fmt == "csv":
+        return pl.read_csv(path, infer_schema=False)  # every column as text: ids and dates are normalized below
+    return _read_parquet(path)
+
+
+def _yearless_date(date: pl.Expr, season: pl.Expr, start_month: int) -> pl.Expr:
+    """A date from ``"Wed, Nov 26"`` and its END-year season: months from ``start_month`` on fall in the year before.
+
+    The weekday is checked against the result, so a season labelled with the wrong year gives null, not a wrong date.
+    """
+    text = date.cast(pl.String).str.strip_chars()
+    month_day = text.str.replace(r"^\w{3},\s*", "")
+    # 2000 is a leap year, so "Feb 29" parses; only the month is read from this one.
+    month = (month_day + pl.lit(" 2000")).str.to_date("%b %d %Y", strict=False).dt.month()
+    year = season.cast(pl.Int64) - (month >= start_month).cast(pl.Int64)
+    parsed = (month_day + pl.lit(" ") + year.cast(pl.String)).str.to_date("%b %d %Y", strict=False)
+    return pl.when(parsed.dt.strftime("%a") == text.str.slice(0, 3)).then(parsed)
+
+
 def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...] = ()) -> pl.DataFrame:
     """Load and normalize a source's schedule/manifest.
 
     Args:
         repo: The capture repo.
-        spec: The source's ``schedule`` config (path, format, id, season, date, completed).
+        spec: The source's ``schedule`` config: ``path`` (with ``{season}`` for one file per season),
+            ``format`` (``parquet``, ``json`` or ``csv``), ``id``, ``season``, ``date``, ``completed``
+            (``column`` with ``in`` or ``starts_with``), and optionally ``keep`` (``column`` + ``in``: the
+            only rows the scraper captures) and ``yearless_date_start_month`` (the date carries a weekday,
+            month and day; the year comes from the season).
         extra_ids: Further id columns some capture family keys on.
 
     Returns:
@@ -189,16 +233,19 @@ def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...
         OSError, ValueError, KeyError, polars.exceptions.PolarsError: When the schedule
             is missing, unreadable, or lacks a configured column.
     """
-    repo.materialize([spec["path"]])
-    path = repo.root / spec["path"]
-    if spec.get("format", "parquet") == "json":
-        rows = json.loads(path.read_text(encoding="utf-8"))
-        frame = pl.DataFrame(rows, infer_schema_length=None)
-    else:
-        frame = _read_parquet(path)
+    paths = _schedule_paths(repo, spec["path"])
+    repo.materialize(paths)
+    fmt = spec.get("format", "parquet")
+    frame = pl.concat([_read_schedule(repo.root / p, fmt) for p in paths], how="diagonal")
+    if "keep" in spec:
+        frame = frame.filter(pl.col(spec["keep"]["column"]).is_in(spec["keep"]["in"]))
     done = spec["completed"]
+    status = pl.col(done["column"])
+    completed = status.str.starts_with(done["starts_with"]) if "starts_with" in done else status.is_in(done["in"])
     date_col = pl.col(spec["date"])
-    if frame.schema[spec["date"]] in (pl.Date, pl.Datetime) or isinstance(frame.schema[spec["date"]], pl.Datetime):
+    if "yearless_date_start_month" in spec:
+        date_expr = _yearless_date(date_col, pl.col(spec["season"]), spec["yearless_date_start_month"])
+    elif frame.schema[spec["date"]] in (pl.Date, pl.Datetime) or isinstance(frame.schema[spec["date"]], pl.Datetime):
         date_expr = date_col.cast(pl.Date)
     else:
         date_expr = date_col.cast(pl.String).str.slice(0, 10).str.to_date("%Y-%m-%d", strict=False)
@@ -206,7 +253,7 @@ def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...
         normalize_id(pl.col(spec["id"]), frame.schema[spec["id"]]).alias("id"),
         pl.col(spec["season"]).cast(pl.Int64).alias("season"),
         date_expr.alias("date"),
-        pl.col(done["column"]).is_in(done["in"]).fill_null(False).alias("completed"),
+        completed.fill_null(False).alias("completed"),
     ]
     cols += [normalize_id(pl.col(c), frame.schema[c]).alias(c) for c in extra_ids if c != spec["id"]]
     return frame.select(cols).filter(pl.col("id").is_not_null()).unique("id", keep="last", maintain_order=True)

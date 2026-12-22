@@ -50,6 +50,13 @@ Registered on 2026-12-15 (7 repos, 4 sports):
 | nfl_raw | nfl-raw | `nfl/espn/crosswalk/games.json` | `nfl/espn/raw/{season}/*.json.gz`, `nfl/raw/{season}/*.json` (Shield) |
 | nhl_raw | fastRhockey-nhl-raw | `nhl/nhl_schedule_master.parquet` (R-written; loaded through pyarrow when polars rejects its metadata) | final, raw |
 
+Added on 2026-12-22:
+
+| source | repo | schedule | families |
+|---|---|---|---|
+| pwhl_raw | fastRhockey-pwhl-raw | `pwhl/pwhl_schedule_master.parquet`; `game_date` has no year (`"Wed, Nov 26"`), so `yearless_date_start_month` takes it from the END-year season and checks the weekday | final, raw |
+| mlb_raw | baseballr-mlb-raw | `mlb/raw/manifest/{season}.csv`, one file per season; `keep` drops the game types the scraper never captures (spring training, exhibitions, All-Star) | `mlb/raw/statsapi/{season}/*.json.gz` |
+
 ## Checks (Tier 1, deterministic; `tools/validation/checks/raw_capture.py`)
 
 Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
@@ -59,6 +66,12 @@ Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
    (git's empty-blob id), so this covers every file. Each sampled capture must
    parse (`.json` / `.json.gz`), not be an empty payload, and carry the id its
    filename names (or the schedule's `inner_id_column` value). ERROR.
+   A family with a `final` config (`path` to the game state inside the capture,
+   `in` its finished values) also gets an ERROR for a completed game whose
+   capture was saved before the game ended; such a capture is left out of the
+   drift check and of baselines. On 2026-12-22 this found MLB game 849817, a
+   playoff game saved as a pregame shell; a scan of the whole 2026 season found
+   two more (823543, 824785).
 2. **`raw_completeness`**. Completed games of the scanned seasons dated before
    `as_of - grace_days` with no capture in a family: ERROR with the count and up
    to `missing_sample` ids. Captures newer than the whole schedule: ERROR (the
@@ -226,19 +239,8 @@ types as 2026 in every shared column, and none lost values to the change.
 
 ## Out of scope / follow-ups
 
-- Checked 2026-12-15 and not registered, because each needs new code (the
-  owner allowed config-only additions):
-  - fastRhockey-pwhl-raw: `pwhl/pwhl_schedule_master.parquet` stores
-    `game_date` without a year (`"Fri, Apr 3"`), so due dates and freshness
-    need a season-aware date parser. Its layout (`pwhl/json/{final,raw}/{id}.json`)
-    and `game_status` values (`Final`, `Final OT`, `Final SO`, ...) fit otherwise.
-  - baseballr-mlb-raw (mid-migration by lane G; read only from `origin/main`):
-    there is no single schedule file. The manifest is one CSV per season
-    (`mlb/raw/manifest/{season}.csv`, columns `game_pk`, `game_date`, `season`,
-    `status_code`, `statsapi_path`, ...), so it needs CSV and multi-file
-    schedule support. Captures are `mlb/raw/statsapi/{season}/{game_pk}.json.gz`,
-    which the season-partitioned family config already handles. Measure its
-    baselines only from seasons already pushed to `origin/main`.
+- The `final` config is set for PWHL and MLB only; the other sources need their
+  state path and finished values measured first.
 - hoopR-nba-stats-raw and the `ncaa-*` and `pff-*` repos are config entries once
   their schedule or manifest is mapped.
 - A Tier-2 reviewer for the needs-judgment WARNs (orphans, scattered drift)

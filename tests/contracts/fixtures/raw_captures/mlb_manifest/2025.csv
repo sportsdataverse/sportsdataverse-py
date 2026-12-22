@@ -1,0 +1,4 @@
+game_pk,game_date,season,game_type,status_code,doubleheader,game_number,home_id,home_abbr,away_id,away_abbr,venue_id,statsapi_path,statsapi_bytes,statsapi_sha256,savant_path,savant_rows,savant_bytes,savant_sha256
+778869,2025-02-20,2025,S,F,N,1,119,LAD,112,CHC,3809,,,,,,,
+778563,2025-03-18,2025,R,F,N,1,112,CHC,119,LAD,2397,statsapi/2025/778563.json.gz,125773,15165982c57802ea6fe37f15ed803b7bb7884916bf7f5d0efbb760eb830edc9b,,,,
+813024,2025-11-01,2025,W,F,N,1,141,TOR,119,LAD,14,statsapi/2025/813024.json.gz,161267,a6c3991a25f6b95950afc24c328593de4afbfe4fa172deecc4b4aa3d78b98731,,,,

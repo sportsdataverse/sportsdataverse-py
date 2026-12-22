@@ -234,6 +234,21 @@ def inner_id(payload: Any, id_paths: list[list[Any]]) -> str | None:
     return None
 
 
+def unfinished(payload: Any, final: dict[str, Any] | None) -> str | None:
+    """The state inside a capture that says its game was not over when it was saved, or ``None``.
+
+    Args:
+        payload: The parsed capture.
+        final: The family's ``final`` config: ``path`` to the game state and the ``in`` list of finished states.
+
+    Returns:
+        ``None`` for a finished game, for a family without the config, and for a capture that carries no state
+        (a missing key is the schema check's finding).
+    """
+    state = id_text(_resolve(payload, final["path"])) if final else None
+    return state if final and state and state not in final["in"] else None
+
+
 def scanned_seasons(sched: pl.DataFrame, as_of: dt.date, n: int) -> list[int]:
     """The ``n`` latest seasons with a completed game on or before ``as_of``."""
     seasons = (
@@ -428,10 +443,10 @@ def check_integrity(
     captured: dict[str, Entry],
     sample_ids: list[str],
 ) -> tuple[list[Finding], list[tuple[str, dict]]]:
-    """Empty blobs over the whole listing; parse / payload / id checks over the sample.
+    """Empty blobs over the whole listing; parse / payload / final-state / id checks over the sample.
 
     Returns:
-        The findings and ``(id, signature)`` for every sampled capture that parsed, in sample order.
+        The findings and ``(id, signature)`` for every sampled capture that parsed and is final, in sample order.
     """
     out: list[Finding] = []
     loc = {"family": fam_name, "dir": fam["dir"]}
@@ -466,7 +481,11 @@ def check_integrity(
         if not payload:
             bad["empty payload"].append({"id": gid})
             continue
-        sigs.append((gid, signature(payload)))
+        state = unfinished(payload, fam.get("final"))
+        if state is None:
+            sigs.append((gid, signature(payload)))
+        else:  # a pregame payload's keys say nothing about drift
+            bad["saved before the game was final"].append({"id": gid, "state": state})
         if inner_col and gid not in expect_inner:
             continue  # the schedule maps no inner id for this game; nothing to compare
         want = expect_inner[gid] if inner_col else gid

@@ -404,6 +404,7 @@ def wnba_play_context(
         _enhanced(game_id),
         transition_seconds=transition_seconds,
         transition_variant=transition_variant,
+        corner_min_abs_x=0.0,  # the WNBA's corner line is nearer than the NBA's 22 ft
     )
     return out.to_pandas() if return_as_pandas else out
 

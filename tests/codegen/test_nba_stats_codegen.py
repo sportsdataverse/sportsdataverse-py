@@ -32,7 +32,9 @@ def test_nba_stats_module_imports_and_has_workhorse():
     assert not hasattr(mod, "nba_stats_videodetails")
     # the six nba.com "Inside the Game" endpoints joined at 134 (2026-12-07)
     assert hasattr(mod, "nba_stats_dunkscoreleaders")
-    assert len(mod.__all__) == 134  # live or capture-confirmed-live stats endpoints
+    # the NBA Cup standings joined at 135 (2026-12-22)
+    assert hasattr(mod, "nba_stats_iststandings")
+    assert len(mod.__all__) == 135  # live or capture-confirmed-live stats endpoints
 
 
 def test_wnba_stats_module_imports():

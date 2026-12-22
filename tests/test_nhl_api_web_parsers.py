@@ -131,6 +131,36 @@ def test_parsers_read_a_python_era_raw_capture_whole():
     assert parse_nhl_web_landing(raw["landing_raw"])["id"].to_list() == [2026020532]
 
 
+@pytest.mark.parametrize(
+    ("fixture", "played"),
+    [
+        ("right_rail_2025020001_played", [True, True]),
+        ("right_rail_2026020001_unplayed", [True, False, False]),
+    ],
+)
+def test_season_series_scores_are_integers_before_and_after_the_games(fixture, played):
+    """Two real series, one with two games still to play: the scores used to come back Float64 for that one."""
+    from sportsdataverse.nhl import parse_nhl_web_right_rail
+
+    payload = _load(fixture)
+    series = parse_nhl_web_right_rail(payload, section="season_series")
+    pandas = parse_nhl_web_right_rail(payload, section="season_series", return_as_pandas=True)
+    for side in ("away", "home"):
+        col = f"{side}_team_score"
+        want = [game[f"{side}Team"].get("score") for game in payload["seasonSeries"]]
+        assert [v is not None for v in want] == played
+        assert (series.schema[col], str(pandas[col].dtype)) == (pl.Int64, "Int64")
+        assert series[col].to_list() == want
+
+
+def test_scoreboard_scores_are_integers_while_games_are_unplayed():
+    from sportsdataverse.nhl import parse_nhl_web_scoreboard
+
+    board = parse_nhl_web_scoreboard(_load("scoreboard_now"))
+    assert 0 < board["home_team_score"].null_count() < board.height
+    assert board.schema["home_team_score"] == board.schema["away_team_score"] == pl.Int64
+
+
 def test_parse_nhl_web_right_rail_with_section_returns_single_frame():
     from sportsdataverse.nhl import parse_nhl_web_right_rail
 

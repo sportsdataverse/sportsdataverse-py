@@ -202,3 +202,54 @@ def test_playbyplayv3_game_actions_become_one_row_per_action():
     assert df["game_id"].unique().to_list() == ["0022100001"]
     assert df["action_number"].to_list() == [a["actionNumber"] for a in raw["game"]["actions"]]
     assert {"person_id", "shot_distance", "action_type", "sub_type", "description"} <= set(df.columns)
+
+
+_CUP = Path(__file__).parents[1] / "fixtures" / "nba_stats" / "endpoints" / "iststandings.json"
+
+
+def test_cup_standings_are_one_row_per_team_with_its_games_side_by_side():
+    from sportsdataverse.nba import nba_stats
+
+    text = _CUP.read_text(encoding="utf-8")
+    sent = {}
+
+    def transport(url, params, headers, proxy_url):
+        sent.update(url=url, params=params)
+        return 200, text
+
+    df = nba_stats.nba_stats_iststandings(season="2023-24", transport=transport)
+    assert sent["url"] == "https://stats.nba.com/stats/iststandings"
+    assert sent["params"] == {"LeagueID": "00", "Season": "2023-24", "Section": "group"}
+    assert df.height == 30 and df["team_id"].n_unique() == 30
+    # every team's four games land in their own columns, numbered by the payload's gameNumber
+    for team, row in zip(json.loads(text)["teams"], df.to_dicts()):
+        assert row["team_id"] == team["teamId"]
+        assert len(team["games"]) == 4
+        for game in team["games"]:
+            n = game["gameNumber"]
+            assert row[f"game_id{n}"] == game["gameId"]
+            assert row[f"outcome{n}"] == game["outcome"]
+        outcomes = [row[f"outcome{n}"] for n in range(1, 5)]
+        assert (outcomes.count("W"), outcomes.count("L")) == (row["wins"], row["losses"])
+    assert df.filter(pl.col("clinched_ist_knockout") == 1).height == 8
+
+
+def test_cup_standings_without_game_numbers_keep_the_payload_order():
+    raw = json.loads(_CUP.read_text(encoding="utf-8"))
+    whole = parse_nba_stats_result_sets(raw)
+    for team in raw["teams"]:
+        for game in team["games"]:
+            del game["gameNumber"]
+    assert parse_nba_stats_result_sets(raw).equals(whole)
+
+
+def test_cup_standings_before_the_games_are_set():
+    raw = json.loads(_CUP.read_text(encoding="utf-8"))
+    whole = parse_nba_stats_result_sets(raw)
+    for team in raw["teams"]:
+        team["games"] = None
+    df = parse_nba_stats_result_sets(raw)
+    assert df.height == 30
+    assert df.columns == whole.columns[: len(df.columns)] and "game_id1" not in df.columns
+    raw["teams"] = []
+    assert parse_nba_stats_result_sets(raw).height == 0

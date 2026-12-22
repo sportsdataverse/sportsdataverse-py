@@ -187,7 +187,7 @@ PLAY_CONTEXT_SHOTS_SCHEMA: dict[str, pl.DataType] = {
 # ---------------------------------------------------------------------------
 
 
-def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
+def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = C.CORNER_THREE_ABS_X) -> pl.DataFrame:
     """Append CTG's shot-location zone (``ctg_shot_zone``) to an enhanced PBP frame.
 
     CTG's zones differ from the official NBA zones emitted by
@@ -205,6 +205,8 @@ def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
     Args:
         enhanced_pbp: Frame from
             :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`.
+        corner_min_abs_x: The ``|x_legacy|`` a corner three must reach (``220``, the NBA's 22 ft
+            corner). ``0`` for the WNBA, whose corner line is nearer.
 
     Returns:
         The input frame with a ``ctg_shot_zone`` Utf8 column appended (null on
@@ -234,7 +236,7 @@ def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
     zone = (
         pl.when(~is_fg)
         .then(None)
-        .when(is_three & (x >= C.CORNER_THREE_ABS_X) & (pl.col("y_legacy") <= C.CORNER_THREE_MAX_Y))
+        .when(is_three & (x >= corner_min_abs_x) & (pl.col("y_legacy") <= C.CORNER_THREE_MAX_Y))
         .then(pl.lit("corner_3"))
         .when(is_three)
         .then(pl.lit("arc_3"))
@@ -270,14 +272,14 @@ def _row_distance_ft(row: dict) -> Optional[float]:
     return ((float(x) ** 2 + float(y) ** 2) ** 0.5) / 10.0
 
 
-def _zone_of_row(row: dict) -> Optional[str]:
+def _zone_of_row(row: dict, corner_min_abs_x: float = C.CORNER_THREE_ABS_X) -> Optional[str]:
     """CTG zone for a single shot row (the row-wise twin of :func:`add_ctg_shot_zones`)."""
     if not row.get("is_field_goal"):
         return None
     if (row.get("shot_value") or 0) == 3:
         x = abs(row.get("x_legacy") or 0)
         y = row.get("y_legacy") or 0
-        if x >= C.CORNER_THREE_ABS_X and y <= C.CORNER_THREE_MAX_Y:
+        if x >= corner_min_abs_x and y <= C.CORNER_THREE_MAX_Y:
             return "corner_3"
         return "arc_3"
     dist = _row_distance_ft(row)
@@ -330,6 +332,7 @@ def _start_type_detail(
     prev_end_row: Optional[dict],
     pbp_rows: list[dict],
     pos_by_order: dict[int, int],
+    corner_min_abs_x: float = C.CORNER_THREE_ABS_X,
 ) -> tuple[str, str]:
     """Refine the engine's coarse start type into (fine start type, CTG bucket).
 
@@ -351,7 +354,7 @@ def _start_type_detail(
     if coarse == "OffMadeShot":
         if et == "free_throw":
             return C.START_TYPE_FT_MAKE, "off_made"
-        zone = _zone_of_row(prev_end_row)
+        zone = _zone_of_row(prev_end_row, corner_min_abs_x)
         if zone is None:
             return C.START_TYPE_DEADBALL, "off_deadball"
         return f"Off{C.START_TYPE_ZONE_STEMS[zone]}Make", "off_made"
@@ -368,7 +371,7 @@ def _start_type_detail(
         shot = pbp_rows[shot_pos]
         if (shot.get("event_type") or "") == "free_throw":
             return C.START_TYPE_FT_MISS, "off_live_rebound"
-        zone = _zone_of_row(shot)
+        zone = _zone_of_row(shot, corner_min_abs_x)
         if zone is None:
             return C.START_TYPE_DEADBALL, "off_deadball"
         stem = C.START_TYPE_ZONE_STEMS[zone]
@@ -379,7 +382,9 @@ def _start_type_detail(
     return C.START_TYPE_DEADBALL, "off_deadball"
 
 
-def add_start_type_detail(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
+def add_start_type_detail(
+    possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = C.CORNER_THREE_ABS_X
+) -> pl.DataFrame:
     """Append the full pbpstats start-type taxonomy to a possession frame.
 
     Upgrades the engine's coarse 5-value ``possession_start_type`` into:
@@ -446,7 +451,7 @@ def add_start_type_detail(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame)
         if (r.get("number_in_period") or 0) == 1:
             coarse = C.START_TYPE_DEADBALL
             prev_end_row = None
-        detail, bucket = _start_type_detail(coarse, prev_end_row, pbp_rows, pos_by_order)
+        detail, bucket = _start_type_detail(coarse, prev_end_row, pbp_rows, pos_by_order, corner_min_abs_x)
         details.append(detail)
         buckets.append(bucket)
 
@@ -776,6 +781,7 @@ def build_play_context_shots(
     enhanced_pbp: pl.DataFrame,
     *,
     putback_seconds: float = C.DEFAULT_PUTBACK_SECONDS,
+    corner_min_abs_x: float = C.CORNER_THREE_ABS_X,
 ) -> pl.DataFrame:
     """Build the per-shot frame carrying CTG's play context.
 
@@ -797,6 +803,7 @@ def build_play_context_shots(
         possessions: Frame from :func:`add_transition` (needs ``is_transition_ctg``).
         enhanced_pbp: The enhanced PBP frame the possessions were built from.
         putback_seconds: Rebound-to-shot window. Default 2.0 (pbpstats).
+        corner_min_abs_x: See :func:`add_ctg_shot_zones`.
 
     Returns:
         Polars DataFrame with schema :data:`PLAY_CONTEXT_SHOTS_SCHEMA` — one row
@@ -813,7 +820,7 @@ def build_play_context_shots(
         return pl.DataFrame(schema=PLAY_CONTEXT_SHOTS_SCHEMA)
     possessions = _ctg_names(possessions)
 
-    pbp_rows = add_ctg_shot_zones(enhanced_pbp.sort("order_index")).to_dicts()
+    pbp_rows = add_ctg_shot_zones(enhanced_pbp.sort("order_index"), corner_min_abs_x=corner_min_abs_x).to_dicts()
     trans_by_poss = {
         r["possession_number"]: bool(r.get("is_transition_ctg"))
         for r in possessions.select("possession_number", "is_transition_ctg").to_dicts()
@@ -917,6 +924,7 @@ def add_play_context(
     transition_seconds: float = C.DEFAULT_TRANSITION_SECONDS,
     transition_variant: str = C.DEFAULT_TRANSITION_VARIANT,
     starters_on_court: Optional[dict[int, int]] = None,
+    corner_min_abs_x: float = C.CORNER_THREE_ABS_X,
 ) -> pl.DataFrame:
     """Build possessions and enrich them with the full CTG play-context surface.
 
@@ -938,6 +946,7 @@ def add_play_context(
         transition_variant: See :func:`add_transition`.
         starters_on_court: Optional starters-on-floor counts; see
             :func:`flag_garbage_time`.
+        corner_min_abs_x: See :func:`add_ctg_shot_zones`.
 
     Returns:
         The possession frame (``POSSESSIONS_SCHEMA``) plus every column in
@@ -952,7 +961,7 @@ def add_play_context(
             print(poss["possession_start_type_ctg"].value_counts())
     """
     poss = build_possessions(enhanced_pbp)
-    poss = add_start_type_detail(poss, enhanced_pbp)
+    poss = add_start_type_detail(poss, enhanced_pbp, corner_min_abs_x=corner_min_abs_x)
     poss = add_transition(poss, enhanced_pbp, transition_seconds=transition_seconds, variant=transition_variant)
     poss = flag_heave_possessions(poss)
     poss = flag_garbage_time(poss, enhanced_pbp, starters_on_court=starters_on_court)
@@ -1414,8 +1423,8 @@ def nba_play_context(
 
     Single live call to ``nba_stats_playbyplayv3``, then
     :func:`add_play_context`. Works for NBA (``league_id="00"``), WNBA and the
-    G-League — ``stats.wnba.com`` ships the same play-by-play shapes, and every
-    threshold here is league-agnostic.
+    G-League — ``stats.wnba.com`` ships the same play-by-play shapes, and only the
+    corner-three line differs (the WNBA's is nearer than the NBA's 22 ft).
 
     Args:
         game_id: Ten-character game identifier (e.g. ``"0022200001"``).
@@ -1454,5 +1463,10 @@ def nba_play_context(
 
     payload = _fetch_pbp(game_id, league_id)
     enh = enhanced_pbp_from_payload(payload, league_id=league_id)
-    out = add_play_context(enh, transition_seconds=transition_seconds, transition_variant=transition_variant)
+    out = add_play_context(
+        enh,
+        transition_seconds=transition_seconds,
+        transition_variant=transition_variant,
+        corner_min_abs_x=0.0 if league_id == "10" else C.CORNER_THREE_ABS_X,
+    )
     return out.to_pandas() if return_as_pandas else out

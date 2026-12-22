@@ -17,6 +17,11 @@ SHOT_ZONES: list[str] = [
     "above_the_break_3",
 ]
 
+#: The ``|x_legacy|`` a corner three must reach, by stats.nba.com ``LeagueID``. The NBA's corner line, which the
+#: Summer League and G League share, is 22 ft out. The WNBA's was 19 ft 9 in, then 20 ft 6.25 in, and since 2013
+#: its corner threes still start under 22 ft, so there the band test (``y_legacy <= 87.5``) stands alone.
+_CORNER_MIN_ABS_X: dict[str, float] = {"00": 220.0, "10": 0.0, "15": 220.0, "20": 220.0}
+
 
 def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220) -> pl.DataFrame:
     """Add shot-zone classification to enhanced PBP.
@@ -129,17 +134,19 @@ def nba_shot_zones(
 
     Args:
         game_id: Ten-character NBA game identifier (e.g. ``"0022200001"``).
-        league_id: League identifier (default ``"00"`` for NBA).  In Phase 2,
-            ``playbyplayv3`` has no ``league_id`` parameter, so a non-``"00"``
-            value does not change the pbp output.  Full WNBA/G-League support
-            is a later phase.
+        league_id: ``"00"`` (NBA, the default), ``"10"`` (WNBA), ``"15"`` (Summer League) or
+            ``"20"`` (G League). It sets the corner line: a WNBA corner three can sit nearer than
+            the NBA's 22 ft, so it is told by its band alone (``y_legacy <= 87.5``).
         return_as_pandas: If ``True``, return a :class:`pandas.DataFrame`
             instead of :class:`polars.DataFrame`.
 
     Returns:
         Polars (or pandas) DataFrame: the enhanced PBP filtered to field-goal
         attempts (``is_field_goal == 1``) with an appended ``shot_zone`` column.
-        Empty or malformed payloads return a zero-row frame (never raises).
+        Empty or malformed payloads return a zero-row frame.
+
+    Raises:
+        ValueError: If ``league_id`` is not one of the four above.
 
     Example:
         Quick start::
@@ -167,9 +174,11 @@ def nba_shot_zones(
     """
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
+    if league_id not in _CORNER_MIN_ABS_X:
+        raise ValueError(f"league_id must be one of {sorted(_CORNER_MIN_ABS_X)}; got {league_id!r}")
     payload = _fetch_pbp(game_id, league_id)
     enh = enhanced_pbp_from_payload(payload, league_id=league_id)
-    df = add_shot_zones(enh)
+    df = add_shot_zones(enh, corner_min_abs_x=_CORNER_MIN_ABS_X[league_id])
 
     # Return only field-goal rows (is_field_goal == 1)
     if df.height > 0 and "is_field_goal" in df.columns:

@@ -45762,6 +45762,16 @@ load_mlb_re24_matrix:
   n: Plate appearances observed starting in this base-out state, the sample size behind re.
   re: Mean runs the batting team went on to score from this base-out state through the end of the half-inning, with bottom-of-the-9th-and-later
     halves excluded to avoid walk-off selection bias.
+load_mlb_officials:
+  season: MLB season year the game belongs to.
+  game_date: Official game date (YYYY-MM-DD, local to the venue).
+  game_type: statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship series,
+    `W` World Series).
+  game_pk: statsapi game identifier; the join key to every other MLB release.
+  official_id: statsapi person id of the umpire.
+  official_name: Umpire's full name.
+  official_position: Position worked (`Home Plate`, `First Base`, `Second Base`, `Third Base`, and `Left Field` / `Right Field`
+    in six-umpire crews).
 load_mlb_runners:
   game_pk: statsapi game identifier; the join key to every other MLB release.
   at_bat_index: Zero-based index of the plate appearance within the game; joins to mlb_pbp and mlb_pitches.
@@ -93314,6 +93324,55 @@ gravityleaders:
   pts: Points per game.
   reb: Rebounds per game.
   ast: Assists per game.
+iststandings:
+  league_id: 'League the standings belong to; ``00`` is the NBA.'
+  season_year: 'Season label, e.g. ``2023-24``.'
+  team_id: 'Unique team identifier (nba.com ``TEAM_ID``).'
+  team_city: 'Team city or region (e.g. ``Boston``).'
+  team_name: 'Team nickname (e.g. ``Celtics``).'
+  team_abbreviation: 'Three-letter team abbreviation (e.g. ``BOS``).'
+  team_slug: 'Team nickname as nba.com spells it in a URL (e.g. ``celtics``).'
+  conference: 'Conference, ``East`` or ``West``.'
+  ist_group: 'NBA Cup group, e.g. ``East Group A``.'
+  clinch_indicator: 'Clinch code as nba.com prints it, with its leading space: `` -x`` won the group, `` -wc`` took the wild card, `` -o`` out.'
+  clinched_ist_knockout: '1 when the team reached the knockout round, else 0.'
+  clinched_ist_group: '1 when the team won its group, else 0.'
+  clinched_ist_wildcard: '1 when the team took its conference''s wild card, else 0.'
+  ist_wildcard_rank: 'Rank across the team''s whole conference, 1 to 15; group winners are ranked too.'
+  ist_group_rank: 'Rank within the group, 1 to 5.'
+  ist_knockout_rank: 'Knockout seed within the conference, 1 to 4 (4 is the wild card); null for a team that did not advance.'
+  wins: 'Group-play wins.'
+  losses: 'Group-play losses.'
+  pct: 'Group-play winning percentage, 0 to 1.'
+  ist_group_gb: 'Games behind the group leader.'
+  ist_wildcard_gb: 'Games behind the conference''s wild card; null for a group winner.'
+  diff: 'Point differential over the group games, ``pts`` minus ``opp_pts``.'
+  pts: 'Total points scored in the group games.'
+  opp_pts: 'Total points allowed in the group games.'
+  game_id1: 'NBA game id of the team''s first group game.'
+  opponent_team_abbreviation1: 'Opponent''s abbreviation in the first group game.'
+  location1: '``H`` for home or ``A`` for away in the first group game.'
+  game_status1: 'Status code of the first group game; 3 is final.'
+  game_status_text1: 'Status of the first group game as printed, e.g. ``Final``.'
+  outcome1: '``W`` or ``L`` in the first group game.'
+  game_id2: 'NBA game id of the team''s second group game.'
+  opponent_team_abbreviation2: 'Opponent''s abbreviation in the second group game.'
+  location2: '``H`` for home or ``A`` for away in the second group game.'
+  game_status2: 'Status code of the second group game; 3 is final.'
+  game_status_text2: 'Status of the second group game as printed, e.g. ``Final``.'
+  outcome2: '``W`` or ``L`` in the second group game.'
+  game_id3: 'NBA game id of the team''s third group game.'
+  opponent_team_abbreviation3: 'Opponent''s abbreviation in the third group game.'
+  location3: '``H`` for home or ``A`` for away in the third group game.'
+  game_status3: 'Status code of the third group game; 3 is final.'
+  game_status_text3: 'Status of the third group game as printed, e.g. ``Final``.'
+  outcome3: '``W`` or ``L`` in the third group game.'
+  game_id4: 'NBA game id of the team''s fourth group game.'
+  opponent_team_abbreviation4: 'Opponent''s abbreviation in the fourth group game.'
+  location4: '``H`` for home or ``A`` for away in the fourth group game.'
+  game_status4: 'Status code of the fourth group game; 3 is final.'
+  game_status_text4: 'Status of the fourth group game as printed, e.g. ``Final``.'
+  outcome4: '``W`` or ``L`` in the fourth group game.'
 leverageleaders:
   player_id: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
   first_name: Player's first name.

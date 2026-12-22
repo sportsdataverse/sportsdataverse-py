@@ -12,7 +12,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 128 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 76 | none |
-| [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 139 | none (curl_cffi chrome TLS impersonation) |
+| [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 140 | none (curl_cffi chrome TLS impersonation) |
 | [NBA.com Inside the Game](#nba-com-inside-the-game) | `www.nba.com` | 3 | none (curl_cffi chrome TLS impersonation; blueprint pages' __NEXT_DATA__) |
 | [NBA Official Injury Report](#nba-official-injury-report) | `official.nba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
@@ -43,7 +43,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [NBA Stats API (stats.nba.com)](reference/nba_stats) | 134 |
+| [NBA Stats API (stats.nba.com)](reference/nba_stats) | 135 |
 | [Hand-written wrappers](reference/additional/nba-stats-api) | 5 |
 
 ## NBA.com Inside the Game {#nba-com-inside-the-game}
@@ -204,7 +204,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`build_possession_shooting`](reference/additional/analytics#build_possession_shooting)
 - [`clutch_delta`](reference/additional/analytics#clutch_delta)
 - [`flag_garbage_time`](reference/additional/analytics#flag_garbage_time)
-- [`flag_heave_possessions`](reference/additional/analytics#flag_heave_possessions)
+- [`flag_heave_possessions`](reference/additional/analytics-2#flag_heave_possessions)
 - [`hoopshype_salaries`](reference/additional/analytics-2#hoopshype_salaries)
 - [`lineup_play_context`](reference/additional/analytics-2#lineup_play_context)
 - [`load_shot_make_model`](reference/additional/analytics-2#load_shot_make_model)

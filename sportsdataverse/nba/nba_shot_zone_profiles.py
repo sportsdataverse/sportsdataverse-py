@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING, Literal, overload
 import polars as pl
 
 from sportsdataverse._common.shot_zone_profiles import SHOT_ROWS_SCHEMA, player_shot_zones, team_shot_zones
-from sportsdataverse.nba.nba_shot_zones import add_shot_zones
+from sportsdataverse.nba.nba_shot_zones import _CORNER_MIN_ABS_X, add_shot_zones
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -38,8 +38,6 @@ _LEVEL = {"00": "nba", "10": "wnba"}
 _REGULAR = {"00": "002", "10": "102"}
 #: The last WNBA season with hoop-center placeholder attempts.
 WNBA_PLACEHOLDER_THROUGH = 2010
-#: The WNBA keeps the corner band test alone (see the module docstring).
-_CORNER_MIN_ABS_X = {"00": 220.0, "10": 0.0}
 _ZONE = {
     "restricted_area": "rim",
     "in_the_paint_non_ra": "mid",

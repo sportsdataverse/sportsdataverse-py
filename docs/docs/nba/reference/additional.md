@@ -279,7 +279,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [build_possession_shooting](additional/analytics.md#build_possession_shooting) | Build the per-shooter companion frame from an enhanced play-by-play DataFrame. |
 | [clutch_delta](additional/analytics.md#clutch_delta) | Clutch net-rating delta vs a full-game baseline, per (season, team_id). |
 | [flag_garbage_time](additional/analytics.md#flag_garbage_time) | Flag CTG garbage time (excluded from CTG stats by default). |
-| [flag_heave_possessions](additional/analytics.md#flag_heave_possessions) | Flag CTG's "projected heave possessions" (excluded from CTG stats by default). |
+| [flag_heave_possessions](additional/analytics-2.md#flag_heave_possessions) | Flag CTG's "projected heave possessions" (excluded from CTG stats by default). |
 | [hoopshype_salaries](additional/analytics-2.md#hoopshype_salaries) | League-wide NBA player salaries from HoopsHype. |
 | [lineup_play_context](additional/analytics-2.md#lineup_play_context) | Roll possessions up into a per-5-man-lineup Play-Context table. |
 | [load_shot_make_model](additional/analytics-2.md#load_shot_make_model) | Load the bundled shot-make booster for `league_id` (only `"00"`, the NBA, has one). |

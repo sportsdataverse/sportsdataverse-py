@@ -11829,9 +11829,9 @@
 - id: bb-sz-wnba-corner-band
   group: bb-shot-zones
   finding: BB-D35
-  file: sportsdataverse/nba/nba_shot_zone_profiles.py
-  snippet: '_CORNER_MIN_ABS_X = {"00": 220.0, "10": 0.0}'
-  mutant: '_CORNER_MIN_ABS_X = {"00": 220.0, "10": 220.0}'
+  file: sportsdataverse/nba/nba_shot_zones.py
+  snippet: '"10": 0.0,'
+  mutant: '"10": 220.0,'
   test: tests/nba/test_nba_shot_zone_profiles.py::test_corner_three_geometry_wnba
   expected: kill
   note: The NBA's 22 ft corner test would call most 2010 WNBA corner threes (about 20.5 ft) above the break.

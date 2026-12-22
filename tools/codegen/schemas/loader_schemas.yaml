@@ -14464,6 +14464,21 @@ load_mlb_re24_matrix:
   type: UInt32
 - name: season
   type: Int64
+load_mlb_officials:
+- name: season
+  type: Int64
+- name: game_date
+  type: String
+- name: game_type
+  type: String
+- name: game_pk
+  type: Int64
+- name: official_id
+  type: Int64
+- name: official_name
+  type: String
+- name: official_position
+  type: String
 load_mlb_runners:
 - name: game_pk
   type: Int64

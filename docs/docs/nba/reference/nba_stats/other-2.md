@@ -173,6 +173,92 @@ Infographic fanduel player.
 nba_stats_infographicfanduelplayer()
 ```
 
+## nba_stats_iststandings
+
+NBA Cup group standings, one row per team with its group games side by side; 2023-24 onward.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/iststandings`
+
+**Valid URL:** [https://stats.nba.com/stats/iststandings?LeagueID=00&Season=2025-26&Section=group](https://stats.nba.com/stats/iststandings?LeagueID=00&Season=2025-26&Section=group)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `LeagueID` | `league_id` |  |  | `Y` |  |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
+| `Section` | `section` |  |  | `Y` | ``group`` (the default) for the group tables or ``wildcard`` for the wild-card race. |
+
+### Returns {#nba_stats_iststandings-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `league_id` | String | League the standings belong to; `00` is the NBA. |
+| `season_year` | String | Season label, e.g. `2023-24`. |
+| `team_id` | Int64 | Unique team identifier (nba.com `TEAM_ID`). |
+| `team_city` | String | Team city or region (e.g. `Boston`). |
+| `team_name` | String | Team nickname (e.g. `Celtics`). |
+| `team_abbreviation` | String | Three-letter team abbreviation (e.g. `BOS`). |
+| `team_slug` | String | Team nickname as nba.com spells it in a URL (e.g. `celtics`). |
+| `conference` | String | Conference, `East` or `West`. |
+| `ist_group` | String | NBA Cup group, e.g. `East Group A`. |
+| `clinch_indicator` | String | Clinch code as nba.com prints it, with its leading space: ` -x` won the group, ` -wc` took the wild card, ` -o` out. |
+| `clinched_ist_knockout` | Int64 | 1 when the team reached the knockout round, else 0. |
+| `clinched_ist_group` | Int64 | 1 when the team won its group, else 0. |
+| `clinched_ist_wildcard` | Int64 | 1 when the team took its conference's wild card, else 0. |
+| `ist_wildcard_rank` | Int64 | Rank across the team's whole conference, 1 to 15; group winners are ranked too. |
+| `ist_group_rank` | Int64 | Rank within the group, 1 to 5. |
+| `ist_knockout_rank` | Int64 | Knockout seed within the conference, 1 to 4 (4 is the wild card); null for a team that did not advance. |
+| `wins` | Int64 | Group-play wins. |
+| `losses` | Int64 | Group-play losses. |
+| `pct` | Float64 | Group-play winning percentage, 0 to 1. |
+| `ist_group_gb` | Float64 | Games behind the group leader. |
+| `ist_wildcard_gb` | Float64 | Games behind the conference's wild card; null for a group winner. |
+| `diff` | Int64 | Point differential over the group games, `pts` minus `opp_pts`. |
+| `pts` | Int64 | Total points scored in the group games. |
+| `opp_pts` | Int64 | Total points allowed in the group games. |
+| `game_id1` | String | NBA game id of the team's first group game. |
+| `opponent_team_abbreviation1` | String | Opponent's abbreviation in the first group game. |
+| `location1` | String | `H` for home or `A` for away in the first group game. |
+| `game_status1` | Int64 | Status code of the first group game; 3 is final. |
+| `game_status_text1` | String | Status of the first group game as printed, e.g. `Final`. |
+| `outcome1` | String | `W` or `L` in the first group game. |
+| `game_id2` | String | NBA game id of the team's second group game. |
+| `opponent_team_abbreviation2` | String | Opponent's abbreviation in the second group game. |
+| `location2` | String | `H` for home or `A` for away in the second group game. |
+| `game_status2` | Int64 | Status code of the second group game; 3 is final. |
+| `game_status_text2` | String | Status of the second group game as printed, e.g. `Final`. |
+| `outcome2` | String | `W` or `L` in the second group game. |
+| `game_id3` | String | NBA game id of the team's third group game. |
+| `opponent_team_abbreviation3` | String | Opponent's abbreviation in the third group game. |
+| `location3` | String | `H` for home or `A` for away in the third group game. |
+| `game_status3` | Int64 | Status code of the third group game; 3 is final. |
+| `game_status_text3` | String | Status of the third group game as printed, e.g. `Final`. |
+| `outcome3` | String | `W` or `L` in the third group game. |
+| `game_id4` | String | NBA game id of the team's fourth group game. |
+| `opponent_team_abbreviation4` | String | Opponent's abbreviation in the fourth group game. |
+| `location4` | String | `H` for home or `A` for away in the fourth group game. |
+| `game_status4` | Int64 | Status code of the fourth group game; 3 is final. |
+| `game_status_text4` | String | Status of the fourth group game as printed, e.g. `Final`. |
+| `outcome4` | String | `W` or `L` in the fourth group game. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nba_stats_iststandings-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nba_stats_iststandings-example}
+
+```python
+nba_stats_iststandings(league_id='00', season='2025-26')
+```
+
 ## nba_stats_leaderstiles
 
 Leaders tiles.

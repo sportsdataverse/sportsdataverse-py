@@ -29,6 +29,8 @@ from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
 
 ROOT = Path(__file__).resolve().parents[2]
 _KEEP = 2
+#: Endpoints vendored whole: the parser turns their nested records into columns, so a trim would drop columns.
+_UNTRIMMED = ("iststandings",)
 
 
 def _records(node: list) -> bool:
@@ -78,7 +80,7 @@ def _shape(parsed: Any) -> Dict[str, List[Tuple[str, str]]]:
 
 def _vendor(src: Path, dst: Path, parse: Callable[[Any], Any]) -> int:
     full = json.loads(src.read_text(encoding="utf-8"))
-    small = trim(full)
+    small = full if src.stem in _UNTRIMMED else trim(full)
     if _shape(parse(small)) != _shape(parse(full)):
         raise ValueError(f"trimmed {src} parses to a different shape than the full capture")
     dst.parent.mkdir(parents=True, exist_ok=True)

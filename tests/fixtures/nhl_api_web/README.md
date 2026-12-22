@@ -47,3 +47,12 @@ Captured 2026-11-30 with `tools/codegen/capture_fixtures.py` (the fastRhockey ap
 
 `/where-to-watch` answered 404 and `/smartlinks` an empty array (with or without `handle`) on
 2026-11-30, so neither has a fixture; their schemas carry an `unverified:` reason.
+
+The `right_rail_raw` block of two games in the public
+[fastRhockey-nhl-raw](https://github.com/sportsdataverse/fastRhockey-nhl-raw) repository
+(`nhl/json/raw/<game id>.json`, read 2026-12-22), as `/gamecenter/<game id>/right-rail` sent it:
+
+| File | Game | Notes |
+|---|---|---|
+| `right_rail_2025020001_played.json`   | 2025020001 | Season series of 2 games, both played |
+| `right_rail_2026020001_unplayed.json` | 2026020001 | Season series of 3 games, 2 not played yet, so those rows have no `score` |

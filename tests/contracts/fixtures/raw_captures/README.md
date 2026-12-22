@@ -25,6 +25,14 @@ cases mutate copies of these files, never the files here.
 | `single/nhl_final_2025021177.json.gz` | `sportsdataverse/fastRhockey-nhl-raw` | `76b864424d60` | `nhl/json/final/2025021177.json`, gzipped |
 | `single/nhl_raw_2026020532.json.gz` | `sportsdataverse/fastRhockey-nhl-raw` | `1620dc7c0670` | `nhl/json/raw/2026020532.json`, gzipped |
 | `nhl_schedule_master_tail.parquet` | `sportsdataverse/fastRhockey-nhl-raw` | `76b864424d6087257226476aeaa1e4cbbf5848ba` | `nhl/nhl_schedule_master.parquet`, its last 6 rows rewritten with pyarrow keeping the file's original key-value metadata |
+| `single/pwhl_final_18.json.gz` | `sportsdataverse/fastRhockey-pwhl-raw` | `c42213723618` | `pwhl/json/final/18.json`, gzipped |
+| `single/pwhl_raw_142.json.gz` | `sportsdataverse/fastRhockey-pwhl-raw` | `c42213723618` | `pwhl/json/raw/142.json`, gzipped |
+| `pwhl_schedule_master.parquet` | `sportsdataverse/fastRhockey-pwhl-raw` | `c42213723618` | `pwhl/pwhl_schedule_master.parquet`, whole file (500 games, seasons 2024 to 2027) |
+| `single/mlb_statsapi_824445.json.gz` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/statsapi/2026/824445.json.gz` |
+| `single/mlb_statsapi_849817_unfinished.json.gz` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/statsapi/2026/849817.json.gz` |
+| `mlb_manifest/{2025,2026}.csv` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/manifest/{2025,2026}.csv`, the header and 3 / 8 whole rows, with LF line endings |
+
+The PWHL and MLB rows were copied on 2026-12-22.
 
 What they cover:
 
@@ -45,5 +53,11 @@ What they cover:
 - The NHL tail keeps the R attributes blob that polars refuses as non-UTF-8
   metadata, so the schedule loader's pyarrow fallback is exercised on the real
   bytes.
+- The PWHL schedule stores dates without a year (`"Wed, Nov 26"`) beside an END-year
+  season. Captures 18 and 142 carry full ISO dates, so they check the year the loader works out.
+- The MLB manifest rows include spring training, exhibition and All-Star games (never
+  captured, so never owed) and a cancelled regular-season game.
+- `mlb_statsapi_849817_unfinished` is a real defect: the manifest calls the 2026-10-18
+  playoff game final, but its capture was saved while the game was still scheduled.
 
 To regenerate, copy the same paths from the commits above.

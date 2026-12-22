@@ -25,6 +25,7 @@ __all__ = [
     "load_mlb_leverage_index",
     "load_mlb_pbp",
     "load_mlb_pitches",
+    "load_mlb_officials",
     "load_mlb_runners",
     "load_mlb_statcast",
     "load_mlb_schedule",
@@ -416,6 +417,62 @@ def load_mlb_pitches(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_pitches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_officials(seasons, return_as_pandas: bool = False):
+    """Load mlb_officials (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_officials
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1988).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type   |
+        |:-----------------|:------|
+        |season            |Int64  |
+        |game_date         |String |
+        |game_type         |String |
+        |game_pk           |Int64  |
+        |official_id       |Int64  |
+        |official_name     |String |
+        |official_position |String |
+
+    Note:
+        One row per umpire per game, with the position worked; regular season and postseason. From 2000 on all but 35 of 65,077 games name umpires (the 35 are in 2000). The 1988 to 1999 feeds often name only part of a crew, and some of those games name nobody and have no row, so don't count an umpire's games across those seasons.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1988.
+
+    Example:
+        Quick start::
+
+            load_mlb_officials(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1988:
+            raise SeasonNotFoundError("season cannot be less than 1988")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_officials/mlb_officials_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mlb_officials: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_officials")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

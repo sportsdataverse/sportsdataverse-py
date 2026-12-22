@@ -83,7 +83,8 @@ records, plus every later record that adds a `(field path, value type)` pair the
 kept records lack. Parser dtypes depend only on that set of pairs, so the vendor
 script asserts that the trimmed body parses to the same columns, in the same
 order and with the same dtypes, as the full one. Headers, result-set lists and
-scalar rows are never cut. Re-vendor (this needs the private repo):
+scalar rows are never cut. `iststandings.json` is whole, not trimmed: its parser spreads each
+team's `games` list over numbered columns, so a cut would drop columns. Re-vendor (this needs the private repo):
 
 ```sh
 SDV_REFS_REPO=<path> uv run python tools/codegen/vendor_captures.py

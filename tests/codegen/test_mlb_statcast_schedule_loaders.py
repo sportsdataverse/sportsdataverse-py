@@ -1,6 +1,6 @@
-"""Offline contract tests for ``load_mlb_statcast`` / ``load_mlb_schedule``.
+"""Offline contract tests for ``load_mlb_statcast`` / ``load_mlb_schedule`` / ``load_mlb_officials``.
 
-Tags ``mlb_statcast`` (2015+) and ``mlb_schedules`` (1988+) publish one parquet per
+Tags ``mlb_statcast`` (2015+), ``mlb_schedules`` (1988+) and ``mlb_officials`` (1988+) publish one parquet per
 season. These pin the asset each season resolves to, the season floors, and the
 float-to-Int64 cast of the statcast runner ids, with the download mocked.
 """
@@ -44,7 +44,15 @@ def test_schedule_requests_the_schedules_tag(seen):
     assert df.height == 1
 
 
-@pytest.mark.parametrize("fn,floor", [("load_mlb_statcast", 2015), ("load_mlb_schedule", 1988)])
+def test_officials_requests_the_officials_tag(seen):
+    df = mlb_loaders.load_mlb_officials(seasons=[1988, 2026])
+    assert seen == [SDV + "mlb_officials/mlb_officials_1988.parquet", SDV + "mlb_officials/mlb_officials_2026.parquet"]
+    assert df["season"].to_list() == [1988, 2026]
+
+
+@pytest.mark.parametrize(
+    "fn,floor", [("load_mlb_statcast", 2015), ("load_mlb_schedule", 1988), ("load_mlb_officials", 1988)]
+)
 def test_season_floor(seen, fn, floor):
     with pytest.raises(SeasonNotFoundError, match=str(floor)):
         getattr(mlb_loaders, fn)(seasons=floor - 1)

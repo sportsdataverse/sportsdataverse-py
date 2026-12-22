@@ -65,9 +65,10 @@ def _raw(name: str) -> dict:
     return json.loads((ESPN / name).read_text(encoding="utf-8"))
 
 
-def _frames(monkeypatch: pytest.MonkeyPatch, lg: str, name: str) -> dict:
-    """``game_page_frames`` on the fixture, offline (the fixture is served as the HTTP body)."""
+def _frames(monkeypatch: pytest.MonkeyPatch, lg: str, name: str, plays: int | None = None) -> dict:
+    """``game_page_frames`` on the fixture, offline (served as the HTTP body), cut to its first ``plays`` plays."""
     raw = _raw(name)
+    raw["plays"] = raw["plays"][:plays]
     mod = importlib.import_module(f"sportsdataverse.{lg}.{lg}_pbp")
     monkeypatch.setattr(mod, "download", lambda url, **kwargs: _Resp(copy.deepcopy(raw)))
     final = getattr(mod, f"espn_{lg}_pbp")(game_id=int(raw["header"]["id"]), return_parsed=False)
@@ -280,3 +281,35 @@ def test_a_swapped_stretch_is_put_back_on_its_side() -> None:
     pbp, _, _ = _stale("mbb", 401824858)
     ev = gs._split_events(gp.shot_coordinates(pbp)).filter(pl.col("game_play_number").is_in([25, 27, 31]))
     assert ev.select("game_play_number", "_hs", "_as").rows() == [(25, 8, 2), (27, 10, 5), (31, 10, 5)]
+
+
+@pytest.mark.parametrize("plays", [11, 12, 15, 20])
+def test_a_game_whose_plays_name_one_player_so_far(monkeypatch: pytest.MonkeyPatch, plays: int) -> None:
+    """The first play of this live game to name two players is its 32nd, so ESPN sends no ``athlete_id_2`` before it."""
+    name = "mbb_401920423_live.json.gz"
+    assert min(i for i, p in enumerate(_raw(name)["plays"]) if len(p.get("participants") or []) > 1) == 31
+    f = _frames(monkeypatch, "mbb", name, plays)
+    full = _frames(monkeypatch, "mbb", name)
+    assert f["pbp"].height == plays
+    assert f["pbp"]["athlete_id_2"].null_count() == plays
+    assert f["pbp"].schema["athlete_id_2"] == full["pbp"].schema["athlete_id_2"] == pl.Int32
+    assert f["player_game_splits"].height > 0
+    assert f["player_game_splits"].schema == full["player_game_splits"].schema
+
+
+@pytest.mark.parametrize(
+    ("lg", "name"),
+    [
+        ("nba", "nba_401766458.json.gz"),
+        ("wnba", "wnba_401736255.json.gz"),
+        ("mbb", "mbb_401812161.json.gz"),
+        ("wbb", "wbb_401364640.json.gz"),
+    ],
+)
+def test_a_game_with_no_plays_yet_builds_empty_frames(monkeypatch: pytest.MonkeyPatch, lg: str, name: str) -> None:
+    f = _frames(monkeypatch, lg, name, 0)
+    full = _frames(monkeypatch, lg, name)
+    for key in ("pbp", "team_game_splits"):
+        assert f[key].height == 0
+        assert full[key].height > 0
+    assert f["team_game_splits"].schema == full["team_game_splits"].schema
