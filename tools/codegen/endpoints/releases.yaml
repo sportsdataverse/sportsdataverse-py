@@ -4046,6 +4046,15 @@ loaders:
   notes: One row per qualified shooter per season type from stats.nba.com's shotqualityleaders endpoint (nba.com's Inside the Game shot difficulty page), built by hoopR-nba-stats-data stage 21. The endpoint
     filters to qualified players server-side (134 players in the 2026-27 asset), so a missing player was below the bar, not untracked. Assets exist for END years 2026-2027, so seasons 2025-2026 (2025-26
     and 2026-27); nba.com serves no earlier season, and a season with no asset is skipped. Ids are returned as published (no casts).
+- fn: load_nba_stats_team_strength
+  league: nba
+  base: sdv_releases
+  url: nba_stats_team_strength/team_strength_{season + 1}.parquet
+  tag: nba_stats_team_strength
+  min_season: 1996
+  notes: "One row per (season, team), regular season only: possession-adjusted offensive, defensive and net ratings (a ridge regression with a home-court term), strength of schedule and of victory, pace and the four factors for and against, built by sportsdataverse.nba.nba_team_strength from the NBA Stats possessions and schedules. Every metric carries _rank (1 = best), _pct (percentile) and _n (its sample). season is the END year, so load_nba_stats_team_strength(2025) returns season 2026. The current season is as of the last nightly refresh."
+  example_args:
+    seasons: 2025
 - fn: load_nba_stats_zone_defense
   league: nba
   base: sdv_releases
@@ -4070,6 +4079,15 @@ loaders:
     columns and slugs match load_nba_stats_shot_quality. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is
     skipped. Unlike the NBA table, avg_rotation_degrees is filled (regular season) and fg2m_rank is unreliable; the tracking averages have no published unit and may change scale between seasons. Ids are
     returned as published (no casts).
+- fn: load_wnba_stats_team_strength
+  league: wnba
+  base: sdv_releases
+  url: wnba_stats_team_strength/team_strength_{season}.parquet
+  tag: wnba_stats_team_strength
+  min_season: 1997
+  notes: "One row per (season, team), regular season only: possession-adjusted offensive, defensive and net ratings (a ridge regression with a home-court term), strength of schedule and of victory, pace and the four factors for and against, built by sportsdataverse.wnba.wnba_team_strength from the WNBA Stats possessions and schedules. Every metric carries _rank (1 = best), _pct (percentile) and _n (its sample). season is the calendar year. The current season is as of the last nightly refresh."
+  example_args:
+    seasons: 2026
 - fn: load_mlb_depth_charts
   league: mlb
   base: sdv_releases

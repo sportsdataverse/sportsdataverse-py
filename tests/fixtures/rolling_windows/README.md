@@ -8,6 +8,7 @@
   - [Expected counts](#expected-counts)
   - [Known data quirk: ESPN "TEAM" sentinel plays](#known-data-quirk-espn-team-sentinel-plays)
   - [Stephen Curry shots (`nba_stats_shots_201939_2024_2025.parquet`)](#stephen-curry-shots-nba_stats_shots_201939_2024_2025parquet)
+  - [College shot slices (`{mbb,wbb}_{shots,schedule,team_box}_<season>_slice.parquet`)](#college-shot-slices-mbbwbb_shotsscheduleteam_box_season_sliceparquet)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -100,3 +101,21 @@ seasons 2024 and 2025, verbatim (all 19 columns, every season type).
   prev 0.43, season_start 0.455, career 0.448158; `fg3a`/200 cur 0.405, prev
   0.405, season_start 0.38, career 0.401948; `fg3a`/50 cur 0.38, prev 0.44,
   season_start 0.46, career 0.402959.
+
+## College shot slices (`{mbb,wbb}_{shots,schedule,team_box}_<season>_slice.parquet`)
+
+Real ESPN college shots, for `college_shot_events()`, with the team box score of the same games as the oracle.
+
+- Source: `sportsdataverse-data` releases `espn_{mens,womens}_college_basketball_shots`, `..._schedules` and
+  `..._team_boxscores`, seasons 2013, 2015 (men) and 2008 (women), downloaded 2026-12-22.
+- Shots: every row of the games below, columns `COLLEGE_SHOT_COLUMNS`. Schedule: every game of the teams
+  involved, because Division I membership is read from it. Before writing, the slice was asserted to give the
+  same events as the full schedule.
+
+| Slice | Game | Why | Field goals attempted, box (made) |
+|---|---|---|---|
+| `mbb_2015` | 400585783 | ESPN logged the game twice: 225 field-goal rows | 277: 63 (30), 2641: 46 (19) |
+| `mbb_2015` | 400586842 | an ordinary game with a few equal rows (repeated tips) that must be kept: 143 rows | 136 in all |
+| `mbb_2015` | 400585684 | team 2823 is not in Division I, so only team 197 counts | 197: 63 (35) |
+| `mbb_2013` | 323140002 | 24 missed threes carry `score_value` 0 | 2: 54 (22), 2870: 52 (15) |
+| `wbb_2008` | 273130043 | 27 missed threes carry `score_value` 0 | 24: 65 (37), 43: 66 (14) |

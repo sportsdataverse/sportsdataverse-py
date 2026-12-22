@@ -6636,6 +6636,7 @@
   "load_nba_stats_team_boxscores": "stats-2",
   "load_nba_stats_team_game_logs": "stats",
   "load_nba_stats_team_season_stats": "stats-2",
+  "load_nba_stats_team_strength": "stats-3",
   "load_nba_stats_zone_defense": "stats-3",
   "load_nba_team_aliases": "team",
   "load_nba_team_boxscore": "team",
@@ -11095,8 +11096,12 @@
   "spearman_corr": "models-and-calculators"
  },
  "/docs/reference/python-helpers": {
+  "basketball_percentiles": "analytics",
+  "basketball_team_games": "analytics",
   "cache_stats": "cache-and-configuration",
   "clear_team_cache": "cache-and-configuration",
+  "college_shot_attempts": "analytics",
+  "college_shot_events": "analytics",
   "college_softball_re24": "stats-ncaa-org",
   "college_softball_state": "stats-ncaa-org",
   "college_softball_wpa": "stats-ncaa-org",
@@ -14325,6 +14330,7 @@
   "load_wnba_stats_shot_quality": "stats",
   "load_wnba_stats_shots": "stats",
   "load_wnba_stats_team_boxscores": "stats",
+  "load_wnba_stats_team_strength": "stats",
   "load_wnba_team_aliases": "team",
   "load_wnba_team_boxscore": "team",
   "load_wnba_team_crosswalk": "team",

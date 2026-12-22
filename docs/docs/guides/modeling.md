@@ -132,18 +132,21 @@ print(spread_to_prob(7.0, sigma=13.45))   # a 7-point home favorite
 
 ## Season analytics on the released play-by-play
 
-Four modules turn released play-by-play into season-level tables. Each declares the
-columns it reads as a constant, so you can load only those.
+Five modules turn released play-by-play, shots and box scores into season-level tables. The ones that
+read play-by-play or shots declare the columns they read as a constant, so you can load only those.
 
 | Module | Function | What it returns |
 |---|---|---|
 | `paper_index` | `paper_index_games`, `deserved_wins`, `paper_index_game` | Each team's "deserved win" share of every game from eight per-game margins, and season deserved wins and luck |
-| `rolling_windows` | `football_events`, `shot_events`, `rolling_windows` | Rolling-window form per player or team: current window, previous window and season start |
-| `metric_curves` | `football_attempts`, `nflfastr_attempts`, `shot_attempts`, `metric_curves` | Success-rate curves along a continuous axis (field goals by distance, completions by air yards, fourth downs by yards to go) for the league, teams and players |
+| `rolling_windows` | `football_events`, `shot_events`, `college_shot_events`, `rolling_windows` | Rolling-window form per player or team: current window, previous window and season start |
+| `metric_curves` | `football_attempts`, `nflfastr_attempts`, `shot_attempts`, `college_shot_attempts`, `metric_curves` | Success-rate curves along a continuous axis (field goals by distance, completions by air yards, fourth downs by yards to go, shots by distance) for the league, teams and players |
+| `basketball_percentiles` | `basketball_team_games`, `basketball_percentiles` | The 1st to 99th percentile of 24 team-game rates for an NBA, WNBA or college season |
 | `defense_vs_position` | `defense_vs_position` | EPA per play, success and explosive rates each defense allowed to QBs, RBs, WRs and TEs |
 
 The football functions take CFB or NFL; `shot_events` / `shot_attempts` take NBA or
-WNBA stats shots.
+WNBA stats shots. For college basketball, `college_shot_events` takes ESPN shots, whose
+player ids last a career, and `college_shot_attempts` takes the stats.ncaa.org shot
+charts, which have a distance for every shot since 2018-19.
 
 ```python
 from sportsdataverse.cfb import load_cfb_pbp, load_cfb_rosters
@@ -179,10 +182,19 @@ print(
 )
 ```
 
+```python
+from sportsdataverse.wnba import load_wnba_schedule, load_wnba_team_boxscore
+from sportsdataverse.analytics.basketball_percentiles import basketball_percentiles, basketball_team_games
+
+games = basketball_team_games(load_wnba_team_boxscore(2026), load_wnba_schedule(2026), "wnba")
+ladder = basketball_percentiles(games)
+print(ladder.filter(pl.col("pctile").is_in([0.1, 0.5, 0.9])).select("pctile", "off_rtg", "efg_pct", "pace"))
+```
+
 Import from the modules themselves (`from sportsdataverse.analytics.paper_index import ...`):
-the top-level `sportsdataverse` namespace binds `rolling_windows`,
-`metric_curves` and `defense_vs_position` to the functions of the same name, not the
-modules.
+the top-level `sportsdataverse` namespace binds `rolling_windows`, `metric_curves`,
+`basketball_percentiles` and `defense_vs_position` to the functions of the same name, not
+the modules.
 
 Paper Index is the model behind Game on Paper's deserved-win numbers; its fitted
 weights and fitting script are listed on the
