@@ -127,3 +127,11 @@ def test_the_2023_shape_is_untouched() -> None:
         assert df[col].to_list() == [p[col.replace("_", ".", 1)] for p in final["plays"]]
     assert _repair_halves_clock(df) is df
     assert _repair_halves_clock(pl.DataFrame()).is_empty()
+
+
+def test_a_frame_spanning_both_shapes_keeps_the_2023_games() -> None:
+    """Seasons loaded together (2022 and 2024): the quarters clock is null on the later game's rows."""
+    old, new = helper_mbb_play_by_play(_final(401408636)), helper_mbb_play_by_play(_final(401574445))
+    both = pl.concat([old, new], how="diagonal_relaxed")
+    assert both["start_quarter_seconds_remaining"].null_count() == new.height
+    assert _repair_halves_clock(both).equals(both)

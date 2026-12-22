@@ -97,7 +97,8 @@ def _repair_halves_clock(df: pl.DataFrame) -> pl.DataFrame:
 
     Returns:
         pl.DataFrame: ``df`` with those columns rebuilt; ``df`` itself when it is not in the
-        quarters shape (2023+ payloads, or an empty frame).
+        quarters shape (2023+ payloads, or an empty frame). In a frame that spans both shapes
+        the 2023+ games keep their values.
 
     Example:
         Correct a published season in place::
@@ -124,7 +125,12 @@ def _repair_halves_clock(df: pl.DataFrame) -> pl.DataFrame:
         "lag_game_half": half.shift(1).over("game_id"),
         "lead_game_half": half.shift(-1).over("game_id"),
     }
-    return df.with_columns(e.cast(df.schema[c]).alias(c) for c, e in rebuilt.items() if c in df.columns)
+    stored_quarters = clock.is_not_null()  # null on the 2023+ games of a frame that spans both shapes
+    return df.with_columns(
+        pl.when(stored_quarters).then(e.cast(df.schema[c])).otherwise(pl.col(c)).alias(c)
+        for c, e in rebuilt.items()
+        if c in df.columns
+    )
 
 
 def helper_mbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.DataFrame:
