@@ -90,13 +90,16 @@ def test_stolen_base_value_schema_and_empty():
     att, spd, pop = _sb_inputs()
     out = mlb_stolen_base_value(att, spd, pop)
     assert out.schema["runner_id"] == pl.Utf8
-    assert set(out.columns) == {"runner_id", "attempts", "p_success_mean", "sb_run_value"}
+    assert set(out.columns) == {"runner_id", "attempts", "p_success_mean", "sb_run_value", "sb_runs_above_expected"}
     row = out.row(0, named=True)
     assert row["attempts"] == 4
+    # three steals and one caught, at a modeled success rate of 0.625
+    assert abs(row["sb_run_value"] - (3 * 0.175 - 0.467)) < 1e-9
+    assert abs(row["sb_runs_above_expected"] - (row["sb_run_value"] - 4 * (0.625 * 0.175 - 0.375 * 0.467))) < 1e-9
 
     empty = mlb_stolen_base_value(pl.DataFrame(schema={"runner_id": pl.Utf8}), spd, pop)
     assert empty.height == 0
-    assert set(empty.columns) == {"runner_id", "attempts", "p_success_mean", "sb_run_value"}
+    assert set(empty.columns) == {"runner_id", "attempts", "p_success_mean", "sb_run_value", "sb_runs_above_expected"}
 
 
 def test_predict_sb_success_as_of_boundary_excludes_future():

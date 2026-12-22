@@ -169,6 +169,7 @@ from sportsdataverse.mlb import mlb_game_color_timestamps as _raw_mlb_game_color
 from sportsdataverse.mlb import mlb_game_content as _raw_mlb_game_content
 from sportsdataverse.mlb import mlb_game_context_metrics as _raw_mlb_game_context_metrics
 from sportsdataverse.mlb import mlb_game_guids as _raw_mlb_game_guids
+from sportsdataverse.mlb import mlb_game_officials as _raw_mlb_game_officials
 from sportsdataverse.mlb import mlb_game_pace as _raw_mlb_game_pace
 from sportsdataverse.mlb import mlb_game_timestamps as _raw_mlb_game_timestamps
 from sportsdataverse.mlb import mlb_high_low as _raw_mlb_high_low
@@ -414,6 +415,7 @@ from sportsdataverse.mlb import mlb_win_expectancy as mlb_win_expectancy  # noqa
 from sportsdataverse.mlb import mlb_win_probability_added as mlb_win_probability_added  # noqa: F401
 from sportsdataverse.mlb import most_recent_mlb_season as most_recent_mlb_season  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_list as parse_mlb_api_list  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_officials as parse_mlb_api_officials  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_person_stats as parse_mlb_api_person_stats  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_schedule as parse_mlb_api_schedule  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_standings as parse_mlb_api_standings  # noqa: F401
@@ -684,6 +686,7 @@ __all__ = [
     "mlb_game_content",
     "mlb_game_context_metrics",
     "mlb_game_guids",
+    "mlb_game_officials",
     "mlb_game_pace",
     "mlb_game_story",
     "mlb_game_timestamps",
@@ -806,6 +809,7 @@ __all__ = [
     "mlb_win_probability_added",
     "most_recent_mlb_season",
     "parse_mlb_api_list",
+    "parse_mlb_api_officials",
     "parse_mlb_api_person_stats",
     "parse_mlb_api_schedule",
     "parse_mlb_api_standings",
@@ -2878,6 +2882,20 @@ def mlb_game_guids(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_mlb_game_guids(*args, **kwargs)
+
+
+def mlb_game_officials(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mlb.mlb_game_officials``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mlb.mlb_game_officials` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mlb.mlb_game_officials` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_mlb_game_officials(*args, **kwargs)
 
 
 def mlb_game_pace(*args, **kwargs):

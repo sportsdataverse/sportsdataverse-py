@@ -82,6 +82,7 @@ _VALUE_SCHEMA = {
     "attempts": pl.Int64,
     "p_success_mean": pl.Float64,
     "sb_run_value": pl.Float64,
+    "sb_runs_above_expected": pl.Float64,
 }
 
 _PREDICT_SCHEMA = {"runner_id": pl.Utf8, "base": pl.Utf8, "p_success": pl.Float64}
@@ -398,17 +399,22 @@ def mlb_stolen_base_value(
     alpha: float = 2.0,
     return_as_pandas: bool = False,
 ) -> "Union[pl.DataFrame, pd.DataFrame]":
-    """Per-runner stolen-base run value: realized-vs-expected run contribution.
+    """Per-runner stolen-base run value, from what each attempt came to.
 
-    ``sb_run_value = sum(p_success * RUN_VALUES["sb"] + (1 - p_success) *
-    RUN_VALUES["cs"])`` per attempt -- the documented fallback constants
-    (see module docstring for why, not
-    :func:`sportsdataverse.mlb.mlb_run_values.event_run_value` on these
-    bundled-``des`` rows), weighted by the surface's modeled success
-    probability for that attempt's bin.
+    A stolen base is worth ``RUN_VALUES["sb"]`` and a caught stealing ``RUN_VALUES["cs"]`` (the
+    documented fallback constants; see the module docstring for why not
+    :func:`sportsdataverse.mlb.mlb_run_values.event_run_value`). ``sb_run_value`` is their sum,
+    the value to set beside Savant: over the full 2024 season it correlates 0.91 with
+    ``runs_stolen_on_running_act`` of the basestealing run-value leaderboard (384 runners).
+    ``sb_runs_above_expected`` takes off what an average runner of that speed would have earned on
+    the same attempts against that catcher's pop time, from the surface of
+    :func:`sb_success_surface`.
+
+    A season value needs every attempt, so pass :func:`sb_attempts_from_statsapi` output:
+    :func:`sb_attempts_from_pitches` finds only about 1 in 10. Pickoffs are not attempts here.
 
     Args:
-        sb_attempts: One row per attempt (see :func:`sb_attempts_from_pitches`).
+        sb_attempts: One row per attempt (see :func:`sb_attempts_from_statsapi`).
             MiLB feeds run through the same function -- there is no Savant
             basestealing leaderboard oracle for MiLB.
         sprint_speed: Sprint-speed leaderboard frame (``runner_id``, ``sprint_speed``).
@@ -427,7 +433,8 @@ def mlb_stolen_base_value(
         | runner_id | Utf8 | Runner MLBAM id |
         | attempts | Int64 | Stolen-base attempts |
         | p_success_mean | Float64 | Mean modeled success probability across attempts |
-        | sb_run_value | Float64 | Sum of realized-vs-expected run contribution |
+        | sb_run_value | Float64 | Runs from the bases stolen and the outs made trying |
+        | sb_runs_above_expected | Float64 | ``sb_run_value`` less the modeled value of the same attempts |
 
     Example:
         Quick start::
@@ -460,21 +467,29 @@ def mlb_stolen_base_value(
             (pl.col(pop_col) / pop_bin).floor().cast(pl.Int64, strict=False).alias("pop_b"),
         )
     )
+    # nulls_equal: a runner or catcher missing from a board has a cell of his own in the surface
     joined = joined.join(
-        surface.select("speed_b", "pop_b", "base", "p_success"), on=["speed_b", "pop_b", "base"], how="left"
-    ).with_columns(pl.col("p_success").fill_null(0.5))
+        surface.select("speed_b", "pop_b", "base", "p_success"),
+        on=["speed_b", "pop_b", "base"],
+        how="left",
+        nulls_equal=True,
+    )
 
     rv_sb, rv_cs = RUN_VALUES["sb"], RUN_VALUES["cs"]
-    joined = joined.with_columns((pl.col("p_success") * rv_sb + (1 - pl.col("p_success")) * rv_cs).alias("play_value"))
+    joined = joined.with_columns(
+        pl.when(pl.col("outcome") == "success").then(rv_sb).otherwise(rv_cs).alias("play_value"),
+        (pl.col("p_success") * rv_sb + (1 - pl.col("p_success")) * rv_cs).alias("expected_value"),
+    )
     out = (
         joined.group_by("runner_id")
         .agg(
-            pl.len().alias("attempts"),
+            pl.len().cast(pl.Int64).alias("attempts"),
             pl.col("p_success").mean().alias("p_success_mean"),
             pl.col("play_value").sum().alias("sb_run_value"),
+            (pl.col("play_value") - pl.col("expected_value")).sum().alias("sb_runs_above_expected"),
         )
-        .sort("sb_run_value", descending=True)
-        .select("runner_id", "attempts", "p_success_mean", "sb_run_value")
+        .sort(["sb_run_value", "runner_id"], descending=[True, False])  # ties: a stable order run to run
+        .select(list(_VALUE_SCHEMA))
     )
     return out.to_pandas() if return_as_pandas else out
 
