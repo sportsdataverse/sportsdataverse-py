@@ -1,10 +1,50 @@
 ---
-title: "College football — additional Python functions — Models and calculators: calculate_win–cfb_predict"
-sidebar_label: "Models and calculators: calculate_win–cfb_predict"
+title: "College football — additional Python functions — Models and calculators: calculate_two–cfb_predict"
+sidebar_label: "Models and calculators: calculate_two–cfb_predict"
 sidebar_position: 10
-description: "College football — additional Python functions — Models and calculators: calculate_win–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: calculate_two–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: calculate_win–cfb_predict
+# College football — additional Python functions — Models and calculators: calculate_two–cfb_predict
+
+### calculate_two_point_probability {#calculate_two_point_probability}
+
+`calculate_two_point_probability(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
+
+Two-point conversion success probability.
+
+Mirrors the shape of `sportsdataverse.nfl`'s calculators. Rows may come
+from a play-by-play frame or be typed by hand to ask a hypothetical; only
+the model card's declared columns are required, and extra columns pass
+through untouched.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `df` | `DataFrame` |  | Frame carrying `posteam_spread`, `posteam_total` and `pos_score_diff`, the scoring team's margin after the touchdown and before the try. A play-by-play frame (one with `pos_score_diff_start`) is scored as `cfb_pbp` scores `prob_2pt`: `pos_score_diff_start + 6` on an offensive touchdown (`(pass_td \| rush_td) & offense_score_play`), else `pos_score_diff_start`, which is all it reads when those columns are absent. Its own `pos_score_diff`, the scoreboard after the play with the try in it, is not read. |
+| `season` | `int \| None` | `None` | Unused by this model (it consumes no era feature); accepted so every calculator shares one signature. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`df` with a `two_pt_prob` column appended. Input columns are preserved, so chaining two calculators is lossless.
+
+| col_name | type | description |
+|---|---|---|
+| `two_pt_prob` | Float64 | Estimated probability of converting a two-point try. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a declared feature is missing; the message names each absent column and the model that wanted it. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_two_point_probability
+calculate_two_point_probability(df)
+```
 
 ### calculate_win_probability {#calculate_win_probability}
 
@@ -28,6 +68,10 @@ by whether the caller has spread information at all.
 **Returns**
 
 `df` with a `wp` column appended.
+
+| col_name | type | description |
+|---|---|---|
+| `wp` | Float64 | Estimated win probability for the team in possession. |
 
 **Raises**
 
@@ -62,6 +106,10 @@ Recomputes `wp` when it is absent. Requires `wp_end` for the same reason
 **Returns**
 
 `df` with `wp` (if it was absent) and `wpa` appended.
+
+| col_name | type | description |
+|---|---|---|
+| `wpa` | Float64 | Win probability after the play minus win probability before it. |
 
 **Raises**
 
@@ -98,6 +146,10 @@ through untouched.
 **Returns**
 
 `df` with an `xpass` column (probability the play is a pass) appended. Input columns are preserved, so chaining two calculators is lossless.
+
+| col_name | type | description |
+|---|---|---|
+| `xpass` | Float64 | Estimated probability of a pass attempt given the game state. |
 
 **Raises**
 

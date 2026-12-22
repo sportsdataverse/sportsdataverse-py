@@ -1,0 +1,8 @@
+# Outputs on captured ESPN game 401856682. Other columns come from the caller.
+schema: calculate_xpass
+kind: dataframe
+hand_authored: true
+columns:
+- name: xpass
+  type: double
+  description: Estimated probability of a pass attempt given the game state.
