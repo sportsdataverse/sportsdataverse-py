@@ -162,7 +162,10 @@ def test_line_reads_only_games_before_the_date(raw13) -> None:
 
     base = line(raw13["p"])
     assert base.columns == ["player_id", *STAT_LINE_COLUMNS] and base.height > 200
-    bump = lambda when: raw13["p"].with_columns(pts=pl.when(when).then(pl.col("pts") + 40).otherwise(pl.col("pts")))  # noqa: E731
+
+    def bump(when: pl.Expr) -> pl.DataFrame:
+        return raw13["p"].with_columns(pts=pl.when(when).then(pl.col("pts") + 40).otherwise(pl.col("pts")))
+
     for other in (line(raw13["p"].filter(~on)), line(bump(on))):
         assert other["player_id"].equals(base["player_id"])
         assert max((other[c] - base[c]).abs().max() for c in STAT_LINE_COLUMNS) < 1e-9

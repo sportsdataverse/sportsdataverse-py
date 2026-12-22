@@ -42,7 +42,6 @@ import datetime as dt
 import itertools
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -98,7 +97,7 @@ CURRENT_IMPACT_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
 
 #: One player's :meth:`CurrentImpactFilter.ratings` entry: o, d, o_prior, d_prior, off_poss, def_poss,
 #: last_game, the offense / defense / net prior weights and the offense / defense / net posterior SDs.
-Rating = tuple[float, float, float, float, int, int, Optional[dt.date], float, float, float, float, float, float]
+Rating = tuple[float, float, float, float, int, int, dt.date | None, float, float, float, float, float, float]
 
 #: Columns of :func:`current_impact_prior`.
 CURRENT_IMPACT_PRIOR_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {

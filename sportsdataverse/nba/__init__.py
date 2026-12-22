@@ -79,7 +79,7 @@ from sportsdataverse.nba.nba_current_impact import (  # noqa: F401
     nba_current_impact,
     run_current_impact,
 )
-from sportsdataverse.nba.nba_stat_memory import (  # noqa: F401
+from sportsdataverse.nba.nba_stat_memory import (
     NBA_STAT_MEMORY,
     StatMemory,
     player_stat_games,
