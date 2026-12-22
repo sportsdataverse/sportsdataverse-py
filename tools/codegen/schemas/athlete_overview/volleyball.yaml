@@ -1,0 +1,30 @@
+schema: athlete_overview
+kind: dataframe
+columns:
+- name: next_game_display_name
+  type: character
+  description: ''
+- name: next_game_league_id
+  type: integer
+  description: ''
+- name: next_game_league_uid
+  type: character
+  description: ''
+- name: next_game_league_name
+  type: character
+  description: ''
+- name: next_game_league_short_name
+  type: character
+  description: ''
+- name: next_game_league_abbreviation
+  type: character
+  description: ''
+- name: next_game_league_slug
+  type: character
+  description: ''
+- name: next_game_league_events
+  type: character
+  description: ''
+- name: game_log_display_name
+  type: character
+  description: ''

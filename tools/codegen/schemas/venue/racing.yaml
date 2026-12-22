@@ -1,0 +1,42 @@
+schema: venue
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: full_name
+  type: character
+  description: ''
+- name: images
+  type: character
+  description: ''
+- name: shape
+  type: character
+  description: ''
+- name: length
+  type: numeric
+  description: ''
+- name: alternate_id
+  type: integer
+  description: ''
+- name: address_city
+  type: character
+  description: ''
+- name: address_state
+  type: character
+  description: ''
+- name: address_country
+  type: character
+  description: ''
+- name: country_flag_href
+  type: character
+  description: ''
+- name: country_flag_alt
+  type: character
+  description: ''
+- name: country_flag_rel
+  type: character
+  description: ''
