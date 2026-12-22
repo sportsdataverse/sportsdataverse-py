@@ -35,6 +35,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mlb_attendance](additional/mlb-stats-api.md#mlb_attendance) | GET /api/v1/attendance — game attendance figures. |
 | [mlb_divisions](additional/mlb-stats-api.md#mlb_divisions) | GET /api/v1/divisions — list divisions. |
 | [mlb_draft_prospects](additional/mlb-stats-api.md#mlb_draft_prospects) | GET /api/v1/draft/prospects/{year} — draft prospect list for a year. |
+| [mlb_game_officials](additional/mlb-stats-api.md#mlb_game_officials) | GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game. |
 | [mlb_pbp_diff](additional/mlb-stats-api.md#mlb_pbp_diff) | GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed. |
 | [mlb_pbp_live](additional/mlb-stats-api.md#mlb_pbp_live) | GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1). |
 | [mlb_person_stats](additional/mlb-stats-api.md#mlb_person_stats) | GET /api/v1/people/{personId}/stats — player aggregate stats. |
