@@ -102,7 +102,7 @@ def test_core_child_resource_fills_every_path_token():
     assert by["espn_nba_game_team"].valid_url == f"{base}/competitors/15"
 
 
-# A league whose ``endpoints:`` allowlist leaves ``summary`` out (golf: no probe saw it answer) gets no
+# A league whose ``endpoints:`` allowlist leaves ``summary`` out (golf, tennis: no probe saw it answer) gets no
 # summary wrapper; every other universal-scope league must have one.
 @pytest.mark.parametrize(
     "prefix",

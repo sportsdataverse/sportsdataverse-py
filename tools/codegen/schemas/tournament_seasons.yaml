@@ -1,0 +1,13 @@
+schema: tournament_seasons
+kind: dataframe
+description: "One row per season the tournament was played, as links."
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: count
+  type: integer
+  description: ''
+- name: page_count
+  type: integer
+  description: ''

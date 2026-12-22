@@ -1,0 +1,1 @@
+{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/tournaments/189?lang=en&region=us","id":"189","displayName":"U.s. Open","major":true,"seasons":{"$ref":"http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/tournaments/189/seasons?lang=en&region=us"}}

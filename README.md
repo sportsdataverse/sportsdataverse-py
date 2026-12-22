@@ -90,6 +90,7 @@ provider. The [Getting Started table](https://py.sportsdataverse.org/docs/intro)
 | [More sports & sources](https://py.sportsdataverse.org/docs/leagues/other) | Cricket | `sportsdataverse.cricket` | ESPN + bundled win-probability models |
 | | Lacrosse (PLL, NLL, men's and women's college) | `sportsdataverse.lacrosse` | ESPN, **PLL stats API** (`pll_*`: schedule, play-by-play, box scores, standings, team and player stats, leaders, rosters, bios; runtime only) |
 | | Golf (PGA Tour, LPGA, LIV, DP World Tour, PGA Tour Champions, Korn Ferry Tour, TGL, WTGL, Olympics) | `sportsdataverse.golf` | ESPN (scoreboard + leaderboard parsers), **PGA TOUR GraphQL** (`pgatour_*`: schedule, leaderboard, hole-by-hole, scorecards, tee times, field, past results and champions, course and hole stats, players and career results, stats, FedExCup, ShotLink shots; runtime only) |
+| | Tennis (ATP, WTA) | `sportsdataverse.tennis` | ESPN (matches with set scores, tour calendar and champions, weekly rankings, player match logs) |
 | | Formula 1 | `sportsdataverse.f1` | Jolpica |
 | | Odds & prediction markets | `sportsdataverse.odds` | The Odds API, Kalshi, Polymarket |
 | | Cross-sport providers | `sportsdataverse.providers.<name>` (`cbs`, `fox`, `yahoo`, `espn_content`, `espn_fantasy`, `thesportsdb`) | CBS Sports, Fox Sports, Yahoo Sports, ESPN content, ESPN Fantasy (public leagues), TheSportsDB |

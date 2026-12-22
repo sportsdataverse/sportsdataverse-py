@@ -3631,11 +3631,40 @@ def parse_leaderboard(payload: Any, return_as_pandas: bool = False):
     return parse_golf_leaderboard(payload, return_as_pandas=return_as_pandas)
 
 
+def parse_tourschedule(payload: Any, return_as_pandas: bool = False):
+    """Tennis tour calendar: one row per tournament of a season (the ``tourschedule`` registry entry).
+
+    Delegates to :func:`sportsdataverse.tennis.tennis_espn_parsers.parse_tennis_tourschedule`, imported on
+    first call for the same reason as :func:`parse_leaderboard`.
+
+    Args:
+        payload: The raw ESPN tennis ``tourschedule`` JSON ``Dict``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A frame with the ``TENNIS_TOURSCHEDULE_SCHEMA`` columns; zero rows for an empty payload.
+    """
+    from sportsdataverse.tennis.tennis_espn_parsers import parse_tennis_tourschedule
+
+    return parse_tennis_tourschedule(payload, return_as_pandas=return_as_pandas)
+
+
 ENDPOINT_PARSERS = {
     # Site v2 (rich nested)
     "scoreboard": parse_scoreboard,
     # golf-only (scope: golf): the golf field-of-players parser, imported on first use
     "leaderboard": parse_leaderboard,
+    # tennis-only (scope: tennis): the wrappers of the reshaped payloads call the parse_tennis_* functions
+    # (generate._SPORT_PARSER_OVERRIDES); these are the generic shapes behind them
+    "tourschedule": parse_tourschedule,
+    "event_competitions": parse_items,
+    "tournament": parse_single_entity,
+    "tournament_seasons": parse_items,
+    "tournament_season": parse_single_entity,
+    "season_week_ranking": parse_single_entity,
+    "season_athlete": parse_single_entity,
+    "season_athlete_eventlog": parse_athlete_eventlog,
+    "season_athlete_statistics": parse_athlete_career_stats,
     "teams_site": parse_teams,
     # summary is the dispatcher — returns dict of sub-frames by default
     "summary": parse_summary,

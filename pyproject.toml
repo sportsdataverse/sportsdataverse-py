@@ -797,6 +797,8 @@ files = [
     "sportsdataverse/pwhl/pwhl_game_story.py",
     "sportsdataverse/mlb/mlb_game_story.py",
     "sportsdataverse/soccer/soccer_game_story.py",
+    "sportsdataverse/tennis/__init__.py",
+    "sportsdataverse/tennis/tennis_espn_parsers.py",
     "sportsdataverse/nba/nba_situational.py",
     "sportsdataverse/nba/nba_team_strength.py",
     "sportsdataverse/nba/nba_season_stats.py",

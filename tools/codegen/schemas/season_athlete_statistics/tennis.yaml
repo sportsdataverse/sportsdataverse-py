@@ -1,0 +1,28 @@
+schema: season_athlete_statistics
+kind: dataframe
+description: "One row per season statistic of the player."
+columns:
+- name: athlete_id
+  type: integer
+  description: ''
+- name: split_name
+  type: character
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: stat_name
+  type: character
+  description: ''
+- name: stat_abbreviation
+  type: character
+  description: ''
+- name: stat_value
+  type: numeric
+  description: ''
+- name: stat_display_value
+  type: character
+  description: ''
+- name: stat_description
+  type: character
+  description: ''
