@@ -94711,11 +94711,18 @@ nfl_team_week_profile:
     EPA and a down; on a def row, the opposing offense''s distance); null in the first game.'
   drive_start_yardline_100_std_rank: 'Rank of drive_start_yardline_100_std among that week''s rows of the same side (1 = best:
     offense lowest, defense highest; ties share the lower rank).'
+mlb_game_officials:
+  game_pk: MLB game id (gamePk), the game_pk argument.
+  official_id: MLBAM person id of the umpire.
+  official_name: Full name of the umpire.
+  official_position: Position the umpire worked, one of Home Plate, First Base, Second Base, Third Base, Left Field or Right
+    Field; the outfield umpires work the postseason and some other games. Before 2000 some of the crew can be missing.
 mlb_baserunning_value:
-  runner_id: MLBAM id of the runner, as text (e.g., "660271"), read from the pitches' on_1b, on_2b and on_3b columns; runners missing from the sprint-speed board still appear.
-  opportunities: 'Number of advancement chances the runner had in the input pitches: on first or second when the batter singled, or on third on a field_out or sac_fly.'
-  extra_bases_above_expected: Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate for that opportunity type and sprint-speed bin, fitted on the same pitches; a runner not on the sprint-speed board is scored against 0.5.
-  baserunning_runs: Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"], 0.22 runs), in runs; higher is better.
+  runner_id: MLBAM id of the runner, as text (e.g., "660271"), read from the pitches' on_1b, on_2b and on_3b columns.
+  opportunities: 'Number of chances to take an extra base the runner had in the input pitches: the rows advancement_opportunities returns for them.'
+  outs_on_bases: Number of those chances on which the runner was put out trying to advance.
+  extra_bases_above_expected: Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate, fitted on the same pitches. The rate is the average runner's on plays of the same type, two-out state, fielder and hit distance, or that of runners with the same sprint speed when a sprint-speed board is passed.
+  baserunning_runs: Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"], 0.22 runs), minus the cost of each out on the bases (RUN_VALUES["cs"], -0.467 runs), in runs; higher is better. Stolen bases are not in it.
 statistics_league:
   season: Season of the leaderboard (payload season.year; the NBA 2026-27 season is 2027).
   season_type: Season type of the leaderboard (payload season.type; 2 regular season, 3 postseason, 4 off season; soccer
@@ -98298,13 +98305,18 @@ adjust_tempo:
   adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from
     each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean.
 advancement_opportunities:
-  opp_type: 'Kind of advancement opportunity detected: "first_to_third" (runner on first when the batter singles), "second_to_home"
-    (runner on second when the batter singles) or "tag_up" (runner on third on a field out or sac fly).'
+  at_bat_number: Number of the plate appearance in its game, counted from 1.
+  game_pk: MLB game id (gamePk) of the play.
+  hit_distance_sc: Projected distance of the batted ball, in feet; null when Statcast did not track it.
+  hit_location: Position number (1 pitcher to 9 right fielder) of the first fielder to the ball; null when the feed gives none.
+  opp_type: 'Kind of advancement opportunity: "first_to_third" or "second_to_home" (the batter singles), "first_to_home" (the
+    batter doubles), or, on a ball an outfielder catches in the air with fewer than two outs, "tag_up" (third to home), "tag_up_second"
+    (second to third) or "tag_up_first" (first to second).'
+  outcome: '"advanced" (the runner took the extra base), "held" (he stopped short of it) or "out" (he was put out on the bases).'
+  outs: Outs in the half inning before the play (0, 1 or 2).
   runner_id: MLBAM player id of the runner facing the advancement decision, stored as a string (taken from the on_1b, on_2b
     or on_3b occupant before the play).
-  took_extra: 1 if the runner took the extra base, else 0. For first_to_third it means the runner is on third at the start of
-    the next plate appearance; for second_to_home and tag_up it means the runner is no longer on any base then, which is read
-    as having scored.
+  took_extra: 1 if the runner advanced the extra base, else 0, whether he held or was put out.
 audio_matches:
   langs: JSON-encoded list of language codes in which audio commentary is available for the match (e.g., "ENG").
 build_mbb_season_wp:
@@ -100143,13 +100155,15 @@ mlb_catcher_throwing:
     caught stealing and a successful steal. Positive values mean runs saved, and rows are sorted by this column in descending
     order.'
 mlb_stolen_base_value:
+  attempts: Number of the runner's stolen-base attempts in the input.
   p_success_mean: Mean modeled stolen-base success probability across the runner's attempts. Each probability comes from the
-    smoothed success surface binned by the runner's sprint speed, the catcher's pop time and the base, and defaults to 0.5 when
-    an attempt's bin has no match.
+    smoothed success surface binned by the runner's sprint speed, the catcher's pop time and the base; attempts with a runner
+    or catcher on no board share a bin of their own.
   runner_id: MLBAM player id of the baserunner, stored as a string; the table has one row per runner.
-  sb_run_value: Summed expected run value of the runner's stolen-base attempts, in runs. Each attempt contributes p_success
-    times the stolen-base run constant plus (1 - p_success) times the caught-stealing run constant. Rows are sorted by this
-    value, highest first.
+  sb_run_value: Runs the runner's stolen-base attempts came to. Each steal adds the stolen-base run constant (0.175) and each
+    caught stealing the caught-stealing one (-0.467). Rows are sorted by this value, highest first.
+  sb_runs_above_expected: sb_run_value minus what the same attempts were expected to earn at their modeled success
+    probabilities, in runs; positive means the runner beat the odds his speed, the catcher and the base gave him.
 nba_adj_rapm:
   adj_rapm: Combined prior-informed RAPM in points per 100 possessions, exactly o_adj_rapm plus d_adj_rapm.
   d_adj_rapm: Prior-informed defensive RAPM, in points per 100 possessions relative to an average player, from a ridge fit shrunk

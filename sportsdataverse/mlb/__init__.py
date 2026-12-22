@@ -5,6 +5,7 @@ from sportsdataverse.mlb.mlb_api_extra import *
 from sportsdataverse.mlb.mlb_api_parsers import (
     MLB_API_ENDPOINT_PARSERS,
     parse_mlb_api_list,
+    parse_mlb_api_officials,
     parse_mlb_api_person_stats,
     parse_mlb_api_schedule,
     parse_mlb_api_standings,

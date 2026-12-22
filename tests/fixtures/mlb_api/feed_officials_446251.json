@@ -1,0 +1,86 @@
+{
+ "gamePk": 446251,
+ "link": "/api/v1.1/game/446251/feed/live",
+ "gameData": {
+  "game": {
+   "pk": 446251,
+   "type": "D",
+   "doubleHeader": "N",
+   "id": "2015/10/12/slnmlb-chnmlb-1",
+   "gamedayType": "P",
+   "tiebreaker": "N",
+   "gameNumber": 1,
+   "calendarEventID": "14-446251-2015-10-12",
+   "season": "2015",
+   "seasonDisplay": "2015"
+  },
+  "datetime": {
+   "dateTime": "2015-10-12T22:00:00Z",
+   "originalDate": "2015-10-12",
+   "officialDate": "2015-10-12",
+   "dayNight": "day",
+   "time": "5:00",
+   "ampm": "PM"
+  }
+ },
+ "liveData": {
+  "boxscore": {
+   "officials": [
+    {
+     "official": {
+      "id": 427552,
+      "fullName": "Mike Winters",
+      "link": "/api/v1/people/427552"
+     },
+     "officialType": "Home Plate"
+    },
+    {
+     "official": {
+      "id": 427053,
+      "fullName": "Mark Carlson",
+      "link": "/api/v1/people/427053"
+     },
+     "officialType": "First Base"
+    },
+    {
+     "official": {
+      "id": 427108,
+      "fullName": "Dana DeMuth",
+      "link": "/api/v1/people/427108"
+     },
+     "officialType": "Second Base"
+    },
+    {
+     "official": {
+      "id": 427286,
+      "fullName": "Brian Knight",
+      "link": "/api/v1/people/427286"
+     },
+     "officialType": "Third Base"
+    },
+    {
+     "official": {
+      "id": 427093,
+      "fullName": "Phil Cuzzi",
+      "link": "/api/v1/people/427093"
+     },
+     "officialType": "Left Field"
+    },
+    {
+     "official": {
+      "id": 427534,
+      "fullName": "Bill Welke",
+      "link": "/api/v1/people/427534"
+     },
+     "officialType": "Right Field"
+    }
+   ],
+   "info": [
+    {
+     "label": "Umpires",
+     "value": "HP: Mike Winters. 1B: Mark Carlson. 2B: Dana DeMuth. 3B: Brian Knight. LF: Phil Cuzzi. RF: Bill Welke. "
+    }
+   ]
+  }
+ }
+}

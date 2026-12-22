@@ -33,12 +33,12 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1051,
+      "value": 1056,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 10828,
+      "value": 10826,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -83,7 +83,7 @@
       "label": "noqa comments naming an enabled rule that never fires (ruff RUF100)"
     },
     "lint_noqa_for_rules_not_run": {
-      "value": 745,
+      "value": 743,
       "better": "lower",
       "label": "noqa comments naming a rule the project does not run (ruff RUF100)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1018,
+      "value": 1023,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -621,12 +621,14 @@
       "sportsdataverse/cfb/cbs_pbp/game_id.py",
       "sportsdataverse/cfb/cbs_pbp/participants.py",
       "sportsdataverse/cfb/cbs_pbp/teams.py",
+      "sportsdataverse/cfb/cbs_pbp/to_espn_summary.py",
       "sportsdataverse/cfb/cfb_actor_details.py",
       "sportsdataverse/cfb/cfb_adjusted_breakdowns.py",
       "sportsdataverse/cfb/cfb_adjusted_epa.py",
       "sportsdataverse/cfb/cfb_advanced_constants.py",
       "sportsdataverse/cfb/cfb_advanced_stats.py",
       "sportsdataverse/cfb/cfb_alt_scramble_labels.py",
+      "sportsdataverse/cfb/cfb_box_invariants.py",
       "sportsdataverse/cfb/cfb_crosswalk.py",
       "sportsdataverse/cfb/cfb_draft_projection.py",
       "sportsdataverse/cfb/cfb_field_position.py",
@@ -718,6 +720,7 @@
       "sportsdataverse/football/player_war.py",
       "sportsdataverse/football/positions.py",
       "sportsdataverse/football/possession_flags.py",
+      "sportsdataverse/football/series.py",
       "sportsdataverse/football/sources/__init__.py",
       "sportsdataverse/football/sources/contract.py",
       "sportsdataverse/football/sources/dispatch.py",
@@ -1074,6 +1077,7 @@
       "sportsdataverse/nfl/nfl_adjusted_breakdowns.py",
       "sportsdataverse/nfl/nfl_adjusted_epa.py",
       "sportsdataverse/nfl/nfl_adv_loaders.py",
+      "sportsdataverse/nfl/nfl_api_runtime.py",
       "sportsdataverse/nfl/nfl_availability.py",
       "sportsdataverse/nfl/nfl_build.py",
       "sportsdataverse/nfl/nfl_clean.py",
@@ -1282,6 +1286,7 @@
       "sportsdataverse/venues/_era5.py",
       "sportsdataverse/venues/geo.py",
       "sportsdataverse/venues/weather.py",
+      "sportsdataverse/wbb/__init__.py",
       "sportsdataverse/wbb/herhoopstats.py",
       "sportsdataverse/wbb/wbb_adjustment_ledger.py",
       "sportsdataverse/wbb/wbb_archetypes.py",
@@ -1456,7 +1461,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,051 explicit mypy targets, including 1,018 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,056 explicit mypy targets, including 1,023 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

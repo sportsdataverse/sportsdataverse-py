@@ -48,6 +48,8 @@ from sportsdataverse.mbb.mbb_ncaa_fetch import (
     _MIN_CONTENT_BYTES,
     _OWNER_FILE,
     _PROFILE_PREFIX,
+    _keep_shared_files,
+    _seed_shared_files,
     NcaaFetchConfig,
     NcaaFetcher,
     _ban_check,
@@ -229,6 +231,7 @@ class _PatchrightTransport:
         _sweep_orphan_profiles(tempfile.gettempdir())
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
+        _seed_shared_files(self._temp_dir.name)
         launch: "dict[str, Any]" = {
             "user_data_dir": self._temp_dir.name,
             # new-headless (real GPU/ANGLE) + real Chrome UA -- the config that
@@ -283,6 +286,7 @@ class _PatchrightTransport:
         self._pw = self._ctx = self._page = None
         self._current_proxy = None
         if self._temp_dir is not None:
+            _keep_shared_files(self._temp_dir.name)
             try:
                 self._temp_dir.cleanup()
             except OSError:  # Chromium may still be writing into it: remove what we can

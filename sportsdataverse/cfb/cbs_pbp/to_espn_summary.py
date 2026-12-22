@@ -75,6 +75,9 @@ from sportsdataverse.cfb.yahoo_pbp.to_espn_summary import (
     _pickcenter,
 )
 
+_CollectedPlay = tuple[dict[str, Any], Mapping[str, Any], str, bool]
+
+
 #: Subplay types that are a point-after try rather than a play of their own (ESPN folds them).
 #: A **two-point** try is not among them: CBS types it as the plain ``Rush`` / ``CompletePass``
 #: it was and marks it only in the text, so :data:`_TRY_TEXT_RE` is the other half of the test.
@@ -582,7 +585,7 @@ def _cbs_cfb_to_espn_summary(
     *,
     game: Mapping[str, Any] | None = None,
     odds: Mapping[str, Any] | None = None,
-    collect: list[tuple[dict[str, Any], Mapping[str, Any], str, bool]] | None = None,
+    collect: list[_CollectedPlay] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     """Project one CBS NAPI college-football game (final or in progress) onto an ESPN summary.
 
@@ -944,7 +947,7 @@ def _has_coverage(bundle: Mapping[str, Any]) -> bool:
 
 def _adapted_participants(
     espn_id: int,
-    collected: Sequence[tuple[dict[str, Any], Mapping[str, Any], str, bool]],
+    collected: Sequence[_CollectedPlay],
     idmap_row: Mapping[str, Any],
     passed: Any,
 ) -> Any:
@@ -1074,7 +1077,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         game=game_body,
         odds=odds,
         # bound inline: _cbs_adapter sits at the PLR0915 cap of 50 statements
-        collect=(collected := []),
+        collect=(collected := list[_CollectedPlay]()),
     )
     everything = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     if not any(d.get("plays") for d in everything):

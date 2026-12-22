@@ -21,6 +21,13 @@ SUITE = tuple(
         "ot_event_order",
         "ot_wp_continuity",
         "shootout_attempts",
+        "ot_drive_ep",
+        "ot_timeout_windows",
+        "overtime_eras",
+        "wp_overtime_forced_try",
+        "two_point_flags",
+        "wp_endgame",
+        "drive_summary",
     )
 )
 SOURCES = (
@@ -39,17 +46,32 @@ def needs_replay(paths: list[str]) -> bool:
     )
 
 
+def selected_tests(paths: list[str], root: Path = ROOT) -> tuple[str, ...]:
+    """Run the fixed suite plus surviving changed CFB tests, including nested modules."""
+    if not needs_replay(paths):
+        return ()
+    extra = {
+        path
+        for path in paths
+        if path.startswith("tests/cfb/")
+        and (Path(path).match("test_*.py") or Path(path).match("*_test.py"))
+        and (root / path).is_file()
+    }
+    return (*SUITE, *sorted(extra.difference(SUITE)))
+
+
 def main(base: str) -> int:
     # The checkout is the proposed merge. Disable rename detection so moves
     # out of a covered directory still register as deletions.
     changed = subprocess.check_output(
         ["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD", "--"], cwd=ROOT
     )
-    if not needs_replay(changed.decode("utf-8", "surrogateescape").split("\0")):
+    tests = selected_tests(changed.decode("utf-8", "surrogateescape").split("\0"))
+    if not tests:
         print("No CFB regression inputs changed.")
         return 0
     return subprocess.call(
-        [sys.executable, "-m", "pytest", "-q", "-n", "auto", "--dist", "loadgroup", *SUITE], cwd=ROOT
+        [sys.executable, "-m", "pytest", "-q", "-n", "auto", "--dist", "loadgroup", *tests], cwd=ROOT
     )
 
 

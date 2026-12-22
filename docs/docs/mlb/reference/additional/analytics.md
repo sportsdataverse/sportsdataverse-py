@@ -1,10 +1,10 @@
 ---
-title: "MLB — additional Python functions — Analytics: add_sequence–pitch_features"
-sidebar_label: "Analytics: add_sequence–pitch_features"
+title: "MLB — additional Python functions — Analytics: add_sequence–mlb_umpire"
+sidebar_label: "Analytics: add_sequence–mlb_umpire"
 sidebar_position: 9
-description: "MLB — additional Python functions — Analytics: add_sequence–pitch_features — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Analytics: add_sequence–mlb_umpire — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Analytics: add_sequence–pitch_features
+# MLB — additional Python functions — Analytics: add_sequence–mlb_umpire
 
 ### add_sequence_features {#add_sequence_features}
 
@@ -54,30 +54,43 @@ print(feats.select("times_through_order", "cum_pitches_game").tail())
 
 ### advancement_opportunities {#advancement_opportunities}
 
-`advancement_opportunities(events: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+`advancement_opportunities(events: 'pl.DataFrame') -> 'pl.DataFrame'`
 
-Extract first-to-third / second-to-home / tag-up opportunities and outcomes.
+Extract each runner's chance to take an extra base, and what came of it.
 
-One plate-appearance row (the terminal, non-null-`events` pitch of
-each `(game_pk, at_bat_number)`) is matched against the *next*
-plate appearance's pre-play occupancy (`on_1b`/`on_2b`/`on_3b`,
-shifted within `game_pk`) to read the post-play base state.
+One row per runner per play on which an extra base was there to take: a single with
+a runner on first or second, a double with a runner on first, or a ball caught by an
+outfielder in the air with fewer than two outs. See the module docstring for how the
+outcome is read. A play whose outcome the pitches cannot tell is left out: a pinch
+runner came in after it, or a walk-off hit ended the game first. That is about 1 play in 200.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `events` | `DataFrame` |  | Pitch-level frame (a `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` output) with `game_pk`, `at_bat_number`, `on_1b`, `on_2b`, `on_3b`, `events`. |
+| `events` | `DataFrame` |  | Pitch-level frame, a `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search` output. Filter it to the game types wanted. |
 
 **Returns**
 
-one row per detected opportunity. | Column | Type | Description | |---|---|---| | runner_id | Utf8 | MLBAM id of the runner facing the advancement decision | | opp_type | Utf8 | `first_to_third` \| `second_to_home` \| `tag_up` | | took_extra | Int8 | 1 if the runner advanced the extra base, else 0 |
+one row per opportunity. | Column | Type | Description | |---|---|---| | game_pk | Int64 | MLB game id | | at_bat_number | Int64 | Plate appearance number in the game, from 1 | | runner_id | Utf8 | MLBAM id of the runner facing the advancement decision | | opp_type | Utf8 | `first_to_third` or `second_to_home` (single), `first_to_home` (double), `tag_up` (third to home), `tag_up_second` (second to third) or `tag_up_first` (first to second) | | outcome | Utf8 | `advanced`, `held` or `out` | | took_extra | Int8 | 1 if the runner advanced the extra base, else 0 | | outs | Int64 | Outs before the play | | hit_location | Int64 | Position number of the first fielder to the ball | | hit_distance_sc | Float64 | Projected hit distance in feet |
 
 | col_name | type | description |
 |---|---|---|
+| `game_pk` | Int64 | MLB game id (gamePk) of the play. |
+| `at_bat_number` | Int64 | Number of the plate appearance in its game, counted from 1. |
 | `runner_id` | String | MLBAM player id of the runner facing the advancement decision, stored as a string (taken from the on_1b, on_2b or on_3b occupant before the play). |
-| `opp_type` | String | Kind of advancement opportunity detected: "first_to_third" (runner on first when the batter singles), "second_to_home" (runner on second when the batter singles) or "tag_up" (runner on third on a field out or sac fly). |
-| `took_extra` | Int64 | 1 if the runner took the extra base, else 0. For first_to_third it means the runner is on third at the start of the next plate appearance; for second_to_home and tag_up it means the runner is no longer on any base then, which is read as having scored. |
+| `opp_type` | String | Kind of advancement opportunity: "first_to_third" or "second_to_home" (the batter singles), "first_to_home" (the batter doubles), or, on a ball an outfielder catches in the air with fewer than two outs, "tag_up" (third to home), "tag_up_second" (second to third) or "tag_up_first" (first to second). |
+| `outcome` | String | "advanced" (the runner took the extra base), "held" (he stopped short of it) or "out" (he was put out on the bases). |
+| `took_extra` | Int64 | 1 if the runner advanced the extra base, else 0, whether he held or was put out. |
+| `outs` | Int64 | Outs in the half inning before the play (0, 1 or 2). |
+| `hit_location` | Int64 | Position number (1 pitcher to 9 right fielder) of the first fielder to the ball; null when the feed gives none. |
+| `hit_distance_sc` | Float64 | Projected distance of the batted ball, in feet; null when Statcast did not track it. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a non-empty `events` lacks a column the extraction needs. |
 
 **Example**
 
@@ -351,41 +364,57 @@ model = fit_zone_model(pitches)
 
 ### mlb_baserunning_value {#mlb_baserunning_value}
 
-`mlb_baserunning_value(events: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_baserunning_value(events: 'Union[pl.DataFrame, pd.DataFrame]', sprint_speed: 'Optional[Union[pl.DataFrame, pd.DataFrame]]' = None, *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
-Per-runner baserunning runs from extra-bases-taken above expected.
+Per-runner baserunning runs from extra bases taken above expected.
 
-Expected extra-base probability is an empirical rate by `(opp_type,
-speed_bin)`, fitted on the same `events` (each runner's own plays included); a runner who is not
-on the sprint-speed board has no speed bin and is scored against a flat 0.5. When that is every
-runner (an empty board, or one from the wrong season) the call warns.
-`baserunning_runs = extra_bases_above_expected * RUN_VALUES["extra_base"]`.
+Each opportunity is worth `RUN_VALUES["extra_base"]` if the runner took the base,
+`RUN_VALUES["cs"]` if he was put out and 0 if he held, less the average of the plays he
+is compared with, fitted on the same `events` (each runner's own plays included).
+
+Without `sprint_speed` those are plays like it by any runner, so a fast runner gets credit
+for his speed. This is the value to set beside Savant: over the full 2024 season it correlates
+0.76 with `runner_runs_xb` of the baserunning run-value leaderboard (180 runners).
+With `sprint_speed` they are the plays of runners as fast as he is, so what is left is how
+well he uses his speed; that version is not meant to match Savant (0.39 on the same runners).
+Stolen bases are not included, and Savant's `runner_runs_tot` does include them.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `events` | `DataFrame` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function: Savant has no MiLB sprint-speed board, so pass an empty `sprint_speed` and every runner is scored against 0.5, with a warning. |
-| `sprint_speed` | `DataFrame` |  | A `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). An empty frame is accepted, with a warning. |
-| `speed_bin` | `float` | `1.0` | Bin width (ft/sec) for the sprint-speed bucket. Defaults to `1.0`. |
+| `events` | `Union[DataFrame, DataFrame]` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function; Savant has no MiLB sprint-speed board, so leave `sprint_speed` out. |
+| `sprint_speed` | `Optional[Union[DataFrame, DataFrame]]` | `None` | Leave out to compare with an average runner. To compare with runners of the same speed, a `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). A runner who is not on the board is scored against a flat 0.5; when that is every runner (an empty board, or one from the wrong season) the call warns. |
+| `speed_bin` | `float` | `1.0` | Bin width (ft/sec) for the sprint-speed bucket. Defaults to `1.0`. Only used with `sprint_speed`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-one row per runner. | Column | Type | Description | |---|---|---| | runner_id | Utf8 | Runner MLBAM id | | opportunities | Int64 | Advancement opportunities faced | | extra_bases_above_expected | Float64 | Sum of (took_extra - expected rate) | | baserunning_runs | Float64 | extra_bases_above_expected x RUN_VALUES["extra_base"] |
+one row per runner. | Column | Type | Description | |---|---|---| | runner_id | Utf8 | Runner MLBAM id | | opportunities | Int64 | Advancement opportunities faced | | outs_on_bases | Int64 | Opportunities on which the runner was put out | | extra_bases_above_expected | Float64 | Sum of (took_extra - expected rate) | | baserunning_runs | Float64 | Runs from bases taken and outs made, above expected |
 
 | col_name | type | description |
 |---|---|---|
-| `runner_id` | String | MLBAM id of the runner, as text (e.g., "660271"), read from the pitches' on_1b, on_2b and on_3b columns; runners missing from the sprint-speed board still appear. |
-| `opportunities` | Int64 | Number of advancement chances the runner had in the input pitches: on first or second when the batter singled, or on third on a field_out or sac_fly. |
-| `extra_bases_above_expected` | Float64 | Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate for that opportunity type and sprint-speed bin, fitted on the same pitches; a runner not on the sprint-speed board is scored against 0.5. |
-| `baserunning_runs` | Float64 | Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"], 0.22 runs), in runs; higher is better. |
+| `runner_id` | String | MLBAM id of the runner, as text (e.g., "660271"), read from the pitches' on_1b, on_2b and on_3b columns. |
+| `opportunities` | Int64 | Number of chances to take an extra base the runner had in the input pitches: the rows advancement_opportunities returns for them. |
+| `outs_on_bases` | Int64 | Number of those chances on which the runner was put out trying to advance. |
+| `extra_bases_above_expected` | Float64 | Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate, fitted on the same pitches. The rate is the average runner's on plays of the same type, two-out state, fielder and hit distance, or that of runners with the same sprint speed when a sprint-speed board is passed. |
+| `baserunning_runs` | Float64 | Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"], 0.22 runs), minus the cost of each out on the bases (RUN_VALUES["cs"], -0.467 runs), in runs; higher is better. Stolen bases are not in it. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `events` lacks a column `advancement_opportunities` needs, or the ids of `sprint_speed` can't be matched to runners. |
 
 **Example**
 
 ```python
 from sportsdataverse.mlb.mlb_baserunning import mlb_baserunning_value
-baserunning = mlb_baserunning_value(pitches, sprint_speed)
+baserunning = mlb_baserunning_value(pitches)
+
+# Against runners of the same speed
+
+judgement = mlb_baserunning_value(pitches, sprint_speed)
 ```
 
 ### mlb_catcher_blocking {#mlb_catcher_blocking}
@@ -914,22 +943,27 @@ print(out.sort("mean_run_value").head())
 
 ### mlb_stolen_base_value {#mlb_stolen_base_value}
 
-`mlb_stolen_base_value(sb_attempts: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", poptime: "'pl.DataFrame'", *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_stolen_base_value(sb_attempts: 'pl.DataFrame', sprint_speed: 'pl.DataFrame', poptime: 'pl.DataFrame', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
-Per-runner stolen-base run value: realized-vs-expected run contribution.
+Per-runner stolen-base run value, from what each attempt came to.
 
-`sb_run_value = sum(p_success * RUN_VALUES["sb"] + (1 - p_success) *
-RUN_VALUES["cs"])` per attempt -- the documented fallback constants
-(see module docstring for why, not
-`sportsdataverse.mlb.mlb_run_values.event_run_value` on these
-bundled-`des` rows), weighted by the surface's modeled success
-probability for that attempt's bin.
+A stolen base is worth `RUN_VALUES["sb"]` and a caught stealing `RUN_VALUES["cs"]` (the
+documented fallback constants; see the module docstring for why not
+`sportsdataverse.mlb.mlb_run_values.event_run_value`). `sb_run_value` is their sum,
+the value to set beside Savant: over the full 2024 season it correlates 0.91 with
+`runs_stolen_on_running_act` of the basestealing run-value leaderboard (384 runners).
+`sb_runs_above_expected` takes off what an average runner of that speed would have earned on
+the same attempts against that catcher's pop time, from the surface of
+`sb_success_surface`.
+
+A season value needs every attempt, so pass `sb_attempts_from_statsapi` output:
+`sb_attempts_from_pitches` finds only about 1 in 10. Pickoffs are not attempts here.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `sb_attempts` | `DataFrame` |  | One row per attempt (see `sb_attempts_from_pitches`). MiLB feeds run through the same function -- there is no Savant basestealing leaderboard oracle for MiLB. |
+| `sb_attempts` | `DataFrame` |  | One row per attempt (see `sb_attempts_from_statsapi`). MiLB feeds run through the same function -- there is no Savant basestealing leaderboard oracle for MiLB. |
 | `sprint_speed` | `DataFrame` |  | Sprint-speed leaderboard frame (`runner_id`, `sprint_speed`). |
 | `poptime` | `DataFrame` |  | Pop-time leaderboard frame (`catcher_id`, `pop_col`). |
 | `speed_bin` | `float` | `0.5` | Sprint-speed bin width. Defaults to `0.5`. |
@@ -940,14 +974,15 @@ probability for that attempt's bin.
 
 **Returns**
 
-one row per runner. | Column | Type | Description | |---|---|---| | runner_id | Utf8 | Runner MLBAM id | | attempts | Int64 | Stolen-base attempts | | p_success_mean | Float64 | Mean modeled success probability across attempts | | sb_run_value | Float64 | Sum of realized-vs-expected run contribution |
+one row per runner. | Column | Type | Description | |---|---|---| | runner_id | Utf8 | Runner MLBAM id | | attempts | Int64 | Stolen-base attempts | | p_success_mean | Float64 | Mean modeled success probability across attempts | | sb_run_value | Float64 | Runs from the bases stolen and the outs made trying | | sb_runs_above_expected | Float64 | `sb_run_value` less the modeled value of the same attempts |
 
 | col_name | type | description |
 |---|---|---|
 | `runner_id` | String | MLBAM player id of the baserunner, stored as a string; the table has one row per runner. |
-| `attempts` | Int64 | Number of batted-ball events (attempts). |
-| `p_success_mean` | Float64 | Mean modeled stolen-base success probability across the runner's attempts. Each probability comes from the smoothed success surface binned by the runner's sprint speed, the catcher's pop time and the base, and defaults to 0.5 when an attempt's bin has no match. |
-| `sb_run_value` | Float64 | Summed expected run value of the runner's stolen-base attempts, in runs. Each attempt contributes p_success times the stolen-base run constant plus (1 - p_success) times the caught-stealing run constant. Rows are sorted by this value, highest first. |
+| `attempts` | Int64 | Number of the runner's stolen-base attempts in the input. |
+| `p_success_mean` | Float64 | Mean modeled stolen-base success probability across the runner's attempts. Each probability comes from the smoothed success surface binned by the runner's sprint speed, the catcher's pop time and the base; attempts with a runner or catcher on no board share a bin of their own. |
+| `sb_run_value` | Float64 | Runs the runner's stolen-base attempts came to. Each steal adds the stolen-base run constant (0.175) and each caught stealing the caught-stealing one (-0.467). Rows are sorted by this value, highest first. |
+| `sb_runs_above_expected` | Float64 | sb_run_value minus what the same attempts were expected to earn at their modeled success probabilities, in runs; positive means the runner beat the odds his speed, the catcher and the base gave him. |
 
 **Example**
 
@@ -1055,76 +1090,4 @@ one row per input pitch. | Column | Type | Description | |---|---|---| | called_
 ```python
 from sportsdataverse.mlb.mlb_umpire_zone import mlb_umpire_called_strike_prob
 prob = mlb_umpire_called_strike_prob(pitches)
-```
-
-### pitch_features {#pitch_features}
-
-`pitch_features(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Build the per-pitch feature substrate every pitching model consumes.
-
-Standardizes physics (velocity/spin/movement/release/extension) within
-`pitcher` and season (`game_year`, else the year of `game_date`),
-derives strike-zone-relative location features, pins id columns to
-`Int64`, and passes Savant's per-pitch `delta_run_exp` through
-unchanged as `run_value` (the single run-value label used by
-Stuff+/Command+/TTO/tunneling). The season is part of the standardization
-key because Savant's `release_speed` (and release point / spin) switched
-from PITCHf/x readings at 50 ft to TrackMan readings at release in 2017, a
-level shift of about +0.5-1 mph
-(`rules/mlb.yaml#mlb-2017-release-speed-statcast`); pooling a pitcher's
-2016 and 2017 pitches in one mean would read the source change as a
-velocity change. A frame with neither season column standardizes within
-`pitcher` alone.
-
-When the frame carries Savant's `game_type`, the mean and SD come from
-the pitcher's REGULAR-season pitches (`game_type == "R"`) and are applied
-to every row. Spring-training and exhibition velocities, thrown while a
-pitcher is still ramping up, therefore never move his regular-season
-z-scores, and a postseason pitch is measured against his regular-season
-baseline. A pitcher-season with no regular-season pitch is standardized
-on its postseason pitches (`F`/`D`/`L`/`W`), and one with neither
-over all its own rows, spring training included. Every row and every input column (`game_type`
-included) is kept: the substrate feeds both the regular-season and the
-postseason tables, and each model builder selects its season type with
-`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pitches` | `DataFrame` |  | Raw Savant pitch frame (e.g. from `sportsdataverse.mlb.mlb_statcast_search`), one row per pitch, carrying `pitcher`, `release_speed`, `release_spin_rate`, `pfx_x`, `pfx_z`, `release_pos_x`, `release_pos_z`, `release_extension`, `plate_x`, `plate_z`, `sz_top`, `sz_bot`, `delta_run_exp`. |
-| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
-
-**Returns**
-
-One row per pitch with the input columns plus `velo_z`, `spin_z`, `pfx_x_z`, `pfx_z_z`, `release_pos_x_z`, `release_pos_z_z`, `extension_z` (standardized within `pitcher` and season, against the regular-season pitches when `game_type` is present), `plate_z_norm`, `plate_x_abs`, `in_zone`, `dist_from_heart`, and `run_value`. Empty/malformed input returns a zero-row frame carrying the added schema.
-
-| col_name | type | description |
-|---|---|---|
-| `velo_z` | Float64 | Release speed standardized (z-score) within pitcher. |
-| `spin_z` | Float64 | Release spin rate standardized (z-score) within pitcher. |
-| `pfx_x_z` | Float64 | Horizontal movement (pfx_x) standardized (z-score) within pitcher. |
-| `pfx_z_z` | Float64 | Vertical movement (pfx_z) standardized (z-score) within pitcher. |
-| `release_pos_x_z` | Float64 | Horizontal release position standardized (z-score) within pitcher. |
-| `release_pos_z_z` | Float64 | Vertical release position standardized (z-score) within pitcher. |
-| `extension_z` | Float64 | Release extension standardized (z-score) within pitcher. |
-| `run_value` | Float64 | Savant per-pitch delta_run_exp, passed through unchanged as the spine's single run-value label. |
-| `plate_x_abs` | Float64 | Absolute horizontal plate location (distance from the center of the zone). |
-| `plate_z_norm` | Float64 | Vertical plate location normalized to the batter's own strike zone, 0 = bottom, 1 = top. |
-| `in_zone` | Int64 | 1 if the pitch crossed the strike zone (normalized location + horizontal bound), else 0. |
-| `dist_from_heart` | Float64 | Euclidean distance from the normalized zone center (0, 0.5) -- lower is more hittable. |
-
-**Example**
-
-```python
-from sportsdataverse.mlb import mlb_statcast_search
-from sportsdataverse.mlb.mlb_pitch_features import pitch_features
-raw = mlb_statcast_search("2024-06-15", "2024-06-15", player_type="pitcher")
-feats = pitch_features(raw)
-print(feats.select("pitch_type", "in_zone", "run_value").head())
-
-# Pipeline next step
-
-feats.filter(pl.col("in_zone") == 1).group_by("pitch_type").agg(pl.col("run_value").mean())
 ```

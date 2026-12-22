@@ -17,8 +17,9 @@ comparison does not materially change the correlation). Per the design doc
 Sec. 4 ("Offline vs live"), the offline aggregate gates use a floor set from
 the OBSERVED partial-vs-full correlation (documented per-test), while the
 stricter >= 0.90 design-doc thresholds are validated for real by the
-``@skip_if_no_live`` full-season tests at the bottom of this file, which pull
-a full season and compare like-for-like.
+``@skip_if_no_live`` full-season tests at the bottom of this file, which score
+a full season (one Savant pull shared through ``tests/mlb/conftest.py``) and compare
+like-for-like.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_expected_home_runs import mlb_expected_home_runs
 from sportsdataverse.mlb.mlb_expected_stats import (
@@ -34,9 +36,10 @@ from sportsdataverse.mlb.mlb_expected_stats import (
     mlb_expected_stats,
     predict_contact_value,
 )
-from sportsdataverse.mlb.mlb_hitting_constants import mae, spearman_corr
+from sportsdataverse.mlb.mlb_hitting_constants import GRID, mae, spearman_corr
 from sportsdataverse.mlb.mlb_swing_decision import _add_decision, mlb_swing_decision, swing_take_surfaces
 from tests.conftest import skip_if_no_live
+from tests.mlb.conftest import SeasonPull
 
 FIX = Path(__file__).parent.parent / "fixtures" / "mlb_hitting"
 
@@ -80,6 +83,29 @@ def test_expected_ba_concurrent_validity() -> None:
     savant = bb["estimated_ba_using_speedangle"].to_numpy()
     assert spearman_corr(pred, savant) >= 0.95
     assert mae(pred, savant) <= 0.07  # FLOOR: observed ~0.0599 with GRID(ev_w=6, la_w=5, min_n=10)
+
+
+def test_the_full_season_grid_scores_the_sample() -> None:
+    """The committed grid is the 2024 regular season in the current bins, and it agrees with Savant.
+
+    Observed 2026-12-22 on the 14,012 batted balls of the sample: Spearman 0.969 (woba) and 0.973 (ba), against
+    0.952 and 0.955 with the grid of the sample itself.
+    """
+    grid = pl.read_parquet(FIX / "reference_grid_2024.parquet")
+    assert grid.height == 566 and grid["n"].sum() == 123_825
+    assert grid["ev_bin"].max() <= (GRID.ev_max - GRID.ev_min) / GRID.ev_width
+    assert grid["la_bin"].is_between(0, (GRID.la_max - GRID.la_min) / GRID.la_width).all()
+    bb = _add_value_columns(_sample()).filter(
+        (pl.col("type") == "X")
+        & pl.col("launch_speed").is_not_null()
+        & pl.col("launch_angle").is_not_null()
+        & pl.col("estimated_woba_using_speedangle").is_not_null()
+        & pl.col("estimated_ba_using_speedangle").is_not_null()
+    )
+    for value in ("woba", "ba"):
+        pred = predict_contact_value(bb, grid, value=value).to_numpy()
+        savant = bb[f"estimated_{value}_using_speedangle"].to_numpy()
+        assert spearman_corr(pred, savant) >= 0.96
 
 
 def test_expected_stats_player_season_vs_leaderboard() -> None:
@@ -159,8 +185,9 @@ def test_expected_home_runs_concurrent_validity_partial_sample() -> None:
 
 
 @skip_if_no_live
-def test_swing_take_full_season_concurrent_validity_live() -> None:
-    mine = mlb_swing_decision("2024-01-01", "2024-12-01")
+@pytest.mark.xdist_group("mlb_statcast_2024")
+def test_swing_take_full_season_concurrent_validity_live(statcast_2024: SeasonPull) -> None:
+    mine = mlb_swing_decision("2024-01-01", "2024-12-01", puller=statcast_2024)
     lb = pl.read_parquet(FIX / "swing_take_2024.parquet")
     joined = mine.join(lb, left_on="batter", right_on="player_id", how="inner")
     assert joined.height >= 200
@@ -170,8 +197,9 @@ def test_swing_take_full_season_concurrent_validity_live() -> None:
 
 
 @skip_if_no_live
-def test_expected_home_runs_full_season_concurrent_validity_live() -> None:
-    mine = mlb_expected_home_runs("2024-01-01", "2024-12-01")
+@pytest.mark.xdist_group("mlb_statcast_2024")
+def test_expected_home_runs_full_season_concurrent_validity_live(statcast_2024: SeasonPull) -> None:
+    mine = mlb_expected_home_runs("2024-01-01", "2024-12-01", puller=statcast_2024)
     lb = pl.read_parquet(FIX / "home_runs_2024.parquet")
     joined = mine.join(lb, left_on="batter", right_on="player_id", how="inner")
     assert joined.height >= 200

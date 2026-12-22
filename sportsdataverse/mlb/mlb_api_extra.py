@@ -9,8 +9,12 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional, Union  # noqa: F401
 
+import pandas as pd
+import polars as pl
+
 from sportsdataverse._codegen_runtime import _csv, _json_body, _transport_errors
 from sportsdataverse.dl_utils import download
+from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_officials
 
 _BASE = "https://statsapi.mlb.com"
 
@@ -18,6 +22,7 @@ __all__ = [
     "mlb_attendance",
     "mlb_divisions",
     "mlb_draft_prospects",
+    "mlb_game_officials",
     "mlb_pbp_diff",
     "mlb_pbp_live",
     "mlb_person_stats",
@@ -134,6 +139,56 @@ def mlb_pbp_live(
         },
         **kwargs,
     )
+
+
+def mlb_game_officials(
+    game_pk: int,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game.
+
+    One row per umpire, with the position worked. StatsAPI answers its own per-umpire game list
+    (``mlb_umpire_games``) with HTTP 401, so a game's crew is read from its boxscore.
+    See :func:`sportsdataverse.mlb.mlb_api_parsers.parse_mlb_api_officials` for the coverage before 2000.
+
+    Args:
+        game_pk: MLB game id.
+        return_parsed: Return the tidy frame (default). ``False`` returns the whole raw boxscore.
+        return_as_pandas: With ``return_parsed``, return pandas instead of polars.
+        **kwargs: Passed to :func:`sportsdataverse.dl_utils.download`.
+
+    Returns:
+        One row per umpire: ``game_pk``, ``official_id``, ``official_name``, ``official_position``;
+        zero rows with those columns when the boxscore lists none (e.g. before the crew is posted).
+
+    Raises:
+        NoDataError: statsapi answered 404.
+        ValueError: statsapi answered 400 / 422 -- the request is wrong.
+        AssetFetchError: Any other non-2xx or a connection failure after retries, or a 2xx
+            whose body is empty or not JSON.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_game_officials
+            crew = mlb_game_officials(745282)
+
+        Pipeline next step (the plate umpire)::
+
+            crew.filter(pl.col("official_position") == "Home Plate")
+
+        See Also:
+            * `baseballr`_ -- ``load_umpire_ids()``, the R table of umpire assignments
+
+        .. _baseballr: https://baseballr.sportsdataverse.org
+    """
+    raw = _get(f"/api/v1/game/{game_pk}/boxscore", **kwargs)
+    if not return_parsed:
+        return raw
+    return parse_mlb_api_officials(raw, game_pk=game_pk, return_as_pandas=return_as_pandas)
 
 
 def mlb_pbp_diff(game_pk: int, start_timecode: str, end_timecode: Optional[str] = None, **kwargs) -> Dict:
