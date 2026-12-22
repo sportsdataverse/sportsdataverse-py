@@ -122,6 +122,15 @@ def test_every_reference_link_resolves(nb):
     assert not broken, f"{nb.stem} links to pages that do not exist: {sorted(set(broken))}"
 
 
+@pytest.mark.parametrize("nb", NOTEBOOKS, ids=lambda p: p.stem)
+def test_every_link_to_another_tutorial_resolves(nb):
+    """`09_mlb_intro` shipped links to `19_more_sources.md` and `22_player_career_card.md`, which never existed."""
+    stems = {p.stem for p in NOTEBOOKS}
+    linked = re.findall(r"\]\((?:\.\./tutorials/|\./)?(\d\d_[A-Za-z0-9_]+)\.md[#)]", _src(nb))
+    broken = sorted(set(linked) - stems)
+    assert not broken, f"{nb.stem} links to tutorials that do not exist: {broken}"
+
+
 @pytest.mark.parametrize(
     "nb",
     NOTEBOOKS,
