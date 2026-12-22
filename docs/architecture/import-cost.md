@@ -90,3 +90,10 @@ multiple model boosters at import. Check for repeated initialization and
 redundant reads before changing public imports. Repeat on another platform
 and compare a first prediction against real captured games before changing
 model initialization or the eager export order.
+
+The probe also times a team box calculation on the captured MBB game 401830342 after decoding its JSON.
+Peak resident memory covers the fresh interpreter through the box calculation. Windows uses the peak working
+set from psutil (install the locked development groups). Linux and macOS use the process high-water mark.
+The JSON includes the sample values, median, minimum and maximum for each measurement.
+Keep the capture, package dependencies and host fixed. Use an idle machine before drawing a speed conclusion.
+The installed-wheel workflow can run the same comparison on Linux and Windows.

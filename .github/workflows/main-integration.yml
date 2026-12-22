@@ -1,0 +1,25 @@
+name: Main integration report
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 100
+          persist-credentials: false
+      - name: Identify main with passing offline and whole-game jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: python tools/main_checks.py | tee -a "$GITHUB_STEP_SUMMARY"
