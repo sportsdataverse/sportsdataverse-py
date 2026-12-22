@@ -13,6 +13,10 @@ Pin this tool and the ratings package together before publishing labeled snapsho
 Older rebuilds can inherit the input label even when refitting with the other engine.
 After a rollback, regenerate those outputs with a provenance-aware rebuild or remove
 the unverified labels. Numeric spread alone cannot establish which engine ran.
+An older refit can also overwrite a non-null historical baseline. Before backtesting,
+restore affected ``adj_net_pre`` values from the original published ``adj_net`` keyed by
+``(season, through_week, team_id)``. Reject duplicate or missing snapshot keys. A
+valid engine label on the current fit cannot verify that separate historical series.
 
 Usage::
 
@@ -48,6 +52,7 @@ from sportsdataverse.cfb.cfb_ratings import (
 _KEY = ["team_id", "season", "through_week"]
 _EFF = ["adj_off_epa", "adj_def_epa", "adj_net"]
 _REBUILT = [*_EFF, "ratings_engine"]
+_ENGINES = ("current", "pre")
 
 
 def _pre_engine(plays: pl.DataFrame) -> pl.DataFrame:
@@ -87,6 +92,8 @@ def rebuild(seasons: list[int], *, engine: str = "current") -> pl.DataFrame:
     Preserve the original ``adj_net_pre`` baseline for backtests across repeated rebuilds.
     On the first rebuild, seed it from the published ``adj_net``.
     """
+    if engine not in _ENGINES:
+        raise ValueError(f"unsupported engine {engine!r}. Expected one of {_ENGINES}")
     seasons = sorted(set(seasons))  # a repeated season would duplicate every snapshot key
     fit = _pre_engine if engine == "pre" else efficiency_ratings
     pub = pl.from_pandas(p) if not isinstance(p := load_cfb_ratings_weekly(seasons), pl.DataFrame) else p
@@ -124,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="cfb_ratings_weekly_rebuild")
     ap.add_argument("seasons", nargs="+", type=int)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--engine", choices=("current", "pre"), default="current")
+    ap.add_argument("--engine", choices=_ENGINES, default="current")
     a = ap.parse_args(argv)
     rebuild(a.seasons, engine=a.engine).write_parquet(a.out)
     return 0

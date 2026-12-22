@@ -958,3 +958,11 @@ def test_pre_engine_rebuild_cannot_reuse_a_current_label(monkeypatch):
     )
     with pytest.raises(ValueError, match="ratings_engine mismatch"):
         assert_rating_scale(replay, strict=True)
+
+
+def test_rebuild_rejects_unknown_engine_before_loading_releases(monkeypatch):
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: pytest.fail("unexpected release read"))
+    with pytest.raises(ValueError, match="unsupported engine 'Pre'"):
+        rebuild_tool.rebuild([2024], engine="Pre")
