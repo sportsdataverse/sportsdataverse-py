@@ -15,12 +15,17 @@ ESPN-aware error handling) rather than calling :mod:`requests` directly.
 
 from __future__ import annotations
 
+import sys as _sys
 from typing import Dict, List, Optional, Union
 
 from sportsdataverse._codegen_runtime import _json_body, _transport_errors
-from sportsdataverse.dl_utils import download
+from sportsdataverse.dl_utils import _DownloadOptions, download
 from sportsdataverse.errors import AssetFetchError
 from sportsdataverse.nfl.nfl_games import nfl_headers_gen
+
+if _sys.version_info >= (3, 11):
+    from typing import Unpack as _Unpack
+
 
 __all__ = ["_get", "_bool_str"]
 
@@ -41,7 +46,7 @@ def _get(
     url: str,
     params: Optional[Dict] = None,
     headers: Optional[Dict[str, str]] = None,
-    **kwargs: object,
+    **kwargs: _Unpack[_DownloadOptions],
 ) -> Union[Dict, List]:
     """GET a JSON payload from ``api.nfl.com``, minting a token if needed.
 

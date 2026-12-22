@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — NFL Pro: nfl_ngs — funct
 
 ### nfl_ngs_gamecenter_overview {#nfl_ngs_gamecenter_overview}
 
-`nfl_ngs_gamecenter_overview(game_id, group: 'str' = 'passers', return_as_pandas: 'bool' = False)`
+`nfl_ngs_gamecenter_overview(game_id: 'str | int', group: 'str' = 'passers', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS gamecenter overview for one game -- one row per player on a side.
 
@@ -22,7 +22,7 @@ rows total) while `rushers`/`receivers`/`passRushers` are full lists.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` |  |  | NGS `gameId` (e.g. `"2024090500"`) from `nfl_ngs_league_schedule`. |
+| `game_id` | `str \| int` |  | NGS `gameId` (e.g. `"2024090500"`) from `nfl_ngs_league_schedule`. |
 | `group` | `str` | `'passers'` | which player group -- one of `"passers"`, `"rushers"`, `"receivers"`, `"passRushers"`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas frame instead of polars. |
 
@@ -65,7 +65,7 @@ ov.select(["side", "playerName", "position"]).head()
 
 ### nfl_ngs_leaders {#nfl_ngs_leaders}
 
-`nfl_ngs_leaders(category: 'str' = 'speed', season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False)`
+`nfl_ngs_leaders(category: 'str' = 'speed', season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS top-N "leaders" board for a single category (one row per leader play).
 
@@ -172,7 +172,7 @@ fast.select(["leader_playerName", "leader_maxSpeed", "play_playDescription"]).he
 
 ### nfl_ngs_league_schedule {#nfl_ngs_league_schedule}
 
-`nfl_ngs_league_schedule(season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False)`
+`nfl_ngs_league_schedule(season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS league schedule -- one row per game; source of NGS `gameId` values.
 
@@ -276,7 +276,7 @@ first_game_id = sched["gameId"][0]
 
 ### nfl_ngs_league_schedule_current {#nfl_ngs_league_schedule_current}
 
-`nfl_ngs_league_schedule_current(return_as_pandas: 'bool' = False)`
+`nfl_ngs_league_schedule_current(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS schedule for the *current* week -- one row per game.
 
@@ -373,7 +373,7 @@ cur.select(["gameId", "homeTeamAbbr", "visitorTeamAbbr"]).head()
 
 ### nfl_ngs_league_teams {#nfl_ngs_league_teams}
 
-`nfl_ngs_league_teams(return_as_pandas: 'bool' = False)`
+`nfl_ngs_league_teams(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS team directory -- one row per team.
 
@@ -477,7 +477,7 @@ print(df.sort("man_rate", descending=True).head())
 
 ### nfl_ngs_microsite_chart {#nfl_ngs_microsite_chart}
 
-`nfl_ngs_microsite_chart(season: 'int' = 2024, season_type: 'str' = 'REG', week=None, chart_type=None, team_id=None, limit: 'int' = 100, offset: 'int' = 0, return_as_pandas: 'bool' = False)`
+`nfl_ngs_microsite_chart(season: 'int' = 2024, season_type: 'str' = 'REG', week: 'int | None' = None, chart_type: 'str | None' = None, team_id: 'str | int | None' = None, limit: 'int' = 100, offset: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS microsite chart catalog -- one row per rendered player chart image.
 
@@ -492,9 +492,9 @@ carries the chart `imageName`/`type` (`qb-grid`, `pass`, `route`,
 |---|---|---|---|
 | `season` | `int` | `2024` | season year. |
 | `season_type` | `str` | `'REG'` | `"REG"`, `"POST"`, or `"PRE"`. |
-| `week` |  | `None` | optional week filter (the API accepts `"all"` by default). |
-| `chart_type` |  | `None` | optional chart-type filter (e.g. `"qb-grid"`, `"pass"`). |
-| `team_id` |  | `None` | optional team-id filter. |
+| `week` | `int \| None` | `None` | optional week filter (the API accepts `"all"` by default). |
+| `chart_type` | `str \| None` | `None` | optional chart-type filter (e.g. `"qb-grid"`, `"pass"`). |
+| `team_id` | `str \| int \| None` | `None` | optional team-id filter. |
 | `limit` | `int` | `100` | page size (passed as `limit`). |
 | `offset` | `int` | `0` | page offset. |
 | `return_as_pandas` | `bool` | `False` | return a pandas frame instead of polars. |
@@ -546,7 +546,7 @@ charts.select(["playerName", "type", "imageName"]).head()
 
 ### nfl_ngs_microsite_chart_players {#nfl_ngs_microsite_chart_players}
 
-`nfl_ngs_microsite_chart_players(season: 'int' = 2024, season_type: 'str' = 'REG', return_as_pandas: 'bool' = False)`
+`nfl_ngs_microsite_chart_players(season: 'int' = 2024, season_type: 'str' = 'REG', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS microsite chart player index -- one row per player with a chart.
 
@@ -583,7 +583,7 @@ who.select(["playerName", "esbId"]).head()
 
 ### nfl_ngs_play_is_highlight {#nfl_ngs_play_is_highlight}
 
-`nfl_ngs_play_is_highlight(game_id, play_id, return_as_pandas: 'bool' = False)`
+`nfl_ngs_play_is_highlight(game_id: 'str | int', play_id: 'str | int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Look up whether a single play is an NGS highlight -- one-row frame.
 
@@ -598,8 +598,8 @@ entry's `play_gameId` / `play_playId` is a known highlight.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` |  |  | NGS `gameId` (e.g. `"2024111800"`). |
-| `play_id` |  |  | the play id within that game (e.g. `1214`). |
+| `game_id` | `str \| int` |  | NGS `gameId` (e.g. `"2024111800"`). |
+| `play_id` | `str \| int` |  | the play id within that game (e.g. `1214`). |
 | `return_as_pandas` | `bool` | `False` | return a pandas frame instead of polars. |
 
 **Returns**
@@ -785,7 +785,7 @@ df_pd = nfl_ngs_separation_oe(2023, return_as_pandas=True)
 
 ### nfl_ngs_statboard {#nfl_ngs_statboard}
 
-`nfl_ngs_statboard(stat_type: 'str' = 'passing', season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False)`
+`nfl_ngs_statboard(stat_type: 'str' = 'passing', season: 'int' = 2024, season_type: 'str' = 'REG', week: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NGS season/week statboard leaderboard for a stat family (one row per player).
 

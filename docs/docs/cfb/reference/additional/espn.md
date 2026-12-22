@@ -8,7 +8,7 @@ description: "College football — additional Python functions — ESPN — func
 
 ### espn_cfb_calendar {#espn_cfb_calendar}
 
-`espn_cfb_calendar(season=None, groups=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_cfb_calendar(season: 'int | None' = None, groups: 'str | int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_cfb_calendar - look up the men's college football calendar for a given season
 
@@ -64,7 +64,7 @@ urls = cal["url"].to_list()  # feed each into espn_cfb_schedule
 
 ### espn_cfb_game_rosters {#espn_cfb_game_rosters}
 
-`espn_cfb_game_rosters(game_id: 'int', raw=False, return_as_pandas=False, **kwargs) -> 'pl.DataFrame | pd.DataFrame | dict'`
+`espn_cfb_game_rosters(game_id: 'int', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 espn_cfb_game_rosters() - Pull the game by id.
 
@@ -370,7 +370,7 @@ abbr_map = dict(zip(teams["team_id"], teams["team_abbreviation"]))
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict') -> 'dict'`
 
 Internal helper that flattens an ESPN scoreboard event dict into a shape
 

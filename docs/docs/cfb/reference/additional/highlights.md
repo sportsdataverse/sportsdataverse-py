@@ -8,7 +8,7 @@ description: "College football — additional Python functions — Highlights �
 
 ### CFBPlayProcess {#CFBPlayProcess}
 
-`CFBPlayProcess(gameId=0, raw=False, path_to_json='/', return_keys=None, odds_override=None, game_roster=None, participants=None, join_participants=True, resolve_missing=True, **kwargs)`
+`CFBPlayProcess(gameId: 'str | int' = 0, raw: 'bool' = False, path_to_json: 'str | os.PathLike[str]' = '/', return_keys: 'list[str] | None' = None, odds_override: 'dict | None' = None, game_roster: 'dict | list | pl.DataFrame | None' = None, participants: 'dict | list | pl.DataFrame | None' = None, join_participants: 'bool' = True, resolve_missing: 'bool' = True, **kwargs: 'object') -> 'None'`
 
 Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -22,15 +22,15 @@ set or `run_cleaning_pipeline()` for a lighter clean.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `gameId` |  | `0` | ESPN game id. |
-| `raw` |  | `False` | if True, espn_cfb_pbp() returns the (allowlisted) summary verbatim. |
-| `path_to_json` |  | `'/'` | directory for cfb_pbp_disk() offline loads. |
-| `return_keys` |  | `None` | optional subset of result keys to return. |
-| `odds_override` |  | `None` | optional dict {gameSpread, overUnder, homeFavorite, gameSpreadAvailable} that short-circuits odds resolution (sets odds_source="injected") so offline rebuilds never hit the live core-odds endpoint or fall back to defaults. Validated + coerced here. An optional `overUnderAvailable` key says whether `overUnder` is a market total (True/False, `"true"`/`"false"`/`"1"`/`"0"`, or None; anything else raises `ValueError`). Without it (missing, None or a pandas NaN) it resolves to True only for a market spread with a total other than the 55.5 default, so the payload value and the play column are never null; a market total of exactly 55.5 then reads False, so a producer that knows passes the key. EPA / WP are unchanged by the flag. A rebuild of a game whose total was defaulted passes `overUnderAvailable=False` and warns. |
-| `game_roster` |  | `None` | optional pre-fetched game roster (the list of athlete records from `~sportsdataverse.cfb.cfb_game_rosters.espn_cfb_game_rosters`, or the `{"data": [...]}` wrapper). Used by `__attach_player_ids` to resolve a roster-backed `{type}_player_id` for each extracted `{type}_player_name` on games that lack a structured `participants[]` array (pre-2014), and by the usage box for positions and tacklers' teams. Passing it makes offline rebuilds fetch-free; when omitted the live path reads the two team-roster pages (three requests for a current game, not one per athlete; an older game's unnamed entries fetch only those athletes) and keeps the result here. |
-| `participants` |  | `None` |  |
-| `join_participants` |  | `True` | when True (default) the pipeline coalesces ESPN per-play participant names over the regex-extracted names and resolves a roster-backed `{type}_player_id` -- both of which hit the network (the participants/playbyplay endpoints and the game roster). Set False (`CFBPlayProcess(..., join_participants=False)`) to skip those lookups for a ~20x faster, network-free run. EPA / WPA / CPOE are unaffected (the models key on game state, not player identity); the cost is that `{type}_player_id` columns go null and names fall back to regex-from-text instead of clean ESPN displays. |
-| `resolve_missing` |  | `True` | passed to `~sportsdataverse.cfb.cfb_play_participants.espn_cfb_play_participants` when the pipeline fetches participants. True (default) fetches each athlete the participants sidecar omits (up to 50 requests); False keeps the fetch to the sidecar, for a caller serving requests. |
+| `gameId` | `str \| int` | `0` | ESPN game id. |
+| `raw` | `bool` | `False` | if True, espn_cfb_pbp() returns the (allowlisted) summary verbatim. |
+| `path_to_json` | `str \| PathLike[str]` | `'/'` | directory for cfb_pbp_disk() offline loads. |
+| `return_keys` | `list[str] \| None` | `None` | optional subset of result keys to return. |
+| `odds_override` | `dict \| None` | `None` | optional dict {gameSpread, overUnder, homeFavorite, gameSpreadAvailable} that short-circuits odds resolution (sets odds_source="injected") so offline rebuilds never hit the live core-odds endpoint or fall back to defaults. Validated + coerced here. An optional `overUnderAvailable` key says whether `overUnder` is a market total (True/False, `"true"`/`"false"`/`"1"`/`"0"`, or None; anything else raises `ValueError`). Without it (missing, None or a pandas NaN) it resolves to True only for a market spread with a total other than the 55.5 default, so the payload value and the play column are never null; a market total of exactly 55.5 then reads False, so a producer that knows passes the key. EPA / WP are unchanged by the flag. A rebuild of a game whose total was defaulted passes `overUnderAvailable=False` and warns. |
+| `game_roster` | `dict \| list \| DataFrame \| None` | `None` | optional pre-fetched game roster (the list of athlete records from `~sportsdataverse.cfb.cfb_game_rosters.espn_cfb_game_rosters`, or the `{"data": [...]}` wrapper). Used by `__attach_player_ids` to resolve a roster-backed `{type}_player_id` for each extracted `{type}_player_name` on games that lack a structured `participants[]` array (pre-2014), and by the usage box for positions and tacklers' teams. Passing it makes offline rebuilds fetch-free; when omitted the live path reads the two team-roster pages (three requests for a current game, not one per athlete; an older game's unnamed entries fetch only those athletes) and keeps the result here. |
+| `participants` | `dict \| list \| DataFrame \| None` | `None` |  |
+| `join_participants` | `bool` | `True` | when True (default) the pipeline coalesces ESPN per-play participant names over the regex-extracted names and resolves a roster-backed `{type}_player_id` -- both of which hit the network (the participants/playbyplay endpoints and the game roster). Set False (`CFBPlayProcess(..., join_participants=False)`) to skip those lookups for a ~20x faster, network-free run. EPA / WPA / CPOE are unaffected (the models key on game state, not player identity); the cost is that `{type}_player_id` columns go null and names fall back to regex-from-text instead of clean ESPN displays. |
+| `resolve_missing` | `bool` | `True` | passed to `~sportsdataverse.cfb.cfb_play_participants.espn_cfb_play_participants` when the pipeline fetches participants. True (default) fetches each athlete the participants sidecar omits (up to 50 requests); False keeps the fetch to the sidecar, for a caller serving requests. |
 
 **Example**
 
@@ -52,7 +52,7 @@ result = proc.run_processing_pipeline()
 
 #### CFBPlayProcess.add_2pt_probs
 
-`CFBPlayProcess.add_2pt_probs()`
+`CFBPlayProcess.add_2pt_probs() -> 'pl.DataFrame'`
 
 Add the cfb4th two-point-conversion decision surface to the processed plays.
 
@@ -87,7 +87,7 @@ print(out.filter(pl.col("two_pt_recommendation").is_not_null())
 
 #### CFBPlayProcess.add_fourth_down_probs
 
-`CFBPlayProcess.add_fourth_down_probs()`
+`CFBPlayProcess.add_fourth_down_probs() -> 'pl.DataFrame'`
 
 Add the cfb4th 4th-down decision surface to the processed plays.
 
@@ -123,7 +123,7 @@ print(fourth.filter(pl.col("start.down") == 4)
 
 #### CFBPlayProcess.cfb_pbp_disk
 
-`CFBPlayProcess.cfb_pbp_disk()`
+`CFBPlayProcess.cfb_pbp_disk() -> 'dict'`
 
 Load a previously cached ESPN summary JSON for this game from disk.
 
@@ -159,7 +159,7 @@ out = game.run_processing_pipeline()
 
 #### CFBPlayProcess.cfb_pbp_json
 
-`CFBPlayProcess.cfb_pbp_json(**kwargs)`
+`CFBPlayProcess.cfb_pbp_json(**kwargs: 'object') -> 'dict'`
 
 Return the JSON payload currently attached to this `CFBPlayProcess`
 
@@ -180,7 +180,7 @@ cached = game.cfb_pbp_json()
 
 #### CFBPlayProcess.corrupt_pbp_check
 
-`CFBPlayProcess.corrupt_pbp_check()`
+`CFBPlayProcess.corrupt_pbp_check() -> 'bool'`
 
 Heuristic check for corrupt or incomplete play-by-play.
 
@@ -205,7 +205,7 @@ if not game.corrupt_pbp_check():
 
 #### CFBPlayProcess.create_box_score
 
-`CFBPlayProcess.create_box_score(play_df)`
+`CFBPlayProcess.create_box_score(play_df: 'pl.DataFrame') -> 'dict'`
 
 Build a per-team and per-player advanced box score from a processed
 
@@ -237,7 +237,7 @@ print(list(box.keys()))
 
 #### CFBPlayProcess.create_drive_summary
 
-`CFBPlayProcess.create_drive_summary(play_df, drives, periods=None) -> 'dict | None'`
+`CFBPlayProcess.create_drive_summary(play_df: 'pl.DataFrame', drives: 'dict', periods: 'set[int] | str | None' = None) -> 'dict | None'`
 
 Build the StatBroadcast-style drive summary for this game.
 
@@ -252,7 +252,7 @@ sibling of `create_box_score`.
 |---|---|---|---|
 | `play_df` | `pl.DataFrame` |  | the post-pipeline plays frame (`plays_frame`). |
 | `drives` | `list[dict]` |  | the ESPN drives grouping in game order. |
-| `periods` |  | `None` | optional window (a set of quarter numbers, or `"ot"`). |
+| `periods` | `set[int] \| str \| None` | `None` | optional window (a set of quarter numbers, or `"ot"`). |
 
 **Returns**
 
@@ -260,7 +260,7 @@ the drive summary, or `None` when inputs are unusable.
 
 #### CFBPlayProcess.create_situational_stats
 
-`CFBPlayProcess.create_situational_stats(play_df, window_expr=None) -> 'dict | None'`
+`CFBPlayProcess.create_situational_stats(play_df: 'pl.DataFrame', window_expr: 'pl.Expr | None' = None) -> 'dict | None'`
 
 Build the situational team-stats block for this game.
 
@@ -273,7 +273,7 @@ with the team ids read from the plays frame.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `play_df` | `pl.DataFrame` |  | the post-pipeline plays frame (`plays_frame`). |
-| `window_expr` |  | `None` | optional polars filter windowing the windowable sections (e.g. `pl.col("period") == 3`). |
+| `window_expr` | `Expr \| None` | `None` | optional polars filter windowing the windowable sections (e.g. `pl.col("period") == 3`). |
 
 **Returns**
 
@@ -281,7 +281,7 @@ the situational stats, or `None` when the frame is unusable or the window is emp
 
 #### CFBPlayProcess.espn_cfb_pbp
 
-`CFBPlayProcess.espn_cfb_pbp(summary=None, **kwargs)`
+`CFBPlayProcess.espn_cfb_pbp(summary: 'dict | None' = None, **kwargs: 'object') -> 'dict'`
 
 espn_cfb_pbp() - Pull the game by id. Data from API endpoints: `college-football/playbyplay`,
 
@@ -318,7 +318,7 @@ processed = game.run_processing_pipeline()  # adds EPA, WPA, box score
 
 #### CFBPlayProcess.run_cleaning_pipeline
 
-`CFBPlayProcess.run_cleaning_pipeline()`
+`CFBPlayProcess.run_cleaning_pipeline() -> 'dict'`
 
 Run the lighter cleaning pipeline (no EPA/WPA/QBR/box-score).
 
@@ -343,7 +343,7 @@ print(len(cleaned["plays"]))
 
 #### CFBPlayProcess.run_processing_pipeline
 
-`CFBPlayProcess.run_processing_pipeline(fourth_down_probs: 'bool' = True, two_pt_probs: 'bool' = True, validate: 'bool' = False)`
+`CFBPlayProcess.run_processing_pipeline(fourth_down_probs: 'bool' = True, two_pt_probs: 'bool' = True, validate: 'bool' = False) -> 'dict'`
 
 Run the full play-by-play processing pipeline.
 
@@ -751,7 +751,7 @@ df.select(["full_name", "team_display_name", "passing_passing_yards"])
 
 ### espn_cfb_schedule {#espn_cfb_schedule}
 
-`espn_cfb_schedule(dates=None, week=None, season_type=None, groups=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_cfb_schedule(dates: 'str | int | None' = None, week: 'int | None' = None, season_type: 'int | None' = None, groups: 'str | int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_cfb_schedule - look up the college football schedule for a given season
 
@@ -877,7 +877,7 @@ finals = espn_cfb_schedule(dates=2023, week=5).filter(
 
 ### get_cfb_teams {#get_cfb_teams}
 
-`get_cfb_teams(return_as_pandas=False) -> 'pl.DataFrame'`
+`get_cfb_teams(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load college football team ID information and logos
 
@@ -927,7 +927,7 @@ logo_map = dict(zip(teams["team_id"], teams["logo"]))
 
 ### most_recent_cfb_season {#most_recent_cfb_season}
 
-`most_recent_cfb_season()`
+`most_recent_cfb_season() -> 'int'`
 
 Return the most recent college football season year based on today's date.
 

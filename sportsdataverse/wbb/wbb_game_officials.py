@@ -208,7 +208,9 @@ def _espn_basketball_game_officials(
 
 def _parse_official(item: dict[str, Any]) -> dict[str, Any]:
     """Flatten one ESPN officials ``items[i]`` dict into a single-row record."""
-    position = item.get("position") if isinstance(item.get("position"), dict) else {}
+    position = item.get("position")
+    if not isinstance(position, dict):
+        position = {}
     return {
         "game_id": None,  # backfilled with the call argument after frame construction
         "season": None,

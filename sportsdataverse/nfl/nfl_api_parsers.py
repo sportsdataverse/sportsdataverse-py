@@ -45,7 +45,7 @@ __all__ = [
 ]
 
 
-def _to_frame(records: List, return_as_pandas: bool, where: str) -> DataFrameT:
+def _to_frame(records: List | Dict, return_as_pandas: bool, where: str) -> DataFrameT:
     """Flatten a list of nested dicts into a polars (or pandas) DataFrame.
 
     Follows the shared ``*_parsers.py`` contract: ``pandas.json_normalize`` for
@@ -71,11 +71,11 @@ def _to_frame(records: List, return_as_pandas: bool, where: str) -> DataFrameT:
     from sportsdataverse.dl_utils import underscore
 
     # stacklevel 5: _object_rows <- _to_frame <- the parser <- its _data_only / _dict_only wrapper <- the caller
-    records = _object_rows(records, where, stacklevel=5)
-    if not records:
+    rows = _object_rows(records, where, stacklevel=5)
+    if not rows:
         return pd.DataFrame() if return_as_pandas else pl.DataFrame()
     try:
-        df = pd.json_normalize(records, sep="_")
+        df = pd.json_normalize(rows, sep="_")
     except Exception:  # noqa: BLE001 -- malformed payload -> zero-row frame, never raise
         return pd.DataFrame() if return_as_pandas else pl.DataFrame()
     # Stringify list-valued cells so polars can ingest the frame.

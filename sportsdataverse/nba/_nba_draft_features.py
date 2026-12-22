@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable
+from functools import partial as _partial
 
 import polars as pl
 
@@ -233,7 +234,7 @@ def _euro(picks: pl.DataFrame, loaders: dict) -> pl.DataFrame:
     frames = []
     for comp in ("E", "U"):
         for s in starts:
-            df = _safe(lambda c=comp, s=s: loaders["euro_stats"](c, s))
+            df = _safe(_partial(loaders["euro_stats"], comp, s))
             if not df.is_empty():
                 frames.append(df.with_columns(pl.lit(s).alias("season_start"), pl.lit(comp).alias("competition")))
     if not frames:
@@ -272,7 +273,7 @@ def _euro(picks: pl.DataFrame, loaders: dict) -> pl.DataFrame:
 
 
 def _default_loaders() -> dict:
-    from sportsdataverse.basketball.euroleague import euroleague_player_stats
+    from sportsdataverse.basketball.euroleague.euroleague import euroleague_player_stats
     from sportsdataverse.mbb.mbb_loaders import (
         load_mbb_player_core,
         load_mbb_player_crosswalk,

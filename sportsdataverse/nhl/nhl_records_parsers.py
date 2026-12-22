@@ -14,6 +14,7 @@ wrappers in :mod:`sportsdataverse.nhl.nhl_records`.
 
 from __future__ import annotations
 
+from collections.abc import Callable as _Callable
 from typing import Dict
 
 import pandas as pd
@@ -24,7 +25,7 @@ from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _s
 from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_drift
 
 
-def _to_output(df: pd.DataFrame, return_as_pandas: bool):
+def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     try:
         out = _cast_id_columns(pl.from_pandas(df), "NHL Records parser")
     except _FROM_PANDAS_ERRORS:
@@ -37,7 +38,7 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool):
     return _pandas_ids(out, df) if return_as_pandas else out
 
 
-def parse_nhl_records(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+def parse_nhl_records(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse any NHL Records response into a tidy frame.
 
     Every Records endpoint ships ``{data: [{...}, ...], total: N}``.
@@ -70,7 +71,7 @@ def parse_nhl_records(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     return _to_output(df, return_as_pandas)
 
 
-def parser_for_nhl_records(fn_name: str):
+def parser_for_nhl_records(fn_name: str) -> _Callable[..., pl.DataFrame | pd.DataFrame]:
     """Return the parser for any ``nhl_records_*`` wrapper.
 
     Because every Records endpoint shares the ``{data: [...]}`` shape,

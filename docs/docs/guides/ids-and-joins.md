@@ -44,21 +44,25 @@ print({c: str(roster.schema[c]) for c in ("athlete_id", "team_id", "game_id")})
 
 ## The exceptions
 
-### Release loaders keep their published dtypes
+### Check the release loader's ID types {#release-loaders-keep-their-published-dtypes}
 
-The `load_*` functions read parquet files published to GitHub releases, and they
-return the dtypes those files were written with. Some of those files still carry
-String ids while the live parsers now emit Int64:
+Release loaders read Parquet files from GitHub Releases. Some return String
+IDs where a live parser would emit Int64.
 
-| Loader | String id columns |
+| Loader | String ID columns |
 |---|---|
 | `load_pwhl_pbp` | `team_id`, `player_team_id`, `home_team_id`, `away_team_id`, `game_season_id` |
 | PWHL box scores | `player_id` |
-| `load_{mbb,nba,wbb,wnba}_rosters` | `athlete_id`, `position_id`, `status_id` |
-| `load_{mbb,nba,wnba}_game_rosters` | `game_id` |
+| `load_wbb_rosters` | `athlete_id` |
+
+The MBB, NBA and WNBA roster loaders normalize `athlete_id` to Int32. Their
+game roster loaders and `load_wbb_game_rosters` normalize `game_id` to Int32.
+When connecting providers, check which ID each side uses. For example, the
+[NBA player crosswalk](recipes.md#match-nba-stats-players-to-espn) maps an
+Int64 NBA Stats player ID to an Int32 ESPN athlete ID.
 
 Joining one of those String columns to an Int64 column raises `SchemaError`. Cast
-the release side first. An Int32 id (such as `team_id` in those rosters or
+the release side first. An Int32 id (such as `team_id` in the NBA rosters or
 `load_pwhl_xg_pbp`) joins an Int64 one as it is. Some loaders
 already canonicalize their ids to Int64 at the loader boundary (the CFB loaders, for
 example), so check the schema rather than assuming either way.
@@ -77,6 +81,49 @@ home = pbp.join(sched.select("game_id", "home_team_id"), on="game_id").filter(
     pl.col("team_id") == pl.col("home_team_id")
 )
 ```
+
+### Play-by-play releases and join keys
+
+Each loader reads the current season files from GitHub Releases when called.
+The publisher controls refresh timing. A game can appear on the live scoreboard
+before the next file update, and a reissued file can include corrections. Keep a
+copy of the input files and the retrieval date for a reproducible analysis.
+
+| Loader | First accepted season | Release and row grain |
+|---|---|---|
+| `load_mbb_pbp` | 2003 | [ESPN men's college basketball](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_pbp), one event |
+| `load_wbb_pbp` | 2004 | [ESPN women's college basketball](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_pbp), one event |
+| `load_cfb_pbp` | 2004 | [ESPN college football](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_pbp), one play record |
+| `load_nfl_pbp` | 1999 | [nflverse](https://github.com/nflverse/nflverse-data/releases/tag/pbp), one play record including administrative events |
+| `load_nfl_pbp` with `source="sdv"` | 1999 | [SportsDataverse NFL](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_model_pbp), one modeled play, excluding timeouts and administrative rows |
+
+Use the **ending year** for college basketball (2025–26 is `2026`) and the
+**starting year** for football. The earliest accepted year does not guarantee
+coverage for every team or game.
+
+- Join a schedule on `game_id` within the same league and source. For individual
+  plays, use `game_id` and `play_id` together. Check uniqueness before a one-to-one
+  join. Repeated events and missing actor IDs can occur in the published rows.
+- The college loaders copy ESPN's `id` to an Int64 `play_id` when the file has
+  only `id`. They preserve an existing `play_id`. CFB also fills missing season
+  classifications from the schedule when available.
+- NFL game IDs such as `2022_01_BUF_LA` and GSIS player IDs such as `00-0034857`
+  are strings. Keep the leading zeros. The nflverse `id` column is distinct from
+  `play_id`. Match the key dtypes before comparing the two releases, since
+  nflverse can publish `play_id` as Float64 and SportsDataverse as Int64.
+
+A multi-season request stacks rows in request order and fills columns absent
+from some seasons with nulls. The default result is Polars. Call `.to_arrow()`
+on it for an Arrow table or pass `return_as_pandas=True` for Arrow-backed
+pandas columns that retain nullable integers.
+
+With `seasons=[]` these loaders skip the download. College results have the
+documented columns and zero rows. NFL returns zero rows and zero columns.
+The college loaders warn and skip missing season files, returning the same
+typed empty result if none resolve. An explicitly requested missing NFL file
+raises `NoDataError`. When requesting every NFL season with `seasons=True`,
+the latest season may still be unpublished and is skipped in that case.
+Transport failures propagate.
 
 ### Name resolvers return raw ESPN strings
 

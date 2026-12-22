@@ -834,7 +834,10 @@ def sum_play_stats(stats: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     for entry in stats or []:
         try:
-            stat_id = int(entry.get("statType"))
+            raw_stat = entry.get("statType")
+            if raw_stat is None:
+                continue
+            stat_id = int(raw_stat)
         except (TypeError, ValueError):
             continue
         effects = STAT_ID_EFFECTS.get(stat_id)

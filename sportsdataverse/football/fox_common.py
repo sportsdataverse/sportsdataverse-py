@@ -273,7 +273,7 @@ def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
     ]
 
 
-def _events(play: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _events(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
     """``modalPlay.play.events[]`` -- the typed segments of one play, or ``[]`` on an admin row."""
     modal = play.get("modalPlay") if isinstance(play.get("modalPlay"), Mapping) else {}
     inner = (modal or {}).get("play") if isinstance((modal or {}).get("play"), Mapping) else {}
@@ -941,8 +941,8 @@ def _fox_to_espn_summary(
         fox_abbr = str(fox_team[side].get("name") or "").strip().upper()
         if fox_abbr and fox_abbr != abbr[side]:
             text_fixes[fox_abbr] = abbr[side]
-        for alias, target in (text_aliases or {}).items():
-            if target.upper() == fox_abbr and alias.upper() != abbr[side]:
+        for alias, target_code in (text_aliases or {}).items():
+            if target_code.upper() == fox_abbr and alias.upper() != abbr[side]:
                 text_fixes[alias.upper()] = abbr[side]
     # side lookup by every code that can name a club in the text (recovery / penalty sentences)
     side_of: Dict[str, str] = {}
@@ -950,9 +950,9 @@ def _fox_to_espn_summary(
         for code in (str(fox_team[side].get("name") or ""), abbr[side]):
             if code:
                 side_of[code.upper()] = side
-    for alias, target in (text_aliases or {}).items():
-        if target.upper() in side_of:
-            side_of.setdefault(alias.upper(), side_of[target.upper()])
+    for alias, target_code in (text_aliases or {}).items():
+        if target_code.upper() in side_of:
+            side_of.setdefault(alias.upper(), side_of[target_code.upper()])
 
     rows = _flatten(fox)
     if not rows:
@@ -967,10 +967,10 @@ def _fox_to_espn_summary(
         group = next(r["group"] for r in rows if r["group"].get("id") == gid)
         post = dict(running)
         for entry in group.get("scores") or []:
-            side = side_of.get(str((entry or {}).get("title") or "").strip().upper())
-            if side is not None:
+            score_side = side_of.get(str((entry or {}).get("title") or "").strip().upper())
+            if score_side is not None:
                 try:
-                    post[side] = int(entry.get("score"))
+                    post[score_side] = int(entry.get("score"))
                 except (TypeError, ValueError):
                     pass
         score_after[gid] = post
@@ -1317,7 +1317,7 @@ def _competitor(
     }
 
 
-_STATUS_BY_FOX = {
+_STATUS_BY_FOX: dict[int | None, tuple[str, str, str, bool]] = {
     3: ("3", "STATUS_FINAL", "post", True),
     2: ("2", "STATUS_IN_PROGRESS", "in", False),
     1: ("2", "STATUS_IN_PROGRESS", "in", False),

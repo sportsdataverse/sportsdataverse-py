@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — ESPN — function referenc
 
 ### espn_nfl_calendar {#espn_nfl_calendar}
 
-`espn_nfl_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_nfl_calendar(season: 'int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_nfl_calendar - look up the NFL calendar for a given season
 
@@ -581,7 +581,7 @@ df.select(["full_name", "team_display_name", "passing_passing_yards"])
 
 ### espn_nfl_schedule {#espn_nfl_schedule}
 
-`espn_nfl_schedule(dates=None, week=None, season_type=None, groups=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_nfl_schedule(dates: 'str | int | None' = None, week: 'int | None' = None, season_type: 'int | None' = None, groups: 'str | int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_nfl_schedule - look up the NFL schedule for a given season
 
@@ -592,7 +592,7 @@ espn_nfl_schedule - look up the NFL schedule for a given season
 | `dates` | `int` | `None` | Used to define different seasons. 2002 is the earliest available season. |
 | `week` | `int` | `None` | Week of the schedule. |
 | `season_type` | `int` | `None` | 2 for regular season, 3 for post-season, 4 for off-season. |
-| `groups` |  | `None` |  |
+| `groups` | `str \| int \| None` | `None` |  |
 | `limit` | `int` | `500` | number of records to return, default: 500. |
 | `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
 
@@ -754,7 +754,7 @@ abbr_map = dict(zip(teams["team_id"], teams["team_abbreviation"]))
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict') -> 'dict'`
 
 Normalize one ESPN scoreboard `event` into a flatter shape.
 

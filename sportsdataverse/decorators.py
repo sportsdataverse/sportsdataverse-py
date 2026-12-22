@@ -3,7 +3,9 @@ from __future__ import annotations
 import functools
 import os
 import time
+from collections.abc import Callable as _Callable
 from functools import wraps
+from typing import ParamSpec as _ParamSpec, TypeVar as _TypeVar
 
 from sportsdataverse._deprecation import deprecated
 
@@ -14,10 +16,13 @@ from sportsdataverse._deprecation import deprecated
 try:
     import psutil
 except ImportError:  # pragma: no cover
-    psutil = None  # type: ignore[assignment]
+    psutil = None
+
+_P = _ParamSpec("_P")
+_R = _TypeVar("_R")
 
 
-def timer(number=10):
+def timer(number: int = 10) -> _Callable[[_Callable[_P, _R]], _Callable[_P, _R]]:
     """Decorator that times the function it wraps over repeated executions.
 
     Calls the wrapped function ``number`` times back-to-back and prints
@@ -46,9 +51,9 @@ def timer(number=10):
             #  0.123456 seconds
     """
 
-    def actual_wrapper(func):
+    def actual_wrapper(func: _Callable[_P, _R]) -> _Callable[_P, _R]:
         @functools.wraps(func)
-        def wrapper_timer(*args, **kwargs):
+        def wrapper_timer(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             tic = time.perf_counter()
             for i in range(number - 1):
                 func(*args, **kwargs)
@@ -70,7 +75,7 @@ def timer(number=10):
     since="0.2.0",
     removed_in="0.4.0",
 )
-def record_mem_usage(func):
+def record_mem_usage(func: _Callable[_P, _R]) -> _Callable[_P, _R]:
     """Decorator that prints RSS memory delta around a call.
 
     Deprecated since 0.2.0, removed in 0.4.0: applying it warns ``DeprecationWarning``.
@@ -101,7 +106,7 @@ def record_mem_usage(func):
     """
 
     @wraps(func)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
         if psutil is None:
             raise ImportError(
                 "record_mem_usage requires `psutil`; install it via `uv add --dev psutil` or `pip install psutil`.",
@@ -118,7 +123,7 @@ def record_mem_usage(func):
 
 
 @deprecated(replacement="sportsdataverse.decorators.timer(number=1)", since="0.2.0", removed_in="0.4.0")
-def record_time_usage(func):
+def record_time_usage(func: _Callable[_P, _R]) -> _Callable[_P, _R]:
     """Decorator that prints wall-clock time for a single call.
 
     Deprecated since 0.2.0, removed in 0.4.0: applying it warns ``DeprecationWarning``.
@@ -148,7 +153,7 @@ def record_time_usage(func):
     """
 
     @wraps(func)
-    def timeit_wrapper(*args, **kwargs):
+    def timeit_wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
         start_time = time.perf_counter()
         result = func(*args, **kwargs)
         end_time = time.perf_counter()

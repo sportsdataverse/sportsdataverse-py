@@ -9,11 +9,18 @@ just ``nhl_scoreboard`` (three mutually-exclusive URL forms).
 
 from __future__ import annotations
 
+import sys as _sys
 from typing import Dict, Optional
 
+import pandas as _pd
+import polars as _pl
+
 from sportsdataverse._codegen_runtime import _json_body, _transport_errors
-from sportsdataverse.dl_utils import download
+from sportsdataverse.dl_utils import _DownloadOptionsWithParams, download
 from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_scoreboard
+
+if _sys.version_info >= (3, 11):
+    from typing import Unpack as _Unpack
 
 _API_WEB_BASE = "https://api-web.nhle.com"
 
@@ -26,8 +33,8 @@ def nhl_scoreboard(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
-    **kwargs,
-) -> Dict:
+    **kwargs: _Unpack[_DownloadOptionsWithParams],
+) -> Dict | _pl.DataFrame | _pd.DataFrame:
     """In-game scoreboard payload (renamed from ``nhl_web_scoreboard``).
 
     Picks among three mutually-exclusive NHL api-web forms (kept hand-written

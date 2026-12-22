@@ -30,13 +30,14 @@ import time
 import warnings
 from functools import lru_cache, wraps
 from pathlib import Path
-from typing import Any, Callable, Optional, TypeVar
+from typing import Any, Callable, Optional, TypeVar, cast as _cast
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse.nfl.config import get_config
 
-F = TypeVar("F", bound=Callable[..., pl.DataFrame])
+F = TypeVar("F", bound=Callable[..., pl.DataFrame | _pd.DataFrame])
 
 # Memory cache: {key: (timestamp, frame)}. The timestamp is when the frame
 # was inserted, used to compare against ``config.cache_duration`` on read.
@@ -64,9 +65,16 @@ def _cache_key(func: Callable[..., Any], args: tuple, kwargs: dict) -> str:
 _ENTRY_NAME = re.compile(r"(?:[a-z_]+__)?[0-9a-f]{64}\.parquet")
 
 
+def _cache_directory(directory: Path | None) -> Path:
+    """NflConfig fills in the default in __post_init__. Reject an invalid later override."""
+    if directory is None:
+        raise ValueError("NFL cache_dir must be configured before filesystem access")
+    return directory
+
+
 def _filesystem_path(key: str) -> Path:
     """Resolve the on-disk parquet path for a given cache key."""
-    cache_dir = get_config().cache_dir
+    cache_dir = _cache_directory(get_config().cache_dir)
     return cache_dir / f"{key}.parquet"
 
 
@@ -130,7 +138,7 @@ def cache_put(key: str, frame: pl.DataFrame) -> None:
     if cfg.cache_mode == "memory":
         _MEMORY[key] = (time.time(), frame.clone())
     elif cfg.cache_mode == "filesystem":
-        cache_dir = cfg.cache_dir
+        cache_dir = _cache_directory(cfg.cache_dir)
         cache_dir.mkdir(parents=True, exist_ok=True)
         path = _filesystem_path(key)
         try:
@@ -217,7 +225,7 @@ def cached_loader(func: F) -> F:
     """
 
     @wraps(func)
-    def wrapper(*args: Any, **kwargs: Any) -> pl.DataFrame:
+    def wrapper(*args: Any, **kwargs: Any) -> pl.DataFrame | _pd.DataFrame:
         cfg = get_config()
         if cfg.cache_mode == "off":
             return func(*args, **kwargs)
@@ -249,11 +257,12 @@ def cached_loader(func: F) -> F:
         # Int64 id stays int64[pyarrow] on a hit instead of turning float64.
         frame = cache_get(key)
         if frame is None:
-            frame = func(*inner_args, **inner_kwargs)
+            # Both branches above explicitly request a Polars result.
+            frame = _cast(pl.DataFrame, func(*inner_args, **inner_kwargs))
             cache_put(key, frame)
         return frame.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else frame
 
-    return wrapper  # type: ignore[return-value]
+    return _cast(F, wrapper)
 
 
 def clear_cache() -> None:
@@ -290,7 +299,7 @@ def clear_cache() -> None:
             * :func:`sportsdataverse.nfl.cache.cached_loader` -- decorator that reads/writes the cache.
     """
     _MEMORY.clear()
-    cache_dir = get_config().cache_dir
+    cache_dir = _cache_directory(get_config().cache_dir)
     if cache_dir.exists():
         for child in cache_dir.iterdir():
             # Only the files this cache names: a key-named parquet. ``models/`` and any

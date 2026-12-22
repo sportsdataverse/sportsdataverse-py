@@ -6,7 +6,7 @@ from sportsdataverse._codegen_runtime import _download_json
 from sportsdataverse.dl_utils import download
 
 
-def espn_mlb_pbp(game_id: int, raw: bool = False, **kwargs) -> Dict:
+def espn_mlb_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     """espn_mlb_pbp - pull the full ESPN game-summary payload for one MLB game.
 
     Wraps the Site v2 endpoint::

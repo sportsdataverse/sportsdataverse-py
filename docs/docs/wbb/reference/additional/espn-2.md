@@ -293,7 +293,7 @@ d2_d3.head()
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict[str, _Any]') -> 'dict[str, _Any]'`
 
 Flatten one ESPN scoreboard event for the schedule frame, in place.
 
@@ -301,7 +301,7 @@ Flatten one ESPN scoreboard event for the schedule frame, in place.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `event` |  |  | One element of the scoreboard payload's `events` list. |
+| `event` | `dict[str, _Any]` |  | One element of the scoreboard payload's `events` list. |
 
 **Returns**
 

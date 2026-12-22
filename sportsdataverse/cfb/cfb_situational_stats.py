@@ -23,6 +23,8 @@ Derivations beyond raw flags, per the metrics note:
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import polars as pl
 
 from sportsdataverse.cfb.cfb_pbp import _penalty_accepted
@@ -32,11 +34,11 @@ __all__ = ["create_situational_stats"]
 _TRUE = lambda c: pl.col(c) == True  # noqa: E712, E731
 
 
-def _num(v, digits=3):
+def _num(v: float | None, digits: int = 3) -> float | None:
     return None if v is None else round(float(v), digits)
 
 
-def _grp(df):
+def _grp(df: pl.DataFrame) -> dict:
     """The one aggregate shape every slice of plays reports.
 
     ``plays`` / ``epa_total`` / ``epa_play`` / ``success_rate`` /
@@ -59,7 +61,7 @@ def _grp(df):
 _ST_PHASES = ("kickoff", "kickoff_return", "punt", "punt_return", "fg_xp")
 
 
-def _unit_of(df, tid):
+def _unit_of(df: pl.DataFrame, tid: str | int) -> pl.DataFrame:
     """Label each play with the unit ``tid`` fielded on it.
 
     A kick outranks possession: a hold on a punt return is a special-teams
@@ -90,7 +92,7 @@ def _unit_of(df, tid):
     )
 
 
-def _by_unit(df, leaf):
+def _by_unit(df: pl.DataFrame, leaf: Callable[[pl.DataFrame], dict]) -> dict[str, dict]:
     """``{offense, defense, special_teams: {phase: ...}}`` with ``leaf(slice)`` at each node.
 
     ``special_teams`` also carries its own total so a reader who does not want
@@ -109,7 +111,7 @@ def _by_unit(df, leaf):
     }
 
 
-def _points(df):
+def _points(df: pl.DataFrame) -> int:
     return int(df["pos_score_pts"].fill_null(0).sum()) if df.height else 0
 
 
@@ -401,7 +403,7 @@ def create_situational_stats(
         bp_pass = mine.filter(_TRUE("pass") & (pl.col("statYardage") >= 15))
         bp_rush = mine.filter(_TRUE("rush") & (pl.col("statYardage") >= 10))
 
-        def _bp(df):
+        def _bp(df: pl.DataFrame) -> dict:
             return {
                 **_grp(df),
                 "yards": int(df["statYardage"].fill_null(0).sum()),
@@ -458,7 +460,7 @@ def create_situational_stats(
         # --- penalties, situational -----------------------------------------
         my_pens = pens.filter(pl.col("penalty_team_id").cast(pl.Utf8) == tid)
 
-        def _pen_leaf(df):
+        def _pen_leaf(df: pl.DataFrame) -> dict:
             return {
                 "n": df.height,
                 "yards": int(df["yds_penalty"].cast(pl.Float64, strict=False).fill_null(0).abs().sum())
@@ -492,7 +494,7 @@ def create_situational_stats(
         # a return. `turnover_team` is the pipeline's single answer to "who".
         all_tos = frame.filter(_TRUE("is_turnover") & (pl.col("turnover_team").cast(pl.Utf8) == tid))
 
-        def _to_leaf(df):
+        def _to_leaf(df: pl.DataFrame) -> dict:
             return {
                 "n": df.height,
                 "interceptions": int(df.select(_TRUE("int_turnover").sum()).item()) if df.height else 0,
@@ -542,7 +544,7 @@ def create_situational_stats(
                     if 0 < dt <= 60:
                         secs.append((dt, a["period"], a["_snap_score_diff"] or 0))
 
-        def pace(rows):
+        def pace(rows: list[tuple]) -> float | None:
             return _num(sum(r[0] for r in rows) / len(rows), 1) if rows else None
 
         t["pace"] = {
