@@ -3,6 +3,8 @@ that moved to a family page goes to that page."""
 
 from __future__ import annotations
 
+import nbformat
+
 from tools.codegen import render_notebooks as rn
 
 BODY = "# 🏈 College football\n\nIntro text with [pbp](../cfb/reference/loaders.md#load_cfb_pbp).\n"
@@ -54,8 +56,6 @@ def test_relinked_pages_follow_the_anchor_map_generate_passes_not_the_committed_
 def test_a_cell_with_an_image_renders_once_per_output(tmp_path, monkeypatch):
     """MarkdownExporter enables ExtractOutputPreprocessor itself; listing it again ran it twice and
     the second pass raised on the first image (notebook 16's EuroLeague shot chart, 2026-10-26)."""
-    import nbformat
-
     png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
     out = nbformat.v4.new_output("display_data", data={"image/png": png, "text/plain": "<Figure>"})
     nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("plt.show()", outputs=[out])])
@@ -97,11 +97,39 @@ def test_the_page_description_is_the_notebooks_first_paragraph(tmp_path, monkeyp
 
 def test_a_rerender_drops_the_figures_a_renumbered_cell_left_behind(tmp_path, monkeypatch):
     """Cells that move change figure numbers; the old file must not stay in `<stem>_files/`."""
-    import nbformat
-
     stale = tmp_path / "16_demo_files" / "16_demo_9_9.png"
     stale.parent.mkdir()
     stale.write_bytes(b"old")
     monkeypatch.setattr(rn, "OUT_DIR", tmp_path)
     rn._to_markdown(nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("1")]), "16_demo")
     assert not stale.exists()
+
+
+def _executed(*outputs):
+    cells = [nbformat.v4.new_markdown_cell("text")]
+    for out in outputs:
+        cell = nbformat.v4.new_code_cell("x")
+        cell.outputs = [out]
+        cells.append(cell)
+    return nbformat.v4.new_notebook(cells=cells)
+
+
+def test_a_cell_that_shows_an_empty_table_is_a_problem():
+    """A green render used to publish `shape: (0, 5)`: a wrong column name or an off-season default, unnoticed."""
+    full = nbformat.v4.new_output("execute_result", {"text/plain": "shape: (10, 2)\n..."})
+    empty = nbformat.v4.new_output("execute_result", {"text/plain": "shape: (0, 5)\n..."})
+    printed = nbformat.v4.new_output("stream", text="games\nshape: (0, 0)\n")
+    assert rn._cell_problems(_executed(full)) == []
+    assert rn._cell_problems(_executed(full, empty, printed)) == [
+        "cell 2: shows an empty table",
+        "cell 3: shows an empty table",
+    ]
+
+
+def test_every_failing_cell_is_named_not_only_the_first():
+    first = nbformat.v4.new_output("error", ename="KeyError", evalue="'a'", traceback=[])
+    second = nbformat.v4.new_output("error", ename="AssetFetchError", evalue="x: HTTP 503", traceback=[])
+    assert rn._cell_problems(_executed(first, second)) == [
+        "cell 1: KeyError: 'a'",
+        "cell 2: AssetFetchError: x: HTTP 503",
+    ]
