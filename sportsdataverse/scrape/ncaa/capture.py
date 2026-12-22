@@ -41,7 +41,7 @@ _OFFICIALS_REFRESH_DAYS = 14
 # swept the 50-proxy pool every night, 2026-12-02..04) cannot fail the pass or block the contests after
 # it. A second failure in a row is the session, not the page, and halts it with BAN-SUSPECT -- one
 # failure more lenient than capture_contests, which stops on the first.
-_OFFICIALS_FAILURES_IN_A_ROW = 2
+_FAILURES_IN_A_ROW = 2
 _MIN_BYTES = 20000
 # ponytail: 30, not the round-number 50 -- the committed real-capture
 # fixtures show box_score is a small fixed-structure team-stats table
@@ -300,31 +300,35 @@ def _opened(fetcher_factory: Callable[[], Any]) -> Iterator[Any]:
             closer(None, None, None)
 
 
-def _ask_tab(fetcher: Any, cid: str, tab: str) -> tuple[str, str]:
-    """Fetch one optional tab: ``(outcome, text)``.
+def _ask_page(fetcher: Any, path: str, is_whole: Callable[[str], bool]) -> tuple[str, str]:
+    """Fetch one page that may not exist: ``(outcome, text)``.
 
     ``"page"`` comes with the page. ``"no_page"`` (the site has none), ``"not_yet"`` and ``"not_served"`` (an
     HTTP 5xx on every proxy) are the site's answers, so the session is fine. ``"failed"`` may be the session.
     """
     from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
-    path = f"contests/{cid}/{tab}"
     try:
         html = fetcher.fetch_html(path, force=True)
     except NoDataError as exc:
-        logger.info("contest_id=%s has no %s page: %s", cid, tab, exc)
+        logger.info("no page at %s: %s", path, exc)
         return ("not_yet" if isinstance(exc, NotAvailableYetError) else "no_page"), str(exc)
     except _PageServerError as exc:
-        logger.warning("contest_id=%s %s not served by stats.ncaa.org -- skipped: %s", cid, tab, exc)
+        logger.warning("%s not served by stats.ncaa.org -- skipped: %s", path, exc)
         return "not_served", str(exc)
     except (AssetFetchError, ValueError) as exc:  # ValueError: an HTTP 400/422 the fetcher will not retry
-        logger.warning("contest_id=%s %s fetch failed: %s", cid, tab, exc)
+        logger.warning("%s fetch failed: %s", path, exc)
         return "failed", str(exc)
     _drop_cached(fetcher, path)  # also when it is rejected below, or a later cached read would return it
-    if not _is_tab_page(html, tab):  # a cut-off crew page can name one official of three, for good
-        logger.warning("contest_id=%s: not a whole %s page (%d bytes)", cid, tab, len(html))
-        return "failed", f"not a whole {tab} page ({len(html)} bytes)"
+    if not is_whole(html):  # a cut-off crew page can name one official of three, for good
+        logger.warning("%s: not a whole page (%d bytes)", path, len(html))
+        return "failed", f"not a whole page ({len(html)} bytes)"
     return "page", html
+
+
+def _ask_tab(fetcher: Any, cid: str, tab: str) -> tuple[str, str]:
+    """:func:`_ask_page` for one optional tab of a contest."""
+    return _ask_page(fetcher, f"contests/{cid}/{tab}", lambda html: _is_tab_page(html, tab))
 
 
 def _blank_crew(path: Path) -> bool | None:
@@ -391,7 +395,7 @@ def refresh_officials(
             cid = str(bundle["contest_id"])
             outcome, text = _ask_tab(fetcher, cid, "officials")
             in_a_row = in_a_row + 1 if outcome == "failed" else 0
-            if in_a_row >= _OFFICIALS_FAILURES_IN_A_ROW:
+            if in_a_row >= _FAILURES_IN_A_ROW:
                 logger.error("BAN-SUSPECT: officials refresh halted at contest_id=%s: %s", cid, text)
                 raise AssetFetchError(text)
             if outcome in ("failed", "not_served"):
@@ -415,8 +419,9 @@ def _drop_cached(fetcher: Any, path: str) -> None:
     if config is not None:
         cached = cached_path(path, cache_dir=config.cache_dir)
         cached.unlink(missing_ok=True)
-        with suppress(OSError):  # another tab of the contest is cached there
-            cached.parent.rmdir()
+        if path.startswith("contests/"):  # other folders are shared with processes that may be writing there
+            with suppress(OSError):  # another tab of the contest is cached there
+                cached.parent.rmdir()
 
 
 def _in_progress(season: int) -> bool:
@@ -505,7 +510,7 @@ def capture_tabs(
                 break
             outcome, text = _ask_tab(fetcher, cid, tab)
             in_a_row = in_a_row + 1 if outcome == "failed" else 0
-            if in_a_row >= _OFFICIALS_FAILURES_IN_A_ROW:
+            if in_a_row >= _FAILURES_IN_A_ROW:
                 raise SystemExit(f"BAN-SUSPECT: {tab} backfill halted at contest_id={cid}: {text}")
             if outcome in ("failed", "not_served"):
                 counts["failed"] += 1

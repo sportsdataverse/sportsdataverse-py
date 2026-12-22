@@ -12725,11 +12725,21 @@
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
   file: sportsdataverse/scrape/ncaa/capture.py
-  snippet: 'if not _is_tab_page(html, tab):'
+  snippet: 'if not is_whole(html):'
   mutant: 'if False:'
   test: tests/scrape/ncaa/test_capture_behaviour.py -k "never_stores_a_cut_off_crew"
   expected: kill
   note: A page cut after the first official would be kept for good.
+
+- id: ncaa-site-page-any-page-is-whole
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: 'found and len(html) > _MIN_BYTES // 2 and html.rstrip().endswith("</html>")'
+  mutant: 'True'
+  test: 'tests/scrape/ncaa/test_pages.py -k "refused or cut_off"'
+  expected: kill
+  note: A cut-off page, or another kind of page, is stored for good and never fetched again.
 
 - id: ncaa-rejected-tab-page-stays-cached
   group: ncaa-tab-backfill
