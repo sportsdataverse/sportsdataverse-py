@@ -46048,7 +46048,7 @@ load_game_locations:
 load_mlb_park_dimensions:
   league: League code of the table ("mlb").
   season: Season the row describes (calendar year, 2001 on).
-  venue_id: MLB Stats API venue id (venue.id in MLB game feeds and schedules), published as a string.
+  venue_id: MLB Stats API venue id (venue.id in MLB game feeds and schedules); joins load_mlb_schedule on season and venue_id.
   venue_name: Venue name as of that season (e.g. PacBell Park 2001-03, SBC Park 2004-05, AT&T Park 2006-18, Oracle Park 2019-),
     not today's name.
   retro_park_id: Retrosheet park id (e.g. "BOS07") from the MLB Stats API's cross-reference; null for most spring-training
