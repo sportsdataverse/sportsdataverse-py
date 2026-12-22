@@ -6247,7 +6247,7 @@
   group: cfb-supp002
   finding: supp-002
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "_supp_002=(pl.col(\"end.yardLine\") == 0)\n                .and_(pl.col(\"end.yardsToEndzone\") == 0)\n"
+  snippet: "_supp_002=(pl.col(\"end.yardLine\") == 0)\n            .and_(pl.col(\"end.yardsToEndzone\") == 0)\n"
   mutant: "_supp_002=pl.lit(True)\n"
   test: tests/cfb/test_cfb_supp002_degenerate_end.py::test_exactly_the_rule_rows_move
   expected: kill
@@ -6271,8 +6271,8 @@
 - id: cfb-ex34b-lagged-possession-skips-timeouts
   group: cfb-ex34b
   finding: EX-3.4-b
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "lag_change_of_pos_team=pl.when(pl.col(\"type.text\") == \"Timeout\")\n                .then(None)\n                .otherwise(pl.col(\"change_of_pos_team\"))\n                .forward_fill()\n                .shift(1),"
+  file: sportsdataverse/cfb/_epa.py
+  snippet: "lag_change_of_pos_team=pl.when(pl.col(\"type.text\") == \"Timeout\")\n            .then(None)\n            .otherwise(pl.col(\"change_of_pos_team\"))\n            .forward_fill()\n            .shift(1),"
   mutant: "lag_change_of_pos_team=pl.col(\"change_of_pos_team\").shift(1),"
   test: tests/cfb/test_cfb_timeout_possession.py::test_punt_then_receiver_timeout_then_snap_is_a_change_of_possession
   expected: kill
@@ -6280,8 +6280,8 @@
 - id: cfb-ex34b-lagged-score-skips-timeouts
   group: cfb-ex34b
   finding: EX-3.4-b
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "pl.when(pl.col(\"type.text\") == \"Timeout\")\n                    .then(None)\n                    .otherwise(pl.col(\"scoringPlay\"))\n                    .forward_fill()\n                    .shift(1)\n                    == True"
+  file: sportsdataverse/cfb/_epa.py
+  snippet: "pl.when(pl.col(\"type.text\") == \"Timeout\")\n                .then(None)\n                .otherwise(pl.col(\"scoringPlay\"))\n                .forward_fill()\n                .shift(1)\n                == True"
   mutant: "pl.col(\"lag_scoringPlay\") == True"
   test: tests/cfb/test_cfb_timeout_possession.py::test_score_then_timeout_then_kickoff_reads_the_score
   expected: kill
@@ -15069,7 +15069,7 @@
 - id: cfb-two-point-result-settled-outranks-text
   group: cfb-two-point-result
   finding: sdv-py-1636
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_epa.py
   snippet: '_settled = pl.col("pos_score_pts").abs().is_in([6, 8]) & pl.col("two_point_conv_result").is_not_null()'
   mutant: '_settled = pl.lit(False)'
   test: tests/cfb/test_cfb_pbp_offline.py::test_a_settled_two_point_result_outranks_a_text_failed

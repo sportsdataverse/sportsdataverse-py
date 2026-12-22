@@ -399,6 +399,9 @@ disallow_incomplete_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 files = [
+    "sportsdataverse/_common/espn_scoreboard.py",
+    "sportsdataverse/cfb/_epa.py",
+    "sportsdataverse/cfb/_ncaa_game.py",
     "sportsdataverse/discover.py",
     "sportsdataverse/cache.py",
     "sportsdataverse/cfb/_scores.py",

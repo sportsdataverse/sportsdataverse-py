@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1095,
+      "value": 1098,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1060,
+      "value": 1063,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -420,6 +420,7 @@
       "sportsdataverse/_common/__init__.py",
       "sportsdataverse/_common/basketball_season_stats.py",
       "sportsdataverse/_common/coach_seasons.py",
+      "sportsdataverse/_common/espn_scoreboard.py",
       "sportsdataverse/_common/factor_points.py",
       "sportsdataverse/_common/factor_rapm.py",
       "sportsdataverse/_common/game_excitement.py",
@@ -618,6 +619,8 @@
       "sportsdataverse/cache.py",
       "sportsdataverse/cfb/__init__.py",
       "sportsdataverse/cfb/_end_state.py",
+      "sportsdataverse/cfb/_epa.py",
+      "sportsdataverse/cfb/_ncaa_game.py",
       "sportsdataverse/cfb/_play_prep.py",
       "sportsdataverse/cfb/_scores.py",
       "sportsdataverse/cfb/_season_type.py",
@@ -1500,7 +1503,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,095 explicit mypy targets, including 1,060 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,098 explicit mypy targets, including 1,063 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
