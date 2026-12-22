@@ -1,6 +1,6 @@
 ---
 title: Cricket tutorial
-description: "ESPN carries live scorecards, standings, and full match summaries for the world's most widely-played bat-and-ball game."
+description: "sportsdataverse.cricket reads ESPN's scorecards: every batter, bowler and partnership of a match, the points table, and the day's scores."
 sidebar_label: Cricket
 sidebar_position: 13
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/14_cricket_intro.ipynb

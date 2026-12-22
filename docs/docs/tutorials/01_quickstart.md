@@ -1,6 +1,6 @@
 ---
 title: Quickstart tutorial
-description: "One pip install, every major league. sportsdataverse is a single Python package that speaks to the official, premium native data feeds across the sporting world — the same endpoints the leagues use…"
+description: "sportsdataverse reads sports data from the leagues, ESPN and other public sources, and gives you one tidy polars frame per call."
 sidebar_label: Quickstart
 sidebar_position: 1
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/01_quickstart.ipynb
