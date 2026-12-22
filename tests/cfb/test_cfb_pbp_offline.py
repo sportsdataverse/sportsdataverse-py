@@ -16,7 +16,6 @@ from polars.testing import assert_frame_equal
 
 import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _drop_espn_play_copies, _drop_feed_snapshot_copies
-from sportsdataverse.cfb.cfb_wp_overtime import _params, tie_value
 from sportsdataverse.errors import AssetFetchError, DefaultOddsWarning, PlayOrderWarning
 
 # the default-odds captures processed here warn incidentally; test_default_odds_warn asserts it;
@@ -1389,7 +1388,7 @@ def test_a_penalty_between_a_touchdown_and_its_try_is_dead_ball() -> None:
     assert (pen["EP_start"], pen["EP_end"], pen["EPA"]) == (pytest.approx(0.92), pytest.approx(0.92), 0)
 
 
-def test_an_overtime_shootout_attempt_is_not_handed_a_touchdowns_board() -> None:
+def test_tied_overtime_hands_off_to_an_independently_valued_shootout() -> None:
     """401282146: after both teams' field goals in the second overtime, "Bryce Young Pass to
     John Metchie III for Two-Point Conversion" opens the third.
 
@@ -1411,6 +1410,8 @@ def test_an_overtime_shootout_attempt_is_not_handed_a_touchdowns_board() -> None
     first = plays.filter(pl.col("type.text") == "Two Point Pass").row(0, named=True)
     assert first["period"] == 7 and first["pos_score_diff_start"] == 0
     assert first["end.pos_score_diff"] == 2  # good
+    from sportsdataverse.cfb import cfb_wp_overtime as ot
+
     prev = plays.filter(pl.col("game_play_number") < first["game_play_number"]).row(-1, named=True)
     assert (prev["period"], prev["type.text"], prev["end.homeScore"], prev["end.awayScore"]) == (
         6,
@@ -1419,16 +1420,16 @@ def test_an_overtime_shootout_attempt_is_not_handed_a_touchdowns_board() -> None
         20,
     )
     assert (prev["start.pos_team.id"], first["start.pos_team.id"], first["start.pos_team_spread"]) == (333, 333, 21)
-    # The tying kick hands off to Alabama's shootout state. Compute it independently:
-    # if Auburn matches Alabama's result the game stays tied, otherwise the make wins.
-    p = _params()["p_2pt"]
-    for suffix, tie in (("", tie_value([21.0])[0]), ("_naive", 0.5)):
-        made = (1 - p) + p * tie
-        missed = (1 - p) * tie
-        before = p * made + (1 - p) * missed
-        assert first["wp_before" + suffix] == pytest.approx(before)
-        assert first["wp_after" + suffix] == pytest.approx(made)
-        assert prev["wp_after" + suffix] == pytest.approx(before)
+    # Alabama wins this round outright on make/miss. Two makes or two misses
+    # carry the tied game into another round. Neither depends on the field goal.
+    p = ot._params()["p_2pt"]
+    tie = ot.tie_value([first["start.pos_team_spread"]])[0]
+    assert first["wp_before"] == pytest.approx(p * (1 - p) + (p**2 + (1 - p) ** 2) * tie)
+    assert first["wp_before_naive"] == pytest.approx(0.5)
+    for suffix, tied in (("", tie), ("_naive", 0.5)):
+        assert first["wp_after" + suffix] == pytest.approx((1 - p) + p * tied)
+        assert prev["wp_after" + suffix] == pytest.approx(first["wp_before" + suffix])
+        assert prev["home_wp_after" + suffix] == pytest.approx(first["home_wp_before" + suffix])
     assert 0.4 < first["wp_before"] < 0.75  # a coin flip; Alabama was favored by 21
     assert 0.15 < first["wpa"] < 0.4
     assert first["wp_after"] < 0.95  # Auburn still has its attempt

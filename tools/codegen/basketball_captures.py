@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator
 
-from . import gen_aba, gen_cba, gen_fiba, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
+from . import gen_aba, gen_cba, gen_fiba, gen_kbl, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
 from .gen_soccer_common import ROOT
 
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -40,6 +40,9 @@ def cases() -> Iterator[Capture]:
         yield Capture(f"cba.{short}", gen_cba.fixture_path(short), req, "cba_pages" if short == "pbp" else "")
     for short, tbf in gen_tbf.ENDPOINTS.items():
         yield Capture(f"tbf.{short}", tbf[2].path, tbf[2].request)
+    for short, kbl in gen_kbl.ENDPOINTS.items():
+        for rel, request in kbl[2]:
+            yield Capture(f"kbl.{short}", gen_kbl.FIXTURES / rel, request, "items")
     for short, kzs in gen_kzs.ENDPOINTS.items():
         for rel, request in kzs[2]:
             yield Capture(f"kzs.{short}", gen_kzs.FIXTURES / rel, request, "kzs_envelope")

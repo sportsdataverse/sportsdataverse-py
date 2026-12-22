@@ -47,7 +47,8 @@ LIVE          0 (no cache)               ``/scoreboard/now``,
 
 Override per call via ``cache_ttl=`` kwarg on
 :func:`sportsdataverse.dl_utils.download`, or globally via
-:func:`set_default_ttl`.
+:func:`set_default_ttl`. Use zero seconds to bypass caching. Enabled caches
+reject boolean durations with ``TypeError``.
 
 Invalidation
 ~~~~~~~~~~~~
@@ -70,7 +71,7 @@ import re
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Optional
 
 from requests import Request
 from requests.structures import CaseInsensitiveDict
@@ -199,23 +200,24 @@ def get_cache_mode() -> str:
     return _MODE
 
 
-def set_default_ttl(ttl: Optional[Union[timedelta, int]]) -> None:
+def _as_duration(override: timedelta | float) -> timedelta:
+    if isinstance(override, timedelta):
+        return override
+    if isinstance(override, (int, float)) and not isinstance(override, bool):
+        return timedelta(seconds=override)
+    raise TypeError(f"ttl must be timedelta or seconds, got {type(override)}")
+
+
+def set_default_ttl(ttl: timedelta | float | None) -> None:
     """Override the default TTL for endpoints not matched by the tier rules.
 
     Args:
-        ttl: A ``timedelta``, an integer (interpreted as seconds), or
+        ttl: A ``timedelta``, a duration in seconds (excluding booleans), or
             ``None`` to reset to the built-in :data:`DEFAULT_TTL`
             (``MODERATE`` = 1 hour).
     """
     global _DEFAULT_TTL_OVERRIDE
-    if ttl is None:
-        _DEFAULT_TTL_OVERRIDE = None
-    elif isinstance(ttl, timedelta):
-        _DEFAULT_TTL_OVERRIDE = ttl
-    elif isinstance(ttl, (int, float)):
-        _DEFAULT_TTL_OVERRIDE = timedelta(seconds=ttl)
-    else:
-        raise TypeError(f"ttl must be timedelta or seconds, got {type(ttl)}")
+    _DEFAULT_TTL_OVERRIDE = None if ttl is None else _as_duration(ttl)
 
 
 def _resolve_ttl(
@@ -230,10 +232,8 @@ def _resolve_ttl(
     ``cache_ttl=0``, which reached ``.total_seconds()`` on an ``int`` and raised whenever a
     cache mode was on.
     """
-    if isinstance(override, (int, float)) and not isinstance(override, bool):
-        return timedelta(seconds=override)
     if override is not None:
-        return override
+        return _as_duration(override)
     if params:
         # Classify the same query that requests sends, including dates supplied
         # separately by the scoreboard wrappers. Cache keys remain unchanged.

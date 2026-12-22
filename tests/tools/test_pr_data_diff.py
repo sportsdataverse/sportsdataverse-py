@@ -424,7 +424,10 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
     full = everything["replay_cases"]
     ran, gaps = {c["parser"] for c in full}, set(everything["uncovered"])
     assert not ran & gaps and ran | gaps <= set(everything["mapped"]) and len(everything["mapped"]) > 2000
-    assert "kbl.teams" in gaps  # kbl has captures, but under names no case reads: counted as a gap
+    assert "kbl.teams" in ran
+    assert not any(label.startswith("kbl.") for label in gaps)
+    # With no captures in the supplied fixture root, KBL must remain uncovered.
+    assert "kbl.teams" in dd.build_plan(tmp_path)["uncovered"]
     natives = {c.cap.relative_to(ROOT).as_posix() for c in native_captures.cases()}
     assert {c["fixture"] for c in full} >= natives and len(natives) > 500
     assert len([c for c in full if c.get("registry") == "ENDPOINT_PARSERS"]) > 100
@@ -780,7 +783,7 @@ def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, mo
 
 def test_basketball_plan_matches_schema_captures(tmp_path):
     """Exercise both return modes on the exact provider bodies used to derive schemas."""
-    from tools.codegen import gen_aba, gen_cba, gen_fiba, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
+    from tools.codegen import gen_aba, gen_cba, gen_fiba, gen_kbl, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
 
     plan = dd.build_plan(ROOT)
     # v4 launchers index "cases" without consulting the version. A transformed
@@ -808,6 +811,8 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
         expected[f"aba.{key}"] = [frame]
     for key, vtb in gen_vtb.INFOBASKET.items():
         expected[f"vtb_infobasket.{key}"] = gen_vtb._frames("vtb_infobasket", vtb)
+    for key, kbl in gen_kbl.ENDPOINTS.items():
+        expected[f"kbl.{key}"] = [kbl[1](gen_kbl.load_fixture(rel, ctx)) for rel, ctx in kbl[2]]
     for key, entry in gen_kzs.ENDPOINTS.items():
         expected[f"kzs.{key}"] = gen_kzs._frames(entry)
     for key, src in gen_sportpress.ENDPOINTS.items():

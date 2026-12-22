@@ -210,8 +210,9 @@ COHORTS: dict[str, tuple[str, str]] = {
 def pct_desc(noun: str, population: str, *, cohort: str | None = None) -> str:
     """The ``_pct`` text; ``cohort`` gives the ``_pos_pct`` / ``_conf_pct`` variant."""
     head = (
-        "where 100 is best. Direction is already encoded in the matching rank, so a "
-        "lower-is-better metric still scores 100 at its best."
+        "where higher is better. Direction is already encoded in the matching rank, so a "
+        "lower-is-better metric also scores high when it is good. The best of n scores "
+        "100 * n / (n + 1), less in a tie, so never 100."
     )
     if cohort is None:
         return (

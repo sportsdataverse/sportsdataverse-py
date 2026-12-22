@@ -480,6 +480,19 @@ def test_shootout_attempt_numbered_before_the_first_legal_round():
     assert periods.equals(plays["period"])
 
 
+def test_numbered_shootout_penalties_follow_the_reassigned_attempt():
+    """File both San José State flags and Eget's ensuing OT3 attempt under OT2."""
+    plays = _plays(401677087)
+    ids = [401677087105302809, 401677087105302811, 401677087105302815]
+    affected = pl.col("id").is_in(ids)
+    early = plays.with_columns(pl.when(affected).then(6).otherwise(pl.col("period.number")).alias("period.number"))
+    periods = _ot_possession_periods(early, overtimes=5)
+    assert periods is not None
+    assert early.filter(affected)["period.number"].to_list() == [6, 6, 6]
+    assert early.with_columns(periods).filter(affected)["period"].to_list() == [7, 7, 7]
+    assert periods.equals(plays["period"])
+
+
 def test_a_numbered_row_anchors_the_count_forward_only():
     """Teams 1 and 2, team 1 first in the first overtime, so team 2 first in the second (possession 2)."""
     other = {1: 2, 2: 1}
@@ -772,4 +785,4 @@ def test_no_shootout_attempt_goes_before_the_seasons_first_shootout_period():
     assert periods is not None and periods.to_list()[-4:] == [7, 7, 8, 8]
     # nor does a header that lists fewer overtimes than that
     capped = _ot_possession_periods(_ot_frame(tie + shootout, season=2024), overtimes=2)
-    assert capped is not None and min(capped.to_list()[-4:]) >= 7
+    assert capped is not None and capped.to_list()[-4:] == [7, 7, 8, 8]

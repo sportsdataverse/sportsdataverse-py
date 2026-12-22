@@ -20,8 +20,9 @@ _PLAYERS = ("load_cfb_passing", "load_cfb_rushing", "load_cfb_receiving")
 _TEAMS = ("load_cfb_team_summaries", "load_cfb_team_summaries_weekly")
 
 _HEAD = (
-    "where 100 is best. Direction is already encoded in the matching rank, so a "
-    "lower-is-better metric still scores 100 at its best. Null when the metric is null, "
+    "where higher is better. Direction is already encoded in the matching rank, so a "
+    "lower-is-better metric also scores high when it is good. The best of n scores "
+    "100 * n / (n + 1), less in a tie, so never 100. Null when the metric is null, "
 )
 _TAIL = " Rows with a null metric are excluded from the denominator."
 EPAPLAY_POS_PCT = (
@@ -62,7 +63,7 @@ def test_every_team_rank_has_a_declared_conf_pct(schemas, loader):
     declared = schemas[loader]
     # The Paper Index luck ranks are national only: the producer publishes no conference percentile for them.
     ranks = [c for c in declared if c.endswith("_rank") and c not in ("luck_wins_rank", "luck_z_rank")]
-    assert len(ranks) == 204
+    assert len(ranks) == 207
     assert {c: declared.get(c[: -len("_rank")] + "_conf_pct") for c in ranks} == dict.fromkeys(ranks, "Float64")
 
 
