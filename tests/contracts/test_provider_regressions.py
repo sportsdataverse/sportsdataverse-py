@@ -4,6 +4,8 @@ from tools.hooks.run_provider_regressions import BROADCAST, FOOTBALL, NCAA, NFL,
 
 
 def test_provider_regressions_follow_inputs_and_callers():
+    assert "tests/scrape/test_scrape_ncaa_league.py" in NCAA
+    assert selected_tests(["tests/scrape/test_scrape_ncaa_league.py"]) == NCAA
     assert selected_tests(["sportsdataverse/mbb/mbb_ncaa_game_pbp.py"]) == NCAA
     assert selected_tests(["sportsdataverse/scrape/ncaa/storage.py", "tests/scrape/ncaa/test_pages.py"]) == NCAA
     assert selected_tests(["sportsdataverse/scrape/ncaa/games.py"]) == NCAA

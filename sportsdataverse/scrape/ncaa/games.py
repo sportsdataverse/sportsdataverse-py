@@ -22,6 +22,7 @@ import random
 import re
 import zlib
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from pathlib import Path
@@ -147,6 +148,17 @@ def _fetch_game(fetcher: Any, contest_id: str, known: dict[str, str] | None = No
     return "page", pages
 
 
+@dataclass(frozen=True)
+class _SeasonBundles:
+    """Keep the caller's sport directory and season together for reads, locks and writes."""
+
+    out: Path
+    season: str
+
+    def file(self, contest_id: str) -> Path:
+        return bundle_path(self.out.parent, self.out.name, self.season, contest_id)
+
+
 def capture_games(
     contest_ids: Iterable[str],
     season: int,
@@ -191,9 +203,9 @@ def capture_games(
     See Also:
         :func:`~sportsdataverse.scrape.ncaa.bundle.read_bundle`: Reads a stored contest back.
     """
-    folder = Path(out).resolve() / RAW_TREE / str(season)
+    bundles = _SeasonBundles(Path(out).resolve(), str(season))
     ids = list(dict.fromkeys(contest_ids))
-    todo = [contest_id for contest_id in ids if not _file(folder, contest_id).exists()]
+    todo = [contest_id for contest_id in ids if not bundles.file(contest_id).exists()]
     counts = {"captured": 0, "skipped": len(ids) - len(todo), "unavailable": 0, "failed": 0}
     if not todo:
         return counts
@@ -204,34 +216,36 @@ def capture_games(
         for contest_id in todo:
             if max_games is not None and counts["captured"] + counts["unavailable"] + len(waiting) >= max_games:
                 break
-            if _file(folder, contest_id).exists():
+            if bundles.file(contest_id).exists():
                 counts["skipped"] += 1
                 continue
             outcome, pages = _fetch_game(fetcher, contest_id)
-            _sort_in(folder, contest_id, outcome, pages, waiting, counts)
+            _sort_in(bundles, contest_id, outcome, pages, waiting, counts)
             denied = denied + 1 if outcome == "failed" else 0
             unserved = 0 if outcome == "page" else unserved + (outcome == "not_served")
             if denied >= _FAILURES_IN_A_ROW:
                 raise SystemExit(f"BAN-SUSPECT: game capture halted at contest_id={contest_id} after {counts}")
             if len(waiting) >= _OUTAGE or unserved >= _OUTAGE:
-                _settle(fetcher, folder, waiting, counts)
+                _settle(fetcher, bundles, waiting, counts)
                 unserved = 0
         if waiting:
-            _settle(fetcher, folder, waiting, counts)
+            _settle(fetcher, bundles, waiting, counts)
     return counts
 
 
-def _sort_in(folder: Path, contest_id: str, outcome: str, pages: dict, waiting: dict, counts: dict[str, int]) -> None:
+def _sort_in(
+    bundles: _SeasonBundles, contest_id: str, outcome: str, pages: dict, waiting: dict, counts: dict[str, int]
+) -> None:
     """Store a contest whose pages are all there, let one with a blank wait, count one that failed."""
     if outcome not in ("page", "no_page"):
         counts["failed"] += 1
     elif all(pages.values()):
-        _store_game(folder, contest_id, pages, counts)
+        _store_game(bundles, contest_id, pages, counts)
     else:
         waiting[contest_id] = pages
 
 
-def _settle(fetcher: Any, folder: Path, waiting: dict, counts: dict[str, int]) -> None:
+def _settle(fetcher: Any, bundles: _SeasonBundles, waiting: dict, counts: dict[str, int]) -> None:
     """Ask again for the blanks of the *waiting* contests, store what comes, and empty *waiting*.
 
     In an outage the site may claim to have nothing. So it must first serve each tab in question for a contest that
@@ -244,6 +258,7 @@ def _settle(fetcher: Any, folder: Path, waiting: dict, counts: dict[str, int]) -
             the contests in a row.
     """
     blank = {tab for pages in waiting.values() for tab, page in pages.items() if not page}
+    folder = bundles.out / RAW_TREE / bundles.season
     served = {tab: _serves(fetcher, folder, tab) for tab in sorted(blank or _FIRST_TABS)}
     some_pages = bool(waiting) and all(any(pages.values()) for pages in waiting.values())
     if False in served.values() or not (some_pages or any(served.get(tab) for tab in _FIRST_TABS)):
@@ -254,7 +269,7 @@ def _settle(fetcher: Any, folder: Path, waiting: dict, counts: dict[str, int]) -
         denied = denied + 1 if outcome == "failed" else 0
         blank_twice = all(page or tab in pages for tab, page in again.items())
         if outcome in ("page", "no_page") and blank_twice:
-            _store_game(folder, contest_id, again, counts)
+            _store_game(bundles, contest_id, again, counts)
         else:
             counts["failed"] += 1
         if denied >= _FAILURES_IN_A_ROW:
@@ -275,10 +290,6 @@ def _serves(fetcher: Any, folder: Path, tab: str) -> bool | None:
     return None
 
 
-def _file(folder: Path, contest_id: str) -> Path:
-    return bundle_path(folder.parents[2], folder.parents[1].name, folder.name, contest_id)
-
-
 def _stored_pages(file: Path) -> dict[str, str] | None:
     """The pages of a bundle; ``None`` if there is none or it is damaged."""
     try:
@@ -290,9 +301,9 @@ def _stored_pages(file: Path) -> dict[str, str] | None:
         return None
 
 
-def _store_game(folder: Path, contest_id: str, pages: dict[str, str], counts: dict[str, int]) -> None:
+def _store_game(bundles: _SeasonBundles, contest_id: str, pages: dict[str, str], counts: dict[str, int]) -> None:
     """Write and count the bundle, unless another process stored one with as many pages meanwhile."""
-    file = _file(folder, contest_id)
+    file = bundles.file(contest_id)
     file.parent.mkdir(parents=True, exist_ok=True)
     with page_lock(file):  # one per season: a write takes milliseconds
         theirs = _stored_pages(file)
@@ -300,7 +311,7 @@ def _store_game(folder: Path, contest_id: str, pages: dict[str, str], counts: di
             counts["skipped"] += 1
             return
         now, urls = datetime.now(timezone.utc).isoformat(), _page_urls(contest_id, tuple(pages))
-        write_bundle(folder.parents[2], folder.parents[1].name, folder.name, contest_id, pages, urls, now)
+        write_bundle(bundles.out.parent, bundles.out.name, bundles.season, contest_id, pages, urls, now)
     counts["captured" if any(pages.values()) else "unavailable"] += 1
     if blank := [tab for tab, page in pages.items() if not page]:
         logger.info("contest %s stored without %s", contest_id, ", ".join(blank))
@@ -340,8 +351,8 @@ def _main(argv: list[str] | None = None) -> None:
         boards = scoreboard_paths(args.out, season_id)
         boards_left = 1 if len(boards) == 1 else sum(stored_page(args.out, path) is None for path in boards)
         ids = season_contest_ids(args.out, season_id)  # after the count: another process may have stored a day
-        folder = Path(args.out).resolve() / RAW_TREE / str(args.season)
-        left = boards_left + sum(not _file(folder, contest_id).exists() for contest_id in ids)
+        bundles = _SeasonBundles(Path(args.out).resolve(), str(args.season))
+        left = boards_left + sum(not bundles.file(contest_id).exists() for contest_id in ids)
         print(f"season={args.season} games={len(ids)} boards_left={boards_left} remaining={left}", flush=True)
 
 
