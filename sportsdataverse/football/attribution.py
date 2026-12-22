@@ -759,7 +759,6 @@ def add_attribution_cols(
             #  -53  "field goal attempt from 53 yards"           the kick distance
             #   65  "kickoff 65 yards ... Offside offsetting"    offsetting is 0 yards
             #  -65  "unsportsmanlike conduct (-65 Yards)"        ESPN's own text
-            #   35  "1035 yards to the ALBANY-1020"              ESPN's own text
             #
             # Publishing 0 says "no reliable penalty yardage", which is true;
             # publishing 56 asserts a 56-yard penalty, which is impossible.

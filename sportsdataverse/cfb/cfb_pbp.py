@@ -4103,7 +4103,7 @@ def _order_game_plays(plays: pl.DataFrame, summary: list | None = None) -> pl.Da
     ordered = _sort_plays_ot_aware(plays.filter(~untyped_admin), summary)
     deduped = _drop_overtime_refilings(_drop_espn_play_copies(ordered))
     unique = _drop_refiled_plays(deduped)
-    return _number_unique_plays(_restore_failed_shootout_attempts(unique))
+    return _repair_stat_yardage(_number_unique_plays(_restore_failed_shootout_attempts(unique)))
 
 
 def _sort_plays_ot_aware(plays_df: pl.DataFrame, summary: list | None = None) -> pl.DataFrame:
@@ -4229,6 +4229,8 @@ from sportsdataverse.football.try_scorer import touchdown_by_start_team as _td_b
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
 from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
+from sportsdataverse.football.stat_yardage import repair_drive_payload as _repair_drive_payload  # noqa: E402
+from sportsdataverse.football.stat_yardage import repair_stat_yardage as _repair_stat_yardage  # noqa: E402
 from sportsdataverse.football.fixed_drives import add_fixed_drives_series as _add_fixed_drives_series
 
 
@@ -6066,6 +6068,7 @@ class CFBPlayProcess(object):
         contextual = _add_game_context(pbp_txt["plays"], self.gameId, pbp_txt["header"], init, _odds_columns(init))
         pbp_txt["plays"] = _add_game_clock(contextual)
         pbp_txt["plays"] = _order_game_plays(pbp_txt["plays"], pbp_txt.get("scoringPlays"))
+        pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], pbp_txt["plays"])
         pbp_txt["plays"] = _resolve_play_teams(pbp_txt["plays"], init, pbp_txt.get("scoringPlays"))
 
         # Timeouts remaining. The text says neither which "Timeout <team>" rows were charged (22-24%
@@ -8705,11 +8708,13 @@ class CFBPlayProcess(object):
                 # Int64 like the other yardages (it was a String through 2026: the extract was never cast)
                 # Fox states yards on every foul, declined ones too, and the nominal "(15 Yards)" before a
                 # half-distance face mask's "4 yards, accepted": its accepted foul's yards first (no ESPN season writes
-                # ", accepted"). CBS writes it without the comma.
+                # ", accepted"). CBS writes it without the comma. A longer number is ESPN's garbage and none of its
+                # digits are the foul's ("tripping ... 1035 yards" read 35): the chain in __add_yardage_cols then
+                # takes the play's repaired yardage.
                 .then(
                     pl.coalesce(
                         pl.col("penalty_text").str.extract(r"(?i)\b(\d{1,3}) yards?,? accepted\b", 1),
-                        pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1),
+                        pl.col("penalty_text").str.extract(r"(?:^|\D)(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1),
                     ).cast(pl.Int64)
                 )
                 .otherwise(None),
