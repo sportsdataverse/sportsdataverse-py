@@ -122,12 +122,21 @@ def test_every_reference_link_resolves(nb):
     assert not broken, f"{nb.stem} links to pages that do not exist: {sorted(set(broken))}"
 
 
+_TUTORIAL_LINK = re.compile(r"\]\((?:\.\.?/)?(?:tutorials/)?(\d\d_[A-Za-z0-9_]+)\.(?:md|ipynb)[#)\s]")
+
+
+@pytest.mark.parametrize(
+    "target", ["99_x.md", "./99_x.md", "../99_x.md", "../tutorials/99_x.ipynb", "99_x.md#part", '99_x.md "title"']
+)
+def test_the_tutorial_link_pattern_reads_every_link_form(target):
+    assert _TUTORIAL_LINK.findall(f"[text]({target})") == ["99_x"]
+
+
 @pytest.mark.parametrize("nb", NOTEBOOKS, ids=lambda p: p.stem)
 def test_every_link_to_another_tutorial_resolves(nb):
     """`09_mlb_intro` shipped links to `19_more_sources.md` and `22_player_career_card.md`, which never existed."""
     stems = {p.stem for p in NOTEBOOKS}
-    linked = re.findall(r"\]\((?:\.\./tutorials/|\./)?(\d\d_[A-Za-z0-9_]+)\.md[#)]", _src(nb))
-    broken = sorted(set(linked) - stems)
+    broken = sorted(set(_TUTORIAL_LINK.findall(_src(nb))) - stems)
     assert not broken, f"{nb.stem} links to tutorials that do not exist: {broken}"
 
 
