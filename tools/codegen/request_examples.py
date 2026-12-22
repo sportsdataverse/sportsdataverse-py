@@ -91,14 +91,14 @@ def _example_request(
     ``transform``, ``[optional segments]`` and ``now_variant``, then every non-None
     query param in ``_params`` order -- passed through the getter module's own
     ``_build_query`` when it has one (SIHF folds its filters into ``searchQuery`` /
-    ``filterBy`` / ``filterQuery`` before requesting). Empty URL when the example omits a
+    ``filterBy`` / ``filterQuery`` before requesting) or ``_route_query``, which is also given the URL. Empty URL when the example omits a
     required argument, since that call raises before it requests anything.
 
     A body endpoint (``body: form|json``) keeps only its ``in: query`` params and ``fixed_in_query``
     keys in the URL; :func:`_example_body` builds the rest.
 
     ``getter_module`` supplies the transforms; ``route_getter_module`` (the route's own ``getter:``
-    module, default the same) supplies the ``_build_query`` rewrite.
+    module, default the same) supplies the rewrite.
     """
     import importlib
 
@@ -130,6 +130,9 @@ def _example_request(
     if build is not None:  # the runtime rewrites the query before it requests (sihf_runtime)
         built = build(qs)
         qs = built[0] if isinstance(built, tuple) else built
+    rewrite = getattr(importlib.import_module(route_getter_module or getter_module), "_route_query", None)
+    if rewrite is not None:  # one that differs by route (wagr_runtime)
+        qs = rewrite(f"{host_url}{path}", qs)
     return f"{host_url}{path}" + (f"?{urlencode(qs, doseq=True)}" if qs else "")
 
 

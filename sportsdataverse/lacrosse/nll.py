@@ -49,7 +49,7 @@ def nll_schedule(
     """A season's matches: start time, venue, teams, score and status.
 
     Endpoint: ``GET https://nllstatsapp.aordev.com/``
-    Example URL: https://nllstatsapp.aordev.com/?data_type=schedule&season=2026&phase=PO
+    Example URL: https://nllstatsapp.aordev.com/?data_type=schedule&phase=PO&season_id=225&mode=full
 
     Args:
         season: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress. The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.
@@ -113,7 +113,7 @@ def nll_standings(
     """A regular season's table: wins, losses, and goals for and against.
 
     Endpoint: ``GET https://nllstatsapp.aordev.com/``
-    Example URL: https://nllstatsapp.aordev.com/?data_type=standings&season=2026
+    Example URL: https://nllstatsapp.aordev.com/?data_type=standings&season_id=225
 
     Args:
         season: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress. The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.
@@ -173,7 +173,7 @@ def nll_teams(
     """A season's teams: city, nickname, code and first season.
 
     Endpoint: ``GET https://nllstatsapp.aordev.com/``
-    Example URL: https://nllstatsapp.aordev.com/?data_type=teams&season=2026
+    Example URL: https://nllstatsapp.aordev.com/?data_type=teams&season_id=225
 
     Args:
         season: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress. The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.
@@ -234,7 +234,7 @@ def nll_players(
     """A season's players: team, position, size, birth date and hometown.
 
     Endpoint: ``GET https://nllstatsapp.aordev.com/``
-    Example URL: https://nllstatsapp.aordev.com/?data_type=players&season=2026&team_id=540
+    Example URL: https://nllstatsapp.aordev.com/?data_type=players&team_id=540&season_id=225
 
     Args:
         season: Season, named by the year it ends in (2027 is 2026-27); omitted, the season in progress. The feed has 1999, 2001 to 2004, 2006 to 2008, 2014, 2017 to 2020 and 2022 onward.

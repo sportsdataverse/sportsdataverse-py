@@ -34,7 +34,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.errors import SchemaDriftWarning
+from sportsdataverse.errors import AssetFetchError, SchemaDriftWarning
 
 __all__: list = []
 
@@ -138,6 +138,7 @@ class LeagueFeed:
 
         Raises:
             ValueError: the answer has more than ``limit`` pages. Nothing is cut short silently.
+            AssetFetchError: a later page came without its list.
         """
         body = self.get(url, params, **kwargs)
         if (params or {}).get("page") is not None:
@@ -146,11 +147,23 @@ class LeagueFeed:
         if count > limit:
             raise ValueError(f"{url} has {count} pages for these arguments, over {limit}: narrow them, or pass page=")
         for page in range(1, count):
-            more = self.get(url, {**(params or {}), "page": page}, **kwargs)
-            for key, rows in body.items():
-                if isinstance(rows, list) and isinstance(more.get(key), list):
-                    rows.extend(more[key])
+            with later_page(url, page + 1):
+                more = self.get(url, {**(params or {}), "page": page}, **kwargs)
+            lists = [k for k, rows in body.items() if isinstance(rows, list) and isinstance(more.get(k), list)]
+            if not lists:
+                raise AssetFetchError(f"{url} answered page {page + 1} of {count} without its list")
+            for key in lists:
+                body[key].extend(more[key])
         return body
+
+
+@contextlib.contextmanager
+def later_page(url: str, page: int) -> Iterator[None]:
+    """Fetch a page the first one promised: a 204 there is a failed fetch, where a whole answer of 204 is empty."""
+    try:
+        yield
+    except _rt._NoContent as exc:
+        raise AssetFetchError(f"{url} answered page {page} without content") from exc
 
 
 def us_date(path: str) -> Callable[[dict[str, Any]], str | None]:
@@ -293,11 +306,12 @@ def _column(rows: list[dict[str, Any]], source: Any, dtype: Any) -> tuple[list[A
     cells: list[Any] = []
     refused: list[Any] = []
     for row in rows:
-        value = source(row) if callable(source) else at(row, source)
-        missing = value is None or (dtype != STR and isinstance(value, str) and value.strip().lower() in _MISSING)
+        value: Any = row
         try:
+            value = source(row) if callable(source) else at(row, source)
+            missing = value is None or (dtype != STR and isinstance(value, str) and value.strip().lower() in _MISSING)
             cells.append(None if missing else cast(value))
-        except (ValueError, TypeError, KeyError, OverflowError):
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
             cells.append(None)
             refused.append(value)
     return cells, refused

@@ -12,7 +12,7 @@ from typing import Any
 import requests
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse._league_feeds import LeagueFeed, at
+from sportsdataverse._league_feeds import LeagueFeed, at, later_page
 from sportsdataverse._site_pages import SitePages, next_props
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -20,7 +20,7 @@ __all__: list = []
 
 SITE = "https://www.wagr.com"
 FEED = LeagueFeed()
-PAGES = SitePages({r"/events/(?P<event_id>\d+)": next_props("eventDetailsData", "eventResultsData")})
+PAGES = SitePages({r"/events/(?P<event_id>\d+)": next_props("eventDetailsData", "eventResultsData")}, FEED)
 #: How each route names men and women. The wrong form is not refused: it answers with the men.
 _GENDER: dict[str, tuple[str, dict[str, Any]]] = {
     "getRankings": ("rankingsType", {"men": 0, "women": 1}),
@@ -47,8 +47,16 @@ class _Session(requests.Session):
 SESSION = _Session()
 
 
-def _query(route: str, params: dict[str, Any]) -> dict[str, Any]:
-    """The route's own query for a wrapper's arguments."""
+# The lists that are read whole unless a page is asked for: where the rows and their number are.
+_WHOLE = {
+    "getEvents": ("events", "eventsTableSettings.totalNumberOfEvents"),
+    "getPlayerEvents": ("playerProfileEvents", "playerEventsSettings.totalNumberOfEvents"),
+}
+
+
+def _route_query(url: str, params: dict[str, Any]) -> dict[str, Any]:
+    """The query sent for a wrapper's arguments: the route's own words, and the first page of a list read whole."""
+    route = url.rsplit("/", 1)[-1]
     query = {k: v for k, v in params.items() if v is not None}
     if route in _GENDER:
         name, codes = _GENDER[route]
@@ -59,28 +67,26 @@ def _query(route: str, params: dict[str, Any]) -> dict[str, Any]:
     if route == "getEvents":
         query.setdefault("year", dt.date.today().year)
         query["tab"] = query["year"]
+    if route in _WHOLE and "pageNumber" not in query:
+        query.update(pageNumber=1, pageSize=PAGE_SIZE)
     return query
 
 
 def _every_page(url: str, query: dict[str, Any], key: str, total: str, **kwargs: Any) -> dict[str, Any]:
     """The answer with the rows of every page joined under ``key``."""
-    body = FEED.get(url, {**query, "pageNumber": 1, "pageSize": PAGE_SIZE}, **kwargs)
-    pages = -(-(at(body, total) or 0) // PAGE_SIZE)
+    body = FEED.get(url, query, **kwargs)
+    count = at(body, total) or 0
+    pages = -(-count // PAGE_SIZE)
     if pages > MAX_PAGES:
         raise ValueError(f"{url} has {pages} pages of {PAGE_SIZE} for these arguments: narrow them, or pass page=")
     for page in range(2, pages + 1):
-        more = FEED.get(url, {**query, "pageNumber": page, "pageSize": PAGE_SIZE}, **kwargs)
-        if not more.get(key):
-            raise AssetFetchError(f"{url} answered page {page} of {pages} without rows")
-        body[key].extend(more[key])
+        with later_page(url, page):
+            more = FEED.get(url, {**query, "pageNumber": page}, **kwargs)
+        body[key] = [*(body.get(key) or []), *(more.get(key) or [])]
+    found = len(body.get(key) or [])
+    if found < count:
+        raise AssetFetchError(f"{url} gave {found} of the {count} rows it says it has")
     return body
-
-
-# The lists that are read whole unless a page is asked for: where the rows and their number are.
-_WHOLE = {
-    "getEvents": ("events", "eventsTableSettings.totalNumberOfEvents"),
-    "getPlayerEvents": ("playerProfileEvents", "playerEventsSettings.totalNumberOfEvents"),
-}
 
 
 @_rt._no_content_is_empty
@@ -98,18 +104,17 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     Raises:
         NoDataError: no such event or player.
         ValueError: an unknown ``gender``, over :data:`MAX_PAGES` pages, or HTTP 400 or 422.
-        AssetFetchError: any other failed request, a page of a list without rows, or an event page without its data.
+        AssetFetchError: any other failed request, fewer rows than the API says it has, or an event page without its data.
     """
     kwargs.setdefault("session", SESSION)
     if url.startswith(SITE):
         return PAGES.get(url, params, **kwargs)
     route = url.rsplit("/", 1)[-1]
-    query = _query(route, params or {})
-    stamp = {**query, "gender": (params or {}).get("gender") or "men"} if route in _GENDER else query
-    if route in _WHOLE and "pageNumber" not in query:
-        return _every_page(
-            url, {k: v for k, v in query.items() if k != "pageSize"}, *_WHOLE[route], stamp=stamp, **kwargs
-        )
+    asked = {k: v for k, v in (params or {}).items() if v is not None}
+    query = _route_query(url, asked)
+    stamp = {**query, "gender": asked.get("gender", "men")} if route in _GENDER else query
+    if route in _WHOLE and "pageNumber" not in asked:
+        return _every_page(url, query, *_WHOLE[route], stamp=stamp, **kwargs)
     body = FEED.get(url, query, stamp=stamp, **kwargs)
     if route == "getPlayerById" and not body.get("playerId"):
         raise NoDataError(f"the World Amateur Golf Ranking has no player {query.get('profileId')}")

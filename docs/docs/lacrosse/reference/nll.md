@@ -26,7 +26,7 @@ A season's matches: start time, venue, teams, score and status.
 
 **Endpoint URL:** `GET https://nllstatsapp.aordev.com/`
 
-**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=schedule&season=2026&phase=PO](https://nllstatsapp.aordev.com/?data_type=schedule&season=2026&phase=PO)
+**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=schedule&phase=PO&season_id=225&mode=full](https://nllstatsapp.aordev.com/?data_type=schedule&phase=PO&season_id=225&mode=full)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -85,7 +85,7 @@ A regular season's table: wins, losses, and goals for and against.
 
 **Endpoint URL:** `GET https://nllstatsapp.aordev.com/`
 
-**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=standings&season=2026](https://nllstatsapp.aordev.com/?data_type=standings&season=2026)
+**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=standings&season_id=225](https://nllstatsapp.aordev.com/?data_type=standings&season_id=225)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -132,7 +132,7 @@ A season's teams: city, nickname, code and first season.
 
 **Endpoint URL:** `GET https://nllstatsapp.aordev.com/`
 
-**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=teams&season=2026](https://nllstatsapp.aordev.com/?data_type=teams&season=2026)
+**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=teams&season_id=225](https://nllstatsapp.aordev.com/?data_type=teams&season_id=225)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -176,7 +176,7 @@ A season's players: team, position, size, birth date and hometown.
 
 **Endpoint URL:** `GET https://nllstatsapp.aordev.com/`
 
-**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=players&season=2026&team_id=540](https://nllstatsapp.aordev.com/?data_type=players&season=2026&team_id=540)
+**Valid URL:** [https://nllstatsapp.aordev.com/?data_type=players&team_id=540&season_id=225](https://nllstatsapp.aordev.com/?data_type=players&team_id=540&season_id=225)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|

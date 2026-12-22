@@ -28,7 +28,7 @@ The ranking for one week, a page at a time: rank, last rank and points average.
 
 **Endpoint URL:** `GET https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings`
 
-**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings?gender=women&pageNumber=1&pageSize=25](https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings?gender=women&pageNumber=1&pageSize=25)
+**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings?pageNumber=1&pageSize=25&rankingsType=1](https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings?pageNumber=1&pageSize=25&rankingsType=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -152,7 +152,7 @@ A year's counting events: dates, courses, field strength and winners.
 
 **Endpoint URL:** `GET https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents`
 
-**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents?gender=men&year=2026&eventType=5&week=40&pageSize=100](https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents?gender=men&year=2026&eventType=5&week=40&pageSize=100)
+**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents?year=2026&eventType=5&week=40&pageSize=500&gender=M&tab=2026&pageNumber=1](https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents?year=2026&eventType=5&week=40&pageSize=500&gender=M&tab=2026&pageNumber=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -352,7 +352,7 @@ A player's events: finish, field strength and ranking points.
 
 **Endpoint URL:** `GET https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents`
 
-**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents?profileId=34568&tab=2025&pageSize=100](https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents?profileId=34568&tab=2025&pageSize=100)
+**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents?profileId=34568&tab=2025&pageSize=500&pageNumber=1](https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents?profileId=34568&tab=2025&pageSize=500&pageNumber=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -448,7 +448,7 @@ The players who have been ranked first, by weeks at number one.
 
 **Endpoint URL:** `GET https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes`
 
-**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes?gender=women&pageNumber=1&pageSize=100](https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes?gender=women&pageNumber=1&pageSize=100)
+**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes?pageNumber=1&pageSize=100&gender=1](https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes?pageNumber=1&pageSize=100&gender=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -495,7 +495,7 @@ Ranked amateurs who turned professional, latest first, a page at a time.
 
 **Endpoint URL:** `GET https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro`
 
-**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro?gender=men&pageNumber=1&pageSize=25](https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro?gender=men&pageNumber=1&pageSize=25)
+**Valid URL:** [https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro?pageNumber=1&pageSize=25&gender=0](https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro?pageNumber=1&pageSize=25&gender=0)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|

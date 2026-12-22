@@ -29,7 +29,7 @@ def _current_season() -> int:
     return today.year + (today.month >= 9)
 
 
-def _query(params: dict[str, Any]) -> dict[str, Any]:
+def _route_query(url: str, params: dict[str, Any]) -> dict[str, Any]:
     """The feed's own query for a wrapper's arguments."""
     query = {k: v for k, v in params.items() if v is not None}
     if query.get("data_type") not in ("schedule", "standings", "teams", "players"):
@@ -68,7 +68,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         ValueError: an unknown ``phase``, or HTTP 400 or 422.
         AssetFetchError: any other failed request.
     """
-    query = _query(params or {})
+    query = _route_query(url, params or {})
     stamp = {**query}
     if "season_id" in stamp:
         stamp["season"] = stamp["season_id"] + SEASON_OFFSET

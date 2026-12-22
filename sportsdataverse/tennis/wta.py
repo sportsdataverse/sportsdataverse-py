@@ -61,7 +61,7 @@ def wta_rankings(
     """Singles or doubles rankings, current or on a past date.
 
     Endpoint: ``GET https://api.wtatennis.com/tennis/players/ranked``
-    Example URL: https://api.wtatennis.com/tennis/players/ranked?discipline=singles&page=0
+    Example URL: https://api.wtatennis.com/tennis/players/ranked?type=rankSingles&metric=SINGLES&page=0&pageSize=100
 
     Args:
         discipline: ``singles`` or ``doubles``.
@@ -125,7 +125,7 @@ def wta_players(
     """Find players by name.
 
     Endpoint: ``GET https://api.wtatennis.com/tennis/players``
-    Example URL: https://api.wtatennis.com/tennis/players?name=swiatek
+    Example URL: https://api.wtatennis.com/tennis/players?name=swiatek&pageSize=100
 
     Args:
         name: Part of a player's name.
@@ -246,7 +246,7 @@ def wta_player_matches(
     """A player's matches, latest first: opponent, round, score, result, points and prize money.
 
     Endpoint: ``GET https://api.wtatennis.com/tennis/players/{player_id}/matches``
-    Example URL: https://api.wtatennis.com/tennis/players/324166/matches?year=2026&discipline=singles
+    Example URL: https://api.wtatennis.com/tennis/players/324166/matches?type=S&year=2026&pageSize=100
 
     Args:
         player_id: WTA player id, from ``wta_players`` or ``wta_rankings``.
@@ -487,7 +487,7 @@ def wta_tournaments(
     """The calendar between two dates: level, surface, city, draw sizes, prize money and champions.
 
     Endpoint: ``GET https://api.wtatennis.com/tennis/tournaments/``
-    Example URL: https://api.wtatennis.com/tennis/tournaments/?from=2026-06-01&to=2026-07-31
+    Example URL: https://api.wtatennis.com/tennis/tournaments/?from=2026-06-01&to=2026-07-31&pageSize=100
 
     Args:
         from_date: First day as YYYY-MM-DD.

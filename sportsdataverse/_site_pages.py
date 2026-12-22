@@ -7,6 +7,7 @@ JSON-shaped dict, so parsers and their fixtures work as they do for a JSON feed.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 from collections.abc import Callable, Iterator, Mapping
@@ -35,11 +36,19 @@ class SitePages(LeagueFeed):
     Args:
         pages: A page's path as a regular expression (its named groups are the path arguments the answer is
             stamped with), and the reader for that page.
+        feed: The feed of the same source, whose request slot the pages then share.
     """
 
-    def __init__(self, pages: Mapping[str, Reader]) -> None:
+    def __init__(self, pages: Mapping[str, Reader], feed: LeagueFeed | None = None) -> None:
         super().__init__(routes=pages, headers={"Accept": "text/html"})
         self.readers = list(zip(self.routes, pages.values(), strict=True))
+        self.feed = feed
+
+    @contextlib.contextmanager
+    def throttle(self) -> Iterator[None]:
+        """The request slot: the shared feed's, or this one's own."""
+        with self.feed.throttle() if self.feed else super().throttle():
+            yield
 
     def get(
         self, url: str, params: dict | None = None, *, stamp: dict[str, Any] | None = None, **kwargs: Any
@@ -64,12 +73,12 @@ class SitePages(LeagueFeed):
 
 
 def next_props(*keys: str) -> Reader:
-    """Reader of a Next.js pages-router page: its ``pageProps``, cut to ``keys``."""
+    """Reader of a Next.js pages-router page: its ``pageProps`` when they have every key, cut to ``keys``."""
 
     def read(html: str) -> dict[str, Any] | None:
         found = _NEXT.search(html)
         props = json.loads(found[1]).get("props", {}).get("pageProps", {}) if found else {}
-        return {k: props[k] for k in keys if k in props} or None
+        return {k: props[k] for k in keys} if all(k in props for k in keys) else None
 
     return read
 

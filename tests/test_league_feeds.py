@@ -499,13 +499,17 @@ def test_wta_winner_won_more_sets(short):
 
 
 def test_wta_discipline_is_spelled_the_way_each_route_wants():
-    query = _runtime("wta")._query
+    query = _runtime("wta")._route_query
     ranked, matches = (
         "https://api.wtatennis.com/tennis/players/ranked",
         "https://api.wtatennis.com/tennis/players/1/matches",
     )
-    assert query(ranked, {"discipline": "Doubles"}) == {"type": "rankDoubles", "metric": "DOUBLES"}
-    assert query(matches, {"discipline": "singles", "year": None}) == {"type": "S"}
+    assert query(ranked, {"discipline": "Doubles"}) == {
+        "type": "rankDoubles",
+        "metric": "DOUBLES",
+        "pageSize": 100,
+    }
+    assert query(matches, {"discipline": "singles", "year": None}) == {"type": "S", "pageSize": 100}
     with pytest.raises(ValueError, match="'singles' or 'doubles'"):
         query(matches, {"discipline": "mixed"})
 
@@ -670,9 +674,9 @@ def test_wagr_reads_every_page_and_only_the_page_asked_for(monkeypatch):
     def page(*ids: int, total: int = 1001) -> dict[str, Any]:
         return {"events": [{"eventId": i} for i in ids], "eventsTableSettings": {"totalNumberOfEvents": total}}
 
-    fake = _answer(monkeypatch, page(1), page(2), page(3))
+    fake = _answer(monkeypatch, page(*range(500)), page(*range(500, 1000)), page(1000))
     raw = rt._get(url, {"gender": "men", "year": 2026, "pageNumber": None, "pageSize": 100})
-    assert [e["eventId"] for e in raw["events"]] == [1, 2, 3]
+    assert [e["eventId"] for e in raw["events"]] == list(range(1001))
     assert [(c[1]["pageNumber"], c[1]["pageSize"]) for c in fake.calls] == [("1", "500"), ("2", "500"), ("3", "500")]
     fake = _answer(monkeypatch, page(9))
     rt._get(url, {"gender": "men", "year": 2026, "pageNumber": 4, "pageSize": 100})
@@ -680,9 +684,84 @@ def test_wagr_reads_every_page_and_only_the_page_asked_for(monkeypatch):
     _answer(monkeypatch, page(1, total=5001))
     with pytest.raises(ValueError, match="11 pages of 500"):
         rt._get(url, {"gender": "men", "year": 2026})
-    _answer(monkeypatch, page(1), page())
-    with pytest.raises(AssetFetchError, match="page 2 of 3 without rows"):
-        rt._get(url, {"gender": "men", "year": 2026})
+    for answers in ([page(1, total=2)], [page(*range(500)), page(), page(1000)]):
+        _answer(monkeypatch, *answers)
+        with pytest.raises(AssetFetchError, match="of the (2|1001) rows it says it has"):
+            rt._get(url, {"gender": "men", "year": 2026})
+
+
+@pytest.mark.parametrize(
+    "stem, url, first",
+    [
+        (
+            "wagr",
+            f"{_WAGR}/events/getEvents",
+            {"events": [{}] * 500, "eventsTableSettings": {"totalNumberOfEvents": 501}},
+        ),
+        ("wta", "https://api.wtatennis.com/tennis/players/ranked", {"items": [{}] * 100}),
+        ("afl", "https://aflapi.afl.com.au/afl/v2/matches", {"matches": [{}], "meta": {"pagination": {"numPages": 2}}}),
+    ],
+)
+def test_a_later_page_without_content_is_a_failed_fetch(monkeypatch, stem, url, first):
+    """HTTP 204 means an empty answer on the first page only: later, rows the source promised are missing."""
+    answers = [first]
+
+    def get(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
+        if not answers:
+            raise lf._rt._NoContent("answered HTTP 204: no content")
+        return answers.pop()
+
+    monkeypatch.setattr(lf._rt, "_get", get)
+    monkeypatch.setattr(lf.time, "sleep", lambda _s: None)
+    with pytest.raises(AssetFetchError, match="page 2 without content"):
+        _runtime(stem)._get(url, {})
+    assert _runtime(stem)._get(url, {}) == {}
+
+
+def test_wagr_pages_and_api_share_one_pause():
+    rt = _runtime("wagr")
+    assert rt.PAGES.feed is rt.FEED
+    with rt.PAGES.throttle():
+        assert rt.FEED._lock.locked()
+
+
+def test_a_page_with_only_part_of_its_data_is_a_failed_fetch():
+    html = '<script id="__NEXT_DATA__" type="application/json">{"props": {"pageProps": %s}}</script>'
+    read = _runtime("wagr").PAGES.readers[0][1]
+    assert read(html % '{"eventDetailsData": {}, "eventResultsData": [], "x": 1}') == {
+        "eventDetailsData": {},
+        "eventResultsData": [],
+    }
+    assert read(html % '{"eventDetailsData": {}}') is None
+
+
+def test_a_column_source_that_fails_is_drift_and_not_an_error():
+    rows = {"standings_pretty": {"": [{"city": 123, "nickname": "Warriors"}, {"city": "A", "nickname": "B"}]}}
+    with pytest.warns(SchemaDriftWarning, match="team"):
+        assert _parser("nll", "parse_nll_standings")(rows)["team"].to_list() == [None, "A B"]
+
+
+class _Sent(Exception):
+    """Carries the request a wrapper was about to send."""
+
+
+@pytest.mark.parametrize("stem", ["nll", "wagr", "wta"])
+def test_the_documented_url_is_the_one_the_wrapper_requests(monkeypatch, stem):
+    """These runtimes reword the query, so a page built from the wrapper's own arguments would link elsewhere."""
+
+    def stop(url: str, params: dict[str, Any] | None = None, **_: Any) -> None:
+        raise _Sent(requests.Request("GET", url, params=params).prepare().url)
+
+    monkeypatch.setattr(lf._rt, "_get", stop)
+    doc, home = _DOCS[stem], _DOCS[stem]["getter_module"].split(".")[1]
+    module = importlib.import_module(f"sportsdataverse.{home}.{stem}")
+    page = (ROOT / "docs" / "docs" / home / "reference" / f"{stem}.md").read_text(encoding="utf-8")
+    for ep in doc["endpoints"]:
+        if ep.get("host"):
+            continue  # a web page: its address has no query
+        with pytest.raises(_Sent) as sent:
+            getattr(module, f"{stem}_{ep['short']}")(**ep.get("example_args", {}))
+        assert f"]({sent.value})" in page, ep["short"]
 
 
 def test_wagr_unknown_player_and_event_are_no_data(monkeypatch):

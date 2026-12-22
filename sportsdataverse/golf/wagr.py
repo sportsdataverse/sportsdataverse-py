@@ -56,7 +56,7 @@ def wagr_rankings(
     """The ranking for one week, a page at a time: rank, last rank and points average.
 
     Endpoint: ``GET https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings``
-    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings?gender=women&pageNumber=1&pageSize=25
+    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/rankings/getRankings?pageNumber=1&pageSize=25&rankingsType=1
 
     Args:
         gender: ``men`` or ``women``.
@@ -244,7 +244,7 @@ def wagr_events(
     """A year's counting events: dates, courses, field strength and winners.
 
     Endpoint: ``GET https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents``
-    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents?gender=men&year=2026&eventType=5&week=40&pageSize=100
+    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/events/getEvents?year=2026&eventType=5&week=40&pageSize=500&gender=M&tab=2026&pageNumber=1
 
     Args:
         gender: ``men`` or ``women``.
@@ -495,7 +495,7 @@ def wagr_player_events(
     """A player's events: finish, field strength and ranking points.
 
     Endpoint: ``GET https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents``
-    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents?profileId=34568&tab=2025&pageSize=100
+    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/playerprofile/getPlayerEvents?profileId=34568&tab=2025&pageSize=500&pageNumber=1
 
     Args:
         player_id: Player id, from ``wagr_rankings`` or ``wagr_event_results``.
@@ -629,7 +629,7 @@ def wagr_number_ones(
     """The players who have been ranked first, by weeks at number one.
 
     Endpoint: ``GET https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes``
-    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes?gender=women&pageNumber=1&pageSize=100
+    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/playernumberones/getPlayerNumberOnes?pageNumber=1&pageSize=100&gender=1
 
     Args:
         gender: ``men`` or ``women``.
@@ -695,7 +695,7 @@ def wagr_turned_pro(
     """Ranked amateurs who turned professional, latest first, a page at a time.
 
     Endpoint: ``GET https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro``
-    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro?gender=men&pageNumber=1&pageSize=25
+    Example URL: https://worldgolfranking2021api.wagr.com/api/wagr/playersturnedpro/getPlayersTurnedPro?pageNumber=1&pageSize=25&gender=0
 
     Args:
         gender: ``men`` or ``women``.
