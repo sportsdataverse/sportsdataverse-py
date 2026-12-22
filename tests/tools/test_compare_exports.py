@@ -93,8 +93,9 @@ def test_loader_domain_error_is_compared_instead_of_stopping_the_report():
 
     with patch("sportsdataverse.load_mbb_pbp", side_effect=NoDataError("No games")):
         cases = _loader_cases(Path(__file__).resolve().parents[2] / "tests/fixtures/espn")
-    assert len(cases) == 4
-    assert all(record == {"raises": "NoDataError"} for record in cases.values())
+    errors = [record for key, record in cases.items() if key.startswith("load_mbb_pbp.") and not key.endswith(".alias")]
+    assert len(errors) == 4
+    assert all(record == {"raises": "NoDataError"} for record in errors)
 
 
 def test_report_records_id_and_empty_schema_drift(tmp_path, monkeypatch):
@@ -129,7 +130,9 @@ def test_report_records_id_and_empty_schema_drift(tmp_path, monkeypatch):
     )
     assert compare_exports.main() == 1
     changes = json.loads(report.read_text(encoding="utf8"))["behavior"]
+    assert changes["load_mbb_pbp.alias"] == [True, False]
     assert set(changes) == {
+        "load_mbb_pbp.alias",
         "load_mbb_pbp.release.polars",
         "load_mbb_pbp.release.polars.arrow",
         "load_mbb_pbp.absent.polars",
@@ -137,3 +140,23 @@ def test_report_records_id_and_empty_schema_drift(tmp_path, monkeypatch):
     }
     assert [dict(schema)["game_id"] for schema in changes["load_mbb_pbp.release.polars.arrow"]] == ["int32", "int64"]
     assert ["play_id" in dict(record["schema"]) for record in changes["load_mbb_pbp.absent.polars"]] == [True, False]
+
+
+def test_public_release_captures_and_empty_shapes():
+    from tools.compare_exports import _loader_cases
+
+    cases = _loader_cases(Path(__file__).resolve().parents[2] / "tests/fixtures/espn")
+    for name in (
+        "load_cfb_schedule",
+        "load_wnba_rosters",
+        "load_pwhl_player_boxscores",
+        "load_pwhl_skater_boxscores",
+        "load_pwhl_goalie_boxscores",
+    ):
+        assert cases[name + ".alias"] is True
+        for output in ("polars", "pandas"):
+            assert cases[f"{name}.release.{output}"]["rows"] > 0
+            assert cases[f"{name}.absent.{output}"]["rows"] == 0
+            assert cases[f"{name}.absent.{output}"]["schema"]
+        if "pwhl" in name:
+            assert dict(cases[f"{name}.release.polars"]["schema"])["player_id"] == "String"

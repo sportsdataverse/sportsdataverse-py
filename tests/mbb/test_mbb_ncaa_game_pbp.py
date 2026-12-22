@@ -51,6 +51,16 @@ def test_format_guard_silent_on_supported_page() -> None:
     assert got.height > 0
 
 
+def test_truncated_capture_keeps_the_empty_schema() -> None:
+    from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+
+    html = (HTML_DIR / "pbp_6479592.html").read_text(encoding="utf-8")
+    full = parse_ncaa_bb_game_pbp(html, "6479592")
+    assert full["period"].max() == 3
+    partial = parse_ncaa_bb_game_pbp(html[: len(html) // 3], "6479592")
+    assert partial.is_empty() and partial.schema == full.schema
+
+
 class _Fetcher:
     def __init__(self, page: Path = HTML_DIR / "pbp_6470186.html") -> None:
         self.html = page.read_text(encoding="utf-8")

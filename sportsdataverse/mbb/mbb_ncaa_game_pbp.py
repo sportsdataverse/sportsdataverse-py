@@ -50,7 +50,7 @@ from __future__ import annotations
 import logging
 import re
 import warnings
-from typing import Any, Callable, Literal, Optional, overload, Protocol, Sequence, Union
+from typing import Any, Callable, Literal, NamedTuple, Optional, overload, Protocol, Sequence, Union
 
 import polars as pl
 
@@ -61,7 +61,7 @@ from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qual
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
-from .mbb_ncaa_html import _unsupported_layout, parse_html
+from .mbb_ncaa_html import _extract_tables, _unsupported_layout
 from .mbb_ncaa_pbp_names import _normalize_v2_name, _split_v1
 from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _line_score_final, _order_series
 
@@ -337,26 +337,6 @@ def _convert_v2_event(event: Optional[str]) -> Optional[str]:
     return "ERROR CHECK THE EVENT"
 
 
-def _extract_tables(html: str) -> "list[list[list[str]]]":
-    """All ``<table>`` elements as rows of end-trimmed cell text.
-
-    Mirrors ``rvest::html_table(html, header=TRUE)`` closely enough for this
-    page family: cell text is the concatenated descendant text with leading /
-    trailing whitespace trimmed (internal whitespace preserved), and each
-    table's first row is its header.
-    """
-    soup = parse_html(html)
-    tables: "list[list[list[str]]]" = []
-    for tbl in soup.find_all("table"):
-        rows: "list[list[str]]" = []
-        for tr in tbl.find_all("tr"):
-            cells = [c.get_text().strip() for c in tr.find_all(["th", "td"])]
-            if cells:
-                rows.append(cells)
-        tables.append(rows)
-    return tables
-
-
 def _pad_row(cells: "Sequence[str]", width: int) -> "list[Optional[str]]":
     """Pad a short ``<tr>`` (colspan rows) with ``None`` — rvest's NA fill."""
     row: "list[Optional[str]]" = list(cells[:width])
@@ -627,6 +607,151 @@ def _assemble(
     return out.with_columns(*_order_series(rows, home_team, away_team, final)) if order_repairs else out
 
 
+class _PeriodPage(NamedTuple):
+    game_date: str
+    final: tuple[int, int] | None
+    home_team: str
+    away_team: str
+    n_ot: int
+    is_v2: bool
+    plays: list[tuple[list[str | None], int]]
+
+
+def _period_page(html: str, game_id: str, n_reg: int, reg_len: int) -> _PeriodPage | None:
+    """Recognize the layout before dropping unscored rows and the format clues they carry."""
+    tables = _extract_tables(html)
+    if len(tables) < 3 + n_reg:
+        return None
+
+    # -- line score / metadata (R :94, :141-147) -----------------------------
+    fmt = _unsupported_layout(tables, n_reg)
+    if fmt is not None:
+        warnings.warn(
+            f"parse_ncaa_bb_game_pbp: game {game_id} is {fmt}, which this parser does not read; "
+            "returning the zero-row frame.",
+            UnsupportedPageFormatWarning,
+            stacklevel=3,
+        )
+        return None
+    line_score = tables[1]
+    # R: ncol(half_scores) == 4 -> 0 OTs, else length - 4 (:106-110);
+    # generalized: columns = Team + n_reg + n_OT + Total.
+    n_ot = max(0, len(line_score[0]) - (2 + n_reg))
+    meta_rows = line_score[1:]
+    datetime_str = meta_rows[2][0] if len(meta_rows) > 2 and meta_rows[2] else ""
+    final = _line_score_final(meta_rows)
+    game_date = datetime_str[:10]
+
+    # -- period tables: R table[[4]], [[5]], [[5+i]] (:97-117) ---------------
+    n_periods = n_reg + n_ot
+    if len(tables) < 3 + n_periods:
+        return None
+    period_tables = [tables[2 + p] for p in range(1, n_periods + 1)]
+    first_pt = period_tables[0]
+    if len(first_pt) < 2 or len(first_pt[0]) < 4:
+        return None
+    away_team = first_pt[0][1]
+    home_team = first_pt[0][3]
+
+    raw_rows: "list[tuple[list[Optional[str]], int]]" = []
+    for pnum, pt in enumerate(period_tables, start=1):
+        for cells in pt[1:]:
+            raw_rows.append((_pad_row(cells, 4), pnum))
+
+    # -- V1/V2 format detection (R :124-136), on the PRE-filter rows ---------
+    fh_first: "list[Optional[str]]" = _pad_row(first_pt[1], 4) if len(first_pt) > 1 else [None] * 4
+    # ponytail: R hardcodes "20:00:00" (:125); derived from period_model so
+    # quarter-format pages can also detect via the first-row branch.
+    reg_start_hms = f"{reg_len // 60:02d}:00:00"
+
+    def _any_contains(cells: "Sequence[Optional[str]]", needle: str) -> bool:
+        return any(needle in c for c in cells if c is not None)
+
+    is_v2 = (
+        (fh_first[0] == reg_start_hms and fh_first[1] in ("game start", "period start", "jumpball startperiod"))
+        or _any_contains([c[1] for c, _ in raw_rows], "commercial")
+        or _any_contains(fh_first, "Technical")
+        or _any_contains(fh_first, "jumpball lost")
+        or _any_contains(fh_first, "jumpball won")
+    )
+
+    # -- drop rows without a Score cell (R :139) ------------------------------
+    kept = [(cells, pnum) for cells, pnum in raw_rows if cells[2] is not None]
+    if not kept:
+        return None
+    return _PeriodPage(game_date, final, home_team, away_team, n_ot, is_v2, kept)
+
+
+def _play_time(value: str | None, period: int, model: tuple[int, int, int]) -> tuple[str, int]:
+    """Convert time remaining to elapsed game seconds for either halves or quarters."""
+    n_reg, reg_len, ot_len = model
+    clock = (value or "")[:5]
+    remaining = _time_in_seconds(clock)
+    end = reg_len * min(period, n_reg) + ot_len * max(0, period - n_reg)
+    return clock, 0 if remaining is None else end - remaining
+
+
+def _event_rows(page: _PeriodPage, period_model: tuple[int, int, int]) -> list[dict[str, Any]]:
+    """Decode events in source order. Sorting and assist matching need the full game."""
+    home_team, away_team, is_v2 = page.home_team, page.away_team, page.is_v2
+    rows: list[dict[str, Any]] = []
+    for row_cells, pnum in page.plays:
+        clock, game_seconds = _play_time(row_cells[0], pnum, period_model)
+
+        score_parts = (row_cells[2] or "").split("-")
+        away_score = _int_or_none(score_parts[0] if score_parts else None)
+        home_score = _int_or_none(score_parts[1] if len(score_parts) > 1 else None)
+
+        # merge home/away event columns (R :192-200)
+        p1_home = row_cells[3]
+        desc = p1_home if p1_home not in (None, "") else row_cells[1]
+        event_team = home_team if p1_home == desc else away_team
+
+        events: Optional[str]
+        if is_v2:
+            # V2: "PLAYER, event" (R :204-241); a 3-token split means the name
+            # itself contained a comma and is re-joined (:210-220).
+            parts = (desc or "").split(",")
+            if len(parts) == 3:
+                parts = [parts[0] + parts[1], parts[2]]
+            player_name = _normalize_v2_name(parts[0])
+            events = _convert_v2_event(parts[1] if len(parts) > 1 else None)
+        else:
+            # V1: "LAST,FIRST event description" (R :243-277), or a 2009-10 mixed-case name.
+            player_name, events = _split_v1(desc)
+
+        if events is None:
+            event_type: Optional[str] = None
+            event_result: Optional[str] = None
+        else:
+            words = events.split(" ")
+            if words[0] in ("made", "missed"):
+                event_type = " ".join(words[1:])
+                event_result = words[0]
+            else:
+                event_type = events
+                event_result = None
+
+        rows.append(
+            {
+                "period": pnum,
+                "clock": clock,
+                "game_time": _mmss(game_seconds),
+                "game_seconds": game_seconds,
+                "home_score": home_score,
+                "away_score": away_score,
+                "event_team": event_team,
+                "event_description": desc,
+                "player_1": player_name,
+                "player_2": None,
+                "event_type": event_type,
+                "event_result": event_result,
+                "priority": _event_priority(event_type),
+            }
+        )
+    return rows
+
+
 def parse_ncaa_bb_game_pbp(
     html: str,
     game_id: str,
@@ -727,127 +852,12 @@ def parse_ncaa_bb_game_pbp(
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
     n_reg, reg_len, ot_len = period_model
-    tables = _extract_tables(html)
-    if len(tables) < 3 + n_reg:
+    page = _period_page(html, game_id, n_reg, reg_len)
+    if page is None:
         return _empty_pbp(order_repairs)
-
-    # -- line score / metadata (R :94, :141-147) -----------------------------
-    fmt = _unsupported_layout(tables, n_reg)
-    if fmt is not None:
-        warnings.warn(
-            f"parse_ncaa_bb_game_pbp: game {game_id} is {fmt}, which this parser does not read; "
-            "returning the zero-row frame.",
-            UnsupportedPageFormatWarning,
-            stacklevel=2,
-        )
-        return _empty_pbp(order_repairs)
-    line_score = tables[1]
-    # R: ncol(half_scores) == 4 -> 0 OTs, else length - 4 (:106-110);
-    # generalized: columns = Team + n_reg + n_OT + Total.
-    n_ot = max(0, len(line_score[0]) - (2 + n_reg))
-    meta_rows = line_score[1:]
-    datetime_str = meta_rows[2][0] if len(meta_rows) > 2 and meta_rows[2] else ""
-    final = _line_score_final(meta_rows)
-    game_date = datetime_str[:10]
-
-    # -- period tables: R table[[4]], [[5]], [[5+i]] (:97-117) ---------------
-    n_periods = n_reg + n_ot
-    if len(tables) < 3 + n_periods:
-        return _empty_pbp(order_repairs)
-    period_tables = [tables[2 + p] for p in range(1, n_periods + 1)]
-    first_pt = period_tables[0]
-    if len(first_pt) < 2 or len(first_pt[0]) < 4:
-        return _empty_pbp(order_repairs)
-    away_team = first_pt[0][1]
-    home_team = first_pt[0][3]
-
-    raw_rows: "list[tuple[list[Optional[str]], int]]" = []
-    for pnum, pt in enumerate(period_tables, start=1):
-        for cells in pt[1:]:
-            raw_rows.append((_pad_row(cells, 4), pnum))
-
-    # -- V1/V2 format detection (R :124-136), on the PRE-filter rows ---------
-    fh_first: "list[Optional[str]]" = _pad_row(first_pt[1], 4) if len(first_pt) > 1 else [None] * 4
-    # ponytail: R hardcodes "20:00:00" (:125); derived from period_model so
-    # quarter-format pages can also detect via the first-row branch.
-    reg_start_hms = f"{reg_len // 60:02d}:00:00"
-
-    def _any_contains(cells: "Sequence[Optional[str]]", needle: str) -> bool:
-        return any(needle in c for c in cells if c is not None)
-
-    is_v2 = (
-        (fh_first[0] == reg_start_hms and fh_first[1] in ("game start", "period start", "jumpball startperiod"))
-        or _any_contains([c[1] for c, _ in raw_rows], "commercial")
-        or _any_contains(fh_first, "Technical")
-        or _any_contains(fh_first, "jumpball lost")
-        or _any_contains(fh_first, "jumpball won")
-    )
-
-    # -- drop rows without a Score cell (R :139) ------------------------------
-    kept = [(cells, pnum) for cells, pnum in raw_rows if cells[2] is not None]
-    if not kept:
-        return _empty_pbp(order_repairs)
-
-    # -- per-row derivation (R :153-343) --------------------------------------
-    rows: "list[dict[str, Any]]" = []
-    for row_cells, pnum in kept:
-        clock = (row_cells[0] or "")[:5]
-        tis = _time_in_seconds(clock)
-        # elapsed = min(p-1, n_reg)*reg + max(0, p-1-n_reg)*ot + (len - t_remaining)
-        end_elapsed = reg_len * pnum if pnum <= n_reg else reg_len * n_reg + ot_len * (pnum - n_reg)
-        game_seconds = 0 if tis is None else end_elapsed - tis
-
-        score_parts = (row_cells[2] or "").split("-")
-        away_score = _int_or_none(score_parts[0] if score_parts else None)
-        home_score = _int_or_none(score_parts[1] if len(score_parts) > 1 else None)
-
-        # merge home/away event columns (R :192-200)
-        p1_home = row_cells[3]
-        desc = p1_home if p1_home not in (None, "") else row_cells[1]
-        event_team = home_team if p1_home == desc else away_team
-
-        events: Optional[str]
-        if is_v2:
-            # V2: "PLAYER, event" (R :204-241); a 3-token split means the name
-            # itself contained a comma and is re-joined (:210-220).
-            parts = (desc or "").split(",")
-            if len(parts) == 3:
-                parts = [parts[0] + parts[1], parts[2]]
-            player_name = _normalize_v2_name(parts[0])
-            events = _convert_v2_event(parts[1] if len(parts) > 1 else None)
-        else:
-            # V1: "LAST,FIRST event description" (R :243-277), or a 2009-10 mixed-case name.
-            player_name, events = _split_v1(desc)
-
-        if events is None:
-            event_type: Optional[str] = None
-            event_result: Optional[str] = None
-        else:
-            words = events.split(" ")
-            if words[0] in ("made", "missed"):
-                event_type = " ".join(words[1:])
-                event_result = words[0]
-            else:
-                event_type = events
-                event_result = None
-
-        rows.append(
-            {
-                "period": pnum,
-                "clock": clock,
-                "game_time": _mmss(game_seconds),
-                "game_seconds": game_seconds,
-                "home_score": home_score,
-                "away_score": away_score,
-                "event_team": event_team,
-                "event_description": desc,
-                "player_1": player_name,
-                "player_2": None,
-                "event_type": event_type,
-                "event_result": event_result,
-                "priority": _event_priority(event_type),
-            }
-        )
+    home_team, away_team, n_ot = page.home_team, page.away_team, page.n_ot
+    game_date, final = page.game_date, page.final
+    rows = _event_rows(page, period_model)
 
     # -- arrange (R :348): stable sort, NA scores last within ties ------------
     _arrange(rows, order_repairs=order_repairs, is_bad_foul=_is_bad_foul)

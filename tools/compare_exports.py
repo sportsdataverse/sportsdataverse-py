@@ -133,32 +133,65 @@ def _collisions(snapshot: dict[str, list[str]], league: str) -> list[str]:
 
 def _loader_cases(fixtures: Path) -> dict[str, object]:
     """Exercise the public loader against an identical release and its empty path."""
+    from importlib import import_module
+
+    sources = [
+        ("mbb", "load_mbb_pbp", 2024, fixtures / "basketball_pbp/release_mbb_2024_401574445.parquet"),
+        ("wnba", "load_wnba_rosters", 2010, fixtures.parent / "basketball_release_ids/wnba_rosters_2010.parquet"),
+        ("cfb", "load_cfb_schedule", 2024, fixtures.parent / "cfb_package_schedule/schedule_2024_slice.parquet"),
+        *[
+            (
+                "pwhl",
+                f"load_pwhl_{role}_boxscores",
+                2025,
+                fixtures.parent / f"release_comparison/{role}_box_2025.parquet",
+            )
+            for role in ("goalie", "player", "skater")
+        ],
+    ]
+    cases = {}
+    for league, name, season, path in sources:
+        if not path.is_file():
+            continue  # Callers can pass a scoreboard-only fixture directory.
+        try:
+            module = import_module(f"sportsdataverse.{league}.{league}_loaders")
+            cases.update(_release_cases(module, name, season, path))
+        except (ModuleNotFoundError, AttributeError) as exc:
+            cases[name] = {"unavailable": type(exc).__name__}
+    return cases
+
+
+def _release_cases(module: ModuleType, name: str, season: int, capture: Path) -> dict[str, object]:
+    """Check root aliases, release and absent schemas with the same captured input."""
     import warnings
     from unittest.mock import patch
 
     import polars as pl
     import sportsdataverse as sdv
     from sportsdataverse.errors import SportsDataverseError
-    from sportsdataverse.mbb import mbb_loaders
 
-    capture = fixtures / "basketball_pbp/release_mbb_2024_401574445.parquet"
-    if not capture.is_file():
-        return {}
-    cases = {}
+    load = getattr(sdv, name)
+    cases: dict[str, object] = {f"{name}.alias": load is getattr(module, name)}
     for case, raw in (("release", pl.read_parquet(capture)), ("absent", None)):
-        with patch.object(mbb_loaders, "_read_release_parquet", return_value=raw):
+        with patch.object(module, "_read_release_parquet", return_value=raw):
             for pandas in (False, True):
-                key = f"load_mbb_pbp.{case}.{'pandas' if pandas else 'polars'}"
+                key = f"{name}.{case}.{'pandas' if pandas else 'polars'}"
                 try:
                     with warnings.catch_warnings(record=True) as messages:
                         warnings.simplefilter("always", UserWarning)
-                        result = sdv.load_mbb_pbp([2024], return_as_pandas=pandas)
+                        result = load([season], return_as_pandas=pandas)
                     columns = list(result.columns)
                     cases[key] = {
                         "rows": len(result),
                         "warnings": [m.category.__name__ for m in messages],
                         "schema": [(c, str(t)) for c, t in zip(columns, result.dtypes)],
-                        "keys": {c: result[c].to_list() for c in ("game_id", "play_id") if c in columns},
+                        "keys": {
+                            c: (
+                                result[c].astype(object).where(result[c].notna(), None) if pandas else result[c]
+                            ).to_list()
+                            for c in ("game_id", "play_id", "player_id", "team_id", "athlete_id")
+                            if c in columns
+                        },
                     }
                     if not pandas:
                         cases[key + ".arrow"] = [(f.name, str(f.type)) for f in result.to_arrow().schema]
