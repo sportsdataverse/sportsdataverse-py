@@ -4,7 +4,7 @@ Two steps, both resumed from the files on disk:
 
 1. The season's scoreboards, one page per day, through :mod:`.pages`. Each states the season's first and last day,
    so no calendar is needed, and links the contests of its day. A game
-   without a link has no page on the site: canceled and postponed ones, and in older seasons a few that were played
+   without a link cannot be captured: canceled and postponed ones, and in older seasons a few that were played
    (18 of 230 on 2012-04-14 in softball).
 2. Each contest's box score and every other tab that page links to, as one bundle (:mod:`.bundle`). Which tabs a
    contest has depends on the sport and the year (umpires only when a crew was entered, ``drives`` in football), and
@@ -24,7 +24,6 @@ import zlib
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta, timezone
 from functools import partial
-from itertools import islice
 from pathlib import Path
 from typing import Any
 
@@ -214,10 +213,10 @@ def capture_games(
             if denied >= _FAILURES_IN_A_ROW:
                 raise SystemExit(f"BAN-SUSPECT: game capture halted at contest_id={contest_id} after {counts}")
             if len(waiting) >= _OUTAGE or unserved >= _OUTAGE:
-                _settle(fetcher, folder, ids, waiting, counts)
+                _settle(fetcher, folder, waiting, counts)
                 unserved = 0
         if waiting:
-            _settle(fetcher, folder, ids, waiting, counts)
+            _settle(fetcher, folder, waiting, counts)
     return counts
 
 
@@ -231,39 +230,42 @@ def _sort_in(folder: Path, contest_id: str, outcome: str, pages: dict, waiting: 
         waiting[contest_id] = pages
 
 
-def _settle(fetcher: Any, folder: Path, contest_ids: list[str], waiting: dict, counts: dict[str, int]) -> None:
+def _settle(fetcher: Any, folder: Path, waiting: dict, counts: dict[str, int]) -> None:
     """Ask again for the blanks of the *waiting* contests, store what comes, and empty *waiting*.
 
     In an outage the site may claim to have nothing. So it must first serve each tab in question for a contest that
-    is stored with it; only a blank that is still one after that is believed. A tab no stored contest has is
-    believed on the second answer, except where the contest has no page at all.
+    is stored with it, of any season; only a blank that is still one after that is believed. A tab no stored contest
+    has is believed on the second answer, except where the contest has no page at all: start a new directory with a
+    few whole contests.
 
     Raises:
         SystemExit: The site does not serve such a tab now. Nothing of *waiting* is stored.
     """
     blank = {tab for pages in waiting.values() for tab, page in pages.items() if not page}
-    served = {tab: _serves(fetcher, folder, contest_ids, tab) for tab in sorted(blank or _FIRST_TABS)}
+    served = {tab: _serves(fetcher, folder, tab) for tab in sorted(blank or _FIRST_TABS)}
     some_pages = bool(waiting) and all(any(pages.values()) for pages in waiting.values())
     if False in served.values() or not (some_pages or any(served.get(tab) for tab in _FIRST_TABS)):
         raise SystemExit(f"OUTAGE: game capture halted after {counts}, tabs served: {served}")
     for contest_id, pages in waiting.items():
-        outcome, pages = _fetch_game(fetcher, contest_id, pages)
-        if outcome in ("page", "no_page"):
-            _store_game(folder, contest_id, pages, counts)
+        outcome, again = _fetch_game(fetcher, contest_id, pages)
+        blank_twice = all(page or tab in pages for tab, page in again.items())
+        if outcome in ("page", "no_page") and blank_twice:
+            _store_game(folder, contest_id, again, counts)
         else:
             counts["failed"] += 1
     waiting.clear()
 
 
-def _serves(fetcher: Any, folder: Path, contest_ids: list[str], tab: str) -> bool | None:
+def _serves(fetcher: Any, folder: Path, tab: str) -> bool | None:
     """Whether the site serves *tab* now, asked for a contest stored with it; ``None`` if none is.
 
-    ponytail: looks at 50 stored contests, so a tab fewer than one in 50 have may count as one none has.
+    ponytail: looks at 50 contests a season, this one first, so a tab that is rarer may count as one none has.
     """
-    files = (_file(folder, contest_id) for contest_id in random.sample(contest_ids, len(contest_ids)))
-    for file in islice(filter(Path.exists, files), 50):
-        if (_stored_pages(file) or {}).get(tab):
-            return _ask(fetcher, file.name.partition(".")[0], tab)[0] == "page"
+    for season in sorted(folder.parent.iterdir(), key=lambda other: other != folder) if folder.parent.exists() else ():
+        files = list(season.glob("*.json.gz"))
+        for file in random.sample(files, min(50, len(files))):
+            if (_stored_pages(file) or {}).get(tab):
+                return _ask(fetcher, file.name.partition(".")[0], tab)[0] == "page"
     return None
 
 
@@ -294,6 +296,8 @@ def _store_game(folder: Path, contest_id: str, pages: dict[str, str], counts: di
         now, urls = datetime.now(timezone.utc).isoformat(), _page_urls(contest_id, tuple(pages))
         write_bundle(folder.parents[2], folder.parents[1].name, folder.name, contest_id, pages, urls, now)
     counts["captured" if any(pages.values()) else "unavailable"] += 1
+    if blank := [tab for tab, page in pages.items() if not page]:
+        logger.info("contest %s stored without %s", contest_id, ", ".join(blank))
 
 
 def _main(argv: list[str] | None = None) -> None:

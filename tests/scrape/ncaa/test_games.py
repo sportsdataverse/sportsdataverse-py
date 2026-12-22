@@ -297,6 +297,34 @@ def test_a_tab_that_stays_out_halts_the_run_and_stores_no_blank(tmp_path):
     assert "contests/10/box_score" in site.asked and "contests/11/box_score" not in site.asked  # it stops early
 
 
+def test_a_tab_that_is_out_when_a_season_starts_is_judged_by_another_season(tmp_path):
+    ids = [str(n) for n in range(1, 16)]
+    site = _Site({path: page for i in ("0", *ids) for path, page in _game(i).items()})
+    G.capture_games(["0"], 2024, out=tmp_path / "softball", fetcher_factory=site)
+    _out_until(site, ("team_stats",), 10**6)
+    with pytest.raises(SystemExit, match="OUTAGE"):
+        _capture(site, ids, tmp_path)
+    assert not (tmp_path / "softball" / "raw" / "2025").exists()
+
+
+def test_a_tab_first_seen_blank_on_the_second_fetch_leaves_the_game_open(tmp_path):
+    """The site comes back in the middle of a game: its team stats were asked for only once."""
+    site = _Site({**_game("0"), **_game("1"), "contests/1/team_stats": _NOT_POSTED})
+    _capture(site, ["0"], tmp_path)
+    fetch = site.fetch_html
+
+    def back_later(path: str, *, force: bool = False) -> str:
+        html = fetch(path, force=force) if not path.endswith("1/team_stats") else ""
+        if path in ("contests/1/box_score", "contests/1/play_by_play") and site.asked.count(path) == 1:
+            raise _NOT_POSTED
+        return html or fetch(path, force=force)
+
+    site.fetch_html = back_later
+    assert _capture(site, ["1"], tmp_path)["failed"] == 1
+    assert not is_captured(tmp_path, "softball", "2025", "1")
+    assert _capture(site, ["1"], tmp_path)["captured"] == 1  # blank twice, next to a game that has the tab
+
+
 def test_a_tab_no_game_of_the_season_has_does_not_stop_it(tmp_path):
     ids = [str(n) for n in range(25)]
     site = _Site({path: page for i in ids for path, page in _game(i).items()})
@@ -305,7 +333,7 @@ def test_a_tab_no_game_of_the_season_has_does_not_stop_it(tmp_path):
 
 
 def test_games_with_a_dead_link_do_not_keep_the_others_back(tmp_path):
-    """A linked tab that is always a 404 is the site's fault, not the session's: the run goes on, the game stays open."""
+    """A linked tab that is always a 404 is not the session's fault: the run goes on, the game stays open."""
     dead = [str(n) for n in range(1, 13)]
     site = _Site({path: page for i in ("0", *dead) for path, page in _game(i).items()})
     for i in dead:
@@ -326,7 +354,7 @@ def test_a_server_that_only_fails_halts_the_run(tmp_path):
 
 @pytest.mark.parametrize("damage", [b"", b"garbage", None])
 def test_a_damaged_file_is_not_what_the_site_is_judged_by(tmp_path, monkeypatch, damage):
-    monkeypatch.setattr(G.random, "sample", lambda items, n: list(items))
+    monkeypatch.setattr(G.random, "sample", lambda items, n: sorted(items))
     site = _Site({**_game("1"), **_game("2"), **_no_pages("9")})
     _capture(site, ["1", "2"], tmp_path)
     file = tmp_path / "softball" / "raw" / "2025" / "1.json.gz"
