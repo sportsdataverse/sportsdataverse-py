@@ -346,12 +346,17 @@ def test_nfl_registry_matches_the_docs_metadata() -> None:
         assert list(ids) == entry.get("id_int64", [])
 
 
+# wehoop-wbb-data has not published these three yet (2026-12-22, its PR 76). Empty this set, and add the tags to
+# release_season_floors, once it has.
+_NOT_PUBLISHED = {"load_wbb_rolling_windows", "load_wbb_percentiles", "load_ncaa_wbb_metric_curves"}
+
+
 @skip_if_no_live
 @pytest.mark.parametrize(
     "fn,season",
     [
         (fn, s)
-        for fn in _FNS
+        for fn in sorted(set(_FNS) - _NOT_PUBLISHED)
         for s in (sorted({_NEW[fn]["min_season"], _FIXTURE_SEASON}) if fn in _SEASONAL else [None])
     ],
 )
