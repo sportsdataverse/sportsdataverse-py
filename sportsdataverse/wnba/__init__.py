@@ -55,6 +55,7 @@ from sportsdataverse.wnba.wnba_lineup_seasons import wnba_lineup_seasons
 from sportsdataverse.wnba.wnba_live import *
 from sportsdataverse.wnba.wnba_loaders import *
 from sportsdataverse.wnba.wnba_loaders_extra import *
+from sportsdataverse.wnba.wnba_official_injury import *
 from sportsdataverse.wnba.wnba_official_seasons import wnba_official_seasons
 from sportsdataverse.wnba.wnba_officiating import *
 from sportsdataverse.wnba.wnba_pbp import *

@@ -85,6 +85,8 @@ from sportsdataverse.nfl.nfl_text_flags import (
     fill_crew_from_text as _fill_crew_from_text,
 )
 from sportsdataverse.nfl.shield_pbp.description import _add_desc_flags
+from sportsdataverse.football.stat_yardage import repair_drive_payload as _repair_drive_payload
+from sportsdataverse.football.stat_yardage import repair_stat_yardage as _repair_stat_yardage
 from sportsdataverse.football.try_scorer import touchdown_by_start_team as _td_by_start_team
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
@@ -2657,6 +2659,8 @@ class NFLPlayProcess(object):
         )
         pbp_txt["plays"] = pbp_txt["plays"].filter(pl.col("text_dupe") == False)
         pbp_txt["plays"] = pbp_txt["plays"].drop("_order").with_row_index("game_play_number", 1)
+        pbp_txt["plays"] = _repair_stat_yardage(pbp_txt["plays"])
+        pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], pbp_txt["plays"])
         home_names = tuple(init[f"homeTeam{k}"] for k in ("Abbrev", "Name", "Mascot", "NameAlt"))
         away_names = tuple(init[f"awayTeam{k}"] for k in ("Abbrev", "Name", "Mascot", "NameAlt"))
         timeout_side = pl.col("text").map_elements(
@@ -6623,11 +6627,9 @@ class NFLPlayProcess(object):
                     .and_(pl.col("start.down").is_in([3, 4])),
                 )
                 .then(True)
-                .when(
-                    (pl.col("start.distance") < 2)
-                    .and_(pl.col("rush") == True)
-                    .and_(pl.col("start.down").is_in([3, 4])),
-                )
+                # every other run, as short_rush_attempt: this branch repeated the one above, so the column was True or
+                # null and its mean, the box's rushing_power_rate, was always 1.0 (NM-0544)
+                .when(pl.col("rush") == True)
                 .then(False)
                 .otherwise(None),
                 early_down=pl.when(

@@ -105,11 +105,11 @@ tests = [
     # tests/test_metric_registry.py and the codegen tests import yaml; it used to arrive
     # through pycln, which left this extra. `pip install -e .[tests]` is a documented path.
     "pyyaml>=6.0",
-    # Official NBA injury report PDFs (sportsdataverse.nba.nba_official_injury); pure Python.
+    # Official NBA and WNBA injury report PDFs (nba.nba_official_injury, wnba.wnba_official_injury); pure Python.
     "pdfplumber>=0.11",
 ]
 pdf = [
-    # Official NBA injury report PDFs (sportsdataverse.nba.nba_official_injury); pure Python.
+    # Official NBA and WNBA injury report PDFs (nba.nba_official_injury, wnba.wnba_official_injury); pure Python.
     "pdfplumber>=0.11",
 ]
 soccer = [
@@ -177,7 +177,7 @@ all = [
     "pyyaml>=6.0",
     "sdvplot[mpl]>=0.1.1",
     "sportypy>=1.0",
-    # Official NBA injury report PDFs (sportsdataverse.nba.nba_official_injury); pure Python.
+    # Official NBA and WNBA injury report PDFs (nba.nba_official_injury, wnba.wnba_official_injury); pure Python.
     "pdfplumber>=0.11",
 ]
 
@@ -588,6 +588,7 @@ files = [
     "sportsdataverse/football/sources/dispatch.py",
     "sportsdataverse/football/sources/idmap.py",
     "sportsdataverse/football/try_scorer.py",
+    "sportsdataverse/football/stat_yardage.py",
     "sportsdataverse/cfb/_play_prep.py",
     "sportsdataverse/odds/__init__.py",
     "sportsdataverse/football/positions.py",
@@ -839,6 +840,7 @@ files = [
     "sportsdataverse/wnba/wnba_play_style.py",
     "sportsdataverse/wnba/wnba_player_war.py",
     "sportsdataverse/wnba/wnba_coach_seasons.py",
+    "sportsdataverse/wnba/wnba_official_injury.py",
     "sportsdataverse/wnba/wnba_official_seasons.py",
     "sportsdataverse/wnba/wnba_player_box_expected.py",
     "sportsdataverse/wnba/wnba_season_sim.py",

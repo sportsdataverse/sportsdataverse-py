@@ -1680,3 +1680,25 @@ def test_merrimack_is_mc_in_the_feed():
     row = _base(pos_team=154, def_pos_team=2771, text=text, penalty_detail="Offside", yds_penalty="5", fumble_vec=False)
     out = _attr([row | names | {"penalty_declined": False, "penalty_offset": False}]).to_dicts()[0]
     assert (out["penalized_team"], out["yds_penalty"]) == (2771, 5)
+
+
+def test_penalty_yardage_past_the_bound_is_rejected() -> None:
+    """The bound in attribution.py, given a yardage directly: 25 yards since 2014, 50 before.
+
+    56, -53, -65 and 2007's 32 are the numbers its comment records from real texts (a rush gain, a kick distance, ESPN's
+    own impossible one, a net figure); 25, 26 and 51 are the edges. The bound was covered only through 401424416's
+    "1035 yards" until that play took its measured 15 (NM-0542).
+    """
+    cases = [
+        (2024, 56, None),
+        (2024, -53, None),
+        (2023, -65, None),
+        (2024, 25, 25),
+        (2024, 26, None),
+        (2007, 32, 32),
+        (2007, 51, None),
+    ]
+    out = _attr([_base(season=season, yds_penalty=yards) for season, yards, _ in cases])
+    got = [None if v is None else abs(v) for v in out["yds_penalty"].to_list()]
+    assert got == [want for *_, want in cases]
+    assert [abs(v) for v in out["penalty_yards_signed"].to_list()] == [want or 0 for *_, want in cases]

@@ -12,8 +12,9 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 129 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 48 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 115 | none (curl_cffi chrome TLS impersonation) |
+| [WNBA Official Injury Report](#wnba-official-injury-report) | `www.wnba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 135 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 138 | — |
 
 ## ESPN {#espn}
 
@@ -39,6 +40,12 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 |---|---:|
 | [WNBA Stats API (stats.wnba.com)](reference/wnba_stats) | 113 |
 | [Hand-written wrappers](reference/additional/wnba-stats-api) | 2 |
+
+## WNBA Official Injury Report {#wnba-official-injury-report}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/wnba-official-injury-report) | 3 |
 
 ## Fox Sports API {#fox-sports-api}
 
