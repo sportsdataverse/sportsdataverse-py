@@ -4,6 +4,7 @@ from sportsdataverse._xgb import xgb_threads as _xgb_threads
 
 import copy
 import html as html  # Re-exported through cfb.__init__.
+import itertools
 import json
 import logging
 import math
@@ -13,6 +14,7 @@ import time
 import unicodedata
 import warnings
 from collections.abc import Callable
+from collections.abc import Collection as _Collection
 from collections.abc import Mapping as _Mapping
 from functools import reduce
 from importlib.resources import files as _resource_files
@@ -1139,11 +1141,22 @@ def _ot_first_scored(play_df, inclusive: bool = False):
     """Per row: has the period's first team scored on an earlier row (this one too when ``inclusive``)?
 
     None when the frame lacks the columns. A second-team snap at level after that score is a feed defect
-    the overtime WP values at the tie value (``cfb_wp_overtime.ot_state_impossible``).
+    the overtime WP values at the tie value (``cfb_wp_overtime.ot_state_impossible``). So is one before
+    a first-team score ESPN files late in the period: the first team's possession comes first, so its
+    score does too, and a second-team row reads it wherever ESPN files it (401677087 files San José
+    State's second-overtime field goal after South Florida's level snaps, which read 0.90 as the second
+    team needing only a field goal).
     """
     if not {"period", "start.pos_team.id", "type.text"}.issubset(play_df.columns):
         return None
-    return play_df.select(_ot_first_scored_expr(play_df.columns, inclusive=inclusive).alias("s"))["s"].to_numpy()
+    keys = [c for c in ("game_id",) if c in play_df.columns] + ["period"]
+    flags = play_df.select(
+        *keys,
+        _ot_first_scored_expr(play_df.columns, inclusive=inclusive).alias("s"),
+        _ot_first_scored_expr(play_df.columns, inclusive=True).alias("any"),
+        (pl.col("start.pos_team.id") != _ot_first_team(play_df.columns)).fill_null(False).alias("second"),
+    )
+    return flags.select(pl.col("s") | (pl.col("any").any().over(keys) & pl.col("second")))["s"].to_numpy()
 
 
 def _ot_forced(play_df):
@@ -1511,6 +1524,46 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
     home_id, away_id = pl.col("homeTeamId").cast(pl.Int32), pl.col("awayTeamId").cast(pl.Int32)
     not_made_by = pl.when(made_by == home_id).then(away_id).when(made_by == away_id).then(home_id)
     return pl.when(shared & attempt).then(pl.when(made).then(scorer).otherwise(not_made_by)).over("period.number")
+
+
+def _ot_try_team(scoring_plays: list[dict] | None, init: dict, columns: _Collection[str]) -> pl.Expr:
+    """The team of an overtime two-point row ESPN files with no start team, else null.
+
+    A made offensive try takes the team the scoring summary credits, a miss the team of the drive.
+    A defensive return credits the opponent, so it must leave the attempting offense unchanged.
+    Evaluate it before ``start.team.id`` is filled from the neighboring rows: left to that fill, an attempt
+    alone under its period label (``_shootout_attempt_team`` needs two) took the team of the row before it.
+    401112489's winning try went to North Carolina and two North Carolina misses to Virginia Tech; 401127093,
+    401309856, 401415637, 401424408, 401426542 and 401520256 each credit the winning try to the loser. The
+    scoring summary comes first: 401520256 files Indiana's winning try in an Akron drive.
+    """
+    credited = {
+        str(s["id"]): int(s["team"]["id"])
+        for s in scoring_plays or []
+        if s.get("id") and (s.get("team") or {}).get("id")
+    }
+    abbreviations = {
+        str(init["homeTeamAbbrev"]): int(init["homeTeamId"]),
+        str(init["awayTeamAbbrev"]): int(init["awayTeamId"]),
+    }
+    ot_try = (
+        (pl.col("period.number") >= 5)
+        & pl.col("start.team.id").is_null()
+        & (pl.col("type.text").is_in(_TWO_POINT_TRY_TYPES) | pl.col("text").str.contains(r"(?i)two[- ]point"))
+        & ~pl.col("type.text").fill_null("").str.contains(r"(?i)touchdown|field goal|defensive")
+        & ~pl.col("text").fill_null("").str.contains(_DEFENSIVE_TRY_RETURN)
+    ).fill_null(False)
+    by_summary = pl.when(pl.col("scoringPlay") == True).then(
+        pl.col("id").cast(pl.Utf8).replace_strict(credited, default=None, return_dtype=pl.Int32)
+    )
+    by_drive = (
+        pl.col("drive.team.abbreviation")
+        .cast(pl.Utf8)
+        .replace_strict(abbreviations, default=None, return_dtype=pl.Int32)
+        if "drive.team.abbreviation" in columns
+        else pl.lit(None, dtype=pl.Int32)
+    )
+    return pl.when(ot_try).then(pl.coalesce(by_summary, by_drive))
 
 
 def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
@@ -3337,6 +3390,35 @@ def _place_tries_filed_after_the_kickoff(plays_df: pl.DataFrame) -> pl.DataFrame
     )
 
 
+#: A play's start state within its ESPN drive and period (the textless-echo and copy rules' key).
+_ECHO_STATE = ["drive.id", "period.number", "start.team.id", "start.down", "start.distance", "start.yardsToEndzone"]
+
+
+def _drop_textless_echoes(plays_df: pl.DataFrame) -> pl.DataFrame:
+    """Drop the textless echoes of :func:`_drop_espn_play_copies` (it needs no clock, so the play invariants
+    run it on the raw drives too, ahead of :func:`_overtime_refilings`).
+
+    A textless echo is a row with no text whose drive has a texted row of the same type, period and start
+    state. ESPN files it before the play at the previous play's clock (401403886, 2022: ten punts and sacks,
+    each booked twice) or after it (2007-15), not always next to it (292760096 files 124, 125, 127, 128: two
+    echoes, then their plays). The texted twin stays.
+    """
+    twin = [*_ECHO_STATE, "type.text"]
+    if not {*twin, "text"} <= set(plays_df.columns):
+        return plays_df
+    marker = pl.col("type.text").str.contains(r"(?i)^(?:timeout|end\b)").fill_null(False) | pl.col("text").str.contains(
+        r"(?i)^end of"
+    ).fill_null(False)
+    textless = pl.col("text").cast(pl.Utf8).str.strip_chars().fill_null("") == ""
+    rows_ = plays_df.with_row_index("_p")
+    echo_of_text = (
+        rows_.filter(textless & ~marker & (pl.col("start.yardsToEndzone") != 0))
+        .drop_nulls(twin)
+        .join(rows_.filter(~textless).select(twin).drop_nulls().unique(), on=twin, how="semi")["_p"]
+    )
+    return rows_.filter(~pl.col("_p").is_in(echo_of_text.implode())).drop("_p")
+
+
 def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Drop the play copies ESPN files that the adjacent-copy dedupe cannot see.
 
@@ -3376,28 +3458,20 @@ def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
       with its twin kept (489 fewer rows after the whole pipeline); 438 sit next to that twin
       in ESPN's feed.
 
-    Timeouts and end-of-period rows are never dropped, and neither is a play without a start
-    spot (``start.yardsToEndzone`` 0), which leaves the spotless 2004 feed to the adjacent rule.
+    * **Stale overtime filing** -- an overtime drive whose plays ESPN filed twice, the stale copy
+      under an earlier period's label: :func:`_drop_overtime_refilings`, which runs right after.
+
+    Timeouts and end-of-period rows are never dropped, except inside a stale overtime filing, and
+    neither is a play without a start spot (``start.yardsToEndzone`` 0), which leaves the spotless
+    2004 feed to the adjacent rule.
     """
-    state = ["drive.id", "period.number", "start.team.id", "start.down", "start.distance", "start.yardsToEndzone"]
+    state = _ECHO_STATE
     if not {*state, "type.text", "text", "start.adj_TimeSecsRem"} <= set(plays_df.columns):
         return plays_df
     marker = pl.col("type.text").str.contains(r"(?i)^(?:timeout|end\b)").fill_null(False) | pl.col("text").str.contains(
         r"(?i)^end of"
     ).fill_null(False)
-    # A textless echo: a row with no text whose drive has a texted row of the same type, period and
-    # start state. ESPN files it before the play at the previous play's clock (401403886, 2022: ten
-    # punts and sacks, each booked twice) or after it (2007-15), not always next to it (292760096
-    # files 124, 125, 127, 128: two echoes, then their plays). The texted twin stays.
-    textless = pl.col("text").cast(pl.Utf8).str.strip_chars().fill_null("") == ""
-    twin = [*state, "type.text"]
-    rows_ = plays_df.with_row_index("_p")
-    echo_of_text = (
-        rows_.filter(textless & ~marker & (pl.col("start.yardsToEndzone") != 0))
-        .drop_nulls(twin)
-        .join(rows_.filter(~textless).select(twin).drop_nulls().unique(), on=twin, how="semi")["_p"]
-    )
-    plays_df = rows_.filter(~pl.col("_p").is_in(echo_of_text.implode())).drop("_p")
+    plays_df = _drop_textless_echoes(plays_df)
     same_as_prev = [pl.col(c) == pl.col(c).shift(1) for c in ["text", *state[1:5]]]
     zero_spot = (pl.col("start.yardsToEndzone") == 0) & (pl.col("start.yardsToEndzone").shift(1) != 0)
     stub = (zero_spot & pl.all_horizontal(same_as_prev)).fill_null(False) & ~marker
@@ -3433,6 +3507,175 @@ def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
     )
     df = df.filter(~pl.col("_pos").is_in(stale + echo)).drop("_pos", "_stub")
     return _drop_stranded_copies(df, [*key, "text", "start.adj_TimeSecsRem"], marker)
+
+
+#: A snap's whole state, start and end, within its ESPN drive: two overtime snaps that agree on all of it are one play.
+_OT_REFILING_KEY = [
+    "drive.id",
+    "start.team.id",
+    "start.down",
+    "start.distance",
+    "start.yardsToEndzone",
+    "end.down",
+    "end.yardsToEndzone",
+]
+
+
+def _ot_glued_sources(filings, by_words):
+    """A concatenated ESPN row can repeat a snap from another drive (401282717105000004).
+
+    Only accept a full repeated prefix at the same team, down, start and end spots.
+    The original must belong to a drive with a single filing, so it cannot itself be removed.
+    """
+    drives = {}
+    for drive, label in filings:
+        drives.setdefault(drive, set()).add(label)
+    sources = {}
+    for (drive, label), positions in filings.items():
+        if len(drives[drive]) == 1:
+            for pos in positions:
+                key = by_words[pos]
+                if key is not None:
+                    sources.setdefault(label, {}).setdefault((*key[1:3], *key[4:7]), []).append(pos)
+    return sources
+
+
+def _ot_witnesses(own, later, key, needed, sources):
+    """Pair each earlier snap with a distinct retained play. A partial filing never suffices."""
+    matched = []
+    unmatched = []
+    for pos in own:
+        value = key[pos]
+        twin = next((j for j in later if j not in matched and value is not None and key[j] == value), None)
+        if twin is None:
+            unmatched.append(value)
+        else:
+            matched.append(twin)
+    # A pasted description alone cannot establish a copied filing. Require two exact pairs first.
+    if sources and len(matched) >= 2 and len(unmatched) == 1 and unmatched[0] is not None:
+        twin = _glued_witness(unmatched[0], key, sources)
+        if twin is not None:
+            matched.append(twin)
+    return matched if len(matched) >= needed else None
+
+
+def _glued_witness(value, key, sources):
+    for j in sources.get((*value[1:3], *value[4:7]), []):
+        words = key[j][-1]
+        if value[-1].startswith(words + " ") and value[-1].count(words) >= 2:
+            return j
+    return None
+
+
+def _stale_ot_witnesses(filings, by_words, by_score):
+    """Work backwards so an intermediate copy can never witness a removal."""
+    retained = {}
+    stale = {}
+    sources = _ot_glued_sources(filings, by_words)
+
+    def witnesses(f, key, needed):
+        for later in retained.get(f[0], []):
+            extra = sources.get(f[1]) if key is by_words and len(filings[f]) > 1 else None
+            matched = _ot_witnesses(filings[f], later, key, needed, extra)
+            if matched:
+                return matched
+        return None
+
+    for label in sorted({label for _, label in filings}, reverse=True):
+        current = {f: own for f, own in filings.items() if f[1] == label}
+        stale.update({f: w for f, own in current.items() if (w := witnesses(f, by_words, len(own))) is not None})
+        copied_labels = {period for _, period in stale}
+        stale |= {
+            f: w
+            for f, own in current.items()
+            if f not in stale and f[1] in copied_labels and len(own) == 1 and (w := witnesses(f, by_score, 1))
+        }
+        for f, own in current.items():
+            if f not in stale:
+                retained.setdefault(f[0], []).append(own)
+    return stale
+
+
+def _overtime_refilings(df: pl.DataFrame) -> list[tuple[list[int], list[int]]]:
+    """Each stale overtime filing in ``df``: ``(rows it drops, later snaps that witness it)``, as row positions.
+
+    The rule of :func:`_drop_overtime_refilings`, which drops the first list; the play invariants
+    (``sportsdataverse.validation.pbp_invariants``) excuse those rows only while the second list is in the
+    frame. A filing is the rows of one ESPN drive under one overtime label. Its snaps (not a first down at the
+    25, where every overtime possession opens, nor a try, timeout or end-of-period row) pair off one to one
+    with retained snaps of the same drive under a later label. Every snap needs matching state and words,
+    including a retained source for any concatenated text. One ESPN drive can hold a team's real
+    possessions of two overtimes (400869820), and they can repeat a state (2nd and 10 and 3rd and 10
+    incompletions at the 25) but not its words, so state alone is no evidence. Once a game's label holds a
+    copy, another drive's one-snap filing under that label is one too when that snap pairs off on the state and
+    the scoreboard (401282717's one-snap copy is untyped, its words another passer's); a filing of two or more
+    snaps needs the words.
+    """
+    if not {*_OT_REFILING_KEY, "period.number", "type.text", "text"} <= set(df.columns):
+        return []
+    period = pl.col("period.number").cast(pl.Int32, strict=False)
+    down = pl.col("start.down").cast(pl.Int32, strict=False).fill_null(0)
+    # ESPN files some openings 1st and 0 (400869264)
+    opening = (down == 1) & (pl.col("start.yardsToEndzone") == 25)
+    not_snap = (
+        pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
+        | pl.col("type.text").is_in(_TRY_TYPES).fill_null(False)
+        | pl.col("text").cast(pl.Utf8).fill_null("").str.contains(r"(?i)^end of|two.?point|conversion")
+        | (down == 0)
+    )
+    words = pl.col("text").cast(pl.Utf8).str.to_lowercase().str.replace_all(r"\s+", " ").str.strip_chars()
+    scores = [c for c in ("awayScore", "homeScore") if c in df.columns]
+    snaps = (
+        df.with_row_index("_ot_pos")
+        .filter((period >= 5).fill_null(False) & ~not_snap & ~opening.fill_null(False))
+        .drop_nulls("drive.id")
+        .select(
+            "_ot_pos",
+            period.alias("_ot_period"),
+            pl.concat_list(pl.col(_OT_REFILING_KEY).cast(pl.Utf8)).alias("_ot_state"),
+            pl.when(words != "").then(words).alias("_ot_words"),
+            (pl.concat_list(pl.col(scores).cast(pl.Utf8)) if len(scores) == 2 else pl.lit(None)).alias("_ot_score"),
+        )
+        .rows()
+    )
+    by_words = {pos: (*state, w) if w is not None else None for pos, _, state, w, _ in snaps}
+    by_score = {pos: (*state, *s) if s is not None and None not in s else None for pos, _, state, _, s in snaps}
+    filings: dict[tuple, list[int]] = {}
+    for pos, label, state, _, _ in snaps:
+        # An incomplete snap cannot pair, but still prevents deleting its whole filing.
+        if None in state:
+            by_words[pos] = by_score[pos] = None
+        filings.setdefault((state[0], label), []).append(pos)
+
+    stale = _stale_ot_witnesses(filings, by_words, by_score)
+    if not stale:
+        return []
+    rows = df.select(
+        pl.col("drive.id").cast(pl.Utf8),
+        period,
+        ((pl.col("scoringPlay") == True).fill_null(False) if "scoringPlay" in df.columns else pl.lit(False)),
+    ).rows()
+    return [
+        ([i for i, (drive, label, scoring) in enumerate(rows) if (drive, label) == filing and not scoring], seen)
+        for filing, seen in stale.items()
+    ]
+
+
+def _drop_overtime_refilings(df: pl.DataFrame) -> pl.DataFrame:
+    """Drop an overtime drive's stale filing: its plays filed again under an earlier period's label.
+
+    Every overtime row reads 0:00, so the clock rules of :func:`_drop_espn_play_copies` never see these.
+    401282717 (Illinois @ Penn State, 2021) files both second-overtime drives under period 5 as well as 6:
+    the copies, one of them untyped and one a text glued from four plays, became the first overtime rows,
+    ahead of the first overtime, with a false start, a completion and a run that never happened. When
+    :func:`_overtime_refilings` finds a drive's rows under an earlier label to be a copy of its rows under a
+    later one, all of them go, timeouts and the "End of OT" row included; a scoring row is never dropped. Run
+    before :func:`_drop_refiled_plays`, which drops the filing's exact copies and would leave nothing to match.
+    """
+    gone = sorted({i for dropped, _ in _overtime_refilings(df) for i in dropped})
+    if not gone:
+        return df
+    return df.with_row_index("_ot_pos").filter(~pl.col("_ot_pos").is_in(gone)).drop("_ot_pos")
 
 
 def _drop_stranded_copies(df: pl.DataFrame, same: list[str], marker: pl.Expr) -> pl.DataFrame:
@@ -3858,7 +4101,8 @@ def _order_game_plays(plays: pl.DataFrame, summary: list | None = None) -> pl.Da
     # An untyped marker can anchor a play in the wrong place (401752914's extra point).
     untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
     ordered = _sort_plays_ot_aware(plays.filter(~untyped_admin), summary)
-    unique = _drop_refiled_plays(_drop_espn_play_copies(ordered))
+    deduped = _drop_overtime_refilings(_drop_espn_play_copies(ordered))
+    unique = _drop_refiled_plays(deduped)
     return _number_unique_plays(_restore_failed_shootout_attempts(unique))
 
 
@@ -4205,6 +4449,32 @@ def _fumble_return_ends_at_next_snap() -> pl.Expr:
         & _in_same_half(_next_real_play)
         & (nxt != pl.col("end.yardsToEndzone"))
         & ((nxt == spot) | (nxt == 100 - spot))
+    ).fill_null(False)
+
+
+def _own_fumble_touchdown_misfiled() -> pl.Expr:
+    """The offense's own fumble recovered for a touchdown, which ESPN filed as the defense's return.
+
+    ESPN types the row "Fumble Return Touchdown" with the defense as start team, but its scorer (end
+    team, as scoringPlays[] credits it) is the team that had the ball on the previous snap, which kept
+    it and scored nothing, and this snap continues that series: same down (1-3) and yards to go to the
+    end zone. ESPN often stores distance 0 on the touchdown row, so the distance is not compared.
+    400869820 (Louisiana @ New Mexico State, 2016): Darius Hoggins's own recovery tied the game in the
+    first overtime, read as New Mexico State's lost fumble and defensive score (EPA -12.06). Evaluate it
+    before ``start.team.id`` is corrected.
+    """
+    scorer = pl.col("end.team.id").cast(pl.Int64)
+    return (
+        (pl.col("scoringPlay") == True)
+        & pl.col("type.text").is_in(["Fumble Return Touchdown", "Fumble Recovery (Opponent) Touchdown"])
+        & (pl.col("start.team.id").cast(pl.Int64) != scorer)
+        & (_prev_real_play("start.team.id").cast(pl.Int64) == scorer)
+        & (_prev_real_play("end.team.id").cast(pl.Int64) == scorer)
+        & (_prev_real_play("scoringPlay") == False)
+        & pl.col("start.down").is_between(1, 3)
+        & (pl.col("start.down") == _prev_real_play("end.down"))
+        & (pl.col("start.yardsToEndzone") == _prev_real_play("end.yardsToEndzone"))
+        & _in_same_half(_prev_real_play)
     ).fill_null(False)
 
 
@@ -4580,6 +4850,337 @@ def _overtime_period(columns: "list[str]") -> pl.Expr:
     paired = 5 + (new_ot_drive.cast(pl.Int64).cum_sum() - 1).clip(lower_bound=0) // 2
     drive_period = [pl.col("drive.start.period.number")] if "drive.start.period.number" in columns else []
     return pl.max_horizontal(period, *drive_period, paired)
+
+
+#: Rows that carry no game state of their own (a timeout files a neighbor's).
+_OT_NO_STATE = ("Timeout", "End Period", "End of Half", "End of Game", "End of Regulation", "Coin Toss")
+#: Rows that neither open nor end an overtime possession: those, and a flag.
+_OT_NOT_A_SNAP = (*_OT_NO_STATE, "Penalty")
+#: A play type that ends an overtime possession (besides a score, a try and a fourth down).
+_OT_POSSESSION_END_RE = re.compile(
+    r"(?i)touchdown|field goal|interception|fumble recovery \(opponent\)|fumble return|safety|punt|turnover"
+)
+#: A touchdown's text that already names its try, so a try row after it is not that touchdown's.
+_TD_NAMES_ITS_TRY_RE = re.compile(
+    r"(?i)\bkick\b|\bpat\b|extra point|conversion|two.?point|\b2pt\b|\bxp\b"
+    r"|\b(?:pass|rush) attempt (?:failed|successful)\b"
+)
+#: Try rows that are an attempt (a defensive return is part of the attempt it returns).
+_OT_ATTEMPT_TYPES = (*_TWO_POINT_TRY_TYPES, "Extra Point Good", "Extra Point Missed", "Blocked PAT")
+#: Columns :func:`_ot_possession_periods` reads.
+_OT_PERIOD_COLUMNS = {
+    "period.number",
+    "start.pos_team.id",
+    "type.text",
+    "text",
+    "start.down",
+    "start.distance",
+    "start.yardsToEndzone",
+    "end.down",
+    "end.yardsToEndzone",
+    "scoringPlay",
+    "season",
+    "homeTeamId",
+    "awayTeamId",
+}
+
+
+class _OvertimeRows:
+    """A frame's rows as lists, with the tests the overtime possession count reads (see
+    :func:`_ot_possession_periods`)."""
+
+    def __init__(self, df: pl.DataFrame) -> None:
+        self.labels = df["period.number"].to_list()
+        self.ids = df["id"].cast(pl.Int64, strict=False).to_list() if "id" in df.columns else [None] * df.height
+        self.ot = [i for i, label in enumerate(self.labels) if label is not None and label >= 5]
+        self.teams = df["start.pos_team.id"].to_list()
+        self.types = df["type.text"].to_list()
+        self.texts = df["text"].to_list()
+        self.downs = df["start.down"].to_list()
+        self.distance = df["start.distance"].to_list()
+        self.to_go = df["start.yardsToEndzone"].to_list()
+        self.end_downs = df["end.down"].to_list()
+        self.end_to_go = df["end.yardsToEndzone"].to_list()
+        self.scoring = [s is True for s in df["scoringPlay"].to_list()]
+        # the row before each overtime row that carries a game state, a flag included
+        state_rows = [i for i in self.ot if self.types[i] is not None and self.types[i] not in _OT_NO_STATE]
+        self.before = {later: earlier for earlier, later in itertools.pairwise(state_rows)}
+
+    def snap(self, i: int) -> bool:
+        return self.teams[i] is not None and self.types[i] is not None and self.types[i] not in _OT_NOT_A_SNAP
+
+    def at_25(self, i: int) -> bool:
+        return self.downs[i] == 1 and self.to_go[i] == 25
+
+    def fresh(self, i: int) -> bool:
+        """An overtime possession's first snap: 1st and 10 from the 25."""
+        return self.at_25(i) and (self.distance[i] is None or self.distance[i] <= 10)
+
+    def may_open(self, i: int) -> bool:
+        """At the 25, or a first down whose spot ESPN left out (0)."""
+        return self.at_25(i) or (self.downs[i] == 1 and self.to_go[i] in (0, None))
+
+    def opens(self, i: int) -> bool:
+        """A possession's first row: :meth:`may_open`, or a first-down snap after a flag at the 25."""
+        j = self.before.get(i)
+        return self.may_open(i) or (
+            self.downs[i] == 1 and j is not None and self.types[j] == "Penalty" and self.at_25(j)
+        )
+
+    def out_of_order(self, i: int) -> bool:
+        """ESPN numbered the row before the play it follows (a score, often filed late, is not compared)."""
+        j = self.before.get(i)
+        while j is not None and self.scoring[j]:
+            j = self.before.get(j)
+        return j is not None and self.ids[i] is not None and self.ids[j] is not None and self.ids[i] < self.ids[j]
+
+    def ends(self, i: int) -> bool:
+        """The snap ends its possession: a score, a try, a fourth down, a turnover or a field goal try."""
+        return (
+            self.scoring[i]
+            or self.types[i] in _OT_ATTEMPT_TYPES
+            or self.downs[i] == 4
+            or bool(_OT_POSSESSION_END_RE.search(self.types[i]))
+        )
+
+    def continues(self, i: int) -> bool:
+        """The row starts where the row before it ended (an unknown end says yes), or repeats it: ESPN's 2006-13
+        feeds file some possessions' first snap twice, "1st and 0 at the 25" and then "1st and 10 at the 25"
+        (263630135's Minnesota snap), and a stale copy of a first snap can follow its possession (323152633)."""
+        j = self.before.get(i)
+        if j is None or self.end_downs[j] not in (1, 2, 3, 4) or self.end_to_go[j] is None:
+            return True
+        if self.at_25(j) and self.teams[j] == self.teams[i] and not self.scoring[j]:
+            return True
+        return (self.end_downs[j], self.end_to_go[j]) == (self.downs[i], self.to_go[i])
+
+    def own_try(self, i: int, prev: int) -> bool:
+        """A touchdown's try, not a shootout attempt: right after its touchdown, which names no try."""
+        touchdown = "touchdown" in self.types[prev].lower() or (
+            self.scoring[prev] and bool(re.search(r"(?i)touchdown|\btd\b", self.texts[prev] or ""))
+        )
+        return (
+            touchdown
+            and self.teams[prev] == self.teams[i]
+            and not _TD_NAMES_ITS_TRY_RE.search(self.texts[prev] or "")
+            and self.labels[i] <= self.labels[prev]
+        )
+
+    def shootout_attempt(self, i: int, prev: int, shootout_from: int | None) -> bool:
+        """A two-point shootout attempt: a try in a season with a shootout that is not a touchdown's own."""
+        return self.types[i] in _OT_ATTEMPT_TYPES and shootout_from is not None and not self.own_try(i, prev)
+
+    def retained_fourth_down(self, prev: int, i: int) -> bool:
+        """A known end state can confirm a fourth-down conversion even back at the 25."""
+        return (
+            self.downs[prev] == 4
+            and not self.scoring[prev]
+            and not _OT_POSSESSION_END_RE.search(self.types[prev])
+            and self.teams[prev] == self.teams[i]
+            and self.end_downs[prev] == self.downs[i] == 1
+            and self.end_to_go[prev] not in (None, 0)
+            and self.end_to_go[prev] == self.to_go[i]
+        )
+
+    def advance(
+        self, i: int, prev: int, possession: int, team: object, shootout_from: int | None, nxt: int | None
+    ) -> tuple[int, object, bool]:
+        """``(possession, team, opens a possession filed as period 5 at the 25)`` after snap ``i``."""
+        if self.types[i] in _OT_ATTEMPT_TYPES:
+            if self.shootout_attempt(i, prev, shootout_from):
+                return max(possession + 1, shootout_from), self.teams[i], False
+            # outside the shootout a try is its touchdown's, wherever ESPN files it: 262430066 files Toledo's
+            # third-overtime PAT after the other team's first snap
+            return possession, team, False
+        if self.teams[i] != team:
+            # a row of the other team that opens nothing, and is not followed by another, is misfiled
+            if self.opens(i) or (nxt is not None and self.teams[nxt] == self.teams[i]):
+                return possession + 1, self.teams[i], self.labels[i] == 5 and self.fresh(i)
+            return possession, team, False
+        if self.retained_fourth_down(prev, i):
+            return possession, team, False
+        # a lone row filed out of id order, that ends nothing and that the other team follows, is a stale copy
+        # (323152633 files Tennessee's first-overtime opening snap in the second overtime)
+        lone = nxt is not None and self.teams[nxt] != team and not self.ends(i) and self.out_of_order(i)
+        if not lone and ((self.opens(i) and self.ends(prev)) or (self.fresh(i) and not self.continues(i))):
+            return possession + 1, team, self.labels[i] == 5 and self.fresh(i)
+        return possession, team, False
+
+
+def _shootout_slot_periods(
+    rows: _OvertimeRows, derived: dict, attempts: list[int], firsts: tuple, last: int | None, first: int
+) -> None:
+    """Put the shootout attempts in their periods around the ones ESPN numbers, in place in ``derived``.
+
+    Each shootout period has one attempt per team. Only labels at or after the season's first shootout
+    period reserve a slot. Earlier attempts take their team's next free slot in row order. 401628439 (Georgia
+    Tech @ Georgia, 2024, eight overtimes) files the fifth overtime's two made attempts after the seventh, so
+    counted one by one the sixth to eighth overtimes' misses read a period early. A timeout or flag ESPN files
+    in the shootout goes with its team's next attempt, and so does a flag on a two-point try ahead of the first
+    (401677087's two San José State tries the flags undid, filed among the second overtime's rows).
+    The header bounds the initial estimate. When it undercounts, distinct attempts by one team
+    still require distinct periods.
+    """
+    taken = {(rows.labels[i], rows.teams[i]) for i in attempts if rows.labels[i] >= first}
+    floor = max(min(derived[i] for i in attempts), first)
+    period = floor
+    period = period if last is None else max(min(period, last), first)
+    for i in attempts:
+        if rows.labels[i] >= first or rows.teams[i] not in firsts:
+            continue
+        # A later slot taken by one team says nothing about the opponent's earlier slots.
+        slot = period
+        while (slot, rows.teams[i]) in taken:
+            slot += 1
+        taken.add((slot, rows.teams[i]))
+        derived[i] = slot
+    start = min(derived[i] for i in attempts)
+    attempt_rows = set(attempts)
+    for i in rows.ot:
+        if i in attempt_rows or rows.labels[i] >= first or rows.snap(i):
+            continue
+        flagged_try = rows.types[i] == "Penalty" and bool(re.search(r"(?i)two.?point", rows.texts[i] or ""))
+        if derived[i] < start and not flagged_try:
+            continue
+        nxt = next((j for j in attempts if j > i and rows.teams[j] == rows.teams[i]), None)
+        if nxt is not None:
+            derived[i] = derived[nxt]
+
+
+def _anchored_possession(possession: int, label: int, team: object, first_team: object, other: dict) -> int:
+    """The count after a row whose label is right: forward by up to one period (a possession missing from the
+    feed), never back (a score filed late). The first team alternates each overtime."""
+    k = label - 5
+    period_first = first_team if k % 2 == 0 else other.get(first_team)
+    anchored = 2 * k + (0 if team == period_first else 1)
+    return max(possession, min(anchored, possession + 2))
+
+
+def _shootout_first_possession(season: int | None) -> int | None:
+    """The overtime possession index (0 the first) of the season's first two-point shootout attempt, if any."""
+    first = None
+    for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
+        if season is not None and season >= first_season:
+            first = 2 * (first_period - 5)
+    return first
+
+
+def _linescore_overtimes(header: dict | None) -> int | None:
+    """The overtimes ESPN's header lists one by one in its linescores (2 or more), else the count its status
+    names ("Final/3OT"), else None. Headers fold overtimes into one linescore entry and "Final/OT" in every era
+    (272870068's four overtimes, and 401404122's four in 2022, each read as one), so a single overtime says
+    nothing about the count."""
+    competitions = (header or {}).get("competitions") or [{}]
+    listed = max((len(c.get("linescores") or []) for c in competitions[0].get("competitors") or []), default=0) - 4
+    if listed >= 2:
+        return listed
+    status = ((competitions[0].get("status") or {}).get("type") or {}).get("detail") or ""
+    named = re.search(r"/(\d+)OT\b", str(status))
+    return int(named.group(1)) if named and int(named.group(1)) >= 2 else None
+
+
+def _first_ot_snap(rows: _OvertimeRows, snaps: list[int]) -> int | None:
+    """Find the first possession even when ESPN misfiles its opening spot or an earlier snap."""
+    # a snap filed ahead of the first possession's opening (401282146's 1st and 10 at the 12) is not it
+    opening = next((i for i in snaps if rows.opens(i)), snaps[0] if snaps else None)
+    # ... unless the other team ran a possession before it (2+ snaps, one ending it): 252600228's, 272860096's and
+    # 300062653's first possession reads the 25 from the wrong end (75) or opens with a flag at the 30
+    if opening is not None:
+        early = [
+            i
+            for i in snaps
+            if i < opening and rows.teams[i] != rows.teams[opening] and rows.types[i] not in _OT_ATTEMPT_TYPES
+        ]
+        if len(early) >= 2 and any(rows.ends(i) for i in early):
+            opening = snaps[0]
+    return opening
+
+
+def _place_opening_flags(rows: _OvertimeRows, snaps: list[int], derived: dict[int, int]) -> None:
+    """Assign an opening penalty to the same overtime as the first snap after enforcement."""
+    for i in snaps:
+        # the flag that opens a possession (1st and 20 from the 35 after it) is in that possession's overtime
+        j = rows.before.get(i)
+        if (
+            j is not None
+            and rows.labels[j] == 5
+            and rows.types[j] == "Penalty"
+            and rows.opens(i)
+            and not rows.may_open(i)
+        ):
+            derived[j] = max(derived[j], derived[i])
+
+
+def _ot_possession_periods(df: pl.DataFrame, overtimes: int | None = None) -> pl.Series | None:
+    """Each row's overtime period from the possession sequence, when ESPN files later overtimes under period 5.
+
+    ESPN often labels the non-scoring rows of later overtimes as period 5: 401641021 (Kennesaw State @ UTEP,
+    2024) files both second-overtime drives as period 5 except their touchdown, 401112081 (Baylor @ TCU, 2019)
+    every overtime row, scoring rows included. Read by label, a second-overtime snap took the first team,
+    margin rule and forced-try flag of the first overtime: Kennesaw State's last 4th and 9 read 0.48 and its
+    incompletion -0.48 WPA (0.07 and -0.07 by the rules).
+
+    Possessions are counted in row order instead, two per period. A possession opens at its first row
+    (:meth:`_OvertimeRows.opens`: a first down at the 25, or after a flag there, as 400787460's 1st and 20
+    from the 35); at a change of offense whose first row opens one (a row of the other team that does not,
+    and is not followed by another, is a misfiled row: 400869820 files Louisiana's own fumble recovery for a
+    touchdown under New Mexico State); at the same offense's opening after its touchdown, field goal try,
+    turnover or try, or a 1st and 10 from the 25 that does not continue the row before it (the team that went
+    second in a period goes first in the next, and ESPN can file the touchdown between them late: 400869264);
+    and in a two-point shootout at each attempt that is not a touchdown's own try. Outside the shootout a try
+    opens nothing wherever ESPN files it (262430066), a first snap ESPN files twice is one (263630135), and a
+    lone copy of an earlier snap is not a possession (323152633). The first possession is the first row that
+    opens one (401282146 files a stray snap at the 12 ahead of it), unless the other team has a possession of
+    two or more snaps before that row: then the first possession's opening is a flag or a misread spot
+    (272860096, 252600228) and the first snap opens it. A row ESPN labels past the first overtime is
+    in that overtime, and so is a scoring row once ESPN numbers any overtime past the first; the flag that
+    opens a possession is in its overtime. Shootout attempts are an exception: labels before the season's
+    first shootout period are reassigned by :func:`_shootout_slot_periods`. So ``period`` can step back
+    along the rows at a numbered row or a late score.
+
+    Returns None, leaving ESPN's labels, unless period 5 holds three possessions that open at the 25: a feed
+    that numbers its overtimes, or one without spots (2004), is left as it is. ``overtimes``
+    (:func:`_linescore_overtimes`) caps the count where ESPN files plays twice and out of order (293250087,
+    two overtimes, would count more).
+    """
+    if df.height == 0 or not _OT_PERIOD_COLUMNS.issubset(df.columns):
+        return None
+    rows = _OvertimeRows(df)
+    if not rows.ot:
+        return None
+    shootout_from = _shootout_first_possession(df["season"].max())
+    home, away = df["homeTeamId"].max(), df["awayTeamId"].max()
+    other = {home: away, away: home}
+    snaps = [i for i in rows.ot if rows.snap(i)]
+    following = dict(itertools.pairwise(snaps))
+    opening = _first_ot_snap(rows, snaps)
+    numbered = any(rows.labels[i] > 5 for i in rows.ot)
+    possession, prev, team, first_team, fifth_starts = 0, None, None, None, 0
+    derived, attempts = {}, []
+    for i in rows.ot:
+        reliable = rows.labels[i] > 5 or (numbered and rows.scoring[i])
+        if rows.snap(i) and (prev is not None or i == opening):
+            if prev is not None and rows.shootout_attempt(i, prev, shootout_from):
+                attempts.append(i)
+            if prev is None:
+                team = first_team = rows.teams[i]
+                fifth_starts += int(rows.labels[i] == 5 and rows.fresh(i))
+            else:
+                possession, team, opened = rows.advance(i, prev, possession, team, shootout_from, following.get(i))
+                fifth_starts += int(opened)
+            if reliable and rows.teams[i] == team and team in other:
+                possession = _anchored_possession(possession, rows.labels[i], team, first_team, other)
+            prev = i
+        counted = 5 + possession // 2 if overtimes is None else min(5 + possession // 2, 4 + overtimes)
+        derived[i] = rows.labels[i] if reliable else max(rows.labels[i], counted)
+    if fifth_starts < 3:
+        return None
+    _place_opening_flags(rows, snaps, derived)
+    if attempts and first_team in other and shootout_from is not None:
+        last = None if overtimes is None else 4 + overtimes
+        _shootout_slot_periods(rows, derived, attempts, (first_team, other[first_team]), last, 5 + shootout_from // 2)
+    out = [derived.get(i, label) for i, label in enumerate(rows.labels)]
+    return pl.Series("period", out, dtype=df.schema["period.number"])
 
 
 #: A field goal the text says was blocked, whatever ESPN typed it ("... field goal BLOCKED.", "47 yd FG BLOCKED").
@@ -5254,6 +5855,10 @@ class CFBPlayProcess(object):
         ).then(_timeout_struct.map_elements(_timeout_initials_side, return_dtype=pl.Utf8))
         pbp_txt["plays"] = (
             pbp_txt["plays"]
+            # read before the fill below can copy a neighbor's team onto an overtime try filed with none
+            .with_columns(
+                _ot_try_team(pbp_txt.get("scoringPlays"), init, pbp_txt["plays"].columns).alias("_ot_try_team")
+            )
             .with_columns(
                 pl.col("start.team.id").fill_null(strategy="forward").fill_null(strategy="backward").cast(pl.Int32),
             )
@@ -5330,8 +5935,12 @@ class CFBPlayProcess(object):
                     & ~pl.col("type.text").str.contains(r"(?i)kickoff|punt|field goal|interception|fumble|return")
                 )
                 .then(pl.col("end.team.id").cast(pl.Int64))
+                .when(_own_fumble_touchdown_misfiled())
+                .then(pl.col("end.team.id").cast(pl.Int64))
                 .otherwise(pl.col("start.team.id").cast(pl.Int64))
                 .alias("start.team.id"),
+                # retyped by __add_new_play_types, which drops the column
+                _own_fumble_touchdown_misfiled().alias("_own_fumble_td"),
             )
             .with_columns(
                 pl.col("start.team.id").cast(pl.Int32),
@@ -5372,11 +5981,13 @@ class CFBPlayProcess(object):
                 _shootout_attempt().alias("_so_attempt"),
             )
             .with_columns(
-                _shootout_attempt_team(pl.col("_so_attempt"))
-                .fill_null(pl.col("start.pos_team.id"))
-                .alias("start.pos_team.id"),
+                pl.coalesce(
+                    pl.col("_ot_try_team"),
+                    _shootout_attempt_team(pl.col("_so_attempt")),
+                    pl.col("start.pos_team.id"),
+                ).alias("start.pos_team.id"),
             )
-            .drop("_so_attempt")
+            .drop("_so_attempt", "_ot_try_team")
             .with_columns(
                 pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
                 .then(init["awayTeamId"])
@@ -6692,9 +7303,12 @@ class CFBPlayProcess(object):
         half_play = pl.col("type.text").fill_null("") != "Timeout"
         next_half = pl.when(half_play).then(pl.col("half")).shift(-1).backward_fill()
         next_period = pl.when(half_play).then(pl.col("period")).shift(-1).backward_fill()
+        # ``period`` is the overtime a row belongs to by the possession sequence where ESPN files later
+        # overtimes under period 5; ``period.number`` keeps ESPN's label
+        ot_periods = _ot_possession_periods(play_df, _linescore_overtimes((self.json or {}).get("header")))
         play_df = (
             play_df.with_columns(
-                period=pl.col("period.number"),
+                period=pl.col("period.number") if ot_periods is None else ot_periods,
                 half=pl.when(pl.col("period.number") <= 2).then(1).otherwise(2),
                 # C-L1: the order is final here (re-sorted, copies and markers dropped), so the
                 # row-index columns follow it. The numbers keep their gaps; only their order moves.
@@ -7660,6 +8274,9 @@ class CFBPlayProcess(object):
                     & pl.col("text").str.contains(r"(?i)intercept.*fumbl")
                 )
                 .then(pl.lit("Fumble Recovery (Own) Touchdown"))
+                # the offense's own fumble ESPN filed as the defense's return (_own_fumble_touchdown_misfiled)
+                .when(pl.col("_own_fumble_td") == True if "_own_fumble_td" in play_df.columns else pl.lit(False))
+                .then(pl.lit("Fumble Recovery (Own) Touchdown"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
             )
@@ -7825,7 +8442,7 @@ class CFBPlayProcess(object):
             touchdown=_td_type,
             td_play=(pl.col("td_play") == True) | _td_type,  # noqa: E712
         )
-        return play_df
+        return play_df.drop("_own_fumble_td", strict=False)
 
     def __setup_penalty_data(self, play_df):
         """
@@ -9971,11 +10588,17 @@ class CFBPlayProcess(object):
             & (pl.col("td_play") == False).fill_null(True)
         )
         # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
-        # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second);
-        # within a period, so a shootout's repeated "X Two-Point Rush Attempt Failed" are each counted
+        # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second;
+        # 312670328 files a second-overtime try twice under one label). A two-point shootout attempt is always
+        # its own try, even when ESPN files the shootout under one period label and words every miss alike:
+        # 401628439 labels nine of its twelve attempts period 5, each "Two-Point Conversion failed".
         prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
         prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
-        repeat = (prev_try == text) & (prev_try_period == pl.col("period.number"))
+        repeat = (
+            (prev_try == text)
+            & (prev_try_period == pl.col("period.number"))
+            & ~_ot_no_touchdown_before(play_df.columns)
+        )
         own_try = (own_row & (repeat == False).fill_null(True)).fill_null(False)
         # the try has its own row right after, in the same period: an overtime touchdown's try is not the
         # shootout attempt that opens the next period (401524025), and the last row has no next row

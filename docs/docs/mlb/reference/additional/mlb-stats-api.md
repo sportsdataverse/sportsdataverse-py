@@ -86,6 +86,54 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 | `ValueError` | Statsapi answered 400 / 422 -- the request is wrong. |
 | `AssetFetchError` | Any other non-2xx or a connection failure after retries, or a 2xx whose body is empty or not JSON. |
 
+### mlb_game_officials {#mlb_game_officials}
+
+`mlb_game_officials(game_pk: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs) -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+
+GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game.
+
+One row per umpire, with the position worked. StatsAPI answers its own per-umpire game list
+(`mlb_umpire_games`) with HTTP 401, so a game's crew is read from its boxscore.
+See `sportsdataverse.mlb.mlb_api_parsers.parse_mlb_api_officials` for the coverage before 2000.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_pk` | `int` |  | MLB game id. |
+| `return_parsed` | `bool` | `True` | Return the tidy frame (default). `False` returns the whole raw boxscore. |
+| `return_as_pandas` | `bool` | `False` | With `return_parsed`, return pandas instead of polars. |
+
+**Returns**
+
+One row per umpire: `game_pk`, `official_id`, `official_name`, `official_position`; zero rows with those columns when the boxscore lists none (e.g. before the crew is posted).
+
+| col_name | type | description |
+|---|---|---|
+| `game_pk` | Int64 | MLB game id (gamePk), the game_pk argument. |
+| `official_id` | Int64 | MLBAM person id of the umpire. |
+| `official_name` | String | Full name of the umpire. |
+| `official_position` | String | Position the umpire worked, one of Home Plate, First Base, Second Base, Third Base, Left Field or Right Field; the outfield umpires work the postseason and some other games. Before 2000 some of the crew can be missing. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | Statsapi answered 404. |
+| `ValueError` | Statsapi answered 400 / 422 -- the request is wrong. |
+| `AssetFetchError` | Any other non-2xx or a connection failure after retries, or a 2xx whose body is empty or not JSON. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import mlb_game_officials
+crew = mlb_game_officials(745282)
+
+# Pipeline next step (the plate umpire)
+
+crew.filter(pl.col("official_position") == "Home Plate")
+```
+
 ### mlb_pbp_diff {#mlb_pbp_diff}
 
 `mlb_pbp_diff(game_pk: 'int', start_timecode: 'str', end_timecode: 'Optional[str]' = None, **kwargs) -> 'Dict'`

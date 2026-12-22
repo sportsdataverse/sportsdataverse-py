@@ -1345,7 +1345,74 @@ def raw_plays(summary: dict[str, Any] | None) -> list[dict[str, Any]]:
     return plays
 
 
-def _plays(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult | None]:
+def _id_or_none(value: Any) -> str | None:
+    return None if value is None else str(value)
+
+
+def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int], processed: set[int]) -> set[int]:
+    """The ``candidates`` the CFB processor drops as a stale overtime filing.
+
+    The same rule as the processor (``cfb_pbp._overtime_refilings``, behind ``_drop_overtime_refilings``), run
+    on the raw drives: a filing's rows are excused only while every later snap that witnesses it is in the
+    processed frame (``processed``), so a frame that lost the later filing too gets no pass. A missing team or
+    drive id stays missing (it never matches). Run the processor's ordering and copy removal first so both
+    sides use the same surviving play when ESPN sends textless echoes or adjacent texted copies.
+    """
+    drives = (summary or {}).get("drives") or {}
+    rows = []
+    for value in drives.values() if isinstance(drives, dict) else [drives]:
+        for drive in value if isinstance(value, list) else [value]:
+            if not isinstance(drive, dict):
+                continue
+            for p in drive.get("plays") or []:
+                if not isinstance(p, dict):
+                    continue
+                start, end = p.get("start") or {}, p.get("end") or {}
+                rows.append(
+                    {
+                        "id": str(p.get("id")),
+                        "drive.id": _id_or_none(drive.get("id")),
+                        "clock.displayValue": (p.get("clock") or {}).get("displayValue"),
+                        "sequenceNumber": p.get("sequenceNumber"),
+                        "start.team.id": _id_or_none((start.get("team") or {}).get("id")),
+                        "start.down": start.get("down"),
+                        "start.distance": start.get("distance"),
+                        "start.yardsToEndzone": start.get("yardsToEndzone"),
+                        "end.down": end.get("down"),
+                        "end.yardsToEndzone": end.get("yardsToEndzone"),
+                        "period.number": (p.get("period") or {}).get("number"),
+                        "type.text": (p.get("type") or {}).get("text"),
+                        "text": p.get("text"),
+                        "awayScore": p.get("awayScore"),
+                        "homeScore": p.get("homeScore"),
+                        "scoringPlay": p.get("scoringPlay"),
+                    }
+                )
+    if not rows:
+        return set()
+    # imported here: the CFB processor is heavy, and only an unexplained overtime drop needs it
+    from sportsdataverse.cfb._play_prep import add_game_clock
+    from sportsdataverse.cfb.cfb_pbp import _drop_espn_play_copies, _overtime_refilings, _sort_plays_ot_aware
+
+    # A feed can omit every description, play type or clock. Preserve nullable strings for the processor.
+    strings = dict.fromkeys(("text", "type.text", "clock.displayValue"), pl.String)
+    raw = pl.DataFrame(rows, infer_schema_length=None, schema_overrides=strings)
+    ot = raw.filter(pl.col("period.number").cast(pl.Int32, strict=False) >= 5).with_columns(
+        pl.col("id").cast(pl.Int64, strict=False), pl.col("sequenceNumber").cast(pl.Int32, strict=False)
+    )
+    if ot.is_empty():
+        return set()
+    ordered = _sort_plays_ot_aware(add_game_clock(ot))
+    frame = _drop_espn_play_copies(ordered)
+    ids = frame["id"].cast(pl.String).fill_null("").to_list()
+    excused: set[str] = set()
+    for dropped, witnesses in _overtime_refilings(frame):
+        if all(ids[i].isdigit() and int(ids[i]) in processed for i in witnesses):
+            excused |= {ids[i] for i in dropped}
+    return {c for c in candidates if str(c) in excused}
+
+
+def _plays(df: pl.DataFrame, summary: dict[str, Any] | None, league: str = "nfl") -> list[RuleResult | None]:
     if "id" not in df.columns:
         return []
     ids = df.get_column("id").cast(pl.Int64)
@@ -1383,13 +1450,28 @@ def _plays(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
             continue
         if text and prior is not None:  # the processor's own text-dupe filter
             continue
-        unexplained.append({"id": pid, "type.text": typ, "text": text[:_TEXT_CHARS]})
+        unexplained.append(
+            {
+                "id": pid,
+                "type.text": typ,
+                "text": text[:_TEXT_CHARS],
+                "_ot": (_espn_int((p.get("period") or {}).get("number")) or 0) >= 5,
+            }
+        )
+    # the CFB processor's stale overtime filings; NFLPlayProcess has no such drop
+    stale = (
+        _stale_overtime_filings(summary, {u["id"] for u in unexplained if u["_ot"]}, processed)
+        if league == "cfb" and any(u["_ot"] for u in unexplained)
+        else set()
+    )
+    unexplained = [{k: v for k, v in u.items() if k != "_ot"} for u in unexplained if u["id"] not in stale]
     extra = processed - set(raw_ids)
     out += [
         RuleResult(
             "plays.unexplained_drop",
             8,
-            "every raw play survives processing unless it is a documented drop (end of period, coin toss, text dupe)",
+            "every raw play survives processing unless it is a documented drop (end of period, coin toss, text dupe,"
+            " a CFB stale overtime filing)",
             len(raw_ids),
             len(unexplained),
             unexplained[:_SAMPLE_N],
@@ -1953,7 +2035,8 @@ def evaluate(
         box: The processor's ``advBoxScore`` dict; enables the team-box rules
             and the ``box.*`` section reconciliations
             (:mod:`sportsdataverse.validation.box_reconcile`).
-        league: ``"nfl"`` or ``"cfb"`` -- selects the box-score sack convention.
+        league: ``"nfl"`` or ``"cfb"`` -- selects the box-score sack convention, and the CFB processor's
+            documented drops (a stale overtime filing).
 
     Returns:
         One RuleResult per rule whose columns (and optional inputs) are present,
@@ -1985,7 +2068,7 @@ def evaluate(
     if league == "cfb":
         groups += _cfb_accounting(plays, summary)
     groups += _flags(plays)
-    groups += _plays(plays, summary)
+    groups += _plays(plays, summary, league)
     groups += _box(plays, summary, box, league)
     groups += _attribution(plays)
     groups += _order(plays)

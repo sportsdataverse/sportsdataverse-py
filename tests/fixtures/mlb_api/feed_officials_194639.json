@@ -1,0 +1,46 @@
+{
+ "gamePk": 194639,
+ "link": "/api/v1.1/game/194639/feed/live",
+ "gameData": {
+  "game": {
+   "pk": 194639,
+   "type": "R",
+   "doubleHeader": "N",
+   "id": "1988/04/15/nyamlb-ml4mlb-1",
+   "gamedayType": "B",
+   "tiebreaker": "N",
+   "gameNumber": 1,
+   "calendarEventID": "14-194639-1988-04-15",
+   "season": "1988",
+   "seasonDisplay": "1988"
+  },
+  "datetime": {
+   "dateTime": "1988-04-15T08:33:00Z",
+   "originalDate": "1988-04-15",
+   "officialDate": "1988-04-15",
+   "dayNight": "day",
+   "time": "3:33",
+   "ampm": "AM"
+  }
+ },
+ "liveData": {
+  "boxscore": {
+   "officials": [
+    {
+     "official": {
+      "id": 427326,
+      "fullName": "Tim McClelland",
+      "link": "/api/v1/people/427326"
+     },
+     "officialType": "Third Base"
+    }
+   ],
+   "info": [
+    {
+     "label": "Umpires",
+     "value": "3B: Tim McClelland. "
+    }
+   ]
+  }
+ }
+}

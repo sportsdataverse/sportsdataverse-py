@@ -510,37 +510,47 @@ def test_possession_order_is_inferred_from_the_margin_only_when_unknown():
     assert infer_second_possession(None, [0, 7]).tolist() == [False, True]
 
 
-def test_a_misfiled_overtime_is_valued_at_the_tie_and_its_timeouts_are_level_with_the_snap():
+def test_a_second_overtime_filed_as_the_first_is_valued_as_the_second_and_its_timeouts_are_level_with_the_snap():
     # South Florida @ San José State, Hawaii Bowl 2024 (ESPN's captured summary). ESPN files San José
     # State's second-overtime possession (rows 215-220, level after both teams scored touchdowns in
-    # the first) under period 5, so it reads as the second team level after South Florida scored: a
-    # state the rules can't produce (published ~0.90, San José State lost). Since 2026-12-15 those rows
-    # read the tie value. The three "Timeout San José State" rows before the first overtime snap read
-    # 0.94 / 0.89 / 0.92 between a 0.49 horn and that snap; they now carry the snap's board (ACC-0304).
+    # the first) under period 5, so by the label it read as the second team level after South Florida
+    # scored: a state the rules can't produce (published ~0.90, San José State lost), valued at the tie
+    # from 2026-12-15. ``period`` now counts the possessions: San José State opens the second overtime
+    # (period 6) level, a state the rules value. The three "Timeout San José State" rows before the
+    # first overtime snap read 0.94 / 0.89 / 0.92 between a 0.49 horn and that snap; they carry the
+    # snap's board (ACC-0304).
     from sportsdataverse.cfb.cfb_wp_overtime import _params, tie_value as tv
 
     plays = _plays(401677087)
     rows = {r["game_play_number"]: r for r in plays.iter_rows(named=True)}
-    b = _params()["bound"]
     for n in range(215, 221):
         r = rows[n]
-        assert r["period"] == 5 and r["start.pos_team.id"] == 23 and r["pos_score_diff_start"] == 0
+        assert r["period.number"] == 5 and r["period"] == 6, n
+        assert r["start.pos_team.id"] == 23 and r["pos_score_diff_start"] == 0
+    possession = [rows[n]["wp_before"] for n in range(215, 221)]
+    assert max(possession) - min(possession) > 0.05  # no longer flat at the tie value
+    # ESPN files San José State's field goal (the possession's end) after South Florida's answering snaps,
+    # which read level: as the second team after a first-team score, a state the rules can't produce (it
+    # read 0.90, the second team needing only a field goal)
+    b = _params()["bound"]
+    for n in (221, 222):
+        r = rows[n]
+        assert r["start.pos_team.id"] == 58 and r["period"] == 6 and r["pos_score_diff_start"] == 0
         assert abs(r["wp_before"] - np.clip(tv([r["start.pos_team_spread"]])[0], b, 1 - b)) < 1e-5, n
     first_snap = rows[202]
     assert first_snap["type.text"] == "Pass Reception" and first_snap["start.pos_team.id"] == 58
     for n in (199, 200, 201):
         r = rows[n]
-        assert r["type.text"] == "Timeout" and r["start.pos_team.id"] == 23
+        assert r["type.text"] == "Timeout" and r["start.pos_team.id"] == 23 and r["period"] == 5
         assert abs(r["wp_before"] - (1 - first_snap["wp_before"])) < 1e-6 and r["wpa"] == 0
     # the horn: the last regulation play hands its board to the first snap with no spike between
     assert abs(rows[197]["wp_after"] - rows[199]["wp_before"]) < 1e-6
-    # San José State's fourth down at the 2 in that possession has no board: it read FG 0.977 / go 0.765
+    # San José State's fourth down at the 2 in that possession gets a board: it had none as an impossible
+    # state, and read FG 0.977 / go 0.765 before that
     fourth = rows[220]
-    assert fourth["start.down"] == 4 and fourth["pos_score_diff_start"] == 0
-    for col in ("go_wp", "fg_wp", "punt_wp", "wp_succeed", "go_boost"):
-        assert fourth[col] is None or np.isnan(fourth[col]), col
-    assert fourth["fourth_down_recommendation"] is None
-    assert 0 < fourth["first_down_prob"] < 1  # the conversion odds don't read the margin
+    assert fourth["start.down"] == 4 and fourth["start.yardsToEndzone"] == 2
+    assert 0.4 < fourth["go_wp"] < 0.65 and fourth["fg_wp"] < fourth["go_wp"]
+    assert fourth["fourth_down_recommendation"] == "go"
     # a consistent fourth down in the same game keeps its board: San José State's 4th and goal at -7
     assert rows[214]["fourth_down_recommendation"] == "go" and rows[214]["go_wp"] > 0.1
 
