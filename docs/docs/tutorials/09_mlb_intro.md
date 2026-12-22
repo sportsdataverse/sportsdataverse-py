@@ -6,317 +6,548 @@ sidebar_position: 8
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/09_mlb_intro.ipynb
 ---
 
-# ⚾ Baseball with `sportsdataverse-py`
+# ⚾ Major League Baseball
 
 > This page is the executed notebook [`09_mlb_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/09_mlb_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/09_mlb_intro.ipynb) to run it yourself.
 
-Welcome to the ballpark! 🏟️ In just a few lines of Python you're about to
-pull **official MLB data** — schedules, standings, rosters, box scores,
-play-by-play — straight from the league's own **MLB Stats API**, plus
-**pitch-level Statcast** tracking from [Baseball Savant](https://baseballsavant.mlb.com/).
-Every premium call hands you back a tidy **polars** DataFrame (or raw JSON
-when you want it), ready to model. 🚀
+Every pitch since 2015 with its speed, movement and result, every game's plays, official rosters and stats from MLB, and
+Baseball Savant's leaderboards. No key needed.
 
-If you've used the R package [baseballr](https://billpetti.github.io/baseballr/),
-or Python's [pybaseball](https://github.com/jldbc/pybaseball), the data shapes
-will feel right at home. Let's play ball! ⚾
+If you know the R package [baseballr](https://billpetti.github.io/baseballr/) or Python's
+[pybaseball](https://github.com/jldbc/pybaseball), the data will look familiar. The page ends with a
+[recipe](#recipe-when-should-the-starter-come-out): the lineup is coming up for the third time, so does your starter stay in?
 
-## 🧰 The toolbox
-
-We **lead with the premium sources** — the **MLB Stats API** (`mlb_*`,
-backed by `statsapi.mlb.com`) and the **comprehensive Statcast** surface
-(`mlb_statcast_*`, from Baseball
-Savant). ESPN (`espn_mlb_*`) is a handy secondary path. Click any name for the
-full reference:
-
-| Function | What it gives you | Source |
-|---|---|---|
-| [`mlb_schedule`](../mlb/reference/additional/mlb-stats-api.md#mlb_schedule) · [`parse_mlb_api_schedule`](../mlb/reference/additional/mlb-stats-api.md#mlb_schedule) | Games for a date / range — one row per game (with `game_pk`) | 🟢 **MLB Stats API** |
-| [`mlb_teams`](../mlb/reference/additional/mlb-stats-api.md#mlb_teams) · [`parse_mlb_api_teams`](../mlb/reference/additional/mlb-stats-api.md#mlb_teams) | Every club — one row per team | 🟢 **MLB Stats API** |
-| [`mlb_standings`](../mlb/reference/additional/mlb-stats-api.md#mlb_standings) · [`parse_mlb_api_standings`](../mlb/reference/additional/mlb-stats-api.md#mlb_standings) | Division standings — wins, losses, run diff | 🟢 **MLB Stats API** |
-| [`mlb_team_roster`](../mlb/reference/mlb_api/team.md#mlb_team_roster) | A team's roster — one row per player | 🟢 **MLB Stats API** |
-| [`mlb_person`](../mlb/reference/mlb_api/other.md#mlb_person) | A player's bio (one tidy row) | 🟢 **MLB Stats API** |
-| [`mlb_person_stats`](../mlb/reference/additional/mlb-stats-api.md#mlb_person_stats) · [`parse_mlb_api_person_stats`](../mlb/reference/additional/mlb-stats-api.md#mlb_person_stats) | A player's season stat splits | 🟢 **MLB Stats API** |
-| [`mlb_boxscore`](../mlb/reference/mlb_api/other.md#mlb_boxscore) | Full game box score | 🟢 **MLB Stats API** |
-| [`mlb_play_by_play`](../mlb/reference/mlb_api/play.md#mlb_play_by_play) | Plate-appearance-level play-by-play | 🟢 **MLB Stats API** |
-| [`mlb_stats_leaders`](../mlb/reference/additional/mlb-stats-api.md#mlb_stats_leaders) | League leaders for any stat (HR, AVG, ERA, …) | 🟢 **MLB Stats API** |
-| [`mlb_win_probability`](../mlb/reference/mlb_api/other.md#mlb_win_probability) | Per-play win probability + WPA for a game | 🟢 **MLB Stats API** |
-| [`mlb_awards`](../mlb/reference/mlb_api/other-2.md#mlb_awards) · [`mlb_award_recipients`](../mlb/reference/mlb_api/other-2.md#mlb_award_recipients) | Award catalog + season winners (MVP, Cy Young, …) | 🟢 **MLB Stats API** |
-| [`mlb_draft`](../mlb/reference/mlb_api/draft.md#mlb_draft) | Amateur draft board — one row per pick | 🟢 **MLB Stats API** |
-| [`mlb_statcast_search`](../mlb/reference/additional/baseball-savant-statcast.md#mlb_statcast_search) | Every pitch matching a filter — ~110 cols/pitch; auto date-chunks past the 25k cap; friendly filters (`batters_lookup`, `pitch_type`, `at_bat_result`, …) | 🔵 **Statcast** |
-| [`mlb_statcast_search_minors`](../mlb/reference/additional/baseball-savant-statcast.md#mlb_statcast_search_minors) · [`mlb_statcast_search_wbc`](../mlb/reference/additional/baseball-savant-statcast.md#mlb_statcast_search_wbc) | Same pitch search for MiLB and the World Baseball Classic | 🔵 **Statcast** |
-| `mlb_statcast_leaderboard_*` (37 of them) — e.g. [`…_sprint_speed`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_sprint_speed), [`…_expected_stats`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_expected_stats), [`…_bat_tracking`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_bat_tracking), [`…_outs_above_average`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_outs_above_average) | Every Savant leaderboard: expected stats, sprint speed, bat tracking, pitch arsenals/movement/tempo, OAA, arm strength, catcher framing/blocking/throwing, baserunning, park factors, … | 🔵 **Statcast** |
-| [`mlb_statcast_gamefeed`](../mlb/reference/mlb_statcast/other.md#mlb_statcast_gamefeed) | Savant single-game feed — one tidy row per pitch | 🔵 **Statcast** |
-| [`mlb_statcast_player`](../mlb/reference/additional/baseball-savant-statcast.md#mlb_statcast_player) | A player's Savant page metrics | 🔵 **Statcast** |
-| [`espn_mlb_teams`](../mlb/reference/additional/espn.md#espn_mlb_teams) · [`espn_mlb_schedule`](../mlb/reference/additional/espn.md#espn_mlb_schedule) | ESPN teams / schedule (wide frames) | ⚪ ESPN |
-| [`most_recent_mlb_season`](../mlb/reference/additional/dates-and-seasons.md#most_recent_mlb_season) | Current season helper | ⚪ helper |
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install sportsdataverse
+pip install sportsdataverse matplotlib
 ```
 
-**No API key needed** for any of the premium MLB endpoints — the MLB Stats API
-and Baseball Savant are both public. 🎉
+| You want | Use |
+|---|---|
+| A season of games or plays | [`load_mlb_schedule`](../mlb/reference/loaders/other.md#load_mlb_schedule), [`load_mlb_pbp`](../mlb/reference/loaders/other.md#load_mlb_pbp) |
+| Every pitch of a season | [`load_mlb_statcast`](../mlb/reference/loaders/other.md#load_mlb_statcast) |
+| Expected stats, fielding and pitch quality, by season | [`load_mlb_expected_stats`](../mlb/reference/loaders/other.md#load_mlb_expected_stats), [`load_mlb_oaa`](../mlb/reference/loaders/other.md#load_mlb_oaa), [`load_mlb_stuff_plus`](../mlb/reference/loaders/other.md#load_mlb_stuff_plus) |
+| Names and ids | [`load_mlb_chadwick_register`](../mlb/reference/additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_register) |
+| Standings, rosters, player stats and leaders from MLB | [`mlb_standings`](../mlb/reference/additional/mlb-stats-api.md#mlb_standings), [`mlb_team_roster`](../mlb/reference/mlb_api/team.md#mlb_team_roster), [`mlb_person_stats`](../mlb/reference/additional/mlb-stats-api.md#mlb_person_stats), [`mlb_stats_leaders`](../mlb/reference/additional/mlb-stats-api.md#mlb_stats_leaders) |
+| One game | [`mlb_boxscore`](../mlb/reference/mlb_api/other.md#mlb_boxscore), [`mlb_play_by_play`](../mlb/reference/mlb_api/play.md#mlb_play_by_play), [`mlb_win_probability`](../mlb/reference/mlb_api/other.md#mlb_win_probability) |
+| Pitches for a few days, or with a filter | [`mlb_statcast_search`](../mlb/reference/additional/baseball-savant-statcast.md#mlb_statcast_search) |
+| Savant's leaderboards | [`mlb_statcast_leaderboard_sprint_speed`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_sprint_speed), [`mlb_statcast_leaderboard_bat_tracking`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_bat_tracking) and 35 more |
+
+The `load_*` functions download finished files, so they are the quick way to a whole season. The `mlb_*` functions ask MLB or
+Savant when you call them.
 
 
 ```python
+import matplotlib.pyplot as plt
 import polars as pl
-import sportsdataverse.mlb as mlb
+from sportsdataverse import mlb
 
-pl.Config.set_tbl_rows(12)
-print("most recent MLB season:", mlb.most_recent_mlb_season())
+SEASON = 2026
 ```
 
-    most recent MLB season: 2026
+## The season's games
 
-
-The MLB Stats API and Savant are public and reliable, but they're still
-**live network calls** — a date with no games, an offseason day, or a blip can
-make a call come back empty. So we use a tiny `safe()` helper: you get the
-frame when the feed is up, and a friendly one-liner when it isn't (never a
-scary traceback). 🛟
-
-We also pick a stable **completed-season** date for our examples so the page
-renders the same in June as in October.
+[`load_mlb_schedule`](../mlb/reference/loaders/other.md#load_mlb_schedule) has one row per game. `game_type` is `S` for spring
+training, `R` for the regular season, `F`, `D`, `L` and `W` for the playoff rounds. The World Series:
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    """Run a live call defensively: return its result, or print a one-liner."""
-    try:
-        out = thunk()
-        print(f"✅ {label}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
-
-# A known completed regular-season slate — stable for the docs build.
-SAMPLE_SEASON = 2024
-SAMPLE_DATE = "2024-07-01"  # YYYY-MM-DD for the Stats API
-JUDGE_ID = 592450           # Aaron Judge, NYY — our running example player
-YANKEES_ID = 147            # New York Yankees team_id
-```
-
-## 📅 The schedule (MLB Stats API)
-
-[`mlb_schedule`](../mlb/reference/additional/mlb-stats-api.md#mlb_schedule) returns the
-raw JSON `dict`; its partner
-[`parse_mlb_api_schedule`](../mlb/reference/additional/mlb-stats-api.md#mlb_schedule)
-flattens it to **one row per game**. The most important column is `game_pk` —
-that's the id you feed to the box score and play-by-play endpoints. Pass a
-single `date=`, or a `start_date`/`end_date` range, `team_id`, or `season`.
-
-
-```python
-schedule = safe(
-    "schedule",
-    lambda: mlb.parse_mlb_api_schedule(mlb.mlb_schedule(date=SAMPLE_DATE)),
+games = mlb.load_mlb_schedule([SEASON])
+world_series = (
+    games.filter(pl.col("game_type") == "W")
+    .sort("game_datetime")
+    .select("game_pk", "game_date", "away_team_name", "away_score", "home_team_name", "home_score")
 )
-cols = ["game_pk", "status_detailed_state",
-        "teams_away_team_name", "teams_away_score",
-        "teams_home_team_name", "teams_home_score"]
-(schedule.select([c for c in cols if c in schedule.columns]).head()
- if schedule is not None else "schedule unavailable right now")
+world_series
 ```
 
-    ✅ schedule
+
+
+
+    shape: (5, 6)
+    ┌─────────┬────────────┬───────────────────┬────────────┬───────────────────┬────────────┐
+    │ game_pk ┆ game_date  ┆ away_team_name    ┆ away_score ┆ home_team_name    ┆ home_score │
+    │ ---     ┆ ---        ┆ ---               ┆ ---        ┆ ---               ┆ ---        │
+    │ i64     ┆ str        ┆ str               ┆ i64        ┆ str               ┆ i64        │
+    ╞═════════╪════════════╪═══════════════════╪════════════╪═══════════════════╪════════════╡
+    │ 849805  ┆ 2026-10-23 ┆ Tampa Bay Rays    ┆ 2          ┆ Milwaukee Brewers ┆ 3          │
+    │ 849802  ┆ 2026-10-24 ┆ Tampa Bay Rays    ┆ 4          ┆ Milwaukee Brewers ┆ 5          │
+    │ 849804  ┆ 2026-10-26 ┆ Milwaukee Brewers ┆ 10         ┆ Tampa Bay Rays    ┆ 1          │
+    │ 849803  ┆ 2026-10-27 ┆ Milwaukee Brewers ┆ 3          ┆ Tampa Bay Rays    ┆ 4          │
+    │ 849799  ┆ 2026-10-28 ┆ Milwaukee Brewers ┆ 4          ┆ Tampa Bay Rays    ┆ 1          │
+    └─────────┴────────────┴───────────────────┴────────────┴───────────────────┴────────────┘
+
+
+
+`game_pk` is MLB's id for a game. Every one-game function takes it, and so do the joins below.
+
+
+```python
+final_game = world_series["game_pk"][-1]
+final_game
+```
 
 
 
 
+    849799
 
-    shape: (3, 6)
+
+
+## Names for the ids
+
+Most season files identify players by MLB's number alone. The
+[Chadwick register](../mlb/reference/additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_register) turns that number into a name, and into the
+player's id at Baseball-Reference, FanGraphs or Retrosheet.
+
+
+```python
+names = (
+    mlb.load_mlb_chadwick_register()
+    .filter(pl.col("key_mlbam").is_not_null())
+    .select(
+        player_id="key_mlbam",
+        player=pl.concat_str("name_first", "name_last", separator=" "),
+        fangraphs="key_fangraphs",
+        bbref="key_bbref",
+    )
+)
+names.filter(pl.col("player") == "Aaron Judge")
+```
+
+
+
+
+    shape: (1, 4)
+    ┌───────────┬─────────────┬───────────┬───────────┐
+    │ player_id ┆ player      ┆ fangraphs ┆ bbref     │
+    │ ---       ┆ ---         ┆ ---       ┆ ---       │
+    │ i64       ┆ str         ┆ i64       ┆ str       │
+    ╞═══════════╪═════════════╪═══════════╪═══════════╡
+    │ 592450    ┆ Aaron Judge ┆ 15640     ┆ judgeaa01 │
+    └───────────┴─────────────┴───────────┴───────────┘
+
+
+
+## Who has been lucky at the plate?
+
+[`load_mlb_expected_stats`](../mlb/reference/loaders/other.md#load_mlb_expected_stats) sets each hitter's wOBA (weighted on-base
+average, which counts a homer for more than a single) beside the wOBA his contact deserved. A big gap is usually luck,
+fielding or speed, and the first two don't last.
+
+
+```python
+hitters = (
+    mlb.load_mlb_expected_stats([SEASON])
+    .filter(pl.col("pa") >= 400)
+    .join(names, left_on="batter", right_on="player_id")
+    .with_columns(gap=pl.col("woba") - pl.col("xwoba"))
+)
+hitters.select("player", "pa", pl.col("woba", "xwoba", "gap").round(3)).sort("gap").head(6)
+```
+
+
+
+
+    shape: (6, 5)
+    ┌────────────────┬─────┬───────┬───────┬────────┐
+    │ player         ┆ pa  ┆ woba  ┆ xwoba ┆ gap    │
+    │ ---            ┆ --- ┆ ---   ┆ ---   ┆ ---    │
+    │ str            ┆ i64 ┆ f64   ┆ f64   ┆ f64    │
+    ╞════════════════╪═════╪═══════╪═══════╪════════╡
+    │ J. T. Realmuto ┆ 468 ┆ 0.28  ┆ 0.319 ┆ -0.04  │
+    │ Salvador Pérez ┆ 630 ┆ 0.291 ┆ 0.329 ┆ -0.038 │
+    │ Juan Soto      ┆ 482 ┆ 0.386 ┆ 0.424 ┆ -0.038 │
+    │ Corey Seager   ┆ 437 ┆ 0.324 ┆ 0.36  ┆ -0.037 │
+    │ JJ Wetherholt  ┆ 620 ┆ 0.325 ┆ 0.361 ┆ -0.036 │
+    │ Trent Grisham  ┆ 485 ┆ 0.313 ┆ 0.35  ┆ -0.036 │
+    └────────────────┴─────┴───────┴───────┴────────┘
+
+
+
+Those are the unlucky ones. The hitters whose results ran ahead of their contact:
+
+
+```python
+hitters.select("player", "pa", pl.col("woba", "xwoba", "gap").round(3)).sort("gap", descending=True).head(6)
+```
+
+
+
+
+    shape: (6, 5)
+    ┌──────────────────┬─────┬───────┬───────┬───────┐
+    │ player           ┆ pa  ┆ woba  ┆ xwoba ┆ gap   │
+    │ ---              ┆ --- ┆ ---   ┆ ---   ┆ ---   │
+    │ str              ┆ i64 ┆ f64   ┆ f64   ┆ f64   │
+    ╞══════════════════╪═════╪═══════╪═══════╪═══════╡
+    │ Chandler Simpson ┆ 615 ┆ 0.32  ┆ 0.268 ┆ 0.053 │
+    │ Javier Sanoja    ┆ 492 ┆ 0.357 ┆ 0.307 ┆ 0.05  │
+    │ Ceddanne Rafaela ┆ 576 ┆ 0.341 ┆ 0.294 ┆ 0.047 │
+    │ Oneil Cruz       ┆ 420 ┆ 0.382 ┆ 0.337 ┆ 0.045 │
+    │ Mickey Moniak    ┆ 436 ┆ 0.324 ┆ 0.283 ┆ 0.041 │
+    │ Nolan Arenado    ┆ 599 ┆ 0.353 ┆ 0.312 ┆ 0.041 │
+    └──────────────────┴─────┴───────┴───────┴───────┘
+
+
+
+## The best gloves
+
+[`load_mlb_oaa`](../mlb/reference/loaders/other.md#load_mlb_oaa) counts outs above average: how many more plays a fielder made than
+an average one would have. `position` uses scorecard numbers (6 is shortstop, 8 is center field). The id in this file is text,
+so turn it into a number before the join.
+
+
+```python
+(
+    mlb.load_mlb_oaa([SEASON])
+    .with_columns(pl.col("fielder_id").cast(pl.Int64))
+    .join(names, left_on="fielder_id", right_on="player_id")
+    .sort("oaa", descending=True)
+    .select("player", "position", "opportunities", pl.col("oaa").round(1))
+    .head(8)
+)
+```
+
+
+
+
+    shape: (8, 4)
+    ┌─────────────────────┬──────────┬───────────────┬──────┐
+    │ player              ┆ position ┆ opportunities ┆ oaa  │
+    │ ---                 ┆ ---      ┆ ---           ┆ ---  │
+    │ str                 ┆ i64      ┆ u32           ┆ f64  │
+    ╞═════════════════════╪══════════╪═══════════════╪══════╡
+    │ Corbin Carroll      ┆ 9        ┆ 670           ┆ 18.1 │
+    │ Cody Bellinger      ┆ 7        ┆ 418           ┆ 18.1 │
+    │ Taylor Walls        ┆ 6        ┆ 361           ┆ 18.0 │
+    │ Pete Crow-Armstrong ┆ 8        ┆ 664           ┆ 15.6 │
+    │ JJ Wetherholt       ┆ 4        ┆ 416           ┆ 14.0 │
+    │ Mookie Betts        ┆ 6        ┆ 322           ┆ 13.9 │
+    │ Randy Arozarena     ┆ 7        ┆ 568           ┆ 13.1 │
+    │ Michael Harris      ┆ 8        ┆ 604           ┆ 12.5 │
+    └─────────────────────┴──────────┴───────────────┴──────┘
+
+
+
+## Every pitch
+
+[`load_mlb_statcast`](../mlb/reference/loaders/other.md#load_mlb_statcast) is the big one: a row per pitch and 120 columns, spring
+training included. What do pitchers throw, how hard, and how often does a swing miss?
+
+
+```python
+pitches = mlb.load_mlb_statcast([SEASON]).filter(pl.col("game_type") == "R")
+miss = pl.col("description").is_in(["swinging_strike", "swinging_strike_blocked", "foul_tip"])
+swing = miss | pl.col("description").is_in(["foul", "hit_into_play"])
+(
+    pitches.group_by("pitch_name")
+    .agg(
+        thrown=pl.len(),
+        mph=pl.col("release_speed").mean().round(1),
+        spin=pl.col("release_spin_rate").mean().round(0),
+        miss_rate=(miss.sum() / swing.sum()).round(3),
+    )
+    .sort("thrown", descending=True)
+    .head(8)
+)
+```
+
+
+
+
+    shape: (8, 5)
+    ┌─────────────────┬────────┬──────┬────────┬───────────┐
+    │ pitch_name      ┆ thrown ┆ mph  ┆ spin   ┆ miss_rate │
+    │ ---             ┆ ---    ┆ ---  ┆ ---    ┆ ---       │
+    │ str             ┆ u32    ┆ f64  ┆ f64    ┆ f64       │
+    ╞═════════════════╪════════╪══════╪════════╪═══════════╡
+    │ 4-Seam Fastball ┆ 219170 ┆ 94.8 ┆ 2314.0 ┆ 0.219     │
+    │ Sinker          ┆ 118801 ┆ 94.1 ┆ 2200.0 ┆ 0.136     │
+    │ Slider          ┆ 93540  ┆ 86.3 ┆ 2434.0 ┆ 0.334     │
+    │ Changeup        ┆ 79841  ┆ 86.0 ┆ 1754.0 ┆ 0.314     │
+    │ Sweeper         ┆ 59340  ┆ 82.8 ┆ 2595.0 ┆ 0.312     │
+    │ Cutter          ┆ 57248  ┆ 89.8 ┆ 2390.0 ┆ 0.229     │
+    │ Curveball       ┆ 45409  ┆ 80.2 ┆ 2605.0 ┆ 0.306     │
+    │ Split-Finger    ┆ 23080  ┆ 86.6 ┆ 1369.0 ┆ 0.344     │
+    └─────────────────┴────────┴──────┴────────┴───────────┘
+
+
+
+The hardest-hit home runs of the season:
+
+
+```python
+(
+    pitches.filter(pl.col("events") == "home_run")
+    .sort("launch_speed", descending=True, nulls_last=True)
+    .select("game_date", "player_name", "launch_speed", "launch_angle", "hit_distance_sc")
+    .head(8)
+)
+```
+
+
+
+
+    shape: (8, 5)
+    ┌────────────┬─────────────────┬──────────────┬──────────────┬─────────────────┐
+    │ game_date  ┆ player_name     ┆ launch_speed ┆ launch_angle ┆ hit_distance_sc │
+    │ ---        ┆ ---             ┆ ---          ┆ ---          ┆ ---             │
+    │ str        ┆ str             ┆ f64          ┆ f64          ┆ f64             │
+    ╞════════════╪═════════════════╪══════════════╪══════════════╪═════════════════╡
+    │ 2026-09-10 ┆ Cruz, Oneil     ┆ 117.4        ┆ 25.0         ┆ 433.0           │
+    │ 2026-04-22 ┆ Cruz, Oneil     ┆ 116.9        ┆ 30.0         ┆ 432.0           │
+    │ 2026-09-13 ┆ Adell, Jo       ┆ 116.8        ┆ 29.0         ┆ 451.0           │
+    │ 2026-06-13 ┆ Walker, Jordan  ┆ 116.6        ┆ 24.0         ┆ 454.0           │
+    │ 2026-04-13 ┆ Judge, Aaron    ┆ 116.2        ┆ 26.0         ┆ 456.0           │
+    │ 2026-04-18 ┆ Alvarez, Yordan ┆ 116.2        ┆ 28.0         ┆ 421.0           │
+    │ 2026-06-26 ┆ Goodman, Hunter ┆ 116.2        ┆ 27.0         ┆ 451.0           │
+    │ 2026-09-08 ┆ Montes, Lazaro  ┆ 116.1        ┆ 24.0         ┆ 474.0           │
+    └────────────┴─────────────────┴──────────────┴──────────────┴─────────────────┘
+
+
+
+`player_name` is the batter here. For the pitcher, join `names` on the `pitcher` column.
+
+Which pitches are nastiest on speed and movement alone?
+[`load_mlb_stuff_plus`](../mlb/reference/loaders/other.md#load_mlb_stuff_plus) grades them with 100 as average. Here are the best
+that were thrown at least 500 times:
+
+
+```python
+(
+    mlb.load_mlb_stuff_plus([SEASON])
+    .join(pitches.group_by("pitcher", "pitch_type").agg(thrown=pl.len()), on=["pitcher", "pitch_type"])
+    .filter(pl.col("thrown") >= 500)
+    .join(names, left_on="pitcher", right_on="player_id")
+    .sort("stuff_plus", descending=True)
+    .select("player", "pitch_type", "thrown", pl.col("stuff_plus").round(1))
+    .head(8)
+)
+```
+
+
+
+
+    shape: (8, 4)
+    ┌─────────────────┬────────────┬────────┬────────────┐
+    │ player          ┆ pitch_type ┆ thrown ┆ stuff_plus │
+    │ ---             ┆ ---        ┆ ---    ┆ ---        │
+    │ str             ┆ str        ┆ u32    ┆ f64        │
+    ╞═════════════════╪════════════╪════════╪════════════╡
+    │ Emerson Hancock ┆ SI         ┆ 508    ┆ 108.1      │
+    │ Freddy Peralta  ┆ CH         ┆ 693    ┆ 107.5      │
+    │ Tarik Skubal    ┆ FF         ┆ 896    ┆ 106.2      │
+    │ Kevin Gausman   ┆ FF         ┆ 1521   ┆ 105.7      │
+    │ Sandy Alcántara ┆ CH         ┆ 681    ┆ 105.6      │
+    │ Mason Miller    ┆ FF         ┆ 555    ┆ 105.5      │
+    │ Landen Roupp    ┆ CH         ┆ 552    ┆ 105.2      │
+    │ Tyler Rogers    ┆ SI         ┆ 773    ┆ 105.0      │
+    └─────────────────┴────────────┴────────┴────────────┘
+
+
+
+## Every plate appearance
+
+[`load_mlb_pbp`](../mlb/reference/loaders/other.md#load_mlb_pbp) has a row per plate appearance of the regular season, with MLB's own
+description and the score afterwards. The games that ended on the last swing are the ones where the final play is in the bottom
+half and puts the home team ahead. How do walk-offs happen?
+
+
+```python
+plays = mlb.load_mlb_pbp([SEASON]).sort("game_pk", "at_bat_index")
+walk_offs = (
+    plays.group_by("game_pk", maintain_order=True)
+    .last()
+    .filter(
+        (pl.col("half_inning") == "bottom") & (pl.col("inning") >= 9) & (pl.col("home_score") > pl.col("away_score"))
+    )
+)
+walk_offs.group_by("event").agg(games=pl.len()).sort("games", descending=True).head(6)
+```
+
+
+
+
+    shape: (6, 2)
+    ┌─────────────────┬───────┐
+    │ event           ┆ games │
+    │ ---             ┆ ---   │
+    │ str             ┆ u32   │
+    ╞═════════════════╪═══════╡
+    │ Single          ┆ 99    │
+    │ Home Run        ┆ 57    │
+    │ Double          ┆ 15    │
+    │ Sac Fly         ┆ 10    │
+    │ Fielders Choice ┆ 6     │
+    │ Walk            ┆ 5     │
+    └─────────────────┴───────┘
+
+
+
+And how a season of plate appearances ends:
+
+
+```python
+(
+    plays.group_by("event")
+    .agg(plays=pl.len())
+    .with_columns(share=(pl.col("plays") / pl.col("plays").sum()).round(3))
+    .sort("plays", descending=True)
+    .head(8)
+)
+```
+
+
+
+
+    shape: (8, 3)
+    ┌───────────┬───────┬───────┐
+    │ event     ┆ plays ┆ share │
+    │ ---       ┆ ---   ┆ ---   │
+    │ str       ┆ u32   ┆ f64   │
+    ╞═══════════╪═══════╪═══════╡
+    │ Strikeout ┆ 41298 ┆ 0.221 │
+    │ Groundout ┆ 31225 ┆ 0.167 │
+    │ Single    ┆ 26512 ┆ 0.142 │
+    │ Flyout    ┆ 24228 ┆ 0.129 │
+    │ Walk      ┆ 16038 ┆ 0.086 │
+    │ Lineout   ┆ 10539 ┆ 0.056 │
+    │ Pop Out   ┆ 8947  ┆ 0.048 │
+    │ Double    ┆ 7576  ┆ 0.04  │
+    └───────────┴───────┴───────┘
+
+
+
+## Straight from MLB
+
+These calls are live. [`mlb_schedule`](../mlb/reference/additional/mlb-stats-api.md#mlb_schedule),
+[`mlb_standings`](../mlb/reference/additional/mlb-stats-api.md#mlb_standings), [`mlb_teams`](../mlb/reference/additional/mlb-stats-api.md#mlb_teams) and
+[`mlb_person_stats`](../mlb/reference/additional/mlb-stats-api.md#mlb_person_stats) return MLB's raw reply, so pass it to the matching
+`parse_` function to get a table. The rest of the `mlb_*` functions give you a table directly.
+
+
+```python
+mlb.parse_mlb_api_schedule(mlb.mlb_schedule(date="2026-07-01")).select(
+    "game_pk",
+    "status_detailed_state",
+    "teams_away_team_name",
+    "teams_away_score",
+    "teams_home_team_name",
+    "teams_home_score",
+).head()
+```
+
+
+
+
+    shape: (5, 6)
     ┌─────────┬─────────────────┬─────────────────┬─────────────────┬─────────────────┬────────────────┐
     │ game_pk ┆ status_detailed ┆ teams_away_team ┆ teams_away_scor ┆ teams_home_team ┆ teams_home_sco │
     │ ---     ┆ _state          ┆ _name           ┆ e               ┆ _name           ┆ re             │
     │ i64     ┆ ---             ┆ ---             ┆ ---             ┆ ---             ┆ ---            │
     │         ┆ str             ┆ str             ┆ i64             ┆ str             ┆ i64            │
     ╞═════════╪═════════════════╪═════════════════╪═════════════════╪═════════════════╪════════════════╡
-    │ 744914  ┆ Final           ┆ Houston Astros  ┆ 3               ┆ Toronto Blue    ┆ 1              │
-    │         ┆                 ┆                 ┆                 ┆ Jays            ┆                │
-    │ 744840  ┆ Final           ┆ New York Mets   ┆ 9               ┆ Washington      ┆ 7              │
-    │         ┆                 ┆                 ┆                 ┆ Nationals       ┆                │
-    │ 746535  ┆ Final           ┆ Milwaukee       ┆ 7               ┆ Colorado        ┆ 8              │
-    │         ┆                 ┆ Brewers         ┆                 ┆ Rockies         ┆                │
+    │ 824818  ┆ Final           ┆ Chicago White   ┆ 1               ┆ Baltimore       ┆ 6              │
+    │         ┆                 ┆ Sox             ┆                 ┆ Orioles         ┆                │
+    │ 824419  ┆ Final           ┆ Texas Rangers   ┆ 4               ┆ Cleveland       ┆ 9              │
+    │         ┆                 ┆                 ┆                 ┆ Guardians       ┆                │
+    │ 824740  ┆ Final           ┆ Washington      ┆ 10              ┆ Boston Red Sox  ┆ 2              │
+    │         ┆                 ┆ Nationals       ┆                 ┆                 ┆                │
+    │ 823530  ┆ Final           ┆ Detroit Tigers  ┆ 6               ┆ New York        ┆ 2              │
+    │         ┆                 ┆                 ┆                 ┆ Yankees         ┆                │
+    │ 824660  ┆ Final           ┆ San Diego       ┆ 3               ┆ Chicago Cubs    ┆ 23             │
+    │         ┆                 ┆ Padres          ┆                 ┆                 ┆                │
     └─────────┴─────────────────┴─────────────────┴─────────────────┴─────────────────┴────────────────┘
 
 
 
-## 🏆 Standings (MLB Stats API)
 
-[`mlb_standings`](../mlb/reference/additional/mlb-stats-api.md#mlb_standings) covers
-both leagues by default (`league_id="103,104"`).
-[`parse_mlb_api_standings`](../mlb/reference/additional/mlb-stats-api.md#mlb_standings)
-returns one row per team with wins/losses, division rank, and winning
-percentage.
+```python
+mlb.parse_mlb_api_standings(mlb.mlb_standings(season=SEASON)).select(
+    "team_name", "wins", "losses", "winning_percentage", "games_back"
+).sort("wins", descending=True).head(8)
+```
+
+
+
+
+    shape: (8, 5)
+    ┌───────────┬──────┬────────┬────────────────────┬────────────┐
+    │ team_name ┆ wins ┆ losses ┆ winning_percentage ┆ games_back │
+    │ ---       ┆ ---  ┆ ---    ┆ ---                ┆ ---        │
+    │ str       ┆ i64  ┆ i64    ┆ str                ┆ str        │
+    ╞═══════════╪══════╪════════╪════════════════════╪════════════╡
+    │ Brewers   ┆ 103  ┆ 59     ┆ .636               ┆ -          │
+    │ Dodgers   ┆ 100  ┆ 62     ┆ .617               ┆ -          │
+    │ Rays      ┆ 98   ┆ 64     ┆ .605               ┆ -          │
+    │ Braves    ┆ 94   ┆ 68     ┆ .580               ┆ -          │
+    │ Yankees   ┆ 93   ┆ 68     ┆ .578               ┆ 4.5        │
+    │ Padres    ┆ 91   ┆ 71     ┆ .562               ┆ 9.0        │
+    │ Cubs      ┆ 89   ┆ 73     ┆ .549               ┆ 14.0       │
+    │ Phillies  ┆ 88   ┆ 74     ┆ .543               ┆ 6.0        │
+    └───────────┴──────┴────────┴────────────────────┴────────────┘
+
+
+
+Team ids come from [`mlb_teams`](../mlb/reference/additional/mlb-stats-api.md#mlb_teams). The Yankees are 147:
 
 
 ```python
-standings = safe(
-    "standings",
-    lambda: mlb.parse_mlb_api_standings(mlb.mlb_standings(season=SAMPLE_SEASON)),
+mlb.mlb_team_roster(team_id=147, season=SEASON).select(
+    "jersey_number", "person_id", "person_full_name", "position_abbreviation"
+).head()
+```
+
+
+
+
+    shape: (5, 4)
+    ┌───────────────┬───────────┬──────────────────┬───────────────────────┐
+    │ jersey_number ┆ person_id ┆ person_full_name ┆ position_abbreviation │
+    │ ---           ┆ ---       ┆ ---              ┆ ---                   │
+    │ str           ┆ i64       ┆ str              ┆ str                   │
+    ╞═══════════════╪═══════════╪══════════════════╪═══════════════════════╡
+    │ 99            ┆ 592450    ┆ Aaron Judge      ┆ RF                    │
+    │ 39            ┆ 645305    ┆ Ali Sánchez      ┆ C                     │
+    │ 57            ┆ 683409    ┆ Angel Chivilli   ┆ P                     │
+    │ 11            ┆ 683011    ┆ Anthony Volpe    ┆ SS                    │
+    │ 28            ┆ 669224    ┆ Austin Wells     ┆ C                     │
+    └───────────────┴───────────┴──────────────────┴───────────────────────┘
+
+
+
+One player: who he is, and his season.
+
+
+```python
+JUDGE = 592450
+mlb.mlb_person(person_id=JUDGE).select(
+    "full_name", "primary_number", "birth_date", "height", "weight", "mlb_debut_date"
 )
-keep = ["team_name", "standings_division_name", "wins", "losses",
-        "winning_percentage", "division_rank"]
-(standings.select([c for c in keep if c in standings.columns])
-         .sort("wins", descending=True).head(10)
- if standings is not None else "standings unavailable right now")
 ```
 
-    ✅ standings
 
 
 
-
-
-    shape: (10, 6)
-    ┌───────────┬─────────────────────────┬──────┬────────┬────────────────────┬───────────────┐
-    │ team_name ┆ standings_division_name ┆ wins ┆ losses ┆ winning_percentage ┆ division_rank │
-    │ ---       ┆ ---                     ┆ ---  ┆ ---    ┆ ---                ┆ ---           │
-    │ str       ┆ str                     ┆ i64  ┆ i64    ┆ str                ┆ str           │
-    ╞═══════════╪═════════════════════════╪══════╪════════╪════════════════════╪═══════════════╡
-    │ Dodgers   ┆ null                    ┆ 98   ┆ 64     ┆ .605               ┆ 1             │
-    │ Phillies  ┆ null                    ┆ 95   ┆ 67     ┆ .586               ┆ 1             │
-    │ Yankees   ┆ null                    ┆ 94   ┆ 68     ┆ .580               ┆ 1             │
-    │ Brewers   ┆ null                    ┆ 93   ┆ 69     ┆ .574               ┆ 1             │
-    │ Padres    ┆ null                    ┆ 93   ┆ 69     ┆ .574               ┆ 2             │
-    │ Guardians ┆ null                    ┆ 92   ┆ 69     ┆ .571               ┆ 1             │
-    │ Orioles   ┆ null                    ┆ 91   ┆ 71     ┆ .562               ┆ 2             │
-    │ Braves    ┆ null                    ┆ 89   ┆ 73     ┆ .549               ┆ 2             │
-    │ Mets      ┆ null                    ┆ 89   ┆ 73     ┆ .549               ┆ 3             │
-    │ D-backs   ┆ null                    ┆ 89   ┆ 73     ┆ .549               ┆ 3             │
-    └───────────┴─────────────────────────┴──────┴────────┴────────────────────┴───────────────┘
-
-
-
-## 🧢 Teams & rosters (MLB Stats API)
-
-[`mlb_teams`](../mlb/reference/additional/mlb-stats-api.md#mlb_teams) +
-[`parse_mlb_api_teams`](../mlb/reference/additional/mlb-stats-api.md#mlb_teams) lists every
-club — grab a `team_id` here.
-[`mlb_team_roster`](../mlb/reference/mlb_api/team.md#mlb_team_roster) then
-returns a tidy frame directly (one row per player).
-
-
-```python
-teams = safe(
-    "teams",
-    lambda: mlb.parse_mlb_api_teams(mlb.mlb_teams(season=SAMPLE_SEASON)),
-)
-(teams.select(["id", "name", "abbreviation", "location_name", "team_name"]).head()
- if teams is not None else "teams unavailable right now")
-```
-
-    ✅ teams
-
-
-
-
-
-    shape: (5, 5)
-    ┌─────┬──────────────────────┬──────────────┬───────────────┬───────────┐
-    │ id  ┆ name                 ┆ abbreviation ┆ location_name ┆ team_name │
-    │ --- ┆ ---                  ┆ ---          ┆ ---           ┆ ---       │
-    │ i64 ┆ str                  ┆ str          ┆ str           ┆ str       │
-    ╞═════╪══════════════════════╪══════════════╪═══════════════╪═══════════╡
-    │ 133 ┆ Oakland Athletics    ┆ OAK          ┆ Oakland       ┆ Athletics │
-    │ 134 ┆ Pittsburgh Pirates   ┆ PIT          ┆ Pittsburgh    ┆ Pirates   │
-    │ 135 ┆ San Diego Padres     ┆ SD           ┆ San Diego     ┆ Padres    │
-    │ 136 ┆ Seattle Mariners     ┆ SEA          ┆ Seattle       ┆ Mariners  │
-    │ 137 ┆ San Francisco Giants ┆ SF           ┆ San Francisco ┆ Giants    │
-    └─────┴──────────────────────┴──────────────┴───────────────┴───────────┘
+    shape: (1, 6)
+    ┌─────────────┬────────────────┬────────────┬────────┬────────┬────────────────┐
+    │ full_name   ┆ primary_number ┆ birth_date ┆ height ┆ weight ┆ mlb_debut_date │
+    │ ---         ┆ ---            ┆ ---        ┆ ---    ┆ ---    ┆ ---            │
+    │ str         ┆ str            ┆ str        ┆ str    ┆ i64    ┆ str            │
+    ╞═════════════╪════════════════╪════════════╪════════╪════════╪════════════════╡
+    │ Aaron Judge ┆ 99             ┆ 1992-04-26 ┆ 6' 7"  ┆ 282    ┆ 2016-08-13     │
+    └─────────────┴────────────────┴────────────┴────────┴────────┴────────────────┘
 
 
 
 
 ```python
-roster = safe(
-    "Yankees roster",
-    lambda: mlb.mlb_team_roster(team_id=YANKEES_ID, season=SAMPLE_SEASON),
-)
-rcols = ["jersey_number", "person_id", "person_full_name",
-         "position_abbreviation", "status_description"]
-(roster.select([c for c in rcols if c in roster.columns]).head()
- if roster is not None else "roster unavailable right now")
+mlb.parse_mlb_api_person_stats(
+    mlb.mlb_person_stats(person_id=JUDGE, stats="season", group="hitting", season=SEASON)
+).select("season", "stat_games_played", "stat_home_runs", "stat_rbi", "stat_avg", "stat_obp", "stat_slg", "stat_ops")
 ```
-
-    ✅ Yankees roster
-
-
-
-
-
-    shape: (5, 5)
-    ┌───────────────┬───────────┬──────────────────┬───────────────────────┬───────────────────────┐
-    │ jersey_number ┆ person_id ┆ person_full_name ┆ position_abbreviation ┆ status_description    │
-    │ ---           ┆ ---       ┆ ---              ┆ ---                   ┆ ---                   │
-    │ str           ┆ i64       ┆ str              ┆ str                   ┆ str                   │
-    ╞═══════════════╪═══════════╪══════════════════╪═══════════════════════╪═══════════════════════╡
-    │ 74            ┆ 677076    ┆ Clayton Andrews  ┆ P                     ┆ Minor League Contract │
-    │ 85            ┆ 690925    ┆ Clayton Beeter   ┆ P                     ┆ Forty Man             │
-    │ 19            ┆ 542932    ┆ Jon Berti        ┆ 3B                    ┆ Forty Man             │
-    │ 53            ┆ 641360    ┆ Phil Bickford    ┆ P                     ┆ Minor League Contract │
-    │ 57            ┆ 595897    ┆ Nick Burdi       ┆ P                     ┆ Minor League Contract │
-    └───────────────┴───────────┴──────────────────┴───────────────────────┴───────────────────────┘
-
-
-
-## 🧍 Player bio & season stats (MLB Stats API)
-
-[`mlb_person`](../mlb/reference/mlb_api/other.md#mlb_person) returns a one-row
-bio frame. [`mlb_person_stats`](../mlb/reference/additional/mlb-stats-api.md#mlb_person_stats)
-returns the raw stat-split `dict`;
-[`parse_mlb_api_person_stats`](../mlb/reference/additional/mlb-stats-api.md#mlb_person_stats)
-flattens it. Our running example is Aaron Judge (`person_id=592450`).
-
-
-```python
-bio = safe("Judge bio", lambda: mlb.mlb_person(person_id=JUDGE_ID))
-bcols = ["id", "full_name", "primary_number", "birth_date",
-         "height", "weight", "mlb_debut_date"]
-(bio.select([c for c in bcols if c in bio.columns])
- if bio is not None else "bio unavailable right now")
-```
-
-    ✅ Judge bio
-
-
-
-
-
-    shape: (1, 7)
-    ┌────────┬─────────────┬────────────────┬────────────┬────────┬────────┬────────────────┐
-    │ id     ┆ full_name   ┆ primary_number ┆ birth_date ┆ height ┆ weight ┆ mlb_debut_date │
-    │ ---    ┆ ---         ┆ ---            ┆ ---        ┆ ---    ┆ ---    ┆ ---            │
-    │ i64    ┆ str         ┆ str            ┆ str        ┆ str    ┆ i64    ┆ str            │
-    ╞════════╪═════════════╪════════════════╪════════════╪════════╪════════╪════════════════╡
-    │ 592450 ┆ Aaron Judge ┆ 99             ┆ 1992-04-26 ┆ 6' 7"  ┆ 282    ┆ 2016-08-13     │
-    └────────┴─────────────┴────────────────┴────────────┴────────┴────────┴────────────────┘
-
-
-
-
-```python
-hitting = safe(
-    "Judge 2024 hitting",
-    lambda: mlb.parse_mlb_api_person_stats(
-        mlb.mlb_person_stats(person_id=JUDGE_ID, stats="season",
-                                 group="hitting", season=SAMPLE_SEASON)
-    ),
-)
-scols = ["season", "stat_games_played", "stat_home_runs", "stat_rbi",
-         "stat_avg", "stat_obp", "stat_slg", "stat_ops"]
-(hitting.select([c for c in scols if c in hitting.columns])
- if hitting is not None else "stats unavailable right now")
-```
-
-    ✅ Judge 2024 hitting
-
 
 
 
@@ -328,866 +559,609 @@ scols = ["season", "stat_games_played", "stat_home_runs", "stat_rbi",
     │ str    ┆ ---             ┆ i64            ┆ i64      ┆ str      ┆ str      ┆ str      ┆ str      │
     │        ┆ i64             ┆                ┆          ┆          ┆          ┆          ┆          │
     ╞════════╪═════════════════╪════════════════╪══════════╪══════════╪══════════╪══════════╪══════════╡
-    │ 2024   ┆ 158             ┆ 58             ┆ 144      ┆ .322     ┆ .458     ┆ .701     ┆ 1.159    │
+    │ 2026   ┆ 66              ┆ 18             ┆ 41       ┆ .241     ┆ .360     ┆ .511     ┆ .871     │
     └────────┴─────────────────┴────────────────┴──────────┴──────────┴──────────┴──────────┴──────────┘
 
 
 
-## 🎯 Pitch-level Statcast (Baseball Savant)
-
-Now the fun part — **every single pitch**.
-[`mlb_statcast_search`](../mlb/reference/additional/baseball-savant-statcast.md#mlb_statcast_search) pulls each
-pitch matching your filter, with 100+ columns (velocity, spin, launch angle,
-expected stats). Keep windows **small** (one player, one game, or a 1–2 day
-slice) — a full season is millions of pitches. Here's every pitch Aaron Judge
-saw over a two-day window.
+League leaders come back as MLB's nested reply. Pull out the parts you want:
 
 
 ```python
-pitches = safe(
-    "Judge pitches (2-day)",
-    lambda: mlb.mlb_statcast_search(start_dt="2024-07-01", end_dt="2024-07-02",
-                                batters_lookup=JUDGE_ID),
+reply = mlb.mlb_stats_leaders(leader_categories="homeRuns", season=SEASON, stat_group="hitting", limit=8)
+pl.DataFrame(
+    [
+        {"rank": row["rank"], "player": row["person"]["fullName"], "team": row["team"]["name"], "homers": row["value"]}
+        for row in reply["leagueLeaders"][0]["leaders"]
+    ]
 )
-if pitches is not None and pitches.height:
-    print("shape:", pitches.shape)
-    out = pitches.select(["game_date", "player_name", "pitch_type", "release_speed",
-                          "launch_speed", "launch_angle", "events", "description"]).head()
-else:
-    out = "no pitches in that window right now"
-out
 ```
 
-    ✅ Judge pitches (2-day)
-    shape: (11, 119)
 
 
 
-
-
-    shape: (5, 8)
-    ┌────────────┬────────────┬────────────┬───────────┬───────────┬───────────┬───────────┬───────────┐
-    │ game_date  ┆ player_nam ┆ pitch_type ┆ release_s ┆ launch_sp ┆ launch_an ┆ events    ┆ descripti │
-    │ ---        ┆ e          ┆ ---        ┆ peed      ┆ eed       ┆ gle       ┆ ---       ┆ on        │
-    │ str        ┆ ---        ┆ str        ┆ ---       ┆ ---       ┆ ---       ┆ str       ┆ ---       │
-    │            ┆ str        ┆            ┆ f64       ┆ f64       ┆ f64       ┆           ┆ str       │
-    ╞════════════╪════════════╪════════════╪═══════════╪═══════════╪═══════════╪═══════════╪═══════════╡
-    │ 2024-07-02 ┆ Judge,     ┆ FC         ┆ 97.1      ┆ 91.0      ┆ 19.0      ┆ single    ┆ hit_into_ │
-    │            ┆ Aaron      ┆            ┆           ┆           ┆           ┆           ┆ play      │
-    │ 2024-07-02 ┆ Judge,     ┆ FC         ┆ 97.2      ┆ null      ┆ null      ┆ null      ┆ swinging_ │
-    │            ┆ Aaron      ┆            ┆           ┆           ┆           ┆           ┆ strike    │
-    │ 2024-07-02 ┆ Judge,     ┆ SL         ┆ 87.5      ┆ 94.3      ┆ 42.0      ┆ field_out ┆ hit_into_ │
-    │            ┆ Aaron      ┆            ┆           ┆           ┆           ┆           ┆ play      │
-    │ 2024-07-02 ┆ Judge,     ┆ FC         ┆ 96.3      ┆ null      ┆ null      ┆ null      ┆ ball      │
-    │            ┆ Aaron      ┆            ┆           ┆           ┆           ┆           ┆           │
-    │ 2024-07-02 ┆ Judge,     ┆ SL         ┆ 90.1      ┆ null      ┆ null      ┆ null      ┆ foul      │
-    │            ┆ Aaron      ┆            ┆           ┆           ┆           ┆           ┆           │
-    └────────────┴────────────┴────────────┴───────────┴───────────┴───────────┴───────────┴───────────┘
+    shape: (8, 4)
+    ┌──────┬─────────────────────┬───────────────────────┬────────┐
+    │ rank ┆ player              ┆ team                  ┆ homers │
+    │ ---  ┆ ---                 ┆ ---                   ┆ ---    │
+    │ i64  ┆ str                 ┆ str                   ┆ str    │
+    ╞══════╪═════════════════════╪═══════════════════════╪════════╡
+    │ 1    ┆ Pete Crow-Armstrong ┆ Chicago Cubs          ┆ 45     │
+    │ 1    ┆ Kyle Schwarber      ┆ Philadelphia Phillies ┆ 45     │
+    │ 3    ┆ Pete Alonso         ┆ Baltimore Orioles     ┆ 43     │
+    │ 4    ┆ Yordan Alvarez      ┆ Houston Astros        ┆ 42     │
+    │ 4    ┆ Junior Caminero     ┆ Tampa Bay Rays        ┆ 42     │
+    │ 6    ┆ Hunter Goodman      ┆ Colorado Rockies      ┆ 41     │
+    │ 6    ┆ Matt Olson          ┆ Atlanta Braves        ┆ 41     │
+    │ 6    ┆ Ben Rice            ┆ New York Yankees      ┆ 41     │
+    └──────┴─────────────────────┴───────────────────────┴────────┘
 
 
 
-## 🍳 Cookbook: common baseball tasks
+### One game
 
-A handful of recipes you'll reach for constantly — every one leads with a
-**premium** source.
-
-### Recipe 1 — A team's schedule + where they sit in the standings 📋
-
-Pull one club's slate with `mlb_schedule(team_id=...)`, then find their row
-in the standings. Two premium calls, one tidy snapshot.
+The box score has a row per player. Hitting, pitching and fielding are all there, in columns that start with
+`stats_batting_`, `stats_pitching_` and `stats_fielding_`. The final game's best days at the plate:
 
 
 ```python
-yanks_sched = safe(
-    "Yankees July schedule",
-    lambda: mlb.parse_mlb_api_schedule(
-        mlb.mlb_schedule(team_id=YANKEES_ID,
-                             start_date="2024-07-01", end_date="2024-07-07")
-    ),
+box = mlb.mlb_boxscore(game_pk=final_game)
+box.select(
+    "team_name",
+    "person_full_name",
+    "position_abbreviation",
+    pl.col("stats_batting_at_bats", "stats_batting_hits", "stats_batting_home_runs", "stats_batting_rbi"),
+).sort("stats_batting_hits", descending=True, nulls_last=True).head(8)
+```
+
+
+
+
+    shape: (8, 7)
+    ┌──────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┐
+    │ team_name    ┆ person_full ┆ position_ab ┆ stats_batti ┆ stats_batti ┆ stats_batti ┆ stats_batti │
+    │ ---          ┆ _name       ┆ breviation  ┆ ng_at_bats  ┆ ng_hits     ┆ ng_home_run ┆ ng_rbi      │
+    │ str          ┆ ---         ┆ ---         ┆ ---         ┆ ---         ┆ s           ┆ ---         │
+    │              ┆ str         ┆ str         ┆ f64         ┆ f64         ┆ ---         ┆ f64         │
+    │              ┆             ┆             ┆             ┆             ┆ f64         ┆             │
+    ╞══════════════╪═════════════╪═════════════╪═════════════╪═════════════╪═════════════╪═════════════╡
+    │ Tampa Bay    ┆ Chandler    ┆ LF          ┆ 4.0         ┆ 2.0         ┆ 0.0         ┆ 1.0         │
+    │ Rays         ┆ Simpson     ┆             ┆             ┆             ┆             ┆             │
+    │ Milwaukee    ┆ Cooper      ┆ SS          ┆ 3.0         ┆ 2.0         ┆ 0.0         ┆ 2.0         │
+    │ Brewers      ┆ Pratt       ┆             ┆             ┆             ┆             ┆             │
+    │ Milwaukee    ┆ Brice       ┆ 2B          ┆ 4.0         ┆ 2.0         ┆ 0.0         ┆ 0.0         │
+    │ Brewers      ┆ Turang      ┆             ┆             ┆             ┆             ┆             │
+    │ Tampa Bay    ┆ Liam Hicks  ┆ C           ┆ 3.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Rays         ┆             ┆             ┆             ┆             ┆             ┆             │
+    │ Tampa Bay    ┆ Junior      ┆ 3B          ┆ 4.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Rays         ┆ Caminero    ┆             ┆             ┆             ┆             ┆             │
+    │ Milwaukee    ┆ Jackson     ┆ LF          ┆ 4.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Brewers      ┆ Chourio     ┆             ┆             ┆             ┆             ┆             │
+    │ Milwaukee    ┆ Garrett     ┆ CF          ┆ 3.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Brewers      ┆ Mitchell    ┆             ┆             ┆             ┆             ┆             │
+    │ Milwaukee    ┆ David       ┆ 3B          ┆ 4.0         ┆ 1.0         ┆ 0.0         ┆ 1.0         │
+    │ Brewers      ┆ Hamilton    ┆             ┆             ┆             ┆             ┆             │
+    └──────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┘
+
+
+
+[`mlb_win_probability`](../mlb/reference/mlb_api/other.md#mlb_win_probability) has the home team's chance after every play, which
+makes a chart:
+
+
+```python
+wp = mlb.mlb_win_probability(game_pk=final_game)
+final = world_series.row(-1, named=True)
+
+fig, ax = plt.subplots(figsize=(9, 3.6))
+ax.plot(wp["at_bat_index"], wp["home_team_win_probability"], color="#1f4e79", lw=2)
+ax.axhline(50, color="#999999", lw=0.8)
+ax.set(ylim=(0, 100), xlabel="Plate appearance", ylabel=f"{final['home_team_name']} chance (%)")
+ax.set_title(
+    f"{final['away_team_name']} {final['away_score']}, {final['home_team_name']} {final['home_score']}", loc="left"
 )
-sched_cols = ["game_pk", "official_date", "teams_away_team_name",
-              "teams_home_team_name", "teams_away_score", "teams_home_score"]
-if yanks_sched is not None and yanks_sched.height:
-    games = yanks_sched.select([c for c in sched_cols if c in yanks_sched.columns])
-else:
-    games = "schedule unavailable right now"
-
-if standings is not None and "team_name" in standings.columns:
-    rank = (standings.filter(pl.col("team_name").str.contains("Yankees"))
-                     .select([c for c in ["team_name", "wins", "losses", "division_rank"]
-                              if c in standings.columns]))
-else:
-    rank = "standings unavailable"
-print(rank)
-games
+ax.spines[["top", "right"]].set_visible(False)
 ```
 
-    ✅ Yankees July schedule
-    shape: (1, 4)
-    ┌───────────┬──────┬────────┬───────────────┐
-    │ team_name ┆ wins ┆ losses ┆ division_rank │
-    │ ---       ┆ ---  ┆ ---    ┆ ---           │
-    │ str       ┆ i64  ┆ i64    ┆ str           │
-    ╞═══════════╪══════╪════════╪═══════════════╡
-    │ Yankees   ┆ 94   ┆ 68     ┆ 1             │
-    └───────────┴──────┴────────┴───────────────┘
+
+
+![png](09_mlb_intro_files/09_mlb_intro_38_0.png)
 
 
 
-
-
-    shape: (6, 6)
-    ┌─────────┬───────────────┬──────────────────┬─────────────────┬─────────────────┬─────────────────┐
-    │ game_pk ┆ official_date ┆ teams_away_team_ ┆ teams_home_team ┆ teams_away_scor ┆ teams_home_scor │
-    │ ---     ┆ ---           ┆ name             ┆ _name           ┆ e               ┆ e               │
-    │ i64     ┆ str           ┆ ---              ┆ ---             ┆ ---             ┆ ---             │
-    │         ┆               ┆ str              ┆ str             ┆ i64             ┆ i64             │
-    ╞═════════╪═══════════════╪══════════════════╪═════════════════╪═════════════════╪═════════════════╡
-    │ 745730  ┆ 2024-07-02    ┆ Cincinnati Reds  ┆ New York        ┆ 5               ┆ 4               │
-    │         ┆               ┆                  ┆ Yankees         ┆                 ┆                 │
-    │ 745728  ┆ 2024-07-03    ┆ Cincinnati Reds  ┆ New York        ┆ 3               ┆ 2               │
-    │         ┆               ┆                  ┆ Yankees         ┆                 ┆                 │
-    │ 745726  ┆ 2024-07-04    ┆ Cincinnati Reds  ┆ New York        ┆ 8               ┆ 4               │
-    │         ┆               ┆                  ┆ Yankees         ┆                 ┆                 │
-    │ 745725  ┆ 2024-07-05    ┆ Boston Red Sox   ┆ New York        ┆ 5               ┆ 3               │
-    │         ┆               ┆                  ┆ Yankees         ┆                 ┆                 │
-    │ 745724  ┆ 2024-07-06    ┆ Boston Red Sox   ┆ New York        ┆ 4               ┆ 14              │
-    │         ┆               ┆                  ┆ Yankees         ┆                 ┆                 │
-    │ 745723  ┆ 2024-07-07    ┆ Boston Red Sox   ┆ New York        ┆ 3               ┆ 0               │
-    │         ┆               ┆                  ┆ Yankees         ┆                 ┆                 │
-    └─────────┴───────────────┴──────────────────┴─────────────────┴─────────────────┴─────────────────┘
-
-
-
-### Recipe 2 — A Statcast leaderboard 🏃
-
-The `mlb_statcast_leaderboard_*` family wraps Savant's *pre-aggregated* season
-leaderboards — fast, because the heavy lifting happens server-side. Here's the
-2024 **sprint speed** leaderboard, fastest first.
+### Awards and the draft
 
 
 ```python
-sprint = safe(
-    "sprint speed leaderboard",
-    lambda: mlb.mlb_statcast_leaderboard_sprint_speed(year=SAMPLE_SEASON, min_opp=10),
+pl.concat(
+    [
+        mlb.mlb_award_recipients(award_id=award, season=SEASON).select(
+            award=pl.lit(label), winner=pl.col("player_name_first_last")
+        )
+        for label, award in {"AL MVP": "ALMVP", "NL MVP": "NLMVP", "AL Cy Young": "ALCY", "NL Cy Young": "NLCY"}.items()
+    ]
 )
-spcols = ["last_name, first_name", "team", "position", "competitive_runs", "sprint_speed"]
-(sprint.select([c for c in spcols if c in sprint.columns])
-       .sort("sprint_speed", descending=True).head(10)
- if sprint is not None and sprint.height else "leaderboard unavailable right now")
-```
-
-    ✅ sprint speed leaderboard
-
-
-
-
-
-    shape: (10, 5)
-    ┌───────────────────────┬──────┬──────────┬──────────────────┬──────────────┐
-    │ last_name, first_name ┆ team ┆ position ┆ competitive_runs ┆ sprint_speed │
-    │ ---                   ┆ ---  ┆ ---      ┆ ---              ┆ ---          │
-    │ str                   ┆ str  ┆ str      ┆ i64              ┆ f64          │
-    ╞═══════════════════════╪══════╪══════════╪══════════════════╪══════════════╡
-    │ Witt Jr., Bobby       ┆ KC   ┆ SS       ┆ 298              ┆ 30.5         │
-    │ Rojas, Johan          ┆ PHI  ┆ CF       ┆ 176              ┆ 30.1         │
-    │ De La Cruz, Elly      ┆ CIN  ┆ SS       ┆ 249              ┆ 30.0         │
-    │ Fitzgerald, Tyler     ┆ SF   ┆ SS       ┆ 99               ┆ 30.0         │
-    │ Clase, Jonatan        ┆ TOR  ┆ LF       ┆ 20               ┆ 30.0         │
-    │ Crow-Armstrong, Pete  ┆ CHC  ┆ CF       ┆ 149              ┆ 30.0         │
-    │ Scott II, Victor      ┆ STL  ┆ CF       ┆ 62               ┆ 30.0         │
-    │ Mateo, Jorge          ┆ BAL  ┆ 2B       ┆ 77               ┆ 29.9         │
-    │ Siri, Jose            ┆ TB   ┆ CF       ┆ 116              ┆ 29.9         │
-    │ Hampson, Garrett      ┆ KC   ┆ CF       ┆ 89               ┆ 29.8         │
-    └───────────────────────┴──────┴──────────┴──────────────────┴──────────────┘
-
-
-
-### Recipe 3 — Box score for one game 📊
-
-Take a `game_pk` from any schedule and pull the full box score with
-[`mlb_boxscore`](../mlb/reference/mlb_api/other.md#mlb_boxscore). Asking for
-`return_parsed=False` gives the raw `dict`, which carries per-team batting and
-pitching lines under `teams.home` / `teams.away`.
-
-
-```python
-def team_line(game_pk):
-    box = mlb.mlb_boxscore(game_pk=game_pk, return_parsed=False)
-    rows = []
-    for side in ("away", "home"):
-        t = box["teams"][side]
-        bat = t["teamStats"]["batting"]
-        rows.append({"side": side, "team": t["team"]["name"],
-                     "runs": bat["runs"], "hits": bat["hits"],
-                     "home_runs": bat["homeRuns"], "rbi": bat["rbi"], "avg": bat["avg"]})
-    return pl.DataFrame(rows)
-
-# Use a game_pk from the schedule we pulled, or fall back to a known game.
-gid = int(schedule["game_pk"][0]) if (schedule is not None and schedule.height) else 744914
-box_df = safe(f"boxscore {gid}", lambda: team_line(gid))
-out = box_df if box_df is not None else "boxscore unavailable right now"
-out
-```
-
-    ✅ boxscore 744914
-
-
-
-
-
-    shape: (2, 7)
-    ┌──────┬───────────────────┬──────┬──────┬───────────┬─────┬──────┐
-    │ side ┆ team              ┆ runs ┆ hits ┆ home_runs ┆ rbi ┆ avg  │
-    │ ---  ┆ ---               ┆ ---  ┆ ---  ┆ ---       ┆ --- ┆ ---  │
-    │ str  ┆ str               ┆ i64  ┆ i64  ┆ i64       ┆ i64 ┆ str  │
-    ╞══════╪═══════════════════╪══════╪══════╪═══════════╪═════╪══════╡
-    │ away ┆ Houston Astros    ┆ 3    ┆ 4    ┆ 2         ┆ 3   ┆ .264 │
-    │ home ┆ Toronto Blue Jays ┆ 1    ┆ 4    ┆ 1         ┆ 1   ┆ .234 │
-    └──────┴───────────────────┴──────┴──────┴───────────┴─────┴──────┘
-
-
-
-### Recipe 4 — Plate-appearance play-by-play + outcome mix ⚾
-
-[`mlb_play_by_play`](../mlb/reference/mlb_api/play.md#mlb_play_by_play)
-returns a `dict` with an `allPlays` list — one entry per plate appearance.
-Flatten it with `pl.json_normalize` (dot-notation columns), then tally the
-plate-appearance outcomes.
-
-
-```python
-def pbp_frame(game_pk):
-    raw = mlb.mlb_play_by_play(game_pk=game_pk, return_parsed=False)
-    return pl.json_normalize(raw["allPlays"], separator=".", max_level=2)
-
-plays = safe(f"play-by-play {gid}", lambda: pbp_frame(gid))
-if plays is not None and plays.height:
-    pcols = ["about.inning", "about.halfInning", "matchup.batter.fullName",
-             "matchup.pitcher.fullName", "result.event"]
-    out = plays.select([c for c in pcols if c in plays.columns]).head()
-else:
-    out = "play-by-play unavailable right now"
-out
-```
-
-    ✅ play-by-play 744914
-
-
-
-
-
-    shape: (5, 5)
-    ┌──────────────┬──────────────────┬────────────────────────┬────────────────────────┬──────────────┐
-    │ about.inning ┆ about.halfInning ┆ matchup.batter.fullNam ┆ matchup.pitcher.fullNa ┆ result.event │
-    │ ---          ┆ ---              ┆ e                      ┆ me                     ┆ ---          │
-    │ i64          ┆ str              ┆ ---                    ┆ ---                    ┆ str          │
-    │              ┆                  ┆ str                    ┆ str                    ┆              │
-    ╞══════════════╪══════════════════╪════════════════════════╪════════════════════════╪══════════════╡
-    │ 1            ┆ top              ┆ Alex Bregman           ┆ Yariel Rodríguez       ┆ Flyout       │
-    │ 1            ┆ top              ┆ Jake Meyers            ┆ Yariel Rodríguez       ┆ Strikeout    │
-    │ 1            ┆ top              ┆ Yordan Alvarez         ┆ Yariel Rodríguez       ┆ Groundout    │
-    │ 1            ┆ bottom           ┆ Bo Bichette            ┆ Hunter Brown           ┆ Groundout    │
-    │ 1            ┆ bottom           ┆ Spencer Horwitz        ┆ Hunter Brown           ┆ Lineout      │
-    └──────────────┴──────────────────┴────────────────────────┴────────────────────────┴──────────────┘
-
-
-
-
-```python
-# Outcome mix for the game — the shape of every plate appearance.
-if plays is not None and plays.height and "result.event" in plays.columns:
-    out = (plays.group_by("result.event")
-                .agg(pl.len().alias("count"))
-                .sort("count", descending=True).head(10))
-else:
-    out = "no play-by-play to summarize right now"
-out
 ```
 
 
 
 
-    shape: (10, 2)
-    ┌──────────────┬───────┐
-    │ result.event ┆ count │
-    │ ---          ┆ ---   │
-    │ str          ┆ u32   │
-    ╞══════════════╪═══════╡
-    │ Strikeout    ┆ 16    │
-    │ Groundout    ┆ 14    │
-    │ Pop Out      ┆ 10    │
-    │ Flyout       ┆ 7     │
-    │ Walk         ┆ 6     │
-    │ Lineout      ┆ 4     │
-    │ Home Run     ┆ 3     │
-    │ Single       ┆ 3     │
-    │ Double       ┆ 2     │
-    │ Hit By Pitch ┆ 1     │
-    └──────────────┴───────┘
+    shape: (4, 2)
+    ┌─────────────┬─────────────────────┐
+    │ award       ┆ winner              │
+    │ ---         ┆ ---                 │
+    │ str         ┆ str                 │
+    ╞═════════════╪═════════════════════╡
+    │ AL MVP      ┆ Yordan Alvarez      │
+    │ NL MVP      ┆ Pete Crow-Armstrong │
+    │ AL Cy Young ┆ Cam Schlittler      │
+    │ NL Cy Young ┆ Jacob Misiorowski   │
+    └─────────────┴─────────────────────┘
 
 
 
-### Recipe 5 — League leaders for any stat 🥇
-
-[`mlb_stats_leaders`](../mlb/reference/additional/mlb-stats-api.md#mlb_stats_leaders)
-gives you the league leaderboard for **any** category — `homeRuns`, `avg`,
-`era`, `strikeouts`, you name it. The leaders come back nested under each
-category, so we flatten the top-N into a tidy frame. Here's the 2024 home-run
-race.
+The [`mlb_draft`](../mlb/reference/mlb_api/draft.md#mlb_draft) reply nests picks inside rounds, so ask for the raw version:
 
 
 ```python
-def hr_leaders(season, category="homeRuns", group="hitting", n=10):
-    raw = mlb.mlb_stats_leaders(leader_categories=category, season=season,
-                                    stat_group=group, limit=n)
-    leaders = raw["leagueLeaders"][0]["leaders"]
-    rows = [{"rank": l["rank"], "player": l["person"]["fullName"],
-             "team": l.get("team", {}).get("name"), "value": l["value"]}
-            for l in leaders]
-    return pl.DataFrame(rows)
-
-leaders = safe("2024 HR leaders",
-               lambda: hr_leaders(SAMPLE_SEASON, "homeRuns", "hitting", 10))
-leaders if leaders is not None else "leaders unavailable right now"
-```
-
-    ✅ 2024 HR leaders
-
-
-
-
-
-    shape: (10, 4)
-    ┌──────┬───────────────────┬───────────────────────┬───────┐
-    │ rank ┆ player            ┆ team                  ┆ value │
-    │ ---  ┆ ---               ┆ ---                   ┆ ---   │
-    │ i64  ┆ str               ┆ str                   ┆ str   │
-    ╞══════╪═══════════════════╪═══════════════════════╪═══════╡
-    │ 1    ┆ Aaron Judge       ┆ New York Yankees      ┆ 58    │
-    │ 2    ┆ Shohei Ohtani     ┆ Los Angeles Dodgers   ┆ 54    │
-    │ 3    ┆ Anthony Santander ┆ Baltimore Orioles     ┆ 44    │
-    │ 4    ┆ Juan Soto         ┆ New York Yankees      ┆ 41    │
-    │ 5    ┆ Marcell Ozuna     ┆ Atlanta Braves        ┆ 39    │
-    │ 5    ┆ José Ramírez      ┆ Cleveland Guardians   ┆ 39    │
-    │ 5    ┆ Brent Rooker      ┆ Oakland Athletics     ┆ 39    │
-    │ 8    ┆ Kyle Schwarber    ┆ Philadelphia Phillies ┆ 38    │
-    │ 9    ┆ Gunnar Henderson  ┆ Baltimore Orioles     ┆ 37    │
-    │ 10   ┆ Ketel Marte       ┆ Arizona Diamondbacks  ┆ 36    │
-    └──────┴───────────────────┴───────────────────────┴───────┘
-
-
-
-### Recipe 6 — Who's beating their expected stats? 🎲
-
-Statcast's expected stats ask *what should have happened* given each ball's
-exit velocity and launch angle.
-[`mlb_statcast_leaderboard_expected_stats`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_expected_stats)
-hands you `ba`/`est_ba`, `slg`/`est_slg`, `woba`/`est_woba` side by side —
-sort by the diff to find the luckiest (and unluckiest) hitters.
-
-
-```python
-xstats = safe(
-    "expected stats",
-    lambda: mlb.mlb_statcast_leaderboard_expected_stats(
-        year=SAMPLE_SEASON, type="batter", min="q"),
+draft = mlb.mlb_draft(year=SEASON, return_parsed=False)
+pl.DataFrame(
+    [
+        {
+            "pick": pick["pickNumber"],
+            "player": pick["person"]["fullName"],
+            "position": pick["person"]["primaryPosition"]["abbreviation"],
+            "school": pick["school"]["name"],
+            "team": pick["team"]["name"],
+        }
+        for pick in draft["drafts"]["rounds"][0]["picks"][:8]
+    ]
 )
-if xstats is not None and xstats.height and "est_woba_minus_woba_diff" in xstats.columns:
-    cols = ["last_name, first_name", "pa", "woba", "est_woba",
-            "est_woba_minus_woba_diff"]
-    # Most negative diff = outperforming their expected wOBA the most.
-    out = (xstats.select([c for c in cols if c in xstats.columns])
-                 .sort("est_woba_minus_woba_diff").head(10))
-else:
-    out = "expected-stats leaderboard unavailable right now"
-out
 ```
-
-    ✅ expected stats
-
-
-
-
-
-    shape: (10, 5)
-    ┌───────────────────────┬─────┬───────┬──────────┬──────────────────────────┐
-    │ last_name, first_name ┆ pa  ┆ woba  ┆ est_woba ┆ est_woba_minus_woba_diff │
-    │ ---                   ┆ --- ┆ ---   ┆ ---      ┆ ---                      │
-    │ str                   ┆ i64 ┆ f64   ┆ f64      ┆ f64                      │
-    ╞═══════════════════════╪═════╪═══════╪══════════╪══════════════════════════╡
-    │ Drury, Brandon        ┆ 360 ┆ 0.217 ┆ 0.264    ┆ -0.047                   │
-    │ Soto, Juan            ┆ 713 ┆ 0.421 ┆ 0.464    ┆ -0.043                   │
-    │ Bailey, Patrick       ┆ 448 ┆ 0.281 ┆ 0.322    ┆ -0.041                   │
-    │ Sosa, Lenyn           ┆ 369 ┆ 0.28  ┆ 0.321    ┆ -0.041                   │
-    │ Morel, Christopher    ┆ 611 ┆ 0.28  ┆ 0.316    ┆ -0.036                   │
-    │ Garcia, Maikel        ┆ 626 ┆ 0.27  ┆ 0.305    ┆ -0.035                   │
-    │ Martinez, J.D.        ┆ 495 ┆ 0.318 ┆ 0.353    ┆ -0.035                   │
-    │ Harris II, Michael    ┆ 470 ┆ 0.312 ┆ 0.346    ┆ -0.034                   │
-    │ Margot, Manuel        ┆ 343 ┆ 0.276 ┆ 0.31     ┆ -0.034                   │
-    │ Kirk, Alejandro       ┆ 386 ┆ 0.297 ┆ 0.329    ┆ -0.032                   │
-    └───────────────────────┴─────┴───────┴──────────┴──────────────────────────┘
-
-
-
-### Recipe 7 — The fastest bats in baseball 💨
-
-Bat tracking is one of Statcast's newest toys.
-[`mlb_statcast_leaderboard_bat_tracking`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_bat_tracking)
-returns average bat speed, swing length, and "hard-swing rate" per hitter —
-sort by `avg_bat_speed` to see who's swinging the hardest.
-
-
-```python
-bats = safe(
-    "bat tracking",
-    lambda: mlb.mlb_statcast_leaderboard_bat_tracking(year=SAMPLE_SEASON, type="batter"),
-)
-if bats is not None and bats.height and "avg_bat_speed" in bats.columns:
-    cols = ["name", "swings_competitive", "avg_bat_speed",
-            "hard_swing_rate", "swing_length"]
-    out = (bats.select([c for c in cols if c in bats.columns])
-               .sort("avg_bat_speed", descending=True).head(10))
-else:
-    out = "bat-tracking leaderboard unavailable right now"
-out
-```
-
-    ✅ bat tracking
-
-
-
-
-
-    shape: (10, 5)
-    ┌────────────────────┬────────────────────┬───────────────┬─────────────────┬──────────────┐
-    │ name               ┆ swings_competitive ┆ avg_bat_speed ┆ hard_swing_rate ┆ swing_length │
-    │ ---                ┆ ---                ┆ ---           ┆ ---             ┆ ---          │
-    │ str                ┆ i64                ┆ f64           ┆ f64             ┆ f64          │
-    ╞════════════════════╪════════════════════╪═══════════════╪═════════════════╪══════════════╡
-    │ Stanton, Giancarlo ┆ 715                ┆ 81.211223     ┆ 0.986014        ┆ 8.562616     │
-    │ Cruz, Oneil        ┆ 884                ┆ 78.468961     ┆ 0.748869        ┆ 7.6641       │
-    │ Schwarber, Kyle    ┆ 964                ┆ 77.467778     ┆ 0.775934        ┆ 7.706944     │
-    │ Judge, Aaron       ┆ 1027               ┆ 77.035325     ┆ 0.735151        ┆ 8.165338     │
-    │ Adell, Jo          ┆ 800                ┆ 76.639287     ┆ 0.65625         ┆ 7.559391     │
-    │ Chapman, Matt      ┆ 994                ┆ 76.559741     ┆ 0.638833        ┆ 7.449534     │
-    │ Alvarez, Yordan    ┆ 918                ┆ 76.510391     ┆ 0.627451        ┆ 7.582337     │
-    │ Ohtani, Shohei     ┆ 1127               ┆ 76.315503     ┆ 0.639752        ┆ 7.740211     │
-    │ Henderson, Gunnar  ┆ 1120               ┆ 76.21227      ┆ 0.638393        ┆ 7.224909     │
-    │ Rodríguez, Julio   ┆ 1104               ┆ 76.166854     ┆ 0.626812        ┆ 7.88796      │
-    └────────────────────┴────────────────────┴───────────────┴─────────────────┴──────────────┘
-
-
-
-### Recipe 8 — The best gloves: Outs Above Average 🧤
-
-Offense is easy to measure; defense is hard. Statcast's
-[`mlb_statcast_leaderboard_outs_above_average`](../mlb/reference/mlb_statcast/leaderboard.md#mlb_statcast_leaderboard_outs_above_average)
-credits fielders for the plays they make *relative to expectation*. Sort by
-`outs_above_average` to find the season's best defenders.
-
-
-```python
-oaa = safe(
-    "outs above average",
-    lambda: mlb.mlb_statcast_leaderboard_outs_above_average(year=SAMPLE_SEASON),
-)
-if oaa is not None and oaa.height and "outs_above_average" in oaa.columns:
-    cols = ["last_name, first_name", "display_team_name",
-            "primary_pos_formatted", "outs_above_average",
-            "fielding_runs_prevented"]
-    out = (oaa.select([c for c in cols if c in oaa.columns])
-              .sort("outs_above_average", descending=True).head(10))
-else:
-    out = "OAA leaderboard unavailable right now"
-out
-```
-
-    ✅ outs above average
-
-
-
-
-
-    shape: (10, 5)
-    ┌───────────────────┬───────────────────┬───────────────────┬───────────────────┬──────────────────┐
-    │ last_name,        ┆ display_team_name ┆ primary_pos_forma ┆ outs_above_averag ┆ fielding_runs_pr │
-    │ first_name        ┆ ---               ┆ tted              ┆ e                 ┆ evented          │
-    │ ---               ┆ str               ┆ ---               ┆ ---               ┆ ---              │
-    │ str               ┆                   ┆ str               ┆ i64               ┆ i64              │
-    ╞═══════════════════╪═══════════════════╪═══════════════════╪═══════════════════╪══════════════════╡
-    │ Giménez, Andrés   ┆ Guardians         ┆ 2B                ┆ 21                ┆ 16               │
-    │ Young, Jacob      ┆ Nationals         ┆ CF                ┆ 20                ┆ 18               │
-    │ Semien, Marcus    ┆ Rangers           ┆ 2B                ┆ 19                ┆ 14               │
-    │ Swanson, Dansby   ┆ Cubs              ┆ SS                ┆ 17                ┆ 13               │
-    │ Siani, Michael    ┆ Cardinals         ┆ CF                ┆ 16                ┆ 14               │
-    │ Siri, Jose        ┆ Rays              ┆ CF                ┆ 16                ┆ 14               │
-    │ Witt Jr., Bobby   ┆ Royals            ┆ SS                ┆ 16                ┆ 12               │
-    │ Lindor, Francisco ┆ Mets              ┆ SS                ┆ 15                ┆ 11               │
-    │ Santana, Carlos   ┆ Twins             ┆ 1B                ┆ 15                ┆ 11               │
-    │ Tovar, Ezequiel   ┆ Rockies           ┆ SS                ┆ 15                ┆ 11               │
-    └───────────────────┴───────────────────┴───────────────────┴───────────────────┴──────────────────┘
-
-
-
-### Recipe 9 — Find the X: the hardest-hit homers 🚀
-
-`mlb_statcast_search` isn't just for one player — point its filters at an outcome.
-Pass `at_bat_result="home_run"` over a short window to pull **every homer**,
-then sort by `launch_speed` to find the ones that were absolutely crushed.
-(Keep the window small — a couple of days at a time.)
-
-
-```python
-homers = safe(
-    "home runs (2-day)",
-    lambda: mlb.mlb_statcast_search(start_dt="2024-07-01", end_dt="2024-07-02",
-                                at_bat_result="home_run"),
-)
-if homers is not None and homers.height and "launch_speed" in homers.columns:
-    print("homers in window:", homers.height)
-    cols = ["game_date", "player_name", "launch_speed",
-            "launch_angle", "hit_distance_sc"]
-    out = (homers.select([c for c in cols if c in homers.columns])
-                 .sort("launch_speed", descending=True).head(10))
-else:
-    out = "no homers in that window right now"
-out
-```
-
-    ✅ home runs (2-day)
-    homers in window: 51
-
-
-
-
-
-    shape: (10, 5)
-    ┌────────────┬────────────────────┬──────────────┬──────────────┬─────────────────┐
-    │ game_date  ┆ player_name        ┆ launch_speed ┆ launch_angle ┆ hit_distance_sc │
-    │ ---        ┆ ---                ┆ ---          ┆ ---          ┆ ---             │
-    │ str        ┆ str                ┆ f64          ┆ f64          ┆ f64             │
-    ╞════════════╪════════════════════╪══════════════╪══════════════╪═════════════════╡
-    │ 2024-07-02 ┆ De La Cruz, Elly   ┆ 114.1        ┆ 21.0         ┆ 425.0           │
-    │ 2024-07-02 ┆ Judge, Aaron       ┆ 112.5        ┆ 25.0         ┆ 381.0           │
-    │ 2024-07-02 ┆ Sánchez, Jesús     ┆ 112.5        ┆ 24.0         ┆ 448.0           │
-    │ 2024-07-02 ┆ Ohtani, Shohei     ┆ 112.0        ┆ 37.0         ┆ 433.0           │
-    │ 2024-07-02 ┆ Soler, Jorge       ┆ 109.0        ┆ 21.0         ┆ 394.0           │
-    │ 2024-07-02 ┆ Rooker, Brent      ┆ 108.7        ┆ 34.0         ┆ 405.0           │
-    │ 2024-07-02 ┆ Turner, Trea       ┆ 108.5        ┆ 20.0         ┆ 422.0           │
-    │ 2024-07-02 ┆ Schneemann, Daniel ┆ 108.3        ┆ 28.0         ┆ 408.0           │
-    │ 2024-07-02 ┆ Riley, Austin      ┆ 108.3        ┆ 36.0         ┆ 407.0           │
-    │ 2024-07-02 ┆ Witt Jr., Bobby    ┆ 108.0        ┆ 24.0         ┆ 399.0           │
-    └────────────┴────────────────────┴──────────────┴──────────────┴─────────────────┘
-
-
-
-### Recipe 13 — Every pitch of a single game (Savant gamefeed) 🎮
-
-[`mlb_statcast_gamefeed`](../mlb/reference/mlb_statcast/other.md#mlb_statcast_gamefeed)
-pulls Baseball Savant's rich single-game feed and tidies it to **one row per
-pitch** — pitch type, velocity, plate location, and the batted-ball result —
-across both teams. Feed it any `game_pk` from a schedule.
-
-
-```python
-gf = safe(
-    f"gamefeed {gid}",
-    lambda: mlb.mlb_statcast_gamefeed(game_pk=gid),
-)
-if gf is not None and gf.height:
-    print("pitches tracked:", gf.height)
-    gcols = ["inning", "half_inning", "batter_name", "pitcher_name",
-             "pitch_type", "start_speed", "launch_speed", "events"]
-    out = gf.select([c for c in gcols if c in gf.columns]).head()
-else:
-    out = "gamefeed unavailable right now"
-out
-```
-
-    ✅ gamefeed 744914
-    pitches tracked: 244
-
-
-
-
-
-    shape: (5, 8)
-    ┌────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬───────────┐
-    │ inning ┆ half_innin ┆ batter_nam ┆ pitcher_na ┆ pitch_type ┆ start_spee ┆ launch_spe ┆ events    │
-    │ ---    ┆ g          ┆ e          ┆ me         ┆ ---        ┆ d          ┆ ed         ┆ ---       │
-    │ i64    ┆ ---        ┆ ---        ┆ ---        ┆ str        ┆ ---        ┆ ---        ┆ str       │
-    │        ┆ str        ┆ str        ┆ str        ┆            ┆ f64        ┆ str        ┆           │
-    ╞════════╪════════════╪════════════╪════════════╪════════════╪════════════╪════════════╪═══════════╡
-    │ 1      ┆ top        ┆ Alex       ┆ Yariel     ┆ FF         ┆ 95.9       ┆ null       ┆ Flyout    │
-    │        ┆            ┆ Bregman    ┆ Rodríguez  ┆            ┆            ┆            ┆           │
-    │ 1      ┆ top        ┆ Alex       ┆ Yariel     ┆ FF         ┆ 94.1       ┆ null       ┆ Flyout    │
-    │        ┆            ┆ Bregman    ┆ Rodríguez  ┆            ┆            ┆            ┆           │
-    │ 1      ┆ top        ┆ Alex       ┆ Yariel     ┆ SL         ┆ 85.8       ┆ 92.9       ┆ Flyout    │
-    │        ┆            ┆ Bregman    ┆ Rodríguez  ┆            ┆            ┆            ┆           │
-    │ 1      ┆ top        ┆ Jake       ┆ Yariel     ┆ FF         ┆ 94.1       ┆ null       ┆ Strikeout │
-    │        ┆            ┆ Meyers     ┆ Rodríguez  ┆            ┆            ┆            ┆           │
-    │ 1      ┆ top        ┆ Jake       ┆ Yariel     ┆ FF         ┆ 95.4       ┆ null       ┆ Strikeout │
-    │        ┆            ┆ Meyers     ┆ Rodríguez  ┆            ┆            ┆            ┆           │
-    └────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴───────────┘
-
-
-
-### Recipe 10 — The biggest swings of a game (WPA) 📈
-
-[`mlb_win_probability`](../mlb/reference/mlb_api/other.md#mlb_win_probability)
-returns every play with the live win-probability before and after, plus
-**Win Probability Added** (`homeTeamWinProbabilityAdded`). Sort by its absolute
-value to surface the most pivotal moments of the game.
-
-
-```python
-def wpa_swings(game_pk, n=8):
-    plays = mlb.mlb_win_probability(game_pk=game_pk, return_parsed=False)
-    df = pl.json_normalize(plays, separator=".", max_level=2)
-    keep = ["about.inning", "about.halfInning", "result.event",
-            "result.description", "homeTeamWinProbabilityAdded"]
-    df = df.select([c for c in keep if c in df.columns])
-    if "homeTeamWinProbabilityAdded" in df.columns:
-        df = (df.with_columns(
-                  pl.col("homeTeamWinProbabilityAdded").abs().alias("wpa_abs"))
-                .sort("wpa_abs", descending=True).drop("wpa_abs").head(n))
-    return df
-
-# Reuse the game_pk we pulled earlier (falls back to a known game).
-wpa = safe(f"WPA swings {gid}", lambda: wpa_swings(gid))
-wpa if wpa is not None else "win-probability unavailable right now"
-```
-
-    ✅ WPA swings 744914
-
 
 
 
 
     shape: (8, 5)
-    ┌──────────────┬──────────────────┬──────────────────┬──────────────────────┬──────────────────────┐
-    │ about.inning ┆ about.halfInning ┆ result.event     ┆ result.description   ┆ homeTeamWinProbabili │
-    │ ---          ┆ ---              ┆ ---              ┆ ---                  ┆ tyAdded              │
-    │ i64          ┆ str              ┆ str              ┆ str                  ┆ ---                  │
-    │              ┆                  ┆                  ┆                      ┆ f64                  │
-    ╞══════════════╪══════════════════╪══════════════════╪══════════════════════╪══════════════════════╡
-    │ 8            ┆ bottom           ┆ Double           ┆ Spencer Horwitz      ┆ 23.7                 │
-    │              ┆                  ┆                  ┆ doubles (3) on…      ┆                      │
-    │ 8            ┆ bottom           ┆ Groundout        ┆ Daulton Varsho       ┆ -20.4                │
-    │              ┆                  ┆                  ┆ grounds out sha…     ┆                      │
-    │ 8            ┆ bottom           ┆ Lineout          ┆ George Springer      ┆ -19.3                │
-    │              ┆                  ┆                  ┆ lines out to t…      ┆                      │
-    │ 5            ┆ top              ┆ Home Run         ┆ Jeremy Peña homers   ┆ -14.8                │
-    │              ┆                  ┆                  ┆ (6) on a fl…         ┆                      │
-    │ 9            ┆ top              ┆ Home Run         ┆ Yordan Alvarez       ┆ -12.6                │
-    │              ┆                  ┆                  ┆ homers (17) on …     ┆                      │
-    │ 8            ┆ bottom           ┆ Walk             ┆ Addison Barger       ┆ 9.8                  │
-    │              ┆                  ┆                  ┆ walks.               ┆                      │
-    │ 8            ┆ bottom           ┆ Strikeout        ┆ Bo Bichette strikes  ┆ -9.0                 │
-    │              ┆                  ┆                  ┆ out swingi…          ┆                      │
-    │ 7            ┆ top              ┆ Grounded Into DP ┆ Yainer Diaz grounds  ┆ 8.1                  │
-    │              ┆                  ┆                  ┆ into a dou…          ┆                      │
-    └──────────────┴──────────────────┴──────────────────┴──────────────────────┴──────────────────────┘
+    ┌──────┬────────────────┬──────────┬─────────────────────────┬──────────────────────┐
+    │ pick ┆ player         ┆ position ┆ school                  ┆ team                 │
+    │ ---  ┆ ---            ┆ ---      ┆ ---                     ┆ ---                  │
+    │ i64  ┆ str            ┆ str      ┆ str                     ┆ str                  │
+    ╞══════╪════════════════╪══════════╪═════════════════════════╪══════════════════════╡
+    │ 1    ┆ Roch Cholowsky ┆ SS       ┆ UCLA                    ┆ Chicago White Sox    │
+    │ 2    ┆ Grady Emerson  ┆ SS       ┆ Fort Worth Christian HS ┆ Tampa Bay Rays       │
+    │ 3    ┆ Vahn Lackey    ┆ C        ┆ Georgia Tech            ┆ Minnesota Twins      │
+    │ 4    ┆ Jackson Flora  ┆ P        ┆ UC Santa Barbara        ┆ San Francisco Giants │
+    │ 5    ┆ Derek Curiel   ┆ OF       ┆ LSU                     ┆ Pittsburgh Pirates   │
+    │ 6    ┆ Zion Rose      ┆ CF       ┆ Louisville              ┆ Kansas City Royals   │
+    │ 7    ┆ Eric Booth Jr. ┆ OF       ┆ Oak Grove HS            ┆ Baltimore Orioles    │
+    │ 8    ┆ Drew Burress   ┆ OF       ┆ Georgia Tech            ┆ Athletics            │
+    └──────┴────────────────┴──────────┴─────────────────────────┴──────────────────────┘
 
 
 
-### Recipe 11 — Season award winners (MVP, Cy Young) 🏅
+## Straight from Baseball Savant
 
-[`mlb_awards`](../mlb/reference/mlb_api/other-2.md#mlb_awards) is the catalog of
-every award id; [`mlb_award_recipients`](../mlb/reference/mlb_api/other-2.md#mlb_award_recipients)
-names the season's winner for one id. We grab the four marquee awards — AL/NL
-MVP and AL/NL Cy Young — and stack them into one tidy board.
+[`mlb_statcast_search`](../mlb/reference/additional/baseball-savant-statcast.md#mlb_statcast_search) runs the search on Savant's site. Use it for a few
+days, or to filter by player, pitch or result. It splits long date ranges for you.
 
 
 ```python
-def award_board(season, award_ids):
-    frames = []
-    for label, aid in award_ids.items():
-        df = mlb.mlb_award_recipients(award_id=aid, season=season)
-        if df is not None and df.height:
-            name_col = ("player_name_first_last" if "player_name_first_last"
-                        in df.columns else "name")
-            frames.append(df.select([
-                pl.lit(label).alias("award"),
-                pl.col("season"),
-                pl.col(name_col).alias("winner"),
-            ]))
-    return pl.concat(frames, how="vertical") if frames else pl.DataFrame()
-
-AWARDS = {"AL MVP": "ALMVP", "NL MVP": "NLMVP",
-          "AL Cy Young": "ALCY", "NL Cy Young": "NLCY"}
-board = safe("2024 award winners", lambda: award_board(SAMPLE_SEASON, AWARDS))
-board if (board is not None and board.height) else "awards unavailable right now"
+mlb.mlb_statcast_search(start_dt="2026-07-01", end_dt="2026-07-02", at_bat_result="home_run").select(
+    "game_date", "player_name", "pitch_type", "release_speed", "launch_speed", "hit_distance_sc"
+).sort("launch_speed", descending=True, nulls_last=True).head()
 ```
 
-    ✅ 2024 award winners
 
 
 
+    shape: (5, 6)
+    ┌────────────┬────────────────┬────────────┬───────────────┬──────────────┬─────────────────┐
+    │ game_date  ┆ player_name    ┆ pitch_type ┆ release_speed ┆ launch_speed ┆ hit_distance_sc │
+    │ ---        ┆ ---            ┆ ---        ┆ ---           ┆ ---          ┆ ---             │
+    │ str        ┆ str            ┆ str        ┆ f64           ┆ f64          ┆ f64             │
+    ╞════════════╪════════════════╪════════════╪═══════════════╪══════════════╪═════════════════╡
+    │ 2026-07-01 ┆ Bell, Josh     ┆ SL         ┆ 87.1          ┆ 112.6        ┆ 452.0           │
+    │ 2026-07-01 ┆ Rosario, Amed  ┆ SL         ┆ 89.9          ┆ 110.9        ┆ 361.0           │
+    │ 2026-07-01 ┆ Ramos, Heliot  ┆ SI         ┆ 90.8          ┆ 110.7        ┆ 427.0           │
+    │ 2026-07-01 ┆ O'Neill, Tyler ┆ ST         ┆ 82.8          ┆ 109.5        ┆ 430.0           │
+    │ 2026-07-01 ┆ Song, Sung-Mun ┆ FF         ┆ 94.1          ┆ 107.7        ┆ 385.0           │
+    └────────────┴────────────────┴────────────┴───────────────┴──────────────┴─────────────────┘
 
 
-    shape: (4, 3)
-    ┌─────────────┬────────┬───────────────┐
-    │ award       ┆ season ┆ winner        │
-    │ ---         ┆ ---    ┆ ---           │
-    │ str         ┆ str    ┆ str           │
-    ╞═════════════╪════════╪═══════════════╡
-    │ AL MVP      ┆ 2024   ┆ Aaron Judge   │
-    │ NL MVP      ┆ 2024   ┆ Shohei Ohtani │
-    │ AL Cy Young ┆ 2024   ┆ Tarik Skubal  │
-    │ NL Cy Young ┆ 2024   ┆ Chris Sale    │
-    └─────────────┴────────┴───────────────┘
 
-
-
-### Recipe 12 — The first-round draft board 🎓
-
-[`mlb_draft`](../mlb/reference/mlb_api/draft.md#mlb_draft) returns the amateur
-draft, organized into rounds of picks. Pass `round_=1` and flatten the picks
-into one row per selection — who went where, and from which school.
+The leaderboards take a `year`. Who runs fastest, and who swings hardest?
 
 
 ```python
-def draft_board(year, round_=1):
-    raw = mlb.mlb_draft(year=year, round_=round_, return_parsed=False)
-    picks = raw["drafts"]["rounds"][0]["picks"]
-    rows = [{
-        "pick": p.get("pickNumber"),
-        "player": p.get("person", {}).get("fullName"),
-        "team": p.get("team", {}).get("name"),
-        "school": p.get("school", {}).get("name"),
-    } for p in picks]
-    return pl.DataFrame(rows)
-
-draft = safe("2024 first round", lambda: draft_board(2024, round_=1))
-draft.head(12) if (draft is not None and draft.height) else "draft unavailable right now"
+mlb.mlb_statcast_leaderboard_sprint_speed(year=SEASON).select(
+    "last_name, first_name", "team", "position", "competitive_runs", "sprint_speed"
+).sort("sprint_speed", descending=True).head(6)
 ```
 
-    ✅ 2024 first round
 
 
 
+    shape: (6, 5)
+    ┌───────────────────────┬──────┬──────────┬──────────────────┬──────────────┐
+    │ last_name, first_name ┆ team ┆ position ┆ competitive_runs ┆ sprint_speed │
+    │ ---                   ┆ ---  ┆ ---      ┆ ---              ┆ ---          │
+    │ str                   ┆ str  ┆ str      ┆ i64              ┆ f64          │
+    ╞═══════════════════════╪══════╪══════════╪══════════════════╪══════════════╡
+    │ Cauley, Cam           ┆ TEX  ┆ CF       ┆ 24               ┆ 30.5         │
+    │ Bolte, Henry          ┆ ATH  ┆ CF       ┆ 199              ┆ 30.5         │
+    │ Jorge, Carlos         ┆ CIN  ┆ CF       ┆ 16               ┆ 30.4         │
+    │ White, Eli            ┆ BOS  ┆ RF       ┆ 108              ┆ 30.3         │
+    │ Mateo, Jorge          ┆ TB   ┆ SS       ┆ 75               ┆ 30.2         │
+    │ Troy, Tommy           ┆ AZ   ┆ LF       ┆ 55               ┆ 30.1         │
+    └───────────────────────┴──────┴──────────┴──────────────────┴──────────────┘
 
 
-    shape: (12, 4)
-    ┌──────┬───────────────────┬──────────────────────┬─────────────────────┐
-    │ pick ┆ player            ┆ team                 ┆ school              │
-    │ ---  ┆ ---               ┆ ---                  ┆ ---                 │
-    │ i64  ┆ str               ┆ str                  ┆ str                 │
-    ╞══════╪═══════════════════╪══════════════════════╪═════════════════════╡
-    │ 1    ┆ Travis Bazzana    ┆ Cleveland Guardians  ┆ Oregon State        │
-    │ 2    ┆ Chase Burns       ┆ Cincinnati Reds      ┆ Wake Forest         │
-    │ 3    ┆ Charlie Condon    ┆ Colorado Rockies     ┆ Georgia             │
-    │ 4    ┆ Nick Kurtz        ┆ Athletics            ┆ Wake Forest         │
-    │ 5    ┆ Hagen Smith       ┆ Chicago White Sox    ┆ Arkansas            │
-    │ 6    ┆ Jac Caglianone    ┆ Kansas City Royals   ┆ Florida             │
-    │ 7    ┆ JJ Wetherholt     ┆ St. Louis Cardinals  ┆ West Virginia       │
-    │ 8    ┆ Christian Moore   ┆ Los Angeles Angels   ┆ Tennessee           │
-    │ 9    ┆ Konnor Griffin    ┆ Pittsburgh Pirates   ┆ Jackson Prep School │
-    │ 10   ┆ Seaver King       ┆ Washington Nationals ┆ Wake Forest         │
-    │ 11   ┆ Bryce Rainer      ┆ Detroit Tigers       ┆ Harvard-Westlake HS │
-    │ 12   ┆ Braden Montgomery ┆ Boston Red Sox       ┆ Texas A&M           │
-    └──────┴───────────────────┴──────────────────────┴─────────────────────┘
-
-
-
-## 📅 A whole season's schedule via ESPN
-
-Want *every* game in a season without looping over dates? The bulk
-`load_mlb_*` release-parquet loaders are still being wired up (they raise a
-friendly `NotImplementedError` for now), and they point you to the working
-path: [`espn_mlb_schedule`](../mlb/reference/additional/espn.md#espn_mlb_schedule)
-with `dates=<season year>` pulls the full slate as one wide frame. Scores come
-back as **strings** — cast before doing arithmetic.
 
 
 ```python
-season_sched = safe(
-    "ESPN 2024 season schedule",
-    lambda: mlb.espn_mlb_schedule(dates=2024),
-)
-if season_sched is not None and season_sched.height:
-    print("games:", season_sched.height)
-    scols = ["game_id", "away_display_name", "away_score",
-             "home_display_name", "home_score", "status_type_completed"]
-    out = season_sched.select([c for c in scols if c in season_sched.columns]).head()
-else:
-    out = "ESPN schedule unavailable right now"
-out
+mlb.mlb_statcast_leaderboard_bat_tracking(year=SEASON, type="batter").select(
+    "name", "swings_competitive", "avg_bat_speed", "hard_swing_rate", "swing_length"
+).sort("avg_bat_speed", descending=True).head(6)
 ```
 
-    ✅ ESPN 2024 season schedule
-    games: 500
 
+
+
+    shape: (6, 5)
+    ┌───────────────────┬────────────────────┬───────────────┬─────────────────┬──────────────┐
+    │ name              ┆ swings_competitive ┆ avg_bat_speed ┆ hard_swing_rate ┆ swing_length │
+    │ ---               ┆ ---                ┆ ---           ┆ ---             ┆ ---          │
+    │ str               ┆ i64                ┆ f64           ┆ f64             ┆ f64          │
+    ╞═══════════════════╪════════════════════╪═══════════════╪═════════════════╪══════════════╡
+    │ Caminero, Junior  ┆ 1064               ┆ 79.448459     ┆ 0.848684        ┆ 8.710483     │
+    │ Walker, Jordan    ┆ 1100               ┆ 79.262162     ┆ 0.854545        ┆ 8.336535     │
+    │ Kurtz, Nick       ┆ 668                ┆ 78.191794     ┆ 0.803892        ┆ 7.759191     │
+    │ Smith, Cam        ┆ 1021               ┆ 77.932441     ┆ 0.779628        ┆ 7.692896     │
+    │ Cruz, Oneil       ┆ 655                ┆ 77.703353     ┆ 0.726718        ┆ 7.531575     │
+    │ Mitchell, Garrett ┆ 827                ┆ 77.638018     ┆ 0.80653         ┆ 7.252277     │
+    └───────────────────┴────────────────────┴───────────────┴─────────────────┴──────────────┘
+
+
+
+[`mlb_statcast_gamefeed`](../mlb/reference/mlb_statcast/other.md#mlb_statcast_gamefeed) has every pitch of one game, minutes after it
+is thrown:
+
+
+```python
+mlb.mlb_statcast_gamefeed(game_pk=final_game).select(
+    "inning", "half_inning", "pitcher_name", "batter_name", "pitch_type", "start_speed", "events"
+).head()
+```
+
+
+
+
+    shape: (5, 7)
+    ┌────────┬─────────────┬────────────────┬─────────────────┬────────────┬─────────────┬───────────┐
+    │ inning ┆ half_inning ┆ pitcher_name   ┆ batter_name     ┆ pitch_type ┆ start_speed ┆ events    │
+    │ ---    ┆ ---         ┆ ---            ┆ ---             ┆ ---        ┆ ---         ┆ ---       │
+    │ i64    ┆ str         ┆ str            ┆ str             ┆ str        ┆ f64         ┆ str       │
+    ╞════════╪═════════════╪════════════════╪═════════════════╪════════════╪═════════════╪═══════════╡
+    │ 1      ┆ top         ┆ Drew Rasmussen ┆ Jackson Chourio ┆ FF         ┆ 95.8        ┆ Strikeout │
+    │ 1      ┆ top         ┆ Drew Rasmussen ┆ Jackson Chourio ┆ SI         ┆ 95.6        ┆ Strikeout │
+    │ 1      ┆ top         ┆ Drew Rasmussen ┆ Jackson Chourio ┆ FC         ┆ 87.0        ┆ Strikeout │
+    │ 1      ┆ top         ┆ Drew Rasmussen ┆ Jackson Chourio ┆ FF         ┆ 96.8        ┆ Strikeout │
+    │ 1      ┆ top         ┆ Drew Rasmussen ┆ Jackson Chourio ┆ FC         ┆ 86.0        ┆ Strikeout │
+    └────────┴─────────────┴────────────────┴─────────────────┴────────────┴─────────────┴───────────┘
+
+
+
+ESPN covers baseball too, with the same functions as every other league on this site:
+[`espn_mlb_scoreboard`](../mlb/reference/site/other.md#espn_mlb_scoreboard) for one day's games, `espn_mlb_team_roster`,
+`espn_mlb_summary` and the rest.
+
+
+```python
+mlb.espn_mlb_scoreboard(dates=20260701).select(
+    "game_id", "away_display_name", "away_score", "home_display_name", "home_score", "status_type_detail"
+).head()
+```
 
 
 
 
     shape: (5, 6)
     ┌───────────┬────────────────────┬────────────┬───────────────────┬────────────┬───────────────────┐
-    │ game_id   ┆ away_display_name  ┆ away_score ┆ home_display_name ┆ home_score ┆ status_type_compl │
-    │ ---       ┆ ---                ┆ ---        ┆ ---               ┆ ---        ┆ eted              │
+    │ game_id   ┆ away_display_name  ┆ away_score ┆ home_display_name ┆ home_score ┆ status_type_detai │
+    │ ---       ┆ ---                ┆ ---        ┆ ---               ┆ ---        ┆ l                 │
     │ i64       ┆ str                ┆ str        ┆ str               ┆ str        ┆ ---               │
-    │           ┆                    ┆            ┆                   ┆            ┆ bool              │
+    │           ┆                    ┆            ┆                   ┆            ┆ str               │
     ╞═══════════╪════════════════════╪════════════╪═══════════════════╪════════════╪═══════════════════╡
-    │ 401576167 ┆ Los Angeles        ┆ 14         ┆ San Diego Padres  ┆ 1          ┆ true              │
-    │           ┆ Dodgers            ┆            ┆                   ┆            ┆                   │
-    │ 401576169 ┆ Kansas City Royals ┆ 4          ┆ Texas Rangers     ┆ 5          ┆ true              │
-    │ 401576643 ┆ Chicago White Sox  ┆ 1          ┆ Chicago Cubs      ┆ 8          ┆ true              │
-    │ 401576170 ┆ San Diego Padres   ┆ 1          ┆ Los Angeles       ┆ 4          ┆ true              │
-    │           ┆                    ┆            ┆ Dodgers           ┆            ┆                   │
-    │ 401576168 ┆ Arizona            ┆ 0          ┆ Colorado Rockies  ┆ 3          ┆ true              │
-    │           ┆ Diamondbacks       ┆            ┆                   ┆            ┆                   │
+    │ 401815979 ┆ Chicago White Sox  ┆ 1          ┆ Baltimore Orioles ┆ 6          ┆ Final             │
+    │ 401815984 ┆ Texas Rangers      ┆ 4          ┆ Cleveland         ┆ 9          ┆ Final             │
+    │           ┆                    ┆            ┆ Guardians         ┆            ┆                   │
+    │ 401815980 ┆ Detroit Tigers     ┆ 6          ┆ New York Yankees  ┆ 2          ┆ Final/11          │
+    │ 401815985 ┆ Washington         ┆ 10         ┆ Boston Red Sox    ┆ 2          ┆ Final             │
+    │           ┆ Nationals          ┆            ┆                   ┆            ┆                   │
+    │ 401815988 ┆ San Diego Padres   ┆ 3          ┆ Chicago Cubs      ┆ 23         ┆ Final             │
     └───────────┴────────────────────┴────────────┴───────────────────┴────────────┴───────────────────┘
 
 
 
-## ⚪ Secondary path: ESPN teams (`espn_mlb_*`)
+## Recipe: when should the starter come out?
 
-[`espn_mlb_teams`](../mlb/reference/additional/espn.md#espn_mlb_teams) returns one
-wide polars frame — handy as a cross-check, or when you want ESPN's display
-names and ids alongside the MLB Stats API ones.
+**The brief:** you manage the game. Your starter has been through the lineup twice, and their best hitter is walking up for a
+third look. Everyone says pitchers get hit harder the third time. Is that true, is a reliever really better, and does it depend
+on who is pitching?
+
+### 1. Get the data
+
+Each `load_mlb_statcast` season is 700,000 pitches or more. We only need the last pitch of each plate appearance, the one that
+carries a result, so read a season, keep what matters and move on. This takes about half a minute.
 
 
 ```python
-espn_teams = safe("ESPN teams", lambda: mlb.espn_mlb_teams())
-ecols = ["team_id", "team_location", "team_name", "team_abbreviation", "team_display_name"]
-(espn_teams.select([c for c in ecols if c in espn_teams.columns]).head()
- if espn_teams is not None else "ESPN teams unavailable right now")
+SEASONS = range(2015, SEASON + 1)
+keep = ["season", "game_date", "game_pk", "inning_topbot", "at_bat_number", "pitcher", "batter"]
+
+
+def plate_appearances(season):
+    pitches = mlb.load_mlb_statcast([season])
+    return pitches.filter((pl.col("game_type") == "R") & (pl.col("woba_denom") > 0)).select(
+        *keep, woba="woba_value", trip="n_thruorder_pitcher"
+    )
+
+
+pa = pl.concat([plate_appearances(season) for season in SEASONS], how="vertical_relaxed").sort(
+    "game_date", "game_pk", "at_bat_number"
+)
+pa.shape
 ```
 
-    ✅ ESPN teams
+
+
+
+    (2056266, 9)
+
+
+
+`trip` counts how often this pitcher has faced the lineup today. The starter is whoever threw to his side's first batter.
+
+### 2. Compare like with like
+
+The hitters who come up a third time are not average: the top of the order gets there most. So measure every plate appearance
+against what that hitter did all season. `extra` is wOBA above or below his usual, and lower is better for the pitcher.
+
+
+```python
+pa = pa.with_columns(
+    starter=pl.col("pitcher") == pl.col("pitcher").first().over("game_pk", "inning_topbot"),
+    extra=pl.col("woba") - pl.col("woba").mean().over("season", "batter"),
+)
+role = (
+    pl.when(~pl.col("starter"))
+    .then(pl.lit("reliever"))
+    .otherwise(pl.format("starter, trip {}", pl.col("trip").clip(1, 4)))
+)
+pa.group_by(role=role).agg(
+    batters=pl.len(), woba=pl.col("woba").mean().round(3), extra=pl.col("extra").mean().round(4)
+).sort("role")
+```
 
 
 
 
-
-    shape: (5, 5)
-    ┌─────────┬───────────────┬──────────────┬───────────────────┬──────────────────────┐
-    │ team_id ┆ team_location ┆ team_name    ┆ team_abbreviation ┆ team_display_name    │
-    │ ---     ┆ ---           ┆ ---          ┆ ---               ┆ ---                  │
-    │ i64     ┆ str           ┆ str          ┆ str               ┆ str                  │
-    ╞═════════╪═══════════════╪══════════════╪═══════════════════╪══════════════════════╡
-    │ 29      ┆ Arizona       ┆ Diamondbacks ┆ ARI               ┆ Arizona Diamondbacks │
-    │ 11      ┆ Athletics     ┆ Athletics    ┆ ATH               ┆ Athletics            │
-    │ 15      ┆ Atlanta       ┆ Braves       ┆ ATL               ┆ Atlanta Braves       │
-    │ 1       ┆ Baltimore     ┆ Orioles      ┆ BAL               ┆ Baltimore Orioles    │
-    │ 2       ┆ Boston        ┆ Red Sox      ┆ BOS               ┆ Boston Red Sox       │
-    └─────────┴───────────────┴──────────────┴───────────────────┴──────────────────────┘
-
+    shape: (5, 4)
+    ┌─────────────────┬─────────┬───────┬─────────┐
+    │ role            ┆ batters ┆ woba  ┆ extra   │
+    │ ---             ┆ ---     ┆ ---   ┆ ---     │
+    │ str             ┆ u32     ┆ f64   ┆ f64     │
+    ╞═════════════════╪═════════╪═══════╪═════════╡
+    │ reliever        ┆ 833582  ┆ 0.322 ┆ -0.0046 │
+    │ starter, trip 1 ┆ 485566  ┆ 0.32  ┆ -0.0041 │
+    │ starter, trip 2 ┆ 459944  ┆ 0.332 ┆ 0.0073  │
+    │ starter, trip 3 ┆ 266693  ┆ 0.345 ┆ 0.0094  │
+    │ starter, trip 4 ┆ 10481   ┆ 0.333 ┆ -0.0081 │
+    └─────────────────┴─────────┴───────┴─────────┘
 
 
-## 🎉 Where to next
 
-- Everything returns **polars** by default — pass `return_as_pandas=True` for a
-  pandas frame, or `return_parsed=False` on the `mlb_*` wrappers for raw JSON.
-- Full reference: the **MLB** pages in the sidebar —
-  [MLB Stats API + Statcast helpers](../mlb/reference/additional.md),
-  [the full MLB Stats API surface](../mlb/reference/mlb_api.md),
-  and the ESPN [core](../mlb/reference/core.md) / [site](../mlb/reference/site.md) / [web](../mlb/reference/web.md) endpoints.
-- R user? The same data lives in [baseballr](https://billpetti.github.io/baseballr/).
-- Compare conventions with the other league intros (`04_nba_intro.ipynb`,
-  `07_nhl_intro.ipynb`) or the cross-sport `01_quickstart.ipynb`.
+True, then. Hitters do 9 points better than usual against a starter the third time around, and 5 points worse than usual
+against a reliever. That gap of 14 points is worth about a tenth of a run for every nine batters: real, but small. (Pitchers who
+see a lineup a fourth time are the ones having a great day, which is why that row looks good.)
 
-Now go find the next 60-homer season. ⚾🔥
+### 3. Does it depend on who is pitching?
+
+Use only what the manager knows at that moment. `form` is how the starter's first two trips have gone in his earlier games
+this season, once he has faced 150 batters. Sort starters into five equal groups by form, then look at what happened the third
+time through.
+
+
+```python
+starts = (
+    pa.filter("starter")
+    .group_by("season", "game_date", "game_pk", "pitcher")
+    .agg(
+        early_batters=(pl.col("trip") <= 2).sum(),
+        early=pl.col("extra").filter(pl.col("trip") <= 2).sum(),
+        third_batters=(pl.col("trip") == 3).sum(),
+        third=pl.col("extra").filter(pl.col("trip") == 3).sum(),
+    )
+    .sort("game_date", "game_pk")
+    .with_columns(
+        seen=pl.col("early_batters").cum_sum().over("season", "pitcher") - pl.col("early_batters"),
+        total=pl.col("early").cum_sum().over("season", "pitcher") - pl.col("early"),
+    )
+    .filter(pl.col("seen") >= 150)
+    .with_columns(form=pl.col("total") / pl.col("seen"), today=pl.col("early") / pl.col("early_batters"))
+)
+
+
+def groups(column, n):
+    """1 (best) to n (worst), in equal groups within each season."""
+    return (pl.col(column).rank("ordinal") * n / pl.len()).ceil().over("season").cast(pl.Int64)
+
+
+starts = starts.with_columns(form_group=groups("form", 5), today_group=groups("today", 3))
+third_time = (pl.col("third").sum() / pl.col("third_batters").sum()).round(4)
+starts.group_by("form_group").agg(
+    batters=pl.col("third_batters").sum(),
+    form=pl.col("form").mean().round(3),
+    third_time=third_time,
+    before_2021=(
+        pl.col("third").filter(pl.col("season") < 2021).sum()
+        / pl.col("third_batters").filter(pl.col("season") < 2021).sum()
+    ).round(4),
+    since_2021=(
+        pl.col("third").filter(pl.col("season") >= 2021).sum()
+        / pl.col("third_batters").filter(pl.col("season") >= 2021).sum()
+    ).round(4),
+).sort("form_group")
+```
+
+
+
+
+    shape: (5, 6)
+    ┌────────────┬─────────┬────────┬────────────┬─────────────┬────────────┐
+    │ form_group ┆ batters ┆ form   ┆ third_time ┆ before_2021 ┆ since_2021 │
+    │ ---        ┆ ---     ┆ ---    ┆ ---        ┆ ---         ┆ ---        │
+    │ i64        ┆ u32     ┆ f64    ┆ f64        ┆ f64         ┆ f64        │
+    ╞════════════╪═════════╪════════╪════════════╪═════════════╪════════════╡
+    │ 1          ┆ 33327   ┆ -0.06  ┆ -0.0163    ┆ -0.0134     ┆ -0.0193    │
+    │ 2          ┆ 31441   ┆ -0.027 ┆ 0.0019     ┆ 0.0021      ┆ 0.0018     │
+    │ 3          ┆ 30104   ┆ -0.007 ┆ 0.007      ┆ 0.0091      ┆ 0.0049     │
+    │ 4          ┆ 28943   ┆ 0.012  ┆ 0.0155     ┆ 0.0208      ┆ 0.01       │
+    │ 5          ┆ 27947   ┆ 0.047  ┆ 0.028      ┆ 0.0244      ┆ 0.0319     │
+    └────────────┴─────────┴────────┴────────────┴─────────────┴────────────┘
+
+
+
+The best fifth of starters are still better than a typical reliever on the third trip, by 11 points or so. Every other group is
+worse than the reliever. The order is the same in both halves of the twelve years, so this is not one odd season.
+
+### 4. "But he's dealing today"
+
+Does it matter how the first two trips went *today*? Split each group by that as well.
+
+
+```python
+grid = (
+    starts.group_by("form_group", "today_group")
+    .agg(third_time=third_time)
+    .sort("today_group")
+    .pivot(on="today_group", index="form_group", values="third_time")
+    .rename({"1": "good today", "2": "ordinary", "3": "poor today"})
+    .sort("form_group")
+)
+grid
+```
+
+
+
+
+    shape: (5, 4)
+    ┌────────────┬────────────┬──────────┬────────────┐
+    │ form_group ┆ good today ┆ ordinary ┆ poor today │
+    │ ---        ┆ ---        ┆ ---      ┆ ---        │
+    │ i64        ┆ f64        ┆ f64      ┆ f64        │
+    ╞════════════╪════════════╪══════════╪════════════╡
+    │ 1          ┆ -0.0316    ┆ -0.0091  ┆ -0.0004    │
+    │ 2          ┆ -0.0088    ┆ 0.0009   ┆ 0.0178     │
+    │ 3          ┆ -0.001     ┆ 0.0044   ┆ 0.0196     │
+    │ 4          ┆ 0.007      ┆ 0.016    ┆ 0.0236     │
+    │ 5          ┆ 0.0195     ┆ 0.0319   ┆ 0.0315     │
+    └────────────┴────────────┴──────────┴────────────┘
+
+
+
+A bit. A good day is worth something like 12 to 30 points over a poor one, but it doesn't turn an average starter into an ace.
+
+
+```python
+reliever = pa.filter(~pl.col("starter"))["extra"].mean() * 1000
+labels = ["Best fifth", "Second", "Middle", "Fourth", "Worst fifth"]
+looks = {"good today": ("#1f4e79", "o"), "ordinary": ("#8aa9c4", "s"), "poor today": ("#c0504d", "D")}
+
+fig, ax = plt.subplots(figsize=(9, 5))
+for day, (color, marker) in looks.items():
+    values = grid[day] * 1000
+    ax.plot(range(5), values, color=color, marker=marker, lw=2, ms=8)
+    nudge = {"ordinary": 1.5, "poor today": -1.5}.get(day, 0)
+    ax.text(4.12, values[-1] + nudge, day, color=color, va="center")
+ax.axhline(reliever, color="#333333", ls="--", lw=1.2)
+ax.text(4.88, reliever - 2.2, "average reliever", color="#333333", ha="right")
+ax.set_xticks(range(5), labels)
+ax.set_xlim(-0.3, 4.9)
+ax.set_ylim(-37, 37)
+ax.set_ylabel("Points of wOBA against the hitter's usual")
+ax.set_xlabel("Starter's form this season")
+ax.set_title("Third time through, only the best starters beat a fresh arm", loc="left", fontsize=13, weight="bold")
+ax.grid(axis="y", color="#e6e6e6")
+ax.set_axisbelow(True)
+ax.spines[["top", "right"]].set_visible(False)
+```
+
+
+
+![png](09_mlb_intro_files/09_mlb_intro_61_0.png)
+
+
+
+### 5. Who has earned it?
+
+The best form going into each starter's last start of the season. These are the ones to leave in:
+
+
+```python
+(
+    starts.filter(pl.col("season") == SEASON)
+    .sort("game_date")
+    .group_by("pitcher")
+    .last()
+    .filter(pl.col("seen") >= 400)
+    .join(names, left_on="pitcher", right_on="player_id")
+    .sort("form")
+    .select("player", batters="seen", form=pl.col("form").round(3))
+    .head(10)
+)
+```
+
+
+
+
+    shape: (10, 3)
+    ┌────────────────────┬─────────┬────────┐
+    │ player             ┆ batters ┆ form   │
+    │ ---                ┆ ---     ┆ ---    │
+    │ str                ┆ u32     ┆ f64    │
+    ╞════════════════════╪═════════╪════════╡
+    │ Dylan Cease        ┆ 502     ┆ -0.096 │
+    │ Jacob Misiorowski  ┆ 511     ┆ -0.096 │
+    │ Cam Schlittler     ┆ 567     ┆ -0.091 │
+    │ Yoshinobu Yamamoto ┆ 486     ┆ -0.085 │
+    │ Parker Messick     ┆ 552     ┆ -0.069 │
+    │ Zack Wheeler       ┆ 472     ┆ -0.059 │
+    │ Drew Rasmussen     ┆ 515     ┆ -0.059 │
+    │ Chris Sale         ┆ 459     ┆ -0.056 │
+    │ Tarik Skubal       ┆ 446     ┆ -0.052 │
+    │ Walbert Ureña      ┆ 460     ┆ -0.051 │
+    └────────────────────┴─────────┴────────┘
+
+
+
+**The answer:** if he is one of the best fifth of starters, leave him in. If he is in the second group and having a good day,
+he is about as good as a reliever and saves you an arm. Otherwise go to the bullpen when the top of the order comes round
+again.
+
+Three cautions. The bar is an *average* reliever: a tired or thin bullpen lowers it, and a rested closer raises it. The starters
+we saw face a third trip were chosen by their managers, so the ones who were pulled early might have done worse still. And the
+gaps are small in one game. Over nine batters, 14 points is a tenth of a run, so it matters over a season more than on a given
+night.
+
+To run it again, change `SEASON` at the top. The files update during the season, so you can use it in June with the form column
+as it stands.
+
+## Where to next
+
+- [Every MLB function](../mlb/index.md), grouped by source.
+- [`load_mlb_re24_matrix`](../mlb/reference/loaders/other.md#load_mlb_re24_matrix) for run values by base and out, and
+  [`load_mlb_xera`](../mlb/reference/loaders/other.md#load_mlb_xera) for the ERA a pitcher's contact deserved.
+- [College baseball and other sources](19_more_sources.md).
+- [Player careers across leagues](22_player_career_card.md).

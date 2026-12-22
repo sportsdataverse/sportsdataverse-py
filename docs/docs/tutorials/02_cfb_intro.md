@@ -6,1199 +6,854 @@ sidebar_position: 7
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/02_cfb_intro.ipynb
 ---
 
-# 🏈 College football with `sportsdataverse-py`
+# 🏈 College football
 
 > This page is the executed notebook [`02_cfb_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/02_cfb_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/02_cfb_intro.ipynb) to run it yourself.
 
-Saturdays in autumn, condensed into tidy DataFrames. 🍂 In a few lines of
-Python you're about to pull **a decade of play-by-play**, full **rosters**,
-**schedules**, **team info**, plus **live** ESPN scoreboards, standings,
-polls and recruiting boards — all as clean **polars** frames ready to model.
+Play-by-play with expected points, schedules, rosters and opponent-adjusted ratings for whole seasons, plus live scores,
+polls and standings from ESPN. No key needed.
 
-CFB has no single native premium API, so our **premium path** is two-pronged:
+The page ends with a [recipe](#recipe-whose-record-is-too-good-to-last): find the ten-win teams whose record won't last,
+and check the method against what happened a year later.
 
-1. 🗄️ **Release loaders** (`load_cfb_*`) — pre-built, EPA/WPA-enriched
-   datasets served straight from the
-   [cfbfastR-data](https://github.com/sportsdataverse/cfbfastR-data) GitHub
-   release. Fast, reliable, no key needed.
-2. 📡 **ESPN families** (`espn_cfb_*`) — live scoreboards, team pages,
-   standings, rankings, recruiting and per-play participants.
-
-R user? Every verb here has a twin in
-[cfbfastR](https://cfbfastR.sportsdataverse.org). Let's kick off! 🏈
-
-## 🧰 The toolbox
-
-Everything returns a tidy **polars** `DataFrame` by default — pass
-`return_as_pandas=True` for pandas, or (on the `espn_cfb_*` wrappers)
-`return_parsed=False` for the raw JSON. ⭐ marks the **premium** path.
-
-| Function | What it gives you | Source |
-|---|---|---|
-| [`load_cfb_pbp`](../cfb/reference/loaders/pbp.md#load_cfb_pbp) | Full **play-by-play** with EPA/WPA, since 2004 | ⭐ release |
-| [`load_cfb_rosters`](../cfb/reference/loaders/rosters.md#load_cfb_rosters) | Season **rosters** (bio, position, hometown) | ⭐ release |
-| [`load_cfb_schedule`](../cfb/reference/loaders/schedule.md#load_cfb_schedule) | Season **schedule** + results | ⭐ release |
-| [`load_cfb_team_info`](../cfb/reference/loaders/team.md#load_cfb_team_info) | **Team** metadata: conference, colors, venue | ⭐ release |
-| [`load_cfb_ratings`](../cfb/reference/loaders/other.md#load_cfb_ratings) | Opponent-adjusted **EPA ratings** per team-season | ⭐ release |
-| [`load_cfb_betting_lines`](../cfb/reference/additional/sportsdataverse-data-releases.md#load_cfb_betting_lines) | Historical **betting market** lines (spread/total/ML) | ⭐ release |
-| [`espn_cfb_scoreboard`](../cfb/reference/site/other.md#espn_cfb_scoreboard) | Live + recent **scoreboard** for a date/week | ⭐ ESPN |
-| [`espn_cfb_schedule`](../cfb/reference/additional/highlights.md#espn_cfb_schedule) | ESPN **schedule** frame for a date/week | ⭐ ESPN |
-| [`espn_cfb_teams`](../cfb/reference/additional/espn.md#espn_cfb_teams) | Every FBS/FCS **team** (grab `team_id`s) | ⭐ ESPN |
-| [`espn_cfb_team_roster`](../cfb/reference/site/team.md#espn_cfb_team_roster) | One team's **roster** | ⭐ ESPN |
-| [`espn_cfb_team_schedule`](../cfb/reference/site/team.md#espn_cfb_team_schedule) | One team's **schedule** | ⭐ ESPN |
-| [`espn_cfb_standings`](../cfb/reference/site/other.md#espn_cfb_standings) | Conference / division **standings** | ⭐ ESPN |
-| [`espn_cfb_rankings`](../cfb/reference/site/other.md#espn_cfb_rankings) | AP / Coaches / CFP **polls** | ⭐ ESPN |
-| [`espn_cfb_leaders`](../cfb/reference/web.md#espn_cfb_leaders) | League **stat leaders** by category | ⭐ ESPN |
-| [`espn_cfb_recruits`](../cfb/reference/core/other.md#espn_cfb_recruits) | Season **recruiting** class | ⭐ ESPN |
-| [`espn_cfb_play_participants`](../cfb/reference/additional/espn.md#espn_cfb_play_participants) | Per-play **athletes** (passer/rusher/tackler…) | ⭐ ESPN |
-| [`CFBPlayProcess`](../cfb/reference/additional/highlights.md#CFBPlayProcess) | Full ESPN **PBP pipeline** (EPA/WPA + box) | ⭐ ESPN |
-| [`most_recent_cfb_season`](../cfb/reference/additional/highlights.md#most_recent_cfb_season) | The current season year helper | helper |
-
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install sportsdataverse
-pip install "sportsdataverse[sdvplot]"   # optional: the win-probability chart
+pip install "sportsdataverse[all]"
 ```
 
-No API key required. The `load_cfb_*` loaders read public parquet from the
-cfbfastR-data release, and the `espn_cfb_*` wrappers hit ESPN's public
-endpoints.
+| You want | Use |
+|---|---|
+| Every game of a season | [`load_cfb_schedule`](../cfb/reference/loaders/schedule.md#load_cfb_schedule) |
+| Every play, with EPA and win probability | [`load_cfb_pbp`](../cfb/reference/loaders/pbp.md#load_cfb_pbp) |
+| Opponent-adjusted team ratings | [`load_cfb_ratings`](../cfb/reference/loaders/other.md#load_cfb_ratings) |
+| Rosters and team details | [`load_cfb_rosters`](../cfb/reference/loaders/rosters.md#load_cfb_rosters), [`load_cfb_team_info`](../cfb/reference/loaders/team.md#load_cfb_team_info) |
+| Sportsbook lines since 2006 | [`load_cfb_betting_lines`](../cfb/reference/additional/sportsdataverse-data-releases.md#load_cfb_betting_lines) |
+| Scores, polls and standings right now | [`espn_cfb_scoreboard`](../cfb/reference/site/other.md#espn_cfb_scoreboard), [`espn_cfb_rankings`](../cfb/reference/site/other.md#espn_cfb_rankings), [`espn_cfb_standings`](../cfb/reference/site/other.md#espn_cfb_standings) |
+| One game processed from scratch, live or finished | [`CFBPlayProcess`](../cfb/reference/additional/highlights.md#CFBPlayProcess) |
 
 
 ```python
+import matplotlib.pyplot as plt
 import polars as pl
-import sportsdataverse as sdv
-from sportsdataverse.cfb import most_recent_cfb_season
+from sportsdataverse import cfb
 
-SEASON = most_recent_cfb_season()
-print('most recent CFB season:', SEASON)
+SEASON = 2025
 ```
 
-    most recent CFB season: 2026
+## A season of games
 
-
-ESPN's live endpoints are seasonal and occasionally rate-limited, so a tiny
-`safe()` helper runs the riskier calls defensively — you get the frame when
-the feed is up, and a friendly one-liner when it isn't (never a scary
-traceback). The release loaders are reliable, so we call those directly. 🛟
+One row per game, from the FBS down to Division III.
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    try:
-        out = thunk()
-        print(f'✅ {label}')
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
+schedule = cfb.load_cfb_schedule(seasons=[SEASON])
+fbs = schedule.filter((pl.col("home_division") == "fbs") & (pl.col("completed") == True))
+print(f"{schedule.height:,} games, {fbs.height} of them at an FBS stadium")
+fbs.select("week", "away_team", "away_points", "home_points", "home_team", "home_conference").head()
 ```
 
-## 🗄️ Premium loaders: a whole season in one call
-
-The `load_cfb_*` family is the fastest way to get **clean, complete**
-season data. Each takes a `seasons=` int or list (≥ 2003) and returns one
-tidy frame. Let's start with the schedule — one row per game, with final
-scores, conference flags, and playoff fields baked in.
-
-| Function | Grain | Highlights |
-|---|---|---|
-| [`load_cfb_schedule`](../cfb/reference/loaders/schedule.md#load_cfb_schedule) | one row / game | scores, neutral-site & conference flags, playoff rounds |
-
-
-
-```python
-schedule = sdv.cfb.load_cfb_schedule(seasons=[2023])
-print('schedule shape:', schedule.shape)
-schedule.select([
-    'game_id', 'week', 'home_team', 'away_team',
-    'home_points', 'away_points', 'home_conference', 'neutral_site',
-]).head()
-```
-
-    schedule shape: (3734, 43)
-
-
-
-
-
-    shape: (5, 8)
-    ┌───────────┬──────┬─────────────┬─────────────┬────────────┬────────────┬────────────┬────────────┐
-    │ game_id   ┆ week ┆ home_team   ┆ away_team   ┆ home_point ┆ away_point ┆ home_confe ┆ neutral_si │
-    │ ---       ┆ ---  ┆ ---         ┆ ---         ┆ s          ┆ s          ┆ rence      ┆ te         │
-    │ i64       ┆ i64  ┆ str         ┆ str         ┆ ---        ┆ ---        ┆ ---        ┆ ---        │
-    │           ┆      ┆             ┆             ┆ i64        ┆ i64        ┆ str        ┆ bool       │
-    ╞═══════════╪══════╪═════════════╪═════════════╪════════════╪════════════╪════════════╪════════════╡
-    │ 401520145 ┆ 1    ┆ Jacksonvill ┆ UTEP        ┆ 17         ┆ 14         ┆ Conference ┆ false      │
-    │           ┆      ┆ e State     ┆             ┆            ┆            ┆ USA        ┆            │
-    │ 401520146 ┆ 1    ┆ Louisiana   ┆ Florida Int ┆ 22         ┆ 17         ┆ Conference ┆ false      │
-    │           ┆      ┆ Tech        ┆ ernational  ┆            ┆            ┆ USA        ┆            │
-    │ 401520147 ┆ 1    ┆ Vanderbilt  ┆ Hawai'i     ┆ 35         ┆ 28         ┆ SEC        ┆ false      │
-    │ 401520148 ┆ 1    ┆ Minnesota   ┆ Nebraska    ┆ 13         ┆ 10         ┆ Big Ten    ┆ false      │
-    │ 401520149 ┆ 1    ┆ Alabama     ┆ Middle      ┆ 56         ┆ 7          ┆ SEC        ┆ false      │
-    │           ┆      ┆             ┆ Tennessee   ┆            ┆            ┆            ┆            │
-    └───────────┴──────┴─────────────┴─────────────┴────────────┴────────────┴────────────┴────────────┘
-
-
-
-## 👥 Premium loaders: rosters
-
-[`load_cfb_rosters`](../cfb/reference/loaders/rosters.md#load_cfb_rosters) gives you
-every listed player for a season — name, position, jersey, physicals and
-hometown. Perfect for joining onto play-by-play or building depth tables.
-
-
-```python
-rosters = sdv.cfb.load_cfb_rosters(seasons=[2023])
-print('rosters shape:', rosters.shape)
-rosters.select([
-    'athlete_id', 'first_name', 'last_name', 'team_location',
-    'position', 'jersey', 'cfbd_home_state',
-]).head()
-```
-
-    rosters shape: (26375, 85)
-
-
-
-
-
-    shape: (5, 7)
-    ┌────────────┬────────────┬───────────┬───────────────┬───────────────┬────────┬─────────────────┐
-    │ athlete_id ┆ first_name ┆ last_name ┆ team_location ┆ position      ┆ jersey ┆ cfbd_home_state │
-    │ ---        ┆ ---        ┆ ---       ┆ ---           ┆ ---           ┆ ---    ┆ ---             │
-    │ i64        ┆ str        ┆ str       ┆ str           ┆ str           ┆ str    ┆ str             │
-    ╞════════════╪════════════╪═══════════╪═══════════════╪═══════════════╪════════╪═════════════════╡
-    │ 4360930    ┆ Jyaire     ┆ Shorter   ┆ Auburn        ┆ Wide Receiver ┆ 4      ┆ TX              │
-    │ 4362310    ┆ Shane      ┆ Hooks     ┆ Auburn        ┆ Wide Receiver ┆ 3      ┆ FL              │
-    │ 4373489    ┆ Kassidy    ┆ Woods     ┆ Auburn        ┆ Wide Receiver ┆ 30     ┆ TX              │
-    │ 4373959    ┆ Nick       ┆ Mardner   ┆ Auburn        ┆ Wide Receiver ┆ 8      ┆ ON              │
-    │ 4431277    ┆ Koy        ┆ Moore     ┆ Auburn        ┆ Wide Receiver ┆ 5      ┆ LA              │
-    └────────────┴────────────┴───────────┴───────────────┴───────────────┴────────┴─────────────────┘
-
-
-
-## 🏟️ Premium loaders: team info
-
-[`load_cfb_team_info`](../cfb/reference/loaders/team.md#load_cfb_team_info)
-carries the reference metadata you'll want to label every chart: school
-name, conference, classification (FBS/FCS), team colors, and venue.
-
-
-```python
-team_info = sdv.cfb.load_cfb_team_info(seasons=[2023])
-print('team_info shape:', team_info.shape)
-team_info.select([
-    'team_id', 'school', 'conference', 'classification',
-    'venue_name', 'city', 'state', 'dome',
-]).head()
-```
-
-    team_info shape: (672, 43)
-
-
-
-
-
-    shape: (5, 8)
-    ┌─────────┬───────────────┬───────────────┬──────────────┬──────────────┬──────────┬───────┬───────┐
-    │ team_id ┆ school        ┆ conference    ┆ classificati ┆ venue_name   ┆ city     ┆ state ┆ dome  │
-    │ ---     ┆ ---           ┆ ---           ┆ on           ┆ ---          ┆ ---      ┆ ---   ┆ ---   │
-    │ i64     ┆ str           ┆ str           ┆ ---          ┆ str          ┆ str      ┆ str   ┆ bool  │
-    │         ┆               ┆               ┆ str          ┆              ┆          ┆       ┆       │
-    ╞═════════╪═══════════════╪═══════════════╪══════════════╪══════════════╪══════════╪═══════╪═══════╡
-    │ 2000    ┆ Abilene       ┆ UAC           ┆ fcs          ┆ Wildcat      ┆ Abilene  ┆ TX    ┆ false │
-    │         ┆ Christian     ┆               ┆              ┆ Stadium (TX) ┆          ┆       ┆       │
-    │ 2001    ┆ Adams State   ┆ Rocky         ┆ ii           ┆ Rex Stadium  ┆ Alamosa  ┆ CO    ┆ false │
-    │         ┆               ┆ Mountain      ┆              ┆              ┆          ┆       ┆       │
-    │ 2003    ┆ Adrian        ┆ Michigan      ┆ iii          ┆ Docking      ┆ Adrian   ┆ MI    ┆ false │
-    │         ┆               ┆               ┆              ┆ Stadium      ┆          ┆       ┆       │
-    │ 2005    ┆ Air Force     ┆ Mountain West ┆ fbs          ┆ Falcon       ┆ Colorado ┆ CO    ┆ false │
-    │         ┆               ┆               ┆              ┆ Stadium      ┆ Springs  ┆       ┆       │
-    │ 2006    ┆ Akron         ┆ Mid-American  ┆ fbs          ┆ InfoCision   ┆ Akron    ┆ OH    ┆ false │
-    │         ┆               ┆               ┆              ┆ Stadium      ┆          ┆       ┆       │
-    └─────────┴───────────────┴───────────────┴──────────────┴──────────────┴──────────┴───────┴───────┘
-
-
-
-## 🎬 Premium loaders: play-by-play with EPA
-
-The crown jewel. [`load_cfb_pbp`](../cfb/reference/loaders/pbp.md#load_cfb_pbp)
-returns **every play** of a season with hundreds of engineered columns —
-down & distance, win probability, and **Expected Points Added (EPA)**
-already computed. (It's a big pull, so we grab a single season and peek.) 📊
-
-
-```python
-# The release serves PBP for whichever seasons are currently published.
-# Try a few recent-ish seasons and keep the first one that comes back full,
-# so the EPA recipes below always have real plays to chew on.
-pbp = pl.DataFrame()
-for yr in (2023, 2022, 2021, 2020):
-    cand = safe(f'load_cfb_pbp {yr}', lambda yr=yr: sdv.cfb.load_cfb_pbp(seasons=[yr]))
-    if cand is not None and cand.width > 0 and cand.height > 0:
-        pbp, PBP_SEASON = cand, yr
-        break
-else:
-    PBP_SEASON = None
-
-print('pbp season:', PBP_SEASON, '| pbp shape:', pbp.shape)
-cols = ['game_id', 'start.pos_team.name', 'down', 'distance',
-        'play_type', 'EPA', 'wpa']
-have = [c for c in cols if c in pbp.columns]
-pbp.select(have).head() if have else 'pbp not published for these seasons right now'
-```
-
-    ✅ load_cfb_pbp 2023
-    pbp season: 2023 | pbp shape: (153867, 640)
+    3,831 games, 934 of them at an FBS stadium
 
 
 
 
 
     shape: (5, 6)
-    ┌───────────┬─────────────────────┬──────┬──────────┬───────────┬───────────┐
-    │ game_id   ┆ start.pos_team.name ┆ down ┆ distance ┆ EPA       ┆ wpa       │
-    │ ---       ┆ ---                 ┆ ---  ┆ ---      ┆ ---       ┆ ---       │
-    │ i64       ┆ str                 ┆ i64  ┆ i64      ┆ f64       ┆ f64       │
-    ╞═══════════╪═════════════════════╪══════╪══════════╪═══════════╪═══════════╡
-    │ 401523986 ┆ San José State      ┆ 1    ┆ 10       ┆ 0.0       ┆ 0.0       │
-    │ 401523986 ┆ San José State      ┆ 1    ┆ 10       ┆ -0.602554 ┆ -0.005923 │
-    │ 401523986 ┆ San José State      ┆ 2    ┆ 10       ┆ 2.418056  ┆ 0.009736  │
-    │ 401523986 ┆ San José State      ┆ 1    ┆ 10       ┆ 0.150372  ┆ 0.000019  │
-    │ 401523986 ┆ San José State      ┆ 2    ┆ 5        ┆ -1.102974 ┆ -0.003264 │
-    └───────────┴─────────────────────┴──────┴──────────┴───────────┴───────────┘
+    ┌──────┬────────────────────────┬─────────────┬─────────────┬───────────────┬─────────────────┐
+    │ week ┆ away_team              ┆ away_points ┆ home_points ┆ home_team     ┆ home_conference │
+    │ ---  ┆ ---                    ┆ ---         ┆ ---         ┆ ---           ┆ ---             │
+    │ i64  ┆ str                    ┆ i64         ┆ i64         ┆ str           ┆ str             │
+    ╞══════╪════════════════════════╪═════════════╪═════════════╪═══════════════╪═════════════════╡
+    │ 1    ┆ Alabama                ┆ 17          ┆ 31          ┆ Florida State ┆ ACC             │
+    │ 1    ┆ Alabama A&M            ┆ 7           ┆ 52          ┆ Arkansas      ┆ SEC             │
+    │ 1    ┆ Auburn                 ┆ 38          ┆ 24          ┆ Baylor        ┆ Big 12          │
+    │ 1    ┆ Long Island University ┆ 0           ┆ 55          ┆ Florida       ┆ SEC             │
+    │ 1    ┆ Marshall               ┆ 7           ┆ 45          ┆ Georgia       ┆ SEC             │
+    └──────┴────────────────────────┴─────────────┴─────────────┴───────────────┴─────────────────┘
 
 
 
-### 📈 Chart: win probability in team colors
-
-`home_wp_before` is the home side's win probability before each play.
-[sdvplot](https://sdvplot.sportsdataverse.org/)'s `team_colors` turns ESPN abbreviations into each
-school's color, so the area above 0.5 is the home team's and the area below the visitor's.
+The highest-scoring games, and the average margin inside and outside conference play:
 
 
 ```python
-# Needs the plotting extra: pip install "sportsdataverse[sdvplot]"
-from IPython.display import Markdown, display
-
-try:
-    import matplotlib.pyplot as plt
-    import sdvplot
-except ImportError:
-    plt = None
-
-if plt is None or 'home_wp_before' not in pbp.columns:
-    display(Markdown('_Chart skipped: it needs `pip install "sportsdataverse[sdvplot]"` and a loaded pbp season._'))
-else:
-    game = pbp.filter((pl.col('homeTeamAbbrev') == 'MICH') & (pl.col('awayTeamAbbrev') == 'OSU'))
-    if game.height == 0:  # another season loaded: chart its first game instead
-        game = pbp.filter(pl.col('game_id') == pbp['game_id'][0])
-    wp = game.sort('game_play_number').drop_nulls('home_wp_before')
-    home, away = wp['homeTeamAbbrev'][0], wp['awayTeamAbbrev'][0]
-    home_color, away_color = sdvplot.team_colors('cfb', [home, away])
-    x, y = wp['game_play_number'].to_numpy(), wp['home_wp_before'].to_numpy()
-
-    fig, ax = plt.subplots(figsize=(9, 4))
-    ax.fill_between(x, 0.5, y, where=y >= 0.5, interpolate=True, color=home_color, label=home)
-    ax.fill_between(x, 0.5, y, where=y < 0.5, interpolate=True, color=away_color, label=away)
-    ax.set_ylim(0, 1)
-    ax.set_xlabel('Play number')
-    ax.set_ylabel(f'{home} win probability')
-    ax.set_title(f'{away} at {home}, {PBP_SEASON}')
-    ax.legend(loc='upper left')
-    plt.show()
-```
-
-
-
-![png](02_cfb_intro_files/02_cfb_intro_15_0.png)
-
-
-
-## 📡 Live from ESPN: the scoreboard
-
-When you need *today's* slate (or a specific date), the ESPN wrappers shine.
-[`espn_cfb_scoreboard`](../cfb/reference/site/other.md#espn_cfb_scoreboard) takes a
-`dates=YYYYMMDD` (or season year) and returns the games on the board. We wrap
-it in `safe()` since live endpoints can be quiet in the offseason.
-
-
-```python
-board = safe(
-    'ESPN scoreboard',
-    lambda: sdv.cfb.espn_cfb_scoreboard(dates=20231125),  # rivalry Saturday
+points = fbs.with_columns(
+    total=pl.col("home_points") + pl.col("away_points"),
+    margin=(pl.col("home_points") - pl.col("away_points")).abs(),
 )
-if board is not None and getattr(board, 'height', 0):
-    keep = [c for c in board.columns
-            if c in ('game_id', 'name', 'short_name', 'status_type_description',
-                     'home_team_abbreviation', 'away_team_abbreviation')]
-    out = board.select(keep).head() if keep else board.head()
-else:
-    out = 'no games on the board for that date'
-out
+points.sort("total", descending=True).select("week", "away_team", "away_points", "home_points", "home_team").head()
 ```
-
-    ✅ ESPN scoreboard
-
-
-
-
-
-    shape: (5, 4)
-    ┌───────────┬─────────────────────────────────┬────────────┬─────────────────────────┐
-    │ game_id   ┆ name                            ┆ short_name ┆ status_type_description │
-    │ ---       ┆ ---                             ┆ ---        ┆ ---                     │
-    │ i64       ┆ str                             ┆ str        ┆ str                     │
-    ╞═══════════╪═════════════════════════════════╪════════════╪═════════════════════════╡
-    │ 401520430 ┆ Georgia Bulldogs at Georgia Te… ┆ UGA @ GT   ┆ Final                   │
-    │ 401520434 ┆ Ohio State Buckeyes at Michiga… ┆ OSU @ MICH ┆ Final                   │
-    │ 401524068 ┆ Washington State Cougars at Wa… ┆ WSU @ WASH ┆ Final                   │
-    │ 401520429 ┆ Florida State Seminoles at Flo… ┆ FSU @ FLA  ┆ Final                   │
-    │ 401520427 ┆ Alabama Crimson Tide at Auburn… ┆ ALA @ AUB  ┆ Final                   │
-    └───────────┴─────────────────────────────────┴────────────┴─────────────────────────┘
-
-
-
-## 🏫 Live from ESPN: teams (and their `team_id`s)
-
-[`espn_cfb_teams`](../cfb/reference/additional/espn.md#espn_cfb_teams) lists every
-team in a division (`groups=80` FBS, `groups=81` FCS). The `team_id` column
-is the key you feed into every team-scoped ESPN call below.
-
-
-```python
-teams = safe('ESPN teams', sdv.cfb.espn_cfb_teams)
-if teams is not None and teams.height:
-    cols = [c for c in ('team_id', 'team_location', 'team_name',
-                        'team_abbreviation') if c in teams.columns]
-    out = teams.select(cols).head(8)
-else:
-    out = 'teams unavailable right now'
-out
-```
-
-    ✅ ESPN teams
-
-
-
-
-
-    shape: (8, 4)
-    ┌─────────┬───────────────────┬──────────────┬───────────────────┐
-    │ team_id ┆ team_location     ┆ team_name    ┆ team_abbreviation │
-    │ ---     ┆ ---               ┆ ---          ┆ ---               │
-    │ i64     ┆ str               ┆ str          ┆ str               │
-    ╞═════════╪═══════════════════╪══════════════╪═══════════════════╡
-    │ 2000    ┆ Abilene Christian ┆ Wildcats     ┆ ACU               │
-    │ 2001    ┆ Adams State       ┆ Grizzlies    ┆ ADSU              │
-    │ 2003    ┆ Adrian            ┆ Bulldogs     ┆ ADR               │
-    │ 2005    ┆ Air Force         ┆ Falcons      ┆ AF                │
-    │ 2006    ┆ Akron             ┆ Zips         ┆ AKR               │
-    │ 2010    ┆ Alabama A&M       ┆ Bulldogs     ┆ AAMU              │
-    │ 333     ┆ Alabama           ┆ Crimson Tide ┆ ALA               │
-    │ 2011    ┆ Alabama State     ┆ Hornets      ┆ ALST              │
-    └─────────┴───────────────────┴──────────────┴───────────────────┘
-
-
-
-## 🍳 Cookbook: common CFB tasks
-
-Now the fun part — real questions, answered with a few expressions. The
-loaders are reliable so these recipes lean on them, reaching for ESPN where
-it adds something live.
-
-### Recipe 1 — Highest-scoring games of the season 🔥
-
-Straight from the loaded schedule: add the two scores and sort. No casting
-needed — the release frame already stores points as integers.
-
-
-```python
-(schedule
-    .with_columns(
-        (pl.col('home_points') + pl.col('away_points')).alias('total_points')
-    )
-    .sort('total_points', descending=True)
-    .select(['week', 'home_team', 'away_team',
-             'home_points', 'away_points', 'total_points'])
-    .head(10))
-```
-
-
-
-
-    shape: (10, 6)
-    ┌──────┬──────────────────┬────────────────────┬─────────────┬─────────────┬──────────────┐
-    │ week ┆ home_team        ┆ away_team          ┆ home_points ┆ away_points ┆ total_points │
-    │ ---  ┆ ---              ┆ ---                ┆ ---         ┆ ---         ┆ ---          │
-    │ i64  ┆ str              ┆ str                ┆ i64         ┆ i64         ┆ i64          │
-    ╞══════╪══════════════════╪════════════════════╪═════════════╪═════════════╪══════════════╡
-    │ 9    ┆ Bowdoin          ┆ Trinity (CT)       ┆ null        ┆ null        ┆ null         │
-    │ 9    ┆ Bates            ┆ Williams           ┆ null        ┆ null        ┆ null         │
-    │ 9    ┆ Colby            ┆ Middlebury         ┆ null        ┆ null        ┆ null         │
-    │ 11   ┆ Worcester State  ┆ Framingham State   ┆ null        ┆ null        ┆ null         │
-    │ 10   ┆ Defiance College ┆ Rose Hulman        ┆ 54          ┆ 78          ┆ 132          │
-    │ 10   ┆ Muskingum        ┆ Wilmington (OH)    ┆ 64          ┆ 63          ┆ 127          │
-    │ 2    ┆ Coast Guard      ┆ Anna Maria College ┆ 93          ┆ 24          ┆ 117          │
-    │ 13   ┆ Oklahoma         ┆ TCU                ┆ 69          ┆ 45          ┆ 114          │
-    │ 3    ┆ Texas State      ┆ Jackson State      ┆ 77          ┆ 34          ┆ 111          │
-    │ 10   ┆ Cornell (IA)     ┆ Illinois College   ┆ 34          ┆ 76          ┆ 110          │
-    └──────┴──────────────────┴────────────────────┴─────────────┴─────────────┴──────────────┘
-
-
-
-### Recipe 2 — Team offensive EPA/play leaderboard 📈
-
-This is what premium EPA-tagged play-by-play unlocks. Filter to real
-scrimmage plays, group by the offense, and average the EPA per play — a
-clean efficiency ranking in five lines.
-
-
-```python
-team_col = 'start.pos_team.name'  # human-readable offense on each play
-epa_cols = {team_col, 'EPA', 'play'}
-if epa_cols.issubset(pbp.columns):
-    leaderboard = (
-        pbp
-        .filter(pl.col('play') & pl.col('EPA').is_not_null())
-        .group_by(team_col)
-        .agg(
-            pl.len().alias('plays'),
-            pl.col('EPA').mean().round(3).alias('epa_per_play'),
-        )
-        .filter(pl.col('plays') >= 500)
-        .sort('epa_per_play', descending=True)
-        .rename({team_col: 'offense'})
-        .head(15)
-    )
-    out = leaderboard
-else:
-    out = 'expected EPA columns not present in this pbp build'
-out
-```
-
-
-
-
-    shape: (15, 3)
-    ┌────────────┬───────┬──────────────┐
-    │ offense    ┆ plays ┆ epa_per_play │
-    │ ---        ┆ ---   ┆ ---          │
-    │ str        ┆ u32   ┆ f64          │
-    ╞════════════╪═══════╪══════════════╡
-    │ LSU        ┆ 938   ┆ 0.385        │
-    │ Oregon     ┆ 1052  ┆ 0.312        │
-    │ Georgia    ┆ 1064  ┆ 0.24         │
-    │ USC        ┆ 958   ┆ 0.199        │
-    │ Washington ┆ 1120  ┆ 0.181        │
-    │ …          ┆ …     ┆ …            │
-    │ Alabama    ┆ 1030  ┆ 0.14         │
-    │ Missouri   ┆ 1004  ┆ 0.14         │
-    │ Michigan   ┆ 1036  ┆ 0.139        │
-    │ Notre Dame ┆ 917   ┆ 0.138        │
-    │ Ole Miss   ┆ 989   ┆ 0.134        │
-    └────────────┴───────┴──────────────┘
-
-
-
-### Recipe 3 — A team's roster, sorted by position 🧩
-
-Join the loaded roster against `team_info` to resolve a school name to its
-players, then count the depth at each position group.
-
-
-```python
-team_name = 'Michigan'
-squad = (
-    rosters
-    .filter(pl.col('team_location') == team_name)
-    .select(['first_name', 'last_name', 'position', 'jersey',
-             'height', 'weight', 'cfbd_home_state'])
-)
-if squad.height:
-    depth = (squad.group_by('position')
-                  .agg(pl.len().alias('players'))
-                  .sort('players', descending=True))
-    print(f'{team_name}: {squad.height} players')
-    out = depth.head(10)
-else:
-    out = f'no roster rows for {team_name} (try another school string)'
-out
-```
-
-    Michigan: 143 players
-
-
-
-
-
-    shape: (10, 2)
-    ┌───────────────────┬─────────┐
-    │ position          ┆ players │
-    │ ---               ┆ ---     │
-    │ str               ┆ u32     │
-    ╞═══════════════════╪═════════╡
-    │ Defensive Back    ┆ 26      │
-    │ Offensive Lineman ┆ 21      │
-    │ Wide Receiver     ┆ 18      │
-    │ Linebacker        ┆ 18      │
-    │ Defensive End     ┆ 12      │
-    │ Defensive Lineman ┆ 12      │
-    │ Running Back      ┆ 11      │
-    │ Tight End         ┆ 10      │
-    │ Place Kicker      ┆ 6       │
-    │ Quarterback       ┆ 6       │
-    └───────────────────┴─────────┘
-
-
-
-### Recipe 4 — Who was on the field? Per-play participants 🕵️
-
-[`espn_cfb_play_participants`](../cfb/reference/additional/espn.md#espn_cfb_play_participants)
-resolves the athletes involved in each play (passer, rusher, receiver,
-tackler…) straight from ESPN's authoritative `participants[]` array — far
-more reliable than regex-parsing the play text. Set `resolve_missing=False`
-to skip the per-athlete `$ref` fan-out and keep it snappy.
-
-
-```python
-gid = 401628334  # 2024 CFP National Championship
-participants = safe(
-    f'play participants {gid}',
-    lambda: sdv.cfb.espn_cfb_play_participants(
-        game_id=gid, resolve_missing=False,
-    ),
-)
-if participants is not None and getattr(participants, 'height', 0):
-    name_cols = [c for c in participants.columns if c.endswith('_player_name')]
-    show = ['play_id'] + name_cols[:4] if 'play_id' in participants.columns else name_cols[:5]
-    out = participants.select([c for c in show if c in participants.columns]).head()
-else:
-    out = 'participants feed quiet right now (offseason / rate limit)'
-out
-```
-
-    ✅ play participants 401628334
-
 
 
 
 
     shape: (5, 5)
-    ┌───────────────────┬───────────────────┬───────────────────┬───────────────────┬──────────────────┐
-    │ play_id           ┆ kicker_player_nam ┆ returner_player_n ┆ passer_player_nam ┆ receiver_player_ │
-    │ ---               ┆ e                 ┆ ame               ┆ e                 ┆ name             │
-    │ i64               ┆ ---               ┆ ---               ┆ ---               ┆ ---              │
-    │                   ┆ str               ┆ str               ┆ str               ┆ str              │
-    ╞═══════════════════╪═══════════════════╪═══════════════════╪═══════════════════╪══════════════════╡
-    │ 40162833410184990 ┆ Michael Lantz     ┆ Zavion Thomas     ┆ null              ┆ null             │
-    │ 2                 ┆                   ┆                   ┆                   ┆                  │
-    │ 40162833410185440 ┆ null              ┆ null              ┆ Garrett Nussmeier ┆ Kyren Lacy       │
-    │ 1                 ┆                   ┆                   ┆                   ┆                  │
-    │ 40162833410185750 ┆ null              ┆ null              ┆ Garrett Nussmeier ┆ Kyren Lacy       │
-    │ 1                 ┆                   ┆                   ┆                   ┆                  │
-    │ 40162833410185960 ┆ null              ┆ null              ┆ null              ┆ null             │
-    │ 1                 ┆                   ┆                   ┆                   ┆                  │
-    │ 40162833410186700 ┆ null              ┆ null              ┆ Garrett Nussmeier ┆ CJ Daniels       │
-    │ 1                 ┆                   ┆                   ┆                   ┆                  │
-    └───────────────────┴───────────────────┴───────────────────┴───────────────────┴──────────────────┘
+    ┌──────┬───────────────┬─────────────┬─────────────┬─────────────────┐
+    │ week ┆ away_team     ┆ away_points ┆ home_points ┆ home_team       │
+    │ ---  ┆ ---           ┆ ---         ┆ ---         ┆ ---             │
+    │ i64  ┆ str           ┆ i64         ┆ i64         ┆ str             │
+    ╞══════╪═══════════════╪═════════════╪═════════════╪═════════════════╡
+    │ 5    ┆ Marshall      ┆ 51          ┆ 54          ┆ Louisiana       │
+    │ 7    ┆ Air Force     ┆ 48          ┆ 51          ┆ UNLV            │
+    │ 7    ┆ South Florida ┆ 63          ┆ 36          ┆ North Texas     │
+    │ 13   ┆ Kansas State  ┆ 47          ┆ 51          ┆ Utah            │
+    │ 1    ┆ North Texas   ┆ 49          ┆ 47          ┆ San Diego State │
+    └──────┴───────────────┴─────────────┴─────────────┴─────────────────┘
 
 
-
-### Recipe 5 — Build a standings table from the schedule 🏆
-
-No standings endpoint needed: stack each team's home and away results, count wins and losses, and you've got a win-percentage table for *any* season the loader serves.
 
 
 ```python
-completed = schedule.filter(pl.col('completed') == True)
-home = completed.select(
-    pl.col('home_team').alias('team'),
-    (pl.col('home_points') > pl.col('away_points')).alias('win'),
+points.group_by("conference_game").agg(
+    games=pl.len(), average_margin=pl.col("margin").mean().round(1), average_total=pl.col("total").mean().round(1)
 )
-away = completed.select(
-    pl.col('away_team').alias('team'),
-    (pl.col('away_points') > pl.col('home_points')).alias('win'),
-)
-standings_tbl = (
-    pl.concat([home, away])
-    .group_by('team')
-    .agg(
-        pl.col('win').sum().alias('wins'),
-        (~pl.col('win')).sum().alias('losses'),
-    )
-    .with_columns(
-        (pl.col('wins') / (pl.col('wins') + pl.col('losses')))
-        .round(3).alias('win_pct')
-    )
-    .sort(['wins', 'win_pct'], descending=True)
-)
-standings_tbl.head(10)
-```
-
-
-
-
-    shape: (10, 4)
-    ┌──────────────────────────┬──────┬────────┬─────────┐
-    │ team                     ┆ wins ┆ losses ┆ win_pct │
-    │ ---                      ┆ ---  ┆ ---    ┆ ---     │
-    │ str                      ┆ u32  ┆ u32    ┆ f64     │
-    ╞══════════════════════════╪══════╪════════╪═════════╡
-    │ Michigan                 ┆ 15   ┆ 0      ┆ 1.0     │
-    │ Harding                  ┆ 15   ┆ 0      ┆ 1.0     │
-    │ South Dakota State       ┆ 15   ┆ 0      ┆ 1.0     │
-    │ Washington               ┆ 14   ┆ 1      ┆ 0.933   │
-    │ North Central College    ┆ 14   ┆ 1      ┆ 0.933   │
-    │ SUNY Cortland            ┆ 14   ┆ 1      ┆ 0.933   │
-    │ Colorado School of Mines ┆ 14   ┆ 1      ┆ 0.933   │
-    │ Randolph Macon           ┆ 13   ┆ 1      ┆ 0.929   │
-    │ Liberty                  ┆ 13   ┆ 1      ┆ 0.929   │
-    │ Florida State            ┆ 13   ┆ 1      ┆ 0.929   │
-    └──────────────────────────┴──────┴────────┴─────────┘
-
-
-
-### Recipe 6 — End-of-season power ratings ⚡
-
-[`load_cfb_ratings`](../cfb/reference/loaders/other.md#load_cfb_ratings) ships opponent-adjusted EPA ratings for every team-season: `adj_net` is adjusted offensive EPA per play minus adjusted defensive EPA per play, with ranks alongside. Join the schedule's team names onto its `team_id` for a ready-to-rank power table — no model to fit.
-
-
-```python
-ratings = sdv.cfb.load_cfb_ratings(seasons=[2023])
-names = pl.concat([
-    schedule.select(pl.col('home_id').alias('team_id'), pl.col('home_team').alias('team')),
-    schedule.select(pl.col('away_id').alias('team_id'), pl.col('away_team').alias('team')),
-]).unique(subset=['team_id'])
-assert ratings.schema['team_id'] == names.schema['team_id']  # join keys share one dtype
-power = (
-    ratings
-    .join(names, on='team_id', how='left')
-    .sort('net_rank')
-    .select(['net_rank', 'team', 'adj_net', 'adj_off_epa', 'adj_def_epa', 'games'])
-)
-power.head(15)
-```
-
-
-
-
-    shape: (15, 6)
-    ┌──────────┬────────────┬──────────┬─────────────┬─────────────┬───────┐
-    │ net_rank ┆ team       ┆ adj_net  ┆ adj_off_epa ┆ adj_def_epa ┆ games │
-    │ ---      ┆ ---        ┆ ---      ┆ ---         ┆ ---         ┆ ---   │
-    │ i64      ┆ str        ┆ f64      ┆ f64         ┆ f64         ┆ i64   │
-    ╞══════════╪════════════╪══════════╪═════════════╪═════════════╪═══════╡
-    │ 1        ┆ Oregon     ┆ 0.546233 ┆ 0.373321    ┆ -0.172911   ┆ 13    │
-    │ 2        ┆ Michigan   ┆ 0.474181 ┆ 0.226058    ┆ -0.248123   ┆ 15    │
-    │ 3        ┆ Georgia    ┆ 0.457064 ┆ 0.310985    ┆ -0.146079   ┆ 13    │
-    │ 4        ┆ Ohio State ┆ 0.424329 ┆ 0.207459    ┆ -0.21687    ┆ 12    │
-    │ 5        ┆ LSU        ┆ 0.381218 ┆ 0.484463    ┆ 0.103245    ┆ 12    │
-    │ …        ┆ …          ┆ …        ┆ …           ┆ …           ┆ …     │
-    │ 11       ┆ Missouri   ┆ 0.276785 ┆ 0.152412    ┆ -0.124373   ┆ 12    │
-    │ 12       ┆ Alabama    ┆ 0.259859 ┆ 0.11793     ┆ -0.141929   ┆ 13    │
-    │ 13       ┆ Arizona    ┆ 0.250939 ┆ 0.175561    ┆ -0.075378   ┆ 12    │
-    │ 14       ┆ Tennessee  ┆ 0.246846 ┆ 0.147751    ┆ -0.099094   ┆ 12    │
-    │ 15       ┆ Louisville ┆ 0.235541 ┆ 0.081101    ┆ -0.15444    ┆ 12    │
-    └──────────┴────────────┴──────────┴─────────────┴─────────────┴───────┘
-
-
-
-### Recipe 7 — One team's full game log 📜
-
-Filter the schedule to a single program, then flip the home/away columns so every row reads from *that team's* perspective — opponent, points for, points against, and the margin. Swap `team` to scout anyone.
-
-
-```python
-team = 'Michigan'
-gamelog = (
-    schedule
-    .filter((pl.col('home_team') == team) | (pl.col('away_team') == team))
-    .unique(subset=['game_id'])
-    .with_columns(
-        pl.when(pl.col('home_team') == team)
-          .then(pl.col('away_team')).otherwise(pl.col('home_team'))
-          .alias('opponent'),
-        pl.when(pl.col('home_team') == team)
-          .then(pl.col('home_points')).otherwise(pl.col('away_points'))
-          .alias('pts_for'),
-        pl.when(pl.col('home_team') == team)
-          .then(pl.col('away_points')).otherwise(pl.col('home_points'))
-          .alias('pts_against'),
-    )
-    .with_columns(
-        (pl.col('pts_for') - pl.col('pts_against')).alias('margin')
-    )
-    .select(['week', 'opponent', 'pts_for', 'pts_against', 'margin',
-             'neutral_site'])
-    .sort('week')
-)
-gamelog.head(16) if gamelog.height else f'no games found for {team}'
-```
-
-
-
-
-    shape: (15, 6)
-    ┌──────┬───────────────┬─────────┬─────────────┬────────┬──────────────┐
-    │ week ┆ opponent      ┆ pts_for ┆ pts_against ┆ margin ┆ neutral_site │
-    │ ---  ┆ ---           ┆ ---     ┆ ---         ┆ ---    ┆ ---          │
-    │ i64  ┆ str           ┆ i64     ┆ i64         ┆ i64    ┆ bool         │
-    ╞══════╪═══════════════╪═════════╪═════════════╪════════╪══════════════╡
-    │ 1    ┆ Washington    ┆ 34      ┆ 13          ┆ 21     ┆ true         │
-    │ 1    ┆ East Carolina ┆ 30      ┆ 3           ┆ 27     ┆ false        │
-    │ 1    ┆ Alabama       ┆ 27      ┆ 20          ┆ 7      ┆ true         │
-    │ 2    ┆ UNLV          ┆ 35      ┆ 7           ┆ 28     ┆ false        │
-    │ 3    ┆ Bowling Green ┆ 31      ┆ 6           ┆ 25     ┆ false        │
-    │ …    ┆ …             ┆ …       ┆ …           ┆ …      ┆ …            │
-    │ 10   ┆ Purdue        ┆ 41      ┆ 13          ┆ 28     ┆ false        │
-    │ 11   ┆ Penn State    ┆ 24      ┆ 15          ┆ 9      ┆ false        │
-    │ 12   ┆ Maryland      ┆ 31      ┆ 24          ┆ 7      ┆ false        │
-    │ 13   ┆ Ohio State    ┆ 30      ┆ 24          ┆ 6      ┆ false        │
-    │ 14   ┆ Iowa          ┆ 26      ┆ 0           ┆ 26     ┆ true         │
-    └──────┴───────────────┴─────────┴─────────────┴────────┴──────────────┘
-
-
-
-### Recipe 8 — Rushing leaders, EPA included 🏃
-
-Premium play-by-play means leaderboards aren't just totals — they carry **efficiency**. Filter to designed runs, sum the yards, and average the EPA per carry to separate the bell-cows from the truly explosive backs.
-
-
-```python
-rush_cols = {'rush', 'rusher_player_name', 'statYardage', 'EPA'}
-if rush_cols.issubset(pbp.columns):
-    rushers = (
-        pbp
-        .filter((pl.col('rush') == True)
-                & pl.col('rusher_player_name').is_not_null())
-        .group_by('rusher_player_name')
-        .agg(
-            pl.len().alias('carries'),
-            pl.col('statYardage').sum().alias('rush_yds'),
-            pl.col('EPA').mean().round(3).alias('epa_per_rush'),
-        )
-        .filter(pl.col('carries') >= 100)
-        .sort('rush_yds', descending=True)
-        .head(15)
-    )
-    out = rushers
-else:
-    out = 'rushing columns not present in this pbp build'
-out
-```
-
-
-
-
-    shape: (15, 4)
-    ┌────────────────────┬─────────┬──────────┬──────────────┐
-    │ rusher_player_name ┆ carries ┆ rush_yds ┆ epa_per_rush │
-    │ ---                ┆ ---     ┆ ---      ┆ ---          │
-    │ str                ┆ u32     ┆ i64      ┆ f64          │
-    ╞════════════════════╪═════════╪══════════╪══════════════╡
-    │ Ollie Gordon II    ┆ 282     ┆ 1767     ┆ 0.077        │
-    │ Kimani Vidal       ┆ 289     ┆ 1669     ┆ 0.031        │
-    │ Cody Schrader      ┆ 274     ┆ 1585     ┆ 0.127        │
-    │ Tahj Brooks        ┆ 290     ┆ 1576     ┆ 0.199        │
-    │ Omarion Hampton    ┆ 244     ┆ 1520     ┆ 0.098        │
-    │ …                  ┆ …       ┆ …        ┆ …            │
-    │ Makhi Hughes       ┆ 255     ┆ 1365     ┆ 0.051        │
-    │ Ismail Mahdi       ┆ 217     ┆ 1362     ┆ 0.129        │
-    │ Jaydn Ott          ┆ 245     ┆ 1350     ┆ -0.006       │
-    │ Ashton Jeanty      ┆ 213     ┆ 1341     ┆ 0.119        │
-    │ Marcus Carroll     ┆ 273     ┆ 1340     ┆ 0.032        │
-    └────────────────────┴─────────┴──────────┴──────────────┘
-
-
-
-### Recipe 9 — The closest finishes of the year 🎢
-
-Rank completed FBS games by final margin, breaking ties toward the highest-scoring shootouts, and you've got the season's white-knuckle finishes in one expression.
-
-
-```python
-thrillers = (
-    schedule
-    .filter((pl.col('completed') == True) & (pl.col('home_division') == 'fbs'))
-    .with_columns(
-        (pl.col('home_points') - pl.col('away_points')).abs().alias('margin'),
-        (pl.col('home_points') + pl.col('away_points')).alias('total_points'),
-    )
-    .sort(['margin', 'total_points'], descending=[False, True])
-    .select(['week', 'home_team', 'away_team',
-             'home_points', 'away_points', 'margin'])
-    .head(10)
-)
-thrillers
-```
-
-
-
-
-    shape: (10, 6)
-    ┌──────┬────────────────┬───────────────┬─────────────┬─────────────┬────────┐
-    │ week ┆ home_team      ┆ away_team     ┆ home_points ┆ away_points ┆ margin │
-    │ ---  ┆ ---            ┆ ---           ┆ ---         ┆ ---         ┆ ---    │
-    │ i64  ┆ str            ┆ str           ┆ i64         ┆ i64         ┆ i64    │
-    ╞══════╪════════════════╪═══════════════╪═════════════╪═════════════╪════════╡
-    │ 9    ┆ California     ┆ USC           ┆ 49          ┆ 50          ┆ 1      │
-    │ 5    ┆ UL Monroe      ┆ App State     ┆ 40          ┆ 41          ┆ 1      │
-    │ 2    ┆ Virginia       ┆ James Madison ┆ 35          ┆ 36          ┆ 1      │
-    │ 5    ┆ UCF            ┆ Baylor        ┆ 35          ┆ 36          ┆ 1      │
-    │ 5    ┆ UConn          ┆ Utah State    ┆ 33          ┆ 34          ┆ 1      │
-    │ 12   ┆ Bowling Green  ┆ Toledo        ┆ 31          ┆ 32          ┆ 1      │
-    │ 7    ┆ Colorado State ┆ Boise State   ┆ 31          ┆ 30          ┆ 1      │
-    │ 10   ┆ Minnesota      ┆ Illinois      ┆ 26          ┆ 27          ┆ 1      │
-    │ 10   ┆ Baylor         ┆ Houston       ┆ 24          ┆ 25          ┆ 1      │
-    │ 13   ┆ Old Dominion   ┆ Georgia State ┆ 25          ┆ 24          ┆ 1      │
-    └──────┴────────────────┴───────────────┴─────────────┴─────────────┴────────┘
-
-
-
-### Recipe 10 — Where does the talent come from? 🗺️
-
-Roll the season roster up by `home_state` to map the recruiting footprint of college football — a quick reminder of just how much of the sport flows out of a handful of states.
-
-
-```python
-talent_map = (
-    rosters
-    .filter(pl.col('cfbd_home_state').is_not_null())
-    .group_by('cfbd_home_state')
-    .agg(pl.len().alias('players'))
-    .sort('players', descending=True)
-    .head(15)
-)
-talent_map
-```
-
-
-
-
-    shape: (15, 2)
-    ┌─────────────────┬─────────┐
-    │ cfbd_home_state ┆ players │
-    │ ---             ┆ ---     │
-    │ str             ┆ u32     │
-    ╞═════════════════╪═════════╡
-    │ TX              ┆ 2510    │
-    │ FL              ┆ 1819    │
-    │ CA              ┆ 1723    │
-    │ GA              ┆ 1560    │
-    │ OH              ┆ 791     │
-    │ …               ┆ …       │
-    │ TN              ┆ 561     │
-    │ IL              ┆ 542     │
-    │ MD              ┆ 509     │
-    │ NJ              ┆ 502     │
-    │ SC              ┆ 467     │
-    └─────────────────┴─────────┘
-
-
-
-### Recipe 11 — Conference vs. non-conference, by margin 🔀
-
-The schedule's `conference_game` flag lets you split the slate. Restrict to FBS, then compare the average final margin in league play versus the out-of-conference cupcakes — group games are (predictably) tighter.
-
-
-```python
-fbs = schedule.filter(
-    (pl.col('home_division') == 'fbs') & (pl.col('completed') == True)
-)
-splits = (
-    fbs
-    .with_columns(
-        (pl.col('home_points') - pl.col('away_points')).abs().alias('margin')
-    )
-    .group_by('conference_game')
-    .agg(
-        pl.len().alias('games'),
-        pl.col('margin').mean().round(1).alias('avg_margin'),
-        pl.col('home_points').add(pl.col('away_points'))
-          .mean().round(1).alias('avg_total_points'),
-    )
-    .sort('conference_game')
-)
-splits
 ```
 
 
 
 
     shape: (2, 4)
-    ┌─────────────────┬───────┬────────────┬──────────────────┐
-    │ conference_game ┆ games ┆ avg_margin ┆ avg_total_points │
-    │ ---             ┆ ---   ┆ ---        ┆ ---              │
-    │ bool            ┆ u32   ┆ f64        ┆ f64              │
-    ╞═════════════════╪═══════╪════════════╪══════════════════╡
-    │ false           ┆ 362   ┆ 22.2       ┆ 54.0             │
-    │ true            ┆ 548   ┆ 15.2       ┆ 53.5             │
-    └─────────────────┴───────┴────────────┴──────────────────┘
+    ┌─────────────────┬───────┬────────────────┬───────────────┐
+    │ conference_game ┆ games ┆ average_margin ┆ average_total │
+    │ ---             ┆ ---   ┆ ---            ┆ ---           │
+    │ bool            ┆ u32   ┆ f64            ┆ f64           │
+    ╞═════════════════╪═══════╪════════════════╪═══════════════╡
+    │ true            ┆ 547   ┆ 15.3           ┆ 53.1          │
+    │ false           ┆ 387   ┆ 23.7           ┆ 52.5          │
+    └─────────────────┴───────┴────────────────┴───────────────┘
 
 
 
-### Recipe 12 — Biggest betting favorites in history 💸
-
-[`load_cfb_betting_lines`](../cfb/reference/additional/sportsdataverse-data-releases.md#load_cfb_betting_lines) is a premium release frame of historical sportsbook lines. Average the spread across books per game and sort to surface the most lopsided favorites — the mismatches Vegas saw coming a mile away.
+One team's season, from its own side:
 
 
 ```python
-lines = safe('load_cfb_betting_lines', sdv.cfb.load_cfb_betting_lines)
-if lines is not None and {'season', 'market_type', 'lines',
-                          'game_desc', 'abbr'}.issubset(lines.columns):
-    target = sorted(lines['season'].drop_nulls().unique().to_list())[-1]
-    favorites = (
-        lines
-        .filter((pl.col('season') == target)
-                & (pl.col('market_type') == 'spread')
-                & pl.col('lines').is_not_null())
-        .group_by(['game_desc', 'abbr'])
-        .agg(pl.col('lines').mean().round(1).alias('avg_spread'))
-        .filter(pl.col('avg_spread') < 0)  # negative spread = favorite
-        .sort('avg_spread')
-        .head(10)
-    )
-    print(f'biggest favorites, {int(target)} season:')
-    out = favorites
-else:
-    out = 'betting-lines frame unavailable right now'
-out
+team = "Indiana"
+at_home = pl.col("home_team") == team
+schedule.filter(at_home | (pl.col("away_team") == team)).sort("start_date").select(
+    "week",
+    opponent=pl.when(at_home).then("away_team").otherwise("home_team"),
+    scored=pl.when(at_home).then("home_points").otherwise("away_points"),
+    allowed=pl.when(at_home).then("away_points").otherwise("home_points"),
+)
 ```
 
-    ✅ load_cfb_betting_lines
-    biggest favorites, 2025 season:
 
+
+
+    shape: (16, 4)
+    ┌──────┬────────────────┬────────┬─────────┐
+    │ week ┆ opponent       ┆ scored ┆ allowed │
+    │ ---  ┆ ---            ┆ ---    ┆ ---     │
+    │ i64  ┆ str            ┆ i64    ┆ i64     │
+    ╞══════╪════════════════╪════════╪═════════╡
+    │ 1    ┆ Old Dominion   ┆ 27     ┆ 14      │
+    │ 2    ┆ Kennesaw State ┆ 56     ┆ 9       │
+    │ 3    ┆ Indiana State  ┆ 73     ┆ 0       │
+    │ 4    ┆ Illinois       ┆ 63     ┆ 10      │
+    │ 5    ┆ Iowa           ┆ 20     ┆ 15      │
+    │ …    ┆ …              ┆ …      ┆ …       │
+    │ 14   ┆ Purdue         ┆ 56     ┆ 3       │
+    │ 15   ┆ Ohio State     ┆ 13     ┆ 10      │
+    │ 1    ┆ Alabama        ┆ 38     ┆ 3       │
+    │ 1    ┆ Oregon         ┆ 56     ┆ 22      │
+    │ 1    ┆ Miami          ┆ 27     ┆ 21      │
+    └──────┴────────────────┴────────┴─────────┘
+
+
+
+## Every play
+
+`load_cfb_pbp` is the big one: over 600 columns per play. `EPA` is how many points the play was worth compared with what
+an average team would expect in the same spot.
+
+
+```python
+pbp = cfb.load_cfb_pbp(seasons=[SEASON])
+print(pbp.shape)
+pbp.select("game_id", "start.pos_team.name", "start.down", "start.distance", "type.text", "EPA", "wpa").head()
+```
+
+    (166352, 639)
+
+
+
+
+
+    shape: (5, 7)
+    ┌───────────┬────────────────┬────────────┬────────────────┬───────────────┬───────────┬───────────┐
+    │ game_id   ┆ start.pos_team ┆ start.down ┆ start.distance ┆ type.text     ┆ EPA       ┆ wpa       │
+    │ ---       ┆ .name          ┆ ---        ┆ ---            ┆ ---           ┆ ---       ┆ ---       │
+    │ i64       ┆ ---            ┆ i64        ┆ i64            ┆ str           ┆ f64       ┆ f64       │
+    │           ┆ str            ┆            ┆                ┆               ┆           ┆           │
+    ╞═══════════╪════════════════╪════════════╪════════════════╪═══════════════╪═══════════╪═══════════╡
+    │ 401767509 ┆ North Dakota   ┆ 1          ┆ 10             ┆ Kickoff       ┆ 0.948658  ┆ 0.005188  │
+    │           ┆ State          ┆            ┆                ┆               ┆           ┆           │
+    │ 401767509 ┆ North Dakota   ┆ 1          ┆ 10             ┆ Rush          ┆ 0.787058  ┆ 0.004371  │
+    │           ┆ State          ┆            ┆                ┆               ┆           ┆           │
+    │ 401767509 ┆ North Dakota   ┆ 1          ┆ 10             ┆ Pass          ┆ -0.654822 ┆ -0.005324 │
+    │           ┆ State          ┆            ┆                ┆ Incompletion  ┆           ┆           │
+    │ 401767509 ┆ North Dakota   ┆ 2          ┆ 10             ┆ Pass          ┆ -1.033469 ┆ -0.007168 │
+    │           ┆ State          ┆            ┆                ┆ Incompletion  ┆           ┆           │
+    │ 401767509 ┆ North Dakota   ┆ 3          ┆ 10             ┆ Rush          ┆ 0.553297  ┆ 0.007967  │
+    │           ┆ State          ┆            ┆                ┆               ┆           ┆           │
+    └───────────┴────────────────┴────────────┴────────────────┴───────────────┴───────────┴───────────┘
+
+
+
+
+```python
+snaps = pbp.filter((pl.col("play") == True) & pl.col("EPA").is_not_null())
+snaps.group_by(offense="start.pos_team.name").agg(plays=pl.len(), epa_per_play=pl.col("EPA").mean().round(3)).filter(
+    pl.col("plays") >= 500
+).sort("epa_per_play", descending=True).head(10)
+```
 
 
 
 
     shape: (10, 3)
-    ┌────────────────────────────────┬────────────┬────────────┐
-    │ game_desc                      ┆ abbr       ┆ avg_spread │
-    │ ---                            ┆ ---        ┆ ---        │
-    │ str                            ┆ str        ┆ f64        │
-    ╞════════════════════════════════╪════════════╪════════════╡
-    │ Bethune-Cookman@Miami          ┆ Miami      ┆ -54.5      │
-    │ Arkansas-Pine Bluff@Texas Tech ┆ Texas Tech ┆ -54.5      │
-    │ Samford@Texas A&M              ┆ Texas A&M  ┆ -54.2      │
-    │ Grambling@Ohio State           ┆ Ohio State ┆ -53.5      │
-    │ Samford@Baylor                 ┆ Baylor     ┆ -52.0      │
-    │ The Citadel@Ole Miss           ┆ Ole Miss   ┆ -51.8      │
-    │ Eastern Illinois@Alabama       ┆ Alabama    ┆ -51.3      │
-    │ East Texas A&M@SMU             ┆ SMU        ┆ -50.8      │
-    │ SE Louisiana@LSU               ┆ LSU        ┆ -48.8      │
-    │ Western Illinois@Illinois      ┆ Illinois   ┆ -48.5      │
-    └────────────────────────────────┴────────────┴────────────┘
+    ┌────────────────────┬───────┬──────────────┐
+    │ offense            ┆ plays ┆ epa_per_play │
+    │ ---                ┆ ---   ┆ ---          │
+    │ str                ┆ u32   ┆ f64          │
+    ╞════════════════════╪═══════╪══════════════╡
+    │ Vanderbilt         ┆ 909   ┆ 0.29         │
+    │ North Texas        ┆ 1109  ┆ 0.217        │
+    │ North Dakota State ┆ 894   ┆ 0.216        │
+    │ Notre Dame         ┆ 835   ┆ 0.215        │
+    │ Navy               ┆ 938   ┆ 0.208        │
+    │ Utah               ┆ 1060  ┆ 0.206        │
+    │ UConn              ┆ 998   ┆ 0.205        │
+    │ Indiana            ┆ 1181  ┆ 0.201        │
+    │ Air Force          ┆ 933   ┆ 0.196        │
+    │ Cincinnati         ┆ 896   ┆ 0.194        │
+    └────────────────────┴───────┴──────────────┘
 
 
 
-### Recipe 13 — Hand it to pandas 🐼
-
-Every loader takes `return_as_pandas=True`, and any polars frame converts with `.to_pandas()`. Once it's a pandas DataFrame the whole pandas/`numpy`/`scikit-learn` world opens up — here, a one-call `.describe()` of scoring across the season.
-
-
-```python
-score_pd = (
-    schedule
-    .select(['home_points', 'away_points'])
-    .to_pandas()
-)
-score_pd['total_points'] = score_pd['home_points'] + score_pd['away_points']
-print(type(score_pd).__module__)
-score_pd.describe().round(1)
-```
-
-    pandas
-
-
-
-
-
-           home_points  away_points  total_points
-    count       3730.0       3730.0        3730.0
-    mean          28.9         24.3          53.1
-    std           16.0         15.0          17.8
-    min            0.0          0.0           0.0
-    25%           17.0         14.0          41.0
-    50%           28.0         23.0          52.0
-    75%           38.0         34.0          65.0
-    max           96.0         91.0         132.0
-
-
-
-## 🗞️ Live tour: standings, polls, leaders & recruits
-
-A quick lap through the rest of the live ESPN surface. Each is wrapped in
-`safe()` so the page renders cleanly whatever the feed is doing today.
-
-| Function | Use it for |
-|---|---|
-| [`espn_cfb_standings`](../cfb/reference/site/other.md#espn_cfb_standings) | conference / division standings |
-| [`espn_cfb_rankings`](../cfb/reference/site/other.md#espn_cfb_rankings) | AP / Coaches / CFP polls |
-| [`espn_cfb_leaders`](../cfb/reference/web.md#espn_cfb_leaders) | league stat leaders by category |
-| [`espn_cfb_recruits`](../cfb/reference/core/other.md#espn_cfb_recruits) | a season's recruiting class |
-
+The same frame has player names, so a rushing table can say how much the carries helped, not only how far they went:
 
 
 ```python
-standings = safe('ESPN standings', sdv.cfb.espn_cfb_standings)
-rankings = safe('ESPN rankings (polls)', sdv.cfb.espn_cfb_rankings)
-(standings.head()
- if standings is not None and getattr(standings, 'height', 0)
- else (rankings.head()
-       if rankings is not None and getattr(rankings, 'height', 0)
-       else 'standings & rankings unavailable right now'))
+snaps.filter((pl.col("rush") == True) & pl.col("rusher_player_name").is_not_null()).group_by(
+    "rusher_player_name", "start.pos_team.name"
+).agg(carries=pl.len(), yards=pl.col("statYardage").sum(), epa_per_carry=pl.col("EPA").mean().round(3)).filter(
+    pl.col("carries") >= 100
+).sort("yards", descending=True).head(10)
 ```
 
-    ✅ ESPN standings
-    ✅ ESPN rankings (polls)
+
+
+
+    shape: (10, 5)
+    ┌────────────────────┬─────────────────────┬─────────┬───────┬───────────────┐
+    │ rusher_player_name ┆ start.pos_team.name ┆ carries ┆ yards ┆ epa_per_carry │
+    │ ---                ┆ ---                 ┆ ---     ┆ ---   ┆ ---           │
+    │ str                ┆ str                 ┆ u32     ┆ i64   ┆ f64           │
+    ╞════════════════════╪═════════════════════╪═════════╪═══════╪═══════════════╡
+    │ Cam Cook           ┆ Jacksonville State  ┆ 293     ┆ 1660  ┆ 0.113         │
+    │ Ahmad Hardy        ┆ Missouri            ┆ 252     ┆ 1641  ┆ 0.19          │
+    │ Kewan Lacy         ┆ Ole Miss            ┆ 306     ┆ 1603  ┆ 0.087         │
+    │ Emmett Johnson     ┆ Nebraska            ┆ 249     ┆ 1447  ┆ 0.122         │
+    │ Sieh Bangura       ┆ Ohio                ┆ 246     ┆ 1425  ┆ 0.177         │
+    │ Caleb Hawkins      ┆ North Texas         ┆ 231     ┆ 1424  ┆ 0.195         │
+    │ Jeremiyah Love     ┆ Notre Dame          ┆ 199     ┆ 1372  ┆ 0.217         │
+    │ Wayne Knight       ┆ James Madison       ┆ 206     ┆ 1341  ┆ 0.19          │
+    │ Lucky Sutton       ┆ San Diego State     ┆ 256     ┆ 1335  ┆ 0.133         │
+    │ Evan Dickens       ┆ Liberty             ┆ 228     ┆ 1325  ┆ 0.137         │
+    └────────────────────┴─────────────────────┴─────────┴───────┴───────────────┘
+
+
+
+### A win probability chart
+
+`home_wp_before` is the home team's chance of winning before each play. The colors come from
+[sdvplot](https://sdvplot.sportsdataverse.org/).
+
+
+```python
+import sdvplot
+
+wp = pbp.filter((pl.col("homeTeamAbbrev") == "ND") & (pl.col("awayTeamAbbrev") == "TA&M")).sort("game_play_number")
+wp = wp.drop_nulls("home_wp_before")
+home_color, away_color = sdvplot.team_colors("cfb", ["Notre Dame", "Texas A&M"])
+x, y = wp["game_play_number"].to_numpy(), wp["home_wp_before"].to_numpy()
+
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.fill_between(x, 0.5, y, where=y >= 0.5, interpolate=True, color=home_color, label="Notre Dame")
+ax.fill_between(x, 0.5, y, where=y < 0.5, interpolate=True, color=away_color, label="Texas A&M")
+ax.set_ylim(0, 1)
+ax.set_xlabel("Play number")
+ax.set_ylabel("Notre Dame's chance of winning")
+ax.set_title(f"Texas A&M at Notre Dame, {SEASON}", loc="left")
+ax.legend(frameon=False)
+plt.show()
+```
+
+
+
+![png](02_cfb_intro_files/02_cfb_intro_16_0.png)
+
+
+
+## Ratings
+
+`adj_net` is expected points added per play, offense minus defense, adjusted for who each team played. Ratings use ESPN's
+team ids, so join the names from the schedule.
+
+
+```python
+names = schedule.select(team_id="home_id", team="home_team").unique("team_id")
+cfb.load_cfb_ratings(seasons=[SEASON]).join(names, on="team_id").sort("net_rank").select(
+    "net_rank", "team", pl.col("adj_net", "adj_off_epa", "adj_def_epa").round(3), "games"
+).head(10)
+```
 
 
 
 
+    shape: (10, 6)
+    ┌──────────┬────────────┬─────────┬─────────────┬─────────────┬───────┐
+    │ net_rank ┆ team       ┆ adj_net ┆ adj_off_epa ┆ adj_def_epa ┆ games │
+    │ ---      ┆ ---        ┆ ---     ┆ ---         ┆ ---         ┆ ---   │
+    │ i64      ┆ str        ┆ f64     ┆ f64         ┆ f64         ┆ i64   │
+    ╞══════════╪════════════╪═════════╪═════════════╪═════════════╪═══════╡
+    │ 1        ┆ Notre Dame ┆ 0.614   ┆ 0.331       ┆ -0.283      ┆ 12    │
+    │ 2        ┆ Ohio State ┆ 0.531   ┆ 0.177       ┆ -0.354      ┆ 13    │
+    │ 3        ┆ Texas Tech ┆ 0.522   ┆ 0.051       ┆ -0.471      ┆ 13    │
+    │ 4        ┆ Indiana    ┆ 0.497   ┆ 0.253       ┆ -0.244      ┆ 15    │
+    │ 5        ┆ Oregon     ┆ 0.453   ┆ 0.288       ┆ -0.166      ┆ 14    │
+    │ 6        ┆ Miami      ┆ 0.437   ┆ 0.169       ┆ -0.268      ┆ 15    │
+    │ 7        ┆ Texas A&M  ┆ 0.378   ┆ 0.209       ┆ -0.168      ┆ 12    │
+    │ 8        ┆ Washington ┆ 0.376   ┆ 0.184       ┆ -0.192      ┆ 12    │
+    │ 9        ┆ Vanderbilt ┆ 0.368   ┆ 0.38        ┆ 0.012       ┆ 12    │
+    │ 10       ┆ Utah       ┆ 0.367   ┆ 0.248       ┆ -0.119      ┆ 12    │
+    └──────────┴────────────┴─────────┴─────────────┴─────────────┴───────┘
 
-    shape: (5, 27)
-    ┌────────────┬────────────┬─────────┬────────────┬───┬────────────┬───────────┬───────────┬────────┐
-    │ group_name ┆ group_abbr ┆ team_id ┆ team_name  ┆ … ┆ vs         ┆ vs. conf. ┆ vs ap top ┆ vs usa │
-    │ ---        ┆ eviation   ┆ ---     ┆ ---        ┆   ┆ division   ┆ ---       ┆ 25        ┆ ranked │
-    │ str        ┆ ---        ┆ i64     ┆ str        ┆   ┆ ---        ┆ str       ┆ ---       ┆ teams  │
-    │            ┆ str        ┆         ┆            ┆   ┆ str        ┆           ┆ str       ┆ ---    │
-    │            ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆ str    │
-    ╞════════════╪════════════╪═════════╪════════════╪═══╪════════════╪═══════════╪═══════════╪════════╡
-    │ American   ┆ American   ┆ 2636    ┆ Roadrunner ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
-    │ Conference ┆            ┆         ┆ s          ┆   ┆            ┆           ┆           ┆        │
-    │ American   ┆ American   ┆ 235     ┆ Tigers     ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
-    │ Conference ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆        │
-    │ American   ┆ American   ┆ 249     ┆ Mean Green ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
-    │ Conference ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆        │
-    │ American   ┆ American   ┆ 2226    ┆ Owls       ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
-    │ Conference ┆            ┆         ┆            ┆   ┆            ┆           ┆           ┆        │
-    │ American   ┆ American   ┆ 202     ┆ Golden     ┆ … ┆ null       ┆ null      ┆ null      ┆ null   │
-    │ Conference ┆            ┆         ┆ Hurricane  ┆   ┆            ┆           ┆           ┆        │
-    └────────────┴────────────┴─────────┴────────────┴───┴────────────┴───────────┴───────────┴────────┘
+
+
+## Rosters and teams
+
+
+```python
+rosters = cfb.load_cfb_rosters(seasons=[SEASON])
+rosters.filter(pl.col("team_location") == "Indiana").group_by("position").agg(players=pl.len()).sort(
+    "players", descending=True
+).head(8)
+```
+
+
+
+
+    shape: (8, 2)
+    ┌───────────────────┬─────────┐
+    │ position          ┆ players │
+    │ ---               ┆ ---     │
+    │ str               ┆ u32     │
+    ╞═══════════════════╪═════════╡
+    │ Defensive Back    ┆ 20      │
+    │ Defensive Lineman ┆ 19      │
+    │ Wide Receiver     ┆ 16      │
+    │ Offensive Lineman ┆ 15      │
+    │ Linebacker        ┆ 10      │
+    │ Running Back      ┆ 7       │
+    │ Place Kicker      ┆ 6       │
+    │ Quarterback       ┆ 5       │
+    └───────────────────┴─────────┘
+
+
+
+Where do the players come from?
+
+
+```python
+rosters.drop_nulls("cfbd_home_state").group_by(state="cfbd_home_state").agg(players=pl.len()).sort(
+    "players", descending=True
+).head(8)
+```
+
+
+
+
+    shape: (8, 2)
+    ┌───────┬─────────┐
+    │ state ┆ players │
+    │ ---   ┆ ---     │
+    │ str   ┆ u32     │
+    ╞═══════╪═════════╡
+    │ TX    ┆ 2911    │
+    │ FL    ┆ 2275    │
+    │ CA    ┆ 2024    │
+    │ GA    ┆ 1888    │
+    │ AL    ┆ 989     │
+    │ OH    ┆ 963     │
+    │ NC    ┆ 906     │
+    │ LA    ┆ 878     │
+    └───────┴─────────┘
 
 
 
 
 ```python
-recruits = safe(
-    'ESPN recruiting class',
-    lambda: sdv.cfb.espn_cfb_recruits(season=2024, limit=25),
-)
-recruits.head() if recruits is not None and getattr(recruits, 'height', 0) else 'recruits unavailable right now'
+cfb.load_cfb_team_info(seasons=[SEASON]).filter(pl.col("classification") == "fbs").sort(
+    "capacity", descending=True
+).select("school", "conference", "venue_name", "city", "state", "capacity").head()
 ```
 
-    ✅ ESPN recruiting class
 
 
 
-
-
-    shape: (5, 3)
-    ┌─────────────────────────────────┬───────┬────────────┐
-    │ $ref                            ┆ count ┆ page_count │
-    │ ---                             ┆ ---   ┆ ---        │
-    │ str                             ┆ i64   ┆ i64        │
-    ╞═════════════════════════════════╪═══════╪════════════╡
-    │ http://sports.core.api.espn.co… ┆ 4095  ┆ 164        │
-    │ http://sports.core.api.espn.co… ┆ 4095  ┆ 164        │
-    │ http://sports.core.api.espn.co… ┆ 4095  ┆ 164        │
-    │ http://sports.core.api.espn.co… ┆ 4095  ┆ 164        │
-    │ http://sports.core.api.espn.co… ┆ 4095  ┆ 164        │
-    └─────────────────────────────────┴───────┴────────────┘
+    shape: (5, 6)
+    ┌────────────┬────────────┬──────────────────┬─────────────────┬───────┬──────────┐
+    │ school     ┆ conference ┆ venue_name       ┆ city            ┆ state ┆ capacity │
+    │ ---        ┆ ---        ┆ ---              ┆ ---             ┆ ---   ┆ ---      │
+    │ str        ┆ str        ┆ str              ┆ str             ┆ str   ┆ i32      │
+    ╞════════════╪════════════╪══════════════════╪═════════════════╪═══════╪══════════╡
+    │ Michigan   ┆ Big Ten    ┆ Michigan Stadium ┆ Ann Arbor       ┆ MI    ┆ 107601   │
+    │ Penn State ┆ Big Ten    ┆ Beaver Stadium   ┆ University Park ┆ PA    ┆ 106572   │
+    │ Ohio State ┆ Big Ten    ┆ Ohio Stadium     ┆ Columbus        ┆ OH    ┆ 102780   │
+    │ Texas A&M  ┆ SEC        ┆ Kyle Field       ┆ College Station ┆ TX    ┆ 102733   │
+    │ Tennessee  ┆ SEC        ┆ Neyland Stadium  ┆ Knoxville       ┆ TN    ┆ 102455   │
+    └────────────┴────────────┴──────────────────┴─────────────────┴───────┴──────────┘
 
 
 
-## 🧪 Bonus: process one game from scratch with `CFBPlayProcess`
+## Betting lines
 
-Want EPA/WPA on a single *live* game without loading a whole season?
-[`CFBPlayProcess`](../cfb/reference/additional/highlights.md#CFBPlayProcess) drives the
-full ESPN pipeline: `.espn_cfb_pbp()` fetches the raw summary, then
-`.run_processing_pipeline()` returns a dict whose `plays` key is the
-fully-featured play list (alongside an advanced box score and metadata).
+One row per book, game and side. The biggest favorites of the season, averaged over the books:
 
 
 ```python
-from sportsdataverse.cfb import CFBPlayProcess
-
-def process_game(game_id):
-    game = CFBPlayProcess(gameId=game_id)
-    game.espn_cfb_pbp()
-    processed = game.run_processing_pipeline()
-    return pl.DataFrame(processed['plays'], infer_schema_length=None)
-
-plays = safe('CFBPlayProcess 401628334', lambda: process_game(401628334))
-if plays is not None and plays.height:
-    cols = [c for c in ('period', 'pos_team', 'down', 'distance',
-                        'play_type', 'EPA') if c in plays.columns]
-    out = plays.select(cols).head()
-else:
-    out = 'live PBP pipeline quiet right now'
-out
+lines = cfb.load_cfb_betting_lines()
+lines.filter((pl.col("season") == SEASON) & (pl.col("market_type") == "spread")).group_by("game_desc", "abbr").agg(
+    spread=pl.col("lines").mean().round(1), books=pl.col("book").n_unique()
+).sort("spread").head()
 ```
 
-    ✅ CFBPlayProcess 401628334
 
+
+
+    shape: (5, 4)
+    ┌────────────────────────────────┬────────────┬────────┬───────┐
+    │ game_desc                      ┆ abbr       ┆ spread ┆ books │
+    │ ---                            ┆ ---        ┆ ---    ┆ ---   │
+    │ str                            ┆ str        ┆ f64    ┆ u32   │
+    ╞════════════════════════════════╪════════════╪════════╪═══════╡
+    │ Arkansas-Pine Bluff@Texas Tech ┆ Texas Tech ┆ -54.5  ┆ 1     │
+    │ Bethune-Cookman@Miami          ┆ Miami      ┆ -54.5  ┆ 1     │
+    │ Samford@Texas A&M              ┆ Texas A&M  ┆ -54.2  ┆ 3     │
+    │ Grambling@Ohio State           ┆ Ohio State ┆ -53.5  ┆ 2     │
+    │ Samford@Baylor                 ┆ Baylor     ┆ -52.0  ┆ 3     │
+    └────────────────────────────────┴────────────┴────────┴───────┘
+
+
+
+## Live from ESPN
+
+These ask ESPN when you call them. `dates` takes a day as `YYYYMMDD`; leave it out for this week.
+
+
+```python
+cfb.espn_cfb_scoreboard(dates=20251129).select(
+    "away_display_name", "away_score", "home_score", "home_display_name", "status_type_description"
+).head()
+```
 
 
 
 
     shape: (5, 5)
-    ┌────────┬──────────┬──────┬──────────┬───────────┐
-    │ period ┆ pos_team ┆ down ┆ distance ┆ EPA       │
-    │ ---    ┆ ---      ┆ ---  ┆ ---      ┆ ---       │
-    │ i64    ┆ i64      ┆ i64  ┆ i64      ┆ f64       │
-    ╞════════╪══════════╪══════╪══════════╪═══════════╡
-    │ 1      ┆ 99       ┆ 1    ┆ 10       ┆ -0.035154 │
-    │ 1      ┆ 99       ┆ 1    ┆ 10       ┆ 1.241186  │
-    │ 1      ┆ 99       ┆ 1    ┆ 10       ┆ 1.050693  │
-    │ 1      ┆ 99       ┆ 1    ┆ 10       ┆ -0.523733 │
-    │ 1      ┆ 99       ┆ 2    ┆ 8        ┆ 0.072119  │
-    └────────┴──────────┴──────┴──────────┴───────────┘
+    ┌────────────────────────┬────────────┬────────────┬───────────────────────┬───────────────────────┐
+    │ away_display_name      ┆ away_score ┆ home_score ┆ home_display_name     ┆ status_type_descripti │
+    │ ---                    ┆ ---        ┆ ---        ┆ ---                   ┆ on                    │
+    │ str                    ┆ str        ┆ str        ┆ str                   ┆ ---                   │
+    │                        ┆            ┆            ┆                       ┆ str                   │
+    ╞════════════════════════╪════════════╪════════════╪═══════════════════════╪═══════════════════════╡
+    │ Ohio State Buckeyes    ┆ 27         ┆ 9          ┆ Michigan Wolverines   ┆ Final                 │
+    │ Texas Tech Red Raiders ┆ 49         ┆ 0          ┆ West Virginia         ┆ Final                 │
+    │                        ┆            ┆            ┆ Mountaineers          ┆                       │
+    │ Oregon Ducks           ┆ 26         ┆ 14         ┆ Washington Huskies    ┆ Final                 │
+    │ LSU Tigers             ┆ 13         ┆ 17         ┆ Oklahoma Sooners      ┆ Final                 │
+    │ Notre Dame Fighting    ┆ 49         ┆ 20         ┆ Stanford Cardinal     ┆ Final                 │
+    │ Irish                  ┆            ┆            ┆                       ┆                       │
+    └────────────────────────┴────────────┴────────────┴───────────────────────┴───────────────────────┘
 
 
 
-## 🏛️ stats.ncaa.org football — `parse_cfb_ncaa_pbp` + box parsers
-
-parsers for the **stats.ncaa.org** football surface.
-`parse_cfb_ncaa_pbp` takes the raw HTML of a `/contests/{id}/play_by_play`
-page and emits one tidy row per play, cfbfastR-style — drive context,
-down/distance/yard line, a classified `play_type`, extracted
-players/yards/kick details, and boolean flags — while `cfb_ncaa_box` adds the
-box-score / drives / officials tables:
 
 ```python
-from sportsdataverse.cfb import parse_cfb_ncaa_pbp
-
-pbp = parse_cfb_ncaa_pbp(html, contest_id=6081276)   # html = captured page
-pbp.filter(pl.col("touchdown") == True).head()
+polls = cfb.espn_cfb_rankings()
+polls.select("poll_name", "rank", "previous_rank", "team_location", "record_summary").head()
 ```
 
-stats.ncaa.org is rate-limit unfriendly, so this family is parser-first:
-feed it pages captured by your own fetch pipeline (the shared proxy-bound
-NCAA fetch layer used by the `ncaa_mbb_*` family) rather than scraping live
-in a notebook.
 
-## 🎉 Where to next
 
-- 🗄️ **Loaders** are your premium fast-path — full reference on the
-  [Loaders](../cfb/reference/loaders.md) page (`load_cfb_pbp`,
-  `load_cfb_rosters`, `load_cfb_schedule`, `load_cfb_team_info`).
-- 📡 **ESPN families** live across the
-  [Site](../cfb/reference/site.md), [Web](../cfb/reference/web.md),
-  [Core](../cfb/reference/core.md) and
-  [Additional](../cfb/reference/additional.md) reference pages.
-- 🐼 Pass `return_as_pandas=True` for pandas, or `return_parsed=False` on the
-  `espn_cfb_*` wrappers for the raw JSON.
-- 🟥 R user? The same verbs live in
-  [cfbfastR](https://cfbfastR.sportsdataverse.org).
-- Part of the [SportsDataverse](https://py.sportsdataverse.org/docs/ecosystem)
-  ecosystem.
 
-Now go chart some chunk plays — and may your EPA always be positive! 📈🏈
+    shape: (5, 5)
+    ┌────────────────────────────┬──────┬───────────────┬───────────────┬────────────────┐
+    │ poll_name                  ┆ rank ┆ previous_rank ┆ team_location ┆ record_summary │
+    │ ---                        ┆ ---  ┆ ---           ┆ ---           ┆ ---            │
+    │ str                        ┆ i64  ┆ i64           ┆ str           ┆ str            │
+    ╞════════════════════════════╪══════╪═══════════════╪═══════════════╪════════════════╡
+    │ Playoff Committee Rankings ┆ 1    ┆ 1             ┆ Georgia       ┆ 12-1           │
+    │ Playoff Committee Rankings ┆ 2    ┆ 2             ┆ Utah          ┆ 13-0           │
+    │ Playoff Committee Rankings ┆ 3    ┆ 4             ┆ Notre Dame    ┆ 11-1           │
+    │ Playoff Committee Rankings ┆ 4    ┆ 7             ┆ Wake Forest   ┆ 12-1           │
+    │ Playoff Committee Rankings ┆ 5    ┆ 3             ┆ Texas         ┆ 10-3           │
+    └────────────────────────────┴──────┴───────────────┴───────────────┴────────────────┘
+
+
+
+
+```python
+cfb.espn_cfb_standings(season=2025, params={"seasontype": 2}).select(
+    "group_name", "team_display_name", "overall", "vs. conf.", "point_differential"
+).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌─────────────────────┬────────────────────────┬─────────┬───────────┬────────────────────┐
+    │ group_name          ┆ team_display_name      ┆ overall ┆ vs. conf. ┆ point_differential │
+    │ ---                 ┆ ---                    ┆ ---     ┆ ---       ┆ ---                │
+    │ str                 ┆ str                    ┆ str     ┆ str       ┆ f64                │
+    ╞═════════════════════╪════════════════════════╪═════════╪═══════════╪════════════════════╡
+    │ American Conference ┆ Tulane Green Wave      ┆ null    ┆ null      ┆ -16.0              │
+    │ American Conference ┆ North Texas Mean Green ┆ null    ┆ null      ┆ 1.0                │
+    │ American Conference ┆ Navy Midshipmen        ┆ null    ┆ null      ┆ -39.0              │
+    │ American Conference ┆ South Florida Bulls    ┆ null    ┆ null      ┆ -8.0               │
+    │ American Conference ┆ East Carolina Pirates  ┆ null    ┆ null      ┆ 0.0                │
+    └─────────────────────┴────────────────────────┴─────────┴───────────┴────────────────────┘
+
+
+
+[`espn_cfb_teams`](../cfb/reference/additional/espn.md#espn_cfb_teams) has the `team_id` that the team functions want, such as
+[`espn_cfb_team_roster`](../cfb/reference/site/team.md#espn_cfb_team_roster) and
+[`espn_cfb_team_schedule`](../cfb/reference/site/team.md#espn_cfb_team_schedule).
+[`espn_cfb_leaders`](../cfb/reference/web.md#espn_cfb_leaders) has the season's statistical leaders.
+
+### Who was involved in each play
+
+[`espn_cfb_play_participants`](../cfb/reference/additional/espn.md#espn_cfb_play_participants) names everyone ESPN credits on a
+play. Here is the national championship game of the 2024 season, Ohio State against Notre Dame:
+
+
+```python
+credits = cfb.espn_cfb_play_participants(game_id=401677192, resolve_missing=False)
+credits.filter(pl.col("passer_player_name").is_not_null() | pl.col("rusher_player_name").is_not_null()).select(
+    "play_id", "passer_player_name", "receiver_player_name", "rusher_player_name"
+).head()
+```
+
+
+
+
+    shape: (5, 4)
+    ┌────────────────────┬────────────────────┬──────────────────────┬────────────────────┐
+    │ play_id            ┆ passer_player_name ┆ receiver_player_name ┆ rusher_player_name │
+    │ ---                ┆ ---                ┆ ---                  ┆ ---                │
+    │ i64                ┆ str                ┆ str                  ┆ str                │
+    ╞════════════════════╪════════════════════╪══════════════════════╪════════════════════╡
+    │ 401677192101854401 ┆ null               ┆ null                 ┆ Jeremiyah Love     │
+    │ 401677192101857801 ┆ null               ┆ null                 ┆ Riley Leonard      │
+    │ 401677192101865101 ┆ null               ┆ null                 ┆ Riley Leonard      │
+    │ 401677192101868601 ┆ Riley Leonard      ┆ Kris Mitchell        ┆ null               │
+    │ 401677192101869101 ┆ Riley Leonard      ┆ Kris Mitchell        ┆ null               │
+    └────────────────────┴────────────────────┴──────────────────────┴────────────────────┘
+
+
+
+### One game, processed
+
+`CFBPlayProcess` runs the same pipeline that builds the season files on a single game. It works while the game is being
+played.
+
+
+```python
+game = cfb.CFBPlayProcess(gameId=401677192)
+game.espn_cfb_pbp()
+plays = pl.DataFrame(game.run_processing_pipeline()["plays"], infer_schema_length=None)
+plays.select("period", "clock.displayValue", "start.down", "start.distance", "text", "EPA").head()
+```
+
+
+
+
+    shape: (5, 6)
+    ┌────────┬────────────────────┬────────────┬────────────────┬──────────────────────────┬───────────┐
+    │ period ┆ clock.displayValue ┆ start.down ┆ start.distance ┆ text                     ┆ EPA       │
+    │ ---    ┆ ---                ┆ ---        ┆ ---            ┆ ---                      ┆ ---       │
+    │ i64    ┆ str                ┆ i64        ┆ i64            ┆ str                      ┆ f64       │
+    ╞════════╪════════════════════╪════════════╪════════════════╪══════════════════════════╪═══════════╡
+    │ 1      ┆ 15:00              ┆ 1          ┆ 10             ┆ Jayden Fielding kickoff  ┆ 0.026331  │
+    │        ┆                    ┆            ┆                ┆ for 65…                  ┆           │
+    │ 1      ┆ 14:55              ┆ 1          ┆ 10             ┆ Jeremiyah Love run for a ┆ -1.005492 │
+    │        ┆                    ┆            ┆                ┆ loss …                   ┆           │
+    │ 1      ┆ 14:21              ┆ 2          ┆ 11             ┆ Riley Leonard run for 8  ┆ 0.819286  │
+    │        ┆                    ┆            ┆                ┆ yds to…                  ┆           │
+    │ 1      ┆ 13:48              ┆ 3          ┆ 3              ┆ Riley Leonard run for 4  ┆ 1.240943  │
+    │        ┆                    ┆            ┆                ┆ yds to…                  ┆           │
+    │ 1      ┆ 13:13              ┆ 1          ┆ 10             ┆ Riley Leonard pass       ┆ -0.68575  │
+    │        ┆                    ┆            ┆                ┆ incomplete …             ┆           │
+    └────────┴────────────────────┴────────────┴────────────────┴──────────────────────────┴───────────┘
+
+
+
+### Pages from stats.ncaa.org
+
+`parse_cfb_ncaa_pbp` and `cfb_ncaa_box` read pages you have already saved from stats.ncaa.org, which covers every
+division. The site blocks fast visitors, so they don't download anything themselves:
+
+```python
+plays = cfb.parse_cfb_ncaa_pbp(html, contest_id=6081276)
+```
+
+## Recipe: whose record is too good to last?
+
+**The brief:** it is August 2026 and a preseason magazine is picking its top 25. Several teams won at least ten games last year.
+Which of those records should nobody trust?
+
+The idea is old and simple. Winning by three touchdowns tells you a team is good. Winning by three points tells you much
+less. A team that lives on close wins looks better in the standings than it is.
+
+### 1. Get the data
+
+Every regular season since 2014, turned into one row per team and game.
+
+
+```python
+history = cfb.load_cfb_schedule(seasons=list(range(2014, 2027))).filter(
+    (pl.col("season_type") == "regular") & (pl.col("completed") == True)
+)
+
+
+def games_of(side, other):
+    return history.filter(pl.col(f"{side}_division") == "fbs").select(
+        "season", team=f"{side}_team", scored=f"{side}_points", allowed=f"{other}_points"
+    )
+
+
+team_games = pl.concat([games_of("home", "away"), games_of("away", "home")]).with_columns(
+    margin=pl.col("scored") - pl.col("allowed")
+)
+print(f"{team_games.height:,} team games")
+```
+
+    20,173 team games
+
+
+### 2. The list you were handed
+
+Everyone with at least ten wins in 2025.
+
+
+```python
+won, close = pl.col("margin") > 0, pl.col("margin").abs() <= 8
+records = team_games.group_by("season", "team").agg(
+    games=pl.len(),
+    wins=won.sum().cast(pl.Int64),  # signed, so a drop can be negative
+    close_games=close.sum(),
+    close_wins=(won & close).sum(),
+    scored=pl.col("scored").sum(),
+    allowed=pl.col("allowed").sum(),
+)
+ten_wins = records.filter((pl.col("season") == 2025) & (pl.col("wins") >= 10)).sort(
+    "wins", "team", descending=[True, False]
+)
+ten_wins.select("team", "wins", "games", "close_games", "close_wins")
+```
+
+
+
+
+    shape: (21, 5)
+    ┌───────────────┬──────┬───────┬─────────────┬────────────┐
+    │ team          ┆ wins ┆ games ┆ close_games ┆ close_wins │
+    │ ---           ┆ ---  ┆ ---   ┆ ---         ┆ ---        │
+    │ str           ┆ i64  ┆ u32   ┆ u32         ┆ u32        │
+    ╞═══════════════╪══════╪═══════╪═════════════╪════════════╡
+    │ Indiana       ┆ 13   ┆ 13    ┆ 3           ┆ 3          │
+    │ Georgia       ┆ 12   ┆ 13    ┆ 5           ┆ 4          │
+    │ James Madison ┆ 12   ┆ 13    ┆ 2           ┆ 2          │
+    │ Ohio State    ┆ 12   ┆ 13    ┆ 2           ┆ 1          │
+    │ Texas Tech    ┆ 12   ┆ 13    ┆ 1           ┆ 0          │
+    │ …             ┆ …    ┆ …     ┆ …           ┆ …          │
+    │ Oklahoma      ┆ 10   ┆ 12    ┆ 5           ┆ 4          │
+    │ UNLV          ┆ 10   ┆ 13    ┆ 6           ┆ 5          │
+    │ Utah          ┆ 10   ┆ 12    ┆ 2           ┆ 1          │
+    │ Vanderbilt    ┆ 10   ┆ 12    ┆ 4           ┆ 3          │
+    │ Virginia      ┆ 10   ┆ 13    ┆ 7           ┆ 4          │
+    └───────────────┴──────┴───────┴─────────────┴────────────┘
+
+
+
+Some of these teams went unbeaten in games decided by one score. To put a number on that, ask how many games a team with
+those points scored and allowed usually wins. The formula is the one Bill James wrote for baseball, with 2.37 as the
+exponent commonly used for football.
+
+
+```python
+records = records.with_columns(
+    expected=pl.col("games") / (1 + (pl.col("allowed") / pl.col("scored")) ** 2.37)
+).with_columns(extra=pl.col("wins") - pl.col("expected"))
+
+suspects = records.filter((pl.col("season") == 2025) & (pl.col("wins") >= 10)).sort("extra", descending=True)
+suspects.select("team", "wins", "close_games", "close_wins", pl.col("expected", "extra").round(1)).head(6)
+```
+
+
+
+
+    shape: (6, 6)
+    ┌────────────────┬──────┬─────────────┬────────────┬──────────┬───────┐
+    │ team           ┆ wins ┆ close_games ┆ close_wins ┆ expected ┆ extra │
+    │ ---            ┆ ---  ┆ ---         ┆ ---        ┆ ---      ┆ ---   │
+    │ str            ┆ i64  ┆ u32         ┆ u32        ┆ f64      ┆ f64   │
+    ╞════════════════╪══════╪═════════════╪════════════╪══════════╪═══════╡
+    │ Navy           ┆ 10   ┆ 5           ┆ 5          ┆ 7.3      ┆ 2.7   │
+    │ Tulane         ┆ 11   ┆ 5           ┆ 5          ┆ 8.4      ┆ 2.6   │
+    │ Kennesaw State ┆ 10   ┆ 7           ┆ 6          ┆ 7.7      ┆ 2.3   │
+    │ UNLV           ┆ 10   ┆ 6           ┆ 5          ┆ 8.2      ┆ 1.8   │
+    │ Texas A&M      ┆ 11   ┆ 4           ┆ 4          ┆ 9.2      ┆ 1.8   │
+    │ Ole Miss       ┆ 11   ┆ 6           ┆ 5          ┆ 9.7      ┆ 1.3   │
+    └────────────────┴──────┴─────────────┴────────────┴──────────┴───────┘
+
+
+
+### 3. Does it work?
+
+A clever number is worth nothing until it has been tested. Take every team that won at least nine games from 2014 to
+2024, leave out the shortened 2020 season, and see what each did the next year.
+
+
+```python
+following = records.select("team", season=pl.col("season") - 1, next_wins="wins")
+tested = (
+    records.join(following, on=["season", "team"])
+    .filter((pl.col("wins") >= 9) & (pl.col("season") < 2025) & ~pl.col("season").is_in([2019, 2020]))
+    .with_columns(
+        group=pl.when(pl.col("extra") < 0)
+        .then(pl.lit("1. fewer than expected"))
+        .when(pl.col("extra") < 1)
+        .then(pl.lit("2. up to one extra"))
+        .when(pl.col("extra") < 2)
+        .then(pl.lit("3. one to two extra"))
+        .otherwise(pl.lit("4. more than two extra"))
+    )
+)
+test = (
+    tested.group_by("group")
+    .agg(teams=pl.len(), wins=pl.col("wins").mean(), next_wins=pl.col("next_wins").mean())
+    .sort("group")
+)
+test.with_columns(pl.col("wins", "next_wins").round(1))
+```
+
+
+
+
+    shape: (4, 4)
+    ┌────────────────────────┬───────┬──────┬───────────┐
+    │ group                  ┆ teams ┆ wins ┆ next_wins │
+    │ ---                    ┆ ---   ┆ ---  ┆ ---       │
+    │ str                    ┆ u32   ┆ f64  ┆ f64       │
+    ╞════════════════════════╪═══════╪══════╪═══════════╡
+    │ 1. fewer than expected ┆ 86    ┆ 9.7  ┆ 9.0       │
+    │ 2. up to one extra     ┆ 102   ┆ 10.2 ┆ 8.2       │
+    │ 3. one to two extra    ┆ 68    ┆ 10.3 ┆ 7.7       │
+    │ 4. more than two extra ┆ 22    ┆ 11.1 ┆ 7.4       │
+    └────────────────────────┴───────┴──────┴───────────┘
+
+
+
+The more wins a team had beyond its points, the further it fell. The group with the best records went on to have the worst
+ones. (Every group drops a little: good seasons are hard to repeat.)
+
+### 4. The chart
+
+Now the 2025 teams, and what happened to them in 2026.
+
+
+```python
+result = suspects.join(records.filter(pl.col("season") == 2026).select("team", now="wins"), on="team")
+flagged = pl.col("extra") >= 1.5
+rows = result.sort("extra")
+
+fig, ax = plt.subplots(figsize=(9, 6.5))
+colors = rows.select(pl.when(flagged).then(pl.lit("#c8102e")).otherwise(pl.lit("#aaaaaa"))).to_series().to_list()
+ax.hlines(rows["team"], rows["now"], rows["wins"], color=colors, lw=2, alpha=0.5)
+ax.scatter(rows["wins"], rows["team"], facecolor="white", edgecolor=colors, s=60, zorder=3)
+ax.scatter(rows["now"], rows["team"], color=colors, s=60, zorder=3)
+ax.set_xlabel("Regular season wins: 2025 (open circle) and 2026 (filled)")
+ax.set_title("The five records with the most luck in them all fell", loc="left")
+ax.spines[["top", "right"]].set_visible(False)
+ax.margins(y=0.03)
+plt.show()
+
+result.select(warned=flagged, team="team", change=pl.col("now") - pl.col("wins")).group_by("warned").agg(
+    teams=pl.len(), average_change=pl.col("change").mean().round(1)
+)
+```
+
+
+
+![png](02_cfb_intro_files/02_cfb_intro_46_0.png)
+
+
+
+
+
+
+    shape: (2, 3)
+    ┌────────┬───────┬────────────────┐
+    │ warned ┆ teams ┆ average_change │
+    │ ---    ┆ ---   ┆ ---            │
+    │ bool   ┆ u32   ┆ f64            │
+    ╞════════╪═══════╪════════════════╡
+    │ false  ┆ 16    ┆ -1.7           │
+    │ true   ┆ 5     ┆ -4.6           │
+    └────────┴───────┴────────────────┘
+
+
+
+**The answer:** don't trust Navy, Tulane, Kennesaw State, UNLV or Texas A&M. All five had at least 1.5 more wins than
+their points deserved, and all five won fewer games in 2026.
+
+It is a nudge, not a verdict. Vanderbilt fell just as hard with no warning, because players graduate and coaches leave and
+this method knows about neither. Use it to choose which teams to read up on. Here is the same list for next August:
+
+
+```python
+records.filter((pl.col("season") == 2026) & (pl.col("wins") >= 10)).sort("extra", descending=True).select(
+    "team", "wins", "close_games", "close_wins", pl.col("expected", "extra").round(1)
+).head()
+```
+
+
+
+
+    shape: (5, 6)
+    ┌─────────────┬──────┬─────────────┬────────────┬──────────┬───────┐
+    │ team        ┆ wins ┆ close_games ┆ close_wins ┆ expected ┆ extra │
+    │ ---         ┆ ---  ┆ ---         ┆ ---        ┆ ---      ┆ ---   │
+    │ str         ┆ i64  ┆ u32         ┆ u32        ┆ f64      ┆ f64   │
+    ╞═════════════╪══════╪═════════════╪════════════╪══════════╪═══════╡
+    │ UTSA        ┆ 11   ┆ 7           ┆ 7          ┆ 7.6      ┆ 3.4   │
+    │ Utah        ┆ 13   ┆ 5           ┆ 5          ┆ 10.7     ┆ 2.3   │
+    │ Boise State ┆ 11   ┆ 5           ┆ 3          ┆ 9.3      ┆ 1.7   │
+    │ Toledo      ┆ 11   ┆ 5           ┆ 5          ┆ 9.6      ┆ 1.4   │
+    │ Texas Tech  ┆ 11   ┆ 4           ┆ 3          ┆ 9.6      ┆ 1.4   │
+    └─────────────┴──────┴─────────────┴────────────┴──────────┴───────┘
+
+
+
+## Where to next
+
+- [All college football functions](../cfb/index.md)
+- [NFL tutorial](../tutorials/03_nfl_intro.md): the same play-by-play ideas on Sundays
+- [Betting odds tutorial](../tutorials/12_odds_intro.md): live lines
+- In R, use [cfbfastR](https://cfbfastR.sportsdataverse.org)

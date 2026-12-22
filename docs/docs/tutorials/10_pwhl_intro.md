@@ -6,1196 +6,1085 @@ sidebar_position: 10
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/10_pwhl_intro.ipynb
 ---
 
-# 🏒 The PWHL with `sportsdataverse-py`
+# 🏒 PWHL
 
 > This page is the executed notebook [`10_pwhl_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/10_pwhl_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/10_pwhl_intro.ipynb) to run it yourself.
 
-Welcome to **professional women's hockey**! The Professional Women's Hockey League (**PWHL**) dropped its first puck in January 2024 with six clubs — Boston, Minnesota, Montréal, New York, Ottawa and Toronto — and it's been must-watch hockey ever since. 🎉
+The Professional Women's Hockey League from its first game in January 2024: box scores, play-by-play with expected goals, and
+shifts from the SportsDataverse releases, plus the league's own live feed. No key needed.
 
-`sportsdataverse.pwhl` gives you the whole league two ways:
+If you know the R package [fastRhockey](https://fastRhockey.sportsdataverse.org), the names will look familiar. The page ends
+with a [recipe](#recipe-who-makes-the-playoffs): five weeks to go, one playoff place open, and three teams after it.
 
-1. 📦 **`load_pwhl_*` release loaders** — fast, reliable parquet snapshots (schedules, boxscores, play-by-play, scoring & penalty summaries, rosters). Perfect for season-long analysis, and they work great offline.
-2. 🛰️ **`pwhl_*` live wrappers + analytics** — straight off the HockeyTech stats feed (standings, leaders, rosters, stats, single-game PBP) **plus** derived on-ice metrics (Corsi, time-on-ice, shifts).
-
-And the best part: **no API key needed** — the public HockeyTech client key ships with the package. R companion: [fastRhockey](https://fastRhockey.sportsdataverse.org). Let's drop the puck! 🥅
-
-## 🧰 The toolbox
-
-Everything returns a tidy **polars** `DataFrame` by default — pass `return_as_pandas=True` for pandas. The 📦 **loaders** read pre-built release parquets (one season per call); the 🛰️ **live** wrappers hit the HockeyTech API in real time. Both are *premium* PWHL sources. Click any name for the full reference:
-
-| Function | What it gives you | Source |
-|---|---|---|
-| [`load_pwhl_schedule`](../pwhl/reference/loaders.md#load_pwhl_schedules) | Games + results, one row per game | 📦 loader |
-| [`load_pwhl_rosters`](../pwhl/reference/loaders.md#load_pwhl_rosters) | One row per player per team (skaters + goalies) | 📦 loader |
-| [`load_pwhl_skater_box`](../pwhl/reference/loaders.md#load_pwhl_skater_boxscores) | Skater boxscore, one row per player per game | 📦 loader |
-| [`load_pwhl_goalie_box`](../pwhl/reference/loaders.md#load_pwhl_goalie_boxscores) | Goalie boxscore (saves, shots against, GAA inputs) | 📦 loader |
-| [`load_pwhl_team_box`](../pwhl/reference/loaders.md#load_pwhl_team_boxscores) | Team boxscore (shots, PP, faceoffs) | 📦 loader |
-| [`load_pwhl_pbp`](../pwhl/reference/loaders.md#load_pwhl_pbp) | Event-level play-by-play (wide, with coordinates) | 📦 loader |
-| [`load_pwhl_scoring_summary`](../pwhl/reference/loaders.md#load_pwhl_scoring_summary) | Tidy goal log (scorer + assists + situation flags) | 📦 loader |
-| [`load_pwhl_penalty_summary`](../pwhl/reference/loaders.md#load_pwhl_penalty_summary) | Tidy penalty log (infraction, minutes, who took it) | 📦 loader |
-| [`load_pwhl_shots_by_period`](../pwhl/reference/loaders.md#load_pwhl_shots_by_period) | Per-period shot & goal totals per game | 📦 loader |
-| [`load_pwhl_three_stars`](../pwhl/reference/loaders.md#load_pwhl_three_stars) | Post-game three-star selections | 📦 loader |
-| [`pwhl_schedule`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_schedule) | Live schedule, one row per game | 🛰️ live |
-| [`pwhl_standings`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_standings) | Live standings, one row per team | 🛰️ live |
-| [`pwhl_teams`](../pwhl/reference/additional/hockeytech-leaguestat-2.md#pwhl_teams) | Teams in a season (grab `team_id`s) | 🛰️ live |
-| [`pwhl_team_roster`](../pwhl/reference/additional/hockeytech-leaguestat-2.md#pwhl_team_roster) | A team's roster | 🛰️ live |
-| [`pwhl_leaders`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_leaders) | Statistical leaders | 🛰️ live |
-| [`pwhl_stats`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_stats) | Aggregate skater/goalie stats | 🛰️ live |
-| [`pwhl_player_search`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_search) | Find a player_id by name | 🛰️ live |
-| [`pwhl_player_stats`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_stats) | A player's season-by-season stat lines | 🛰️ live |
-| [`pwhl_pbp`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_pbp) | Enriched single-game play-by-play | 🛰️ live |
-| [`pwhl_game_corsi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_corsi) | On-ice Corsi / Fenwick per player | 🛰️ live |
-| [`pwhl_player_toi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_toi) | Time-on-ice per player | 🛰️ live |
-| [`pwhl_game_shifts`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_shifts) | Raw shift stints | 🛰️ live |
-| [`most_recent_pwhl_season`](../pwhl/reference/additional/dates-and-seasons.md#most_recent_pwhl_season) · [`pwhl_season_id`](../pwhl/reference/additional/dates-and-seasons.md#pwhl_season_id) | Season helpers | 🛰️ live |
-
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install sportsdataverse
+pip install sportsdataverse matplotlib
 ```
 
-No key, no config — just import and go.
+| You want | Use |
+|---|---|
+| Every game and its result | [`load_pwhl_schedule`](../pwhl/reference/loaders.md#load_pwhl_schedules), [`load_pwhl_game_info`](../pwhl/reference/loaders.md#load_pwhl_game_info) |
+| Box scores | [`load_pwhl_skater_box`](../pwhl/reference/loaders.md#load_pwhl_skater_boxscores), [`load_pwhl_goalie_box`](../pwhl/reference/loaders.md#load_pwhl_goalie_boxscores), [`load_pwhl_team_box`](../pwhl/reference/loaders.md#load_pwhl_team_boxscores) |
+| Every play | [`load_pwhl_pbp`](../pwhl/reference/loaders.md#load_pwhl_pbp), or [`load_pwhl_xg_pbp`](../pwhl/reference/loaders.md#load_pwhl_xg_pbp) with expected goals |
+| Goals and penalties, one row each | [`load_pwhl_scoring_summary`](../pwhl/reference/loaders.md#load_pwhl_scoring_summary), [`load_pwhl_penalty_summary`](../pwhl/reference/loaders.md#load_pwhl_penalty_summary) |
+| Today's standings and leaders | [`pwhl_standings`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_standings), [`pwhl_leaders`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_leaders) |
+| One player | [`pwhl_player_search`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_search), [`pwhl_player_stats`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_stats) |
+| Who was on the ice | [`load_pwhl_shifts`](../pwhl/reference/loaders.md#load_pwhl_shifts), [`pwhl_player_toi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_toi), [`pwhl_game_corsi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_corsi) |
+
+A season is named for the year it ends, so 2026 is 2025-26, the first with eight teams.
 
 
 ```python
+import matplotlib.pyplot as plt
+import numpy as np
 import polars as pl
-import sportsdataverse.pwhl as pwhl
+from sportsdataverse import pwhl
 
-# The inaugural season is 2024; this helper tracks the latest known season.
-print("most recent PWHL season:", pwhl.most_recent_pwhl_season())
+SEASON = 2026
 ```
 
-    most recent PWHL season: 2027
+## Games
 
-
-The 🛰️ **live** HockeyTech feed is seasonal and occasionally rate-limited, so a tiny `safe()` helper runs those calls defensively — you get the frame when the feed is up, and a friendly one-liner when it isn't (never a scary traceback). The 📦 **loaders** read release parquets and are rock-solid, so they don't need the wrapper. 🛟
+The schedule file keeps scores as text and has no sortable date. [`load_pwhl_game_info`](../pwhl/reference/loaders.md#load_pwhl_game_info)
+has the date and the attendance, so join the two once and use the result everywhere:
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    try:
-        out = thunk()
-        print(f"✅ {label}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
-```
-
-## 📅 The schedule (loader)
-
-[`load_pwhl_schedule`](../pwhl/reference/loaders.md#load_pwhl_schedules) returns one row per game with the result and a set of flag/URL columns pointing at the per-game feeds. Pass `seasons=[2024]` (a list — you can stack multiple seasons). ⚠️ Heads up: `home_score`/`away_score` come back as **strings**, so cast them before doing arithmetic.
-
-
-```python
-schedule = pwhl.load_pwhl_schedule(seasons=[2024])
-schedule.shape
-```
-
-
-
-
-    (85, 29)
+def season_games(seasons):
+    info = pwhl.load_pwhl_game_info(seasons).select(
+        "game_id", "attendance", date=pl.col("game_date_iso").str.slice(0, 10).str.to_date()
+    )
+    return (
+        pwhl.load_pwhl_schedule(seasons)
+        .join(info, on="game_id")
+        .select(
+            "season",
+            "game_type",
+            "game_id",
+            "date",
+            "away_team",
+            pl.col("away_score").cast(pl.Int64),
+            "home_team",
+            pl.col("home_score").cast(pl.Int64),
+            "game_status",
+            "winner",
+            "attendance",
+        )
+        .sort("date", "game_id")
+    )
 
 
-
-
-```python
-schedule.select([
-    'game_id', 'game_date', 'home_team', 'away_team',
-    'home_score', 'away_score', 'winner', 'game_type',
-]).head()
+games = season_games([SEASON])
+games.drop("season", "game_id", "winner").head()
 ```
 
 
 
 
     shape: (5, 8)
-    ┌─────────┬─────────────┬───────────┬───────────┬────────────┬────────────┬───────────┬───────────┐
-    │ game_id ┆ game_date   ┆ home_team ┆ away_team ┆ home_score ┆ away_score ┆ winner    ┆ game_type │
-    │ ---     ┆ ---         ┆ ---       ┆ ---       ┆ ---        ┆ ---        ┆ ---       ┆ ---       │
-    │ i64     ┆ str         ┆ str       ┆ str       ┆ str        ┆ str        ┆ str       ┆ str       │
-    ╞═════════╪═════════════╪═══════════╪═══════════╪════════════╪════════════╪═══════════╪═══════════╡
-    │ 84      ┆ Wed, May 8  ┆ Toronto   ┆ Minnesota ┆ 4          ┆ 0          ┆ Toronto   ┆ playoffs  │
-    │ 98      ┆ Wed, May 29 ┆ Boston    ┆ Minnesota ┆ 0          ┆ 3          ┆ Minnesota ┆ playoffs  │
-    │ 90      ┆ Wed, May 15 ┆ Minnesota ┆ Toronto   ┆ 1          ┆ 0          ┆ Minnesota ┆ playoffs  │
-    │ 63      ┆ Wed, May 1  ┆ Toronto   ┆ Minnesota ┆ 4          ┆ 1          ┆ Toronto   ┆ regular   │
-    │ 45      ┆ Wed, Mar 6  ┆ Toronto   ┆ Boston    ┆ 3          ┆ 1          ┆ Toronto   ┆ regular   │
-    └─────────┴─────────────┴───────────┴───────────┴────────────┴────────────┴───────────┴───────────┘
+    ┌───────────┬────────────┬───────────┬────────────┬───────────┬────────────┬───────────┬───────────┐
+    │ game_type ┆ date       ┆ away_team ┆ away_score ┆ home_team ┆ home_score ┆ game_stat ┆ attendanc │
+    │ ---       ┆ ---        ┆ ---       ┆ ---        ┆ ---       ┆ ---        ┆ us        ┆ e         │
+    │ str       ┆ date       ┆ str       ┆ i64        ┆ str       ┆ i64        ┆ ---       ┆ ---       │
+    │           ┆            ┆           ┆            ┆           ┆            ┆ str       ┆ i64       │
+    ╞═══════════╪════════════╪═══════════╪════════════╪═══════════╪════════════╪═══════════╪═══════════╡
+    │ regular   ┆ 2025-11-21 ┆ Toronto   ┆ 2          ┆ Minnesota ┆ 1          ┆ Final     ┆ 9138      │
+    │ regular   ┆ 2025-11-21 ┆ Seattle   ┆ 3          ┆ Vancouver ┆ 4          ┆ Final OT  ┆ 14958     │
+    │ regular   ┆ 2025-11-22 ┆ New York  ┆ 4          ┆ Ottawa    ┆ 0          ┆ Final     ┆ 7371      │
+    │ regular   ┆ 2025-11-23 ┆ Montréal  ┆ 0          ┆ Boston    ┆ 2          ┆ Final     ┆ 5166      │
+    │ regular   ┆ 2025-11-25 ┆ New York  ┆ 0          ┆ Montréal  ┆ 4          ┆ Final     ┆ 8392      │
+    └───────────┴────────────┴───────────┴────────────┴───────────┴────────────┴───────────┴───────────┘
 
 
 
-## 👥 Rosters (loader)
-
-[`load_pwhl_rosters`](../pwhl/reference/loaders.md#load_pwhl_rosters) gives one row per player per team, split into skaters and goalies via the `player_type` column.
-
-
-```python
-rosters = pwhl.load_pwhl_rosters(seasons=[2024])
-rosters.select([
-    'team', 'team_abbr', 'player_type', 'first_name', 'last_name',
-    'jersey_number', 'position',
-]).head()
-```
-
-
-
-
-    shape: (5, 7)
-    ┌──────────────┬───────────┬─────────────┬────────────┬───────────┬───────────────┬──────────┐
-    │ team         ┆ team_abbr ┆ player_type ┆ first_name ┆ last_name ┆ jersey_number ┆ position │
-    │ ---          ┆ ---       ┆ ---         ┆ ---        ┆ ---       ┆ ---           ┆ ---      │
-    │ str          ┆ str       ┆ str         ┆ str        ┆ str       ┆ i64           ┆ str      │
-    ╞══════════════╪═══════════╪═════════════╪════════════╪═══════════╪═══════════════╪══════════╡
-    │ PWHL Toronto ┆ TOR       ┆ skater      ┆ Jocelyne   ┆ Larocque  ┆ 3             ┆ LD       │
-    │ PWHL Toronto ┆ TOR       ┆ skater      ┆ Lauriane   ┆ Rougeau   ┆ 5             ┆ LD       │
-    │ PWHL Toronto ┆ TOR       ┆ skater      ┆ Kali       ┆ Flanagan  ┆ 6             ┆ RD       │
-    │ PWHL Toronto ┆ TOR       ┆ skater      ┆ Olivia     ┆ Knowles   ┆ 7             ┆ RD       │
-    │ PWHL Toronto ┆ TOR       ┆ skater      ┆ Alexa      ┆ Vasko     ┆ 10            ┆ C        │
-    └──────────────┴───────────┴─────────────┴────────────┴───────────┴───────────────┴──────────┘
-
-
-
-## 📊 Boxscores (loader)
-
-Boxscores come in three flavors — `team_box`, `skater_box`, and `goalie_box` — each one row per team/player per game.
-
-| Function | One row per… |
-|---|---|
-| [`load_pwhl_team_box`](../pwhl/reference/loaders.md#load_pwhl_team_boxscores) | team per game |
-| [`load_pwhl_skater_box`](../pwhl/reference/loaders.md#load_pwhl_skater_boxscores) | skater per game |
-| [`load_pwhl_goalie_box`](../pwhl/reference/loaders.md#load_pwhl_goalie_boxscores) | goalie per game |
-
+The biggest wins of the season:
 
 
 ```python
-skater_box = pwhl.load_pwhl_skater_box(seasons=[2024])
-skater_box.select([
-    'game_id', 'first_name', 'last_name', 'position',
-    'goals', 'assists', 'points', 'shots', 'plus_minus', 'time_on_ice',
-]).head()
+games.with_columns(margin=(pl.col("home_score") - pl.col("away_score")).abs()).sort("margin", descending=True).select(
+    "date", "away_team", "away_score", "home_team", "home_score"
+).head()
 ```
-
-
-
-
-    shape: (5, 10)
-    ┌─────────┬────────────┬───────────┬──────────┬───┬────────┬───────┬────────────┬─────────────┐
-    │ game_id ┆ first_name ┆ last_name ┆ position ┆ … ┆ points ┆ shots ┆ plus_minus ┆ time_on_ice │
-    │ ---     ┆ ---        ┆ ---       ┆ ---      ┆   ┆ ---    ┆ ---   ┆ ---        ┆ ---         │
-    │ i64     ┆ str        ┆ str       ┆ str      ┆   ┆ i64    ┆ i64   ┆ i64        ┆ f64         │
-    ╞═════════╪════════════╪═══════════╪══════════╪═══╪════════╪═══════╪════════════╪═════════════╡
-    │ 2       ┆ Jocelyne   ┆ Larocque  ┆ LD       ┆ … ┆ 0      ┆ 2     ┆ -2         ┆ 26.7        │
-    │ 2       ┆ Lauriane   ┆ Rougeau   ┆ LD       ┆ … ┆ 0      ┆ 0     ┆ 0          ┆ 12.1        │
-    │ 2       ┆ Kali       ┆ Flanagan  ┆ RD       ┆ … ┆ 0      ┆ 1     ┆ -1         ┆ 21.6        │
-    │ 2       ┆ Olivia     ┆ Knowles   ┆ RD       ┆ … ┆ 0      ┆ 0     ┆ 0          ┆ 9.7         │
-    │ 2       ┆ Alexa      ┆ Vasko     ┆ C        ┆ … ┆ 0      ┆ 3     ┆ 0          ┆ 10.5        │
-    └─────────┴────────────┴───────────┴──────────┴───┴────────┴───────┴────────────┴─────────────┘
-
-
-
-
-```python
-goalie_box = pwhl.load_pwhl_goalie_box(seasons=[2024])
-goalie_box.select([
-    'game_id', 'first_name', 'last_name',
-    'saves', 'shots_against', 'goals_against', 'time_on_ice',
-]).head()
-```
-
-
-
-
-    shape: (5, 7)
-    ┌─────────┬────────────┬────────────┬───────┬───────────────┬───────────────┬─────────────┐
-    │ game_id ┆ first_name ┆ last_name  ┆ saves ┆ shots_against ┆ goals_against ┆ time_on_ice │
-    │ ---     ┆ ---        ┆ ---        ┆ ---   ┆ ---           ┆ ---           ┆ ---         │
-    │ i64     ┆ str        ┆ str        ┆ i64   ┆ i64           ┆ i64           ┆ f64         │
-    ╞═════════╪════════════╪════════════╪═══════╪═══════════════╪═══════════════╪═════════════╡
-    │ 2       ┆ Erica      ┆ Howe       ┆ 0     ┆ 0             ┆ 0             ┆ null        │
-    │ 2       ┆ Kristen    ┆ Campbell   ┆ 24    ┆ 28            ┆ 4             ┆ 60.0        │
-    │ 2       ┆ Corinne    ┆ Schroeder  ┆ 29    ┆ 29            ┆ 0             ┆ 60.0        │
-    │ 2       ┆ Abbey      ┆ Levy       ┆ 0     ┆ 0             ┆ 0             ┆ null        │
-    │ 3       ┆ Sandra     ┆ Abstreiter ┆ 0     ┆ 0             ┆ 0             ┆ null        │
-    └─────────┴────────────┴────────────┴───────┴───────────────┴───────────────┴─────────────┘
-
-
-
-## 🎬 Play-by-play (loader)
-
-[`load_pwhl_pbp`](../pwhl/reference/loaders.md#load_pwhl_pbp) returns a wide event log. The `event` column tags each row as `faceoff`, `shot`, `goal`, or `penalty` — and there are several coordinate systems (`x_coord`/`y_coord` plus rink-normalized `*_fixed` / `*_right` variants) for drawing rink plots.
-
-
-```python
-pbp = pwhl.load_pwhl_pbp(seasons=[2024])
-pbp.shape
-```
-
-
-
-
-    (14246, 104)
-
-
-
-
-```python
-(pbp
-    .group_by('event')
-    .agg(pl.len().alias('events'))
-    .sort('events', descending=True))
-```
-
-
-
-
-    shape: (9, 2)
-    ┌───────────────┬────────┐
-    │ event         ┆ events │
-    │ ---           ┆ ---    │
-    │ str           ┆ u32    │
-    ╞═══════════════╪════════╡
-    │ shot          ┆ 4922   │
-    │ faceoff       ┆ 4632   │
-    │ hit           ┆ 2123   │
-    │ blocked_shot  ┆ 1243   │
-    │ penalty       ┆ 518    │
-    │ goal          ┆ 385    │
-    │ goalie_change ┆ 354    │
-    │ shootout      ┆ 66     │
-    │ penaltyshot   ┆ 3      │
-    └───────────────┴────────┘
-
-
-
-## 🍳 Cookbook: common PWHL tasks
-
-Now the fun part — a baker's dozen of recipes you'll reach for constantly. Recipes **1–11** lean on the rock-solid 📦 loaders (great offline); recipes **12–13** tour the 🛰️ live wrappers, wrapped in `safe()` so an offseason or a flaky feed never breaks your run. Every recipe ends in a tidy, ready-to-read frame.
-
-### Recipe 1 — Standings from the schedule 🏆
-
-No loader is needed for a quick standings table: the schedule's `winner` column makes a regular-season win count a one-liner.
-
-
-```python
-(schedule
-    .filter(pl.col('game_type') == 'regular')
-    .group_by('winner')
-    .agg(pl.len().alias('wins'))
-    .sort('wins', descending=True))
-```
-
-
-
-
-    shape: (6, 2)
-    ┌───────────┬──────┐
-    │ winner    ┆ wins │
-    │ ---       ┆ ---  │
-    │ str       ┆ u32  │
-    ╞═══════════╪══════╡
-    │ Toronto   ┆ 17   │
-    │ Montreal  ┆ 13   │
-    │ Minnesota ┆ 12   │
-    │ Boston    ┆ 12   │
-    │ New York  ┆ 9    │
-    │ Ottawa    ┆ 9    │
-    └───────────┴──────┘
-
-
-
-### Recipe 2 — Season scoring leaders 🥇
-
-Aggregate the skater boxscore across every game to build a points leaderboard — the inaugural-season top of the table.
-
-
-```python
-(skater_box
-    .group_by(['player_id', 'first_name', 'last_name'])
-    .agg(
-        pl.col('goals').sum().alias('goals'),
-        pl.col('assists').sum().alias('assists'),
-        pl.col('points').sum().alias('points'),
-    )
-    .sort('points', descending=True)
-    .select(['first_name', 'last_name', 'goals', 'assists', 'points'])
-    .head(10))
-```
-
-
-
-
-    shape: (10, 5)
-    ┌──────────────┬───────────┬───────┬─────────┬────────┐
-    │ first_name   ┆ last_name ┆ goals ┆ assists ┆ points │
-    │ ---          ┆ ---       ┆ ---   ┆ ---     ┆ ---    │
-    │ str          ┆ str       ┆ i64   ┆ i64     ┆ i64    │
-    ╞══════════════╪═══════════╪═══════╪═════════╪════════╡
-    │ Natalie      ┆ Spooner   ┆ 21    ┆ 8       ┆ 29     │
-    │ Marie-Philip ┆ Poulin    ┆ 11    ┆ 14      ┆ 25     │
-    │ Sarah        ┆ Nurse     ┆ 11    ┆ 13      ┆ 24     │
-    │ Alex         ┆ Carpenter ┆ 8     ┆ 15      ┆ 23     │
-    │ Ella         ┆ Shelton   ┆ 7     ┆ 14      ┆ 21     │
-    │ Emma         ┆ Maltais   ┆ 5     ┆ 16      ┆ 21     │
-    │ Taylor       ┆ Heise     ┆ 9     ┆ 12      ┆ 21     │
-    │ Erin         ┆ Ambrose   ┆ 4     ┆ 16      ┆ 20     │
-    │ Brianne      ┆ Jenner    ┆ 9     ┆ 11      ┆ 20     │
-    │ Grace        ┆ Zumwinkle ┆ 12    ┆ 8       ┆ 20     │
-    └──────────────┴───────────┴───────┴─────────┴────────┘
-
-
-
-### Recipe 3 — Goalie save-percentage leaders 🧤
-
-Sum saves and shots-against from the goalie boxscore, then compute a season save percentage. We require a minimum shot volume so a one-game cameo doesn't top the list.
-
-
-```python
-(goalie_box
-    .group_by(['player_id', 'first_name', 'last_name'])
-    .agg(
-        pl.col('saves').sum().alias('saves'),
-        pl.col('shots_against').sum().alias('shots_against'),
-        pl.col('goals_against').sum().alias('goals_against'),
-    )
-    .filter(pl.col('shots_against') >= 100)
-    .with_columns(
-        (pl.col('saves') / pl.col('shots_against')).round(3).alias('save_pct')
-    )
-    .sort('save_pct', descending=True)
-    .select(['first_name', 'last_name', 'shots_against', 'goals_against', 'save_pct'])
-    .head(10))
-```
-
-
-
-
-    shape: (10, 5)
-    ┌────────────┬────────────┬───────────────┬───────────────┬──────────┐
-    │ first_name ┆ last_name  ┆ shots_against ┆ goals_against ┆ save_pct │
-    │ ---        ┆ ---        ┆ ---           ┆ ---           ┆ ---      │
-    │ str        ┆ str        ┆ i64           ┆ i64           ┆ f64      │
-    ╞════════════╪════════════╪═══════════════╪═══════════════╪══════════╡
-    │ Elaine     ┆ Chuli      ┆ 253           ┆ 13            ┆ 0.949    │
-    │ Aerin      ┆ Frankel    ┆ 790           ┆ 49            ┆ 0.938    │
-    │ Kristen    ┆ Campbell   ┆ 718           ┆ 48            ┆ 0.933    │
-    │ Corinne    ┆ Schroeder  ┆ 511           ┆ 36            ┆ 0.93     │
-    │ Nicole     ┆ Hensley    ┆ 492           ┆ 37            ┆ 0.925    │
-    │ Maddie     ┆ Rooney     ┆ 362           ┆ 27            ┆ 0.925    │
-    │ Ann-Renée  ┆ Desbiens   ┆ 580           ┆ 44            ┆ 0.924    │
-    │ Emerance   ┆ Maschmeyer ┆ 599           ┆ 51            ┆ 0.915    │
-    │ Abbey      ┆ Levy       ┆ 254           ┆ 24            ┆ 0.906    │
-    │ Emma       ┆ Söderberg  ┆ 170           ┆ 17            ┆ 0.9      │
-    └────────────┴────────────┴───────────────┴───────────────┴──────────┘
-
-
-
-### Recipe 4 — Biggest blowouts of the season 💥
-
-Cast the string scores to integers, compute the margin, and sort — the season's most lopsided games fall right out.
-
-
-```python
-(schedule
-    .with_columns(
-        pl.col('home_score').cast(pl.Int32),
-        pl.col('away_score').cast(pl.Int32),
-    )
-    .with_columns(
-        (pl.col('home_score') - pl.col('away_score')).abs().alias('margin')
-    )
-    .sort('margin', descending=True)
-    .select(['game_date', 'home_team', 'home_score',
-             'away_score', 'away_team', 'winner', 'margin'])
-    .head(10))
-```
-
-
-
-
-    shape: (10, 7)
-    ┌─────────────┬───────────┬────────────┬────────────┬───────────┬───────────┬────────┐
-    │ game_date   ┆ home_team ┆ home_score ┆ away_score ┆ away_team ┆ winner    ┆ margin │
-    │ ---         ┆ ---       ┆ ---        ┆ ---        ┆ ---       ┆ ---       ┆ ---    │
-    │ str         ┆ str       ┆ i32        ┆ i32        ┆ str       ┆ str       ┆ i32    │
-    ╞═════════════╪═══════════╪════════════╪════════════╪═══════════╪═══════════╪════════╡
-    │ Wed, May 8  ┆ Toronto   ┆ 4          ┆ 0          ┆ Minnesota ┆ Toronto   ┆ 4      │
-    │ Wed, Mar 13 ┆ Minnesota ┆ 4          ┆ 0          ┆ Boston    ┆ Minnesota ┆ 4      │
-    │ Sun, Apr 28 ┆ New York  ┆ 2          ┆ 6          ┆ Toronto   ┆ Toronto   ┆ 4      │
-    │ Sat, Mar 16 ┆ Minnesota ┆ 5          ┆ 1          ┆ New York  ┆ Minnesota ┆ 4      │
-    │ Sat, Jan 13 ┆ Toronto   ┆ 1          ┆ 5          ┆ Ottawa    ┆ Ottawa    ┆ 4      │
-    │ Sat, Apr 20 ┆ Ottawa    ┆ 4          ┆ 0          ┆ Minnesota ┆ Ottawa    ┆ 4      │
-    │ Mon, Jan 1  ┆ Toronto   ┆ 0          ┆ 4          ┆ New York  ┆ New York  ┆ 4      │
-    │ Wed, May 29 ┆ Boston    ┆ 0          ┆ 3          ┆ Minnesota ┆ Minnesota ┆ 3      │
-    │ Wed, May 1  ┆ Toronto   ┆ 4          ┆ 1          ┆ Minnesota ┆ Toronto   ┆ 3      │
-    │ Wed, Mar 20 ┆ New York  ┆ 0          ┆ 3          ┆ Ottawa    ┆ Ottawa    ┆ 3      │
-    └─────────────┴───────────┴────────────┴────────────┴───────────┴───────────┴────────┘
-
-
-
-### Recipe 5 — Team offense: shots & shooting % ⚡
-
-Roll the **team** boxscore up to the club level for a quick offensive profile — total goals, shot volume, and finishing rate.
-
-
-```python
-# Map each team_id to its abbreviation, then roll up the skater box to the club
-# level for a quick offensive profile. Both release loaders key team_id as Int64
-# (so do the live pwhl_* wrappers); check before joining.
-team_lookup = (pwhl.load_pwhl_team_box(seasons=[2024])
-    .select(['team_id', 'team_abbr']).unique())
-assert skater_box.schema['team_id'] == team_lookup.schema['team_id'] == pl.Int64
-
-(skater_box
-    .join(team_lookup, on='team_id', how='left')
-    .group_by('team_abbr')
-    .agg(
-        pl.col('goals').sum().alias('goals'),
-        pl.col('shots').sum().alias('shots'),
-    )
-    .with_columns(
-        (pl.col('goals') / pl.col('shots') * 100).round(1).alias('shooting_pct')
-    )
-    .filter(pl.col('team_abbr').is_not_null())
-    .sort('goals', descending=True))
-```
-
-
-
-
-    shape: (6, 4)
-    ┌───────────┬───────┬───────┬──────────────┐
-    │ team_abbr ┆ goals ┆ shots ┆ shooting_pct │
-    │ ---       ┆ ---   ┆ ---   ┆ ---          │
-    │ str       ┆ i64   ┆ i64   ┆ f64          │
-    ╞═══════════╪═══════╪═══════╪══════════════╡
-    │ TOR       ┆ 74    ┆ 790   ┆ 9.4          │
-    │ MIN       ┆ 72    ┆ 1025  ┆ 7.0          │
-    │ MTL       ┆ 64    ┆ 814   ┆ 7.9          │
-    │ BOS       ┆ 62    ┆ 907   ┆ 6.8          │
-    │ OTT       ┆ 61    ┆ 721   ┆ 8.5          │
-    │ NY        ┆ 52    ┆ 667   ┆ 7.8          │
-    └───────────┴───────┴───────┴──────────────┘
-
-
-
-### Recipe 6 — Power-play conversion leaders 🔌
-
-The team boxscore carries `pp_goals` and `pp_opportunities`, so a season power-play percentage is a single division.
-
-
-```python
-team_box = pwhl.load_pwhl_team_box(seasons=[2024])
-
-(team_box
-    .group_by('team_abbr')
-    .agg(
-        pl.col('pp_goals').sum().alias('pp_goals'),
-        pl.col('pp_opportunities').sum().alias('pp_opportunities'),
-    )
-    .with_columns(
-        (pl.col('pp_goals') / pl.col('pp_opportunities') * 100).round(1).alias('pp_pct')
-    )
-    .sort('pp_pct', descending=True))
-```
-
-
-
-
-    shape: (6, 4)
-    ┌───────────┬──────────┬──────────────────┬────────┐
-    │ team_abbr ┆ pp_goals ┆ pp_opportunities ┆ pp_pct │
-    │ ---       ┆ ---      ┆ ---              ┆ ---    │
-    │ str       ┆ i64      ┆ i64              ┆ f64    │
-    ╞═══════════╪══════════╪══════════════════╪════════╡
-    │ OTT       ┆ 16       ┆ 64               ┆ 25.0   │
-    │ NY        ┆ 19       ┆ 78               ┆ 24.4   │
-    │ MTL       ┆ 16       ┆ 94               ┆ 17.0   │
-    │ TOR       ┆ 11       ┆ 80               ┆ 13.8   │
-    │ MIN       ┆ 7        ┆ 87               ┆ 8.0    │
-    │ BOS       ┆ 4        ┆ 68               ┆ 5.9    │
-    └───────────┴──────────┴──────────────────┴────────┘
-
-
-
-### Recipe 7 — Faceoff specialists 🎯
-
-The skater boxscore tracks faceoff wins and attempts. Aggregate, gate on a minimum-draw threshold, and the dot-dominators rise to the top.
-
-
-```python
-(skater_box
-    .group_by(['first_name', 'last_name'])
-    .agg(
-        pl.col('faceoff_wins').sum().alias('fo_wins'),
-        pl.col('faceoff_attempts').sum().alias('fo_attempts'),
-    )
-    .filter(pl.col('fo_attempts') >= 200)
-    .with_columns(
-        (pl.col('fo_wins') / pl.col('fo_attempts') * 100).round(1).alias('fo_pct')
-    )
-    .sort('fo_pct', descending=True)
-    .head(10))
-```
-
-
-
-
-    shape: (10, 5)
-    ┌──────────────┬───────────────┬─────────┬─────────────┬────────┐
-    │ first_name   ┆ last_name     ┆ fo_wins ┆ fo_attempts ┆ fo_pct │
-    │ ---          ┆ ---           ┆ ---     ┆ ---         ┆ ---    │
-    │ str          ┆ str           ┆ i64     ┆ i64         ┆ f64    │
-    ╞══════════════╪═══════════════╪═════════╪═════════════╪════════╡
-    │ Abby         ┆ Roque         ┆ 205     ┆ 339         ┆ 60.5   │
-    │ Marie-Philip ┆ Poulin        ┆ 326     ┆ 546         ┆ 59.7   │
-    │ Alex         ┆ Carpenter     ┆ 245     ┆ 415         ┆ 59.0   │
-    │ Kelly        ┆ Pannek        ┆ 344     ┆ 630         ┆ 54.6   │
-    │ Brianne      ┆ Jenner        ┆ 125     ┆ 230         ┆ 54.3   │
-    │ Taylor       ┆ Heise         ┆ 264     ┆ 495         ┆ 53.3   │
-    │ Hannah       ┆ Brandt        ┆ 270     ┆ 510         ┆ 52.9   │
-    │ Kristin      ┆ O'Neill       ┆ 240     ┆ 460         ┆ 52.2   │
-    │ Jade         ┆ Downie-Landry ┆ 116     ┆ 225         ┆ 51.6   │
-    │ Jesse        ┆ Compher       ┆ 119     ┆ 233         ┆ 51.1   │
-    └──────────────┴───────────────┴─────────┴─────────────┴────────┘
-
-
-
-### Recipe 8 — Two-way workhorses: hits + blocks 🧱
-
-Not every contribution shows up on the scoresheet. Sum hits and blocked shots from the skater box to surface the players doing the dirty work — defenders usually own this list.
-
-
-```python
-(skater_box
-    .group_by(['first_name', 'last_name', 'position'])
-    .agg(
-        pl.col('hits').sum().alias('hits'),
-        pl.col('blocked_shots').sum().alias('blocks'),
-    )
-    .with_columns(
-        (pl.col('hits') + pl.col('blocks')).alias('hits_plus_blocks')
-    )
-    .sort('hits_plus_blocks', descending=True)
-    .head(10))
-```
-
-
-
-
-    shape: (10, 6)
-    ┌────────────┬────────────┬──────────┬──────┬────────┬──────────────────┐
-    │ first_name ┆ last_name  ┆ position ┆ hits ┆ blocks ┆ hits_plus_blocks │
-    │ ---        ┆ ---        ┆ ---      ┆ ---  ┆ ---    ┆ ---              │
-    │ str        ┆ str        ┆ str      ┆ i64  ┆ i64    ┆ i64              │
-    ╞════════════╪════════════╪══════════╪══════╪════════╪══════════════════╡
-    │ Renata     ┆ Fast       ┆ RD       ┆ 77   ┆ 23     ┆ 100              │
-    │ Megan      ┆ Keller     ┆ LD       ┆ 64   ┆ 33     ┆ 97               │
-    │ Kaleigh    ┆ Fratkin    ┆ RD       ┆ 65   ┆ 19     ┆ 84               │
-    │ Blayre     ┆ Turnbull   ┆ C        ┆ 62   ┆ 14     ┆ 76               │
-    │ Allie      ┆ Munroe     ┆ LD       ┆ 44   ┆ 25     ┆ 69               │
-    │ Jessica    ┆ DiGirolamo ┆ LD       ┆ 36   ┆ 31     ┆ 67               │
-    │ Emma       ┆ Maltais    ┆ LW       ┆ 53   ┆ 8      ┆ 61               │
-    │ Lee        ┆ Stecklein  ┆ LD       ┆ 36   ┆ 25     ┆ 61               │
-    │ Emma       ┆ Greco      ┆ LD       ┆ 32   ┆ 29     ┆ 61               │
-    │ Kelly      ┆ Pannek     ┆ C        ┆ 28   ┆ 30     ┆ 58               │
-    └────────────┴────────────┴──────────┴──────┴────────┴──────────────────┘
-
-
-
-### Recipe 9 — The penalty box 🚨
-
-[`load_pwhl_penalty_summary`](../pwhl/reference/loaders.md#load_pwhl_penalty_summary) is a tidy per-infraction log. Two quick cuts: the most common infractions league-wide, and the players spending the most time in the box.
-
-
-```python
-penalties = pwhl.load_pwhl_penalty_summary(seasons=[2024])
-
-# Most common infractions
-top_infractions = (penalties
-    .group_by('description')
-    .agg(pl.len().alias('count'))
-    .sort('count', descending=True)
-    .head(8))
-top_infractions
-```
-
-
-
-
-    shape: (8, 2)
-    ┌────────────────┬───────┐
-    │ description    ┆ count │
-    │ ---            ┆ ---   │
-    │ str            ┆ u32   │
-    ╞════════════════╪═══════╡
-    │ Tripping       ┆ 106   │
-    │ Hooking        ┆ 91    │
-    │ Roughing       ┆ 64    │
-    │ Interference   ┆ 53    │
-    │ Slashing       ┆ 35    │
-    │ Boarding       ┆ 30    │
-    │ Holding        ┆ 26    │
-    │ Cross Checking ┆ 26    │
-    └────────────────┴───────┘
-
-
-
-
-```python
-# PIM leaders (players who actually took the penalty)
-(penalties
-    .filter(pl.col('taken_by_last').is_not_null())
-    .group_by(['taken_by_first', 'taken_by_last'])
-    .agg(
-        pl.col('minutes').sum().alias('pim'),
-        pl.len().alias('penalties'),
-    )
-    .sort('pim', descending=True)
-    .head(10))
-```
-
-
-
-
-    shape: (10, 4)
-    ┌────────────────┬───────────────┬─────┬───────────┐
-    │ taken_by_first ┆ taken_by_last ┆ pim ┆ penalties │
-    │ ---            ┆ ---           ┆ --- ┆ ---       │
-    │ str            ┆ str           ┆ i64 ┆ u32       │
-    ╞════════════════╪═══════════════╪═════╪═══════════╡
-    │ Tereza         ┆ Vanišová      ┆ 37  ┆ 13        │
-    │ Kaleigh        ┆ Fratkin       ┆ 36  ┆ 18        │
-    │ Abby           ┆ Roque         ┆ 31  ┆ 10        │
-    │ Jesse          ┆ Compher       ┆ 25  ┆ 7         │
-    │ Megan          ┆ Keller        ┆ 22  ┆ 11        │
-    │ Gabbie         ┆ Hughes        ┆ 20  ┆ 10        │
-    │ Allie          ┆ Munroe        ┆ 20  ┆ 10        │
-    │ Jade           ┆ Downie-Landry ┆ 18  ┆ 9         │
-    │ Sarah          ┆ Bujold        ┆ 18  ┆ 9         │
-    │ Renata         ┆ Fast          ┆ 18  ┆ 9         │
-    └────────────────┴───────────────┴─────┴───────────┘
-
-
-
-### Recipe 10 — When do goals get scored? ⏱️
-
-Slice the goal log out of the play-by-play and bucket it by period — and pull the league's top finishers straight from the `event == 'goal'` rows while you're there.
-
-
-```python
-goal_events = pbp.filter(pl.col('event') == 'goal')
-
-# Goals by period
-goals_by_period = (goal_events
-    .group_by('period_of_game')
-    .agg(pl.len().alias('goals'))
-    .sort('period_of_game'))
-goals_by_period
-```
-
-
-
-
-    shape: (6, 2)
-    ┌────────────────┬───────┐
-    │ period_of_game ┆ goals │
-    │ ---            ┆ ---   │
-    │ str            ┆ u32   │
-    ╞════════════════╪═══════╡
-    │ 1              ┆ 109   │
-    │ 2              ┆ 120   │
-    │ 3              ┆ 138   │
-    │ 4              ┆ 15    │
-    │ 5              ┆ 2     │
-    │ 6              ┆ 1     │
-    └────────────────┴───────┘
-
-
-
-
-```python
-# Top goal-scorers from the play-by-play feed
-(goal_events
-    .filter(pl.col('player_name_last').is_not_null())
-    .group_by(['player_name_first', 'player_name_last'])
-    .agg(pl.len().alias('goals'))
-    .sort('goals', descending=True)
-    .head(10))
-```
-
-
-
-
-    shape: (10, 3)
-    ┌───────────────────┬──────────────────┬───────┐
-    │ player_name_first ┆ player_name_last ┆ goals │
-    │ ---               ┆ ---              ┆ ---   │
-    │ str               ┆ str              ┆ u32   │
-    ╞═══════════════════╪══════════════════╪═══════╡
-    │ Natalie           ┆ Spooner          ┆ 21    │
-    │ Grace             ┆ Zumwinkle        ┆ 12    │
-    │ Marie-Philip      ┆ Poulin           ┆ 11    │
-    │ Sarah             ┆ Nurse            ┆ 11    │
-    │ Laura             ┆ Stacey           ┆ 10    │
-    │ Daryl             ┆ Watts            ┆ 10    │
-    │ Brianne           ┆ Jenner           ┆ 9     │
-    │ Taylor            ┆ Heise            ┆ 9     │
-    │ Michela           ┆ Cava             ┆ 9     │
-    │ Gabbie            ┆ Hughes           ┆ 9     │
-    └───────────────────┴──────────────────┴───────┘
-
-
-
-### Recipe 11 — Three-stars honor roll ⭐ and a head-to-head series
-
-Two compact joins-on-themselves. First, who collected the most **first-star** nods ([`load_pwhl_three_stars`](../pwhl/reference/loaders.md#load_pwhl_three_stars)). Then a **head-to-head** series view from the schedule — swap in any two clubs.
-
-
-```python
-three_stars = pwhl.load_pwhl_three_stars(seasons=[2024])
-
-# First-star honor roll
-(three_stars
-    .filter(pl.col('star') == 1)
-    .group_by(['first_name', 'last_name'])
-    .agg(pl.len().alias('first_stars'))
-    .sort('first_stars', descending=True)
-    .head(10))
-```
-
-
-
-
-    shape: (10, 3)
-    ┌──────────────┬───────────┬─────────────┐
-    │ first_name   ┆ last_name ┆ first_stars │
-    │ ---          ┆ ---       ┆ ---         │
-    │ str          ┆ str       ┆ u32         │
-    ╞══════════════╪═══════════╪═════════════╡
-    │ Natalie      ┆ Spooner   ┆ 7           │
-    │ Kristen      ┆ Campbell  ┆ 4           │
-    │ Nicole       ┆ Hensley   ┆ 4           │
-    │ Marie-Philip ┆ Poulin    ┆ 3           │
-    │ Gabbie       ┆ Hughes    ┆ 3           │
-    │ Alex         ┆ Carpenter ┆ 3           │
-    │ Sarah        ┆ Nurse     ┆ 3           │
-    │ Susanna      ┆ Tapani    ┆ 3           │
-    │ Hilary       ┆ Knight    ┆ 3           │
-    │ Daryl        ┆ Watts     ┆ 2           │
-    └──────────────┴───────────┴─────────────┘
-
-
-
-
-```python
-# Head-to-head: Boston vs. Montreal, every meeting in 2024
-A, B = 'Boston', 'Montreal'
-(schedule
-    .filter(
-        ((pl.col('home_team') == A) & (pl.col('away_team') == B)) |
-        ((pl.col('home_team') == B) & (pl.col('away_team') == A))
-    )
-    .select(['game_date', 'home_team', 'home_score',
-             'away_score', 'away_team', 'winner', 'game_status']))
-```
-
-
-
-
-    shape: (7, 7)
-    ┌─────────────┬───────────┬────────────┬────────────┬───────────┬──────────┬─────────────┐
-    │ game_date   ┆ home_team ┆ home_score ┆ away_score ┆ away_team ┆ winner   ┆ game_status │
-    │ ---         ┆ ---       ┆ ---        ┆ ---        ┆ ---       ┆ ---      ┆ ---         │
-    │ str         ┆ str       ┆ str        ┆ str        ┆ str       ┆ str      ┆ str         │
-    ╞═════════════╪═══════════╪════════════╪════════════╪═══════════╪══════════╪═════════════╡
-    │ Tue, May 14 ┆ Boston    ┆ 3          ┆ 2          ┆ Montreal  ┆ Boston   ┆ Final OT    │
-    │ Thu, May 9  ┆ Montreal  ┆ 1          ┆ 2          ┆ Boston    ┆ Boston   ┆ Final OT    │
-    │ Sun, Feb 4  ┆ Boston    ┆ 1          ┆ 2          ┆ Montreal  ┆ Montreal ┆ Final OT    │
-    │ Sat, May 4  ┆ Boston    ┆ 4          ┆ 3          ┆ Montreal  ┆ Boston   ┆ Final       │
-    │ Sat, May 11 ┆ Montreal  ┆ 1          ┆ 2          ┆ Boston    ┆ Boston   ┆ Final OT3   │
-    │ Sat, Mar 2  ┆ Montreal  ┆ 3          ┆ 1          ┆ Boston    ┆ Montreal ┆ Final       │
-    │ Sat, Jan 13 ┆ Montreal  ┆ 2          ┆ 3          ┆ Boston    ┆ Boston   ┆ Final OT    │
-    └─────────────┴───────────┴────────────┴────────────┴───────────┴──────────┴─────────────┘
-
-
-
-### Recipe 12 — Find a player, then pull her career lines 🛰️🔎
-
-A classic two-step lookup off the live feed: [`pwhl_player_search`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_search) resolves a name to a `player_id`, then [`pwhl_player_stats`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_stats) returns her season-by-season stat lines. Both are `safe()`-wrapped for offseason resilience.
-
-
-```python
-hit = safe('player search: Spooner', lambda: pwhl.pwhl_player_search('Spooner'))
-if hit is not None and getattr(hit, 'height', 0):
-    pid = int(hit['player_id'][0])
-    career = safe(f'player stats {pid}', lambda: pwhl.pwhl_player_stats(player_id=pid))
-    if career is not None and career.height:
-        keep = [c for c in ['season_name', 'team_code', 'games_played',
-                            'goals', 'assists', 'points', 'points_per_game']
-                if c in career.columns]
-        out = career.select(keep)
-    else:
-        out = 'player stats feed unavailable right now'
-else:
-    out = 'player search feed unavailable right now'
-out
-```
-
-    ✅ player search: Spooner
-
-
-    ✅ player stats 100
-
-
-
-
-
-    shape: (12, 7)
-    ┌────────────────────────┬───────────┬──────────────┬───────┬─────────┬────────┬─────────────────┐
-    │ season_name            ┆ team_code ┆ games_played ┆ goals ┆ assists ┆ points ┆ points_per_game │
-    │ ---                    ┆ ---       ┆ ---          ┆ ---   ┆ ---     ┆ ---    ┆ ---             │
-    │ str                    ┆ str       ┆ str          ┆ str   ┆ str     ┆ str    ┆ str             │
-    ╞════════════════════════╪═══════════╪══════════════╪═══════╪═════════╪════════╪═════════════════╡
-    │ 2026-27 Regular Season ┆ TOR       ┆ 4            ┆ 2     ┆ 2       ┆ 4      ┆ 1.00            │
-    │ 2025-26 Regular Season ┆ TOR       ┆ 30           ┆ 3     ┆ 5       ┆ 8      ┆ 0.27            │
-    │ 2024-25 Regular Season ┆ TOR       ┆ 14           ┆ 3     ┆ 2       ┆ 5      ┆ 0.36            │
-    │ 2024 Regular Season    ┆ TOR       ┆ 24           ┆ 20    ┆ 7       ┆ 27     ┆ 1.13            │
-    │ Total                  ┆ null      ┆ 72           ┆ 28    ┆ 16      ┆ 44     ┆ 0.61            │
-    │ …                      ┆ …         ┆ …            ┆ …     ┆ …       ┆ …      ┆ …               │
-    │ 2024 Preseason         ┆ TOR       ┆ 1            ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
-    │ Total                  ┆ null      ┆ 4            ┆ 1     ┆ 1       ┆ 2      ┆ 0.50            │
-    │ 2025 Playoffs          ┆ TOR       ┆ 4            ┆ 0     ┆ 1       ┆ 1      ┆ 0.25            │
-    │ 2024 Playoffs          ┆ TOR       ┆ 3            ┆ 1     ┆ 1       ┆ 2      ┆ 0.67            │
-    │ Total                  ┆ null      ┆ 7            ┆ 1     ┆ 2       ┆ 3      ┆ 0.43            │
-    └────────────────────────┴───────────┴──────────────┴───────┴─────────┴────────┴─────────────────┘
-
-
-
-### Recipe 13 — A team, its roster, and a game's PBP + Corsi 🛰️📈
-
-The full live tour. List teams with [`pwhl_teams`](../pwhl/reference/additional/hockeytech-leaguestat-2.md#pwhl_teams), grab a `team_id`, pull the roster with [`pwhl_team_roster`](../pwhl/reference/additional/hockeytech-leaguestat-2.md#pwhl_team_roster), take a `game_id` from the loader schedule, then fetch enriched events with [`pwhl_pbp`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_pbp) and shot-attempt share with [`pwhl_game_corsi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_corsi) — all from the same feed. Everything is `safe()`-wrapped, so offline this prints a friendly note instead of raising.
-
-
-```python
-teams = safe('PWHL teams', lambda: pwhl.pwhl_teams(season=2024))
-if teams is not None and teams.height:
-    tid = int(teams['team_id'][0])
-    roster = safe(f'PWHL roster {tid}', lambda: pwhl.pwhl_team_roster(team_id=tid, season=2024))
-    out = (roster.select([c for c in ['first_name', 'last_name', 'position', 'jersey_number']
-                          if c in roster.columns]).head()
-           if roster is not None else teams.head())
-else:
-    out = 'teams feed unavailable right now'
-out
-```
-
-    ✅ PWHL teams
-
-
-    ✅ PWHL roster 1
-
-
-
-
-
-    shape: (5, 3)
-    ┌────────────┬───────────┬──────────┐
-    │ first_name ┆ last_name ┆ position │
-    │ ---        ┆ ---       ┆ ---      │
-    │ str        ┆ str       ┆ str      │
-    ╞════════════╪═══════════╪══════════╡
-    │ Emily      ┆ Brown     ┆ D        │
-    │ Megan      ┆ Keller    ┆ D        │
-    │ Sidney     ┆ Morin     ┆ D        │
-    │ Lexie      ┆ Adzija    ┆ F        │
-    │ Sophie     ┆ Shirley   ┆ F        │
-    └────────────┴───────────┴──────────┘
-
-
-
-
-```python
-# A game_id from the loader schedule (offline-safe), then enrich it live.
-gid = int(schedule['game_id'][0])
-pbp_live = safe(f'PWHL pbp {gid}', lambda: pwhl.pwhl_pbp(game_id=gid))
-corsi = safe(f'PWHL corsi {gid}', lambda: pwhl.pwhl_game_corsi(game_id=gid))
-print('live pbp rows:', None if pbp_live is None else pbp_live.height,
-      '| corsi rows:', None if corsi is None else corsi.height)
-```
-
-    ✅ PWHL pbp 84
-
-
-    ✅ PWHL corsi 84
-    live pbp rows: 188 | corsi rows: 39
-
-
-## 🛰️ Live standings & leaders
-
-Straight off the HockeyTech feed: [`pwhl_standings`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_standings) for the live table and [`pwhl_leaders`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_leaders) for the statistical leaderboard. Both take a `season` end-year. We keep them `safe()`-wrapped because live endpoints are seasonal.
-
-
-```python
-standings = safe('PWHL standings', lambda: pwhl.pwhl_standings(season=2024))
-if standings is not None and standings.height:
-    keep = [c for c in ['team', 'team_code', 'games_played', 'wins', 'losses', 'points']
-            if c in standings.columns]
-    out = standings.select(keep).head(10)
-else:
-    out = 'standings feed unavailable right now'
-out
-```
-
-    ✅ PWHL standings
-
-
-
-
-
-    shape: (6, 6)
-    ┌────────────────────┬───────────┬──────────────┬──────┬────────┬────────┐
-    │ team               ┆ team_code ┆ games_played ┆ wins ┆ losses ┆ points │
-    │ ---                ┆ ---       ┆ ---          ┆ ---  ┆ ---    ┆ ---    │
-    │ str                ┆ str       ┆ str          ┆ i64  ┆ str    ┆ i64    │
-    ╞════════════════════╪═══════════╪══════════════╪══════╪════════╪════════╡
-    │ x - PWHL Toronto   ┆ x - TOR   ┆ 24           ┆ 17   ┆ 7      ┆ 47     │
-    │ x - PWHL Montreal  ┆ x - MTL   ┆ 24           ┆ 13   ┆ 6      ┆ 41     │
-    │ x - PWHL Boston    ┆ x - BOS   ┆ 24           ┆ 12   ┆ 9      ┆ 35     │
-    │ x - PWHL Minnesota ┆ x - MIN   ┆ 24           ┆ 12   ┆ 9      ┆ 35     │
-    │ e - PWHL Ottawa    ┆ e - OTT   ┆ 24           ┆ 9    ┆ 9      ┆ 32     │
-    │ e - PWHL New York  ┆ e - NY    ┆ 24           ┆ 9    ┆ 12     ┆ 26     │
-    └────────────────────┴───────────┴──────────────┴──────┴────────┴────────┘
-
-
-
-
-```python
-leaders = safe('PWHL leaders', lambda: pwhl.pwhl_leaders(season=2024))
-if leaders is not None and getattr(leaders, 'height', 0):
-    keep = [c for c in ['rank', 'name', 'team_code', 'stat_formatted', 'type_formatted']
-            if c in leaders.columns]
-    out = leaders.select(keep).head(10)
-else:
-    out = 'leaders feed unavailable right now'
-out
-```
-
-    ✅ PWHL leaders
-
-
-
-
-
-    shape: (10, 5)
-    ┌──────┬─────────────────────┬───────────┬────────────────┬────────────────┐
-    │ rank ┆ name                ┆ team_code ┆ stat_formatted ┆ type_formatted │
-    │ ---  ┆ ---                 ┆ ---       ┆ ---            ┆ ---            │
-    │ i64  ┆ str                 ┆ str       ┆ str            ┆ str            │
-    ╞══════╪═════════════════════╪═══════════╪════════════════╪════════════════╡
-    │ 1    ┆ Natalie Spooner     ┆ TOR       ┆ 27             ┆ Points         │
-    │ 2    ┆ Sarah Nurse         ┆ TOR       ┆ 23             ┆ Points         │
-    │ 3    ┆ Marie-Philip Poulin ┆ MTL       ┆ 23             ┆ Points         │
-    │ 4    ┆ Alex Carpenter      ┆ NY        ┆ 23             ┆ Points         │
-    │ 5    ┆ Ella Shelton        ┆ NY        ┆ 21             ┆ Points         │
-    │ 1    ┆ Natalie Spooner     ┆ TOR       ┆ 20             ┆ Goals          │
-    │ 2    ┆ Sarah Nurse         ┆ TOR       ┆ 11             ┆ Goals          │
-    │ 3    ┆ Grace Zumwinkle     ┆ MIN       ┆ 11             ┆ Goals          │
-    │ 4    ┆ Marie-Philip Poulin ┆ MTL       ┆ 10             ┆ Goals          │
-    │ 5    ┆ Laura Stacey        ┆ MTL       ┆ 10             ┆ Goals          │
-    └──────┴─────────────────────┴───────────┴────────────────┴────────────────┘
-
-
-
-## 🥅 On-ice analytics
-
-Beyond the box score, three analytics helpers derive advanced metrics from the same shift + play-by-play feed:
-
-| Function | Metric |
-|---|---|
-| [`pwhl_game_corsi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_corsi) | Corsi / Fenwick shot-attempt share, with per-60 rates |
-| [`pwhl_player_toi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_toi) | summed time-on-ice + shift counts per player |
-| [`pwhl_game_shifts`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_shifts) | raw shift stints (who's on the ice, when) |
-
-⚠️ Corsi note: the HockeyTech feed has no *missed-shot* event, so Corsi and Fenwick here are proxies counting shots + blocked shots + goals only (`corsi_includes_missed = False`).
-
-
-```python
-toi = safe(f'PWHL TOI {gid}', lambda: pwhl.pwhl_player_toi(game_id=gid))
-if toi is not None and toi.height:
-    out = (toi.select([c for c in ['first_name', 'last_name', 'toi_seconds', 'num_shifts']
-                       if c in toi.columns])
-              .sort('toi_seconds', descending=True).head())
-else:
-    out = 'time-on-ice feed unavailable right now'
-out
-```
-
-    ✅ PWHL TOI 84
-
-
-
-
-
-    shape: (5, 4)
-    ┌────────────┬───────────┬─────────────┬────────────┐
-    │ first_name ┆ last_name ┆ toi_seconds ┆ num_shifts │
-    │ ---        ┆ ---       ┆ ---         ┆ ---        │
-    │ str        ┆ str       ┆ i64         ┆ u32        │
-    ╞════════════╪═══════════╪═════════════╪════════════╡
-    │ Nicole     ┆ Hensley   ┆ 3600        ┆ 3          │
-    │ Kristen    ┆ Campbell  ┆ 3600        ┆ 3          │
-    │ Jocelyne   ┆ Larocque  ┆ 1677        ┆ 29         │
-    │ Renata     ┆ Fast      ┆ 1674        ┆ 28         │
-    │ Sophie     ┆ Jaques    ┆ 1402        ┆ 26         │
-    └────────────┴───────────┴─────────────┴────────────┘
-
-
-
-
-```python
-if corsi is not None and corsi.height:
-    out = (corsi
-        .with_columns((pl.col('corsi_for') - pl.col('corsi_against')).alias('corsi_net'))
-        .select([c for c in ['player_id', 'corsi_for', 'corsi_against', 'corsi_net', 'corsi_for_per60']
-                 if c in corsi.columns])
-        .sort('corsi_for_per60', descending=True)
-        .head())
-else:
-    out = 'corsi feed unavailable right now'
-out
-```
-
-
-
-
-    shape: (5, 4)
-    ┌───────────┬───────────┬───────────────┬─────────────────┐
-    │ player_id ┆ corsi_for ┆ corsi_against ┆ corsi_for_per60 │
-    │ ---       ┆ ---       ┆ ---           ┆ ---             │
-    │ i64       ┆ i64       ┆ i64           ┆ f64             │
-    ╞═══════════╪═══════════╪═══════════════╪═════════════════╡
-    │ 115       ┆ 16        ┆ 2             ┆ 74.805195       │
-    │ 76        ┆ 17        ┆ 4             ┆ 66.521739       │
-    │ 89        ┆ 15        ┆ 6             ┆ 64.362336       │
-    │ 100       ┆ 17        ┆ 8             ┆ 59.824047       │
-    │ 20        ┆ 16        ┆ 13            ┆ 51.382694       │
-    └───────────┴───────────┴───────────────┴─────────────────┘
-
-
-
-## ✨ Bonus: tidy goal log + pandas interop
-
-[`load_pwhl_scoring_summary`](../pwhl/reference/loaders.md#load_pwhl_scoring_summary) is a clean per-goal log — scorer plus up to two assists, with situation flags like power play, short handed, and game-winning. And because every loader takes `return_as_pandas=True`, dropping into the pandas world is one keyword away.
-
-
-```python
-scoring = pwhl.load_pwhl_scoring_summary(seasons=[2024])
-scoring.select([
-    'game_id', 'period', 'time', 'team_abbr',
-    'scorer_first', 'scorer_last', 'is_power_play', 'is_game_winning',
-]).head()
-```
-
-
-
-
-    shape: (5, 8)
-    ┌─────────┬────────┬───────┬───────────┬──────────────┬─────────────┬───────────────┬──────────────┐
-    │ game_id ┆ period ┆ time  ┆ team_abbr ┆ scorer_first ┆ scorer_last ┆ is_power_play ┆ is_game_winn │
-    │ ---     ┆ ---    ┆ ---   ┆ ---       ┆ ---          ┆ ---         ┆ ---           ┆ ing          │
-    │ i64     ┆ str    ┆ str   ┆ str       ┆ str          ┆ str         ┆ i64           ┆ ---          │
-    │         ┆        ┆       ┆           ┆              ┆             ┆               ┆ i64          │
-    ╞═════════╪════════╪═══════╪═══════════╪══════════════╪═════════════╪═══════════════╪══════════════╡
-    │ 2       ┆ 1st    ┆ 10:43 ┆ NY        ┆ Ella         ┆ Shelton     ┆ 0             ┆ 1            │
-    │ 2       ┆ 3rd    ┆ 2:53  ┆ NY        ┆ Alex         ┆ Carpenter   ┆ 0             ┆ 0            │
-    │ 2       ┆ 3rd    ┆ 4:57  ┆ NY        ┆ Jill         ┆ Saulnier    ┆ 0             ┆ 0            │
-    │ 2       ┆ 3rd    ┆ 7:42  ┆ NY        ┆ Kayla        ┆ Vespa       ┆ 0             ┆ 0            │
-    │ 3       ┆ 2nd    ┆ 16:24 ┆ OTT       ┆ Hayley       ┆ Scamurra    ┆ 1             ┆ 0            │
-    └─────────┴────────┴───────┴───────────┴──────────────┴─────────────┴───────────────┴──────────────┘
-
-
-
-
-```python
-# Same skater box, but as a pandas DataFrame — group with the pandas API.
-skater_pd = pwhl.load_pwhl_skater_box(seasons=[2024], return_as_pandas=True)
-print('type:', type(skater_pd).__name__, '| shape:', skater_pd.shape)
-(skater_pd
-    .groupby(['first_name', 'last_name'], as_index=False)['points'].sum()
-    .sort_values('points', ascending=False)
-    .head(10))
-```
-
-    type: DataFrame | shape: (3205, 22)
-
-
-
-
-
-           first_name  last_name  points
-    101       Natalie    Spooner      29
-    90   Marie-Philip     Poulin      25
-    114         Sarah      Nurse      24
-    4            Alex  Carpenter      23
-    35           Ella    Shelton      21
-    40           Emma    Maltais      21
-    126        Taylor      Heise      21
-    18        Brianne     Jenner      20
-    42           Erin    Ambrose      20
-    47          Grace  Zumwinkle      20
-
-
-
-## ⏱️ Shifts, strength state, and shot-level xG
-
-two published PWHL dataset releases. `load_pwhl_shifts` is the
-shift-chart table backing the real on-ice `strength_state` (EV/PP/SH), and
-`load_pwhl_xg_pbp` is the play-by-play enriched with shot-level,
-coordinate-based expected goals:
-
-
-```python
-from sportsdataverse.pwhl import load_pwhl_shifts, load_pwhl_xg_pbp
-
-shifts = load_pwhl_shifts(seasons=[2025])
-xg     = load_pwhl_xg_pbp(seasons=[2025])
-print("shifts:", shifts.shape, "| xg pbp:", xg.shape)
-xg.select(["game_id", "event_type", "shot_distance", "shot_angle", "xg"]).drop_nulls("xg").head()
-```
-
-    shifts: (81546, 14) | xg pbp: (5671, 21)
-
 
 
 
 
     shape: (5, 5)
-    ┌─────────┬────────────┬───────────────┬────────────┬──────────┐
-    │ game_id ┆ event_type ┆ shot_distance ┆ shot_angle ┆ xg       │
-    │ ---     ┆ ---        ┆ ---           ┆ ---        ┆ ---      │
-    │ i64     ┆ str        ┆ f64           ┆ f64        ┆ f64      │
-    ╞═════════╪════════════╪═══════════════╪════════════╪══════════╡
-    │ 105     ┆ Default    ┆ 38.6912       ┆ 33.3136    ┆ 0.049372 │
-    │ 105     ┆ Default    ┆ 46.5487       ┆ 21.4205    ┆ 0.055206 │
-    │ 105     ┆ Default    ┆ 24.8723       ┆ 17.9129    ┆ 0.080835 │
-    │ 105     ┆ Default    ┆ 36.8333       ┆ 22.6199    ┆ 0.068561 │
-    │ 105     ┆ Default    ┆ 25.5563       ┆ 61.145     ┆ 0.061581 │
-    └─────────┴────────────┴───────────────┴────────────┴──────────┘
+    ┌────────────┬───────────┬────────────┬───────────┬────────────┐
+    │ date       ┆ away_team ┆ away_score ┆ home_team ┆ home_score │
+    │ ---        ┆ ---       ┆ ---        ┆ ---       ┆ ---        │
+    │ date       ┆ str       ┆ i64        ┆ str       ┆ i64        │
+    ╞════════════╪═══════════╪════════════╪═══════════╪════════════╡
+    │ 2026-01-22 ┆ Toronto   ┆ 0          ┆ Vancouver ┆ 5          │
+    │ 2026-03-18 ┆ Ottawa    ┆ 0          ┆ Minnesota ┆ 5          │
+    │ 2025-11-22 ┆ New York  ┆ 4          ┆ Ottawa    ┆ 0          │
+    │ 2025-11-25 ┆ New York  ┆ 0          ┆ Montréal  ┆ 4          │
+    │ 2025-11-26 ┆ Vancouver ┆ 1          ┆ Ottawa    ┆ 5          │
+    └────────────┴───────────┴────────────┴───────────┴────────────┘
 
 
 
-## 🎉 Where to next
+And one matchup, every time they met. Boston and Montréal finished level on points at the top:
 
-- 📦 **Loaders** are your offline-friendly workhorses — stack seasons with `seasons=[2024, 2025]` and pass `return_as_pandas=True` for pandas.
-- 🛰️ **Live wrappers** (`pwhl_*`) pull fresh data and add analytics (Corsi, TOI, shifts) — no key required.
-- Full reference: the **PWHL → [Loaders](../pwhl/reference/loaders.md)** and **[Additional functions](../pwhl/reference/additional.md)** pages in the sidebar.
-- Junior & minor hockey? The same HockeyTech surface powers the AHL / OHL / WHL / QMJHL — see `11_junior_hockey_intro.ipynb`.
-- The men's game and the modern NHL APIs live in `07_nhl_intro.ipynb`.
-- R user? The same data lives in [fastRhockey](https://fastRhockey.sportsdataverse.org) (NHL + PWHL).
 
-Now go tell the story of the PWHL — the data's all here. 🏒💜
+```python
+pair = ["Boston", "Montréal"]
+games.filter(pl.col("home_team").is_in(pair) & pl.col("away_team").is_in(pair)).select(
+    "date", "game_type", "away_team", "away_score", "home_team", "home_score", "game_status"
+)
+```
+
+
+
+
+    shape: (4, 7)
+    ┌────────────┬───────────┬───────────┬────────────┬───────────┬────────────┬─────────────┐
+    │ date       ┆ game_type ┆ away_team ┆ away_score ┆ home_team ┆ home_score ┆ game_status │
+    │ ---        ┆ ---       ┆ ---       ┆ ---        ┆ ---       ┆ ---        ┆ ---         │
+    │ date       ┆ str       ┆ str       ┆ i64        ┆ str       ┆ i64        ┆ str         │
+    ╞════════════╪═══════════╪═══════════╪════════════╪═══════════╪════════════╪═════════════╡
+    │ 2025-11-23 ┆ regular   ┆ Montréal  ┆ 0          ┆ Boston    ┆ 2          ┆ Final       │
+    │ 2026-03-15 ┆ regular   ┆ Boston    ┆ 4          ┆ Montréal  ┆ 3          ┆ Final OT    │
+    │ 2026-04-11 ┆ regular   ┆ Montréal  ┆ 1          ┆ Boston    ┆ 0          ┆ Final       │
+    │ 2026-04-17 ┆ regular   ┆ Boston    ┆ 2          ┆ Montréal  ┆ 3          ┆ Final OT    │
+    └────────────┴───────────┴───────────┴────────────┴───────────┴────────────┴─────────────┘
+
+
+
+### Standings
+
+A win in regulation is worth three points, a win in overtime or a shootout two, and a loss there one.
+
+
+```python
+def standings(games):
+    late = pl.col("game_status") != "Final"
+    sides = pl.concat(
+        [
+            games.select(team=f"{a}_team", won=pl.col(f"{a}_score") > pl.col(f"{b}_score"), late=late)
+            for a, b in [("home", "away"), ("away", "home")]
+        ]
+    )
+    points = (
+        pl.when(pl.col("won") & ~pl.col("late"))
+        .then(3)
+        .when(pl.col("won"))
+        .then(2)
+        .when(pl.col("late"))
+        .then(1)
+        .otherwise(0)
+    )
+    return (
+        sides.group_by("team")
+        .agg(
+            games=pl.len(),
+            regulation_wins=(pl.col("won") & ~pl.col("late")).sum(),
+            late_wins=(pl.col("won") & pl.col("late")).sum(),
+            late_losses=(~pl.col("won") & pl.col("late")).sum(),
+            points=points.sum(),
+        )
+        .sort("points", "regulation_wins", "team", descending=[True, True, False])
+    )
+
+
+regular = games.filter(pl.col("game_type") == "regular")
+standings(regular)
+```
+
+
+
+
+    shape: (8, 6)
+    ┌───────────┬───────┬─────────────────┬───────────┬─────────────┬────────┐
+    │ team      ┆ games ┆ regulation_wins ┆ late_wins ┆ late_losses ┆ points │
+    │ ---       ┆ ---   ┆ ---             ┆ ---       ┆ ---         ┆ ---    │
+    │ str       ┆ u32   ┆ u32             ┆ u32       ┆ u32         ┆ i32    │
+    ╞═══════════╪═══════╪═════════════════╪═══════════╪═════════════╪════════╡
+    │ Boston    ┆ 30    ┆ 16              ┆ 5         ┆ 4           ┆ 62     │
+    │ Montréal  ┆ 30    ┆ 16              ┆ 6         ┆ 2           ┆ 62     │
+    │ Minnesota ┆ 30    ┆ 13              ┆ 3         ┆ 5           ┆ 50     │
+    │ Ottawa    ┆ 30    ┆ 9               ┆ 8         ┆ 1           ┆ 44     │
+    │ Toronto   ┆ 30    ┆ 10              ┆ 1         ┆ 6           ┆ 38     │
+    │ Vancouver ┆ 30    ┆ 9               ┆ 3         ┆ 4           ┆ 37     │
+    │ New York  ┆ 30    ┆ 9               ┆ 3         ┆ 3           ┆ 36     │
+    │ Seattle   ┆ 30    ┆ 8               ┆ 1         ┆ 5           ┆ 31     │
+    └───────────┴───────┴─────────────────┴───────────┴─────────────┴────────┘
+
+
+
+## Players
+
+Box scores have one row per player per game. The scoring leaders, regular season only:
+
+
+```python
+regular_ids = regular["game_id"].to_list()
+skaters = pwhl.load_pwhl_skater_box([SEASON]).filter(pl.col("game_id").is_in(regular_ids))
+skaters.group_by("player_id", "first_name", "last_name", "position").agg(
+    games=pl.len(),
+    goals=pl.col("goals").sum(),
+    assists=pl.col("assists").sum(),
+    points=pl.col("points").sum(),
+).drop("player_id").sort("points", "goals", descending=True).head()
+```
+
+
+
+
+    shape: (5, 7)
+    ┌────────────┬─────────────────┬──────────┬───────┬───────┬─────────┬────────┐
+    │ first_name ┆ last_name       ┆ position ┆ games ┆ goals ┆ assists ┆ points │
+    │ ---        ┆ ---             ┆ ---      ┆ ---   ┆ ---   ┆ ---     ┆ ---    │
+    │ str        ┆ str             ┆ str      ┆ u32   ┆ i64   ┆ i64     ┆ i64    │
+    ╞════════════╪═════════════════╪══════════╪═══════╪═══════╪═════════╪════════╡
+    │ Kelly      ┆ Pannek          ┆ C        ┆ 30    ┆ 16    ┆ 17      ┆ 33     │
+    │ Taylor     ┆ Heise           ┆ C        ┆ 30    ┆ 13    ┆ 17      ┆ 30     │
+    │ Brianne    ┆ Jenner          ┆ C        ┆ 29    ┆ 12    ┆ 14      ┆ 26     │
+    │ Grace      ┆ Zumwinkle       ┆ RW       ┆ 29    ┆ 13    ┆ 10      ┆ 23     │
+    │ Kendall    ┆ Coyne Schofield ┆ LW       ┆ 23    ┆ 12    ┆ 11      ┆ 23     │
+    └────────────┴─────────────────┴──────────┴───────┴───────┴─────────┴────────┘
+
+
+
+The skaters who do the work that doesn't show in the points, and the ones who win the draws:
+
+
+```python
+skaters.group_by("player_id", "first_name", "last_name", "position").agg(
+    hits=pl.col("hits").sum(), blocked_shots=pl.col("blocked_shots").sum()
+).drop("player_id").sort(pl.col("hits") + pl.col("blocked_shots"), descending=True).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌────────────┬──────────────────┬──────────┬──────┬───────────────┐
+    │ first_name ┆ last_name        ┆ position ┆ hits ┆ blocked_shots │
+    │ ---        ┆ ---              ┆ ---      ┆ ---  ┆ ---           │
+    │ str        ┆ str              ┆ str      ┆ i64  ┆ i64           │
+    ╞════════════╪══════════════════╪══════════╪══════╪═══════════════╡
+    │ Ella       ┆ Shelton          ┆ LD       ┆ 47   ┆ 51            │
+    │ Mellissa   ┆ Channell-Watkins ┆ LD       ┆ 44   ┆ 37            │
+    │ Renata     ┆ Fast             ┆ RD       ┆ 58   ┆ 20            │
+    │ Haley      ┆ Winn             ┆ RD       ┆ 32   ┆ 45            │
+    │ Blayre     ┆ Turnbull         ┆ C        ┆ 50   ┆ 26            │
+    └────────────┴──────────────────┴──────────┴──────┴───────────────┘
+
+
+
+
+```python
+skaters.group_by("player_id", "first_name", "last_name").agg(
+    won=pl.col("faceoff_wins").sum(), taken=pl.col("faceoff_attempts").sum()
+).drop("player_id").filter(pl.col("taken") >= 200).with_columns(
+    percent=(100 * pl.col("won") / pl.col("taken")).round(1)
+).sort("percent", descending=True).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌──────────────┬───────────┬─────┬───────┬─────────┐
+    │ first_name   ┆ last_name ┆ won ┆ taken ┆ percent │
+    │ ---          ┆ ---       ┆ --- ┆ ---   ┆ ---     │
+    │ str          ┆ str       ┆ i64 ┆ i64   ┆ f64     │
+    ╞══════════════╪═══════════╪═════╪═══════╪═════════╡
+    │ Alina        ┆ Müller    ┆ 253 ┆ 400   ┆ 63.2    │
+    │ Marie-Philip ┆ Poulin    ┆ 206 ┆ 329   ┆ 62.6    │
+    │ Kelly        ┆ Pannek    ┆ 341 ┆ 575   ┆ 59.3    │
+    │ Alex         ┆ Carpenter ┆ 440 ┆ 745   ┆ 59.1    │
+    │ Brianne      ┆ Jenner    ┆ 311 ┆ 545   ┆ 57.1    │
+    └──────────────┴───────────┴─────┴───────┴─────────┘
+
+
+
+Goalies with at least 300 shots against:
+
+
+```python
+goalies = pwhl.load_pwhl_goalie_box([SEASON]).filter(pl.col("game_id").is_in(regular_ids))
+goalies.group_by("player_id", "first_name", "last_name").agg(
+    shots_against=pl.col("shots_against").sum(), saves=pl.col("saves").sum()
+).drop("player_id").filter(pl.col("shots_against") >= 300).with_columns(
+    save_pct=(pl.col("saves") / pl.col("shots_against")).round(3)
+).sort("save_pct", descending=True).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌────────────┬───────────┬───────────────┬───────┬──────────┐
+    │ first_name ┆ last_name ┆ shots_against ┆ saves ┆ save_pct │
+    │ ---        ┆ ---       ┆ ---           ┆ ---   ┆ ---      │
+    │ str        ┆ str       ┆ i64           ┆ i64   ┆ f64      │
+    ╞════════════╪═══════════╪═══════════════╪═══════╪══════════╡
+    │ Ann-Renée  ┆ Desbiens  ┆ 620           ┆ 592   ┆ 0.955    │
+    │ Aerin      ┆ Frankel   ┆ 662           ┆ 631   ┆ 0.953    │
+    │ Raygan     ┆ Kirk      ┆ 641           ┆ 599   ┆ 0.934    │
+    │ Gwyneth    ┆ Philips   ┆ 844           ┆ 786   ┆ 0.931    │
+    │ Maddie     ┆ Rooney    ┆ 419           ┆ 386   ┆ 0.921    │
+    └────────────┴───────────┴───────────────┴───────┴──────────┘
+
+
+
+[`load_pwhl_three_stars`](../pwhl/reference/loaders.md#load_pwhl_three_stars) has the three players picked after each game.
+Who was named first star most often:
+
+
+```python
+pwhl.load_pwhl_three_stars([SEASON]).filter((pl.col("star") == 1) & pl.col("game_id").is_in(regular_ids)).group_by(
+    "first_name", "last_name"
+).agg(first_stars=pl.len()).sort("first_stars", "last_name", descending=[True, False]).head()
+```
+
+
+
+
+    shape: (5, 3)
+    ┌────────────┬───────────┬─────────────┐
+    │ first_name ┆ last_name ┆ first_stars │
+    │ ---        ┆ ---       ┆ ---         │
+    │ str        ┆ str       ┆ u32         │
+    ╞════════════╪═══════════╪═════════════╡
+    │ Aerin      ┆ Frankel   ┆ 7           │
+    │ Ann-Renée  ┆ Desbiens  ┆ 6           │
+    │ Brianne    ┆ Jenner    ┆ 4           │
+    │ Raygan     ┆ Kirk      ┆ 4           │
+    │ Rebecca    ┆ Leslie    ┆ 4           │
+    └────────────┴───────────┴─────────────┘
+
+
+
+[`load_pwhl_rosters`](../pwhl/reference/loaders.md#load_pwhl_rosters) has birth dates. A player gets a new row for each
+number or position she was listed with, so keep one per id. The five youngest in the league:
+
+
+```python
+rosters = pwhl.load_pwhl_rosters([SEASON]).unique("player_id", keep="first", maintain_order=True)
+rosters.select(
+    "team", "first_name", "last_name", "position", pl.col("birth_date").str.to_date(strict=False)
+).drop_nulls("birth_date").sort("birth_date", "last_name", descending=[True, False]).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌─────────────────┬────────────┬───────────────┬──────────┬────────────┐
+    │ team            ┆ first_name ┆ last_name     ┆ position ┆ birth_date │
+    │ ---             ┆ ---        ┆ ---           ┆ ---      ┆ ---        │
+    │ str             ┆ str        ┆ str           ┆ str      ┆ date       │
+    ╞═════════════════╪════════════╪═══════════════╪══════════╪════════════╡
+    │ Minnesota Frost ┆ Vanessa    ┆ Upson         ┆ C        ┆ 2003-11-18 │
+    │ Ottawa Charge   ┆ Sarah      ┆ Wozniewicz    ┆ LW       ┆ 2003-08-25 │
+    │ Seattle Torrent ┆ Hannah     ┆ Murphy        ┆ G        ┆ 2003-08-03 │
+    │ Ottawa Charge   ┆ Vita       ┆ Poniatovskaia ┆ RD       ┆ 2003-08-03 │
+    │ Boston Fleet    ┆ Haley      ┆ Winn          ┆ RD       ┆ 2003-07-14 │
+    └─────────────────┴────────────┴───────────────┴──────────┴────────────┘
+
+
+
+## Teams
+
+Shooting and special teams from the team box score:
+
+
+```python
+pwhl.load_pwhl_team_box([SEASON]).filter(pl.col("game_id").is_in(regular_ids)).group_by("team").agg(
+    shots=pl.col("shots").mean().round(1),
+    shooting=(100 * pl.col("goals").sum() / pl.col("shots").sum()).round(1),
+    power_play=(100 * pl.col("pp_goals").sum() / pl.col("pp_opportunities").sum()).round(1),
+    faceoffs=pl.col("faceoff_win_pct").cast(pl.Float64).mean().round(1),
+    hits=pl.col("hits").mean().round(1),
+).sort("power_play", descending=True)
+```
+
+
+
+
+    shape: (8, 6)
+    ┌──────────────────────┬───────┬──────────┬────────────┬──────────┬──────┐
+    │ team                 ┆ shots ┆ shooting ┆ power_play ┆ faceoffs ┆ hits │
+    │ ---                  ┆ ---   ┆ ---      ┆ ---        ┆ ---      ┆ ---  │
+    │ str                  ┆ f64   ┆ f64      ┆ f64        ┆ f64      ┆ f64  │
+    ╞══════════════════════╪═══════╪══════════╪════════════╪══════════╪══════╡
+    │ Minnesota Frost      ┆ 28.3  ┆ 10.7     ┆ 23.0       ┆ 51.1     ┆ 9.1  │
+    │ Montréal Victoire    ┆ 29.8  ┆ 8.7      ┆ 19.3       ┆ 52.6     ┆ 11.4 │
+    │ Ottawa Charge        ┆ 26.4  ┆ 9.0      ┆ 17.8       ┆ 50.2     ┆ 18.6 │
+    │ Seattle Torrent      ┆ 27.9  ┆ 7.6      ┆ 15.7       ┆ 50.0     ┆ 9.9  │
+    │ Boston Fleet         ┆ 27.3  ┆ 9.0      ┆ 14.0       ┆ 51.3     ┆ 16.8 │
+    │ New York Sirens      ┆ 29.6  ┆ 7.1      ┆ 12.7       ┆ 50.0     ┆ 13.2 │
+    │ Toronto Sceptres     ┆ 28.3  ┆ 6.0      ┆ 10.8       ┆ 47.3     ┆ 13.3 │
+    │ Vancouver Goldeneyes ┆ 26.4  ┆ 8.6      ┆ 10.7       ┆ 47.6     ┆ 17.9 │
+    └──────────────────────┴───────┴──────────┴────────────┴──────────┴──────┘
+
+
+
+## Goals and penalties
+
+One row per goal, with who scored, who assisted and the situation. `scoring` answers questions like who scores the winners:
+
+
+```python
+scoring = pwhl.load_pwhl_scoring_summary([SEASON]).filter(pl.col("game_id").is_in(regular_ids))
+scoring.group_by("scorer_first", "scorer_last").agg(
+    goals=pl.len(),
+    power_play=pl.col("is_power_play").cast(pl.Int64).sum(),
+    game_winners=pl.col("is_game_winning").cast(pl.Int64).sum(),
+).sort("game_winners", "goals", descending=True).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌──────────────┬──────────────┬───────┬────────────┬──────────────┐
+    │ scorer_first ┆ scorer_last  ┆ goals ┆ power_play ┆ game_winners │
+    │ ---          ┆ ---          ┆ ---   ┆ ---        ┆ ---          │
+    │ str          ┆ str          ┆ u32   ┆ i64        ┆ i64          │
+    ╞══════════════╪══════════════╪═══════╪════════════╪══════════════╡
+    │ Kelly        ┆ Pannek       ┆ 16    ┆ 7          ┆ 4            │
+    │ Rebecca      ┆ Leslie       ┆ 14    ┆ 4          ┆ 4            │
+    │ Sarah        ┆ Wozniewicz   ┆ 7     ┆ 0          ┆ 4            │
+    │ Brianne      ┆ Jenner       ┆ 12    ┆ 4          ┆ 3            │
+    │ Britta       ┆ Curl-Salemme ┆ 11    ┆ 0          ┆ 3            │
+    └──────────────┴──────────────┴───────┴────────────┴──────────────┘
+
+
+
+When goals are scored:
+
+
+```python
+scoring.group_by("period").agg(goals=pl.len()).sort("period")
+```
+
+
+
+
+    shape: (4, 2)
+    ┌────────┬───────┐
+    │ period ┆ goals │
+    │ ---    ┆ ---   │
+    │ str    ┆ u32   │
+    ╞════════╪═══════╡
+    │ 1st    ┆ 163   │
+    │ 1st OT ┆ 20    │
+    │ 2nd    ┆ 145   │
+    │ 3rd    ┆ 222   │
+    └────────┴───────┘
+
+
+
+What gets called, and how often:
+
+
+```python
+penalties = pwhl.load_pwhl_penalty_summary([SEASON]).filter(pl.col("game_id").is_in(regular_ids))
+penalties.group_by("description").agg(calls=pl.len()).sort("calls", descending=True).head()
+```
+
+
+
+
+    shape: (5, 2)
+    ┌──────────────┬───────┐
+    │ description  ┆ calls │
+    │ ---          ┆ ---   │
+    │ str          ┆ u32   │
+    ╞══════════════╪═══════╡
+    │ Tripping     ┆ 139   │
+    │ Hooking      ┆ 98    │
+    │ Roughing     ┆ 79    │
+    │ Interference ┆ 66    │
+    │ Holding      ┆ 58    │
+    └──────────────┴───────┘
+
+
+
+
+```python
+penalties.drop_nulls("taken_by_last").group_by("taken_by_first", "taken_by_last").agg(
+    minutes=pl.col("minutes").sum(), penalties=pl.len()
+).sort("minutes", descending=True).head()
+```
+
+
+
+
+    shape: (5, 4)
+    ┌────────────────┬───────────────┬─────────┬───────────┐
+    │ taken_by_first ┆ taken_by_last ┆ minutes ┆ penalties │
+    │ ---            ┆ ---           ┆ ---     ┆ ---       │
+    │ str            ┆ str           ┆ i64     ┆ u32       │
+    ╞════════════════╪═══════════════╪═════════╪═══════════╡
+    │ Micah          ┆ Zandee-Hart   ┆ 50      ┆ 10        │
+    │ Kristýna       ┆ Kaltounková   ┆ 45      ┆ 13        │
+    │ Maggie         ┆ Flaherty      ┆ 35      ┆ 8         │
+    │ Taylor         ┆ Girard        ┆ 34      ┆ 4         │
+    │ Peyton         ┆ Hemp          ┆ 31      ┆ 10        │
+    └────────────────┴───────────────┴─────────┴───────────┘
+
+
+
+[`load_pwhl_shots_by_period`](../pwhl/reference/loaders.md#load_pwhl_shots_by_period) has shots and goals per period for each team.
+
+## Every play
+
+[`load_pwhl_xg_pbp`](../pwhl/reference/loaders.md#load_pwhl_xg_pbp) adds `xg` to each shot: the chance that an average shooter
+scores from there. The players who scored most above it:
+
+
+```python
+shots = pwhl.load_pwhl_xg_pbp([SEASON]).filter(pl.col("game_id").is_in(regular_ids))
+shots.group_by("player_id").agg(
+    shots=pl.len(), goals=pl.col("goal").sum(), expected=pl.col("xg").sum().round(1)
+).with_columns(above=(pl.col("goals") - pl.col("expected")).round(1)).join(
+    rosters.select("player_id", "first_name", "last_name"), on="player_id"
+).select("first_name", "last_name", "shots", "goals", "expected", "above").sort("above", descending=True).head()
+```
+
+
+
+
+    shape: (5, 6)
+    ┌────────────┬───────────┬───────┬───────┬──────────┬───────┐
+    │ first_name ┆ last_name ┆ shots ┆ goals ┆ expected ┆ above │
+    │ ---        ┆ ---       ┆ ---   ┆ ---   ┆ ---      ┆ ---   │
+    │ str        ┆ str       ┆ u32   ┆ u32   ┆ f64      ┆ f64   │
+    ╞════════════╪═══════════╪═══════╪═══════╪══════════╪═══════╡
+    │ Kelly      ┆ Pannek    ┆ 57    ┆ 16    ┆ 6.2      ┆ 9.8   │
+    │ Jessie     ┆ Eldridge  ┆ 75    ┆ 14    ┆ 6.9      ┆ 7.1   │
+    │ Taylor     ┆ Heise     ┆ 89    ┆ 13    ┆ 6.5      ┆ 6.5   │
+    │ Brianne    ┆ Jenner    ┆ 79    ┆ 12    ┆ 6.4      ┆ 5.6   │
+    │ Fanuza     ┆ Kadirova  ┆ 48    ┆ 10    ┆ 4.9      ┆ 5.1   │
+    └────────────┴───────────┴───────┴───────┴──────────┴───────┘
+
+
+
+### Shifts
+
+[`load_pwhl_shifts`](../pwhl/reference/loaders.md#load_pwhl_shifts) has every shift. The times count down, like the clock in
+the rink: a shift that starts at 1200 begins with the period. The skaters who play the most:
+
+
+```python
+shifts = pwhl.load_pwhl_shifts([SEASON]).filter(pl.col("game_id").is_in(regular_ids))
+skater_ids = rosters.filter(pl.col("player_type") == "skater")["player_id"].to_list()
+shifts.filter(pl.col("player_id").is_in(skater_ids)).group_by("player_id", "first_name", "last_name").agg(
+    games=pl.col("game_id").n_unique(),
+    minutes_a_game=((pl.col("start_s") - pl.col("end_s")).sum() / 60 / pl.col("game_id").n_unique()).round(1),
+    seconds_a_shift=(pl.col("start_s") - pl.col("end_s")).mean().round(0),
+).drop("player_id").filter(pl.col("games") >= 15).sort("minutes_a_game", descending=True).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌────────────┬───────────┬───────┬────────────────┬─────────────────┐
+    │ first_name ┆ last_name ┆ games ┆ minutes_a_game ┆ seconds_a_shift │
+    │ ---        ┆ ---       ┆ ---   ┆ ---            ┆ ---             │
+    │ str        ┆ str       ┆ u32   ┆ f64            ┆ f64             │
+    ╞════════════╪═══════════╪═══════╪════════════════╪═════════════════╡
+    │ Haley      ┆ Winn      ┆ 30    ┆ 26.8           ┆ 54.0            │
+    │ Megan      ┆ Keller    ┆ 30    ┆ 26.7           ┆ 53.0            │
+    │ Renata     ┆ Fast      ┆ 26    ┆ 24.7           ┆ 47.0            │
+    │ Sophie     ┆ Jaques    ┆ 30    ┆ 24.7           ┆ 53.0            │
+    │ Lee        ┆ Stecklein ┆ 28    ┆ 24.7           ┆ 51.0            │
+    └────────────┴───────────┴───────┴────────────────┴─────────────────┘
+
+
+
+## Live from the league
+
+These functions ask the league's feed when you call them. Standings mark the teams that have clinched, so `x - Montréal
+Victoire` is not a typo.
+
+
+```python
+pwhl.pwhl_standings(season=SEASON).select(
+    "team_rank", "team", "games_played", "wins", "points", "goals_for", "goals_against"
+)
+```
+
+
+
+
+    shape: (8, 7)
+    ┌───────────┬──────────────────────────┬──────────────┬──────┬────────┬───────────┬───────────────┐
+    │ team_rank ┆ team                     ┆ games_played ┆ wins ┆ points ┆ goals_for ┆ goals_against │
+    │ ---       ┆ ---                      ┆ ---          ┆ ---  ┆ ---    ┆ ---       ┆ ---           │
+    │ i64       ┆ str                      ┆ str          ┆ i64  ┆ i64    ┆ str       ┆ str           │
+    ╞═══════════╪══════════════════════════╪══════════════╪══════╪════════╪═══════════╪═══════════════╡
+    │ 1         ┆ x - Montréal Victoire    ┆ 30           ┆ 22   ┆ 62     ┆ 78        ┆ 41            │
+    │ 2         ┆ x - Boston Fleet         ┆ 30           ┆ 21   ┆ 62     ┆ 74        ┆ 45            │
+    │ 3         ┆ x - Minnesota Frost      ┆ 30           ┆ 16   ┆ 50     ┆ 91        ┆ 73            │
+    │ 4         ┆ x - Ottawa Charge        ┆ 30           ┆ 17   ┆ 44     ┆ 71        ┆ 73            │
+    │ 5         ┆ e - Toronto Sceptres     ┆ 30           ┆ 11   ┆ 38     ┆ 51        ┆ 72            │
+    │ 6         ┆ e - Vancouver Goldeneyes ┆ 30           ┆ 12   ┆ 37     ┆ 68        ┆ 81            │
+    │ 7         ┆ e - New York Sirens      ┆ 30           ┆ 12   ┆ 36     ┆ 63        ┆ 83            │
+    │ 8         ┆ e - Seattle Torrent      ┆ 30           ┆ 9    ┆ 31     ┆ 64        ┆ 92            │
+    └───────────┴──────────────────────────┴──────────────┴──────┴────────┴───────────┴───────────────┘
+
+
+
+
+```python
+pwhl.pwhl_leaders(season=SEASON).select("rank", "name", "team_code", "type_formatted", "stat_formatted").head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌──────┬─────────────────────┬───────────┬────────────────┬────────────────┐
+    │ rank ┆ name                ┆ team_code ┆ type_formatted ┆ stat_formatted │
+    │ ---  ┆ ---                 ┆ ---       ┆ ---            ┆ ---            │
+    │ i64  ┆ str                 ┆ str       ┆ str            ┆ str            │
+    ╞══════╪═════════════════════╪═══════════╪════════════════╪════════════════╡
+    │ 1    ┆ Kelly Pannek        ┆ MIN       ┆ Points         ┆ 33             │
+    │ 2    ┆ Taylor Fox          ┆ MIN       ┆ Points         ┆ 30             │
+    │ 3    ┆ Britta Curl-Salemme ┆ MIN       ┆ Points         ┆ 29             │
+    │ 4    ┆ Brianne Jenner      ┆ OTT       ┆ Points         ┆ 26             │
+    │ 5    ┆ Jessie Eldridge     ┆ BOS       ┆ Points         ┆ 23             │
+    └──────┴─────────────────────┴───────────┴────────────────┴────────────────┘
+
+
+
+Look a player up by name, then ask for her career with the id:
+
+
+```python
+found = pwhl.pwhl_player_search("Poulin")
+player_id = int(found["player_id"][0])
+pwhl.pwhl_player_stats(player_id=player_id).select(
+    "season_name", "team_code", "games_played", "goals", "assists", "points", "points_per_game"
+)
+```
+
+
+
+
+    shape: (6, 7)
+    ┌─────────────────────┬───────────┬──────────────┬───────┬─────────┬────────┬─────────────────┐
+    │ season_name         ┆ team_code ┆ games_played ┆ goals ┆ assists ┆ points ┆ points_per_game │
+    │ ---                 ┆ ---       ┆ ---          ┆ ---   ┆ ---     ┆ ---    ┆ ---             │
+    │ str                 ┆ str       ┆ str          ┆ str   ┆ str     ┆ str    ┆ str             │
+    ╞═════════════════════╪═══════════╪══════════════╪═══════╪═════════╪════════╪═════════════════╡
+    │ 2024 Regular Season ┆ TOR       ┆ 11           ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
+    │ Total               ┆ null      ┆ 11           ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
+    │ 2026-27 Pre-Season  ┆ MIN       ┆ 1            ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
+    │ 2024-25 Preseason   ┆ BOS       ┆ 1            ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
+    │ 2024 Preseason      ┆ MON       ┆ 3            ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
+    │ Total               ┆ null      ┆ 5            ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
+    └─────────────────────┴───────────┴──────────────┴───────┴─────────┴────────┴─────────────────┘
+
+
+
+Teams work the same way. Montréal is team 3:
+
+
+```python
+pwhl.pwhl_teams(season=SEASON).select("team_id", "team_name", "team_code")
+```
+
+
+
+
+    shape: (12, 3)
+    ┌─────────┬──────────────────────┬───────────┐
+    │ team_id ┆ team_name            ┆ team_code │
+    │ ---     ┆ ---                  ┆ ---       │
+    │ i64     ┆ str                  ┆ str       │
+    ╞═════════╪══════════════════════╪═══════════╡
+    │ 1       ┆ Boston Fleet         ┆ BOS       │
+    │ 10      ┆ Detroit Clutch       ┆ DET       │
+    │ 11      ┆ Hamilton Havoc       ┆ HAM       │
+    │ 2       ┆ Minnesota Frost      ┆ MIN       │
+    │ 3       ┆ Montréal Victoire    ┆ MTL       │
+    │ …       ┆ …                    ┆ …         │
+    │ 13      ┆ San Jose Sea Lions   ┆ SJ        │
+    │ 8       ┆ Seattle Torrent      ┆ SEA       │
+    │ 6       ┆ Toronto Sceptres     ┆ TOR       │
+    │ 9       ┆ Vancouver Goldeneyes ┆ VAN       │
+    │ 12      ┆ Vegas Vanguards      ┆ VGS       │
+    └─────────┴──────────────────────┴───────────┘
+
+
+
+
+```python
+pwhl.pwhl_team_roster(team_id=3, season=SEASON).select(
+    "first_name", "last_name", "tp_jersey_number", "position", "birthdate", "hometown"
+).head()
+```
+
+
+
+
+    shape: (5, 6)
+    ┌────────────┬───────────┬──────────────────┬──────────┬────────────┬──────────────────┐
+    │ first_name ┆ last_name ┆ tp_jersey_number ┆ position ┆ birthdate  ┆ hometown         │
+    │ ---        ┆ ---       ┆ ---              ┆ ---      ┆ ---        ┆ ---              │
+    │ str        ┆ str       ┆ str              ┆ str      ┆ str        ┆ str              │
+    ╞════════════╪═══════════╪══════════════════╪══════════╪════════════╪══════════════════╡
+    │ Megan      ┆ Warrener  ┆ 1                ┆ G        ┆ 2003-07-03 ┆ Stoney Creek, ON │
+    │ Maya       ┆ Labad     ┆ 4                ┆ F        ┆ 2002-05-07 ┆ Mascouche, QC    │
+    │ Samantha   ┆ Isbell    ┆ 5                ┆ F        ┆ 1998-02-17 ┆ Thunder Bay, ON  │
+    │ Laura      ┆ Stacey    ┆ 7                ┆ F        ┆ 1994-05-05 ┆ Kleinburg, ON    │
+    │ Kati       ┆ Tabin     ┆ 9                ┆ D        ┆ 1997-04-21 ┆ Winnipeg, MB     │
+    └────────────┴───────────┴──────────────────┴──────────┴────────────┴──────────────────┘
+
+
+
+### One game
+
+Everything about a single game takes the id from the schedule. Here is the last game of the 2026 final:
+
+
+```python
+final_id = games["game_id"][-1]
+pwhl.pwhl_pbp(game_id=final_id).filter(pl.col("event") == "goal").select(
+    "period_of_game", "time_of_period", "player_name_first", "player_name_last"
+)
+```
+
+
+
+
+    shape: (4, 4)
+    ┌────────────────┬────────────────┬───────────────────┬──────────────────┐
+    │ period_of_game ┆ time_of_period ┆ player_name_first ┆ player_name_last │
+    │ ---            ┆ ---            ┆ ---               ┆ ---              │
+    │ str            ┆ str            ┆ str               ┆ str              │
+    ╞════════════════╪════════════════╪═══════════════════╪══════════════════╡
+    │ 2              ┆ 3:49           ┆ Abby              ┆ Roque            │
+    │ 3              ┆ 9:58           ┆ Abby              ┆ Roque            │
+    │ 3              ┆ 13:54          ┆ Maggie            ┆ Flaherty         │
+    │ 3              ┆ 15:44          ┆ Lina              ┆ Ljungblom        │
+    └────────────────┴────────────────┴───────────────────┴──────────────────┘
+
+
+
+[`pwhl_player_toi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_toi) adds up ice time and
+[`pwhl_game_corsi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_corsi) counts the shot attempts for and against while each player
+was on the ice. The feed records no missed shots, so these counts are lower than NHL ones.
+
+
+```python
+ice = pwhl.pwhl_player_toi(game_id=final_id).select("player_id", "first_name", "last_name", "toi_seconds", "num_shifts")
+attempts = pwhl.pwhl_game_corsi(game_id=final_id).select("player_id", "corsi_for", "corsi_against")
+ice.join(attempts, on="player_id").with_columns(
+    net=pl.col("corsi_for").cast(pl.Int64) - pl.col("corsi_against").cast(pl.Int64)
+).drop("player_id").sort("net", "toi_seconds", descending=True).head()
+```
+
+
+
+
+    shape: (5, 7)
+    ┌────────────┬────────────┬─────────────┬────────────┬───────────┬───────────────┬─────┐
+    │ first_name ┆ last_name  ┆ toi_seconds ┆ num_shifts ┆ corsi_for ┆ corsi_against ┆ net │
+    │ ---        ┆ ---        ┆ ---         ┆ ---        ┆ ---       ┆ ---           ┆ --- │
+    │ str        ┆ str        ┆ i64         ┆ u32        ┆ i64       ┆ i64           ┆ i64 │
+    ╞════════════╪════════════╪═════════════╪════════════╪═══════════╪═══════════════╪═════╡
+    │ Fanuza     ┆ Kadirova   ┆ 1114        ┆ 21         ┆ 15        ┆ 3             ┆ 12  │
+    │ Jocelyne   ┆ Larocque   ┆ 1428        ┆ 30         ┆ 18        ┆ 7             ┆ 11  │
+    │ Sarah      ┆ Wozniewicz ┆ 1185        ┆ 29         ┆ 17        ┆ 6             ┆ 11  │
+    │ Michela    ┆ Cava       ┆ 1035        ┆ 21         ┆ 12        ┆ 4             ┆ 8   │
+    │ Rebecca    ┆ Leslie     ┆ 1118        ┆ 26         ┆ 17        ┆ 10            ┆ 7   │
+    └────────────┴────────────┴─────────────┴────────────┴───────────┴───────────────┴─────┘
+
+
+
+## Recipe: who makes the playoffs?
+
+**The brief:** it is the morning of March 22, 2026, with 36 of 120 games left. Four of eight teams go to the playoffs. Toronto
+holds the last place, and you work for Ottawa, just behind. The ticket office wants to know how likely a home playoff game is,
+and the coach wants to know how many points it will take.
+
+### 1. Get the data
+
+All three seasons, because the method has to prove itself on races that are already over.
+
+
+```python
+history = season_games([2024, 2025, 2026])
+seasons = history.filter(pl.col("game_type") == "regular")
+made_it = {
+    season: set(history.filter((pl.col("season") == season) & (pl.col("game_type") == "playoffs"))["home_team"])
+    for season in [2024, 2025, 2026]
+}
+race = seasons.filter(pl.col("season") == 2026)
+today = pl.date(2026, 3, 22)
+done, left = race.filter(pl.col("date") < today), race.filter(pl.col("date") >= today)
+print(len(left), "games left")
+standings(done).select("team", "games", "points")
+```
+
+    36 games left
+
+
+
+
+
+    shape: (8, 3)
+    ┌───────────┬───────┬────────┐
+    │ team      ┆ games ┆ points │
+    │ ---       ┆ ---   ┆ ---    │
+    │ str       ┆ u32   ┆ i32    │
+    ╞═══════════╪═══════╪════════╡
+    │ Minnesota ┆ 21    ┆ 42     │
+    │ Boston    ┆ 21    ┆ 42     │
+    │ Montréal  ┆ 20    ┆ 39     │
+    │ Toronto   ┆ 22    ┆ 31     │
+    │ Ottawa    ┆ 21    ┆ 28     │
+    │ New York  ┆ 21    ┆ 27     │
+    │ Vancouver ┆ 21    ┆ 24     │
+    │ Seattle   ┆ 21    ┆ 19     │
+    └───────────┴───────┴────────┘
+
+
+
+### 2. Play the rest of the season 10,000 times
+
+Keep the points each team already has, and play every remaining game on the real schedule. To start, make each game a coin
+flip. The one number to measure is how often a game goes past regulation, because those games hand out points to both sides.
+
+
+```python
+late_share = (seasons["game_status"] != "Final").mean()
+print(f"{late_share:.0%} of games go past regulation")
+
+
+def simulate(done, left, runs=10_000, seed=1):
+    rng = np.random.default_rng(seed)
+    table = standings(done)
+    row = {team: i for i, team in enumerate(table["team"])}
+    points = np.tile(table["points"].to_numpy(), (runs, 1))
+    for home, away in left.select("home_team", "away_team").iter_rows():
+        winner_points = np.where(rng.random(runs) < late_share, 2, 3)
+        home_points = np.where(rng.random(runs) < 0.5, winner_points, 3 - winner_points)
+        points[:, row[home]] += home_points
+        points[:, row[away]] += 3 - home_points
+    order = points + rng.random(points.shape) / 2  # ties are broken at random
+    places = (-order).argsort(axis=1).argsort(axis=1) + 1
+    return table["team"].to_list(), points, places
+
+
+teams, points, places = simulate(done, left)
+odds = pl.DataFrame(
+    {"team": teams, "odds": (places <= 4).mean(axis=0).round(2), "average_points": points.mean(axis=0).round(1)}
+)
+odds.sort("odds", descending=True)
+```
+
+    27% of games go past regulation
+
+
+
+
+
+    shape: (8, 3)
+    ┌───────────┬──────┬────────────────┐
+    │ team      ┆ odds ┆ average_points │
+    │ ---       ┆ ---  ┆ ---            │
+    │ str       ┆ f64  ┆ f64            │
+    ╞═══════════╪══════╪════════════════╡
+    │ Minnesota ┆ 1.0  ┆ 55.4           │
+    │ Boston    ┆ 1.0  ┆ 55.5           │
+    │ Montréal  ┆ 0.99 ┆ 54.0           │
+    │ Toronto   ┆ 0.45 ┆ 43.0           │
+    │ Ottawa    ┆ 0.3  ┆ 41.5           │
+    │ New York  ┆ 0.21 ┆ 40.5           │
+    │ Vancouver ┆ 0.05 ┆ 37.5           │
+    │ Seattle   ┆ 0.0  ┆ 32.5           │
+    └───────────┴──────┴────────────────┘
+
+
+
+### 3. Does it work?
+
+Go back to each season at six points between 40% and 90% of the way through, forecast, and compare with the teams that got in.
+The rival is the simplest forecast there is: the four teams in front today will stay there.
+
+
+```python
+rows = []
+for season, qualified in made_it.items():
+    season_table = seasons.filter(pl.col("season") == season)
+    for share in [0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
+        cut = round(share * len(season_table))
+        names, _, finish = simulate(season_table[:cut], season_table[cut:])
+        for place, (team, chance) in enumerate(zip(names, (finish <= 4).mean(axis=0)), start=1):
+            rows.append((season, share, team, float(chance), float(place <= 4), float(team in qualified)))
+checks = pl.DataFrame(rows, schema=["season", "share", "team", "odds", "in_front", "made_it"], orient="row")
+checks.group_by("season").agg(
+    error_simulation=((pl.col("odds") - pl.col("made_it")) ** 2).mean().round(3),
+    error_top_four_today=((pl.col("in_front") - pl.col("made_it")) ** 2).mean().round(3),
+).sort("season")
+```
+
+
+
+
+    shape: (3, 3)
+    ┌────────┬──────────────────┬──────────────────────┐
+    │ season ┆ error_simulation ┆ error_top_four_today │
+    │ ---    ┆ ---              ┆ ---                  │
+    │ i64    ┆ f64              ┆ f64                  │
+    ╞════════╪══════════════════╪══════════════════════╡
+    │ 2024   ┆ 0.134            ┆ 0.222                │
+    │ 2025   ┆ 0.212            ┆ 0.333                │
+    │ 2026   ┆ 0.088            ┆ 0.208                │
+    └────────┴──────────────────┴──────────────────────┘
+
+
+
+Lower is better, and the simulation wins in all three seasons. The other test is whether its percentages mean what they say:
+
+
+```python
+checks.with_columns(
+    said=pl.when(pl.col("odds") < 0.25)
+    .then(pl.lit("under 25%"))
+    .when(pl.col("odds") < 0.5)
+    .then(pl.lit("25 to 50%"))
+    .when(pl.col("odds") < 0.75)
+    .then(pl.lit("50 to 75%"))
+    .otherwise(pl.lit("over 75%"))
+).group_by("said").agg(
+    forecasts=pl.len(), average_odds=pl.col("odds").mean().round(2), made_it=pl.col("made_it").mean().round(2)
+).sort("average_odds")
+```
+
+
+
+
+    shape: (4, 4)
+    ┌───────────┬───────────┬──────────────┬─────────┐
+    │ said      ┆ forecasts ┆ average_odds ┆ made_it │
+    │ ---       ┆ ---       ┆ ---          ┆ ---     │
+    │ str       ┆ u32       ┆ f64          ┆ f64     │
+    ╞═══════════╪═══════════╪══════════════╪═════════╡
+    │ under 25% ┆ 26        ┆ 0.1          ┆ 0.08    │
+    │ 25 to 50% ┆ 24        ┆ 0.39         ┆ 0.5     │
+    │ 50 to 75% ┆ 18        ┆ 0.62         ┆ 0.67    │
+    │ over 75%  ┆ 52        ┆ 0.94         ┆ 0.88    │
+    └───────────┴───────────┴──────────────┴─────────┘
+
+
+
+### 4. How many points does it take?
+
+Look inside the simulated seasons. For each points total Ottawa ended on, how often was it enough?
+
+
+```python
+ottawa = teams.index("Ottawa")
+needed = (
+    pl.DataFrame({"points": points[:, ottawa], "made_it": places[:, ottawa] <= 4})
+    .group_by("points")
+    .agg(seasons=pl.len(), chance=pl.col("made_it").mean().round(2))
+    .filter(pl.col("seasons") >= 100)
+    .sort("points")
+)
+needed.filter(pl.col("chance").is_between(0.02, 0.98))
+```
+
+
+
+
+    shape: (9, 3)
+    ┌────────┬─────────┬────────┐
+    │ points ┆ seasons ┆ chance │
+    │ ---    ┆ ---     ┆ ---    │
+    │ i32    ┆ u32     ┆ f64    │
+    ╞════════╪═════════╪════════╡
+    │ 40     ┆ 988     ┆ 0.03   │
+    │ 41     ┆ 955     ┆ 0.09   │
+    │ 42     ┆ 933     ┆ 0.18   │
+    │ 43     ┆ 935     ┆ 0.34   │
+    │ 44     ┆ 813     ┆ 0.53   │
+    │ 45     ┆ 685     ┆ 0.68   │
+    │ 46     ┆ 564     ┆ 0.85   │
+    │ 47     ┆ 407     ┆ 0.92   │
+    │ 48     ┆ 274     ┆ 0.98   │
+    └────────┴─────────┴────────┘
+
+
+
+### 5. The chart
+
+Run the forecast after every day of games to see the race the way the ticket office lived it.
+
+
+```python
+days = race["date"].unique().sort().to_list()
+days = [day for day in days if race.filter(pl.col("date") <= day).height >= 24]
+lines = {team: [] for team in teams}
+for day in days:
+    names, _, finish = simulate(race.filter(pl.col("date") <= day), race.filter(pl.col("date") > day), runs=4_000)
+    for team, chance in zip(names, (finish <= 4).mean(axis=0)):
+        lines[team].append(100 * chance)
+
+colors = {"Ottawa": "#c8102e", "Toronto": "#1f6fb2", "New York": "#00856f"}
+fig, ax = plt.subplots(figsize=(9, 5))
+for team in sorted(teams, key=lambda name: name in colors):
+    ax.plot(days, lines[team], color=colors.get(team, "#c3cad1"), linewidth=2.6 if team in colors else 1.4)
+brief = done["date"][-1]
+ax.axvline(brief, color="black", linestyle="--", linewidth=1)
+ax.text(brief, 103, "March 22", ha="center")
+labels = [
+    ("Ottawa", "2026-04-17", 84, "right"),
+    ("Toronto", "2026-04-09", 61, "left"),
+    ("New York", "2026-01-20", 71, "center"),
+]
+for team, day, value, side in labels:
+    ax.text(np.datetime64(day), value, team, color=colors[team], weight="bold", ha=side)
+ax.text(np.datetime64("2026-02-12"), 60, "Olympic break", color="#5b6670", ha="center")
+ax.xaxis.set_major_locator(plt.matplotlib.dates.MonthLocator())
+ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter("%b"))
+ax.set_ylim(-2, 110)
+ax.set_yticks(range(0, 101, 25), [f"{value}%" for value in range(0, 101, 25)])
+ax.set_title(
+    "Three teams, one place, and Ottawa took it in April\nChance of making the 2026 PWHL playoffs, after each day of games",
+    loc="left",
+)
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+
+
+![png](10_pwhl_intro_files/10_pwhl_intro_58_0.png)
+
+
+
+**The answer:** tell the ticket office 30%, about one in three. Hold the arena dates, but don't sell them yet. Tell the coach
+that 44 points is a coin flip, 46 is fairly safe and 48 is as good as certain. Ottawa had 28 points and nine games to play, so
+a coin flip meant 16 of the 27 points still on offer.
+
+They got exactly 16. Ottawa finished on 44, and Toronto stopped at 38, so in the end 39 would have done. That is how a 30%
+chance works: it comes in about three times in ten, and the forecast was not wrong before and is not proven by it now.
+
+Two limits. A coin flip ignores who is good, so it is a little too kind to weak teams and too careful about strong ones. And
+three seasons is a small test: the calibration table has only 24 forecasts in its second row.
+
+To run it on this season, change 2026 to the current season and `today` to the date, and take the games still to come from
+[`pwhl_schedule`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_schedule). For another league, change the points for a win and the number
+of playoff places.
+
+## Where to next
+
+- Every PWHL function: [release files](../pwhl/reference/loaders.md) and [live feed and on-ice numbers](../pwhl/reference/additional.md).
+  Each release file also takes `return_as_pandas=True`.
+- [`load_phf_schedules`](../pwhl/reference/loaders.md) and its siblings hold the older Premier Hockey Federation.
+- The [minor and junior leagues tour](11_junior_hockey_intro.md) uses the same feed for 19 more leagues, and the
+  [NHL tour](07_nhl_intro.md) covers the men's league.
+- In R, use [fastRhockey](https://fastRhockey.sportsdataverse.org).

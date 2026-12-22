@@ -6,240 +6,255 @@ sidebar_position: 17
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/17_european_college_hockey_intro.ipynb
 ---
 
-# 🏒🌍 European and college hockey with `sportsdataverse-py`
+# 🏒 European and college hockey
 
 > This page is the executed notebook [`17_european_college_hockey_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/17_european_college_hockey_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/17_european_college_hockey_intro.ipynb) to run it yourself.
 
-North America's minor and junior leagues have their own notebook (`11_junior_hockey_intro`). This one
-crosses the Atlantic and drops into the NCAA:
+Four European leagues from their own sites, and both NCAA hockey seasons from ESPN: results, standings, play-by-play and shot
+locations. No key needed. The season is always the year it ends, so 2026 is 2025-26.
 
-| League | Module | Provider |
-|---|---|---|
-| SHL (Sweden) | `sportsdataverse.hockey.shl` | shl.se |
-| Liiga (Finland) | `sportsdataverse.hockey.liiga` | liiga.fi |
-| DEL (Germany) | `sportsdataverse.hockey.del_` | DEL (eSports feed) |
-| KHL | `sportsdataverse.hockey.khl` | khl.ru |
-| NCAA men's / women's hockey | `sportsdataverse.hockey.mch` / `.wch` | ESPN |
+The page ends with a [recipe](#recipe-should-the-board-fire-the-coach): a losing team, an angry board, and one number that says
+whether to wait.
 
-DEL's package is `del_`, because `del` is a Python keyword. The European runtimes take the season as
-its END year (2026 is 2025-26) and space requests at least a second apart, so be patient. ⏳
-
-## 🧰 The toolbox
-
-| Function | What it gives you |
-|---|---|
-| [`shl_schedule`](../shl/reference/shl/other.md#shl_schedule) | Schedule and results of an SHL season |
-| [`shl_pbp`](../shl/reference/shl/other.md#shl_pbp) | SHL play-by-play with shot locations (2023/24 on) |
-| [`liiga_standings`](../liiga/reference/liiga/other.md#liiga_standings) | Liiga standings |
-| [`liiga_games`](../liiga/reference/liiga/other.md#liiga_games) | Every Liiga game of a season, with xG |
-| [`liiga_shotmap`](../liiga/reference/liiga/other.md#liiga_shotmap) | One Liiga game's shots |
-| [`del_schedule`](../del/reference/del_esports.md#del_schedule) | DEL schedule and results |
-| [`del_standings`](../del/reference/del_esports.md#del_standings) | DEL standings |
-| [`del_shots`](../del/reference/del_esports.md#del_shots) | One DEL game's shots with rink coordinates |
-| [`khl_standings`](../khl/reference/khl_rest.md#khl_standings) | KHL regular-season standings |
-| [`espn_mch_standings`](../mch/reference/site/other.md#espn_mch_standings) | NCAA men's hockey standings |
-| [`espn_wch_scoreboard`](../wch/reference/site/other.md#espn_wch_scoreboard) | NCAA women's hockey scoreboard |
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install "sportsdataverse[sdvplot]"
+pip install "sportsdataverse[sdvplot]" matplotlib
 ```
 
-The `sdvplot` extra brings in sdvplot and matplotlib for the charts.
+| You want | Use |
+|---|---|
+| Sweden (SHL): games, plays, player stats | [`shl_schedule`](../shl/reference/shl/other.md#shl_schedule), [`shl_pbp`](../shl/reference/shl/other.md#shl_pbp), [`shl_stats_info`](../shl/reference/shl/other-2.md#shl_stats_info) |
+| Finland (Liiga): table, games with expected goals, shots | [`liiga_standings`](../liiga/reference/liiga/other.md#liiga_standings), [`liiga_games`](../liiga/reference/liiga/other.md#liiga_games), [`liiga_shotmap`](../liiga/reference/liiga/other.md#liiga_shotmap) |
+| Germany (DEL): table, games, shots | [`del_standings`](../del/reference/del_esports.md#del_standings), [`del_schedule`](../del/reference/del_esports.md#del_schedule), [`del_shots`](../del/reference/del_esports.md#del_shots) |
+| Russia (KHL): table | [`khl_standings`](../khl/reference/khl_rest.md#khl_standings) |
+| NCAA men | [`espn_mch_standings`](../mch/reference/site/other.md#espn_mch_standings), [`espn_mch_scoreboard`](../mch/reference/site/other.md#espn_mch_scoreboard) |
+| NCAA women | [`espn_wch_scoreboard`](../wch/reference/site/other.md#espn_wch_scoreboard) |
+
+Each league is its own module. Germany's is `del_`, because `del` is a word Python keeps for itself. Requests to one league are
+spaced at least a second apart.
 
 
 ```python
 import matplotlib.pyplot as plt
 import polars as pl
-
+import sdvplot
 from sportsdataverse.hockey import del_, khl, liiga, mch, shl, wch
 
-pl.Config.set_tbl_rows(10)
-SEASON = 2026  # END year: the completed 2025-26 season
+SEASON = 2026
 ```
 
-Provider feeds are seasonal and occasionally rate-limited, so a tiny `safe()` helper runs each call
-defensively: you get the frame when the feed is up, and a one-line skip when it isn't, naming whether
-the answer was *nothing there* (`NoDataError`) or *the fetch failed* (`AssetFetchError`). 🛟
+## Sweden: SHL
+
+The schedule has every game, with an id called `game_uuid`:
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    try:
-        out = thunk()
-        print(f"✅ {label}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
+games = shl.shl_schedule(SEASON).filter(pl.col("state") == "post-game")
+games.select(
+    pl.col("start_date_time").str.slice(0, 10).alias("date"),
+    home="home_team_code",
+    home_score="home_team_score",
+    away="away_team_code",
+    away_score="away_team_score",
+    venue="venue_name",
+).tail()
 ```
-
-## 🇸🇪 SHL
-
-[`shl_schedule`](../shl/reference/shl/other.md#shl_schedule) returns every game of a season with its
-`game_uuid`; [`shl_pbp`](../shl/reference/shl/other.md#shl_pbp) takes that uuid.
-
-
-```python
-shl_sched = safe(f"SHL schedule {SEASON}", lambda: shl.shl_schedule(SEASON))
-cols = ["start_date_time", "home_team_code", "home_team_score", "away_team_code", "away_team_score", "state"]
-shl_sched.select([c for c in cols if c in shl_sched.columns]).tail(5) if shl_sched is not None else None
-```
-
-    ✅ SHL schedule 2026
-
 
 
 
 
     shape: (5, 6)
-    ┌─────────────────┬────────────────┬─────────────────┬────────────────┬────────────────┬───────────┐
-    │ start_date_time ┆ home_team_code ┆ home_team_score ┆ away_team_code ┆ away_team_scor ┆ state     │
-    │ ---             ┆ ---            ┆ ---             ┆ ---            ┆ e              ┆ ---       │
-    │ str             ┆ str            ┆ i64             ┆ str            ┆ ---            ┆ str       │
-    │                 ┆                ┆                 ┆                ┆ i64            ┆           │
-    ╞═════════════════╪════════════════╪═════════════════╪════════════════╪════════════════╪═══════════╡
-    │ 2026-03-14      ┆ TIK            ┆ 1               ┆ VLH            ┆ 3              ┆ post-game │
-    │ 15:15:00        ┆                ┆                 ┆                ┆                ┆           │
-    │ 2026-03-14      ┆ LHC            ┆ 3               ┆ OHK            ┆ 2              ┆ post-game │
-    │ 15:15:00        ┆                ┆                 ┆                ┆                ┆           │
-    │ 2026-03-14      ┆ DIF            ┆ 2               ┆ SAIK           ┆ 3              ┆ post-game │
-    │ 15:15:00        ┆                ┆                 ┆                ┆                ┆           │
-    │ 2026-03-14      ┆ BIF            ┆ 3               ┆ HV71           ┆ 4              ┆ post-game │
-    │ 15:15:00        ┆                ┆                 ┆                ┆                ┆           │
-    │ 2026-03-14      ┆ FHC            ┆ 4               ┆ MIF            ┆ 1              ┆ post-game │
-    │ 15:15:00        ┆                ┆                 ┆                ┆                ┆           │
-    └─────────────────┴────────────────┴─────────────────┴────────────────┴────────────────┴───────────┘
+    ┌────────────┬──────┬────────────┬──────┬────────────┬───────────────────┐
+    │ date       ┆ home ┆ home_score ┆ away ┆ away_score ┆ venue             │
+    │ ---        ┆ ---  ┆ ---        ┆ ---  ┆ ---        ┆ ---               │
+    │ str        ┆ str  ┆ i64        ┆ str  ┆ i64        ┆ str               │
+    ╞════════════╪══════╪════════════╪══════╪════════════╪═══════════════════╡
+    │ 2026-03-14 ┆ TIK  ┆ 1          ┆ VLH  ┆ 3          ┆ SCA Arena         │
+    │ 2026-03-14 ┆ LHC  ┆ 3          ┆ OHK  ┆ 2          ┆ Saab Arena        │
+    │ 2026-03-14 ┆ DIF  ┆ 2          ┆ SAIK ┆ 3          ┆ Hovet             │
+    │ 2026-03-14 ┆ BIF  ┆ 3          ┆ HV71 ┆ 4          ┆ Monitor ERP Arena │
+    │ 2026-03-14 ┆ FHC  ┆ 4          ┆ MIF  ┆ 1          ┆ Scandinavium      │
+    └────────────┴──────┴────────────┴──────┴────────────┴───────────────────┘
 
 
+
+That id opens the play-by-play. Here are the goals of the last game on the list, with who set them up. `goal_status` says whether
+it came on a power play (PP), short-handed (SH) or at even strength (EQ):
 
 
 ```python
-done = shl_sched.filter(pl.col("state") == "post-game") if shl_sched is not None else None
-guid = done["game_uuid"][-1] if done is not None and done.height else None
-shl_pbp = safe("SHL pbp", lambda: shl.shl_pbp(guid)) if guid else None
-(shl_pbp["type"].value_counts(sort=True) if shl_pbp is not None and shl_pbp.height
- else "no SHL play-by-play")
+plays = shl.shl_pbp(games["game_uuid"][-1])
+plays.filter(pl.col("type") == "goal").sort("period", "time").select(
+    "period",
+    "time",
+    team="event_team_code",
+    scorer="player_family_name",
+    assist="assist1_family_name",
+    status="goal_status",
+    home="home_goals",
+    away="away_goals",
+)
 ```
 
-    ✅ SHL pbp
 
 
 
-
-
-    shape: (7, 2)
-    ┌────────────┬───────┐
-    │ type       ┆ count │
-    │ ---        ┆ ---   │
-    │ str        ┆ u32   │
-    ╞════════════╪═══════╡
-    │ shot       ┆ 84    │
-    │ goalkeeper ┆ 6     │
-    │ goal       ┆ 5     │
-    │ insight    ┆ 4     │
-    │ penalty    ┆ 3     │
-    │ period     ┆ 3     │
-    │ timeout    ┆ 1     │
-    └────────────┴───────┘
+    shape: (5, 8)
+    ┌────────┬───────┬──────┬─────────────┬────────────┬────────┬──────┬──────┐
+    │ period ┆ time  ┆ team ┆ scorer      ┆ assist     ┆ status ┆ home ┆ away │
+    │ ---    ┆ ---   ┆ ---  ┆ ---         ┆ ---        ┆ ---    ┆ ---  ┆ ---  │
+    │ i64    ┆ str   ┆ str  ┆ str         ┆ str        ┆ str    ┆ i64  ┆ i64  │
+    ╞════════╪═══════╪══════╪═════════════╪════════════╪════════╪══════╪══════╡
+    │ 1      ┆ 16:18 ┆ FHC  ┆ Innala      ┆ Tömmernes  ┆ EQ     ┆ 1    ┆ 0    │
+    │ 1      ┆ 17:39 ┆ FHC  ┆ Friberg     ┆ Egli       ┆ EQ     ┆ 2    ┆ 0    │
+    │ 2      ┆ 07:14 ┆ MIF  ┆ Persson     ┆ Salo       ┆ PP1    ┆ 2    ┆ 1    │
+    │ 3      ┆ 13:53 ┆ FHC  ┆ Johannesson ┆ Cederqvist ┆ EQ     ┆ 3    ┆ 1    │
+    │ 3      ┆ 16:34 ┆ FHC  ┆ Peterson    ┆ Born       ┆ EQ     ┆ 4    ┆ 1    │
+    └────────┴───────┴──────┴─────────────┴────────────┴────────┴──────┴──────┘
 
 
 
-## 🇫🇮 Liiga
-
-[`liiga_standings`](../liiga/reference/liiga/other.md#liiga_standings) defaults to the current season.
-[`liiga_games`](../liiga/reference/liiga/other.md#liiga_games) carries both teams' goals per game, and
-[`liiga_shotmap`](../liiga/reference/liiga/other.md#liiga_shotmap) one game's shots.
+`shl_stats_info` opens the league's own stats pages, back to 1975-76. Name the page you want, here the skaters' summary:
 
 
 ```python
-lst = safe("Liiga standings", liiga.liiga_standings)
-cols = ["tournament", "ranking", "team_name", "games", "wins", "losses", "points", "goals", "goals_against"]
-(lst.filter(pl.col("tournament") == lst["tournament"][0])
-    .select([c for c in cols if c in lst.columns]).sort("ranking").head(8)
- if lst is not None and lst.height else "standings unavailable")
+shl.shl_stats_info("players_summary", SEASON).select(
+    "rank",
+    player="info_full_name",
+    team="info_team_code",
+    games="gp",
+    goals="g",
+    assists="a",
+    points="tp",
+    ice_time="toi_gp",
+).head()
 ```
 
-    ✅ Liiga standings
 
 
 
+    shape: (5, 8)
+    ┌──────┬──────────────────┬──────┬───────┬───────┬─────────┬────────┬──────────┐
+    │ rank ┆ player           ┆ team ┆ games ┆ goals ┆ assists ┆ points ┆ ice_time │
+    │ ---  ┆ ---              ┆ ---  ┆ ---   ┆ ---   ┆ ---     ┆ ---    ┆ ---      │
+    │ i64  ┆ str              ┆ str  ┆ f64   ┆ f64   ┆ f64     ┆ f64    ┆ str      │
+    ╞══════╪══════════════════╪══════╪═══════╪═══════╪═════════╪════════╪══════════╡
+    │ 1    ┆ Oscar Lindberg   ┆ SKE  ┆ 52.0  ┆ 30.0  ┆ 37.0    ┆ 67.0   ┆ 19:02    │
+    │ 2    ┆ Rickard Hugg     ┆ SKE  ┆ 52.0  ┆ 20.0  ┆ 36.0    ┆ 56.0   ┆ 19:04    │
+    │ 3    ┆ Jonathan Dahlén  ┆ TIK  ┆ 50.0  ┆ 30.0  ┆ 25.0    ┆ 55.0   ┆ 18:11    │
+    │ 4    ┆ Patrik Karlkvist ┆ ÖRE  ┆ 52.0  ┆ 15.0  ┆ 35.0    ┆ 50.0   ┆ 18:11    │
+    │ 5    ┆ Lucas Elvenes    ┆ VLH  ┆ 51.0  ┆ 12.0  ┆ 38.0    ┆ 50.0   ┆ 18:43    │
+    └──────┴──────────────────┴──────┴───────┴───────┴─────────┴────────┴──────────┘
 
 
-    shape: (8, 9)
-    ┌────────────┬─────────┬───────────┬───────┬───┬────────┬────────┬───────┬───────────────┐
-    │ tournament ┆ ranking ┆ team_name ┆ games ┆ … ┆ losses ┆ points ┆ goals ┆ goals_against │
-    │ ---        ┆ ---     ┆ ---       ┆ ---   ┆   ┆ ---    ┆ ---    ┆ ---   ┆ ---           │
-    │ str        ┆ i64     ┆ str       ┆ i64   ┆   ┆ i64    ┆ i64    ┆ i64   ┆ i64           │
-    ╞════════════╪═════════╪═══════════╪═══════╪═══╪════════╪════════╪═══════╪═══════════════╡
-    │ runkosarja ┆ 1       ┆ Lukko     ┆ 34    ┆ … ┆ 8      ┆ 72     ┆ 110   ┆ 73            │
-    │ runkosarja ┆ 2       ┆ Ilves     ┆ 35    ┆ … ┆ 10     ┆ 66     ┆ 98    ┆ 73            │
-    │ runkosarja ┆ 3       ┆ SaiPa     ┆ 31    ┆ … ┆ 8      ┆ 61     ┆ 105   ┆ 69            │
-    │ runkosarja ┆ 4       ┆ JYP       ┆ 32    ┆ … ┆ 8      ┆ 60     ┆ 97    ┆ 78            │
-    │ runkosarja ┆ 5       ┆ Jukurit   ┆ 35    ┆ … ┆ 13     ┆ 56     ┆ 88    ┆ 82            │
-    │ runkosarja ┆ 6       ┆ K-Espoo   ┆ 35    ┆ … ┆ 12     ┆ 54     ┆ 103   ┆ 88            │
-    │ runkosarja ┆ 7       ┆ Kärpät    ┆ 35    ┆ … ┆ 11     ┆ 53     ┆ 94    ┆ 104           │
-    │ runkosarja ┆ 8       ┆ HIFK      ┆ 33    ┆ … ┆ 12     ┆ 52     ┆ 95    ┆ 91            │
-    └────────────┴─────────┴───────────┴───────┴───┴────────┴────────┴───────┴───────────────┘
 
+## Finland: Liiga
 
+`liiga_standings` stacks the regular season, the playoffs and the preseason, so pick one with `tournament`:
 
 
 ```python
-lg = safe("Liiga games", liiga.liiga_games)
-fin = lg.filter(pl.col("ended") == True) if lg is not None else None
-if fin is not None and fin.height:
-    g = fin.row(-1, named=True)
-    sm = safe(f"Liiga shotmap {g['game_id']}", lambda: liiga.liiga_shotmap(g["season"], g["game_id"]))
-    print(g["home_name"], g["home_goals"], "-", g["away_goals"], g["away_name"])
-    out = sm.group_by("event_type").len() if sm is not None and sm.height else "no shotmap"
-else:
-    out = "no finished Liiga games"
-out
+table = liiga.liiga_standings(season=SEASON).filter(pl.col("tournament") == "runkosarja")
+table.select("ranking", "team_name", "games", "wins", "losses", "points", "goals", "goals_against").sort(
+    "ranking"
+).head(8)
 ```
 
-    ✅ Liiga games
-
-
-    ✅ Liiga shotmap 2701561
-    Sport 3 - 2 Tappara
 
 
 
+    shape: (8, 8)
+    ┌─────────┬───────────┬───────┬──────┬────────┬────────┬───────┬───────────────┐
+    │ ranking ┆ team_name ┆ games ┆ wins ┆ losses ┆ points ┆ goals ┆ goals_against │
+    │ ---     ┆ ---       ┆ ---   ┆ ---  ┆ ---    ┆ ---    ┆ ---   ┆ ---           │
+    │ i64     ┆ str       ┆ i64   ┆ i64  ┆ i64    ┆ i64    ┆ i64   ┆ i64           │
+    ╞═════════╪═══════════╪═══════╪══════╪════════╪════════╪═══════╪═══════════════╡
+    │ 1       ┆ Tappara   ┆ 60    ┆ 35   ┆ 16     ┆ 117    ┆ 226   ┆ 149           │
+    │ 2       ┆ KooKoo    ┆ 60    ┆ 33   ┆ 18     ┆ 115    ┆ 217   ┆ 155           │
+    │ 3       ┆ SaiPa     ┆ 60    ┆ 31   ┆ 16     ┆ 112    ┆ 204   ┆ 162           │
+    │ 4       ┆ Ilves     ┆ 60    ┆ 29   ┆ 19     ┆ 107    ┆ 186   ┆ 152           │
+    │ 5       ┆ Lukko     ┆ 60    ┆ 28   ┆ 19     ┆ 106    ┆ 185   ┆ 157           │
+    │ 6       ┆ JYP       ┆ 60    ┆ 26   ┆ 17     ┆ 106    ┆ 202   ┆ 180           │
+    │ 7       ┆ KalPa     ┆ 60    ┆ 28   ┆ 19     ┆ 104    ┆ 185   ┆ 179           │
+    │ 8       ┆ Ässät     ┆ 60    ┆ 26   ┆ 24     ┆ 94     ┆ 170   ┆ 165           │
+    └─────────┴───────────┴───────┴──────┴────────┴────────┴───────┴───────────────┘
 
 
-    shape: (4, 2)
-    ┌────────────────┬─────┐
-    │ event_type     ┆ len │
-    │ ---            ┆ --- │
-    │ str            ┆ u32 │
-    ╞════════════════╪═════╡
-    │ PLAYER_BLOCKED ┆ 14  │
-    │ GOALIE_BLOCKED ┆ 49  │
-    │ GOAL           ┆ 5   │
-    │ MISSED         ┆ 22  │
-    └────────────────┴─────┘
 
-
-
-## 🇩🇪 DEL
-
-[`del_standings`](../del/reference/del_esports.md#del_standings) and
-[`del_schedule`](../del/reference/del_esports.md#del_schedule) take the END year;
-[`del_shots`](../del/reference/del_esports.md#del_shots) a `match_id`.
+`runkosarja` is Finnish for regular season. Games carry expected goals (xG) for both teams: how many goals an average team would
+score from the same shots. The games where the shots and the score disagreed most:
 
 
 ```python
-dst = safe(f"DEL standings {SEASON}", lambda: del_.del_standings(SEASON))
-cols = ["position", "name", "games", "wins", "wins_ot", "losses_ot", "losses", "points"]
-dst.select([c for c in cols if c in dst.columns]).sort("position").head(8) if dst is not None else None
+season = liiga.liiga_games(season=SEASON, tournament="runkosarja").filter(pl.col("ended") == True)
+gap = (pl.col("home_goals") - pl.col("home_expected_goals")) - (pl.col("away_goals") - pl.col("away_expected_goals"))
+season.sort(gap.abs(), descending=True).select(
+    pl.col("start").str.slice(0, 10).alias("date"),
+    home="home_name",
+    goals="home_goals",
+    xg="home_expected_goals",
+    away="away_name",
+    away_goals="away_goals",
+    away_xg="away_expected_goals",
+).head()
 ```
 
-    ✅ DEL standings 2026
 
+
+
+    shape: (5, 7)
+    ┌────────────┬─────────┬───────┬──────┬─────────┬────────────┬─────────┐
+    │ date       ┆ home    ┆ goals ┆ xg   ┆ away    ┆ away_goals ┆ away_xg │
+    │ ---        ┆ ---     ┆ ---   ┆ ---  ┆ ---     ┆ ---        ┆ ---     │
+    │ str        ┆ str     ┆ i64   ┆ f64  ┆ str     ┆ i64        ┆ f64     │
+    ╞════════════╪═════════╪═══════╪══════╪═════════╪════════════╪═════════╡
+    │ 2025-12-27 ┆ K-Espoo ┆ 8     ┆ 3.2  ┆ TPS     ┆ 1          ┆ 3.71    │
+    │ 2025-09-26 ┆ Kärpät  ┆ 3     ┆ 4.74 ┆ KooKoo  ┆ 6          ┆ 1.28    │
+    │ 2026-01-09 ┆ KooKoo  ┆ 6     ┆ 1.94 ┆ JYP     ┆ 1          ┆ 3.37    │
+    │ 2026-02-27 ┆ KalPa   ┆ 1     ┆ 1.26 ┆ Tappara ┆ 10         ┆ 4.26    │
+    │ 2026-02-13 ┆ KooKoo  ┆ 7     ┆ 2.99 ┆ HPK     ┆ 3          ┆ 4.59    │
+    └────────────┴─────────┴───────┴──────┴─────────┴────────────┴─────────┘
+
+
+
+And the shots of the wildest one, added up by team:
+
+
+```python
+wild = season.sort(gap.abs(), descending=True).row(0, named=True)
+shots = liiga.liiga_shotmap(SEASON, wild["game_id"])
+names = {wild["home_team_id"]: wild["home_name"], wild["away_team_id"]: wild["away_name"]}
+shots.group_by(team=pl.col("shooting_team_id").replace_strict(names, default="?")).agg(
+    attempts=pl.len(),
+    expected_goals=pl.col("xg").sum().round(2),
+    best_chance=pl.col("xg").max().round(2),
+).sort("team")
+```
+
+
+
+
+    shape: (2, 4)
+    ┌─────────┬──────────┬────────────────┬─────────────┐
+    │ team    ┆ attempts ┆ expected_goals ┆ best_chance │
+    │ ---     ┆ ---      ┆ ---            ┆ ---         │
+    │ str     ┆ u32      ┆ f64            ┆ f64         │
+    ╞═════════╪══════════╪════════════════╪═════════════╡
+    │ K-Espoo ┆ 40       ┆ 3.21           ┆ 0.36        │
+    │ TPS     ┆ 58       ┆ 3.74           ┆ 0.31        │
+    └─────────┴──────────┴────────────────┴─────────────┘
+
+
+
+## Germany: DEL
+
+
+```python
+del_.del_standings(SEASON).select("position", "name", "games", "wins", "wins_ot", "losses_ot", "losses", "points").sort(
+    "position"
+).head(8)
+```
 
 
 
@@ -262,148 +277,393 @@ dst.select([c for c in cols if c in dst.columns]).sort("position").head(8) if ds
 
 
 
-### A DEL shot map 🎯
-
-`del_shots` ships `coordinate_x` / `coordinate_y` in the provider's own frame (both axes run about
--100 to 100), plus `team_side` and `is_goal`. sdvplot has no mapping from this frame to a regulation
-IIHF rink yet, so the chart below plots the raw frame rather than drawing a rink under it.
+Every shot has a place on the ice, in the league's own units: both directions run from about -100 to 100, whatever the size of
+the rink. The home team's shots are blue and the visitors' orange, and the goals have a ring:
 
 
 ```python
-dsched = safe(f"DEL schedule {SEASON}", lambda: del_.del_schedule(SEASON))
-mid = int(dsched.filter(pl.col("final_score_home").is_not_null())["match_id"][-1]) if dsched is not None else None
-dshots = safe(f"DEL shots {mid}", lambda: del_.del_shots(mid)) if mid else None
-if dshots is not None and dshots.height:
-    fig, ax = plt.subplots(figsize=(8, 5))
-    for side, color in (("home", "#1f77b4"), ("visitor", "#ff7f0e")):
-        s = dshots.filter(pl.col("team_side") == side)
-        name = s["home_name" if side == "home" else "visitor_name"][0] if s.height else side
-        ax.scatter(s["coordinate_x"], s["coordinate_y"], s=25, alpha=0.6, c=color, label=name)
-    goals = dshots.filter(pl.col("is_goal") == True)
-    ax.scatter(goals["coordinate_x"], goals["coordinate_y"], s=160, facecolors="none",
-               edgecolors="black", linewidths=1.5, label="goal")
-    ax.set_xlim(-105, 105)
-    ax.set_ylim(-105, 105)
-    ax.set_aspect("equal")
-    ax.legend(loc="upper center", ncol=3, fontsize=8)
-    ax.set_title(f"DEL match {mid}: {dshots.height} shots (provider frame)")
-    plt.show()
-else:
-    print("no DEL shots for this match")
+schedule = del_.del_schedule(SEASON).drop_nulls("final_score_home")
+match = schedule.row(-1, named=True)
+shots = del_.del_shots(match["match_id"])
+
+fig, ax = plt.subplots(figsize=(8, 4.5))
+for side, name, color in [("home", match["home_name"], "#1f6fb2"), ("visitor", match["guest_name"], "#e07b1a")]:
+    dots = shots.filter(pl.col("team_side") == side)
+    ax.scatter(dots["coordinate_x"], dots["coordinate_y"], s=26, alpha=0.6, color=color, label=name)
+goals = shots.filter(pl.col("is_goal") == True)
+ax.scatter(
+    goals["coordinate_x"],
+    goals["coordinate_y"],
+    s=150,
+    facecolors="none",
+    edgecolors="black",
+    linewidths=1.5,
+    label="goal",
+)
+ax.axvline(0, color="#c8102e", linewidth=1)
+ax.set(xlim=(-105, 105), ylim=(-105, 105), xticks=[], yticks=[])
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0), ncol=3, frameon=False)
+score = f"{match['home_name']} {match['final_score_home']}, {match['guest_name']} {match['final_score_guest']}"
+ax.set_title(f"{score}\n{match['start_date'][:10]}", loc="left")
+plt.show()
 ```
 
-    ✅ DEL schedule 2026
 
 
-    ✅ DEL shots 4304
-
-
-
-
-![png](17_european_college_hockey_intro_files/17_european_college_hockey_intro_15_2.png)
+![png](17_european_college_hockey_intro_files/17_european_college_hockey_intro_18_0.png)
 
 
 
-## 🇷🇺 KHL
+## Russia: KHL
 
-[`khl_standings`](../khl/reference/khl_rest.md#khl_standings) returns one row per team per table
-(conference and division tables are stacked, tagged by `table`).
+`khl_standings` stacks the whole league, the two conferences and the four divisions, tagged by `table`. Club names come in
+Russian, as on the site:
 
 
 ```python
-kst = safe("KHL standings", khl.khl_standings)
-cols = ["table", "rank", "name", "gp", "w", "l", "pts", "goals_for", "goals_against"]
-(kst.filter(pl.col("table") == kst["table"][0]).select([c for c in cols if c in kst.columns]).head(8)
- if kst is not None and kst.height else "standings unavailable")
+khl.khl_standings(season=SEASON).filter(pl.col("table") == "league").select(
+    "rank", "name", "gp", "w", "l", "pts", "goals_for", "goals_against"
+).head(8)
 ```
 
-    ✅ KHL standings
 
 
 
-
-
-    shape: (8, 9)
-    ┌────────┬──────┬──────────────┬─────┬───┬─────┬─────┬───────────┬───────────────┐
-    │ table  ┆ rank ┆ name         ┆ gp  ┆ … ┆ l   ┆ pts ┆ goals_for ┆ goals_against │
-    │ ---    ┆ ---  ┆ ---          ┆ --- ┆   ┆ --- ┆ --- ┆ ---       ┆ ---           │
-    │ str    ┆ i64  ┆ str          ┆ i64 ┆   ┆ i64 ┆ i64 ┆ i64       ┆ i64           │
-    ╞════════╪══════╪══════════════╪═════╪═══╪═════╪═════╪═══════════╪═══════════════╡
-    │ league ┆ 1    ┆ ЦСКА         ┆ 36  ┆ … ┆ 8   ┆ 53  ┆ 111       ┆ 68            │
-    │ league ┆ 2    ┆ Локомотив    ┆ 36  ┆ … ┆ 9   ┆ 52  ┆ 100       ┆ 61            │
-    │ league ┆ 3    ┆ Металлург Мг ┆ 37  ┆ … ┆ 10  ┆ 50  ┆ 129       ┆ 101           │
-    │ league ┆ 4    ┆ Торпедо      ┆ 36  ┆ … ┆ 11  ┆ 47  ┆ 93        ┆ 75            │
-    │ league ┆ 5    ┆ Северсталь   ┆ 38  ┆ … ┆ 14  ┆ 46  ┆ 99        ┆ 91            │
-    │ league ┆ 6    ┆ Авангард     ┆ 35  ┆ … ┆ 10  ┆ 46  ┆ 88        ┆ 84            │
-    │ league ┆ 7    ┆ Спартак      ┆ 38  ┆ … ┆ 13  ┆ 45  ┆ 98        ┆ 86            │
-    │ league ┆ 8    ┆ Нефтехимик   ┆ 38  ┆ … ┆ 12  ┆ 45  ┆ 104       ┆ 108           │
-    └────────┴──────┴──────────────┴─────┴───┴─────┴─────┴───────────┴───────────────┘
+    shape: (8, 8)
+    ┌──────┬──────────────┬─────┬─────┬─────┬─────┬───────────┬───────────────┐
+    │ rank ┆ name         ┆ gp  ┆ w   ┆ l   ┆ pts ┆ goals_for ┆ goals_against │
+    │ ---  ┆ ---          ┆ --- ┆ --- ┆ --- ┆ --- ┆ ---       ┆ ---           │
+    │ i64  ┆ str          ┆ i64 ┆ i64 ┆ i64 ┆ i64 ┆ i64       ┆ i64           │
+    ╞══════╪══════════════╪═════╪═════╪═════╪═════╪═══════════╪═══════════════╡
+    │ 1    ┆ Металлург Мг ┆ 68  ┆ 37  ┆ 12  ┆ 105 ┆ 252       ┆ 184           │
+    │ 2    ┆ Авангард     ┆ 68  ┆ 36  ┆ 16  ┆ 99  ┆ 228       ┆ 159           │
+    │ 3    ┆ Локомотив    ┆ 68  ┆ 34  ┆ 16  ┆ 98  ┆ 185       ┆ 135           │
+    │ 4    ┆ Ак Барс      ┆ 68  ┆ 38  ┆ 17  ┆ 94  ┆ 212       ┆ 169           │
+    │ 5    ┆ Динамо Мн    ┆ 68  ┆ 33  ┆ 19  ┆ 88  ┆ 247       ┆ 173           │
+    │ 6    ┆ Северсталь   ┆ 68  ┆ 29  ┆ 22  ┆ 86  ┆ 197       ┆ 185           │
+    │ 7    ┆ ЦСКА         ┆ 68  ┆ 33  ┆ 22  ┆ 84  ┆ 162       ┆ 144           │
+    │ 8    ┆ Автомобилист ┆ 68  ┆ 32  ┆ 24  ┆ 84  ┆ 206       ┆ 164           │
+    └──────┴──────────────┴─────┴─────┴─────┴─────┴───────────┴───────────────┘
 
 
 
-## 🎓 College hockey (ESPN)
+## College hockey
 
-The NCAA men's (`mch`) and women's (`wch`) leagues ride the cross-league ESPN wrappers. Team colors
-come from sdvplot's `team_colors`, keyed by ESPN team id under the `ncaa_mhockey` league key.
+Men's and women's NCAA hockey use the same ESPN functions as the big leagues. The men's teams with the most wins, in their own
+colors from [sdvplot](https://sdvplot.sportsdataverse.org):
 
 
 ```python
-import sdvplot
-
-cst = safe("NCAA men's hockey standings", mch.espn_mch_standings)
-if cst is not None and cst.height:
-    top = cst.sort("wins", "win_percent", descending=True).head(15).sort("wins", "win_percent")
-    colors = sdvplot.team_colors("ncaa_mhockey", [str(i) for i in top["team_id"]])
-    colors = [c or "#999999" for c in colors]
-    fig, ax = plt.subplots(figsize=(7, 6))
-    ax.barh(top["team_display_name"], top["wins"], color=colors)
-    ax.set_xlabel("wins")
-    ax.set_title("NCAA men's hockey: the 15 teams with the most wins so far")
-    plt.tight_layout()
-    plt.show()
-else:
-    print("standings unavailable")
+top = mch.espn_mch_standings(season=SEASON).sort("wins", "win_percent", descending=True).head(12).reverse()
+colors = [color or "#8a949e" for color in sdvplot.team_colors("ncaa_mhockey", [str(team) for team in top["team_id"]])]
+fig, ax = plt.subplots(figsize=(8, 5))
+bars = ax.barh(top["team_display_name"], top["wins"], color=colors)
+ax.bar_label(bars, fmt="%d", padding=3)
+ax.set_xticks([])
+ax.set_title("Most wins, NCAA men's hockey, 2025-26", loc="left")
+ax.spines[["top", "right", "bottom"]].set_visible(False)
+plt.show()
 ```
 
-    ✅ NCAA men's hockey standings
+
+
+![png](17_european_college_hockey_intro_files/17_european_college_hockey_intro_22_0.png)
+
+
+
+A scoreboard takes one day at a time. The two national championship games of 2026:
+
+
+```python
+columns = ["short_name", "home_display_name", "home_score", "away_display_name", "away_score"]
+pl.concat(
+    [
+        mch.espn_mch_scoreboard(dates="20260411").select("date", *columns),
+        wch.espn_wch_scoreboard(dates="20260322").select("date", *columns),
+    ]
+)
+```
 
 
 
 
-![png](17_european_college_hockey_intro_files/17_european_college_hockey_intro_19_1.png)
+    shape: (2, 6)
+    ┌───────────────────┬────────────┬───────────────────┬────────────┬───────────────────┬────────────┐
+    │ date              ┆ short_name ┆ home_display_name ┆ home_score ┆ away_display_name ┆ away_score │
+    │ ---               ┆ ---        ┆ ---               ┆ ---        ┆ ---               ┆ ---        │
+    │ str               ┆ str        ┆ str               ┆ str        ┆ str               ┆ str        │
+    ╞═══════════════════╪════════════╪═══════════════════╪════════════╪═══════════════════╪════════════╡
+    │ 2026-04-11T21:30Z ┆ WISC @ DEN ┆ Denver Pioneers   ┆ 2          ┆ Wisconsin Badgers ┆ 1          │
+    │ 2026-03-22T20:00Z ┆ WIS @ OSU  ┆ Ohio State        ┆ 2          ┆ Wisconsin Badgers ┆ 3          │
+    │                   ┆            ┆ Buckeyes          ┆            ┆                   ┆            │
+    └───────────────────┴────────────┴───────────────────┴────────────┴───────────────────┴────────────┘
+
+
+
+## Recipe: should the board fire the coach?
+
+**The brief:** the season is half over and your team has been outscored. The board wants a new coach. You have one question to
+answer first: is this a bad team, or a decent one the puck hasn't bounced for? A bad team needs a change. An unlucky one needs
+patience.
+
+### 1. Get the data
+
+Liiga has published expected goals for every game since 2020-21. That is six finished seasons to learn from.
+
+
+```python
+seasons = pl.concat(
+    [liiga.liiga_games(season=year, tournament="runkosarja") for year in range(2021, 2027)], how="diagonal_relaxed"
+).filter(pl.col("ended") == True)
+print(len(seasons), "games")
+```
+
+    2732 games
+
+
+### 2. Split every season in two
+
+For each team, take the first half of its games and the second. In each half, work out two numbers:
+
+- **share of goals:** of all the goals in its games, how many were the team's own
+- **share of chances:** the same with expected goals
+
+Above 50% is winning, below is losing.
+
+
+```python
+def team_games(games):
+    sides = [
+        games.select(
+            "season",
+            "start",
+            team_id=f"{us}_team_id",
+            team=f"{us}_name",
+            scored=f"{us}_goals",
+            allowed=f"{them}_goals",
+            xg=f"{us}_expected_goals",
+            xg_against=f"{them}_expected_goals",
+        )
+        for us, them in [("home", "away"), ("away", "home")]
+    ]
+    return pl.concat(sides).sort("season", "team_id", "start")
+
+
+def summary(rows):
+    return rows.group_by("season", "team_id").agg(
+        team=pl.col("team").last(),
+        goals=100 * pl.col("scored").sum() / (pl.col("scored") + pl.col("allowed")).sum(),
+        chances=100 * pl.col("xg").sum() / (pl.col("xg") + pl.col("xg_against")).sum(),
+        wins=100 * (pl.col("scored") > pl.col("allowed")).mean(),
+    )
+
+
+played = team_games(seasons).with_columns(
+    second_half=pl.int_range(pl.len()).over("season", "team_id") >= pl.len().over("season", "team_id") // 2
+)
+halves = summary(played.filter(~pl.col("second_half"))).join(
+    summary(played.filter(pl.col("second_half"))).drop("team"), on=["season", "team_id"], suffix="_later"
+)
+print(len(halves), "teams")
+```
+
+    92 teams
+
+
+### 3. Which number knows the future?
+
+Both are measured at the halfway point. Compare each with what the team did afterwards. A correlation of 1 would be a perfect
+forecast, 0 a useless one:
+
+
+```python
+halves.select(
+    pl.corr("goals", "wins_later").round(2).alias("share of goals"),
+    pl.corr("chances", "wins_later").round(2).alias("share of chances"),
+).unpivot(variable_name="known_at_halfway", value_name="correlation_with_wins_later")
+```
+
+
+
+
+    shape: (2, 2)
+    ┌──────────────────┬─────────────────────────────┐
+    │ known_at_halfway ┆ correlation_with_wins_later │
+    │ ---              ┆ ---                         │
+    │ str              ┆ f64                         │
+    ╞══════════════════╪═════════════════════════════╡
+    │ share of goals   ┆ 0.56                        │
+    │ share of chances ┆ 0.67                        │
+    └──────────────────┴─────────────────────────────┘
 
 
 
 
 ```python
-wsb = safe("NCAA women's hockey scoreboard", wch.espn_wch_scoreboard)
-cols = ["date", "short_name", "status_type_detail", "home_score", "away_score"]
-wsb.select([c for c in cols if c in wsb.columns]) if wsb is not None and wsb.height else "no games today"
+halves.group_by("season").agg(
+    goals=pl.corr("goals", "wins_later").round(2), chances=pl.corr("chances", "wins_later").round(2)
+).sort("season")
 ```
 
-    ✅ NCAA women's hockey scoreboard
+
+
+
+    shape: (6, 3)
+    ┌────────┬───────┬─────────┐
+    │ season ┆ goals ┆ chances │
+    │ ---    ┆ ---   ┆ ---     │
+    │ i64    ┆ f64   ┆ f64     │
+    ╞════════╪═══════╪═════════╡
+    │ 2021   ┆ 0.69  ┆ 0.86    │
+    │ 2022   ┆ 0.58  ┆ 0.7     │
+    │ 2023   ┆ 0.66  ┆ 0.62    │
+    │ 2024   ┆ 0.54  ┆ 0.62    │
+    │ 2025   ┆ 0.3   ┆ 0.54    │
+    │ 2026   ┆ 0.55  ┆ 0.62    │
+    └────────┴───────┴─────────┘
+
+
+
+Chances are the better guide to the rest of the season. That is the whole trick: the goals are what happened, and the chances
+are closer to how the team plays.
+
+### 4. Bad or unlucky?
+
+Take every team that was clearly losing at halfway, with under 48% of the goals. Call it unlucky if it still had at least half of
+the chances, and bad if it didn't.
+
+
+```python
+losing = halves.filter(pl.col("goals") < 48).with_columns(
+    verdict=pl.when(pl.col("chances") >= 50).then(pl.lit("unlucky")).otherwise(pl.lit("bad"))
+)
+losing.group_by("verdict").agg(
+    teams=pl.len(),
+    wins_first_half=pl.col("wins").mean().round(0),
+    wins_second_half=pl.col("wins_later").mean().round(0),
+    outscored_opponents_later=(pl.col("goals_later") >= 50).sum(),
+).sort("verdict")
+```
 
 
 
 
+    shape: (2, 5)
+    ┌─────────┬───────┬─────────────────┬──────────────────┬───────────────────────────┐
+    │ verdict ┆ teams ┆ wins_first_half ┆ wins_second_half ┆ outscored_opponents_later │
+    │ ---     ┆ ---   ┆ ---             ┆ ---              ┆ ---                       │
+    │ str     ┆ u32   ┆ f64             ┆ f64              ┆ u32                       │
+    ╞═════════╪═══════╪═════════════════╪══════════════════╪═══════════════════════════╡
+    │ bad     ┆ 30    ┆ 38.0            ┆ 37.0             ┆ 5                         │
+    │ unlucky ┆ 6     ┆ 37.0            ┆ 58.0             ┆ 4                         │
+    └─────────┴───────┴─────────────────┴──────────────────┴───────────────────────────┘
 
-    shape: (1, 5)
-    ┌───────────────────┬────────────┬─────────────────────────────────┬────────────┬────────────┐
-    │ date              ┆ short_name ┆ status_type_detail              ┆ home_score ┆ away_score │
-    │ ---               ┆ ---        ┆ ---                             ┆ ---        ┆ ---        │
-    │ str               ┆ str        ┆ str                             ┆ str        ┆ str        │
-    ╞═══════════════════╪════════════╪═════════════════════════════════╪════════════╪════════════╡
-    │ 2026-12-31T23:30Z ┆ BST @ BC   ┆ Thu, December 31st at 6:30 PM … ┆ 0          ┆ 0          │
-    └───────────────────┴────────────┴─────────────────────────────────┴────────────┴────────────┘
+
+
+The two groups had the same record at halfway. From there the bad teams stayed where they were, and the unlucky ones won more
+than half of their games. The six of them:
+
+
+```python
+unlucky = losing.filter(pl.col("verdict") == "unlucky").sort("season")
+unlucky.select("season", "team", pl.col("goals", "chances", "wins", "wins_later").round(0))
+```
 
 
 
-## 🎉 Where to next
 
-- More European homes under `sportsdataverse.hockey`: `icehl`, `eihl`, `metal`, `elh`, `ha`, `nl`,
-  `magnus`, `vhl` and the Swiss `sihf`; each has a reference page in the sidebar.
-- `khl_webcaster_*` is a second KHL source with player and team tables per stage.
-- North American minor and junior leagues: `11_junior_hockey_intro`; the PWHL: `10_pwhl_intro`; the
-  NHL: `07_nhl_intro`.
-- Rinks and team colors: [sdvplot](https://sdvplot.sportsdataverse.org/) and
-  [sportypy](https://sportypy.sportsdataverse.org/).
+    shape: (6, 6)
+    ┌────────┬──────────┬───────┬─────────┬──────┬────────────┐
+    │ season ┆ team     ┆ goals ┆ chances ┆ wins ┆ wins_later │
+    │ ---    ┆ ---      ┆ ---   ┆ ---     ┆ ---  ┆ ---        │
+    │ i64    ┆ str      ┆ f64   ┆ f64     ┆ f64  ┆ f64        │
+    ╞════════╪══════════╪═══════╪═════════╪══════╪════════════╡
+    │ 2021   ┆ HPK      ┆ 38.0  ┆ 51.0    ┆ 18.0 ┆ 59.0       │
+    │ 2022   ┆ KalPa    ┆ 47.0  ┆ 56.0    ┆ 40.0 ┆ 53.0       │
+    │ 2023   ┆ HIFK     ┆ 44.0  ┆ 54.0    ┆ 43.0 ┆ 63.0       │
+    │ 2024   ┆ Sport    ┆ 48.0  ┆ 51.0    ┆ 40.0 ┆ 47.0       │
+    │ 2024   ┆ Pelicans ┆ 46.0  ┆ 50.0    ┆ 43.0 ┆ 73.0       │
+    │ 2025   ┆ TPS      ┆ 47.0  ┆ 52.0    ┆ 40.0 ┆ 50.0       │
+    └────────┴──────────┴───────┴─────────┴──────┴────────────┘
+
+
+
+### 5. The chart
+
+
+```python
+fig, ax = plt.subplots(figsize=(7.5, 5))
+for verdict, color, width in [("bad", "#c3cad1", 1), ("unlucky", "#1b7f4b", 2.4)]:
+    for row in losing.filter(pl.col("verdict") == verdict).iter_rows(named=True):
+        ax.plot([0, 1], [row["wins"], row["wins_later"]], color=color, linewidth=width, marker="o", markersize=4)
+for row in unlucky.iter_rows(named=True):
+    ax.text(1.03, row["wins_later"], f"{row['team']} {row['season']}", color="#1b7f4b", va="center")
+ax.text(-0.03, 31, "30 bad teams", color="#7a858f", ha="right", va="center")
+ax.set_xlim(-0.35, 1.45)
+ax.set_xticks([0, 1], ["first half", "second half"])
+ax.set_yticks([0, 25, 50, 75], ["0%", "25%", "50%", "75%"])
+ax.set_title(
+    "Losing teams that had the chances came back\nShare of games won, Liiga 2021 to 2026", loc="left", weight="bold"
+)
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+
+
+![png](17_european_college_hockey_intro_files/17_european_college_hockey_intro_37_0.png)
+
+
+
+### 6. This season
+
+
+```python
+now = liiga.liiga_games(season=2027, tournament="runkosarja").filter(pl.col("ended") == True)
+summary(team_games(now)).sort("goals").select("team", pl.col("goals", "chances", "wins").round(0)).head(8)
+```
+
+
+
+
+    shape: (8, 4)
+    ┌─────────┬───────┬─────────┬──────┐
+    │ team    ┆ goals ┆ chances ┆ wins │
+    │ ---     ┆ ---   ┆ ---     ┆ ---  │
+    │ str     ┆ f64   ┆ f64     ┆ f64  │
+    ╞═════════╪═══════╪═════════╪══════╡
+    │ KooKoo  ┆ 37.0  ┆ 45.0    ┆ 24.0 │
+    │ Sport   ┆ 42.0  ┆ 46.0    ┆ 42.0 │
+    │ Jokerit ┆ 44.0  ┆ 49.0    ┆ 32.0 │
+    │ Ässät   ┆ 46.0  ┆ 50.0    ┆ 46.0 │
+    │ Kärpät  ┆ 47.0  ┆ 48.0    ┆ 49.0 │
+    │ HPK     ┆ 48.0  ┆ 44.0    ┆ 50.0 │
+    │ KalPa   ┆ 48.0  ┆ 46.0    ┆ 41.0 │
+    │ TPS     ┆ 49.0  ┆ 55.0    ┆ 53.0 │
+    └─────────┴───────┴─────────┴──────┘
+
+
+
+Read it from the top, the most outscored team first. If `chances` is 50 or more, wait. If it is well below, the record is telling
+the truth.
+
+**The answer:** look at the chances before you look for a new coach. Of 36 teams that were losing at halfway, 30 also
+gave up the better chances. They won 38% of their games before and 37% after, so for them something has to change. The other six
+had at least half of the chances. They won 37% before and 58% after, and four of the six outscored their opponents from then on.
+
+Three limits. Six teams is a small group, and one of them, Sport in 2024, barely moved. Expected goals say nothing about the
+goalie: a team with the chances and a poor save percentage may need a goalie, not a coach. And the data doesn't show which of
+these teams changed coach along the way.
+
+To run it on another league you need goals and expected goals for both teams in every game. The
+[NHL](07_nhl_intro.md) and [PWHL](10_pwhl_intro.md) play-by-play have both.
+
+## Where to next
+
+- More of Europe under `sportsdataverse.hockey`: Austria's [`icehl`](../icehl/index.md), Britain's [`eihl`](../eihl/index.md),
+  Czechia's [`elh`](../elh/index.md), Switzerland's [`nl`](../nl/index.md) and [`sihf`](../sihf/index.md), France's
+  [`magnus`](../magnus/index.md), Sweden's second league [`ha`](../ha/index.md) and Russia's [`vhl`](../vhl/index.md).
+- Closer to home: the [NHL](07_nhl_intro.md), the [PWHL](10_pwhl_intro.md), the
+  [minor and junior leagues](11_junior_hockey_intro.md), and [college sports](15_other_espn_leagues_intro.md).
+- Rinks and team colors: [sdvplot](https://sdvplot.sportsdataverse.org) and
+  [sportypy](https://sportypy.sportsdataverse.org).
