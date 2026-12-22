@@ -1,0 +1,231 @@
+"""Unit tests for the source-by-source box rebuilds (tools/validation/checks/boxscore_parity_sources.py)."""
+
+from __future__ import annotations
+
+import polars as pl
+import pytest
+
+from tools.validation.checks import boxscore_parity_sources as src
+
+TEAM = ["game_id", "team_id"]
+PLAYER = [*TEAM, "player_id"]
+
+
+def _row(frame: pl.DataFrame, **key: object) -> dict:
+    return frame.row(by_predicate=pl.all_horizontal(pl.col(k) == v for k, v in key.items()), named=True)
+
+
+def test_compare_counts_an_unbuilt_row_as_a_miss_only_where_the_box_has_a_value() -> None:
+    ours = pl.DataFrame({"game_id": [1], "team_id": [10], "pts": [7], "blk": [2]})
+    official = pl.DataFrame({"game_id": [1, 1], "team_id": [10, 20], "pts": [8, 5], "blk": [2, 0]})
+    got = {r["stat"]: r for r in src.compare(ours, official, TEAM, ["pts", "blk"]).to_dicts()}
+    assert (got["pts"]["exact"], got["pts"]["ours_low"], got["pts"]["joined_pct"]) == (0, 2, 50.0)
+    assert (got["blk"]["exact"], got["blk"]["nonzero_n"]) == (2, 1)
+    left = src.misses(ours, official, TEAM, ["pts", "blk"])
+    assert left.select("team_id", "stat", "diff", "joined").rows() == [(10, "pts", -1, True), (20, "pts", -5, False)]
+
+
+def test_compare_refuses_mixed_key_types_and_repeated_keys() -> None:
+    a = pl.DataFrame({"game_id": [1], "team_id": [10], "pts": [7]})
+    with pytest.raises(TypeError, match="game_id"):
+        src.compare(a, a.with_columns(pl.col("game_id").cast(pl.String)), TEAM, ["pts"])
+    with pytest.raises(ValueError, match="official: repeated"):
+        src.compare(a, pl.concat([a, a]), TEAM, ["pts"])
+
+
+def _v3(**over: object) -> dict:
+    flags = ("made_shot", "missed_shot", "free_throw", "steal", "block", "turnover", "foul", "technical", "rebound")
+    base = {"game_id": "g", "team_id": 1, "person_id": 5, "player_name": "Dončić", "shot_value": None}
+    base |= {"assist_player_name": None, "description": "", "is_offensive_rebound": None}
+    return {**base, **{f"is_{f}": False for f in flags}, **over}
+
+
+def test_stats_v3_box_applies_the_league_rules() -> None:
+    plays = [
+        _v3(person_id=6, player_name="Kleber", is_made_shot=True, shot_value=3, assist_player_name="Doncic"),
+        _v3(is_missed_shot=True, shot_value=2),
+        _v3(is_free_throw=True, description="Doncic Free Throw 1 of 2 (1 PTS)"),
+        _v3(is_free_throw=True, description="MISS Doncic Free Throw 2 of 2"),
+        _v3(is_foul=True, is_technical=True),
+        _v3(is_foul=True),
+        _v3(is_rebound=True, is_offensive_rebound=True),
+        # the team's own rebound and turnover: the team id sits in the person column
+        _v3(team_id=0, person_id=1_610_612_742, player_name=None, is_rebound=True),
+        _v3(team_id=0, person_id=1_610_612_742, player_name=None, is_turnover=True),
+    ]
+    team, player = src.stats_v3_box(pl.DataFrame(plays, infer_schema_length=None))
+    luka = _row(player, player_id=5)
+    assert {k: luka[k] for k in ("points", "fga", "ftm", "fta", "pf", "oreb", "ast")} == {
+        "points": 1, "fga": 1, "ftm": 1, "fta": 2, "pf": 1, "oreb": 1, "ast": 1,
+    }  # fmt: skip
+    assert _row(player, player_id=6)["fg3m"] == 1
+    assert _row(team, team_id=1_610_612_742)["reb"] == _row(team, team_id=1_610_612_742)["tov"] == 0
+
+
+def test_stats_v3_box_leaves_an_assist_open_when_two_teammates_share_the_name() -> None:
+    plays = [
+        _v3(person_id=7, player_name="Jones", is_steal=True),
+        _v3(person_id=8, player_name="Jones", is_steal=True),
+        _v3(is_made_shot=True, shot_value=2, assist_player_name="Jones"),
+    ]
+    team, player = src.stats_v3_box(pl.DataFrame(plays, infer_schema_length=None))
+    assert team["ast"].sum() == 1
+    assert player["ast"].sum() == 0
+
+
+def test_espn_nfl_box_skips_nullified_plays() -> None:
+    flags = {v[0] for v in src._NFL_CREDITS.values()}
+    play = {"game_id": 1, "start.pos_team.id": 3, "penalty_no_play": False, **dict.fromkeys(flags, False)}
+    play |= {"passer_player_id": 9, "receiver_player_id": 8, "rusher_player_id": None, "yds_receiving": 12.0}
+    play |= {"yds_rushed": None, "completion": True, "pass_attempt": True, "target": True}
+    frame = pl.DataFrame([play, {**play, "penalty_no_play": True}], schema_overrides={"rusher_player_id": pl.Int64})
+    frame = frame.with_columns(pl.col("yds_rushed").cast(pl.Float64))
+    team, player = src.espn_nfl_box(frame)
+    assert _row(team, team_id=3)["pass_yards"] == 12
+    assert (_row(player, player_id=9)["completions"], _row(player, player_id=8)["receptions"]) == (1, 1)
+
+
+def _nhl(kind: str, **over: object) -> dict:
+    base = {
+        "game_id": 1,
+        "period_type": "REGULAR",
+        "event_type": kind,
+        "event_team_abbr": "TOR",
+        "event_player_1_id": 34,
+    }
+    base |= {"event_player_2_id": None, "event_player_3_id": None, "event_player_2_type": None}
+    base |= {"event_player_3_type": None, "secondary_type": None, "reason": None, "penalty_minutes": None}
+    return {**base, "home_goalie_id": 60, "away_goalie_id": 70, **over}
+
+
+def test_nhl_box_applies_the_league_rules() -> None:
+    plays = [
+        _nhl("GOAL", secondary_type="wrist", event_player_2_id=16, event_player_2_type="Assist"),
+        _nhl("GOAL"),  # put in by a defender: a goal, not a shot on goal
+        _nhl("GOAL", period_type="SHOOTOUT", secondary_type="wrist"),
+        _nhl("BLOCKED_SHOT", event_player_2_id=44, reason="blocked"),
+        _nhl("BLOCKED_SHOT", event_player_2_id=45),  # before 2023-24 the feed gives no reason
+        _nhl("BLOCKED_SHOT", event_player_2_id=44, reason="teammate-blocked"),
+        _nhl("GIVEAWAY", event_player_1_id=60),  # the goalie's
+        _nhl("PENALTY", penalty_minutes=5, secondary_type="match-penalty"),
+        _nhl("PENALTY", event_player_1_id=None, penalty_minutes=2),  # bench minor
+    ]
+    team, player = src.nhl_box(pl.DataFrame(plays, infer_schema_length=None))
+    got = _row(team, team_id="TOR")
+    assert got == {
+        "game_id": 1, "team_id": "TOR", "goals": 2, "assists": 1, "shots_on_goal": 1, "hits": 0,
+        "blocked_shots": 2, "giveaways": 0, "takeaways": 0, "pim": 15,
+    }  # fmt: skip
+    assert _row(player, player_id=44)["blocked_shots"] == 1
+
+
+def test_pwhl_box_charges_the_player_who_took_the_penalty() -> None:
+    base = {"game_id": 1, "team_id": "2", "player_team_id": None, "player_id": 11, "player_two_id": None}
+    base |= {"player_three_id": None, "penalty_length": None}
+    plays = [
+        {**base, "event": "shot"},
+        {**base, "event": "goal", "player_two_id": 12, "player_three_id": 13},
+        {**base, "event": "penalty", "player_two_id": 14, "penalty_length": "2"},
+    ]
+    schema = {"player_team_id": pl.String, "player_two_id": pl.Int64, "player_three_id": pl.Int64}
+    team, player = src.pwhl_box(pl.DataFrame(plays, schema_overrides={**schema, "penalty_length": pl.String}))
+    assert _row(team, team_id=2)["shots"] == 1
+    assert _row(team, team_id=2)["assists"] == 2
+    assert _row(player, player_id=14)["penalty_minutes"] == 2
+
+
+def _move(runner: int, event: str, end: "str | None" = None, out: bool = False, **details: object) -> dict:
+    return {
+        "movement": {"end": end, "isOut": out},
+        "details": {"runner": {"id": runner}, "eventType": event, "earned": False, **details},
+    }
+
+
+def _payload(plays: list) -> dict:
+    rows = [
+        {
+            "result": {"type": "atBat", "eventType": kind, "rbi": rbi},
+            "about": {"halfInning": "top"},
+            "matchup": {"batter": {"id": batter}, "pitcher": {"id": 99}},
+            "runners": moves,
+        }
+        for kind, batter, rbi, moves in plays
+    ]
+    line = {"plateAppearances": 1, "hits": 1}
+    box = {"team": {"id": 100}, "players": {"ID1": {"person": {"id": 1}, "stats": {"batting": line, "pitching": {}}}}}
+    empty = {"team": {"id": 200}, "players": {}}
+    return {
+        "gamePk": 5,
+        "gameData": {"teams": {"away": {"id": 100}, "home": {"id": 200}}},
+        "liveData": {"plays": {"allPlays": rows}, "boxscore": {"teams": {"away": box, "home": empty}}},
+    }
+
+
+def test_mlb_box_counts_plate_appearances_steals_and_inherited_runs() -> None:
+    plays = [
+        ("single", 1, 0, [_move(1, "single", "1B")]),
+        ("sac_fly", 2, 1, [_move(2, "sac_fly", out=True), _move(1, "sac_fly", "score", responsiblePitcher={"id": 98})]),
+        ("walk", 3, 0, [_move(3, "walk", "1B")]),
+        ("caught_stealing_2b", 4, 0, [_move(3, "caught_stealing_2b", out=True)]),  # batter 4 gets no appearance
+        (
+            "strikeout",
+            5,
+            0,
+            [_move(5, "strikeout", out=True), _move(6, "caught_stealing_2b", "2B")],
+        ),  # safe on an error
+    ]
+    bat, arm = src.mlb_box(_payload(plays))
+    assert _row(bat, player_id=1)["r"] == 1
+    assert (_row(bat, player_id=2)["pa"], _row(bat, player_id=2)["ab"], _row(bat, player_id=2)["rbi"]) == (1, 0, 1)
+    assert _row(bat, player_id=3)["cs"] == 1
+    assert _row(bat, player_id=6)["cs"] == 0
+    assert bat.filter(pl.col("player_id") == 4)["pa"].sum() == 0
+    assert (_row(arm, player_id=99)["outs"], _row(arm, player_id=98)["r"]) == (3, 1)
+
+
+def test_mlb_official_box_reads_the_payloads_own_lines() -> None:
+    bat, arm = src.mlb_official_box(_payload([]))
+    assert _row(bat, player_id=1)["h"] == 1
+    assert arm.is_empty()
+
+
+@pytest.mark.parametrize(
+    "written", ["Leonard,Brooks", "Leonard, B.", "B. Leonard", "Brooks Leonard", "LEONARD", "Leonard Jr.,Brooks"]
+)
+def test_surname_reads_every_scorer_style(written: str) -> None:
+    assert pl.DataFrame({"n": [written]}).select(src._surname(pl.col("n"))).item() == "leonard"
+
+
+def test_ncaa_baseball_box_and_its_official_side_share_keys() -> None:
+    base = {"contest_id": "7", "batting": "Rice", "batter": "Leonard,B", "sac_type": None, "description": "", "rbi": 0}
+    base |= {"runs_scored": 0, "scoring_runners": []}
+    plays = [
+        {**base, "play_type": "home_run", "rbi": 1, "runs_scored": 1, "scoring_runners": ["Leonard,B"]},
+        {**base, "play_type": "flyout", "sac_type": "fly"},
+        {**base, "play_type": "strikeout"},
+        {**base, "batter": None, "play_type": "unknown", "description": "Diaz caught stealing second c to ss."},
+    ]
+    schema = {"sac_type": pl.String, "scoring_runners": pl.List(pl.String)}
+    team, player = src.ncaa_baseball_box(pl.DataFrame(plays, schema_overrides=schema))
+    line = _row(player, player_id="leonard")
+    assert [line[k] for k in ("ab", "h", "hr", "r", "rbi", "k", "sf")] == [2, 1, 1, 1, 1, 1, 1]
+    assert _row(team, team_id="Rice")["cs"] == 1
+
+    zero = {k: "0" for k in src.NCAA_BATTING}
+    page = {"contest_id": "7", "team_id": "55", "category": "batting", "number": "3", "position": "CF"}
+    stats = [
+        {**page, "name": "Brooks Leonard", **zero, "ab": "2", "h": "1"},
+        {**page, "name": "Rice", "number": None, "position": None, **zero, "ab": "2"},
+    ]
+    oteam, oplayer = src.ncaa_baseball_official_box(pl.DataFrame(stats))
+    assert src.compare(player, oplayer, PLAYER, ["ab", "h"])["exact_pct"].to_list() == [100.0, 100.0]
+    assert _row(oteam, team_id="Rice")["ab"] == 2
+
+
+def test_ncaa_baseball_official_box_leaves_a_stat_the_page_lacks_ungraded() -> None:
+    page = {"contest_id": "7", "team_id": "55", "category": "batting", "number": "3", "position": "CF"}
+    frame = pl.DataFrame([{**page, "name": "Rice", "number": None, "position": None, "ab": "2"}])
+    team, _ = src.ncaa_baseball_official_box(frame)
+    assert (team["ab"].item(), team["sf"].item()) == (2, None)
+    ours = team.with_columns(sf=pl.lit(4, pl.Int64))
+    assert src.compare(ours, team, TEAM, ["ab", "sf"])["stat"].to_list() == ["ab"]

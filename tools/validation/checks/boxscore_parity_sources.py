@@ -18,7 +18,7 @@ What each builder reads, and the scoring rules it applies (each rule was confirm
     play wiped out by a penalty counts for nobody, and a sack is not a pass attempt.
   * :func:`nhl_box` -- ``nhl_pbp_full``. Shootout rows never count, so a shootout win's extra team goal is
     missing by design. A goal with no shot type (put in by a defender) is not a shot on goal. A block by
-    the shooter's own teammate is no block. A match penalty is 15 minutes, not the 5 the row carries. The
+    the shooter's own teammate is no block (the feed names the reason only since 2023-24). A match penalty is 15 minutes, not the 5 the row carries. The
     league's team line for giveaways and penalty minutes adds up its skaters, so a goalie's giveaway and a
     bench minor count for nobody. Teams are abbreviations.
   * :func:`pwhl_box` -- ``pwhl_pbp`` (HockeyTech), one row per event with a type and up to three players. A
@@ -311,7 +311,9 @@ def nhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
             ],
             "shots_on_goal": [((kind == "SHOT") | ((kind == "GOAL") & c("secondary_type").is_not_null()), "team", one)],
             "hits": [(kind == "HIT", "team", one)],
-            "blocked_shots": [((kind == "BLOCKED_SHOT") & (c("reason") == "blocked"), "team", two)],
+            "blocked_shots": [
+                ((kind == "BLOCKED_SHOT") & (c("reason").fill_null("blocked") == "blocked"), "team", two)
+            ],
             "giveaways": [((kind == "GIVEAWAY") & skater, "team", one)],
             "takeaways": [(kind == "TAKEAWAY", "team", one)],
             "pim": [((kind == "PENALTY") & skater, "team", one)],
@@ -448,10 +450,11 @@ def mlb_box(payload: dict[str, Any]) -> tuple[pl.DataFrame, pl.DataFrame]:
                 allow("er", bool(d.get("earned")), who=charged)
             if m["movement"]["isOut"]:
                 allow("outs")
-        # One steal can be split over several movement rows of the same runner.
+        # One steal can be split over several movement rows of the same runner. A runner safe on an error is not caught.
+        out = {m["details"]["runner"]["id"] for m in moves if m["movement"]["isOut"]}
         for runner, event in {(m["details"]["runner"]["id"], m["details"]["eventType"] or "") for m in moves}:
             hit("sb", event.startswith("stolen_base"), who=runner)
-            hit("cs", event.startswith(("caught_stealing", "pickoff_caught_stealing")), who=runner)
+            hit("cs", event.startswith(("caught_stealing", "pickoff_caught_stealing")) and runner in out, who=runner)
     return _long(bat, MLB_BATTING), _long(arm, MLB_PITCHING)
 
 
@@ -551,7 +554,11 @@ def ncaa_baseball_official_box(stats: pl.DataFrame) -> tuple[pl.DataFrame, pl.Da
     Returns:
         ``(team, player)``.
     """
-    num = [c(k).str.extract(r"^(\d+)").cast(pl.Int64).alias(s) for s, k in NCAA_BATTING.items()]
+    # A season's file carries only the columns its pages had (2014 has no sf/sh/cs): a missing one stays null.
+    num = [
+        (c(k).str.extract(r"^(\d+)").cast(pl.Int64) if k in stats.columns else pl.lit(None, pl.Int64)).alias(s)
+        for s, k in NCAA_BATTING.items()
+    ]
     b = stats.filter(c("category") == "batting").rename({"contest_id": "game_id"})
     total = c("position").is_null() & c("number").is_null()
     team = b.filter(total).select("game_id", side=c("team_id"), team_id=c("name"), *num)
