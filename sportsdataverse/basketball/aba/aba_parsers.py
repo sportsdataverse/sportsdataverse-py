@@ -1593,14 +1593,13 @@ def parse_aba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
     Returns:
         One row per game in page order (one accordion panel per ``round``), keyed by (``game_no``, ``season``,
-        ``league_id``). Scores are null for a game not played yet. A forfeit is
-        20-0; the games a club forfeited after leaving mid-season (2020-21) have no date and a null ``when``. The
-        calendar carries club NAMES and
+        ``league_id``). Scores are null for a game not played yet. A forfeit is 20-0; the games a club forfeited
+        after leaving mid-season (2020-21) have no date and a null ``when``. The calendar carries club NAMES and
         three-letter codes only (no team ids): join to the box score on ``game_no``. ``when`` is the cell verbatim;
-        ``date`` / ``date_to`` / ``time`` are split from it (null for ``TBA``, ``Match cancelled`` or a date window). ``time_zone`` is
-        ``CET`` (Central European wall-clock time including summer time) or ``local`` (ABA League 2). ``group`` is
-        the group letter, null after the groups and absent on seasons without a Group column. Zero rows for an empty
-        or malformed input.
+        ``date`` / ``date_to`` / ``time`` are split from it (null for ``TBA``, ``Match cancelled`` or a date
+        window). ``time_zone`` is ``CET`` (Central European wall-clock time including summer time) or ``local``
+        (ABA League 2). ``group`` is the group letter, null after the groups and absent on seasons without a Group
+        column. Zero rows for an empty or malformed input.
 
     Raises:
         This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
@@ -1663,9 +1662,9 @@ def parse_aba_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         One row per team per table, in page order. A season has several tables: ``table`` is the phase heading
         (``Regular Season 2025/26``, ``Top 8 Season 2025/26``, ``Play-out Season 2025/26``) and ``group`` the group
         under it (``Group A``, null without one). ``standing_points`` are table points, 2 per win and 1 per loss
-        (0 for a forfeit).
-        ``points_for`` / ``points_against`` are the two sides of the page's ``Overall`` column; Top 8 and Play-out
-        tables carry points over from the regular season. Zero rows for an empty or malformed input.
+        (0 for a forfeit). ``points_for`` / ``points_against`` are the two sides of the page's ``Overall`` column;
+        Top 8 and Play-out tables carry points over from the regular season. Zero rows for an empty or malformed
+        input.
 
     Raises:
         This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
