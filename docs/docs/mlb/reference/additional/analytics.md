@@ -54,7 +54,7 @@ print(feats.select("times_through_order", "cum_pitches_game").tail())
 
 ### advancement_opportunities {#advancement_opportunities}
 
-`advancement_opportunities(events: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+`advancement_opportunities(events: 'pl.DataFrame') -> 'pl.DataFrame'`
 
 Extract each runner's chance to take an extra base, and what came of it.
 
@@ -364,7 +364,7 @@ model = fit_zone_model(pitches)
 
 ### mlb_baserunning_value {#mlb_baserunning_value}
 
-`mlb_baserunning_value(events: "'Union[pl.DataFrame, pd.DataFrame]'", sprint_speed: "'Optional[Union[pl.DataFrame, pd.DataFrame]]'" = None, *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_baserunning_value(events: 'Union[pl.DataFrame, pd.DataFrame]', sprint_speed: 'Optional[Union[pl.DataFrame, pd.DataFrame]]' = None, *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Per-runner baserunning runs from extra bases taken above expected.
 
@@ -943,7 +943,7 @@ print(out.sort("mean_run_value").head())
 
 ### mlb_stolen_base_value {#mlb_stolen_base_value}
 
-`mlb_stolen_base_value(sb_attempts: "'pl.DataFrame'", sprint_speed: "'pl.DataFrame'", poptime: "'pl.DataFrame'", *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_stolen_base_value(sb_attempts: 'pl.DataFrame', sprint_speed: 'pl.DataFrame', poptime: 'pl.DataFrame', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Per-runner stolen-base run value, from what each attempt came to.
 
