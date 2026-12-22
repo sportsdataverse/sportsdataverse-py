@@ -186,6 +186,54 @@ def _tz_shift(rows: pl.DataFrame, to: str, frm: str) -> pl.Series:
     return pl.Series([shift(d, a, b) for d, a, b in rows.select("game_date", to, frm).iter_rows()], dtype=pl.Float64)
 
 
+def _placed(sides: pl.DataFrame, site: pl.DataFrame, home_venues: pl.DataFrame | None) -> pl.DataFrame:
+    """``sides`` in playing order with the game's venue, the team's home (``h_*``) and both venues' geography."""
+    sides = sides.join(_home_venues(sides, home_venues), on=["team_id", "season"], how="left", validate="m:1")
+    host = sides.filter(pl.col("is_home")).select("game_id", pl.col("home_venue_id").alias("host_venue_id"))
+    at_host = pl.col("venue_id").is_null() & ~pl.col("neutral_site") & pl.col("host_venue_id").is_not_null()
+    return (
+        sides.join(host, on="game_id", how="left", validate="m:1")
+        .with_columns(
+            pl.when(at_host).then("host_venue_id").otherwise("venue_id").alias("venue_id"),
+            pl.when(at_host)
+            .then(pl.lit("home_venue"))
+            .when(pl.col("venue_id").is_not_null())
+            .then(pl.lit("schedule"))
+            .alias("venue_source"),
+        )
+        .join(site, on="venue_id", how="left", validate="m:1")
+        .join(site.rename({c: f"h_{c}" for c in _SITE}), left_on="home_venue_id", right_on="venue_id", how="left")
+        .sort("season", "team_id", "game_date", "start_utc", "game_id")
+    )
+
+
+def _rest_and_travel(rows: pl.DataFrame, rest_cap: int | None) -> pl.DataFrame:
+    """``rows`` with the previous game, rest, and distance and clock against home and the last stop."""
+    over = ["season", "team_id"]
+    opener = pl.col("prev_game_id").is_null()
+    rows = rows.with_columns(
+        pl.col("game_id").shift(1).over(over).alias("prev_game_id"),
+        pl.col("game_date").shift(1).over(over).alias("prev_date"),
+        *(pl.col(c).shift(1).over(over).alias(f"p_{c}") for c in ("latitude", "longitude", "tz")),
+    ).with_columns(
+        # only an opener starts from home: an unplaced previous game leaves the trip unknown
+        *(pl.when(opener).then(f"h_{c}").otherwise(f"p_{c}").alias(f"p_{c}") for c in ("latitude", "longitude", "tz")),
+    )
+    # a second game on one day (a doubleheader) has no days off, not minus one
+    rest = ((pl.col("game_date") - pl.col("prev_date")).dt.total_days() - 1).clip(lower_bound=0)
+    return rows.with_columns(
+        (rest if rest_cap is None else rest.clip(upper_bound=rest_cap).fill_null(rest_cap)).alias("rest_days"),
+        (rest == 0).fill_null(False).alias("b2b"),
+        _haversine_km(*(pl.col(c) for c in ("h_latitude", "h_longitude", "latitude", "longitude"))).alias(
+            "dist_from_home_km"
+        ),
+        (pl.col("elevation_m") - pl.col("h_elevation_m")).alias("elev_diff_m"),
+        _haversine_km(*(pl.col(c) for c in ("p_latitude", "p_longitude", "latitude", "longitude"))).alias("travel_km"),
+        _tz_shift(rows, "tz", "h_tz").alias("tz_shift_from_home"),
+        _tz_shift(rows, "tz", "p_tz").alias("tz_shift"),
+    )
+
+
 def team_game_locations(
     games: pl.DataFrame,
     venues: pl.DataFrame | None = None,
@@ -258,46 +306,6 @@ def team_game_locations(
     """
     table = load_espn_venues() if venues is None else venues
     site = table.select(pl.col("venue_id").cast(pl.Int64), *_SITE)
-    sides = _sides(_schedule(games))
-    sides = sides.join(_home_venues(sides, home_venues), on=["team_id", "season"], how="left", validate="m:1")
-    host = sides.filter(pl.col("is_home")).select("game_id", pl.col("home_venue_id").alias("host_venue_id"))
-    at_host = pl.col("venue_id").is_null() & ~pl.col("neutral_site") & pl.col("host_venue_id").is_not_null()
-    rows = (
-        sides.join(host, on="game_id", how="left", validate="m:1")
-        .with_columns(
-            pl.when(at_host).then("host_venue_id").otherwise("venue_id").alias("venue_id"),
-            pl.when(at_host)
-            .then(pl.lit("home_venue"))
-            .when(pl.col("venue_id").is_not_null())
-            .then(pl.lit("schedule"))
-            .alias("venue_source"),
-        )
-        .join(site, on="venue_id", how="left", validate="m:1")
-        .join(site.rename({c: f"h_{c}" for c in _SITE}), left_on="home_venue_id", right_on="venue_id", how="left")
-        .sort("season", "team_id", "game_date", "start_utc", "game_id")
-    )
-    over = ["season", "team_id"]
-    opener = pl.col("prev_game_id").is_null()
-    rows = rows.with_columns(
-        pl.col("game_id").shift(1).over(over).alias("prev_game_id"),
-        pl.col("game_date").shift(1).over(over).alias("prev_date"),
-        *(pl.col(c).shift(1).over(over).alias(f"p_{c}") for c in ("latitude", "longitude", "tz")),
-    ).with_columns(
-        # only an opener starts from home: an unplaced previous game leaves the trip unknown
-        *(pl.when(opener).then(f"h_{c}").otherwise(f"p_{c}").alias(f"p_{c}") for c in ("latitude", "longitude", "tz")),
-    )
-    # a second game on one day (a doubleheader) has no days off, not minus one
-    rest = ((pl.col("game_date") - pl.col("prev_date")).dt.total_days() - 1).clip(lower_bound=0)
-    rows = rows.with_columns(
-        (rest if rest_cap is None else rest.clip(upper_bound=rest_cap).fill_null(rest_cap)).alias("rest_days"),
-        (rest == 0).fill_null(False).alias("b2b"),
-        _haversine_km(*(pl.col(c) for c in ("h_latitude", "h_longitude", "latitude", "longitude"))).alias(
-            "dist_from_home_km"
-        ),
-        (pl.col("elevation_m") - pl.col("h_elevation_m")).alias("elev_diff_m"),
-        _haversine_km(*(pl.col(c) for c in ("p_latitude", "p_longitude", "latitude", "longitude"))).alias("travel_km"),
-        _tz_shift(rows, "tz", "h_tz").alias("tz_shift_from_home"),
-        _tz_shift(rows, "tz", "p_tz").alias("tz_shift"),
-    )
+    rows = _rest_and_travel(_placed(_sides(_schedule(games)), site, home_venues), rest_cap)
     out = rows.select(pl.col(c).cast(t) for c, t in LOCATIONS_SCHEMA.items())
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
