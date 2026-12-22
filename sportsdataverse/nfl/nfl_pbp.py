@@ -96,6 +96,8 @@ from sportsdataverse.football.stat_yardage import repair_drive_payload as _repai
 from sportsdataverse.football.stat_yardage import repair_stat_yardage as _repair_stat_yardage
 from sportsdataverse.football.try_scorer import touchdown_by_start_team as _td_by_start_team
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
+from sportsdataverse.football._nfl_usage_yards import is_final as _is_final_usage_game
+from sportsdataverse.football._nfl_usage_yards import is_full_game as _is_full_usage_game
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
 from sportsdataverse.football.usage_box import xp_kick_team as _xp_kick_team
 from sportsdataverse.football.series import add_series_data as _add_series_data
@@ -8267,7 +8269,12 @@ class NFLPlayProcess(object):
             play_df (pl.DataFrame): The plays frame produced after the full
                 feature-engineering chain (downs, play-type flags, EPA,
                 WPA, drive aggregation).
-                A row subset is supported. Keep the columns used by the
+                A row subset is supported. Subsets and live games retain
+                play-derived usage yards. For a completed game, keep the
+                ``id`` column and all play IDs when projecting the frame
+                to reconcile usage yards against the ESPN player lines.
+                A projection without ``id`` uses play-derived yards.
+                Keep the columns used by the
                 aggregates and their original types. Missing required inputs
                 raise a Polars column error. Unused columns may be omitted.
 
@@ -8818,7 +8825,20 @@ class NFLPlayProcess(object):
         # drive scripting) -- shared across the football processors; the box
         # must never cost the game, so a failure leaves the six sections empty
         try:
-            box.update(_create_usage_box(play_df, getattr(self, "participants", None), league="nfl"))
+            # During processing plays_json is the authoritative frame.
+            # After serialization plays_frame retains the complete game.
+            full_game = _is_final_usage_game(getattr(self, "json", None)) and (
+                _is_full_usage_game(play_df, getattr(self, "plays_json", None))
+                or _is_full_usage_game(play_df, getattr(self, "plays_frame", None))
+            )
+            box.update(
+                _create_usage_box(
+                    play_df,
+                    getattr(self, "participants", None),
+                    league="nfl",
+                    official_players=box["espn_players"] if full_game else None,
+                )
+            )
         except Exception as exc:  # noqa: BLE001
             logging.debug(f"{self.gameId}: usage box failed -- {exc}")
             box.update({k: [] for k in _USAGE_SECTIONS})

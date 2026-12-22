@@ -401,6 +401,26 @@ def current_ncaa_team_alts(doc: Tag) -> list[str]:
     return out
 
 
+def _extract_tables(html: str) -> "list[list[list[str]]]":
+    """All ``<table>`` elements as rows of end-trimmed cell text.
+
+    Mirrors ``rvest::html_table(html, header=TRUE)`` closely enough for this
+    page family: cell text is the concatenated descendant text with leading /
+    trailing whitespace trimmed (internal whitespace preserved), and each
+    table's first row is its header.
+    """
+    soup = parse_html(html)
+    tables: "list[list[list[str]]]" = []
+    for tbl in soup.find_all("table"):
+        rows: "list[list[str]]" = []
+        for tr in tbl.find_all("tr"):
+            cells = [c.get_text().strip() for c in tr.find_all(["th", "td"])]
+            if cells:
+                rows.append(cells)
+        tables.append(rows)
+    return tables
+
+
 def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
     """The page's format when the guard rejects it (tables, but no line score in the second), else None."""
     if len(tables) < 3 + n_reg or tables[1]:

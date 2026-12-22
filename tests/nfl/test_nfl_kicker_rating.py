@@ -9,6 +9,7 @@ import importlib
 
 import numpy as np
 import polars as pl
+import pytest
 
 k = importlib.import_module("sportsdataverse.nfl.nfl_kicker_rating")
 
@@ -62,6 +63,20 @@ def test_env_altitude_sign(monkeypatch):
     out = k.env_adjusted_make_prob(_fg_df())
     # Denver altitude with positive beta raises the make prob
     assert out["exp_make_prob"][0] > out["base_make_prob"][0]
+
+
+def test_altitude_reads_the_stadium_before_the_home_club():
+    """A 49ers home game in Mexico City is kicked at 7,441 feet, not at Levi's Stadium's 13."""
+    df = pl.DataFrame({"home_team": ["SF", "SF", "DEN", "XXX"], "stadium_id": ["MEX00", None, "ZZZ99", None]})
+    assert k._altitude_kft(df).to_list() == pytest.approx([7.441, 0.013, 5.195, 0.0])
+    assert k._altitude_kft(df.drop("stadium_id")).to_list() == pytest.approx([0.013, 0.013, 5.195, 0.0])
+
+
+@pytest.mark.parametrize("empty", [None, float("nan")])
+def test_an_empty_stadium_id_column_reads_the_home_club(empty):
+    df = pl.DataFrame({"home_team": ["DEN", "SF"], "stadium_id": [empty, empty]})
+    assert df.schema["stadium_id"] != pl.Utf8
+    assert k._altitude_kft(df).to_list() == pytest.approx([5.195, 0.013])
 
 
 def test_env_dome_neutralized(monkeypatch):

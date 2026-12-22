@@ -11976,13 +11976,9 @@ class CFBPlayProcess(object):
         # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
         # credited yds_rushed): the rusher box only, never the team's plays / yards / first downs
         _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
-        # Recompute athlete_name here rather than trusting the copy made during
-        # QBR feature setup. That earlier copy is taken before the participants
-        # join rewrites passer_player_name / rusher_player_name with cleaned
-        # names, so it keeps the raw participant text ("No Huddle-Shotgun #2
-        # E.Buehler") while the passer table holds the cleaned name ("Eddie Buehler").
-        # The is_in below then matched nothing and every passer vanished from
-        # the box score -- see tests/cfb/test_cfb_box_score.py.
+        # QBR setup predates the participant join. Refresh the name so _passing_table
+        # matches cleaned passers (e.g. Eddie Buehler) instead of raw play text.
+        # See tests/cfb/test_create_box_score.py.
         play_df = play_df.with_columns(
             athlete_name=pl.coalesce([pl.col("passer_player_name"), pl.col("rusher_player_name")])
         )

@@ -76,6 +76,7 @@ def report(number, main):
             paths.append(
                 dict(
                     path=path,
+                    head=next(x[5:] for x in fields if x.startswith("HEAD ")),
                     dirty=sum(bool(x) and not x.startswith("!! ") for x in state.split("\0")),
                     ignored=sum(x.startswith("!! ") for x in state.split("\0")),
                     locked=any(x.startswith(("locked", "prunable")) for x in fields),
