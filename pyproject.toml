@@ -1152,6 +1152,7 @@ files = [
     "sportsdataverse/schemas/__init__.py",
     "sportsdataverse/scrape/__init__.py",
     "sportsdataverse/scrape/stats/__init__.py",
+    "sportsdataverse/scrape/ncaa/games.py",
     "sportsdataverse/scrape/ncaa/pages.py",
     "sportsdataverse/scrape/ncaa/scoreboard.py",
     "sportsdataverse/scrape/ncaa/seasons.py",

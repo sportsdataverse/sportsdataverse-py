@@ -71,6 +71,12 @@ _MARKERS = tuple(
             r'id="stat_grid"|selected="selected" value="\1"|name="year_stat_category_id" value="\2"',
         ),
         (r"reports/\w+\?id=\d+", 'align="center" id="stat_grid">'),
+        # Games' scoreboards, see .games: a date outside the season gets the nearest day inside it instead.
+        (r"season_divisions/(\d+)/scoreboards", r'selected="selected" value="\1"|minDate: '),
+        (
+            r"season_divisions/(\d+)/scoreboards\?.*&game_date=(\d\d)%2F(\d\d)%2F(\d{4})&.*",
+            r"""selected="selected" value="\1"|$("#game_date").val('\2/\3/\4')""",
+        ),
         (r"selection_rankings/season_divisions/\d+/nitty_gritties", "Thru Games"),
         (r"selection_rankings/nitty_gritties/\d+", 'id="selection_rankings_nitty_gritty_data_table"'),
         (r"selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet", 'id="team_sheet_'),
@@ -81,6 +87,7 @@ _OUTAGE = 10
 #: Pages that lead to others. The site links to every one of them, so a 404 is not stored: it would hide the rest.
 _INDEX_RE = re.compile(
     r"rankings\?.*|selection_rankings/season_divisions/.*|teams/(history|coaches_summary)/.*|teams/\d+/season_to_date_stats"
+    r"|season_divisions/\d+/scoreboards.*"
 )
 #: The site's division numbers per sport (football: FBS and FCS).
 _DIVISIONS = {"MBB": (1,), "WBB": (1,), "MBA": (1,), "MFB": (11, 12)}
