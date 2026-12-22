@@ -131,7 +131,7 @@ One row per ESPN play (plus one per split try) in nflverse's column names, flags
 | `pass_attempt` | Int64 | 0/1 flag: pass attempt, sacks included (nflverse's convention). |
 | `incomplete_pass` | Int64 | 0/1 flag: incomplete pass (not intercepted, not a sack). |
 | `fumble_forced` | Int64 | 0/1 flag: forced fumble (the text names the forcer, FUMBLES (J.Doe)). |
-| `special_teams_play` | Int64 | 0/1 flag: special-teams play as nflverse flags it (a made field goal is left out). |
+| `special_teams_play` | Int64 | 0/1 flag: special-teams play as nflverse flags it (field goals only through 2002). |
 | `fumble_not_forced` | Int64 | 0/1 flag: fumble with no forcer named. |
 | `penalty` | Int64 | 0/1 flag: accepted penalty (a declined one is 0, as in nflverse). |
 | `return_touchdown` | Int64 | 0/1 flag: touchdown that is neither a passing nor a rushing one (returns, recoveries). |

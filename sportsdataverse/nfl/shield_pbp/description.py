@@ -20,7 +20,14 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse.nfl.model_vars import NFLVERSE_REWORDED_KNEEL_FIRST_SEASON
 from sportsdataverse.nfl.shield_pbp.repairs import fix_weird_pass_plays
+
+
+# How scorers of 2002-2005 (and one play of 2011) wrote a kneel or a spike: "Warner takes a knee on the final play of
+# the half.", "Garcia dropped to one knee.", "pass incomplete. Spiked", "Kitna spikes ball to stop clock."
+_REWORDED_KNEEL = r"takes a knee|dropped to one knee"
+_REWORDED_SPIKE = r"(?i) spiked| spikes (?:the )?ball"
 
 
 def add_description_features(df: pl.DataFrame) -> pl.DataFrame:
@@ -40,13 +47,19 @@ def add_description_features(df: pl.DataFrame) -> pl.DataFrame:
     if df.height == 0:
         return df
     d = pl.col("desc").fill_null("")
+    # nflverse reads the reworded forms as a kneel or a spike from 2002; its 1999-2001 rows do not
+    reworded = (
+        (pl.col("season") >= NFLVERSE_REWORDED_KNEEL_FIRST_SEASON).fill_null(False)
+        if "season" in df.columns
+        else pl.lit(False)
+    )
     df = df.with_columns(
         pass_length=d.str.extract(r"pass (?:incomplete )?(short|deep)", 1),
         pass_location=d.str.extract(r"(?:short|deep) (left|middle|right)", 1),
         run_location_raw=d.str.extract(r" (left|middle|right)[ .]", 1),
         run_gap_raw=d.str.extract(r" (guard|tackle|end)\b", 1),
-        qb_kneel=d.str.contains(" kneels").cast(pl.Int64),
-        qb_spike=d.str.contains(" spiked").cast(pl.Int64),
+        qb_kneel=(d.str.contains(" kneels") | (reworded & d.str.contains(_REWORDED_KNEEL))).cast(pl.Int64),
+        qb_spike=(d.str.contains(" spiked") | (reworded & d.str.contains(_REWORDED_SPIKE))).cast(pl.Int64),
         qb_scramble=d.str.contains(" scrambles").cast(pl.Int64),
         shotgun=d.str.contains("Shotgun").cast(pl.Int64),
         no_huddle=d.str.contains("No Huddle").cast(pl.Int64),
