@@ -197,6 +197,8 @@ from sportsdataverse.nba import build_athlete_identity_lookup as build_athlete_i
 from sportsdataverse.nba import build_nba_player_identity_lookup as build_nba_player_identity_lookup  # noqa: F401
 from sportsdataverse.nba import build_play_context_shots as build_play_context_shots  # noqa: F401
 from sportsdataverse.nba import build_possession_shooting as build_possession_shooting  # noqa: F401
+from sportsdataverse.nba import calculate_nba_player_stats as calculate_nba_player_stats  # noqa: F401
+from sportsdataverse.nba import calculate_nba_team_stats as calculate_nba_team_stats  # noqa: F401
 from sportsdataverse.nba import calibrate_pts_per_win as calibrate_pts_per_win  # noqa: F401
 from sportsdataverse.nba import calibrate_replacement_level as calibrate_replacement_level  # noqa: F401
 from sportsdataverse.nba import career_rapm_target as career_rapm_target  # noqa: F401
@@ -609,6 +611,8 @@ __all__ = [
     "build_nba_player_identity_lookup",
     "build_play_context_shots",
     "build_possession_shooting",
+    "calculate_nba_player_stats",
+    "calculate_nba_team_stats",
     "calibrate_pts_per_win",
     "calibrate_replacement_level",
     "career_rapm_target",

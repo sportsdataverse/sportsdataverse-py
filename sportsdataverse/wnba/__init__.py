@@ -106,6 +106,7 @@ from sportsdataverse.wnba.wnba_team_season_rates import (
 )
 from sportsdataverse.wnba.wnba_team_stats import *
 from sportsdataverse.wnba.wnba_team_strength import wnba_team_strength
+from sportsdataverse.wnba.wnba_season_stats import calculate_wnba_player_stats, calculate_wnba_team_stats
 from sportsdataverse.wnba.wnba_teams import *
 from sportsdataverse.wnba.wnba_tracking_value import *
 from sportsdataverse.wnba.wnba_win_prob import build_wnba_season_wp

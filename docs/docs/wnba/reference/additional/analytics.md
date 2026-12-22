@@ -1,10 +1,184 @@
 ---
-title: "WNBA — additional Python functions — Analytics: make_prob–wnba_game"
-sidebar_label: "Analytics: make_prob–wnba_game"
+title: "WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game"
+sidebar_label: "Analytics: calculate_wnba–wnba_game"
 sidebar_position: 9
-description: "WNBA — additional Python functions — Analytics: make_prob–wnba_game — function reference in sdv-py, the SportsDataverse Python package."
+description: "WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# WNBA — additional Python functions — Analytics: make_prob–wnba_game
+# WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game
+
+### calculate_wnba_player_stats {#calculate_wnba_player_stats}
+
+`calculate_wnba_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add up box-score stats for each WNBA player from play-by-play.
+
+`fouls` leaves technical fouls out, as the box score does. A double foul, personal or technical, counts for both
+players and both teams; ESPN's box scores through 2007 give a double personal foul to the first player only.
+
+`games` counts the games the feed names a player in, a substitution included. A technical foul from the bench
+counts in `technical_fouls` but not in `games`.
+
+All-Star games are left out. The Commissioner's Cup final, which the league keeps out of its own totals, is counted.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.wnba.load_wnba_pbp`, each game's in the order they came. The published plays are already cleaned, so nothing has to run first. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per player, team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per player and team, most points first. Percentages are fractions, null with no attempts; `effective_field_goal_pct` and `true_shooting_pct` reach 1.5 for a player who only made threes. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, by the year it ends. |
+| `team_id` | Int64 | ESPN team id of the player's team. |
+| `team` | String | Name of the player's team. |
+| `team_abbreviation` | String | Abbreviation of the player's team as ESPN writes it. |
+| `player_id` | Int64 | ESPN athlete id of the player. |
+| `player_name` | String | Player's name as the plays write it. |
+| `games` | Int64 | Games in which a play names the player, one with nothing but a technical foul left out. |
+| `points` | Int64 | Points scored from field goals and free throws. |
+| `rebounds` | Int64 | Offensive and defensive rebounds together. |
+| `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |
+| `steals` | Int64 | Balls stolen from the opponent, credited on the opponent's turnover. |
+| `blocks` | Int64 | Opponent field goal attempts blocked. |
+| `turnovers` | Int64 | Turnovers charged to the player. |
+| `fouls` | Int64 | Personal fouls committed, without technical fouls. |
+| `technical_fouls` | Int64 | Technical fouls called, kept apart from fouls. |
+| `field_goals_made` | Int64 | Field goals made, threes included. |
+| `field_goals_attempted` | Int64 | Field goal attempts, threes included. |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made, from the play's text or, where it does not say, the shot's distance. |
+| `three_point_field_goals_attempted` | Int64 | Three-point attempts, missed ones included. |
+| `free_throws_made` | Int64 | Free throws made, technical free throws included. |
+| `free_throws_attempted` | Int64 | Free throw attempts, technical free throws included. |
+| `offensive_rebounds` | Int64 | Rebounds of the player's own team's misses. |
+| `defensive_rebounds` | Int64 | Rebounds of the opponent's misses. |
+| `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
+| `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
+| `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
+| `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.wnba import calculate_wnba_player_stats, load_wnba_pbp
+stats = calculate_wnba_player_stats(load_wnba_pbp([2025]))
+print(stats.head())
+
+# Game logs from the regular season
+
+logs = calculate_wnba_player_stats(load_wnba_pbp([2025]), summary_level="game", season_type="regular")
+
+# Best shooters with 200 attempts (one line)
+
+stats.filter(pl.col("field_goals_attempted") >= 200).sort("true_shooting_pct", descending=True).head()
+```
+
+### calculate_wnba_team_stats {#calculate_wnba_team_stats}
+
+`calculate_wnba_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add up box-score stats, possessions, ratings and the four factors for each WNBA team from play-by-play.
+
+A team's rebounds are its players' own, as in the box score, and its turnovers include team turnovers (shot clock,
+five seconds), which `team_turnovers` counts.
+
+`fouls` leaves technical fouls out, as the box score does. A double foul, personal or technical, counts for both
+players and both teams; ESPN's box scores through 2007 give a double personal foul to the first player only.
+
+Ratings are points per 100 possessions, counted from the feed's `possession_number`.
+
+All-Star games are left out. The Commissioner's Cup final, which the league keeps out of its own totals, is counted.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.wnba.load_wnba_pbp`, each game's in the order they came. The published plays are already cleaned, so nothing has to run first. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per team, best net rating first. `opponent_` columns are the other side's; percentages are fractions. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, by the year it ends. |
+| `team_id` | Int64 | ESPN team id of the team the row is for. |
+| `team` | String | Name of the team as the plays write it. |
+| `team_abbreviation` | String | Team's abbreviation as ESPN writes it. |
+| `games` | Int64 | Games with plays in the frame. |
+| `points` | Int64 | Points scored from field goals and free throws. |
+| `opponent_points` | Int64 | Points the opponents scored. |
+| `possessions` | Int64 | Possessions, counted from the feed's possession numbers. |
+| `opponent_possessions` | Int64 | Possessions the opponents had. |
+| `offensive_rating` | Float64 | Points scored per 100 possessions. |
+| `defensive_rating` | Float64 | Points allowed per 100 opponent possessions. |
+| `net_rating` | Float64 | Offensive rating minus defensive rating. |
+| `rebounds` | Int64 | Offensive and defensive rebounds by the team's players. |
+| `offensive_rebounds` | Int64 | Rebounds of the team's own misses by its players. |
+| `defensive_rebounds` | Int64 | Rebounds of the opponent's misses by the team's players. |
+| `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |
+| `steals` | Int64 | Balls stolen from the opponent, credited on the opponent's turnover. |
+| `blocks` | Int64 | Opponent field goal attempts blocked. |
+| `turnovers` | Int64 | Turnovers by players and by the team itself, such as a shot clock violation. |
+| `team_turnovers` | Int64 | Turnovers charged to the team itself and to no player; part of turnovers. |
+| `fouls` | Int64 | Personal fouls committed, without technical fouls. |
+| `technical_fouls` | Int64 | Technical fouls called, kept apart from fouls. |
+| `field_goals_made` | Int64 | Field goals made, threes included. |
+| `field_goals_attempted` | Int64 | Field goal attempts, threes included. |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made, from the play's text or, where it does not say, the shot's distance. |
+| `three_point_field_goals_attempted` | Int64 | Three-point attempts, missed ones included. |
+| `free_throws_made` | Int64 | Free throws made, technical free throws included. |
+| `free_throws_attempted` | Int64 | Free throw attempts, technical free throws included. |
+| `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
+| `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
+| `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
+| `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
+| `opponent_effective_field_goal_pct` | Float64 | Effective field goal percentage the team allowed, as a fraction (1.5 at most). |
+| `turnover_pct` | Float64 | Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers), as a 0-1 fraction. |
+| `offensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction. |
+| `defensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction. |
+| `free_throw_rate` | Float64 | Free throw attempts per field goal attempt. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.wnba import calculate_wnba_team_stats, load_wnba_pbp
+stats = calculate_wnba_team_stats(load_wnba_pbp([2025]))
+print(stats.select("team", "offensive_rating", "defensive_rating", "net_rating").head())
+
+# One row per team and game
+
+games = calculate_wnba_team_stats(load_wnba_pbp([2025]), summary_level="game")
+
+# Best offensive rebounding teams (one line)
+
+stats.sort("offensive_rebound_pct", descending=True).head()
+```
 
 ### make_prob_by_context {#make_prob_by_context}
 
@@ -868,140 +1042,3 @@ One row per `(season, game_id, team_id, player_id)`: `opp_team_id`, for each sid
 | `off_rtg_diff_n` | Int64 | Sample size of off_rtg_diff: the smaller of off_rtg_on_n and off_rtg_off_n. |
 | `def_rtg_diff_n` | Int64 | Sample size of def_rtg_diff: the smaller of def_rtg_on_n and def_rtg_off_n. |
 | `net_rtg_diff_n` | Int64 | Sample size of net_rtg_diff: the smaller of net_rtg_on_n and net_rtg_off_n. |
-
-### wnba_game_player_box_splits {#wnba_game_player_box_splits}
-
-`wnba_game_player_box_splits(seasons: 'int | list[int]', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-WNBA player box by game, period and garbage time (league_id='10'). See sportsdataverse.nba.nba_game_stints.nba_game_player_box_splits.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  |  |
-| `league_id` | `str` | `'10'` |  |
-| `return_as_pandas` | `bool` | `False` |  |
-
-**Returns**
-
-Per `(season, game_id, team_id, player_id)`: the `family="all"` row (the game), one `family="period"` row per period played (`split` `p1` .. `p4`, `p5` on for the overtimes; `period`; `on_floor_at_end`) and the two `family="garbage"` rows (`garbage_time`, `not_garbage_time`: the box with garbage time out is the latter). Each has `seconds` / `minutes` on the floor and `points`, `fgm` / `fga`, `fg3m` / `fg3a`, `ftm` / `fta`, `oreb` / `dreb` / `reb`, `ast`, `stl`, `blk`, `tov` and `pf`. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `player_id` | Int64 | stats.nba.com player (person) id. |
-| `family` | String | Split family: all (the game), period (one row per period they played) or garbage (garbage time in and out). |
-| `split` | String | The split: all; p1, p2, ... for a period (periods past regulation are the overtimes); garbage_time or not_garbage_time (their box with garbage time removed). |
-| `period` | Int64 | The period of a period row; null on the other families. |
-| `seconds` | Float64 | Game-clock seconds they were on the floor in the split (an action's clock goes to the lineup at it). |
-| `minutes` | Float64 | Game-clock minutes on the floor in the split (seconds / 60). |
-| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw. |
-| `fgm` | Int64 | Field goals made. |
-| `fga` | Int64 | Field goals attempted. |
-| `fg3m` | Int64 | Three-pointers made. |
-| `fg3a` | Int64 | Three-pointers attempted. |
-| `ftm` | Int64 | Free throws made. |
-| `fta` | Int64 | Free throws attempted. |
-| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's). |
-| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's). |
-| `reb` | Int64 | Total rebounds: oreb + dreb. |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits them as the passer on. |
-| `stl` | Int64 | Steals they are credited with. |
-| `blk` | Int64 | Shots they blocked. |
-| `tov` | Int64 | Turnovers (a team turnover is no player's). |
-| `pf` | Int64 | Personal fouls (technicals are not counted). |
-| `on_floor_at_end` | Boolean | On a period row, whether they were in their side's lineup at the period's last action; null on the other families. |
-
-### wnba_game_player_impact {#wnba_game_player_impact}
-
-`wnba_game_player_impact(seasons: 'int | list[int]', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-WNBA game impact box (league_id='10'). See sportsdataverse.nba.nba_game_impact.nba_game_player_impact.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  |  |
-| `league_id` | `str` | `'10'` |  |
-| `return_as_pandas` | `bool` | `False` |  |
-
-**Returns**
-
-One row per `(season, game_id, team_id, player_id)`: `opp_team_id`, `minutes` and `seconds` on the floor, `poss` / `opp_poss` (offensive / defensive possessions on the floor), `pts` / `opp_pts` (points scored / allowed while on), `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg` (per 100 possessions) and their `_n` sample sizes. Ids are the stats.nba.com ids (Int64; `game_id` a String). Every game of every season type is included. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `player_id` | Int64 | stats.nba.com player (person) id. |
-| `minutes` | Float64 | Game-clock minutes on the floor (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds on the floor: the clock that ran into each action, credited to the lineup at that action. |
-| `poss` | Int64 | Offensive possessions on the floor (a possession counts for the five on the floor when it starts). |
-| `opp_poss` | Int64 | Defensive possessions on the floor. |
-| `pts` | Int64 | The team's points while on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul, the official scorer's rule). |
-| `opp_pts` | Int64 | The opponent's points while on the floor, credited as pts is. |
-| `plus_minus` | Int64 | On-court +/-: pts - opp_pts. |
-| `off_rtg` | Float64 | On-court offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | On-court defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | On-court net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-
-### wnba_game_stints {#wnba_game_stints}
-
-`wnba_game_stints(seasons: 'int | list[int]', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-WNBA game stints (league_id='10'). See sportsdataverse.nba.nba_game_stints.nba_game_stints.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  |  |
-| `league_id` | `str` | `'10'` |  |
-| `return_as_pandas` | `bool` | `False` |  |
-
-**Returns**
-
-One row per `(season, game_id, team_id, player_id, stint_number)`: `opp_team_id`, `stint_number` (1 = his first in the game), `period`, `clock_in` / `clock_out` (the period clock, seconds left, when the stint began and ended), `seconds` / `minutes` on the floor, `poss` / `opp_poss` (offensive / defensive possessions started), `pts` / `opp_pts` (team points scored / allowed), `plus_minus` and the player's own box in the stint (`nba_box_events`): `points`, `fgm` / `fga`, `fg3m` / `fg3a`, `ftm` / `fta`, `oreb` / `dreb` / `reb`, `ast`, `stl`, `blk`, `tov` and `pf`. Ids are the stats.nba.com ids (Int64; `game_id` a String). Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `player_id` | Int64 | stats.nba.com player (person) id. |
-| `stint_number` | Int64 | The stint's place among the player's stints in the game, from 1 in game order. A stint is a run of consecutive actions of one period with them on the floor. |
-| `period` | Int64 | Period of the stint (a stint never spans a period end). |
-| `clock_in` | Float64 | Period clock (seconds left) when the stint began: the clock at the action before their first. |
-| `clock_out` | Float64 | Period clock (seconds left) when the stint ended: the clock at their last action. |
-| `seconds` | Float64 | Game-clock seconds of the stint: the clock that ran into each of its actions. |
-| `minutes` | Float64 | Game-clock minutes of the stint (seconds / 60). |
-| `poss` | Int64 | Offensive possessions that started during the stint (each counted on the lineup at the action that starts it). |
-| `opp_poss` | Int64 | Defensive possessions that started during the stint, counted as poss is. |
-| `pts` | Int64 | The team's points during the stint, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts` | Int64 | The opponent's points during the stint, credited as pts is. |
-| `plus_minus` | Int64 | The stint's +/-: pts - opp_pts. |
-| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw, their own, on the stint's actions. |
-| `fgm` | Int64 | Field goals made, their own, on the stint's actions. |
-| `fga` | Int64 | Field goals attempted, their own, on the stint's actions. |
-| `fg3m` | Int64 | Three-pointers made, their own, on the stint's actions. |
-| `fg3a` | Int64 | Three-pointers attempted, their own, on the stint's actions. |
-| `ftm` | Int64 | Free throws made, their own, on the stint's actions. |
-| `fta` | Int64 | Free throws attempted, their own, on the stint's actions. |
-| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's), their own, on the stint's actions. |
-| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's), their own, on the stint's actions. |
-| `reb` | Int64 | Total rebounds in the stint: oreb + dreb. |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits them as the passer on, their own, on the stint's actions. |
-| `stl` | Int64 | Steals, their own, on the stint's actions. |
-| `blk` | Int64 | Blocked shots, their own, on the stint's actions. |
-| `tov` | Int64 | Turnovers (a team turnover is no player's), their own, on the stint's actions. |
-| `pf` | Int64 | Personal fouls (technicals are not counted), their own, on the stint's actions. |
