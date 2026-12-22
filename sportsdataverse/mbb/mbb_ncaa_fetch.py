@@ -119,7 +119,8 @@ from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYet
 from sportsdataverse.mbb._ncaa_browser_profiles import (
     _OWNER_FILE,
     _PROFILE_PREFIX,
-    _cache_args,
+    _keep_shared_files,
+    _seed_shared_files,
     _sweep_orphan_profiles,
 )
 
@@ -910,15 +911,14 @@ class _PlaywrightTransport:
         _sweep_orphan_profiles(tempfile.gettempdir())
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
+        _seed_shared_files(self._temp_dir.name)
         launch_kwargs: "dict[str, object]" = {
             "user_data_dir": self._temp_dir.name,
             "user_agent": self.user_agent,
             "no_viewport": True,
         }
         launch_kwargs.update(
-            {"headless": False, "args": ["--headless=new", *_cache_args()]}
-            if self.headless_new
-            else {"headless": True, "args": _cache_args()}
+            {"headless": False, "args": ["--headless=new"]} if self.headless_new else {"headless": True}
         )
         proxy = proxies.get("http") or proxies.get("https")
         if proxy:  # honor a configured RESIDENTIAL proxy; datacenter IPs get an edge 403
@@ -946,6 +946,7 @@ class _PlaywrightTransport:
         except Exception:  # noqa: BLE001 - best-effort teardown
             pass
         if self._temp_dir is not None:
+            _keep_shared_files(self._temp_dir.name)
             try:
                 self._temp_dir.cleanup()
             except Exception:  # noqa: BLE001 - Chromium may still be writing into it

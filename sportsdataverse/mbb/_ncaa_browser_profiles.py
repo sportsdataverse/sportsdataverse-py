@@ -1,13 +1,12 @@
-"""Chromium profile and cache folders of the stats.ncaa.org browser transports: naming, ownership and cleanup."""
+"""Chromium profile folders of the stats.ncaa.org browser transports: naming, ownership, cleanup and shared files."""
 
 from __future__ import annotations
 
-import atexit
 import os
+import re
 import shutil
-import tempfile
+import struct
 import time
-from functools import lru_cache
 from pathlib import Path
 
 _PROFILE_PREFIX = "ncaa_pw_"
@@ -16,28 +15,53 @@ _PROFILE_PREFIX = "ncaa_pw_"
 #: (about 11,000 a day, 2.6 MB each, on the 2026-11 droplet). Swept like any unmarked profile.
 _LEGACY_PROFILE_PREFIXES = ("patchright_udd_",)
 _OWNER_FILE = ".sdv_owner_pid"
-#: Starts with the profile prefix, so the sweep below also reaps the cache of a killed run.
-_CACHE_PREFIX = f"{_PROFILE_PREFIX}cache_"
 _UNMARKED_MAX_AGE_S = 86_400
 
 
-@lru_cache(maxsize=None)
-def _cache_dir(root: str) -> str:
-    cache = tempfile.mkdtemp(prefix=_CACHE_PREFIX, dir=root)
-    Path(cache, _OWNER_FILE).write_text(str(os.getpid()))
-    atexit.register(shutil.rmtree, cache, ignore_errors=True)
-    return cache
+#: The files every page loads: the site's script and stylesheet, and its performance-monitor script.
+_SHARED_FILE_RE = re.compile(
+    r"https://(?:stats\.ncaa\.org/assets/[^?#]+\.(?:js|css)|s\.go-mpulse\.net/boomerang/[^?#]+)$"
+)
+_CACHE_SUBDIR = Path("Default", "Cache", "Cache_Data")
+_CACHE_MAGIC = 0xFCFB6D1BA7725C30  # Chromium "simple" cache entry: magic, version, key length, key hash, padding, key
+_shared_files: dict[str, bytes] = {}
 
 
-def _cache_args() -> list[str]:
-    """Chromium flags that keep the HTTP cache of this process's browsers between launches.
+def _keep_shared_files(profile: str | Path) -> None:
+    """Remember the shared files in a closed browser's cache for :func:`_seed_shared_files`.
 
-    Every launch has a new profile, so no cookie links two exit IPs, and a new profile starts with an empty
-    cache: each session downloaded the site's one script and one stylesheet again, 461 of its 564 KB of proxy
-    traffic. With the cache kept a second session cost 43 KB (measured 2026-12-21). One folder per process,
-    because two running Chromiums cannot share one.
+    Nothing else is taken. A page's ETag is unique to the session that got it, and the next session would send
+    it back in ``If-None-Match``, which links two exit IPs (seen live 2026-12-21 with a whole cache kept).
+    A cache in another format (Chromium's on Windows and macOS) yields nothing, so launches start empty there.
     """
-    return [f"--disk-cache-dir={_cache_dir(tempfile.gettempdir())}", "--disk-cache-size=67108864"]
+    cache = Path(profile, _CACHE_SUBDIR)
+    try:
+        kept = {f.name: f.read_bytes() for f in cache.glob("*_0") if _SHARED_FILE_RE.search(_cache_key(f))}
+        if kept:
+            _shared_files.update(kept, index=(cache / "index").read_bytes())
+    except OSError:  # Chromium may still be writing into it
+        return
+
+
+def _cache_key(entry: Path) -> str:
+    with entry.open("rb") as f:
+        head = f.read(24)
+        if len(head) < 24:
+            return ""
+        magic, _version, key_length = struct.unpack_from("<QII", head)
+        return f.read(key_length).decode("utf-8", "replace") if magic == _CACHE_MAGIC else ""
+
+
+def _seed_shared_files(profile: str | Path) -> None:
+    """Put the remembered files into a new profile's cache, before its browser starts.
+
+    They were 518 of the 564 KB of proxy traffic a session cost before its first page (2026-12-21).
+    """
+    if _shared_files:
+        cache = Path(profile, _CACHE_SUBDIR)
+        cache.mkdir(parents=True, exist_ok=True)
+        for name, data in _shared_files.items():
+            (cache / name).write_bytes(data)
 
 
 def _pid_alive(pid: int) -> bool:
