@@ -194,10 +194,15 @@ def test_a_school_only_a_national_list_names_is_captured_too(tmp_path):
     assert sorted(site.asked) == sorted(site.pages)
 
 
-def test_football_season_statistics_start_in_2014(tmp_path):
+def test_only_football_season_statistics_start_in_2014(tmp_path):
     stats = {f"teams/{year}/season_to_date_stats": year for year in (2013, 2014)}
-    paths = P.team_page_paths(tmp_path, "MFB", [2013, 2014], [], stats)
-    assert [path for path in paths if path in stats] == ["teams/2014/season_to_date_stats"]
+    rankings = "rankings?academic_year=2013&division=11&sport_code=MFB"
+    ranked = _LIST.replace("=2026", "=2013").replace("=1.0", "=11.0").replace("MBB", "MFB")
+    P._store(P.page_file(tmp_path, rankings), f'<a href="/{ranked}">Scoring</a>')
+    P._store(P.page_file(tmp_path, ranked), '<a href="/teams/5">a team of 2013</a>')
+    for sport, years in (("MFB", [2014]), ("MBB", [2013, 2014])):
+        paths = P.team_page_paths(tmp_path, sport, [2013, 2014], [], stats)
+        assert [p for p in paths if "season_to_date" in p] == [f"teams/{y}/season_to_date_stats" for y in years]
 
 
 def test_schedule_pages_give_schools_and_season_stats_with_their_year(tmp_path):
