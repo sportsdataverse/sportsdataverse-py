@@ -457,6 +457,7 @@ from sportsdataverse.mbb import load_mbb_group_seasons as load_mbb_group_seasons
 from sportsdataverse.mbb import load_mbb_groups as load_mbb_groups  # noqa: F401
 from sportsdataverse.mbb import load_mbb_officials as load_mbb_officials  # noqa: F401
 from sportsdataverse.mbb import load_mbb_pbp as load_mbb_pbp  # noqa: F401
+from sportsdataverse.mbb import load_mbb_percentiles as load_mbb_percentiles  # noqa: F401
 from sportsdataverse.mbb import load_mbb_player_aliases as load_mbb_player_aliases  # noqa: F401
 from sportsdataverse.mbb import load_mbb_player_boxscore as load_mbb_player_boxscore  # noqa: F401
 from sportsdataverse.mbb import load_mbb_player_core as load_mbb_player_core  # noqa: F401
@@ -464,6 +465,7 @@ from sportsdataverse.mbb import load_mbb_player_crosswalk as load_mbb_player_cro
 from sportsdataverse.mbb import load_mbb_player_season_stats as load_mbb_player_season_stats  # noqa: F401
 from sportsdataverse.mbb import load_mbb_player_value as load_mbb_player_value  # noqa: F401
 from sportsdataverse.mbb import load_mbb_ratings as load_mbb_ratings  # noqa: F401
+from sportsdataverse.mbb import load_mbb_rolling_windows as load_mbb_rolling_windows  # noqa: F401
 from sportsdataverse.mbb import load_mbb_rosters as load_mbb_rosters  # noqa: F401
 from sportsdataverse.mbb import load_mbb_schedule as load_mbb_schedule  # noqa: F401
 from sportsdataverse.mbb import load_mbb_schedule_crosswalk as load_mbb_schedule_crosswalk  # noqa: F401
@@ -478,6 +480,7 @@ from sportsdataverse.mbb import load_mbb_team_power_index as load_mbb_team_power
 from sportsdataverse.mbb import load_mbb_team_season_stats as load_mbb_team_season_stats  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_lineups as load_ncaa_mbb_lineups  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_matchup_stints as load_ncaa_mbb_matchup_stints  # noqa: F401
+from sportsdataverse.mbb import load_ncaa_mbb_metric_curves as load_ncaa_mbb_metric_curves  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_pbp as load_ncaa_mbb_pbp  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_player_box as load_ncaa_mbb_player_box  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_possessions as load_ncaa_mbb_possessions  # noqa: F401
@@ -1168,6 +1171,7 @@ __all__ = [
     "load_mbb_groups",
     "load_mbb_officials",
     "load_mbb_pbp",
+    "load_mbb_percentiles",
     "load_mbb_player_aliases",
     "load_mbb_player_boxscore",
     "load_mbb_player_core",
@@ -1175,6 +1179,7 @@ __all__ = [
     "load_mbb_player_season_stats",
     "load_mbb_player_value",
     "load_mbb_ratings",
+    "load_mbb_rolling_windows",
     "load_mbb_rosters",
     "load_mbb_schedule",
     "load_mbb_schedule_crosswalk",
@@ -1189,6 +1194,7 @@ __all__ = [
     "load_mbb_team_season_stats",
     "load_ncaa_mbb_lineups",
     "load_ncaa_mbb_matchup_stints",
+    "load_ncaa_mbb_metric_curves",
     "load_ncaa_mbb_pbp",
     "load_ncaa_mbb_player_box",
     "load_ncaa_mbb_possessions",

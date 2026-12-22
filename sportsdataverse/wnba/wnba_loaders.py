@@ -20,6 +20,7 @@ from sportsdataverse._codegen_runtime import (
 
 __all__ = [
     "load_wnba_pbp",
+    "load_wnba_percentiles",
     "load_wnba_player_boxscore",
     "load_wnba_schedule",
     "load_wnba_team_boxscore",
@@ -182,6 +183,84 @@ def load_wnba_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_pbp")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_percentiles(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_percentiles (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_percentiles
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |pctile      |Float64 |
+        |pts         |Float64 |
+        |possessions |Float64 |
+        |pace        |Float64 |
+        |off_rtg     |Float64 |
+        |net_rtg     |Float64 |
+        |efg_pct     |Float64 |
+        |ts_pct      |Float64 |
+        |fg_pct      |Float64 |
+        |fg2_pct     |Float64 |
+        |fg3_pct     |Float64 |
+        |ft_pct      |Float64 |
+        |fg3a_rate   |Float64 |
+        |ft_rate     |Float64 |
+        |tov_pct     |Float64 |
+        |orb_pct     |Float64 |
+        |drb_pct     |Float64 |
+        |ast_pct     |Float64 |
+        |stl_pct     |Float64 |
+        |blk_pct     |Float64 |
+        |reb         |Float64 |
+        |ast         |Float64 |
+        |stl         |Float64 |
+        |blk         |Float64 |
+        |tov         |Float64 |
+        |season      |Int64   |
+        |team_games  |Int64   |
+
+    Note:
+        The 1st to 99th percentile of a season's WNBA team-games (regular season and playoffs): 99 rows a season, one per percentile, one column per team-game rate, built by sportsdataverse.analytics.basketball_percentiles.basketball_percentiles. Each column is ranked on its own, so a row is not one team's game, and a high rung of tov_pct is a turnover-prone game. The rates are the game page's own. The All-Star games and the Commissioner's Cup final are left out. Season is the year of play.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_wnba_percentiles(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_percentiles/percentiles_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_percentiles: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_percentiles")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

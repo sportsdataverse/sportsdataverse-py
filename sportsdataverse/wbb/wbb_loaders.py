@@ -20,12 +20,14 @@ from sportsdataverse._codegen_runtime import (
 
 __all__ = [
     "load_wbb_pbp",
+    "load_wbb_percentiles",
     "load_wbb_player_boxscore",
     "load_wbb_schedule",
     "load_wbb_team_boxscore",
     "load_wbb_ratings",
     "load_wbb_team_adjustment_ledger",
     "load_wbb_player_value",
+    "load_wbb_rolling_windows",
     "load_wbb_game_rosters",
     "load_wbb_officials",
     "load_wbb_player_season_stats",
@@ -48,6 +50,7 @@ __all__ = [
     "load_ncaa_wbb_possessions",
     "load_ncaa_wbb_lineups",
     "load_ncaa_wbb_matchup_stints",
+    "load_ncaa_wbb_metric_curves",
     "load_ncaa_wbb_shots",
     "load_ncaa_wbb_rapm_within_team",
     "load_wbb_groups",
@@ -177,6 +180,84 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_pbp")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_percentiles(seasons, return_as_pandas: bool = False):
+    """Load espn_womens_college_basketball_percentiles (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |pctile      |Float64 |
+        |pts         |Float64 |
+        |possessions |Float64 |
+        |pace        |Float64 |
+        |off_rtg     |Float64 |
+        |net_rtg     |Float64 |
+        |efg_pct     |Float64 |
+        |ts_pct      |Float64 |
+        |fg_pct      |Float64 |
+        |fg2_pct     |Float64 |
+        |fg3_pct     |Float64 |
+        |ft_pct      |Float64 |
+        |fg3a_rate   |Float64 |
+        |ft_rate     |Float64 |
+        |tov_pct     |Float64 |
+        |orb_pct     |Float64 |
+        |drb_pct     |Float64 |
+        |ast_pct     |Float64 |
+        |stl_pct     |Float64 |
+        |blk_pct     |Float64 |
+        |reb         |Float64 |
+        |ast         |Float64 |
+        |stl         |Float64 |
+        |blk         |Float64 |
+        |tov         |Float64 |
+        |season      |Int64   |
+        |team_games  |Int64   |
+
+    Note:
+        The 1st to 99th percentile of a season's Division I women's team-games: 99 rows a season, one per percentile, one column per team-game rate, built by sportsdataverse.analytics.basketball_percentiles.basketball_percentiles. Each column is ranked on its own, so a row is not one team's game, and a high rung of tov_pct is a turnover-prone game. The rates are the game page's own. Columns that ESPN's early box scores did not record, such as turnovers, are null in those seasons. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_wbb_percentiles(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_percentiles/percentiles_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wbb_percentiles: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wbb_percentiles")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -727,6 +808,81 @@ def load_wbb_player_value(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_player_value")
     )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_rolling_windows(seasons, return_as_pandas: bool = False):
+    """Load espn_womens_college_basketball_rolling_windows (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name        |type    |
+        |:---------------|:-------|
+        |season          |Int64   |
+        |entity_type     |String  |
+        |entity_id       |Int64   |
+        |entity_name     |String  |
+        |team_id         |Int64   |
+        |metric          |String  |
+        |window_unit     |String  |
+        |window_n        |Int64   |
+        |cur             |Float64 |
+        |prev            |Float64 |
+        |season_start    |Float64 |
+        |career_baseline |Float64 |
+        |delta_prev      |Float64 |
+        |delta_season    |Float64 |
+        |delta_career    |Float64 |
+        |delta_prev_rank |Int64   |
+        |n               |Int64   |
+        |qualified       |Boolean |
+        |last_event_date |Date    |
+        |as_of_date      |Date    |
+        |id_source       |String  |
+
+    Note:
+        Shooting form in women's college basketball: one row per (player, metric, window size) with the make rate over the player's last 50 and 200 field-goal attempts (fg_pct) and three-point attempts (fg3_pct), next to the attempts just before them, the form entering the season and the career. Built by sportsdataverse.analytics.rolling_windows.rolling_windows from the ESPN shots, counting attempts from earlier seasons. Division I shooters only. entity_id is the ESPN athlete id and team_id the ESPN team id, both cast to Int64: they join athlete_id and team_id in load_wbb_player_boxscore. Filter on qualified before ranking players. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_wbb_rolling_windows(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_rolling_windows/rolling_windows_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wbb_rolling_windows: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wbb_rolling_windows")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["entity_id", "team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2540,6 +2696,74 @@ def load_ncaa_wbb_matchup_stints(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_matchup_stints")
     )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_wbb_metric_curves(seasons, return_as_pandas: bool = False):
+    """Load ncaa_wbb_metric_curves (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2019).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int64   |
+        |entity_type |String  |
+        |entity_id   |Int64   |
+        |entity_name |String  |
+        |team_id     |Int64   |
+        |id_source   |String  |
+        |metric      |String  |
+        |down        |Int64   |
+        |x_lo        |Float64 |
+        |x_hi        |Float64 |
+        |attempts    |Int64   |
+        |successes   |Int64   |
+        |rate        |Float64 |
+        |epa_per_att |Float64 |
+
+    Note:
+        Field-goal percentage by shot distance in women's college basketball: one row per (league, team or player; distance bucket), built by sportsdataverse.analytics.metric_curves.metric_curves from the stats.ncaa.org shot charts (load_ncaa_wbb_shots). A team row's entity_id and a player row's team_id are ESPN team ids. A player row's entity_id is the stats.ncaa.org player id, which is new every season: ncaa_player_id in load_wbb_player_crosswalk maps it to ESPN. All ids are cast to Int64. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2019.
+
+    Example:
+        Quick start::
+
+            load_ncaa_wbb_metric_curves(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2019:
+            raise SeasonNotFoundError("season cannot be less than 2019")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_metric_curves/metric_curves_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_wbb_metric_curves: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_wbb_metric_curves")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["entity_id", "team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

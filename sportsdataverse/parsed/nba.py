@@ -285,6 +285,7 @@ from sportsdataverse.nba import load_nba_group_seasons as load_nba_group_seasons
 from sportsdataverse.nba import load_nba_groups as load_nba_groups  # noqa: F401
 from sportsdataverse.nba import load_nba_officials as load_nba_officials  # noqa: F401
 from sportsdataverse.nba import load_nba_pbp as load_nba_pbp  # noqa: F401
+from sportsdataverse.nba import load_nba_percentiles as load_nba_percentiles  # noqa: F401
 from sportsdataverse.nba import load_nba_play_context_lineup as load_nba_play_context_lineup  # noqa: F401
 from sportsdataverse.nba import load_nba_play_context_player as load_nba_play_context_player  # noqa: F401
 from sportsdataverse.nba import load_nba_play_context_shots as load_nba_play_context_shots  # noqa: F401
@@ -825,6 +826,7 @@ __all__ = [
     "load_nba_groups",
     "load_nba_officials",
     "load_nba_pbp",
+    "load_nba_percentiles",
     "load_nba_play_context_lineup",
     "load_nba_play_context_player",
     "load_nba_play_context_shots",
