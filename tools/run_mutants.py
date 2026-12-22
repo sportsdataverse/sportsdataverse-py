@@ -299,6 +299,24 @@ def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
     return {"status": status, "rc": rc, "seconds": time.monotonic() - t0, "detail": detail}
 
 
+def report_selection(selected, results):
+    """Account for every selected id, including rows deferred to nightly CI."""
+    counts = dict.fromkeys(("killed", "survived", "invalid", "timeout", "untested"), 0)
+    seen = set()
+    for row, result, _ in results:
+        seen.add(row["id"])
+        label = result["status"]
+        if label == "error":
+            label = "timeout" if "rc" in result and result["rc"] is None else "invalid"
+        counts[label] += 1
+    pending = [r["id"] for r in selected if r["id"] not in seen]
+    counts["untested"] = len(pending)
+    print(f"SELECTION: {len(selected)} selected, " + ", ".join(f"{v} {k}" for k, v in counts.items()))
+    if pending:
+        print("Untested (nightly registry): " + ", ".join(pending))
+    return counts
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--registry", type=Path, default=REGISTRY)
@@ -347,8 +365,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         ids = {r["id"] for r in first}
         rows = first + [r for r in touching(rows, paths) if r["id"] not in ids]
         if not rows:  # nothing this change can break; an empty selection is not an error here
+            if not (args.list or args.dry_run):
+                report_selection([], [])
             print(f"REGISTRY: no row touches the {len(paths)} changed path(s)")
             return 0
+    selected = shard(rows, args.shard)
     if args.max_rows is not None and len(rows) > args.max_rows:
         print(
             f"REGISTRY: {len(rows)} rows selected; running the first {args.max_rows} (the nightly run covers the rest)"
@@ -403,6 +424,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     for g, ks in groups.items():
         print(f"{g}: {sum(ks)}/{len(ks)} mutants killed")
 
+    report_selection(selected, results)
     fatal = [r["id"] for r, res, v in results if v == "FAIL"]
     killed = sum(res["status"] == "killed" for _, res, _ in results)
     early = sum(v == "killed early" for _, _, v in results)

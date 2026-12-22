@@ -400,3 +400,18 @@ def test_max_rows_below_one_is_rejected(tree, bad):
     _, run = tree
     with pytest.raises(SystemExit):
         run([row("a", "test_mod.py::test_add")], "--list", "--max-rows", bad)
+
+
+def test_report_accounts_for_cap_timeout_and_invalid_sites(capsys):
+    from tools.run_mutants import report_selection
+
+    rows = [{"id": name} for name in ("k", "s", "i", "t", "late")]
+    results = [
+        (row, res, "")
+        for row, res in zip(
+            rows, [{"status": "killed"}, {"status": "survived"}, {"status": "error"}, {"status": "error", "rc": None}]
+        )
+    ]
+    assert report_selection(rows, results) == {"killed": 1, "survived": 1, "invalid": 1, "timeout": 1, "untested": 1}
+    out = capsys.readouterr().out
+    assert "5 selected" in out and "(nightly registry): late" in out
