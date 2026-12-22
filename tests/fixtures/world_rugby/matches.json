@@ -1,0 +1,1037 @@
+{
+ "pageInfo": {
+  "page": 0,
+  "numPages": 1,
+  "pageSize": 100,
+  "numEntries": 33
+ },
+ "content": [
+  {
+   "matchId": "9cc660b2-da6d-432e-95c2-6826b9119d22",
+   "matchAltId": "9cc660b2-da6d-432e-95c2-6826b9119d22",
+   "description": "Match 32",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "800",
+    "altId": "c2251160-9c65-4e93-b60a-ec42e2da5443",
+    "name": "Stadionul National Arcul de Triumf",
+    "city": "Bucharest",
+    "country": "Romania"
+   },
+   "time": {
+    "millis": 1795192200000,
+    "gmtOffset": 2.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "52",
+     "altId": "37f427f7-a268-4be3-9a2b-3764c8272eca",
+     "name": "Romania",
+     "abbreviation": "ROU",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "50",
+     "altId": "e890cd36-7a7e-4246-8ac9-c4687ff706cd",
+     "name": "Canada",
+     "abbreviation": "CAN",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    26,
+    27
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "a25c033e-cdfb-4cf0-8a4b-e95aa03f1ab0",
+   "matchAltId": "a25c033e-cdfb-4cf0-8a4b-e95aa03f1ab0",
+   "description": "Match 85",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "690",
+    "altId": "1aba867a-9fa5-4804-ac75-56535b1bdd51",
+    "name": "Stade de Sapiac",
+    "city": "Montauban",
+    "country": "France"
+   },
+   "time": {
+    "millis": 1795197600000,
+    "gmtOffset": 1.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "314",
+     "altId": "87e6515d-471a-4b16-92a9-7415cc640d0e",
+     "name": "US Montauban",
+     "abbreviation": "",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "200",
+     "altId": "211934da-33a9-4ed1-96ec-5816ec4e4b52",
+     "name": "Agen",
+     "abbreviation": "",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    16,
+    15
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "altId": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "label": "Pro D2 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1787788800000,
+      "gmtOffset": 2.0,
+      "label": "2026-08-27"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 2.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Pro D2 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "12127c76-3407-46b5-a730-4793101dca44",
+   "matchAltId": "12127c76-3407-46b5-a730-4793101dca44",
+   "description": "Match 81",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "272",
+    "altId": "d53f4c62-33ce-4576-9a63-01eeee6ec85b",
+    "name": "Stade Jean Alric",
+    "city": "Aurillac",
+    "country": "France"
+   },
+   "time": {
+    "millis": 1795199400000,
+    "gmtOffset": 1.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "328",
+     "altId": "54fde778-421f-42b7-918a-312cfeda38d3",
+     "name": "Aurillac",
+     "abbreviation": "",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "198",
+     "altId": "3297becb-6a48-4239-b325-4d1b5f23329d",
+     "name": "Colomiers",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    43,
+    19
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "altId": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "label": "Pro D2 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1787788800000,
+      "gmtOffset": 2.0,
+      "label": "2026-08-27"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 2.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Pro D2 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "b1340f85-945f-48b1-b810-f61dd67e7c69",
+   "matchAltId": "b1340f85-945f-48b1-b810-f61dd67e7c69",
+   "description": "Match 82",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "145",
+    "altId": "b0aa2d8c-c620-4520-9ac4-7272e5628c4b",
+    "name": "Stade Raoul-Barriere",
+    "city": "Béziers",
+    "country": "France"
+   },
+   "time": {
+    "millis": 1795199400000,
+    "gmtOffset": 1.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "9abbc296-74b1-4c02-b7f1-531ff4685202",
+     "altId": "9abbc296-74b1-4c02-b7f1-531ff4685202",
+     "name": "Beziers",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "204",
+     "altId": "e6b50fbd-d8ac-4c48-8873-9f915e141c85",
+     "name": "US Dax",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    12,
+    17
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "altId": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "label": "Pro D2 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1787788800000,
+      "gmtOffset": 2.0,
+      "label": "2026-08-27"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 2.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Pro D2 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "d5bb329a-6ffa-4067-9eb5-ad882ba74cab",
+   "matchAltId": "d5bb329a-6ffa-4067-9eb5-ad882ba74cab",
+   "description": "Match 86",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "1354",
+    "altId": "931c24d7-e6a8-4025-854f-ba2ac85ba996",
+    "name": "Stade Pre-Fleuri",
+    "city": "Nevers",
+    "country": "France"
+   },
+   "time": {
+    "millis": 1795199400000,
+    "gmtOffset": 1.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "4447",
+     "altId": "e3c68cc9-16eb-4b72-8f4a-e9d7e4487f2f",
+     "name": "USON Nevers",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "714dc68d-70a3-465f-b9ca-0861846a4b88",
+     "altId": "714dc68d-70a3-465f-b9ca-0861846a4b88",
+     "name": "Soyaux Angouleme",
+     "abbreviation": "",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    34,
+    18
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "altId": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "label": "Pro D2 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1787788800000,
+      "gmtOffset": 2.0,
+      "label": "2026-08-27"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 2.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Pro D2 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "02e38c57-4084-45fa-8c56-aa40cf1744e8",
+   "matchAltId": "02e38c57-4084-45fa-8c56-aa40cf1744e8",
+   "description": "Match 87",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "e9f2a029-ba8c-4369-9e49-b34af81fd996",
+    "altId": "e9f2a029-ba8c-4369-9e49-b34af81fd996",
+    "name": "Stade Marcel-Volot",
+    "city": "Nice",
+    "country": "France"
+   },
+   "time": {
+    "millis": 1795199400000,
+    "gmtOffset": 1.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "271",
+     "altId": "134317d6-de12-4192-90cb-9b7d445d53be",
+     "name": "Nice",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "327",
+     "altId": "ce0d3aee-b99c-4a00-abad-cf69232cf2ff",
+     "name": "Valence Romans",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    35,
+    37
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "altId": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "label": "Pro D2 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1787788800000,
+      "gmtOffset": 2.0,
+      "label": "2026-08-27"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 2.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Pro D2 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "aa84eac8-1248-48b9-9c49-854b13a21fe3",
+   "matchAltId": "aa84eac8-1248-48b9-9c49-854b13a21fe3",
+   "description": null,
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "33",
+    "altId": "f743e2f8-0b20-43b4-889e-533f1d3eeaad",
+    "name": "Ashton Gate Stadium",
+    "city": "Bristol",
+    "country": "England"
+   },
+   "time": {
+    "millis": 1795203900000,
+    "gmtOffset": 0.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "85",
+     "altId": "3fa4b832-218f-4240-9f85-b7015771d57c",
+     "name": "Bristol Bears",
+     "abbreviation": "BRI",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "80",
+     "altId": "343ec4d5-d9e6-4749-a5a1-895f369526eb",
+     "name": "Bath Rugby",
+     "abbreviation": "BAT",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    14,
+    39
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "e2abdb4a-5155-4fa2-b5f7-3458b311d66e",
+     "altId": "e2abdb4a-5155-4fa2-b5f7-3458b311d66e",
+     "label": "Premiership Rugby Cup 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1788566400000,
+      "gmtOffset": 0.0,
+      "label": "2026-09-05"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 0.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Premiership Rugby Cup 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "633a8961-58b4-430d-b9f3-ad8efe849a70",
+   "matchAltId": "633a8961-58b4-430d-b9f3-ad8efe849a70",
+   "description": null,
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "532",
+    "altId": "4f7ea99b-67bc-47ec-8d78-09974c9706b5",
+    "name": "Virgin Media Park",
+    "city": "Cork",
+    "country": "Ireland"
+   },
+   "time": {
+    "millis": 1795203900000,
+    "gmtOffset": 0.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "3523",
+     "altId": "9ded57a8-5aaf-4f6a-a056-0c9ad9042da2",
+     "name": "Ireland XV",
+     "abbreviation": "IRE",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "fcdb6651-2e67-484a-8e87-dde542eaad00",
+     "altId": "fcdb6651-2e67-484a-8e87-dde542eaad00",
+     "name": "Fijian Latui",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    61,
+    12
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "ee2acc49-be5a-4a96-9850-98752f625fa8",
+     "altId": "ee2acc49-be5a-4a96-9850-98752f625fa8",
+     "label": "Men's Internationals 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1767225600000,
+      "gmtOffset": 0.0,
+      "label": "2026-01-01"
+     },
+     "end": {
+      "millis": 1798675200000,
+      "gmtOffset": 0.0,
+      "label": "2026-12-31"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Men's Internationals 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "645d3d89-0da5-4c0a-a463-42f03e53d73c",
+   "matchAltId": "645d3d89-0da5-4c0a-a463-42f03e53d73c",
+   "description": "Match 83",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "1599",
+    "altId": "33225638-26d9-4a8e-972d-039676475ed3",
+    "name": "Parc des Sports Aguiléra",
+    "city": "Biarritz",
+    "country": "France"
+   },
+   "time": {
+    "millis": 1795204800000,
+    "gmtOffset": 1.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "229",
+     "altId": "e890ef08-e759-436f-b754-64d5011b1d6a",
+     "name": "Biarritz Olympique",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "139",
+     "altId": "1f1e8f3d-42cf-49ad-ba1b-7d215bfb6ff0",
+     "name": "Narbonne",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    31,
+    30
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "altId": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "label": "Pro D2 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1787788800000,
+      "gmtOffset": 2.0,
+      "label": "2026-08-27"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 2.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Pro D2 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "86b287b2-3876-4b16-b10d-6ca382bea4ee",
+   "matchAltId": "86b287b2-3876-4b16-b10d-6ca382bea4ee",
+   "description": "Match 88",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "1805",
+    "altId": "876a4100-2dcc-440a-9332-1db836f63c28",
+    "name": "Stade Charles Mathon",
+    "city": "Oyonnax",
+    "country": "France"
+   },
+   "time": {
+    "millis": 1795204800000,
+    "gmtOffset": 1.0,
+    "label": "2026-11-20"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "2847",
+     "altId": "033edb8e-b0b2-44c5-aca6-7f53162efe12",
+     "name": "Oyonnax Rugby",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "73",
+     "altId": "49848758-4e7a-4eac-935a-2d7066a18402",
+     "name": "CA Brive",
+     "abbreviation": "",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    32,
+    22
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "altId": "04278bcb-7618-42e3-ad5c-81a540b6aa82",
+     "label": "Pro D2 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1787788800000,
+      "gmtOffset": 2.0,
+      "label": "2026-08-27"
+     },
+     "end": {
+      "millis": 1814313600000,
+      "gmtOffset": 2.0,
+      "label": "2027-06-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "Pro D2 2027",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "88b941dd-8fc1-4810-aa17-5f326044a63c",
+   "matchAltId": "88b941dd-8fc1-4810-aa17-5f326044a63c",
+   "description": "Match 33",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "f20d2bcd-9fbf-4352-b7cc-d32c1adf1569",
+    "altId": "f20d2bcd-9fbf-4352-b7cc-d32c1adf1569",
+    "name": "Kai Tak Youth Sports Ground",
+    "city": "Hong Kong",
+    "country": "Hong Kong China"
+   },
+   "time": {
+    "millis": 1795251600000,
+    "gmtOffset": 8.0,
+    "label": "2026-11-21"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "725",
+     "altId": "4133e5d5-d6b2-40d3-96de-55cd2312815c",
+     "name": "Hong Kong China",
+     "abbreviation": "HKG",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "47",
+     "altId": "8d7dd372-3b2b-40e4-a4a1-f1158648574e",
+     "name": "Tonga",
+     "abbreviation": "TGA",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    19,
+    55
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "50623507-939e-4e0d-9b82-a3fce8f15b96",
+   "matchAltId": "50623507-939e-4e0d-9b82-a3fce8f15b96",
+   "description": "Match 57",
+   "eventPhase": "League",
+   "eventPhaseId": null,
+   "venue": {
+    "id": "86ad896c-30c6-4ffc-86d8-26644f0f033b",
+    "altId": "86ad896c-30c6-4ffc-86d8-26644f0f033b",
+    "name": "Dillingham Park",
+    "city": "Ampthill",
+    "country": "England"
+   },
+   "time": {
+    "millis": 1795262400000,
+    "gmtOffset": 0.0,
+    "label": "2026-11-21"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "4070",
+     "altId": "4f03f3c3-70c8-4d3f-b29d-400f059921b9",
+     "name": "Ampthill",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "86",
+     "altId": "dc2a9203-bbe6-4801-94e2-ce3ab03e97f2",
+     "name": "Bedford Blues",
+     "abbreviation": null,
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    31,
+    59
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "e45b2f9d-c83c-444a-b79b-66a9e3a04461",
+     "altId": "e45b2f9d-c83c-444a-b79b-66a9e3a04461",
+     "label": "English Championship 2027",
+     "sport": "mru",
+     "start": {
+      "millis": 1789689600000,
+      "gmtOffset": 1.0,
+      "label": "2026-09-18"
+     },
+     "end": {
+      "millis": 1811721600000,
+      "gmtOffset": 1.0,
+      "label": "2027-05-31"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "English Championship 2027",
+   "weather": null,
+   "rankingsWeight": null
+  }
+ ],
+ "_request": {
+  "sort": "asc",
+  "pageSize": "100",
+  "startDate": "2026-11-20",
+  "endDate": "2026-11-22",
+  "sport": "mru"
+ }
+}

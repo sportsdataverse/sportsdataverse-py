@@ -27,7 +27,7 @@ toc_max_heading_level: 2
 |---|---|
 | [sleeper_league](sleeper/other.md#sleeper_league) | A league. |
 | [sleeper_matchups](sleeper/other.md#sleeper_matchups) | Matchups for a week. |
-| [sleeper_players](sleeper/other.md#sleeper_players) | All NFL players (large; fetch at most once per day). |
+| [sleeper_players](sleeper/other.md#sleeper_players) | All NFL players (large; fetch at most once per day). Most players have no gsis_id here; to join nflverse data use the sleeper_id of load_nfl_ff_playerids(). |
 | [sleeper_rosters](sleeper/other.md#sleeper_rosters) | Rosters in a league. |
 | [sleeper_state](sleeper/other.md#sleeper_state) | Current NFL week and season state. |
 | [sleeper_traded_picks](sleeper/other.md#sleeper_traded_picks) | Traded draft picks. |

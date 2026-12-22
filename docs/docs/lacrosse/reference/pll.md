@@ -19,6 +19,8 @@ toc_max_heading_level: 2
 
 > **Note:** ESPN: `espn_lacrosse_*` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal `team_id` here).
 
+> **Note:** Win probability in `pll_play_by_play` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
+
 **See also** (this API family):
 
 - [PLL Stats](https://stats.premierlacrosseleague.com/) — the league's stats site whose API these wrappers read

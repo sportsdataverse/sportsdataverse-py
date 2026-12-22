@@ -1,0 +1,43 @@
+api: open_boxing
+docstring:
+  example_import: true
+  notes:
+  - Data from Open Boxing (https://openboxing.org), copyright its authors, MIT License. The project calls
+    itself early and expects mistakes.
+  - 'Each function reads one static file holding the whole table, back to the 1880s: filter the frame
+    rather than calling again. No key.'
+  see_also:
+  - name: Open Boxing
+    note: the open data project behind these functions (MIT License)
+    url: https://openboxing.org
+endpoints:
+- parser: parse_open_boxing_bouts
+  path: /bouts/all/index.json
+  returns_schema: native/open_boxing/bouts
+  short: bouts
+  summary: 'Every world title bout since the 1880s: boxers, result, method, rounds, titles and place.'
+- parser: parse_open_boxing_bouts
+  path: /bouts/scheduled/index.json
+  returns_schema: native/open_boxing/scheduled_bouts
+  short: scheduled_bouts
+  summary: World title bouts to come.
+- parser: parse_open_boxing_reigns
+  path: /reigns/all/index.json
+  returns_schema: native/open_boxing/reigns
+  short: reigns
+  summary: 'Every world title reign: champion, title, start, end and how it ended.'
+- parser: parse_open_boxing_champions
+  path: /champions/all/index.json
+  returns_schema: native/open_boxing/champions
+  short: champions
+  summary: Every world champion with birth date.
+getter_module: sportsdataverse.boxing.open_boxing_runtime
+host: https://openboxing.org/api
+module: open_boxing
+name_pattern: open_boxing_{short}
+parser_module: boxing.open_boxing_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: open_boxing_

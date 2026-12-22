@@ -1,0 +1,1037 @@
+{
+ "meta": {
+  "code": 200
+ },
+ "compSeason": {
+  "id": 85,
+  "providerId": "CD_S2026014",
+  "name": "2026 Toyota AFL Premiership",
+  "shortName": "Premiership",
+  "currentRoundNumber": 29
+ },
+ "round": {
+  "id": 1367,
+  "providerId": "CD_R202601424",
+  "abbreviation": "Rd 24",
+  "name": "Round 24",
+  "roundNumber": 24,
+  "byes": [],
+  "utcStartTime": "2026-08-20T09:30:00.000+0000",
+  "utcEndTime": "2026-08-23T09:20:00.000+0000"
+ },
+ "lastUpdated": "2026-08-23T12:15:37.000+0000",
+ "ladders": [
+  {
+   "conference": "",
+   "entries": [
+    {
+     "position": 1,
+     "team": {
+      "id": 14,
+      "providerId": "CD_T60",
+      "name": "Fremantle",
+      "abbreviation": "FRE",
+      "nickname": "Dockers",
+      "club": {
+       "id": 6,
+       "providerId": "CD_O10",
+       "name": "Fremantle",
+       "abbreviation": "Dockers",
+       "nickname": "Dockers"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2286,
+     "pointsAgainst": 1666,
+     "minScore": 45,
+     "maxScore": 155,
+     "avgWinMargin": 36.4,
+     "avgLossMargin": 18.0,
+     "playersUsed": 32,
+     "quartersWon": {
+      "winQ1": 14,
+      "winQ2": 11,
+      "winQ3": 18,
+      "winQ4": 14,
+      "total": 57
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 1,
+      "aggregatePoints": 76,
+      "percentage": 137.2,
+      "winLossRecord": {
+       "wins": 19,
+       "losses": 4,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 6,
+      "aggregatePoints": 64,
+      "percentage": 109.0,
+      "winLossRecord": {
+       "wins": 16,
+       "losses": 7,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 11,
+      "losses": 0,
+      "draws": 0,
+      "played": 11
+     },
+     "interstateRecord": {
+      "wins": 6,
+      "losses": 4,
+      "draws": 0,
+      "played": 10
+     },
+     "lastFiveGamesRecord": {
+      "wins": 3,
+      "losses": 2,
+      "draws": 0,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 6,
+      "losses": 3,
+      "draws": 0,
+      "played": 9
+     },
+     "nightRecord": {
+      "wins": 13,
+      "losses": 1,
+      "draws": 0,
+      "played": 14
+     },
+     "localRecord": {
+      "wins": 13,
+      "losses": 0,
+      "draws": 0,
+      "played": 13
+     },
+     "form": "BLWWWWWWWWWWWWBWWLWWWWLWL",
+     "positionChange": "NONE",
+     "lastOpponent": {
+      "id": 5,
+      "providerId": "CD_T30",
+      "name": "Carlton",
+      "abbreviation": "CARL",
+      "nickname": "Blues",
+      "club": {
+       "id": 1,
+       "providerId": "CD_O5",
+       "name": "Carlton",
+       "abbreviation": "Blues",
+       "nickname": "Blues"
+      },
+      "teamType": "MEN"
+     },
+     "nextOpponent": {
+      "id": 9,
+      "providerId": "CD_T80",
+      "name": "Hawthorn",
+      "abbreviation": "HAW",
+      "nickname": "Hawks",
+      "club": {
+       "id": 16,
+       "providerId": "CD_O17",
+       "name": "Hawthorn",
+       "abbreviation": "Hawks",
+       "nickname": "Hawks"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    },
+    {
+     "position": 2,
+     "team": {
+      "id": 13,
+      "providerId": "CD_T160",
+      "name": "Sydney Swans",
+      "abbreviation": "SYD",
+      "nickname": "Swans",
+      "club": {
+       "id": 24,
+       "providerId": "CD_O28",
+       "name": "Sydney Swans",
+       "abbreviation": "Swans",
+       "nickname": "Swans"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2543,
+     "pointsAgainst": 1869,
+     "minScore": 71,
+     "maxScore": 170,
+     "avgWinMargin": 45.3,
+     "avgLossMargin": 28.2,
+     "playersUsed": 36,
+     "quartersWon": {
+      "winQ1": 12,
+      "winQ2": 15,
+      "winQ3": 17,
+      "winQ4": 14,
+      "total": 58
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 2,
+      "aggregatePoints": 72,
+      "percentage": 136.1,
+      "winLossRecord": {
+       "wins": 18,
+       "losses": 5,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 10,
+      "aggregatePoints": 48,
+      "percentage": 97.0,
+      "winLossRecord": {
+       "wins": 12,
+       "losses": 11,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 11,
+      "losses": 1,
+      "draws": 0,
+      "played": 12
+     },
+     "interstateRecord": {
+      "wins": 7,
+      "losses": 4,
+      "draws": 0,
+      "played": 11
+     },
+     "lastFiveGamesRecord": {
+      "wins": 5,
+      "losses": 0,
+      "draws": 0,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 6,
+      "losses": 0,
+      "draws": 0,
+      "played": 6
+     },
+     "nightRecord": {
+      "wins": 12,
+      "losses": 5,
+      "draws": 0,
+      "played": 17
+     },
+     "localRecord": {
+      "wins": 11,
+      "losses": 1,
+      "draws": 0,
+      "played": 12
+     },
+     "form": "WWLBWWWWWWWLWWWBLWLLWWWWW",
+     "positionChange": "NONE",
+     "lastOpponent": {
+      "id": 6,
+      "providerId": "CD_T100",
+      "name": "North Melbourne",
+      "abbreviation": "NMFC",
+      "nickname": "Kangaroos",
+      "club": {
+       "id": 20,
+       "providerId": "CD_O20",
+       "name": "North Melbourne",
+       "abbreviation": "Kangaroos",
+       "nickname": "Kangaroos"
+      },
+      "teamType": "MEN"
+     },
+     "nextOpponent": {
+      "id": 2,
+      "providerId": "CD_T20",
+      "name": "Brisbane Lions",
+      "abbreviation": "BL",
+      "nickname": "Lions",
+      "club": {
+       "id": 13,
+       "providerId": "CD_O3",
+       "name": "Brisbane Lions",
+       "abbreviation": "Lions",
+       "nickname": "Lions"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    },
+    {
+     "position": 3,
+     "team": {
+      "id": 2,
+      "providerId": "CD_T20",
+      "name": "Brisbane Lions",
+      "abbreviation": "BL",
+      "nickname": "Lions",
+      "club": {
+       "id": 13,
+       "providerId": "CD_O3",
+       "name": "Brisbane Lions",
+       "abbreviation": "Lions",
+       "nickname": "Lions"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2499,
+     "pointsAgainst": 2054,
+     "minScore": 60,
+     "maxScore": 159,
+     "avgWinMargin": 44.8,
+     "avgLossMargin": 38.7,
+     "playersUsed": 35,
+     "quartersWon": {
+      "winQ1": 12,
+      "winQ2": 16,
+      "winQ3": 16,
+      "winQ4": 14,
+      "total": 58
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 3,
+      "aggregatePoints": 64,
+      "percentage": 121.7,
+      "winLossRecord": {
+       "wins": 16,
+       "losses": 7,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 3,
+      "aggregatePoints": 66,
+      "percentage": 114.2,
+      "winLossRecord": {
+       "wins": 16,
+       "losses": 6,
+       "draws": 1,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 8,
+      "losses": 3,
+      "draws": 0,
+      "played": 11
+     },
+     "interstateRecord": {
+      "wins": 7,
+      "losses": 4,
+      "draws": 0,
+      "played": 11
+     },
+     "lastFiveGamesRecord": {
+      "wins": 4,
+      "losses": 1,
+      "draws": 0,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 6,
+      "losses": 2,
+      "draws": 0,
+      "played": 8
+     },
+     "nightRecord": {
+      "wins": 10,
+      "losses": 5,
+      "draws": 0,
+      "played": 15
+     },
+     "localRecord": {
+      "wins": 9,
+      "losses": 3,
+      "draws": 0,
+      "played": 12
+     },
+     "form": "LLBWWWLWWWLLLWWBWWWWWLWWW",
+     "positionChange": "NONE",
+     "lastOpponent": {
+      "id": 3,
+      "providerId": "CD_T40",
+      "name": "Collingwood",
+      "abbreviation": "COLL",
+      "nickname": "Magpies",
+      "club": {
+       "id": 12,
+       "providerId": "CD_O6",
+       "name": "Collingwood",
+       "abbreviation": "Magpies",
+       "nickname": "Magpies"
+      },
+      "teamType": "MEN"
+     },
+     "nextOpponent": {
+      "id": 13,
+      "providerId": "CD_T160",
+      "name": "Sydney Swans",
+      "abbreviation": "SYD",
+      "nickname": "Swans",
+      "club": {
+       "id": 24,
+       "providerId": "CD_O28",
+       "name": "Sydney Swans",
+       "abbreviation": "Swans",
+       "nickname": "Swans"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    },
+    {
+     "position": 4,
+     "team": {
+      "id": 9,
+      "providerId": "CD_T80",
+      "name": "Hawthorn",
+      "abbreviation": "HAW",
+      "nickname": "Hawks",
+      "club": {
+       "id": 16,
+       "providerId": "CD_O17",
+       "name": "Hawthorn",
+       "abbreviation": "Hawks",
+       "nickname": "Hawks"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2260,
+     "pointsAgainst": 1881,
+     "minScore": 58,
+     "maxScore": 145,
+     "avgWinMargin": 37.9,
+     "avgLossMargin": 31.5,
+     "playersUsed": 40,
+     "quartersWon": {
+      "winQ1": 13,
+      "winQ2": 15,
+      "winQ3": 10,
+      "winQ4": 12,
+      "total": 50
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 4,
+      "aggregatePoints": 64,
+      "percentage": 120.1,
+      "winLossRecord": {
+       "wins": 15,
+       "losses": 6,
+       "draws": 2,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 8,
+      "aggregatePoints": 60,
+      "percentage": 120.9,
+      "winLossRecord": {
+       "wins": 15,
+       "losses": 8,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 9,
+      "losses": 2,
+      "draws": 1,
+      "played": 12
+     },
+     "interstateRecord": {
+      "wins": 6,
+      "losses": 4,
+      "draws": 0,
+      "played": 10
+     },
+     "lastFiveGamesRecord": {
+      "wins": 3,
+      "losses": 1,
+      "draws": 1,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 4,
+      "losses": 1,
+      "draws": 0,
+      "played": 5
+     },
+     "nightRecord": {
+      "wins": 11,
+      "losses": 5,
+      "draws": 2,
+      "played": 18
+     },
+     "localRecord": {
+      "wins": 9,
+      "losses": 2,
+      "draws": 2,
+      "played": 13
+     },
+     "form": "LWWBWWWWDLLWWLBWWLWWWWLDW",
+     "positionChange": "NONE",
+     "lastOpponent": {
+      "id": 18,
+      "providerId": "CD_T150",
+      "name": "West Coast Eagles",
+      "abbreviation": "WCE",
+      "nickname": "Eagles",
+      "club": {
+       "id": 23,
+       "providerId": "CD_O30",
+       "name": "West Coast Eagles",
+       "abbreviation": "Eagles",
+       "nickname": "Eagles"
+      },
+      "teamType": "MEN"
+     },
+     "nextOpponent": {
+      "id": 14,
+      "providerId": "CD_T60",
+      "name": "Fremantle",
+      "abbreviation": "FRE",
+      "nickname": "Dockers",
+      "club": {
+       "id": 6,
+       "providerId": "CD_O10",
+       "name": "Fremantle",
+       "abbreviation": "Dockers",
+       "nickname": "Dockers"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    },
+    {
+     "position": 5,
+     "team": {
+      "id": 10,
+      "providerId": "CD_T70",
+      "name": "Geelong Cats",
+      "abbreviation": "GEEL",
+      "nickname": "Cats",
+      "club": {
+       "id": 15,
+       "providerId": "CD_O11",
+       "name": "Geelong Cats",
+       "abbreviation": "Cats",
+       "nickname": "Cats"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2355,
+     "pointsAgainst": 1925,
+     "minScore": 65,
+     "maxScore": 135,
+     "avgWinMargin": 37.7,
+     "avgLossMargin": 17.0,
+     "playersUsed": 32,
+     "quartersWon": {
+      "winQ1": 14,
+      "winQ2": 14,
+      "winQ3": 10,
+      "winQ4": 19,
+      "total": 57
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 5,
+      "aggregatePoints": 60,
+      "percentage": 122.3,
+      "winLossRecord": {
+       "wins": 15,
+       "losses": 8,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 2,
+      "aggregatePoints": 68,
+      "percentage": 141.5,
+      "winLossRecord": {
+       "wins": 17,
+       "losses": 6,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 11,
+      "losses": 1,
+      "draws": 0,
+      "played": 12
+     },
+     "interstateRecord": {
+      "wins": 2,
+      "losses": 5,
+      "draws": 0,
+      "played": 7
+     },
+     "lastFiveGamesRecord": {
+      "wins": 5,
+      "losses": 0,
+      "draws": 0,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 1,
+      "losses": 1,
+      "draws": 0,
+      "played": 2
+     },
+     "nightRecord": {
+      "wins": 14,
+      "losses": 7,
+      "draws": 0,
+      "played": 21
+     },
+     "localRecord": {
+      "wins": 13,
+      "losses": 3,
+      "draws": 0,
+      "played": 16
+     },
+     "form": "LWBWLWWLWWWWLLWLBLLWWWWWW",
+     "positionChange": "UP",
+     "lastOpponent": {
+      "id": 16,
+      "providerId": "CD_T120",
+      "name": "Richmond",
+      "abbreviation": "RICH",
+      "nickname": "Tigers",
+      "club": {
+       "id": 22,
+       "providerId": "CD_O25",
+       "name": "Richmond",
+       "abbreviation": "Tigers",
+       "nickname": "Tigers"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    },
+    {
+     "position": 6,
+     "team": {
+      "id": 1,
+      "providerId": "CD_T10",
+      "name": "Adelaide Crows",
+      "abbreviation": "ADEL",
+      "nickname": "Crows",
+      "club": {
+       "id": 3,
+       "providerId": "CD_O1",
+       "name": "Adelaide Crows",
+       "abbreviation": "Crows",
+       "nickname": "Crows"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2169,
+     "pointsAgainst": 1849,
+     "minScore": 60,
+     "maxScore": 157,
+     "avgWinMargin": 32.1,
+     "avgLossMargin": 20.1,
+     "playersUsed": 38,
+     "quartersWon": {
+      "winQ1": 12,
+      "winQ2": 12,
+      "winQ3": 13,
+      "winQ4": 13,
+      "total": 50
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 6,
+      "aggregatePoints": 60,
+      "percentage": 117.3,
+      "winLossRecord": {
+       "wins": 15,
+       "losses": 8,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 1,
+      "aggregatePoints": 72,
+      "percentage": 139.3,
+      "winLossRecord": {
+       "wins": 18,
+       "losses": 5,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 9,
+      "losses": 3,
+      "draws": 0,
+      "played": 12
+     },
+     "interstateRecord": {
+      "wins": 6,
+      "losses": 4,
+      "draws": 0,
+      "played": 10
+     },
+     "lastFiveGamesRecord": {
+      "wins": 3,
+      "losses": 2,
+      "draws": 0,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 3,
+      "losses": 1,
+      "draws": 0,
+      "played": 4
+     },
+     "nightRecord": {
+      "wins": 12,
+      "losses": 7,
+      "draws": 0,
+      "played": 19
+     },
+     "localRecord": {
+      "wins": 9,
+      "losses": 4,
+      "draws": 0,
+      "played": 13
+     },
+     "form": "BWLLLWWLWWWLBWWWLWWWLWWLW",
+     "positionChange": "UP",
+     "lastOpponent": {
+      "id": 15,
+      "providerId": "CD_T1010",
+      "name": "GWS GIANTS",
+      "abbreviation": "GWS",
+      "nickname": "GIANTS",
+      "club": {
+       "id": 5,
+       "providerId": "CD_O16",
+       "name": "GWS GIANTS",
+       "abbreviation": "GIANTS",
+       "nickname": "GIANTS"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    },
+    {
+     "position": 7,
+     "team": {
+      "id": 17,
+      "providerId": "CD_T90",
+      "name": "Melbourne",
+      "abbreviation": "MELB",
+      "nickname": "Demons",
+      "club": {
+       "id": 14,
+       "providerId": "CD_O18",
+       "name": "Melbourne",
+       "abbreviation": "Demons",
+       "nickname": "Demons"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2301,
+     "pointsAgainst": 2099,
+     "minScore": 62,
+     "maxScore": 132,
+     "avgWinMargin": 28.1,
+     "avgLossMargin": 27.5,
+     "playersUsed": 36,
+     "quartersWon": {
+      "winQ1": 10,
+      "winQ2": 16,
+      "winQ3": 15,
+      "winQ4": 14,
+      "total": 55
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 7,
+      "aggregatePoints": 60,
+      "percentage": 109.6,
+      "winLossRecord": {
+       "wins": 15,
+       "losses": 8,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 14,
+      "aggregatePoints": 28,
+      "percentage": 93.3,
+      "winLossRecord": {
+       "wins": 7,
+       "losses": 16,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 8,
+      "losses": 3,
+      "draws": 0,
+      "played": 11
+     },
+     "interstateRecord": {
+      "wins": 3,
+      "losses": 5,
+      "draws": 0,
+      "played": 8
+     },
+     "lastFiveGamesRecord": {
+      "wins": 3,
+      "losses": 2,
+      "draws": 0,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 11,
+      "losses": 5,
+      "draws": 0,
+      "played": 16
+     },
+     "nightRecord": {
+      "wins": 4,
+      "losses": 3,
+      "draws": 0,
+      "played": 7
+     },
+     "localRecord": {
+      "wins": 12,
+      "losses": 3,
+      "draws": 0,
+      "played": 15
+     },
+     "form": "BWLWWLWWLWWLLWWLBWWWLWWWL",
+     "positionChange": "DOWN",
+     "lastOpponent": {
+      "id": 8,
+      "providerId": "CD_T140",
+      "name": "Western Bulldogs",
+      "abbreviation": "WB",
+      "nickname": "Bulldogs",
+      "club": {
+       "id": 25,
+       "providerId": "CD_O31",
+       "name": "Western Bulldogs",
+       "abbreviation": "Bulldogs",
+       "nickname": "Bulldogs"
+      },
+      "teamType": "MEN"
+     },
+     "nextOpponent": {
+      "id": 5,
+      "providerId": "CD_T30",
+      "name": "Carlton",
+      "abbreviation": "CARL",
+      "nickname": "Blues",
+      "club": {
+       "id": 1,
+       "providerId": "CD_O5",
+       "name": "Carlton",
+       "abbreviation": "Blues",
+       "nickname": "Blues"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    },
+    {
+     "position": 9,
+     "team": {
+      "id": 3,
+      "providerId": "CD_T40",
+      "name": "Collingwood",
+      "abbreviation": "COLL",
+      "nickname": "Magpies",
+      "club": {
+       "id": 12,
+       "providerId": "CD_O6",
+       "name": "Collingwood",
+       "abbreviation": "Magpies",
+       "nickname": "Magpies"
+      },
+      "teamType": "MEN"
+     },
+     "played": 23,
+     "pointsFor": 2021,
+     "pointsAgainst": 1974,
+     "minScore": 39,
+     "maxScore": 137,
+     "avgWinMargin": 23.4,
+     "avgLossMargin": 26.0,
+     "playersUsed": 35,
+     "quartersWon": {
+      "winQ1": 12,
+      "winQ2": 12,
+      "winQ3": 11,
+      "winQ4": 11,
+      "total": 46
+     },
+     "playedThisRound": true,
+     "thisSeasonRecord": {
+      "ladderPosition": 9,
+      "aggregatePoints": 52,
+      "percentage": 102.4,
+      "winLossRecord": {
+       "wins": 12,
+       "losses": 9,
+       "draws": 2,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "thisRoundLastSeason": {
+      "ladderPosition": 4,
+      "aggregatePoints": 64,
+      "percentage": 122.4,
+      "winLossRecord": {
+       "wins": 16,
+       "losses": 7,
+       "draws": 0,
+       "played": 23
+      },
+      "orderedBy": "points",
+      "winRatio": 0.0
+     },
+     "homeRecord": {
+      "wins": 6,
+      "losses": 5,
+      "draws": 1,
+      "played": 12
+     },
+     "interstateRecord": {
+      "wins": 3,
+      "losses": 3,
+      "draws": 0,
+      "played": 6
+     },
+     "lastFiveGamesRecord": {
+      "wins": 2,
+      "losses": 2,
+      "draws": 1,
+      "played": 5
+     },
+     "dayRecord": {
+      "wins": 2,
+      "losses": 1,
+      "draws": 0,
+      "played": 3
+     },
+     "nightRecord": {
+      "wins": 10,
+      "losses": 8,
+      "draws": 2,
+      "played": 20
+     },
+     "localRecord": {
+      "wins": 9,
+      "losses": 6,
+      "draws": 2,
+      "played": 17
+     },
+     "form": "WLBWLLWWDLLWLLBWWWWWWLWDL",
+     "positionChange": "DOWN",
+     "lastOpponent": {
+      "id": 2,
+      "providerId": "CD_T20",
+      "name": "Brisbane Lions",
+      "abbreviation": "BL",
+      "nickname": "Lions",
+      "club": {
+       "id": 13,
+       "providerId": "CD_O3",
+       "name": "Brisbane Lions",
+       "abbreviation": "Lions",
+       "nickname": "Lions"
+      },
+      "teamType": "MEN"
+     },
+     "nextOpponent": {
+      "id": 8,
+      "providerId": "CD_T140",
+      "name": "Western Bulldogs",
+      "abbreviation": "WB",
+      "nickname": "Bulldogs",
+      "club": {
+       "id": 25,
+       "providerId": "CD_O31",
+       "name": "Western Bulldogs",
+       "abbreviation": "Bulldogs",
+       "nickname": "Bulldogs"
+      },
+      "teamType": "MEN"
+     },
+     "byeUpNext": false
+    }
+   ],
+   "finalsCutOff": 10,
+   "topFinalsCutOff": 6
+  }
+ ],
+ "_request": {
+  "comp_season_id": "85"
+ }
+}

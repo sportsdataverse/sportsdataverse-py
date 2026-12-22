@@ -329,10 +329,18 @@ def parse_teams(raw: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def parse_league_leaders(raw: Dict) -> List[Dict]:
-    """league/stats-con sectionList tables -> one row per ranked entity."""
+    """league/stats-con sectionList tables -> one row per ranked entity per leaderboard.
+
+    One page stacks several leaderboards, each a table of rank, name, the ranked stat and a few
+    supporting columns. ``leaderboard`` names the ranked stat by its own column (``ppg``, ``pyds``),
+    because Fox's section ids repeat across boards (``rush_100g`` is both ATT/G and 100-yard games).
+    """
     rows: List[Dict] = []
     for sec in raw.get("sectionList", []) or []:
-        rows += _table_rows(sec.get("table"))
+        tbl = sec.get("table") or {}
+        headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+        ranked = headers[2] if len(headers) > 2 else None
+        rows += _table_rows(tbl, {"leaderboard": _clean(ranked) if ranked else None})
     return rows
 
 
@@ -567,6 +575,16 @@ def _full_team_name(team: Optional[dict]) -> Optional[str]:
     return stacked or team.get("longName") or team.get("name")
 
 
+def section_label(sec: Mapping[str, Any]) -> Optional[str]:
+    """The week (or day) a scoreboard section belongs to.
+
+    Fox titles only the first section of a segment and leaves the later days' ``title`` blank, but
+    every section carries the same text in ``menuTitlePrefix`` (``"WEEK 10 - "``).
+    """
+    label = sec.get("title") or sec.get("menuTitlePrefix") or sec.get("subtitlePrefix")
+    return re.sub(r"\s*-\s*$", "", label) or None if label else None
+
+
 def parse_segment_events(raw: Dict, segment_id: Optional[Union[int, str]] = None) -> List[Dict]:
     """league/scores-segment + topevents/scoreboard/segment -> one row per game.
 
@@ -607,7 +625,7 @@ def parse_segment_events(raw: Dict, segment_id: Optional[Union[int, str]] = None
                 {
                     "segment_id": None if segment_id is None else str(segment_id),
                     "section_id": sec.get("id"),
-                    "section_title": sec.get("title"),
+                    "section_title": section_label(sec),
                     "game_id": tokens.get("id") or _uri_id(ev.get("contentUri")),
                     "chip_id": ev.get("id"),
                     "league": ev.get("league"),

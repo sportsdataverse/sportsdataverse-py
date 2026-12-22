@@ -1,0 +1,417 @@
+{
+ "items": [
+  {
+   "boutId": 7296,
+   "date": "2027-01-09",
+   "boxers": {
+    "boxerA": {
+     "championId": 1511,
+     "name": {
+      "first": "Oscar",
+      "last": "Collazo",
+      "short": "Collazo"
+     },
+     "born": "1997-01-15"
+    },
+    "boxerB": {
+     "name": "Joey Canoy"
+    }
+   },
+   "status": "SCHEDULED",
+   "result": {
+    "winner": null,
+    "methodOfVictory": null,
+    "totalRounds": null
+   },
+   "scheduledRounds": 12,
+   "weight": {
+    "class": "Minimumweight",
+    "lb": "105"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Minimumweight",
+      "lb": "105"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Association Super",
+       "short": "WBA Super",
+       "abbreviation": "WBAS"
+      }
+     },
+     "active": true
+    },
+    {
+     "weight": {
+      "class": "Minimumweight",
+      "lb": "105"
+     },
+     "org": {
+      "name": {
+       "full": "The Ring",
+       "short": "The Ring",
+       "abbreviation": "RING"
+      }
+     },
+     "active": true
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 7297,
+   "date": "2027-01-11",
+   "boxers": {
+    "boxerA": {
+     "championId": 1542,
+     "name": {
+      "first": "Shokichi",
+      "last": "Iwata",
+      "short": "Iwata"
+     },
+     "born": "1996-02-02"
+    },
+    "boxerB": {
+     "championId": 1550,
+     "name": {
+      "first": "Rene",
+      "last": "Santiago",
+      "short": "Santiago"
+     },
+     "born": "1992-04-10"
+    }
+   },
+   "status": "SCHEDULED",
+   "result": {
+    "winner": null,
+    "methodOfVictory": null,
+    "totalRounds": null
+   },
+   "scheduledRounds": 12,
+   "weight": {
+    "class": "Light Flyweight",
+    "lb": "108"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Light Flyweight",
+      "lb": "108"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Council",
+       "short": "WBC",
+       "abbreviation": "WBC"
+      }
+     },
+     "active": true
+    },
+    {
+     "weight": {
+      "class": "Light Flyweight",
+      "lb": "108"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Association Super",
+       "short": "WBA Super",
+       "abbreviation": "WBAS"
+      }
+     },
+     "active": true
+    },
+    {
+     "weight": {
+      "class": "Light Flyweight",
+      "lb": "108"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Organization",
+       "short": "WBO",
+       "abbreviation": "WBO"
+      }
+     },
+     "active": true
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 7278,
+   "date": "2027-01-23",
+   "boxers": {
+    "boxerA": {
+     "name": "Jacob Bank"
+    },
+    "boxerB": {
+     "championId": 1497,
+     "name": {
+      "first": "Zhanibek",
+      "last": "Alimkhanuly",
+      "short": "Alimkhanuly"
+     },
+     "born": "1993-04-01"
+    }
+   },
+   "status": "SCHEDULED",
+   "result": {
+    "winner": null,
+    "methodOfVictory": null,
+    "totalRounds": null
+   },
+   "scheduledRounds": 12,
+   "weight": {
+    "class": "Super Middleweight",
+    "lb": "168"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Super Middleweight",
+      "lb": "168"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Organization",
+       "short": "WBO",
+       "abbreviation": "WBO"
+      }
+     },
+     "active": true
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 7292,
+   "date": "2027-01-30",
+   "boxers": {
+    "boxerA": {
+     "championId": 1492,
+     "name": {
+      "first": "Daniel",
+      "last": "Dubois",
+      "short": "Dubois"
+     },
+     "born": "1997-09-06"
+    },
+    "boxerB": {
+     "championId": 1366,
+     "name": {
+      "first": "Joseph",
+      "last": "Parker",
+      "short": "Parker"
+     },
+     "born": "1992-01-09"
+    }
+   },
+   "status": "SCHEDULED",
+   "result": {
+    "winner": null,
+    "methodOfVictory": null,
+    "totalRounds": null
+   },
+   "scheduledRounds": 12,
+   "weight": {
+    "class": "Heavyweight",
+    "lb": "200+"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Heavyweight",
+      "lb": "200+"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Organization",
+       "short": "WBO",
+       "abbreviation": "WBO"
+      }
+     },
+     "active": true
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 7298,
+   "date": "2027-02-06",
+   "boxers": {
+    "boxerA": {
+     "championId": 1572,
+     "name": {
+      "first": "Ryan",
+      "last": "Garcia",
+      "short": "Garcia"
+     },
+     "born": "1998-08-08"
+    },
+    "boxerB": {
+     "championId": 1454,
+     "name": {
+      "first": "Teofimo",
+      "last": "Lopez",
+      "short": "Lopez"
+     },
+     "born": "1997-07-30"
+    }
+   },
+   "status": "SCHEDULED",
+   "result": {
+    "winner": null,
+    "methodOfVictory": null,
+    "totalRounds": null
+   },
+   "scheduledRounds": 12,
+   "weight": {
+    "class": "Welterweight",
+    "lb": "147"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Welterweight",
+      "lb": "147"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Council",
+       "short": "WBC",
+       "abbreviation": "WBC"
+      }
+     },
+     "active": true
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 7285,
+   "date": "2027-02-27",
+   "boxers": {
+    "boxerA": {
+     "championId": 1519,
+     "name": {
+      "first": "Jaron",
+      "last": "Ennis",
+      "short": "Ennis"
+     },
+     "born": "1997-06-26"
+    },
+    "boxerB": {
+     "championId": 1571,
+     "name": {
+      "first": "Josh",
+      "last": "Kelly",
+      "short": "Kelly"
+     },
+     "born": "1994-03-07"
+    }
+   },
+   "status": "SCHEDULED",
+   "result": {
+    "winner": null,
+    "methodOfVictory": null,
+    "totalRounds": null
+   },
+   "scheduledRounds": 12,
+   "weight": {
+    "class": "Super Welterweight",
+    "lb": "154"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Super Welterweight",
+      "lb": "154"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Association",
+       "short": "WBA",
+       "abbreviation": "WBA"
+      }
+     },
+     "active": true
+    },
+    {
+     "weight": {
+      "class": "Super Welterweight",
+      "lb": "154"
+     },
+     "org": {
+      "name": {
+       "full": "World Boxing Organization",
+       "short": "WBO",
+       "abbreviation": "WBO"
+      }
+     },
+     "active": true
+    },
+    {
+     "weight": {
+      "class": "Super Welterweight",
+      "lb": "154"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Federation",
+       "short": "IBF",
+       "abbreviation": "IBF"
+      }
+     },
+     "active": true
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  }
+ ],
+ "_request": {}
+}

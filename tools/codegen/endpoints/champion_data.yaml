@@ -1,0 +1,72 @@
+api: champion_data
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the files behind Champion Data''s embedded match centres.
+    They are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from
+    one process are spaced at least half a second apart. No key.'
+  - 'A ``competition_id`` is one league and season: Super Netball and international netball, the NRL and
+    the NRLW. Start at ``champion_data_competitions``.'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such competition or match.'
+  see_also:
+  - name: Champion Data
+    note: the statistics company behind these match centres
+    url: https://www.championdata.com/
+endpoints:
+- parser: parse_champion_data_competitions
+  path: /competitions.json
+  returns_schema: native/champion_data/competitions
+  short: competitions
+  summary: Every netball and rugby league competition with its id and season.
+- example_args:
+    competition_id: 12949
+  parser: parse_champion_data_fixture
+  path: /{competition_id}/fixture.json
+  path_params:
+  - description: Competition id (one league and season), from ``champion_data_competitions``.
+    name: competition_id
+    type: int
+  returns_schema: native/champion_data/fixture
+  short: fixture
+  summary: A competition's matches with scores, venue and status.
+- example_args:
+    competition_id: 12949
+    match_id: 129490101
+  parser: parse_champion_data_player_stats
+  path: /{competition_id}/{match_id}.json
+  path_params:
+  - description: Competition id (one league and season), from ``champion_data_competitions``.
+    name: competition_id
+    type: int
+  - description: Match id, from ``champion_data_fixture``.
+    name: match_id
+    type: int
+  returns_schema: native/champion_data/player_stats
+  short: player_stats
+  summary: A match's player statistics, for the match and by period, one row per statistic.
+- example_args:
+    competition_id: 12949
+    match_id: 129490101
+  parser: parse_champion_data_score_flow
+  path: /{competition_id}/{match_id}.json
+  path_params:
+  - description: Competition id (one league and season), from ``champion_data_competitions``.
+    name: competition_id
+    type: int
+  - description: Match id, from ``champion_data_fixture``.
+    name: match_id
+    type: int
+  returns_schema: native/champion_data/score_flow
+  short: score_flow
+  summary: A match's scores in order, with period, time and scorer.
+getter_module: sportsdataverse.providers.champion_data.champion_data_runtime
+host: https://mc.championdata.com/data
+module: champion_data
+name_pattern: champion_data_{short}
+parser_module: providers.champion_data.champion_data_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: champion_data_

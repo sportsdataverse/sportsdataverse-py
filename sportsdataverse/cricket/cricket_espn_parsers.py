@@ -74,6 +74,8 @@ def parse_cricket_scoreboard(payload: Any, *, return_as_pandas: bool = False) ->
     events = (payload or {}).get("events") if isinstance(payload, dict) else None
     rows = []
     for ev in events or []:
+        if not ev.get("id"):  # out of season ESPN sends [{}], not []
+            continue
         comp = (ev.get("competitions") or [{}])[0]
         home = _competitor(comp, "home")
         away = _competitor(comp, "away")
@@ -187,6 +189,7 @@ def _build_cricket_header(payload: dict) -> pl.DataFrame:
             status_type = status.get("type") or {}
             row["status_name"] = status_type.get("name")
             row["status_description"] = status_type.get("description")
+            row["status_state"] = status_type.get("state")
             row["is_final"] = comp.get("isFinal")
         return pl.DataFrame([row])
     except _SECTION_ERRORS as exc:

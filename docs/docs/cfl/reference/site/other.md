@@ -17,7 +17,7 @@ Scoreboard.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper. |
+| `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD) or one calendar year (YYYY). ESPN stopped covering the CFL after 2022: 2021 has 70 games and 2022 has 86, while 2019 and 2023 on are empty. |
 | `week` | `week` |  |  | `Y` | Week number within the season. |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
 | `groups` | `groups` |  |  | `Y` | Conference or group id filter (e.g. an ESPN conference id). |
@@ -812,7 +812,7 @@ Standings.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
+| `season` | `season` |  |  | `Y` | Season (YYYY). ESPN has no CFL standings: every season gives a zero-row frame. |
 | `group` | `group` |  |  | `Y` | Conference or group id filter (e.g. an ESPN conference id). |
 | `type` | `standings_type` |  |  | `Y` | Standings variant (e.g. 'by-division' or 'by-conference'). |
 

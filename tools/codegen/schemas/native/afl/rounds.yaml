@@ -1,0 +1,24 @@
+schema: afl_rounds
+kind: dataframe
+columns:
+- name: round_id
+  type: integer
+  description: ''
+- name: round
+  type: integer
+  description: ''
+- name: round_name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: start_time
+  type: datetime
+  description: ''
+- name: end_time
+  type: datetime
+  description: ''
+- name: provider_id
+  type: character
+  description: ''

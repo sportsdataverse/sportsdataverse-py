@@ -128,7 +128,7 @@ sports247_institution_rankings(year=2026, sport_key=1)
 
 ## sports247_recruits
 
-247Sports individual recruit rankings for a sport and class year (247 + industry-composite ratings, stars, commit status; paginated).
+247Sports individual recruit rankings for a sport and class year (247 + industry-composite ratings, stars, commit status; paginated). Rows are not in rank order, and a recruit 247Sports has not rated yet has null composite ratings and ranks at any page size (21 of the first 100 for 2026): sort by composite_national_rank with nulls last.
 
 **Endpoint URL:** `GET https://ipa.247sports.com/rdb/v1/recruits/`
 

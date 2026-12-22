@@ -1,0 +1,35 @@
+{
+ "items": [
+  {
+   "position": "1",
+   "manufacturer": "Toyota",
+   "points": 1589,
+   "wins": 18,
+   "url": "http://www.toyotaracing.com/series/nascar/",
+   "logo": "https://www.nascar.com/wp-content/uploads/sites/7/2020/04/06/Toyota_new_wide-70x28-1.png",
+   "delta_leader": "LEADER"
+  },
+  {
+   "position": "2",
+   "manufacturer": "Chevrolet",
+   "points": 1416,
+   "wins": 10,
+   "url": "https://www.chevrolet.com/motorsports/nascar",
+   "logo": "https://www.nascar.com/wp-content/uploads/sites/7/2025/03/04/Chevrolet_2025.png",
+   "delta_leader": -173
+  },
+  {
+   "position": "3",
+   "manufacturer": "Ford",
+   "points": 1342,
+   "wins": 8,
+   "url": "https://performance.ford.com/series/stock-car-racing/news/articles.html",
+   "logo": "https://www.nascar.com/wp-content/uploads/sites/7/2026/02/18/Ford-Racing-Logo-300-100.png",
+   "delta_leader": -247
+  }
+ ],
+ "_request": {
+  "season": "2026",
+  "series_id": "1"
+ }
+}

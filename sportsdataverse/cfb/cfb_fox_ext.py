@@ -24,7 +24,16 @@ if TYPE_CHECKING:
     import pandas as pd
 
 from sportsdataverse._fox_layout import API, DATA_KEY
-from sportsdataverse._fox_layout import _cells, _clean, _table_rows, _uri_id, parse_drive_pbp, six_pack_odds
+from sportsdataverse._fox_layout import (
+    _cells,
+    _clean,
+    _table_rows,
+    _uri_id,
+    parse_drive_pbp,
+    parse_league_leaders,
+    section_label,
+    six_pack_odds,
+)
 from sportsdataverse._fox_layout import _full_team_name as _fox_team_fullname
 from sportsdataverse._fox_layout import fox_get as _fox_get
 from sportsdataverse._fox_layout import register_league_endpoints  # single source of truth for the public Fox key
@@ -238,10 +247,17 @@ def fox_cfb_teams(
 
 
 def _parse_fox_segment(raw: Dict[str, Any], segment_id: str) -> List[Dict[str, Any]]:
-    """A Fox ``scores-segment`` payload -> one tidy row per game."""
+    """A Fox ``scores-segment`` payload -> one tidy row per game.
+
+    A segment is one week (or one postseason group), so a day with neither a title nor a title prefix
+    takes the segment's label. Fox labels the bowls "WEEK 0", a placeholder: they read "Bowls" here.
+    """
     rows: List[Dict[str, Any]] = []
+    week_label: Optional[str] = None
     for sec in raw.get("sectionList", []) or []:
-        week_label = sec.get("title")
+        week_label = section_label(sec) or week_label
+        if segment_id.endswith("-2") and (week_label or "").upper() == "WEEK 0":
+            week_label = "Bowls"
         for ev in sec.get("events", []) or []:
             tokens = ((ev.get("entityLink") or {}).get("layout") or {}).get("tokens") or {}
             home_uri, away_uri = tokens.get("homeUri"), tokens.get("awayUri")
@@ -263,6 +279,23 @@ def _parse_fox_segment(raw: Dict[str, Any], segment_id: str) -> List[Dict[str, A
                     "segment_id": segment_id,
                 }
             )
+    return rows
+
+
+def _merge_fox_segments(raws: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The rows of every segment, one per game. A game listed twice takes the cfp segment's label."""
+    rows: List[Dict[str, Any]] = []
+    seen_games: Dict[Any, Dict[str, Any]] = {}
+    for sid, raw in raws.items():
+        for row in _parse_fox_segment(raw, sid):
+            gid = row.get("game_id")
+            if gid is not None and gid in seen_games:
+                if "-cfp-" in sid:
+                    seen_games[gid]["week_label"] = row["week_label"]
+                continue
+            if gid is not None:
+                seen_games[gid] = row
+            rows.append(row)
     return rows
 
 
@@ -363,14 +396,18 @@ def fox_cfb_schedule(
     the final regular-season week). Pass ``segment_id`` to fetch just one of them.
 
     The numeric ``game_id`` is the Fox Bifrost event id that :func:`fox_cfb_pbp` /
-    :func:`fox_cfb_odds` accept; ``week_label`` is the section title.
+    :func:`fox_cfb_odds` accept; ``week_label`` is Fox's week title (``"WEEK 10"``),
+    ``"Playoffs"`` for a College Football Playoff game and ``"Bowls"`` for the other
+    postseason games. The bowls segment lists the playoff games too, so fetched on its
+    own (``segment_id="2025-bowls-2"``) it labels all of them ``"Bowls"``.
 
     Args:
         season: Season year -> scrape the full season. Ignored when ``segment_id``
             is given; if both are ``None`` the current segment is returned.
         segment_id: Explicit Fox segment id (e.g. ``"2025-5-1"``, ``"2025-cfp-2"``)
             -> fetch just that segment.
-        group_id: Conference/division group filter. Defaults to ``"2"`` (FBS).
+        group_id: Conference/division group filter. Defaults to ``"2"`` (FBS). The
+            playoff segment is asked for under Fox's ``cfp`` group when this is ``"2"``.
         return_parsed: If ``True`` (default) flatten to a DataFrame; if ``False``
             return the raw JSON (a single segment's ``dict``, or a
             ``{segment_id: dict}`` map in full-season mode).
@@ -406,23 +443,22 @@ def fox_cfb_schedule(
 
     raws: Dict[str, Any] = {}
     for sid in seg_ids:
-        raws[sid] = _fox_get(f"cfb/league/scores-segment/{sid}", params={"groupId": group_id}, **kwargs)
+        # Under the FBS group the cfp segment answers with every bowl; its own group holds the playoff alone.
+        cfp = "-cfp-" in sid and str(group_id) == "2"
+        try:
+            raws[sid] = _fox_get(
+                f"cfb/league/scores-segment/{sid}", params={"groupId": "cfp" if cfp else group_id}, **kwargs
+            )
+        except NoDataError:
+            if not cfp or segment_id is not None:
+                raise
+            # a season with no playoff segment: the bowls segment already lists its postseason
     if not return_parsed:
         if not raws:
             return {}
         return next(iter(raws.values())) if len(raws) == 1 else raws
 
-    rows: List[Dict[str, Any]] = []
-    seen_games: set[Any] = set()
-    for sid, raw in raws.items():
-        for row in _parse_fox_segment(raw, sid):
-            gid = row.get("game_id")
-            if gid is not None and gid in seen_games:  # dedup overlap (bowls vs cfp)
-                continue
-            if gid is not None:
-                seen_games.add(gid)
-            rows.append(row)
-    return _frame(rows, return_as_pandas, _SCHEDULE_COLUMNS)
+    return _frame(_merge_fox_segments(raws), return_as_pandas, _SCHEDULE_COLUMNS)
 
 
 @overload
@@ -876,16 +912,20 @@ def fox_cfb_league_leaders(
     return_as_pandas: bool = False,
     **kwargs: Any,
 ) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
-    """Fox Sports CFB statistical leaders (one row per player/team).
+    """Fox Sports CFB statistical leaders (one row per player/team and leaderboard).
 
     Endpoint: ``GET .../bifrost/v1/cfb/league/stats-con/{who}/{category}/{page}``
+
+    One page stacks several top-25 leaderboards, and ``leaderboard`` names the stat each row is ranked
+    by. A stat is filled only on the boards that show it, so filter to one board before reading a column.
 
     Args:
         category: Stat category -- passing, rushing, receiving, defense, kicking,
             returning, scoring, yardage (team adds downs, turnovers). Defaults to
             ``"passing"``.
         who: ``"player"`` or ``"team"``. Defaults to ``"player"``.
-        page: 0-based result page. Defaults to ``0``.
+        page: 0-based group of leaderboards, not a further page of the same one.
+            Defaults to ``0``. The category's other stats are on ``1`` and up.
         group_id: Conference/group filter. Defaults to ``"2"``.
         return_parsed: If ``True`` (default) flatten the leader tables to a
             DataFrame; if ``False`` return the raw JSON ``dict``.
@@ -903,6 +943,11 @@ def fox_cfb_league_leaders(
 
             from sportsdataverse.cfb import fox_cfb_league_leaders
             df = fox_cfb_league_leaders("passing")
+
+        Passing yards are ranked on the second page::
+
+            df = fox_cfb_league_leaders("passing", page=1)
+            df.filter(df["leaderboard"] == "pyds").select("players", "v1", "pyds")
     """
     raw = _fox_get(
         f"cfb/league/stats-con/{who}/{category}/{page}",
@@ -911,10 +956,7 @@ def fox_cfb_league_leaders(
     )
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
-    for sec in raw.get("sectionList", []) or []:
-        rows += _table_rows(sec.get("table"))
-    return _frame(rows, return_as_pandas)
+    return _frame(parse_league_leaders(raw), return_as_pandas)
 
 
 @overload

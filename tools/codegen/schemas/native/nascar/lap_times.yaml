@@ -1,0 +1,39 @@
+schema: nascar_lap_times
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: series_id
+  type: integer
+  description: ''
+- name: race_id
+  type: integer
+  description: ''
+- name: driver_id
+  type: integer
+  description: ''
+- name: driver_name
+  type: character
+  description: ''
+- name: car_number
+  type: character
+  description: ''
+- name: manufacturer
+  type: character
+  description: ''
+- name: lap
+  type: integer
+  description: ''
+- name: lap_time
+  type: number
+  description: ''
+- name: lap_speed
+  type: number
+  description: ''
+- name: running_position
+  type: integer
+  description: ''
+- name: flag_state
+  type: integer
+  description: ''

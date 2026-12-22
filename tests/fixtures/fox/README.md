@@ -64,5 +64,14 @@ each file is **trimmed** to the `six-pack` module (the chart, breakdown and prop
 | `wcbk_event_389046_odds.json` | `/wcbk/event/389046/odds` |
 | `nhl_event_44398_odds.json` | `/nhl/event/44398/odds` (`PUCK LINE` header in place of `SPREAD`) |
 
+Captured 2026-12-22, used by `tests/test_fox_layout.py` and `tests/cfb/test_cfb_fox_ext.py` (NM-0581, NM-0587).
+One answer stacks several leaderboards, each with its own headers; every board is **trimmed** to its first 3 rows:
+
+| File | URL |
+|---|---|
+| `cbk_league_stats_con_scoring_0.json` | `/cbk/league/stats-con/player/scoring/0` |
+| `cfb_league_stats_con_passing_0.json` | `/cfb/league/stats-con/player/passing/0?groupId=2` |
+| `cfb_league_stats_con_passing_1.json` | `/cfb/league/stats-con/player/passing/1?groupId=2` |
+
 The CFB Fox pbp fixture lives separately at
 `tests/cfb/fixtures/fox_cfb_event_41616_data.json`.

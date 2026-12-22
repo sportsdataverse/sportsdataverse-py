@@ -1,0 +1,36 @@
+schema: world_rugby_player
+kind: dataframe
+columns:
+- name: player_id
+  type: character
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: gender
+  type: character
+  description: ''
+- name: birth_date
+  type: date
+  description: ''
+- name: height
+  type: integer
+  description: ''
+- name: weight
+  type: integer
+  description: ''
+- name: first_match_date
+  type: date
+  description: ''
+- name: last_match_date
+  type: date
+  description: ''

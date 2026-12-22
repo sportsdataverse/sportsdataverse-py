@@ -70,6 +70,15 @@ _COLUMN_NOTES: Dict[str, str] = {
     "competition_phase": "Competition phase: TOURNAMENT (main draw) or QUALIFYING.",
 }
 
+# UEFA answers 404 when a paged route is called without both of these, so they get a default.
+_PAGING: Dict[str, Dict[str, str]] = {
+    "limit": {"default": "500", "description": "Rows per page. UEFA answers 404 when limit or offset is missing."},
+    "offset": {
+        "default": "0",
+        "description": "Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.",
+    },
+}
+
 _SUMMARIES: Dict[str, str] = {
     "competitions": "UEFA competitions by id (Champions League 1, Europa League 3, Conference League 2019)",
     "teams": "Teams entered in a UEFA competition season",
@@ -161,6 +170,8 @@ def _endpoint_entry(spec: dict, path: str, op: dict) -> Dict[str, Any]:
     if pps:
         entry["path_params"] = pps
     qps = _query_params(op, keep_empty_description=True, required="note")
+    for qp in qps:
+        qp.update(_PAGING.get(qp["name"], {}))
     if qps:
         entry["extra_params"] = qps
     examples = _example_args(op)

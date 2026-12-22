@@ -1,0 +1,21 @@
+schema: boxerbook_boxer_search
+kind: dataframe
+columns:
+- name: boxer_id
+  type: integer
+  description: ''
+- name: slug
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: division
+  type: character
+  description: ''
+- name: record
+  type: character
+  description: ''

@@ -1,0 +1,25 @@
+{
+ "query": "canelo",
+ "results": [
+  {
+   "id": 8665,
+   "slug": "canelo-alvarez-q2117769",
+   "name": "Canelo Álvarez",
+   "country": "MX",
+   "division": "smid",
+   "record": "64-3-2",
+   "url": "https://boxerbook.com/boxers/canelo-alvarez-q2117769"
+  }
+ ],
+ "url": "https://boxerbook.com/search?q=canelo",
+ "attribution": {
+  "source": "Boxerbook",
+  "license": "Boxerbook data terms",
+  "terms": "https://boxerbook.com/terms#data",
+  "url": "https://boxerbook.com/search?q=canelo"
+ },
+ "as_of": "2026-12-22T13:48:45Z",
+ "_request": {
+  "q": "canelo"
+ }
+}

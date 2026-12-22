@@ -1,0 +1,389 @@
+{
+ "items": [
+  {
+   "reign_id": 1,
+   "period": {
+    "begins": "1911-08-01",
+    "ends": "1915-04-05",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 1,
+    "name": {
+     "first": "Jack",
+     "last": "Johnson",
+     "short": "Johnson"
+    },
+    "born": "1878-03-31"
+   },
+   "title": {
+    "weight": {
+     "class": "Heavyweight",
+     "lb": "175+"
+    },
+    "org": {
+     "name": {
+      "full": "New York State Athletic Commission",
+      "short": "NYSAC",
+      "abbreviation": "NYSAC"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 2,
+   "period": {
+    "begins": "1912-06-24",
+    "ends": "1913-10-11",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 2,
+    "name": {
+     "first": "Frank",
+     "last": "Klaus",
+     "short": "Klaus"
+    },
+    "born": "1887-12-30"
+   },
+   "title": {
+    "weight": {
+     "class": "Middleweight",
+     "lb": "160"
+    },
+    "org": {
+     "name": {
+      "full": "New York State Athletic Commission",
+      "short": "NYSAC",
+      "abbreviation": "NYSAC"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 3,
+   "period": {
+    "begins": "1913-02-17",
+    "ends": "1914-06-15",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 3,
+    "name": {
+     "first": "Bob",
+     "last": "Moha",
+     "short": "Moha"
+    },
+    "born": "1890-06-06"
+   },
+   "title": {
+    "weight": {
+     "class": "Light Heavyweight",
+     "lb": "175"
+    },
+    "org": {
+     "name": {
+      "full": "New York State Athletic Commission",
+      "short": "NYSAC",
+      "abbreviation": "NYSAC"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 4,
+   "period": {
+    "begins": "1913-04-11",
+    "ends": "1913-06-02",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 4,
+    "name": {
+     "first": "Sid",
+     "last": "Smith",
+     "short": "Smith"
+    },
+    "born": "1889-02-02"
+   },
+   "title": {
+    "weight": {
+     "class": "Flyweight",
+     "lb": "112"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 5,
+   "period": {
+    "begins": "1913-05-01",
+    "ends": "1914-06-09",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 6,
+    "name": {
+     "first": "Johnny",
+     "last": "Coulon",
+     "short": "Coulon"
+    },
+    "born": "1889-02-12"
+   },
+   "title": {
+    "weight": {
+     "class": "Bantamweight",
+     "lb": "118"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 6,
+   "period": {
+    "begins": "1913-05-01",
+    "ends": "1923-06-02",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 8,
+    "name": {
+     "first": "Johnny",
+     "last": "Kilbane",
+     "short": "Kilbane"
+    },
+    "born": "1889-04-09"
+   },
+   "title": {
+    "weight": {
+     "class": "Featherweight",
+     "lb": "126"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 7,
+   "period": {
+    "begins": "1913-05-01",
+    "ends": "1919-12-26",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 5,
+    "name": {
+     "first": "Sam",
+     "last": "Langford",
+     "short": "Langford"
+    },
+    "born": "1886-03-04"
+   },
+   "title": {
+    "weight": {
+     "class": "Light Heavyweight",
+     "lb": "175"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 8,
+   "period": {
+    "begins": "1913-05-01",
+    "ends": "1914-07-07",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 7,
+    "name": {
+     "first": "Willie",
+     "last": "Ritchie",
+     "short": "Ritchie"
+    },
+    "born": "1891-02-13"
+   },
+   "title": {
+    "weight": {
+     "class": "Lightweight",
+     "lb": "135"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 9,
+   "period": {
+    "begins": "1913-05-01",
+    "ends": "1913-10-11",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 2,
+    "name": {
+     "first": "Frank",
+     "last": "Klaus",
+     "short": "Klaus"
+    },
+    "born": "1887-12-30"
+   },
+   "title": {
+    "weight": {
+     "class": "Middleweight",
+     "lb": "160"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 10,
+   "period": {
+    "begins": "1913-06-02",
+    "ends": "1914-01-26",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 9,
+    "name": {
+     "first": "Bill",
+     "last": "Ladbury",
+     "short": "Ladbury"
+    },
+    "born": "1891-10-14"
+   },
+   "title": {
+    "weight": {
+     "class": "Flyweight",
+     "lb": "112"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 11,
+   "period": {
+    "begins": "1913-10-11",
+    "ends": "1914-04-07",
+    "endReason": null,
+    "current": false
+   },
+   "champion": {
+    "championId": 10,
+    "name": {
+     "first": "George",
+     "last": "Chip",
+     "short": "Chip"
+    },
+    "born": "1888-08-25"
+   },
+   "title": {
+    "weight": {
+     "class": "Middleweight",
+     "lb": "160"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Union",
+      "short": "IBU",
+      "abbreviation": "IBU"
+     }
+    },
+    "active": false
+   }
+  },
+  {
+   "reign_id": 2719,
+   "period": {
+    "begins": "2015-11-28",
+    "ends": "2015-12-08",
+    "endReason": "stripped",
+    "current": false
+   },
+   "champion": {
+    "championId": 1335,
+    "name": {
+     "first": "Tyson",
+     "last": "Fury",
+     "short": "Fury"
+    },
+    "born": "1988-08-12"
+   },
+   "title": {
+    "weight": {
+     "class": "Heavyweight",
+     "lb": "200+"
+    },
+    "org": {
+     "name": {
+      "full": "International Boxing Federation",
+      "short": "IBF",
+      "abbreviation": "IBF"
+     }
+    },
+    "active": true
+   }
+  }
+ ],
+ "_request": {}
+}

@@ -146,3 +146,16 @@ def changed(x): return x
     assert (len(lines), missing, prompts) == (3, 13, 0)
     assert lines[0].startswith(f"{path}:9 lookup:")
     assert all(" changed:" in line for line in lines[1:])
+
+
+def test_checker_skips_overload_stubs_but_not_the_function(tmp_path):
+    """The documented function sits under its ``@overload`` stubs, which carry no docstring by design."""
+    f = tmp_path / "m.py"
+    f.write_text(
+        "import typing\nfrom typing import overload\n\n"
+        "@overload\ndef f(x: int) -> int: ...\n@typing.overload\ndef f(x: str) -> str: ...\n"
+        "def f(x):\n    return x\n",
+        encoding="utf-8",
+    )
+    lines, missing, _ = check_file(f)
+    assert missing == 4 and len(lines) == 1 and ":8 f:" in lines[0]

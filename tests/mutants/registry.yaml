@@ -1139,8 +1139,8 @@
   group: codegen-gates
   finding: A-M5
   file: sportsdataverse/soccer/uefa_runtime.py
-  snippet: '    return _json_body(resp, url)'
-  mutant: '    return resp.json()'
+  snippet: '    body = _json_body(resp, url)'
+  mutant: '    body = resp.json()'
   test: tests/codegen/test_runtime_errors.py -k "discovered and uefa"
   expected: kill
 
