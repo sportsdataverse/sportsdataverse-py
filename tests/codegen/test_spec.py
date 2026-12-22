@@ -96,6 +96,8 @@ def test_validate_league_keys_rejects_typos_in_each_field():
         spec.validate_league_keys([_api_with(include_prefixes=["nbaa"])], cfg)
     with pytest.raises(spec.SpecError, match="wnbaa"):
         spec.validate_league_keys([_api_with(league_example_args={"wnbaa": {}})], cfg)
+    with pytest.raises(spec.SpecError, match="pwhll"):
+        spec.validate_league_keys([_api_with(league_param_docs={"pwhll": {}})], cfg)
     # exclude_leagues takes ESPN slugs: a prefix (mls) or a typo (usa1) is refused, a slug passes.
     spec.validate_league_keys([_api_with(exclude_leagues=["usa.1", "cfl"])], cfg)
     for bad in ("mls", "usa1"):

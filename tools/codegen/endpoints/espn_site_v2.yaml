@@ -40,7 +40,15 @@ endpoints:
   returns_schema: scoreboard
   example_args:
     dates: '20240115'
+  # The PWHL allowlist (leagues.yaml) has no Core v2 ``events`` wrapper to point to.
+  league_param_docs:
+    pwhl:
+      dates: >-
+        One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is
+        rejected with HTTP 400; request each day.
   league_example_args:
+    pwhl:
+      dates: '20261217'
     lacrosse:
       dates: '20260801'
     # The cricket scoreboard ignores ``dates``: 8048 answered 0 events for every date tried, IPL
@@ -83,6 +91,8 @@ endpoints:
   docstring:
     parsed_doc: a dict of ``polars.DataFrame``s keyed by summary section
   league_example_args:
+    pwhl:
+      event_id: '401935222'
     lacrosse:
       event_id: '401867221'
 # The Site v2 /calendar (and its /calendar/{offseason,regular-season,postseason,ondays}

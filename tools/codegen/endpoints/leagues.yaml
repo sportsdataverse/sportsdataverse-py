@@ -195,3 +195,14 @@ leagues:
       - season_week_events
       - teams_core
       - team_core
+  # Keep the existing flat PWHL namespace and HockeyTech loaders. ESPN's
+  # summary has game headers; its PWHL play and box score detail is not reliable.
+  - prefix: pwhl
+    sport: hockey
+    league: pwhl
+    scopes: [universal]
+    endpoints:
+      - scoreboard
+      - summary
+      - teams_site
+      - standings

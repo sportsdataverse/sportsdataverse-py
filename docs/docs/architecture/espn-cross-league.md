@@ -2,12 +2,12 @@
 title: ESPN cross-league architecture
 sidebar_label: ESPN cross-league architecture
 sidebar_position: 1
-description: "How sportsdataverse-py generates one ESPN wrapper per endpoint for 42 leagues, how the names are chosen and what each wrapper returns."
+description: "How sportsdataverse-py generates one ESPN wrapper per endpoint for 43 leagues, how the names are chosen and what each wrapper returns."
 ---
 
 # ESPN cross-league architecture
 
-`sportsdataverse-py` wraps **129 short names across 42 leagues** of ESPN endpoints
+`sportsdataverse-py` wraps **129 short names across 43 leagues** of ESPN endpoints
 (NBA, MBB, WNBA, WBB, CFB, NFL, MLB, NHL, plus college hockey, baseball and softball,
 spring football, soccer, cricket and international basketball — *NHL also has its own modern
 api-web.nhle.com path; see the [NHL section](../nhl/index.md)*) from a
@@ -171,7 +171,7 @@ vocabulary, applied to **every** league:
 
 ## Per-league function counts
 
-129 ESPN short names, expanded across the 42 leagues. The eight major leagues,
+129 ESPN short names, expanded across the 43 leagues. The eight major leagues,
 as `generate._espn_league_views` resolves them today:
 
 | League | `espn_*` wrappers |

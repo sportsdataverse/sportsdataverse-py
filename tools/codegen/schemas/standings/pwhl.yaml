@@ -1,0 +1,57 @@
+schema: standings
+kind: dataframe
+columns:
+- name: group_name
+  type: character
+  description: Group name.
+- name: group_abbreviation
+  type: character
+  description: Group abbreviation.
+- name: team_id
+  type: integer
+  description: Team id.
+- name: team_name
+  type: character
+  description: Team name.
+- name: team_abbreviation
+  type: character
+  description: Team abbreviation.
+- name: team_display_name
+  type: character
+  description: Team display name.
+- name: team_location
+  type: character
+  description: Team location.
+- name: team_logo
+  type: character
+  description: Team logo.
+- name: games_played
+  type: double
+  description: ''
+- name: points
+  type: double
+  description: ''
+- name: wins
+  type: double
+  description: ''
+- name: ot_wins
+  type: double
+  description: ''
+- name: ot_losses
+  type: double
+  description: ''
+- name: losses
+  type: double
+  description: ''
+- name: points_for
+  type: double
+  description: ''
+- name: points_against
+  type: double
+  description: ''
+- name: point_differential
+  type: double
+  description: ''
+- name: streak
+  type: double
+  description: ''

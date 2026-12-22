@@ -14,6 +14,7 @@
   - [Daily snapshot captures (2026-12-15)](#daily-snapshot-captures-2026-12-15)
   - [Site v2 and Core v2 parser captures (2026-12-15, ACC-0336)](#site-v2-and-core-v2-parser-captures-2026-12-15-acc-0336)
   - [Dead-route re-probe captures (2026-12-15, ACC-0336)](#dead-route-re-probe-captures-2026-12-15-acc-0336)
+  - [PWHL captures (2026-12-22, #1730)](#pwhl-captures-2026-12-22-1730)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -337,3 +338,14 @@ after a re-probe in eight leagues. Each URL is the one ESPN's own `$ref` links p
 | `season_qbr_week_nfl.json` | espn_core_v2 `season_qbr_week` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0?limit=500>; re-captured 2026-12-15 whole (32 passers; the 2026-10-07 capture was page 1 of 2) |
 | `league_calendar_nfl.json` | espn_core_v2 `league_calendar` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/calendar/ondays>; 76 game days and 4 season types with 26 week entries (label, detail, start, end) |
 | `season_draft_rounds_mlb.json` | espn_core_v2 `season_draft_rounds` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/draft/rounds>; count 0, ESPN lists no rounds |
+
+## PWHL captures (2026-12-22, #1730)
+
+Untrimmed response bodies, captured 2026-12-22 04:07 UTC. Used by `tests/codegen/test_pwhl_espn.py`.
+
+| File | Endpoint | Notes |
+|---|---|---|
+| `scoreboard_pwhl.json` | Site v2 `hockey/pwhl/scoreboard?dates=20261217&limit=500` | 2 finals: VAN 0, MIN 2; SJ 2, HAM 3 in a shootout |
+| `summary_pwhl.json` | Site v2 `hockey/pwhl/summary?event=401935222` | VAN at MIN. ESPN sets `boxscoreAvailable: false`: `plays` and every box score statistics list are empty |
+| `teams_pwhl.json` | Site v2 `hockey/pwhl/teams?limit=1000` | 12 teams |
+| `standings_pwhl.json` | v2 `hockey/pwhl/standings` (no season sent) | 2026-27, 2 conferences of 6 teams |
