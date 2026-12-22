@@ -10,7 +10,7 @@ URL and slot spec (all times US Eastern), probed against the archive on 2026-12-
   next day). No earlier season is there: July 11 and September 28, 2025 have no report at any slot.
 * Days without games ahead can have none (the All-Star break and the September World Cup break).
 * A missing slot answers **403** (S3 AccessDenied), as on the NBA's archive.
-* The July 3-7, 2026 reports also list NBA Summer League games (all ``NOT YET SUBMITTED``). Their rows are
+* The July 3-6, 2026 reports also list NBA Summer League games (all ``NOT YET SUBMITTED``). Their rows are
   dropped: ``ATL`` there is the Hawks, not the Dream.
 """
 
@@ -130,7 +130,7 @@ def parse_wnba_injury_report(pdf: bytes | str | Path, *, return_as_pandas: bool 
         ``report_datetime`` (the PDF title's US Eastern time), ``game_date``, ``game_time`` (as printed,
         e.g. ``"07:30 (ET)"`` -- no AM/PM), ``matchup`` (``"MIN@WAS"``), ``away_team_abbr``,
         ``home_team_abbr``, ``team`` (full name), ``player_name`` (``"Last, First"``; no player id),
-        ``current_status`` and ``reason``. NBA Summer League rows (July 3-7, 2026) are dropped. A report
+        ``current_status`` and ``reason``. NBA Summer League rows (July 3-6, 2026) are dropped. A report
         with no rows, an empty payload or a malformed PDF gives a zero-row frame with this schema (never
         raises).
 

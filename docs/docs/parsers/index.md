@@ -191,7 +191,7 @@ parses one official WNBA injury report PDF, the document
 [`wnba_injury_report`](../wnba/reference/additional/wnba-official-injury-report.md#wnba_injury_report)
 fetches. It takes the same input as `parse_nba_injury_report` above and needs the same
 `[pdf]` extra. The frame has no `category` or `previous_status` column, and the NBA Summer
-League games listed on the July 3-7, 2026 reports are dropped.
+League games listed on the July 3-6, 2026 reports are dropped.
 
 ```python
 from sportsdataverse.wnba import parse_wnba_injury_report
