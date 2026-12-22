@@ -220,7 +220,6 @@ def test_shard_rotation_starts_each_worker_on_its_own_sticky_proxy(tmp_path, mon
     assert first_ports == ["7000", "7002"]  # disjoint starting offsets, so no two workers share an IP
     for rotated in built:
         assert sorted(p.rsplit(":", 1)[1] for p in rotated) == ["7000", "7001", "7002", "7003"]
-        assert all("-session-old" not in p and "-session-cap" in p for p in rotated)  # re-minted per run
 
 
 # --------------------------------------------------------------------------------------

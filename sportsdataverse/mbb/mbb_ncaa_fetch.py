@@ -109,6 +109,7 @@ import random
 import re
 import shutil
 import time
+import uuid
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -696,6 +697,18 @@ class _TermsRefusedError(_TermsGateError):
     (refusals come in windows), which ``fetch_html`` backs off and retries."""
 
 
+_SESSION_ID_RE = re.compile(r"(-session-)\w+")
+
+
+def _fresh_session(username: "str | None") -> "str | None":
+    """*username* with a new ``-session-<id>``, for vendors (Decodo) that pin the exit IP to that id.
+
+    Called at every browser launch, so a relaunch never lands on an IP this or any other worker was denied on.
+    A username without the field is returned as is: its exit IP is the port's, and only another port changes it.
+    """
+    return _SESSION_ID_RE.sub(lambda m: m[1] + uuid.uuid4().hex[:12], username) if username else username
+
+
 class _SessionDeniedError(RuntimeError):
     """Akamai refused this browser session (see :func:`_is_session_denied`). An
     ordinary transport error: the fetch layer rotates on it and does not retire the
@@ -956,9 +969,10 @@ class _PlaywrightTransport:
         proxy = proxies.get("http") or proxies.get("https")
         if proxy:  # honor a configured RESIDENTIAL proxy; datacenter IPs get an edge 403
             parts = urlsplit(proxy)
+            username = _fresh_session(parts.username)
             launch_kwargs["proxy"] = {
                 "server": f"{parts.scheme}://{parts.hostname}:{parts.port}",
-                **({"username": parts.username} if parts.username else {}),
+                **({"username": username} if username else {}),
                 **({"password": parts.password} if parts.password else {}),
             }
         # launch_persistent_context returns a BrowserContext (closeable) -- kept in
@@ -1173,6 +1187,9 @@ class NcaaFetcher:
         # are permanent, so a burned proxy must never be handed out again --
         # otherwise rotation cycles straight back into a known-dead IP.
         self._dead: "set[str]" = set()
+        # Proxies Akamai denied a session on. Not dead (a denial is not a ban), but not used
+        # again until every other live proxy has been denied too.
+        self._denied: "set[str]" = set()
         self._session: object = None  # lazy curl_cffi.Session (real transport only)
 
     @classmethod
@@ -1347,9 +1364,11 @@ class NcaaFetcher:
         ring at an offset. Shards that keep getting denied step +1 while healthy ones stand still, so they
         catch each other up and then move together. Each follower then lands on the IP the leader was just
         denied on. Baseball 2013 on 2026-11-24 (8 shards, 50 ports) went from 0.7 to 14 denials per saved
-        contest that way. A random step breaks the bunch.
+        contest that way. A random step breaks the bunch. The denied proxy is also remembered, across fetches.
         """
         n = len(self._pool)
+        if jump and n:
+            self._denied.add(self._pool[self._proxy_idx % n])
         self._proxy_idx += self._rng.randrange(1, n) if jump and n > 2 else 1
         self._since_rotate = 0
         logger.debug("rotating proxy: %s%s", why, " (session denied: random jump)" if jump else "")
@@ -1358,10 +1377,13 @@ class NcaaFetcher:
         """Next non-dead proxy in ring order, or ``None`` when every proxy is burned.
 
         Within one fetch, a proxy not tried yet comes first, so a mix of denial jumps and +1 steps cannot use
-        up the attempts while a live proxy goes untried. Once all are tried, any live proxy will do.
+        up the attempts while a live proxy goes untried. Once all are tried, any live proxy will do. A proxy that
+        was denied a session in an earlier fetch is passed over until every live one has been.
         The ``[""]`` sentinel (custom transport, no pool) is never marked dead.
         """
-        for skip in (self._tried | self._dead, self._dead):
+        if self._denied.issuperset(set(pool) - self._dead):
+            self._denied.clear()
+        for skip in (self._tried | self._dead | self._denied, self._tried | self._dead, self._dead):
             for k in range(len(pool)):
                 proxy = pool[(self._proxy_idx + k) % len(pool)]
                 if proxy not in skip:

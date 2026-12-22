@@ -76,6 +76,24 @@ def test_each_launch_gets_a_marked_profile_and_a_rotation_removes_the_old_one(tm
     assert [fn for fn in registered if getattr(fn, "__self__", None) is t] == [t.close]
 
 
+@pytest.mark.parametrize(
+    ("make", "ensure"), [(canary._PatchrightTransport, "_ensure"), (F.playwright_transport, "_ensure_page")]
+)
+def test_every_launch_asks_for_a_new_exit_ip_when_the_vendor_pins_it_to_a_session_id(fake_browser, make, ensure):
+    launches, _ = fake_browser
+    t = make()
+    sticky = {"http": "http://user-u-country-us-session-x0-sessionduration-30:p@host:7000"}
+    for _i in range(2):  # the same pool entry again, as after a denial on a one-proxy pool
+        getattr(t, ensure)(sticky)
+        t.close()
+    getattr(t, ensure)({"http": "http://plain:p@host:10001"})
+    t.close()
+    users = [kw["proxy"]["username"] for kw in launches]
+    assert users[2] == "plain"
+    ids = [u.removeprefix("user-u-country-us-session-").removesuffix("-sessionduration-30") for u in users[:2]]
+    assert len({*ids, "x0"}) == 3 and all(len(i) == 12 for i in ids)
+
+
 def test_same_proxy_reuses_the_session(tmp_path, fake_browser):
     launches, _ = fake_browser
     t = canary._PatchrightTransport()

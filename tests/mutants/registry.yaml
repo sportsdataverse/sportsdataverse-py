@@ -12625,11 +12625,41 @@
   group: ncaa-denial-rotation
   finding: ncaa-denial-convoy
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: '        for skip in (self._tried | self._dead, self._dead):'
+  snippet: '        for skip in (self._tried | self._dead | self._denied, self._tried | self._dead, self._dead):'
   mutant: '        for skip in (self._dead,):'
   test: tests/mbb/test_mbb_ncaa_fetch.py -k "never_revisit or try_every_proxy"
   expected: kill
   note: Without the untried-first pass, a jump or a +1 step can revisit a proxy within one fetch and leave a healthy one untried.
+
+- id: ncaa-denied-proxy-forgotten
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._denied.add(self._pool[self._proxy_idx % n])'
+  mutant: 'pass'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "not_reused_by_later_fetches"
+  expected: kill
+  note: A proxy Akamai denied was forgotten when the next fetch began, so later pages went back to it (2026-12-21).
+
+- id: ncaa-relaunch-keeps-the-session-ip
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'm[1] + uuid.uuid4().hex[:12]'
+  mutant: 'm[0]'
+  test: tests/scrape/ncaa/test_canary_profile.py -k "new_exit_ip"
+  expected: kill
+  note: Decodo pins the exit IP to the session id, so a relaunch that keeps the id goes back to the denied IP.
+
+- id: ncaa-tab-stored-without-its-table
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'and _TAB_TABLE_RE[tab].search(html) is not None'
+  mutant: 'and True'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "without_the_tabs_own_table"
+  expected: kill
+  note: The page header's linescore alone passed for a tab page, which resume would then never fetch again.
 
 # --- NCAA fetcher: a page the origin answers with HTTP 5xx fails fast (2026-11-26) -------------------
 - id: ncaa-5xx-read-as-unsolved-stub

@@ -620,6 +620,40 @@ def test_denial_jumps_never_revisit_a_proxy_within_one_fetch(tmp_path: Path, see
     assert sorted(calls) == sorted(pool)  # every proxy exactly once, the last one answered
 
 
+@pytest.mark.parametrize("seed", range(10))
+def test_a_denied_proxy_is_not_reused_by_later_fetches_until_all_have_been_denied(tmp_path: Path, seed: int) -> None:
+    """One denial per fetch: 5 fetches burn through 6 proxies without going back to a denied one; once every
+    proxy has been denied, the pool opens up again instead of failing."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _SessionDeniedError
+
+    pool = [f"http://u:p@10.0.4.{i}:1" for i in range(6)]
+    denied: "list[str]" = []
+    calls: "list[str]" = []
+    deny_next = [True]
+
+    def transport(url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+        calls.append(proxies["http"])
+        if deny_next[0]:
+            deny_next[0] = False
+            denied.append(proxies["http"])
+            raise _SessionDeniedError(_DENIED)
+        return 200, _CLEAN
+
+    fetcher = NcaaFetcher(
+        NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0), proxy_pool=pool
+    )
+    fetcher._rng.seed(seed)
+    for n in range(5):
+        deny_next[0] = True
+        already = set(denied)
+        start = len(calls)
+        fetcher.fetch_html(f"contests/{n}/play_by_play", force=True)
+        assert not already & set(calls[start:])
+    assert len(set(denied)) == 5
+    deny_next[0] = True  # the sixth and last proxy is denied: start over rather than give up
+    assert fetcher.fetch_html("contests/9/play_by_play", force=True) == _CLEAN
+
+
 @pytest.mark.parametrize("seed", range(5))
 @pytest.mark.parametrize("pattern", ["DDDDDT", "DTDTDT", "TDTDTD", "DDTTDD"])
 def test_mixed_denials_and_errors_try_every_proxy_before_a_repeat(tmp_path: Path, seed: int, pattern: str) -> None:

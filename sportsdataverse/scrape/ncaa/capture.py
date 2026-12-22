@@ -528,13 +528,9 @@ def _vendor_fetcher(
     (``proxy_patchright`` = Decodo US sticky residential + patchright is the
     2026-07-16 PASS) drives production capture with zero new transport code.
 
-    The sticky-session id in each proxy URL is re-minted per run
-    (``-session-cap<epoch>``): a restart never re-enters a possibly
-    soft-banned session's IP, at the cost of one cold bm-verify solve.
+    A proxy URL whose username carries ``-session-<id>`` gets a new id, so a new exit IP, at every
+    browser launch. One without it is tied to its port's IP, which a restart does not change.
     """
-    import re as _re
-    import time
-
     from .canary import _toml_loads, _vendor_ready, build_fetcher
 
     cfg_path = Path(root) / "canary_vendors.toml"
@@ -550,8 +546,6 @@ def _vendor_fetcher(
         raise SystemExit(f"vendor {vendor_name!r} not ready: {reason}")
 
     if vendor.get("proxies"):
-        stamp = f"cap{int(time.time())}w{shard_i}"
-        vendor["proxies"] = [_re.sub(r"-session-\w+", f"-session-{stamp}", p) for p in vendor["proxies"]]
         if shard_n > 1:
             # Parallel workers each start the rotation at a different offset so
             # they ride DISJOINT sticky ports (all starting at index 0 would
@@ -559,10 +553,10 @@ def _vendor_fetcher(
             k = (shard_i * len(vendor["proxies"])) // shard_n
             vendor["proxies"] = vendor["proxies"][k:] + vendor["proxies"][:k]
         logger.info(
-            "vendor %s: %d prox(y/ies), sticky session re-minted -> session-%s",
+            "vendor %s: %d prox(y/ies), %s",
             vendor_name,
             len(vendor["proxies"]),
-            stamp,
+            "new exit IP per browser launch" if "-session-" in vendor["proxies"][0] else "exit IP fixed per port",
         )
 
     cache_dir = Path(root) / ".ncaa_fetch_cache"
