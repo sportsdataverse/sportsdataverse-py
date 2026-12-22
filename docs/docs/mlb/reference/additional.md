@@ -119,7 +119,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mlb_swing_decision](additional/models-and-calculators.md#mlb_swing_decision) | Per player-season swing/take run value + selective-aggression (SEAGER analog). |
 | [mlb_team_elo](additional/models-and-calculators.md#mlb_team_elo) | As-of-date iterative Elo run-differential rating. |
 | [mlb_team_projection](additional/models-and-calculators.md#mlb_team_projection) | Combined pythagenpat + Elo team projection. |
-| [mlb_win_expectancy](additional/models-and-calculators.md#mlb_win_expectancy) | Per-play home win expectancy from the empirical state table. |
+| [mlb_win_expectancy](additional/models-and-calculators.md#mlb_win_expectancy) | Home win expectancy before each plate appearance, between two equal teams. |
 | [mlb_win_probability_added](additional/models-and-calculators.md#mlb_win_probability_added) | Per-play win-probability-added from a `mlb_win_expectancy` frame. |
 | [pbp_base_out_states](additional/models-and-calculators.md#pbp_base_out_states) | Reconstruct pre-play base-out state from statsapi play-by-play. |
 | [pearson_corr](additional/models-and-calculators.md#pearson_corr) | Pearson correlation coefficient between two 1-D arrays. |

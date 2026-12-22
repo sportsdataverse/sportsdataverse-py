@@ -2902,7 +2902,7 @@ college_baseball_wpa:
   re_after: RE24 of the base-out state after the PA.
   re_before: RE24 of the base-out state before the PA.
   run_value: re_after minus re_before, plus runs scored on the play.
-  wpa: Home-perspective win-probability added.
+  wpa: Change in the home team's win expectancy caused by this PA, on the PA's own row; the last PA is measured against the final result.
 college_shot_attempts:
   season: 'Season as its END year (2026 = 2025-26).'
   metric: 'Always "fg_pct_by_shot_distance".'
@@ -55141,11 +55141,11 @@ mlb_win_expectancy:
   at_bat_index: Game-global sequential plate-appearance index.
   game_id: Game identifier (statsapi gamePk, stringified).
   half: Half-inning ("top" or "bottom") -- which side is on offense.
-  home_win_exp: Empirical P(home team wins | base-out-score-inning state before the play).
+  home_win_exp: P(home team wins) before the plate appearance, for two equal teams, from its inning, half, base-out state and score (0.5 at the first pitch).
 mlb_win_probability_added:
   at_bat_index: Game-global sequential plate-appearance index.
   game_id: Game identifier (statsapi gamePk, stringified).
-  wpa: Win-probability added on this play, from the requested perspective.
+  wpa: Win probability added by this plate appearance, from the requested perspective; null on a game's last row.
 nba_aging_curve:
   peak_age: Age at which rel_value reaches its maximum of 1.0, repeated on every row for filtering and joining (29.0 in the
     bundled curve).
@@ -100580,8 +100580,8 @@ load_mbb_player_core:
   current_team_id: ESPN team identifier of the player's current team (e.g., 2047); null for a small number of players with no
     team listed.
 load_mlb_wpa:
-  wpa: Change in the home team's win expectancy on the play, read from that season's win-expectancy table (e.g., 0.0216). One
-    row per plate appearance plus one terminal row per game, with no nulls.
+  wpa: Change in the home team's win expectancy (e.g., 0.0216). In files published up to December 2026 the value belongs to the
+    plate appearance before the row it sits on; rebuilt files carry it on its own plate appearance.
 load_nba_player_core:
   birth_country: Country where the player was born, as listed on the ESPN athlete profile (e.g., "USA", "France"); null when
     not reported.

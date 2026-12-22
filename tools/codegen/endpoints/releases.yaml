@@ -732,7 +732,7 @@ loaders:
   url: mlb_game_state/mlb_wpa_{season}.parquet
   tag: mlb_game_state
   min_season: 2015
-  notes: "One row per plate appearance plus one terminal row per game. Each value is the change in home win expectancy read from that season's own load_mlb_we_table; the producer takes each game's result from its own play-by-play, so every play's bucket is in that table and no value falls back to the prior (the published files have no nulls)."
+  notes: "Known fault in the files published up to December 2026: each value sits on the plate appearance after the one that made it (index 0 holds the opening offset, and one extra row per game holds the last value), and it is read from a one-season win-expectancy table whose rare states are far off, so 169 to 274 plays a season show an impossible swing of more than half a win. Do not rank single plays with those files; compute the values with mlb_win_expectancy and mlb_win_probability_added instead. Files rebuilt with the corrected functions have one row per plate appearance, each value on its own play."
   example_args:
     seasons: 2024
 - fn: load_mlb_leverage_index
