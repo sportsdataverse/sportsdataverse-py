@@ -1,10 +1,224 @@
 ---
-title: "NBA — additional Python functions — Analytics: nba_game–nba_lineup"
-sidebar_label: "Analytics: nba_game–nba_lineup"
+title: "NBA — additional Python functions — Analytics: nba_epv–nba_l2m"
+sidebar_label: "Analytics: nba_epv–nba_l2m"
 sidebar_position: 20
-description: "NBA — additional Python functions — Analytics: nba_game–nba_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: nba_epv–nba_l2m — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: nba_game–nba_lineup
+# NBA — additional Python functions — Analytics: nba_epv–nba_l2m
+
+### nba_epv_player_games {#nba_epv_player_games}
+
+`nba_epv_player_games(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Per player and game: EPV added on the player's own actions and on-court EPV +/-.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`epv_player_games` of the seasons' plays (preseason excluded), on-court from the `nba_stats_game_lineups` release: one row per `(season, game_id, team_id, player_id)` with `epv_own`, `own_actions`, `off_epv_on`, `def_epv_on` and `epv_on`. Ids are the stats.nba.com ids (Int64; `game_id` a String).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
+| `team_id` | Int64 | stats.nba.com team id. |
+| `player_id` | Int64 | stats.nba.com player (person) id. |
+| `epv_own` | Float64 | EPV credited to the player's own events: as the offensive actor the play's epv_added, as a defensive actor its negative, a steal or block the negative of the turnover or miss it ended. |
+| `own_actions` | Int64 | How many of the player's own events were credited. |
+| `off_epv_on` | Float64 | EPV added by the player's team with the ball while the player was on the floor. |
+| `def_epv_on` | Float64 | EPV added by the opponent with the ball while the player was on the floor. |
+| `epv_on` | Float64 | On-court EPV +/-: off_epv_on - def_epv_on. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a season is before the first one served. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_epv import nba_epv_player_games
+box = nba_epv_player_games(2026)
+box.filter(game_id="0022500101")
+```
+
+### nba_epv_plays {#nba_epv_plays}
+
+`nba_epv_plays(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+EPV and EPV added on every play-by-play event inside a possession.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per event, in game order: `season`, `game_id`, `possession_number`, `step` (the event's place in the possession), `order_index`, `action_number`, the offense, defense and home team ids, the event's `team_id` / `person_id` / `event_type` / `sub_type` / `description`, the possession's starting ten, the state (`EPV_FEATURES`), `points`, `remaining_points`, `is_last`, `next_in_period`, `epv`, `epv_start`, `epv_before`, `epv_after` and `epv_added`. Every game but the preseason (`game_id` `001...`) is scored.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
+| `possession_number` | Int64 | The possession's number in the game (the possessions release's). |
+| `step` | Int64 | The event's place in its possession, from 1. |
+| `order_index` | Int64 | The event's order in the game's play-by-play. |
+| `action_number` | Int64 | stats.nba.com action number of the event (the game lineups release's key). |
+| `offense_team_id` | Int64 | Team id of the offense (the team with the ball). |
+| `defense_team_id` | Int64 | Team id of the defense. |
+| `home_team_id` | Int64 | Team id of the home team. |
+| `team_id` | Int64 | Team id on the event: the team of the player who made it, or the team on a team event (a team rebound or timeout, which the feed files under person_id). |
+| `person_id` | Int64 | Player id on the event; the team id, or 0, on team events. |
+| `event_type` | String | The release's event type (made_shot, missed_shot, rebound, foul, free_throw, turnover, ...). |
+| `sub_type` | String | The release's event sub type (the foul or free-throw kind, the shot type, ...). |
+| `description` | String | The play-by-play text of the event. |
+| `off_player_1` | Int64 | stats.nba.com player id of offensive player 1 of 5 when the possession started. |
+| `off_player_2` | Int64 | stats.nba.com player id of offensive player 2 of 5 when the possession started. |
+| `off_player_3` | Int64 | stats.nba.com player id of offensive player 3 of 5 when the possession started. |
+| `off_player_4` | Int64 | stats.nba.com player id of offensive player 4 of 5 when the possession started. |
+| `off_player_5` | Int64 | stats.nba.com player id of offensive player 5 of 5 when the possession started. |
+| `def_player_1` | Int64 | stats.nba.com player id of defensive player 1 of 5 when the possession started. |
+| `def_player_2` | Int64 | stats.nba.com player id of defensive player 2 of 5 when the possession started. |
+| `def_player_3` | Int64 | stats.nba.com player id of defensive player 3 of 5 when the possession started. |
+| `def_player_4` | Int64 | stats.nba.com player id of defensive player 4 of 5 when the possession started. |
+| `def_player_5` | Int64 | stats.nba.com player id of defensive player 5 of 5 when the possession started. |
+| `start_type` | Int64 | State: how the possession started, 0 dead ball, 1 timeout, 2 made shot, 3 missed shot, 4 live-ball turnover. |
+| `period` | Int64 | State: the period, overtimes folded to 5. |
+| `seconds_remaining` | Float64 | State: seconds left in the period after the event. |
+| `start_margin` | Float64 | State: the offense's lead when the possession started (before its first event). |
+| `transition` | Int64 | State: 0 half court, 1 transition window open (live start, no shot or dead ball yet, within 8 s), 2 a transition possession after its first shot. |
+| `last_event` | Int64 | State: the event just processed, coded by its index in nba_epv.LAST_EVENTS (11 the start). |
+| `ft_pending` | Int64 | State: free throws still to come in the trip. |
+| `shot_zone` | Int64 | State: zone of the possession's latest shot, 0 none, 1 rim, 2 short, 3 mid two, 4 three. |
+| `points` | Int64 | The offense's points on the event. |
+| `remaining_points` | Int64 | The offense's points after the event to the end of the possession (the model's label). |
+| `is_last` | Boolean | Whether the event is its possession's last. |
+| `next_in_period` | Boolean | Whether another possession follows in the same period. |
+| `epv` | Float64 | Expected points for the offense to the end of the possession, after the event. |
+| `epv_start` | Float64 | EPV at the possession's start. |
+| `epv_before` | Float64 | EPV before the event (the previous event's, or the start's). |
+| `epv_after` | Float64 | EPV after the event; when it ends the possession, minus the opponent's next start over an average start (0 at a period's end). |
+| `epv_added` | Float64 | EPV added: points + epv_after - epv_before, the offense's (the defense's is its negative). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a season is before the first one served. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_epv import nba_epv_plays
+plays = nba_epv_plays(2026)
+plays.filter(game_id="0022500101").sort("epv_added", descending=True).head(5)
+```
+
+### nba_epv_team_games {#nba_epv_team_games}
+
+`nba_epv_team_games(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Per team and game: EPV added on offense and allowed on defense.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`epv_team_games` of the seasons' plays (preseason excluded): one row per `(season, game_id, team_id)` with `opp_team_id`, `off_epv`, `def_epv`, `net_epv`, `poss`, `opp_poss`, `off_epv_per_poss` and `def_epv_per_poss`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
+| `team_id` | Int64 | stats.nba.com team id. |
+| `opp_team_id` | Int64 | The opponent's team id. |
+| `off_epv` | Float64 | The team's EPV added with the ball over the game. |
+| `poss` | Int64 | The team's possessions with at least one event. |
+| `def_epv` | Float64 | The opponent's EPV added with the ball over the game. |
+| `opp_poss` | Int64 | The opponent's possessions with at least one event. |
+| `net_epv` | Float64 | off_epv - def_epv. |
+| `off_epv_per_poss` | Float64 | off_epv per possession. |
+| `def_epv_per_poss` | Float64 | def_epv per possession. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a season is before the first one served. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_epv import nba_epv_team_games
+teams = nba_epv_team_games(2026)
+teams.group_by("team_id").agg(pl.col("off_epv_per_poss").mean()).sort("off_epv_per_poss")
+```
+
+### nba_foul_drawing {#nba_foul_drawing}
+
+`nba_foul_drawing(season: 'str', *, league_id: 'str' = '00', base: 'Optional[pl.DataFrame]' = None, advanced: 'Optional[pl.DataFrame]' = None, player_mix: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Expected FTA + residual foul-drawing skill from Synergy play-type mix.
+
+`lg_ft_rate_t` = poss-weighted league mean of `ft_freq` for play type
+`t` (`Σ_players(ft_freq_t·poss_t) / Σ_players(poss_t)`).
+`expected_fta = scale · Σ_t poss_t · lg_ft_rate_t`;
+`foul_draw_skill = 100·(fta − expected_fta)/poss`.
+
+`ft_freq` (Synergy's `ft_poss_pct`) counts FT-drawing *trips*, not
+individual free-throw attempts (a shooting foul is typically a 2-shot
+trip) -- `scale = Σ actual fta / Σ raw trip-based estimate` is derived
+from the fetched season itself (never hard-coded) so the trip-to-attempt
+conversion self-normalizes and `Σ expected_fta ≡ Σ fta` holds exactly.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `str` |  | Season string, e.g. `"2023-24"`. |
+| `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
+| `base` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base` measure) frame: `player_id`, `fta`, `poss` (bypasses the live fetch). |
+| `advanced` | `Optional[DataFrame]` | `None` | Injected `Advanced`-measure frame with `player_id`, `pfd` (personal fouls drawn); optional -- `pfd` is `null` when omitted (`fta` is the always-present proxy). |
+| `player_mix` | `Optional[DataFrame]` | `None` | Injected Synergy player-level offensive mix: `player_id`, `play_type`, `poss`, `ft_freq`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per player: `player_id` (Int64), `poss`/`fta`/ `expected_fta`/`foul_draw_skill` (Float64), `pfd` (Float64, null when *advanced* has no data for that player or is omitted). Zero-row frame with this schema when the inputs are empty (sparse-coverage leagues never raise).
+
+No returns table is published for this function: no capture: it reads stats.nba.com, which answers HTTP 403 to the datacenter IP the docs are built on; the function works from a residential IP.
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_foul_drawing
+f = nba_foul_drawing("2023-24")
+print(f.sort("foul_draw_skill", descending=True).head(10))
+
+# Injected offline (oracle / test) path
+
+f = nba_foul_drawing("2023-24", base=base_df, player_mix=mix_df)
+
+# Pipeline next step
+
+f.filter(pl.col("poss") >= 200).sort("foul_draw_skill", descending=True)
+```
 
 ### nba_game_flow {#nba_game_flow}
 
@@ -847,73 +1061,4 @@ playoffs = df.filter(df["season_type"] == "playoffs")
 # Convert to pandas
 
 df = nba_l2m_games(2026, return_as_pandas=True)
-```
-
-### nba_lineup_count_rows {#nba_lineup_count_rows}
-
-`nba_lineup_count_rows(possessions: 'pl.DataFrame', schedule: 'pl.DataFrame', *, pbp: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
-
-Map `nba_stats_possessions` rows onto the lineup-seasons count frame.
-
-Each possession's counts go to the side that had the ball, its `dreb` (the defense's
-defensive rebounds) to the other side, on the possession's lineup. A possession whose offense
-is neither team of its `schedule` game is dropped, as in the game impact box.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows (`fg2a`, `fg2m`, `fg3a`, `fg3m`, `fta`, `oreb`, `dreb`, `tov`; with `pbp`, also `start_order_index`). |
-| `schedule` | `DataFrame` |  | The games to keep (`game_id`, `home_team_id`, `away_team_id`). |
-| `pbp` | `DataFrame \| None` | `None` | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`game_id`, `order_index`, `team_id`, `is_field_goal`, `is_made_shot`, `shot_value`, `shot_distance`). When given, the rows also carry the shot-zone counts (`rima`, `rimm`, `mida`, `midm`): each two the offense took in the possession, at the rim when it was under 4 feet, mid-range otherwise. |
-
-**Returns**
-
-One row per possession in `sportsdataverse._common.lineup_seasons.lineup_count_schema` (with the shot zones when `pbp` is given) with Int64 player ids.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends. |
-| `game_id` | String | stats.nba.com game id. |
-| `home_team_id` | Int64 | stats.nba.com team id of the home side. |
-| `away_team_id` | Int64 | stats.nba.com team id of the away side. |
-| `home_1` | Int64 | stats.nba.com id of home player 1 on the floor when the possession starts. |
-| `home_2` | Int64 | stats.nba.com id of home player 2 on the floor when the possession starts. |
-| `home_3` | Int64 | stats.nba.com id of home player 3 on the floor when the possession starts. |
-| `home_4` | Int64 | stats.nba.com id of home player 4 on the floor when the possession starts. |
-| `home_5` | Int64 | stats.nba.com id of home player 5 on the floor when the possession starts. |
-| `away_1` | Int64 | stats.nba.com id of away player 1 on the floor when the possession starts. |
-| `away_2` | Int64 | stats.nba.com id of away player 2 on the floor when the possession starts. |
-| `away_3` | Int64 | stats.nba.com id of away player 3 on the floor when the possession starts. |
-| `away_4` | Int64 | stats.nba.com id of away player 4 on the floor when the possession starts. |
-| `away_5` | Int64 | stats.nba.com id of away player 5 on the floor when the possession starts. |
-| `home_fga` | Int64 | The home side's field-goal attempts in the possession. |
-| `home_fgm` | Int64 | The home side's field goals made in the possession. |
-| `home_fg3a` | Int64 | The home side's three-point attempts in the possession. |
-| `home_fg3m` | Int64 | The home side's threes made in the possession. |
-| `home_fta` | Int64 | The home side's free-throw attempts in the possession. |
-| `home_oreb` | Int64 | The home side's offensive rebounds in the possession. |
-| `home_dreb` | Int64 | The home side's defensive rebounds in the possession. |
-| `home_tov` | Int64 | The home side's turnovers in the possession. |
-| `away_fga` | Int64 | The away side's field-goal attempts in the possession. |
-| `away_fgm` | Int64 | The away side's field goals made in the possession. |
-| `away_fg3a` | Int64 | The away side's three-point attempts in the possession. |
-| `away_fg3m` | Int64 | The away side's threes made in the possession. |
-| `away_fta` | Int64 | The away side's free-throw attempts in the possession. |
-| `away_oreb` | Int64 | The away side's offensive rebounds in the possession. |
-| `away_dreb` | Int64 | The away side's defensive rebounds in the possession. |
-| `away_tov` | Int64 | The away side's turnovers in the possession. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a count column holds a null in a possession of a `schedule` game. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_loaders as L
-from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows
-rows = nba_lineup_count_rows(L.load_nba_stats_possessions(2024), L.load_nba_stats_schedules(2024))
 ```

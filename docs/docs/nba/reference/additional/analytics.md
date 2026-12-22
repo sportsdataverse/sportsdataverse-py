@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Analytics: add_ctg–flag_garbage"
-sidebar_label: "Analytics: add_ctg–flag_garbage"
+title: "NBA — additional Python functions — Analytics: add_ctg–calculate_nba"
+sidebar_label: "Analytics: add_ctg–calculate_nba"
 sidebar_position: 18
-description: "NBA — additional Python functions — Analytics: add_ctg–flag_garbage — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: add_ctg–calculate_nba — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: add_ctg–flag_garbage
+# NBA — additional Python functions — Analytics: add_ctg–calculate_nba
 
 ### add_ctg_shot_zones {#add_ctg_shot_zones}
 
@@ -851,111 +851,83 @@ totals = sh.group_by("player_id").agg(
 print(totals.head())
 ```
 
-### clutch_delta {#clutch_delta}
+### calculate_nba_player_stats {#calculate_nba_player_stats}
 
-`clutch_delta(clutch: 'pl.DataFrame', ratings: 'pl.DataFrame') -> 'pl.DataFrame'`
+`calculate_nba_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Clutch net-rating delta vs a full-game baseline, per (season, team_id).
+Add up box-score stats for each NBA player from play-by-play.
 
-`clutch_delta = clutch_net_rating - adj_net_rtg`. Joins `clutch` to the
-baseline `ratings` frame on `(season, team_id)` (asserting dtype
-agreement first).
+`fouls` leaves technical fouls out, as the box score does. A double foul, personal or technical, counts for both
+players and both teams.
 
-**Parameters**
+`games` counts the games the feed names a player in, a substitution included. A technical foul from the bench
+counts in `technical_fouls` but not in `games`.
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `clutch` | `DataFrame` |  | Frame with `season, team_id, clutch_net_rating, clutch_poss`. |
-| `ratings` | `DataFrame` |  | Full-game baseline with `season, team_id, adj_net_rtg` (the stats full-game net, or any per-team baseline). |
-
-**Returns**
-
-One row per matched (season, team_id): `season, team_id, clutch_net_rating, adj_net_rtg, clutch_delta, clutch_poss`. Empty input returns that schema with zero rows.
-
-No returns table is published for this function: no capture: its clutch frame is built from stats.nba.com leaguedashteamclutch, which answers HTTP 403 to the datacenter IP the docs are built on.
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_clutch import clutch_delta
-d = clutch_delta(clutch_frame, baseline_frame)
-```
-
-### flag_garbage_time {#flag_garbage_time}
-
-`flag_garbage_time(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, starters_on_court: 'Optional[dict[int, int]]' = None) -> 'pl.DataFrame'`
-
-Flag CTG garbage time (excluded from CTG stats by default).
-
-CTG (exact): "the game has to be in the **4th quarter**, the score
-differential has to be **>= 25 for minutes 12-9, >= 20 for minutes 9-6, and
->= 10 for the remainder of the quarter**. Additionally, there have to be **two
-or fewer starters on the floor combined between the two teams**. Importantly,
-the game can never go back to being non-garbage time, or this clock resets."
-
-The margin x minutes bands are reproduced exactly, evaluated on the score at
-each possession's start. The reset semantics fall out of that per-possession
-evaluation: if the trailing team claws back inside the band's threshold, the
-condition stops holding and those possessions are NOT garbage time (CTG's own
-"comeback is not counted as garbage time" example); if the lead re-expands,
-the flag turns back on.
-
-**The starters clause is applied only when `starters_on_court` is supplied**
-— it needs lineup + box `START_POSITION` data this frame does not carry.
-Without it the flag is the **margin-only superset** of CTG's definition (it can
-flag a blowout stretch in which the starters are still on the floor), and
-`garbage_time_basis` records which rule was actually used. This is a
-deliberate, documented divergence — do not read a `margin_only` flag as
-CTG-exact.
+All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `possessions` | `DataFrame` |  | Frame with `period`, `start_seconds_remaining` and `start_order_index`. |
-| `enhanced_pbp` | `DataFrame` |  | The enhanced PBP frame (supplies the running score). |
-| `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional map `possession_number -> number of starters on the floor across BOTH teams`. When given, a possession is garbage time only if that count is <= `~nba_play_context_constants.GARBAGE_TIME_MAX_STARTERS`. |
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.nba.load_nba_pbp`, each game's in the order they came. The published plays are already cleaned, so nothing has to run first. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per player, team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. The play-in games count only under `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
 
 **Returns**
 
-`possessions` with Boolean `is_garbage_time_ctg` (also as the deprecated `is_garbage_time`) and Utf8 `garbage_time_basis` (`"margin_and_starters"` or `"margin_only"`) appended.
+One row per player and team, most points first. Percentages are fractions, null with no attempts; `effective_field_goal_pct` and `true_shooting_pct` reach 1.5 for a player who only made threes. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `possession_number` | Int64 | Possession number. |
-| `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 | Play-by-play order_index of the event that opens the possession; the running score at this event sets the margin used for the garbage-time test. |
-| `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 | Game-clock seconds left in the period when the possession begins; the garbage-time minute bands are checked against this value. |
-| `end_seconds_remaining` | Float64 |  |
-| `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
-| `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
-| `fg3a` | Int64 | Three-point field goal attempts. |
-| `fg3m` | Int64 | Three-point field goals made. |
-| `fta` | Int64 | Free throw attempts. |
-| `ftm` | Int64 | Free throws made. |
-| `oreb` | Int64 | Offensive rebounds. |
-| `dreb` | Int64 | Defensive rebounds. |
-| `tov` | Int64 | Turnovers. |
-| `is_garbage_time_ctg` | Boolean | Cleaning the Glass garbage time (renamed from is_garbage_time), true in the 4th quarter with a margin at the possession's start of 25+ in minutes 12-9, 20+ in 9-6 or 10+ after, and, when starters_on_court is given, two or fewer starters on the floor (garbage_time_basis says which). Not the possessions table's is_garbage_time (add_possession_flags, bigballR's rule). |
-| `is_garbage_time` | Boolean | Deprecated copy of is_garbage_time_ctg under its old name; read is_garbage_time_ctg (removed in 0.4.0). Not the possessions table's is_garbage_time (add_possession_flags). |
-| `garbage_time_basis` | String | Rule used to set is_garbage_time_ctg. "margin_and_starters" applies Cleaning the Glass's starters-on-floor clause as well as the margin test; "margin_only" applies the 4th-quarter margin-by-minute bands alone, which flags a superset of CTG garbage time. |
+| `season` | Int64 | Season, by the year it ends. |
+| `team_id` | Int64 | ESPN team id of the player's team. |
+| `team` | String | Name of the player's team. |
+| `team_abbreviation` | String | Abbreviation of the player's team as ESPN writes it. |
+| `player_id` | Int64 | ESPN athlete id of the player. |
+| `player_name` | String | Player's name as the plays write it. |
+| `games` | Int64 | Games in which a play names the player, one with nothing but a technical foul left out. |
+| `points` | Int64 | Points scored from field goals and free throws. |
+| `rebounds` | Int64 | Offensive and defensive rebounds together. |
+| `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |
+| `steals` | Int64 | Balls stolen from the opponent, credited on the opponent's turnover. |
+| `blocks` | Int64 | Opponent field goal attempts blocked. |
+| `turnovers` | Int64 | Turnovers charged to the player. |
+| `fouls` | Int64 | Personal fouls committed, without technical fouls. |
+| `technical_fouls` | Int64 | Technical fouls called, kept apart from fouls. |
+| `field_goals_made` | Int64 | Field goals made, threes included. |
+| `field_goals_attempted` | Int64 | Field goal attempts, threes included. |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made, from the play's text or, where it does not say, the shot's distance. |
+| `three_point_field_goals_attempted` | Int64 | Three-point attempts, missed ones included. |
+| `free_throws_made` | Int64 | Free throws made, technical free throws included. |
+| `free_throws_attempted` | Int64 | Free throw attempts, technical free throws included. |
+| `offensive_rebounds` | Int64 | Rebounds of the player's own team's misses. |
+| `defensive_rebounds` | Int64 | Rebounds of the opponent's misses. |
+| `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
+| `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
+| `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
+| `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
 
 **Example**
 
 ```python
-poss = flag_garbage_time(poss, pbp)
-print(poss.filter(pl.col("is_garbage_time_ctg") == True).height)
+import polars as pl
+from sportsdataverse.nba import calculate_nba_player_stats, load_nba_pbp
+stats = calculate_nba_player_stats(load_nba_pbp([2025]))
+print(stats.head())
 
-# CTG-exact, with the starters clause
+# Game logs from the regular season
 
-poss = flag_garbage_time(poss, pbp, starters_on_court=starters_by_possession)
+logs = calculate_nba_player_stats(load_nba_pbp([2025]), summary_level="game", season_type="regular")
+
+# Best shooters with 200 attempts (one line)
+
+stats.filter(pl.col("field_goals_attempted") >= 200).sort("true_shooting_pct", descending=True).head()
 ```

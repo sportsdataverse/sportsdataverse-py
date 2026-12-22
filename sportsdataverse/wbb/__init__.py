@@ -535,6 +535,7 @@ from sportsdataverse.wbb.wbb_team_season_rates import (
     wbb_team_season_rates,
 )
 from sportsdataverse.wbb.wbb_team_strength import wbb_team_strength
+from sportsdataverse.wbb.wbb_season_stats import calculate_wbb_player_stats, calculate_wbb_team_stats
 from sportsdataverse.wbb.wbb_team_luck import wbb_team_luck
 from sportsdataverse.wbb.wbb_tournament_runs import (
     wbb_tournament_run_players,
@@ -797,6 +798,8 @@ __all__ = [
     "calculate_residual_error",
     "calculate_sd_rapm",
     "calculate_stats",
+    "calculate_wbb_player_stats",
+    "calculate_wbb_team_stats",
     "calibration_table",
     "categorize_bad_lineups",
     "classify_point_value",

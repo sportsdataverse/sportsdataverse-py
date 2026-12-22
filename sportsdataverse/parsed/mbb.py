@@ -314,6 +314,8 @@ from sportsdataverse.mbb import calc_off_team_luck_adj as calc_off_team_luck_adj
 from sportsdataverse.mbb import calc_player_weights as calc_player_weights  # noqa: F401
 from sportsdataverse.mbb import calc_slow_pseudo_inverse as calc_slow_pseudo_inverse  # noqa: F401
 from sportsdataverse.mbb import calculate_aggregated_lineup_stats as calculate_aggregated_lineup_stats  # noqa: F401
+from sportsdataverse.mbb import calculate_mbb_player_stats as calculate_mbb_player_stats  # noqa: F401
+from sportsdataverse.mbb import calculate_mbb_team_stats as calculate_mbb_team_stats  # noqa: F401
 from sportsdataverse.mbb import calculate_possessions as calculate_possessions  # noqa: F401
 from sportsdataverse.mbb import calculate_possessions_by_event as calculate_possessions_by_event  # noqa: F401
 from sportsdataverse.mbb import calculate_predicted_out as calculate_predicted_out  # noqa: F401
@@ -861,6 +863,8 @@ __all__ = [
     "calc_player_weights",
     "calc_slow_pseudo_inverse",
     "calculate_aggregated_lineup_stats",
+    "calculate_mbb_player_stats",
+    "calculate_mbb_team_stats",
     "calculate_possessions",
     "calculate_possessions_by_event",
     "calculate_predicted_out",
