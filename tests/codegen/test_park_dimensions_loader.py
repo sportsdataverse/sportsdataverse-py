@@ -30,7 +30,7 @@ def test_loader_requests_the_documented_asset(monkeypatch):
 
     def fake(url):
         seen.append(url)
-        return pl.DataFrame({"league": ["mlb"], "venue_id": ["3"]})
+        return pl.DataFrame({"league": ["mlb"], "venue_id": [3]})
 
     monkeypatch.setattr(mlb_loaders, "_read_release_parquet", fake)
     fn = mlb_loaders.load_mlb_park_dimensions
@@ -45,3 +45,12 @@ def test_every_declared_column_is_described():
     cols = [c["name"] for c in schema["load_mlb_park_dimensions"]]
     assert cols[:3] == ["league", "season", "venue_id"] and len(cols) == 20
     assert set(desc["load_mlb_park_dimensions"]) == set(cols)
+
+
+def test_venue_id_has_the_schedule_dtype():
+    schema = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
+    dtypes = {
+        fn: next(c["type"] for c in schema[fn] if c["name"] == "venue_id")
+        for fn in ("load_mlb_park_dimensions", "load_mlb_schedule")
+    }
+    assert set(dtypes.values()) == {"Int64"}
