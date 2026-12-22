@@ -1,0 +1,1 @@
+- College basketball bracketology and season simulation: conference champions are found when ESPN types the tournament games "STD" or names only the round, and early-season events between two members of a conference no longer count as its tournament (they eliminated teams from the projected automatic bids).
