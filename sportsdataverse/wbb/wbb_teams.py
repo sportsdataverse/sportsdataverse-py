@@ -1,12 +1,19 @@
 from __future__ import annotations
 
+import pandas as pd
 import polars as pl
 
 from sportsdataverse import _espn_teams
 
 
+# Preserve the original star imports without exporting pandas.
+__all__ = ["annotations", "espn_wbb_teams", "pl"]
+
+
 @_espn_teams.cache_clear_shim
-def espn_wbb_teams(groups=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_wbb_teams(
+    groups: int | str | None = None, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | pd.DataFrame:
     """espn_wbb_teams - look up the women's college basketball teams
 
     Args:
@@ -14,7 +21,7 @@ def espn_wbb_teams(groups=None, return_as_pandas=False, **kwargs) -> pl.DataFram
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: Polars dataframe of the women's college basketball teams, one row per team, with the columns in the
+        pl.DataFrame | pd.DataFrame: One row per team for the women's college basketball teams, with the columns in the
         returns table. A payload without teams returns a zero-row frame with those columns. The
         result is not cached: every call fetches (through the package's opt-in TTL response
         cache, ``sportsdataverse.cache``, when it is on).

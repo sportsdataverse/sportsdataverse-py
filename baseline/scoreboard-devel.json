@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1038,
+      "value": 1050,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1005,
+      "value": 1017,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -659,6 +659,7 @@
       "sportsdataverse/cfb/cfb_simulations.py",
       "sportsdataverse/cfb/cfb_special_teams_phase.py",
       "sportsdataverse/cfb/cfb_standings.py",
+      "sportsdataverse/cfb/cfb_teams.py",
       "sportsdataverse/cfb/cfb_tempo.py",
       "sportsdataverse/cfb/cfb_text_features.py",
       "sportsdataverse/cfb/cfb_transfer_impact.py",
@@ -822,6 +823,7 @@
       "sportsdataverse/mbb/mbb_game_impact.py",
       "sportsdataverse/mbb/mbb_game_officials.py",
       "sportsdataverse/mbb/mbb_game_predict.py",
+      "sportsdataverse/mbb/mbb_game_rosters.py",
       "sportsdataverse/mbb/mbb_game_stints.py",
       "sportsdataverse/mbb/mbb_lineup_seasons.py",
       "sportsdataverse/mbb/mbb_lineup_stats.py",
@@ -895,6 +897,7 @@
       "sportsdataverse/mbb/mbb_team_ratings.py",
       "sportsdataverse/mbb/mbb_team_season_rates.py",
       "sportsdataverse/mbb/mbb_team_strength.py",
+      "sportsdataverse/mbb/mbb_teams.py",
       "sportsdataverse/mbb/mbb_tournament_eligibility.py",
       "sportsdataverse/mbb/mbb_tournament_runs.py",
       "sportsdataverse/mbb/mbb_transfer_impact.py",
@@ -940,6 +943,7 @@
       "sportsdataverse/mlb/mlb_stuff_plus.py",
       "sportsdataverse/mlb/mlb_swing_decision.py",
       "sportsdataverse/mlb/mlb_team_projection.py",
+      "sportsdataverse/mlb/mlb_teams.py",
       "sportsdataverse/mlb/mlb_umpire_zone.py",
       "sportsdataverse/mlb/mlb_win_expectancy.py",
       "sportsdataverse/nba/__init__.py",
@@ -973,6 +977,7 @@
       "sportsdataverse/nba/nba_game_officials.py",
       "sportsdataverse/nba/nba_game_page.py",
       "sportsdataverse/nba/nba_game_predict.py",
+      "sportsdataverse/nba/nba_game_rosters.py",
       "sportsdataverse/nba/nba_game_splits.py",
       "sportsdataverse/nba/nba_game_stints.py",
       "sportsdataverse/nba/nba_game_story.py",
@@ -1040,6 +1045,7 @@
       "sportsdataverse/nba/nba_team_ratings.py",
       "sportsdataverse/nba/nba_team_season_rates.py",
       "sportsdataverse/nba/nba_team_strength.py",
+      "sportsdataverse/nba/nba_teams.py",
       "sportsdataverse/nba/nba_tracking.py",
       "sportsdataverse/nba/nba_tracking_value.py",
       "sportsdataverse/nba/nba_tracking_value_constants.py",
@@ -1075,6 +1081,7 @@
       "sportsdataverse/nfl/nfl_fourth_down.py",
       "sportsdataverse/nfl/nfl_fox_ext.py",
       "sportsdataverse/nfl/nfl_game_excitement.py",
+      "sportsdataverse/nfl/nfl_game_rosters.py",
       "sportsdataverse/nfl/nfl_game_story.py",
       "sportsdataverse/nfl/nfl_gamescript.py",
       "sportsdataverse/nfl/nfl_kicker_rating.py",
@@ -1105,6 +1112,7 @@
       "sportsdataverse/nfl/nfl_stats.py",
       "sportsdataverse/nfl/nfl_tag_loaders.py",
       "sportsdataverse/nfl/nfl_team_week_profile.py",
+      "sportsdataverse/nfl/nfl_teams.py",
       "sportsdataverse/nfl/nfl_text_flags.py",
       "sportsdataverse/nfl/nfl_usage_projection.py",
       "sportsdataverse/nfl/nflpro_parsers.py",
@@ -1150,6 +1158,7 @@
       "sportsdataverse/nhl/nhl_rapm.py",
       "sportsdataverse/nhl/nhl_special_teams.py",
       "sportsdataverse/nhl/nhl_team_ratings.py",
+      "sportsdataverse/nhl/nhl_teams.py",
       "sportsdataverse/nhl/nhl_unit_ratings.py",
       "sportsdataverse/nhl/nhl_war.py",
       "sportsdataverse/nhl/nhl_xg.py",
@@ -1350,6 +1359,7 @@
       "sportsdataverse/wbb/wbb_team_season_rates.py",
       "sportsdataverse/wbb/wbb_team_stats.py",
       "sportsdataverse/wbb/wbb_team_strength.py",
+      "sportsdataverse/wbb/wbb_teams.py",
       "sportsdataverse/wbb/wbb_tournament_runs.py",
       "sportsdataverse/wbb/wbb_transfer_impact.py",
       "sportsdataverse/wbb/wbb_transfer_projection.py",
@@ -1383,6 +1393,7 @@
       "sportsdataverse/wnba/wnba_game_impact.py",
       "sportsdataverse/wnba/wnba_game_officials.py",
       "sportsdataverse/wnba/wnba_game_predict.py",
+      "sportsdataverse/wnba/wnba_game_rosters.py",
       "sportsdataverse/wnba/wnba_game_stints.py",
       "sportsdataverse/wnba/wnba_lineup_seasons.py",
       "sportsdataverse/wnba/wnba_live.py",
@@ -1416,6 +1427,7 @@
       "sportsdataverse/wnba/wnba_team_season_rates.py",
       "sportsdataverse/wnba/wnba_team_stats.py",
       "sportsdataverse/wnba/wnba_team_strength.py",
+      "sportsdataverse/wnba/wnba_teams.py",
       "sportsdataverse/wnba/wnba_tracking_value.py",
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/yahoo_snapshots.py",
@@ -1443,7 +1455,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,038 explicit mypy targets, including 1,005 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,050 explicit mypy targets, including 1,017 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
