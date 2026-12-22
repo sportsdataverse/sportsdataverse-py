@@ -2,23 +2,28 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
-from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
+from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError, cached_path
 from sportsdataverse.scrape.ncaa import pages as P
+from sportsdataverse.scrape.ncaa.capture import _drop_cached
 
 _NIT = "selection_rankings/nitty_gritties"
 _INDEX_2026 = "selection_rankings/season_divisions/18703/nitty_gritties"  # MBB 2025-26 in the bundled id table
 _RANKINGS = "rankings?academic_year=2026&division=1&sport_code=MBB"
+_FBS = "rankings?academic_year=2026&division=11&sport_code=MFB"
 _FILLER = "<!-- site chrome -->" * 600
 #: One line copied from a real page of each kind (2026-12-21): what tells the kinds apart. The team sheet's is
 #: rebuilt from its id: four real sheets passed live that day, none was kept.
 _REAL = {
     "teams/history/": '<table  id="team_history_data_table"  class="mytbl dataTable" >',
     "teams/coaches_summary/": '<table  id="coaches_summary_data_table"  class="mytbl dataTable" >',
-    "rankings?academic_year=2026&": '<option value="2026.0" selected >2025-26</option>',
-    "rankings?academic_year=2012&": '<option value="2012.0" selected >2011-12</option>',
+    "rankings?academic_year=2026&division=1&": '<option value="2026.0" selected ><option value="1.0" selected >I',
+    "rankings?academic_year=2012&division=1&": '<option value="2012.0" selected ><option value="1.0" selected >I',
+    "rankings?academic_year=2026&division=11&": '<option value="2026.0" selected ><option value="11.0" selected >FBS',
     "reports/": '<table width="100%" class="mytable" align="center" id="stat_grid">',
     "selection_rankings/season_divisions/": "<th>Thru Games</th>",
     "team_sheet": '<div id="team_sheet_609469">',
@@ -35,7 +40,7 @@ class _Site:
     """A fetcher over a dict; a value that is an exception is raised, a missing path is a 404."""
 
     def __init__(self, pages: dict) -> None:
-        self.pages, self.asked, self.closed = pages, [], 0
+        self.pages, self.asked, self.closed, self.opened = pages, [], 0, []
 
     def fetch_html(self, path: str, *, force: bool = False) -> str:
         assert force  # the fetcher's own cache must not answer
@@ -105,12 +110,16 @@ def test_a_missing_page_is_remembered_and_a_cut_off_one_is_not_stored(tmp_path):
     assert P.stored_page(tmp_path, "teams/history/MBB/2") == ""
 
 
-@pytest.mark.parametrize("bad", ["small", "other"])
-def test_a_page_of_another_kind_is_refused(tmp_path, bad):
-    path = "teams/history/MBB/1"
-    page = {"small": _page(path).replace(_FILLER, ""), "other": _page("teams/coaches_summary/MBB/1")}[bad]
-    counts = P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))
-    assert counts["failed"] == 1 and not P.page_file(tmp_path, path).exists()
+@pytest.mark.parametrize("path", [*_season(), _RANKINGS.replace("2026", "2012"), _FBS])
+def test_only_a_large_page_of_its_own_kind_is_stored(tmp_path, path):
+    def stores(page: str) -> bool:
+        return P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))["captured"] == 1
+
+    for line in _REAL.values():
+        assert line in _page(path) or not stores(f"<html>{_FILLER}{line}</html>")
+    assert not stores(_page(path).replace(_FILLER, ""))
+    assert not P.page_file(tmp_path, path).exists()
+    assert stores(_page(path))
 
 
 def test_two_failures_in_a_row_halt_the_run_and_close_the_browser(tmp_path):
@@ -136,12 +145,19 @@ def _in_order(tmp_path, monkeypatch, answers: str) -> _Site:
 
 
 def test_failures_apart_from_each_other_do_not_halt(tmp_path, monkeypatch):
-    assert len(_in_order(tmp_path, monkeypatch, "fwf5f" + "5" * 9 + "w").asked) == 15
+    assert len(_in_order(tmp_path, monkeypatch, "fwf5f" + "5" * 6 + "w" + "5" * 9 + "w").asked) == 22
 
 
-def test_ten_server_errors_in_a_row_halt_the_run(tmp_path, monkeypatch):
+@pytest.mark.parametrize("answers", ["5" * 10, "f5" * 5])
+def test_ten_pages_in_a_row_without_one_halt_the_run(tmp_path, monkeypatch, answers):
     with pytest.raises(SystemExit, match="OUTAGE"):
-        _in_order(tmp_path, monkeypatch, "5" * 10 + "w")
+        _in_order(tmp_path, monkeypatch, answers + "w")
+
+
+@pytest.mark.parametrize("path", [_RANKINGS, _INDEX_2026])
+def test_an_index_page_is_never_remembered_as_missing(tmp_path, path):
+    assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({}))["failed"] == 1
+    assert P.stored_page(tmp_path, path) is None
 
 
 def test_a_page_another_process_stored_meanwhile_is_not_fetched_again(tmp_path):
@@ -166,12 +182,33 @@ def test_a_damaged_file_is_dropped_and_fetched_again(tmp_path, damage):
     assert P.capture_pages([_RANKINGS], out=tmp_path, fetcher_factory=lambda: _Site(_season()))["captured"] == 1
 
 
-def test_a_rankings_page_of_another_year_is_refused(tmp_path):
-    path = _RANKINGS.replace("2026", "2012")
-    site = _Site({path: _page(_RANKINGS)})  # the site falls back to its newest year
+@pytest.mark.parametrize("path", [_RANKINGS.replace("2026", "2012"), _FBS])
+def test_a_rankings_page_of_another_year_or_division_is_refused(tmp_path, path):
+    site = _Site({path: _page(_RANKINGS)})
     assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)["failed"] == 1
-    site.pages[path] = _page(path)
-    assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)["captured"] == 1
+
+
+def test_a_passing_read_error_does_not_delete_a_good_file(tmp_path, monkeypatch):
+    P._store(P.page_file(tmp_path, _RANKINGS), _page(_RANKINGS))
+    with monkeypatch.context() as patch:
+        patch.setattr(P.gzip, "open", lambda file: (_ for _ in ()).throw(OSError("too many open files")))
+        with pytest.raises(OSError, match="too many"):
+            P.stored_page(tmp_path, _RANKINGS)
+    assert P.stored_page(tmp_path, _RANKINGS)
+
+
+def test_processes_share_no_temporary_file_and_leave_each_others_folder(tmp_path, monkeypatch):
+    replaced = []
+    monkeypatch.setattr(P.os, "replace", lambda tmp, file: replaced.append(tmp.name))
+    for pid in (1, 2):
+        monkeypatch.setattr(P.os, "getpid", lambda pid=pid: pid)
+        P._store(P.page_file(tmp_path, _RANKINGS), "x")
+    assert len(set(replaced)) == 2
+    cached = cached_path("teams/history/MBB/1", cache_dir=tmp_path)
+    cached.parent.mkdir(parents=True)
+    cached.touch()
+    _drop_cached(SimpleNamespace(config=SimpleNamespace(cache_dir=tmp_path)), "teams/history/MBB/1")
+    assert not cached.exists() and cached.parent.exists()
 
 
 def test_an_unknown_path_is_refused_before_anything_is_fetched(tmp_path):
@@ -186,7 +223,7 @@ def cli(tmp_path, monkeypatch):
     html.mkdir(parents=True)
     (html / "609469.html").write_text('<a href="/teams/history/MBB/657">h</a><a href="/teams/history/WBB/9">w</a>')
     site = _Site(_season())
-    monkeypatch.setattr(P, "_vendor_fetcher", lambda *a, **k: site)
+    monkeypatch.setattr(P, "_vendor_fetcher", lambda *a, **k: site.opened.append(k) or site)
     monkeypatch.setattr(P, "_in_progress", lambda year: year >= 2027)
     args = ["--sport", "MBB", "--out", str(tmp_path / "mbb"), "--schedule-html", str(tmp_path / "html")]
     return site, [*args, "--years", "2026", "--vendor", "v", "--vendor-root", str(tmp_path)]
@@ -204,6 +241,7 @@ def test_the_cli_follows_links_within_its_page_limit(cli, capsys):
 def test_one_process_of_several_gets_every_page_the_others_lead_to(cli):
     site, args = cli  # the pages found later are nobody's share, so a process that owned none would leave them
     P._main([*args, "--shard", "1/4"])
+    assert site.opened[0] == {"shard_i": 1, "shard_n": 4}  # each process starts on a proxy of its own
     assert sorted(site.asked) == sorted(site.pages)
 
 

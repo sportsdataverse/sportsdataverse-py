@@ -12735,7 +12735,7 @@
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
   file: sportsdataverse/scrape/ncaa/pages.py
-  snippet: 'marker in html and html.rstrip().endswith("</html>")'
+  snippet: 'found and len(html) > _MIN_BYTES // 2 and html.rstrip().endswith("</html>")'
   mutant: 'True'
   test: 'tests/scrape/ncaa/test_pages.py -k "refused or cut_off"'
   expected: kill

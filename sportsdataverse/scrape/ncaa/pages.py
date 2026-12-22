@@ -35,21 +35,24 @@ logger = logging.getLogger(__name__)
 
 __all__ = ["capture_pages", "page_file", "season_page_paths", "stored_page"]
 
-#: What a whole page of each kind holds, checked on real pages 2026-12-21. A rankings page must show the year asked for.
+#: What a whole page of each kind holds, checked on real pages 2026-12-21. A rankings page must show the year
+#: and division asked for; ``|`` separates markers that must all be there.
 _MARKERS = tuple(
     (re.compile(path), marker)
     for path, marker in (
         (r"teams/history/\w+/\d+", 'id="team_history_data_table"'),
         (r"teams/coaches_summary/\w+/\d+", 'id="coaches_summary_data_table"'),
-        (r"rankings\?academic_year=(\d+)&.*", r'value="\1.0" selected'),
+        (r"rankings\?academic_year=(\d+)&division=(\d+)&.*", r'value="\1.0" selected|value="\2.0" selected'),
         (r"reports/\w+\?id=\d+", 'id="stat_grid"'),
         (r"selection_rankings/season_divisions/\d+/nitty_gritties", "Thru Games"),
         (r"selection_rankings/nitty_gritties/\d+", 'id="selection_rankings_nitty_gritty_data_table"'),
         (r"selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet", 'id="team_sheet_'),
     )
 )
-#: An HTTP 5xx is the site's answer, not the session's, but this many in a row is an outage.
+#: "No such page" and an HTTP 5xx are the site's answers, not the session's, but this many pages without one is an outage.
 _OUTAGE = 10
+#: Pages that lead to a season's other pages. Every season has them, so a 404 is not stored: it would hide the rest.
+_INDEXES = ("rankings?", "selection_rankings/season_divisions/")
 #: The site's division numbers per sport (football: FBS and FCS).
 _DIVISIONS = {"MBB": (1,), "WBB": (1,), "MBA": (1,), "MFB": (11, 12)}
 _ORG_RE = re.compile(r"/teams/history/(\w+)/(\d+)")
@@ -77,7 +80,8 @@ def page_file(out: str | Path, path: str) -> Path:
 def stored_page(out: str | Path, path: str) -> str | None:
     """The stored page at site path *path*: ``""`` if the site has none, ``None`` if it was not captured.
 
-    A damaged file is deleted and counts as not captured, so the next run fetches the page again.
+    A damaged file is deleted and counts as not captured, so the next run fetches the page again. Only pages that
+    are read are checked: a capture reads its index pages and NET/RPI reports, not the pages those lead to.
     """
     file = page_file(out, path)
     try:
@@ -88,7 +92,7 @@ def stored_page(out: str | Path, path: str) -> str | None:
         raise EOFError("zero bytes")
     except FileNotFoundError:
         return None
-    except (OSError, EOFError, ValueError, zlib.error) as exc:
+    except (gzip.BadGzipFile, EOFError, ValueError, zlib.error) as exc:
         logger.warning("%s is damaged, deleted: %s", file, exc)
         file.unlink(missing_ok=True)
         return None
@@ -155,8 +159,9 @@ def capture_pages(
     """Fetch and store every page of *paths* that is not on disk yet.
 
     A page the site says it does not have is stored empty, so a resume does not ask again. A cut-off page is
-    not stored. Pages are fetched in random order, so two bad ones do not halt every run at the same place, and
-    each is looked up on disk again just before its turn, so several processes can work through one list.
+    not stored. Pages are fetched in random order, so two bad ones do not halt every run at the same place. Once
+    only bad ones are left every run halts: a caller that restarts it must stop when a run stores nothing new.
+    Each page is looked up on disk again just before its turn, so several processes can work through one list.
 
     Args:
         paths: Site paths, e.g. from :func:`season_page_paths`.
@@ -170,8 +175,8 @@ def capture_pages(
 
     Raises:
         ValueError: A path is of no known page kind; nothing was fetched.
-        SystemExit: Two pages in a row failed (the session is the problem), or ten in a row were an HTTP 5xx
-            (the site is). Re-run after a cooldown.
+        SystemExit: Two pages in a row failed (the session is the problem), or ten in a row brought no page for
+            any reason (the site is). Re-run after a cooldown.
 
     Example:
         Quick start::
@@ -189,7 +194,7 @@ def capture_pages(
     if not todo:
         return counts
     random.shuffle(todo)
-    limits, last, in_a_row = {"failed": _FAILURES_IN_A_ROW, "not_served": _OUTAGE}, "", 0
+    denied = without_page = 0  # both in a row
     with _opened(fetcher_factory) as fetcher:
         for path in todo:
             if max_pages is not None and counts["captured"] + counts["unavailable"] >= max_pages:
@@ -198,11 +203,12 @@ def capture_pages(
                 counts["skipped"] += 1
                 continue
             outcome, html = _ask_page(fetcher, path, partial(_is_whole, marker=markers[path]))
-            last, in_a_row = outcome, in_a_row + 1 if outcome == last else 1
-            if in_a_row >= limits.get(outcome, len(todo) + 1):
-                reason = "BAN-SUSPECT" if outcome == "failed" else "OUTAGE"
+            denied = denied + 1 if outcome == "failed" else 0
+            without_page = 0 if outcome == "page" else without_page + 1
+            if denied >= _FAILURES_IN_A_ROW or without_page >= _OUTAGE:
+                reason = "BAN-SUSPECT" if denied >= _FAILURES_IN_A_ROW else "OUTAGE"
                 raise SystemExit(f"{reason}: page capture halted at {path} after {counts}: {html}")
-            if outcome in ("failed", "not_served", "not_yet"):
+            if outcome in ("failed", "not_served", "not_yet") or (outcome == "no_page" and path.startswith(_INDEXES)):
                 counts["failed"] += 1
                 continue
             _store(page_file(out, path), html if outcome == "page" else "")
@@ -211,7 +217,8 @@ def capture_pages(
 
 
 def _is_whole(html: str, marker: str) -> bool:
-    return len(html) > _MIN_BYTES // 2 and marker in html and html.rstrip().endswith("</html>")
+    found = all(part in html for part in marker.split("|"))
+    return found and len(html) > _MIN_BYTES // 2 and html.rstrip().endswith("</html>")
 
 
 def _store(file: Path, html: str) -> None:
@@ -231,7 +238,9 @@ def _main(argv: list[str] | None = None) -> None:
     parser.add_argument("--years", required=True, help="Finished academic years by ending year, e.g. 2010-2026.")
     parser.add_argument("--vendor", required=True, help="Vendor name in <vendor-root>/canary_vendors.toml.")
     parser.add_argument("--vendor-root", required=True, help="Directory holding canary_vendors.toml.")
-    parser.add_argument("--shard", default="0/1", help="Process i of N as 'i/N'; all work on one list.")
+    parser.add_argument(
+        "--shard", default="0/1", help="Process i of N as 'i/N': its first proxy. All work on one list."
+    )
     parser.add_argument("--max-pages", type=int, default=_env_int("NCAA_MAX_PAGES", None))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
