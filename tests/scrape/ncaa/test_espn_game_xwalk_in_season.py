@@ -13,6 +13,7 @@ from pathlib import Path
 import polars as pl
 
 from sportsdataverse.scrape.ncaa import espn_game_xwalk as xwalk
+from sportsdataverse.scrape.ncaa.parse import read_parsed_text, write_parsed
 
 
 def _tree(tmp_path, contests):
@@ -162,3 +163,22 @@ def test_parsed_game_date_normalizes_box_date_forms():
     assert date("1/5/2026 7:00 PM") == "01/05/2026"
     assert date("1/5/26 7:00 PM") == "01/05/2026"
     assert date("TBA") is None
+
+
+def test_real_2027_contests_stored_compressed_build_and_stamp_the_same(tmp_path, monkeypatch):
+    root = _real_tree(tmp_path, monkeypatch)
+    json_dir = root / "mbb" / "json"
+    for path in list(json_dir.glob("*.json")):
+        write_parsed(root, "mbb", path.stem, json.loads(path.read_text(encoding="utf-8")), compress=True)
+    assert sorted(p.name for p in json_dir.iterdir()) == [f"{cid}.json.gz" for cid in sorted(_REAL_EXPECTED)]
+
+    frame = xwalk.build_season_xwalk(root, "mbb", 2027)
+    assert {r["contest_id"]: (r["espn_game_id"], r["match_method"]) for r in frame.iter_rows(named=True)} == (
+        _REAL_EXPECTED
+    )
+    xwalk.write_season_xwalk(root, "mbb", 2027, frame)
+    assert xwalk.stamp_parsed(root, "mbb", 2027) == 2  # 6640165 has no ESPN game and is null already
+    for cid, (espn_game_id, _) in _REAL_EXPECTED.items():
+        parsed = json.loads(read_parsed_text(json_dir / f"{cid}.json.gz"))
+        assert {r.get("espn_game_id") for f in ("linescore", "teams") for r in parsed[f]} == {espn_game_id}
+    assert not list(json_dir.glob("*.json"))
