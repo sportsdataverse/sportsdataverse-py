@@ -99106,7 +99106,7 @@ calculate_nba_player_stats:
   assists: Baskets assisted, from the assisting player the feed names.
   blocks: Opponent field goal attempts blocked.
   defensive_rebounds: Rebounds of the opponent's misses.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99139,7 +99139,7 @@ calculate_nba_team_stats:
   defensive_rating: Points allowed per 100 opponent possessions.
   defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
   defensive_rebounds: Rebounds of the opponent's misses by the team's players.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99153,7 +99153,7 @@ calculate_nba_team_stats:
   offensive_rating: Points scored per 100 possessions.
   offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
   offensive_rebounds: Rebounds of the team's own misses by its players.
-  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a 0-1 fraction.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
   opponent_points: Points the opponents scored.
   opponent_possessions: Possessions the opponents had.
   points: Points scored from field goals and free throws.
@@ -99179,7 +99179,7 @@ calculate_wnba_player_stats:
   assists: Baskets assisted, from the assisting player the feed names.
   blocks: Opponent field goal attempts blocked.
   defensive_rebounds: Rebounds of the opponent's misses.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99212,7 +99212,7 @@ calculate_wnba_team_stats:
   defensive_rating: Points allowed per 100 opponent possessions.
   defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
   defensive_rebounds: Rebounds of the opponent's misses by the team's players.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99226,7 +99226,7 @@ calculate_wnba_team_stats:
   offensive_rating: Points scored per 100 possessions.
   offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
   offensive_rebounds: Rebounds of the team's own misses by its players.
-  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a 0-1 fraction.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
   opponent_points: Points the opponents scored.
   opponent_possessions: Possessions the opponents had.
   points: Points scored from field goals and free throws.
@@ -99252,7 +99252,7 @@ calculate_mbb_player_stats:
   assists: Baskets assisted, from the assisting player the feed names.
   blocks: Opponent field goal attempts blocked. Null before 2009, when the plays do not record them.
   defensive_rebounds: Rebounds of the opponent's misses.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99284,7 +99284,7 @@ calculate_mbb_team_stats:
   defensive_rating: Points allowed per 100 opponent possessions.
   defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
   defensive_rebounds: Rebounds of the opponent's misses, including those credited to the team itself.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99298,7 +99298,7 @@ calculate_mbb_team_stats:
   offensive_rating: Points scored per 100 possessions.
   offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
   offensive_rebounds: Rebounds of the team's own misses, including those credited to the team itself.
-  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a 0-1 fraction.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
   opponent_points: Points the opponents scored.
   opponent_possessions: Possessions the opponents had.
   points: Points scored from field goals and free throws.
@@ -99324,7 +99324,7 @@ calculate_wbb_player_stats:
   assists: Baskets assisted, from the assisting player the feed names.
   blocks: Opponent field goal attempts blocked. Null before 2009, when the plays do not record them.
   defensive_rebounds: Rebounds of the opponent's misses.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99356,7 +99356,7 @@ calculate_wbb_team_stats:
   defensive_rating: Points allowed per 100 opponent possessions.
   defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
   defensive_rebounds: Rebounds of the opponent's misses, including those credited to the team itself.
-  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
   field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
   field_goals_attempted: Field goal attempts, threes included.
   field_goals_made: Field goals made, threes included.
@@ -99370,7 +99370,7 @@ calculate_wbb_team_stats:
   offensive_rating: Points scored per 100 possessions.
   offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
   offensive_rebounds: Rebounds of the team's own misses, including those credited to the team itself.
-  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a 0-1 fraction.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
   opponent_points: Points the opponents scored.
   opponent_possessions: Possessions the opponents had.
   points: Points scored from field goals and free throws.

@@ -22,7 +22,8 @@ STATS = [
     *("defensive_rebounds", "assists", "steals", "blocks", "turnovers", "fouls"),
 ]
 ALL_STAR, PLAY_IN, PLAYOFF = 401752957, 401766462, 401768037
-#: Louisville at Arkansas State, November 2007: the feed has no turnovers or blocks and only some assists and steals.
+STEPHEN_CRUZ = 5247650
+#: Mount St. Mary's at George Washington, November 2007: the feed has no turnovers or blocks and only some assists and steals.
 EARLY_COLLEGE = 273140045
 NOT_RECORDED = {"assists", "steals", "blocks", "turnovers"}
 
@@ -58,9 +59,10 @@ def test_player_games_equal_the_box_score(league: str) -> None:
     ours = _stats(league, "player")(_plays(league), summary_level="game")
     box = _box("player", league).rename({"athlete_id": "player_id"})
     assert _differences(box, ours, ["game_id", "team_id", "player_id"]) == []
-    # and nobody is added: a coach's technical foul names a coach
-    extra = ours.join(box, on=["game_id", "player_id"], how="anti")
-    assert extra.filter(pl.sum_horizontal(STATS) > 0).is_empty()
+    # and nobody is added, but for a Paul Quinn player whose five shots the plays have and ESPN's box leaves out
+    extra = ours.join(box, on=["game_id", "player_id"], how="anti").filter(pl.sum_horizontal(STATS) > 0)
+    known = [(401720664, STEPHEN_CRUZ, 4)] if league == "mbb" else []
+    assert extra.select("game_id", "player_id", "points").rows() == known
 
 
 @pytest.mark.parametrize("league", LEAGUES)
@@ -72,6 +74,40 @@ def test_team_games_equal_the_box_score(league: str) -> None:
     # a technical foul the box counts and we keep apart, and one foul the feed does not have
     known = {(401706370, 2459, "fouls", 31, 30), (401721246, 2400, "fouls", 24, 25)}
     assert set(differences) == (known if league == "mbb" else set())
+
+
+def test_a_technical_from_the_bench_has_a_game_row_but_is_no_game_played() -> None:
+    # Tristan Thompson sat out against Memphis on 2025-02-23 and was called for one; he played in the playoffs
+    thompson, bench = 6474, 401705385
+    plays = _plays("nba").filter(pl.col("game_id").is_in([bench, PLAYOFF]))
+    logs = sdv.nba.calculate_nba_player_stats(plays, summary_level="game")
+    ours = logs.filter(pl.col("player_id") == thompson).sort("game_id")
+    columns = ("game_id", "player_name", "opponent", "technical_fouls", "points", "field_goals_attempted")
+    assert ours.select(columns).row(0) == (bench, "Tristan Thompson", "Memphis", 1, 0, 0)
+    season = sdv.nba.calculate_nba_player_stats(plays).filter(pl.col("player_id") == thompson)
+    assert season.select("games", "technical_fouls").rows() == [(1, 1)]
+
+
+def test_a_technical_foul_makes_a_player_only_of_someone_named_in_it_or_elsewhere() -> None:
+    def called(league: str, game: int) -> tuple[pl.DataFrame, pl.DataFrame]:
+        plays = _plays(league).filter((pl.col("game_id") == game) & pl.col("foul_player_id").is_not_null())
+        return _plays(league).filter(pl.col("game_id") == game), plays.filter(pl.col("is_technical"))
+
+    # with only the technicals to go by, the player named is still there
+    _, fouls = called("nba", 401705385)
+    alone = sdv.nba.calculate_nba_player_stats(fouls)
+    assert set(alone["player_name"]) == {"Donovan Mitchell", "Ja Morant", "Tristan Thompson", "Evan Mobley"}
+    assert alone.select("games", "technical_fouls").unique().rows() == [(0, 1)]
+    # Tulsa against Los Angeles, 2015-08-28: the Los Angeles coach has an id and no name
+    plays, fouls = called("wnba", 400610803)
+    coach = fouls.filter(pl.col("foul_player_name").is_null()).select("foul_player_id", "text").rows()
+    assert [text.split(" technical")[0] for _, text in coach] == ["Brian Agler"]
+    assert coach[0][0] not in sdv.wnba.calculate_wnba_player_stats(plays)["player_id"].to_list()
+    # Paul Quinn at Lamar, 2024-11-04: a player the feed gives an id and no name, who also shot
+    plays, fouls = called("mbb", 401720664)
+    assert fouls.filter(pl.col("foul_player_name").is_null())["text"].to_list() == ["Technical Foul on Stephen Cruz."]
+    cruz = sdv.mbb.calculate_mbb_player_stats(plays).filter(pl.col("player_id") == STEPHEN_CRUZ)
+    assert cruz.select("points", "games", "technical_fouls").rows() == [(4, 1, 1)]
 
 
 def test_all_star_games_are_left_out() -> None:
@@ -88,9 +124,9 @@ def test_season_type_picks_the_games() -> None:
         frame = sdv.nba.calculate_nba_team_stats(_plays("nba"), summary_level="game", season_type=season_type)
         return set(frame["game_id"].to_list())
 
-    assert games("regular") == {401071007, 401070747}
+    assert games("regular") == {401071007, 401070747, 401705385}
     assert games("postseason") == {PLAYOFF}
-    assert games("both") == {401071007, 401070747, PLAY_IN, PLAYOFF}
+    assert games("both") == {401071007, 401070747, 401705385, PLAY_IN, PLAYOFF}
 
 
 def test_college_plays_before_2009_have_no_turnovers_blocks_or_possessions() -> None:

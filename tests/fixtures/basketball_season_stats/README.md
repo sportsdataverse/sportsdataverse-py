@@ -5,12 +5,12 @@ Captured 2026-12-22 from the `sportsdataverse-data` releases.
 
 | file | rows | what it is |
 |---|---|---|
-| `pbp_nba.parquet` | 1,986 | `load_nba_pbp([2019, 2025])` rows of five games, cut to the columns the stats read. |
-| `pbp_wnba.parquet` | 784 | `load_wnba_pbp([2015])` rows of two games. |
-| `pbp_mbb.parquet` | 1,687 | `load_mbb_pbp([2008, 2025])` rows of four games. |
+| `pbp_nba.parquet` | 2,567 | `load_nba_pbp([2019, 2025])` rows of six games, cut to the columns the stats read. |
+| `pbp_wnba.parquet` | 1,139 | `load_wnba_pbp([2015])` rows of three games. |
+| `pbp_mbb.parquet` | 2,064 | `load_mbb_pbp([2008, 2025])` rows of five games. |
 | `pbp_wbb.parquet` | 645 | `load_wbb_pbp([2025])` rows of two games. |
-| `box_player.parquet` | 269 | Players with a stat line in `load_<league>_player_boxscore` for those games. |
-| `box_team.parquet` | 26 | `load_<league>_team_boxscore` for those games. |
+| `box_player.parquet` | 327 | Players with a stat line in `load_<league>_player_boxscore` for those games. |
+| `box_team.parquet` | 32 | `load_<league>_team_boxscore` for those games. |
 
 ## The games
 
@@ -21,9 +21,12 @@ Captured 2026-12-22 from the `sportsdataverse-data` releases.
 | nba | 401766462 Miami at Atlanta, 2025-04-18 | play-in |
 | nba | 401768037 Cleveland at Miami, 2025-04-28 | playoffs |
 | nba | 401752957 Team Shaq at Team Chuck, 2025-02-16 | All-Star game, filed as regular season; must be left out |
+| nba | 401705385 Memphis at Cleveland, 2025-02-23 | Tristan Thompson did not play and was called for a technical foul |
 | wnba | 400610640, 400610642, June 2015 | an older feed |
+| wnba | 400610803 Los Angeles at Tulsa, 2015-08-28 | a coach's technical foul with an id and no name |
 | mbb | 401706370, 401721246, February 2025 | free throws without a shooter role |
 | mbb | 401700188 Liberty at Louisiana Tech, 2025-01-11 | rebounds credited to the team after a missed first free throw |
+| mbb | 401720664 Paul Quinn at Lamar, 2024-11-04 | Stephen Cruz has an id and no name in the plays, and is missing from ESPN's box |
 | mbb | 273140045 Mount St. Mary's at George Washington, 2007-11-10 | no turnovers or blocks in the feed |
 | wbb | 401700473, 401700479, January 2025 | |
 
@@ -59,3 +62,5 @@ Share of player game lines and of team game lines that equal the box score, in p
 - NBA 2012 team turnovers: ESPN's box counts them twice, so there is nothing to compare with.
 - Older seasons agree less, because the feed misses plays: points equal the box in 94.26 / 79.07 for the NBA in 2003,
   96.73 / 83.64 for the WNBA in 2004, 97.36 / 96.41 for men's college in 2008 and 98.30 / 96.08 for women's.
+- Technical fouls: in 12 league seasons (2003 to 2025) the plays never name a coach on one (161 of them) and name the
+  player on 9,688 of 9,751. A player who sat out gets a game row for one, which is not a game played.

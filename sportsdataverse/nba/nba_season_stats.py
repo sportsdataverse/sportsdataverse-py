@@ -52,7 +52,8 @@ def calculate_nba_player_stats(
 
     ``fouls`` leaves technical fouls out, as the box score does.
 
-    ``games`` counts the games the feed names a player in, a substitution included.
+    ``games`` counts the games the feed names a player in, a substitution included. A technical foul from the bench
+    counts in ``technical_fouls`` but not in ``games``.
 
     All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
 
@@ -64,7 +65,9 @@ def calculate_nba_player_stats(
         return_as_pandas: Return a pandas DataFrame instead of polars. Defaults to ``False``.
 
     Returns:
-        One row per player and team, most points first. Percentages run from 0 to 1 and are null with no attempts.
+        One row per player and team, most points first. Percentages are fractions, null with no attempts;
+        ``effective_field_goal_pct`` and ``true_shooting_pct`` reach 1.5 for a player who only made threes. Game rows have
+        ``game_id``, ``game_date``, ``season_type`` and the opponent in place of ``games``.
 
     Raises:
         ValueError: If a needed column is missing, or ``summary_level`` or ``season_type`` is not one of the above.
@@ -138,7 +141,8 @@ def calculate_nba_team_stats(
         return_as_pandas: Return a pandas DataFrame instead of polars. Defaults to ``False``.
 
     Returns:
-        One row per team, best net rating first. ``opponent_`` columns are the other side's; percentages run from 0 to 1.
+        One row per team, best net rating first. ``opponent_`` columns are the other side's; percentages are fractions.
+        Game rows have ``game_id``, ``game_date``, ``season_type`` and the opponent in place of ``games``.
 
     Raises:
         ValueError: If a needed column is missing, or ``summary_level`` or ``season_type`` is not one of the above.

@@ -54,7 +54,8 @@ def calculate_mbb_player_stats(
     technical_fouls``.
 
     ``games`` counts the games the feed names a player in, so a college player who only came on and did nothing else is
-    not counted there.
+    not counted there. A technical foul from the bench counts in
+    ``technical_fouls`` but not in ``games``.
 
     Play-by-play before 2009 records no turnovers or blocks, so they are null there, and misses many assists and
     steals. 2009 has about 60% of the turnovers.
@@ -68,7 +69,9 @@ def calculate_mbb_player_stats(
         return_as_pandas: Return a pandas DataFrame instead of polars. Defaults to ``False``.
 
     Returns:
-        One row per player and team, most points first. Percentages run from 0 to 1 and are null with no attempts.
+        One row per player and team, most points first. Percentages are fractions, null with no attempts;
+        ``effective_field_goal_pct`` and ``true_shooting_pct`` reach 1.5 for a player who only made threes. Game rows have
+        ``game_id``, ``game_date``, ``season_type`` and the opponent in place of ``games``.
 
     Raises:
         ValueError: If a needed column is missing, or ``summary_level`` or ``season_type`` is not one of the above.
@@ -146,7 +149,8 @@ def calculate_mbb_team_stats(
         return_as_pandas: Return a pandas DataFrame instead of polars. Defaults to ``False``.
 
     Returns:
-        One row per team, best net rating first. ``opponent_`` columns are the other side's; percentages run from 0 to 1.
+        One row per team, best net rating first. ``opponent_`` columns are the other side's; percentages are fractions.
+        Game rows have ``game_id``, ``game_date``, ``season_type`` and the opponent in place of ``games``.
 
     Raises:
         ValueError: If a needed column is missing, or ``summary_level`` or ``season_type`` is not one of the above.

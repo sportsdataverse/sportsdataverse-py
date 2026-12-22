@@ -576,7 +576,8 @@ Add up box-score stats for each men's college basketball player from play-by-pla
 technical_fouls`.
 
 `games` counts the games the feed names a player in, so a college player who only came on and did nothing else is
-not counted there.
+not counted there. A technical foul from the bench counts in
+`technical_fouls` but not in `games`.
 
 Play-by-play before 2009 records no turnovers or blocks, so they are null there, and misses many assists and
 steals. 2009 has about 60% of the turnovers.
@@ -592,7 +593,7 @@ steals. 2009 has about 60% of the turnovers.
 
 **Returns**
 
-One row per player and team, most points first. Percentages run from 0 to 1 and are null with no attempts.
+One row per player and team, most points first. Percentages are fractions, null with no attempts; `effective_field_goal_pct` and `true_shooting_pct` reach 1.5 for a player who only made threes. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
 
 | col_name | type | description |
 |---|---|---|
@@ -622,7 +623,7 @@ One row per player and team, most points first. Percentages run from 0 to 1 and 
 | `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
 | `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
 | `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
-| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
 | `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
 
 **Raises**
@@ -677,7 +678,7 @@ turnovers.
 
 **Returns**
 
-One row per team, best net rating first. `opponent_` columns are the other side's; percentages run from 0 to 1.
+One row per team, best net rating first. `opponent_` columns are the other side's; percentages are fractions. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
 
 | col_name | type | description |
 |---|---|---|
@@ -712,9 +713,9 @@ One row per team, best net rating first. `opponent_` columns are the other side'
 | `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
 | `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
 | `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
-| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
 | `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
-| `opponent_effective_field_goal_pct` | Float64 | Effective field goal percentage the team allowed, as a 0-1 fraction. |
+| `opponent_effective_field_goal_pct` | Float64 | Effective field goal percentage the team allowed, as a fraction (1.5 at most). |
 | `turnover_pct` | Float64 | Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers), as a 0-1 fraction. |
 | `offensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction. |
 | `defensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction. |

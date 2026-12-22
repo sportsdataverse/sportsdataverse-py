@@ -859,7 +859,8 @@ Add up box-score stats for each NBA player from play-by-play.
 
 `fouls` leaves technical fouls out, as the box score does.
 
-`games` counts the games the feed names a player in, a substitution included.
+`games` counts the games the feed names a player in, a substitution included. A technical foul from the bench
+counts in `technical_fouls` but not in `games`.
 
 All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
 
@@ -874,7 +875,7 @@ All-Star games are left out. The NBA Cup final, which the league keeps out of it
 
 **Returns**
 
-One row per player and team, most points first. Percentages run from 0 to 1 and are null with no attempts.
+One row per player and team, most points first. Percentages are fractions, null with no attempts; `effective_field_goal_pct` and `true_shooting_pct` reach 1.5 for a player who only made threes. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
 
 | col_name | type | description |
 |---|---|---|
@@ -904,7 +905,7 @@ One row per player and team, most points first. Percentages run from 0 to 1 and 
 | `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
 | `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
 | `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
-| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
 | `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
 
 **Raises**

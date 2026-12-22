@@ -203,6 +203,25 @@ def _role_rows(plays: pl.DataFrame, role: str) -> pl.DataFrame:
     )
 
 
+def _technicals(plays: pl.DataFrame, everyone: pl.DataFrame) -> pl.DataFrame:
+    """The technical fouls called on players, one row each.
+
+    A coach's comes with an id but never a name (none of 161 in 12 seasons), and a player's nearly always with one, so
+    a player is anyone it names or another play does. One called for it on the bench has not played in that game.
+    """
+    called = plays.filter(
+        pl.col("is_technical") & pl.col("foul_player_id").is_not_null() & pl.col("team_id").is_not_null()
+    ).with_columns(
+        player_id=pl.col("foul_player_id"),
+        player_name=pl.col("foul_player_name").cast(pl.String),
+        opponent_id=pl.col("_other_id"),
+        _played=pl.lit(False),
+    )
+    players = everyone.select(_PLAYER_KEYS).unique().with_columns(_known=pl.lit(True))
+    called = called.join(players, on=_PLAYER_KEYS, how="left")
+    return called.filter(pl.col("player_name").is_not_null() | pl.col("_known").is_not_null())
+
+
 def _teams(plays: pl.DataFrame) -> pl.DataFrame:
     """One row per season and team id with the name and abbreviation it carries most often that season."""
     sides = [
@@ -250,7 +269,7 @@ def _ratio(numerator: pl.Expr | str, denominator: pl.Expr | str) -> pl.Expr:
 
 
 def _shooting_rates(prefix: str = "") -> dict[str, pl.Expr]:
-    """Shooting percentages (0 to 1) from the counts, in the box score's names."""
+    """Shooting percentages, as fractions, from the counts, in the box score's names."""
     made, tried = pl.col(f"{prefix}field_goals_made"), pl.col(f"{prefix}field_goals_attempted")
     threes, free = pl.col(f"{prefix}three_point_field_goals_made"), pl.col(f"{prefix}free_throws_attempted")
     return {
@@ -296,18 +315,19 @@ def player_stats(
     keys = [*_PLAYER_KEYS, *game]
     rows = {role: _role_rows(plays, role) for role in _ROLES}
     everyone = pl.concat([r.select(*_PLAYER_KEYS, *_GAME_KEYS, "opponent_id", "player_name") for r in rows.values()])
+    technical = _technicals(plays, everyone)
+    seen = pl.concat([everyone.with_columns(_played=pl.lit(True)), technical.select(*everyone.columns, "_played")])
     # the season's usual spelling, so every game of a player has the same one
     who = ["season", "player_id"]
-    names = everyone.drop_nulls("player_name").group_by(*who, "player_name").agg(_uses=pl.len())
-    out = everyone.group_by(keys).agg(
-        games=pl.col("game_id").n_unique().cast(pl.Int64),
+    names = seen.drop_nulls("player_name").group_by(*who, "player_name").agg(_uses=pl.len())
+    out = seen.group_by(keys).agg(
+        games=pl.col("game_id").filter("_played").n_unique().cast(pl.Int64),
         opponent_id=pl.col("opponent_id").first(),
     )
     spelling = pl.col("player_name").sort_by("_uses", "player_name").last()
     out = out.join(names.group_by(who).agg(spelling), on=who, how="left")
     for role, (_, totals) in _CREDITS.items():
         out = out.join(rows[role].group_by(keys).agg(**totals), on=keys, how="left")
-    technical = plays.filter(pl.col("is_technical")).with_columns(player_id=pl.col("foul_player_id"))
     out = out.join(technical.group_by(keys).agg(technical_fouls=_ROWS), on=keys, how="left")
     counts = [*(c for _, totals in _CREDITS.values() for c in totals), "technical_fouls"]
     out = out.with_columns(pl.col(counts).fill_null(0)).with_columns(

@@ -32,7 +32,7 @@ All-Star games are left out. The NBA Cup final, which the league keeps out of it
 
 **Returns**
 
-One row per team, best net rating first. `opponent_` columns are the other side's; percentages run from 0 to 1.
+One row per team, best net rating first. `opponent_` columns are the other side's; percentages are fractions. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
 
 | col_name | type | description |
 |---|---|---|
@@ -67,9 +67,9 @@ One row per team, best net rating first. `opponent_` columns are the other side'
 | `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
 | `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
 | `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
-| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
 | `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
-| `opponent_effective_field_goal_pct` | Float64 | Effective field goal percentage the team allowed, as a 0-1 fraction. |
+| `opponent_effective_field_goal_pct` | Float64 | Effective field goal percentage the team allowed, as a fraction (1.5 at most). |
 | `turnover_pct` | Float64 | Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers), as a 0-1 fraction. |
 | `offensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction. |
 | `defensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction. |
