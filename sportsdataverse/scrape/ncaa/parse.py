@@ -673,6 +673,23 @@ _COMPRESS_HELP = (
 )
 
 
+def _find_bundles(raw_dir: Path, seasons: "Optional[list[str]]") -> list[Path]:
+    """Every raw bundle under *raw_dir* (of *seasons* only, when given), sorted; exits 2 when there is none."""
+    bundle_paths = sorted(raw_dir.glob("**/*.json.gz"))
+    if seasons:
+        wanted = {str(s) for s in seasons}
+        bundle_paths = [p for p in bundle_paths if p.parent.name in wanted]
+    if not bundle_paths:
+        scope_msg = ",".join(sorted(seasons)) if seasons else "all seasons"
+        print(
+            f"ERROR: no bundles under {raw_dir} for {scope_msg} -- nothing to parse. "
+            "Check --root (it must be the -raw repo root) and --season.",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+    return bundle_paths
+
+
 def _main(default_league: str, default_root: str) -> None:
     import argparse
 
@@ -716,21 +733,7 @@ def _main(default_league: str, default_root: str) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     root = Path(args.root)
-    raw_dir = root / args.league / "raw"
-    if args.season:
-        wanted = {str(s) for s in args.season}
-        bundle_paths = sorted(p for p in raw_dir.glob("**/*.json.gz") if p.parent.name in wanted)
-    else:
-        bundle_paths = sorted(raw_dir.glob("**/*.json.gz"))
-
-    if not bundle_paths:
-        scope_msg = ",".join(sorted(args.season)) if args.season else "all seasons"
-        print(
-            f"ERROR: no bundles under {raw_dir} for {scope_msg} -- nothing to parse. "
-            "Check --root (it must be the -raw repo root) and --season.",
-            file=sys.stderr,
-        )
-        raise SystemExit(2)
+    bundle_paths = _find_bundles(root / args.league / "raw", args.season)
 
     # Split the BUNDLES across shards, then classify each shard's own share. The raw tree is
     # the same for every shard, but the json tree changes as the other shards write, so
