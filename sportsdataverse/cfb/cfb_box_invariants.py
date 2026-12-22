@@ -40,7 +40,7 @@ def _grp_ok(name: str, g: dict, out: list[str]) -> None:
             out.append(f"{name}: epa_total {g['epa_total']} != epa_play {g['epa_play']} x {plays}")
 
 
-def _walk_grps(prefix: str, node, out: list[str]) -> None:
+def _walk_grps(prefix: str, node: object, out: list[str]) -> None:
     if isinstance(node, dict):
         _grp_ok(prefix, node, out)
         for k, v in node.items():
