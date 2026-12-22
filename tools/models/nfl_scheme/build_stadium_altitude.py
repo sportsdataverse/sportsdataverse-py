@@ -8,7 +8,9 @@ those kicks read the club's own stadium.
 ``STADIUM_ALTITUDE`` is the same number for each club's stadium in its latest season, the fallback when a play has no
 ``stadium_id`` or one that is not in the table.
 
-Paste the printed dicts into ``nfl_scheme_constants``.
+Paste the printed dicts into ``nfl_scheme_constants``. The build stops, and prints none, unless every game has a
+site and an elevation: the loaders only warn about a file that is not published, and a table built without it would
+quietly lose stadiums. Playoff games scheduled since the last daily ``game_locations`` run need the next one.
 
 Usage::
 
@@ -31,11 +33,12 @@ def stadium_altitudes() -> tuple[dict[str, float], dict[str, float]]:
     )
     sites = load_game_locations("nfl", SEASONS).filter(pl.col("is_home") == True).select("game_id", "venue_id")
     feet = load_espn_venues().select("venue_id", (pl.col("elevation_m") * FEET_PER_M).round(0).alias("feet"))
-    placed = (
-        games.join(sites, on="game_id", how="inner")
-        .join(feet, on="venue_id", how="inner")
-        .drop_nulls(["stadium_id", "feet"])
-    )
+    placed = games.join(sites, on="game_id", how="left").join(feet, on="venue_id", how="left")
+    missing = placed.filter(pl.any_horizontal(pl.col("stadium_id", "feet").is_null()))
+    absent = sorted(set(SEASONS) - set(placed["season"]))
+    if absent or missing.height:
+        by_season = dict(missing.group_by("season").len().sort("season").iter_rows())
+        raise SystemExit(f"No tables built: seasons with no schedule {absent}; games with no elevation {by_season}")
     by_id = (
         placed.group_by("stadium_id", "feet")
         .len()

@@ -53,6 +53,13 @@ def test_env_adjusted_calibration_deciles(fg19):
     assert max(gaps) <= 0.04, f"decile gaps {gaps}"
 
 
+def test_the_held_out_kicks_are_scored_at_their_own_stadium(fg19):
+    """Every kick has a stadium in the table, and 177 of them would read another altitude from the home club."""
+    assert fg19["stadium_id"].is_in(list(k.STADIUM_ID_ALTITUDE)).all()
+    moved = (k._altitude_kft(fg19) - k._altitude_kft(fg19.drop("stadium_id"))).abs() > 1e-9
+    assert moved.sum() == 177
+
+
 def test_known_elite_kicker_top_decile(fg19):
     """Gate: Justin Tucker sits in the top FGOE-per-att decile, 2019-2023 pooled.
 
