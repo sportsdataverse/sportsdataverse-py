@@ -174,7 +174,7 @@ Empirical, Laplace-smoothed home win-expectancy table.
 
 **Returns**
 
-one row per observed state bucket; a bucket no plate appearance reached has no row. The WE lookup in `mlb_win_expectancy` and `leverage_index` scores such a bucket with a logistic prior in `score_diff_bucket` (`0.5 + 0.5 * tanh(0.4 * score_diff_bucket)`), not null. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning, capped at 9 | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | home_win_exp | Float64 | Laplace-smoothed P(home wins \| state) | | n | Int64 | Plate appearances observed in this bucket |
+one row per observed state bucket; a bucket no plate appearance reached has no row. `leverage_index` scores such a bucket with a logistic prior in `score_diff_bucket` (`0.5 + 0.5 * tanh(0.4 * score_diff_bucket)`), not null. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning, capped at 9 | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | home_win_exp | Float64 | Laplace-smoothed P(home wins \| state) | | n | Int64 | Plate appearances observed in this bucket |
 
 | col_name | type | description |
 |---|---|---|
@@ -1161,34 +1161,40 @@ projection = mlb_team_projection(results=results)
 
 ### mlb_win_expectancy {#mlb_win_expectancy}
 
-`mlb_win_expectancy(pbp: 'pl.DataFrame', results: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_win_expectancy(pbp: 'pl.DataFrame', results: 'pl.DataFrame', *, prior_weight: 'float' = 30000.0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
-Per-play home win expectancy from the empirical state table.
+Home win expectancy before each plate appearance, between two equal teams.
+
+From the base-out state, the runs the half-inning still yields follow the distribution seen in `pbp`
+(blended with MLB's 2015-2026 one); the innings left are played out from there. Both halves share the
+distribution, so every game starts at exactly 0.5, as in MLB's and Baseball Savant's published values:
+home-field advantage and team strength are left out.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | Parsed `mlb_play_by_play` frame (see `sportsdataverse.mlb.mlb_run_expectancy.pbp_base_out_states`). |
-| `results` | `DataFrame` |  | Game-level results (`game_id`, `home_score`, `away_score`). |
+| `results` | `DataFrame` |  | Game-level results (`game_id`, `home_score`, `away_score`) for the terminal rows. Optional `scheduled_innings`: 7 for the doubleheaders of 2020 and 2021; 9 where null or absent. |
+| `prior_weight` | `float` | `30000.0` | Plate appearances the MLB 2015-2026 run distribution counts for in each base-out state. The default suits any MLB sample, down to one game; lower it for a league that scores differently. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
 
-one row per plate appearance, **plus one terminal "game over" row per game** (`at_bat_index` = last real PA's index + 1, `home_win_exp` pinned to the actual final outcome: 1.0 if home won, 0.0 otherwise). Without this anchor, the last real play's own WPA swing (e.g. a walk-off) would never be captured by `mlb_win_probability_added`'s per-game diff, and the game-level WPA sum would not telescope to the exact +-0.5 identity. The table is built only from games with a `results` row: a play of a game missing from `results` (or with a null score) is looked up in the table built from the other games, gets the prior only if none of them reached its bucket, and its game gets no terminal row. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index (last row is a synthetic terminal marker) | | half | Utf8 | `"top"` or `"bottom"` (offense side); the terminal row repeats the last real half | | home_win_exp | Float64 | P(home team wins \| state before the play); 1.0/0.0 on the terminal row |
+one row per plate appearance, **plus one terminal "game over" row per game** (`at_bat_index` = last real PA's index + 1, `home_win_exp` the final outcome: 1.0 if home won, 0.0 if it lost, 0.5 for a game called tied), so that `mlb_win_probability_added` can value the game's last PA (a walk-off). A game missing from `results` (or with a null score) is scored too, but gets no terminal row. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index (last row is a synthetic terminal marker) | | half | Utf8 | `"top"` or `"bottom"` (offense side); the terminal row repeats the last real half | | home_win_exp | Float64 | P(home team wins \| state before the play); 1.0/0.0/0.5 on the terminal row |
 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Game identifier (statsapi gamePk, stringified). |
 | `at_bat_index` | Int64 | Game-global sequential plate-appearance index. |
 | `half` | String | Half-inning ("top" or "bottom") -- which side is on offense. |
-| `home_win_exp` | Float64 | Empirical P(home team wins \| base-out-score-inning state before the play). |
+| `home_win_exp` | Float64 | P(home team wins) before the plate appearance, for two equal teams, from its inning, half, base-out state and score (0.5 at the first pitch). |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | Two `results` rows for one game disagree on the score (a game listed twice with the same score counts once). |
+| `ValueError` | Two `results` rows for one game disagree on the score (a game listed twice with the same score counts once), or `prior_weight` is not positive. |
 
 **Example**
 
@@ -1207,10 +1213,11 @@ we.filter(pl.col("game_id") == "716390").sort("at_bat_index")
 
 Per-play win-probability-added from a `mlb_win_expectancy` frame.
 
-`wpa_i = home_win_exp_i - home_win_exp_{i-1}` within each game (the
-first play of a game is measured against the neutral 0.5 baseline).
-`wpa` is null where `home_win_exp` is null on that row or the one
-before it.
+`wpa_i = home_win_exp_{i+1} - home_win_exp_i` within each game: the
+change the plate appearance on that row made. A game's rows add up to
+its result less its starting win expectancy (+-0.5 on
+`mlb_win_expectancy` output). `wpa` is null on a game's last row,
+which has nothing after it, and where either win expectancy is null.
 
 **Parameters**
 
@@ -1222,19 +1229,23 @@ before it.
 
 **Returns**
 
-one row per input row: on `mlb_win_expectancy` output, one per plate appearance plus the game's terminal row. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index | | wpa | Float64 | Win-probability added, from `perspective` |
+one row per input row: on `mlb_win_expectancy` output, one per plate appearance plus the game's terminal row, whose `wpa` is null. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index | | wpa | Float64 | Win-probability added by this PA, from `perspective` |
 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Game identifier (statsapi gamePk, stringified). |
 | `at_bat_index` | Int64 | Game-global sequential plate-appearance index. |
-| `wpa` | Float64 | Win-probability added on this play, from the requested perspective. |
+| `wpa` | Float64 | Win probability added by this plate appearance, from the requested perspective; null on a game's last row. |
 
 **Example**
 
 ```python
 from sportsdataverse.mlb.mlb_win_expectancy import mlb_win_probability_added
 wpa = mlb_win_probability_added(we)
+
+# Pipeline next step (one line)
+
+wpa.drop_nulls("wpa").sort(pl.col("wpa").abs(), descending=True).head()
 ```
 
 ### pbp_base_out_states {#pbp_base_out_states}

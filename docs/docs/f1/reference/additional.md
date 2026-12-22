@@ -13,7 +13,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 ### f1_laps {#f1_laps}
 
-`f1_laps(season: 'str', round: 'str', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`f1_laps(season: 'str', round: 'str', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Lap times of one race: one row per driver per lap (1996+), all pages.
 
@@ -78,7 +78,7 @@ df.filter(pl.col("driver_id") == "max_verstappen").select("lap_number", "positio
 
 ### f1_season_results {#f1_season_results}
 
-`f1_season_results(season: 'str', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`f1_season_results(season: 'str', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Every finish of a season: one row per driver per race, all pages.
 

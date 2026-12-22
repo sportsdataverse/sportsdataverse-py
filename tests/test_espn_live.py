@@ -1161,10 +1161,28 @@ def test_espn_golf_leaderboard_field(league, event_id, min_players):
     ],
 )
 def test_espn_golf_scoreboard_answers(league):
+    import datetime
+
     from sportsdataverse.golf import espn_golf_scoreboard
 
     payload = espn_golf_scoreboard(league=league, return_parsed=False)
-    assert payload["events"], f"{league}: no events on the default scoreboard"
+    if payload["events"]:
+        return
+    assert league in ("tgl", "wtgl"), f"{league}: no events on the default scoreboard"
+    # TGL and WTGL play short seasons (WTGL 2026: 10 matches, November 8 to December 15) and the default board is the
+    # current week, so it is empty once the season is over. That is right only if the season's own list, which must
+    # still answer, has no match in the current calendar week.
+    now = datetime.datetime.now(datetime.timezone.utc)
+    stamp = now.strftime("%Y-%m-%dT%H:%MZ")  # ESPN's own format, so the strings compare in time order
+    season = []
+    for year in (now.year, now.year - 1):
+        season += espn_golf_scoreboard(league=league, dates=year, return_parsed=False)["events"]
+    assert season, f"{league}: the default scoreboard and the last two years are all empty"
+    weeks = [week for phase in payload["leagues"][0]["calendar"] for week in phase["entries"]]
+    assert weeks, f"{league}: no calendar to check the empty scoreboard against"
+    current = [week for week in weeks if week["startDate"] <= stamp <= week["endDate"]]
+    missing = [e["name"] for week in current for e in season if week["startDate"] <= e["date"] <= week["endDate"]]
+    assert not missing, f"{league}: the default scoreboard is empty in a week with matches: {missing}"
 
 
 @pytest.mark.parametrize("league, min_teams", [("tgl", 6), ("wtgl", 5)])

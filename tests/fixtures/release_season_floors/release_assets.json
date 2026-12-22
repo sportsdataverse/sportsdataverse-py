@@ -808,6 +808,10 @@
   "play_by_play_2004.parquet",
   "play_by_play_2027.parquet"
  ],
+ "espn_womens_college_basketball_percentiles": [
+  "percentiles_2004.parquet",
+  "percentiles_2027.parquet"
+ ],
  "espn_womens_college_basketball_player_boxscores": [
   "player_box_2004.parquet",
   "player_box_2027.parquet"
@@ -819,6 +823,10 @@
  "espn_womens_college_basketball_player_season_stats": [
   "player_season_stats_2010.parquet",
   "player_season_stats_2027.parquet"
+ ],
+ "espn_womens_college_basketball_rolling_windows": [
+  "rolling_windows_2004.parquet",
+  "rolling_windows_2027.parquet"
  ],
  "espn_womens_college_basketball_rosters": [
   "rosters_2026.parquet",
@@ -1700,6 +1708,10 @@
  "ncaa_wbb_matchup_stints": [
   "ncaa_wbb_matchup_stints_2010.parquet",
   "ncaa_wbb_matchup_stints_2027.parquet"
+ ],
+ "ncaa_wbb_metric_curves": [
+  "metric_curves_2019.parquet",
+  "metric_curves_2027.parquet"
  ],
  "ncaa_wbb_pbp": [
   "ncaa_wbb_pbp_2010.parquet",

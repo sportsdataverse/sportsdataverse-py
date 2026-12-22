@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from typing import Any, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -60,7 +60,7 @@ def f1_laps(
     *,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Lap times of one race: one row per driver per lap (1996+), all pages.
 
     Endpoint: ``GET https://api.jolpi.ca/ergast/f1/{season}/{round}/laps.json``,
@@ -129,7 +129,7 @@ def f1_season_results(
     *,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Every finish of a season: one row per driver per race, all pages.
 
     Endpoint: ``GET https://api.jolpi.ca/ergast/f1/{season}/results.json``, requested with
