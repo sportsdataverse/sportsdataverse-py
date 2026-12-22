@@ -19002,6 +19002,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "status_id": pl.String,
         "status_name": pl.String,
         "status_type": pl.String,
+        "roster_source": pl.String,
     },
     "loader_schemas:load_wnba_schedule": {
         "id": pl.Int32,

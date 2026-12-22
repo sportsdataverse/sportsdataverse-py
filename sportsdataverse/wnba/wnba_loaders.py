@@ -900,7 +900,7 @@ def load_wnba_rosters(seasons, return_as_pandas: bool = False):
     Dataset page: https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/rosters.md
 
     Args:
-        seasons: an int or iterable of seasons (>= 2024).
+        seasons: an int or iterable of seasons (>= 2002).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -945,12 +945,13 @@ def load_wnba_rosters(seasons, return_as_pandas: bool = False):
         |status_id                |String |
         |status_name              |String |
         |status_type              |String |
+        |roster_source            |String |
 
     Note:
-        ESPN serves only current rosters; load_wnba_stats_rosters covers 1997 onward, keyed on WNBA Stats ids, and load_wnba_player_crosswalk maps them to ESPN athlete ids.
+        ESPN serves only current rosters, so past seasons come from its box scores: a row per team and player listed for a game, with age, experience and status null. roster_source marks those rows; the 2024 to 2026 files lack that column (2024 and 2025 are box-score rosters too). load_wnba_stats_rosters covers 1997 onward, keyed on WNBA Stats ids, and load_wnba_player_crosswalk maps them to ESPN athlete ids.
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2024.
+        SeasonNotFoundError: if a requested season is below 2002.
 
     Example:
         Quick start::
@@ -959,8 +960,8 @@ def load_wnba_rosters(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2024:
-            raise SeasonNotFoundError("season cannot be less than 2024")
+        if int(season) < 2002:
+            raise SeasonNotFoundError("season cannot be less than 2002")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_rosters/rosters_{season}.parquet"
         )
