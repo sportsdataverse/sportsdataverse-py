@@ -52,6 +52,7 @@ endpoints:
         start or end inside it, so one that runs through the whole range is left out.
       week: Not a tennis filter; use ``dates``.
       groups: Not a tennis filter; ESPN answers HTTP 400.
+      season_type: Not a tennis filter; ESPN ignores it.
     pwhl:
       dates: >-
         One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is
@@ -136,6 +137,9 @@ endpoints:
     query_key: team
     type: int|str
     description: ESPN team id; only that team's articles. Omitted, the whole league's feed.
+  league_param_docs:
+    tennis:
+      team: Not a tennis filter; a player's id returns no articles.
   parser: parse_news
   returns_schema: news
 - short: injuries

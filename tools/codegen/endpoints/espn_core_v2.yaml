@@ -38,6 +38,9 @@ endpoints:
       season: 2026
     tennis:
       season: 2026
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
 - short: season_types
   returns_schema: season_types
   scope: universal
@@ -54,6 +57,9 @@ endpoints:
       season: 2026
     tennis:
       season: 2026
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
 - short: season_type
   returns_schema: season_type
   scope: universal
@@ -76,6 +82,10 @@ endpoints:
     tennis:
       season: 2026
       season_type: 2
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+      season_type: 'Season phase; tennis has one, 2.'
 - short: season_group
   returns_schema: season_group
   scope: universal
@@ -377,6 +387,11 @@ endpoints:
   league_example_args:
     tennis:
       season: 2026
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+      limit: 'Players per page.'
+      page: 'Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players.'
 - short: season_coaches
   returns_schema: season_coaches
   scope: universal
@@ -581,6 +596,12 @@ endpoints:
     wwc: {active: null}
     wc: {active: null}
   parser: parse_items
+  league_param_docs:
+    tennis:
+      active: >-
+        True for the players ESPN marks active; None for every player. ESPN answers False with the active list too.
+      limit: 'Players per page.'
+      page: 'Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players.'
 - short: athlete_core
   returns_schema: athlete_core
   scope: universal
@@ -595,6 +616,9 @@ endpoints:
   league_example_args:
     tennis:
       athlete_id: '9250'
+  league_param_docs:
+    tennis:
+      athlete_id: 'ESPN athlete id, e.g. from the rankings.'
 - short: athlete_career_stats
   returns_schema: athlete_career_stats
   scope: universal
@@ -627,6 +651,10 @@ endpoints:
       athlete_id: '4703591'
     tennis:
       athlete_id: '9250'
+  league_param_docs:
+    tennis:
+      athlete_id: 'ESPN athlete id, e.g. from the rankings.'
+      stat_type: 'Not a tennis filter; every value returns the career totals.'
 - short: athlete_statisticslog
   returns_schema: athlete_statisticslog
   scope: universal
@@ -653,6 +681,9 @@ endpoints:
   league_example_args:
     tennis:
       athlete_id: '9250'
+  league_param_docs:
+    tennis:
+      athlete_id: 'ESPN athlete id, e.g. from the rankings.'
 - short: athlete_contracts
   returns_schema: athlete_contracts
   scope: universal
@@ -1927,6 +1958,11 @@ endpoints:
       season: 2026
       season_type: 2
       week: 51
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+      season_type: 'Season phase; tennis has one, 2.'
+      week: 'Week of the season, from 1. A week with no new list is a 404.'
 - short: season_qbr
   returns_schema: season_qbr
   scope: football
@@ -2010,7 +2046,7 @@ endpoints:
 - short: event_competitions
   returns_schema: event_competitions
   scope: tennis
-  summary: Every match of one tournament, all draws.
+  summary: The matches of one tournament, the asked tour's draws plus mixed doubles.
   path: /{sport}/leagues/{league}/events/{event_id}/competitions
   path_params:
   - name: event_id
@@ -2022,10 +2058,12 @@ endpoints:
     query_key: limit
     type: int
     default: 1000
+    description: Matches per page; a major has about 325 per tour.
   - name: page
     query_key: page
     type: int
     default: 1
+    description: Page of the matches, from 1.
   parser: parse_items
   example_args:
     event_id: '189-2026'

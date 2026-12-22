@@ -17,10 +17,10 @@ Athletes index.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `active` | `active` |  |  | `Y` | True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated). |
-| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
-| `page` | `page` |  |  | `Y` | page query parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `active` | `active` |  |  | `Y` | True for the players ESPN marks active; None for every player. ESPN answers False with the active list too. |
+| `limit` | `limit` |  |  | `Y` | Players per page. |
+| `page` | `page` |  |  | `Y` | Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players. |
 
 ### Returns {#espn_tennis_players_index-returns}
 
@@ -58,8 +58,8 @@ Athlete core.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
 
 ### Returns {#espn_tennis_player_core-returns}
 
@@ -68,14 +68,14 @@ Athlete core.
 | col_name | type | description |
 |---|---|---|
 | `$ref` | String | URL of the ESPN Core API resource for this athlete (the athlete record in the league's athletes collection). |
-| `id` | Int64 | ESPN numeric athlete identifier (e.g., 4239). |
-| `uid` | String | ESPN universal identifier string encoding sport, league and athlete ids (e.g., "s:40~l:46~a:4239"). |
-| `type` | String | Sport type of the athlete record (e.g., "basketball"). |
-| `first_name` | String | Athlete's given name (e.g., "Evan"). |
-| `last_name` | String | Athlete's family name (e.g., "Turner"). |
-| `full_name` | String | Athlete's complete name, first and last (e.g., "Evan Turner"). |
-| `display_name` | String | Athlete's full name as shown on ESPN (e.g., "Evan Turner"). |
-| `short_name` | String | Abbreviated athlete name, first initial plus last name (e.g., "E. Turner"). |
+| `id` | Int64 | ESPN athlete id (e.g. 9250). |
+| `uid` | String | ESPN universal identifier with the sport, tour and athlete ids (e.g. "s:850~l:851~a:9250"). |
+| `type` | String | Sport type of the record: "tennis". |
+| `first_name` | String | Player's given name (e.g. "Ben"). |
+| `last_name` | String | Player's family name (e.g. "Shelton"). |
+| `full_name` | String | Player's first and last name (e.g. "Ben Shelton"). |
+| `display_name` | String | Player's name as ESPN shows it (e.g. "Ben Shelton"). |
+| `short_name` | String | First initial and family name (e.g. "B. Shelton"). |
 | `weight` | Float64 | Athlete's weight in pounds (e.g., 220.0). |
 | `display_weight` | String | Weight formatted for display in pounds (e.g., "220 lbs"). |
 | `height` | Float64 | Athlete's height in inches (e.g., 78.0). |
@@ -85,7 +85,7 @@ Athlete core.
 | `debut_year` | Int64 | Four-digit year of the athlete's professional debut season in the league (e.g., 2010). |
 | `links` | String | JSON-encoded list of ESPN web link nodes for the athlete (e.g., the player card), each with href, rel, text, language and premium/external flags. |
 | `linked` | Boolean | Whether the athlete record is linked to related ESPN entities or pages (true/false). |
-| `active` | Boolean | Whether the athlete is currently active on a roster (true) or not (false). |
+| `active` | Boolean | ESPN's flag for an active player. |
 | `birth_place_summary` | String | Place of birth, as city and country. |
 | `hand_type` | String | Uppercase code for the athlete's dominant hand (e.g., "LEFT"). |
 | `hand_abbreviation` | String | Abbreviation of the athlete's dominant hand (e.g., "L" or "R"). |
@@ -119,9 +119,9 @@ Athlete career stats.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-| `stat_type` | `stat_type` |  |  | `Y` | stat_type path parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
+| `stat_type` | `stat_type` |  |  | `Y` | Not a tennis filter; every value returns the career totals. |
 
 ### Returns {#espn_tennis_player_career_stats-returns}
 
@@ -130,13 +130,13 @@ Athlete career stats.
 | col_name | type | description |
 |---|---|---|
 | `athlete_id` | Int64 | ESPN athlete id, read from the payload's athlete link; the same on every row. |
-| `split_name` | String | Name of the stat split (Core v2 answers one, "All Splits"). |
-| `category_name` | String | ESPN stat category of the row (e.g., "defensive", "general", "offensive"). |
-| `stat_name` | String | ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds"). |
-| `stat_abbreviation` | String | Short label of the stat (e.g., "BLK"). |
-| `stat_value` | Float64 | Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value. |
-| `stat_display_value` | String | The value as ESPN displays it (a string, e.g., "249"). |
-| `stat_description` | String | ESPN's one-sentence definition of the stat. |
+| `split_name` | String | Name of the stat split; tennis has one, "All Splits". |
+| `category_name` | String | Stat category; tennis has one, "general". |
+| `stat_name` | String | ESPN stat key: "singlesWon", "singlesLost", "singlesTitles", "doublesTitles" or "prize". |
+| `stat_abbreviation` | String | Short label of the stat (e.g. "SW" for singles won). |
+| `stat_value` | Float64 | Career value of the stat: matches, titles, or prize money. |
+| `stat_display_value` | String | The value as text (e.g. "158"). |
+| `stat_description` | String | ESPN's label for the stat (e.g. "Singles Won"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -164,8 +164,8 @@ Athlete eventlog.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
 
 ### Returns {#espn_tennis_player_eventlog-returns}
 

@@ -17,7 +17,7 @@ Season pointer.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 
 ### Returns {#espn_tennis_season_pointer-returns}
 
@@ -84,8 +84,8 @@ Season info.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `season` | `season` |  | `Y` |  | season path parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `season` | `season` |  | `Y` |  | Season (YYYY). |
 
 ### Returns {#espn_tennis_season_info-returns}
 
@@ -145,8 +145,8 @@ Season types.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `season` | `season` |  | `Y` |  | season path parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `season` | `season` |  | `Y` |  | Season (YYYY). |
 
 ### Returns {#espn_tennis_season_types-returns}
 
@@ -184,9 +184,9 @@ Season type.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `season_type` | `season_type` |  | `Y` |  | season_type path parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `season` | `season` |  | `Y` |  | Season (YYYY). |
+| `season_type` | `season_type` |  | `Y` |  | Season phase; tennis has one, 2. |
 
 ### Returns {#espn_tennis_season_type-returns}
 
@@ -237,10 +237,10 @@ Season athletes.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
-| `page` | `page` |  |  | `Y` | page query parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `season` | `season` |  | `Y` |  | Season (YYYY). |
+| `limit` | `limit` |  |  | `Y` | Players per page. |
+| `page` | `page` |  |  | `Y` | Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players. |
 
 ### Returns {#espn_tennis_season_players-returns}
 
@@ -278,10 +278,10 @@ Season week rankings.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `season_type` | `season_type` |  | `Y` |  | season_type path parameter. |
-| `week` | `week` |  | `Y` |  | week path parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
+| `season` | `season` |  | `Y` |  | Season (YYYY). |
+| `season_type` | `season_type` |  | `Y` |  | Season phase; tennis has one, 2. |
+| `week` | `week` |  | `Y` |  | Week of the season, from 1. A week with no new list is a 404. |
 
 ### Returns {#espn_tennis_season_week_rankings-returns}
 
@@ -319,7 +319,7 @@ The tour ranking of one season week, back to at least 2015.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `season` | `season` |  | `Y` |  | Season (YYYY). |
 | `season_type` | `season_type` |  | `Y` |  | Season phase; tennis has one, 2. |
 | `week` | `week` |  | `Y` |  | Week of the season, from 1. A week with no new list is a 404. |
@@ -335,7 +335,7 @@ The tour ranking of one season week, back to at least 2015.
 | `week` | Int64 | Week of the season the ranking belongs to. |
 | `ranking_id` | Int64 | ESPN ranking id: 1 for the ATP singles ranking, 2 for the WTA one. |
 | `ranking_name` | String | Ranking name ("ATP" or "WTA"). |
-| `last_updated` | String | When ESPN last updated the ranking as ESPN sends it (ISO 8601, UTC). |
+| `last_updated` | String | When ESPN last updated the ranking (ISO 8601, UTC). |
 | `rank` | Int64 | Place in the ranking, 1 the best. |
 | `previous_rank` | Int64 | Place in the ranking before this update. |
 | `points` | Float64 | Ranking points. |
@@ -368,7 +368,7 @@ Season athlete.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `season` | `season` |  | `Y` |  | Season (YYYY). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
 
@@ -379,15 +379,15 @@ Season athlete.
 | col_name | type | description |
 |---|---|---|
 | `$ref` | String | URL of the ESPN Core API resource for this athlete (the athlete record in the league's athletes collection). |
-| `id` | Int64 | ESPN numeric athlete identifier (e.g., 4239). |
-| `uid` | String | ESPN universal identifier string encoding sport, league and athlete ids (e.g., "s:40~l:46~a:4239"). |
-| `type` | String | Sport type of the athlete record (e.g., "basketball"). |
+| `id` | Int64 | ESPN athlete id (e.g. 9250). |
+| `uid` | String | ESPN universal identifier with the sport, tour and athlete ids (e.g. "s:850~l:851~a:9250"). |
+| `type` | String | Sport type of the record: "tennis". |
 | `guid` | String | ESPN globally unique identifier (UUID string) for the athlete. |
-| `first_name` | String | Athlete's given name (e.g., "Evan"). |
-| `last_name` | String | Athlete's family name (e.g., "Turner"). |
-| `full_name` | String | Athlete's complete name, first and last (e.g., "Evan Turner"). |
-| `display_name` | String | Athlete's full name as shown on ESPN (e.g., "Evan Turner"). |
-| `short_name` | String | Abbreviated athlete name, first initial plus last name (e.g., "E. Turner"). |
+| `first_name` | String | Player's given name (e.g. "Ben"). |
+| `last_name` | String | Player's family name (e.g. "Shelton"). |
+| `full_name` | String | Player's first and last name (e.g. "Ben Shelton"). |
+| `display_name` | String | Player's name as ESPN shows it (e.g. "Ben Shelton"). |
+| `short_name` | String | First initial and family name (e.g. "B. Shelton"). |
 | `weight` | Float64 | Athlete's weight in pounds (e.g., 220.0). |
 | `display_weight` | String | Weight formatted for display in pounds (e.g., "220 lbs"). |
 | `height` | Float64 | Athlete's height in inches (e.g., 78.0). |
@@ -398,7 +398,7 @@ Season athlete.
 | `links` | String | JSON-encoded list of ESPN web link nodes for the athlete (e.g., the player card), each with href, rel, text, language and premium/external flags. |
 | `slug` | String | URL-friendly lowercase hyphenated athlete name used in ESPN links (e.g., "evan-turner"). |
 | `linked` | Boolean | Whether the athlete record is linked to related ESPN entities or pages (true/false). |
-| `active` | Boolean | Whether the athlete is currently active on a roster (true) or not (false). |
+| `active` | Boolean | ESPN's flag for an active player. |
 | `birth_place_summary` | String | Place of birth, as city and country. |
 | `citizenship_country_$ref` | String | URL of the ESPN Core API resource for the player's country. |
 | `citizenship_country_id` | Int64 | ESPN id of the player's country. |
@@ -419,10 +419,10 @@ Season athlete.
 | `statistics_$ref` | String | URL of the ESPN Core API statistics resource for this athlete. |
 | `experience_years` | Int64 | Number of professional seasons of experience the athlete has accumulated (e.g., 10). |
 | `event_log_$ref` | String | URL of the ESPN Core API event log of the player (espn_tennis_season_player_eventlog). |
-| `status_id` | Int64 | ESPN numeric identifier of the athlete's roster status (e.g., 2). |
-| `status_name` | String | Name of the athlete's roster status (e.g., "Inactive"). |
-| `status_type` | String | Lowercase code for the athlete's roster status type (e.g., "inactive"). |
-| `status_abbreviation` | String | Short label for the athlete's roster status (e.g., "Inactive"). |
+| `status_id` | Int64 | ESPN id of the player's status (e.g. 1). |
+| `status_name` | String | Player's status (e.g. "Active"). |
+| `status_type` | String | Player's status in lowercase (e.g. "active"). |
+| `status_abbreviation` | String | Short label of the player's status (e.g. "Active"). |
 | `competitions_$ref` | String | URL of the ESPN Core API list of the player's matches. |
 | `ranks_$ref` | String | URL of the ESPN Core API list of the player's rankings. |
 
@@ -452,7 +452,7 @@ The matches one player was entered in during one season.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `season` | `season` |  | `Y` |  | Season (YYYY). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
 
@@ -499,7 +499,7 @@ One player's season totals (singles won and lost, titles, prize money).
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `season` | `season` |  | `Y` |  | Season (YYYY). |
 | `season_type` | `season_type` |  | `Y` |  | Season phase; tennis has one, 2. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | ESPN athlete id, e.g. from the rankings. |
@@ -511,13 +511,13 @@ One player's season totals (singles won and lost, titles, prize money).
 | col_name | type | description |
 |---|---|---|
 | `athlete_id` | Int64 | ESPN athlete id, read from the payload's athlete link; the same on every row. |
-| `split_name` | String | Name of the stat split (Core v2 answers one, "All Splits"). |
-| `category_name` | String | ESPN stat category of the row (e.g., "defensive", "general", "offensive"). |
-| `stat_name` | String | ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds"). |
-| `stat_abbreviation` | String | Short label of the stat (e.g., "BLK"). |
-| `stat_value` | Float64 | Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value. |
-| `stat_display_value` | String | The value as ESPN displays it (a string, e.g., "249"). |
-| `stat_description` | String | ESPN's one-sentence definition of the stat. |
+| `split_name` | String | Name of the stat split; tennis has one, "Total". |
+| `category_name` | String | Stat category; tennis has one, "general". |
+| `stat_name` | String | ESPN stat key: "singlesWon", "singlesLost", "singlesTitles", "doublesTitles" or "prize". |
+| `stat_abbreviation` | String | Short label of the stat (e.g. "SW" for singles won). |
+| `stat_value` | Float64 | Season value of the stat: matches, titles, or prize money. |
+| `stat_display_value` | String | The value as text (e.g. "47"). |
+| `stat_description` | String | ESPN's label for the stat (e.g. "Singles Won"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

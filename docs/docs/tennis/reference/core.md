@@ -20,7 +20,7 @@ toc_max_heading_level: 2
 | [espn_tennis_game_team_linescores](core/game.md#espn_tennis_game_team_linescores) | Event competitor linescores. |
 | [espn_tennis_game_status](core/game.md#espn_tennis_game_status) | Event status. |
 | [espn_tennis_game_broadcasts](core/game.md#espn_tennis_game_broadcasts) | Event broadcasts. |
-| [espn_tennis_game_competitions](core/game.md#espn_tennis_game_competitions) | Every match of one tournament, all draws. |
+| [espn_tennis_game_competitions](core/game.md#espn_tennis_game_competitions) | The matches of one tournament, the asked tour's draws plus mixed doubles. |
 
 ## Player
 

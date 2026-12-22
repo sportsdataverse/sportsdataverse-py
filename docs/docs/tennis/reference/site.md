@@ -19,10 +19,10 @@ Scoreboard.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY): every tournament under way then, with all its matches, back to at least 2010. A range (YYYYMMDD-YYYYMMDD) returns only the tournaments that start or end inside it, so one that runs through the whole range is left out. |
 | `week` | `week` |  |  | `Y` | Not a tennis filter; use ``dates``. |
-| `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
+| `seasontype` | `season_type` |  |  | `Y` | Not a tennis filter; ESPN ignores it. |
 | `groups` | `groups` |  |  | `Y` | Not a tennis filter; ESPN answers HTTP 400. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
@@ -43,7 +43,7 @@ Scoreboard.
 | `match_id` | Int64 | ESPN competition id of the match; the wrappers' cid argument. |
 | `match_date` | String | Scheduled start of the match as ESPN sends it (ISO 8601, UTC). |
 | `time_valid` | Boolean | False when match_date is a placeholder because the start time is not set. |
-| `draw` | String | Draw the match belongs to: "mens-singles", "womens-singles", "mens-doubles", "womens-doubles" or "mixed-doubles". |
+| `draw` | String | Draw the match belongs to: "mens-singles", "womens-singles", "mens-doubles", "womens-doubles" or "mixed-doubles". Majors through the 2010s also have junior and senior draws (e.g. "boys-singles"). |
 | `round_id` | Int64 | ESPN's number for the round (e.g. 11 for the first qualifying round). |
 | `round` | String | Round name (e.g. "Round of 16", "Qualifying Final"). |
 | `venue` | String | City and country of the tournament, as ESPN writes them (e.g. "New York, USA"). |
@@ -51,11 +51,11 @@ Scoreboard.
 | `match_status` | String | Match status name (e.g. "STATUS_FINAL", "STATUS_RETIRED", "STATUS_WALKOVER", "STATUS_SCHEDULED"). |
 | `completed` | Boolean | True once the match is over, a retirement or walkover included. |
 | `was_suspended` | Boolean | True when play was suspended and resumed later. |
-| `winner` | Int64 | Side that won: 1 for the player_1 columns, 2 for player_2. Null before a result. |
-| `score` | String | Result in one line, winner first (e.g. "Aneta Kucmova (CZE) bt Min Liu (CHN) 6-2 6-4"); it ends "ret" for a retirement and "w/o" for a walkover. Null before a result. |
+| `winner` | Int64 | Side that won: 1 for the player_1 columns, 2 for player_2. Null before a result, and for the few walkovers ESPN completes without flagging a winner (score names one). |
+| `score` | String | Result in one line, winner first (e.g. "Aneta Kucmova (CZE) bt Min Liu (CHN) 6-2 6-4"); it ends "ret" for a retirement and "w/o" for a walkover. Null before a result. A few finished matches from the 2010s keep a mid-match line ("leads 6-1 5-1"): the set columns are the result. |
 | `broadcast` | String | Broadcaster ESPN lists for the match (e.g. "ESPN+"); null when it lists none. |
-| `player_1_id` | Int64 | ESPN athlete id of the first side's player (the first of a doubles pair). Null while the side is undecided. |
-| `player_1_name` | String | Name of the first side's player (the first of a doubles pair). "TBD" while undecided. |
+| `player_1_id` | Int64 | ESPN athlete id of the first side's player (the first of a doubles pair). Null while the side is undecided, and for a bye. |
+| `player_1_name` | String | Name of the first side's player (the first of a doubles pair). "TBD" while undecided, "Bye" for a bye. |
 | `player_1_country` | String | Country the first side's player represents, from the flag ESPN shows. |
 | `player_1_partner_id` | Int64 | ESPN athlete id of the first side's second player in doubles; null in singles. |
 | `player_1_partner_name` | String | Name of the first side's second player in doubles; null in singles. |
@@ -72,8 +72,8 @@ Scoreboard.
 | `player_1_set_3_tiebreak` | Int64 | Points the first side won in the set 3 tiebreak; null when the set had none. |
 | `player_1_set_4_tiebreak` | Int64 | Points the first side won in the set 4 tiebreak; null when the set had none. |
 | `player_1_set_5_tiebreak` | Int64 | Points the first side won in the set 5 tiebreak; null when the set had none. |
-| `player_2_id` | Int64 | ESPN athlete id of the second side's player (the first of a doubles pair). Null while the side is undecided. |
-| `player_2_name` | String | Name of the second side's player (the first of a doubles pair). "TBD" while undecided. |
+| `player_2_id` | Int64 | ESPN athlete id of the second side's player (the first of a doubles pair). Null while the side is undecided, and for a bye. |
+| `player_2_name` | String | Name of the second side's player (the first of a doubles pair). "TBD" while undecided, "Bye" for a bye. |
 | `player_2_country` | String | Country the second side's player represents, from the flag ESPN shows. |
 | `player_2_partner_id` | Int64 | ESPN athlete id of the second side's second player in doubles; null in singles. |
 | `player_2_partner_name` | String | Name of the second side's second player in doubles; null in singles. |
@@ -117,9 +117,9 @@ News.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
-| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
+| `team` | `team` |  |  | `Y` | Not a tennis filter; a player's id returns no articles. |
 
 ### Returns {#espn_tennis_news-returns}
 
@@ -175,7 +175,7 @@ Rankings.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 
 ### Returns {#espn_tennis_rankings-returns}
 
@@ -185,7 +185,7 @@ Rankings.
 |---|---|---|
 | `ranking_id` | Int64 | ESPN ranking id: 1 for the ATP singles ranking, 2 for the WTA one. |
 | `ranking_name` | String | Ranking name ("ATP" or "WTA"). |
-| `last_updated` | String | When ESPN last updated the ranking as ESPN sends it (ISO 8601, UTC). |
+| `last_updated` | String | When ESPN last updated the ranking (ISO 8601, UTC). |
 | `rank` | Int64 | Place in the ranking, 1 the best. |
 | `previous_rank` | Int64 | Place in the ranking before this update. |
 | `points` | Float64 | Ranking points. |
@@ -224,7 +224,7 @@ Tour calendar: every tournament of one season, with its champions.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `atp` (required; no default). `atp` (men) or `wta` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the `espn_tennis_game*` functions return the asked tour's draws and mixed doubles. |
 | `season` | `season` |  |  | `Y` | Season (YYYY); omitted, the latest season ESPN lists, which can be one not yet played. |
 
 ### Returns {#espn_tennis_tourschedule-returns}

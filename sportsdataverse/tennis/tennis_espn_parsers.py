@@ -9,11 +9,13 @@ ESPN files tennis differently from a team sport, and the generic parsers lose th
   keeps that text (it is what the wrappers' ``team_id`` argument wants) and ``player_id`` / ``partner_id``
   carry the integers.
 
-A tournament both tours play (a major, Indian Wells) is one event: it answers all of its draws, men's, women's
-and mixed, whichever of ``atp`` and ``wta`` is asked. Filter on ``draw``.
+A tournament both tours play (a major, Indian Wells) is one event. The scoreboard and a tournament's season answer
+all of its draws whichever of ``atp`` and ``wta`` is asked; filter on ``draw``. The Core v2 matches answer the asked
+tour's draws plus mixed doubles, so a whole major takes both calls, with mixed repeated: dedupe on ``match_id``.
 
-An undecided side of a future match is ``"TBD"`` with a negative placeholder id in the payload; its ids are null
-here. ESPN publishes no point-by-point, no serve statistics and no odds for tennis.
+An undecided side of a future match is ``"TBD"`` with a negative placeholder id in the payload, and a bye is
+``"Bye"`` with id 0; the name stays and the ids are null here. ESPN publishes no point-by-point, no serve
+statistics and no odds for tennis.
 """
 
 from __future__ import annotations
@@ -263,11 +265,12 @@ def _text(value: Any) -> str | None:
 
 
 def _pair(competitor_id: Any) -> tuple[int | None, int | None]:
-    """``"1627-2695"`` -> (1627, 2695), ``"9250"`` -> (9250, None), a TBD placeholder ``"-3"`` -> (None, None)."""
+    """``"1627-2695"`` -> (1627, 2695), ``"9250"`` -> (9250, None); TBD ``"-3"`` and bye ``"0"`` -> (None, None)."""
     m = _PAIR.fullmatch(str(competitor_id)) if isinstance(competitor_id, (str, int)) else None
     if m is None:
         return None, None
-    return int(m.group(1)), int(m.group(2)) if m.group(2) else None
+    # 0 is ESPN's id for "Bye": kept, every bye would join as one player.
+    return int(m.group(1)) or None, int(m.group(2) or 0) or None
 
 
 def _event_key(event_id: Any) -> dict[str, Any]:
@@ -396,6 +399,11 @@ def parse_tennis_scoreboard(payload: Any, return_as_pandas: bool = False) -> pl.
         not carry (most before 2010) has no rows; zero rows with the same columns for an empty or malformed
         payload.
 
+    Note:
+        Two faults in ESPN's archive pass through as sent. The 2022 Australian Open (``154-2022``) lists most
+        matches twice under two ``match_id`` values; keep the higher id. And ESPN has reused a few old player ids:
+        2010 rows with id 440 name Lizette Cabrera, who was 12.
+
     Example:
         Quick start::
 
@@ -428,9 +436,9 @@ def _items(payload: Any) -> list[dict]:
 def parse_tennis_matches(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Core v2 tennis competitions: one row per match of a tournament, or the one match asked for.
 
-    Every draw of the tournament in one request, qualifying included, without the set columns: Core v2 links
-    each side's set scores instead of sending them. ``score`` has the result as text;
-    :func:`parse_tennis_scoreboard` has it as columns.
+    The asked tour's draws in one request, qualifying included, plus mixed doubles where the tournament has it.
+    There are no set columns, because Core v2 links each side's set scores instead of sending them: ``score`` has
+    the result as text, and :func:`parse_tennis_scoreboard` has it as columns.
 
     Args:
         payload: The raw ``event_competitions`` page or ``event_competition`` JSON ``Dict``.
@@ -687,10 +695,18 @@ def parse_tennis_week_ranking(payload: Any, return_as_pandas: bool = False) -> p
 # --- tournaments -----------------------------------------------------------------------------------------------
 
 
+def _draw_slug(kind: Any) -> str | None:
+    """A competition type's slug. ``defendingChampions`` sends only its text: ``"Women's Singles"``."""
+    node = _dict(kind)
+    text = _text(node.get("text")) or ""
+    return _text(node.get("slug")) or text.lower().replace("'", "").replace(" ", "-") or None
+
+
 def _champions(entries: Any, kind: str) -> dict[str, Any]:
+    """The five draws' champions. Older majors also list junior and senior draws, which have no columns."""
     out: dict[str, Any] = {}
     for entry in _dicts(entries):
-        draw = _dict(entry.get("competitionType")).get("slug")
+        draw = _draw_slug(entry.get("competitionType"))
         if draw not in TENNIS_DRAWS:
             continue
         won = entry.get("competitors")
@@ -714,7 +730,9 @@ def parse_tennis_tourschedule(payload: Any, return_as_pandas: bool = False) -> p
     Returns:
         A frame with the :data:`TENNIS_TOURSCHEDULE_SCHEMA` columns. Per draw, ``<draw>_champion`` and
         ``<draw>_defending_champion`` name the winner and their ``_id`` columns identify them; doubles draws add
-        ``_partner`` and ``_partner_id``. A draw the tournament does not hold, or has not finished, is null.
+        ``_partner`` and ``_partner_id``. A draw the tournament does not hold, or has not finished, is null. So
+        are the other tour's champions (its defending champions are filled). The junior and senior draws older
+        majors list are left out.
         Zero rows with the same columns for an empty or malformed payload.
 
     Example:
@@ -760,7 +778,7 @@ def parse_tennis_tournament_season(payload: Any, return_as_pandas: bool = False)
 
     Returns:
         A frame with the :data:`TENNIS_TOURNAMENT_SEASON_SCHEMA` columns (partner ids for doubles draws only).
-        Its ``event_id`` opens the tournament's matches in the ``event_*`` wrappers. Zero rows with the same
+        Its ``event_id`` opens the tournament's matches in the ``espn_tennis_game*`` wrappers. Zero rows with the same
         columns before the first final, and for an empty or malformed payload.
 
     Example:

@@ -206,8 +206,9 @@ leagues:
     league_param: true
     scopes: [universal, ncaa, tennis]
     slug_doc: >-
-      ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A
-      combined tournament returns both tours' draws under either.
+      ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a
+      tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions
+      return the asked tour's draws and mixed doubles.
     endpoints:
       - scoreboard
       - rankings

@@ -130,6 +130,13 @@ def test_scoreboard_undecided_sides_have_null_ids():
     assert tbd["completed"].to_list() == [False, False]
 
 
+def test_a_bye_is_named_but_is_not_a_player():
+    # ESPN sends this empty slot of the 2027 Brisbane draw as two sides, both id 0 and both order 1
+    row = tp.parse_tennis_matches(_load("atp", "core-v2/event_competition_bye")).row(0, named=True)
+    assert (row["match_id"], row["player_1_name"], row["player_1_id"]) == (187769, "Bye", None)
+    assert (row["player_2_name"], row["player_2_id"], row["winner"]) == (None, None, None)
+
+
 def test_scoreboard_carries_both_tours_draws():
     draws = set(tp.parse_tennis_scoreboard(_load("atp", "site-v2/scoreboard"))["draw"])
     assert draws == set(tp.TENNIS_DRAWS)
@@ -199,6 +206,9 @@ def test_tourschedule_champions():
     assert row["mens_singles_champion"] == "Daniil Medvedev"
     assert (row["mens_doubles_champion"], row["mens_doubles_champion_partner"]) == ("Francisco Cabral", "Lucas Miedler")
     assert row["womens_singles_champion"] is None  # the atp calendar lists the men's draws
+    # defendingChampions sends the draw as text only ("Women's Singles"), and names both tours' champions
+    assert row["womens_singles_defending_champion"] == "Aryna Sabalenka"
+    assert row["womens_singles_defending_champion_id"] == 3038
     wta = tp.parse_tennis_tourschedule(_load("wta", "site-v2/tourschedule"))
     assert wta.filter(pl.col("event_id") == "970-2026")["womens_singles_champion"].to_list() == ["Aryna Sabalenka"]
 

@@ -1,6 +1,6 @@
 schema: event_competitions
 kind: dataframe
-description: "One row per match of the tournament, all draws."
+description: "One row per match of the tournament: the asked tour's draws and mixed doubles."
 columns:
 - name: event_id
   type: character

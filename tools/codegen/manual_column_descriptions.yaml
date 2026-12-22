@@ -88790,23 +88790,25 @@ scoreboard/tennis:
   match_date: 'Scheduled start of the match as ESPN sends it (ISO 8601, UTC).'
   time_valid: 'False when match_date is a placeholder because the start time is not set.'
   draw: 'Draw the match belongs to: "mens-singles", "womens-singles", "mens-doubles", "womens-doubles" or
-    "mixed-doubles".'
+    "mixed-doubles". Majors through the 2010s also have junior and senior draws (e.g. "boys-singles").'
   round_id: 'ESPN''s number for the round (e.g. 11 for the first qualifying round).'
   round: 'Round name (e.g. "Round of 16", "Qualifying Final").'
   venue: 'City and country of the tournament, as ESPN writes them (e.g. "New York, USA").'
   court: 'Court the match is assigned to (e.g. "Court 5"); null when ESPN names none.'
-  winner: 'Side that won: 1 for the player_1 columns, 2 for player_2. Null before a result.'
+  winner: 'Side that won: 1 for the player_1 columns, 2 for player_2. Null before a result, and for the few walkovers
+    ESPN completes without flagging a winner (score names one).'
   score: 'Result in one line, winner first (e.g. "Aneta Kucmova (CZE) bt Min Liu (CHN) 6-2 6-4"); it ends "ret" for a
-    retirement and "w/o" for a walkover. Null before a result.'
+    retirement and "w/o" for a walkover. Null before a result. A few finished matches from the 2010s keep a mid-match
+    line ("leads 6-1 5-1"): the set columns are the result.'
   match_id: 'ESPN competition id of the match; the wrappers'' cid argument.'
   match_status: 'Match status name (e.g. "STATUS_FINAL", "STATUS_RETIRED", "STATUS_WALKOVER", "STATUS_SCHEDULED").'
   completed: 'True once the match is over, a retirement or walkover included.'
   was_suspended: 'True when play was suspended and resumed later.'
   broadcast: 'Broadcaster ESPN lists for the match (e.g. "ESPN+"); null when it lists none.'
   player_1_id: 'ESPN athlete id of the first side''s player (the first of a doubles pair). Null while the side is
-    undecided.'
+    undecided, and for a bye.'
   player_1_partner_id: 'ESPN athlete id of the first side''s second player in doubles; null in singles.'
-  player_1_name: 'Name of the first side''s player (the first of a doubles pair). "TBD" while undecided.'
+  player_1_name: 'Name of the first side''s player (the first of a doubles pair). "TBD" while undecided, "Bye" for a bye.'
   player_1_seed: 'Seed of the first side in this draw; null when unseeded.'
   player_1_country: 'Country the first side''s player represents, from the flag ESPN shows.'
   player_1_partner_name: 'Name of the first side''s second player in doubles; null in singles.'
@@ -88824,9 +88826,9 @@ scoreboard/tennis:
   player_1_set_5: 'Games the first side won in set 5; null when the set was not played.'
   player_1_set_5_tiebreak: 'Points the first side won in the set 5 tiebreak; null when the set had none.'
   player_2_id: 'ESPN athlete id of the second side''s player (the first of a doubles pair). Null while the side is
-    undecided.'
+    undecided, and for a bye.'
   player_2_partner_id: 'ESPN athlete id of the second side''s second player in doubles; null in singles.'
-  player_2_name: 'Name of the second side''s player (the first of a doubles pair). "TBD" while undecided.'
+  player_2_name: 'Name of the second side''s player (the first of a doubles pair). "TBD" while undecided, "Bye" for a bye.'
   player_2_seed: 'Seed of the second side in this draw; null when unseeded.'
   player_2_country: 'Country the second side''s player represents, from the flag ESPN shows.'
   player_2_partner_name: 'Name of the second side''s second player in doubles; null in singles.'
@@ -88850,23 +88852,25 @@ event_competition/tennis:
   match_date: 'Scheduled start of the match as ESPN sends it (ISO 8601, UTC).'
   time_valid: 'False when match_date is a placeholder because the start time is not set.'
   draw: 'Draw the match belongs to: "mens-singles", "womens-singles", "mens-doubles", "womens-doubles" or
-    "mixed-doubles".'
+    "mixed-doubles". Majors through the 2010s also have junior and senior draws (e.g. "boys-singles").'
   round_id: 'ESPN''s number for the round (e.g. 11 for the first qualifying round).'
   round: 'Round name (e.g. "Round of 16", "Qualifying Final").'
   venue: 'City and country of the tournament, as ESPN writes them (e.g. "New York, USA").'
   court: 'Court the match is assigned to (e.g. "Court 5"); null when ESPN names none.'
-  winner: 'Side that won: 1 for the player_1 columns, 2 for player_2. Null before a result.'
+  winner: 'Side that won: 1 for the player_1 columns, 2 for player_2. Null before a result, and for the few walkovers
+    ESPN completes without flagging a winner (score names one).'
   score: 'Result in one line, winner first (e.g. "Aneta Kucmova (CZE) bt Min Liu (CHN) 6-2 6-4"); it ends "ret" for a
-    retirement and "w/o" for a walkover. Null before a result.'
+    retirement and "w/o" for a walkover. Null before a result. A few finished matches from the 2010s keep a mid-match
+    line ("leads 6-1 5-1").'
   player_1_id: 'ESPN athlete id of the first side''s player (the first of a doubles pair). Null while the side is
-    undecided.'
+    undecided, and for a bye.'
   player_1_partner_id: 'ESPN athlete id of the first side''s second player in doubles; null in singles.'
-  player_1_name: 'Name of the first side''s player, or of the pair in doubles. "TBD" while undecided.'
+  player_1_name: 'Name of the first side''s player, or of the pair in doubles. "TBD" while undecided, "Bye" for a bye.'
   player_1_seed: 'Seed of the first side in this draw; null when unseeded.'
   player_2_id: 'ESPN athlete id of the second side''s player (the first of a doubles pair). Null while the side is
-    undecided.'
+    undecided, and for a bye.'
   player_2_partner_id: 'ESPN athlete id of the second side''s second player in doubles; null in singles.'
-  player_2_name: 'Name of the second side''s player, or of the pair in doubles. "TBD" while undecided.'
+  player_2_name: 'Name of the second side''s player, or of the pair in doubles. "TBD" while undecided, "Bye" for a bye.'
   player_2_seed: 'Seed of the second side in this draw; null when unseeded.'
   count: 'Matches ESPN holds for the request across every page, the same on every row; more than the row count means
     this is one page of several. Null for a single match.'
@@ -88884,6 +88888,33 @@ event_competitors/tennis:
   name: 'Name of the player, or of the pair in doubles.'
   seed: 'Seed in this draw; null when unseeded.'
   winner: 'True for the side that won the match.'
+event_competitor/tennis:
+  order: 'Side of the match, 1 or 2; the scoreboard''s player_1 and player_2.'
+  winner: 'True for the side that won the match.'
+  name: 'Name of the player, or of the pair in doubles.'
+event_status/tennis:
+  period: 'Sets played (e.g. 4 for a match won in four), or the set in progress.'
+  type_completed: 'True once the match is over, a retirement or walkover included.'
+  type_description: 'Status text (e.g. "Final", "Retired", "Walkover").'
+  type_detail: 'Status text with any detail ESPN adds (e.g. "Final").'
+  type_id: 'ESPN id of the status type (e.g. 3 for a final match).'
+  type_state: '"pre" before the match, "in" during it, "post" after it.'
+athlete_career_stats/tennis:
+  split_name: 'Name of the stat split; tennis has one, "All Splits".'
+  category_name: 'Stat category; tennis has one, "general".'
+  stat_name: 'ESPN stat key: "singlesWon", "singlesLost", "singlesTitles", "doublesTitles" or "prize".'
+  stat_abbreviation: 'Short label of the stat (e.g. "SW" for singles won).'
+  stat_value: 'Career value of the stat: matches, titles, or prize money.'
+  stat_display_value: 'The value as text (e.g. "158").'
+  stat_description: 'ESPN''s label for the stat (e.g. "Singles Won").'
+season_athlete_statistics/tennis:
+  split_name: 'Name of the stat split; tennis has one, "Total".'
+  category_name: 'Stat category; tennis has one, "general".'
+  stat_name: 'ESPN stat key: "singlesWon", "singlesLost", "singlesTitles", "doublesTitles" or "prize".'
+  stat_abbreviation: 'Short label of the stat (e.g. "SW" for singles won).'
+  stat_value: 'Season value of the stat: matches, titles, or prize money.'
+  stat_display_value: 'The value as text (e.g. "47").'
+  stat_description: 'ESPN''s label for the stat (e.g. "Singles Won").'
 event_competitor_roster/tennis:
   event_id: 'ESPN event id, the tournament in one season, as text: "<tournament id>-<season>" (e.g. "189-2026").'
   tournament_id: 'ESPN tournament id, the same every season (e.g. 189, the US Open); the number event_id starts with.'
@@ -88913,7 +88944,7 @@ athlete_eventlog/tennis:
 rankings/tennis:
   ranking_id: 'ESPN ranking id: 1 for the ATP singles ranking, 2 for the WTA one.'
   ranking_name: 'Ranking name ("ATP" or "WTA").'
-  last_updated: 'When ESPN last updated the ranking as ESPN sends it (ISO 8601, UTC).'
+  last_updated: 'When ESPN last updated the ranking (ISO 8601, UTC).'
   rank: 'Place in the ranking, 1 the best.'
   previous_rank: 'Place in the ranking before this update.'
   points: 'Ranking points.'
@@ -88930,7 +88961,7 @@ season_week_ranking:
   week: 'Week of the season the ranking belongs to.'
   ranking_id: 'ESPN ranking id: 1 for the ATP singles ranking, 2 for the WTA one.'
   ranking_name: 'Ranking name ("ATP" or "WTA").'
-  last_updated: 'When ESPN last updated the ranking as ESPN sends it (ISO 8601, UTC).'
+  last_updated: 'When ESPN last updated the ranking (ISO 8601, UTC).'
   rank: 'Place in the ranking, 1 the best.'
   previous_rank: 'Place in the ranking before this update.'
   points: 'Ranking points.'
@@ -88947,7 +88978,7 @@ event/tennis:
   season: 'Season the tournament belongs to.'
   city: 'City the tournament is played in (e.g. "New York").'
   country: 'Country the tournament is played in, as ESPN writes it (e.g. "USA").'
-  matches: 'Matches ESPN holds for the tournament, all draws and qualifying.'
+  matches: 'Matches ESPN holds for the tournament in the asked tour''s draws and mixed doubles, qualifying included.'
 tourschedule:
   season: 'Season of the calendar (e.g. 2026).'
   event_id: 'ESPN event id, the tournament in one season, as text: "<tournament id>-<season>" (e.g. "189-2026").'
@@ -89016,7 +89047,7 @@ tournament_season:
 tournament:
   '$ref': 'URL of the ESPN Core API resource for this tournament.'
   id: 'ESPN tournament id, the same every season (e.g. 189, the US Open).'
-  display_name: 'Tournament name (e.g. "US Open").'
+  display_name: 'Tournament name as ESPN writes it here (e.g. "U.s. Open").'
   major: 'True for a Grand Slam tournament.'
   seasons_$ref: 'URL of the ESPN Core API list of the tournament''s seasons.'
 tournament_seasons:
@@ -89025,6 +89056,15 @@ tournament_seasons:
   page_count: 'Pages the seasons span at the requested limit, the same on every row.'
 athlete_core/tennis:
   birth_place_summary: 'Place of birth, as city and country.'
+  type: 'Sport type of the record: "tennis".'
+  id: 'ESPN athlete id (e.g. 9250).'
+  uid: 'ESPN universal identifier with the sport, tour and athlete ids (e.g. "s:850~l:851~a:9250").'
+  first_name: 'Player''s given name (e.g. "Ben").'
+  last_name: 'Player''s family name (e.g. "Shelton").'
+  full_name: 'Player''s first and last name (e.g. "Ben Shelton").'
+  display_name: 'Player''s name as ESPN shows it (e.g. "Ben Shelton").'
+  short_name: 'First initial and family name (e.g. "B. Shelton").'
+  active: 'ESPN''s flag for an active player.'
 season_athlete:
   'citizenship_country_$ref': 'URL of the ESPN Core API resource for the player''s country.'
   citizenship_country_abbreviation: 'Country code of the player''s country (e.g. "USA").'
@@ -89042,6 +89082,10 @@ season_athlete:
   flag_href: 'URL of the flag image ESPN shows for the player.'
   flag_rel: 'Relation tags of the player''s flag image (list, stringified).'
   'ranks_$ref': 'URL of the ESPN Core API list of the player''s rankings.'
+  status_id: 'ESPN id of the player''s status (e.g. 1).'
+  status_name: 'Player''s status (e.g. "Active").'
+  status_type: 'Player''s status in lowercase (e.g. "active").'
+  status_abbreviation: 'Short label of the player''s status (e.g. "Active").'
   birth_place_summary: 'Place of birth, as city and country.'
 event_broadcasts/tennis:
   media_group_id: 'ESPN id of the media group the broadcaster belongs to.'

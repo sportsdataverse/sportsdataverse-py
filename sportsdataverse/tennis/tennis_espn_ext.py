@@ -90,10 +90,10 @@ def espn_tennis_scoreboard(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard?dates=20260913&limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         dates: One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY): every tournament under way then, with all its matches, back to at least 2010. A range (YYYYMMDD-YYYYMMDD) returns only the tournaments that start or end inside it, so one that runs through the whole range is left out.
         week: Not a tennis filter; use ``dates``.
-        season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
+        season_type: Not a tennis filter; ESPN ignores it.
         groups: Not a tennis filter; ESPN answers HTTP 400.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_tennis_scoreboard -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -150,9 +150,9 @@ def espn_tennis_news(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/tennis/atp/news?limit=50
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         limit: Maximum number of items to return.
-        team: ESPN team id; only that team's articles. Omitted, the whole league's feed.
+        team: Not a tennis filter; a player's id returns no articles.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -202,7 +202,7 @@ def espn_tennis_rankings(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/tennis/atp/rankings
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         return_parsed: parse the payload through parse_tennis_rankings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -250,7 +250,7 @@ def espn_tennis_tourschedule(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/tennis/atp/tourschedule?season=2026
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         season: Season (YYYY); omitted, the latest season ESPN lists, which can be one not yet played.
         return_parsed: parse the payload through parse_tennis_tourschedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -300,7 +300,7 @@ def espn_tennis_league_root(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -347,7 +347,7 @@ def espn_tennis_season_pointer(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/season
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -395,7 +395,7 @@ def espn_tennis_seasons(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons?limit=200
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -446,8 +446,8 @@ def espn_tennis_season_info(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        season: season path parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        season: Season (YYYY).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -495,8 +495,8 @@ def espn_tennis_season_types(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/types
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        season: season path parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        season: Season (YYYY).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -545,9 +545,9 @@ def espn_tennis_season_type(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/types/2
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        season: season path parameter.
-        season_type: season_type path parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        season: Season (YYYY).
+        season_type: Season phase; tennis has one, 2.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -597,10 +597,10 @@ def espn_tennis_season_players(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/athletes?limit=100&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        season: season path parameter.
-        limit: Maximum number of items to return.
-        page: page query parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        season: Season (YYYY).
+        limit: Players per page.
+        page: Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -653,10 +653,10 @@ def espn_tennis_players_index(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/athletes?active=true&limit=100&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated).
-        limit: Maximum number of items to return.
-        page: page query parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        active: True for the players ESPN marks active; None for every player. ESPN answers False with the active list too.
+        limit: Players per page.
+        page: Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -708,8 +708,8 @@ def espn_tennis_player_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/athletes/9250
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        athlete_id: athlete_id path parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        athlete_id: ESPN athlete id, e.g. from the rankings.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -758,9 +758,9 @@ def espn_tennis_player_career_stats(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/athletes/9250/statistics
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        athlete_id: athlete_id path parameter.
-        stat_type: stat_type path parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        athlete_id: ESPN athlete id, e.g. from the rankings.
+        stat_type: Not a tennis filter; every value returns the career totals.
         return_parsed: parse the payload through parse_athlete_career_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -813,8 +813,8 @@ def espn_tennis_player_eventlog(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/athletes/9250/eventlog
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        athlete_id: athlete_id path parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        athlete_id: ESPN athlete id, e.g. from the rankings.
         return_parsed: parse the payload through parse_tennis_eventlog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -863,7 +863,7 @@ def espn_tennis_games(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         dates: Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -916,7 +916,7 @@ def espn_tennis_game(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         return_parsed: parse the payload through parse_tennis_event -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -966,7 +966,7 @@ def espn_tennis_game_competition(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions/182677
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         cid: Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``. Always pass it: the default, ``event_id``, is no match.
         return_parsed: parse the payload through parse_tennis_matches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1019,7 +1019,7 @@ def espn_tennis_game_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions/182677/competitors
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         cid: Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``. Always pass it: the default, ``event_id``, is no match.
         return_parsed: parse the payload through parse_tennis_competitors -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1073,7 +1073,7 @@ def espn_tennis_game_team(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions/182677/competitors/9250
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         team_id: Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
         cid: Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``. Always pass it: the default, ``event_id``, is no match.
@@ -1128,7 +1128,7 @@ def espn_tennis_game_team_roster(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions/182906/competitors/1627-2695/roster
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         team_id: Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
         cid: Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``. Always pass it: the default, ``event_id``, is no match.
@@ -1183,7 +1183,7 @@ def espn_tennis_game_team_linescores(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions/182677/competitors/9250/linescores
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         team_id: Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
         cid: Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``. Always pass it: the default, ``event_id``, is no match.
@@ -1237,7 +1237,7 @@ def espn_tennis_game_status(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions/182677/status
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         cid: Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``. Always pass it: the default, ``event_id``, is no match.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1290,7 +1290,7 @@ def espn_tennis_game_broadcasts(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions/182677/broadcasts
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
         cid: Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``. Always pass it: the default, ``event_id``, is no match.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1342,7 +1342,7 @@ def espn_tennis_tournaments(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/tournaments?limit=200
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1395,10 +1395,10 @@ def espn_tennis_season_week_rankings(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/types/2/weeks/51/rankings
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
-        season: season path parameter.
-        season_type: season_type path parameter.
-        week: week path parameter.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
+        season: Season (YYYY).
+        season_type: Season phase; tennis has one, 2.
+        week: Week of the season, from 1. A week with no new list is a 404.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1440,7 +1440,7 @@ def espn_tennis_game_competitions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every match of one tournament, all draws.
+    """The matches of one tournament, the asked tour's draws plus mixed doubles.
 
     Bound to sport='tennis'; ``league`` is a required argument.
 
@@ -1448,10 +1448,10 @@ def espn_tennis_game_competitions(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/189-2026/competitions?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         event_id: ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).
-        limit: Maximum number of items to return.
-        page: page query parameter.
+        limit: Matches per page; a major has about 325 per tour.
+        page: Page of the matches, from 1.
         return_parsed: parse the payload through parse_tennis_matches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1502,7 +1502,7 @@ def espn_tennis_tournament(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/tournaments/189
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         tournament_id: ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1552,7 +1552,7 @@ def espn_tennis_tournament_seasons(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/tournaments/189/seasons?limit=200
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         tournament_id: ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1605,7 +1605,7 @@ def espn_tennis_tournament_season(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/tournaments/189/seasons/2026
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         tournament_id: ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.
         season: Season (YYYY).
         return_parsed: parse the payload through parse_tennis_tournament_season -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1658,7 +1658,7 @@ def espn_tennis_season_week_ranking(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/types/2/weeks/51/rankings/1
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         season: Season (YYYY).
         season_type: Season phase; tennis has one, 2.
         week: Week of the season, from 1. A week with no new list is a 404.
@@ -1711,7 +1711,7 @@ def espn_tennis_season_player(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/athletes/9250
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         season: Season (YYYY).
         athlete_id: ESPN athlete id, e.g. from the rankings.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1762,7 +1762,7 @@ def espn_tennis_season_player_eventlog(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/athletes/9250/eventlog
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         season: Season (YYYY).
         athlete_id: ESPN athlete id, e.g. from the rankings.
         return_parsed: parse the payload through parse_tennis_eventlog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1814,7 +1814,7 @@ def espn_tennis_season_player_statistics(
     Example URL: https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/types/2/athletes/9250/statistics
 
     Args:
-        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. A combined tournament returns both tours' draws under either.
+        league: ESPN league slug, e.g. 'atp' (required; no default). ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions return the asked tour's draws and mixed doubles.
         season: Season (YYYY).
         season_type: Season phase; tennis has one, 2.
         athlete_id: ESPN athlete id, e.g. from the rankings.
