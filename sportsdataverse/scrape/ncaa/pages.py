@@ -41,7 +41,9 @@ _MARKERS = tuple(
 #: The site's division numbers per sport (football: FBS and FCS).
 _DIVISIONS = {"MBB": (1,), "WBB": (1,), "MBA": (1,), "MFB": (11, 12)}
 _ORG_RE = re.compile(r"/teams/history/(\w+)/(\d+)")
-_REPORT_RE = re.compile(r"/(reports/(?!index)\w+\?id=\d+)")
+#: The rankings page also links a report index and ``wlt_streaks``; both hung for minutes on 2026-12-21 and add
+#: nothing the schedules lack.
+_REPORT_RE = re.compile(r"/(reports/(?:attendance|toughest_schedule|non_conference|game_length)\?id=\d+)")
 _NITTY_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+)[\"'][^>]*>\s*([^<]*)")
 _SHEET_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet)[\"']")
 

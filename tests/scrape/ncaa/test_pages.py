@@ -42,7 +42,7 @@ def _season() -> dict:
     )
     index += f'<a target="x" href="/{_NIT}/10">\n 03/14/2026 </a>'
     sheet = f"{_NIT}/30/teams/609469/team_sheet"
-    linked = '<a href="/reports/attendance?id=5">a</a><a href="/reports/index?division=1.0&amp;id=9">i</a>'
+    linked = '<a href="/reports/attendance?id=5">a</a><a href="/reports/wlt_streaks?id=6">w</a>'
     site = {
         _RANKINGS: _page(_RANKINGS, linked),
         "reports/attendance?id=5": _page("reports/attendance?id=5"),
