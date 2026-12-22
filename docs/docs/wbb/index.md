@@ -391,6 +391,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`herhoopstats_teams`](reference/additional/her-hoop-stats#herhoopstats_teams) | [`hhs_teams`](https://wehoop.sportsdataverse.org/reference/hhs_teams.html) |
 | [`load_ncaa_wbb_lineups`](reference/loaders/ncaa#load_ncaa_wbb_lineups) | [`load_ncaa_wbb_lineups`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_lineups.html) |
 | [`load_ncaa_wbb_matchup_stints`](reference/loaders/ncaa#load_ncaa_wbb_matchup_stints) | [`load_ncaa_wbb_matchup_stints`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_matchup_stints.html) |
+| [`load_ncaa_wbb_metric_curves`](reference/loaders/ncaa#load_ncaa_wbb_metric_curves) | [`load_ncaa_wbb_metric_curves`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_metric_curves.html) |
 | [`load_ncaa_wbb_pbp`](reference/loaders/ncaa#load_ncaa_wbb_pbp) | [`load_ncaa_wbb_pbp`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_pbp.html) |
 | [`load_ncaa_wbb_player_box`](reference/loaders/ncaa#load_ncaa_wbb_player_box) | [`load_ncaa_wbb_player_box`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_player_box.html) |
 | [`load_ncaa_wbb_possessions`](reference/loaders/ncaa#load_ncaa_wbb_possessions) | [`load_ncaa_wbb_possessions`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_possessions.html) |
@@ -408,6 +409,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_wbb_groups`](reference/loaders/other#load_wbb_groups) | [`load_wbb_groups`](https://wehoop.sportsdataverse.org/reference/load_wbb_groups.html) |
 | [`load_wbb_officials`](reference/loaders/other#load_wbb_officials) | [`load_wbb_officials`](https://wehoop.sportsdataverse.org/reference/load_wbb_officials.html) |
 | [`load_wbb_pbp`](reference/loaders/other#load_wbb_pbp) | [`load_wbb_pbp`](https://wehoop.sportsdataverse.org/reference/load_wbb_pbp.html) |
+| [`load_wbb_percentiles`](reference/loaders/other#load_wbb_percentiles) | [`load_wbb_percentiles`](https://wehoop.sportsdataverse.org/reference/load_wbb_percentiles.html) |
 | [`load_wbb_player_aliases`](reference/loaders/player#load_wbb_player_aliases) | [`load_wbb_player_aliases`](https://wehoop.sportsdataverse.org/reference/load_wbb_player_aliases.html) |
 | [`load_wbb_player_boxscore`](reference/loaders/player#load_wbb_player_boxscore) | [`load_wbb_player_box`](https://wehoop.sportsdataverse.org/reference/load_wbb_player_box.html) |
 | [`load_wbb_player_core`](reference/loaders/player#load_wbb_player_core) | [`load_wbb_player_core`](https://wehoop.sportsdataverse.org/reference/load_wbb_player_core.html) |
@@ -415,6 +417,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_wbb_player_season_stats`](reference/loaders/player#load_wbb_player_season_stats) | [`load_wbb_player_stats`](https://wehoop.sportsdataverse.org/reference/load_wbb_player_stats.html) |
 | [`load_wbb_player_value`](reference/loaders/player#load_wbb_player_value) | [`load_wbb_player_value`](https://wehoop.sportsdataverse.org/reference/load_wbb_player_value.html) |
 | [`load_wbb_ratings`](reference/loaders/other#load_wbb_ratings) | [`load_wbb_ratings`](https://wehoop.sportsdataverse.org/reference/load_wbb_ratings.html) |
+| [`load_wbb_rolling_windows`](reference/loaders/other#load_wbb_rolling_windows) | [`load_wbb_rolling_windows`](https://wehoop.sportsdataverse.org/reference/load_wbb_rolling_windows.html) |
 | [`load_wbb_rosters`](reference/loaders/other#load_wbb_rosters) | [`load_wbb_rosters`](https://wehoop.sportsdataverse.org/reference/load_wbb_rosters.html) |
 | [`load_wbb_schedule`](reference/loaders/schedule#load_wbb_schedule) | [`load_wbb_schedule`](https://wehoop.sportsdataverse.org/reference/load_wbb_schedule.html) |
 | [`load_wbb_schedule_crosswalk`](reference/loaders/schedule#load_wbb_schedule_crosswalk) | [`load_wbb_schedule_crosswalk`](https://wehoop.sportsdataverse.org/reference/load_wbb_schedule_crosswalk.html) |
