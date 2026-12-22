@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from functools import reduce
-from typing import TypeVar
+from typing import NamedTuple, TypeVar
 
 import polars as pl
 
@@ -176,6 +176,99 @@ def group_totals(
     if fill is not None:
         rows = fill(rows)
     return rows.group_by(keys).agg(**aggs).collect(engine="in-memory")
+
+
+class _TeamRushTables(NamedTuple):
+    """Keep the five groups separate for each league's team joins and column order."""
+
+    counts: pl.DataFrame
+    scrimmage: pl.DataFrame
+    power: pl.DataFrame
+    rushing: pl.DataFrame
+    opportunity: pl.DataFrame
+
+
+def _team_rush_totals(
+    rows: pl.DataFrame,
+    *,
+    where: pl.Expr | None = None,
+    fill: Callable[[pl.LazyFrame], pl.LazyFrame] | None = None,
+    **metrics: pl.Expr,
+) -> pl.DataFrame:
+    return (
+        group_totals(rows, ["pos_team"], where=where, fill=fill, **metrics)
+        .with_columns(pl.col(pl.Float32).round(2))
+        .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
+    )
+
+
+def _team_rush_tables(
+    plays: pl.DataFrame,
+    attempts: pl.DataFrame,
+    *,
+    yards: pl.Expr,
+    fill: Callable[[pl.LazyFrame], pl.LazyFrame],
+) -> _TeamRushTables:
+    """Aggregate the league's credited attempts separately from designed-rush rates.
+
+    The caller prepares the attempts and their yards, including kneels in both
+    leagues and sacks in college. Only the rate tables need a null policy.
+    Keep each filter separate so a team without power attempts or opportunities
+    gets no row in that table.
+    """
+    counts = _team_rush_totals(attempts, rushing_attempts=pl.len(), rushing_yards=yards.sum())
+    scrimmage_play = pl.col("scrimmage_play") == True
+    scrimmage = _team_rush_totals(
+        plays,
+        where=scrimmage_play,
+        fill=fill,
+        rushes_rate=pl.col("rush").mean(),
+        first_downs_created=pl.col("first_down_created").sum(),
+        first_downs_created_rate=pl.col("first_down_created").mean(),
+    )
+    power = _team_rush_totals(
+        plays,
+        where=(pl.col("power_rush_attempt") == True) & scrimmage_play,
+        fill=fill,
+        EPA_rushing_power=pl.col("EPA").sum(),
+        EPA_rushing_power_per_play=pl.col("EPA").mean(),
+        rushing_power_success=pl.col("power_rush_success").sum(),
+        rushing_power_success_rate=pl.col("power_rush_success").mean(),
+        rushing_power=pl.col("power_rush_attempt").sum(),
+    )
+
+    # Cast before aggregation to preserve the precision and rounding of the box.
+    rush_plays = plays.with_columns(
+        pl.col("opp_highlight_yards", "highlight_yards", "line_yards", "second_level_yards", "open_field_yards").cast(
+            pl.Float32
+        )
+    )
+    designed_rush = (pl.col("rush") == True) & scrimmage_play
+    rushing = _team_rush_totals(
+        rush_plays,
+        where=designed_rush,
+        fill=fill,
+        rushing_stuff=pl.col("stuffed_run").sum(),
+        rushing_stuff_rate=pl.col("stuffed_run").mean(),
+        rushing_stopped=pl.col("stopped_run").sum(),
+        rushing_stopped_rate=pl.col("stopped_run").mean(),
+        rushing_opportunity=pl.col("opportunity_run").sum(),
+        rushing_opportunity_rate=pl.col("opportunity_run").mean(),
+        rushing_highlight=pl.col("highlight_run").sum(),
+        rushing_highlight_rate=pl.col("highlight_run").mean(),
+        rushing_highlight_yards=pl.col("highlight_yards").sum(),
+        line_yards=pl.col("line_yards").sum(),
+        line_yards_per_carry=pl.col("line_yards").mean(),
+        second_level_yards=pl.col("second_level_yards").sum(),
+        open_field_yards=pl.col("open_field_yards").sum(),
+    )
+    opportunity = _team_rush_totals(
+        rush_plays,
+        where=designed_rush & (pl.col("opportunity_run") == True),
+        fill=fill,
+        rushing_highlight_yards_per_opp=pl.col("opp_highlight_yards").mean(),
+    )
+    return _TeamRushTables(counts, scrimmage, power, rushing, opportunity)
 
 
 def _receiver_box(

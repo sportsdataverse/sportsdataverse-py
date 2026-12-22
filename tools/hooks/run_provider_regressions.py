@@ -1,0 +1,101 @@
+"""Run affected NCAA storage, NFL processor and ESPN scoreboard regressions offline."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+NCAA = tuple(
+    f"tests/scrape/ncaa/test_{name}.py"
+    for name in ("storage", "pages", "games", "parse_reenrich", "espn_game_xwalk_in_season")
+)
+NFL = tuple(
+    f"tests/nfl/test_nfl_{name}.py"
+    for name in ("offline_inputs", "pbp_game_state", "box_row_order", "adv_box_fixes", "team_box_first_downs")
+)
+FOOTBALL = ("tests/football/test_box_column_reads.py",)
+TOOL_TESTS = {
+    "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
+    "tools/benchmark_import.py": "tests/tools/test_benchmark_import.py",
+    "tools/maintainer_inventory.py": "tests/tools/test_maintainer_inventory.py",
+}
+BROADCAST = ("tests/test_espn_scoreboard_broadcast.py", "tests/test_espn_tennis_parsers.py")
+COMMON = {
+    ".github/workflows/quality.yml",
+    "tools/hooks/run_provider_regressions.py",
+    "tests/contracts/test_provider_regressions.py",
+    "tests/conftest.py",
+    "pyproject.toml",
+    "uv.lock",
+}
+
+
+def selected_tests(paths: list[str]) -> tuple[str, ...]:
+    """Include deleted paths. The fixed test files must survive or pytest will fail."""
+    if COMMON.intersection(paths):
+        return NCAA + NFL + FOOTBALL + BROADCAST + tuple(TOOL_TESTS.values())
+    tests: tuple[str, ...] = ()
+    if any(
+        path.startswith(
+            (
+                "sportsdataverse/scrape/",
+                "tests/scrape/ncaa/",
+                "tests/fixtures/ncaa",
+                "tests/fixtures/bb_coach_seasons/ncaa_tree/",
+            )
+        )
+        or (path.startswith(("sportsdataverse/", "tests/")) and "_ncaa" in path)
+        or path == "sportsdataverse/mbb/mbb_shots_adapter.py"
+        for path in paths
+    ):
+        tests += NCAA
+    if any(
+        path.startswith(
+            ("sportsdataverse/nfl/", "sportsdataverse/football/", "sportsdataverse/validation/", "tests/nfl/")
+        )
+        for path in paths
+    ):
+        tests += NFL
+    if any(
+        path.startswith(("sportsdataverse/football/", "tests/football/"))
+        or path in {"sportsdataverse/cfb/cfb_pbp.py", "sportsdataverse/nfl/nfl_pbp.py"}
+        for path in paths
+    ):
+        tests += FOOTBALL
+    if any(
+        path.startswith(("sportsdataverse/tennis/", "sportsdataverse/_common_espn", "tests/fixtures/espn/"))
+        or path in BROADCAST
+        for path in paths
+    ):
+        tests += BROADCAST
+    return tests + tuple(test for tool, test in TOOL_TESTS.items() if tool in paths or test in paths)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--base")
+    group.add_argument("--ncaa", action="store_true", help="run the same storage tests on the second OS")
+    args = parser.parse_args()
+    if args.ncaa:
+        tests = NCAA
+    else:
+        changed = subprocess.check_output(
+            ["git", "diff", "--no-renames", "--name-only", "-z", args.base, "HEAD", "--"], cwd=ROOT
+        )
+        tests = selected_tests(changed.decode("utf-8", "surrogateescape").split("\0"))
+        if output := os.getenv("GITHUB_OUTPUT"):
+            with Path(output).open("a", encoding="utf-8") as stream:
+                print(f"ncaa={str(NCAA[0] in tests).lower()}", file=stream)
+    if not tests:
+        print("No provider regression inputs changed.")
+        return 0
+    return subprocess.call([sys.executable, "-m", "pytest", "-q", *tests], cwd=ROOT)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
