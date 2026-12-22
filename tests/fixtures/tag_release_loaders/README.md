@@ -14,8 +14,9 @@ The first three rows of real published sportsdataverse-data release assets, down
 loader's `id_int64` casts). Each file is `<tag>/<asset>`: the season-2026 asset (`*_2027` for the NBA tags, whose
 assets are keyed by the season's end year), the season `tools/codegen/schemas/loader_schemas.yaml` was captured
 from, or the tag's season-less file. `tests/release/test_tag_release_loaders.py` reads them. One exception to
-`head(3)`: `nfl_metric_curves/metric_curves_2026.parquet` holds the first league, team and player row, because the
-first three rows are league rows whose `team_id` is null and would not exercise the loader's `team_id` cast.
+`head(3)`: the `metric_curves_2026.parquet` files (`nfl_metric_curves`, `ncaa_{mbb,wbb}_metric_curves`) hold the first
+league, team and player row, because the first three rows are league rows whose `team_id` is null and would not
+exercise the loader's `team_id` cast.
 
 The three `espn_nfl_adv_{player,position_group,team}_usage` files were downloaded again on 2026-12-21, after the
 producer added the red-zone share, air-yard and team touch columns.
@@ -29,6 +30,11 @@ The two `{mbb,wbb}_team_adjustment_ledger` files (season 2026) were built on 202
 schedules and box scores with the producer's own call,
 `{mbb,wbb}_adjustment_ledger(2026, main_group=True, team_names=True)`, before the tags' first publish.
 
+The men's college rolling windows, shot curves and percentiles and the NBA and WNBA percentiles (season 2026 for all,
+the NBA included) were downloaded on 2026-12-22. Their three women's college twins were built that day with the
+producer's own command, `python -m wbb_data_build --dataset <name> -s 2026 -e 2026`, from wehoop-wbb-data's committed
+shots, box scores and schedules, before the tags' first publish.
+
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
@@ -37,6 +43,10 @@ schedules and box scores with the producer's own call,
 | `espn_{nfl,nba,wnba,mbb}_team_power_index` | cfbfastR-cfb-data (`python/daily_snapshots.py espn_team_power_index`) |
 | `mbb_team_adjustment_ledger` | hoopR-mbb-data |
 | `wbb_team_adjustment_ledger` | wehoop-wbb-data |
+| `espn_mens_college_basketball_{rolling_windows,percentiles}`, `ncaa_mbb_metric_curves` | hoopR-mbb-data |
+| `espn_womens_college_basketball_{rolling_windows,percentiles}`, `ncaa_wbb_metric_curves` | wehoop-wbb-data |
+| `espn_nba_percentiles` | hoopR-nba-data |
+| `espn_wnba_percentiles` | wehoop-wnba-data |
 | `nba_stats_*` | hoopR-nba-stats-data |
 | `wnba_stats_shot_quality`, `wnba_stats_team_strength` | wehoop-wnba-stats-data |
 | `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk` | sdv-reference-data |

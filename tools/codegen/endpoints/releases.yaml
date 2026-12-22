@@ -656,6 +656,15 @@ loaders:
   notes: "Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning."
   example_args:
     seasons: 2024
+- fn: load_mbb_percentiles
+  league: mbb
+  base: sdv_releases
+  url: espn_mens_college_basketball_percentiles/percentiles_{season}.parquet
+  tag: espn_mens_college_basketball_percentiles
+  min_season: 2005
+  notes: "The 1st to 99th percentile of a season's Division I men's team-games: 99 rows a season, one per percentile, one column per team-game rate, built by sportsdataverse.analytics.basketball_percentiles.basketball_percentiles. Each column is ranked on its own, so a row is not one team's game, and a high rung of tov_pct is a turnover-prone game. The rates are the game page's own. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
 - fn: load_mbb_player_boxscore
   league: mbb
   base: sdv_releases
@@ -708,6 +717,16 @@ loaders:
   min_season: 2006
   example_args:
     seasons: 2025
+- fn: load_mbb_rolling_windows
+  league: mbb
+  base: sdv_releases
+  url: espn_mens_college_basketball_rolling_windows/rolling_windows_{season}.parquet
+  tag: espn_mens_college_basketball_rolling_windows
+  id_int64: [entity_id, team_id]
+  min_season: 2006
+  notes: "Shooting form in men's college basketball: one row per (player, metric, window size) with the make rate over the player's last 50 and 200 field-goal attempts (fg_pct) and three-point attempts (fg3_pct), next to the attempts just before them, the form entering the season and the career. Built by sportsdataverse.analytics.rolling_windows.rolling_windows from the ESPN shots, counting attempts from earlier seasons. Division I shooters only. entity_id is the ESPN athlete id and team_id the ESPN team id, both cast to Int64: they join athlete_id and team_id in load_mbb_player_boxscore. Filter on qualified before ranking players. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
 - fn: load_mlb_re24_matrix
   league: mlb
   base: sdv_releases
@@ -903,6 +922,15 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
+- fn: load_nba_percentiles
+  league: nba
+  base: sdv_releases
+  url: espn_nba_percentiles/percentiles_{season}.parquet
+  tag: espn_nba_percentiles
+  min_season: 1994
+  notes: "The 1st to 99th percentile of a season's NBA team-games (regular season and playoffs): 99 rows a season, one per percentile, one column per team-game rate, built by sportsdataverse.analytics.basketball_percentiles.basketball_percentiles. Each column is ranked on its own, so a row is not one team's game, and a high rung of tov_pct is a turnover-prone game. The rates are the game page's own. The play-in, the All-Star games and the Cup final are left out. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
 - fn: load_nba_player_boxscore
   league: nba
   base: sdv_releases
@@ -976,6 +1004,15 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+- fn: load_wbb_percentiles
+  league: wbb
+  base: sdv_releases
+  url: espn_womens_college_basketball_percentiles/percentiles_{season}.parquet
+  tag: espn_womens_college_basketball_percentiles
+  min_season: 2004
+  notes: "The 1st to 99th percentile of a season's Division I women's team-games: 99 rows a season, one per percentile, one column per team-game rate, built by sportsdataverse.analytics.basketball_percentiles.basketball_percentiles. Each column is ranked on its own, so a row is not one team's game, and a high rung of tov_pct is a turnover-prone game. The rates are the game page's own. Columns that ESPN's early box scores did not record, such as turnovers, are null in those seasons. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
 - fn: load_wbb_player_boxscore
   league: wbb
   base: sdv_releases
@@ -1028,6 +1065,16 @@ loaders:
   min_season: 2014
   example_args:
     seasons: 2025
+- fn: load_wbb_rolling_windows
+  league: wbb
+  base: sdv_releases
+  url: espn_womens_college_basketball_rolling_windows/rolling_windows_{season}.parquet
+  tag: espn_womens_college_basketball_rolling_windows
+  id_int64: [entity_id, team_id]
+  min_season: 2004
+  notes: "Shooting form in women's college basketball: one row per (player, metric, window size) with the make rate over the player's last 50 and 200 field-goal attempts (fg_pct) and three-point attempts (fg3_pct), next to the attempts just before them, the form entering the season and the career. Built by sportsdataverse.analytics.rolling_windows.rolling_windows from the ESPN shots, counting attempts from earlier seasons. Division I shooters only. entity_id is the ESPN athlete id and team_id the ESPN team id, both cast to Int64: they join athlete_id and team_id in load_wbb_player_boxscore. Filter on qualified before ranking players. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
 - fn: load_wnba_pbp
   league: wnba
   base: sdv_releases
@@ -1038,6 +1085,15 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
+- fn: load_wnba_percentiles
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_percentiles/percentiles_{season}.parquet
+  tag: espn_wnba_percentiles
+  min_season: 2004
+  notes: "The 1st to 99th percentile of a season's WNBA team-games (regular season and playoffs): 99 rows a season, one per percentile, one column per team-game rate, built by sportsdataverse.analytics.basketball_percentiles.basketball_percentiles. Each column is ranked on its own, so a row is not one team's game, and a high rung of tov_pct is a turnover-prone game. The rates are the game page's own. The All-Star games and the Commissioner's Cup final are left out. Season is the year of play."
+  example_args:
+    seasons: 2026
 - fn: load_wnba_player_boxscore
   league: wnba
   base: sdv_releases
@@ -2854,6 +2910,16 @@ loaders:
   min_season: 2010
   example_args:
     seasons: 2024
+- fn: load_ncaa_mbb_metric_curves
+  league: mbb
+  base: sdv_releases
+  url: ncaa_mbb_metric_curves/metric_curves_{season}.parquet
+  tag: ncaa_mbb_metric_curves
+  id_int64: [entity_id, team_id]
+  min_season: 2019
+  notes: "Field-goal percentage by shot distance in men's college basketball: one row per (league, team or player; distance bucket), built by sportsdataverse.analytics.metric_curves.metric_curves from the stats.ncaa.org shot charts (load_ncaa_mbb_shots). A team row's entity_id and a player row's team_id are ESPN team ids. A player row's entity_id is the stats.ncaa.org player id, which is new every season: ncaa_player_id in load_mbb_player_crosswalk maps it to ESPN. All ids are cast to Int64. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
 - fn: load_ncaa_mbb_shots
   league: mbb
   base: sdv_releases
@@ -3052,6 +3118,16 @@ loaders:
   min_season: 2010
   example_args:
     seasons: 2024
+- fn: load_ncaa_wbb_metric_curves
+  league: wbb
+  base: sdv_releases
+  url: ncaa_wbb_metric_curves/metric_curves_{season}.parquet
+  tag: ncaa_wbb_metric_curves
+  id_int64: [entity_id, team_id]
+  min_season: 2019
+  notes: "Field-goal percentage by shot distance in women's college basketball: one row per (league, team or player; distance bucket), built by sportsdataverse.analytics.metric_curves.metric_curves from the stats.ncaa.org shot charts (load_ncaa_wbb_shots). A team row's entity_id and a player row's team_id are ESPN team ids. A player row's entity_id is the stats.ncaa.org player id, which is new every season: ncaa_player_id in load_wbb_player_crosswalk maps it to ESPN. All ids are cast to Int64. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
 - fn: load_ncaa_wbb_shots
   league: wbb
   base: sdv_releases

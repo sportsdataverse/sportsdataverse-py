@@ -380,6 +380,10 @@
   "play_by_play_2003.parquet",
   "play_by_play_2027.parquet"
  ],
+ "espn_mens_college_basketball_percentiles": [
+  "percentiles_2005.parquet",
+  "percentiles_2027.parquet"
+ ],
  "espn_mens_college_basketball_player_boxscores": [
   "player_box_2003.parquet",
   "player_box_2027.parquet"
@@ -391,6 +395,10 @@
  "espn_mens_college_basketball_player_season_stats": [
   "player_season_stats_2003.parquet",
   "player_season_stats_2027.parquet"
+ ],
+ "espn_mens_college_basketball_rolling_windows": [
+  "rolling_windows_2006.parquet",
+  "rolling_windows_2027.parquet"
  ],
  "espn_mens_college_basketball_rosters": [
   "rosters_2025.parquet",
@@ -465,6 +473,10 @@
  "espn_nba_pbp_pre_order_2026-12": [
   "play_by_play_2002.parquet",
   "play_by_play_2027.parquet"
+ ],
+ "espn_nba_percentiles": [
+  "percentiles_1994.parquet",
+  "percentiles_2027.parquet"
  ],
  "espn_nba_player_boxscores": [
   "player_box_1994.parquet",
@@ -736,6 +748,10 @@
  "espn_wnba_pbp_pre_order_2026-12": [
   "play_by_play_2002.parquet",
   "play_by_play_2026.parquet"
+ ],
+ "espn_wnba_percentiles": [
+  "percentiles_2004.parquet",
+  "percentiles_2026.parquet"
  ],
  "espn_wnba_player_boxscores": [
   "player_box_2002.parquet",
@@ -1576,6 +1592,10 @@
  "ncaa_mbb_matchup_stints": [
   "ncaa_mbb_matchup_stints_2010.parquet",
   "ncaa_mbb_matchup_stints_2027.parquet"
+ ],
+ "ncaa_mbb_metric_curves": [
+  "metric_curves_2019.parquet",
+  "metric_curves_2027.parquet"
  ],
  "ncaa_mbb_pbp": [
   "ncaa_mbb_pbp_2010.parquet",

@@ -14,12 +14,14 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | Dataset | Release tag | Pipeline |
 |---|---|---|
 | `load_wbb_pbp` | [espn_womens_college_basketball_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_pbp) | — |
+| `load_wbb_percentiles` | [espn_womens_college_basketball_percentiles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_percentiles) | — |
 | `load_wbb_player_boxscore` | [espn_womens_college_basketball_player_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_player_boxscores) | — |
 | `load_wbb_schedule` | [espn_womens_college_basketball_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_schedules) | — |
 | `load_wbb_team_boxscore` | [espn_womens_college_basketball_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_team_boxscores) | — |
 | `load_wbb_ratings` | [wbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_ratings) | — |
 | `load_wbb_team_adjustment_ledger` | [wbb_team_adjustment_ledger](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_team_adjustment_ledger) | — |
 | `load_wbb_player_value` | [wbb_player_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_player_value) | — |
+| `load_wbb_rolling_windows` | [espn_womens_college_basketball_rolling_windows](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) | — |
 | `load_wbb_game_rosters` | [espn_womens_college_basketball_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_game_rosters) | — |
 | `load_wbb_officials` | [espn_womens_college_basketball_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_officials) | — |
 | `load_wbb_player_season_stats` | [espn_womens_college_basketball_player_season_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_player_season_stats) | — |
@@ -42,6 +44,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_wbb_possessions` | [ncaa_wbb_possessions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_possessions) | — |
 | `load_ncaa_wbb_lineups` | [ncaa_wbb_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_lineups) | — |
 | `load_ncaa_wbb_matchup_stints` | [ncaa_wbb_matchup_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_matchup_stints) | — |
+| `load_ncaa_wbb_metric_curves` | [ncaa_wbb_metric_curves](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves) | — |
 | `load_ncaa_wbb_shots` | [ncaa_wbb_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_shots) | — |
 | `load_ncaa_wbb_rapm_within_team` | [ncaa_wbb_rapm_within_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_rapm_within_team) | — |
 | `load_wbb_groups` | [wbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_groups) | — |
@@ -66,6 +69,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_wbb_possessions](loaders/ncaa.md#load_ncaa_wbb_possessions) | Release: ncaa_wbb_possessions · asset … |
 | [load_ncaa_wbb_lineups](loaders/ncaa.md#load_ncaa_wbb_lineups) | Release: ncaa_wbb_lineups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_lineups/ncaa_wbb_lineups_{season}.parquet` |
 | [load_ncaa_wbb_matchup_stints](loaders/ncaa.md#load_ncaa_wbb_matchup_stints) | Release: ncaa_wbb_matchup_stints · asset … |
+| [load_ncaa_wbb_metric_curves](loaders/ncaa.md#load_ncaa_wbb_metric_curves) | Release: ncaa_wbb_metric_curves · asset … |
 | [load_ncaa_wbb_shots](loaders/ncaa.md#load_ncaa_wbb_shots) | Release: ncaa_wbb_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_shots/ncaa_wbb_shots_{season}.parquet` |
 | [load_ncaa_wbb_rapm_within_team](loaders/ncaa.md#load_ncaa_wbb_rapm_within_team) | Release: ncaa_wbb_rapm_within_team · asset … |
 
@@ -103,7 +107,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | Function | Summary |
 |---|---|
 | [load_wbb_pbp](loaders/other.md#load_wbb_pbp) | Release: espn_womens_college_basketball_pbp · asset … |
+| [load_wbb_percentiles](loaders/other.md#load_wbb_percentiles) | Release: espn_womens_college_basketball_percentiles · asset … |
 | [load_wbb_ratings](loaders/other.md#load_wbb_ratings) | Release: wbb_ratings · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_ratings/wbb_ratings_{season}.parquet` |
+| [load_wbb_rolling_windows](loaders/other.md#load_wbb_rolling_windows) | Release: espn_womens_college_basketball_rolling_windows · asset … |
 | [load_wbb_game_rosters](loaders/other.md#load_wbb_game_rosters) | Release: espn_womens_college_basketball_game_rosters · asset … |
 | [load_wbb_officials](loaders/other.md#load_wbb_officials) | Release: espn_womens_college_basketball_officials · asset … |
 | [load_wbb_rosters](loaders/other.md#load_wbb_rosters) | Release: espn_womens_college_basketball_rosters · asset … |

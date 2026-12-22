@@ -45651,6 +45651,34 @@ load_mbb_pbp:
   short_description: Shortened version of ESPN's play description text, without score context.
   start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game
     clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime.
+load_mbb_percentiles:
+  pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
+  pts: "Points scored by a team in a game."
+  possessions: "Estimated possessions in the game."
+  pace: "Possessions per 40 minutes."
+  off_rtg: "Points scored per 100 possessions."
+  net_rtg: "Points scored minus points allowed, per 100 possessions."
+  efg_pct: "Effective field-goal percentage as a fraction, (FGM + 0.5 * 3PM) / FGA."
+  ts_pct: "True-shooting percentage as a fraction, points / (2 * (FGA + 0.44 * FTA))."
+  fg_pct: "Field-goal percentage as a fraction."
+  fg2_pct: "Two-point field-goal percentage as a fraction."
+  fg3_pct: "Three-point field-goal percentage as a fraction."
+  ft_pct: "Free-throw percentage as a fraction."
+  fg3a_rate: "Share of field-goal attempts that were threes."
+  ft_rate: "Free-throw attempts per field-goal attempt."
+  tov_pct: "Share of plays ending in a turnover. A high rung is a turnover-prone game, not a good one."
+  orb_pct: "Share of available offensive rebounds the team took."
+  drb_pct: "Share of available defensive rebounds the team took."
+  ast_pct: "Assists per made field goal."
+  stl_pct: "Steals per opponent possession."
+  blk_pct: "Blocks per opponent two-point attempt."
+  reb: "Total rebounds by a team in a game."
+  ast: "Assists by a team in a game."
+  stl: "Steals by a team in a game."
+  blk: "Blocks by a team in a game."
+  tov: "Turnovers by a team in a game."
+  season: "Season end-year (2026 = the 2025-26 season)."
+  team_games: "Team-games between Division I teams the ladder ranks. ESPN's box scores cover 88% of them in 2004-05, 96% in the next two seasons and 99% or more from 2007-08."
 load_mbb_player_crosswalk:
   kp_player_id: KenPom player id (string), matched by hoopR-mbb-data on the normalized name within the ESPN team (a repeated
     name broken by jersey), then on last name plus jersey. Null for players KenPom does not list, which includes every ESPN
@@ -45668,6 +45696,28 @@ load_mbb_player_value:
     to zero residual across all 9,805 rows of 2025).
   box_dbpm: Box-score defensive plus/minus for the player, the defensive half of box BPM.
   box_obpm: Box-score offensive plus/minus for the player, the offensive half of box BPM.
+load_mbb_rolling_windows:
+  season: "Season the windows run through, as the year it ends in (2026 = 2025-26)."
+  entity_type: "Always \"player\"."
+  entity_id: "ESPN athlete id of the shooter (Int64). It follows the player across seasons and schools."
+  entity_name: "Shooter's name from the play-by-play; null on the few rows where ESPN left it out (under 2% of shots a season)."
+  team_id: "ESPN team id (Int64) of the shooter's latest counted attempt through the season."
+  metric: "What the row measures: \"fg_pct\" or \"fg3_pct\"."
+  window_unit: "What the window counts: \"fga\" (every field-goal attempt) or \"fg3a\" (three-point attempts), regular season and postseason."
+  window_n: "Window size in attempts (50 or 200), not games."
+  cur: "Make rate over the player's last n attempts through the season (the current window)."
+  prev: "Make rate over the window_n attempts just before the current window; null unless that whole window exists."
+  season_start: "Make rate over the last window_n attempts before the season began; null unless the player had taken that many by then."
+  career_baseline: "Make rate over every recorded attempt (2005-06 on) before the current window; null unless there are at least window_n of them."
+  delta_prev: "cur - prev; null when either side is null."
+  delta_season: "cur - season_start; null when either side is null."
+  delta_career: "cur - career_baseline; null when either side is null."
+  delta_prev_rank: "Rank of delta_prev among the season's qualified rows of the same window, 1 = biggest riser; ties share the lowest rank."
+  n: "Attempts the current window holds -- window_n, or fewer for a player who has not taken that many."
+  qualified: "True when n equals window_n. Filter on it before ranking players."
+  last_event_date: "Date of the player's latest counted attempt through the season."
+  as_of_date: "Date of the latest counted attempt in the league that season, the date the windows are current through."
+  id_source: "Whose player ids entity_id holds: always \"espn\"."
 load_mbb_ratings:
   adj_o_blend: 'Adjusted offensive efficiency with the season sim''s preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season''s regressed rating as if it had played prior_games extra games at it.'
   adj_d_blend: 'Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better).'
@@ -46306,6 +46356,34 @@ load_nba_pbp:
   points_attempted: Point value attempted on the shot (2 or 3; 1 for a free throw).
   score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   short_description: Short text description of the play from ESPN.
+load_nba_percentiles:
+  pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
+  pts: "Points scored by a team in a game."
+  possessions: "Estimated possessions in the game."
+  pace: "Possessions per 48 minutes."
+  off_rtg: "Points scored per 100 possessions."
+  net_rtg: "Points scored minus points allowed, per 100 possessions."
+  efg_pct: "Effective field-goal percentage as a fraction, (FGM + 0.5 * 3PM) / FGA."
+  ts_pct: "True-shooting percentage as a fraction, points / (2 * (FGA + 0.44 * FTA))."
+  fg_pct: "Field-goal percentage as a fraction."
+  fg2_pct: "Two-point field-goal percentage as a fraction."
+  fg3_pct: "Three-point field-goal percentage as a fraction."
+  ft_pct: "Free-throw percentage as a fraction."
+  fg3a_rate: "Share of field-goal attempts that were threes."
+  ft_rate: "Free-throw attempts per field-goal attempt."
+  tov_pct: "Share of plays ending in a turnover. A high rung is a turnover-prone game, not a good one."
+  orb_pct: "Share of available offensive rebounds the team took."
+  drb_pct: "Share of available defensive rebounds the team took."
+  ast_pct: "Assists per made field goal."
+  stl_pct: "Steals per opponent possession."
+  blk_pct: "Blocks per opponent two-point attempt."
+  reb: "Offensive plus defensive rebounds by a team in a game. Team rebounds are left out: ESPN counts them in some seasons only."
+  ast: "Assists by a team in a game."
+  stl: "Steals by a team in a game."
+  blk: "Blocks by a team in a game."
+  tov: "Turnovers by a team in a game."
+  season: "Season end-year (2026 = the 2025-26 season)."
+  team_games: "Regular-season and playoff team-games the ladder ranks."
 load_nba_player_crosswalk:
   nba_jersey_num: Player's jersey number as listed by the NBA Stats API.
   nba_player_id: NBA Stats player id side of the ESPN-to-NBA player crosswalk.
@@ -48069,6 +48147,21 @@ load_ncaa_mbb_matchup_stints:
   start_home_score: Home team score when the stint began.
   start_seconds: Elapsed game seconds at which the stint began.
   contest_id: Identifier of the game (contest) the stint belongs to, stored as a numeric string (e.g., "3727922").
+load_ncaa_mbb_metric_curves:
+  season: "Season of the shot charts, as the year it ends in (2026 = 2025-26)."
+  entity_type: "Which aggregate the row is: \"league\", \"team\" or \"player\"."
+  entity_id: "ESPN team id on a team row, the stats.ncaa.org player id on a player row (a new one every season), both Int64; null on the league row."
+  entity_name: "NCAA team name on a team row, the shooter's name on a player row, null on the league row."
+  team_id: "ESPN team id (Int64) of the player's team; null on league and team rows (a team row's id is entity_id)."
+  id_source: "Whose player ids entity_id holds: always \"ncaa\" (stats.ncaa.org)."
+  metric: "Always \"fg_pct_by_shot_distance\"."
+  down: "Null on every row; only the football curves of the shared contract use it."
+  x_lo: "Lower edge of the shot-distance bucket in feet, inclusive."
+  x_hi: "Upper edge of the shot-distance bucket in feet, exclusive."
+  attempts: "Field-goal attempts in the bucket. An empty bucket has no row."
+  successes: "Made field goals in the bucket."
+  rate: "Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing."
+  epa_per_att: "Null on every row; only the football curves of the shared contract use it."
 load_ncaa_mbb_pbp:
   assist_player: Name of the player credited with the assist on a made shot, when present.
   away_1: Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
@@ -48653,6 +48746,21 @@ load_ncaa_wbb_matchup_stints:
   start_home_score: Home team score when the stint began.
   start_seconds: Elapsed game seconds at which the stint began.
   contest_id: NCAA contest identifier for the game the stint belongs to, stored as a numeric string (e.g., "3728200").
+load_ncaa_wbb_metric_curves:
+  season: "Season of the shot charts, as the year it ends in (2026 = 2025-26)."
+  entity_type: "Which aggregate the row is: \"league\", \"team\" or \"player\"."
+  entity_id: "ESPN team id on a team row, the stats.ncaa.org player id on a player row (a new one every season), both Int64; null on the league row."
+  entity_name: "NCAA team name on a team row, the shooter's name on a player row, null on the league row."
+  team_id: "ESPN team id (Int64) of the player's team; null on league and team rows (a team row's id is entity_id)."
+  id_source: "Whose player ids entity_id holds: always \"ncaa\" (stats.ncaa.org)."
+  metric: "Always \"fg_pct_by_shot_distance\"."
+  down: "Null on every row; only the football curves of the shared contract use it."
+  x_lo: "Lower edge of the shot-distance bucket in feet, inclusive."
+  x_hi: "Upper edge of the shot-distance bucket in feet, exclusive."
+  attempts: "Field-goal attempts in the bucket. An empty bucket has no row."
+  successes: "Made field goals in the bucket."
+  rate: "Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing."
+  epa_per_att: "Null on every row; only the football curves of the shared contract use it."
 load_ncaa_wbb_pbp:
   assist_player: Name of the player credited with the assist on a made shot, when present.
   away_1: Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
@@ -54195,6 +54303,34 @@ load_wbb_pbp:
   short_description: Shortened version of ESPN's play description text, without score context.
   type_text: Play type text, passed through verbatim from ESPN. ESPN labels the free-throw play type "MadeFreeThrow" for made
     AND missed free throws; filter makes vs. misses with scoring_play, not type_text.
+load_wbb_percentiles:
+  pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
+  pts: "Points scored by a team in a game."
+  possessions: "Estimated possessions in the game."
+  pace: "Possessions per 40 minutes."
+  off_rtg: "Points scored per 100 possessions."
+  net_rtg: "Points scored minus points allowed, per 100 possessions."
+  efg_pct: "Effective field-goal percentage as a fraction, (FGM + 0.5 * 3PM) / FGA."
+  ts_pct: "True-shooting percentage as a fraction, points / (2 * (FGA + 0.44 * FTA))."
+  fg_pct: "Field-goal percentage as a fraction."
+  fg2_pct: "Two-point field-goal percentage as a fraction."
+  fg3_pct: "Three-point field-goal percentage as a fraction."
+  ft_pct: "Free-throw percentage as a fraction."
+  fg3a_rate: "Share of field-goal attempts that were threes."
+  ft_rate: "Free-throw attempts per field-goal attempt."
+  tov_pct: "Share of plays ending in a turnover. A high rung is a turnover-prone game, not a good one."
+  orb_pct: "Share of available offensive rebounds the team took."
+  drb_pct: "Share of available defensive rebounds the team took."
+  ast_pct: "Assists per made field goal; null before the season most box scores record assists."
+  stl_pct: "Steals per opponent possession."
+  blk_pct: "Blocks per opponent two-point attempt."
+  reb: "Total rebounds by a team in a game."
+  ast: "Assists by a team in a game."
+  stl: "Steals by a team in a game."
+  blk: "Blocks by a team in a game."
+  tov: "Turnovers by a team in a game."
+  season: "Season end-year (2026 = the 2025-26 season)."
+  team_games: "Team-games between Division I teams the ladder ranks. ESPN's box scores cover only part of the schedule before 2016-17."
 load_wbb_player_boxscore:
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
 load_wbb_player_core:
@@ -54221,6 +54357,28 @@ load_wbb_player_value:
   box_dbpm: Box-score defensive plus/minus for the player, the defensive half of box BPM.
   box_obpm: Box-score offensive plus/minus for the player, the offensive half of box BPM.
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
+load_wbb_rolling_windows:
+  season: "Season the windows run through, as the year it ends in (2026 = 2025-26)."
+  entity_type: "Always \"player\"."
+  entity_id: "ESPN athlete id of the shooter (Int64). It follows the player across seasons and schools."
+  entity_name: "Shooter's name from the play-by-play; ESPN left it out of about a quarter of the shots from 2004 to 2013, so it can be null there."
+  team_id: "ESPN team id (Int64) of the shooter's latest counted attempt through the season."
+  metric: "What the row measures: \"fg_pct\" or \"fg3_pct\"."
+  window_unit: "What the window counts: \"fga\" (every field-goal attempt) or \"fg3a\" (three-point attempts), regular season and postseason."
+  window_n: "Window size in attempts (50 or 200), not games."
+  cur: "Make rate over the player's last n attempts through the season (the current window)."
+  prev: "Make rate over the window_n attempts just before the current window; null unless that whole window exists."
+  season_start: "Make rate over the last window_n attempts before the season began; null unless the player had taken that many by then."
+  career_baseline: "Make rate over every recorded attempt (2003-04 on) before the current window; null unless there are at least window_n of them."
+  delta_prev: "cur - prev; null when either side is null."
+  delta_season: "cur - season_start; null when either side is null."
+  delta_career: "cur - career_baseline; null when either side is null."
+  delta_prev_rank: "Rank of delta_prev among the season's qualified rows of the same window, 1 = biggest riser; ties share the lowest rank."
+  n: "Attempts the current window holds -- window_n, or fewer for a player who has not taken that many."
+  qualified: "True when n equals window_n. Filter on it before ranking players."
+  last_event_date: "Date of the player's latest counted attempt through the season."
+  as_of_date: "Date of the latest counted attempt in the league that season, the date the windows are current through."
+  id_source: "Whose player ids entity_id holds: always \"espn\"."
 load_wbb_ratings:
   adj_o_blend: 'Adjusted offensive efficiency with the season sim''s preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season''s regressed rating as if it had played prior_games extra games at it.'
   adj_d_blend: 'Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better).'
@@ -54562,6 +54720,34 @@ load_wnba_pbp:
   short_description: Abbreviated ESPN text description of the play.
   type_text: Play type text, passed through verbatim from ESPN. ESPN labels the free-throw play type "MadeFreeThrow" for made
     AND missed free throws; filter makes vs. misses with scoring_play, not type_text.
+load_wnba_percentiles:
+  pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
+  pts: "Points scored by a team in a game."
+  possessions: "Estimated possessions in the game."
+  pace: "Possessions per 40 minutes."
+  off_rtg: "Points scored per 100 possessions."
+  net_rtg: "Points scored minus points allowed, per 100 possessions."
+  efg_pct: "Effective field-goal percentage as a fraction, (FGM + 0.5 * 3PM) / FGA."
+  ts_pct: "True-shooting percentage as a fraction, points / (2 * (FGA + 0.44 * FTA))."
+  fg_pct: "Field-goal percentage as a fraction."
+  fg2_pct: "Two-point field-goal percentage as a fraction."
+  fg3_pct: "Three-point field-goal percentage as a fraction."
+  ft_pct: "Free-throw percentage as a fraction."
+  fg3a_rate: "Share of field-goal attempts that were threes."
+  ft_rate: "Free-throw attempts per field-goal attempt."
+  tov_pct: "Share of plays ending in a turnover. A high rung is a turnover-prone game, not a good one."
+  orb_pct: "Share of available offensive rebounds the team took."
+  drb_pct: "Share of available defensive rebounds the team took."
+  ast_pct: "Assists per made field goal."
+  stl_pct: "Steals per opponent possession."
+  blk_pct: "Blocks per opponent two-point attempt."
+  reb: "Offensive plus defensive rebounds by a team in a game. Team rebounds are left out: ESPN counts them in some seasons only."
+  ast: "Assists by a team in a game."
+  stl: "Steals by a team in a game."
+  blk: "Blocks by a team in a game."
+  tov: "Turnovers by a team in a game."
+  season: "Season year (the year the season ends in; WNBA seasons are single-year)."
+  team_games: "Regular-season and playoff team-games the ladder ranks. ESPN has no box score for about one game in ten of 2004."
 load_wnba_player_boxscore:
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
 load_wnba_player_core:

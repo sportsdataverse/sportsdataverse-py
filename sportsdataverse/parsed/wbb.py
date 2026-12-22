@@ -414,6 +414,7 @@ from sportsdataverse.wbb import lineup_to_team_report as lineup_to_team_report  
 from sportsdataverse.wbb import load_artifact as load_artifact  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_lineups as load_ncaa_wbb_lineups  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_matchup_stints as load_ncaa_wbb_matchup_stints  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_metric_curves as load_ncaa_wbb_metric_curves  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_pbp as load_ncaa_wbb_pbp  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_player_box as load_ncaa_wbb_player_box  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_possessions as load_ncaa_wbb_possessions  # noqa: F401
@@ -432,6 +433,7 @@ from sportsdataverse.wbb import load_wbb_group_seasons as load_wbb_group_seasons
 from sportsdataverse.wbb import load_wbb_groups as load_wbb_groups  # noqa: F401
 from sportsdataverse.wbb import load_wbb_officials as load_wbb_officials  # noqa: F401
 from sportsdataverse.wbb import load_wbb_pbp as load_wbb_pbp  # noqa: F401
+from sportsdataverse.wbb import load_wbb_percentiles as load_wbb_percentiles  # noqa: F401
 from sportsdataverse.wbb import load_wbb_player_aliases as load_wbb_player_aliases  # noqa: F401
 from sportsdataverse.wbb import load_wbb_player_boxscore as load_wbb_player_boxscore  # noqa: F401
 from sportsdataverse.wbb import load_wbb_player_core as load_wbb_player_core  # noqa: F401
@@ -439,6 +441,7 @@ from sportsdataverse.wbb import load_wbb_player_crosswalk as load_wbb_player_cro
 from sportsdataverse.wbb import load_wbb_player_season_stats as load_wbb_player_season_stats  # noqa: F401
 from sportsdataverse.wbb import load_wbb_player_value as load_wbb_player_value  # noqa: F401
 from sportsdataverse.wbb import load_wbb_ratings as load_wbb_ratings  # noqa: F401
+from sportsdataverse.wbb import load_wbb_rolling_windows as load_wbb_rolling_windows  # noqa: F401
 from sportsdataverse.wbb import load_wbb_rosters as load_wbb_rosters  # noqa: F401
 from sportsdataverse.wbb import load_wbb_schedule as load_wbb_schedule  # noqa: F401
 from sportsdataverse.wbb import load_wbb_schedule_crosswalk as load_wbb_schedule_crosswalk  # noqa: F401
@@ -1029,6 +1032,7 @@ __all__ = [
     "load_artifact",
     "load_ncaa_wbb_lineups",
     "load_ncaa_wbb_matchup_stints",
+    "load_ncaa_wbb_metric_curves",
     "load_ncaa_wbb_pbp",
     "load_ncaa_wbb_player_box",
     "load_ncaa_wbb_possessions",
@@ -1047,6 +1051,7 @@ __all__ = [
     "load_wbb_groups",
     "load_wbb_officials",
     "load_wbb_pbp",
+    "load_wbb_percentiles",
     "load_wbb_player_aliases",
     "load_wbb_player_boxscore",
     "load_wbb_player_core",
@@ -1054,6 +1059,7 @@ __all__ = [
     "load_wbb_player_season_stats",
     "load_wbb_player_value",
     "load_wbb_ratings",
+    "load_wbb_rolling_windows",
     "load_wbb_rosters",
     "load_wbb_schedule",
     "load_wbb_schedule_crosswalk",
