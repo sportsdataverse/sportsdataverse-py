@@ -218,6 +218,7 @@ def wilson_lower(passed: int, n: int, z: float = 1.959963984540054) -> float:
 def _basketball(lg: str, season: int, data_dir: Path | None) -> tuple[dict, pl.DataFrame, pl.DataFrame]:
     import importlib
 
+    from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
     from sportsdataverse.nba.nba_game_page import game_regulation_periods, score_win_prob
     from sportsdataverse.nba.nba_game_story import nba_game_story
 
@@ -229,7 +230,7 @@ def _basketball(lg: str, season: int, data_dir: Path | None) -> tuple[dict, pl.D
     else:
         m = importlib.import_module(f"sportsdataverse.{lg}.{lg}_loaders")
         pbp, tb, pb = (getattr(m, f"load_{lg}_{k}")([season]) for k in ("pbp", "team_boxscore", "player_boxscore"))
-    pbp = pbp.with_columns(pl.col("game_id").cast(pl.Int64)).sort("game_id", "game_play_number", maintain_order=True)
+    pbp = _sort_in_play_order(pbp.with_columns(pl.col("game_id").cast(pl.Int64)))
     # score once here, so G2 compares the story's moment with an argmax taken outside it
     scored = []
     for _, one in pbp.group_by("game_id", maintain_order=True):
@@ -241,12 +242,11 @@ def _basketball(lg: str, season: int, data_dir: Path | None) -> tuple[dict, pl.D
     wp = pbp.select(
         "game_id",
         pl.col("id").cast(pl.Int64).alias("play_id"),
-        pl.col("game_play_number").cast(pl.Int64).alias("order"),
+        pl.col("game_play_number").cast(pl.Int64).sort().over("game_id").alias("order"),
         pl.col("wp_delta").alias("wpa"),
     )
     last = (
-        pbp.sort("game_id", "game_play_number")
-        .with_columns(pl.col("home_score", "away_score").forward_fill().over("game_id"))
+        pbp.with_columns(pl.col("home_score", "away_score").forward_fill().over("game_id"))
         .group_by("game_id")
         .agg(pl.col("home_score").last().alias("pbp_home"), pl.col("away_score").last().alias("pbp_away"))
     )

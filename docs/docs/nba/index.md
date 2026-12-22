@@ -181,7 +181,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`season_game_excitement`](reference/additional/models-and-calculators-4#season_game_excitement)
 - [`season_gram`](reference/additional/models-and-calculators-4#season_gram)
 - [`second_chance_plays`](reference/additional/models-and-calculators-4#second_chance_plays)
-- [`shot_coordinates`](reference/additional/models-and-calculators-4#shot_coordinates)
+- [`shot_coordinates`](reference/additional/models-and-calculators-5#shot_coordinates)
 - [`stat_line`](reference/additional/models-and-calculators-5#stat_line)
 - [`team_game_rates`](reference/additional/models-and-calculators-5#team_game_rates)
 - [`team_second_chance_box`](reference/additional/models-and-calculators-5#team_second_chance_box)

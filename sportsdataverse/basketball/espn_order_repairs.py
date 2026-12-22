@@ -453,7 +453,7 @@ def _sort_in_play_order(pbp: pl.DataFrame) -> pl.DataFrame:
         The same rows and columns, sorted.
     """
     if "order_index" not in pbp.columns:
-        return pbp.sort("game_id", "game_play_number")
+        return pbp.sort("game_id", "game_play_number", maintain_order=True)
     dtype = pbp.schema["order_index"]
     idx = pl.col("order_index")
     if dtype.base_type() in (pl.Categorical, pl.Enum):  # cannot cast straight to an integer

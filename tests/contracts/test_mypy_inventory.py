@@ -49,10 +49,26 @@ def test_handwritten_floor_can_only_rise_during_an_approved_move():
     assert not _handwritten_count_matches(board, ["a", "unknown"], 2)
 
 
+def _mismatch_message(board, actual):
+    protected = set(board["details"]["mypy_targets"])
+    return (
+        f"Unprotected paths {sorted(set(actual) - protected)}. "
+        f"Missing protected paths {sorted(protected - set(actual))}. "
+        "Restore missing targets or apply an approved replacement. For passing additions run "
+        "python tools/quality_scoreboard.py --protect-mypy-additions"
+    )
+
+
+def test_inventory_failure_identifies_both_sides_of_a_swap():
+    board = {"details": {"mypy_targets": ["old.py"]}}
+    message = _mismatch_message(board, ["new.py"])
+    assert "new.py" in message and "old.py" in message and "--protect-mypy-additions" in message
+
+
 def test_configured_and_protected_mypy_paths_agree():
     board = json.loads((ROOT / "baseline/scoreboard-devel.json").read_text(encoding="utf-8"))
     actual = mypy_targets(ROOT)
-    assert _inventory_matches(board, actual), "update the protected mypy inventory with the configured file list"
+    assert _inventory_matches(board, actual), _mismatch_message(board, actual)
     assert not [path for path in actual if not (ROOT / path).is_file()]
     assert board["metrics"]["mypy_checked_files"]["value"] == len(actual)
     assert _handwritten_count_matches(board, actual, len(set(actual).intersection(handwritten_files(ROOT))))
