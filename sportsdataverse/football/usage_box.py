@@ -111,6 +111,7 @@ from typing import Any, Optional
 import numpy as np
 import polars as pl
 
+from sportsdataverse.football._nfl_usage_yards import reconcile_usage_yards
 from sportsdataverse.football.drive_points import with_drive_points
 from sportsdataverse.football.positions import position_group
 
@@ -366,6 +367,9 @@ def _usage_agg(long: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     is_rush = pl.col("role") == "rush"
     is_target = pl.col("role") == "target"
     is_rec = is_target & pl.col("u_completion")
+    yards = pl.col("yards")
+    if "_usage_yard_delta" in long.columns:
+        yards = yards + pl.col("_usage_yard_delta")
     touch = is_rush | is_rec
     third = pl.col("is_third")
     return long.group_by(keys, maintain_order=True).agg(
@@ -374,8 +378,8 @@ def _usage_agg(long: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
         receptions=is_rec.sum(),
         touches=touch.sum(),
         opportunities=pl.len(),
-        rush_yards=pl.col("yards").filter(is_rush).sum(),
-        receiving_yards=pl.col("yards").filter(is_rec).sum(),
+        rush_yards=yards.filter(is_rush).sum(),
+        receiving_yards=yards.filter(is_rec).sum(),
         first_downs=pl.col("u_first_down_created").sum(),
         touchdowns=pl.col("u_touchdown").sum(),
         fd_or_td=pl.col("fd_or_td").sum(),
@@ -1470,6 +1474,7 @@ def create_usage_box(
     league: str = "cfb",
     third_down_curve: Optional[pl.DataFrame] = None,
     rosters: Any = None,
+    official_players: list[dict[str, Any]] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Build the eleven usage / situational / special-teams sections for one game.
 
@@ -1483,6 +1488,9 @@ def create_usage_box(
             sections, and position groups only where ``rosters`` supplies
             them.
         league: ``"cfb"`` or ``"nfl"`` -- selects the bundled third-down curve.
+        official_players: parsed ESPN box rows from the same NFL game. Check
+            proposed mixed-foul, aborted snap and lateral yard credits against
+            these counts and yards before applying them. Omit for play-only data.
         third_down_curve: override the bundled curve (``distance``, ``rate``).
         rosters: the game roster -- a frame, a list of athlete records or the
             stored ``{"data": [...]}`` envelope, read for ``athlete_id``,
@@ -1518,8 +1526,10 @@ def create_usage_box(
         return empty
     positions = _position_map(participants, rosters)
 
-    long = _player_rows(df, curve, positions)
+    long = _player_rows(df, curve, positions).drop("_usage_yard_delta", strict=False)
     if long.height:
+        if league == "nfl" and official_players:
+            long = reconcile_usage_yards(long, official_players)
         totals = _team_totals(df)
         player = _usage_rates(_usage_agg(long, ["pos_team", "player_key"]), totals)
         names = long.group_by("player_key").agg(

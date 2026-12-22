@@ -1,0 +1,142 @@
+"""Reconcile specific NFL usage-yard events against the game's official player lines.
+
+Only yardage on an existing rush or reception changes. A lateral recipient with
+no reception has no such row to credit; leave the whole transfer unresolved in
+that case. No counts, EPA, participant identities or underlying plays change.
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from typing import Any
+
+import polars as pl
+
+_Key = tuple[str, str, str]
+
+
+def _name(value: str) -> str:
+    parts = value.casefold().replace(".", " ").split()
+    return parts[0][0] + " " + " ".join(parts[1:]) if len(parts) > 1 else ""
+
+
+def _rush_gain(row: dict[str, Any]) -> int | None:
+    # On an aborted snap the recovery spot can be a team loss, not a
+    # quarterback rushing loss. Zero is a candidate only, checked below.
+    if row.get("aborted_play") == 1 and row.get("fumble_vec") and not row.get("penalty_flag"):
+        return 0
+    # Multiple fouls: the global declined flag may describe a second
+    # foul. Undo the single enforced foul from the actual final spot.
+    if not (
+        row.get("penalty_flag")
+        and row.get("penalty_side") == "off"
+        and row.get("penalty_declined")
+        and row.get("penalty_all_declined") is False
+        and row.get("penalty_offset") is False
+        and row.get("fumble_vec") is False
+        and row.get("penalty_count") == 2
+        and row.get("penalty_declined_count") == 1
+        and row.get("end.pos_team.id") == row["pos_team"]
+    ):
+        return None
+    start, end, penalty = (row.get(k) for k in ("start.yardsToEndzone", "end.yardsToEndzone", "penalty_yards_net"))
+    if isinstance(start, int) and isinstance(end, int) and isinstance(penalty, int) and penalty < 0:
+        gain = start - end - penalty
+        if 0 <= gain < row["yards"]:
+            return gain
+    return None
+
+
+def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) -> pl.DataFrame:
+    """Use a play-derived correction only when the count and resulting yards agree exactly."""
+    if not official or long.is_empty():
+        return long
+    # Most games have none of these specific attribution cases.
+    if not any(
+        long[k].cast(pl.Float64, strict=False).fill_null(0).ne(0).any()
+        for k in ("aborted_play", "penalty_declined", "yds_lateral")
+        if k in long.columns
+    ):
+        return long
+    lines: dict[_Key, list[dict[str, Any]]] = defaultdict(list)
+    names: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for line in official:
+        team = str(line.get("team_id"))
+        pid = str(line.get("athlete_id"))
+        if not team.isdecimal() or not pid.isdecimal():
+            continue
+        lines[team, pid, str(line.get("category"))].append(line)
+        if label := _name(str(line.get("athlete") or "")):
+            names[team, label].add(pid)
+
+    keys = {
+        "pos_team",
+        "player_id",
+        "role",
+        "yards",
+        "u_completion",
+        "aborted_play",
+        "fumble_vec",
+        "penalty_flag",
+        "penalty_side",
+        "penalty_declined",
+        "penalty_all_declined",
+        "penalty_offset",
+        "penalty_count",
+        "penalty_declined_count",
+        "end.pos_team.id",
+        "start.yardsToEndzone",
+        "end.yardsToEndzone",
+        "penalty_yards_net",
+        "lateral_player_name",
+        "yds_lateral",
+    }
+    rows = long.select(sorted(keys.intersection(long.columns))).to_dicts()
+    indices: dict[_Key, list[int]] = defaultdict(list)
+    targets: dict[_Key, int] = defaultdict(int)
+    pending: list[list[tuple[_Key, int, float]]] = []
+    for i, row in enumerate(rows):
+        team, pid = str(row["pos_team"]), str(row["player_id"])
+        if row["yards"] is None:
+            return long
+        if row["role"] == "rush":
+            key = (team, pid, "rushing")
+            indices[key].append(i)
+            gain = _rush_gain(row)
+            if gain is not None and gain != row["yards"]:
+                pending.append([(key, i, gain - row["yards"])])
+            continue
+        key = (team, pid, "receiving")
+        targets[key] += 1
+        if not row["u_completion"]:
+            continue
+        indices[key].append(i)
+        lateral = row.get("yds_lateral")
+        if isinstance(lateral, (int, float)) and lateral and (recipient := row.get("lateral_player_name")):
+            matches = names[team, _name(str(recipient))]
+            if len(matches) == 1 and pid not in matches:
+                other = (team, next(iter(matches)), "receiving")
+                pending.append([(key, i, -lateral), (other, -1, lateral)])
+
+    affected = Counter(key for event in pending for key, _, _ in event)
+
+    def matches_box(key: _Key, delta: float) -> bool:
+        if not indices[key] or len(lines[key]) != 1 or affected[key] != 1:
+            return False
+        line = lines[key][0]
+        if key[2] == "receiving" and line.get("receivingTargets") != targets[key]:
+            return False
+        count, yards = ("rushingAttempts", "rushingYards") if key[2] == "rushing" else ("receptions", "receivingYards")
+        return (
+            line.get(count) == len(indices[key])
+            and line.get(yards) == sum(rows[i]["yards"] for i in indices[key]) + delta
+        )
+
+    # Carry net adjustments separately so no recipient gains a fictitious
+    # target and no unrelated catch changes its underlying yardage.
+    adjustments = [0.0] * long.height
+    for event in pending:
+        if all(matches_box(key, delta) for key, _, delta in event):
+            for key, i, delta in event:
+                adjustments[indices[key][0] if i == -1 else i] += delta
+    return long.with_columns(pl.Series("_usage_yard_delta", adjustments)) if pending else long
