@@ -87,6 +87,10 @@ def {{ ep.fn_name }}(
 {% endfor %}
     }
     _params.update(_caller_params)
+{% for d in ep.defaults_when %}
+    if _params.get("{{ d.key }}") is None and {{ "(" if d.when|length > 1 }}{% for k in d.when %}{{ " or " if not loop.first }}_params.get("{{ k }}") is not None{% endfor %}{{ ")" if d.when|length > 1 }}:
+        _params["{{ d.key }}"] = {{ d.value|py_repr }}
+{% endfor %}
 {% if ep.has_dynamic_path %}
     {{ ep.path_build_expr }}
     raw = _get(

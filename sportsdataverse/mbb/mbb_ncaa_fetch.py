@@ -116,7 +116,13 @@ from typing import Any, Callable, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
-from sportsdataverse.mbb._ncaa_browser_profiles import _OWNER_FILE, _PROFILE_PREFIX, _sweep_orphan_profiles
+from sportsdataverse.mbb._ncaa_browser_profiles import (
+    _OWNER_FILE,
+    _PROFILE_PREFIX,
+    _keep_shared_files,
+    _seed_shared_files,
+    _sweep_orphan_profiles,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -905,6 +911,7 @@ class _PlaywrightTransport:
         _sweep_orphan_profiles(tempfile.gettempdir())
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
+        _seed_shared_files(self._temp_dir.name)
         launch_kwargs: "dict[str, object]" = {
             "user_data_dir": self._temp_dir.name,
             "user_agent": self.user_agent,
@@ -939,6 +946,7 @@ class _PlaywrightTransport:
         except Exception:  # noqa: BLE001 - best-effort teardown
             pass
         if self._temp_dir is not None:
+            _keep_shared_files(self._temp_dir.name)
             try:
                 self._temp_dir.cleanup()
             except Exception:  # noqa: BLE001 - Chromium may still be writing into it

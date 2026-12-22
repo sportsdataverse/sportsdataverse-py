@@ -312,6 +312,8 @@ _COLUMNS = (
     "id",
     "season",
     "period",
+    "period.number",
+    "scoringPlay",
     "half",
     "lag_half",
     "game_play_number",
@@ -951,9 +953,27 @@ def test_period_never_decreases_along_the_rows(game_id):
 
 
 def _period_steps_back(df: pl.DataFrame) -> list[int]:
-    period = df["period"].cast(pl.Int64)
+    """Rows where ESPN's period label steps back (PlayOrderWarning reads the label too). ``period`` itself can:
+    it is the overtime of the row's possession, and a score ESPN files after a later overtime's snaps keeps its
+    own (400869264 files its four overtime touchdowns last)."""
+    period = df["period.number"].cast(pl.Int64)
     assert period.null_count() == 0
     return [i for i, d in enumerate(period.diff().to_list()) if d is not None and d < 0]
+
+
+@pytest.mark.parametrize("game_id", _params(CAPTURES))
+def test_period_follows_the_possession_order(game_id):
+    """``period`` is ESPN's label in regulation, and in overtime never below it. Along the overtime rows ESPN
+    labels period 5 that are not scores (the rows the possession count places) it never steps back: only a
+    numbered row, or a score ESPN files late, can sit behind a later overtime's rows."""
+    df = _frame(game_id)
+    regulation = df.filter(pl.col("period.number") < 5)
+    assert (regulation["period"] == regulation["period.number"]).all()
+    ot = df.filter(pl.col("period.number") >= 5)
+    assert (ot["period"] >= ot["period.number"]).all()
+    counted = ot.filter((pl.col("period.number") == 5) & (pl.col("scoringPlay") != True))
+    back = [i for i, d in enumerate(counted["period"].cast(pl.Int64).diff().to_list()) if d is not None and d < 0]
+    assert back == [], f"period steps back at counted overtime rows {back}"
 
 
 #: the (before, after) play ids PlayOrderWarning names where a capture's period label steps back

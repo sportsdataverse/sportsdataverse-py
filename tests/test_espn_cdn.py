@@ -221,6 +221,38 @@ def test_rankings_wrapper_maps_season_to_year(monkeypatch):
     ]
 
 
+@pytest.mark.parametrize(
+    ("page", "args", "sent"),
+    [
+        ("schedule", {"season": 2024, "week": 5}, {"year": 2024, "week": 5, "seasontype": 2}),
+        ("schedule", {"season": 2024}, {"year": 2024}),
+        ("scoreboard", {"week": 5}, {"week": 5, "seasontype": 2}),
+        ("scoreboard", {"week": 1, "season_type": 3}, {"week": 1, "seasontype": 3}),
+        ("scoreboard", {"params": {"week": 5}}, {"week": 5, "seasontype": 2}),
+        ("scoreboard", {"week": 1, "params": {"seasontype": 3}}, {"week": 1, "seasontype": 3}),
+        ("scoreboard", {}, {}),
+        ("rankings", {"season": 2024}, {"year": 2024, "seasontype": 2}),
+        ("rankings", {"week": 5}, {"week": 5, "seasontype": 2}),
+        ("rankings", {}, {}),
+    ],
+)
+def test_cfb_week_request_gets_a_season_type(monkeypatch, page, args, sent):
+    """Without ``seasontype`` ESPN looks the week up in the current phase, so in bowl season week 1 is the bowls and
+    week 5 is 0 games (or an HTML page). A plain call stays without one: it means the current games."""
+    calls = _capture(monkeypatch, {})
+    _wrapper("sportsdataverse.cfb.cfb_espn_ext", f"espn_cfb_cdn_{page}")(return_parsed=False, **args)
+    assert calls == [(f"https://cdn.espn.com/core/college-football/{page}", {"xhr": 1, **sent})]
+
+
+@pytest.mark.parametrize("page", ["schedule", "scoreboard"])
+def test_nfl_week_request_gets_a_season_type(monkeypatch, page):
+    calls = _capture(monkeypatch, {})
+    fn = _wrapper("sportsdataverse.nfl.nfl_espn_ext", f"espn_nfl_cdn_{page}")
+    fn(week=1, return_parsed=False)
+    fn(return_parsed=False)
+    assert [params for _, params in calls] == [{"xhr": 1, "week": 1, "seasontype": 2}, {"xhr": 1}]
+
+
 def test_soccer_scoreboard_wrapper_uses_league_slug(monkeypatch):
     calls = _capture(monkeypatch, _load("scoreboard_epl.json"))
     fn = _wrapper("sportsdataverse.soccer.epl.epl_espn_ext", "espn_epl_cdn_scoreboard")
@@ -234,6 +266,16 @@ def test_live_nba_cdn_playbyplay():
 
     frames = espn_nba_cdn_playbyplay(game_id=401705127)
     assert frames["plays"].height > 400
+
+
+@skip_if_no_live
+def test_live_cfb_cdn_week_without_season_type():
+    from sportsdataverse.cfb import espn_cfb_cdn_rankings, espn_cfb_cdn_schedule, espn_cfb_cdn_scoreboard
+
+    assert set(espn_cfb_cdn_scoreboard(season=2024, week=1)["season_type"]) == {2}
+    assert espn_cfb_cdn_scoreboard(season=2024, week=5).height > 10
+    assert espn_cfb_cdn_schedule(season=2024, week=5).height > 40
+    assert espn_cfb_cdn_rankings(season=2024, week=5).height > 0
 
 
 def test_cdn_rankings_pandas_ids_are_nullable_int64():

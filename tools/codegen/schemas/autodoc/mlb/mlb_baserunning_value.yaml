@@ -7,6 +7,9 @@ columns:
 - name: opportunities
   type: integer
   description: ''
+- name: outs_on_bases
+  type: integer
+  description: ''
 - name: extra_bases_above_expected
   type: double
   description: ''

@@ -1551,6 +1551,12 @@ class _EndpointView:
         self.summary = _normalize_rst(endpoint_spec_summary(ep, doc_extras))
         self.query_params = ep.query_params
         self.fixed_params = ep.fixed_params
+        # ``league_defaults_when`` of this league, by wire key (the template reads ``_params``).
+        wire = {p.python_name: p.api for p in ep.query_params}
+        self.defaults_when = [
+            {"key": wire[name], "value": rule["value"], "when": [wire[w] for w in rule["when"]]}
+            for name, rule in ep.league_defaults_when.get(league.prefix, {}).items()
+        ]
         # ``league_query``: the league slug travels as a query param (the path has no ``{league}``).
         self.league_query = ep.league_query or ""
         self.league_query_value = "league" if league.league_param else repr(league.league)

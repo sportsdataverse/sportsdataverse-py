@@ -2844,13 +2844,13 @@ def mlb_umpire_games(
             mlb_umpire_games(umpire_id=596809, season='2023')
 
     Notes:
-        * Deprecated: removed in 0.4.0. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. A game's umpires come from the schedule with hydrate=officials.
+        * Deprecated: removed in 0.4.0. statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. mlb_game_officials reads a game's umpires from its boxscore; the schedule with hydrate=officials lists them for many games.
     """
     warn_deprecated(
         "mlb_umpire_games",
         replacement=None,
         removed_in="0.4.0",
-        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. A game's umpires come from the schedule with hydrate=officials.",
+        extra="statsapi.mlb.com answers HTTP 401 with its 'Please Login' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. mlb_game_officials reads a game's umpires from its boxscore; the schedule with hydrate=officials lists them for many games.",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
