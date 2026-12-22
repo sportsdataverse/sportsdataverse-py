@@ -34,7 +34,7 @@ from sportsdataverse._common.ratings import (
     regulation_possessions,
 )
 from sportsdataverse.errors import InsufficientInputError
-from sportsdataverse.mbb.mbb_loaders import load_mbb_schedule, load_mbb_team_boxscore
+from sportsdataverse.mbb.mbb_loaders import load_mbb_player_boxscore, load_mbb_schedule, load_mbb_team_boxscore
 from sportsdataverse.mbb.mbb_prediction_constants import GAME_MINUTES, get_constants
 
 if TYPE_CHECKING:
@@ -751,12 +751,111 @@ def _blend_ratings(eff: pl.DataFrame, ratings: pl.DataFrame, prior: pl.DataFrame
 
 
 def _league_loaders(league: str):  # type: ignore[no-untyped-def]
-    """(schedule, team_box) loaders for a league -- the mens cores serve wbb too."""
-    if league == "womens":
-        from sportsdataverse.wbb.wbb_loaders import load_wbb_schedule, load_wbb_team_boxscore
+    """(schedule, team_box) loaders for a league -- the mens cores serve wbb too.
 
-        return load_wbb_schedule, load_wbb_team_boxscore
-    return load_mbb_schedule, load_mbb_team_boxscore
+    The team box loader adds the finished games ESPN has no team box for (:func:`_fill_missing_team_box`),
+    so everything rated through this pair counts the same games.
+    """
+    if league == "womens":
+        from sportsdataverse.wbb.wbb_loaders import load_wbb_player_boxscore, load_wbb_schedule, load_wbb_team_boxscore
+
+        return load_wbb_schedule, _filled_team_box_loader(
+            load_wbb_schedule, load_wbb_team_boxscore, load_wbb_player_boxscore
+        )
+    return load_mbb_schedule, _filled_team_box_loader(
+        load_mbb_schedule, load_mbb_team_boxscore, load_mbb_player_boxscore
+    )
+
+
+def _filled_team_box_loader(  # type: ignore[no-untyped-def]
+    load_schedule, load_team_box, load_player_box
+):
+    """``load_team_box`` plus the rows :func:`_fill_missing_team_box` can add for the same seasons.
+
+    The player box is read only when a finished game has no team box. A failed read raises, like the
+    team box's own: a rating that quietly lost games is what this exists to prevent.
+    """
+
+    def load(seasons: list[int]) -> pl.DataFrame:
+        team_box = load_team_box(seasons)
+        missing = _finished_games_without_box(_normalize_schedule(load_schedule(seasons)), team_box)
+        for season in missing["season"].unique().sort().to_list() if missing.height else []:
+            # one season at a time: a player box is ~200k rows, and only a few games of it are kept
+            games = missing.filter(pl.col("season") == season)
+            team_box = _fill_missing_team_box(team_box, games, load_player_box([season]))
+        return team_box
+
+    return load
+
+
+_FILL_SUMS = ("field_goals_attempted", "offensive_rebounds", "turnovers", "free_throws_attempted")
+
+
+def _finished_games_without_box(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.DataFrame:
+    """Two rows (one per team) for each finished game with no row in ``team_box``, with the final ``team_score``.
+
+    Finished means ``status_type_completed`` and not level, as in :func:`_schedule_efficiency`. A season with
+    no box at all returns nothing: it stays unrated rather than resting on a handful of filled games.
+    """
+    empty = pl.DataFrame(schema={"game_id": pl.Utf8, "team_id": pl.Utf8, "team_score": pl.Float64})
+    need = (*_SCHED_REQUIRED, "home_score", "away_score", "status_type_completed")
+    if team_box.height == 0 or any(c not in schedule.columns for c in need):
+        return empty
+    if any(c not in team_box.columns for c in (*_BOX_REQUIRED, "season")):
+        return empty
+    games = (
+        schedule.filter(
+            (pl.col("status_type_completed").cast(pl.Boolean) == True)
+            & (pl.col("home_score").cast(pl.Float64) != pl.col("away_score").cast(pl.Float64))
+            & pl.col("season").cast(pl.Int64).is_in(team_box["season"].cast(pl.Int64).unique().implode())
+        )
+        .with_columns(id_text(schedule, "game_id"))
+        .join(team_box.select(id_text(team_box, "game_id")).unique(), on="game_id", how="anti")
+        .unique("game_id", maintain_order=True)
+    )
+    return pl.concat(
+        games.select(
+            "game_id",
+            id_text(games, f"{side}_team_id").alias("team_id"),
+            pl.col(f"{side}_score").cast(pl.Float64).alias("team_score"),
+            pl.col("season").cast(pl.Int64),
+            as_date(pl.col("date")).alias("game_date"),
+        )
+        for side in ("home", "away")
+    )
+
+
+def _fill_missing_team_box(team_box: pl.DataFrame, missing: pl.DataFrame, player_box: pl.DataFrame) -> pl.DataFrame:
+    """``team_box`` plus rows for the ``missing`` games, added up from the player box.
+
+    A game is filled only when both teams' player points equal the final score and both have turnovers.
+    ESPN's older player boxes often list the starters alone (women's 2009-2012 throughout), and those
+    fail the points check. Columns the player box cannot give are null.
+
+    Player rows leave out team rebounds and team turnovers, so a filled game counts about 1 possession
+    more than its team box would have (2025: +1.0 per team men, +1.1 women). It hits both teams alike, so
+    the margin barely moves. Holding out 100 boxed 2025 games at a time (12 draws) and filling them back,
+    AdjEM of the teams involved is off by 0.012 on average men and 0.017 women (max 0.13), against 0.475
+    and 0.497 (max 3.2) with the games left out.
+    """
+    if player_box.height == 0 or any(c not in player_box.columns for c in (*_FILL_SUMS, "points", "team_id")):
+        return team_box
+    sums = (
+        player_box.with_columns(id_text(player_box, "game_id"), id_text(player_box, "team_id"))
+        .group_by("game_id", "team_id")
+        .agg(pl.col(c).cast(pl.Float64).sum() for c in (*_FILL_SUMS, "points"))
+    )
+    whole = (pl.col("points") == pl.col("team_score")) & (pl.col("turnovers") > 0)
+    rows = (
+        missing.join(sums, on=["game_id", "team_id"], how="left", validate="m:1")
+        .filter(whole.fill_null(False).all().over("game_id"))
+        .drop("points")
+        .sort("game_id", "team_id")
+    )
+    if rows.height == 0:
+        return team_box
+    keep = [c for c in rows.columns if c in team_box.columns]
+    return pl.concat([team_box, rows.select(pl.col(c).cast(team_box.schema[c]) for c in keep)], how="diagonal")
 
 
 def _normalize_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
@@ -787,6 +886,11 @@ def mbb_team_ratings(
     Loads schedule + team boxscore for ``seasons``, computes per-game efficiency,
     runs the opponent-adjustment fixed points, and adds a per-season dense
     ``rank`` (on ``adj_em`` descending) and ``adj_em_z`` (z-score of ``adj_em``).
+
+    A finished game with no ESPN team box is rated from the player box when both teams' player
+    points add up to the final score. Any other finished game without a box is left out, and
+    ``games`` counts only the rated ones: ESPN has a women's team box for 13% to 33% of the
+    2009-2016 games, so those seasons rest on a few games per team.
 
     The ``_blend`` columns are the same fixed point with the season sim's preseason prior
     blended in (:func:`load_preseason_prior`): each Division I team is shrunk toward last
