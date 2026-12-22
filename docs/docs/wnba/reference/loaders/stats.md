@@ -613,7 +613,7 @@ One row per (season, team), regular season only: possession-adjusted offensive, 
 | `losses` | Int64 | Games lost. From the schedule's final scores, regular season only; a game never played counts for neither side. |
 | `poss` | Int64 | Possessions. The team's offensive possessions counted from the possession rows. |
 | `opp_poss` | Int64 | Defensive possessions in the season (the opponents' offensive possessions). |
-| `pts` | Int64 | Points. |
+| `pts` | Int64 | Points scored by the team. Over its offensive possessions. |
 | `opp_pts` | Int64 | Points scored by the opponent. Over the team's defensive possessions. |
 | `adj_off_rtg` | Float64 | Adjusted offensive rating: points per 100 possessions against an average defense on a neutral court. The ridge intercept plus the team's offense coefficient (points per 100 on each possession on offense, defense and home terms). |
 | `adj_def_rtg` | Float64 | Adjusted defensive rating: points allowed per 100 possessions against an average offense on a neutral court. The ridge intercept plus the team's defense coefficient; lower is better. |

@@ -102,7 +102,7 @@ A rate a box score cannot support is null, by the rules in the module docstring.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its END year (calendar year for the WNBA). |
-| `game_id` | Int64 | ESPN game id. |
+| `game_id` | Int64 | ESPN game id; two rows a game, one for each team. |
 | `team_id` | Int64 | ESPN id of the team the row describes. |
 | `opponent_team_id` | Int64 | ESPN id of the opponent. |
 | `pts` | Float64 | Points scored; null when the box cannot support it. |
