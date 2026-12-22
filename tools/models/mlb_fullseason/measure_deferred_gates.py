@@ -94,17 +94,16 @@ def main() -> None:
     _report("OAA", j["oaa"].to_numpy(), j["outs_above_average"].to_numpy())
 
     # -- ④ baserunning (mirror test_mlb_baserunning_oracle) -----------------
-    mine = mlb_baserunning_value(pitches, sprint)
+    mine = mlb_baserunning_value(pitches)
     sav = pl.read_parquet(FIX / "lb_baserunning_rv_2024.parquet").with_columns(
         pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id")
     )
-    j = mine.join(sav.select("runner_id", "runner_runs_tot"), on="runner_id", how="inner")
-    _report("BASERUNNING", j["baserunning_runs"].to_numpy(), j["runner_runs_tot"].to_numpy())
+    j = mine.join(sav.select("runner_id", "runner_runs_xb"), on="runner_id", how="inner")
+    _report("BASERUNNING", j["baserunning_runs"].to_numpy(), j["runner_runs_xb"].to_numpy())
 
     # -- ⑤ stolen base (mirror test_mlb_stolen_base_oracle) -----------------
-    sb_attempts = sb_attempts_from_pitches(pitches)
-    print(f"  sb_attempts detected (des-text): {sb_attempts.height}", flush=True)
-    mine = mlb_stolen_base_value(sb_attempts, sprint, poptime)
+    # Every attempt StatsAPI recorded: the pitch text narrates about 1 in 10.
+    mine = mlb_stolen_base_value(pl.read_parquet(FIX / "steal_attempts_2024.parquet"), sprint, poptime)
     sav = pl.read_parquet(FIX / "lb_basestealing_rv_2024.parquet").with_columns(
         pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id")
     )
@@ -120,6 +119,8 @@ def main() -> None:
     _report("CATCHER_BLOCKING", j["blocking_runs"].to_numpy(), j["catcher_blocking_runs"].to_numpy())
 
     # -- ② catcher throwing (mirror test_mlb_catcher_defense_oracle) --------
+    sb_attempts = sb_attempts_from_pitches(pitches)
+    print(f"  sb_attempts detected (des-text): {sb_attempts.height}", flush=True)
     mine = mlb_catcher_throwing(sb_attempts)
     sav = pl.read_parquet(FIX / "lb_catcher_throwing_2024.parquet").with_columns(
         pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("catcher_id")

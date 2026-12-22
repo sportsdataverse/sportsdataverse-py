@@ -1,47 +1,67 @@
-"""Baserunning-value oracle vs Savant's real 2024 leaderboard.
+"""Baserunning-value oracle vs Savant's real 2024 leaderboard, plus the sprint-speed board it can take.
 
-Corpus: tests/fixtures/mlb_fielding/pitches_2024-06.parquet (one month) vs
-lb_baserunning_rv_2024.parquet (a FULL-SEASON leaderboard -- see
-tests/fixtures/mlb_fielding/README.md).
+Corpus: ``tests/fixtures/mlb_fielding/baserunning_plays_2024.parquet``, the plays of the full 2024 regular
+season on which a runner could take an extra base, vs ``lb_baserunning_rv_2024.parquet`` (full season too).
 
-**Known blocker (documented, not silently passed over):** the observed
-Pearson correlation is 0.068 at this capture scope (n=176 runners, min_opp=0)
-and 0.102 (n=180) over the full 2024 season, so more data does not bring it up.
-Unlike framing (0.526) and OAA (0.289), which show a clear, real,
-correlation-with-more-data trend even at one-month scope, baserunning's
-opportunity-detection logic (the next-plate-appearance occupancy read
-described in `mlb_baserunning.py`'s module docstring) has NOT been
-shown to track Savant's; a bug in the advancement-opportunity extraction is
-the first thing to rule out. Per the "never lower the gate to pass" rule, this test does
-NOT assert an arbitrary magnitude floor rounded from noise -- it asserts
-the pipeline wires together correctly on real data (non-empty join,
-correct dtypes) and leaves the numeric gate as a tracked follow-up after a
-debugging pass on the opportunity-detection logic per the module's TODO.
+The oracle column is ``runner_runs_xb``, Savant's runs from extra bases. ``runner_runs_tot`` adds stolen
+bases, which this model does not value. The model was picked on 2021-2023 and scored once on 2024
+(``tools/models/mlb_fielding/baserunning_baseline.py``).
+
+Until 2026-12-22 this file could only check the wiring: the Pearson was 0.10 with the total and 0.19 with
+the extra bases, over a full season. The reader took a runner stranded by the third out for one who
+scored, counted ground balls as chances to tag up and a runner thrown out as one who made it, and the
+value took each runner's own speed out, which Savant does not do.
 """
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_baserunning import mlb_baserunning_value
 
 FIXTURE_DIR = "tests/fixtures/mlb_fielding"
+PLAYS = f"{FIXTURE_DIR}/baserunning_plays_2024.parquet"
 
 
-def test_baserunning_pipeline_wires_on_real_capture():
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
-    sav = pl.read_parquet(f"{FIXTURE_DIR}/lb_baserunning_rv_2024.parquet")
-    sprint_speed = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet").with_columns(
-        pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id")
+def _against_savant(mine: pl.DataFrame, column: str) -> "tuple[float, int]":
+    savant = pl.read_parquet(f"{FIXTURE_DIR}/lb_baserunning_rv_2024.parquet").select(
+        pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id"), column
     )
+    assert savant.schema["runner_id"] == mine.schema["runner_id"] == pl.Utf8
+    both = mine.join(savant, on="runner_id", how="inner")
+    return both.select(pl.corr("baserunning_runs", column)).item(), both.height
 
-    mine = mlb_baserunning_value(pitches, sprint_speed)
-    assert mine.schema["runner_id"] == pl.Utf8
-    assert mine.height > 0, "no baserunning opportunities detected on a real month of pitches"
 
-    sav = sav.with_columns(pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id"))
-    assert sav.schema["runner_id"] == mine.schema["runner_id"]
+def test_baserunning_tracks_savants_extra_base_runs():
+    """Observed 2026-12-22 on 2024, held out: Pearson 0.755 over all 180 runners of the board.
 
-    j = mine.join(sav.select("runner_id", "runner_runs_tot"), on="runner_id", how="inner")
-    assert j.height >= 20, f"join produced only {j.height} runners against the real leaderboard"
+    The floor sits under the lowest season seen (2023, 0.731; 2021 0.760, 2022 0.803). The reader and value
+    before this one gave 0.187.
+    """
+    r, n = _against_savant(mlb_baserunning_value(pl.read_parquet(PLAYS)), "runner_runs_xb")
+    assert n == 180
+    assert r >= 0.70
+
+
+def test_a_speed_baseline_takes_speed_out():
+    """With the sprint-speed board a runner is compared with runners as fast as he is.
+
+    Observed 2026-12-22, runners with 30 or more opportunities: value per opportunity correlates -0.015 with
+    sprint speed, against 0.489 without the board. It tracks Savant, whose runs reward speed, at 0.393 only.
+    """
+    pitches = pl.read_parquet(PLAYS)
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    speed = board.select(pl.col("player_id").alias("runner_id"), "sprint_speed")
+
+    def with_speed(value: pl.DataFrame) -> float:
+        rate = value.filter(pl.col("opportunities") >= 30).with_columns(
+            (pl.col("baserunning_runs") / pl.col("opportunities")).alias("rate")
+        )
+        return rate.join(speed, on="runner_id").select(pl.corr("rate", "sprint_speed")).item()
+
+    average, own = mlb_baserunning_value(pitches), mlb_baserunning_value(pitches, board)
+    assert with_speed(average) >= 0.45
+    assert abs(with_speed(own)) <= 0.05
+    assert _against_savant(own, "runner_runs_xb")[0] < _against_savant(average, "runner_runs_xb")[0]
 
 
 def test_baserunning_takes_the_leaderboard_frame_as_returned():
@@ -51,7 +71,7 @@ def test_baserunning_takes_the_leaderboard_frame_as_returned():
     ``player_id``), as the wrapper returns it (Int64) and with a hand-built ``runner_id`` must give the
     same answer.
     """
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    pitches = pl.read_parquet(PLAYS)
     board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
     expected = mlb_baserunning_value(
         pitches, board.with_columns(pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id"))
@@ -64,9 +84,7 @@ def test_baserunning_takes_the_leaderboard_frame_as_returned():
 
 
 def test_baserunning_rejects_float_ids():
-    import pytest
-
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    pitches = pl.read_parquet(PLAYS)
     board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
     with pytest.raises(ValueError, match="ids must be integers or text"):
         mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Float64)))
@@ -74,9 +92,7 @@ def test_baserunning_rejects_float_ids():
 
 def test_baserunning_normalizes_text_ids_and_guards_the_board():
     """A padded or spaced text id must still meet the pitches' runner id; duplicates raise, no match warns."""
-    import pytest
-
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    pitches = pl.read_parquet(PLAYS)
     board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
     expected = mlb_baserunning_value(pitches, board)
     padded = board.with_columns((" 0" + pl.col("player_id") + " ").alias("player_id"))
@@ -94,11 +110,9 @@ def test_baserunning_normalizes_text_ids_and_guards_the_board():
 
 def test_baserunning_scores_a_level_with_no_board_against_a_flat_half_and_warns():
     """MiLB has no sprint-speed board: the call still scores every runner, and says how."""
-    import pytest
-
     from sportsdataverse.mlb.mlb_baserunning import RUN_VALUES, advancement_opportunities
 
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    pitches = pl.read_parquet(PLAYS)
     with pytest.warns(UserWarning, match="flat 0.5.*MiLB"):
         out = mlb_baserunning_value(pitches, pl.DataFrame())
     opps = advancement_opportunities(pitches)
@@ -106,29 +120,29 @@ def test_baserunning_scores_a_level_with_no_board_against_a_flat_half_and_warns(
     both = out.join(expected, on="runner_id", how="left")
     assert out.height == opps["runner_id"].n_unique() > 0 and out["opportunities"].sum() == opps.height
     assert both["extra_bases_above_expected"].to_list() == both["want"].to_list()
-    assert both["baserunning_runs"].to_list() == pytest.approx((both["want"] * RUN_VALUES["extra_base"]).to_list())
+    assert both["baserunning_runs"].to_list() == pytest.approx(
+        (both["want"] * RUN_VALUES["extra_base"] + both["outs_on_bases"] * RUN_VALUES["cs"]).to_list()
+    )
 
 
 def test_baserunning_does_not_warn_when_the_board_matches():
     import warnings
 
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    pitches = pl.read_parquet(PLAYS)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         mlb_baserunning_value(pitches, pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet"))
 
 
 def test_baserunning_output_is_sorted_with_a_runner_id_tiebreak():
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    pitches = pl.read_parquet(PLAYS)
     out = mlb_baserunning_value(pitches, pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet"))
     assert out.equals(out.sort(["baserunning_runs", "runner_id"], descending=[True, False]))
 
 
 def test_baserunning_board_edge_cases():
     """Round-2 review: null ids, fractional Decimal ids and a pandas board."""
-    import pytest
-
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    pitches = pl.read_parquet(PLAYS)
     board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
     expected = mlb_baserunning_value(pitches, board)
     with_nulls = pl.concat([board, board.head(2).with_columns(pl.lit(None, dtype=pl.String).alias("player_id"))])

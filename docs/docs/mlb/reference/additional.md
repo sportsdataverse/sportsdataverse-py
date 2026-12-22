@@ -131,12 +131,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [add_sequence_features](additional/analytics.md#add_sequence_features) | Add within-game sequence, times-through-order, and workload features. |
-| [advancement_opportunities](additional/analytics.md#advancement_opportunities) | Extract first-to-third / second-to-home / tag-up opportunities and outcomes. |
+| [advancement_opportunities](additional/analytics.md#advancement_opportunities) | Extract each runner's chance to take an extra base, and what came of it. |
 | [bip_trajectory_features](additional/analytics.md#bip_trajectory_features) | Add spray angle / hit distance / launch-angle bin / out label / position. |
 | [called_strike_prob_grid](additional/analytics.md#called_strike_prob_grid) | Empirical called-strike-probability grid over `(stand, plate_x, pz_norm)`. |
 | [catch_prob_surface](additional/analytics.md#catch_prob_surface) | Empirical catch-probability surface over `(position, distance, spray, launch angle)`. |
 | [fit_zone_model](additional/analytics.md#fit_zone_model) | Fit a logistic P(called strike \| zone coordinates) on called pitches. |
-| [mlb_baserunning_value](additional/analytics.md#mlb_baserunning_value) | Per-runner baserunning runs from extra-bases-taken above expected. |
+| [mlb_baserunning_value](additional/analytics.md#mlb_baserunning_value) | Per-runner baserunning runs from extra bases taken above expected. |
 | [mlb_catcher_blocking](additional/analytics.md#mlb_catcher_blocking) | Per-catcher blocking runs from a dirt-pitch block-probability model. |
 | [mlb_catcher_framing](additional/analytics.md#mlb_catcher_framing) | Per-catcher framing runs from a smooth called-strike logistic (Savant method). |
 | [mlb_catcher_throwing](additional/analytics.md#mlb_catcher_throwing) | Per-catcher caught-stealing (throwing) value = caught-stealing above average. |
@@ -146,11 +146,11 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mlb_pitch_era](additional/analytics.md#mlb_pitch_era) | Combined xERA + SIERA-like estimator (model ③). |
 | [mlb_pitch_tunneling](additional/analytics.md#mlb_pitch_tunneling) | Per-pitch release/plate distance from the previous pitch + tunnel ratio. |
 | [mlb_sequence_run_value](additional/analytics.md#mlb_sequence_run_value) | Mean run value grouped by the ordered `(prev_pitch_type, pitch_type)` sequence. |
-| [mlb_stolen_base_value](additional/analytics.md#mlb_stolen_base_value) | Per-runner stolen-base run value: realized-vs-expected run contribution. |
+| [mlb_stolen_base_value](additional/analytics.md#mlb_stolen_base_value) | Per-runner stolen-base run value, from what each attempt came to. |
 | [mlb_times_through_order](additional/analytics.md#mlb_times_through_order) | Per-pitch fitted times-through-order fatigue adjustment. |
 | [mlb_umpire_bias](additional/analytics.md#mlb_umpire_bias) | Per-umpire called-strike bias residual (observed minus expected). |
 | [mlb_umpire_called_strike_prob](additional/analytics.md#mlb_umpire_called_strike_prob) | P(called strike) per pitch from the zone logistic. |
-| [pitch_features](additional/analytics.md#pitch_features) | Build the per-pitch feature substrate every pitching model consumes. |
+| [pitch_features](additional/analytics-2.md#pitch_features) | Build the per-pitch feature substrate every pitching model consumes. |
 | [pitcher_appearance_trends](additional/analytics-2.md#pitcher_appearance_trends) | Leakage-safe per-appearance trailing velocity/workload trends. |
 | [predict_sb_success](additional/analytics-2.md#predict_sb_success) | As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`. |
 | [sb_attempts_from_pitches](additional/analytics-2.md#sb_attempts_from_pitches) | Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows. |

@@ -4,6 +4,7 @@
 
 - [MLB fielding/catching/baserunning oracle corpus (T6.3)](#mlb-fieldingcatchingbaserunning-oracle-corpus-t63)
   - [Recaptured 2026-12-16: five leaderboards held the wrong season](#recaptured-2026-12-16-five-leaderboards-held-the-wrong-season)
+  - [2026-12-22: which season is a board?](#2026-12-22-which-season-is-a-board)
   - [Known deviations from a naive literal read of the design docs](#known-deviations-from-a-naive-literal-read-of-the-design-docs)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -21,6 +22,8 @@ the raw integer (never a float) at capture time.
 | `bip_2024.parquet` | Derived from the same month capture, filtered `type == "X"` (ball in play) -- no separate live pull | 20,623 balls in play |
 | `statsapi_steals_2019.json` | StatsAPI live feeds of games 565709, 566807, 565027, 564934 and 565032 (stored in `baseballr-mlb-raw`), cut 2026-12-16 | Only the plate appearances with a steal, caught stealing or pickoff, and only the keys `sb_attempts_from_statsapi` reads |
 | `statsapi_steals_2019_pitches.parquet` | Savant pitches of those plate appearances (stored in `baseballr-data`) | `game_date` is text, as stored |
+| `baserunning_plays_2024.parquet` | `load_mlb_statcast` (release `mlb_statcast`), 2024 regular season, cut 2026-12-22 by `tools/models/mlb_fielding/baserunning_baseline.py --write-fixtures` | 42,070 pitches: the last pitch of every plate appearance with a possible extra base, the pitch after it, and games 744810, 744878, 744882 and 744971 in full. Gives the same 25,968 opportunities as all 711,899 pitches of the season |
+| `steal_attempts_2024.parquet` | `load_mlb_runners` (release `mlb_runners`, StatsAPI's runner movements), 2024 regular season, cut 2026-12-22 by the same script | 4,406 steals and caught stealings, in the shape of `sb_attempts_from_statsapi` |
 | `lb_catcher_framing_2024.parquet` | `mlb_statcast_leaderboard_catcher_framing(type="catcher", year=2024)` | 58 rows; id column is `id`, NOT `player_id`; the framing-runs column is `rv_tot` (there is no `runs_extra_strikes` column in the real payload -- the plan's assumed column name was wrong) |
 | `lb_catcher_blocking_2024.parquet` | `mlb_statcast_leaderboard_catcher_blocking(year=2024)` | 66 rows; `catcher_blocking_runs` is the oracle target |
 | `lb_catcher_throwing_2024.parquet` | `mlb_statcast_leaderboard_catcher_throwing(year=2024)` | 66 rows; `catcher_stealing_runs` is the oracle target |
@@ -29,7 +32,7 @@ the raw integer (never a float) at capture time.
 | `lb_oaa_2024.parquet` | `mlb_statcast_leaderboard_outs_above_average(year=2024)` | 272 rows; `outs_above_average` is the oracle target |
 | `lb_catch_probability_2024.parquet` | `mlb_statcast_leaderboard_catch_probability(year=2024)` | 102 rows; **not** a bucket-rate table -- it's a per-player 1-5 "star" difficulty breakdown (`n_fieldout_Nstars`/`n_opp_Nstars`/`n_Nstar_percent`), a different shape than this spine's own `(position, dist_b, spray_b, la_bin)` surface. Used as a secondary/soft cross-check only, never a hard gate; the surface's own internal held-out calibration is the hard check (Task 3.3). |
 | `lb_sprint_speed_2024.parquet` | `mlb_statcast_leaderboard_sprint_speed(year=2024)` | 566 rows; `sprint_speed` matches this spine's expected column name |
-| `lb_baserunning_rv_2024.parquet` | `mlb_statcast_leaderboard_baserunning_run_value(year=2024)` | 180 rows; `runner_runs_tot` is the oracle target |
+| `lb_baserunning_rv_2024.parquet` | `mlb_statcast_leaderboard_baserunning_run_value(year=2024)` | 180 rows; `runner_runs_xb` (runs from extra bases) is the oracle target; `runner_runs_tot` adds stolen bases, which `mlb_baserunning_value` does not value |
 | `lb_basestealing_rv_2024.parquet` | `mlb_statcast_leaderboard_basestealing_run_value(year=2024)` | 432 rows; `runs_stolen_on_running_act` is the oracle target |
 
 ## Recaptured 2026-12-16: five leaderboards held the wrong season
@@ -42,6 +45,19 @@ send each board its own season parameter, and the files come from the true 2024 
 and the true files, same pitches and code: framing 0.463 -> **0.884**, catcher throwing 0.073 ->
 **0.476**, blocking 0.106 -> 0.157, baserunning 0.168 -> 0.102, stolen base 0.109 -> 0.007; OAA, whose
 file was right, 0.607 both times.
+
+## 2026-12-22: which season is a board?
+
+Five of the ten boards name no season in the file: `lb_arm_strength`, `lb_catch_probability`,
+`lb_catcher_framing`, `lb_poptime` and `lb_sprint_speed`. Their numbers were compared with the archived
+`mlb_savant_<board>` releases: 99.5% to 100% equal the 2024 board, 6% to 46% the 2023 or 2025 one, so all
+five are 2024. `capture_oracle.py` now makes that comparison before it writes a file and refuses another
+season, and `test_leaderboard_fixtures_hold_the_2024_season` pins the sha256 of the five. After a
+recapture, run the live test beside it, then update the hash.
+
+The baserunning and stolen-base models were rewritten the same day. On full-season 2024, held out:
+`baserunning_runs` against `runner_runs_xb` 0.187 -> **0.755** (n 180), `sb_run_value` against
+`runs_stolen_on_running_act` 0.007 -> **0.910** (n 384, from every attempt instead of the narrated ones).
 
 ## Known deviations from a naive literal read of the design docs
 

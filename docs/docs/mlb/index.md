@@ -117,7 +117,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`mlb_times_through_order`](reference/additional/analytics#mlb_times_through_order)
 - [`mlb_umpire_bias`](reference/additional/analytics#mlb_umpire_bias)
 - [`mlb_umpire_called_strike_prob`](reference/additional/analytics#mlb_umpire_called_strike_prob)
-- [`pitch_features`](reference/additional/analytics#pitch_features)
+- [`pitch_features`](reference/additional/analytics-2#pitch_features)
 - [`pitcher_appearance_trends`](reference/additional/analytics-2#pitcher_appearance_trends)
 - [`predict_sb_success`](reference/additional/analytics-2#predict_sb_success)
 - [`sb_attempts_from_pitches`](reference/additional/analytics-2#sb_attempts_from_pitches)
