@@ -309,8 +309,6 @@ if isinstance(summary_raw, dict):
 ```
 
     ✅ match summary 1535465
-
-
     Top-level keys: ['notes', 'gameInfo', 'debuts', 'rosters', 'matchcards', 'leaders', 'article', 'videos', 'news', 'header', 'wallclockAvailable', 'meta', 'standings']
 
 
@@ -558,11 +556,11 @@ else:
     │ ---                             ┆ ---                  ┆ ---          │
     │ str                             ┆ str                  ┆ str          │
     ╞═════════════════════════════════╪══════════════════════╪══════════════╡
-    │ Powerhouse Perth Scorchers emb… ┆ 2026-12-07T04:46:53Z ┆ Story        │
-    │ Rawat included for ODIs in Sou… ┆ 2026-12-07T04:46:53Z ┆ HeadlineNews │
-    │ Even without sandpaper, Austra… ┆ 2026-12-06T23:01:18Z ┆ Story        │
-    │ Safvan, Salam power Baroda to … ┆ 2026-12-06T16:00:02Z ┆ Recap        │
-    │ Liam Patterson-White: 'I pride… ┆ 2026-12-06T14:50:48Z ┆ Story        │
+    │ Hermann's match-saving 104* fo… ┆ 2026-12-21T18:56:37Z ┆ Recap        │
+    │ 'Let's speak again after the n… ┆ 2026-12-21T17:17:42Z ┆ HeadlineNews │
+    │ Atkinson revels in new-ball ro… ┆ 2026-12-21T17:08:18Z ┆ HeadlineNews │
+    │ Kusal looks to 'create new pla… ┆ 2026-12-21T15:55:05Z ┆ HeadlineNews │
+    │ Phillips provided the exceptio… ┆ 2026-12-21T15:31:41Z ┆ Story        │
     └─────────────────────────────────┴──────────────────────┴──────────────┘
 
 
@@ -788,7 +786,7 @@ for name, df in empty_frames.items():
   league's id as `league=`. The parsers and workflow are identical across leagues.
 - 🐼 Pass `return_as_pandas=True` for pandas, or `return_parsed=False` on
   any `espn_cricket_*` wrapper for the raw ESPN JSON.
-- 🎯 **Player depth** — `espn_cricket_player_info`, `espn_cricket_player_gamelog`,
+- 🎯 **Player depth** — `espn_cricket_player_core`, `espn_cricket_player_gamelog`,
   and `espn_cricket_player_stats` accept `league=` + `athlete_id=` and follow the
   same `return_parsed` / `return_as_pandas` contract.
 - 🟥 The sister R package ecosystem is covered by

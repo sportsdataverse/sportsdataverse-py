@@ -88,10 +88,10 @@ games.select("game_abbrev", "game_name", "pro_sport_abbrev", "current_season_id"
     │ str         ┆ str                  ┆ str              ┆ i64               ┆ ---                  │
     │             ┆                      ┆                  ┆                   ┆ i64                  │
     ╞═════════════╪══════════════════════╪══════════════════╪═══════════════════╪══════════════════════╡
-    │ FFL         ┆ Fantasy Football     ┆ NFL              ┆ 2026              ┆ 13                   │
+    │ FFL         ┆ Fantasy Football     ┆ NFL              ┆ 2026              ┆ 15                   │
     │ FLB         ┆ Fantasy Baseball     ┆ MLB              ┆ 2026              ┆ 188                  │
-    │ FBA         ┆ Fantasy Basketball   ┆ NBA              ┆ 2027              ┆ 49                   │
-    │ FHL         ┆ Fantasy Hockey       ┆ NHL              ┆ 2027              ┆ 70                   │
+    │ FBA         ┆ Fantasy Basketball   ┆ NBA              ┆ 2027              ┆ 63                   │
+    │ FHL         ┆ Fantasy Hockey       ┆ NHL              ┆ 2027              ┆ 84                   │
     │ WFBA        ┆ Fantasy Womens       ┆ WNBA             ┆ 2026              ┆ 141                  │
     │             ┆ Basketball           ┆                  ┆                   ┆                      │
     └─────────────┴──────────────────────┴──────────────────┴───────────────────┴──────────────────────┘
@@ -112,22 +112,22 @@ players.sort("percent_owned", descending=True).select("player_id", "full_name", 
 
 
     shape: (10, 4)
-    ┌───────────┬─────────────────┬─────────────┬───────────────┐
-    │ player_id ┆ full_name       ┆ pro_team_id ┆ percent_owned │
-    │ ---       ┆ ---             ┆ ---         ┆ ---           │
-    │ i64       ┆ str             ┆ i64         ┆ f64           │
-    ╞═══════════╪═════════════════╪═════════════╪═══════════════╡
-    │ 5105800   ┆ Josh Dix        ┆ 25          ┆ null          │
-    │ 4712862   ┆ Malik Dia       ┆ 3           ┆ null          │
-    │ 5106261   ┆ Ernest Udeh Jr. ┆ 5           ┆ null          │
-    │ 4837356   ┆ Tre Donaldson   ┆ 14          ┆ null          │
-    │ 4592979   ┆ Zyon Pullin     ┆ 16          ┆ null          │
-    │ 4593034   ┆ Alex Morales    ┆ 19          ┆ null          │
-    │ 4683730   ┆ Jaden Akins     ┆ 18          ┆ null          │
-    │ 4397784   ┆ Malachi Smith   ┆ 28          ┆ null          │
-    │ 4897449   ┆ Malevy Leons    ┆ 9           ┆ null          │
-    │ 4898010   ┆ Jaylin Sellers  ┆ 4           ┆ null          │
-    └───────────┴─────────────────┴─────────────┴───────────────┘
+    ┌───────────┬─────────────────────────┬─────────────┬───────────────┐
+    │ player_id ┆ full_name               ┆ pro_team_id ┆ percent_owned │
+    │ ---       ┆ ---                     ┆ ---         ┆ ---           │
+    │ i64       ┆ str                     ┆ i64         ┆ f64           │
+    ╞═══════════╪═════════════════════════╪═════════════╪═══════════════╡
+    │ 5104157   ┆ Victor Wembanyama       ┆ 24          ┆ 99.95         │
+    │ 3112335   ┆ Nikola Jokic            ┆ 7           ┆ 99.94         │
+    │ 4278073   ┆ Shai Gilgeous-Alexander ┆ 25          ┆ 99.94         │
+    │ 3908809   ┆ Donovan Mitchell        ┆ 5           ┆ 99.93         │
+    │ 3945274   ┆ Luka Doncic             ┆ 13          ┆ 99.93         │
+    │ 3032977   ┆ Giannis Antetokounmpo   ┆ 14          ┆ 99.92         │
+    │ 5041939   ┆ Cooper Flagg            ┆ 6           ┆ 99.92         │
+    │ 3136195   ┆ Karl-Anthony Towns      ┆ 18          ┆ 99.92         │
+    │ 4431678   ┆ Tyrese Maxey            ┆ 20          ┆ 99.91         │
+    │ 4065648   ┆ Jayson Tatum            ┆ 2           ┆ 99.91         │
+    └───────────┴─────────────────────────┴─────────────┴───────────────┘
 
 
 
@@ -239,16 +239,16 @@ teams.select("team_id", "wins", "losses", "points_for", "playoff_seed").sort("pl
     │ ---     ┆ ---  ┆ ---    ┆ ---        ┆ ---          │
     │ i64     ┆ i64  ┆ i64    ┆ f64        ┆ i64          │
     ╞═════════╪══════╪════════╪════════════╪══════════════╡
-    │ 6       ┆ 3    ┆ 0      ┆ 3559.0     ┆ 1            │
-    │ 3       ┆ 3    ┆ 0      ┆ 3274.0     ┆ 2            │
-    │ 4       ┆ 3    ┆ 0      ┆ 3158.0     ┆ 3            │
-    │ 2       ┆ 3    ┆ 0      ┆ 2865.0     ┆ 4            │
-    │ 5       ┆ 1    ┆ 2      ┆ 3253.0     ┆ 5            │
-    │ 7       ┆ 1    ┆ 2      ┆ 2596.0     ┆ 6            │
-    │ 1       ┆ 1    ┆ 2      ┆ 2498.0     ┆ 7            │
-    │ 10      ┆ 0    ┆ 3      ┆ 2351.0     ┆ 8            │
-    │ 9       ┆ 0    ┆ 3      ┆ 2345.0     ┆ 9            │
-    │ 8       ┆ 0    ┆ 3      ┆ 1962.0     ┆ 10           │
+    │ 6       ┆ 5    ┆ 0      ┆ 6159.0     ┆ 1            │
+    │ 2       ┆ 5    ┆ 0      ┆ 4943.0     ┆ 2            │
+    │ 3       ┆ 4    ┆ 1      ┆ 5244.0     ┆ 3            │
+    │ 4       ┆ 4    ┆ 1      ┆ 4941.0     ┆ 4            │
+    │ 5       ┆ 2    ┆ 3      ┆ 5171.0     ┆ 5            │
+    │ 7       ┆ 2    ┆ 3      ┆ 4004.0     ┆ 6            │
+    │ 1       ┆ 1    ┆ 4      ┆ 4114.0     ┆ 7            │
+    │ 8       ┆ 1    ┆ 4      ┆ 3676.0     ┆ 8            │
+    │ 10      ┆ 1    ┆ 4      ┆ 3406.0     ┆ 9            │
+    │ 9       ┆ 0    ┆ 5      ┆ 3396.0     ┆ 10           │
     └─────────┴──────┴────────┴────────────┴──────────────┘
 
 
@@ -273,15 +273,15 @@ matchups.filter(pl.col("winner") != "UNDECIDED").tail(5) if matchups is not None
     │           ┆           ┆ i64       ┆ i64       ┆   ┆ i64       ┆ i64       ┆ f64       ┆ ---      │
     │           ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆ f64      │
     ╞═══════════╪═══════════╪═══════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪══════════╡
-    │ 153546246 ┆ 2027      ┆ 31        ┆ 7         ┆ … ┆ 7         ┆ 9         ┆ 823.0     ┆ 638.0    │
+    │ 153546246 ┆ 2027      ┆ 41        ┆ 9         ┆ … ┆ 8         ┆ 9         ┆ 1104.0    ┆ 731.0    │
     │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 32        ┆ 7         ┆ … ┆ 3         ┆ 10        ┆ 996.0     ┆ 751.0    │
+    │ 153546246 ┆ 2027      ┆ 42        ┆ 9         ┆ … ┆ 10        ┆ 4         ┆ 602.0     ┆ 1164.0   │
     │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 33        ┆ 7         ┆ … ┆ 6         ┆ 8         ┆ 1062.0    ┆ 510.0    │
+    │ 153546246 ┆ 2027      ┆ 43        ┆ 9         ┆ … ┆ 7         ┆ 5         ┆ 775.0     ┆ 1224.0   │
     │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 34        ┆ 7         ┆ … ┆ 1         ┆ 4         ┆ 656.0     ┆ 929.0    │
+    │ 153546246 ┆ 2027      ┆ 44        ┆ 9         ┆ … ┆ 3         ┆ 2         ┆ 1204.0    ┆ 1349.0   │
     │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 35        ┆ 7         ┆ … ┆ 2         ┆ 5         ┆ 982.0     ┆ 912.0    │
+    │ 153546246 ┆ 2027      ┆ 45        ┆ 9         ┆ … ┆ 6         ┆ 1         ┆ 1498.0    ┆ 909.0    │
     │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
     └───────────┴───────────┴───────────┴───────────┴───┴───────────┴───────────┴───────────┴──────────┘
 
@@ -309,16 +309,16 @@ pool.select("player_id", "full_name", "status", "percent_owned") if pool is not 
     │ ---       ┆ ---                ┆ ---       ┆ ---           │
     │ i64       ┆ str                ┆ str       ┆ f64           │
     ╞═══════════╪════════════════════╪═══════════╪═══════════════╡
-    │ 5105623   ┆ Kel'el Ware        ┆ FREEAGENT ┆ 69.69         │
-    │ 4431767   ┆ Christian Braun    ┆ FREEAGENT ┆ 58.81         │
-    │ 4433249   ┆ Moussa Diabate     ┆ FREEAGENT ┆ 56.41         │
-    │ 4277847   ┆ Wendell Carter Jr. ┆ FREEAGENT ┆ 55.2          │
-    │ 4277961   ┆ Jaren Jackson Jr.  ┆ FREEAGENT ┆ 54.5          │
-    │ 4591725   ┆ Ryan Rollins       ┆ FREEAGENT ┆ 51.85         │
-    │ 4433083   ┆ Cam Spencer        ┆ FREEAGENT ┆ 50.94         │
-    │ 4432194   ┆ Day'Ron Sharpe     ┆ FREEAGENT ┆ 50.82         │
-    │ 3134908   ┆ Jakob Poeltl       ┆ FREEAGENT ┆ 43.96         │
-    │ 3059319   ┆ Andrew Wiggins     ┆ FREEAGENT ┆ 41.22         │
+    │ 5160992   ┆ Alex Sarr          ┆ FREEAGENT ┆ 70.41         │
+    │ 4277961   ┆ Jaren Jackson Jr.  ┆ FREEAGENT ┆ 62.91         │
+    │ 4433249   ┆ Moussa Diabate     ┆ FREEAGENT ┆ 61.35         │
+    │ 4432194   ┆ Day'Ron Sharpe     ┆ FREEAGENT ┆ 55.45         │
+    │ 4591725   ┆ Ryan Rollins       ┆ FREEAGENT ┆ 55.14         │
+    │ 4278049   ┆ Daniel Gafford     ┆ FREEAGENT ┆ 52.27         │
+    │ 4431767   ┆ Christian Braun    ┆ FREEAGENT ┆ 51.84         │
+    │ 4277847   ┆ Wendell Carter Jr. ┆ FREEAGENT ┆ 48.18         │
+    │ 4683778   ┆ Jared McCain       ┆ FREEAGENT ┆ 42.52         │
+    │ 3134908   ┆ Jakob Poeltl       ┆ FREEAGENT ┆ 40.94         │
     └───────────┴────────────────────┴───────────┴───────────────┘
 
 
@@ -344,11 +344,11 @@ news.select("published", "type", "headline").head(5) if news is not None else No
     │ ---                     ┆ ---      ┆ ---                                                 │
     │ datetime[ms, UTC]       ┆ str      ┆ str                                                 │
     ╞═════════════════════════╪══════════╪═════════════════════════════════════════════════════╡
-    │ 2026-11-23 17:05:29 UTC ┆ Rotowire ┆ Dix produced 13 points (5-8 FG, 3-5 3Pt), five reb… │
-    │ 2026-11-07 08:09:26 UTC ┆ Rotowire ┆ Dix ended with five points (2-4 FG, 1-2 3Pt), two … │
-    │ 2026-10-27 17:30:34 UTC ┆ Rotowire ┆ Dix contributed zero points (0-3 FG, 0-2 3Pt) and … │
-    │ 2026-10-13 23:44:36 UTC ┆ Rotowire ┆ Dix will come off the bench for Tuesday's preseaso… │
-    │ 2026-10-13 17:09:18 UTC ┆ Rotowire ┆ Dix recorded 16 points (6-15 FG, 4-10 3Pt), seven … │
+    │ 2026-12-21 18:00:57 UTC ┆ Rotowire ┆ Wembanyama (rest) has been ruled out for Monday's … │
+    │ 2026-12-21 16:42:54 UTC ┆ Rotowire ┆ Wembanyama posted 27 points (8-17 FG, 0-3 3Pt, 11-… │
+    │ 2026-12-21 05:02:05 UTC ┆ Media    ┆ Wemby slams it over Stephon Castle and lets him kn… │
+    │ 2026-12-21 02:40:26 UTC ┆ Media    ┆ San Antonio Spurs vs. New Orleans Pelicans: Game H… │
+    │ 2026-12-21 00:18:27 UTC ┆ Media    ┆ Victor Wembanyama gets up for the rejection         │
     └─────────────────────────┴──────────┴─────────────────────────────────────────────────────┘
 
 

@@ -174,10 +174,10 @@ career = safe("NBA career stats", lambda: nba.espn_nba_player_career_stats(athle
     │ ---           ┆ ---         ┆ ---        ┆ ---                │
     │ str           ┆ str         ┆ f64        ┆ str                │
     ╞═══════════════╪═════════════╪════════════╪════════════════════╡
-    │ general       ┆ avgRebounds ┆ 8.4448595  ┆ 8.4                │
-    │ general       ┆ gamesPlayed ┆ 535.0      ┆ 535                │
-    │ offensive     ┆ avgPoints   ┆ 29.484112  ┆ 29.5               │
-    │ offensive     ┆ avgAssists  ┆ 8.214953   ┆ 8.2                │
+    │ general       ┆ avgRebounds ┆ 8.435754   ┆ 8.4                │
+    │ general       ┆ gamesPlayed ┆ 537.0      ┆ 537                │
+    │ offensive     ┆ avgPoints   ┆ 29.530725  ┆ 29.5               │
+    │ offensive     ┆ avgAssists  ┆ 8.212291   ┆ 8.2                │
     └───────────────┴─────────────┴────────────┴────────────────────┘
 
 
@@ -193,7 +193,7 @@ if log is not None and log.height:
 ```
 
     ✅ NBA event log
-    season 2027: 21 of 21 games listed, 21 played
+    season 2027: 23 of 23 games listed, 23 played
 
 
 
@@ -203,11 +203,11 @@ if log is not None and log.height:
     │ ---       ┆ ---     ┆ ---    │
     │ i64       ┆ i64     ┆ bool   │
     ╞═══════════╪═════════╪════════╡
-    │ 401909333 ┆ 13      ┆ true   │
-    │ 401910051 ┆ 13      ┆ true   │
     │ 401910064 ┆ 13      ┆ true   │
     │ 401910081 ┆ 13      ┆ true   │
     │ 401937101 ┆ 13      ┆ true   │
+    │ 401910129 ┆ 13      ┆ true   │
+    │ 401910142 ┆ 13      ┆ true   │
     └───────────┴─────────┴────────┘
 
 
@@ -226,7 +226,9 @@ print(f"{len(entries)} players on the NBA injuries feed, season {nba_season}")
 ```
 
     ✅ NBA injuries feed
-    93 players on the NBA injuries feed, season 2027
+
+
+    112 players on the NBA injuries feed, season 2027
 
 
 
@@ -241,7 +243,7 @@ if entries:
 ```
 
     ✅ NBA player injuries
-    Luguentz Dort
+    Aaron Wiggins
 
 
 
@@ -252,7 +254,7 @@ if entries:
     │ str    ┆ str               ┆ str              ┆ str          ┆ str            ┆ ---              │
     │        ┆                   ┆                  ┆              ┆                ┆ str              │
     ╞════════╪═══════════════════╪══════════════════╪══════════════╪════════════════╪══════════════════╡
-    │ Out    ┆ 2026-12-07T16:08Z ┆ INJURY_STATUS_OU ┆ Shoulder     ┆ Sprain         ┆ 2026-12-17       │
+    │ Out    ┆ 2026-12-19T21:43Z ┆ INJURY_STATUS_OU ┆ Achilles     ┆ Tendinitis     ┆ 2027-01-10       │
     │        ┆                   ┆ T                ┆              ┆                ┆                  │
     └────────┴───────────────────┴──────────────────┴──────────────┴────────────────┴──────────────────┘
 
@@ -278,23 +280,25 @@ for label, mod, prefix in [("NFL", nfl, "nfl"), ("NHL", nhl, "nhl")]:
 
 
     ✅ NFL player injuries
-    NFL Jeremiyah Love (1 report(s))
+    NFL Kedon Slovis (1 report(s))
 
 
 
     shape: (1, 3)
-    ┌─────────────────┬───────────────────┬──────────────┐
-    │ status          ┆ date              ┆ details_type │
-    │ ---             ┆ ---               ┆ ---          │
-    │ str             ┆ str               ┆ str          │
-    ╞═════════════════╪═══════════════════╪══════════════╡
-    │ Injured Reserve ┆ 2026-12-07T22:02Z ┆ Ankle        │
-    └─────────────────┴───────────────────┴──────────────┘
+    ┌──────────────┬───────────────────┬──────────────┐
+    │ status       ┆ date              ┆ details_type │
+    │ ---          ┆ ---               ┆ ---          │
+    │ str          ┆ str               ┆ str          │
+    ╞══════════════╪═══════════════════╪══════════════╡
+    │ Questionable ┆ 2026-12-21T22:15Z ┆ Abdomen      │
+    └──────────────┴───────────────────┴──────────────┘
 
 
     ✅ NHL injuries feed
+
+
     ✅ NHL player injuries
-    NHL Tim Washe (1 report(s))
+    NHL Ryan Poehling (1 report(s))
 
 
 
@@ -304,7 +308,7 @@ for label, mod, prefix in [("NFL", nfl, "nfl"), ("NHL", nhl, "nhl")]:
     │ ---        ┆ ---               ┆ ---          │
     │ str        ┆ str               ┆ str          │
     ╞════════════╪═══════════════════╪══════════════╡
-    │ Day-To-Day ┆ 2026-12-07T03:56Z ┆ Leg          │
+    │ Day-To-Day ┆ 2026-12-21T02:32Z ┆ Upper Body   │
     └────────────┴───────────────────┴──────────────┘
 
 
@@ -344,7 +348,7 @@ with pl.Config(tbl_rows=len(rows)):
     │ str              ┆ bool            ┆ str                        │
     ╞══════════════════╪═════════════════╪════════════════════════════╡
     │ cfl              ┆ false           ┆ 0 entries                  │
-    │ college_baseball ┆ false           ┆ AssetFetchError (HTTP 500) │
+    │ college_baseball ┆ false           ┆ 0 entries                  │
     │ college_softball ┆ false           ┆ AssetFetchError (HTTP 500) │
     │ mls              ┆ false           ┆ 0 entries                  │
     │ ligamx           ┆ false           ┆ 0 entries                  │
@@ -353,7 +357,7 @@ with pl.Config(tbl_rows=len(rows)):
     │ nwsl             ┆ false           ┆ 0 entries                  │
     │ wc               ┆ false           ┆ 0 entries                  │
     │ wwc              ┆ false           ┆ 0 entries                  │
-    │ nba              ┆ true            ┆ 93 entries                 │
+    │ nba              ┆ true            ┆ 112 entries                │
     └──────────────────┴─────────────────┴────────────────────────────┘
 
 
