@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — ESPN — function referenc
 
 ### espn_mlb_calendar {#espn_mlb_calendar}
 
-`espn_mlb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_mlb_calendar(season: 'int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_mlb_calendar - look up the MLB game-day calendar for a season.
 
@@ -43,7 +43,7 @@ cal.head()
 
 ### espn_mlb_game_rosters {#espn_mlb_game_rosters}
 
-`espn_mlb_game_rosters(game_id: 'int', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mlb_game_rosters(game_id: 'int', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame | dict[str, object]'`
 
 espn_mlb_game_rosters - pull the active game rosters for both teams.
 
@@ -91,7 +91,7 @@ ros.group_by("home_away").len()
 
 ### espn_mlb_pbp {#espn_mlb_pbp}
 
-`espn_mlb_pbp(game_id: 'int', raw: 'bool' = False, **kwargs) -> 'Dict'`
+`espn_mlb_pbp(game_id: 'int', raw: 'bool' = False, **kwargs: 'object') -> 'Dict'`
 
 espn_mlb_pbp - pull the full ESPN game-summary payload for one MLB game.
 
@@ -384,7 +384,7 @@ df.select(["full_name", "team_display_name", "batting_home_runs"])
 
 ### espn_mlb_schedule {#espn_mlb_schedule}
 
-`espn_mlb_schedule(dates=None, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_mlb_schedule(dates: 'int | str | None' = None, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_mlb_schedule - look up the MLB schedule for a given date or season-year.
 

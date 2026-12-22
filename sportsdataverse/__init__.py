@@ -41,7 +41,12 @@ from sportsdataverse._xgb import apply_thread_env as _apply_thread_env
 
 _apply_thread_env()
 
+import importlib as _importlib
 import logging as _logging
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+from importlib.machinery import ModuleSpec as _ModuleSpec
+from collections.abc import Sequence as _Sequence
+from typing import Any as _Any
 
 import polars as _pl
 
@@ -73,7 +78,7 @@ _logging.getLogger("sportsdataverse").addHandler(_logging.NullHandler())
 #   * Likewise ``find`` / ``discover`` could collide with league submodules.
 # After the wildcards run we re-bind the package attributes to point at our
 # top-level modules, then star-import their public names. The trailing
-# ``import ... as ...`` aliases ensure ``sportsdataverse.cache`` /
+# fully qualified imports ensure ``sportsdataverse.cache`` /
 # ``.find`` / ``.discover`` resolve to the QoL modules in dotted access.
 from sportsdataverse.cfb import *
 from sportsdataverse.mbb import *
@@ -285,13 +290,16 @@ from sportsdataverse.find import (
     find_team,
 )
 
-# Re-expose the QoL modules as package attributes AFTER all wildcards so
-# ``sportsdataverse.cache`` / ``.find`` / ``.discover`` resolve to OUR
-# top-level modules rather than any same-named league submodule. The dotted
-# names (e.g. ``sportsdataverse.nfl.cache``) remain reachable.
-import sportsdataverse.cache as cache  # noqa: F401, E402
-import sportsdataverse.discover as discover  # noqa: F401, E402
-import sportsdataverse.find as find  # noqa: F401, E402
+# A dotted import can reuse a league attribute installed by a wildcard if the
+# actual submodule was already cached. Resolve by fully qualified module name.
+if _TYPE_CHECKING:
+    import sportsdataverse.cache as cache
+    import sportsdataverse.discover as discover
+    import sportsdataverse.find as find
+else:
+    cache = _importlib.import_module("sportsdataverse.cache")
+    discover = _importlib.import_module("sportsdataverse.discover")
+    find = _importlib.import_module("sportsdataverse.find")
 # isort: on
 
 # ---------------------------------------------------------------------------
@@ -301,7 +309,6 @@ import sportsdataverse.find as find  # noqa: F401, E402
 # the legacy leaf -> nested dotted suffix and is the single source of truth;
 # tests/test_namespace_backcompat.py asserts it matches the grouped leagues.
 # ---------------------------------------------------------------------------
-import importlib as _importlib  # noqa: E402
 import importlib.abc as _ilabc  # noqa: E402
 import importlib.util as _ilutil  # noqa: E402
 import sys as _sys  # noqa: E402
@@ -385,7 +392,7 @@ def _warn_moved(old: str, new: str, stacklevel: int) -> None:
     )
 
 
-def __getattr__(name):  # PEP 562 module-level __getattr__
+def __getattr__(name: str) -> _types.ModuleType:  # PEP 562 module-level __getattr__
     target = _MOVED.get(name)
     if target is None:
         raise AttributeError(f"module 'sportsdataverse' has no attribute {name!r}")
@@ -395,7 +402,7 @@ def __getattr__(name):  # PEP 562 module-level __getattr__
     return mod
 
 
-def _moved_target(fullname: str):
+def _moved_target(fullname: str) -> tuple[str, str] | None:
     """``sportsdataverse.<moved>[.<rest>]`` -> ``(old, new)`` dotted names under ``sportsdataverse``, else None."""
     if not fullname.startswith("sportsdataverse."):
         return None
@@ -414,15 +421,20 @@ class _MovedLeagueFinder(_ilabc.MetaPathFinder, _ilabc.Loader):
     ``sys.meta_path``: the default path finder would otherwise resolve a deep name through the aliased
     package's ``__path__`` and load that second copy itself."""
 
-    def find_spec(self, fullname, path=None, target=None):
+    def find_spec(
+        self, fullname: str, path: _Sequence[str] | None = None, target: _types.ModuleType | None = None
+    ) -> _ModuleSpec | None:
         return _ilutil.spec_from_loader(fullname, self) if _moved_target(fullname) else None
 
-    def create_module(self, spec):
-        old, new = _moved_target(spec.name)
+    def create_module(self, spec: _ModuleSpec) -> _types.ModuleType:
+        moved = _moved_target(spec.name)
+        if moved is None:
+            raise ImportError(spec.name)
+        old, new = moved
         _warn_moved(old, new, stacklevel=2)
         return _importlib.import_module(f"sportsdataverse.{new}")
 
-    def exec_module(self, module):  # module already fully initialized
+    def exec_module(self, module: _types.ModuleType) -> None:  # module already fully initialized
         pass
 
 
@@ -439,7 +451,7 @@ class _MovedModule(_types.ModuleType):
         super().__init__(f"sportsdataverse.{old}")
         self.__dict__["_sdv_moved"] = (old, new)
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> _Any:
         old, new = self.__dict__["_sdv_moved"]
         if name.startswith("__") and name.endswith("__") and name != "__all__":
             raise AttributeError(name)

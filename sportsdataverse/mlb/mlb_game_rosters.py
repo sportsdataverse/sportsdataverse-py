@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pandas as _pd
+
 import re as _re
 import warnings
 from typing import Any
@@ -40,7 +42,9 @@ _ATHLETE_ID_RE = _re.compile(r"/athletes/(\d+)")
 _POSITION_ID_RE = _re.compile(r"/positions/(\d+)")
 
 
-def espn_mlb_game_rosters(game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs):
+def espn_mlb_game_rosters(
+    game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | _pd.DataFrame | dict[str, object]:
     """espn_mlb_game_rosters - pull the active game rosters for both teams.
 
     Wraps the Core v2 endpoint::
@@ -139,12 +143,14 @@ def _entry_row(e: dict, game_id: Any, team_id: Any, home_away: Any) -> dict:
     (``game_position_id``, PRE-1008 M-1). An older inline athlete record supplies its own fields.
     ``_href`` keeps the ``$ref`` and ``_inline`` marks an inline record, for :func:`_resolve_athletes`.
     """
-    athlete = e.get("athlete") if isinstance(e.get("athlete"), dict) else {}
+    raw_athlete = e.get("athlete")
+    athlete = raw_athlete if isinstance(raw_athlete, dict) else {}
     href = athlete.get("$ref")
     inline = {} if href else athlete
     position = inline.get("position") or e.get("position") or {}
     position = position if isinstance(position, dict) and "$ref" not in position else {}
-    entry_position = e.get("position") if isinstance(e.get("position"), dict) else {}
+    raw_position = e.get("position")
+    entry_position = raw_position if isinstance(raw_position, dict) else {}
     player_id = e.get("playerId") if e.get("playerId") is not None else _ref_id(href, _ATHLETE_ID_RE)
     return {
         "game_id": str(game_id),

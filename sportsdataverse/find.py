@@ -28,7 +28,8 @@ teams-site call on every lookup.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+from collections.abc import Callable as _Callable
+from typing import Any, Dict, List, Literal as _Literal, Optional, Union, overload as _overload
 
 from sportsdataverse.errors import NoDataError
 
@@ -59,7 +60,7 @@ def _slugs(league: str) -> tuple[str, str, str]:
         raise ValueError(f"Unknown league {league!r}. Choose one of {sorted(_LEAGUE_SLUG)}.") from None
 
 
-def _resolve_league_callable(league: str, fn_attr: str):
+def _resolve_league_callable(league: str, fn_attr: str) -> _Callable[..., Any]:
     """Lazy-import the league module and return its named callable."""
     league_attr, *_ = _slugs(league)
     import importlib
@@ -102,6 +103,33 @@ def _matches(needle: str, *fields: Optional[str]) -> bool:
 # ---------------------------------------------------------------------------
 # find_team
 # ---------------------------------------------------------------------------
+
+
+@_overload
+def find_team(
+    name: str,
+    league: str,
+    *,
+    multi: _Literal[True],
+) -> list[dict[str, Any]]: ...
+
+
+@_overload
+def find_team(
+    name: str,
+    league: str,
+    *,
+    multi: _Literal[False] = False,
+) -> dict[str, Any] | None: ...
+
+
+@_overload
+def find_team(
+    name: str,
+    league: str,
+    *,
+    multi: bool,
+) -> dict[str, Any] | list[dict[str, Any]] | None: ...
 
 
 def find_team(
@@ -195,6 +223,36 @@ def _roster_athletes(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
         else:
             flat_athletes.append(entry)
     return flat_athletes
+
+
+@_overload
+def find_athlete(
+    name: str,
+    league: str,
+    *,
+    team: Optional[str] = None,
+    multi: _Literal[True],
+) -> list[dict[str, Any]]: ...
+
+
+@_overload
+def find_athlete(
+    name: str,
+    league: str,
+    *,
+    team: Optional[str] = None,
+    multi: _Literal[False] = False,
+) -> dict[str, Any] | None: ...
+
+
+@_overload
+def find_athlete(
+    name: str,
+    league: str,
+    *,
+    team: Optional[str] = None,
+    multi: bool,
+) -> dict[str, Any] | list[dict[str, Any]] | None: ...
 
 
 def find_athlete(
@@ -293,6 +351,39 @@ def find_athlete(
 # ---------------------------------------------------------------------------
 
 
+@_overload
+def find_event(
+    date: str,
+    league: str,
+    *,
+    home: Optional[str] = None,
+    away: Optional[str] = None,
+    multi: _Literal[True],
+) -> list[dict[str, Any]]: ...
+
+
+@_overload
+def find_event(
+    date: str,
+    league: str,
+    *,
+    home: Optional[str] = None,
+    away: Optional[str] = None,
+    multi: _Literal[False] = False,
+) -> dict[str, Any] | None: ...
+
+
+@_overload
+def find_event(
+    date: str,
+    league: str,
+    *,
+    home: Optional[str] = None,
+    away: Optional[str] = None,
+    multi: bool,
+) -> dict[str, Any] | list[dict[str, Any]] | None: ...
+
+
 def find_event(
     date: str,
     league: str,
@@ -368,8 +459,8 @@ def find_event(
     for ev in events:
         comp = (ev.get("competitions") or [{}])[0]
         cs = comp.get("competitors") or []
-        h = next((c for c in cs if c.get("homeAway") == "home"), {})
-        a = next((c for c in cs if c.get("homeAway") == "away"), {})
+        h: dict = next((c for c in cs if c.get("homeAway") == "home"), {})
+        a: dict = next((c for c in cs if c.get("homeAway") == "away"), {})
         h_label = _team_label(h)
         a_label = _team_label(a)
         if home and not _matches(home, h_label):

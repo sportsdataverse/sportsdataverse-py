@@ -8,7 +8,7 @@ description: "College football — additional Python functions — Models and ca
 
 ### get_fg_wp {#get_fg_wp}
 
-`get_fg_wp(pbp_df) -> 'pd.DataFrame'`
+`get_fg_wp(pbp_df: 'pl.DataFrame | pd.DataFrame') -> 'pd.DataFrame'`
 
 Expected win probability of attempting a field goal (cfb4th `get_fg_wp`).
 
@@ -16,7 +16,7 @@ Expected win probability of attempting a field goal (cfb4th `get_fg_wp`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
+| `pbp_df` | `DataFrame \| DataFrame` |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
 
 **Returns**
 
@@ -575,7 +575,7 @@ print(out[["fg_make_prob", "fg_wp"]].head())
 
 ### get_go_wp {#get_go_wp}
 
-`get_go_wp(pbp_df) -> 'pd.DataFrame'`
+`get_go_wp(pbp_df: 'pl.DataFrame | pd.DataFrame') -> 'pd.DataFrame'`
 
 Expected win probability of going for it on 4th down (cfb4th `get_go_wp`).
 
@@ -583,7 +583,7 @@ Expected win probability of going for it on 4th down (cfb4th `get_go_wp`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations carrying the `start.*` state columns in `_PBP_COLS`. |
+| `pbp_df` | `DataFrame \| DataFrame` |  | Play-by-play frame (polars or pandas) of fourth-down situations carrying the `start.*` state columns in `_PBP_COLS`. |
 
 **Returns**
 
@@ -636,7 +636,7 @@ print(out[["go_wp", "first_down_prob"]].head())
 
 ### get_punt_wp {#get_punt_wp}
 
-`get_punt_wp(pbp_df) -> 'pd.DataFrame'`
+`get_punt_wp(pbp_df: 'pl.DataFrame | pd.DataFrame') -> 'pd.DataFrame'`
 
 Expected win probability of punting on 4th down (cfb4th `get_punt_wp`).
 
@@ -644,7 +644,7 @@ Expected win probability of punting on 4th down (cfb4th `get_punt_wp`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
+| `pbp_df` | `DataFrame \| DataFrame` |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
 
 **Returns**
 

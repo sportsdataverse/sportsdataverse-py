@@ -171,7 +171,7 @@ def _unwrap_snapshot(raw: Any) -> tuple[Any, Dict[str, Any]]:
     return raw, {}
 
 
-def parse_toa_sports(raw: List[Dict], return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_sports(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/sports`` -> one row per available sport/league.
 
     Args:
@@ -191,7 +191,7 @@ def parse_toa_sports(raw: List[Dict], return_as_pandas: bool = False) -> DataFra
     return _to_frame(raw if isinstance(raw, list) else [], return_as_pandas)
 
 
-def parse_toa_odds(raw: List[Dict], return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_odds(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/sports/{sport}/odds`` -> long form, one row per outcome.
 
     Args:
@@ -212,7 +212,7 @@ def parse_toa_odds(raw: List[Dict], return_as_pandas: bool = False) -> DataFrame
     return _to_frame(_flatten_odds(raw if isinstance(raw, list) else []), return_as_pandas)
 
 
-def parse_toa_scores(raw: List[Dict], return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_scores(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/sports/{sport}/scores`` -> one row per event (scores flattened).
 
     Args:
@@ -233,7 +233,7 @@ def parse_toa_scores(raw: List[Dict], return_as_pandas: bool = False) -> DataFra
     return _to_frame(raw if isinstance(raw, list) else [], return_as_pandas)
 
 
-def parse_toa_events(raw: List[Dict], return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_events(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/sports/{sport}/events`` -> one row per event.
 
     Args:
@@ -322,7 +322,7 @@ def parse_toa_event_markets(raw: Union[Dict, List], return_as_pandas: bool = Fal
     return _to_frame(rows, return_as_pandas)
 
 
-def parse_toa_participants(raw: List[Dict], return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_participants(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/sports/{sport}/participants`` -> one row per participant.
 
     Args:
@@ -342,7 +342,7 @@ def parse_toa_participants(raw: List[Dict], return_as_pandas: bool = False) -> D
     return _to_frame(raw if isinstance(raw, list) else [], return_as_pandas)
 
 
-def parse_toa_odds_history(raw: Dict, return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_odds_history(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/historical/sports/{sport}/odds`` -> long form with snapshot timestamps.
 
     Args:
@@ -369,7 +369,7 @@ def parse_toa_odds_history(raw: Dict, return_as_pandas: bool = False) -> DataFra
     return _to_frame(rows, return_as_pandas)
 
 
-def parse_toa_events_history(raw: Dict, return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_events_history(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/historical/sports/{sport}/events`` -> one row per event with snapshot ts.
 
     Args:
@@ -395,7 +395,7 @@ def parse_toa_events_history(raw: Dict, return_as_pandas: bool = False) -> DataF
     return _to_frame(rows, return_as_pandas)
 
 
-def parse_toa_event_odds_history(raw: Dict, return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_event_odds_history(raw: list[dict] | dict, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/historical/sports/{sport}/events/{eventId}/odds`` -> long form (single event).
 
     Args:

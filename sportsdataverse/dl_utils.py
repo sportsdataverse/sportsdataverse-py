@@ -1,16 +1,26 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+
 import json
 import logging
 import os
 import random
 import re
 import time
-from datetime import datetime, timezone
+from collections.abc import Callable as _Callable, Container as _Container, Iterator as _Iterator, Mapping as _Mapping
+from datetime import datetime, timedelta as _timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlsplit, urlunsplit
 from itertools import chain, starmap
-from typing import Any
+from typing import (
+    Any,
+    Literal as _Literal,
+    Protocol as _Protocol,
+    TypedDict as _TypedDict,
+    TypeVar as _TypeVar,
+    overload as _overload,
+)
 
 import numpy as np
 import polars as pl
@@ -19,6 +29,11 @@ from requests.adapters import HTTPAdapter
 
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.errors import NoDataError, _is_data_body, _may_be_json, _redact_secrets, no_espn_data
+
+
+if _TYPE_CHECKING:
+    from sportsdataverse.cache import CachedResponse as _CachedResponse
+
 
 logger = logging.getLogger("sdv.dl_utils")
 logger.addHandler(logging.NullHandler())
@@ -101,7 +116,7 @@ def _redact_exception(exc: BaseException) -> None:
                 err.__dict__[name] = _redact_secrets(value)
         request = getattr(err, "request", None)
         url = getattr(request, "url", None)
-        if isinstance(url, str):
+        if request is not None and isinstance(url, str):
             try:
                 request.url = _redact_secrets(url)
             except (AttributeError, TypeError):
@@ -414,20 +429,88 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
+class _Session(_Protocol):
+    """Request methods used by the gateway, including caller-supplied sessions."""
+
+    @property
+    def get(self) -> _Callable[..., requests.Response]: ...
+
+    @property
+    def post(self) -> _Callable[..., requests.Response]: ...
+
+
+class _DownloadOptions(_TypedDict, total=False):
+    """Forwarded options for wrappers that supply their own headers and query parameters."""
+
+    proxy: _Mapping[str, str] | None
+    timeout: float | tuple[float, float] | None
+    num_retries: int | None
+    session: _Session | None
+    logger: logging.Logger | None
+    cache_ttl: _timedelta | float | None
+    retry_statuses: _Container[int]
+    data: object
+    json_body: object
+
+
+class _DownloadOptionsWithHeaders(_DownloadOptions, total=False):
+    headers: _Mapping[str, str] | None
+
+
+class _DownloadOptionsWithParams(_DownloadOptionsWithHeaders, total=False):
+    params: _Mapping[str, object] | None
+
+
+# A caller explicitly disabling the cache can use the full requests API.
+@_overload
 def download(
-    url,
-    params=None,
-    headers=None,
-    proxy=None,
-    timeout=_UNSET,
-    num_retries=_UNSET,
-    session=None,
-    logger=None,
-    cache_ttl=None,
-    retry_statuses=_RETRYABLE_STATUS,
-    data=None,
-    json_body=None,
-):
+    url: str,
+    params: _Mapping[str, object] | None = None,
+    headers: _Mapping[str, str] | None = None,
+    proxy: _Mapping[str, str] | None = None,
+    timeout: float | tuple[float, float] | None | _Unset = _UNSET,
+    num_retries: int | None | _Unset = _UNSET,
+    session: _Session | None = None,
+    logger: logging.Logger | None = None,
+    *,
+    cache_ttl: _Literal[0],
+    retry_statuses: _Container[int] = _RETRYABLE_STATUS,
+    data: object = None,
+    json_body: object = None,
+) -> requests.Response: ...
+
+
+@_overload
+def download(
+    url: str,
+    params: _Mapping[str, object] | None = None,
+    headers: _Mapping[str, str] | None = None,
+    proxy: _Mapping[str, str] | None = None,
+    timeout: float | tuple[float, float] | None | _Unset = _UNSET,
+    num_retries: int | None | _Unset = _UNSET,
+    session: _Session | None = None,
+    logger: logging.Logger | None = None,
+    cache_ttl: _timedelta | float | None = None,
+    retry_statuses: _Container[int] = _RETRYABLE_STATUS,
+    data: object = None,
+    json_body: object = None,
+) -> requests.Response | _CachedResponse: ...
+
+
+def download(
+    url: str,
+    params: _Mapping[str, object] | None = None,
+    headers: _Mapping[str, str] | None = None,
+    proxy: _Mapping[str, str] | None = None,
+    timeout: float | tuple[float, float] | None | _Unset = _UNSET,
+    num_retries: int | None | _Unset = _UNSET,
+    session: _Session | None = None,
+    logger: logging.Logger | None = None,
+    cache_ttl: _timedelta | float | None = None,
+    retry_statuses: _Container[int] = _RETRYABLE_STATUS,
+    data: object = None,
+    json_body: object = None,
+) -> requests.Response | _CachedResponse:
     """Download a URL with retries and ESPN-aware error handling.
 
     Canonical HTTP gateway used by every wrapper in the package. Wraps
@@ -568,7 +651,7 @@ def download(
     # is forwarded to requests unchanged.
     if timeout is _UNSET:
         timeout = _env_int(_ENV_TIMEOUT, _DEFAULT_TIMEOUT)
-    if num_retries is _UNSET or num_retries is None:
+    if isinstance(num_retries, _Unset) or num_retries is None:
         # `None` is accepted as "omitted" here, unlike `timeout`, because it has no
         # meaningful retry semantics -- there is no "infinite retries" reading. On
         # main it reached `int(None)` and raised TypeError, so this only widens what
@@ -664,7 +747,7 @@ def download(
                     _redact_exception(e)
                     logger.warning("%s did not answer: %r", other, e)
                     alt = None
-                if _is_espn_answer(twin_url, alt):
+                if alt is not None and _is_espn_answer(twin_url, alt):
                     _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
                     _espn_403_until.pop(other.lower(), None)
                     response, status = alt, alt.status_code
@@ -795,10 +878,14 @@ def download(
     # mode) instead of receiving a stale or unbound `response`.
     if last_exc is not None:
         raise last_exc
+    if response is None:
+        raise RuntimeError("Request ended without a response or exception")  # pragma: no cover
     return response
 
 
-def init_request_settings(params, session, logger):
+def init_request_settings(
+    params: _Mapping[str, object] | None, session: _Session | None, logger: logging.Logger | None
+) -> tuple[_Session, _Mapping[str, object], logging.Logger]:
     """Fill in the defaults :func:`download` uses for anything the caller left as ``None``.
 
     Args:
@@ -829,7 +916,7 @@ def init_request_settings(params, session, logger):
     return session, params, logger
 
 
-def flatten_json_iterative(dictionary, sep=".", ind_start=0):
+def flatten_json_iterative(dictionary: dict[str, Any], sep: str = ".", ind_start: int = 0) -> dict[str, Any]:
     """Flatten a nested JSON dict into a single-level dict.
 
     Args:
@@ -860,7 +947,7 @@ def flatten_json_iterative(dictionary, sep=".", ind_start=0):
             * :func:`key_check` -- a safe single-key read from the same kind of payload
     """
 
-    def unpack_one(parent_key, parent_value):
+    def unpack_one(parent_key: str, parent_value: object) -> _Iterator[tuple[str, object]]:
         """Unpack one level (only one) of nesting in json file"""
 
         # Unpacking one level
@@ -972,7 +1059,13 @@ def normalize_team_roster_columns(teams_df: pl.DataFrame) -> pl.DataFrame:
     return teams_df.select(keep)
 
 
-def key_check(obj, key, replacement=np.array([])):
+_V = _TypeVar("_V")
+_Fallback = _TypeVar("_Fallback")
+
+
+def key_check(
+    obj: _Mapping[str, _V], key: str, replacement: _Fallback | np.ndarray = np.array([])
+) -> _V | _Fallback | np.ndarray:
     """Return ``obj[key]`` when present, otherwise ``replacement``.
 
     Convenience helper used throughout the parsers when an upstream JSON
@@ -1030,7 +1123,7 @@ class ColumnJanitor:
             * :func:`underscore` / :func:`kebabize` / :func:`camelize` -- the three case converters
     """
 
-    def __init__(self, df: pl.DataFrame):
+    def __init__(self, df: pl.DataFrame) -> None:
         self._df = df
 
     def clean_names(self) -> pl.DataFrame:
@@ -1065,7 +1158,7 @@ class ColumnJanitor:
         return self._df.rename({c: kebabize(c) for c in self._df.columns})
 
 
-def underscore(word):
+def underscore(word: str) -> str:
     """Make an underscored, lowercase form from the expression in the string.
 
     Roughly the inverse of :func:`camelize`, though edge cases (e.g.
@@ -1106,7 +1199,7 @@ def underscore(word):
     return word.lower()
 
 
-def kebabize(word):
+def kebabize(word: str) -> str:
     """Make a kebab-case, lowercase form from the expression in the string.
 
     Sister function of :func:`underscore` -- same boundary detection, but
@@ -1144,7 +1237,7 @@ def kebabize(word):
     return word.lower()
 
 
-def camelize(string, uppercase_first_letter=True):
+def camelize(string: str, uppercase_first_letter: bool = True) -> str:
     """Convert strings to CamelCase.
 
     Args:
@@ -1187,23 +1280,23 @@ def camelize(string, uppercase_first_letter=True):
 
 
 class _ESPNResponse:
-    def __init__(self, response, status_code, url):
+    def __init__(self, response: str, status_code: int, url: str) -> None:
         self._response = response
 
         self._status_code = status_code
 
         self._url = url
 
-    def get_response(self):
+    def get_response(self) -> str:
         return self._response
 
-    def get_dict(self):
+    def get_dict(self) -> dict[str, Any]:
         return json.loads(self._response)
 
-    def get_json(self):
+    def get_json(self) -> str:
         return json.dumps(self.get_dict())
 
-    def valid_json(self):
+    def valid_json(self) -> bool:
         try:
             self.get_dict()
 
@@ -1212,31 +1305,31 @@ class _ESPNResponse:
 
         return True
 
-    def get_url(self):
+    def get_url(self) -> str:
         return self._url
 
 
 class _ESPNHTTP:
     espn_response = _ESPNResponse
 
-    base_url = None
+    base_url: str | None = None
 
-    parameters = None
+    parameters: dict[str, str | int | float | None] | None = None
 
-    headers = None
+    headers: dict[str, str] | None = None
 
-    def clean_contents(self, contents):
+    def clean_contents(self, contents: str) -> str:
         return contents
 
     def send_api_request(
         self,
-        endpoint,
-        parameters,
-        referer=None,
-        headers=None,
-        timeout=None,
-        raise_exception_on_error=False,
-    ):
+        endpoint: str,
+        parameters: dict[str, str | int | float | None],
+        referer: str | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: float | tuple[float, float] | None = None,
+        raise_exception_on_error: bool = False,
+    ) -> _ESPNResponse:
         if not self.base_url:
             raise Exception("Cannot use send_api_request from _HTTP class.")
 
@@ -1248,6 +1341,8 @@ class _ESPNHTTP:
 
         request_headers = self.headers if headers is None else headers
         if referer:
+            if request_headers is None:
+                request_headers = {}
             request_headers["Referer"] = referer
 
         url = None
@@ -1258,10 +1353,10 @@ class _ESPNHTTP:
 
         # Sort parameters by key... for some reason this matters for some requests...
 
-        parameters = sorted(parameters.items(), key=lambda kv: kv[0])
+        sorted_params = sorted(parameters.items(), key=lambda kv: kv[0])
 
         if not contents:
-            response = requests.get(url=base_url, params=parameters, headers=request_headers, timeout=timeout)
+            response = requests.get(url=base_url, params=sorted_params, headers=request_headers, timeout=timeout)
 
             url = response.url
 

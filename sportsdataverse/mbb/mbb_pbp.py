@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from typing import Any as _Any
 
 import numpy as np
 import pandas as pd
@@ -26,8 +27,8 @@ def espn_mbb_pbp(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     order_repairs: bool = False,
-    **kwargs,
-):
+    **kwargs: object,
+) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """espn_mbb_pbp() - Pull one game's play-by-play from ESPN's `mens-college-basketball/summary` endpoint.
 
     By default the plays come back as the frame the ``espn_mens_college_basketball_pbp`` release
@@ -121,7 +122,7 @@ def espn_mbb_pbp(
     )
 
 
-def _espn_mbb_summary_json(game_id, **kwargs) -> dict:
+def _espn_mbb_summary_json(game_id: int | str, **kwargs: object) -> dict:
     """The raw ESPN ``summary`` payload for one game (the one request every per-game wrapper makes)."""
     summary_url = (
         f"http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event={game_id}"
@@ -130,10 +131,16 @@ def _espn_mbb_summary_json(game_id, **kwargs) -> dict:
 
 
 def _mbb_pbp_from_summary(
-    game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
-):
+    game_id: int | str,
+    summary: dict,
+    *,
+    raw: bool,
+    return_parsed: bool,
+    return_as_pandas: bool,
+    order_repairs: bool = False,
+) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """``espn_mbb_pbp``'s processing of an already-fetched ``summary`` payload."""
-    pbp_txt = {"timeouts": {}}
+    pbp_txt: dict[str, _Any] = {"timeouts": {}}
     incoming_keys_expected = [
         "boxscore",
         "format",
@@ -195,7 +202,7 @@ def _mbb_pbp_from_summary(
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 
 
-def espn_mbb_team_box(game_id: int, return_as_pandas: bool = False, **kwargs):
+def espn_mbb_team_box(game_id: int, return_as_pandas: bool = False, **kwargs: object) -> pl.DataFrame | pd.DataFrame:
     """espn_mbb_team_box() - Pull one game's team box score from ESPN's `mens-college-basketball/summary` endpoint.
 
     The hoopR name for this request (``hoopR::espn_mbb_team_box``): one ``summary`` fetch run
@@ -233,7 +240,7 @@ def espn_mbb_team_box(game_id: int, return_as_pandas: bool = False, **kwargs):
     return box.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else box
 
 
-def espn_mbb_player_box(game_id: int, return_as_pandas: bool = False, **kwargs):
+def espn_mbb_player_box(game_id: int, return_as_pandas: bool = False, **kwargs: object) -> pl.DataFrame | pd.DataFrame:
     """espn_mbb_player_box() - Pull one game's player box score from ESPN's `mens-college-basketball/summary` endpoint.
 
     The hoopR name for this request (``hoopR::espn_mbb_player_box``): one ``summary`` fetch run
@@ -272,7 +279,9 @@ def espn_mbb_player_box(game_id: int, return_as_pandas: bool = False, **kwargs):
     return box.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else box
 
 
-def espn_mbb_game_all(game_id: int, return_as_pandas: bool = False, **kwargs):
+def espn_mbb_game_all(
+    game_id: int, return_as_pandas: bool = False, **kwargs: object
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """espn_mbb_game_all() - Pull one game's plays, team box and player box from one ESPN request.
 
     The hoopR name for this request (``hoopR::espn_mbb_game_all``): a single `mens-college-basketball/summary`
@@ -315,7 +324,7 @@ def espn_mbb_game_all(game_id: int, return_as_pandas: bool = False, **kwargs):
     return {"Plays": plays, "Team": team, "Player": player}
 
 
-def mbb_pbp_disk(game_id, path_to_json):
+def mbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict[str, _Any]:
     """Read a saved ESPN MBB play-by-play payload from disk.
 
     Args:
@@ -334,7 +343,7 @@ def mbb_pbp_disk(game_id, path_to_json):
     return pbp_txt
 
 
-def helper_mbb_pbp(game_id, pbp_txt):
+def helper_mbb_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     init = helper_mbb_pickcenter(pbp_txt)
     pbp_txt, init = helper_mbb_game_data(pbp_txt, init)
 
@@ -372,7 +381,7 @@ def helper_mbb_pbp(game_id, pbp_txt):
     }
 
 
-def helper_mbb_game_data(pbp_txt, init):
+def helper_mbb_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tuple[dict[str, _Any], dict[str, _Any]]:
     pbp_txt["timeouts"] = {}
     pbp_txt["teamInfo"] = pbp_txt["header"]["competitions"][0]
     pbp_txt["season"] = pbp_txt["header"]["season"]
@@ -424,12 +433,12 @@ def helper_mbb_game_data(pbp_txt, init):
     return pbp_txt, init
 
 
-def helper_mbb_pickcenter(pbp_txt):
+def helper_mbb_pickcenter(pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     # No line: null spread / over-under / favorite, as hoopR has it (no invented 2.5 / 142 / home favored).
     return _pickcenter_odds(pbp_txt.get("pickcenter"), None, default_spread=None)
 
 
-def helper_mbb_pbp_features(game_id, pbp_txt, init):
+def helper_mbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> dict[str, _Any]:
     pbp_txt["plays_mod"] = []
     for play in pbp_txt["plays"]:
         p = flatten_json_iterative(play)

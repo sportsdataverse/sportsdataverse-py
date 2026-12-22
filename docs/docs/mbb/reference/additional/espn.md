@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — ESPN 
 
 ### espn_mbb_calendar {#espn_mbb_calendar}
 
-`espn_mbb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_mbb_calendar(season: 'int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_mbb_calendar - look up the men's college basketball calendar for a given season
 
@@ -61,7 +61,7 @@ cal_pd.head()
 
 ### espn_mbb_game_all {#espn_mbb_game_all}
 
-`espn_mbb_game_all(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mbb_game_all(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 espn_mbb_game_all() - Pull one game's plays, team box and player box from one ESPN request.
 
@@ -94,7 +94,7 @@ game["Player"].sort("points", descending=True, nulls_last=True).select("athlete_
 
 ### espn_mbb_player_box {#espn_mbb_player_box}
 
-`espn_mbb_player_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mbb_player_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_mbb_player_box() - Pull one game's player box score from ESPN's `mens-college-basketball/summary` endpoint.
 
@@ -114,6 +114,64 @@ through `~sportsdataverse.mbb.helper_mbb_player_box`, so the frame is the one th
 
 One row per athlete (did-not-play athletes included, with null stats), away team first, with the release's player-box columns. A frame with no columns when ESPN has no box score for the game.
 
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
+| `game_date` | Date | Game date (YYYY-MM-DD). |
+| `game_date_time` | Datetime | Game start date/time (ISO 8601). |
+| `athlete_id` | Int64 | Unique athlete identifier (ESPN). |
+| `athlete_display_name` | String | Athlete display name (full). |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_location` | String | Team city or location string. |
+| `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |
+| `minutes` | Float64 | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
+| `field_goals_made` | Int64 | Field goals made (2-pt + 3-pt). |
+| `field_goals_attempted` | Int64 | Field goal attempts (2-pt + 3-pt). |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made. |
+| `three_point_field_goals_attempted` | Int64 | Three-point field goal attempts. |
+| `free_throws_made` | Int64 | Free throws made. |
+| `free_throws_attempted` | Int64 | Free throw attempts. |
+| `offensive_rebounds` | Int64 | Offensive rebounds. |
+| `defensive_rebounds` | Int64 | Defensive rebounds. |
+| `rebounds` | Int64 | Total rebounds. |
+| `assists` | Int64 | Total assists. |
+| `steals` | Int64 | Total steals. |
+| `blocks` | Int64 | Total blocks. |
+| `turnovers` | Int64 | Total turnovers. |
+| `fouls` | Int64 | Personal fouls. |
+| `points` | Int64 | Points scored. |
+| `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
+| `ejected` | Boolean | TRUE if the player was ejected from the game. |
+| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
+| `athlete_jersey` | String | Athlete jersey number. |
+| `athlete_short_name` | String | Athlete short display name. |
+| `athlete_headshot_href` | String | Athlete headshot image URL. |
+| `athlete_position_name` | String | Athlete position ('Guard', 'Forward', 'Center'). |
+| `athlete_position_abbreviation` | String | Athlete position abbreviation (G / F / C). |
+| `team_display_name` | String | Full team display name. |
+| `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
+| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
+| `team_logo` | String | Team logo image URL. |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `team_color` | String | Team primary color (hex without leading '#'). |
+| `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
+| `home_away` | String | Game venue label ('home' or 'away'). |
+| `team_winner` | Boolean | TRUE if the team won this game. |
+| `team_score` | Int64 | Team's score / final score. |
+| `opponent_team_id` | Int64 | Unique identifier for the opponent team. |
+| `opponent_team_name` | String | Opponent team display name. |
+| `opponent_team_location` | String | Opponent team city / location. |
+| `opponent_team_display_name` | String | Opponent team full display name. |
+| `opponent_team_abbreviation` | String | Opponent team abbreviation. |
+| `opponent_team_logo` | String | Opponent team logo URL. |
+| `opponent_team_color` | String | Opponent team primary color (hex). |
+| `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
+| `opponent_team_score` | Int64 | Opponent team's score. |
+| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
+
 **Example**
 
 ```python
@@ -128,7 +186,7 @@ player_box.filter(pl.col("did_not_play") == False).select("athlete_display_name"
 
 ### espn_mbb_team_box {#espn_mbb_team_box}
 
-`espn_mbb_team_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mbb_team_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_mbb_team_box() - Pull one game's team box score from ESPN's `mens-college-basketball/summary` endpoint.
 
@@ -148,6 +206,68 @@ through `~sportsdataverse.mbb.helper_mbb_team_box`, so the frame is the one the
 
 Two rows, one per team, with the release's team-box columns. A frame with no columns when ESPN has no box score for the game.
 
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
+| `game_date` | Date | Game date (YYYY-MM-DD). |
+| `game_date_time` | Datetime | Game start date/time (ISO 8601). |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
+| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
+| `team_location` | String | Team city or location string. |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `team_display_name` | String | Full team display name. |
+| `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |
+| `team_color` | String | Team primary color (hex without leading '#'). |
+| `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
+| `team_logo` | String | Team logo image URL. |
+| `team_home_away` | String | Team home away. |
+| `team_score` | Int64 | Team's score / final score. |
+| `team_winner` | Boolean | TRUE if the team won this game. |
+| `assists` | Int64 | Total assists. |
+| `blocks` | Int64 | Total blocks. |
+| `defensive_rebounds` | Int64 | Defensive rebounds. |
+| `fast_break_points` | String | Fast-break points scored. |
+| `field_goal_pct` | Float64 | Field goal percentage (0-1). |
+| `field_goals_made` | Int64 | Field goals made (2-pt + 3-pt). |
+| `field_goals_attempted` | Int64 | Field goal attempts (2-pt + 3-pt). |
+| `flagrant_fouls` | Int64 | Total flagrant fouls. |
+| `fouls` | Int64 | Personal fouls. |
+| `free_throw_pct` | Float64 | Free throw percentage (0-1). |
+| `free_throws_made` | Int64 | Free throws made. |
+| `free_throws_attempted` | Int64 | Free throw attempts. |
+| `largest_lead` | String | Largest lead during the game. |
+| `lead_changes` | String | Lead changes. |
+| `lead_percentage` | String | Percentage of game time this team held the lead. |
+| `offensive_rebounds` | Int64 | Offensive rebounds. |
+| `points_in_paint` | String | Points scored in the paint. |
+| `steals` | Int64 | Total steals. |
+| `team_turnovers` | Int64 | Team turnovers (turnovers credited to the team rather than a player). |
+| `technical_fouls` | Int64 | Total technical fouls. |
+| `three_point_field_goal_pct` | Float64 | Three-point field goal percentage (0-1). |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made. |
+| `three_point_field_goals_attempted` | Int64 | Three-point field goal attempts. |
+| `total_rebounds` | Int64 | Total rebounds. |
+| `total_technical_fouls` | Int64 | Total technical fouls (player + team). |
+| `total_turnovers` | Int64 | Total turnovers (player + team). |
+| `turnover_points` | String | Turnover points. |
+| `turnovers` | Int64 | Total turnovers. |
+| `opponent_team_id` | Int64 | Unique identifier for the opponent team. |
+| `opponent_team_uid` | String | Opponent team uid. |
+| `opponent_team_slug` | String | Opponent team slug. |
+| `opponent_team_location` | String | Opponent team city / location. |
+| `opponent_team_name` | String | Opponent team display name. |
+| `opponent_team_abbreviation` | String | Opponent team abbreviation. |
+| `opponent_team_display_name` | String | Opponent team full display name. |
+| `opponent_team_short_display_name` | String | Opponent team short display name. |
+| `opponent_team_color` | String | Opponent team primary color (hex). |
+| `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
+| `opponent_team_logo` | String | Opponent team logo URL. |
+| `opponent_team_score` | Int64 | Opponent team's score. |
+
 **Example**
 
 ```python
@@ -162,7 +282,7 @@ team_box.select("team_display_name", "team_score", "team_winner")
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict[str, _Any]') -> 'dict[str, _Any]'`
 
 Flatten one ESPN scoreboard event for the schedule frame, in place.
 
@@ -170,7 +290,7 @@ Flatten one ESPN scoreboard event for the schedule frame, in place.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `event` |  |  | One element of the scoreboard payload's `events` list. |
+| `event` | `dict[str, _Any]` |  | One element of the scoreboard payload's `events` list. |
 
 **Returns**
 

@@ -13,14 +13,14 @@ from sportsdataverse.nfl.utils_date import most_recent_nfl_season as most_recent
 
 
 def espn_nfl_schedule(
-    dates=None,
-    week=None,
-    season_type=None,
-    groups=None,
-    limit=500,
-    return_as_pandas=False,
-    **kwargs,
-) -> pl.DataFrame:
+    dates: str | int | None = None,
+    week: int | None = None,
+    season_type: int | None = None,
+    groups: str | int | None = None,
+    limit: int = 500,
+    return_as_pandas: bool = False,
+    **kwargs: object,
+) -> pl.DataFrame | pd.DataFrame:
     """espn_nfl_schedule - look up the NFL schedule for a given season
 
     Args:
@@ -58,7 +58,7 @@ def espn_nfl_schedule(
     )
 
 
-def scoreboard_event_parsing(event):
+def scoreboard_event_parsing(event: dict) -> dict:
     """Normalize one ESPN scoreboard ``event`` into a flatter shape.
 
     Splits the competitors list into ``home`` / ``away`` siblings, hoists
@@ -88,47 +88,35 @@ def scoreboard_event_parsing(event):
     return _scoreboard_event(event, __extract_home_away)
 
 
-def __extract_home_away(event, arg1, arg2):
-    event["competitions"][0][arg2] = event.get("competitions")[0].get("competitors")[arg1].get("team")
-    event["competitions"][0][arg2]["score"] = event.get("competitions")[0].get("competitors")[arg1].get("score")
-    event["competitions"][0][arg2]["winner"] = event.get("competitions")[0].get("competitors")[arg1].get("winner")
+def __extract_home_away(event: dict, arg1: int, arg2: str) -> dict:
+    competition = event["competitions"][0]
+    competitor = competition["competitors"][arg1]
+    competition[arg2] = competitor.get("team")
+    competition[arg2]["score"] = competitor.get("score")
+    competition[arg2]["winner"] = competitor.get("winner")
     # add winner back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["winner"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("winner", False)
-    )
-    event["competitions"][0][arg2]["currentRank"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("curatedRank", {})
-        .get("current")  # NFL has no poll: null, not the CFB 99
-    )
-    event["competitions"][0][arg2]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}])
+    competitor["winner"] = competitor.get("winner", False)
+    rank = competitor.get("curatedRank", {}).get("current")  # NFL has no poll: null, not the CFB 99
+    competition[arg2]["currentRank"] = rank
+    competition[arg2]["linescores"] = competitor.get(
+        "linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}]
     )
     # add linescores back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}])
-    )
-    event["competitions"][0][arg2]["records"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get(
-            "records",
-            [
-                {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
-                {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
-                {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
-            ],
-        )
+    competitor["linescores"] = competitor.get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}])
+    competition[arg2]["records"] = competitor.get(
+        "records",
+        [
+            {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
+            {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
+            {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
+        ],
     )
     return event
 
 
-def espn_nfl_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_nfl_calendar(
+    season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | pd.DataFrame:
     """espn_nfl_calendar - look up the NFL calendar for a given season
 
     Args:
@@ -190,7 +178,7 @@ def espn_nfl_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs
     return full_schedule.to_pandas() if return_as_pandas else full_schedule
 
 
-def __ondays_nfl_calendar(season, **kwargs):
+def __ondays_nfl_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/types/2/calendar/ondays"
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
     result = pl.DataFrame(txt, schema=["dates"])

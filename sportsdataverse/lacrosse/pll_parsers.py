@@ -611,7 +611,7 @@ def parse_pll_player_advanced_stats(raw: Any, return_as_pandas: bool = False) ->
 
 def _leaderboards(raw: Any) -> list[tuple[str, int, dict[str, Any]]]:
     """(stat, 1-based rank, row) for every ranked player of every stat in a leaders answer."""
-    out = []
+    out: list[tuple[str, int, dict[str, Any]]] = []
     for stat, rows in _d(raw).items():
         if stat != "_request":
             out.extend((stat, i, r) for i, r in enumerate(_l(rows), start=1))

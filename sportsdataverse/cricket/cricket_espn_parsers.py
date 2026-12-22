@@ -22,6 +22,11 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _documented_empty
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import _SHAPE_ERRORS, _warn_schema_drift
+
+# One malformed section can be empty while the rest of the summary remains
+# usable. Operational failures must reach the caller for retry or diagnosis.
+_SECTION_ERRORS = (*_SHAPE_ERRORS, pl.exceptions.PolarsError, OverflowError)
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
@@ -45,7 +50,7 @@ def _competitor(comp: dict, home_away: str) -> dict:
 
 
 @_documented_empty("scoreboard")
-def parse_cricket_scoreboard(payload: Any, *, return_as_pandas: bool = False):
+def parse_cricket_scoreboard(payload: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN cricket scoreboard payload into a tidy flat DataFrame.
 
     Each row is one match. Score strings retain the cricket format
@@ -101,7 +106,7 @@ def parse_cricket_scoreboard(payload: Any, *, return_as_pandas: bool = False):
 # ---------------------------------------------------------------------------
 
 
-def parse_cricket_standings(payload: Any, *, return_as_pandas: bool = False):
+def parse_cricket_standings(payload: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN cricket standings payload into a tidy flat DataFrame.
 
     Each row is one team in one group/division. The ``group`` column holds
@@ -184,7 +189,8 @@ def _build_cricket_header(payload: dict) -> pl.DataFrame:
             row["status_description"] = status_type.get("description")
             row["is_final"] = comp.get("isFinal")
         return pl.DataFrame([row])
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_header", exc)
         return pl.DataFrame()
 
 
@@ -219,7 +225,8 @@ def _build_cricket_matchcards_batting(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_matchcards_batting", exc)
         return pl.DataFrame()
 
 
@@ -249,7 +256,8 @@ def _build_cricket_matchcards_bowling(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_matchcards_bowling", exc)
         return pl.DataFrame()
 
 
@@ -279,7 +287,8 @@ def _build_cricket_matchcards_partnerships(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_matchcards_partnerships", exc)
         return pl.DataFrame()
 
 
@@ -310,7 +319,8 @@ def _build_cricket_rosters(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_rosters", exc)
         return pl.DataFrame()
 
 
@@ -332,7 +342,8 @@ def _build_cricket_game_info(payload: dict) -> pl.DataFrame:
             "officials": str(officials) if officials else None,
         }
         return pl.DataFrame([row])
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_game_info", exc)
         return pl.DataFrame()
 
 
@@ -364,7 +375,8 @@ def _build_cricket_leaders(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_leaders", exc)
         return pl.DataFrame()
 
 
@@ -397,7 +409,8 @@ def _build_cricket_standings_summary(payload: dict) -> pl.DataFrame:
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows), infer_schema_length=None)
-    except Exception:
+    except _SECTION_ERRORS as exc:
+        _warn_schema_drift("cricket.cricket_standings_summary", exc)
         return pl.DataFrame()
 
 

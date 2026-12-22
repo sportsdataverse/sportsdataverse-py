@@ -39,7 +39,7 @@ _TURNOVER_RESULTS = {"INT", "FUMBLE", "INT TD", "FUMBLE TD"}
 _SCORING_KICKOFF_NEXT = {"TD", "FG", "INT TD", "FUMBLE TD", "MADE FG"}
 
 
-def _top_seconds(drive):
+def _top_seconds(drive: dict) -> int | None:
     raw = ((drive.get("timeElapsed") or {}).get("displayValue") or "").strip()
     parts = raw.split(":")
     if len(parts) == 2 and all(p.isdigit() for p in parts):
@@ -47,27 +47,27 @@ def _top_seconds(drive):
     return None
 
 
-def _spot(drive, which):
+def _spot(drive: dict, which: str) -> str | None:
     node = drive.get(which) or {}
     return (node.get("text") or "").strip() or None
 
 
-def _clock(drive, which):
+def _clock(drive: dict, which: str) -> str | None:
     node = drive.get(which) or {}
     return ((node.get("clock") or {}).get("displayValue") or "").strip() or None
 
 
-def _period(drive):
+def _period(drive: dict) -> int | None:
     return ((drive.get("start") or {}).get("period") or {}).get("number")
 
 
-def _overtime_only(drive) -> bool:
+def _overtime_only(drive: dict) -> bool:
     """Every play of the drive is filed in an overtime period (none without a period number)."""
     numbers = [(p.get("period") or {}).get("number") for p in drive.get("plays") or []]
     return bool(numbers) and all(isinstance(n, int) and n >= 5 for n in numbers)
 
 
-def _drive_period(drive, ot_periods: dict | None = None):
+def _drive_period(drive: dict, ot_periods: dict | None = None) -> int | None:
     """The drive's period: ESPN's start period, or for an overtime-only drive the overtime of its first play.
 
     That is the ``period`` of its first play still in the plays frame (``ot_periods``, play id to period), which
@@ -83,22 +83,24 @@ def _drive_period(drive, ot_periods: dict | None = None):
     if drive.get("_mixed_ot"):
         return _period(drive)
     label = (drive["plays"][0].get("period") or {}).get("number")
-    surviving = (ot_periods[str(p.get("id"))] for p in drive["plays"] if str(p.get("id")) in (ot_periods or {}))
+    if not ot_periods:
+        return label
+    surviving = (ot_periods[str(p.get("id"))] for p in drive["plays"] if str(p.get("id")) in ot_periods)
     return next(surviving, label)
 
 
-def _drive_top_seconds(drive):
+def _drive_top_seconds(drive: dict) -> int | None:
     """Time of possession: none in overtime, which has no game clock. ESPN stamps some overtime-only
     drives 15:00 (401677087, 401282717, 401762461), which booked 900 s of possession each."""
     return 0 if _overtime_only(drive) else _top_seconds(drive)
 
 
-def _team_id(drive):
+def _team_id(drive: dict) -> str | None:
     tid = (drive.get("team") or {}).get("id")
     return str(tid) if tid is not None else None
 
 
-def _yards_to_endzone(drive, is_home):
+def _yards_to_endzone(drive: dict, is_home: bool) -> float | None:
     """Distance to the end zone at the drive start, for the DRIVING team.
 
     ESPN's drive ``start.yardLine`` runs on a HOME-oriented 0-100 axis, so
@@ -119,7 +121,7 @@ def _yards_to_endzone(drive, is_home):
     return (100 - yl) if is_home else yl
 
 
-def _score_after(drive, prev_home, prev_away):
+def _score_after(drive: dict, prev_home: int, prev_away: int) -> tuple[int, int]:
     """(home, away) after the drive's last play; carried forward when absent."""
     plays = drive.get("plays") or []
     for p in reversed(plays):
@@ -129,7 +131,7 @@ def _score_after(drive, prev_home, prev_away):
     return prev_home, prev_away
 
 
-def _obtained(prev_result, is_first_of_half):
+def _obtained(prev_result: str | None, is_first_of_half: bool) -> str:
     if is_first_of_half or prev_result is None:
         return "KO"
     r = prev_result.upper()
@@ -187,12 +189,12 @@ def _clock_intervals(periods: set[int] | str | None) -> list[tuple[int, int]] | 
     ]
 
 
-def _prefer_live_drive(first, current, played: set[str]) -> bool:
+def _prefer_live_drive(first: dict, current: dict, played: set[str]) -> bool:
     """A surviving mixed drive keeps its filed window ahead of an overtime-only update."""
     if not played or not (_overtime_only(first) or _overtime_only(current)):
         return False
 
-    def rank(drive):
+    def rank(drive: dict) -> tuple[bool, int]:
         members = {str(p["id"]) for p in drive.get("plays") or [] if p.get("id") is not None}
         kept = len(members & played)
         return (kept > 0 and not _overtime_only(drive), kept)
@@ -203,8 +205,8 @@ def _prefer_live_drive(first, current, played: set[str]) -> bool:
 def _unique_by_id(drives: list, played: set[str]) -> list:
     """Keep the first slot for each drive, preferring the most complete surviving OT record."""
 
-    seen = {}
-    unique = []
+    seen: dict[str | int, int] = {}
+    unique: list[dict] = []
     for drive in drives:
         key = drive.get("id") if isinstance(drive, dict) else None
         if key is not None:
@@ -226,7 +228,7 @@ _OT_RESULTS = {
 }
 
 
-def _ot_goal_line(drive, plays):
+def _ot_goal_line(drive: dict, plays: list[dict]) -> str | None:
     """Read the opponent's abbreviation from a spot in this possession, even if the TD lacks one."""
     offense = (drive.get("team") or {}).get("abbreviation")
     for play in plays:
@@ -237,7 +239,7 @@ def _ot_goal_line(drive, plays):
     return None
 
 
-def _ot_part(drive, plays, rows):
+def _ot_part(drive: dict, plays: list[dict], rows: list[dict]) -> dict:
     """Recover the chart fields for one complete possession inside a combined ESPN drive."""
     result = _OT_RESULTS[rows[0]["fixed_drive_result"]]
     kick = result in {"FG", "MISSED FG"}
@@ -269,7 +271,7 @@ def _ot_part(drive, plays, rows):
     }
 
 
-def _ot_parts(drive, members):
+def _ot_parts(drive: dict, members: dict[str, dict]) -> list[dict]:
     """Avoid splitting a single possession at a late score or an inconsistent period label."""
     if not _overtime_only(drive):
         return [drive]
@@ -294,7 +296,7 @@ def _ot_parts(drive, members):
     return parts
 
 
-def _complete_ot_possession(rows):
+def _complete_ot_possession(rows: list[dict]) -> bool:
     return (
         rows[0]["fixed_drive"] is not None
         and len(rows) == rows[0]["_drive_size"]
@@ -304,7 +306,7 @@ def _complete_ot_possession(rows):
     )
 
 
-def _overtime_drives(drives, ot):
+def _overtime_drives(drives: list[dict], ot: pl.DataFrame) -> list[dict]:
     """Use raw play membership, never a join on ESPN's reused drive id."""
     columns = [
         "id",
@@ -373,7 +375,7 @@ def create_drive_summary(
     if not drives or not isinstance(frame, pl.DataFrame) or frame.height == 0:
         return None
 
-    def in_window(p):
+    def in_window(p: int | None) -> bool:
         if periods is None:
             return True
         if periods == "ot":
@@ -392,7 +394,7 @@ def create_drive_summary(
     played = set(frame["id"].drop_nulls().cast(pl.String).to_list()) if ot_periods else set()
     drives = _overtime_drives(_unique_by_id(drives, played), ot)
 
-    def blank():
+    def blank() -> dict:
         return {
             "total_drives": 0,
             "scoring_drives": 0,
@@ -431,6 +433,7 @@ def create_drive_summary(
     ordered = [d for d in drives if _team_id(d) in team_ids]
     for i, d in enumerate(ordered):
         tid = _team_id(d)
+        assert tid is not None  # filtered to either team above
         opp = away_id if tid == home_id else home_id
         t = teams[tid]
         result = (d.get("result") or "").upper()

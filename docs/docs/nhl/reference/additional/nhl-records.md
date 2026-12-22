@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — NHL Records — function r
 
 ### nhl_records_coach_milestone_wins {#nhl_records_coach_milestone_wins}
 
-`nhl_records_coach_milestone_wins(wins: 'int', playoffs: 'bool' = False, **filters) -> 'Dict'`
+`nhl_records_coach_milestone_wins(wins: 'int', playoffs: 'bool' = False, **filters: 'object') -> 'Dict'`
 
 Coaches who reached a wins milestone in fewest games.
 
@@ -31,7 +31,7 @@ Coaches who hit the milestone, sorted by games needed.
 
 ### nhl_records_comeback_wins {#nhl_records_comeback_wins}
 
-`nhl_records_comeback_wins(scope: 'str' = 'league', **filters) -> 'Dict'`
+`nhl_records_comeback_wins(scope: 'str' = 'league', **filters: 'object') -> 'Dict'`
 
 Comeback wins from a multi-goal deficit.
 
@@ -57,7 +57,7 @@ Games where the team overcame a deficit to win.
 
 ### nhl_records_consecutive_goal_seasons {#nhl_records_consecutive_goal_seasons}
 
-`nhl_records_consecutive_goal_seasons(goals: 'int' = 50, **filters) -> 'Dict'`
+`nhl_records_consecutive_goal_seasons(goals: 'int' = 50, **filters: 'object') -> 'Dict'`
 
 Skaters with the most consecutive N-goal seasons.
 
@@ -80,7 +80,7 @@ Skaters sorted by consecutive-season streak.
 
 ### nhl_records_fastest_goals {#nhl_records_fastest_goals}
 
-`nhl_records_fastest_goals(n_goals: 'int' = 2, **filters) -> 'Dict'`
+`nhl_records_fastest_goals(n_goals: 'int' = 2, **filters: 'object') -> 'Dict'`
 
 Fastest N goals by one team in a single game.
 
@@ -102,7 +102,7 @@ Games where the milestone was set, sorted by elapsed time (fastest first).
 
 ### nhl_records_fastest_goals_both_teams {#nhl_records_fastest_goals_both_teams}
 
-`nhl_records_fastest_goals_both_teams(n_goals: 'int' = 2, **filters) -> 'Dict'`
+`nhl_records_fastest_goals_both_teams(n_goals: 'int' = 2, **filters: 'object') -> 'Dict'`
 
 Fastest N goals combined (both teams) in a single game.
 
@@ -125,7 +125,7 @@ Sorted by elapsed time (fastest first).
 
 ### nhl_records_games_played_streak_skaters {#nhl_records_games_played_streak_skaters}
 
-`nhl_records_games_played_streak_skaters(active_only: 'bool' = False, **filters) -> 'Dict'`
+`nhl_records_games_played_streak_skaters(active_only: 'bool' = False, **filters: 'object') -> 'Dict'`
 
 Consecutive games-played streaks for skaters.
 

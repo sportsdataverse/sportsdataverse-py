@@ -11,6 +11,92 @@ Short, complete recipes for the tasks people ask about most. Each block runs as
 written against the live sources; later blocks in a section reuse names from the
 earlier ones.
 
+## Check an NBA season across sources
+
+Run these four steps in order. They extend the
+[NBA tutorial](../tutorials/04_nba_intro.md) with checks you can reuse before
+[analyzing the data](../tutorials/26_analysis_tools_intro.md).
+
+### Load a season
+
+Start with the schedule release for 2024–25. This ESPN loader takes the
+**ending year**. Count games and check the range before filtering.
+
+```python
+from datetime import date
+
+import polars as pl
+from sportsdataverse.nba import load_nba_schedule
+
+games = load_nba_schedule(2025)
+print(games.height, games["game_id"].n_unique())
+print(games["game_date"].min(), games["game_date"].max())
+```
+
+### Compare the live endpoint with a release
+
+Use the live ESPN endpoint for one day. A historical date makes the comparison
+repeatable. Match on ESPN game ID because the timestamp in UTC can fall on the
+next day. Each anti join shows games available on only one side.
+
+```python
+from sportsdataverse.nba import espn_nba_scoreboard
+
+day = date(2024, 12, 1)
+board = espn_nba_scoreboard(dates=day.strftime("%Y%m%d"))
+released = games.filter(pl.col("game_date") == day).select(pl.col("game_id").cast(pl.Int64))
+live = board.select("game_id")
+only_live = live.join(released, on="game_id", how="anti")
+only_released = released.join(live, on="game_id", how="anti")
+print(only_live, only_released)
+```
+
+A game on the live side only can indicate a publication delay. Check postponements
+and the date convention before dropping any rows.
+
+### Match NBA Stats players to ESPN
+
+For 2025–26 the NBA Stats roster loader takes the **starting year** and the
+crosswalk takes the **ending year**. Keep one copy of each distinct ID pair.
+If one NBA player maps to two ESPN IDs, `validate="m:1"` stops the join so you
+can inspect the conflict. Unmatched roster entries stay visible.
+
+```python
+from sportsdataverse.nba import load_nba_player_crosswalk, load_nba_stats_rosters
+
+roster = load_nba_stats_rosters(2025)
+pairs = (
+    load_nba_player_crosswalk(2026)
+    .select(pl.col("nba_player_id").alias("player_id"), "espn_athlete_id")
+    .drop_nulls()
+    .unique()
+)
+players = roster.join(pairs, on="player_id", how="left", validate="m:1")
+unmatched = players.filter(pl.col("espn_athlete_id").is_null())
+print(players.height, unmatched.height)
+print(unmatched.select("player_id", "player").head())
+```
+
+### Diagnose an empty result
+
+Check the input first. August 1 falls outside this schedule's date range,
+so the filter should return zero rows even when the download succeeded.
+
+```python
+target = date(2024, 8, 1)
+on_date = games.filter(pl.col("game_date") == target)
+if games.is_empty():
+    print("Check the requested season and any missing-file warnings.")
+elif on_date.is_empty():
+    print("The season loaded. Check the date against the schedule range.")
+else:
+    print(on_date.select("game_id", "game_date"))
+```
+
+An empty season list requests no data. A missing release can issue a warning
+or raise `NoDataError`, depending on the loader. If the request raises
+`AssetFetchError`, availability is unknown. See [Troubleshooting](troubleshooting.md).
+
 ## Join play-by-play to rosters by id
 
 Join on ids, never on names, and check the dtypes on both sides first. The
@@ -304,14 +390,12 @@ know whether the total is a market one; it is then null, never guessed.
 The package reaches data two ways.
 
 - **Release loaders** (`load_<lg>_*`) read parquet files that SportsDataverse
-  producers publish to GitHub releases. A whole season comes back in one fast
-  request, already processed (EPA, WP, cleaned names), and the same call returns the
-  same frame tomorrow. They lag the live game by the producer's schedule, usually a
-  day, and some keep the dtypes their files were published with.
-- **Live wrappers** (`espn_<lg>_*`, `nhl_web_*`, `pwhl_*`, the provider families) call
-  the source's API when you call them. They are current to the minute and reach
-  endpoints no release covers, but you make one request per game or page, and the
-  answer can change.
+  producers publish to GitHub releases. One season file can contain cleaned names,
+  EPA and WP. Freshness depends on the publication schedule. Archive a copy for
+  reproducible work because publishers can revise historical files.
+- **Live wrappers** (`espn_<lg>_*`, `nhl_web_*`, `pwhl_*`, the provider families)
+  query the provider API for a game or page. They can cover endpoints with no
+  season release. Their freshness depends on the provider and any active cache.
 
 | You want | Use |
 |---|---|

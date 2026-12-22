@@ -87,7 +87,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`calculate_field_goal_probability`](reference/additional/models-and-calculators#calculate_field_goal_probability)
 - [`calculate_fourth_down`](reference/additional/models-and-calculators#calculate_fourth_down)
 - [`calculate_qbr`](reference/additional/models-and-calculators#calculate_qbr)
-- [`calculate_two_point_probability`](reference/additional/models-and-calculators#calculate_two_point_probability)
+- [`calculate_two_point_probability`](reference/additional/models-and-calculators-2#calculate_two_point_probability)
 - [`calculate_win_probability`](reference/additional/models-and-calculators-2#calculate_win_probability)
 - [`calculate_wpa`](reference/additional/models-and-calculators-2#calculate_wpa)
 - [`calculate_xpass`](reference/additional/models-and-calculators-2#calculate_xpass)
@@ -194,7 +194,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`cf
 | [`calculate_field_goal_probability`](reference/additional/models-and-calculators#calculate_field_goal_probability) | [`calculate_field_goal_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_field_goal_probability.html) |
 | [`calculate_fourth_down`](reference/additional/models-and-calculators#calculate_fourth_down) | [`calculate_fourth_down`](https://cfbfastR.sportsdataverse.org/reference/calculate_fourth_down.html) |
 | [`calculate_qbr`](reference/additional/models-and-calculators#calculate_qbr) | [`calculate_qbr`](https://cfbfastR.sportsdataverse.org/reference/calculate_qbr.html) |
-| [`calculate_two_point_probability`](reference/additional/models-and-calculators#calculate_two_point_probability) | [`calculate_two_point_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_two_point_probability.html) |
+| [`calculate_two_point_probability`](reference/additional/models-and-calculators-2#calculate_two_point_probability) | [`calculate_two_point_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_two_point_probability.html) |
 | [`calculate_win_probability`](reference/additional/models-and-calculators-2#calculate_win_probability) | [`calculate_win_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_win_probability.html) |
 | [`calculate_wpa`](reference/additional/models-and-calculators-2#calculate_wpa) | [`calculate_wpa`](https://cfbfastR.sportsdataverse.org/reference/calculate_wpa.html) |
 | [`calculate_xpass`](reference/additional/models-and-calculators-2#calculate_xpass) | [`calculate_xpass`](https://cfbfastR.sportsdataverse.org/reference/calculate_xpass.html) |

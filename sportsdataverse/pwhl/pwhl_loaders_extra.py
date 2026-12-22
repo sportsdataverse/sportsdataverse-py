@@ -5,6 +5,9 @@ single-file loader that the season-loop loader template can't express.
 
 from __future__ import annotations
 
+from collections.abc import Iterable as _Iterable
+import pandas as _pd
+
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _read_release_parquet, cli_warn
@@ -38,7 +41,7 @@ __all__ = [
 # migrating to Python find the expected names without renaming anything.
 
 
-def load_pwhl_team_box(seasons, return_as_pandas: bool = False):
+def load_pwhl_team_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_pwhl_team_boxscores() for naming parity with fastRhockey (R).
 
     Args:
@@ -54,7 +57,7 @@ def load_pwhl_team_box(seasons, return_as_pandas: bool = False):
     return load_pwhl_team_boxscores(seasons, return_as_pandas=return_as_pandas)
 
 
-def load_pwhl_player_box(seasons, return_as_pandas: bool = False):
+def load_pwhl_player_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_pwhl_player_boxscores() for naming parity with fastRhockey (R).
 
     Args:
@@ -70,7 +73,7 @@ def load_pwhl_player_box(seasons, return_as_pandas: bool = False):
     return load_pwhl_player_boxscores(seasons, return_as_pandas=return_as_pandas)
 
 
-def load_pwhl_skater_box(seasons, return_as_pandas: bool = False):
+def load_pwhl_skater_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_pwhl_skater_boxscores() for naming parity with fastRhockey (R).
 
     Args:
@@ -86,7 +89,7 @@ def load_pwhl_skater_box(seasons, return_as_pandas: bool = False):
     return load_pwhl_skater_boxscores(seasons, return_as_pandas=return_as_pandas)
 
 
-def load_pwhl_goalie_box(seasons, return_as_pandas: bool = False):
+def load_pwhl_goalie_box(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_pwhl_goalie_boxscores() for naming parity with fastRhockey (R).
 
     Args:
@@ -102,7 +105,7 @@ def load_pwhl_goalie_box(seasons, return_as_pandas: bool = False):
     return load_pwhl_goalie_boxscores(seasons, return_as_pandas=return_as_pandas)
 
 
-def load_pwhl_schedule(seasons, return_as_pandas: bool = False):
+def load_pwhl_schedule(seasons: int | _Iterable[int], return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Alias of load_pwhl_schedules() for naming parity with fastRhockey (R).
 
     Args:
@@ -123,7 +126,7 @@ def load_pwhl_schedule(seasons, return_as_pandas: bool = False):
 # ---------------------------------------------------------------------------
 
 
-def load_pwhl_games(return_as_pandas: bool = False):
+def load_pwhl_games(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load the PWHL games-in-data-repo manifest (no ``seasons`` argument).
 
     Mirrors fastRhockey (R) ``load_pwhl_games()`` which reads a manifest of every

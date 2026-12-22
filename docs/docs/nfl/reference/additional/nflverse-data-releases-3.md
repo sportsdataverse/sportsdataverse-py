@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — nflverse data releases: nf
 
 ### load_nfl_players {#load_nfl_players}
 
-`load_nfl_players(return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_nfl_players(return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load the nflverse NFL player-identity master.
 
@@ -111,7 +111,7 @@ load_nfl_players().select(["gsis_id", "display_name", "position"]).head()
 
 ### load_nfl_schedule {#load_nfl_schedule}
 
-`load_nfl_schedule(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_schedule(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL schedule data
 
@@ -205,7 +205,7 @@ schedule_pd[["game_id", "home_team", "away_team", "week"]].head()
 
 ### load_nfl_team_stats {#load_nfl_team_stats}
 
-`load_nfl_team_stats(seasons: 'List[int]', summary_level: 'str' = 'week', return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_nfl_team_stats(seasons: 'List[int]', summary_level: 'str' = 'week', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL team stats data going back to 1999
 
@@ -386,7 +386,7 @@ sdv = load_nfl_team_stats(seasons=[2024], source="sdv")
 
 ### load_nfl_teams {#load_nfl_teams}
 
-`load_nfl_teams(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_teams(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL team ID information and logos
 
@@ -434,7 +434,7 @@ teams_pd[["team_abbr", "team_name", "team_conf", "team_division"]].head()
 
 ### load_nfl_trades {#load_nfl_trades}
 
-`load_nfl_trades(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_trades(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL trades data
 
@@ -477,7 +477,7 @@ trades_2024 = load_nfl_trades().filter(pl.col("season") == 2024)
 
 ### load_officials {#load_officials}
 
-`load_officials(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_officials(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Officials information
 
@@ -518,7 +518,7 @@ officials_pd.head()
 
 ### load_participation {#load_participation}
 
-`load_participation(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_participation(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL play-by-play participation data for selected seasons
 

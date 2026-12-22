@@ -15,8 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 from types import ModuleType
-from typing import TYPE_CHECKING, Any, Callable, Mapping, SupportsInt, cast
-from urllib.parse import urlencode
+from typing import TYPE_CHECKING, Any, Callable, Mapping
 
 import yaml
 
@@ -40,12 +39,39 @@ from tools.codegen.endpoint_views import (  # noqa: E402
     resolve_name as resolve_name,
 )
 from tools.codegen.autodoc import (  # noqa: E402
-    VOCAB_RAISES as _VOCAB_RAISES,
     _clean_example as _clean_example,
-    _merge_raises,
+    _merge_raises as _merge_raises,
     _normalize_rst,
     _returns_prose as _returns_prose,
     describe_callable as _doc_view,
+)
+
+from tools.codegen import loader_render, output_plan  # noqa: E402
+from tools.codegen.endpoint_docs import (  # noqa: E402
+    _GETTER_RAISES,
+    _VOCAB_GETTERS,
+    EndpointDocs,
+    _choices_note,
+    _humanize_slug as _humanize_slug,
+    _league_arg_doc,
+    _raises_lines,
+    _raises_rows,
+    _returns_dict,
+    _see_also_md,
+    endpoint_spec_summary,
+)
+from tools.codegen.loader_render import _dataset_page_url, _loader_is_single  # noqa: E402
+from tools.codegen.request_examples import (  # noqa: E402
+    _example_body,
+    _example_call,
+    _example_curl,
+    _example_request,
+    _example_url as _example_url,
+    _now_toggle,
+    _path_token_first,
+    _quote_path_tokens,
+    _route_getter,
+    _sub_slugs,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -65,371 +91,6 @@ ESPN_APIS = ["espn_site_v2", "espn_web_v3", "espn_core_v2", "espn_fitt_v3", "esp
 # pins to the venv's ruff, matching the pre-commit hook + CI byte-for-byte.
 _RUFF = [sys.executable, "-m", "ruff"]
 
-_PATH_TOKEN = re.compile(r"\{(\w+)\}")
-
-
-def _path_token_first(s: str) -> str:
-    m = _PATH_TOKEN.search(s)
-    return m.group(1) if m else ""
-
-
-def _quote_path_tokens(path: str) -> str:
-    """Each runtime ``{token}`` of a wrapper's URL f-string as ``{_path_seg(token)}`` (A-N2).
-
-    ``_path_seg`` percent-quotes the value, so ``team_id="13/roster"`` stays one segment.
-    """
-    return _PATH_TOKEN.sub(lambda m: "{_path_seg(" + m.group(1) + ")}", path)
-
-
-def _sub_slugs(path: str, sport: str, league: str) -> str:
-    """Substitute only the {sport}/{league} slugs, leaving path-param tokens intact.
-
-    (``str.format`` would raise KeyError on the remaining ``{athlete_id}`` etc.)
-    A flat API passes ``""`` for both: its ``{league}`` (PFF ``/v2/{league}/...``) is
-    then an ordinary path param, so an unknown slug leaves the token in place.
-    """
-    if sport:
-        path = path.replace("{sport}", sport)
-    if league:
-        path = path.replace("{league}", league)
-    return path
-
-
-def _now_toggle(ep: spec.Endpoint) -> str:
-    """The path param whose ``None`` selects ``ep.now_variant``.
-
-    The explicit ``now_toggle``, else the first None-default optional path param,
-    else the last path param (back-compat).
-    """
-    if ep.now_toggle is not None:
-        return ep.now_toggle
-    none_default = [p.python_name for p in ep.path_params if not p.required and p.default is None]
-    return none_default[0] if none_default else ep.path_params[-1].python_name
-
-
-def _transform(name: str, module: str = "sportsdataverse._codegen_runtime") -> Callable[..., Any]:
-    """The runtime callable a ``transform:`` names, from the family's getter module.
-
-    A family with its own runtime (``getter_module:``, e.g. nba_stats' ``season_latest_with_data``)
-    imports its transforms from there, so the replay must too; anything else is shared."""
-    import importlib
-
-    from sportsdataverse import _codegen_runtime
-
-    found = getattr(importlib.import_module(module), name, None)
-    # ponytail: nfl_api_runtime._bool_str is a copy of the shared bool_str.
-    found = found or getattr(_codegen_runtime, {"_bool_str": "bool_str"}.get(name, name), None)
-    if found is None:
-        raise ValueError(f"runtime name {name!r} is in neither {module} nor sportsdataverse._codegen_runtime")
-    return found
-
-
-def _apply_transform(p: spec.Param, value: object, vals: dict, getter_module: str) -> object:
-    """What the wrapper computes for ``p`` from ``value`` (see :meth:`spec.Param.transform_call`)."""
-    if p.transform_offset is not None:
-        return None if value is None else int(cast(SupportsInt | str, value)) + p.transform_offset
-    return _transform(p.transform, getter_module)(value, *[vals[w] for w in p.transform_with])
-
-
-def _example_request(
-    host_url: str,
-    ep: spec.Endpoint,
-    sport: str,
-    league: str,
-    getter_module: str = "sportsdataverse._codegen_runtime",
-    route_getter_module: str | None = None,
-) -> str:
-    """The URL the generated wrapper requests when called with ``ep.example_args``.
-
-    Replays the wrapper body (see ``espn_league_module.py.jinja`` / ``api_module.py.jinja``
-    and :meth:`_EndpointView._build_path_expr`): argument defaults, ``default_from``,
-    ``transform``, ``[optional segments]`` and ``now_variant``, then every non-None
-    query param in ``_params`` order -- passed through the getter module's own
-    ``_build_query`` when it has one (SIHF folds its filters into ``searchQuery`` /
-    ``filterBy`` / ``filterQuery`` before requesting). Empty URL when the example omits a
-    required argument, since that call raises before it requests anything.
-
-    A body endpoint (``body: form|json``) keeps only its ``in: query`` params and ``fixed_in_query``
-    keys in the URL; :func:`_example_body` builds the rest.
-
-    ``getter_module`` supplies the transforms; ``route_getter_module`` (the route's own ``getter:``
-    module, default the same) supplies the ``_build_query`` rewrite.
-    """
-    import importlib
-
-    params = [*ep.path_params, *ep.query_params]
-    if any(p.required and p.default_from is None and p.python_name not in ep.example_args for p in params):
-        return ""
-    vals = {p.python_name: ep.example_args.get(p.python_name, p.default) for p in params}
-    qs = {**ep.url_fixed, **({ep.league_query: league} if ep.league_query else {})}
-    for p in ep.query_params:
-        if p.in_body:
-            continue
-        v = vals[p.python_name]
-        qs[p.api] = _apply_transform(p, v, vals, getter_module) if p.has_transform else v
-    for p in ep.path_params:  # same statement order as _build_path_expr
-        if p.default_from and vals[p.python_name] is None:
-            vals[p.python_name] = vals[p.default_from]
-        if p.has_transform:
-            vals[p.python_name] = _apply_transform(p, vals[p.python_name], vals, getter_module)
-    path = ep.path
-    if "[" in path:
-        head, rest = path.split("[", 1)
-        seg, tail = rest.split("]", 1)
-        path = head + (seg if vals[_path_token_first(seg)] is not None else "") + tail
-    elif ep.now_variant and vals[_now_toggle(ep)] is None:
-        path = ep.now_variant
-    path = _PATH_TOKEN.sub(lambda m: str(vals.get(m.group(1), m.group(0))), _sub_slugs(path, sport, league))
-    qs = {k: v for k, v in qs.items() if v is not None}  # _get strips None params
-    build = getattr(importlib.import_module(route_getter_module or getter_module), "_build_query", None)
-    if build is not None:  # the runtime rewrites the query before it requests (sihf_runtime)
-        built = build(qs)
-        qs = built[0] if isinstance(built, tuple) else built
-    return f"{host_url}{path}" + (f"?{urlencode(qs, doseq=True)}" if qs else "")
-
-
-def _route_getter(ep: spec.Endpoint, api: spec.FlatApi) -> tuple[str, str, tuple[str, str, str] | None]:
-    """``(module, call name, import)`` of the getter a flat route's wrapper calls.
-
-    No ``getter:`` -> the family's ``_get``. A bare name comes from the family ``getter_module`` (it joins
-    the module's runtime import). ``pkg.module:fn`` is imported as ``_<fn>_<module leaf>`` -- the third
-    item is ``(module, fn, alias)`` for that import line, ``None`` for the other two.
-    """
-    if not ep.getter:
-        return api.getter_module, "_get", None
-    if ":" not in ep.getter:
-        return api.getter_module, ep.getter, None
-    module, fn = ep.getter.split(":", 1)
-    alias = f"_{fn.lstrip('_')}_{module.rsplit('.', 1)[-1]}"
-    return module, alias, (module, fn, alias)
-
-
-def _example_url(
-    host_url: str, ep: spec.Endpoint, sport: str, league: str, getter_module: str = "sportsdataverse._codegen_runtime"
-) -> str:
-    """The URL the generated wrapper requests when called with ``ep.example_args`` (see :func:`_example_request`)."""
-    return _example_request(host_url, ep, sport, league, getter_module)
-
-
-def _example_body(ep: spec.Endpoint, getter_module: str) -> dict:
-    """The body :func:`_example_url` leaves out: ``in_body`` params + ``fixed_params`` of a body endpoint,
-    passed through the endpoint's ``body_builder`` when it declares one (as the wrapper does).
-    Only top-level None values are dropped; a builder owns None handling inside what it nests."""
-    body = {**ep.body_fixed}
-    vals = {p.python_name: ep.example_args.get(p.python_name, p.default) for p in (*ep.path_params, *ep.query_params)}
-    for p in ep.query_params:
-        if p.in_body:
-            v = vals[p.python_name]
-            body[p.api] = _apply_transform(p, v, vals, getter_module) if p.has_transform else v
-            if p.wire_transform and body[p.api] is not None:  # what the runtime really sends
-                body[p.api] = _transform(p.wire_transform, getter_module)(body[p.api])
-    if ep.body_builder:
-        body = _transform(ep.body_builder, getter_module)(body)
-    return {k: v for k, v in body.items() if v is not None}
-
-
-def _example_curl(url: str, body: dict, kind: str) -> str:
-    """A curl-style POST of ``body`` to ``url`` (JSON, or form fields)."""
-    if kind == "json":
-        return f"curl -X POST '{url}' -H 'Content-Type: application/json' -d '{json.dumps(body)}'"
-    return f"curl -X POST '{url}' -d '{urlencode(body, doseq=True)}'"
-
-
-def _example_call(ep: spec.Endpoint, fn_name: str, league: str = "") -> str:
-    """``fn(k=v, ...)`` for the example args; ``league`` leads in league-param mode (a required arg)."""
-    example = {"league": league, **ep.example_args} if league else ep.example_args
-    args = ", ".join(f"{k}={v!r}" for k, v in example.items())
-    return f"{fn_name}({args})"
-
-
-def _returns_dict(schema_doc: dict) -> bool:
-    """True when a ``kind: frames`` schema describes a returned dict of frames. A schema
-    with ``frames_by`` (one table per value of a REQUEST parameter) is ONE DataFrame."""
-    return schema_doc.get("kind") == "frames" and not schema_doc.get("frames_by")
-
-
-# Getters that raise the package error vocabulary (sportsdataverse/errors.py): a 404 is
-# ``NoDataError``, a 400/422 is ``ValueError``, any other failed fetch is ``AssetFetchError``
-# -- never ``{}``. Every generated wrapper on one of them names all three in ``Raises:``. Absent on purpose:
-# nflpro raises its own types. tests/codegen/test_runtime_errors.py holds the evidence: a runtime whose
-# vocabulary matrix has no known-failing row must be listed here (A-L13: nba_stats / wnba_stats raised
-# the vocabulary for months while 237 of their 239 wrappers documented no ``Raises:``).
-_VOCAB_GETTERS = frozenset(
-    {
-        "sportsdataverse._codegen_runtime",
-        "sportsdataverse.basketball.euroleague.euroleague_runtime",
-        "sportsdataverse.providers.espn_fantasy.espn_fantasy_runtime",
-        "sportsdataverse.hockey.euro_hockey_runtime",
-        "sportsdataverse.basketball.basketball_runtime",
-        "sportsdataverse.basketball.fiba_hub.fiba_runtime",
-        "sportsdataverse.basketball.genius.genius_runtime",
-        "sportsdataverse.basketball.atrium.atrium_runtime",
-        "sportsdataverse.basketball.nbl_au.nbl_rosetta_runtime",
-        "sportsdataverse.lacrosse.pll_runtime",
-        "sportsdataverse.racing.nascar_runtime",
-        "sportsdataverse.racing.indycar_runtime",
-        "sportsdataverse.racing.motogp_runtime",
-        "sportsdataverse.mma.ufc_runtime",
-        "sportsdataverse.boxing.boxerbook_runtime",
-        "sportsdataverse.boxing.open_boxing_runtime",
-        "sportsdataverse.rugby.world_rugby_runtime",
-        "sportsdataverse.rugby_league.nrl_runtime",
-        "sportsdataverse.providers.champion_data.champion_data_runtime",
-        "sportsdataverse.australian_football.afl_runtime",
-        "sportsdataverse.australian_football.squiggle_runtime",
-        "sportsdataverse.volleyball.fivb_runtime",
-        "sportsdataverse.providers.ncaa_gql.ncaa_gql_runtime",
-        "sportsdataverse.basketball.feb.feb_runtime",
-        "sportsdataverse.basketball.scb.scb_runtime",
-        "sportsdataverse.basketball.lba.lba_runtime",
-        "sportsdataverse.basketball.acb.acb_runtime",
-        "sportsdataverse.basketball.ibba.ibba_runtime",
-        "sportsdataverse.basketball.ibba.ibba_segev_runtime",
-        "sportsdataverse.basketball.kzs.kzs_runtime",
-        "sportsdataverse.basketball.lkl.lkl_runtime",
-        "sportsdataverse.basketball.aba.aba_runtime",
-        "sportsdataverse.basketball.bnxt.bnxt_runtime",
-        "sportsdataverse.basketball.dbl.sportality_runtime",
-        "sportsdataverse.basketball.vtb.vtb_infobasket_runtime",
-        "sportsdataverse.basketball.vtb.vtb_league_runtime",
-        "sportsdataverse.basketball.wjbl.wjbl_runtime",
-        "sportsdataverse.basketball.kbl.kbl_runtime",
-        "sportsdataverse.basketball.bleague.bleague_runtime",
-        "sportsdataverse.basketball.cba.cba_runtime",
-        "sportsdataverse.basketball.tbf.tbf_runtime",
-        "sportsdataverse.basketball.tpbl.tpbl_runtime",
-        "sportsdataverse.basketball.plg.pleague_runtime",
-        "sportsdataverse.basketball.plg.pleague_preciser_runtime",
-        "sportsdataverse.basketball.cebl.cebl_runtime",
-        "sportsdataverse.basketball.easl.easl_runtime",
-        "sportsdataverse.hockey.sihf.sihf_runtime",
-        "sportsdataverse.hockey.esports_runtime",
-        "sportsdataverse.hockey.elh.elh_runtime",
-        "sportsdataverse.hockey.ha.ha_runtime",
-        "sportsdataverse.hockey.khl.khl_runtime",
-        "sportsdataverse.hockey.khl.khl_webcaster_runtime",
-        "sportsdataverse.hockey.liiga.liiga_runtime",
-        "sportsdataverse.hockey.magnus.magnus_runtime",
-        "sportsdataverse.hockey.nl.nationalleague_runtime",
-        "sportsdataverse.hockey.shl.shl_runtime",
-        "sportsdataverse.hockey.vhl.vhl_runtime",
-        "sportsdataverse.providers.thesportsdb.thesportsdb_runtime",
-        "sportsdataverse.wnba.wnba_stats_runtime",
-        "sportsdataverse.soccer.football_data_runtime",
-        "sportsdataverse.soccer.uefa_runtime",
-        "sportsdataverse.cfb.on3_runtime",
-        "sportsdataverse.cfb.sports247_runtime",
-        "sportsdataverse.cfb.sports247_site_pages_runtime",
-        "sportsdataverse.mbb.kenpom_runtime",
-        "sportsdataverse.mbb.torvik_runtime",
-        "sportsdataverse.mlb.mlb_statcast_runtime",
-        "sportsdataverse.nba.nba_stats_runtime",
-        "sportsdataverse.nbagl.nbagl_stats_runtime",
-        "sportsdataverse.nfl.nfl_api_runtime",
-        "sportsdataverse.nfl.pff_api_runtime",
-        "sportsdataverse.nfl.pff_runtime",
-        "sportsdataverse.soccer.mls.mls_api_runtime",
-        "sportsdataverse.soccer.nwsl.nwsl_api_runtime",
-        "sportsdataverse.wnba.wnba_stats_runtime",
-        "sportsdataverse.providers.yahoo.yahoo_shangrila_runtime",
-        # 4.1b
-        "sportsdataverse.nfl.nflpro_runtime",
-        # 4.4
-        "sportsdataverse.providers.cbs.cbs_napi_runtime",
-        "sportsdataverse.golf.pgatour_runtime",
-        "sportsdataverse.odds.kalshi_runtime",
-    }
-)
-# (error name, aliases a YAML ``raises:`` line may already use for it, line to add)
-# Errors a getter raises beyond the vocabulary, named in ``Raises:`` the same way (skipped when the YAML
-# ``raises:`` already names them). R901-7: the stats.nba.com / stats.wnba.com runtime imports curl_cffi lazily.
-_GETTER_RAISES: dict[str, tuple] = {
-    m: (
-        (
-            ("ImportError",),
-            "ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain "
-            "``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).",
-        ),
-    )
-    # the three stats.nba.com stems; built, not spelled out, so the vocab-getters list above stays the only line
-    # naming each runtime (the codegen-vocab-getters-nba-stats mutant must find its snippet exactly once)
-    for m in (f"sportsdataverse.{lg}.{lg}_stats_runtime" for lg in ("nba", "wnba", "nbagl"))
-}
-
-
-def _choices_note(p: spec.Param) -> str:
-    """`` One of: 1, 2, 3.`` for a typed (non-string) ``choices:`` set; a string set is already in its description."""
-    if not p.choices or p.type in ("str", ""):
-        return ""
-    return " One of: " + ", ".join(str(c) for c in p.choices) + "."
-
-
-# Words a concatenated stats.nba.com slug is built from (``boxscoreadvancedv3`` = box score advanced v3).
-_SLUG_WORDS = frozenset(
-    "all time leaders leader grids assist tracker box score advanced defensive four factors hustle matchups misc "
-    "player players track scoring summary traditional usage common info playoff series team roster years cume "
-    "stats games game draft combine drill results non stationary shooting anthro spot history fantasy widget "
-    "franchise w rank rotation homepage infographic fanduel tiles league dash lineups lineup opp pt shot bio "
-    "clutch locations defend finder log logs viz on off details detail season standings rollup play by awards "
-    "career college compare dashboard splits general last n opponent performance year over pass reb shots "
-    "estimated metrics profile bar graph streak index vs picture schedule int scoreboard chart wide synergy "
-    "types video events asset status v2 v3 depth charts power free agents prop bets plays talent hot zones statistics".split()
-)
-
-
-_SLUG_ACRONYMS = frozenset({"pt", "fpi", "qbr"})  # spelled upper-case: "Season QBR week", not "qbr"
-
-
-def _humanize_slug(slug: str) -> str:
-    """``"boxscoreadvancedv3"`` -> ``"Box score advanced v3"``, ``"coaches_history"`` -> ``"Coaches history"``.
-
-    Each ``_``/``-`` part is split into the fewest :data:`_SLUG_WORDS` that spell it exactly; a part with no
-    such split stays whole, so an unknown slug reads as itself rather than as a wrong guess."""
-
-    def split(part: str) -> list[str]:
-        best: list[list[str] | None] = [[]] + [None] * len(part)
-        for end in range(1, len(part) + 1):
-            for start in range(end):
-                word, head = part[start:end], best[start]
-                previous = best[end]
-                if head is not None and word in _SLUG_WORDS and (previous is None or len(head) + 1 < len(previous)):
-                    best[end] = [*head, word]
-        return best[-1] or [part]
-
-    words = [w for part in re.split(r"[_\-\s]+", slug.lower()) if part for w in split(part)]
-    text = " ".join(w.upper() if w in _SLUG_ACRONYMS else w for w in words)
-    return text[:1].upper() + text[1:]
-
-
-def endpoint_spec_summary(ep: spec.Endpoint, doc_extras: dict | None = None) -> str:
-    """The one-line summary a wrapper's docstring and its reference row lead with.
-
-    A family generated from an OpenAPI spec or a catalog without prose names the request instead
-    (``GET /stats/boxscoreadvancedv3``), which the docstring's ``Endpoint:`` line already says; such a
-    summary reads as the endpoint's humanized short name ("Box score advanced v3."). A deprecated
-    wrapper's summary leads with the ``summary_lead`` that :func:`_deprecation` puts in its doc extras."""
-    summary = ep.summary or ""
-    if not summary.strip() or re.fullmatch(r"(?:GET|POST|PUT|DELETE) /\S*", summary.strip()):
-        summary = f"{_humanize_slug(ep.short)}."
-    lead = str((doc_extras or {}).get("summary_lead") or "")  # set by _deprecation
-    return " ".join(p for p in (lead, summary) if p)
-
-
-def _note_for_sport(note: object, sport: str) -> str | None:
-    """The text of one docstring note as the wrapper for ``sport`` shows it, or None to leave it out.
-
-    A note is a string, shown for every league, or ``{text, sports}``, shown only for the leagues
-    of those ESPN sports, so a caveat about one sport stays out of every other sport's docstring.
-    :func:`spec._docstring` checked the note's shape at load; a sport no league has (a typo) is refused
-    here, since it would hide the note from every league.
-    """
-    if isinstance(note, str):
-        return note
-    unknown = sorted(set(note["sports"]) - _espn_sports())  # type: ignore[index]
-    if unknown:
-        raise spec.SpecError(f"a docstring note names sports no league in leagues.yaml has: {unknown}")
-    return note["text"] if sport in note["sports"] else None  # type: ignore[index]
-
 
 @functools.lru_cache(maxsize=1)
 def _espn_sports() -> frozenset[str]:
@@ -437,238 +98,9 @@ def _espn_sports() -> frozenset[str]:
     return frozenset(lg.sport for lg in spec.load_leagues(ENDPOINTS / "leagues.yaml").leagues)
 
 
-def _build_docstring(
-    ep: spec.Endpoint,
-    sport: str,
-    league: str,
-    host_url: str,
-    example_url: str,
-    example_call: str,
-    flat: bool = False,
-    auth: bool = False,
-    league_param: bool = False,
-    doc_extras: dict | None = None,
-    import_from: str = "",
-    returns_frames: bool = False,
-    vocab_raises: bool = False,
-    getter_raises: tuple = (),
-    curl_example: str = "",
-    league_doc: str = "",
-    see_also_fns: tuple[tuple[str, str], ...] = (),
-) -> str:
-    """Build a function docstring as a 4-space-indented block (precise indentation).
-
-    Shared renderer (Python, not a Jinja macro) so every generated family emits the
-    same docstring contract without Jinja whitespace-control fragility. ``flat`` omits
-    the sport/league binding line for the non-sport/league NHL/MLB APIs. ``auth``
-    documents the extra ``headers`` arg the template adds for token-authed families
-    (NFL.com), keeping the public ``Args`` block complete.
-
-    ``doc_extras`` carries the optional per-family ``docstring:`` block from the
-    endpoint YAML (``raw_doc`` / ``raises`` / ``see_also`` / ``notes`` / ``example_import``).
-    It is opt-in so families that don't declare it render byte-identically to
-    before; new families declare it to meet the repo's Google-style contract
-    (``Args`` / ``Returns`` / ``Raises`` + a runnable ``Example`` + ``See Also``).
-    ``import_from`` is the importable module the Example's import line names.
-    ``returns_frames`` marks a ``kind: frames`` returns schema (a dict of frames) whose
-    endpoint YAML sets no ``parsed_doc``, so the generic phrases say "dict", not "DataFrame".
-    ``vocab_raises`` (the family's getter is in :data:`_VOCAB_GETTERS`) adds the
-    ``NoDataError`` / ``ValueError`` / ``AssetFetchError`` lines, merged with any ``raises:``
-    line naming the same error (see :func:`_raises_lines`); ``getter_raises`` (:data:`_GETTER_RAISES`)
-    adds the getter's other errors the same way.
-
-    ``league_doc`` is a ``league_param`` family's ``league`` entry of ``Args`` (:func:`_league_arg_doc`; the
-    reference page's ``league`` row reads the same string). ``see_also_fns`` is ``((wrapper name, note), ...)``: the
-    sibling wrappers of the same module,
-    rendered as ``:func:`` lines of ``See Also`` ahead of any ``see_also`` link the YAML declares.
-    """
-    extras = doc_extras or {}
-    raw_doc = str(extras.get("raw_doc") or "")
-    # ``parsed_doc`` overrides the generic parsed-return phrase for endpoints whose
-    # parser returns something other than a single DataFrame (e.g. the video
-    # endpoints' dict of ``videoUrls``/``playlist`` frames).
-    parsed_doc = str(extras.get("parsed_doc") or "")
-    lines = [endpoint_spec_summary(ep, extras), ""]
-    if not flat:
-        if league_param:
-            lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument.")
-        else:
-            lines.append(f"Bound to sport={sport!r}, league={league!r}.")
-        lines.append("")
-    lines.append(f"Endpoint: ``{ep.method.upper()} {host_url}{ep.path}``")
-    if example_url:
-        lines.append(f"Example URL: {example_url}")
-    if curl_example:
-        lines.append(f"Example request: ``{curl_example}``")
-    lines.append("")
-
-    def _arg_doc(p: spec.Param, generic: str) -> str:
-        # Collapse any embedded newline -- a raw one would land as an unindented
-        # continuation line and corrupt the docstring's Args block.
-        return ((p.description or generic).replace("\n", " ").strip() + _choices_note(p)).strip()
-
-    lines.append("Args:")
-    if league_param:
-        if not league_doc:  # an empty entry would ship ``league:`` with no description
-            raise ValueError("a league_param wrapper needs league_doc: its league argument's Args entry")
-        lines.append(f"    league: {league_doc}")
-    for p in ep.path_params:
-        lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} path parameter.')}")
-    for p in ep.query_params:
-        in_body = p.in_body if ep.body != "query" else ep.method == "post"
-        q_kind = "body field" if in_body else "query parameter"
-        lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} {q_kind}.')}")
-    if auth:
-        # Families differ in how their headers are minted and whether an
-        # unauthenticated token is even usable, so the default text is only a
-        # default: `docstring.headers_doc` overrides it per API. NFL Pro in
-        # particular must NOT promise an anonymous token -- it 401s there.
-        lines.append(
-            "    headers: "
-            + (
-                str(extras.get("headers_doc") or "")
-                or "optional pre-minted auth headers dict (e.g. from "
-                "nfl_headers_gen()) to reuse across calls; a fresh anonymous "
-                "token is minted when omitted."
-            )
-        )
-    if ep.parser:
-        is_dict = bool(parsed_doc) or returns_frames
-        parsed_kind = "dict of polars DataFrames" if is_dict else "polars DataFrame"
-        lines.append(
-            f"    return_parsed: parse the payload through {ep.parser} -> {parsed_kind} "
-            f"(default True). Pass return_parsed=False for {raw_doc or 'the raw JSON Dict'}."
-        )
-        if is_dict:
-            lines.append(
-                "    return_as_pandas: with return_parsed, return a dict of pandas "
-                "DataFrames (same keys) instead of polars."
-            )
-        else:
-            lines.append("    return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.")
-    if extras.get("_family_opted_in", bool(extras)):
-        # Only families that opted into the extended docstring contract document
-        # **kwargs -- adding it unconditionally would rewrite ~1,800 already-shipped
-        # generated docstrings for no behavioral gain. A deprecation notice alone is not opting in.
-        lines.append("    **kwargs: Forwarded to the underlying HTTP getter.")
-    lines.append("")
-    lines.append("Returns:")
-    if ep.parser:
-        lines.append(
-            f"    {parsed_doc or ('A dict of polars/pandas DataFrames' if returns_frames else 'A polars/pandas DataFrame')} by default; "
-            f"{raw_doc or 'the raw JSON ``Dict``'} when ``return_parsed=False``."
-        )
-    else:
-        lines.append(f"    {raw_doc.capitalize() if raw_doc else 'The raw JSON ``Dict``'}.")
-    raises = _raises_lines(extras, vocab_raises, getter_raises)
-    if vocab_raises and not flat:  # an ESPN wrapper checks its inputs before the request (A-M17, A-N2, A-N3)
-        checks = []
-        if any(p.transform == "bool_str" for p in ep.query_params):
-            checks.append("a flag is a string other than 'true'/'false'/'1'/'0'")
-        if ep.path_params or league_param:
-            checks.append("a path value is a collection")
-        if checks:
-            raises = [
-                f"{r} Also raised before any request when {' or '.join(checks)}." if r.startswith("ValueError:") else r
-                for r in raises
-            ]
-        raises.append(
-            "TypeError: A keyword argument the wrapper does not take (a misspelled query parameter, say), "
-            "raised before any request."
-        )
-    if raises:
-        lines.append("")
-        lines.append("Raises:")
-        lines += [f"    {r}" for r in raises]
-    lines.append("")
-    lines.append("Example:")
-    lines.append("    Quick start::")
-    lines.append("")
-    # ``example_import_from`` overrides the default league-package import path for
-    # families the league package does NOT re-export (the wrapper lives only in its
-    # own module) -- without it the Example's import line is not runnable.
-    example_module = str(extras.get("example_import_from") or import_from)
-    if extras.get("example_import") and example_module:
-        lines.append(f"        from {example_module} import {example_call.split('(', 1)[0]}")
-    lines.append(f"        {example_call}")
-    see_also = list(extras.get("see_also") or [])
-    if see_also or see_also_fns:
-        lines.append("")
-        lines.append("    See Also:")
-        lines += [f"        * :func:`{fn}` - {note}" for fn, note in see_also_fns]
-        lines += [f"        * `{s['name']}`_ - {s['note']}" for s in see_also]
-    if see_also:
-        lines.append("")
-        lines += [f"    .. _{s['name']}: {s['url']}" for s in see_also]
-    # Trailing on purpose: docstring_parser has no Notes section, and the reference
-    # renderer's _clean_example stops at the "Notes:" sentinel, so the example stays clean.
-    notes = [n for n in (_note_for_sport(n, sport) for n in extras.get("notes") or []) if n]
-    if notes:
-        lines.append("")
-        lines.append("Notes:")
-        lines += [f"    * {n}" for n in notes]
-    # YAML text lands inside a ``"""`` literal: a backslash would be read as an escape (``\d`` is a
-    # SyntaxWarning) and a ``"""`` would close the docstring early (A-L40). Escape both, so the
-    # runtime ``__doc__`` reads exactly what the YAML says.
-    lines = [_docstring_escape(ln) for ln in lines]
-    lines[0] = '"""' + lines[0]
-    lines.append('"""')
-    return "\n".join(("    " + ln) if ln else "" for ln in lines)
-
-
-def _docstring_escape(text: str) -> str:
-    """``text`` made safe inside a ``\"\"\"`` string literal: backslashes doubled, and every quote of a run of
-    three or more escaped (escaping only the first of ``\"\"\"\"`` leaves three bare quotes that close it)."""
-    return re.sub(r'"{3,}', lambda m: '\\"' * len(m.group()), text.replace("\\", "\\\\"))
-
-
-def _raises_lines(extras: dict, vocab_raises: bool, getter_raises: tuple = ()) -> list[str]:
-    """The ``Raises:`` lines of a generated wrapper: the YAML ``raises:`` merged with the vocabulary.
-
-    A vocabulary error the YAML also names keeps both: the standard meaning, then the YAML
-    qualifier, in one line (see :func:`_merge_raises`). ``getter_raises`` (:data:`_GETTER_RAISES`)
-    merges the getter's other errors the same way."""
-    rows = [_raises_row(str(r)) for r in extras.get("raises") or []]
-    for names, line in (_VOCAB_RAISES if vocab_raises else ()) + tuple(getter_raises):
-        at = next((i for i, r in enumerate(rows) if r["exc"].rsplit(".", 1)[-1] in names), len(rows))
-        rows.insert(at, _raises_row(line))
-    return [f"{r['exc']}: {r['description']}" for r in _merge_raises(rows)]
-
-
-def _raises_row(line: str) -> dict:
-    exc, _, desc = line.partition(":")
-    return {"exc": exc.strip(), "description": " ".join(desc.split())}
-
-
-def _league_arg_doc(example_league: str, slug_doc: str) -> str:
-    """The ``league`` argument's description in a ``league_param`` family: the docstring's ``Args`` entry and the
-    reference page's parameter row both read it, so the two never drift."""
-    return f"ESPN league slug, e.g. {example_league!r} (required; no default). {slug_doc}".rstrip()
-
-
-def _see_also_md(fns: tuple[tuple[str, str], ...], links: list[dict], page_of: dict[str, str]) -> list[dict[str, str]]:
-    """``[{link, note}]``: the reference block's ``See Also`` list, in the docstring's order.
-
-    ``fns`` are the ``:func:`` rows (sibling wrappers); one on a reference page (``page_of`` maps its name to
-    the page's slug in the same ``reference/`` directory) links that page's heading, which is the name
-    itself, and one on no page stays plain code, never a broken link. :func:`_relink_see_also` moves the
-    link to the family page that holds the heading once the pages are split. ``links`` are the YAML's
-    ``see_also`` rows (``{name, url, note}``), rendered as external links."""
-    rows = []
-    for fn, note in fns:
-        page = page_of.get(fn)
-        rows.append({"link": f"[`{fn}`]({page}.md#{fn})" if page else f"`{fn}`", "note": note})
-    rows += [{"link": f"[{s['name']}]({s['url']})", "note": s.get("note") or ""} for s in links]
-    return [{"link": r["link"], "note": _normalize_rst(" ".join(str(r["note"]).split()))} for r in rows]
-
-
-def _raises_rows(lines: list[str]) -> list[dict]:
-    """``[{exc, description}]`` table rows (pipe-escaped markdown) from ``"Exc: description"`` lines."""
-    rows = []
-    for line in lines:
-        exc, _, desc = line.partition(":")
-        rows.append({"exc": exc.strip(), "description": _normalize_rst(" ".join(desc.split())).replace("|", "\\|")})
-    return rows
+_docs = EndpointDocs(_espn_sports)
+_build_docstring = _docs.build_docstring
+_note_for_sport = _docs.note_for_sport
 
 
 @functools.lru_cache(maxsize=None)
@@ -2388,177 +1820,12 @@ def loader_schemas() -> dict:
 
 
 def _build_loader_docstring(ld: spec.Loader) -> str:
-    """4-space-indented docstring block for a generated dataset loader.
-
-    Renders an ``@return``-style column table (name + polars dtype) when a
-    schema was introspected for ``ld.fn``, so the generated docstrings carry the
-    same column documentation the hand-written loaders lacked."""
-    lines = [f'"""Load {ld.tag} (sportsdataverse-data release).', ""]
-    if ld.deprecated_for:
-        lines[0] = f'"""Deprecated alias for ``{ld.deprecated_for}``.'
-        lines.append(f"Forwards to :func:`{ld.deprecated_for}`, which reads the ``{ld.tag}``")
-        lines.append("release -- a superset of the retired tag this loader used to read.")
-        lines.append(f"Will be removed in {LOADER_DEPRECATION_REMOVED_IN}; migrate callers to")
-        lines.append(f"``{ld.deprecated_for}``. The ``seasons`` argument is unchanged.")
-        lines.append("")
-    if ld.base == "raw_data":  # committed to a repo tree, not a release (no such tag exists)
-        lines.append(f"Source: https://github.com/sportsdataverse/{ld.url.split('/', 1)[0]}")
-    else:
-        lines.append(f"Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/{ld.tag}")
-    if ld.dataset_page:
-        lines.append(f"Dataset page: {_dataset_page_url(ld.dataset_page)}")
-    lines.append("")
-    lines.append("Args:")
-    rng = f" (>= {ld.min_season})" if ld.min_season else ""
-    # Driven off the URL token so the documented convention cannot drift from the
-    # asset path it describes. No token at all means ONE asset for the whole
-    # dataset (e.g. a career table), so the loader takes no ``seasons``.
-    token = spec.SEASON_TOKEN.search(ld.url)
-    single = _loader_is_single(ld)
-    if not single:
-        lines.append(f"    seasons: an int or iterable of seasons{rng}.")
-    if token and token.group(1):
-        # Example year comes from the loader's own floor, not a hard-coded 1996:
-        # load_nba_stats_lineups starts at 2007 and RAISES SeasonNotFoundError
-        # below it, so a fixed example told users to make a call that errors.
-        ex = ld.min_season or 1996
-        lines.append(f"        Pass the season's START year (e.g. ``{ex}`` for the")
-        lines.append(f"        {ex}-{str(ex + 1)[-2:]} season); the published asset is keyed by the")
-        lines.append("        END year and the loader translates internally.")
-    lines.append("    return_as_pandas: return a pandas DataFrame instead of polars.")
-    if ld.season_types:
-        choices = ", ".join(f"``{t!r}``" for t in (spec.DEFAULT_SEASON_TYPE, *ld.season_types))
-        lines.append(f"    season_type: one of {choices} (keyword only). ``{spec.DEFAULT_SEASON_TYPE!r}``")
-        lines.append(f"        (default) reads ``{ld.url.rsplit('/', 1)[-1]}``; each other season type reads")
-        lines.append("        its own asset:")
-        for name, url in ld.season_types.items():
-            lines.append(f"        ``{name!r}`` -> ``{url.rsplit('/', 1)[-1]}``.")
-        lines.append("        A season whose asset for that type is not published yet is skipped")
-        lines.append("        with a warning, like any other missing season.")
-    lines.append("")
-    lines.append("Returns:")
-    if single:
-        lines.append("    A polars (or pandas) DataFrame; an absent asset yields an empty frame")
-        lines.append("    with a warning rather than raising (404-safe).")
-    else:
-        lines.append("    A polars (or pandas) DataFrame; seasons with no published asset are")
-        lines.append("    skipped with a warning rather than raising (404-safe).")
-    # Same token, same reason as the Args note: when the asset year is shifted, the
-    # frame carries the ASSET's stamp, so the `season` column does NOT equal the
-    # `seasons` argument. Documented rather than restamped -- rewriting the column
-    # would make the frame disagree with the file it was read from, and downstream
-    # partitioners key off this value.
-    if token and token.group(1) and any(c["name"] == "season" for c in loader_schemas().get(ld.fn) or []):
-        off = int(token.group(1))
-        lines.append("")
-        lines.append("    .. warning:: The ``season`` COLUMN carries the END year -- it is the")
-        lines.append("       published asset's own stamp and is **not** the ``seasons`` argument")
-        lines.append(f"       you passed. ``{ld.fn}(seasons=2024)`` returns rows whose")
-        lines.append(f"       ``season`` reads ``{2024 + off}`` (the 2024-25 season).")
-        # Concrete sibling names are league-specific, so only name them for the
-        # league whose siblings were actually verified. The codegen is
-        # league-agnostic and must not assert NBA table names over a future
-        # {season + N} loader in some other league.
-        if ld.league == "nba":
-            lines.append("       Every ``nba_stats`` loader stamps the END year as of the")
-            lines.append("       2026-08-13 republish, so they agree with each other and with")
-            lines.append("       the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still")
-            lines.append("       names a season by its STARTING year, so normalize before")
-            lines.append("       joining on ``season`` across those.")
-        else:
-            lines.append("       Unshifted sibling loaders in this league stamp the START year")
-            lines.append("       for that same real season, so do not join on ``season`` across")
-            lines.append("       the two groups without normalizing first.")
-    cols = loader_schemas().get(ld.fn) or []
-    if cols:
-        width = max([len("col_name")] + [len(c["name"]) for c in cols])
-        twidth = max([len("type")] + [len(c["type"]) for c in cols])
-        lines.append("")
-        lines.append(f"    |{'col_name'.ljust(width)} |{'type'.ljust(twidth)} |")
-        lines.append(f"    |:{'-' * width}|:{'-' * twidth}|")
-        for c in cols:
-            lines.append(f"    |{c['name'].ljust(width)} |{c['type'].ljust(twidth)} |")
-    lines.append("")
-    if ld.notes:
-        # Before Raises/Example so it is visible in help() without scrolling. A
-        # coverage caveat that sits below the example is a caveat nobody reads.
-        lines.append("Note:")
-        for para in ld.notes.strip().split("\n"):
-            lines.append(f"    {para}".rstrip())
-        lines.append("")
-    if (ld.min_season or ld.season_types) and not single:
-        lines.append("Raises:")
-        if ld.min_season:
-            lines.append(f"    SeasonNotFoundError: if a requested season is below {ld.min_season}.")
-        if ld.season_types:
-            lines.append("    ValueError: if ``season_type`` is not one of the choices above.")
-            lines.append("    TypeError: if ``season_type`` is passed by position (it is keyword-only).")
-        lines.append("")
-    lines.append("Example:")
-    lines.append("    Quick start::")
-    lines.append("")
-    lines.append(f"        {_loader_example_call(ld)}")
-    if ld.see_also:
-        lines.append("")
-        lines.append("    See Also:")
-        lines += [f"        * `{s['name']}`_ - {s['note']}" for s in ld.see_also]
-        lines.append("")
-        lines += [f"    .. _{s['name']}: {s['url']}" for s in ld.see_also]
-    lines.append('"""')
-    return "\n".join(("    " + ln) if ln else "" for ln in lines)
-
-
-def _dataset_page_url(page: str) -> str:
-    """``<repo>/<dataset>`` -> the producer repo's ``docs/datasets/<dataset>.md`` page on GitHub."""
-    repo, dataset = page.split("/")
-    return f"https://github.com/sportsdataverse/{repo}/blob/main/docs/datasets/{dataset}.md"
-
-
-def _loader_is_single(ld: spec.Loader) -> bool:
-    """True when the manifest url carries no ``{season}`` token: one asset for the
-    whole dataset, so the loader takes no ``seasons`` argument."""
-    return spec.SEASON_TOKEN.search(ld.url) is None
-
-
-def _loader_example_call(ld: spec.Loader) -> str:
-    """The one-line quick-start call shared by the docstring and the loaders page."""
-    if _loader_is_single(ld):
-        return f"{ld.fn}()"
-    return f"{ld.fn}(seasons={ld.example_args.get('seasons', 2024)!r})"
-
-
-class _LoaderView:
-    """Template-facing view of a Loader (absolute URL + docstring)."""
-
-    def __init__(self, ld: spec.Loader, bases: dict):
-        self.fn = ld.fn
-        self.tag = ld.tag
-        self.min_season = ld.min_season
-        self.example_args = ld.example_args
-        self.stub = ld.stub
-        self.stub_message = ld.stub_message
-        self.deprecated_for = ld.deprecated_for
-        self.removed_in = LOADER_DEPRECATION_REMOVED_IN
-        self.abs_url = "" if ld.stub else f"{bases[ld.base]}{ld.url}"
-        self.docstring = _build_loader_docstring(ld)
-        self.id_int64 = ld.id_int64
-        self.id_int32 = ld.id_int32
-        self.column_aliases = ld.column_aliases
-        self.post_hook = tuple(ld.post_hook.split(":")) if ld.post_hook else None
-        self.play_id_from_id = ld.play_id_from_id
-        # (season_type, absolute url) for every non-default season type; the default reads abs_url.
-        self.season_types = [(name, f"{bases[ld.base]}{url}") for name, url in ld.season_types.items()]
-        self.season_type_choices = (spec.DEFAULT_SEASON_TYPE, *ld.season_types)
-        self.single = _loader_is_single(ld)
-        has_table = ld.fn in loader_schemas()
-        self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
+    return loader_render.build_loader_docstring(ld, loader_schemas())
 
 
 def render_loader_module(league: str, loaders: list[spec.Loader], bases: dict) -> str:
     """Render a league's 404-safe dataset-loader module."""
-    views = [_LoaderView(ld, bases) for ld in loaders]
-    template = render.ENV.get_template("load_module.py.jinja")
-    return template.render(league=league, loaders=views)
+    return loader_render.render_loader_module(league, loaders, bases, loader_schemas())
 
 
 # Leagues whose {league}_loaders.py is GENERATED from releases.yaml. All season-loop
@@ -2714,10 +1981,10 @@ def render_returns_schemas() -> str:
 def build_loaders_live() -> list[Path]:
     """Write generated {league}_loaders.py modules + wire each league __init__."""
     written = []
-    for lg, src in _render_loaders_all().items():
-        pkg = LIVE / lg
+    for dest, src in output_plan.loaders(LIVE, _render_loaders_all()).items():
+        pkg = dest.parent
+        lg = pkg.name
         pkg.mkdir(parents=True, exist_ok=True)
-        dest = pkg / f"{lg}_loaders.py"
         dest.write_text(src, encoding="utf-8", newline="\n")
         init = pkg / "__init__.py"
         line = f"from sportsdataverse.{lg}.{lg}_loaders import *\n"
@@ -2789,11 +2056,9 @@ def _stale_vs_render(prefix: str, rendered: dict[str, str], live: dict[str, Path
 
 def _loaders_stale() -> list[str]:
     """Live generated {league}_loaders.py files that differ from a fresh render."""
-    loaders = _render_loaders_all()
-    rendered = {f"{lg}_loaders.py": src for lg, src in loaders.items()}
-    rendered["_returns_schemas.py"] = render_returns_schemas()
-    live = {f"{lg}_loaders.py": LIVE / lg / f"{lg}_loaders.py" for lg in loaders}
-    live["_returns_schemas.py"] = LIVE / "_returns_schemas.py"
+    outputs = output_plan.loaders(LIVE, _render_loaders_all())
+    outputs[LIVE / "_returns_schemas.py"] = render_returns_schemas()
+    rendered, live = output_plan.for_check(outputs)
     return _stale_vs_render("_check_loaders_", rendered, live)
 
 
@@ -3301,17 +2566,18 @@ def _render_parsed_all() -> dict[str, str]:
     return {f"{lg}.py": render_parsed_module(lg) for lg in _PARSED_LEAGUES}
 
 
-def build_parsed_live() -> list[Path]:
-    """Write the 8 concrete ``parsed/{league}.py`` modules into the live package."""
-    written = []
-    pdir = LIVE / "parsed"
-    for name, src in _render_parsed_all().items():
-        dest = pdir / name
+def _write_modules(outputs: dict[Path, str]) -> list[Path]:
+    """Write standalone modules to existing packages and format them in one batch."""
+    for dest, src in outputs.items():
         dest.write_text(src, encoding="utf-8", newline="\n")
-        written.append(dest)
-    if written:
-        _ruff_format(*written)
-    return sorted(written)
+    if outputs:
+        _ruff_format(*outputs)
+    return sorted(outputs)
+
+
+def build_parsed_live() -> list[Path]:
+    """Write concrete parsed league modules into the live package."""
+    return _write_modules({LIVE / "parsed" / name: src for name, src in _render_parsed_all().items()})
 
 
 @functools.cache
@@ -3446,45 +2712,23 @@ def _render_flat_all() -> dict[str, tuple[str, str]]:
 
 
 def _flat_dest(prefix: str, module: str) -> Path:
-    """Destination path for a generated flat-API module.
+    """A native API lives beside the league's ESPN extension or in its explicit package home."""
+    groups = {} if prefix in _NESTED_HOMES else _league_group()
+    return output_plan.flat_destination(LIVE, prefix, module, _NESTED_HOMES, groups)
 
-    Most leagues sit directly under the package (``sportsdataverse/nfl/``), but a
-    league carrying a ``group`` in ``leagues.yaml`` is nested inside its sport-group
-    container the same way its ESPN extension is (``sportsdataverse/soccer/mls/``).
-    Without this, a flat family registered for ``mls`` would land in a second,
-    parallel ``sportsdataverse/mls/`` package and split the league in two.
 
-    Args:
-        prefix: League prefix from :data:`FLAT_APIS`.
-        module: Rendered module name (the YAML's ``module:`` key).
-
-    Returns:
-        Absolute path the module should be written to.
-    """
-    if prefix in _NESTED_HOMES:
-        return LIVE.joinpath(*_NESTED_HOMES[prefix].split("."), f"{module}.py")
-    group = _league_group().get(prefix, "")
-    base = LIVE / group / prefix if group else LIVE / prefix
-    return base / f"{module}.py"
+def _flat_outputs() -> dict[Path, str]:
+    return {_flat_dest(prefix, module): src for module, (prefix, src) in _render_flat_all().items()}
 
 
 def build_flat_live() -> list[Path]:
     """Write generated flat-API modules (NHL native, MLB stats) into the live package."""
-    written = []
-    for module, (prefix, src) in _render_flat_all().items():
-        dest = _flat_dest(prefix, module)
-        dest.write_text(src, encoding="utf-8", newline="\n")
-        written.append(dest)
-    if written:
-        _ruff_format(*written)
-    return sorted(written)
+    return _write_modules(_flat_outputs())
 
 
 def _flat_stale() -> list[str]:
     """Live flat-API modules that differ from a fresh render."""
-    flat = _render_flat_all()
-    rendered = {f"{module}.py": src for module, (_prefix, src) in flat.items()}
-    live = {f"{module}.py": _flat_dest(prefix, module) for module, (prefix, _src) in flat.items()}
+    rendered, live = output_plan.for_check(_flat_outputs())
     return _stale_vs_render("_check_flat_", rendered, live)
 
 
@@ -3604,63 +2848,33 @@ def _container_init_body(group: str, members: list[str], has_ext: bool) -> str:
 
 
 def _container_groups(groups_map: dict[str, str]) -> dict[str, list[str]]:
-    """Build group → sorted-members mapping from the prefix→group dict.
+    return output_plan.container_groups(groups_map, _HOCKEYTECH_MODULE_LEAGUES, _NESTED_HOMES)
 
-    Includes the hand-written HockeyTech modules (``_HOCKEYTECH_MODULE_LEAGUES``)
-    and the ``_NESTED_HOMES`` (sihf) under hockey.
-    """
-    _HOCKEYTECH = _HOCKEYTECH_MODULE_LEAGUES
-    result: dict[str, list[str]] = {}
-    for prefix, group in groups_map.items():
-        if not group:
-            continue
-        result.setdefault(group, [])
-        if prefix not in result[group]:
-            result[group].append(prefix)
-    # Add HockeyTech extras under hockey (they have no leagues.yaml entry).
-    for ht in _HOCKEYTECH:
-        result.setdefault("hockey", [])
-        if ht not in result["hockey"]:
-            result["hockey"].append(ht)
-    # And the homes nested from their first release (sihf, the European leagues), under their
-    # container. The member is the PACKAGE name, not the prefix (DEL's prefix ``del`` is a keyword,
-    # its package ``del_``). The container imports its direct child, which is the home itself only
-    # one level down: ``a.b.home`` puts ``b`` under ``a`` (``b``'s own ``__init__`` reaches ``home``).
-    for mod in _NESTED_HOMES.values():
-        container, child = mod.split(".")[:2]
-        members = result.setdefault(container, [])
-        if child not in members:
-            members.append(child)
-    return {g: sorted(members) for g, members in result.items()}
+
+def _container_inits(groups: dict[str, str]) -> dict[Path, str]:
+    """Render container imports after the extensions they re-export have been written."""
+    outputs = {}
+    for group, members in _container_groups(groups).items():
+        container = LIVE / group
+        has_ext = (container / f"{group}_espn_ext.py").exists()
+        outputs[container / "__init__.py"] = _container_init_body(group, members, has_ext)
+    return outputs
 
 
 def build_live() -> list[Path]:
     """Write the concrete generated modules into the live package + wire __init__."""
     groups = {lg.prefix: lg.group for lg in spec.load_leagues(ENDPOINTS / "leagues.yaml").leagues}
     written = []
-    for name, src in _render_all().items():
-        prefix = name[: -len("_espn_ext.py")]
-        group = groups.get(prefix, "")
-        if group:
-            container = LIVE / group
-            container.mkdir(parents=True, exist_ok=True)
-            pkg_dir = container / prefix
-            dotted = f"sportsdataverse.{group}.{prefix}.{prefix}_espn_ext"
-        else:
-            pkg_dir = LIVE / prefix
-            dotted = f"sportsdataverse.{prefix}.{prefix}_espn_ext"
+    for dest, src in output_plan.espn(LIVE, _render_all(), groups).items():
+        pkg_dir = dest.parent
         pkg_dir.mkdir(parents=True, exist_ok=True)
-        dest = pkg_dir / f"{prefix}_espn_ext.py"
         dest.write_text(src, encoding="utf-8", newline="\n")
-        _ensure_init_import(pkg_dir, prefix, dotted)
+        dotted = ".".join(("sportsdataverse", *dest.relative_to(LIVE).with_suffix("").parts))
+        _ensure_init_import(pkg_dir, pkg_dir.name, dotted)
         written.append(dest)
-    # Write deterministic container __init__.py for each sport-group (replaces bare .touch()).
-    for group, members in _container_groups(groups).items():
-        container = LIVE / group
-        container.mkdir(parents=True, exist_ok=True)
-        has_ext = (container / f"{group}_espn_ext.py").exists()
-        body = _container_init_body(group, members, has_ext)
-        (container / "__init__.py").write_text(body, encoding="utf-8", newline="\n")
+    for init, body in _container_inits(groups).items():
+        init.parent.mkdir(parents=True, exist_ok=True)
+        init.write_text(body, encoding="utf-8", newline="\n")
     if written:
         _ruff_format(*written)
     return sorted(written)
@@ -3670,18 +2884,9 @@ def _live_stale() -> list[str]:
     """Live ``{prefix}_espn_ext.py`` and container ``__init__.py`` files that differ from a fresh render."""
     rendered = _render_all()
     groups = {lg.prefix: lg.group for lg in spec.load_leagues(ENDPOINTS / "leagues.yaml").leagues}
-    live = {}
-    for name in rendered:
-        prefix = name[: -len("_espn_ext.py")]
-        group = groups.get(prefix, "")
-        live[name] = (LIVE / group / prefix if group else LIVE / prefix) / f"{prefix}_espn_ext.py"
+    rendered, live = output_plan.for_check(output_plan.espn(LIVE, rendered, groups))
     stale = _stale_vs_render("_check_live_", rendered, live)
-    # Also check each container __init__.py against its expected body.
-    for group, members in _container_groups(groups).items():
-        container = LIVE / group
-        has_ext = (container / f"{group}_espn_ext.py").exists()
-        expected = _container_init_body(group, members, has_ext)
-        live_init = container / "__init__.py"
+    for live_init, expected in _container_inits(groups).items():
         if _differs(live_init, expected):
             stale.append(str(live_init.relative_to(ROOT)))
     return stale

@@ -98,7 +98,7 @@ def build_playstats_frame(
         (no plays, or no stats on any play) return a zero-row frame carrying
         the same schema — never raises.
     """
-    season = int(game.get("season")) if game.get("season") is not None else None
+    season = int(game["season"]) if game.get("season") is not None else None
     week = game.get("week")
     dc = game.get("driveChart") or {}
     plays = dc.get("plays") or []
@@ -141,6 +141,7 @@ def build_playstats_frame(
             if stat_id not in keep_ids:
                 continue
             team_raw = entry.get("teamId")
+            abbr = team_by_id.get(team_raw) if team_raw is not None else None
             rows.append(
                 {
                     "game_id": game_id,
@@ -150,9 +151,7 @@ def build_playstats_frame(
                     "stat_id": stat_id,
                     "yards": entry.get("yards"),
                     # relocated clubs by their current abbreviation, as the wide pbp frame's team columns
-                    "team_abbr": _RELOCATED.get(team_by_id.get(team_raw), team_by_id.get(team_raw))
-                    if team_raw is not None
-                    else None,
+                    "team_abbr": _RELOCATED.get(abbr, abbr) if abbr is not None else None,
                     "player_name": entry.get("gsisPlayerName"),
                     "gsis_player_id": entry.get("gsisPlayerId"),
                 }

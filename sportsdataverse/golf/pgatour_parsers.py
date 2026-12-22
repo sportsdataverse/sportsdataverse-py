@@ -235,7 +235,7 @@ def parse_pgatour_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataF
             parse_pgatour_schedule(pgatour_schedule(tour_code="R", year=2026, return_parsed=False))
     """
     raw = _d(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for status in ("completed", "upcoming"):
         for month in _l(raw.get(status)):
             rows.extend(
@@ -257,7 +257,8 @@ def parse_pgatour_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
 def _leaderboard_row(body: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
     player, scoring = _d(row.get("player")), _d(row.get("scoringData"))
-    rounds = scoring.get("rounds") if isinstance(scoring.get("rounds"), list) else []
+    values = scoring.get("rounds")
+    rounds = values if isinstance(values, list) else []
     return {
         "tournament_id": _str(body.get("tournamentId") or body.get("id")),
         "tournament_status": body.get("tournamentStatus"), "sort_order": _int(row.get("leaderboardSortOrder")),
@@ -324,7 +325,7 @@ def parse_pgatour_scorecard(raw: Any, return_as_pandas: bool = False) -> pl.Data
     tournament_id = _str(body.get("id"))
     if tournament_id and player_id and tournament_id.endswith(f"-{player_id}"):
         tournament_id = tournament_id[: -len(player_id) - 1]
-    rows = []
+    rows: list[dict[str, object]] = []
     for rnd in _l(body.get("roundScores")):
         for nine in ("firstNine", "secondNine"):
             rows.extend(
@@ -357,7 +358,7 @@ def parse_pgatour_tee_times(raw: Any, return_as_pandas: bool = False) -> pl.Data
             parse_pgatour_tee_times(pgatour_tee_times(tournament_id="R2026014", return_parsed=False))
     """
     body = _payload(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for rnd in _l(body.get("rounds")):
         for group in _l(rnd.get("groups")):
             rows.extend(
@@ -582,7 +583,7 @@ def parse_pgatour_shot_details(raw: Any, return_as_pandas: bool = False) -> pl.D
         "player_id": _str(body.get("playerId")),
         "round_number": _int(body.get("round")),
     }
-    rows = []
+    rows: list[dict[str, object]] = []
     for hole in _l(body.get("holes")):
         rows.extend(
             {
@@ -741,7 +742,7 @@ def parse_pgatour_hole_by_hole(raw: Any, return_as_pandas: bool = False) -> pl.D
             parse_pgatour_hole_by_hole(pgatour_hole_by_hole(tournament_id="R2026014", round=4, return_parsed=False))
     """
     raw = _d(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for p in _l(raw.get("playerData")):
         head = {
             "tournament_id": _str(raw.get("tournamentId")), "player_id": _str(p.get("playerId")),
@@ -883,7 +884,7 @@ def parse_pgatour_course_stats(raw: Any, return_as_pandas: bool = False) -> pl.D
             parse_pgatour_course_stats(pgatour_course_stats(tournament_id="R2026014", return_parsed=False))
     """
     raw = _d(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for c in _l(raw.get("courses")):
         course = {
             "tournament_id": _str(raw.get("tournamentId")), "course_id": _str(c.get("courseId")),
