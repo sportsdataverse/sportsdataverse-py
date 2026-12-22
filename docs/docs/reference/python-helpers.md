@@ -253,6 +253,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [basketball_percentiles](python-helpers/analytics.md#basketball_percentiles) | The percentile ladder of a season's team-games, one season after another. |
+| [basketball_team_games](python-helpers/analytics.md#basketball_team_games) | One row per team and game with the rates a percentile ladder ranks. |
+| [college_shot_attempts](python-helpers/analytics.md#college_shot_attempts) | The source is the stats.ncaa.org shot chart (2019 on), whose `dist_ft` is never null. ESPN's |
+| [college_shot_events](python-helpers/analytics.md#college_shot_events) | Field-goal-attempt events from released ESPN men's / women's college shots. |
 | [defense_vs_position](python-helpers/analytics.md#defense_vs_position) | EPA/play, success and explosive rate each defense allowed to QBs, RBs, WRs and TEs. |
 | [football_attempts](python-helpers/analytics.md#football_attempts) | Field-goal, air-yards, fourth-down and down-x-distance attempts from released `espn_{cfb,nfl}_pbp`. |
 | [football_events](python-helpers/analytics.md#football_events) | Dropback / target / carry / team-play events from released `espn_{cfb,nfl}_pbp` plays. |

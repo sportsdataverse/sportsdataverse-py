@@ -333,45 +333,45 @@ rankings = safe('rankings (AP/Coaches poll)', wbb.espn_wbb_rankings)
     │ i64     ┆ str       ┆ ---        ┆ str       ┆   ┆ ---       ┆ ---       ┆ str       ┆ ---       │
     │         ┆           ┆ str        ┆           ┆   ┆ str       ┆ str       ┆           ┆ str       │
     ╞═════════╪═══════════╪════════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪═══════════╡
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ SC        ┆ 73000a    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ SC        ┆ 73000a    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ MICH      ┆ 00274c    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ MICH      ┆ 00274c    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ TEX       ┆ af5c37    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ TEX       ┆ af5c37    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ USC       ┆ 9d2235    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ USC       ┆ 9d2235    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ LOU       ┆ c9001f    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ UK        ┆ 0033a0    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
     │ …       ┆ …         ┆ …          ┆ …         ┆ … ┆ …         ┆ …         ┆ …         ┆ …         │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ IOWA      ┆ 231f20    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ IOWA      ┆ 231f20    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ ND        ┆ 062340    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ LOU       ┆ c9001f    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ UCLA      ┆ 2774ae    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ TCU       ┆ 4d1979    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ UK        ┆ 0033a0    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ CONN      ┆ 0c2340    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ TCU       ┆ 4d1979    ┆ https://a ┆ 2026-12-0 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 7T20:33Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ MINN      ┆ 5e0a2f    ┆ https://a ┆ 2026-12-2 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 1T20:20Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
     └─────────┴───────────┴────────────┴───────────┴───┴───────────┴───────────┴───────────┴───────────┘
@@ -592,7 +592,7 @@ season_pbp = wbb.load_wbb_pbp(seasons=[2024])
 print('player_box:', player_box.shape, '| team_box:', team_box.shape, '| pbp:', season_pbp.shape)
 ```
 
-    player_box: (167412, 55) | team_box: (11796, 56) | pbp: (1908679, 79)
+    player_box: (167412, 66) | team_box: (11796, 87) | pbp: (1908679, 174)
 
 
 ### Recipe 1 — Win-probability ride of a championship 📈
@@ -711,16 +711,16 @@ top_scorers
     │ ---        ┆ ---                  ┆ ---                     ┆ ---   ┆ ---          ┆ ---  │
     │ i32        ┆ str                  ┆ str                     ┆ u32   ┆ i32          ┆ f64  │
     ╞════════════╪══════════════════════╪═════════════════════════╪═══════╪══════════════╪══════╡
-    │ 5175483    ┆ Ramiyah Byrd         ┆ Cincinnati              ┆ 32    ┆ 0            ┆ null │
-    │ 4704411    ┆ Kayla Pilson         ┆ Air Force               ┆ 32    ┆ 0            ┆ null │
-    │ 4899041    ┆ Mia Flor             ┆ Wofford                 ┆ 30    ┆ 0            ┆ null │
-    │ 5106098    ┆ Jade Campbell        ┆ St Francis PA           ┆ 30    ┆ 0            ┆ null │
-    │ 4398831    ┆ Jenna Brown          ┆ Notre Dame              ┆ 35    ┆ 0            ┆ null │
-    │ 5174273    ┆ Meloney Thames       ┆ Mississippi St          ┆ 35    ┆ 0            ┆ null │
-    │ 4433737    ┆ Mir McLean           ┆ Virginia                ┆ 32    ┆ 0            ┆ null │
-    │ 5176867    ┆ Taliya Heron         ┆ Iona                    ┆ 30    ┆ 0            ┆ null │
-    │ 4898419    ┆ Tomisin Adenupe      ┆ Davidson                ┆ 26    ┆ 0            ┆ null │
+    │ 4705223    ┆ Kennedy Heath        ┆ Harvard                 ┆ 28    ┆ 0            ┆ null │
+    │ 5108756    ┆ Jazmyn Stone         ┆ Charleston              ┆ 32    ┆ 0            ┆ null │
+    │ 4900602    ┆ Marta Neira Martinez ┆ Bryant                  ┆ 30    ┆ 0            ┆ null │
+    │ 5178154    ┆ Mame Ndoye           ┆ San José St             ┆ 31    ┆ 0            ┆ null │
+    │ 5178427    ┆ Dee Reed             ┆ SE Missouri             ┆ 29    ┆ 0            ┆ null │
+    │ 5107649    ┆ Jaiden Bea           ┆ Idaho                   ┆ 31    ┆ 0            ┆ null │
+    │ 5107686    ┆ Dylan Philip         ┆ Montana St              ┆ 33    ┆ 0            ┆ null │
+    │ 4600665    ┆ Ioanna Chatzileonti  ┆ Pitt                    ┆ 32    ┆ 0            ┆ null │
     │ 4594728    ┆ Nya Mitchels         ┆ UT Rio Grande           ┆ 29    ┆ 0            ┆ null │
+    │ 5177996    ┆ Marypaz Martinez     ┆ Nicholls                ┆ 32    ┆ 0            ┆ null │
     └────────────┴──────────────────────┴─────────────────────────┴───────┴──────────────┴──────┘
 
 
@@ -844,8 +844,8 @@ three_pt
     │ ---     ┆ ---                            ┆ ---   ┆ --- ┆ ---  ┆ ---       │
     │ i32     ┆ str                            ┆ u32   ┆ i32 ┆ i32  ┆ f64       │
     ╞═════════╪════════════════════════════════╪═══════╪═════╪══════╪═══════════╡
-    │ 84      ┆ Indiana Hoosiers               ┆ 32    ┆ 268 ┆ 677  ┆ 39.6      │
     │ 2250    ┆ Gonzaga Bulldogs               ┆ 36    ┆ 336 ┆ 849  ┆ 39.6      │
+    │ 84      ┆ Indiana Hoosiers               ┆ 32    ┆ 268 ┆ 677  ┆ 39.6      │
     │ 2579    ┆ South Carolina Gamecocks       ┆ 38    ┆ 253 ┆ 640  ┆ 39.5      │
     │ 149     ┆ Montana Lady Griz              ┆ 33    ┆ 357 ┆ 927  ┆ 38.5      │
     │ 2086    ┆ Butler Bulldogs                ┆ 32    ┆ 266 ┆ 694  ┆ 38.3      │
@@ -904,8 +904,8 @@ clutch
     │ Ta'Niya Latson       ┆ Florida St              ┆ 47           ┆ 65            │
     │ Cheyenne Stubbs      ┆ Utah State              ┆ 36           ┆ 62            │
     │ Chellia Watson       ┆ Buffalo                 ┆ 38           ┆ 61            │
-    │ Lucy Olsen           ┆ Villanova               ┆ 39           ┆ 59            │
     │ Deja Kelly           ┆ North Carolina          ┆ 51           ┆ 59            │
+    │ Lucy Olsen           ┆ Villanova               ┆ 39           ┆ 59            │
     └──────────────────────┴─────────────────────────┴──────────────┴───────────────┘
 
 
@@ -991,10 +991,10 @@ dd
     │ 4433402    ┆ Angel Reese          ┆ LSU                     ┆ 27             │
     │ 4705101    ┆ Macy McGlone         ┆ E Illinois              ┆ 26             │
     │ 4433403    ┆ Caitlin Clark        ┆ Iowa                    ┆ 24             │
-    │ 4684384    ┆ Aneesah Morrow       ┆ LSU                     ┆ 22             │
     │ 4898966    ┆ Adrianna Smith       ┆ Maine                   ┆ 22             │
-    │ 4433404    ┆ Cameron Brink        ┆ Stanford                ┆ 20             │
+    │ 4684384    ┆ Aneesah Morrow       ┆ LSU                     ┆ 22             │
     │ 4898391    ┆ Phillipina Kyei      ┆ Oregon                  ┆ 20             │
+    │ 4433404    ┆ Cameron Brink        ┆ Stanford                ┆ 20             │
     │ 4899516    ┆ Akasha Davis         ┆ Lamar                   ┆ 20             │
     │ 5108550    ┆ Serah Williams       ┆ Wisconsin               ┆ 20             │
     └────────────┴──────────────────────┴─────────────────────────┴────────────────┘
@@ -1039,8 +1039,8 @@ defense
     │ 2603    ┆ Saint Joseph's Hawks      ┆ 34    ┆ 54.5    ┆ 65.3    ┆ 10.8    │
     │ 236     ┆ Chattanooga Mocs          ┆ 33    ┆ 54.5    ┆ 64.2    ┆ 9.7     │
     │ 526     ┆ Florida Gulf Coast Eagles ┆ 34    ┆ 55.0    ┆ 74.9    ┆ 19.9    │
-    │ 2097    ┆ Campbell Fighting Camels  ┆ 31    ┆ 55.1    ┆ 60.8    ┆ 5.7     │
     │ 46      ┆ Georgetown Hoyas          ┆ 35    ┆ 55.1    ┆ 57.9    ┆ 2.8     │
+    │ 2097    ┆ Campbell Fighting Camels  ┆ 31    ┆ 55.1    ┆ 60.8    ┆ 5.7     │
     │ 2217    ┆ Fairfield Stags           ┆ 33    ┆ 55.2    ┆ 72.5    ┆ 17.3    │
     └─────────┴───────────────────────────┴───────┴─────────┴─────────┴─────────┘
 

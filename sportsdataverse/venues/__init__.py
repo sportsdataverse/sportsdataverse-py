@@ -1,7 +1,8 @@
-"""Venues: shared geography helpers and venue weather from free public sources.
+"""Venues: where games are played, how far teams travel to them, and the weather there.
 
-See :mod:`sportsdataverse.venues.weather` for the weather fetchers and the issued-before rule
-their pregame forecasts follow. The weather names load on first use, so importing
+:func:`load_espn_venues` loads the venue table and :func:`team_game_locations` places a schedule's
+games on it. See :mod:`sportsdataverse.venues.weather` for the weather fetchers and the issued-before rule
+their pregame forecasts follow. The names load on first use, so importing
 :mod:`sportsdataverse.venues.geo` (as ``nba_rest_travel`` does) stays light.
 """
 
@@ -11,6 +12,8 @@ import importlib
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from sportsdataverse.venues.locations import team_game_locations
+    from sportsdataverse.venues.venues_loaders import load_espn_venues
     from sportsdataverse.venues.weather import (
         weather_forecast_as_issued,
         weather_observed,
@@ -20,6 +23,8 @@ if TYPE_CHECKING:
     )
 
 __all__ = [
+    "load_espn_venues",
+    "team_game_locations",
     "weather_forecast_as_issued",
     "weather_observed",
     "weather_observed_at_venue",
@@ -30,7 +35,8 @@ __all__ = [
 
 def __getattr__(name: str) -> Any:  # PEP 562
     if name in __all__:
-        return getattr(importlib.import_module("sportsdataverse.venues.weather"), name)
+        module = {"load_espn_venues": "venues_loaders", "team_game_locations": "locations"}.get(name, "weather")
+        return getattr(importlib.import_module(f"sportsdataverse.venues.{module}"), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

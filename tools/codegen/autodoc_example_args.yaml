@@ -837,6 +837,10 @@ global:
   wch_ratings: {dates: ["20250315", "20250321", "20250322", "20250323"]}  # 8 rows x 7 cols
   shot_events: {shots: {$call: nba.load_nba_stats_shots, args: {seasons: 2025}}, game_dates: {$call: nba.load_nba_stats_schedules, args: {seasons: 2025}}}  # 330445 rows x 11 cols
   rolling_windows: {events: {$call: global.shot_events, args: {shots: {$call: nba.load_nba_stats_shots, args: {seasons: 2025}}, game_dates: {$call: nba.load_nba_stats_schedules, args: {seasons: 2025}}}}, season: 2026}  # 2260 rows x 20 cols
+  college_shot_events: {shots: {$call: mbb.load_mbb_shots, args: {seasons: 2026}}, schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2026}}}  # 985041 rows x 11 cols
+  college_shot_attempts: {shots: {$call: wbb.load_ncaa_wbb_shots, args: {seasons: 2026}}, league: wbb}  # 679948 rows x 11 cols
+  basketball_team_games: {team_box: {$call: wnba.load_wnba_team_boxscore, args: {seasons: 2026}}, schedule: {$call: wnba.load_wnba_schedule, args: {seasons: 2026}}, league: wnba}  # 704 rows x 28 cols
+  basketball_percentiles: {games: {$call: global.basketball_team_games, args: {team_box: {$call: wnba.load_wnba_team_boxscore, args: {seasons: 2026}}, schedule: {$call: wnba.load_wnba_schedule, args: {seasons: 2026}}, league: wnba}}}  # 99 rows x 27 cols
 
 odds:
   toa_event_markets: {sport: americanfootball_nfl, event_id: f122527f003276d3bca19efa48c902c1}  # 18 rows x 10 cols (WAS@SF on 2026-10-20; stale after kickoff)
@@ -873,8 +877,9 @@ wexp:
   cfb_continuity_shifts: {oracle: {$call: wexp.build_cfb_market_oracle, args: {seasons: [2024]}}, talent: {$call: cfb.load_cfb_team_talent, args: {seasons: [2024]}}, returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}, beta_talent: 50.0, beta_returning: 100.0}  # 321 rows x 3 cols
   carry_forward_weights: {returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}}  # 1145 rows x 4 cols
 
-# --- venue weather (docs/docs/reference/subpackages/venues.md): Buffalo, 2023-01-15, and London abroad ---
+# --- venues (docs/docs/reference/subpackages/venues.md); weather: Buffalo, 2023-01-15, and London abroad ---
 venues:
+  team_game_locations: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}}  # 2648 rows x 21 cols
   weather_stations_nearest: {lat: 42.774, lon: -78.787}
   weather_observed: {station: KBUF, start: 2023-01-15T15:00:00Z, end: 2023-01-15T21:00:00Z}
   weather_observed_at_venue: {lat: 42.774, lon: -78.787, start: 2023-01-15T15:00:00Z, end: 2023-01-15T21:00:00Z, country_iso: US}

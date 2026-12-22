@@ -3352,6 +3352,15 @@ loaders:
   url: mlb_parks/mlb_park_dimensions.parquet
   tag: mlb_parks
   notes: "One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is a string (the MLB Stats API venue id, venue.id in game feeds); venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows."
+# --- venues: every ESPN venue with a location, elevation and time zone (sportsdataverse/sdv-reference-data). One
+# season-less, cross-league table, so it lives in the ``venues`` package, not in a league's. ---
+- fn: load_espn_venues
+  league: venues
+  base: sdv_releases
+  url: venues/espn_venues.parquet
+  tag: venues
+  id_int64: [venue_id]
+  notes: "One season-less file: one row per ESPN venue that a college basketball schedule names (2002 on). Hand-written loader: `venues/venues_loaders.py`."
 # Lane G (2026-12-15): release tags no loader read before. NFL entries are docs metadata for the
 # hand-written loaders in nfl/nfl_loaders.py (on_missing: raise).
 - fn: load_cfb_defense_vs_position
@@ -4037,6 +4046,15 @@ loaders:
   notes: One row per qualified shooter per season type from stats.nba.com's shotqualityleaders endpoint (nba.com's Inside the Game shot difficulty page), built by hoopR-nba-stats-data stage 21. The endpoint
     filters to qualified players server-side (134 players in the 2026-27 asset), so a missing player was below the bar, not untracked. Assets exist for END years 2026-2027, so seasons 2025-2026 (2025-26
     and 2026-27); nba.com serves no earlier season, and a season with no asset is skipped. Ids are returned as published (no casts).
+- fn: load_nba_stats_team_strength
+  league: nba
+  base: sdv_releases
+  url: nba_stats_team_strength/team_strength_{season + 1}.parquet
+  tag: nba_stats_team_strength
+  min_season: 1996
+  notes: "One row per (season, team), regular season only: possession-adjusted offensive, defensive and net ratings (a ridge regression with a home-court term), strength of schedule and of victory, pace and the four factors for and against, built by sportsdataverse.nba.nba_team_strength from the NBA Stats possessions and schedules. Every metric carries _rank (1 = best), _pct (percentile) and _n (its sample). season is the END year, so load_nba_stats_team_strength(2025) returns season 2026. The current season is as of the last nightly refresh."
+  example_args:
+    seasons: 2025
 - fn: load_nba_stats_zone_defense
   league: nba
   base: sdv_releases
@@ -4061,6 +4079,15 @@ loaders:
     columns and slugs match load_nba_stats_shot_quality. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is
     skipped. Unlike the NBA table, avg_rotation_degrees is filled (regular season) and fg2m_rank is unreliable; the tracking averages have no published unit and may change scale between seasons. Ids are
     returned as published (no casts).
+- fn: load_wnba_stats_team_strength
+  league: wnba
+  base: sdv_releases
+  url: wnba_stats_team_strength/team_strength_{season}.parquet
+  tag: wnba_stats_team_strength
+  min_season: 1997
+  notes: "One row per (season, team), regular season only: possession-adjusted offensive, defensive and net ratings (a ridge regression with a home-court term), strength of schedule and of victory, pace and the four factors for and against, built by sportsdataverse.wnba.wnba_team_strength from the WNBA Stats possessions and schedules. Every metric carries _rank (1 = best), _pct (percentile) and _n (its sample). season is the calendar year. The current season is as of the last nightly refresh."
+  example_args:
+    seasons: 2026
 - fn: load_mlb_depth_charts
   league: mlb
   base: sdv_releases
