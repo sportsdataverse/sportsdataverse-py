@@ -22,6 +22,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse.cfb.cfb_ncaa_box import (
     parse_cfb_ncaa_drives,
@@ -806,6 +807,40 @@ def _parsed_frame(cid: str) -> "pl.DataFrame":
     )
     assert isinstance(df, pl.DataFrame)
     return df
+
+
+@pytest.mark.parametrize("cid", ["5361980", "5361987", "5366625", "5367688", "6398950"])
+def test_bundle_projection_keeps_page_order_and_source_lineage(cid: str) -> None:
+    """Check raw producer rows independently of team, score and ruling corrections."""
+    bundle = _parsed_bundle(cid)
+    expected = [
+        (row["drive_number"], row["play_type"], row["play_text"])
+        for row in bundle["pbp"]
+        if row["play_type"] not in {"drive_start", "coin_toss"}
+    ]
+    frame = _parsed_frame(cid)
+    assert frame.head(len(expected)).select("drive_number", "orig_play_type", "play_text").rows() == expected
+    assert not frame.head(len(expected))["ot_synthesized"].any()
+    # The 2OT page omits all four possessions. The other four captures end in regulation.
+    tail = frame.slice(len(expected))
+    assert tail.height == (4 if cid == "5367688" else 0)
+    assert tail["ot_synthesized"].all()
+    assert frame["game_play_number"].to_list() == list(range(1, frame.height + 1))
+    assert frame["id_play"].to_list() == [int(cid) * 10_000 + n for n in range(1, frame.height + 1)]
+    assert frame["lag_play_text"].to_list() == [None, *frame["play_text"].to_list()[:-1]]
+    assert frame["lead_play_text"].to_list() == [*frame["play_text"].to_list()[1:], None]
+
+
+def test_repeated_drive_titles_do_not_expand_the_play_frame() -> None:
+    """A second copy of the captured title table must leave all rows unchanged."""
+    cid = "6386512"
+    html = (FIX / f"mfb_play_by_play_{cid}.html").read_text(encoding="utf-8")
+    pbp = parse_cfb_ncaa_pbp(html, contest_id=cid)
+    titles = parse_cfb_ncaa_drive_titles(html)
+    assert titles.height > 1
+    expected = to_cfbfastr(pbp, season=2025, drive_titles=titles)
+    repeated = to_cfbfastr(pbp, season=2025, drive_titles=pl.concat([titles, titles]))
+    assert_frame_equal(repeated, expected, check_exact=True)
 
 
 def _running_scores(df: "pl.DataFrame") -> "list[tuple[int, int]]":
