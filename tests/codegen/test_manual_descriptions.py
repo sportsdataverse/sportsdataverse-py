@@ -2,6 +2,7 @@ import re
 
 from tools.codegen import generate as gen
 from tools.codegen import extract_residual_columns as extract
+from tools.codegen import spec
 
 
 def test_manual_col_desc_schema_then_global_then_empty(monkeypatch):
@@ -12,6 +13,14 @@ def test_manual_col_desc_schema_then_global_then_empty(monkeypatch):
     assert gen._manual_col_desc("nfl_load_pbp", "season") == "SE desc"  # schema miss -> _global
     assert gen._manual_col_desc("nfl_load_pbp", "unknown") == ""
     assert gen._manual_col_desc(None, "season") == "SE desc"
+
+
+def test_manual_col_desc_prefers_the_leagues_own_wording(monkeypatch):
+    fake = {"standings/pwhl": {"wins": "regulation"}, "standings": {"wins": "all", "rank": "shared"}, "_global": {}}
+    monkeypatch.setattr(gen, "_manual_col_descs", lambda: fake)
+    assert gen._manual_col_desc("standings", "wins", "pwhl") == "regulation"
+    assert gen._manual_col_desc("standings", "rank", "pwhl") == "shared"
+    assert gen._manual_col_desc("standings", "wins", "nhl") == "all"
 
 
 def test_table_cell_desc_priority(monkeypatch):
@@ -125,6 +134,7 @@ def test_no_orphan_manual_entries():
         (r["schema"], f"{r['section']}.{r['col']}") for r in rows if r.get("section")
     }
     valid_cols = {r["col"] for r in extract.iter_schema_columns()}
+    leagues = {lg.prefix for lg in spec.load_leagues(gen.ENDPOINTS / "leagues.yaml").leagues}
     orphans = []
     for schema, col, _ in _all_manual_entries():
         if schema.startswith("fox_api_"):
@@ -136,7 +146,10 @@ def test_no_orphan_manual_entries():
             if col not in valid_cols:
                 orphans.append(f"_global.{col}")
         elif (schema, col) not in valid:
-            orphans.append(f"{schema}.{col}")
+            # ``standings/pwhl``: one league's wording for a column of the shared ``standings`` table.
+            base, _, league = schema.rpartition("/")
+            if league not in leagues or (base, col) not in valid:
+                orphans.append(f"{schema}.{col}")
     assert not orphans, f"manual dict has stale keys (no matching column): {orphans[:10]}"
 
 

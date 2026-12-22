@@ -1,0 +1,204 @@
+schema: summary
+kind: frames
+frames:
+- section: boxscore_player
+  columns: []
+- section: boxscore_team
+  columns: []
+- section: plays
+  columns: []
+- section: winprobability
+  columns: []
+- section: leaders
+  columns: []
+- section: game_info
+  columns:
+  - name: attendance
+    type: integer
+    description: Attendance.
+- section: officials
+  columns: []
+- section: header
+  columns:
+  - name: id
+    type: integer
+    description: Id.
+  - name: uid
+    type: character
+    description: Uid.
+  - name: time_valid
+    type: logical
+    description: Time valid.
+  - name: competitions
+    type: character
+    description: Competitions.
+  - name: season_year
+    type: integer
+    description: Season year.
+  - name: season_current
+    type: logical
+    description: Season current.
+  - name: season_type
+    type: integer
+    description: Season type.
+  - name: league_id
+    type: integer
+    description: League id.
+  - name: league_uid
+    type: character
+    description: League uid.
+  - name: league_name
+    type: character
+    description: League name.
+  - name: league_abbreviation
+    type: character
+    description: League abbreviation.
+  - name: league_short_name
+    type: character
+    description: ''
+  - name: league_slug
+    type: character
+    description: League slug.
+  - name: league_is_tournament
+    type: logical
+    description: League is tournament.
+  - name: league_links
+    type: character
+    description: League links.
+  - name: league_logos
+    type: character
+    description: League logos.
+- section: season_series
+  columns: []
+- section: against_the_spread
+  columns: []
+- section: standings
+  columns:
+  - name: group_header
+    type: character
+    description: Group header.
+  - name: conference_header
+    type: character
+    description: Conference header.
+  - name: division_header
+    type: character
+    description: Division header.
+  - name: team_id
+    type: integer
+    description: Team id.
+  - name: team_uid
+    type: character
+    description: Team uid.
+  - name: team_location
+    type: character
+    description: Team location.
+- section: broadcasts
+  columns: []
+- section: format
+  columns:
+  - name: regulation_periods
+    type: integer
+    description: Regulation periods.
+  - name: regulation_display_name
+    type: character
+    description: Regulation display name.
+  - name: regulation_slug
+    type: character
+    description: Regulation slug.
+  - name: regulation_clock
+    type: double
+    description: Regulation clock.
+  - name: overtime_periods
+    type: integer
+    description: ''
+  - name: overtime_display_name
+    type: character
+    description: Overtime display name.
+  - name: overtime_slug
+    type: character
+    description: Overtime slug.
+  - name: overtime_clock
+    type: double
+    description: Overtime clock.
+  - name: sudden_death_periods
+    type: integer
+    description: ''
+  - name: sudden_death_clock
+    type: double
+    description: ''
+  - name: shootout_periods
+    type: integer
+    description: ''
+  - name: shootout_display_name
+    type: character
+    description: ''
+  - name: shootout_slug
+    type: character
+    description: ''
+- section: pickcenter
+  columns: []
+- section: odds
+  columns: []
+- section: article
+  columns: []
+- section: injuries
+  columns: []
+- section: news
+  columns:
+  - name: id
+    type: integer
+    description: Id.
+  - name: now_id
+    type: character
+    description: Now id.
+  - name: content_key
+    type: character
+    description: Content key.
+  - name: data_source_identifier
+    type: character
+    description: Data source identifier.
+  - name: type
+    type: character
+    description: Type.
+  - name: headline
+    type: character
+    description: Headline.
+  - name: description
+    type: character
+    description: Description.
+  - name: last_modified
+    type: character
+    description: Last modified.
+  - name: published
+    type: character
+    description: Published.
+  - name: images
+    type: character
+    description: Images.
+  - name: categories
+    type: character
+    description: Categories.
+  - name: premium
+    type: logical
+    description: Premium.
+  - name: links_api_self_href
+    type: character
+    description: Links api self href.
+  - name: links_app_sportscenter_href
+    type: character
+    description: Links app sportscenter href.
+  - name: links_mobile_href
+    type: character
+    description: Links mobile href.
+  - name: links_web_href
+    type: character
+    description: Links web href.
+  - name: byline
+    type: character
+    description: Byline.
+- section: drives
+  columns: []
+- section: drive_plays
+  columns: []
+- section: scoring_plays
+  columns: []

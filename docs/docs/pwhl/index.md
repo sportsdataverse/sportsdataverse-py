@@ -9,9 +9,16 @@ description: "sdv-py PWHL: endpoint references, dataset loaders and parsers for 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
+| [ESPN](#espn) | `site.api.espn.com` | 4 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 27 | none |
 | [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 26 | per-league public key (SDV_<LEAGUE>_API_KEY) |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 47 | — |
+
+## ESPN {#espn}
+
+| Reference | Functions |
+|---|---:|
+| [ESPN site API (v2)](reference/site) | 4 |
 
 ## sportsdataverse-data releases {#sportsdataverse-data-releases}
 

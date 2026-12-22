@@ -103,6 +103,9 @@ class Endpoint:
     # that dict INSTEAD of ``example_args`` (not merged), so a league that ignores a
     # default example param (football and ``date``) can swap in ones it honors.
     league_example_args: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    # Per-league override of a param's DESCRIPTION, keyed by league prefix (``{"pwhl": {"dates": "..."}}``), for a
+    # league the shared text is wrong for (it names a wrapper the league's ``endpoints`` allowlist leaves out).
+    league_param_docs: Dict[str, Dict[str, str]] = field(default_factory=dict)
     # Per-league override of a query or path param's DEFAULT, keyed by league prefix
     # (``{"mbb": {"groups": 50}}``). Unlike ``league_example_args`` this changes the
     # generated signature: ESPN's college basketball scoreboard without ``groups`` is a
@@ -614,6 +617,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
         league_query=e.get("league_query"),
         docstring=_docstring(e.get("docstring"), f"{path.name} {e.get('short')}", scoped_notes=scoped_notes),
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
+        league_param_docs={k: dict(v or {}) for k, v in (e.get("league_param_docs") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
         league_defaults_when=e.get("league_defaults_when", {}),  # shape checked by validate_league_keys
         deprecated=_deprecated(e, f"{path.name} {e.get('short')}"),
@@ -689,6 +693,7 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
             bad = (
                 set(ep.include_prefixes)
                 | set(ep.league_example_args)
+                | set(ep.league_param_docs)
                 | set(ep.league_defaults)
                 | set(ep.league_defaults_when)
             ) - known
@@ -726,6 +731,12 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     raise SpecError(
                         f"{api.api}.{ep.short}: league_defaults[{prefix}] names unknown param(s) "
                         f"{sorted(set(values) - params)}"
+                    )
+            for prefix, docs in ep.league_param_docs.items():
+                if set(docs) - params:
+                    raise SpecError(
+                        f"{api.api}.{ep.short}: league_param_docs[{prefix}] names unknown param(s) "
+                        f"{sorted(set(docs) - params)}"
                     )
             _validate_related(api, ep, by_short)
         _validate_deprecated(api.api, api.endpoints, by_short)  # an ESPN replacement may sit in any family

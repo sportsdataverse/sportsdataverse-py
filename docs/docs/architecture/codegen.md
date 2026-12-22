@@ -14,7 +14,7 @@ drift gate, but they are not the same pipeline — see
 
 | Input | What it carries |
 |---|---|
-| `endpoints/leagues.yaml`, `endpoints/parameters.yaml` | the league registry (42 leagues) and the shared parameter catalog |
+| `endpoints/leagues.yaml`, `endpoints/parameters.yaml` | the league registry (43 leagues) and the shared parameter catalog |
 | the five ESPN YAMLs in `generate.ESPN_APIS` | `espn_site_v2`, `espn_web_v3`, `espn_core_v2`, `espn_fitt_v3`, `espn_cdn` |
 | the 82 flat-API YAMLs in `generate.FLAT_APIS` | one live API family each (NHL ×4, MLB ×2, NFL ×5 including both PFF APIs and Sleeper, F1, the PGA TOUR GraphQL API, the Premier Lacrosse League stats API, basketball, soccer, recruiting, prediction markets, TheSportsDB, ESPN content, ESPN Fantasy, Swiss hockey (SIHF), the European hockey leagues (DEL, ICEHL, EIHL, Metal Ligaen, Czech Extraliga, Liiga, SHL, HockeyAllsvenskan, National League, Ligue Magnus, KHL ×2, VHL), the international basketball leagues (FIBA, Genius, Atrium, NBL, FEB, BBL/DBBL, Lega Basket, ACB, IBBA, W League, VTB, KBL, B.LEAGUE, KZS, LKL, TBF, CEBL, ABA League, EASL, BNXT, TPBL, P. LEAGUE+, CBA, Basketligaen), the vendor networks) |
 | `endpoints/releases.yaml` | every dataset loader, its release `base`, tag and asset URL |
