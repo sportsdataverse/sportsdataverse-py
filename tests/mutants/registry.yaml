@@ -4018,7 +4018,7 @@
 - id: codegen-vocab-getters-nba-stats
   group: codegen-runtime
   finding: A-L13
-  file: tools/codegen/generate.py
+  file: tools/codegen/endpoint_docs.py
   snippet: '        "sportsdataverse.nba.nba_stats_runtime",'
   mutant: '        "sportsdataverse.nba.nba_stats_runtime_",'
   test: tests/codegen/test_runtime_errors.py::test_a_runtime_with_a_green_vocabulary_matrix_documents_its_raises
@@ -4028,7 +4028,7 @@
 - id: codegen-docstring-escapes-yaml-text
   group: codegen-runtime
   finding: A-L40
-  file: tools/codegen/generate.py
+  file: tools/codegen/endpoint_docs.py
   snippet: '    return re.sub(r''"{3,}'', lambda m: ''\\"'' * len(m.group()), text.replace("\\", "\\\\"))'
   mutant: '    return text.replace("\\", "\\\\").replace(''"""'', ''\\"""'')'
   test: tests/codegen/test_check.py::test_build_docstring_yaml_text_with_a_backslash_or_triple_quote_compiles_verbatim
