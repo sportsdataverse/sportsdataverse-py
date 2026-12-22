@@ -34594,6 +34594,8 @@ load_wnba_rosters:
   type: String
 - name: status_type
   type: String
+- name: roster_source
+  type: String
 load_wnba_schedule:
 - name: id
   type: Int32
