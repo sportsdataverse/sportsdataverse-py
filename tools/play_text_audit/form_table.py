@@ -15,7 +15,9 @@ lead, not an error: leave it out of ``facts``. A play the officials wiped out ca
 that still hold.
 
 Nothing is pooled across sources or producers, and a form passes only if every season and era of it
-does: ``failing`` names the ones that do not.
+does: ``failing`` names the ones that do not, ``unproven`` the ones with too little to go on (a wrong
+play, but fewer than ``MIN_BAD``, or fewer than ``MIN_CHECKED`` checked plays). Unproven is not a pass:
+check more games there.
 
     python tools/play_text_audit/form_table.py --self-test
 """
@@ -67,11 +69,12 @@ NOTHING_TO_READ = {
 STATUS = ("read_right", "read_partly", "misread", "not_read", "not_checked", "nothing_to_read")
 RIGHT_FLOOR = 0.99  # a form is read right when at least this share of its checked plays is
 MIN_BAD = 2  # one bad play does not fail a season or an era; two do, however few plays there are
+MIN_CHECKED = 20  # fewer checked plays than this prove nothing about a season or an era
 CELL = ("league", "source", "producer")  # never pooled
 _FAILING = ("misread", "not_read", "read_partly")  # tie-break order for a form's status
 
 TABLE_COLUMNS = (
-    *CELL, "form", "events", "status", "failing", "plays", "games", "first_season", "last_season",
+    *CELL, "form", "events", "status", "failing", "unproven", "plays", "games", "first_season", "last_season",
     "source_types", "checked", "read_right", "read_partly", "misread", "not_read", "problems", "examples",
 )  # fmt: skip
 
@@ -102,7 +105,10 @@ def grade_plays(plays: pl.DataFrame, facts: pl.DataFrame) -> pl.DataFrame:
         .drop_nulls()
         .alias("problems"),
     )
-    admin_only = pl.col("events").list.set_difference(sorted(NOTHING_TO_READ)).list.len() == 0
+    # words that no event covers are "not_checked", never "nothing_to_read": only a blank text says nothing
+    admin_only = (pl.col("events").list.set_difference(sorted(NOTHING_TO_READ)).list.len() == 0) & (
+        (pl.col("events").list.len() > 0) | (pl.col("text") == "")
+    )
     return (
         plays.join(per_play, on="row_id", how="left", maintain_order="left")
         .with_columns(
@@ -128,17 +134,23 @@ def form_table(graded: pl.DataFrame, examples: int = 2) -> pl.DataFrame:
     counts = [(pl.col("status") == s).sum().alias(s) for s in ("read_right", *_FAILING)]
     passing = pl.col("status") == "read_right"
     key = [*CELL, "form"]
-    failing = (
+    n_checked = pl.col("right") + pl.col("bad")
+    under = pl.col("right") < RIGHT_FLOOR * n_checked
+    fails = under & (pl.col("bad") >= MIN_BAD)
+    cells = (
         pl.concat(
             [
-                graded.group_by(*key, pl.col(c).cast(pl.String).alias("failing"))
+                graded.filter(pl.col("status") != "nothing_to_read")
+                .group_by(*key, pl.col(c).cast(pl.String).alias("cell"))
                 .agg(passing.sum().alias("right"), pl.col("status").is_in(_FAILING).sum().alias("bad"))
-                .filter(pl.col("bad") >= MIN_BAD, pl.col("right") < RIGHT_FLOOR * (pl.col("right") + pl.col("bad")))
                 for c in ("era", "season")
             ]
         )
         .group_by(key)
-        .agg(pl.col("failing").unique().sort())
+        .agg(
+            pl.col("cell").filter(fails).unique().sort().alias("failing"),
+            pl.col("cell").filter(~fails & (under | (n_checked < MIN_CHECKED))).unique().sort().alias("unproven"),
+        )
     )
     out = graded.group_by(key).agg(
         pl.col("events").first(),
@@ -168,8 +180,8 @@ def form_table(graded: pl.DataFrame, examples: int = 2) -> pl.DataFrame:
     for s in _FAILING:
         status = status.when(pl.col(s) == worst).then(pl.lit(s))
     return (
-        out.join(failing, on=key, how="left")
-        .with_columns(pl.col("failing").fill_null([]))
+        out.join(cells, on=key, how="left")
+        .with_columns(pl.col("failing", "unproven").fill_null([]))
         .with_columns(checked.alias("checked"), status.alias("status"))
         .select(TABLE_COLUMNS)
         .sort("plays", *key, descending=[True] + [False] * len(key))
@@ -207,6 +219,7 @@ def coverage(graded: pl.DataFrame, by: tuple[str, ...] = CELL) -> pl.DataFrame:
 def grid(cov: pl.DataFrame, seasons: list[int], missing: dict[tuple[str, str, int | None], str]) -> pl.DataFrame:
     """Season by (source, producer) for one league, no blank cell. ``cov`` is ``coverage(graded, (*CELL, "season"))``.
 
+    ``note`` is empty for a proven cell and ``unproven`` for one with fewer than ``MIN_CHECKED`` checked plays.
     ``missing`` maps (source, producer, season) to ``no data`` or ``not tested: <reason>``; season None
     covers every season of that pair. A cell that has neither plays nor an entry raises.
     """
@@ -219,14 +232,15 @@ def grid(cov: pl.DataFrame, seasons: list[int], missing: dict[tuple[str, str, in
             why = missing.get((source, producer, season), missing.get((source, producer, None)))
             if r is None and not (why == "no data" or (why or "").startswith("not tested: ")):
                 raise ValueError(f"blank cell: {source}, {producer}, {season}: {why!r}")
+            note = why if r is None else "" if r["checked"] >= MIN_CHECKED else "unproven"
             values = {c: r[c] if r else None for c in ("games", "plays", "checked_pct", "right_pct")}
-            rows.append({"season": season, "source": source, "producer": producer, "note": "" if r else why, **values})
+            rows.append({"season": season, "source": source, "producer": producer, "note": note, **values})
     return pl.DataFrame(rows, infer_schema_length=None)
 
 
 def _selftest() -> None:
     text = ["A rush for 3", "A rush for 3", "A rush, fumbled", "A rush for 3", "Timeout X", "Mystery"]
-    events = [["rush"], ["rush"], ["rush", "fumble"], ["rush"], ["timeout"], ["score"]]
+    events = [["rush"], ["rush"], ["rush", "fumble"], ["rush"], ["timeout"], []]
     plays = pl.DataFrame(
         {
             "row_id": list(range(6)),
@@ -282,6 +296,17 @@ def _selftest() -> None:
     t2 = {r["producer"]: r for r in form_table(g2).iter_rows(named=True)}
     assert t2["fresh"]["status"] == "misread" and t2["fresh"]["failing"] == ["2004-06", "2005"], t2["fresh"]
     assert t2["release"]["status"] == "read_right" and t2["release"]["failing"] == [], t2["release"]
+
+    # one wrong play of one, or of three, is under the threshold: not failing, and not a pass either
+    for bad, right in ((1, 0), (1, 2), (0, 3)):
+        m = [(2024, "2020-26", "3", "fresh")] * 1000 + [(2005, "2004-06", "8", "fresh")] * bad
+        m += [(2005, "2004-06", "3", "fresh")] * right
+        g3 = p2.head(1000 + bad + right).with_columns(
+            pl.Series("season", [x[0] for x in m]), pl.Series("era", [x[1] for x in m]), producer=pl.lit("fresh")
+        )
+        f3 = f2.head(len(m)).with_columns(pl.Series("reads", [x[2] for x in m]))
+        r3 = form_table(grade_plays(g3, f3)).row(0, named=True)
+        assert (r3["failing"], r3["unproven"]) == ([], ["2004-06", "2005"]), (bad, right, r3)
 
     cov = coverage(g2, (*CELL, "season"))
     cells = grid(cov, [2005, 2024], {("espn", "release", 2024): "no data"})

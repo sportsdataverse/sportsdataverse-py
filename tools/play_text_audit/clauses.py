@@ -37,8 +37,8 @@ GLUE_RE = re.compile(
     r"|\{T\} fumble by\b"
     r"|(?:fumbled|muffed) by\b|recovered by\b|\{J\} \{P\} return\b"  # vendor chains
     r"|for a (?:td|touchdown|\{ORD\} down|touchback|safety)\b"
-    r"|\((?:\{P\} )?(?:kick|pat|run|pass)[^)]*\)$"  # "({P} kick)" try after a TD
-    r"|\{J\} \{P\} kick attempt\b"
+    r"|\((?:\{P\} )?(?:kick|pat|run|pass|two-point)[^)]*\)$"  # "({P} kick)" try after a TD
+    r"|\{J\} \{P\} (?:kick|pass|rush) attempt\b"  # the try after a vendor touchdown
     r")"
     r"|(?<!\{[PT]\})(?<!team)\s(?=penalty (?:\{[PT]\}|before\b|after\b))"  # vendor "... penalty {T} holding"
     r"|(?<!\sa)\s(?=touchdown\b)"  # vendor "to the {SPOT} touchdown" (not "for a touchdown")
@@ -46,7 +46,7 @@ GLUE_RE = re.compile(
 GAIN_TAIL_RE = re.compile(r"^for (?:\{N\} yds|no gain|a loss of|loss of)")  # vendor ", for {N} yds to the {SPOT}"
 SCORING_SUMMARY_RE = re.compile(
     r"^\{p\} \{n\} yds (?:(pass) from|(run)|(?:(fumble|interception|kickoff|punt|blocked punt|blocked (?:fg|field goal)"
-    r"|missed (?:fg|field goal)) return))\b"
+    r"|missed (?:fg|field goal)) return)|(return of blocked (?:punt|fg|field goal)))\b"
 )
 
 # Tag regexes, matched on the lowercased clause; a clause carries every tag that matches.
@@ -62,7 +62,7 @@ TAGS = {
     "punt": r"\bpunt(?:s|ed)?\b",
     "field_goal": r"\bfg\b|\bfield goal\b",
     "extra_point": r"\bextra point\b|\bpat\b|\bkick attempt\b|^\((?:\{p\} )?kick\b|\(\{p\} kick\b",
-    "two_point": r"\btwo[- ]point\b|\{n\}[- ]?(?:pt|point)\b|\bconversion\b|^\((?:\{p\} )?(?:run|pass)\b|\b(?:rush|run|pass) attempt (?:failed|good)\b",  # 2007-13 try rows
+    "two_point": r"\btwo[- ]point\b|\{n\}[- ]?(?:pt|point)\b|\bconversion\b|^\((?:\{p\} )?(?:run|pass)\b|\b(?:rush|run|pass) attempt (?:failed|good|(?:un)?successful)\b",  # 2007-13 try rows
     "defensive_2pt": r"\bdefensive (?:\{p\}|two[- ]point|\{n\}[- ]?point|conversion)",
     "sack": r"\bsack(?:ed|s)?\b",
     "interception": r"\bintercept(?:ed|ion|s)?\b",
@@ -335,6 +335,10 @@ def _selftest() -> int:
     assert "blocked" not in tags("{T} penalty, illegal block ({PLAYERS}) to the {SPOT}", 0)
     assert "onside" in tags("{P} on-side kick recovered by {T} at the {SPOT}", 0)
     # implied facts in 2014+ scoring summaries
+    t = tag_form(split_clauses("{P} {N} yds pass from {P} (two-point pass conversion failed)"))
+    assert t[0][0] == "pass_complete" and "touchdown" in t[0][1] and t[1][0] == "two_point", t
+    t = tag_form(split_clauses("{P} {N} yds return of blocked punt ({P} kick)"))
+    assert {"touchdown", "return"} <= set(t[0][1]), t
     t = tag_form(split_clauses("{P} {N} yds pass from {P} ({P} kick)"))
     assert t[0][0] == "pass_complete" and "touchdown" in t[0][1] and "good" in t[1][1], t
     t = tag_form(split_clauses("{P} {N} yds fumble return ({P} pat failed)"))

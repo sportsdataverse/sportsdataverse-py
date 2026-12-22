@@ -117,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     summary = []
     for f, (_, col) in DF.FLAGS.items():
-        nul = pl.col("exp_penalty_no_play").fill_null(False) if f in DF.NOT_ON_NULLIFIED else pl.lit(False)
+        nul = pl.col("exp_penalty_no_play").fill_null(False) if f not in DF.STANDS_ON_NULLIFIED else pl.lit(False)
         e, got = pl.col(f"exp_{f}").fill_null(False), pl.col(col).fill_null(False)
         r = dd.select(
             (e & ~nul).sum().alias("a"),
