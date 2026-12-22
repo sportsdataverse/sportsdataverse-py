@@ -21,7 +21,7 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Optional, Union
+from typing import Union
 
 import pandas as pd
 import polars as pl
@@ -147,7 +147,7 @@ def _terminal_win_exp() -> pl.Expr:
     return pl.when(diff > 0).then(1.0).when(diff < 0).then(0.0).otherwise(0.5).alias("home_win_exp")
 
 
-def _scheduled(results: pl.DataFrame) -> Optional[pl.DataFrame]:
+def _scheduled(results: pl.DataFrame) -> pl.DataFrame | None:
     """``game_id`` and ``scheduled_innings`` when ``results`` carries that column."""
     if "scheduled_innings" not in results.columns:
         return None
