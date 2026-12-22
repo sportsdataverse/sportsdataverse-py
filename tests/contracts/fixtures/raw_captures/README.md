@@ -30,7 +30,7 @@ cases mutate copies of these files, never the files here.
 | `pwhl_schedule_master.parquet` | `sportsdataverse/fastRhockey-pwhl-raw` | `c42213723618` | `pwhl/pwhl_schedule_master.parquet`, whole file (500 games, seasons 2024 to 2027) |
 | `single/mlb_statsapi_824445.json.gz` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/statsapi/2026/824445.json.gz` |
 | `single/mlb_statsapi_849817_unfinished.json.gz` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/statsapi/2026/849817.json.gz` |
-| `mlb_manifest/{2025,2026}.csv` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/manifest/{2025,2026}.csv`, the header and 3 / 8 whole rows |
+| `mlb_manifest/{2025,2026}.csv` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/manifest/{2025,2026}.csv`, the header and 3 / 8 whole rows, with LF line endings |
 
 The PWHL and MLB rows were copied on 2026-12-22.
 
