@@ -242,6 +242,13 @@ def _ot_part(drive, plays, rows):
     result = _OT_RESULTS[rows[0]["fixed_drive_result"]]
     kick = result in {"FG", "MISSED FG"}
     snaps = [(p, r) for p, r in zip(plays, rows, strict=True) if r["start.down"] in (1, 2, 3, 4)]
+    # ESPN counts kneels in the drive book even though analytics exclude them from scrimmage plays.
+    offensive_plays, yards = int(kick), 0
+    for _, row in snaps:
+        counted = bool(row["scrimmage_play"] or row.get("kneel_down"))
+        offensive_plays += int(counted)
+        if counted or row["type.text"] == "Penalty":
+            yards += row["statYardage"] or 0
     finish = snaps[-1][0]
     end = finish.get("start" if kick else "end") or {}
     end_spot = end.get("possessionText")
@@ -256,8 +263,8 @@ def _ot_part(drive, plays, rows):
         "description": None,
         "result": result,
         "isScore": result in {"TD", "FG"},
-        "offensivePlays": sum(bool(r["scrimmage_play"]) for _, r in snaps) + int(kick),
-        "yards": sum(r["statYardage"] or 0 for _, r in snaps if r["scrimmage_play"] or r["type.text"] == "Penalty"),
+        "offensivePlays": offensive_plays,
+        "yards": yards,
         "_ot_ids": [str(p["id"]) for p in plays],
     }
 
@@ -312,6 +319,8 @@ def _overtime_drives(drives, ot):
     ]
     if ot.is_empty() or not set(columns).issubset(ot.columns):
         return drives
+    if "kneel_down" in ot.columns:
+        columns.append("kneel_down")
     indexed = ot.select(*columns, pl.len().over("fixed_drive").alias("_drive_size"))
     members = {str(r["id"]): r for r in indexed.iter_rows(named=True) if r["id"] is not None}
     return [part for drive in drives for part in _ot_parts(drive, members)]

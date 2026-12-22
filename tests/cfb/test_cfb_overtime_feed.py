@@ -50,6 +50,7 @@ from sportsdataverse.cfb.cfb_pbp import (
     _ot_possession_periods,
     _ot_try_team,
     _OvertimeRows,
+    _shootout_slot_periods,
 )
 from sportsdataverse.football.fixed_drives import add_fixed_drives_series
 
@@ -507,6 +508,38 @@ def test_defensive_return_does_not_give_the_scorer_possession():
     assert missing.select(override).to_series().to_list() == [None, 221]
 
 
+def test_raw_defensive_return_cannot_credit_the_returning_team_with_possession():
+    """Replay the intercepted Clemson-NC State try before defensive-return normalization."""
+    summary = _summary(272650152)
+    play = next(p for d in summary["drives"]["previous"] for p in d["plays"] if p["id"] == "272650152179")
+    row = pl.DataFrame(
+        {
+            "id": [play["id"]],
+            "type.text": ["Two Point Pass"],
+            "text": [play["text"]],
+            "scoringPlay": [play["scoringPlay"]],
+            "start.team.id": [None],
+            "period.number": [7],
+        }
+    )
+    init = {"homeTeamId": 152, "homeTeamAbbrev": "NCST", "awayTeamId": 228, "awayTeamAbbrev": "CLEM"}
+    assert row.select(_ot_try_team(summary["scoringPlays"], init, row.columns)).item() is None
+
+
+def test_shootout_slots_are_independent_when_one_team_is_filed_first():
+    """Group Jacksonville State and Ohio attempts by team instead of round, hiding one label per team."""
+    attempts = (
+        _plays(401866418)
+        .filter(pl.col("period").is_in([7, 8]) & pl.col("type.text").is_in(["Two Point Pass", "Two Point Rush"]))
+        .sort("start.pos_team.id", "period")
+    )
+    assert attempts["period"].to_list() == [7, 8, 7, 8]
+    early = attempts.with_columns(pl.Series("period.number", [7, 5, 5, 8]))
+    derived = dict(enumerate(attempts["period"].to_list()))
+    _shootout_slot_periods(_OvertimeRows(early), derived, list(derived), (55, 195), 8, 7)
+    assert list(derived.values()) == attempts["period"].to_list()
+
+
 def test_shootout_attempt_numbered_before_the_first_legal_round():
     """Mislabel Alabama's first shootout pass as OT2. Auburn's OT3 and Alabama's OT4 stay anchored."""
     plays = _plays(401282146)
@@ -574,6 +607,15 @@ def test_a_try_after_its_touchdown_is_its_own_not_a_shootout_attempt():
     assert not named.own_try(1, 0) and named.shootout_attempt(1, 0, 2)
     later = _ot_rows(["Passing Touchdown", "Two Point Pass"], ["A pass for a TOUCHDOWN", ""], [6, 7])
     assert not later.own_try(1, 0)
+
+
+@pytest.mark.parametrize("pid", ["401858224837", "401858224883"])
+def test_touchdown_with_an_inline_pass_or_rush_attempt_has_already_taken_its_try(pid):
+    plays = (p for d in _summary(401858224)["drives"]["previous"] for p in d["plays"])
+    td = next(p for p in plays if p["id"] == pid)
+    rows = _ot_rows([td["type"]["text"], "Two Point Pass"], [td["text"], ""], [5, 5])
+    assert not rows.own_try(1, 0)
+    assert rows.shootout_attempt(1, 0, 4)
 
 
 def _fixed_drives(game_id: int, tails: list[str]) -> dict[str, int]:
@@ -673,6 +715,23 @@ def test_combined_overtime_drive_matches_the_original_possessions(game_id, first
         assert [r["period"] for r in actual["scores"]] == [period, period]
 
 
+def test_reconstructed_drive_includes_kneels_in_play_count_and_yards():
+    """Replay Jacksonville State's 11-play, 55-yard possession ending in two kneels and a missed kick."""
+    from sportsdataverse.cfb.cfb_drive_summary import _ot_part
+
+    drive = next(d for d in _summary(401866418)["drives"]["previous"] if d["id"] == "40186641825")
+    rows = {str(row["id"]): row for row in _plays(401866418).iter_rows(named=True)}
+    plays = [
+        p
+        for p in drive["plays"]
+        if p["id"] in rows and p["type"]["text"] in ("Rush", "Pass Reception", "Pass Incompletion", "Field Goal Missed")
+    ]
+    members = [rows[p["id"]] for p in plays]
+    assert [r["statYardage"] for r in members if r["kneel_down"] and not r["scrimmage_play"]] == [-1, -2]
+    rebuilt = _ot_part(drive, plays, members)
+    assert (rebuilt["offensivePlays"], rebuilt["yards"]) == (drive["offensivePlays"], drive["yards"])
+
+
 def test_a_repeated_live_drive_uses_the_record_with_surviving_plays():
     """TCU's second possession was labelled period 5 and the surviving plays put it in period 6."""
     proc, _ = _run(401112081)
@@ -739,6 +798,16 @@ def test_a_stale_overtime_filing_is_documented_only_for_cfb_and_while_its_witnes
     # 401282717106000227 witnesses Penn State's copied drive: without it, it and the four copied snaps count
     witness_gone = frame.filter(pl.col("id") != 401282717106000227)
     assert _unexplained_drops(witness_gone, summary, "cfb") == cfb + 1 + 4
+
+
+@pytest.mark.parametrize("league", ["cfb", "nfl"])
+def test_missing_play_with_string_period_counts_the_same_as_numeric_period(league):
+    frame, summary = _plays(401282717), _summary(401282717)
+    expected = _unexplained_drops(frame, summary, league)
+    for drive in summary["drives"]["previous"]:
+        for play in drive["plays"]:
+            play["period"]["number"] = str(play["period"]["number"])
+    assert _unexplained_drops(frame, summary, league) == expected
 
 
 def _raw_drive(team: str | None) -> dict:

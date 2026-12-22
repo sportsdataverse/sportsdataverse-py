@@ -1551,6 +1551,7 @@ def _ot_try_team(scoring_plays: list[dict] | None, init: dict, columns: _Collect
         & pl.col("start.team.id").is_null()
         & (pl.col("type.text").is_in(_TWO_POINT_TRY_TYPES) | pl.col("text").str.contains(r"(?i)two[- ]point"))
         & ~pl.col("type.text").fill_null("").str.contains(r"(?i)touchdown|field goal|defensive")
+        & ~pl.col("text").fill_null("").str.contains(_DEFENSIVE_TRY_RETURN)
     ).fill_null(False)
     by_summary = pl.when(pl.col("scoringPlay") == True).then(
         pl.col("id").cast(pl.Utf8).replace_strict(credited, default=None, return_dtype=pl.Int32)
@@ -4860,7 +4861,10 @@ _OT_POSSESSION_END_RE = re.compile(
     r"(?i)touchdown|field goal|interception|fumble recovery \(opponent\)|fumble return|safety|punt|turnover"
 )
 #: A touchdown's text that already names its try, so a try row after it is not that touchdown's.
-_TD_NAMES_ITS_TRY_RE = re.compile(r"(?i)\bkick\b|\bpat\b|extra point|conversion|two.?point|\b2pt\b|\bxp\b")
+_TD_NAMES_ITS_TRY_RE = re.compile(
+    r"(?i)\bkick\b|\bpat\b|extra point|conversion|two.?point|\b2pt\b|\bxp\b"
+    r"|\b(?:pass|rush) attempt (?:failed|successful)\b"
+)
 #: Try rows that are an attempt (a defensive return is part of the attempt it returns).
 _OT_ATTEMPT_TYPES = (*_TWO_POINT_TRY_TYPES, "Extra Point Good", "Extra Point Missed", "Blocked PAT")
 #: Columns :func:`_ot_possession_periods` reads.
@@ -5024,10 +5028,12 @@ def _shootout_slot_periods(
     for i in attempts:
         if rows.labels[i] >= first or rows.teams[i] not in firsts:
             continue
-        while (period, rows.teams[i]) in taken:
-            period += 1
-        taken.add((period, rows.teams[i]))
-        derived[i] = period
+        # A later slot taken by one team says nothing about the opponent's earlier slots.
+        slot = period
+        while (slot, rows.teams[i]) in taken:
+            slot += 1
+        taken.add((slot, rows.teams[i]))
+        derived[i] = slot
     start = min(derived[i] for i in attempts)
     attempt_rows = set(attempts)
     for i in rows.ot:

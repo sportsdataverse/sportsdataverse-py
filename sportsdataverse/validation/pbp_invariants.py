@@ -1455,7 +1455,7 @@ def _plays(df: pl.DataFrame, summary: dict[str, Any] | None, league: str = "nfl"
                 "id": pid,
                 "type.text": typ,
                 "text": text[:_TEXT_CHARS],
-                "_ot": ((p.get("period") or {}).get("number") or 0) >= 5,
+                "_ot": (_espn_int((p.get("period") or {}).get("number")) or 0) >= 5,
             }
         )
     # the CFB processor's stale overtime filings; NFLPlayProcess has no such drop
