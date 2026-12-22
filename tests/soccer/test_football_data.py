@@ -25,6 +25,17 @@ def test_parser_reads_csv_text():
     assert "home_team" in df.columns
 
 
+def test_byte_order_mark_never_reaches_the_first_column_name():
+    """The host sends a UTF-8 mark and no charset, so requests hands over a latin-1 "\u00ef\u00bb\u00bf"."""
+    from sportsdataverse.soccer.football_data_parsers import parse_football_data
+
+    text = load("league_season")
+    marked = "\ufeff" + text
+    clean = parse_football_data(text)
+    for body in (marked, marked.encode("utf-8"), marked.encode("utf-8").decode("latin-1")):
+        assert parse_football_data(body).columns == clean.columns
+
+
 def test_every_route_fixture_parses():
     from sportsdataverse.soccer.football_data_parsers import parse_football_data
 
