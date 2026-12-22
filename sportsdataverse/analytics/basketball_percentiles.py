@@ -13,10 +13,13 @@ Two steps, both pure functions over release frames:
 
 ``possessions``, ``pace``, ``off_rtg``, ``efg_pct``, ``ft_rate``, ``tov_pct`` and ``orb_pct`` equal
 :func:`sportsdataverse.nba.nba_game_page.team_game_rates`, null rules included: women's college
-boxes before 2009 record no turnovers, so everything built on possessions is null there, and an
-NBA box whose offensive and defensive rebounds do not add up to the total (every season through
-2018-19, most of 2019-20 and part of 2020-21) has null rebound rates. Women's college boxes before
-2010 that show no assists, steals or blocks for either team did not record them: null, not 0.
+boxes before 2009 record no turnovers, so everything built on possessions is null there. Women's
+college boxes before 2010 that show no assists, steals or blocks for either team did not record them:
+null, not 0.
+
+``reb`` is offensive plus defensive rebounds in the NBA and WNBA: ESPN's NBA totals also count about
+eight team rebounds a game before 2021, and stop during 2019-20 and 2020-21, which would split one
+season's ladder in two. In college it is ESPN's total.
 
 Example:
     Quick start::
@@ -127,6 +130,7 @@ def _counted_games(schedule: pl.DataFrame, league: str) -> pl.DataFrame:
 def _paired_team_box(team_box: pl.DataFrame, schedule: pl.DataFrame, league: str) -> pl.DataFrame:
     """Each counted team box row beside its opponent's, with the game's possessions and minutes."""
     from sportsdataverse._common.official_seasons import _box_turnovers, official_game_rows
+    from sportsdataverse.nba.nba_game_page import _repair_shifted_rebounds
 
     rows = official_game_rows(team_box, _counted_games(schedule, league), league=league, season_type=None)
     # a game without a home row and an away row has null box sums there, fta included
@@ -134,6 +138,8 @@ def _paired_team_box(team_box: pl.DataFrame, schedule: pl.DataFrame, league: str
         pl.col("game_id").cast(pl.Int64), "possessions", "game_minutes"
     )
     box = team_box.with_columns(pl.col("season", "game_id", "team_id").cast(pl.Int64))
+    if league == "nba":
+        box = _repair_shifted_rebounds(box)
     if league == "wbb":
         old = pl.col("season") < _WBB_FIRST_FULL_BOX_SEASON
         box = box.with_columns(
@@ -142,8 +148,7 @@ def _paired_team_box(team_box: pl.DataFrame, schedule: pl.DataFrame, league: str
         )
     fga, fg3a = pl.col("field_goals_attempted"), pl.col("three_point_field_goals_attempted")
     orb, drb = pl.col("offensive_rebounds"), pl.col("defensive_rebounds")
-    split_ok = ((orb + drb) == pl.col("total_rebounds")).fill_null(True) if league == "nba" else pl.lit(True)
-    own = box.with_columns(_box_turnovers(box, league).alias("tov"), split_ok.alias("_split_ok"))
+    own = box.with_columns(_box_turnovers(box, league).alias("tov"))
     opp = own.select(
         "game_id",
         pl.col("team_id").alias("opponent_team_id"),
@@ -152,7 +157,6 @@ def _paired_team_box(team_box: pl.DataFrame, schedule: pl.DataFrame, league: str
         (fga - fg3a).alias("_opp_fg2a"),
         orb.alias("_opp_orb"),
         drb.alias("_opp_drb"),
-        pl.col("_split_ok").alias("_opp_split_ok"),
     )
     assert own.schema["game_id"] == opp.schema["game_id"] == games.schema["game_id"]
     keep = [c for c in own.columns if c not in opp.columns or c == "game_id"]
@@ -227,7 +231,6 @@ def basketball_team_games(team_box: pl.DataFrame, schedule: pl.DataFrame, league
     )
     orb, drb = pl.col("offensive_rebounds"), pl.col("defensive_rebounds")
     poss, w = pl.col("possessions"), ft_possession_weight(league)
-    rebounds_ok = (pl.col("_split_ok") == True) & (pl.col("_opp_split_ok") == True)
     out = g.select(
         "season",
         "game_id",
@@ -248,12 +251,12 @@ def basketball_team_games(team_box: pl.DataFrame, schedule: pl.DataFrame, league
         _ratio(fg3a, fga).alias("fg3a_rate"),
         _ratio(fta, fga).alias("ft_rate"),
         _ratio(pl.col("tov"), fga + w * fta + pl.col("tov")).alias("tov_pct"),
-        pl.when(rebounds_ok).then(_ratio(orb, orb + pl.col("_opp_drb"))).alias("orb_pct"),
-        pl.when(rebounds_ok).then(_ratio(drb, drb + pl.col("_opp_orb"))).alias("drb_pct"),
+        _ratio(orb, orb + pl.col("_opp_drb")).alias("orb_pct"),
+        _ratio(drb, drb + pl.col("_opp_orb")).alias("drb_pct"),
         _ratio(pl.col("assists"), fgm).alias("ast_pct"),
         _ratio(pl.col("steals"), poss).alias("stl_pct"),
         _ratio(pl.col("blocks"), pl.col("_opp_fg2a")).alias("blk_pct"),
-        pl.col("total_rebounds").alias("reb"),
+        (pl.col("total_rebounds") if league in _COLLEGE else orb + drb).alias("reb"),
         pl.col("assists").alias("ast"),
         pl.col("steals").alias("stl"),
         pl.col("blocks").alias("blk"),

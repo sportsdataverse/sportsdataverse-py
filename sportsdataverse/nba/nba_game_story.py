@@ -44,7 +44,12 @@ import polars as pl
 from sportsdataverse._common.factor_points import _parts, _side, league_prices
 from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 from sportsdataverse._common.possessions import ft_possession_weight
-from sportsdataverse.nba.nba_game_page import game_regulation_periods, score_win_prob
+from sportsdataverse.nba.nba_game_page import (
+    _repair_shifted_rebounds,
+    _team_tov,
+    game_regulation_periods,
+    score_win_prob,
+)
 from sportsdataverse.nba.nba_second_chance import _games as _sc_games
 from sportsdataverse.nba.nba_second_chance import _missing_columns, _team_box
 
@@ -82,6 +87,12 @@ def _num(frame: pl.DataFrame, col: str) -> pl.Expr:
 def _team_rows(team_box: pl.DataFrame, league: str) -> pl.DataFrame:
     """One row per game and team: the counts, the opponent's DREB and the shared possession count."""
     w = ft_possession_weight(league)
+    if league == "nba":
+        team_box = _repair_shifted_rebounds(team_box)
+    # a box can leave total_turnovers (team turnovers included) null on one row: fall back per row
+    tov = pl.coalesce(_num(team_box, "total_turnovers"), _num(team_box, "turnovers"))
+    if league in ("nba", "wnba") and "total_turnovers" in team_box.columns:
+        tov = pl.coalesce(_team_tov(team_box.columns, league).cast(pl.Float64), tov)  # the 2002-2012 doubled totals
     tb = team_box.select(
         pl.col("game_id").cast(pl.Int64),
         pl.col("team_id").cast(pl.Int64),
@@ -90,8 +101,7 @@ def _team_rows(team_box: pl.DataFrame, league: str) -> pl.DataFrame:
         if "season" in team_box.columns
         else pl.lit(None, dtype=pl.Int64).alias("season"),
         *[_num(team_box, c).alias(c) for c in _BOX_INT],
-        # a box can leave total_turnovers (team turnovers included) null on one row: fall back per row
-        pl.coalesce(_num(team_box, "total_turnovers"), _num(team_box, "turnovers")).alias("tov"),
+        tov.alias("tov"),
         *[
             e.cast(pl.Float64).alias(k)
             for k, e in _SPLITS.items()
