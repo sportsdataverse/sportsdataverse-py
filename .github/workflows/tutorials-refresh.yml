@@ -122,6 +122,10 @@ jobs:
           path: docs/docs/tutorials
           if-no-files-found: error
           retention-days: 7
+      - name: Print the rendered pages
+        # A branch run publishes nothing, so put its pages in the job log to read there.
+        if: ${{ github.ref != 'refs/heads/main' && steps.tutorial-changes.outputs.has_changes == 'true' }}
+        run: git diff --name-only -- 'docs/docs/tutorials/*.md' | xargs -r cat
       - name: Upload notebook render log
         if: always()
         uses: actions/upload-artifact@v7
