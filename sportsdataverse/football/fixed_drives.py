@@ -165,6 +165,8 @@ def add_fixed_drives_series(
             )
             .cast(pl.Int8)
             .alias("_ff_to"),
+            # a try filed as its own row (pre-2014 CFB, NFL): part of its touchdown's possession
+            type_txt.fill_null("").str.contains(r"(?i)extra point|two.point|2pt|conversion|\bpat\b").alias("_ff_try"),
             # ESPN omits nflfastR's "END QUARTER 2/4 / END GAME" desc markers; the
             # end_of_half boolean is the 1:1 ESPN analog for "End of half".
             (eoh | txt.str.contains(r"(END QUARTER 2)|(END QUARTER 4)|(END GAME)")).cast(pl.Int8).alias("_ff_eoh"),
@@ -319,6 +321,40 @@ def add_fixed_drives_series(
             .then(1)
             .otherwise(pl.col("_ff_nd"))
             .alias("_ff_nd"),
+        )
+        .with_columns(
+            # CFB overtime: a possession ends at a touchdown, a field goal try or a try, so the next snap opens
+            # a drive even when the same team has the ball, as the team that went second in a period goes
+            # first in the next. ESPN can file both under one drive id (400869820: Louisiana's tying
+            # touchdown and its second-overtime field goal try, in one drive with New Mexico State's).
+            pl.when(
+                (pl.col("period.number") > 4)
+                & (
+                    (lag_td == 1)
+                    | (pl.col("_ff_fg").shift(1).over(["game_id", "_ff_half"]) == 1)
+                    | pl.col("_ff_try").shift(1).over(["game_id", "_ff_half"])
+                    | (
+                        lag_pt.is_null()
+                        & (
+                            (lag_td2 == 1)
+                            | (pl.col("_ff_fg").shift(2).over(["game_id", "_ff_half"]) == 1)
+                            | pl.col("_ff_try").shift(2).over(["game_id", "_ff_half"])
+                        )
+                    )
+                )
+                & pl.col("_ff_pt").is_not_null()
+                & ~pl.col("_ff_try")
+                # a possession opens with a first down at the 25 or behind it (a flag): a flag walked off
+                # before the try stays with its touchdown, and a snap ESPN files after a try it numbered
+                # early continues its drive (312742426, both)
+                & (pl.col("start.down") == 1).fill_null(False)
+                & ~pl.col("start.yardsToEndzone").is_between(1, 24).fill_null(False)
+            )
+            .then(1)
+            .otherwise(pl.col("_ff_nd"))
+            .alias("_ff_nd")
+            if ot_drive_ids and {"period.number", "start.down", "start.yardsToEndzone"} <= set(play_df.columns)
+            else pl.col("_ff_nd"),
         )
         .with_columns(
             # first observation of a half is a new drive (L114-115)

@@ -51,5 +51,8 @@ def test_period_reversal_cannot_confirm_next_round():
         df = _process(401404157)
     penalty = df.filter(df["id"] == 401404157105302435).row(0, named=True)
     kick = df.filter(df["id"] == 401404157105302446).row(0, named=True)
-    assert penalty["period"] == 5 and kick["period"] == 6
+    # ESPN labels only the scoring kick as OT2. Liberty's false start and the kick
+    # are on the same possession, so the raw label change cannot confirm a new round.
+    assert (penalty["period.number"], kick["period.number"]) == (5, 6)
+    assert penalty["period"] == kick["period"] == 6
     assert penalty["home_wp_after"] != pytest.approx(kick["home_wp_before"])
