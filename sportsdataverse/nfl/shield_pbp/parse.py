@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 
 import polars as pl
 from sportsdataverse.nfl.model_vars import (
+    NFLVERSE_BARE_CLOCK_LAST_SEASON,
     NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON,
     NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON,
     NFLVERSE_OLD_FEED_LAST_SEASON,
@@ -863,13 +864,14 @@ def _feed_play_fields(
     stadium time under a wrong ``Z``).
     """
     desc, start = p.get("playDescription") or "", p.get("playStartTime")
+    bare_clock = season is not None and season <= NFLVERSE_BARE_CLOCK_LAST_SEASON
     if _old_feed(season):
         start = start and start[11:19]
-        if season < 2001 and clock and clock.startswith("0") and not desc.startswith("END "):
+        if bare_clock and clock and clock.startswith("0") and not desc.startswith("END "):
             clock = clock[1:]
     return {
         "time": clock,  # the display clock after the GAME / END QUARTER imputation, as nflfastR's ``time``
-        "quarter_end": int("END QUARTER" in desc or (season in (1999, 2000) and "END GAME" in desc)),
+        "quarter_end": int("END QUARTER" in desc or (bare_clock and "END GAME" in desc)),
         "order_sequence": p.get("playSequenceNumber"),
         "time_of_day": start,
         "end_clock_time": p.get("playEndTime"),

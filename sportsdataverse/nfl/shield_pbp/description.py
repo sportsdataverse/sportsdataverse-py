@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse.nfl.model_vars import NFLVERSE_REWORDED_KNEEL_FIRST_SEASON
 from sportsdataverse.nfl.shield_pbp.repairs import fix_weird_pass_plays
 
 
@@ -47,7 +48,11 @@ def add_description_features(df: pl.DataFrame) -> pl.DataFrame:
         return df
     d = pl.col("desc").fill_null("")
     # nflverse reads the reworded forms as a kneel or a spike from 2002; its 1999-2001 rows do not
-    reworded = (pl.col("season") >= 2002).fill_null(False) if "season" in df.columns else pl.lit(False)
+    reworded = (
+        (pl.col("season") >= NFLVERSE_REWORDED_KNEEL_FIRST_SEASON).fill_null(False)
+        if "season" in df.columns
+        else pl.lit(False)
+    )
     df = df.with_columns(
         pass_length=d.str.extract(r"pass (?:incomplete )?(short|deep)", 1),
         pass_location=d.str.extract(r"(?:short|deep) (left|middle|right)", 1),
