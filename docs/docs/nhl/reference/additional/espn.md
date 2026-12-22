@@ -454,7 +454,7 @@ espn_nhl_schedule(dates=20230613, return_as_pandas=True).head()
 
 ### espn_nhl_teams {#espn_nhl_teams}
 
-`espn_nhl_teams(return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_nhl_teams(return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_nhl_teams - look up NHL teams
 
@@ -466,7 +466,7 @@ espn_nhl_teams - look up NHL teams
 
 **Returns**
 
-Polars dataframe of the NHL teams, one row per team, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
+pl.DataFrame | pd.DataFrame: One row per team for the NHL teams, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
 
 | col_name | type | description |
 |---|---|---|

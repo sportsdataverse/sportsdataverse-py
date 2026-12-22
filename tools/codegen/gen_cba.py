@@ -29,9 +29,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import polars as pl
-from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
 
-sys.path.insert(0, str(ROOT))
+if __package__:
+    from .gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
+else:
+    from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
+
+if not __package__:
+    sys.path.insert(0, str(ROOT))
 from sportsdataverse.dl_utils import underscore  # noqa: E402
 
 HOST = "https://data-server.cbaleague.com/api"
@@ -645,16 +650,8 @@ def _write_dtypes(dtypes: Dict[str, Dict[str, str]]) -> None:
 
 
 # ----------------------------------------------------------------------------- fixtures
-def _cap(name: str) -> Any:
-    return json.loads((FIXTURES / "captures" / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def _full(name: str) -> Any:
-    return json.loads((FIXTURES / "full" / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def fixture(short: str) -> Any:
-    """The body the schema (and the tests) run the parser over: a FULL body where one is committed."""
+def fixture_path(short: str) -> Path:
+    """Select the schema capture, preferring full game bodies where available."""
     full = {
         "seasons": "season_list",
         "team_options": "getTeam_2025",
@@ -666,13 +663,18 @@ def fixture(short: str) -> Any:
         "report_status": f"report_status_{GAME_ID}",
     }
     if short in full:
-        body = _full(full[short])
-    elif short == "pbp":
-        pages = _full(f"events_{GAME_ID}")
-        recs = [r for q in sorted(pages, key=int) for r in pages[q]["records"]]
+        return FIXTURES / "full" / f"{full[short]}.json"
+    if short == "pbp":
+        return FIXTURES / "full" / f"events_{GAME_ID}.json"
+    return FIXTURES / "captures" / f"{ENDPOINTS[short][3]}.json"
+
+
+def fixture(short: str) -> Any:
+    """Return the request body used for schema inference."""
+    body = json.loads(fixture_path(short).read_text(encoding="utf-8"))
+    if short == "pbp":
+        recs = [r for q in sorted(body, key=int) for r in body[q]["records"]]
         body = {"records": recs, "total": len(recs)}
-    else:
-        body = _cap(ENDPOINTS[short][3])
     if short in STAMPED and isinstance(body, dict):
         body = {**body, "_request": {"schedule_id": GAME_ID}}
     return body

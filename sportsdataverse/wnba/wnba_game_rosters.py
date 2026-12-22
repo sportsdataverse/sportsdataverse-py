@@ -13,7 +13,7 @@ from sportsdataverse.dl_utils import (  # noqa: F401 -- normalize_team_roster_co
 
 
 def espn_wnba_game_rosters(
-    game_id: int, raw=False, return_as_pandas=False, **kwargs
+    game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs: object
 ) -> pl.DataFrame | pd.DataFrame | dict:
     """espn_wnba_game_rosters() - Pull the game by id.
 
@@ -24,7 +24,7 @@ def espn_wnba_game_rosters(
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: Polars Data frame of game roster data with columns:
+        pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game roster data with columns:
         'athlete_id', 'athlete_uid', 'athlete_guid', 'athlete_type',
         'first_name', 'last_name', 'full_name', 'athlete_display_name',
         'short_name', 'weight', 'display_weight', 'height', 'display_height',

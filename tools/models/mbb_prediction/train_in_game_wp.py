@@ -19,10 +19,13 @@ metrics are the NBA script's, imported rather than re-implemented. College speci
 
 1. Prior. The weekly as-of ratings prior the college release enrichment serves
    (``mbb_win_prob._pregame_probs``: games rated on games strictly before the Monday of their week).
-   College lines are absent from the releases (MBB 2024-2026 and every WBB season carry no
-   ``game_spread_available``), so the game page serves ``home_prior``'s HFA-only prior (0.5 at a
-   neutral site). Games with no as-of rating (about 10% of games, the season's first days) get the
-   enrichment's HFA fallback, and they are mostly buy games the home side wins (MBB 2022 / 2023 / 2025:
+   Without a line the game page serves ``home_prior``'s HFA-only prior (0.5 at a neutral site). The
+   scored seasons carried none when this was fit (MBB 2024-2026 and every WBB season had no
+   ``game_spread_available``), but MBB 2026 was republished on 2026-12-12 with real lines for 4,759 of
+   its 6,275 games. ``_load_pbp`` blanks the lines, so ``hfa_prior`` stays the lineless prior whatever a
+   republish adds; training never read them (``_hfa_prior``). Games with no as-of rating (about 10% of
+   games, the season's first days) get the enrichment's HFA fallback, and they are mostly buy games the
+   home side wins (MBB 2022 / 2023 / 2025:
    0.90 / 0.90 / 0.88 home wins against a 0.60 fallback; 0.62-0.65 in rated games). Trained on as
    they are, the trees learn "the HFA logit means a likely home win" and overpredict every game the
    game page serves with that same prior.
@@ -165,6 +168,11 @@ def _load_pbp(lg: str, season: int) -> pl.DataFrame:
             pl.col("neutral_site").cast(pl.Boolean),
         )
         .unique("game_id")
+    )
+    # a republished line would turn the ``hfa_prior`` score into a market-prior one (module docstring, 1)
+    pbp = pbp.with_columns(
+        pl.lit(None, dtype=pl.Float64).alias("home_team_spread"),
+        pl.lit(False).alias("game_spread_available"),
     )
     # a null score means "no change" (score_win_prob's rule), carried per game
     return (
@@ -410,7 +418,7 @@ def serve(lg: str, pbp: pl.DataFrame, model: Model, priors: Optional[dict[str, f
 
     Each game passes its ``neutral_site`` (a frame without the column is not neutral), as the game
     page does. ``priors`` (game_id -> pregame home prob) replaces the game page's ``home_prior`` (HFA,
-    the college releases carry no lines) with the release enrichment's prior; a game absent from it
+    ``_load_pbp`` having blanked any lines) with the release enrichment's prior; a game absent from it
     takes the enrichment's flat HFA fallback. The output carries ``home_possession`` for every model, so the
     final-minute gate can hold the possession each booster reads (:func:`late_metrics`).
     """

@@ -155,7 +155,10 @@ def measure_lint(root: Path, files: dict[str, Path]) -> tuple[dict[str, int], di
 
 
 def measure_size(files: dict[str, Path]) -> dict:
-    functions, classes, modules, unparsable = [], [], [], []
+    functions: list[tuple[int, str]] = []
+    classes: list[tuple[int, str]] = []
+    modules: list[tuple[int, str]] = []
+    unparsable: list[str] = []
     total_lines = 0
     for rel, path in files.items():
         source = path.read_text(encoding="utf-8", errors="replace")
@@ -169,6 +172,8 @@ def measure_size(files: dict[str, Path]) -> dict:
             continue
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if node.end_lineno is None:
+                    raise ValueError(f"Missing end position for {rel}:{node.lineno}")
                 span = node.end_lineno - node.lineno + 1
                 bucket = classes if isinstance(node, ast.ClassDef) else functions
                 bucket.append((span, f"{rel}:{node.lineno} {node.name}"))
@@ -253,10 +258,10 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         "unparsable_files": size["unparsable"],
         "mypy_targets": sorted(checked),
         "handwritten_files_outside_mypy": unchecked,
-        "most_lint_findings_by_file": sorted(
-            ({"file": f, "total": sum(c.values()), **c} for f, c in lint_by_file.items()),
-            key=lambda row: -row["total"],
-        )[:25],
+        "most_lint_findings_by_file": [
+            {"file": f, "total": sum(counts.values()), **counts}
+            for f, counts in sorted(lint_by_file.items(), key=lambda pair: -sum(pair[1].values()))[:25]
+        ],
     }
     if coverage_json is not None:
         cov = measure_coverage(coverage_json, files)

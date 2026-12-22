@@ -23,12 +23,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import (
-    CFBPlayProcess,
-    _reorder_late_inserts,
-    _scores_from_scoring_plays,
-    _try_points,
-)
+from sportsdataverse.cfb._scores import _scores_from_scoring_plays, _try_points
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _reorder_late_inserts
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it. 401757301 warns

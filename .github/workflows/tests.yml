@@ -10,7 +10,7 @@
 # all of it the SAME doc render repeated four to five times. That is fixed in
 # tests/codegen/conftest.py; the jobs below carry the rest.
 #
-#   offline  ubuntu, parallel, no live network. ~18 min, so main pushes only since
+#   offline  ubuntu, parallel, no live network. ~29-48 min (Dec 2026), so main pushes only since
 #            2026-11-03 (PRs get ruff + mypy + the guard tests + the mutation-registry dry-run,
 #            the codegen drift check, the codegen test suite and the 3.10 floor).
 #   live     moved to live-tests.yml (dispatch) and live-tests-cron.yml (nightly) since 2026-11-30.
@@ -96,7 +96,8 @@ jobs:
       # are the offline suite, and every test runs in exactly one of them.
       - name: Run tests (offline)
         run: >
-          uv run --frozen pytest -n auto --dist loadgroup --maxfail=10 -q
+          uv run --frozen python -m pytest -n auto --dist loadgroup --maxfail=10 -q
+          -p tools.pytest_worker_timing --durations=25
           -m "not whole_game"
           --ignore=tests/codegen
 
@@ -124,7 +125,7 @@ jobs:
       # --dist loadgroup is load-bearing here too: each capture's tests share an
       # xdist_group, so a worker processes a game once and every check on it reads the cache.
       - name: Run the whole-game oracle suites
-        run: uv run --frozen pytest -n auto --dist loadgroup -q -m whole_game
+        run: uv run --frozen python -m pytest -n auto --dist loadgroup -q -m whole_game -p tools.pytest_worker_timing --durations=25
 
   floor-import:
     name: import on the 3.10 floor

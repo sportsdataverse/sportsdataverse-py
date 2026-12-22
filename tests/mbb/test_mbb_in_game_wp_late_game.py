@@ -5,8 +5,8 @@ The refit (``tools/models/mbb_prediction/train_in_game_wp.py``) is the NBA / WNB
 constants' fit season, in neither). Each gate is checked on the shipped booster and, where the pre-refit
 booster (``baseline_in_game_wp/*_eb4207476e.ubj``, the bundled models at eb4207476e) failed it, shown to
 fail there too, so the test can go red. The holdout is the ``espn_<lg>_pbp`` releases scored through
-``score_win_prob`` with two priors: the game page's (HFA only, 0.5 at a neutral site: the college
-releases carry no lines) and the release enrichment's weekly as-of rated prior.
+``score_win_prob`` with two priors: the game page's without a line (HFA only, 0.5 at a neutral site;
+any lines in the releases are blanked) and the release enrichment's weekly as-of rated prior.
 
 The committed report (``in_game_wp_<lg>_holdout.json``) is tied to the shipped booster by its sha256;
 its model comparisons are claimed only where the paired game-clustered bootstrap interval excludes 0.

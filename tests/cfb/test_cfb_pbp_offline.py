@@ -1388,7 +1388,7 @@ def test_a_penalty_between_a_touchdown_and_its_try_is_dead_ball() -> None:
     assert (pen["EP_start"], pen["EP_end"], pen["EPA"]) == (pytest.approx(0.92), pytest.approx(0.92), 0)
 
 
-def test_an_overtime_shootout_attempt_is_not_handed_a_touchdowns_board() -> None:
+def test_tied_overtime_hands_off_to_an_independently_valued_shootout() -> None:
     """401282146: after both teams' field goals in the second overtime, "Bryce Young Pass to
     John Metchie III for Two-Point Conversion" opens the third.
 
@@ -1410,8 +1410,23 @@ def test_an_overtime_shootout_attempt_is_not_handed_a_touchdowns_board() -> None
     first = plays.filter(pl.col("type.text") == "Two Point Pass").row(0, named=True)
     assert first["period"] == 7 and first["pos_score_diff_start"] == 0
     assert first["end.pos_score_diff"] == 2  # good
+    from sportsdataverse.cfb import cfb_wp_overtime as ot
+
     prev = plays.filter(pl.col("game_play_number") < first["game_play_number"]).row(-1, named=True)
-    assert abs(first["wp_before"] - prev["wp_after"]) > 0.05  # its own state, not the field goal's end
+    assert (prev["period"], prev["type.text"], prev["end.homeScore"], prev["end.awayScore"]) == (
+        6,
+        "Field Goal Good",
+        20,
+        20,
+    )
+    # Alabama wins this round outright on make/miss. Two makes or two misses
+    # carry the tied game into another round. Neither depends on the field goal.
+    p = ot._params()["p_2pt"]
+    tie = ot.tie_value([first["start.pos_team_spread"]])[0]
+    assert first["wp_before"] == pytest.approx(p * (1 - p) + (p**2 + (1 - p) ** 2) * tie)
+    assert first["wp_before_naive"] == pytest.approx(0.5)
+    for suffix in ("", "_naive"):
+        assert prev["home_wp_after" + suffix] == pytest.approx(first["home_wp_before" + suffix])
     assert 0.4 < first["wp_before"] < 0.75  # a coin flip; Alabama was favored by 21
     assert 0.15 < first["wpa"] < 0.4
     assert first["wp_after"] < 0.95  # Auburn still has its attempt

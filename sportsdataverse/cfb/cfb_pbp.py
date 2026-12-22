@@ -16,6 +16,7 @@ from collections.abc import Callable
 from collections.abc import Mapping as _Mapping
 from functools import reduce
 from importlib.resources import files as _resource_files
+from itertools import pairwise
 
 import numpy as np
 import pandas as pd
@@ -471,93 +472,6 @@ def _points_on_row(score_col: str) -> pl.Expr:
     return best - best.shift(1, fill_value=0)
 
 
-def _repair_scores(scores: list, scoring: list, final) -> list:
-    """One team's per-row score with ESPN's feed errors replaced by the last accepted score (see the call site).
-
-    A change is confirmed when the next two rows repeat it; past the last row the header's final
-    score stands in, and a missing value on either side does not count against it. An unconfirmed
-    drop is reverted, and so is a rise on a non-scoring row that is unconfirmed or that the feed
-    takes back later (its next change is a drop below it). Each row is judged against the last
-    accepted score, not the feed's previous row, so a reverted row never re-seeds the error.
-
-    When the feed ends off the final, the final also counts as the change after the last row, so
-    a rise that lasts to the end of the game above it is taken back (401752730: a field goal booked
-    again on the next kickoff, 34-9 on every later row of a 31-9 game). That repair is kept only
-    when it ends on the final: a feed that missed a scoring flag as well would otherwise lose a
-    real score too (400934543 ends 35-49 in a 35-42 game and would end 35-35).
-    """
-    if scores and final is not None and scores[-1] is not None and scores[-1] != final:
-        out = _repair_pass(scores, scoring, final, final)
-        if out[-1] == final:
-            return out
-    return _repair_pass(scores, scoring, final, None)
-
-
-def _repair_pass(scores: list, scoring: list, final, after_last) -> list:
-    """One pass of :func:`_repair_scores`; ``after_last`` is the feed's change after its last row, if any."""
-    n = len(scores)
-    # the feed's next value that differs from each row's (None when it never changes again)
-    next_change = [None] * n
-    if n:
-        next_change[-1] = after_last
-    for i in range(n - 2, -1, -1):
-        next_change[i] = scores[i + 1] if scores[i + 1] != scores[i] else next_change[i + 1]
-    ahead = [*scores[1:], final, final]
-    out, prev = [], None
-    for i, (cur, is_scoring) in enumerate(zip(scores, scoring)):
-        if cur is not None and prev is not None:
-            confirmed = all(a is None or a == cur for a in ahead[i : i + 2])
-            taken_back = next_change[i] is not None and next_change[i] < cur
-            if (cur < prev and not confirmed) or (cur > prev and is_scoring is False and (not confirmed or taken_back)):
-                cur = prev
-        out.append(cur)
-        if cur is not None:
-            prev = cur
-    return out
-
-
-_SCORE_POINTS = {"FG": 3, "SF": 2, "D2P": 2}
-
-
-def _try_points(value, text: str) -> int:
-    """A touchdown's try: ESPN's pointAfterAttempt value, else the scoring summary's "(... Kick)" note."""
-    if value is not None:
-        return int(value)
-    note = text[text.rfind("(") :] if "(" in text else ""
-    if not note or re.search(r"(?i)\b(?:fail(?:ed)?|block(?:ed)?|miss(?:ed)?|no good)\b", note):
-        return 0
-    return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1
-
-
-def _scores_from_scoring_plays(ids: list, pat_values: list, scoring_plays: list, home_id, away_id, finals: tuple):
-    """The running score rebuilt from ESPN's scoring summary, or None when it does not add up to the final.
-
-    Each ``scoringPlays`` entry adds its points (touchdown 6 plus the try, field goal 3, safety and
-    defensive two 2) to its team on the row with its id. Every entry must match a row and a team,
-    and the totals must equal the header's ``finals`` (home, away); otherwise the feed stands.
-    """
-    if not scoring_plays:
-        return None
-    pos = {str(i): k for k, i in enumerate(ids)}
-    teams = {str(home_id): 0, str(away_id): 1}
-    gains = [[0, 0] for _ in ids]
-    for sp in scoring_plays:
-        k, side = pos.get(str(sp.get("id"))), teams.get(str((sp.get("team") or {}).get("id")))
-        if k is None or side is None:
-            return None
-        kind = (sp.get("scoringType") or {}).get("abbreviation")
-        pts = 6 + _try_points(pat_values[k], sp.get("text") or "") if kind == "TD" else _SCORE_POINTS.get(kind)
-        if pts is None:
-            return None
-        gains[k][side] += pts
-    home, away, h, a = [], [], 0, 0
-    for gh, ga in gains:
-        h, a = h + gh, a + ga
-        home.append(h)
-        away.append(a)
-    return (home, away) if ids and (h, a) == finals else None
-
-
 def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
     """The first stated yardage in *tail*, before any penalty clause; 0 for "no gain", negative for "-N" / "a loss of N".
 
@@ -831,6 +745,7 @@ def _norm_player_name(name) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+from sportsdataverse.cfb import _scores
 from sportsdataverse.cfb.model_vars import (
     CFB_KICKOFF_START_IS_KICK_SPOT_FROM,
     defense_score_vec,
@@ -1518,6 +1433,14 @@ _DEFENSIVE_TRY_RETURN = (
 )
 
 
+def _first_shootout_period() -> pl.Expr:
+    """Season-specific first shootout period, null before the rule existed."""
+    shootout_from = pl.lit(None, dtype=pl.Int64)
+    for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
+        shootout_from = pl.when(pl.col("season") >= first_season).then(first_period).otherwise(shootout_from)
+    return shootout_from
+
+
 def _ot_no_touchdown_before(columns) -> pl.Expr:
     """Overtime rows where a try row is a two-point shootout attempt, not a touchdown's try.
 
@@ -1540,9 +1463,7 @@ def _ot_no_touchdown_before(columns) -> pl.Expr:
     last_td = last("type.text").str.contains("(?i)touchdown").fill_null(False)
     if "td_play" in columns:
         last_td = last_td | (last("td_play") == True).fill_null(False)  # noqa: E712
-    shootout_from = pl.lit(None, dtype=pl.Int64)
-    for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
-        shootout_from = pl.when(pl.col("season") >= first_season).then(first_period).otherwise(shootout_from)
+    shootout_from = _first_shootout_period()
     period = pl.col("period.number")
     in_shootout = (period >= 5) & ((period >= shootout_from) | ~last_td)
     return shootout_from.is_not_null() & in_shootout
@@ -1590,6 +1511,49 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
     home_id, away_id = pl.col("homeTeamId").cast(pl.Int32), pl.col("awayTeamId").cast(pl.Int32)
     not_made_by = pl.when(made_by == home_id).then(away_id).when(made_by == away_id).then(home_id)
     return pl.when(shared & attempt).then(pl.when(made).then(scorer).otherwise(not_made_by)).over("period.number")
+
+
+def _restore_failed_shootout_attempts(df: pl.DataFrame) -> pl.DataFrame:
+    """Recover explicit failed tries coded as recoveries by either team (401858528819, 401856866796)."""
+    if not (df["period.number"] >= 5).any():
+        return df
+    c = pl.col
+    failed = (
+        c("type.text").is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)"])
+        & (c("period.number") >= _first_shootout_period())
+        & (c("start.down") == 0)
+        & (c("start.distance") == 0)
+        & (c("start.yardsToEndzone") == 3)
+        & c("scoringPlay").eq(False)
+        & c("text").str.contains(r"(?i)\b(pass|rush) attempt failed\.?\s*$")
+        & ~c("text").str.contains(r"(?i)fumble|penalty|no play")
+    )
+    passing = c("text").str.contains(r"(?i)pass attempt failed")
+    # A premature final on the miss is safe to unwind only when the other side's
+    # successful attempt immediately confirms those two points in this round.
+    opponent = c("start.team.id").shift(-1)
+    paired = (
+        failed
+        & (opponent != c("start.team.id"))
+        & (c("period.number").shift(-1) == c("period.number"))
+        & c("type.text").shift(-1).is_in(["Two Point Rush", "Two Point Pass"])
+        & c("scoringPlay").shift(-1)
+    )
+    for side in ("home", "away"):
+        score = c(side + "Score")
+        gain = pl.when(opponent == c(side + "TeamId").cast(pl.String)).then(2).otherwise(0)
+        paired &= (score == score.shift(-1)) & (score.diff() == gain)
+    return df.with_columns(
+        pl.when(failed)
+        .then(pl.when(passing).then(pl.lit("Two Point Pass")).otherwise(pl.lit("Two Point Rush")))
+        .otherwise(c("type.text"))
+        .alias("type.text"),
+        pl.when(failed)
+        .then(pl.when(passing).then(pl.lit("15")).otherwise(pl.lit("16")))
+        .otherwise(c("type.id"))
+        .alias("type.id"),
+        *[pl.when(paired).then(c(key).shift(1)).otherwise(c(key)).alias(key) for key in ("homeScore", "awayScore")],
+    )
 
 
 def _ot_shootout_state_wp(play_df, naive: bool):
@@ -1648,6 +1612,24 @@ def _ot_shootout_state_wp(play_df, naive: bool):
     # linescore.
     impossible = f["untied"].to_numpy()
     return f["mask"].to_numpy(), np.where(impossible, np.nan, before), np.where(impossible, np.nan, after)
+
+
+def _tied_ot_handoff(df: pl.DataFrame) -> pl.Expr:
+    """Require consecutive overtime rounds and a confirmed tie on the next snap (401862694805)."""
+    required = {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"}
+    # A period assigned to the score alone can split a drive (401404157).
+    # Keep the existing order diagnostic and never bridge a reversing feed.
+    if not required <= set(df.columns) or not df["period.number"].is_sorted():
+        return pl.lit(False)
+    timeout = pl.col("type.text") == "Timeout"
+    period = pl.col("period.number")
+    return (
+        (period >= 5)
+        & (_next(period, timeout) == period + 1)
+        & (pl.col("end.homeScore") == pl.col("end.awayScore"))
+        & (_next(pl.col("start.homeScore"), timeout) == pl.col("end.homeScore"))
+        & (_next(pl.col("start.awayScore"), timeout) == pl.col("end.awayScore"))
+    ).fill_null(False)
 
 
 def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw, suffix="", wp_after_flip_raw=None):
@@ -1802,13 +1784,21 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # (401112489 files a sixth-overtime attempt right after a second-overtime touchdown)
     # (a minimal frame without period.number/half, as the unit tests build, chains everywhere)
     lead_same_stretch = (
-        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout"))
+        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout")) | _tied_ot_handoff(play_df)
         if {"period.number", "half"} <= set(play_df.columns)
         else pl.lit(True)
     )
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
+    # A penalty before a shootout attempt carries the upcoming attempt's board, just
+    # like a timeout. Otherwise 401866418877 borrows a penalty's placeholder WP and
+    # the successful two-point rush loses 42 percentage points for the scoring team.
+    shootout_penalty = (
+        _penalty_before_try() & _ot_no_touchdown_before(play_df.columns)
+        if "period.number" in play_df.columns
+        else pl.lit(False)
+    )
 
     return (
         play_df.with_columns(
@@ -1853,7 +1843,11 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             # and in the 404 reprocessed 2014-25 overtime games 44 of the 3,192 regulation Timeout rows with
             # a next snap in the same quarter sat more than 0.10 off its board, up to 0.62 (401012878, 1:46 left).
             pl.when(
-                (t == "Timeout") & lead_has_board & lead_same_stretch & lead_team.is_not_null() & team.is_not_null()
+                ((t == "Timeout") | shootout_penalty)
+                & lead_has_board
+                & lead_same_stretch
+                & lead_team.is_not_null()
+                & team.is_not_null()
             )
             .then(
                 pl.when(lead_team == team)
@@ -3638,7 +3632,237 @@ def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
     return by_id.sort(key, period, admin, pl.col("id"), maintain_order=True).drop("_sa", strict=False)
 
 
-def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
+def _restore_crossed_scoring_drives(df: pl.DataFrame) -> pl.DataFrame:
+    """Repair crossed scoring drives only when clock, drive and board agree.
+
+    Army's late-entered field goal in 401862844 follows Navy's tying kick
+    in ID order. Keep each drive's internal order, including its penalties.
+    """
+    if not {"scoringPlay", "homeScore", "awayScore", "drive.id", "start.adj_TimeSecsRem"} <= set(df.columns):
+        return df
+    drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    period = df["period.number"].to_list()
+    time = df["start.adj_TimeSecsRem"].to_list()
+    scores = [i for i, scored in enumerate(df["scoringPlay"]) if scored]
+    order = list(range(df.height))
+    for a, b in pairwise(scores):
+        if not (period[a] == period[b] and period[a] in (1, 2, 3, 4)):
+            continue
+        if None in (drive[a], drive[b], time[a], time[b]) or drive[a] <= drive[b] or time[a] >= time[b]:
+            continue
+        boards = [df.select("homeScore", "awayScore").row(i) for i in (b, a)]
+        if None in boards[0] or None in boards[1]:
+            continue
+        gain = tuple(y - x for x, y in zip(*boards, strict=True))
+        if min(gain) != 0 or max(gain) not in (3, 6, 7, 8):
+            continue
+        candidate = _ordered_scoring_span(order, drive, period, time, a, b)
+        if candidate is not None:
+            order = candidate
+    return df if order == list(range(df.height)) else df[order]
+
+
+def _ordered_scoring_span(order, drive, period, time, a, b):
+    """Move only complete drives with non-overlapping live clocks."""
+    span = [i for i in order if period[i] == period[a] and drive[i] is not None and drive[b] <= drive[i] <= drive[a]]
+    left, right = order.index(span[0]), order.index(span[-1]) + 1
+    window = order[left:right]
+    if any(period[i] != period[a] or drive[i] is None or time[i] is None for i in window):
+        return None
+    candidate = sorted(window, key=drive.__getitem__)
+    if any(drive[i] != drive[j] and time[i] < time[j] for i, j in pairwise(candidate)):
+        return None
+    return order[:left] + candidate + order[right:]
+
+
+def _restore_late_quarter_rows(df: pl.DataFrame) -> pl.DataFrame:
+    """Reinsert late regulation IDs only where the clock and drive agree.
+
+    Never infer a quarter from the ID. Keep zero clocks, same-drive ties, conflicting
+    drive boundaries and overtime in feed order for the existing order warning.
+    """
+    required = {"season", "drive.id", "drive.start.period.number", "drive.end.period.number", "start.adj_TimeSecsRem"}
+    if not required.issubset(df.columns) or df.is_empty():
+        return df
+    period = df["period.number"].cast(pl.Int32, strict=False)
+    if not (period.diff() < 0).any() or (df["season"][0] or 0) < 2025:
+        return df
+    drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    clock = df["start.adj_TimeSecsRem"].to_list()
+    start = df["drive.start.period.number"].to_list()
+    end = df["drive.end.period.number"].to_list()
+    # Look ahead as well as back. Moving only the first row of a tied
+    # touchdown/try pair strands its partner among the later quarter's rows.
+    tied = df.select("drive.id", "period.number", "start.adj_TimeSecsRem").is_duplicated().to_list()
+    order: list[int] = []
+    latest = 0
+    for i, q in enumerate(period):
+        if (
+            q is not None
+            and 1 <= q < latest <= 4
+            and not tied[i]
+            and start[i] == q == end[i]
+            and drive[i] is not None
+            and clock[i] is not None
+            and clock[i] > (4 - q) * 900
+        ):
+            # Find the insertion gap inside the original quarter. A later drive
+            # alone cannot disambiguate a bad period label or a blank clock.
+            quarter = [j for j in order if period[j] == q]
+            if quarter and all(clock[j] is not None and drive[j] is not None for j in quarter):
+                before = [j for j in quarter if clock[j] > clock[i] or (clock[j] == clock[i] and drive[j] < drive[i])]
+                after = quarter[len(before) :]
+                if (
+                    all(clock[j] >= clock[i] and drive[j] <= drive[i] for j in before)
+                    and all(clock[j] <= clock[i] and drive[j] >= drive[i] for j in after)
+                    and (before or drive[quarter[0]] == drive[i])
+                    and (after or drive[quarter[-1]] == drive[i])
+                ):
+                    index = order.index(after[0]) if after else order.index(before[-1]) + 1
+                    order.insert(index, i)
+                    continue
+        latest = max(latest, q or 0)
+        order.append(i)
+    return df[order]
+
+
+def _restore_detached_ot_scores(df: pl.DataFrame, summary: list | None) -> pl.DataFrame:
+    """Rejoin detached overtime scores only with a complete, legal scoring ledger.
+
+    Kansas at West Virginia (401404065) has two singleton scoring drives, one
+    under drive zero, and all the kicks collected under the first drive. The
+    untimed regulation snaps sort before their opening kick. The OT scores
+    sort inside the first possession, ahead of both teams' remaining snaps.
+    """
+    required = {
+        "drive.id",
+        "scoringPlay",
+        "start.team.id",
+        "start.down",
+        "start.yardsToEndzone",
+        "homeTeamId",
+        "awayTeamId",
+        "homeFinalScore",
+        "awayFinalScore",
+    }
+    if not summary or not required <= set(df.columns):
+        return df
+    period = df["period.number"].to_list()
+    ot = [i for i, q in enumerate(period) if q is not None and q >= 5]
+    scoring = df["scoringPlay"].to_list()
+    scores = [i for i in ot if scoring[i]]
+    if len(scores) != 2 or scores[-1] == ot[-1] or any(q is None or q > 5 for q in period):
+        return df
+    drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    team = df["start.team.id"].to_list()
+    snaps = [i for i in ot if not scoring[i]]
+    if None in drive or len({drive[i] for i in snaps}) != 2 or any(drive.count(drive[i]) != 1 for i in scores):
+        return df
+    # Require two uninterrupted possessions from the 25, one for each
+    # offense, and exactly one detached score snapped by each offense.
+    offenses = [team[i] for i in scores]
+    if None in offenses or offenses[0] == offenses[1]:
+        return df
+    rounds = [[i for i in snaps if team[i] == side] for side in offenses]
+    if rounds[0] + rounds[1] != snaps:
+        return df
+    if not all(_full_ot_possession(df, drive, group) for group in rounds):
+        return df
+
+    regulation = _anchor_regulation_kicks(df, ot[0], period, drive, team, scoring)
+    if regulation is None:
+        return df
+    order = [*regulation, *rounds[0], scores[0], *rounds[1], scores[1]]
+    if [period[i] for i in order] != sorted(period):
+        return df
+    if not _verified_ot_ledger(df, summary, order, scoring, offenses):
+        return df
+    # Reordering alone leaves four six-point rises on ordinary plays in
+    # 401404065. The verified ledger matches every scoring ID in this order.
+    return _apply_ot_ledger(df[order], summary)
+
+
+def _apply_ot_ledger(ordered: pl.DataFrame, summary: list) -> pl.DataFrame:
+    """Carry each validated score from its event until the next one."""
+    events = iter(summary)
+    board = {"homeScore": 0, "awayScore": 0}
+    boards = []
+    for scored in ordered["scoringPlay"]:
+        if scored:
+            board = next(events)
+        boards.append(board)
+    return ordered.with_columns(
+        pl.Series(key, [row[key] for row in boards], dtype=ordered.schema[key]) for key in ("homeScore", "awayScore")
+    )
+
+
+def _full_ot_possession(df, drive, group) -> bool:
+    if not group or len({drive[i] for i in group}) != 1:
+        return False
+    first = group[0]
+    return df["start.down"][first] == 1 and df["start.yardsToEndzone"][first] == 25
+
+
+def _anchor_regulation_kicks(df, stop, period, drive, team, scoring) -> list[int] | None:
+    # Keep within-drive order. In this clock-encoded feed a kickoff
+    # follows a unique score within ten seconds or opens a half.
+    clock = df["start.adj_TimeSecsRem"].to_list()
+    kicks = [i for i in range(stop) if df["type.text"][i] in kickoff_vec]
+    regulation = sorted((i for i in range(stop) if i not in kicks), key=lambda i: (period[i], drive[i], df["id"][i]))
+    for i in kicks:
+        if clock[i] is None or scoring[i]:
+            return None
+        if period[i] in (1, 3) and clock[i] == (5 - period[i]) * 900:
+            slot = next((k for k, j in enumerate(regulation) if period[j] == period[i]), None)
+        else:
+            anchors = [
+                k + 1
+                for k, j in enumerate(regulation)
+                if scoring[j]
+                and period[j] == period[i]
+                and team[j] == team[i]
+                and clock[j] is not None
+                and 0 <= clock[j] - clock[i] <= 10
+            ]
+            slot = anchors[0] if len(anchors) == 1 else None
+        if slot is None:
+            return None
+        regulation.insert(slot, i)
+    return regulation
+
+
+def _verified_ot_ledger(df, summary, order, scoring, offenses) -> bool:
+    ids = df["id"].to_list()
+    events = [i for i in order if scoring[i]]
+    if len(set(ids)) != len(ids) or [str(ids[i]) for i in events] != [str(s.get("id")) for s in summary]:
+        return False
+    teams = [str(df[key][0]) for key in ("homeTeamId", "awayTeamId")]
+    if set(map(str, offenses)) != set(teams):
+        return False
+    board = (0, 0)
+    for index, event in enumerate(summary):
+        if index == len(summary) - 2 and board[0] != board[1]:
+            return False
+        scorer = str((event.get("team") or {}).get("id"))
+        kind = (event.get("scoringType") or {}).get("abbreviation")
+        if scorer not in teams or kind not in ("TD", "FG"):
+            return False
+        if _scores._summary_gain(event, board, teams.index(scorer), 3, kind == "TD") is None:
+            return False
+        board = (event["homeScore"], event["awayScore"])
+    return board == (df["homeFinalScore"][0], df["awayFinalScore"][0])
+
+
+def _order_game_plays(plays: pl.DataFrame, summary: list | None = None) -> pl.DataFrame:
+    """Repair the feed before assigning a stable number to each surviving play."""
+    # An untyped marker can anchor a play in the wrong place (401752914's extra point).
+    untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
+    ordered = _sort_plays_ot_aware(plays.filter(~untyped_admin), summary)
+    unique = _drop_refiled_plays(_drop_espn_play_copies(ordered))
+    return _number_unique_plays(_restore_failed_shootout_attempts(unique))
+
+
+def _sort_plays_ot_aware(plays_df: pl.DataFrame, summary: list | None = None) -> pl.DataFrame:
     """Chronological play sort with an overtime correction.
 
     Regulation plays sort by ``(id, start.adj_TimeSecsRem)``. ESPN slots overtime
@@ -3659,6 +3883,8 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
     if "period.number" not in plays_df.columns or "sequenceNumber" not in plays_df.columns:
         return _reunite_drive_rows(plays_df)
     plays_df = _place_tries_filed_after_the_kickoff(_reunite_drive_rows(_reorder_late_inserts(plays_df)))
+    plays_df = _restore_crossed_scoring_drives(plays_df)
+    plays_df = _restore_late_quarter_rows(plays_df)
     period = pl.col("period.number").cast(pl.Int32, strict=False)
     ot = plays_df.filter(period >= 5)
     if ot.height == 0:
@@ -3695,7 +3921,7 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
             ot = merged if backsteps(merged.filter(snaps)) <= backsteps(ot.filter(snaps)) else ot
     else:
         ot = by_seq
-    return pl.concat([non_ot, ot])
+    return _restore_detached_ot_scores(pl.concat([non_ot, ot]), summary)
 
 
 # The ESPN team-box helpers are shared with the NFL processor; the private
@@ -3719,9 +3945,11 @@ from sportsdataverse.cfb._play_prep import (  # noqa: E402
     HOME_TEAM_SPREAD as _HOME_TEAM_SPREAD,
     add_game_context as _add_game_context,
     add_game_clock as _add_game_clock,
+    number_unique_plays as _number_unique_plays,
     clean_feed as _clean_feed,
     missing_play_columns as _missing_play_columns,
 )
+from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features  # noqa: E402
 from sportsdataverse.football.box import build_situation_box as _build_situation_box  # noqa: E402
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
 from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
@@ -3794,6 +4022,94 @@ def _punt_for_yards() -> pl.Expr:
     )
 
 
+def _restore_change_of_possession_spots(df: pl.DataFrame) -> pl.DataFrame:
+    """Orient confirmed turnovers and returns toward the new offense's end zone.
+
+    ESPN can keep the old team's distance after the change (UNC takes over at
+    its own two in 401858266242). Require the exact same physical yard line,
+    new offense and first down, including after any enforcement. Copy distance
+    too, since the mirror may have implied goal-to-go. Kickoffs are already
+    represented from the receiver's perspective by this stage.
+    """
+    c = pl.col
+    nxt = _next_real_play
+    kind = c("type.text")
+    eligible = (
+        kind.is_in(["Punt", "Punt Return", "Pass Interception Return", "Interception Return"])
+        | ((c("start.down") == 4) & c("text").str.contains(r"(?i)turnover on downs"))
+    ) & (c("start.pos_team.id") != c("end.pos_team.id"))
+    mirror = (
+        (eligible | kind.is_in(kickoff_vec))
+        & c("scoringPlay").eq(False)
+        & (c("period.number") <= 4)
+        & (nxt("period.number") == c("period.number"))
+        & (nxt("start.pos_team.id") == c("end.pos_team.id"))
+        & ((c("end.down") == 1) | (kind.is_in(["Punt", "Punt Return"]) & (c("end.down") == 4) & (c("start.down") == 4)))
+        & (nxt("start.down") == 1)
+        & nxt("start.distance").is_between(1, 10)
+        & ~nxt("type.text").str.contains(_NOT_A_SNAP_RE)
+        & (c("end.yardLine") == nxt("start.yardLine"))
+        & nxt("start.yardsToEndzone").is_between(1, 99)
+        & (c("end.yardsToEndzone") != 50)
+        & (c("end.yardsToEndzone") + nxt("start.yardsToEndzone") == 100)
+    )
+    return (
+        df.with_columns(_mirror_possession=mirror)
+        .with_columns(
+            pl.when(c("_mirror_possession")).then(nxt("start." + key)).otherwise(c("end." + key)).alias("end." + key)
+            for key in ("yardsToEndzone", "distance", "down")
+        )
+        .drop("_mirror_possession")
+    )
+
+
+def _restore_confirmed_first_downs(df: pl.DataFrame) -> pl.DataFrame:
+    """Check the enforced spot in final play order, before encoding the end down.
+
+    The raw down can describe the play before enforcement (401871045721).
+    Require an independent first down at the same physical spot and agreement
+    with the field orientation. Never infer a spot from a goal-line placeholder.
+    """
+    c = pl.col
+    nxt = _next_real_play
+    yard = c("end.yardLine")
+    team = c("end.pos_team.id")
+    oriented = pl.when(team == c("homeTeamId")).then(100 - yard).when(team == c("awayTeamId")).then(yard)
+    # Enforcement can replay first down beyond ten yards. Confirm the
+    # original line to gain as well as the new spot (401860893657).
+    replayed = (
+        (c("start.down") == 1)
+        & c("text").str.contains(r"(?i)\bpenalty\b")
+        & (nxt("start.distance") > 10)
+        & (nxt("start.distance") <= oriented)
+        & (c("start.yardsToEndzone") - c("start.distance") == oriented - nxt("start.distance"))
+    )
+    mirror = (
+        ~c("scoringPlay")
+        & (c("period.number") <= 4)
+        & (nxt("period.number") == c("period.number"))
+        & ~c("type.text").str.contains(_ADMIN_ROW_RE)
+        & ~nxt("type.text").str.contains(_NOT_A_SNAP_RE)
+        & ~nxt("type.text").str.contains(_ADMIN_ROW_RE)
+        & (team == nxt("start.pos_team.id"))
+        & (nxt("start.down") == 1)
+        & (nxt("start.distance").is_between(1, 10) | replayed)
+        & yard.is_between(1, 99)
+        & (yard == nxt("start.yardLine"))
+        & (oriented == nxt("start.yardsToEndzone"))
+        & (oriented != 50)
+        & (c("end.yardsToEndzone") + oriented == 100)
+    )
+    return (
+        df.with_columns(_confirmed_mirror=mirror)
+        .with_columns(
+            pl.when(c("_confirmed_mirror")).then(nxt("start." + key)).otherwise(c("end." + key)).alias("end." + key)
+            for key in ("yardsToEndzone", "distance", "down")
+        )
+        .drop("_confirmed_mirror")
+    )
+
+
 def _next_real_play(col: str) -> pl.Expr:
     """``col`` on the next row that is not an administrative row (up to two skipped)."""
     return (
@@ -3828,8 +4144,37 @@ _FUMBLE_RETURN_RE = r"(?i)\bfumbl.*recovered by.*\breturn(?:s|ed)?\s+(?:for\s+)?
 _TO_SPOT_RE = r"(?i)\bto the\s+(?:[A-Za-z&.\-]+\s)*[A-Za-z&.\-]*\d{1,2}\b"
 
 
+def _mirrored_fumble_recovery() -> pl.Expr:
+    """ESPN switched the team on a lost fumble but left the spot relative to the old offense.
+
+    In 40185850339 Illinois recovered on its own one. The absolute yard line stayed 99,
+    but ESPN kept Maryland's 2nd & goal at the 1. Use the recoverer's
+    next first down only if its absolute yard line (oriented as start.yard) independently
+    confirms the exact mirror. The end yardLine itself can be stale (401856801488).
+    Trust the change of team over the Own/Opponent label (401864519293).
+    """
+    nxt = _next_real_play("start.yardsToEndzone")
+    return (
+        pl.col("type.text").is_in(["Fumble Recovery (Opponent)", "Fumble Recovery (Own)"])
+        # An OT takeaway ends the series. The next offense starts at its own
+        # prescribed spot even within the same period (401404082105230233).
+        & (pl.col("period.number") <= 4)
+        & pl.col("scoringPlay").eq(False)
+        & ~pl.col("text").str.contains(r"(?i)kickoff|punt|free kick|onside|touchback|no play")
+        & (pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
+        & (_next_real_play("start.pos_team.id") == pl.col("end.pos_team.id"))
+        & (_next_real_play("start.down") == 1)
+        & ~_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE)
+        & _in_same_half(_next_real_play)
+        & (_next_real_play("start.yard") == nxt)
+        & nxt.is_between(1, 99)
+        & (nxt != 50)
+        & (pl.col("end.yardsToEndzone") == 100 - nxt)
+    ).fill_null(False)
+
+
 def _fumble_return_ends_at_next_snap() -> pl.Expr:
-    """True on a fumble return whose end state is still the fumble spot, by two sources against the field.
+    """Use the next snap after a mirrored recovery or a return left at the fumble spot.
 
     ESPN can leave a returned fumble's end at the spot of the fumble: 401856886's sack-fumble "recovered
     by AU #11 D.Smith at State35 ... return 34 yards to the State01" kept 4th & 10 at the 35 (EPA -1.47)
@@ -3850,7 +4195,7 @@ def _fumble_return_ends_at_next_snap() -> pl.Expr:
         .cast(pl.Int64, strict=False)
     )
     nxt = _next_real_play("start.yardsToEndzone").cast(pl.Int64)
-    return (
+    return _mirrored_fumble_recovery() | (
         pl.col("text").str.contains(_FUMBLE_RETURN_RE)
         & (pl.col("text").str.contains(r"(?i)touchdown|nullif|kickoff|punt|free kick|onside") == False)
         & (pl.col("scoringPlay") == False)
@@ -4884,83 +5229,7 @@ class CFBPlayProcess(object):
             pbp_txt["plays"] = pbp_txt["plays"].with_columns(_missing)
         contextual = _add_game_context(pbp_txt["plays"], self.gameId, pbp_txt["header"], init, _odds_columns(init))
         pbp_txt["plays"] = _add_game_clock(contextual)
-        # an untyped row that is not a play goes before the order is set: kept, it anchored the
-        # reordering (401752914's "(Sean O'Haire Kick)" sits inside its touchdown's drive)
-        untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
-        pbp_txt["plays"] = _drop_espn_play_copies(_sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin)))
-        pbp_txt["plays"] = _drop_refiled_plays(pbp_txt["plays"])
-
-        # Drop true duplicates only: the next row carries the same play id (a live
-        # feed repeating the drive in progress) or is an identical copy -- same text,
-        # period and start state. The former loose test
-        # ``text.is_in(lead_text.implode())`` holds for every row after the first, so
-        # any play whose start state matched the next row's was deleted: 1,529 real
-        # plays over 1,328 games 2004-26, 969 of them in 2004, whose feed repeats the
-        # start state on every row (completions, rushes, penalties, extra points).
-        #
-        # The clock is deliberately NOT compared: ESPN's re-entered duplicate records
-        # carry a clock seconds (or minutes) apart from the copy they duplicate -- the
-        # canonical pair is 401411109 (FSU-Louisville 2022), "Jordan Travis pass
-        # intercepted" at 9:59 and 9:51 and "Malik Cunningham pass incomplete to Tyler
-        # Hudson" (4th-and-2) at 5:18 and 4:42. Both are physically impossible as
-        # consecutive real plays: an interception and a 4th-down incompletion each
-        # change possession, so the same team cannot line up on the same down at the
-        # same spot next. Measured over a 920-game sample stratified by season (150
-        # games each from 2004, 2005, 2014, 2019, 2022, 2024, 2025; 168k plays):
-        # dropping the clock clause removes 302 further rows in 19 games -- 241 in 4
-        # games whose feed files the same drive twice under two drive ids (clocks 1-23s
-        # apart) and 61 whose duplicate sits in the same drive (up to 244s apart, the
-        # feed re-entering the row with a neighboring play's clock). Every one of the
-        # 302 carries the same text, start state AND end.yardsToEndzone as the row it
-        # duplicates; none is a real replayed down (per-season A -> new: 2004 1 -> 1,
-        # 2005 5 -> 9, 2014 11 -> 12, 2019 60 -> 60, 2022 100 -> 155, 2024 30 -> 158,
-        # 2025 59 -> 173).
-        pbp_txt["plays"] = (
-            pbp_txt["plays"]
-            .with_columns(
-                pl.col("text").cast(str),
-                orig_play_type=pl.col("type.text"),
-                lead_text=pl.col("text").shift(-1),
-                lead_start_team=pl.col("start.team.id").shift(-1),
-                lead_start_yardsToEndzone=pl.col("start.yardsToEndzone").shift(-1),
-                lead_start_down=pl.col("start.down").shift(-1),
-                lead_start_distance=pl.col("start.distance").shift(-1),
-                lead_scoringPlay=pl.col("scoringPlay").shift(-1),
-                text_dupe=pl.lit(False),
-            )
-            # Pre-2014 onside-kick-recovered rows ("Onside kick recovered by ...") carry the label
-            # "Kickoff Return (Defense)". Normalized here, before anything reads kickoff_vec: the
-            # possession flip below puts pos_team on the receiving team, as for every other onside
-            # kick, and the kick flags see a kickoff (renamed later, both were wrong).
-            .with_columns(
-                pl.when(pl.col("type.text") == "Kickoff Return (Defense)")
-                .then(pl.lit("Kickoff"))
-                .otherwise(pl.col("type.text"))
-                .alias("type.text")
-            )
-            .with_columns(
-                text_dupe=pl.when(pl.col("id") == pl.col("id").shift(-1))
-                .then(pl.lit(True))
-                .when(
-                    (pl.col("start.team.id") == pl.col("lead_start_team"))
-                    .and_(pl.col("start.down") == pl.col("lead_start_down"))
-                    .and_(pl.col("start.yardsToEndzone") == pl.col("lead_start_yardsToEndzone"))
-                    .and_(pl.col("start.distance") == pl.col("lead_start_distance"))
-                    .and_(pl.col("text") == pl.col("lead_text"))
-                    .and_(pl.col("period.number") == pl.col("period.number").shift(-1))
-                    .and_(pl.col("type.text") != "Timeout"),
-                )
-                .then(pl.lit(True))
-                .otherwise(pl.lit(False)),
-            )
-        )
-        # The dupe rows are removed HERE, so the text_dupe column that reaches
-        # the output is always False by construction -- it is the residue of a
-        # filter that already ran, not a marker consumers can use to dedupe.
-        # Rows with identical text but a different start state (or a period apart)
-        # are deliberately kept: they are distinct plays with bad text, not duplicates.
-        pbp_txt["plays"] = pbp_txt["plays"].filter(pl.col("text_dupe") == False)
-        pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", 1)
+        pbp_txt["plays"] = _order_game_plays(pbp_txt["plays"], pbp_txt.get("scoringPlays"))
         home_match = _timeout_team_match_len(
             [init["homeTeamAbbrev"], init["homeTeamName"], init["homeTeamMascot"], init["homeTeamNameAlt"]]
         )
@@ -5793,6 +6062,7 @@ class CFBPlayProcess(object):
                 .alias("end.yardsToEndzone"),
             )
             .drop(["_ret_spot", "_ret_y2ez", "_nxt_start", "_nxt_pos"])
+            .pipe(_restore_change_of_possession_spots)
         )
         pbp_txt["firstHalfKickoffTeamId"] = opening_kicker
 
@@ -6385,7 +6655,7 @@ class CFBPlayProcess(object):
             * id, drive_id, game_id
             * down, ydstogo (distance), game_half, period
         """
-        play_df = _sort_plays_ot_aware(play_df)
+        play_df = _sort_plays_ot_aware(play_df, (self.json or {}).get("scoringPlays"))
 
         play_df = play_df.unique(
             subset=["text", "id", "type.text", "start.down", "sequenceNumber"],
@@ -6397,6 +6667,7 @@ class CFBPlayProcess(object):
             pl.col("type.text").str.contains("(?i)end of|(?i)coin toss|(?i)end period|(?i)wins toss") == False,
         )
         _warn_period_steps_back(play_df, self.gameId)
+        play_df = _restore_confirmed_first_downs(play_df)
         # ACC-0348 (R905-4): a Timeout row is the state between two snaps, but ESPN files the caller's stale
         # start on it (401864518 "Timeout UNLV": 1st & 10 at the 66 after NDSU's 2nd & 7 at the 31). Once
         # R834-13 made such a row the offense's, the stale down read as a skip inside the drive (down_skips
@@ -6782,45 +7053,8 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def _repaired_running_scores(self, play_df) -> tuple:
-        """Return the (home, away) running-score lists, repaired against the header final.
-
-        ``_repair_scores`` first; when the result still ends off the final, a rebuild from ESPN's
-        ``scoringPlays`` that adds up to it; otherwise the repaired feed, with a log warning.
-        """
-        finals = (play_df["homeFinalScore"].max(), play_df["awayFinalScore"].max())
-        scoring = play_df["scoringPlay"].to_list()
-        home = _repair_scores(play_df["homeScore"].to_list(), scoring, finals[0])
-        away = _repair_scores(play_df["awayScore"].to_list(), scoring, finals[1])
-        if home and None not in finals and (home[-1], away[-1]) != finals:
-            # Still off the final after the repair: ESPN's running score can be wrong from the
-            # first quarter on (401757301 jumps 7-7 -> 27-7 on a Q1 rush and ends 54-44 in a 34-27
-            # game). Rebuild it from the scoring summary, if that adds up to the final.
-            pat = (
-                play_df["pointAfterAttempt.value"].to_list()
-                if "pointAfterAttempt.value" in play_df.columns
-                else [None] * play_df.height
-            )
-            rebuilt = _scores_from_scoring_plays(
-                play_df["id"].to_list(),
-                pat,
-                (self.json or {}).get("scoringPlays"),
-                play_df["homeTeamId"].max(),
-                play_df["awayTeamId"].max(),
-                finals,
-            )
-            if rebuilt is not None:
-                home, away = rebuilt
-            else:
-                logger.warning(
-                    "CFB game %s: play-by-play ends %s-%s, not the final %s-%s; the scoring summary "
-                    "does not add up to the final either, so the feed's score stands",
-                    self.gameId,
-                    home[-1],
-                    away[-1],
-                    *finals,
-                )
-        return home, away
+    def _repaired_running_scores(self, play_df: pl.DataFrame) -> tuple[list, list]:
+        return _scores.repaired_running_scores(play_df, (self.json or {}).get("scoringPlays"), self.gameId)
 
     def __add_team_score_variables(self, play_df):
         """
@@ -6829,6 +7063,7 @@ class CFBPlayProcess(object):
             * Fix change of poss variables
         """
         home, away = self._repaired_running_scores(play_df)
+        _scores._credit_bundled_conversion(play_df, home, away)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
@@ -9000,82 +9235,7 @@ class CFBPlayProcess(object):
                 )
                 .otherwise(None),
             )
-            .with_columns(
-                pass_player=pl.when((pl.col("type.text") == "Passing Touchdown").and_(pl.col("pass_player").is_null()))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(.+)pass(.+)? complete to")
-                    .str.replace(r" pass complete to(.+)", "")
-                    .str.replace(r" pass complete to", ""),
-                )
-                .otherwise(pl.col("pass_player")),
-            )
-            .with_columns(
-                pass_player=pl.when((pl.col("type.text") == "Passing Touchdown").and_(pl.col("pass_player").is_null()))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(.+)pass,to")
-                    .str.replace(r" pass,to(.+)", "")
-                    .str.replace(r" pass,to", "")
-                    .str.replace(r" \((.+)\)", ""),
-                )
-                .otherwise(pl.col("pass_player")),
-            )
-            .with_columns(
-                pass_player=pl.when(
-                    (pl.col("pass") == True).and_(
-                        (
-                            (pl.col("pass_player").str.strip_chars().str.len_chars() == 0).or_(
-                                pl.col("pass_player").is_null(),
-                            )
-                        ),
-                    ),
-                )
-                .then(pl.lit("TEAM"))
-                .otherwise(pl.col("pass_player")),
-                # --- WR Names -----
-                receiver_player=pl.when(
-                    (pl.col("pass") == True).and_(pl.col("text").str.contains(r"(?i)sacked") == False),
-                )
-                .then(pl.col("text").str.extract(r"(?i)to (.+)"))
-                .when(pl.col("text").str.contains(r"(?i)Yd pass"))
-                .then(pl.col("text").str.extract(r"(?i)(.{0,25} )\d{0,2} Yd pass"))
-                .when(pl.col("text").str.contains(r"(?i)Yd TD pass"))
-                .then(pl.col("text").str.extract(r"(?i)(.{0,25} )\d{0,2} Yd TD pass"))
-                .otherwise(None),
-            )
-            .with_columns(
-                receiver_player=pl.when(
-                    (pl.col("type.text") == "Sack")
-                    .or_(pl.col("type.text") == "Interception Return")
-                    .or_(pl.col("type.text") == "Interception Return Touchdown")
-                    .or_(
-                        (
-                            pl.col("type.text").is_in(
-                                ["Fumble Recovery (Opponent) Touchdown", "Fumble Recovery (Opponent)"],
-                            )
-                        ).and_(pl.col("text").str.contains(r"(?i)sacked")),
-                    ),
-                )
-                .then(None)
-                .otherwise(
-                    pl.col("receiver_player")
-                    .str.replace(r"to ", "")
-                    .str.replace(r"(?i)\\,.+", "")
-                    .str.replace(r"(?i)for (.+)", "")
-                    .str.replace(r"(?i) (\d{1,2})", "")
-                    .str.replace(r"(?i) Yd pass", "")
-                    .str.replace(r"(?i) Yd TD pass", "")
-                    .str.replace(r"(?i)pass complete to", "")
-                    .str.replace(r"(?i)penalty", "")
-                    .str.replace(r'(?i) "', ""),
-                ),
-            )
-            .with_columns(
-                receiver_player=pl.when(pl.col("receiver_player").str.contains(r"(?i)III") == True)
-                .then(pl.col("receiver_player").str.replace(r"(?i)[A-Z]{3,}", ""))
-                .otherwise(pl.col("receiver_player")),
-            )
+            .pipe(_espn_text.add_pass_names)
             .with_columns(
                 receiver_player=pl.col("receiver_player")
                 .str.replace(r"(?i) &", "")
@@ -11197,50 +11357,6 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __process_qbr(self, play_df):
-        play_df = (
-            play_df.with_columns(
-                qbr_epa=pl.when(pl.col("EPA") < -5.0)
-                .then(-5.0)
-                .when(pl.col("fumble_vec") == True)
-                .then(-3.5)
-                .otherwise(pl.col("EPA")),
-                weight=pl.when(pl.col("home_wp_before") < 0.1)
-                .then(0.6)
-                .when((pl.col("home_wp_before") >= 0.1).and_(pl.col("home_wp_before") < 0.2))
-                .then(0.9)
-                .when((pl.col("home_wp_before") >= 0.8).and_(pl.col("home_wp_before") < 0.9))
-                .then(0.9)
-                .when(pl.col("home_wp_before") > 0.9)
-                .then(0.6)
-                .otherwise(1),
-                non_fumble_sack=pl.when((pl.col("sack_vec") == True).and_(pl.col("fumble_vec") == False))
-                .then(True)
-                .otherwise(False),
-            )
-            .with_columns(
-                sack_epa=pl.when(pl.col("non_fumble_sack") == True).then(pl.col("qbr_epa")).otherwise(None),
-                pass_epa=pl.when(pl.col("pass") == True).then(pl.col("qbr_epa")).otherwise(None),
-                rush_epa=pl.when(pl.col("rush") == True).then(pl.col("qbr_epa")).otherwise(None),
-                pen_epa=pl.when(pl.col("penalty_flag") == True).then(pl.col("qbr_epa")).otherwise(None),
-            )
-            .with_columns(
-                sack_weight=pl.when(pl.col("non_fumble_sack") == True).then(pl.col("weight")).otherwise(None),
-                pass_weight=pl.when(pl.col("pass") == True).then(pl.col("weight")).otherwise(None),
-                rush_weight=pl.when(pl.col("rush") == True).then(pl.col("weight")).otherwise(None),
-                pen_weight=pl.when(pl.col("penalty_flag") == True).then(pl.col("weight")).otherwise(None),
-            )
-            .with_columns(
-                action_play=pl.col("EPA") != 0,
-                athlete_name=pl.when(pl.col("passer_player_name").is_not_null())
-                .then(pl.col("passer_player_name"))
-                .when(pl.col("rusher_player_name").is_not_null())
-                .then(pl.col("rusher_player_name"))
-                .otherwise(None),
-            )
-        )
-        return play_df
-
     def __process_cpoe(self, play_df):
         """Completion probability + CPOE (nflfastR ``cp`` / ``cpoe`` analogue).
 
@@ -11819,13 +11935,6 @@ class CFBPlayProcess(object):
         )
         return play_df
 
-    def __cast_box_score_column(self, play_df, column, target_type):
-        if column in play_df.columns:
-            play_df = play_df.with_columns(pl.col(column).cast(target_type).alias(column))
-        else:
-            play_df = play_df.with_columns((pl.Null).alias(column))
-        return play_df
-
     def __documented_dtypes(self, play_df):
         """Widen the Float32 columns the XGBoost scorers leave (the WP family, ``first_down_prob``,
         ``prob_2pt``, ``drive_start``) to their documented Float64, after every consumer has run.
@@ -11849,6 +11958,9 @@ class CFBPlayProcess(object):
             play_df (pl.DataFrame): The plays frame produced by
                 :meth:`run_processing_pipeline` (with EPA, WPA and play-type
                 flags already populated).
+                A row subset is supported. Keep the columns used by the
+                aggregates and their original types. Missing required inputs
+                raise a Polars column error. Unused columns may be omitted.
 
         Returns:
             dict: Box-score sections, each a list of records — ``"pass"`` /
@@ -11888,65 +12000,6 @@ class CFBPlayProcess(object):
         )
         # one spelling per player id, or "Noah Kim" and "N. Kim" are two passers with two xQBRs (#623)
         play_df = _one_name_per_player(play_df)
-
-        box_score_columns = [
-            "completion",
-            "target",
-            "yds_receiving",
-            "yds_rushed",
-            "rush",
-            "rush_td",
-            "pass",
-            "pass_td",
-            "EPA",
-            "wpa",
-            "int",
-            "int_td",
-            "def_EPA",
-            "EPA_rush",
-            "EPA_pass",
-            "EPA_success",
-            "EPA_success_pass",
-            "EPA_success_rush",
-            "EPA_success_standard_down",
-            "EPA_success_passing_down",
-            "middle_8",
-            "rz_play",
-            "scoring_opp",
-            "stuffed_run",
-            "stopped_run",
-            "opportunity_run",
-            "highlight_run",
-            "short_rush_success",
-            "short_rush_attempt",
-            "power_rush_success",
-            "power_rush_attempt",
-            "EPA_explosive",
-            "EPA_explosive_pass",
-            "EPA_explosive_rush",
-            "standard_down",
-            "passing_down",
-            "fumble_vec",
-            "sack",
-            "penalty_flag",
-            "play",
-            "scrimmage_play",
-            "sp",
-            "kickoff_play",
-            "punt",
-            "fg_attempt",
-            "EPA_penalty",
-            "EPA_sp",
-            "EPA_fg",
-            "EPA_punt",
-            "EPA_kickoff",
-            "TFL",
-            "TFL_pass",
-            "TFL_rush",
-            "havoc",
-        ]
-        for item in box_score_columns:
-            self.__cast_box_score_column(play_df, item, pl.Float32)
 
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
         # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
@@ -13444,7 +13497,7 @@ class CFBPlayProcess(object):
                     .pipe(_add_possession_flags, league="cfb")
                     .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="_series_start")
                     .drop("_series_start")
-                    .pipe(self.__process_qbr)
+                    .pipe(_add_qbr_features)
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)
                 self.plays_json = self.plays_json.pipe(self.__attach_player_ids)
